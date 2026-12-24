@@ -2,7 +2,7 @@ name: build
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'migration/**']
   pull_request:
     branches: [main]
 
@@ -33,3 +33,15 @@ jobs:
         # The old "full-suite memory issue" that once justified skipping it was traced
         # to an unrelated local machine problem and closed 2026-05-22.
         run: mvn -B -ntp test -pl jquantlib,jquantlib-helpers,jquantlib-samples -am
+
+  coverage-gate:
+    name: C++ class coverage (0 unflagged)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true          # the denominator is the pinned QuantLib source
+
+      - run: python3 migration-harness/check_coverage.py

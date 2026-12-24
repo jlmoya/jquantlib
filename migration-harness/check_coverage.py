@@ -29,6 +29,7 @@ from __future__ import annotations
 import collections
 import pathlib
 import re
+import sys
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 CPP = REPO / "migration-harness" / "cpp" / "quantlib" / "ql"
@@ -230,7 +231,7 @@ def cpp_subsystem(hpp: pathlib.Path) -> str:
     return rel[0] if len(rel) > 1 else "(root)"
 
 
-def main() -> None:
+def main() -> int:
     cpp: dict[str, str] = {}
     cpp_files = 0
     for hpp in CPP.rglob("*.hpp"):
@@ -290,9 +291,12 @@ def main() -> None:
             f.write(f"{s},{n},UNFLAGGED\n")
     print()
     print(f"full gap list (allowlisted + unflagged) -> {out.relative_to(REPO)}")
-    if not unflagged:
+    if not unflagged and not stale:
         print("\nDONE: 0 unflagged gaps. Every C++ class is ported or allowlisted-with-rationale.")
+        return 0
+    print(f"\nFAIL: {len(unflagged)} unflagged gap(s), {len(stale)} stale allowlist entr(ies).")
+    return 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
