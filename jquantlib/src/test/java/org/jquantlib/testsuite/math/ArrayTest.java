@@ -26,6 +26,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
 
 import junit.framework.Assert;
@@ -91,6 +92,13 @@ public class ArrayTest {
     }
 
 
+    /** The array itself, a range of a longer one, a range of that range, and the same with the other addressing. */
+    private List<Array> views(final Set<Address.Flags> flags) {
+        final Array a = new Array(new double[] { 1.0, 2.0, 3.0, 4.0 }, flags);
+        return List.of(a, range(augmented(a)), range(augmented(range(augmented(a)))),
+                range(range(augmented(augmented(a)))));
+    }
+
     @Test
     public void testToString() {
         testToString(jFlags);
@@ -98,15 +106,9 @@ public class ArrayTest {
     }
 
     private void testToString(final Set<Address.Flags> flags) {
-        final Array a = new Array(new double[] { 1.0, 2.0, 3.0, 4.0 }, flags);
-        testToString(a);
-        testToString(range(augmented(a)));
-        testToString(range(augmented(range(augmented(a)))));
-    }
-
-    private void testToString(final Array a) {
-        final String result = a.toString();
-        System.out.println(result);
+        for (final Array a : views(flags)) {
+            Assert.assertTrue(a.toString(), a.toString().contains("  [ 1.0, 2.0, 3.0, 4.0  ]\n"));
+        }
     }
 
 
@@ -117,15 +119,9 @@ public class ArrayTest {
     }
 
     private void toFortran(final Set<Address.Flags> flags) {
-        final Array a = new Array(new double[] { 1.0, 2.0, 3.0, 4.0 }, flags).toFortran();
-        toFortran(a);
-        toFortran(range(augmented(a)));
-        toFortran(range(augmented(range(augmented(a)))));
-    }
-
-    private void toFortran(final Array a) {
-        final Array result = a.toFortran();
-        System.out.println(result);
+        for (final Array a : views(flags)) {
+            converted(a, a.toFortran(), fFlags);
+        }
     }
 
 
@@ -136,15 +132,36 @@ public class ArrayTest {
     }
 
     private void toJava(final Set<Address.Flags> flags) {
-        final Array a = new Array(new double[] { 1.0, 2.0, 3.0, 4.0 }, flags).toJava();
-        toJava(a);
-        toJava(range(augmented(a)));
-        toJava(range(augmented(range(augmented(a)))));
+        for (final Array a : views(flags)) {
+            converted(a, a.toJava(), jFlags);
+        }
     }
 
-    private void toJava(final Array a) {
-        final Array result = a.toJava();
-        System.out.println(result);
+    @Test
+    public void testRangeToEnd() {
+        for (final Set<Address.Flags> flags : List.of(jFlags, fFlags)) {
+            final Array a = new Array(new double[] { 1.0, 2.0, 3.0, 4.0 }, flags);
+            final Array result = a.range(a.begin() + 2);
+            Assert.assertEquals(2, result.size());
+            Assert.assertEquals(3.0, result.get(result.begin()), 0.0);
+            Assert.assertEquals(4.0, result.get(result.begin() + 1), 0.0);
+        }
+    }
+
+    /** The first index is the only difference: both arrays have the same elements in the same memory. */
+    private void converted(final Array a, final Array result, final Set<Address.Flags> flags) {
+        final int first = flags.contains(Address.Flags.FORTRAN) ? 1 : 0;
+        Assert.assertEquals(flags, result.flags());
+        Assert.assertEquals(first, result.begin());
+        Assert.assertEquals(4, result.size());
+        Assert.assertEquals(first + 4, result.end());
+        for (int i = 0; i < 4; i++) {
+            Assert.assertEquals("element " + i, i + 1.0, result.get(first + i), 0.0);
+        }
+        for (int i = 0; i < 4; i++) {
+            result.set(first + i, 10.0 + i);
+            Assert.assertEquals("shared element " + i, 10.0 + i, a.get(a.begin() + i), 0.0);
+        }
     }
 
 

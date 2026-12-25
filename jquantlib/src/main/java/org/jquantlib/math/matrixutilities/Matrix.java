@@ -801,11 +801,11 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
     //
 
     public Array rangeRow(final int row) {
-        return rangeRow(row, 0, cols());
+        return rangeRow(row, offset());
     }
 
     public Array rangeRow(final int row, final int col0) {
-        return rangeRow(row, col0, cols());
+        return rangeRow(row, col0, cols() + offset());
     }
 
     public Array rangeRow(final int row, final int col0, final int col1) {
@@ -815,15 +815,15 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
         QL.require(col0 >= offset && col0 < cols() + offset && col1 >= offset && col1 <= cols() + offset,
                 ArrayIndexOutOfBoundsException.class, Address.INVALID_COLUMN_INDEX);
         QL.require(col0 <= col1, ArrayIndexOutOfBoundsException.class, Address.INVALID_BACKWARD_INDEXING);
-        return new RangeRow(row - offset, this.addr, col0 - offset, col1 - offset, $, rows(), cols());
+        return new RangeRow(row, this.addr, col0, col1, $, rows(), cols());
     }
 
     public Array rangeCol(final int col) {
-        return rangeCol(col, 0, rows());
+        return rangeCol(col, offset());
     }
 
     public Array rangeCol(final int col, final int row0) {
-        return rangeCol(col, row0, rows());
+        return rangeCol(col, row0, rows() + offset());
     }
 
     public Array rangeCol(final int col, final int row0, final int row1) {
@@ -833,7 +833,7 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
         QL.require(row0 >= offset && row0 < rows() + offset && row1 >= offset && row1 <= rows() + offset,
                 ArrayIndexOutOfBoundsException.class, Address.INVALID_ROW_INDEX);
         QL.require(row0 <= row1, ArrayIndexOutOfBoundsException.class, Address.INVALID_BACKWARD_INDEXING);
-        return new RangeCol(row0 - offset, row1 - offset, this.addr, col - offset, $, rows(), cols());
+        return new RangeCol(row0, row1, this.addr, col, $, rows(), cols());
     }
 
     public Matrix range(final int row0, final int row1, final int col0, final int col1) {
@@ -845,8 +845,7 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
                 ArrayIndexOutOfBoundsException.class, Address.INVALID_COLUMN_INDEX);
         QL.require(col0 <= col1, ArrayIndexOutOfBoundsException.class, Address.INVALID_BACKWARD_INDEXING);
         final boolean contiguous = super.cols() == (col1 - col0 + 1);
-        return new RangeMatrix(row0 - offset, row1 - offset, this.addr, col0 - offset, col1 - offset, contiguous, $,
-                rows(), cols());
+        return new RangeMatrix(row0, row1, this.addr, col0, col1, contiguous, $, rows(), cols());
     }
 
     public Matrix range(final int[] ridx, final int col0, final int col1) {
@@ -862,11 +861,11 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
     }
 
     public Array constRangeRow(final int row) {
-        return constRangeRow(row, 0, cols());
+        return constRangeRow(row, offset());
     }
 
     public Array constRangeRow(final int row, final int col0) {
-        return constRangeRow(row, col0, cols());
+        return constRangeRow(row, col0, cols() + offset());
     }
 
     public Array constRangeRow(final int row, final int col0, final int col1) {
@@ -880,11 +879,11 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
     }
 
     public Array constRangeCol(final int col) {
-        return constRangeCol(col, 0, rows());
+        return constRangeCol(col, offset());
     }
 
     public Array constRangeCol(final int col, final int row0) {
-        return constRangeCol(col, row0, rows());
+        return constRangeCol(col, row0, rows() + offset());
     }
 
     public Array constRangeCol(final int col, final int row0, final int row1) {

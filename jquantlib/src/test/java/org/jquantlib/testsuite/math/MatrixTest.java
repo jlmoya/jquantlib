@@ -22,10 +22,14 @@
 
 package org.jquantlib.testsuite.math;
 
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
 
 import org.jquantlib.QL;
@@ -60,159 +64,125 @@ public class MatrixTest {
     }
 
 
-    @Test
-    public void testToString() {
-        testToString(jFlags);
-        testToString(fFlags);
+    private static final double[][] SQUARE = {
+            { 1.0, 0.9, 0.7 },
+            { 0.8, 1.1, 0.4 },
+            { 0.6, 0.3, 1.2 }
+    };
+
+    private static final double[][] WIDE = {
+            { 1, 2, 3, 4 },
+            { 2, 0, 2, 1 },
+            { 0, 1, 0, 0 }
+    };
+
+    private static final double[][] TALL = {
+            {  1, 2, 400    },
+            {  2, 0,   1    },
+            { 30, 2,   0    },
+            {  2, 0,   1.05 }
+    };
+
+    /** The matrix itself, a range of a larger one, and a range of a range. */
+    private static List<Matrix> views(final double[][] values, final Set<Address.Flags> flags) {
+        final int rows = values.length;
+        final int cols = values[0].length;
+        final double[][] larger = new double[rows + 5][cols + 3];
+        for (int i = 0; i < larger.length; i++) {
+            Arrays.fill(larger[i], -1.0);
+        }
+        for (int i = 0; i < rows; i++) {
+            System.arraycopy(values[i], 0, larger[i + 3], 2, cols);
+        }
+        final int first = flags.contains(Address.Flags.FORTRAN) ? 1 : 0;
+        return List.of(new Matrix(values, flags),
+                new Matrix(larger, flags).range(first + 3, first + 3 + rows, first + 2, first + 2 + cols),
+                new Matrix(larger, flags).range(first + 1, first + 4 + rows, first + 1, first + 3 + cols)
+                        .range(first + 2, first + 2 + rows, first + 1, first + 1 + cols));
     }
 
-    private void testToString(final Set<Address.Flags> flags) {
-
-        final Matrix M1 = new Matrix(new double[][] {
-              { 1.0,  0.9,  0.7 },
-              { 0.9,  1.0,  0.4 },
-              { 0.7,  0.4,  1.0 }
-        }, flags);
-
-        final Matrix M2 = new Matrix(new double[][] {
-              { 1.0,  0.9,  0.7 },
-              { 0.9,  1.0,  0.3 },
-              { 0.7,  0.3,  1.0 }
-        }, flags);
-
-        final Matrix I = new Identity(3, flags);
-
-        final Matrix M3 = new Matrix(new double[][] {
-              { 1,   2,   3,   4 },
-              { 2,   0,   2,   1 },
-              { 0,   1,   0,   0 }
-        }, flags);
-
-        final Matrix M4 = new Matrix(new double[][] {
-              {  1,   2,   400    },
-              {  2,   0,     1    },
-              { 30,   2,     0    },
-              {  2,   0,     1.05 }
-        }, flags);
-
-        // from Higham - nearest correlation matrix
-        final Matrix M5 = new Matrix(new double[][] {
-              {  2,   -1,     0,    0 },
-              { -1,    2,    -1,    0 },
-              {  0,   -1,     2,   -1 },
-              {  0,    0,    -1,    2 },
-        }, flags);
-
-        final Matrix matrices[] = { M1, M2, M3, M4, M5 };
-
-//        for (final Matrix m : matrices) {
-//            System.out.println(m);
-//        }
+    @Test
+    public void testToString() {
+        for (final Set<Address.Flags> flags : List.of(jFlags, fFlags)) {
+            for (final Matrix m : views(WIDE, flags)) {
+                assertTrue(m.toString(), m.toString().contains(
+                        "  [ 1.0, 2.0, 3.0, 4.0  ]\n  [ 2.0, 0.0, 2.0, 1.0  ]\n  [ 0.0, 1.0, 0.0, 0.0  ]\n"));
+            }
+        }
     }
 
     @Test
     public void toFortran() {
-        toFortran(jFlags);
-        toFortran(fFlags);
+        for (final Set<Address.Flags> flags : List.of(jFlags, fFlags)) {
+            for (final double[][] values : List.of(SQUARE, WIDE, TALL)) {
+                for (final Matrix m : views(values, flags)) {
+                    converted(values, m, m.toFortran(), fFlags);
+                }
+            }
+        }
     }
-
-    private void toFortran(final Set<Address.Flags> flags) {
-
-        final Matrix M1 = new Matrix(new double[][] {
-              { 1.0,  0.9,  0.7 },
-              { 0.9,  1.0,  0.4 },
-              { 0.7,  0.4,  1.0 }
-        }, flags);
-
-        final Matrix M2 = new Matrix(new double[][] {
-              { 1.0,  0.9,  0.7 },
-              { 0.9,  1.0,  0.3 },
-              { 0.7,  0.3,  1.0 }
-        }, flags);
-
-        final Matrix I = new Identity(3, flags);
-
-        final Matrix M3 = new Matrix(new double[][] {
-              { 1,   2,   3,   4 },
-              { 2,   0,   2,   1 },
-              { 0,   1,   0,   0 }
-        }, flags);
-
-        final Matrix M4 = new Matrix(new double[][] {
-              {  1,   2,   400    },
-              {  2,   0,     1    },
-              { 30,   2,     0    },
-              {  2,   0,     1.05 }
-        }, flags);
-
-        // from Higham - nearest correlation matrix
-        final Matrix M5 = new Matrix(new double[][] {
-              {  2,   -1,     0,    0 },
-              { -1,    2,    -1,    0 },
-              {  0,   -1,     2,   -1 },
-              {  0,    0,    -1,    2 },
-        }, flags);
-
-        final Matrix matrices[] = { M1, M2, M3, M4, M5 };
-
-//        for (final Matrix m : matrices) {
-//            System.out.println(m.toFortran());
-//        }
-    }
-
 
     @Test
     public void toJava() {
-        toJava(jFlags);
-        toJava(fFlags);
+        for (final Set<Address.Flags> flags : List.of(jFlags, fFlags)) {
+            for (final double[][] values : List.of(SQUARE, WIDE, TALL)) {
+                for (final Matrix m : views(values, flags)) {
+                    converted(values, m, m.toJava(), jFlags);
+                }
+            }
+        }
     }
 
-    private void toJava(final Set<Address.Flags> flags) {
-
-        final Matrix M1 = new Matrix(new double[][] {
-              { 1.0,  0.9,  0.7 },
-              { 0.9,  1.0,  0.4 },
-              { 0.7,  0.4,  1.0 }
-        }, flags);
-
-        final Matrix M2 = new Matrix(new double[][] {
-              { 1.0,  0.9,  0.7 },
-              { 0.9,  1.0,  0.3 },
-              { 0.7,  0.3,  1.0 }
-        }, flags);
-
-        final Matrix I = new Identity(3, flags);
-
-        final Matrix M3 = new Matrix(new double[][] {
-              { 1,   2,   3,   4 },
-              { 2,   0,   2,   1 },
-              { 0,   1,   0,   0 }
-        }, flags);
-
-        final Matrix M4 = new Matrix(new double[][] {
-              {  1,   2,   400    },
-              {  2,   0,     1    },
-              { 30,   2,     0    },
-              {  2,   0,     1.05 }
-        }, flags);
-
-        // from Higham - nearest correlation matrix
-        final Matrix M5 = new Matrix(new double[][] {
-              {  2,   -1,     0,    0 },
-              { -1,    2,    -1,    0 },
-              {  0,   -1,     2,   -1 },
-              {  0,    0,    -1,    2 },
-        }, flags);
-
-        final Matrix matrices[] = { M1, M2, M3, M4, M5 };
-
-//        for (final Matrix m : matrices) {
-//            System.out.println(m.toJava());
-//        }
+    @Test
+    public void testRangeFortran() {
+        final Matrix m = new Matrix(WIDE, fFlags); // 1 2 3 4 / 2 0 2 1 / 0 1 0 0
+        assertArrayEquals(new double[] { 2, 0, 2, 1 }, elements(m.rangeRow(2)), 0.0);
+        assertArrayEquals(new double[] { 2, 1 }, elements(m.rangeRow(2, 3)), 0.0);
+        assertArrayEquals(new double[] { 0, 2 }, elements(m.rangeRow(2, 2, 4)), 0.0);
+        assertArrayEquals(new double[] { 3, 2, 0 }, elements(m.rangeCol(3)), 0.0);
+        assertArrayEquals(new double[] { 2, 0 }, elements(m.rangeCol(3, 2)), 0.0);
+        assertArrayEquals(new double[] { 3, 2 }, elements(m.rangeCol(3, 1, 3)), 0.0);
+        assertArrayEquals(new double[] { 2, 0, 2, 1 }, elements(m.constRangeRow(2)), 0.0);
+        assertArrayEquals(new double[] { 2, 1 }, elements(m.constRangeRow(2, 3)), 0.0);
+        assertArrayEquals(new double[] { 3, 2, 0 }, elements(m.constRangeCol(3)), 0.0);
+        assertArrayEquals(new double[] { 2, 0 }, elements(m.constRangeCol(3, 2)), 0.0);
+        for (final Matrix range : List.of(m.range(2, 4, 2, 4), m.constRange(2, 4, 2, 4))) {
+            assertEquals(0.0, range.get(1, 1), 0.0);
+            assertEquals(2.0, range.get(1, 2), 0.0);
+            assertEquals(1.0, range.get(2, 1), 0.0);
+            assertEquals(0.0, range.get(2, 2), 0.0);
+        }
     }
 
+    private static double[] elements(final Array a) {
+        final double[] result = new double[a.size()];
+        for (int i = 0; i < result.length; i++) {
+            result[i] = a.get(a.begin() + i);
+        }
+        return result;
+    }
 
-
+    /** The first index is the only difference: both matrices have the same elements in the same memory. */
+    private static void converted(final double[][] values, final Matrix m, final Matrix result,
+            final Set<Address.Flags> flags) {
+        final int first = flags.contains(Address.Flags.FORTRAN) ? 1 : 0;
+        assertEquals(flags, result.flags());
+        assertEquals(first, result.offset());
+        assertEquals(values.length, result.rows());
+        assertEquals(values[0].length, result.cols());
+        for (int i = 0; i < values.length; i++) {
+            for (int j = 0; j < values[i].length; j++) {
+                assertEquals("element " + i + " " + j, values[i][j], result.get(first + i, first + j), 0.0);
+            }
+        }
+        for (int i = 0; i < values.length; i++) {
+            for (int j = 0; j < values[i].length; j++) {
+                final double value = 1000.0 + 10 * i + j;
+                result.set(first + i, first + j, value);
+                assertEquals("shared element " + i + " " + j, value, m.get(m.offset() + i, m.offset() + j), 0.0);
+            }
+        }
+    }
 
 
 //    @Test

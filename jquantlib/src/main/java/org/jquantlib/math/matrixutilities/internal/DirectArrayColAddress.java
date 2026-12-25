@@ -64,17 +64,19 @@ public class DirectArrayColAddress extends DirectAddress implements Address.Arra
     // implements ArrayAddress
     //
 
+    // row0 and col0 already contain the chained address, so the new address must not add it again
+
     @Override
     public ArrayAddress toFortran() {
         return isFortran()
                 ? this
-                : new DirectArrayColAddress(data, row0, row1, this.chain, col0, EnumSet.of(Address.Flags.FORTRAN),
+                : new DirectArrayColAddress(data, row0, row1, null, col0, EnumSet.of(Address.Flags.FORTRAN),
                         contiguous, rows, cols);
     }
 
     @Override
     public ArrayAddress toJava() {
-        return isFortran() ? new DirectArrayColAddress(data, row0 + 1, row1 + 1, this.chain, col0 + 1,
+        return isFortran() ? new DirectArrayColAddress(data, row0 + 1, row1 + 1, null, col0 + 1,
                 EnumSet.noneOf(Address.Flags.class), contiguous, rows, cols) : this;
     }
 

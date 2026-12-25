@@ -61,17 +61,19 @@ public class DirectMatrixAddress extends DirectAddress implements Address.Matrix
     // implements MatrixAddress
     //
 
+    // row0 and col0 already contain the chained address, so the new address must not add it again
+
     @Override
     public MatrixAddress toFortran() {
         return isFortran()
                 ? this
-                : new DirectMatrixAddress(data, row0, row1, this.chain, col0, col1, EnumSet.of(Address.Flags.FORTRAN),
+                : new DirectMatrixAddress(data, row0, row1, null, col0, col1, EnumSet.of(Address.Flags.FORTRAN),
                         contiguous, rows, cols);
     }
 
     @Override
     public MatrixAddress toJava() {
-        return isFortran() ? new DirectMatrixAddress(data, row0 + 1, row1 + 1, this.chain, col0 + 1, col1 + 1,
+        return isFortran() ? new DirectMatrixAddress(data, row0 + 1, row1 + 1, null, col0 + 1, col1 + 1,
                 EnumSet.noneOf(Address.Flags.class), contiguous, rows, cols) : this;
     }
 

@@ -990,7 +990,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
     //
 
     public Array range(final int col0) {
-        return range(col0, cols());
+        return range(col0, end());
     }
 
     public Array range(final int col0, final int col1) {
