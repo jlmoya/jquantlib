@@ -43,25 +43,9 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 
 /**
- * Irregular Swaption: a European/Bermudan/American option to enter into an {@link IrregularSwap}.
+ * Option to enter into an {@link IrregularSwap}.
  *
- * <p>Phase 4i port of C++ QuantLib v1.42.1
- * {@code ql/experimental/swaptions/irregularswaption.{hpp,cpp}}. Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
- *
- * <h3>Java port deviations from C++ v1.42.1</h3>
- * <ul>
- *   <li>{@link #impliedVolatility(double, Handle, double, double, int, double, double)}
- *       is currently a scaffold: the C++ method runs an internal
- *       {@code BlackSwaptionEngine} and a {@code NewtonSafe} root-finder via
- *       a private helper, but the Java {@code BlackSwaptionEngine} expects a
- *       {@link VanillaSwap}, not an {@link IrregularSwap}. Throws
- *       {@link UnsupportedOperationException} pending a Phase 4i.5 port of
- *       {@code IrregularImpliedVolHelper}.</li>
- *   <li>{@link IrregularSettlement} is exposed as a top-level class with a
- *       nested {@link IrregularSettlement.Type} enum, mirroring the C++
- *       struct layout.</li>
- * </ul>
+ * @see <a href="https://github.com/lballabio/QuantLib/blob/master/ql/experimental/swaptions/irregularswaption.hpp">irregularswaption.hpp</a>
  */
 public class IrregularSwaption extends Option {
 
@@ -119,19 +103,15 @@ public class IrregularSwaption extends Option {
     }
 
     /**
-     * Implied volatility scaffold. Mirrors the C++ signature but throws {@link UnsupportedOperationException}: the
-     * helper class {@code IrregularImpliedVolHelper} requires running a {@code BlackSwaptionEngine} on an
-     * {@link IrregularSwap} (not yet supported in Java because the engine is keyed on {@link VanillaSwap}).
+     * Never gives a result, like in C++: it hands the arguments of this instrument to a {@code BlackSwaptionEngine},
+     * which has those of a {@code Swaption}.
      */
     public double impliedVolatility(final double targetValue, final Handle< YieldTermStructure > discountCurve,
             final double guess, final double accuracy, final int maxEvaluations, final double minVol,
             final double maxVol) {
         calculate();
         QL.require(!isExpired(), "instrument expired");
-        // TODO Phase 4i.5: port IrregularImpliedVolHelper once
-        //      BlackSwaptionEngine accepts an arbitrary swap base type.
-        throw new LibraryException(
-                "IrregularSwaption.impliedVolatility not yet implemented " + "(see Phase 4i.5 carry-forward)");
+        throw new LibraryException("wrong argument type");
     }
 
     public double impliedVolatility(final double targetValue, final Handle< YieldTermStructure > discountCurve,

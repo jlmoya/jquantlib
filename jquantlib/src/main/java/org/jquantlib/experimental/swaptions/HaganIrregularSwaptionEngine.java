@@ -33,16 +33,15 @@ import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.instruments.MakeVanillaSwap;
 import org.jquantlib.instruments.Swaption;
 import org.jquantlib.instruments.VanillaSwap;
-import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.matrixutilities.Array;
-import org.jquantlib.math.matrixutilities.LUDecomposition;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.matrixutilities.SVD;
 import org.jquantlib.math.solvers1D.Bisection;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
-import org.jquantlib.pricingengines.swaption.BlackSwaptionEngine;
+import org.jquantlib.pricingengines.swaption.BachelierSwaptionEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.SwaptionVolatilityStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
@@ -52,37 +51,16 @@ import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 
 /**
- * Pricing engine for irregular swaptions via super-replication.
- *
- * <p>Phase 4i port of C++ QuantLib v1.42.1
- * {@code ql/experimental/swaptions/haganirregularswaptionengine.{hpp,cpp}}. Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * Pricing engine for irregular swaptions. The irregular swap is replicated by a basket of regular ones, and the price is
+ * the sum of the prices of the swaptions on them.
  *
  * <p>References:
  * <ol>
- *   <li>P.S. Hagan: <i>Methodology for Callable Swaps and Bermudan
- *       'Exercise into Swaptions'</i></li>
- *   <li>P.J. Hunt, J.E. Kennedy: <i>Implied interest rate pricing models</i>,
- *       Finance Stochast. 2, 275-293 (1998)</li>
+ *   <li>P.S. Hagan: <i>Methodology for Callable Swaps and Bermudan 'Exercise into Swaptions'</i></li>
+ *   <li>P.J. Hunt, J.E. Kennedy: <i>Implied interest rate pricing models</i>, Finance Stochast. 2, 275-293 (1998)</li>
  * </ol>
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
- * <ul>
- *   <li>The C++ source uses {@code SVD::solveFor} for the basket solve. The
- *       Java {@link org.jquantlib.math.matrixutilities.SVD} stub does not
- *       expose {@code solveFor}, so this port uses {@link LUDecomposition}
- *       directly. The basket matrix is square ({@code n x n}) and well-posed
- *       in the canonical Hagan setup, making LU sufficient. If the basket
- *       becomes ill-conditioned in practice, fall back to a Phase 4i.5
- *       SVD-based path (carry-forward).</li>
- *   <li>{@code BachelierSwaptionEngine} (a typedef alias for
- *       {@code BlackSwaptionEngine} configured for normal vol) is replaced
- *       with {@link BlackSwaptionEngine}, which already dispatches on
- *       {@link VolatilityType} held by the supplied volatility surface.</li>
- *   <li>Spread reshuffling preserves the C++ algorithm: the spread on the
- *       floating leg is converted into an equivalent fixed coupon
- *       adjustment.</li>
- * </ul>
+ * @see <a href="https://github.com/lballabio/QuantLib/blob/master/ql/experimental/swaptions/haganirregularswaptionengine.hpp">haganirregularswaptionengine.hpp</a>
  */
 public class HaganIrregularSwaptionEngine extends IrregularSwaption.EngineImpl {
 
@@ -127,17 +105,15 @@ public class HaganIrregularSwaptionEngine extends IrregularSwaption.EngineImpl {
 
         final Leg floatCFS = new Leg();
         for ( final CashFlow cf : floatLeg ) {
+            QL.require(cf instanceof IborCoupon, "dynamic cast of float leg coupon failed.");
             final IborCoupon coupon = (IborCoupon) cf;
             final IborCoupon newCpn = new IborCoupon(coupon.date(), coupon.nominal(), coupon.accrualStartDate(),
                     coupon.accrualEndDate(), coupon.fixingDays(), (IborIndex) coupon.index(), coupon.gearing(), 0.0,
                     coupon.referencePeriodStart(), coupon.referencePeriodEnd(), coupon.dayCounter(),
                     coupon.isInArrears());
-            // Note: in the C++ port a BlackIborCouponPricer is set on each
-            // non-in-arrears coupon. The pricer requires an
-            // OptionletVolatilityStructure handle which the engine does not
-            // own here; we defer pricer assignment to a Phase 4i.5
-            // refinement and rely on the discounting engine's amount()
-            // computation for the spread NPV.
+            if ( !newCpn.isInArrears() ) {
+                newCpn.setPricer(new BlackIborCouponPricer());
+            }
             floatCFS.add(newCpn);
         }
 
@@ -147,6 +123,7 @@ public class HaganIrregularSwaptionEngine extends IrregularSwaption.EngineImpl {
 
         final Leg fixedCFS = new Leg();
         for ( final CashFlow cf : fixedLeg ) {
+            QL.require(cf instanceof FixedRateCoupon, "dynamic cast of fixed leg coupon failed.");
             final FixedRateCoupon coupon = (FixedRateCoupon) cf;
             final FixedRateCoupon newCpn = new FixedRateCoupon(coupon.nominal(), coupon.date(),
                     coupon.rate() - cpnAdjustment, coupon.dayCounter(), coupon.accrualStartDate(),
@@ -181,7 +158,7 @@ public class HaganIrregularSwaptionEngine extends IrregularSwaption.EngineImpl {
         QL.require(volatilityStructure_.currentLink().volatilityType() == VolatilityType.Normal,
                 "swaptionEngine: only normal volatility implemented.");
 
-        final PricingEngine swaptionEngine = new BlackSwaptionEngine(termStructure_, volatilityStructure_);
+        final PricingEngine swaptionEngine = new BachelierSwaptionEngine(termStructure_, volatilityStructure_);
 
         final Array weights = basket.weights();
         double npv = 0.0;
@@ -192,14 +169,6 @@ public class HaganIrregularSwaptionEngine extends IrregularSwaption.EngineImpl {
             npv += weights.get(i) * swaption.NPV();
         }
         return npv;
-    }
-
-    /**
-     * LGM (Linear Gauss-Markov) variant. C++ declares but does not fully implement this in v1.42.1; left as a Phase
-     * 4i.5 carry-forward.
-     */
-    public double LGMPrice(final Basket basket, final Exercise exercise) {
-        throw new LibraryException("HaganIrregularSwaptionEngine.LGMPrice not yet implemented (Phase 4i.5)");
     }
 
     //
@@ -239,6 +208,7 @@ public class HaganIrregularSwaptionEngine extends IrregularSwaption.EngineImpl {
             final Leg fixedCFS = new Leg();
 
             for ( int i = 0; i < fixedLeg.size(); ++i ) {
+                QL.require(fixedLeg.get(i) instanceof FixedRateCoupon, "dynamic cast of fixed leg coupon failed.");
                 final FixedRateCoupon coupon = (FixedRateCoupon) fixedLeg.get(i);
                 expiries_.add(coupon.date());
 
@@ -252,13 +222,16 @@ public class HaganIrregularSwaptionEngine extends IrregularSwaption.EngineImpl {
 
                 final Leg floatCFS = new Leg();
                 for ( final CashFlow cf : floatLeg ) {
+                    QL.require(cf instanceof IborCoupon, "dynamic cast of float leg coupon failed.");
                     final IborCoupon fcpn = (IborCoupon) cf;
                     if ( fcpn.date().le(expiries_.get(i)) ) {
                         final IborCoupon newFloat = new IborCoupon(fcpn.date(), 1.0, fcpn.accrualStartDate(),
                                 fcpn.accrualEndDate(), fcpn.fixingDays(), (IborIndex) fcpn.index(), 1.0, fcpn.spread(),
                                 fcpn.referencePeriodStart(), fcpn.referencePeriodEnd(), fcpn.dayCounter(),
                                 fcpn.isInArrears());
-                        // (No pricer assigned here — see engine note above.)
+                        if ( !newFloat.isInArrears() ) {
+                            newFloat.setPricer(new BlackIborCouponPricer());
+                        }
                         floatCFS.add(newFloat);
                     }
                 }
@@ -301,20 +274,7 @@ public class HaganIrregularSwaptionEngine extends IrregularSwaption.EngineImpl {
                 }
             }
 
-            // Solve A * x = rhs via LU decomposition.
-            // (C++ uses SVD::solveFor; LU is sufficient for the canonical
-            // square, well-conditioned Hagan basket. See class javadoc for
-            // the SVD carry-forward.)
-            final Matrix rhsMat = new Matrix(n, 1);
-            for ( int i = 0; i < n; ++i ) {
-                rhsMat.set(i, 0, rhs.get(i));
-            }
-            final Matrix sol = new LUDecomposition(arr).solve(rhsMat);
-            final Array out = new Array(n);
-            for ( int i = 0; i < n; ++i ) {
-                out.set(i, sol.get(i, 0));
-            }
-            return out;
+            return new SVD(arr).solveFor(rhs);
         }
 
         /** Defect function used by the bisection root-finder. */
