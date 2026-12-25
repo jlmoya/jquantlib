@@ -115,8 +115,10 @@ public class ScheduleTest {
     }
 
     private void testIsRegular(final Schedule schedule) {
-        for (int i = 0; i < 2; i++) {
-            schedule.isRegular(i+1);
+        // 60 whole half-years between the start date and the maturity
+        assertEquals(61, schedule.size());
+        for (int i = 1; i < schedule.size(); i++) {
+            assertTrue("period " + i, schedule.isRegular(i));
         }
     }
 

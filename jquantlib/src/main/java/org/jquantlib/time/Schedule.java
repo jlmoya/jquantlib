@@ -148,9 +148,9 @@ public class Schedule {
                 new Date(), new Date());
     }
 
-    public Schedule(final Date effectiveDate, final Date terminationDate, final Period tenor, final Calendar calendar,
+    public Schedule(final Date effective, final Date terminationDate, final Period tenor, final Calendar calendar,
             final BusinessDayConvention convention, final BusinessDayConvention terminationDateConvention,
-            final DateGeneration.Rule rule, final boolean endOfMonth, final Date firstDate, final Date nextToLastDate) {
+            final DateGeneration.Rule rule, final boolean useEndOfMonth, final Date first, final Date nextToLast) {
 
         this.dates_ = new ArrayList<>();
         this.isRegular_ = new ArrayList<>();
@@ -161,14 +161,32 @@ public class Schedule {
         this.convention_ = convention;
         this.terminationDateConvention_ = terminationDateConvention;
         this.rule_ = rule;
+        final boolean endOfMonth = allowsEndOfMonth(tenor) && useEndOfMonth;
         this.endOfMonth_ = endOfMonth;
+        // a stub date at the end of the schedule is no stub
+        final Date firstDate = first == null || first.equals(effective) ? new Date() : first;
+        final Date nextToLastDate = nextToLast == null || nextToLast.equals(terminationDate) ? new Date() : nextToLast;
         this.firstDate_ = firstDate;
         this.nextToLastDate_ = nextToLastDate;
         this.finalIsRegular_ = true;
 
         // sanity checks
-        QL.require(effectiveDate != null && !effectiveDate.isNull(), "null effective date");
         QL.require(terminationDate != null && !terminationDate.isNull(), "null termination date");
+
+        // in many cases (e.g. non-expired bonds) the effective date is not
+        // really necessary. In these cases a decent placeholder is enough
+        final Date effectiveDate;
+        if ( (effective == null || effective.isNull()) && (first == null || first.isNull())
+                && rule == DateGeneration.Rule.Backward ) {
+            final Date evalDate = new Settings().evaluationDate();
+            QL.require(evalDate.lt(terminationDate), "null effective date");
+            final Date end = nextToLast != null && !nextToLast.isNull() ? nextToLast : terminationDate;
+            final int years = (int) (end.sub(evalDate) / 366) + 1;
+            effectiveDate = end.sub(new Period(years, TimeUnit.Years));
+        } else {
+            QL.require(effective != null && !effective.isNull(), "null effective date");
+            effectiveDate = effective;
+        }
         QL.require(effectiveDate.lt(terminationDate),
                 "effective date (" + effectiveDate + ") later than or equal to termination date (" + terminationDate
                         + ")");
@@ -220,7 +238,8 @@ public class Schedule {
                 break;
             case ThirdWednesday:
                 QL.require(IMM.isIMMdate(nextToLastDate, false),
-                        "first date (" + firstDate + ") is not an IMM date");
+                        "next-to-last date (" + nextToLastDate + ") is not an IMM date");
+                break;
             case Zero:
             case Twentieth:
             case TwentiethIMM:
@@ -273,6 +292,13 @@ public class Schedule {
             while ( true ) {
                 final Date temp = nullCalendar.advance(seed, tenor_.mul(periods).negative(), convention, endOfMonth);
                 if ( temp.lt(exitDate) ) {
+                    if ( !firstDate.isNull()
+                            && calendar.adjust(dates_.get(0), convention).ne(calendar.adjust(firstDate, convention)) ) {
+                        dates_.add(0, firstDate);
+                        final Date probe =
+                                nullCalendar.advance(dates_.get(1), tenor_.negative(), convention, endOfMonth);
+                        isRegular_.add(0, Boolean.valueOf(probe.equals(firstDate)));
+                    }
                     break;
                 } else {
                     // Skip dates that would result in duplicates after BDC
@@ -469,7 +495,9 @@ public class Schedule {
         // (after mutating {@code convention=Preceding} when EOM held),
         // which both mis-snapped the first/last dates and skipped the
         // end-of-month rollover. Phase 5e.5b-CFC-d-137.
-        if ( endOfMonth && seed != null && !seed.isNull() && calendar.isEndOfMonth(seed) ) {
+        // the zero rule sets no seed, so C++ throws when it is combined with end-of-month dates
+        QL.require(!endOfMonth || !seed.isNull(), "year outside valid range");
+        if ( endOfMonth && calendar.isEndOfMonth(seed) ) {
             for ( int i = 1; i < dates_.size() - 1; ++i ) {
                 dates_.set(i, calendar.adjust(Date.endOfMonth(dates_.get(i)), convention));
             }
@@ -503,6 +531,15 @@ public class Schedule {
             dates_.remove(0);
             isRegular_.remove(0);
         }
+
+        QL.ensure(dates_.size() > 1, "degenerate single date (" + dates_.get(0) + ") schedule");
+    }
+
+    /**
+     * Whether the end-of-month convention means something for a tenor: only for whole months and years.
+     */
+    public static boolean allowsEndOfMonth(final Period tenor) {
+        return (tenor.units() == TimeUnit.Months || tenor.units() == TimeUnit.Years) && tenor.length() >= 1;
     }
 
     /**
