@@ -266,37 +266,9 @@ public class SwaptionVolatilityMatrix extends SwaptionVolatilityDiscrete {
     }
 
     @Override
-    public double blackVariance(final double optionTime, final double swapLength, final double strike,
-            final boolean extrapolate) {
-        // Mirrors C++ base class blackVariance(time, swapLength, strike, extrap):
-        // = volatility * volatility * optionTime
-        final double v = volatility(optionTime, swapLength, strike, extrapolate);
-        return v * v * optionTime;
-    }
-
-    /**
-     * Shift at a (optionTime, swapLength) point, with extrapolation always allowed (mirrors C++ inline
-     * {@code shiftImpl}).
-     */
-    public double shiftImpl(final double optionTime, final double swapLength) {
+    protected double shiftImpl(final double optionTime, final double swapLength) {
         calculate();
         return interpolationShifts_.op(swapLength, optionTime, true);
-    }
-
-    /**
-     * Shift at (optionTime, swapLength) — convenience wrapper used by the Java tests; matches C++
-     * {@code shift(Time, Time, bool)}.
-     */
-    public double shift(final double optionTime, final double swapLength) {
-        return shiftImpl(optionTime, swapLength);
-    }
-
-    /**
-     * Shift at (optionTime, swapLength) with explicit extrapolate flag. The matrix is always defined within its grid
-     * range, so the boolean is accepted for parity with C++ but not consulted.
-     */
-    public double shift(final double optionTime, final double swapLength, final boolean extrapolate) {
-        return shiftImpl(optionTime, swapLength);
     }
 
     @Override
@@ -305,13 +277,6 @@ public class SwaptionVolatilityMatrix extends SwaptionVolatilityDiscrete {
         final double atmVol = volatilityImpl(optionTime, swapLength, 0.05);
         return new FlatSmileSection(optionTime, atmVol, dayCounter(), Constants.NULL_REAL, volatilityType(),
                 shift(optionTime, swapLength, true));
-    }
-
-    @Override
-    protected SmileSection smileSectionImpl(final Date optionDate, final Period swapTenor) {
-        final double t = timeFromReference(optionDate);
-        final double l = swapLength(swapTenor);
-        return smileSectionImpl(t, l);
     }
 
     //

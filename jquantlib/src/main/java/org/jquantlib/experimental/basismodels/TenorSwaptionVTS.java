@@ -124,11 +124,6 @@ public class TenorSwaptionVTS extends SwaptionVolatilityStructure {
     }
 
     @Override
-    public BusinessDayConvention businessDayConvention() {
-        return baseVTS_.currentLink().businessDayConvention();
-    }
-
-    @Override
     public VolatilityType volatilityType() {
         return VolatilityType.Normal;
     }
@@ -139,22 +134,8 @@ public class TenorSwaptionVTS extends SwaptionVolatilityStructure {
     }
 
     @Override
-    protected SmileSection smileSectionImpl(final Date optionDate, final Period swapTenor) {
-        final double optionTime = timeFromReference(optionDate);
-        final double swapLength = dayCounter().yearFraction(optionDate, optionDate.add(swapTenor));
-        return smileSectionImpl(optionTime, swapLength);
-    }
-
-    @Override
-    public double volatilityImpl(final double optionTime, final double swapLength, final double strike) {
+    protected double volatilityImpl(final double optionTime, final double swapLength, final double strike) {
         return smileSectionImpl(optionTime, swapLength).volatility(strike);
-    }
-
-    @Override
-    public double blackVariance(final double optionTime, final double swapLength, final double strike,
-            final boolean extrapolate) {
-        final double v = volatilityImpl(optionTime, swapLength, strike);
-        return v * v * optionTime;
     }
 
     /**

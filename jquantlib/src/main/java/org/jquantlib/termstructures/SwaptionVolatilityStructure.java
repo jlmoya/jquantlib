@@ -2,244 +2,349 @@ package org.jquantlib.termstructures;
 
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Rounding;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.termstructures.volatilities.SmileSection;
+import org.jquantlib.termstructures.volatilities.VolatilityTermStructure;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
-import org.jquantlib.util.Pair;
 
-public abstract class SwaptionVolatilityStructure extends AbstractTermStructure {
+/**
+ * Swaption-volatility structure.
+ * <p>
+ * The option is given as a tenor, a date or a time, the swap as a tenor or a length in years. Volatilities are assumed
+ * to be expressed on an annual basis.
+ */
+public abstract class SwaptionVolatilityStructure extends VolatilityTermStructure {
 
-    private final BusinessDayConvention bdc_;
-
+    /**
+     * Term structures built this way must manage their own reference date by overriding {@link #referenceDate()}.
+     */
     public SwaptionVolatilityStructure(final DayCounter dc, final BusinessDayConvention bdc) {
-        super(dc);
-        this.bdc_ = bdc;
+        super(null, bdc, dc);
     }
 
     public SwaptionVolatilityStructure(final Date referenceDate, final Calendar calendar, final DayCounter dc,
             final BusinessDayConvention bdc) {
-        super(referenceDate, calendar, dc);
-        this.bdc_ = bdc;
+        super(referenceDate, calendar, bdc, dc);
     }
 
     public SwaptionVolatilityStructure(final int settlementDays, final Calendar calendar, final DayCounter dc,
             final BusinessDayConvention bdc) {
-        super(settlementDays, calendar, dc);
-        this.bdc_ = bdc;
+        super(settlementDays, calendar, bdc, dc);
     }
 
-    // ! returns the volatility for a given option time and swapLength
+    //
+    // volatility
+    //
 
-    public double volatility(final double optionTime, final double swapLength, final double strike) {
-        return volatility(optionTime, swapLength, strike, false);
-    }
-
-    // ! returns the Black variance for a given option time and swapLength
-    public abstract double blackVariance(double optionTime, double swapLength, double strike, boolean extrapolate);
-
-    public double blackVariance(final double optionTime, final double swapLength, final double strike) {
-
-        return blackVariance(optionTime, swapLength, strike, false);
-    }
-
-    // overloaded (at least) in SwaptionVolCube2
-    /*
-     * public SmileSection smileSection( Date optionDate, Period swapTenor) {
-     *
-     * } Pair<Double, Double> p = null;//convertDates(optionDate, swapTenor); return smileSectionImpl(p.first, p.second); }
-     */
-
-    // ! returns the volatility for a given option tenor and swap tenor
+    /** The volatility for a given option tenor and swap tenor, which must be in range. */
     public double volatility(final Period optionTenor, final Period swapTenor, final double strike) {
         return volatility(optionTenor, swapTenor, strike, false);
     }
 
-    // ! returns the Black variance for a given option tenor and swap tenor
-
-    public double blackVariance(final Period optionTenor, final Period swapTenor, final double strike) {
-        return blackVariance(optionTenor, swapTenor, strike, false);
-    }
-
-    // @}
-    // ! \name Limits
-    // @{
-    // ! the largest length for which the term structure can return vols
-    public abstract Period maxSwapTenor();
-
-    // ! the largest swapLength for which the term structure can return vols
-    // ! the minimum strike for which the term structure can return vols
-    public abstract double minStrike();
-
-    // ! the maximum strike for which the term structure can return vols
-    public abstract double maxStrike();
-
-    // @}
-
-    // ! the business day convention used for option date calculation
-    public abstract BusinessDayConvention businessDayConvention();
-
-    /**
-     * Volatility quoting convention.
-     * <p>
-     * Mirrors C++ QuantLib v1.42.1 {@code SwaptionVolatilityStructure::volatilityType()}
-     * (ql/termstructures/volatility/swaption/swaptionvolstructure.hpp lines 188-191): the base implementation returns
-     * {@link VolatilityType#ShiftedLognormal} so that legacy concrete subclasses (which never overrode this hook)
-     * continue to be quoted in lognormal terms.
-     */
-    public VolatilityType volatilityType() {
-        return VolatilityType.ShiftedLognormal;
-    }
-
-    /**
-     * Shift applied to the underlying rate when {@link #volatilityType()} is {@link VolatilityType#ShiftedLognormal};
-     * zero by default for legacy lognormal quoting. Mirrors C++ QuantLib v1.42.1
-     * {@code SwaptionVolatilityStructure::shiftImpl} default (see
-     * ql/termstructures/volatility/swaption/swaptionvolstructure.hpp lines 478-480), exposed here as a convenience
-     * accessor used by Bachelier-aware pricing engines.
-     */
-    public double shift() {
-        return 0.0;
-    }
-
-    // ! implements the conversion between optionTenors and optionDates
-    // public abstract Date optionDateFromTenor( Period optionTenor);
-
-    // ! return smile section
-    protected abstract SmileSection smileSectionImpl(double optionTime, double swapLength);
-
-    protected abstract SmileSection smileSectionImpl(Date optionDate, Period swapTenor);
-
-    // ! implements the actual volatility calculation in derived classes
-    public abstract double volatilityImpl(double optionTime, double swapLength, double strike);
-
-    protected double volatilityImpl(final Date optionDate, final Period swapTenor, final double strike) {
-        final Pair< Double, Double > p = convertDates(optionDate, swapTenor);
-        return volatilityImpl(p.first(), p.second(), strike);
-    }
-
-    public Date optionDateFromTenor(final Period optionTenor) {
-        return calendar().advance(referenceDate(), optionTenor, businessDayConvention());
-    }
-
-    public double volatility(final double optionTime, final double swapLength, final double strike,
+    public double volatility(final Period optionTenor, final Period swapTenor, final double strike,
             final boolean extrapolate) {
-        checkRange(optionTime, swapLength, strike, extrapolate);
-        return volatilityImpl(optionTime, swapLength, strike);
+        return volatility(optionDateFromTenor(optionTenor), swapTenor, strike, extrapolate);
     }
 
-    public double blackVariance(final double optionTime, final double swapLength, final double strike,
-            final Boolean extrapolate) {
-        checkRange(optionTime, swapLength, strike, extrapolate);
-        final double vol = volatilityImpl(optionTime, swapLength, strike);
-        return vol * vol * optionTime;
+    /** The volatility for a given option tenor and swap length, which must be in range. */
+    public double volatility(final Period optionTenor, final double swapLength, final double strike) {
+        return volatility(optionTenor, swapLength, strike, false);
+    }
+
+    public double volatility(final Period optionTenor, final double swapLength, final double strike,
+            final boolean extrapolate) {
+        return volatility(optionDateFromTenor(optionTenor), swapLength, strike, extrapolate);
+    }
+
+    /** The volatility for a given option date and swap tenor, which must be in range. */
+    public double volatility(final Date optionDate, final Period swapTenor, final double strike) {
+        return volatility(optionDate, swapTenor, strike, false);
     }
 
     public double volatility(final Date optionDate, final Period swapTenor, final double strike,
             final boolean extrapolate) {
-        checkRange(optionDate, swapTenor, strike, extrapolate);
+        checkSwapTenor(swapTenor, extrapolate);
+        checkRange(optionDate, extrapolate);
+        checkStrike(strike, extrapolate);
         return volatilityImpl(optionDate, swapTenor, strike);
     }
 
-    public double blackVariance(final Date optionDate, final Period swapTenor, final double strike,
-            final boolean extrapolate) {
-        final double vol = volatility(optionDate, swapTenor, strike, extrapolate);
-        final Pair< Double, Double > p = convertDates(optionDate, swapTenor);
-        return vol * vol * p.first();
+    /** The volatility for a given option date and swap length, which must be in range. */
+    public double volatility(final Date optionDate, final double swapLength, final double strike) {
+        return volatility(optionDate, swapLength, strike, false);
     }
 
-    public double volatility(final Period optionTenor, final Period swapTenor, final double strike,
+    public double volatility(final Date optionDate, final double swapLength, final double strike,
             final boolean extrapolate) {
-        final Date optionDate = optionDateFromTenor(optionTenor);
-        return volatility(optionDate, swapTenor, strike, extrapolate);
+        checkSwapTenor(swapLength, extrapolate);
+        checkRange(optionDate, extrapolate);
+        checkStrike(strike, extrapolate);
+        return volatilityImpl(timeFromReference(optionDate), swapLength, strike);
+    }
+
+    /** The volatility for a given option time and swap tenor, which must be in range. */
+    public double volatility(final double optionTime, final Period swapTenor, final double strike) {
+        return volatility(optionTime, swapTenor, strike, false);
+    }
+
+    public double volatility(final double optionTime, final Period swapTenor, final double strike,
+            final boolean extrapolate) {
+        checkSwapTenor(swapTenor, extrapolate);
+        checkRange(optionTime, extrapolate);
+        checkStrike(strike, extrapolate);
+        return volatilityImpl(optionTime, swapLength(swapTenor), strike);
+    }
+
+    /** The volatility for a given option time and swap length, which must be in range. */
+    public double volatility(final double optionTime, final double swapLength, final double strike) {
+        return volatility(optionTime, swapLength, strike, false);
+    }
+
+    public double volatility(final double optionTime, final double swapLength, final double strike,
+            final boolean extrapolate) {
+        checkSwapTenor(swapLength, extrapolate);
+        checkRange(optionTime, extrapolate);
+        checkStrike(strike, extrapolate);
+        return volatilityImpl(optionTime, swapLength, strike);
+    }
+
+    //
+    // Black variance
+    //
+
+    /** The Black variance for a given option tenor and swap tenor, which must be in range. */
+    public double blackVariance(final Period optionTenor, final Period swapTenor, final double strike) {
+        return blackVariance(optionTenor, swapTenor, strike, false);
     }
 
     public double blackVariance(final Period optionTenor, final Period swapTenor, final double strike,
             final boolean extrapolate) {
-        final Date optionDate = optionDateFromTenor(optionTenor);
-        final double vol = volatility(optionDate, swapTenor, strike, extrapolate);
-        final Pair< Double, Double > p = convertDates(optionDate, swapTenor);
-        return vol * vol * p.first();
+        return blackVariance(optionDateFromTenor(optionTenor), swapTenor, strike, extrapolate);
     }
 
+    /** The Black variance for a given option tenor and swap length, which must be in range. */
+    public double blackVariance(final Period optionTenor, final double swapLength, final double strike) {
+        return blackVariance(optionTenor, swapLength, strike, false);
+    }
+
+    public double blackVariance(final Period optionTenor, final double swapLength, final double strike,
+            final boolean extrapolate) {
+        return blackVariance(optionDateFromTenor(optionTenor), swapLength, strike, extrapolate);
+    }
+
+    /** The Black variance for a given option date and swap tenor, which must be in range. */
+    public double blackVariance(final Date optionDate, final Period swapTenor, final double strike) {
+        return blackVariance(optionDate, swapTenor, strike, false);
+    }
+
+    public double blackVariance(final Date optionDate, final Period swapTenor, final double strike,
+            final boolean extrapolate) {
+        final double v = volatility(optionDate, swapTenor, strike, extrapolate);
+        return v * v * timeFromReference(optionDate);
+    }
+
+    /** The Black variance for a given option date and swap length, which must be in range. */
+    public double blackVariance(final Date optionDate, final double swapLength, final double strike) {
+        return blackVariance(optionDate, swapLength, strike, false);
+    }
+
+    public double blackVariance(final Date optionDate, final double swapLength, final double strike,
+            final boolean extrapolate) {
+        final double v = volatility(optionDate, swapLength, strike, extrapolate);
+        return v * v * timeFromReference(optionDate);
+    }
+
+    /** The Black variance for a given option time and swap tenor, which must be in range. */
+    public double blackVariance(final double optionTime, final Period swapTenor, final double strike) {
+        return blackVariance(optionTime, swapTenor, strike, false);
+    }
+
+    public double blackVariance(final double optionTime, final Period swapTenor, final double strike,
+            final boolean extrapolate) {
+        final double v = volatility(optionTime, swapTenor, strike, extrapolate);
+        return v * v * optionTime;
+    }
+
+    /** The Black variance for a given option time and swap length, which must be in range. */
+    public double blackVariance(final double optionTime, final double swapLength, final double strike) {
+        return blackVariance(optionTime, swapLength, strike, false);
+    }
+
+    public double blackVariance(final double optionTime, final double swapLength, final double strike,
+            final boolean extrapolate) {
+        final double v = volatility(optionTime, swapLength, strike, extrapolate);
+        return v * v * optionTime;
+    }
+
+    //
+    // shift of a shifted lognormal volatility
+    //
+
+    /** The shift for a given option tenor and swap tenor, which must be in range. */
+    public double shift(final Period optionTenor, final Period swapTenor) {
+        return shift(optionTenor, swapTenor, false);
+    }
+
+    public double shift(final Period optionTenor, final Period swapTenor, final boolean extrapolate) {
+        return shift(optionDateFromTenor(optionTenor), swapTenor, extrapolate);
+    }
+
+    /** The shift for a given option tenor and swap length, which must be in range. */
+    public double shift(final Period optionTenor, final double swapLength) {
+        return shift(optionTenor, swapLength, false);
+    }
+
+    public double shift(final Period optionTenor, final double swapLength, final boolean extrapolate) {
+        return shift(optionDateFromTenor(optionTenor), swapLength, extrapolate);
+    }
+
+    /** The shift for a given option date and swap tenor, which must be in range. */
+    public double shift(final Date optionDate, final Period swapTenor) {
+        return shift(optionDate, swapTenor, false);
+    }
+
+    public double shift(final Date optionDate, final Period swapTenor, final boolean extrapolate) {
+        checkSwapTenor(swapTenor, extrapolate);
+        checkRange(optionDate, extrapolate);
+        return shiftImpl(optionDate, swapTenor);
+    }
+
+    /** The shift for a given option date and swap length, which must be in range. */
+    public double shift(final Date optionDate, final double swapLength) {
+        return shift(optionDate, swapLength, false);
+    }
+
+    public double shift(final Date optionDate, final double swapLength, final boolean extrapolate) {
+        checkSwapTenor(swapLength, extrapolate);
+        checkRange(optionDate, extrapolate);
+        return shiftImpl(timeFromReference(optionDate), swapLength);
+    }
+
+    /** The shift for a given option time and swap tenor, which must be in range. */
+    public double shift(final double optionTime, final Period swapTenor) {
+        return shift(optionTime, swapTenor, false);
+    }
+
+    public double shift(final double optionTime, final Period swapTenor, final boolean extrapolate) {
+        checkSwapTenor(swapTenor, extrapolate);
+        checkRange(optionTime, extrapolate);
+        return shiftImpl(optionTime, swapLength(swapTenor));
+    }
+
+    /** The shift for a given option time and swap length, which must be in range. */
+    public double shift(final double optionTime, final double swapLength) {
+        return shift(optionTime, swapLength, false);
+    }
+
+    public double shift(final double optionTime, final double swapLength, final boolean extrapolate) {
+        checkSwapTenor(swapLength, extrapolate);
+        checkRange(optionTime, extrapolate);
+        return shiftImpl(optionTime, swapLength);
+    }
+
+    //
+    // smile
+    //
+
+    /** The smile for a given option tenor and swap tenor, which must be in range. */
     public SmileSection smileSection(final Period optionTenor, final Period swapTenor) {
+        return smileSection(optionTenor, swapTenor, false);
+    }
+
+    public SmileSection smileSection(final Period optionTenor, final Period swapTenor, final boolean extrapolate) {
+        return smileSection(optionDateFromTenor(optionTenor), swapTenor, extrapolate);
+    }
+
+    /** The smile for a given option tenor and swap length, which must be in range. */
+    public SmileSection smileSection(final Period optionTenor, final double swapLength) {
+        return smileSection(optionTenor, swapLength, false);
+    }
+
+    public SmileSection smileSection(final Period optionTenor, final double swapLength, final boolean extrapolate) {
+        checkSwapTenor(swapLength, extrapolate);
         final Date optionDate = optionDateFromTenor(optionTenor);
-        return smileSectionImpl(optionDate, swapTenor);
+        checkRange(optionDate, extrapolate);
+        return smileSection(optionDate, swapLength); // C++ forgets the extrapolation here
     }
 
-    /**
-     * Smile section at a fixed option date and swap tenor. Mirrors C++
-     * {@code SwaptionVolatilityStructure::smileSection(Date, Period, bool)}. The {@code extrapolate} flag is accepted
-     * for API parity but currently ignored by the constant-vol implementation.
-     */
-    public SmileSection smileSection(final Date optionDate, final Period swapTenor, final boolean extrapolate) {
-        // C++ calls checkSwapTenor + checkRange; Java's Constant impl does not
-        // need these for a flat surface. Forward to smileSectionImpl directly.
-        return smileSectionImpl(optionDate, swapTenor);
-    }
-
-    /**
-     * Smile section at a fixed option date and swap tenor (no extrapolation). Convenience overload — see
-     * {@link #smileSection(Date, Period, boolean)}.
-     */
+    /** The smile for a given option date and swap tenor, which must be in range. */
     public SmileSection smileSection(final Date optionDate, final Period swapTenor) {
         return smileSection(optionDate, swapTenor, false);
     }
 
-    public void checkRange(final double optionTime, final double swapLength, final double k,
-            final boolean extrapolate) {
-        super.checkRange(optionTime, extrapolate);
-        if ( swapLength < 0.0 ) {
-            throw new IllegalArgumentException("negative swapLength (" + swapLength + ") given");
-        }
-        if ( !extrapolate && !allowsExtrapolation() && swapLength > maxSwapLength() ) {
-            throw new IllegalArgumentException(
-                    "swapLength (" + swapLength + ") is past max curve swapLength (" + maxSwapLength() + ")");
-        }
-        if ( !extrapolate && !allowsExtrapolation() && (k < minStrike() || k > maxStrike()) ) {
-            throw new IllegalArgumentException(
-                    "strike (" + k + ") is outside the curve domain [" + minStrike() + "," + maxStrike() + "]");
-        }
+    public SmileSection smileSection(final Date optionDate, final Period swapTenor, final boolean extrapolate) {
+        checkSwapTenor(swapTenor, extrapolate);
+        checkRange(optionDate, extrapolate);
+        return smileSectionImpl(optionDate, swapTenor);
     }
 
-    /**
-     * Largest swap length (in years) for which the term structure can return vols. Mirrors C++
-     * {@code SwaptionVolatilityStructure::maxSwapLength()}
-     * (ql/termstructures/volatility/swaption/swaptionvolstructure.hpp lines 485-487): delegates to
-     * {@link #swapLength(Period)} so that the result is the (rounded) tenor length in years rather than a day-count
-     * year fraction.
-     */
+    /** The smile for a given option date and swap length, which must be in range. */
+    public SmileSection smileSection(final Date optionDate, final double swapLength) {
+        return smileSection(optionDate, swapLength, false);
+    }
+
+    public SmileSection smileSection(final Date optionDate, final double swapLength, final boolean extrapolate) {
+        checkSwapTenor(swapLength, extrapolate);
+        checkRange(optionDate, extrapolate);
+        return smileSection(timeFromReference(optionDate), swapLength); // as above
+    }
+
+    /** The smile for a given option time and swap tenor, which must be in range. */
+    public SmileSection smileSection(final double optionTime, final Period swapTenor) {
+        return smileSection(optionTime, swapTenor, false);
+    }
+
+    public SmileSection smileSection(final double optionTime, final Period swapTenor, final boolean extrapolate) {
+        checkSwapTenor(swapTenor, extrapolate);
+        checkRange(optionTime, extrapolate);
+        return smileSection(optionTime, swapLength(swapTenor)); // as above
+    }
+
+    /** The smile for a given option time and swap length, which must be in range. */
+    public SmileSection smileSection(final double optionTime, final double swapLength) {
+        return smileSection(optionTime, swapLength, false);
+    }
+
+    public SmileSection smileSection(final double optionTime, final double swapLength, final boolean extrapolate) {
+        checkSwapTenor(swapLength, extrapolate);
+        checkRange(optionTime, extrapolate);
+        return smileSectionImpl(optionTime, swapLength);
+    }
+
+    //
+    // limits
+    //
+
+    /** The largest swap tenor for which the term structure can return volatilities. */
+    public abstract Period maxSwapTenor();
+
+    /** The largest swap length for which the term structure can return volatilities. */
     public double maxSwapLength() {
         return swapLength(maxSwapTenor());
     }
 
-    /**
-     * Convert a swap-tenor {@link Period} into a tenor-length in years.
-     * <p>
-     * Mirrors C++ {@code SwaptionVolatilityStructure::swapLength(const Period&)}
-     * (ql/termstructures/volatility/swaption/swaptionvolstructure.cpp lines 47-58): Months → length/12, Years → length,
-     * anything else → fail. This is intentionally NOT day-count driven (it is the convention used to index the vol
-     * matrix's swap axis), so we deliberately do not call {@code dayCounter().yearFraction(...)} here.
-     */
+    public VolatilityType volatilityType() {
+        return VolatilityType.ShiftedLognormal;
+    }
+
+    /** The length in years of a swap tenor, which does not depend on the day counter. */
     public double swapLength(final Period p) {
-        QL.require(p.length() > 0, "non-positive swap tenor (" + p + ") given");
+        if (p.length() <= 0) {
+            throw new LibraryException("non-positive swap tenor (" + p.getShortFormat() + ") given");
+        }
         return switch (p.units()) {
             case Months -> p.length() / 12.0;
             case Years -> p.length();
-            default -> throw new IllegalArgumentException("invalid TimeUnit (" + p.units() + ") for swap length");
+            default -> throw new LibraryException("invalid Time Unit (" + p.units() + ") for swap length");
         };
     }
 
-    /**
-     * Convert a (start, end) swap-date pair into a tenor length in years.
-     * <p>
-     * Mirrors C++ {@code SwaptionVolatilityStructure::swapLength(const Date&, const Date&)}
-     * (ql/termstructures/volatility/swaption/swaptionvolstructure.cpp lines 60-68): computes (end-start)/365.25*12,
-     * rounds to the nearest integer (number of months), then divides by 12 to obtain tenor length in years.
-     */
+    /** The length in years of a swap between two dates, rounded to whole months. */
     public double swapLength(final Date start, final Date end) {
         QL.require(end.gt(start), "swap end date (" + end + ") must be greater than start (" + start + ")");
         double result = (end.sub(start)) / 365.25 * 12.0; // month unit
@@ -248,32 +353,48 @@ public abstract class SwaptionVolatilityStructure extends AbstractTermStructure 
         return result;
     }
 
-    public Pair< Double, Double > convertDates(final Date optionDate, final Period swapTenor) {
-        final Date end = optionDate.add(swapTenor);
-        QL.require(end.gt(optionDate), "negative swap tenorgiven");
-        final double optionTime = timeFromReference(optionDate);
-        // Use the C++ tenor-length convention rather than day-count year fraction
-        // so that the swap-axis lookup matches SwaptionVolatilityMatrix.
-        final double timeLength = swapLength(swapTenor);
-        return new Pair< Double, Double >(optionTime, timeLength);
+    //
+    // implementation
+    //
+
+    protected SmileSection smileSectionImpl(final Date optionDate, final Period swapTenor) {
+        return smileSectionImpl(timeFromReference(optionDate), swapLength(swapTenor));
     }
 
-    protected void checkRange(final Date optionDate, final Period swapTenor, final double k,
-            final boolean extrapolate) {
-        super.checkRange(timeFromReference(optionDate), extrapolate);
-        if ( swapTenor.length() <= 0 ) {
-            throw new IllegalArgumentException("negative swap tenor (" + swapTenor + ") given");
-        }
-        if ( !extrapolate && !allowsExtrapolation() && swapTenor.gt(maxSwapTenor()) ) {
-            throw new IllegalArgumentException(
-                    "swap tenor (" + swapTenor + ") is past max tenor (" + maxSwapTenor() + ")");
-        }
-        // Mirrors C++ checkStrike: throw when strike is OUTSIDE the
-        // curve domain. (The Java version had the inequality inverted.)
-        if ( !extrapolate && !allowsExtrapolation() && (k < minStrike() || k > maxStrike()) ) {
-            throw new IllegalArgumentException(
-                    "strike (" + k + ") is outside the curve domain [" + minStrike() + "," + maxStrike() + "]");
-        }
+    protected abstract SmileSection smileSectionImpl(double optionTime, double swapLength);
 
+    protected double volatilityImpl(final Date optionDate, final Period swapTenor, final double strike) {
+        return volatilityImpl(timeFromReference(optionDate), swapLength(swapTenor), strike);
+    }
+
+    protected abstract double volatilityImpl(double optionTime, double swapLength, double strike);
+
+    protected double shiftImpl(final Date optionDate, final Period swapTenor) {
+        return shiftImpl(timeFromReference(optionDate), swapLength(swapTenor));
+    }
+
+    protected double shiftImpl(final double optionTime, final double swapLength) {
+        QL.require(volatilityType() == VolatilityType.ShiftedLognormal,
+                "shift parameter only makes sense for lognormal volatilities");
+        return 0.0;
+    }
+
+    protected void checkSwapTenor(final Period swapTenor, final boolean extrapolate) {
+        if (swapTenor.length() <= 0) {
+            throw new LibraryException("non-positive swap tenor (" + swapTenor.getShortFormat() + ") given");
+        }
+        if (!(extrapolate || allowsExtrapolation() || swapTenor.le(maxSwapTenor()))) {
+            throw new LibraryException("swap tenor (" + swapTenor.getShortFormat() + ") is past max tenor ("
+                    + maxSwapTenor().getShortFormat() + ")");
+        }
+    }
+
+    protected void checkSwapTenor(final double swapLength, final boolean extrapolate) {
+        if (!(swapLength > 0.0)) {
+            throw new LibraryException("non-positive swap length (" + swapLength + ") given");
+        }
+        if (!(extrapolate || allowsExtrapolation() || swapLength <= maxSwapLength())) {
+            throw new LibraryException("swap tenor (" + swapLength + ") is past max tenor (" + maxSwapLength() + ")");
+        }
     }
 }

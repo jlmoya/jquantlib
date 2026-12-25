@@ -259,8 +259,8 @@ public class LognormalCmsSpreadPricer extends CmsSpreadCouponPricer {
             adjustedRate2_ = c2_.adjustedFixing();
 
             if ( inheritedVolatilityType_ && volType_ == VolatilityType.ShiftedLognormal ) {
-                shift1_ = swvol.shift();
-                shift2_ = swvol.shift();
+                shift1_ = swvol.shift(fixingDate_, index_.swapIndex1().tenor());
+                shift2_ = swvol.shift(fixingDate_, index_.swapIndex2().tenor());
             }
 
             // Java port note: the JQuantLib SwaptionVolatilityCube class is not

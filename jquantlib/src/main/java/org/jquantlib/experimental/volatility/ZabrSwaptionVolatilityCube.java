@@ -46,7 +46,6 @@ import org.jquantlib.termstructures.SwaptionVolatilityStructure;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.jquantlib.termstructures.volatilities.swaption.SwaptionVolatilityCube;
 import org.jquantlib.termstructures.volatilities.swaption.SwaptionVolatilityDiscrete;
-import org.jquantlib.termstructures.volatilities.swaption.SwaptionVolatilityMatrix;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
 
@@ -302,13 +301,11 @@ public class ZabrSwaptionVolatilityCube extends SwaptionVolatilityCube {
         }
         // Check shift: if any cell of the atm structure carries a non-zero shift,
         // we must throw (mirrors C++ close(shift, 0.0) check).
-        if (atmVol_.currentLink() instanceof SwaptionVolatilityMatrix m) {
-            for ( int j = 0; j < nOptionTenors_; ++j ) {
-                for ( int k = 0; k < nSwapTenors_; ++k ) {
-                    final double s = m.shift(optionTimes_[j], swapLengths_[k], true);
-                    QL.require(Math.abs(s) < 1e-14,
-                            "ZABR model does not support shifted volatilities; " + "shift = " + s + " was provided");
-                }
+        for ( int j = 0; j < nOptionTenors_; ++j ) {
+            for ( int k = 0; k < nSwapTenors_; ++k ) {
+                final double s = atmVolShift(optionTimes_[j], swapLengths_[k]);
+                QL.require(Math.abs(s) < 1e-14,
+                        "ZABR model does not support shifted volatilities; " + "shift = " + s + " was provided");
             }
         }
 
@@ -461,11 +458,7 @@ public class ZabrSwaptionVolatilityCube extends SwaptionVolatilityCube {
     }
 
     private double atmVolShift(final double optionTime, final double swapLen) {
-        final SwaptionVolatilityStructure atm = atmVol_.currentLink();
-        if (atm instanceof SwaptionVolatilityMatrix svm) {
-            return svm.shift(optionTime, swapLen, true);
-        }
-        return atm.shift();
+        return atmVol_.currentLink().shift(optionTime, swapLen);
     }
 
     private void fillVolatilityCube() {

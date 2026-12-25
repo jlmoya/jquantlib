@@ -71,7 +71,6 @@ public abstract class SwaptionVolatilityDiscrete extends SwaptionVolatilityStruc
     protected final int nSwapTenors_;
     protected final List< Period > swapTenors_;
     protected final double[] swapLengths_;
-    private final BusinessDayConvention bdc_;
     private final boolean moving_;
     protected Date cachedReferenceDate_;
     protected Interpolation optionInterpolator_;
@@ -91,7 +90,6 @@ public abstract class SwaptionVolatilityDiscrete extends SwaptionVolatilityStruc
     public SwaptionVolatilityDiscrete(final List< Period > optionTenors, final List< Period > swapTenors,
             final int settlementDays, final Calendar cal, final BusinessDayConvention bdc, final DayCounter dc) {
         super(settlementDays, cal, dc, bdc);
-        this.bdc_ = bdc;
         this.moving_ = true;
         this.nOptionTenors_ = optionTenors.size();
         this.optionTenors_ = new ArrayList<>(optionTenors);
@@ -123,7 +121,6 @@ public abstract class SwaptionVolatilityDiscrete extends SwaptionVolatilityStruc
     public SwaptionVolatilityDiscrete(final List< Period > optionTenors, final List< Period > swapTenors,
             final Date referenceDate, final Calendar cal, final BusinessDayConvention bdc, final DayCounter dc) {
         super(referenceDate, cal, dc, bdc);
-        this.bdc_ = bdc;
         this.moving_ = false;
         this.nOptionTenors_ = optionTenors.size();
         this.optionTenors_ = new ArrayList<>(optionTenors);
@@ -153,7 +150,6 @@ public abstract class SwaptionVolatilityDiscrete extends SwaptionVolatilityStruc
             final List< Period > swapTenors, final Date referenceDate, final Calendar cal,
             final BusinessDayConvention bdc, final DayCounter dc) {
         super(referenceDate, cal, dc, bdc);
-        this.bdc_ = bdc;
         this.moving_ = false;
         this.nOptionTenors_ = optionDates.size();
         // optionTenors are not used in this branch (initialised to placeholders
@@ -219,11 +215,6 @@ public abstract class SwaptionVolatilityDiscrete extends SwaptionVolatilityStruc
      */
     public Date optionDateFromTime(final double optionTime) {
         return new Date((long) optionInterpolator_.op(optionTime));
-    }
-
-    @Override
-    public BusinessDayConvention businessDayConvention() {
-        return bdc_;
     }
 
     /**

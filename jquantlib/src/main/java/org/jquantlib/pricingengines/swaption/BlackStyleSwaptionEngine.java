@@ -260,7 +260,7 @@ public class BlackStyleSwaptionEngine extends Swaption.EngineImpl {
         // arg).
         final double effectiveDisplacement;
         if ( spec_.type() == VolatilityType.ShiftedLognormal ) {
-            final double volShift = vol_.currentLink().shift();
+            final double volShift = vol_.currentLink().shift(exerciseDate, swapLength);
             effectiveDisplacement = (volShift != 0.0) ? volShift : displacement_;
         } else {
             effectiveDisplacement = 0.0;
