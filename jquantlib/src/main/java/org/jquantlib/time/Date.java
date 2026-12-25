@@ -910,7 +910,9 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
      */
     //-- Date operator+(BigInteger days) const;
     public Date add(final int days) /* @ReadOnly */ {
-        return new Date(this.serialNumber + days);
+        final Date d = new Date(this.serialNumber + days);
+        d.checkSerialNumber();
+        return d;
     }
 
     /**
@@ -937,7 +939,9 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
      */
     //-- Date operator-(BigInteger days) const;
     public Date sub(final int days) /* @ReadOnly */ {
-        return new Date(this.serialNumber - days);
+        final Date d = new Date(this.serialNumber - days);
+        d.checkSerialNumber();
+        return d;
     }
 
     /**
