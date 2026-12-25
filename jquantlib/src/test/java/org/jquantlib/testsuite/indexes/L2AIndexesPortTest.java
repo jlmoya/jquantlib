@@ -25,7 +25,10 @@ import org.jquantlib.indexes.ibor.Bbsw3M;
 import org.jquantlib.indexes.ibor.Bbsw4M;
 import org.jquantlib.indexes.ibor.Bbsw5M;
 import org.jquantlib.indexes.ibor.Bbsw6M;
+import org.jquantlib.instruments.OvernightIndexedSwap;
 import org.jquantlib.time.BusinessDayConvention;
+import org.jquantlib.time.Date;
+import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.junit.Test;
@@ -176,17 +179,22 @@ public class L2AIndexesPortTest {
         assertEquals(overnight.dayCounter().name(), idx.dayCounter().name());
     }
 
+    /** The defaults are those of the constructor in {@code ql/indexes/swapindex.hpp}. */
     @Test
     public void overnightIndexedSwapIndexDefaultsAveragingToCompound() {
-        // The 5-arg ctor must default to RateAveraging.Type.Compound and
-        // telescopicValueDates = false — these are observable only via
-        // computeFixings, so verify the ctor accepts and stores them by
-        // building both the 5-arg and 7-arg forms without exception.
         final Aonia overnight = new Aonia();
-        new OvernightIndexedSwapIndex("AonOIS", new Period(1, TimeUnit.Years),
-                                      0, new AUDCurrency(), overnight);
-        new OvernightIndexedSwapIndex("AonOIS", new Period(1, TimeUnit.Years),
-                                      0, new AUDCurrency(), overnight,
-                                      true, RateAveraging.Type.Simple);
+        final Date fixingDate = new Date(15, Month.January, 2026);
+
+        final OvernightIndexedSwap byDefault = new OvernightIndexedSwapIndex("AonOIS",
+                new Period(1, TimeUnit.Years), 0, new AUDCurrency(), overnight)
+                .underlyingOvernightIndexedSwap(fixingDate);
+        assertEquals(RateAveraging.Type.Compound, byDefault.averagingMethod());
+        assertFalse(byDefault.telescopicValueDates());
+
+        final OvernightIndexedSwap given = new OvernightIndexedSwapIndex("AonOIS",
+                new Period(1, TimeUnit.Years), 0, new AUDCurrency(), overnight,
+                true, RateAveraging.Type.Simple).underlyingOvernightIndexedSwap(fixingDate);
+        assertEquals(RateAveraging.Type.Simple, given.averagingMethod());
+        assertTrue(given.telescopicValueDates());
     }
 }

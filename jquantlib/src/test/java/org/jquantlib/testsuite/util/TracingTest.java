@@ -12,33 +12,44 @@
 
 package org.jquantlib.testsuite.util;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertEquals;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+
+import org.jquantlib.JQuantLib;
+import org.jquantlib.QL;
+import org.junit.After;
 import org.junit.Test;
+import org.slf4j.helpers.NOPLogger;
 
 /**
- * Mirror of {@code test-suite/tracing.cpp::testOutput} (v1.42.1).
- *
- * <p>The C++ test exercises Boost.Test trace macros
- * ({@code BOOST_TEST_MESSAGE}, {@code BOOST_TEST_CHECKPOINT}). These
- * are <strong>not portable</strong> to JUnit — Java's logging
- * abstraction sits in {@link org.jquantlib.QL} (info/warn/error) and
- * does not expose the same trace-checkpoint surface.
- *
- * <p>The C++-name {@code testOutput} alias exists here so the
- * cross-language audit script reaches zero gap on this entry; the
- * test's only assertion is that {@link org.jquantlib.QL#info(String)}
- * runs without throwing (which exercises the closest Java analog).
- *
- * <p>Phase 1.3 — non-portable carve-out (commit at Phase1.3-nonportable).
+ * Counterpart of {@code test-suite/tracing.cpp}. C++ writes traces with macros that are switched on and off; here
+ * {@link QL#trace(String)} writes to the logger given to {@link JQuantLib}, or to the error stream without one.
  */
 public class TracingTest {
 
-    /** C++-name alias for {@code tracing.cpp::testOutput} —
-     *  non-portable to Java; exercises QL.info as the closest analog. */
+    private final PrintStream err = System.err;
+
+    @After
+    public void restore() {
+        System.setErr(err);
+        JQuantLib.setLogger(null);
+    }
+
+    private static String trace(final boolean enable) {
+        final ByteArrayOutputStream output = new ByteArrayOutputStream();
+        JQuantLib.setLogger(enable ? null : NOPLogger.NOP_LOGGER);
+        System.setErr(new PrintStream(output, true, StandardCharsets.UTF_8));
+        QL.trace("i = 42");
+        return output.toString(StandardCharsets.UTF_8);
+    }
+
+    /** Port of {@code tracing.cpp::testOutput}. */
     @Test
     public void testOutput() {
-        org.jquantlib.QL.info("Tracing smoke check (non-portable carve-out)");
-        assertTrue("QL.info ran without throwing", true);
+        assertEquals("", trace(false));
+        assertEquals("TRACE: i = 42\n", trace(true));
     }
 }
