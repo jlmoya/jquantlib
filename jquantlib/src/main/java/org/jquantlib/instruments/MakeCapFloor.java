@@ -126,10 +126,6 @@ public class MakeCapFloor {
         double s = strike_;
         if ( s == Constants.NULL_REAL ) {
             // temporary patch... should be fixed for every CapFloor::Engine
-            // v1.43 accepts a normal-vol engine here too. Mirrors C++
-            // {@code MakeCapFloor::operator ext::shared_ptr<CapFloor>() const}
-            // ({@code ql/instruments/makecapfloor.cpp}); before that, a Bachelier engine failed with a message
-            // naming only the Black engine.
             final Handle< YieldTermStructure > discountCurve;
             if ( engine_ instanceof BlackCapFloorEngine ) {
                 discountCurve = ((BlackCapFloorEngine) engine_).termStructure();
@@ -144,13 +140,8 @@ public class MakeCapFloor {
         }
         strikeVector.add(s);
 
-        // CapFloor v1.42.1-style ctor (no termStructure): pass null.
-        final CapFloor capFloor = new CapFloor(capFloorType_, leg, strikeVector, null,
-                engine_);
-        // engine already wired by ctor when non-null; explicit call kept for parity.
-        if ( engine_ != null ) {
-            capFloor.setPricingEngine(engine_);
-        }
+        final CapFloor capFloor = new CapFloor(capFloorType_, leg, strikeVector);
+        capFloor.setPricingEngine(engine_);
         return capFloor;
     }
 

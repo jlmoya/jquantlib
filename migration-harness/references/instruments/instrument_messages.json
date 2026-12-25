@@ -1,0 +1,457 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "cap floor": [
+          "Cap",
+          "Floor",
+          "Collar"
+        ],
+        "forward payoff": "Forward, 95.125 strike",
+        "method": [
+          "PhysicalOTC",
+          "PhysicalCleared",
+          "CollateralizedCashPrice",
+          "ParYieldCurve"
+        ],
+        "settlement": [
+          "Delivery",
+          "Cash"
+        ],
+        "yoy cap floor": [
+          "YoYInflationCap",
+          "YoYInflationFloor",
+          "YoYInflationCollar"
+        ]
+      },
+      "inputs": {},
+      "name": "types"
+    },
+    {
+      "expected": {
+        "arguments, accrual times": "number of start dates (3) different from that of accrual times (2)",
+        "arguments, cap rates": "number of start dates (3) different from that of cap rates (1)",
+        "arguments, end dates": "number of start dates (3) different from that of end dates (2)",
+        "arguments, floor rates": "number of start dates (3) different from that of floor rates (0)",
+        "arguments, forwards": "number of start dates (3) different from that of forwards (2)",
+        "arguments, gearings": "number of start dates (3) different from that of gearings (2)",
+        "arguments, nominals": "number of start dates (3) different from that of nominals (2)",
+        "arguments, spreads": "number of start dates (3) different from that of spreads (4)",
+        "atm without engine": "cannot calculate ATM without a BlackCapFloorEngine or BachelierCapFloorEngine",
+        "cap, no rates": "no cap rates given",
+        "collar, no cap rates": "no cap rates given",
+        "collar, no floor rates": "no floor rates given",
+        "collar, one list": "only Cap/Floor types allowed in this constructor",
+        "floor, no rates": "no floor rates given",
+        "no engine": "null pricing engine",
+        "no strikes": "no strikes given",
+        "optionlet": "5th optionlet does not exist, only 4"
+      },
+      "inputs": {},
+      "name": "cap floor"
+    },
+    {
+      "expected": {
+        "implied": 0.23053799830393737,
+        "implied normal": 0.004459546942709771,
+        "instruments": [
+          {
+            "NPV": 0.0946390410318782,
+            "atm rate": 0.01982512438261543,
+            "cap rates": [
+              0.021,
+              0.023,
+              0.023,
+              0.023
+            ],
+            "floor rates": [],
+            "optionlet": 0.0,
+            "type": "Cap"
+          },
+          {
+            "NPV": 0.17846073224140502,
+            "atm rate": 0.01982512438261543,
+            "cap rates": [],
+            "floor rates": [
+              0.018,
+              0.019,
+              0.019,
+              0.019
+            ],
+            "optionlet": 0.0,
+            "type": "Floor"
+          },
+          {
+            "NPV": -0.08382169120952682,
+            "atm rate": 0.01982512438261543,
+            "cap rates": [
+              0.021,
+              0.023,
+              0.023,
+              0.023
+            ],
+            "floor rates": [
+              0.018,
+              0.019,
+              0.019,
+              0.019
+            ],
+            "optionlet": 0.023,
+            "type": "Collar"
+          },
+          {
+            "NPV": 0.0022747679385453005,
+            "atm rate": 0.019825270585134766,
+            "cap rates": [
+              0.019825270585134766,
+              0.019825270585134766,
+              0.019825270585134766
+            ],
+            "floor rates": [],
+            "optionlet": 0.0,
+            "type": "Cap"
+          },
+          {
+            "NPV": 0.0074373304796469634,
+            "atm rate": 0.019825134353982837,
+            "cap rates": [],
+            "floor rates": [
+              0.019825134353982837,
+              0.019825134353982837,
+              0.019825134353982837,
+              0.019825134353982837
+            ],
+            "optionlet": 0.0,
+            "type": "Floor"
+          }
+        ]
+      },
+      "inputs": {},
+      "name": "cap floor values"
+    },
+    {
+      "expected": {
+        "arguments, accrual times": "number of start dates (3) different from that of accrual times (2)",
+        "arguments, cap rates": "number of start dates (3) different from that of cap rates (1)",
+        "arguments, floor rates": "number of start dates (3) different from that of floor rates (0)",
+        "arguments, gearings": "number of start dates (3) different from that of gearings (2)",
+        "arguments, nominals": "number of start dates (3) different from that of nominals (2)",
+        "arguments, pay dates": "number of start dates (3) different from that of pay dates (2)",
+        "arguments, spreads": "number of start dates (3) different from that of spreads (4)",
+        "cap, no rates": "no cap rates given",
+        "collar, one list": "only Cap/Floor types allowed in this constructor",
+        "floor, no rates": "no floor rates given",
+        "no strikes": "no strikes given",
+        "optionlet": "4th optionlet does not exist, only 3"
+      },
+      "inputs": {},
+      "name": "yoy cap floor"
+    },
+    {
+      "expected": {
+        "NPV": 3.0,
+        "arguments": {
+          "fixed coupons": [
+            30.00000000000003,
+            30.00000000000003,
+            30.08219178082183
+          ],
+          "fixed dates": [
+            [
+              41659,
+              42024,
+              42389
+            ],
+            [
+              42024,
+              42389,
+              42755
+            ]
+          ],
+          "nominal": 1000.0,
+          "payer": true,
+          "yoy coupons": [
+            59.4738329597505,
+            "null",
+            "null"
+          ],
+          "yoy dates": [
+            [
+              41659,
+              42024,
+              42389
+            ],
+            [
+              42024,
+              42389,
+              42755
+            ],
+            [
+              41932,
+              42297,
+              42663
+            ]
+          ],
+          "yoy spreads": [
+            0.001,
+            0.001,
+            0.001
+          ],
+          "yoy times": [
+            1.0,
+            1.0,
+            1.0027397260273974
+          ]
+        },
+        "fair rate": 0.0123,
+        "fair spread": 0.00088,
+        "fixed leg": -10.0,
+        "maturity": 42755,
+        "start": 41659,
+        "yoy leg": 13.0
+      },
+      "inputs": {
+        "case": 0
+      },
+      "name": "yoy swap/0"
+    },
+    {
+      "expected": {
+        "NPV": 3.0,
+        "arguments": {
+          "fixed coupons": [
+            30.00000000000003,
+            30.00000000000003,
+            30.08219178082183
+          ],
+          "fixed dates": [
+            [
+              41659,
+              42024,
+              42389
+            ],
+            [
+              42024,
+              42389,
+              42755
+            ]
+          ],
+          "nominal": 1000.0,
+          "payer": false,
+          "yoy coupons": [
+            59.4738329597505,
+            "null",
+            "null"
+          ],
+          "yoy dates": [
+            [
+              41659,
+              42024,
+              42389
+            ],
+            [
+              42024,
+              42389,
+              42755
+            ],
+            [
+              41932,
+              42297,
+              42663
+            ]
+          ],
+          "yoy spreads": [
+            0.001,
+            0.001,
+            0.001
+          ],
+          "yoy times": [
+            1.0,
+            1.0,
+            1.0027397260273974
+          ]
+        },
+        "fair rate": 0.03015,
+        "fair spread": 0.0045,
+        "fixed leg": -10.0,
+        "maturity": 42755,
+        "start": 41659,
+        "yoy leg": 13.0
+      },
+      "inputs": {
+        "case": 1
+      },
+      "name": "yoy swap/1"
+    },
+    {
+      "expected": {
+        "NPV": 3.0,
+        "arguments": {
+          "fixed coupons": [
+            30.00000000000003,
+            30.00000000000003,
+            30.08219178082183
+          ],
+          "fixed dates": [
+            [
+              41659,
+              42024,
+              42389
+            ],
+            [
+              42024,
+              42389,
+              42755
+            ]
+          ],
+          "nominal": 1000.0,
+          "payer": true,
+          "yoy coupons": [
+            59.4738329597505,
+            "null",
+            "null"
+          ],
+          "yoy dates": [
+            [
+              41659,
+              42024,
+              42389
+            ],
+            [
+              42024,
+              42389,
+              42755
+            ],
+            [
+              41932,
+              42297,
+              42663
+            ]
+          ],
+          "yoy spreads": [
+            0.001,
+            0.001,
+            0.001
+          ],
+          "yoy times": [
+            1.0,
+            1.0,
+            1.0027397260273974
+          ]
+        },
+        "fair rate": 0.0123,
+        "fair spread": 0.00088,
+        "fixed leg": -10.0,
+        "maturity": 42755,
+        "start": 41659,
+        "yoy leg": 13.0
+      },
+      "inputs": {
+        "case": 2
+      },
+      "name": "yoy swap/2"
+    },
+    {
+      "expected": {
+        "NPV": 3.0,
+        "arguments": {
+          "fixed coupons": [
+            30.00000000000003,
+            30.00000000000003,
+            30.08219178082183
+          ],
+          "fixed dates": [
+            [
+              41659,
+              42024,
+              42389
+            ],
+            [
+              42024,
+              42389,
+              42755
+            ]
+          ],
+          "nominal": 1000.0,
+          "payer": false,
+          "yoy coupons": [
+            59.4738329597505,
+            "null",
+            "null"
+          ],
+          "yoy dates": [
+            [
+              41659,
+              42024,
+              42389
+            ],
+            [
+              42024,
+              42389,
+              42755
+            ],
+            [
+              41932,
+              42297,
+              42663
+            ]
+          ],
+          "yoy spreads": [
+            0.001,
+            0.001,
+            0.001
+          ],
+          "yoy times": [
+            1.0,
+            1.0,
+            1.0027397260273974
+          ]
+        },
+        "fair rate": "result not available",
+        "fair spread": "result not available",
+        "fixed leg": -10.0,
+        "maturity": 42755,
+        "start": 41659,
+        "yoy leg": 13.0
+      },
+      "inputs": {
+        "case": 3
+      },
+      "name": "yoy swap/3"
+    },
+    {
+      "expected": {
+        "fixed coupons": "number of fixed payment dates different from number of fixed coupon amounts",
+        "fixed reset": "number of fixed start dates different from number of fixed payment dates",
+        "nominal": "nominal null or not set",
+        "payer": "number of legs and multipliers differ",
+        "yoy coupons": "number of yoy payment dates different from number of yoy coupon amounts",
+        "yoy fixing": "number of yoy fixing dates different from number of yoy payment dates",
+        "yoy reset": "number of yoy start dates different from number of yoy payment dates",
+        "yoy spreads": "number of yoy spreads different from number of yoy payment dates",
+        "yoy times": "number of yoy accrual Times different from number of yoy payment dates"
+      },
+      "inputs": {},
+      "name": "yoy swap arguments"
+    },
+    {
+      "expected": {
+        "NPV": -4.540560640763529,
+        "expired": 0.0,
+        "forward value": 99.59084540961697,
+        "implied yield": 0.0203126584450269,
+        "negative strike": "negative strike given",
+        "no curve": "null term structure set to Forward",
+        "settlement": 42265,
+        "stock": "null quote set"
+      },
+      "inputs": {},
+      "name": "forward"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T19:16:15Z",
+  "generated_by": "instrument_messages_probe",
+  "test_group": "instruments/instrument_messages"
+}

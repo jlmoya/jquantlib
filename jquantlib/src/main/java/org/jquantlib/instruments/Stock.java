@@ -50,8 +50,6 @@ import org.jquantlib.quotes.Quote;
  */
 public class Stock extends Instrument {
 
-    private static final String NULL_QUOTE = "null quote";
-
     //
     // private final fields
     //
@@ -63,7 +61,6 @@ public class Stock extends Instrument {
     //
 
     public Stock(final Handle< Quote > quote) {
-        QL.require(quote != null, NULL_QUOTE); // QA:[RG]::verified
         this.quote = quote;
 
         this.quote.addObserver(this);
@@ -84,7 +81,7 @@ public class Stock extends Instrument {
 
     @Override
     protected void performCalculations() /* @ReadOnly */ {
-        QL.require(!quote.empty(), NULL_QUOTE); // QA:[RG]::verified
+        QL.require(!quote.empty(), "null quote set");
         NPV = quote.currentLink().value();
     }
 

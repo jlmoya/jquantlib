@@ -39,7 +39,7 @@
 package org.jquantlib.instruments;
 
 import org.jquantlib.QL;
-import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.util.DataFormatters;
 
 /**
  * Class for forward type payoffs
@@ -80,6 +80,10 @@ public final class ForwardTypePayoff extends Payoff {
     // public final methods
     //
 
+    public final Position forwardType() {
+        return type;
+    }
+
     /**
      * @return the strike value
      */
@@ -93,20 +97,15 @@ public final class ForwardTypePayoff extends Payoff {
 
     @Override
     public String description() /* @ReadOnly */ {
-        final String sb = name()
-                // Review, added this because it will be more helpful for debugging purposes.
-                + this.type.toString() + " " + this.strike;
-        return sb;
+        return name() + ", " + DataFormatters.number(strike) + " strike";
     }
 
     @Override
     public final double get(final double price) {
-        if ( type == Position.Long )
-            return price - strike;
-        else if ( type == Position.Short )
-            return strike - price;
-        else
-            throw new LibraryException(" Unknown Forward Type ");
+        return switch ( type ) {
+            case Long -> price - strike;
+            case Short -> strike - price;
+        };
     }
 
     @Override

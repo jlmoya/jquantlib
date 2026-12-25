@@ -37,6 +37,7 @@ import org.jquantlib.indexes.CPI;
 import org.jquantlib.indexes.YoYInflationIndex;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
+import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.termstructures.inflation.YearOnYearInflationSwapHelper;
 import org.jquantlib.time.*;
@@ -278,37 +279,6 @@ public class YearOnYearInflationSwap extends Swap {
         return fairSpread;
     }
 
-    @Override
-    public Date startDate() {
-        // Take the leg with the earliest start (matches Swap default).
-        Date d = null;
-        for ( int j = 0; j < legs.size(); ++j ) {
-            for ( final CashFlow cf : legs.get(j) ) {
-                final Date cd = (cf instanceof org.jquantlib.cashflow.Coupon)
-                        ? ((org.jquantlib.cashflow.Coupon) cf).accrualStartDate()
-                        : cf.date();
-                if ( d == null || cd.lt(d) )
-                    d = cd;
-            }
-        }
-        return d;
-    }
-
-    @Override
-    public Date maturityDate() {
-        Date d = null;
-        for ( int j = 0; j < legs.size(); ++j ) {
-            for ( final CashFlow cf : legs.get(j) ) {
-                final Date cd = (cf instanceof org.jquantlib.cashflow.Coupon)
-                        ? ((org.jquantlib.cashflow.Coupon) cf).accrualEndDate()
-                        : cf.date();
-                if ( d == null || cd.gt(d) )
-                    d = cd;
-            }
-        }
-        return d;
-    }
-
     //
     // The fixed-leg coupons & yoy-leg coupons can be examined directly via
     // fixedLeg() / yoyLeg().
@@ -322,13 +292,65 @@ public class YearOnYearInflationSwap extends Swap {
     }
 
     @Override
+    public void setupArguments(final PricingEngine.Arguments args) /* @ReadOnly */ {
+        super.setupArguments(args);
+        if ( !(args instanceof final YearOnYearInflationSwap.ArgumentsImpl a) ) {
+            return; // it's a swap engine...
+        }
+
+        a.type = type;
+        a.nominal = nominal;
+
+        a.fixedResetDates = new ArrayList<>();
+        a.fixedPayDates = new ArrayList<>();
+        a.fixedCoupons = new ArrayList<>();
+        for ( final CashFlow cashFlow : fixedLeg() ) {
+            final FixedRateCoupon coupon = (FixedRateCoupon) cashFlow;
+            a.fixedPayDates.add(coupon.date());
+            a.fixedResetDates.add(coupon.accrualStartDate());
+            a.fixedCoupons.add(coupon.amount());
+        }
+
+        a.yoyResetDates = new ArrayList<>();
+        a.yoyPayDates = new ArrayList<>();
+        a.yoyFixingDates = new ArrayList<>();
+        a.yoyAccrualTimes = new ArrayList<>();
+        a.yoySpreads = new ArrayList<>();
+        a.yoyCoupons = new ArrayList<>();
+        for ( final CashFlow cashFlow : yoyLeg() ) {
+            final YoYInflationCoupon coupon = (YoYInflationCoupon) cashFlow;
+            a.yoyResetDates.add(coupon.accrualStartDate());
+            a.yoyPayDates.add(coupon.date());
+            a.yoyFixingDates.add(coupon.fixingDate());
+            a.yoyAccrualTimes.add(coupon.accrualPeriod());
+            a.yoySpreads.add(coupon.spread());
+            double amount;
+            try {
+                amount = coupon.amount();
+            } catch ( final LibraryException e ) {
+                amount = Constants.NULL_REAL;
+            }
+            a.yoyCoupons.add(amount);
+        }
+    }
+
+    @Override
     public void fetchResults(final PricingEngine.Results r) {
         final double basisPoint = 1.0e-4;
         super.fetchResults(r);
-        fairRate = legBPS[0] != Constants.NULL_REAL ? fixedRate - NPV / (legBPS[0] / basisPoint)
-                : Constants.NULL_REAL;
-        fairSpread = legBPS[1] != Constants.NULL_REAL ? spread - NPV / (legBPS[1] / basisPoint)
-                : Constants.NULL_REAL;
+        if ( r instanceof final YearOnYearInflationSwap.ResultsImpl results ) {
+            fairRate = results.fairRate;
+            fairSpread = results.fairSpread;
+        } else { // it's a swap engine...
+            fairRate = Constants.NULL_REAL;
+            fairSpread = Constants.NULL_REAL;
+        }
+        if ( fairRate == Constants.NULL_REAL && legBPS[0] != Constants.NULL_REAL ) {
+            fairRate = fixedRate - NPV / (legBPS[0] / basisPoint);
+        }
+        if ( fairSpread == Constants.NULL_REAL && legBPS[1] != Constants.NULL_REAL ) {
+            fairSpread = spread - NPV / (legBPS[1] / basisPoint);
+        }
     }
 
     /**
@@ -377,6 +399,72 @@ public class YearOnYearInflationSwap extends Swap {
 
         public int toInteger() {
             return value;
+        }
+    }
+
+    public interface Arguments extends Swap.Arguments { /* marking interface */
+    }
+
+    public interface Results extends Swap.Results { /* marking interface */
+    }
+
+    /** What the swap gives to its engine. */
+    public static class ArgumentsImpl extends Swap.ArgumentsImpl implements YearOnYearInflationSwap.Arguments {
+
+        public Type type = Type.Receiver;
+        public double nominal = Constants.NULL_REAL;
+
+        public List< Date > fixedResetDates = new ArrayList<>();
+        public List< Date > fixedPayDates = new ArrayList<>();
+        public List< Double > yoyAccrualTimes = new ArrayList<>();
+        public List< Date > yoyResetDates = new ArrayList<>();
+        public List< Date > yoyFixingDates = new ArrayList<>();
+        public List< Date > yoyPayDates = new ArrayList<>();
+
+        public List< Double > fixedCoupons = new ArrayList<>();
+        public List< Double > yoySpreads = new ArrayList<>();
+        public List< Double > yoyCoupons = new ArrayList<>();
+
+        @Override
+        public void validate() /* @ReadOnly */ {
+            super.validate();
+            QL.require(nominal != Constants.NULL_REAL, "nominal null or not set");
+            QL.require(fixedResetDates.size() == fixedPayDates.size(),
+                    "number of fixed start dates different from number of fixed payment dates");
+            QL.require(fixedPayDates.size() == fixedCoupons.size(),
+                    "number of fixed payment dates different from number of fixed coupon amounts");
+            QL.require(yoyResetDates.size() == yoyPayDates.size(),
+                    "number of yoy start dates different from number of yoy payment dates");
+            QL.require(yoyFixingDates.size() == yoyPayDates.size(),
+                    "number of yoy fixing dates different from number of yoy payment dates");
+            QL.require(yoyAccrualTimes.size() == yoyPayDates.size(),
+                    "number of yoy accrual Times different from number of yoy payment dates");
+            QL.require(yoySpreads.size() == yoyPayDates.size(),
+                    "number of yoy spreads different from number of yoy payment dates");
+            QL.require(yoyPayDates.size() == yoyCoupons.size(),
+                    "number of yoy payment dates different from number of yoy coupon amounts");
+        }
+    }
+
+    /** What the swap reads from its engine; an engine may leave the fair rate and spread to the swap. */
+    public static class ResultsImpl extends Swap.ResultsImpl implements YearOnYearInflationSwap.Results {
+
+        public double fairRate = Constants.NULL_REAL;
+        public double fairSpread = Constants.NULL_REAL;
+
+        @Override
+        public void reset() {
+            super.reset();
+            fairRate = Constants.NULL_REAL;
+            fairSpread = Constants.NULL_REAL;
+        }
+    }
+
+    public abstract static class Engine
+            extends GenericEngine< YearOnYearInflationSwap.Arguments, YearOnYearInflationSwap.Results > {
+
+        protected Engine() {
+            super(new ArgumentsImpl(), new ResultsImpl());
         }
     }
 }

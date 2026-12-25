@@ -184,7 +184,7 @@ public abstract class Forward extends Instrument {
 
     @Override
     public void performCalculations() {
-        QL.require(discountCurve != null, " Discount Curve must be set for Forward");
+        QL.require(!discountCurve.empty(), "null term structure set to Forward");
         NPV = payoff.get(forwardValue()) * discountCurve.currentLink().discount(maturityDate);
     }
 

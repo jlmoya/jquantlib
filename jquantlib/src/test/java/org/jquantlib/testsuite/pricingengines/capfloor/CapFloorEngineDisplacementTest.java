@@ -149,8 +149,9 @@ public class CapFloorEngineDisplacementTest {
     private static void check(final String what, final CapFloor instrument, final JSONObject cpp) {
         final JSONObject expected = cpp.getJSONObject("results").getJSONObject(what);
         check(what + " NPV", instrument.NPV(), expected.getDouble("npv"));
-        check(what + " vega", Arrays.stream(instrument.optionletsVega()).sum(), expected.getDouble("vega"));
-        final double[] deltas = instrument.optionletsDelta();
+        check(what + " vega", Arrays.stream((double[]) instrument.result("optionletsVega")).sum(),
+                expected.getDouble("vega"));
+        final double[] deltas = (double[]) instrument.result("optionletsDelta");
         assertEquals(expected.getJSONArray("deltas").length(), deltas.length);
         for (int i = 0; i < deltas.length; i++) {
             check(what + " delta " + i, deltas[i], expected.getJSONArray("deltas").getDouble(i));

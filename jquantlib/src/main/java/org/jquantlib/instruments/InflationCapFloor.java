@@ -43,6 +43,7 @@ import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
+import org.jquantlib.util.DataFormatters;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -174,7 +175,10 @@ public class InflationCapFloor extends Instrument {
      * {@code optionlet(Size i)}.
      */
     public InflationCapFloor optionlet(final int i) {
-        QL.require(i < yoyLeg().size(), "optionlet does not exist, only " + yoyLeg().size() + " present");
+        if ( !(i < yoyLeg().size()) ) {
+            throw new LibraryException(
+                    DataFormatters.ordinal(i + 1) + " optionlet does not exist, only " + yoyLeg().size());
+        }
         final Leg cf = new Leg();
         cf.add(yoyLeg().get(i));
 
@@ -266,7 +270,14 @@ public class InflationCapFloor extends Instrument {
         }
     }
 
-    public enum Type {Cap, Floor, Collar}
+    public enum Type {
+        Cap, Floor, Collar;
+
+        @Override
+        public String toString() {
+            return "YoYInflation" + name();
+        }
+    }
 
     //
     // public inner classes — mirror C++ inner types
@@ -299,16 +310,22 @@ public class InflationCapFloor extends Instrument {
 
         @Override
         public void validate() {
-            QL.require(payDates.length == startDates.length, "number of start dates different from that of pay dates");
-            QL.require(accrualTimes.length == startDates.length,
-                    "number of start dates different from that of accrual times");
-            QL.require(type == InflationCapFloor.Type.Floor || capRates.length == startDates.length,
-                    "number of start dates different from that of cap rates");
-            QL.require(type == InflationCapFloor.Type.Cap || floorRates.length == startDates.length,
-                    "number of start dates different from that of floor rates");
-            QL.require(gearings.length == startDates.length, "number of start dates different from that of gearings");
-            QL.require(spreads.length == startDates.length, "number of start dates different from that of spreads");
-            QL.require(nominals.length == startDates.length, "number of start dates different from that of nominals");
+            require(payDates.length == startDates.length, "pay dates", payDates);
+            require(accrualTimes.length == startDates.length, "accrual times", accrualTimes);
+            require(type == InflationCapFloor.Type.Floor || capRates.length == startDates.length, "cap rates",
+                    capRates);
+            require(type == InflationCapFloor.Type.Cap || floorRates.length == startDates.length, "floor rates",
+                    floorRates);
+            require(gearings.length == startDates.length, "gearings", gearings);
+            require(spreads.length == startDates.length, "spreads", spreads);
+            require(nominals.length == startDates.length, "nominals", nominals);
+        }
+
+        private void require(final boolean condition, final String what, final Object array) {
+            if ( !condition ) {
+                throw new LibraryException("number of start dates (" + startDates.length
+                        + ") different from that of " + what + " (" + java.lang.reflect.Array.getLength(array) + ")");
+            }
         }
     }
 
