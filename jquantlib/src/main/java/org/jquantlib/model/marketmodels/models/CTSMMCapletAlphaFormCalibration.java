@@ -18,6 +18,7 @@
 package org.jquantlib.model.marketmodels.models;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.matrixutilities.PseudoSqrt;
 import org.jquantlib.math.matrixutilities.PseudoSqrt.SalvagingAlgorithm;
@@ -179,8 +180,7 @@ public final class CTSMMCapletAlphaFormCalibration extends CTSMMCapletCalibratio
             }
 
             if ( !success ) {
-                QL.error("alpha form failure");
-                throw new RuntimeException("alpha form failure");
+                throw new LibraryException("alpha form failure");
             }
             alpha[i + 1] = alphaOut[0];
             a[i + 1] = aOut[0];

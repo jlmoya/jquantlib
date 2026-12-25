@@ -19,13 +19,13 @@
  */
 package org.jquantlib.termstructures.volatilities.optionlet;
 
-import org.jquantlib.QL;
 import org.jquantlib.cashflow.FloatingRateCoupon;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.OvernightIndex;
 import org.jquantlib.instruments.CapFloor;
 import org.jquantlib.instruments.MakeCapFloor;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.model.VolatilityType;
@@ -207,7 +207,7 @@ public class OptionletStripper1 extends OptionletStripper {
                     if ( volatilityType_ == VolatilityType.ShiftedLognormal ) {
                         final double stdDev = BlackFormula.blackFormulaImpliedStdDev(optionletType, strikes[j],
                                 atmOptionletRate_.get(i), optionletPrices_.get(i, j), optionletAnnuity,
-                                optionletStDevs_.get(i, j), accuracy_, displacement_);
+                                optionletStDevs_.get(i, j), accuracy_, displacement_, maxIter_);
                         optionletStDevs_.set(i, j, stdDev);
                     } else if ( volatilityType_ == VolatilityType.Normal ) {
                         // Phase 5g.5b: bachelierBlackFormulaImpliedVol now ported.
@@ -219,22 +219,17 @@ public class OptionletStripper1 extends OptionletStripper {
                                         optionletPrices_.get(i, j), optionletAnnuity);
                         optionletStDevs_.set(i, j, stdDev);
                     } else {
-                        QL.error("Unknown volatility type: " + volatilityType_);
-                    }
-                } catch ( final ArithmeticException e ) {
-                    if ( dontThrow_ ) {
-                        optionletStDevs_.set(i, j, 0.0);
-                    } else {
-                        QL.error("could not bootstrap optionlet:" + "\n type:    " + optionletType + "\n strike:  "
-                                + strikes[j] + "\n atm:     " + atmOptionletRate_.get(i) + "\n price:   "
-                                + optionletPrices_.get(i, j) + "\n annuity: " + optionletAnnuity + "\n expiry:  "
-                                + optionletDates_.get(i) + "\n error:   " + e.getMessage());
+                        throw new LibraryException("Unknown volatility type: " + volatilityType_);
                     }
                 } catch ( final RuntimeException e ) {
                     if ( dontThrow_ ) {
                         optionletStDevs_.set(i, j, 0.0);
                     } else {
-                        throw e;
+                        throw new LibraryException("could not bootstrap optionlet:" + "\n type:    " + optionletType
+                                + "\n strike:  " + strikes[j]
+                                + "\n atm:     " + atmOptionletRate_.get(i) + "\n price:   "
+                                + optionletPrices_.get(i, j) + "\n annuity: " + optionletAnnuity + "\n expiry:  "
+                                + optionletDates_.get(i) + "\n error:   " + e.getMessage(), e);
                     }
                 }
                 optionletVolatilities_.get(i).set(j, optionletStDevs_.get(i, j) / Math.sqrt(optionletTimes_.get(i)));

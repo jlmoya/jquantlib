@@ -39,6 +39,7 @@
 package org.jquantlib.math.distributions;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 
 /**
@@ -126,7 +127,7 @@ public class BivariateCumulativeNormalDistributionDr78 implements Ops.BinaryDoub
 
             result = bivCumNormalDist.op(a, 0.0) + cbnd2.op(b, 0.0) - delta;
         } else {
-            QL.error("case not handled");
+            throw new LibraryException("case not handled");
         }
 
         return result;

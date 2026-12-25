@@ -31,6 +31,7 @@ package org.jquantlib.experimental.futures;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.TrapezoidIntegral;
 import org.jquantlib.math.interpolations.BackwardFlatInterpolation;
@@ -217,8 +218,8 @@ public class DiscountingPerpetualFuturesEngine extends PerpetualFutures.EngineIm
                     tGrid += tUnit * fundingFreq.length();
                     break;
                 default:
-                    QL.error("Unknown or unsupported unit in fundingFrequency: " + fundingFreq.units());
-                    return;
+                    throw new LibraryException(
+                            "Unknown or unsupported unit in fundingFrequency: " + fundingFreq.units());
                 }
             }
             final int n = timeGrid.size();
@@ -337,8 +338,7 @@ public class DiscountingPerpetualFuturesEngine extends PerpetualFutures.EngineIm
                     CubicInterpolation.BoundaryCondition.SecondDerivative, 0.0,
                     CubicInterpolation.BoundaryCondition.SecondDerivative, 0.0);
         default:
-            QL.error("Unknown interpolation type: " + fundingInterpType);
-            return null;
+            throw new LibraryException("Unknown interpolation type: " + fundingInterpType);
         }
     }
 

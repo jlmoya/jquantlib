@@ -22,6 +22,7 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
@@ -1328,7 +1329,7 @@ public class AnalyticHestonEngine
                     }
                 }, Constants.QL_EPSILON * uHatMaxGuess, uHatMaxGuess, 0.001 * uHatMaxGuess);
                 return Math.max(uMax, uHatMax);
-            } catch ( final ArithmeticException e ) {
+            } catch ( final LibraryException | ArithmeticException e ) {
                 return uMax;
             }
         }

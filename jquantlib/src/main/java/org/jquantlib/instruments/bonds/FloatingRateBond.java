@@ -44,6 +44,7 @@ import org.jquantlib.cashflow.IborLeg;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.instruments.Bond;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.quotes.Handle;
@@ -139,9 +140,10 @@ public class FloatingRateBond extends Bond {
         case ThirdWednesday:
         case Twentieth:
         case TwentiethIMM:
-            QL.error("stub date (" + stubDate + ") not allowed with " + rule + " DateGeneration::Rule");
+            throw new LibraryException(
+                    "stub date (" + stubDate + ") not allowed with " + rule + " DateGeneration::Rule");
         default:
-            QL.error("unknown DateGeneration::Rule (" + rule + ")");
+            throw new LibraryException("unknown DateGeneration::Rule (" + rule + ")");
         }
 
         Schedule schedule = new Schedule(startDate, maturityDate_, new Period(couponFrequency), calendar_,

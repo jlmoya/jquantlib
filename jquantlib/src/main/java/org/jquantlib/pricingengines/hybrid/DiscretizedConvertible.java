@@ -37,7 +37,6 @@
 
 package org.jquantlib.pricingengines.hybrid;
 
-import org.jquantlib.QL;
 import org.jquantlib.cashflow.Callability;
 import org.jquantlib.cashflow.Dividend;
 import org.jquantlib.daycounters.DayCounter;
@@ -47,6 +46,7 @@ import org.jquantlib.instruments.bonds.ConvertibleBondOption;
 import org.jquantlib.lang.annotation.QualityAssurance;
 import org.jquantlib.lang.annotation.QualityAssurance.Quality;
 import org.jquantlib.lang.annotation.QualityAssurance.Version;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
@@ -229,7 +229,7 @@ public class DiscretizedConvertible extends DiscretizedAsset {
             }
             break;
         default:
-            QL.error("unknown callability type");
+            throw new LibraryException("unknown callability type");
         }
     }
 
@@ -317,7 +317,7 @@ public class DiscretizedConvertible extends DiscretizedAsset {
             }
             break;
         default:
-            QL.error("invalid option type");
+            throw new LibraryException("invalid option type");
         }
 
         for ( int i = 0; i < callabilityTimes.size(); i++ ) {

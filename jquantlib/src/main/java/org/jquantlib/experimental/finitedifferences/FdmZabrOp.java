@@ -24,7 +24,7 @@
 
 package org.jquantlib.experimental.finitedifferences;
 
-import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
@@ -120,8 +120,7 @@ public class FdmZabrOp implements FdmLinearOpComposite {
         if ( direction == 1 ) {
             return dyMap_.getMap().apply(r);
         }
-        QL.error("direction too large: " + direction);
-        return null;
+        throw new LibraryException("direction too large: " + direction);
     }
 
     @Override
@@ -132,8 +131,7 @@ public class FdmZabrOp implements FdmLinearOpComposite {
         if ( direction == 1 ) {
             return dyMap_.getMap().solveSplitting(r, a, 1.0);
         }
-        QL.error("direction too large: " + direction);
-        return null;
+        throw new LibraryException("direction too large: " + direction);
     }
 
     @Override

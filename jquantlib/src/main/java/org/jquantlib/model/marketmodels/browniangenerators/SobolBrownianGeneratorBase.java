@@ -27,6 +27,7 @@
 package org.jquantlib.model.marketmodels.browniangenerators;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.methods.montecarlo.BrownianBridge;
 import org.jquantlib.methods.montecarlo.Sample;
 import org.jquantlib.model.marketmodels.BrownianGenerator;
@@ -78,7 +79,7 @@ public abstract class SobolBrownianGeneratorBase extends BrownianGenerator {
             fillByDiagonal(orderedIndices_, factors_, steps_);
             break;
         default:
-            QL.error("unknown ordering");
+            throw new LibraryException("unknown ordering");
         }
     }
 

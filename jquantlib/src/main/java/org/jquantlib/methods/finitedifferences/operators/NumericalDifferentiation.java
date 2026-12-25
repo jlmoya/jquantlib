@@ -21,6 +21,7 @@
 package org.jquantlib.methods.finitedifferences.operators;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 
 import java.util.function.DoubleUnaryOperator;
@@ -98,7 +99,7 @@ public class NumericalDifferentiation {
             }
             break;
         default:
-            QL.error("unknown numerical differentiation scheme");
+            throw new LibraryException("unknown numerical differentiation scheme");
         }
         return new Array(retVal);
     }

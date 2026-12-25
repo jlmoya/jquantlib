@@ -27,6 +27,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.VanillaSwap;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -147,7 +148,7 @@ public abstract class HaganPricer extends CmsCouponPricer implements MeanReverti
                 gFunction_ = GFunctionFactory.newGFunctionWithShifts(coupon_, meanReversion_);
                 break;
             default:
-                QL.error("unknown/illegal gFunction type");
+                throw new LibraryException("unknown/illegal gFunction type");
             }
 
             vanillaOptionPricer_ = new MarketQuotedOptionPricer(swapRateValue_, fixingDate_, swapTenor_,

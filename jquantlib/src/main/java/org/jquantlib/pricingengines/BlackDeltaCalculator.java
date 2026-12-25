@@ -31,6 +31,7 @@ package org.jquantlib.pricingengines;
 import org.jquantlib.QL;
 import org.jquantlib.experimental.fx.DeltaVolQuote;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
@@ -128,7 +129,7 @@ public class BlackDeltaCalculator {
             res = phi * cumD2(strike) * strike / forward;
             break;
         default:
-            QL.error("invalid delta type");
+            throw new LibraryException("invalid delta type");
         }
         return res;
     }
@@ -170,7 +171,7 @@ public class BlackDeltaCalculator {
             res = fExpPos;
             break;
         default:
-            QL.error("invalid atm type");
+            throw new LibraryException("invalid atm type");
         }
         return res;
     }
@@ -373,7 +374,7 @@ public class BlackDeltaCalculator {
             break;
         }
         default:
-            QL.error("invalid delta type");
+            throw new LibraryException("invalid delta type");
         }
 
         return res;

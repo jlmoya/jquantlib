@@ -37,6 +37,7 @@ import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.StrikedTypePayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
@@ -308,7 +309,7 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
             QL.require(effectiveProcess.x0() + spotAdjustment > 0.0, "spot minus dividends becomes negative");
             break;
         default:
-            QL.error("unknown cash dividend model");
+            throw new LibraryException("unknown cash dividend model");
         }
 
         // 1. Mesher

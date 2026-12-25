@@ -18,6 +18,7 @@
 package org.jquantlib.math.integrals;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 
@@ -107,7 +108,7 @@ public class GaussLobattoIntegral extends Integrator {
 
         increaseNumberOfEvaluations(13);
         if ( acc == 0.0 && (f1 != 0.0 || f2 != 0.0 || f3 != 0.0 || f4 != 0.0 || f5 != 0.0 || f6 != 0.0) ) {
-            QL.error("can not calculate absolute accuracy from relative accuracy");
+            throw new LibraryException("can not calculate absolute accuracy from relative accuracy");
         }
 
         double r = 1.0;

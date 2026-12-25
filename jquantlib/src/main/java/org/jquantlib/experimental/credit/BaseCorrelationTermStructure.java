@@ -171,12 +171,6 @@ public abstract class BaseCorrelationTermStructure extends CorrelationTermStruct
         return 1;
     }
 
-    /** Implicit correlation for the given loss interval. C++ stub — no body in v1.42.1. */
-    public double implicitCorrelation(final double a, final double b) {
-        QL.error("BaseCorrelationTermStructure.implicitCorrelation: not implemented (matches C++ stub)");
-        return Double.NaN; // unreachable
-    }
-
     public Date maxDate() {
         return trancheDates.get(trancheDates.size() - 1);
     }

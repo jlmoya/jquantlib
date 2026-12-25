@@ -26,6 +26,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.VanillaSwap;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.GaussKronrodNonAdaptive;
@@ -391,7 +392,7 @@ public class LinearTsrPricer extends CmsCouponPricer implements MeanRevertingPri
             break;
         }
         default:
-            QL.error("Unknown strategy (" + settings_.strategy_ + ")");
+            throw new LibraryException("Unknown strategy (" + settings_.strategy_ + ")");
         }
 
         // Compute the relevant integral.

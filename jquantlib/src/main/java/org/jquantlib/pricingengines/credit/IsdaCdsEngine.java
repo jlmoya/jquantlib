@@ -39,6 +39,7 @@ import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.CreditDefaultSwap;
 import org.jquantlib.instruments.FaceValueClaim;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.DefaultProbabilityTermStructure;
@@ -478,7 +479,7 @@ public class IsdaCdsEngine extends CreditDefaultSwap.Engine {
             upfrontSign = -1.0;
             break;
         default:
-            QL.error("unknown protection side");
+            throw new LibraryException("unknown protection side");
         }
 
         res.value = res.defaultLegNPV + res.couponLegNPV + res.upfrontNPV + res.accrualRebateNPV;

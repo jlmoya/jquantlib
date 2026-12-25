@@ -25,6 +25,7 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.instruments.VanillaSwap;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.Derivative;
 import org.jquantlib.math.solvers1D.Newton;
 import org.jquantlib.quotes.Handle;
@@ -451,9 +452,10 @@ public final class GFunctionFactory {
                     calibratedShift_ = solver.solve(objectiveFunction_, ACCURACY,
                             Math.max(Math.min(initialGuess, upper * 0.99), lower * 0.99), lower, upper);
                 } catch ( final Exception e ) {
-                    QL.error("GFunctionWithShifts.calibrationOfShift: meanReversion=" + meanReversion_.currentLink()
-                            .value() + ", swapRateValue=" + swapRateValue_ + ", swapStartTime=" + swapStartTime_
-                            + ", shapedPaymentTime=" + shapedPaymentTime_ + " — " + e.getMessage());
+                    throw new LibraryException("GFunctionWithShifts.calibrationOfShift: meanReversion="
+                            + meanReversion_.currentLink().value()
+                            + ", swapRateValue=" + swapRateValue_ + ", swapStartTime=" + swapStartTime_
+                            + ", shapedPaymentTime=" + shapedPaymentTime_ + " — " + e.getMessage(), e);
                 }
                 tmpRs_ = Rs;
             }

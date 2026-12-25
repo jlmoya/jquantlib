@@ -33,6 +33,7 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.ActualActual;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Instrument;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
@@ -170,7 +171,7 @@ public class PerpetualFutures extends Instrument {
             case Quanto:
                 break;
             default:
-                QL.error("unknown payoff type");
+                throw new LibraryException("unknown payoff type");
             }
             QL.require(fundingType != null, "unknown funding type");
             switch ( fundingType ) {
@@ -178,7 +179,7 @@ public class PerpetualFutures extends Instrument {
             case FundingWithCurrentSpot:
                 break;
             default:
-                QL.error("unknown funding type");
+                throw new LibraryException("unknown funding type");
             }
         }
     }

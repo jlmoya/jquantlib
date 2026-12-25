@@ -42,9 +42,9 @@ When applicable, the original copyright notice follows this notice.
 */
 package org.jquantlib.cashflow;
 
-import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.volatilities.optionlet.OptionletVolatilityStructure;
@@ -362,7 +362,7 @@ public class IborLeg {
             try {
                 exCouponDateField.set(coupon, exCouponDate);
             } catch ( final IllegalAccessException iae ) {
-                QL.error("failed to set exCouponDate_ on " + coupon);
+                throw new LibraryException("failed to set exCouponDate_ on " + coupon, iae);
             }
         }
     }
@@ -425,7 +425,7 @@ public class IborLeg {
                 throw new IllegalStateException(
                         "Coupon.exCouponDate_ not found — IborLeg " + "fixingConvention wrapper is broken", nsfe);
             } catch ( final IllegalAccessException iae ) {
-                QL.error("failed to copy exCouponDate_ onto fixingConvention wrapper");
+                throw new LibraryException("failed to copy exCouponDate_ onto fixingConvention wrapper", iae);
             }
         }
 

@@ -49,6 +49,7 @@ import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.ErrorFunction;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
@@ -632,7 +633,7 @@ public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineI
         }
 
         if (dividendDiscount > 1.0 && riskFreeDiscount > dividendDiscount) {
-            QL.error("double-boundary case r<q<0 for a call given");
+            throw new LibraryException("double-boundary case r<q<0 for a call given");
         }
 
         Results computed;

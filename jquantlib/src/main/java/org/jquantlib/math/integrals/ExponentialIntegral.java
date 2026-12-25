@@ -22,6 +22,7 @@
 package org.jquantlib.math.integrals;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.Constants;
 
@@ -196,7 +197,7 @@ public final class ExponentialIntegral {
                 ei = ei.add(s);
                 s = s.mul(i).div(z);
             }
-            QL.error("series conversion issue for Ei(" + z + ")");
+            throw new LibraryException("series conversion issue for Ei(" + z + ")");
         }
 
         if ( abs_z > DIST && (z.real() < 0 || Math.abs(z.imag()) > DIST) ) {

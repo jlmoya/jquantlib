@@ -27,6 +27,7 @@
 package org.jquantlib.model.marketmodels.products.pathwise;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.model.marketmodels.CurveState;
 import org.jquantlib.model.marketmodels.EvolutionDescription;
@@ -101,8 +102,7 @@ public class MarketModelPathwiseCashRebate extends MarketModelPathwiseMultiProdu
 
     @Override
     public int[] suggestedNumeraires() {
-        QL.error("not implemented (yet?)");
-        return null;
+        throw new LibraryException("not implemented (yet?)");
     }
 
     @Override

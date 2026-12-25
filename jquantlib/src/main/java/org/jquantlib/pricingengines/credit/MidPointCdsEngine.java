@@ -36,6 +36,7 @@ import org.jquantlib.Settings;
 import org.jquantlib.cashflow.CashFlow;
 import org.jquantlib.cashflow.FixedRateCoupon;
 import org.jquantlib.instruments.CreditDefaultSwap;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.DefaultProbabilityTermStructure;
@@ -209,7 +210,7 @@ public class MidPointCdsEngine extends CreditDefaultSwap.Engine {
             upfrontSign = -1.0;
             break;
         default:
-            QL.error("unknown protection side");
+            throw new LibraryException("unknown protection side");
         }
 
         res.value = res.defaultLegNPV + res.couponLegNPV + res.upfrontNPV + res.accrualRebateNPV;

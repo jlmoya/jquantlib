@@ -34,6 +34,7 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.experimental.fx.DeltaVolQuote;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.CubicInterpolation;
@@ -317,8 +318,8 @@ public class BlackVolatilitySurfaceDelta extends BlackVolatilityTermStructure {
                 final double strike = bdc.strikeFromDelta(delta);
                 insertIfNotClose(smileMap, strike, vol);
             } catch ( final RuntimeException e ) {
-                QL.error("BlackVolatilitySurfaceDelta: Error during calculating put strike at delta " + delta + ": "
-                        + e.getMessage());
+                throw new LibraryException("BlackVolatilitySurfaceDelta: Error during calculating put strike at delta "
+                        + delta + ": " + e.getMessage(), e);
             }
             ++i;
         }
@@ -331,7 +332,8 @@ public class BlackVolatilitySurfaceDelta extends BlackVolatilityTermStructure {
                 final double strike = bdc.atmStrike(at);
                 insertIfNotClose(smileMap, strike, vol);
             } catch ( final RuntimeException e ) {
-                QL.error("BlackVolatilitySurfaceDelta: Error during calculating atm strike: " + e.getMessage());
+                throw new LibraryException(
+                        "BlackVolatilitySurfaceDelta: Error during calculating atm strike: " + e.getMessage(), e);
             }
             ++i;
         }
@@ -343,8 +345,8 @@ public class BlackVolatilitySurfaceDelta extends BlackVolatilityTermStructure {
                 final double strike = bdc.strikeFromDelta(delta);
                 insertIfNotClose(smileMap, strike, vol);
             } catch ( final RuntimeException e ) {
-                QL.error("BlackVolatilitySurfaceDelta: Error during calculating call strike at delta " + delta + ": "
-                        + e.getMessage());
+                throw new LibraryException("BlackVolatilitySurfaceDelta: Error during calculating call strike at delta "
+                        + delta + ": " + e.getMessage(), e);
             }
             ++i;
         }
@@ -390,8 +392,7 @@ public class BlackVolatilitySurfaceDelta extends BlackVolatilityTermStructure {
                             CubicInterpolation.BoundaryCondition.SecondDerivative, 0.0), dayCounter(),
                     VolatilityType.ShiftedLognormal, 0.0, flatStrikeExtrapolation_);
         default:
-            QL.error("Invalid method " + interpolationMethod_);
-            return null; // unreachable
+            throw new LibraryException("Invalid method " + interpolationMethod_);
         }
     }
 

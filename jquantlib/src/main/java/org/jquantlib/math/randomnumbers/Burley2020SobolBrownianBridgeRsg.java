@@ -20,7 +20,7 @@
 
 package org.jquantlib.math.randomnumbers;
 
-import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.methods.montecarlo.BrownianBridge;
 import org.jquantlib.methods.montecarlo.Sample;
@@ -99,7 +99,7 @@ public final class Burley2020SobolBrownianBridgeRsg {
             fillByDiagonal(orderedIndices_, factors_, steps_);
             break;
         default:
-            QL.error("unknown ordering");
+            throw new LibraryException("unknown ordering");
         }
 
         this.sobol_ = new Burley2020SobolRsg(factors * steps, seed, directionIntegers, scrambleSeed);

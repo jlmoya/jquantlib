@@ -354,14 +354,26 @@ public class BlackFormula {
      */
     public static /*@Real*/ double blackFormulaImpliedStdDev(final Option.Type optionType, @Real double strike,
             @Real double forward, @Real final double blackPrice, @DiscountFactor final double discount,
-            @Real double guess, @Real final double accuracy, @Real final double displacement) {
+            @Real final double guess, @Real final double accuracy, @Real final double displacement) {
 
-        final int maxIterations = 100;
+        return blackFormulaImpliedStdDev(optionType, strike, forward, blackPrice, discount, guess, accuracy,
+                displacement, 100);
+    }
+
+    /**
+     * Black 1976 implied standard deviation, i.e. volatility*sqrt(timeToMaturity)
+     *
+     * @param maxIterations the most function evaluations the search may use
+     */
+    public static /*@Real*/ double blackFormulaImpliedStdDev(final Option.Type optionType, @Real double strike,
+            @Real double forward, @Real final double blackPrice, @DiscountFactor final double discount,
+            @Real double guess, @Real final double accuracy, @Real final double displacement,
+            final int maxIterations) {
 
         // strike may be negative when displacement > 0; the shifted strike must be non-negative.
         // Mirrors C++ QuantLib v1.42.1 blackFormulaImpliedStdDev check (Phase 2o A.2).
         QL.require(strike + displacement >= 0.0, "strike+displacement must be non-negative");
-        QL.require(forward > 0.0, "forward must be positive");
+        QL.require(forward + displacement > 0.0, "forward+displacement must be positive");
         QL.require(displacement >= 0.0, "displacement must be non-negative");
         QL.require(blackPrice >= 0.0, "blackPrice must be non-negative");
         QL.require(discount > 0.0, "discount must be positive");

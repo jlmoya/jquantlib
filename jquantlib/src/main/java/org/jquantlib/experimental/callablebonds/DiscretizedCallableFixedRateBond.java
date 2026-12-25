@@ -14,10 +14,10 @@
  */
 package org.jquantlib.experimental.callablebonds;
 
-import org.jquantlib.QL;
 import org.jquantlib.cashflow.Callability;
 import org.jquantlib.experimental.callablebonds.CallableBond.CallableBondArgumentsImpl;
 import org.jquantlib.instruments.DiscretizedAsset;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.Compounding;
@@ -187,7 +187,7 @@ public class DiscretizedCallableFixedRateBond extends DiscretizedAsset {
             }
             break;
         default:
-            QL.error("unknown callability type");
+            throw new LibraryException("unknown callability type");
         }
     }
 

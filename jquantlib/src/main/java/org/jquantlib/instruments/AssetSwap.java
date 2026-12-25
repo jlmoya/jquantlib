@@ -32,6 +32,7 @@ import org.jquantlib.cashflow.*;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.OvernightIndex;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.BusinessDayConvention;
@@ -336,8 +337,7 @@ public class AssetSwap extends Swap {
             fairSpread_ = spread_ - NPV / legBPS[1] * basisPoint;
             return fairSpread_;
         } else {
-            QL.error("fair spread not available");
-            return Constants.NULL_REAL; // unreachable
+            throw new LibraryException("fair spread not available");
         }
     }
 

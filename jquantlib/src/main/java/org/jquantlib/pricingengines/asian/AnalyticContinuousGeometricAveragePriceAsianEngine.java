@@ -47,6 +47,7 @@ import org.jquantlib.instruments.AverageType;
 import org.jquantlib.instruments.ContinuousAveragingAsianOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
@@ -140,7 +141,7 @@ public class AnalyticContinuousGeometricAveragePriceAsianEngine extends Continuo
 
         try {
             greeks.theta = black.theta(spot, t_v);
-        } catch ( final ArithmeticException e ) {
+        } catch ( final LibraryException e ) {
             greeks.theta = Constants.NULL_REAL;
         }
     }

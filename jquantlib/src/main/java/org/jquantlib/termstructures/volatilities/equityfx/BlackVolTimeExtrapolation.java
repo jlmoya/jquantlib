@@ -30,6 +30,7 @@
 package org.jquantlib.termstructures.volatilities.equityfx;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 
 /**
  * Time-extrapolation strategies for Black volatility term structures.
@@ -57,8 +58,7 @@ public final class BlackVolTimeExtrapolation {
         case LinearVariance:
             return timeExtrapolationLinear(t, strike, times, varianceSurface);
         default:
-            QL.error("unknown extrapolation type");
-            return Double.NaN; // unreachable
+            throw new LibraryException("unknown extrapolation type");
         }
     }
 
@@ -76,8 +76,7 @@ public final class BlackVolTimeExtrapolation {
             QL.require(times.length >= 2, "at least two times required for volatility extrapolation");
             return timeExtrapolationLinear(t, times, varianceCurve);
         default:
-            QL.error("unknown extrapolation type");
-            return Double.NaN; // unreachable
+            throw new LibraryException("unknown extrapolation type");
         }
     }
 

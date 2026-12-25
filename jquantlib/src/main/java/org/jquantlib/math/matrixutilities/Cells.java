@@ -20,7 +20,6 @@
 
 package org.jquantlib.math.matrixutilities;
 
-import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.internal.Address;
 
@@ -197,7 +196,7 @@ public abstract class Cells< T extends Address > implements Cloneable {
         if ( required.contains(Address.Flags.FORTRAN) != addr.isFortran() ) {
             final String name = (variable == null) ? "variable" : (this.getClass().getSimpleName() + " " + variable);
             final String message = String.format(FORTRAN_ADDRESSING_EXPECTED, name);
-            QL.error(String.format(FORTRAN_ADDRESSING_EXPECTED, name));
+            throw new LibraryException(message);
         }
     }
 
