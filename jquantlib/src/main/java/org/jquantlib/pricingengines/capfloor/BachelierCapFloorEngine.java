@@ -82,7 +82,8 @@ public class BachelierCapFloorEngine extends CapFloor.Engine {
         this.discountCurve_ = discountCurve;
         this.vol_ = volatility;
         QL.require(this.vol_.currentLink().volatilityType() == VolatilityType.Normal,
-                "BachelierCapFloorEngine should only be used for vol " + "surfaces stripped with normal model");
+                "BachelierCapFloorEngine should only be used for vol surfaces stripped with normal model. "
+                        + "Options were stripped with model " + this.vol_.currentLink().volatilityType());
         this.discountCurve_.addObserver(this);
         this.vol_.addObserver(this);
     }

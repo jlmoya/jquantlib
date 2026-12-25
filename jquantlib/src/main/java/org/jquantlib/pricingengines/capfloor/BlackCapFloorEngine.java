@@ -36,6 +36,7 @@ import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.CapFloor;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.math.Constants;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.quotes.Handle;
@@ -51,13 +52,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 /**
  * Black-formula cap/floor engine.
  *
- * <p>Mirrors C++ v1.42.1 ql/pricingengines/capfloor/blackcapfloorengine.{hpp,cpp}.
- * Java's {@link OptionletVolatilityStructure} does not yet expose {@code displacement()} (C++ adds it in v1.42.1 but
- * Java has not been retrofitted), so the {@code (YTS, Handle<OVS>)} ctor still defaults the displacement to 0.0 unless
- * overridden via the {@code (YTS, Handle<OVS>, double displacement)} overload. Phase 5g.5d adds the
- * {@code displacement} parameter to all ctors, matching v1.42.1's API.
- *
- * <p>Phase 2e WI-2; displacement parameter added Phase 5g.5d.
+ * <p>Mirrors C++ ql/pricingengines/capfloor/blackcapfloorengine.{hpp,cpp}.
  */
 public class BlackCapFloorEngine extends CapFloor.Engine {
 
@@ -96,27 +91,28 @@ public class BlackCapFloorEngine extends CapFloor.Engine {
         this.vol_.addObserver(this);
     }
 
+    /** Takes the displacement from the volatility structure. */
     public BlackCapFloorEngine(final Handle< YieldTermStructure > discountCurve,
             final Handle< OptionletVolatilityStructure > volatility) {
-        this(discountCurve, volatility, 0.0);
+        this(discountCurve, volatility, Constants.NULL_REAL);
     }
 
     /**
-     * Mirrors C++ v1.42.1 ctor with displacement parameter.
-     *
-     * <p>C++ asserts the OVS uses ShiftedLognormal model and compares the
-     * caller-provided displacement to the OVS-stored displacement when the caller passes a non-Null value. Java's OVS
-     * has not yet been retrofitted with {@code displacement()}, so we only store the caller-supplied value. Pass
-     * {@code 0.0} (or use the no-displacement overload) for the legacy zero-shift behavior.
+     * @param displacement must equal the displacement of the volatility structure; {@link Constants#NULL_REAL} takes it
+     *                     from there
      */
     public BlackCapFloorEngine(final Handle< YieldTermStructure > discountCurve,
             final Handle< OptionletVolatilityStructure > volatility, final double displacement) {
         this.discountCurve_ = discountCurve;
         this.vol_ = volatility;
-        // Java OVS lacks displacement(); see class javadoc.
-        // The C++ engine asserts ShiftedLognormal and matches the curve's
-        // stored displacement here. Java only stores the caller value.
-        this.displacement_ = displacement;
+        final OptionletVolatilityStructure vol = vol_.currentLink();
+        QL.require(vol.volatilityType() == VolatilityType.ShiftedLognormal,
+                "BlackCapFloorEngine should only be used for vol surfaces stripped "
+                        + "with shifted log normal model. Options were stripped with model " + vol.volatilityType());
+        QL.require(displacement == Constants.NULL_REAL || vol.displacement() == displacement,
+                "Displacement used for stripping and provided for pricing differ. Model displacement was : "
+                        + vol.displacement());
+        this.displacement_ = vol.displacement();
         this.discountCurve_.addObserver(this);
         this.vol_.addObserver(this);
     }
@@ -147,12 +143,7 @@ public class BlackCapFloorEngine extends CapFloor.Engine {
      *
      * <p>Populates {@code results.value} plus the named additionalResults
      * (vega, optionletsPrice, optionletsVega, optionletsDelta, optionletsDiscountFactor, optionletsAtmForward,
-     * optionletsStdDev) exactly as C++ does — Phase 5e.5b-CFC-d-49 finished the port.
-     *
-     * <p>When the OVS is stripped under the Bachelier (Normal) model the
-     * engine falls back to {@code bachelierBlackFormula} for the optionlet value to stay compatible with legacy
-     * callers. The analytic vega / delta entries are then left at zero — the proper Java
-     * {@code BachelierCapFloorEngine} (Phase 5e.5 WI-5e.5-CF-2) owns that dispatch.
+     * optionletsStdDev) exactly as C++ does.
      */
     @Override
     public void calculate() {
@@ -170,15 +161,6 @@ public class BlackCapFloorEngine extends CapFloor.Engine {
         final CapFloor.Type type = arguments.type;
         final Date today = vol_.currentLink().referenceDate();
         final Date settlement = discountCurve_.currentLink().referenceDate();
-
-        // Phase 2f WI-1: optionlet vol surfaces now expose volatilityType().
-        // When the surface is stripped under the normal model, dispatch
-        // each optionlet to the Bachelier closed form. C++ keeps Black /
-        // Bachelier as separate engines and asserts the surface type at
-        // construction; Java picks the formula at calculate() time so the
-        // same Java BlackCapFloorEngine instance can be used regardless
-        // of how the OVS was stripped.
-        final boolean useBachelier = vol_.currentLink().volatilityType() == VolatilityType.Normal;
 
         for ( int i = 0; i < optionlets; ++i ) {
             final Date paymentDate = arguments.endDates[i];
@@ -202,19 +184,14 @@ public class BlackCapFloorEngine extends CapFloor.Engine {
                     final double strike = arguments.capRates[i];
                     if ( sqrtTime > 0.0 ) {
                         stdDevs[i] = Math.sqrt(vol_.currentLink().blackVariance(fixingDate, strike));
-                        if ( !useBachelier ) {
-                            vegas[i] = BlackFormula.blackFormulaStdDevDerivative(strike, forward, stdDevs[i],
-                                    discountedAccrual, displacement_) * sqrtTime;
-                            deltas[i] = BlackFormula.blackFormulaAssetItmProbability(Option.Type.Call, strike, forward,
-                                    stdDevs[i], displacement_);
-                        }
+                        vegas[i] = BlackFormula.blackFormulaStdDevDerivative(strike, forward, stdDevs[i],
+                                discountedAccrual, displacement_) * sqrtTime;
+                        deltas[i] = BlackFormula.blackFormulaAssetItmProbability(Option.Type.Call, strike, forward,
+                                stdDevs[i], displacement_);
                     }
                     // include caplets with past fixing date
-                    values[i] = useBachelier
-                            ? BlackFormula.bachelierBlackFormula(Option.Type.Call, strike, forward, stdDevs[i],
-                            discountedAccrual)
-                            : BlackFormula.blackFormula(Option.Type.Call, strike, forward, stdDevs[i],
-                                    discountedAccrual, displacement_);
+                    values[i] = BlackFormula.blackFormula(Option.Type.Call, strike, forward, stdDevs[i],
+                            discountedAccrual, displacement_);
                 }
                 if ( type == CapFloor.Type.Floor || type == CapFloor.Type.Collar ) {
                     final double strike = arguments.floorRates[i];
@@ -222,20 +199,15 @@ public class BlackCapFloorEngine extends CapFloor.Engine {
                     double floorletDelta = 0.0;
                     if ( sqrtTime > 0.0 ) {
                         stdDevs[i] = Math.sqrt(vol_.currentLink().blackVariance(fixingDate, strike));
-                        if ( !useBachelier ) {
-                            floorletVega = BlackFormula.blackFormulaStdDevDerivative(strike, forward, stdDevs[i],
-                                    discountedAccrual, displacement_) * sqrtTime;
-                            // C++: Integer(Option::Put) * blackFormulaAssetItmProbability(Put, ...)
-                            //      = -1 * Phi(-d1) — a non-positive delta.
-                            floorletDelta = Option.Type.Put.toInteger() * BlackFormula.blackFormulaAssetItmProbability(
-                                    Option.Type.Put, strike, forward, stdDevs[i], displacement_);
-                        }
+                        floorletVega = BlackFormula.blackFormulaStdDevDerivative(strike, forward, stdDevs[i],
+                                discountedAccrual, displacement_) * sqrtTime;
+                        // C++: Integer(Option::Put) * blackFormulaAssetItmProbability(Put, ...)
+                        //      = -1 * Phi(-d1) — a non-positive delta.
+                        floorletDelta = Option.Type.Put.toInteger() * BlackFormula.blackFormulaAssetItmProbability(
+                                Option.Type.Put, strike, forward, stdDevs[i], displacement_);
                     }
-                    final double floorlet = useBachelier
-                            ? BlackFormula.bachelierBlackFormula(Option.Type.Put, strike, forward, stdDevs[i],
-                            discountedAccrual)
-                            : BlackFormula.blackFormula(Option.Type.Put, strike, forward, stdDevs[i], discountedAccrual,
-                                    displacement_);
+                    final double floorlet = BlackFormula.blackFormula(Option.Type.Put, strike, forward, stdDevs[i],
+                            discountedAccrual, displacement_);
                     if ( type == CapFloor.Type.Floor ) {
                         values[i] = floorlet;
                         vegas[i] = floorletVega;
