@@ -16,61 +16,120 @@
 package org.jquantlib.pricingengines.quanto;
 
 import org.jquantlib.QL;
+import org.jquantlib.instruments.OneAssetOption;
+import org.jquantlib.instruments.Option;
+import org.jquantlib.instruments.StrikedTypePayoff;
+import org.jquantlib.math.Constants;
+import org.jquantlib.pricingengines.GenericEngine;
+import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.BlackVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.termstructures.yieldcurves.QuantoTermStructure;
 
 /**
- * Common base for quanto pricing engines.
+ * Quanto engine: the option is priced by another engine on a process whose dividend yield has the quanto adjustment.
  *
- * <p>Java port of {@code QuantLib v1.42.1
- * ql/pricingengines/quanto/quantoengine.hpp} {@code QuantoEngine<Instr, Engine>} template (Phase 2 L3-D). The C++ class
- * is a {@code GenericEngine<typename Instr::arguments, QuantoOptionResults<typename Instr::results>>} parameterised by
- * an instrument type and a base engine class; Java cannot specialise on templates so this base captures only the shared
- * state ({@code process}, {@code foreignRiskFreeRate}, {@code exchangeRateVolatility}, {@code correlation}) and the
- * concrete subclasses implement {@code calculate()} via the chosen inner engine. See
- * {@link QuantoVanillaEngine}, {@link QuantoBarrierEngine}, {@link QuantoForwardVanillaEngine}.
+ * <p>Port of the template {@code QuantoEngine<Instr, Engine>} in {@code ql/pricingengines/quanto/quantoengine.hpp}. The
+ * subclasses choose the engine and the instrument.
  *
- * <p>For the time being only the simple {@link GeneralizedBlackScholesProcess}
- * (no Merton jumps) is supported — mirrors the C++ warning at the top of
- * {@code quantoengine.hpp}.
+ * <p>Only a simple {@link GeneralizedBlackScholesProcess} is supported, not one with jumps.
  */
-public abstract class QuantoEngine {
+public abstract class QuantoEngine< A extends OneAssetOption.Arguments, R extends OneAssetOption.Results >
+        extends GenericEngine< A, R > {
 
-    protected final GeneralizedBlackScholesProcess process_;
-    protected final Handle< YieldTermStructure > foreignRiskFreeRate_;
-    protected final Handle< BlackVolTermStructure > exchangeRateVolatility_;
-    protected final Handle< ? extends Quote > correlation_;
+    private final GeneralizedBlackScholesProcess process_;
+    private final Handle< YieldTermStructure > foreignRiskFreeRate_;
+    private final Handle< BlackVolTermStructure > exchangeRateVolatility_;
+    private final Handle< ? extends Quote > correlation_;
 
     protected QuantoEngine(final GeneralizedBlackScholesProcess process,
             final Handle< YieldTermStructure > foreignRiskFreeRate,
-            final Handle< BlackVolTermStructure > exchangeRateVolatility,
-            final Handle< ? extends Quote > correlation) {
-        QL.require(process != null, "null GBS process");
-        QL.require(foreignRiskFreeRate != null, "null foreign risk-free rate handle");
-        QL.require(exchangeRateVolatility != null, "null exchange-rate volatility handle");
-        QL.require(correlation != null, "null correlation handle");
+            final Handle< BlackVolTermStructure > exchangeRateVolatility, final Handle< ? extends Quote > correlation,
+            final A arguments, final R results) {
+        super(arguments, results);
         this.process_ = process;
         this.foreignRiskFreeRate_ = foreignRiskFreeRate;
         this.exchangeRateVolatility_ = exchangeRateVolatility;
         this.correlation_ = correlation;
+        this.process_.addObserver(this);
+        this.foreignRiskFreeRate_.addObserver(this);
+        this.exchangeRateVolatility_.addObserver(this);
+        this.correlation_.addObserver(this);
     }
 
-    public GeneralizedBlackScholesProcess process() {
-        return process_;
+    /** The engine that prices the option on the adjusted process. */
+    protected abstract PricingEngine originalEngine(GeneralizedBlackScholesProcess quantoProcess);
+
+    /** Copies the arguments of this engine to those of the original one. */
+    protected void copyArguments(final PricingEngine.Arguments originalArguments) {
+        final Option.ArgumentsImpl from = (Option.ArgumentsImpl) arguments_;
+        final Option.ArgumentsImpl to = (Option.ArgumentsImpl) originalArguments;
+        to.payoff = from.payoff;
+        to.exercise = from.exercise;
     }
 
-    public Handle< YieldTermStructure > foreignRiskFreeRate() {
-        return foreignRiskFreeRate_;
-    }
+    /** Stores the sensitivities to the exchange-rate volatility, the foreign rate and the correlation. */
+    protected abstract void setQuantoResults(double qvega, double qrho, double qlambda);
 
-    public Handle< BlackVolTermStructure > exchangeRateVolatility() {
-        return exchangeRateVolatility_;
-    }
+    @Override
+    public void calculate() {
+        final Option.ArgumentsImpl a = (Option.ArgumentsImpl) arguments_;
+        final OneAssetOption.ResultsImpl r = (OneAssetOption.ResultsImpl) results_;
 
-    public Handle< ? extends Quote > correlation() {
-        return correlation_;
+        // the at-the-money level of the exchange rate would be needed here
+        final double exchangeRateATMlevel = 1.0;
+
+        QL.require(a.payoff instanceof StrikedTypePayoff, "non-striked payoff given");
+        final double strike = ((StrikedTypePayoff) a.payoff).strike();
+
+        final Handle< ? extends Quote > spot = process_.stateVariable();
+        QL.require(spot.currentLink().value() > 0.0, "negative or null underlying");
+        final Handle< YieldTermStructure > dividendYield = new Handle< YieldTermStructure >(
+                new QuantoTermStructure(process_.dividendYield(), process_.riskFreeRate(), foreignRiskFreeRate_,
+                        process_.blackVolatility(), strike, exchangeRateVolatility_, exchangeRateATMlevel,
+                        correlation_.currentLink().value()));
+
+        final PricingEngine originalEngine = originalEngine(
+                new GeneralizedBlackScholesProcess(spot, dividendYield, process_.riskFreeRate(),
+                        process_.blackVolatility()));
+        originalEngine.reset();
+        copyArguments(originalEngine.getArguments());
+        originalEngine.getArguments().validate();
+        originalEngine.calculate();
+
+        final OneAssetOption.ResultsImpl originalResults = (OneAssetOption.ResultsImpl) originalEngine.getResults();
+        final Option.GreeksImpl original = originalResults.greeks();
+        final Option.GreeksImpl greeks = r.greeks();
+        final double dividendRho = original.dividendRho;
+
+        r.value = originalResults.value;
+        greeks.delta = original.delta;
+        greeks.gamma = original.gamma;
+        greeks.theta = original.theta;
+        if ( original.rho != Constants.NULL_REAL && dividendRho != Constants.NULL_REAL ) {
+            greeks.rho = original.rho + dividendRho;
+            greeks.dividendRho = dividendRho;
+        } else {
+            greeks.rho = greeks.dividendRho = Constants.NULL_REAL;
+        }
+        final double exchangeRateFlatVol = exchangeRateVolatility_.currentLink()
+                .blackVol(a.exercise.lastDate(), exchangeRateATMlevel);
+        if ( original.vega != Constants.NULL_REAL && dividendRho != Constants.NULL_REAL ) {
+            greeks.vega = original.vega + correlation_.currentLink().value() * exchangeRateFlatVol * dividendRho;
+        } else {
+            greeks.vega = Constants.NULL_REAL;
+        }
+
+        if ( dividendRho != Constants.NULL_REAL ) {
+            final double volatility = process_.blackVolatility().currentLink()
+                    .blackVol(a.exercise.lastDate(), process_.stateVariable().currentLink().value());
+            setQuantoResults(correlation_.currentLink().value() * volatility * dividendRho, -dividendRho,
+                    exchangeRateFlatVol * volatility * dividendRho);
+        } else {
+            setQuantoResults(Constants.NULL_REAL, Constants.NULL_REAL, Constants.NULL_REAL);
+        }
     }
 }

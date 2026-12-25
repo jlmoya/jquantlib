@@ -84,6 +84,7 @@ public class ForwardVanillaEngine extends ForwardVanillaOption.EngineImpl {
                 riskFreeRate, blackVolatility);
 
         originalEngine_ = buildInnerEngine(fwdProcess);
+        originalEngine_.reset();
         originalArguments_ = (OneAssetOption.ArgumentsImpl) originalEngine_.getArguments();
         originalResults_ = (OneAssetOption.ResultsImpl) originalEngine_.getResults();
 
@@ -106,12 +107,7 @@ public class ForwardVanillaEngine extends ForwardVanillaOption.EngineImpl {
     @Override
     public void calculate() {
         setup();
-        // Run the inner engine via a synthetic VanillaOption to drive its
-        // calculate() path (matches C++ originalEngine_->calculate()).
-        final VanillaOption opt = new VanillaOption(originalArguments_.payoff,
-                originalArguments_.exercise);
-        opt.setPricingEngine(originalEngine_);
-        opt.NPV();   // forces calculate
+        originalEngine_.calculate();
         getOriginalResults();
     }
 
