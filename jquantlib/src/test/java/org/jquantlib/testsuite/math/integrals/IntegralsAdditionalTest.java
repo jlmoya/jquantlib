@@ -621,32 +621,11 @@ public class IntegralsAdditionalTest {
         }
     }
 
-    /**
-     * Faithful port of {@code test-suite/integrals.cpp:194}
-     * {@code BOOST_AUTO_TEST_CASE(testExpSinh)}.
-     *
-     * <p>{@link org.jquantlib.math.integrals.ExpSinhIntegral} was ported in
-     * Phase 1 closure A4-B-v4 as a direct Takahasi-Mori 1974 double-
-     * exponential quadrature implementation (since C++ wraps Boost.Math
-     * which has no Java equivalent).
-     */
     @Test
     public void testExpSinh() {
-        final org.jquantlib.math.integrals.ExpSinhIntegral integrator =
-                new org.jquantlib.math.integrals.ExpSinhIntegral();
-
-        // testSingle: f(x) = Gaussian(x) over [0, MAX] should give 0.5.
-        runIntegratorSingle(integrator, "f(x) = Gaussian(x)",
-                new NormalDistribution(), 0.0, Double.POSITIVE_INFINITY, 0.5);
-
-        // testSingle: f(x) = x*e^(-x) over [0, MAX] should give 1.0.
-        runIntegratorSingle(integrator, "f(x) = x*e^(-x)",
-                new Ops.DoubleOp() {
-                    @Override
-                    public double op(final double x) {
-                        return x * Math.exp(-x);
-                    }
-                }, 0.0, Double.POSITIVE_INFINITY, 1.0);
+        final Integrator integrator = new org.jquantlib.math.integrals.ExpSinhIntegral();
+        runIntegratorSingle(integrator, "f(x) = Gaussian(x)", new NormalDistribution(), 0.0, Constants.QL_MAX_REAL, 0.5);
+        runIntegratorSingle(integrator, "f(x) = x*e^(-x)", x -> x * Math.exp(-x), 0.0, Constants.QL_MAX_REAL, 1.0);
     }
 
     /**

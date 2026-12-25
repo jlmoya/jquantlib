@@ -17,246 +17,195 @@
  */
 package org.jquantlib.math.integrals;
 
+import org.jquantlib.QL;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 
 /**
- * Exp-sinh (double exponential) quadrature for holomorphic integrands on
- * semi-infinite intervals {@code [0, ∞)}.
+ * Exp-sinh quadrature for holomorphic integrands on a half-infinite interval.
  *
- * <p>Phase 1 closure A4-B-v4 port of {@code QuantLib::ExpSinhIntegral}
- * (v1.42.1 ql/math/integrals/expsinhintegral.hpp; pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
- *
- * <p><b>Background.</b> The C++ implementation is a thin wrapper around the
- * Boost {@code boost::math::quadrature::exp_sinh<Real>} routine: the actual
- * algorithm lives in Boost, not in QuantLib. Since no equivalent Boost
- * library exists for Java, this class implements the exp-sinh transform
- * directly, paralleling the in-house {@link TanhSinhIntegral} port. The
- * mathematical core is the Takahasi-Mori (1974) double exponential change
- * of variables
- * <pre>
- *   x(t) = exp( (π/2) sinh(t) )
- *   w(t) = (π/2) cosh(t) * x(t)
- * </pre>
- * mapping {@code t ∈ (-∞, ∞)} onto {@code x ∈ (0, ∞)}.
- *
- * <p><b>Refinement strategy.</b> Identical scheme to {@link TanhSinhIntegral}:
- * step {@code h = h0 / 2^k} for {@code k = 0,…,maxRefinements}. The level-0
- * pass seeds the integer-multiple nodes; subsequent passes add odd-multiple
- * nodes of the finer grid. Convergence is declared when the L1 difference
- * between successive estimates falls below {@code relTolerance * |estimate|}.
- *
- * <p><b>Constructor parameters</b> mirror Boost's:
- * <ul>
- *   <li>{@code relTolerance} — relative tolerance against the L1 error
- *       estimate; default is {@code sqrt(eps)}.</li>
- *   <li>{@code maxRefinements} — maximum number of grid-halving refinements
- *       (default 9 — matches C++ default).</li>
- * </ul>
- *
- * <p><b>Range clipping.</b> The transform maps {@code t = ±tMax} to
- * {@code x ≈ exp(±(π/2) sinh(tMax))}; we clip {@code tMax} so that
- * {@code x(tMax)} does not overflow ({@code exp(arg) ≤ Double.MAX_VALUE},
- * i.e. {@code arg ≤ ~709.78}) and {@code x(-tMax)} does not underflow to
- * a level where {@code f(x)} is uninformative. Using
- * {@code arg ≤ 700} as a safe ceiling.
- *
- * <p>Note on the bounded-interval overload: the boost {@code exp_sinh}
- * supports an {@code (a, b)} variant via internal transformation. The
- * v1.42.1 wrapper exposes it through the protected {@code integrate(f,a,b)}.
- * Only the half-infinite path {@code [0, ∞)} is exercised by the v1.42.1
- * test-suite (integrals.cpp:testExpSinh). The bounded variant here is
- * provided as a linear-affine wrap onto the half-line of length
- * {@code b - a}, matching the boost behavior for typical proper-interval
- * use; callers needing the genuine boost transformation should use
- * {@link TanhSinhIntegral} or {@link GaussKronrodAdaptive} which are more
- * appropriate for proper integrals.
+ * <p>C++ uses {@code boost::math::quadrature::exp_sinh}; this class follows Boost's algorithm, with the same nodes and
+ * the same stopping rule. The tolerance is compared with the error estimate relative to the L1 norm of the integral.
+ * As in Boost an upper limit of {@link Constants#QL_MAX_REAL} or more counts as infinite, and so does a lower limit of
+ * {@code -QL_MAX_REAL} or less. Finite and doubly infinite intervals are rejected.
  */
 public class ExpSinhIntegral extends Integrator {
 
-    /** Default {@code relTolerance = sqrt(QL_EPSILON)} mirrors C++ default. */
-    public static final double DEFAULT_REL_TOLERANCE = Math.sqrt(Constants.QL_EPSILON);
+    private static final double HALF_PI = 0.5 * Math.PI;
+    private static final double TWO_DIV_PI = 2.0 / Math.PI;
 
-    /** Default {@code maxRefinements = 9} mirrors C++ default. */
-    public static final int DEFAULT_MAX_REFINEMENTS = 9;
+    /** First node on the t axis; Boost's value for double precision. */
+    private static final double T_MIN = -6.1640625;
+    /** Rows that Boost has as tables. They reach further to the right than the rows computed on demand. */
+    private static final int TABLE_ROWS = 8;
+    private static final double T_MAX_TABLE = Math.log(
+            2.0 * TWO_DIV_PI * Math.log(2.0 * TWO_DIV_PI * Math.sqrt(Constants.QL_MAX_REAL)));
 
-    /**
-     * Safe upper bound for the inner exponent {@code (π/2) sinh(t)} so that
-     * {@code exp(.)} stays well within {@code Double.MAX_VALUE}.
-     * {@code exp(700) ≈ 1.01e304}, leaving comfortable headroom.
-     */
-    private static final double MAX_EXP_ARG = 700.0;
-
-    private final double relTolerance_;
-    private final int maxRefinements_;
-    private final double tMaxPositive_;
-    private final double tMaxNegative_;
+    private final double relTolerance;
+    private final double[][] abscissas;
+    private final double[][] weights;
 
     public ExpSinhIntegral() {
-        this(DEFAULT_REL_TOLERANCE, DEFAULT_MAX_REFINEMENTS);
+        this(Math.sqrt(Constants.QL_EPSILON));
     }
 
     public ExpSinhIntegral(final double relTolerance) {
-        this(relTolerance, DEFAULT_MAX_REFINEMENTS);
+        this(relTolerance, 9);
     }
 
     public ExpSinhIntegral(final double relTolerance, final int maxRefinements) {
-        // C++: Integrator(QL_MAX_REAL, Null<Size>())
         super(Constants.QL_MAX_REAL, Integer.MAX_VALUE);
-        this.relTolerance_ = relTolerance;
-        this.maxRefinements_ = maxRefinements;
-
-        // tMaxPositive: solve (π/2) sinh(t) = MAX_EXP_ARG.
-        // ⇒ sinh(t) = (2/π) * MAX_EXP_ARG  ⇒ t = asinh(.)
-        this.tMaxPositive_ = arcsinh((2.0 / Math.PI) * MAX_EXP_ARG);
-        // tMaxNegative: at t = -tMaxNegative_, x(t) = exp(-MAX_EXP_ARG) which
-        // underflows to subnormal range. Symmetric in magnitude to positive.
-        this.tMaxNegative_ = tMaxPositive_;
+        this.relTolerance = relTolerance;
+        final int rows = Math.max(TABLE_ROWS, maxRefinements + 1);
+        this.abscissas = new double[rows][];
+        this.weights = new double[rows][];
     }
 
-    /**
-     * Inverse hyperbolic sine, {@code asinh(x) = ln(x + sqrt(x^2 + 1))}.
-     * Provided locally because Java's {@link Math} does not expose it.
-     */
-    private static double arcsinh(final double x) {
-        return Math.log(x + Math.sqrt(x * x + 1.0));
-    }
-
-    /**
-     * Compute the exp-sinh node {@code x(t) = exp((π/2) sinh(t))} and weight
-     * {@code w(t) = (π/2) cosh(t) * x(t)}.
-     */
-    private static double[] nodeWeight(final double t) {
-        final double piHalf = 0.5 * Math.PI;
-        final double sinhT = Math.sinh(t);
-        final double coshT = Math.cosh(t);
-        final double arg = piHalf * sinhT;
-        final double x = Math.exp(arg);
-        final double w = piHalf * coshT * x;
-        return new double[] { x, w };
-    }
-
-    /**
-     * Integrate {@code f} over the half-infinite interval {@code [0, ∞)}.
-     * Mirrors C++ {@code Real integrate(const std::function<Real(Real)>& f) const}.
-     */
+    /** Integrates {@code f} from zero to infinity. */
     public double integrate(final Ops.DoubleOp f) {
         setNumberOfEvaluations(0);
+        QL.require(Math.abs(relTolerance) <= 1.0, "The tolerance provided (" + relTolerance + ") is unusually large");
         return integrateHalfLine(f);
     }
 
     @Override
     protected double integrate(final Ops.DoubleOp f, final double a, final double b) {
-        // Boost.Math's exp_sinh(a, b) form applies an internal transformation
-        // that handles the most common case where one endpoint is finite
-        // and the other is ±infinity, by mapping to its native [0, ∞)
-        // quadrature.
-        //
-        // For a proper finite interval [a, b], boost falls through to a
-        // linear change of variables u = a + x*(b-a)/(1+x), x ∈ [0, ∞),
-        // which transforms ∫_a^b f(u) du to (b-a) ∫_0^∞ f(u(x))/(1+x)^2 dx.
-        // We mirror that here for full v1.42.1 behavior fidelity.
-        setNumberOfEvaluations(0);
+        QL.require(!Double.isNaN(a) && !Double.isNaN(b), "NaN supplied as one limit of integration");
+        final boolean infiniteBelow = a <= -Constants.QL_MAX_REAL;
+        final boolean infiniteAbove = b >= Constants.QL_MAX_REAL;
+        QL.require(infiniteBelow != infiniteAbove, "exp_sinh is for half infinite integrals");
 
-        // Handle ±∞ explicitly.
-        if (Double.isInfinite(b) && !Double.isInfinite(a)) {
-            // ∫_a^∞ f(u) du with u = a + x:
-            //   = ∫_0^∞ f(a + x) dx
-            final double aShift = a;
-            return integrateHalfLine(new Ops.DoubleOp() {
-                @Override
-                public double op(final double x) {
-                    return f.op(aShift + x);
-                }
-            });
+        if (infiniteBelow) {
+            return integrateHalfLine(t -> f.op(b - t));
         }
-        if (Double.isInfinite(a) && !Double.isInfinite(b)) {
-            // ∫_{-∞}^b f(u) du with u = b - x:
-            //   = ∫_0^∞ f(b - x) dx
-            final double bShift = b;
-            return integrateHalfLine(new Ops.DoubleOp() {
-                @Override
-                public double op(final double x) {
-                    return f.op(bShift - x);
-                }
-            });
-        }
-        // Proper finite interval [a, b]: linear-rational substitution to [0, ∞).
-        final double width = b - a;
-        return width * integrateHalfLine(new Ops.DoubleOp() {
-            @Override
-            public double op(final double x) {
-                final double denom = 1.0 + x;
-                return f.op(a + width * x / denom) / (denom * denom);
-            }
-        });
+        return integrateHalfLine(a == 0.0 ? f : t -> f.op(t + a));
     }
 
-    /**
-     * Core exp-sinh quadrature over {@code [0, ∞)} using the Takahasi-Mori
-     * double-exponential transformation. Refinement strategy mirrors
-     * {@link TanhSinhIntegral}: level 0 seeds all integer-multiple nodes;
-     * subsequent levels add new odd-multiple nodes of the halved grid.
-     */
     private double integrateHalfLine(final Ops.DoubleOp f) {
-        // Step h.
-        double h = 1.0;
-        // Level 0: central node at t = 0.
-        // x(0) = exp(0) = 1, w(0) = (π/2) cosh(0) * 1 = π/2.
-        double sum = 0.5 * Math.PI * f.op(1.0);
+        double minAbscissa = 0.0;
+        double maxAbscissa = Constants.QL_MAX_REAL;
+
+        // two first estimates of the integral
+        ensureRow(0);
+        double i0 = 0.0;
+        double l1i0 = 0.0;
+        for (int i = 0; i < abscissas[0].length; ++i) {
+            final double y = evaluate(f, abscissas[0][i]);
+            final double last = i0;
+            i0 += y * weights[0][i];
+            l1i0 += Math.abs(y) * weights[0][i];
+            if (last == i0 && Math.abs(i0) != 0.0) {
+                maxAbscissa = abscissas[0][i];
+                break;
+            }
+        }
+
+        ensureRow(1);
+        final double[] row1 = abscissas[1];
+        double i1 = i0;
+        double l1i1 = l1i0;
+        boolean haveFirst = false;
+        int first = 0;
+        for (int i = 0; i < row1.length && row1[i] < maxAbscissa; ++i) {
+            final double y = evaluate(f, row1[i]);
+            final double last = i1;
+            i1 += y * weights[1][i];
+            l1i1 += Math.abs(y) * weights[1][i];
+            if (!haveFirst && last == i1) {
+                // the sum did not change: skip the nodes on the left from now on
+                if (i < row1.length - 1 && row1[i + 1] > maxAbscissa) {
+                    haveFirst = true;
+                } else {
+                    minAbscissa = row1[i];
+                    first = i;
+                }
+            } else {
+                haveFirst = true;
+            }
+        }
+
+        if (i0 == 0.0) {
+            // nothing found yet, look everywhere once more
+            minAbscissa = 0.0;
+            maxAbscissa = Constants.QL_MAX_REAL;
+        }
+
+        i1 *= 0.5;
+        l1i1 *= 0.5;
+        double err = Math.abs(i0 - i1);
+
+        for (int i = 2; i < abscissas.length; ++i) {
+            i0 = i1;
+            l1i0 = l1i1;
+            i1 = 0.5 * i0;
+            l1i1 = 0.5 * l1i0;
+
+            ensureRow(i);
+            final double[] x = abscissas[i];
+            final double[] w = weights[i];
+            first = first == 0 ? 0 : 2 * first - 1;
+            int j = first;
+            while (x[j] < minAbscissa) {
+                ++j;
+            }
+            double sum = 0.0;
+            double absSum = 0.0;
+            for (; j < x.length && x[j] < maxAbscissa; ++j) {
+                final double y = evaluate(f, x[j]);
+                sum += y * w[j];
+                absSum += Math.abs(y) * w[j];
+            }
+
+            final double h = step(i);
+            i1 += sum * h;
+            l1i1 += absSum * h;
+            err = Math.abs(i0 - i1);
+            QL.require(Math.abs(l1i1) <= Constants.QL_MAX_REAL,
+                    "The exp_sinh quadrature evaluated your function at a singular point and returned " + l1i1);
+            if (err <= relTolerance * l1i1) {
+                break;
+            }
+        }
+
+        setAbsoluteError(err);
+        return i1;
+    }
+
+    private double evaluate(final Ops.DoubleOp f, final double x) {
         increaseNumberOfEvaluations(1);
+        return f.op(x);
+    }
 
-        // Level 0: integer-multiple nodes j = ±1, ±2, …
-        // Positive side: t = +j*h, j = 1..jMaxP
-        final int jMaxP0 = (int) Math.ceil(tMaxPositive_ / h);
-        for (int j = 1; j <= jMaxP0; ++j) {
-            final double t = j * h;
-            final double[] xw = nodeWeight(t);
-            sum += xw[1] * f.op(xw[0]);
-            increaseNumberOfEvaluations(1);
+    private static double step(final int row) {
+        return 1.0 / (1L << row);
+    }
+
+    /** Nodes and weights that row {@code row} adds to the rows before it. */
+    private void ensureRow(final int row) {
+        if (abscissas[row] != null) {
+            return;
         }
-        // Negative side: t = -j*h, j = 1..jMaxN
-        final int jMaxN0 = (int) Math.ceil(tMaxNegative_ / h);
-        for (int j = 1; j <= jMaxN0; ++j) {
-            final double t = -j * h;
-            final double[] xw = nodeWeight(t);
-            sum += xw[1] * f.op(xw[0]);
-            increaseNumberOfEvaluations(1);
+        final double h = step(row);
+        final double tMax = row < TABLE_ROWS ? T_MAX_TABLE : T_MIN + 12.0;
+        final int l = row == 0 ? 1 : 2;
+
+        int n = 0;
+        double t = T_MIN;
+        while (t + l * h < tMax) {
+            t = node(row, n++, h);
         }
-
-        double prevEstimate = sum * h;
-
-        // Refinement loop: halve h; add new odd-multiple nodes.
-        for (int k = 1; k <= maxRefinements_; ++k) {
-            h *= 0.5;
-            double newSum = 0.0;
-            final int jMaxP = (int) Math.ceil(tMaxPositive_ / h);
-            for (int j = 1; j <= jMaxP; j += 2) {
-                final double t = j * h;
-                final double[] xw = nodeWeight(t);
-                newSum += xw[1] * f.op(xw[0]);
-                increaseNumberOfEvaluations(1);
-            }
-            final int jMaxN = (int) Math.ceil(tMaxNegative_ / h);
-            for (int j = 1; j <= jMaxN; j += 2) {
-                final double t = -j * h;
-                final double[] xw = nodeWeight(t);
-                newSum += xw[1] * f.op(xw[0]);
-                increaseNumberOfEvaluations(1);
-            }
-            sum += newSum;
-            final double estimate = sum * h;
-            final double diff = Math.abs(estimate - prevEstimate);
-            final double absEst = Math.abs(estimate);
-
-            setAbsoluteError(diff);
-            if (diff <= relTolerance_ * Math.max(absEst, 1.0)) {
-                return estimate;
-            }
-            prevEstimate = estimate;
+        final double[] x = new double[n];
+        final double[] w = new double[n];
+        for (int j = 0; j < n; ++j) {
+            t = node(row, j, h);
+            x[j] = Math.exp(HALF_PI * Math.sinh(t));
+            w[j] = Math.cosh(t) * HALF_PI * x[j];
         }
+        abscissas[row] = x;
+        weights[row] = w;
+    }
 
-        return prevEstimate;
+    private static double node(final int row, final int j, final double h) {
+        return T_MIN + (row == 0 ? j : 2 * j + 1) * h;
     }
 }
