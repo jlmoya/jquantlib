@@ -89,13 +89,13 @@ public enum TimeUnit {
     /**
      * Output time units in short format (e.g. "W"). Mirrors C++ short-period
      * formatter (ql/time/period.cpp:421-441): sub-day units render as
-     * lowercase {@code "h"/"m"/"s"} (no millisecond/microsecond letters in
-     * the C++ formatter, so we fall back to {@code "ms"/"us"}).
+     * lowercase {@code "h"/"m"/"s"}. C++ has no letters for the two smallest
+     * units.
      */
     private String getShortFormatString() {
         switch (this) {
             case Hours:        return "h";
-            case Minutes:      return "min"; // disambiguate from Months "M"
+            case Minutes:      return "m";
             case Seconds:      return "s";
             case Milliseconds: return "ms";
             case Microseconds: return "us";

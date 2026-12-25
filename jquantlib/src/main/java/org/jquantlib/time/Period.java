@@ -42,11 +42,7 @@
 
 package org.jquantlib.time;
 
-import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
-
-import java.util.Formatter;
-import java.util.Locale;
 
 /**
  * This class provides a {@link Period} (length + TimeUnit) class and implements a limited algebra.
@@ -82,10 +78,6 @@ public class Period implements Cloneable {
      */
     public static final Period ONE_DAY_BACKWARD = new Period(-1, TimeUnit.Days);
     private static final String UNKNOWN_FREQUENCY = "unknown frequency";
-    private static final String UNKNOWN_TIME_UNIT = "unknown time unit";
-    private static final String INCOMPATIBLE_TIME_UNIT = "incompatible time unit";
-    private static final String UNDECIDABLE_COMPARISON = "undecidable comparison";
-    private static final String DIVISION_BY_ZERO_ERROR = "cannot be divided by zero";
     /**
      * Length of the period
      */
@@ -192,108 +184,28 @@ public class Period implements Cloneable {
      * @return this
      */
     public Period addAssign(final Period another) {
-        if ( this.length() == 0 ) {
-            this.length = another.length();
-            this.units = another.units();
-        } else if ( this.units == another.units() )
-            this.length += another.length();
-        else
-            switch ( this.units ) {
-            case Years:
-                switch ( another.units() ) {
-                case Months:
-                    this.units = another.units();
-                    this.length = this.length * 12 + another.length();
-                    break;
-                case Weeks:
-                case Days:
-                case Hours:
-                case Minutes:
-                case Seconds:
-                case Milliseconds:
-                case Microseconds:
-                    // Phase 1.3 D5-D-intraday: mirror C++
-                    // ql/time/period.cpp:151-156 QL_REQUIRE
-                    // p.length()==0 fall-through (zero-length sub/different
-                    // unit absorbs into this; otherwise INCOMPATIBLE).
-                    if ( another.length() != 0 )
-                        throw new IllegalArgumentException(INCOMPATIBLE_TIME_UNIT);
-                    break;
-                default:
-                    throw new LibraryException(UNKNOWN_TIME_UNIT);
-                }
-                break;
-            case Months:
-                switch ( another.units() ) {
-                case Years:
-                    this.length += another.length() * 12;
-                    break;
-                case Weeks:
-                case Days:
-                case Hours:
-                case Minutes:
-                case Seconds:
-                case Milliseconds:
-                case Microseconds:
-                    if ( another.length() != 0 )
-                        throw new IllegalArgumentException(INCOMPATIBLE_TIME_UNIT);
-                    break;
-                default:
-                    throw new LibraryException(UNKNOWN_TIME_UNIT);
-                }
-                break;
-            case Weeks:
-                switch ( another.units() ) {
-                case Days:
-                    this.units = another.units();
-                    this.length = this.length * 7 + another.length();
-                    break;
-                case Years:
-                case Months:
-                case Hours:
-                case Minutes:
-                case Seconds:
-                case Milliseconds:
-                case Microseconds:
-                    if ( another.length() != 0 )
-                        throw new IllegalArgumentException(INCOMPATIBLE_TIME_UNIT);
-                    break;
-                default:
-                    throw new LibraryException(UNKNOWN_TIME_UNIT);
-                }
-                break;
-            case Days:
-                switch ( another.units() ) {
-                case Weeks:
-                    this.length += another.length() * 7;
-                    break;
-                case Years:
-                case Months:
-                case Hours:
-                case Minutes:
-                case Seconds:
-                case Milliseconds:
-                case Microseconds:
-                    if ( another.length() != 0 )
-                        throw new IllegalArgumentException(INCOMPATIBLE_TIME_UNIT);
-                    break;
-                default:
-                    throw new LibraryException(UNKNOWN_TIME_UNIT);
-                }
-                break;
-            case Hours:
-            case Minutes:
-            case Seconds:
-            case Milliseconds:
-            case Microseconds:
-                // Phase 1.3 D5-D-intraday: sub-day units never auto-convert
-                // (mirror C++ QL_REQUIRE pattern). Only zero-length absorbs.
-                if ( another.length() != 0 )
-                    throw new IllegalArgumentException(INCOMPATIBLE_TIME_UNIT);
-                break;
-            default:
-                throw new LibraryException(UNKNOWN_TIME_UNIT);
+        if ( length == 0 ) {
+            length = another.length;
+            units = another.units;
+        } else if ( units == another.units ) {
+            length += another.length;
+        } else if ( units == TimeUnit.Years && another.units == TimeUnit.Months ) {
+            units = TimeUnit.Months;
+            length = length * 12 + another.length;
+        } else if ( units == TimeUnit.Months && another.units == TimeUnit.Years ) {
+            length += another.length * 12;
+        } else if ( units == TimeUnit.Weeks && another.units == TimeUnit.Days ) {
+            units = TimeUnit.Days;
+            length = length * 7 + another.length;
+        } else if ( units == TimeUnit.Days && another.units == TimeUnit.Weeks ) {
+            length += another.length * 7;
+        } else {
+            requireDays(units);
+            requireDays(another.units);
+            if ( another.length != 0 ) {
+                throw new LibraryException("impossible addition between " + this + " and " + another);
             }
+        }
         return this;
     }
 
@@ -315,7 +227,7 @@ public class Period implements Cloneable {
      */
     public Period divAssign(final int scalar) {
         if ( scalar == 0 )
-            throw new ArithmeticException(DIVISION_BY_ZERO_ERROR);
+            throw new LibraryException("cannot be divided by zero");
 
         if ( this.length % scalar == 0 ) {
             // keep the original units. If the user created a
@@ -323,12 +235,6 @@ public class Period implements Cloneable {
             // when he halves it.
             this.length /= scalar;
         } else {
-            // C++ v1.42.1 (ql/time/period.cpp:228-257) tries unit-conversion
-            // on a local copy (Years→Months *12, Weeks→Days *7) and only
-            // commits if the converted length divides cleanly. The prior
-            // Java version mutated units/length first and then a second
-            // `length % scalar == 0` check could fail on already-clean
-            // initial divisions, throwing spuriously.
             TimeUnit u = this.units;
             int l = this.length;
             switch ( u ) {
@@ -344,7 +250,7 @@ public class Period implements Cloneable {
                 break;
             }
             if ( l % scalar != 0 )
-                throw new LibraryException("cannot be divided by " + scalar);
+                throw new LibraryException(this + " cannot be divided by " + scalar);
             this.length = l / scalar;
             this.units = u;
         }
@@ -399,10 +305,6 @@ public class Period implements Cloneable {
      * @return <code>true</code> if <code>this</code> is equal to <code>another</code>, <code>false</code> otherwise
      */
     public boolean eq(final Period another) {
-        // Arithmetic equality (matches C++ operator==): !lt(a,b) && !lt(b,a).
-        // Period.lt has the Months↔Years and Days↔Weeks unit-conversion
-        // specializations; equals() does strict unit+length comparison, which
-        // would return false for e.g. Period(360,Months) vs Period(30,Years).
         return !this.lt(another) && !another.lt(this);
     }
 
@@ -434,10 +336,6 @@ public class Period implements Cloneable {
      * otherwise
      */
     public boolean le(final Period another) {
-        // C++ operator<=(a, b) = !(b < a); delegates to Period.lt which has
-        // the unit-conversion arithmetic specializations (Months↔Years,
-        // Days↔Weeks). Prior implementation `lt(another) || eq(another)`
-        // missed arithmetic equality cases because eq used strict equals.
         return !another.lt(this);
     }
 
@@ -476,18 +374,15 @@ public class Period implements Cloneable {
         if ( this.units() == TimeUnit.Weeks && another.units() == TimeUnit.Days )
             return 7 * this.length() < another.length();
 
-        // Inexact comparison
-        final int period1MinDays = this.getMinDays();
-        final int period1MaxDays = this.getMaxDays();
-        final int period2MinDays = another.getMinDays();
-        final int period2MaxDays = another.getMaxDays();
-
-        if ( period1MaxDays < period2MinDays )
+        // inexact comparisons (handled by converting to days and using limits)
+        requireDays(units);
+        requireDays(another.units);
+        if ( getMaxDays() < another.getMinDays() )
             return true;
-        else if ( period1MinDays > period2MaxDays )
+        else if ( getMinDays() > another.getMaxDays() )
             return false;
         else
-            throw new LibraryException(UNDECIDABLE_COMPARISON);
+            throw new LibraryException("undecidable comparison between " + this + " and " + another);
     }
 
     //
@@ -551,7 +446,7 @@ public class Period implements Cloneable {
             else
                 return Frequency.OtherFrequency;
         default:
-            throw new LibraryException(UNKNOWN_TIME_UNIT); // QA:[RG]::verified
+            throw unknownTimeUnit(units);
         }
     }
 
@@ -562,13 +457,13 @@ public class Period implements Cloneable {
         switch ( p.units() ) {
         case Days:
         case Weeks:
-            throw new IllegalArgumentException(UNDECIDABLE_COMPARISON);
+            throw new LibraryException("cannot convert " + p.units() + " into Years");
         case Months:
             return p.length() / 12.0;
         case Years:
             return p.length();
         default:
-            throw new LibraryException(UNKNOWN_TIME_UNIT);
+            throw unknownTimeUnit(p.units());
         }
     }
 
@@ -579,13 +474,13 @@ public class Period implements Cloneable {
         switch ( p.units() ) {
         case Days:
         case Weeks:
-            throw new IllegalArgumentException(UNDECIDABLE_COMPARISON);
+            throw new LibraryException("cannot convert " + p.units() + " into Months");
         case Months:
             return p.length();
         case Years:
             return p.length() * 12.0;
         default:
-            throw new LibraryException(UNKNOWN_TIME_UNIT);
+            throw unknownTimeUnit(p.units());
         }
     }
 
@@ -600,9 +495,9 @@ public class Period implements Cloneable {
             return p.length();
         case Months:
         case Years:
-            throw new IllegalArgumentException(UNDECIDABLE_COMPARISON);
+            throw new LibraryException("cannot convert " + p.units() + " into Weeks");
         default:
-            throw new LibraryException(UNKNOWN_TIME_UNIT);
+            throw unknownTimeUnit(p.units());
         }
     }
 
@@ -617,152 +512,100 @@ public class Period implements Cloneable {
             return p.length() * 7.0;
         case Months:
         case Years:
-            throw new IllegalArgumentException(UNDECIDABLE_COMPARISON);
+            throw new LibraryException("cannot convert " + p.units() + " into Days");
         default:
-            throw new LibraryException(UNKNOWN_TIME_UNIT);
+            throw unknownTimeUnit(p.units());
         }
     }
 
+    /** Equal periods have equal hashes: 60 months and 5 years, 7 days and 1 week, all periods of length zero. */
     @Override
     public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + length;
-        result = prime * result + ((units == null) ? 0 : units.hashCode());
-        return result;
+        final TimeUnit scaled = length == 0 ? TimeUnit.Days : scaledUnits();
+        return 31 * scaledLength() + (scaled == null ? 0 : scaled.ordinal());
     }
 
+    /** As {@link #eq(Period)}, but two periods that cannot be compared are different instead of an error. */
     @Override
     public boolean equals(final Object obj) {
-        if ( this == obj )
-            return true;
-        if ( obj == null )
-            return false;
-
-        return obj instanceof Period period && period.fEquals(this);
+        return obj instanceof Period other && scaledLength() == other.scaledLength()
+                && (length == 0 || scaledUnits() == other.scaledUnits());
     }
 
     //
-    // protected methods
+    // private methods
     //
 
-    protected boolean fEquals(Period other) {
-        if ( length != other.length )
-            return false;
-        if ( units == null ) {
-            return other.units == null;
-        } else
-            return units.equals(other.units);
+    /** The length in months for months and years, in days for days and weeks. */
+    private int scaledLength() {
+        return units == TimeUnit.Years ? 12 * length : units == TimeUnit.Weeks ? 7 * length : length;
     }
 
-    /**
-     * Converts Period to days
-     *
-     * @param p
-     * @return minimum days
-     */
-    private int getMinDays() {
-        switch ( this.units() ) {
-        case Years:
-            return this.length() * 365;
-        case Months:
-            return this.length() * 28;
-        case Weeks:
-            return this.length() * 7;
-        case Days:
-            return this.length();
-        case Hours:
-        case Minutes:
-        case Seconds:
-        case Milliseconds:
-        case Microseconds:
-            // Phase 1.3 D5-D-intraday: sub-day periods round down to 0 days
-            // for cross-unit lt() comparison. C++ uses operator< on dateTime
-            // for intraday Dates so this path is normally bypassed; we
-            // include the entries for completeness.
-            return 0;
-        default:
-            throw new LibraryException(UNKNOWN_TIME_UNIT);
+    private TimeUnit scaledUnits() {
+        return units == TimeUnit.Years ? TimeUnit.Months : units == TimeUnit.Weeks ? TimeUnit.Days : units;
+    }
+
+    private static LibraryException unknownTimeUnit(final TimeUnit units) {
+        return new LibraryException("unknown time unit (" + units.ordinal() + ")");
+    }
+
+    /** C++ converts, compares and adds no unit shorter than a day. */
+    private static void requireDays(final TimeUnit units) {
+        if ( units.compareTo(TimeUnit.Years) > 0 ) {
+            throw unknownTimeUnit(units);
         }
     }
 
-    /**
-     * Converts Period to days
-     *
-     * @param p
-     * @return maximum days
-     */
-    private int getMaxDays() {
-        return switch (this.units()) {
-            case Years -> this.length() * 366;
-            case Months -> this.length() * 31;
-            case Weeks -> this.length() * 7;
-            case Days -> this.length();
-            case Hours -> Math.max(1, this.length() / 24 + 1);
-            case Minutes -> Math.max(1, this.length() / 1440 + 1);
-            case Seconds -> Math.max(1, this.length() / 86400 + 1);
-            case Milliseconds -> Math.max(1, this.length() / 86_400_000 + 1);
-            case Microseconds -> Math.max(1, (int) ((long) this.length() / 86_400_000_000L + 1L));
-            default -> throw new LibraryException(UNKNOWN_TIME_UNIT);
+    private int getMinDays() {
+        return switch ( units ) {
+            case Years -> length * 365;
+            case Months -> length * 28;
+            case Weeks -> length * 7;
+            default -> length;
         };
-
     }
 
+    private int getMaxDays() {
+        return switch ( units ) {
+            case Years -> length * 366;
+            case Months -> length * 31;
+            case Weeks -> length * 7;
+            default -> length;
+        };
+    }
+
+    /** The short format; C++ prints no unit shorter than a second. */
     @Override
     public String toString() {
-        return getLongFormat();
+        return units == null || units.compareTo(TimeUnit.Seconds) > 0 ? length + " " + units : getShortFormat();
     }
 
     /**
-     * Returns the name of period in long format
-     *
-     * @return the name of period in long format
+     * Returns the period in long format (e.g. "2 weeks")
      */
     public String getLongFormat() {
-        return getInternalLongFormat();
+        requireDays(units);
+        return length + " " + units.getLongFormat() + (length == 1 ? "" : "s");
     }
 
     /**
-     * Returns the name of period in short format (3 letters)
-     *
-     * @return the name of period in short format (3 letters)
+     * Returns the period in short format (e.g. "2W")
      */
     public String getShortFormat() {
-        return getInternalShortFormat();
+        if ( units.compareTo(TimeUnit.Seconds) > 0 ) {
+            throw unknownTimeUnit(units);
+        }
+        return length + units.getShortFormat();
     }
 
-    /**
-     * Returns periods in long format (e.g. "2 weeks")
-     */
-    private String getInternalLongFormat() {
-        String suffix;
-        if ( this.length == 1 )
-            suffix = "";
-        else
-            suffix = "s";
-        final StringBuilder sb = new StringBuilder();
-        final Formatter formatter = new Formatter(sb, Locale.US);
-        formatter.format("%d %s%s", this.length, this.units.getLongFormat(), suffix);
-        return sb.toString();
-    }
-
-    /**
-     * Output periods in short format (e.g. "2w")
-     */
-    private String getInternalShortFormat() {
-        final StringBuilder sb = new StringBuilder();
-        final Formatter formatter = new Formatter(sb, Locale.US);
-        formatter.format("%d%s", this.length, this.units.getShortFormat());
-        return sb.toString();
+    /** A normalized copy of this period. */
+    public Period normalized() {
+        final Period p = clone();
+        p.normalize();
+        return p;
     }
 
     public void normalize() {
-        // Match C++ v1.42.1 (ql/time/period.cpp:108-132): zero-length periods
-        // collapse their units to Days so that all zero periods normalize to
-        // the same canonical (0, Days) representation. The prior Java version
-        // left units unchanged for length==0, which broke the
-        // testNormalization invariant "periods that compare-equal normalize
-        // to the same (length, units)".
         if ( length == 0 ) {
             units = TimeUnit.Days;
             return;
@@ -784,7 +627,7 @@ public class Period implements Cloneable {
         case Years:
             break;
         default:
-            QL.require(false, UNKNOWN_TIME_UNIT); // QA:[RG]::verified
+            throw unknownTimeUnit(units);
         }
     }
 
