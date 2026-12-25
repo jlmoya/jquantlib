@@ -17,6 +17,7 @@
 
 package org.jquantlib.testsuite.experimental.barrieroption;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import org.jquantlib.QL;
@@ -32,12 +33,9 @@ import org.jquantlib.experimental.barrieroption.DiscretizedDoubleBarrierOption;
 import org.jquantlib.experimental.barrieroption.DoubleBarrierOption;
 import org.jquantlib.experimental.barrieroption.DoubleBarrierType;
 import org.jquantlib.experimental.barrieroption.MakeMCDoubleBarrierEngine;
-import org.jquantlib.experimental.barrieroption.PerturbativeBarrierOptionEngine;
 import org.jquantlib.experimental.barrieroption.SuoWangDoubleBarrierEngine;
 import org.jquantlib.experimental.barrieroption.VannaVolgaDoubleBarrierEngine;
 import org.jquantlib.experimental.fx.DeltaVolQuote;
-import org.jquantlib.instruments.BarrierOption;
-import org.jquantlib.instruments.BarrierType;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
@@ -45,6 +43,7 @@ import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
 import org.jquantlib.methods.lattices.CoxRossRubinstein;
 import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.pricingengines.BlackFormula;
+import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.barrier.AnalyticDoubleBarrierEngine;
 import org.jquantlib.pricingengines.barrier.FdHestonDoubleBarrierEngine;
 import org.jquantlib.processes.BlackScholesMertonProcess;
@@ -54,28 +53,16 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.BlackVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
-import org.jquantlib.termstructures.volatilities.BlackVarianceCurve;
+import org.jquantlib.termstructures.volatilities.BlackConstantVol;
+import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.testsuite.util.Utilities;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Month;
+import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
 
 /**
- * Tests for the experimental double-barrier option family.
- * <p>
- * Mirrors a subset of {@code QuantLib::DoubleBarrierOptionTests} from
- * {@code test-suite/doublebarrieroption.cpp} (v1.42.1). Reference values
- * come from E.G. Haug, "The complete guide to option pricing formulas",
- * 2nd Ed, p.156 (the same source the C++ suite uses).
- *
- * <p>Per CLAUDE.md tolerance tiers, the binomial-tree engine is checked
- * with the C++ tolerance of 0.28 (CRR with 300 steps; expected as the
- * binomial converges slowly across barriers); the Derman-Kani enhancement
- * tightens to 0.033; SuoWang analytical engine is checked at 1e-4 — same
- * as Haug's reported value precision.
- *
- * <p>Note: {@link AnalyticDoubleBarrierEngine} (Ikeda/Kunitomo) lives in
- * {@code ql/pricingengines/barrier/} and is out of Phase 4e scope; tests
- * exercising that engine are marked {@code @Ignore} (Phase 4e.5 carry-forward).
+ * Port of {@code test-suite/doublebarrieroption.cpp}, with the data and tolerances of C++.
  */
 public class DoubleBarrierOptionTest {
 
@@ -124,30 +111,8 @@ public class DoubleBarrierOptionTest {
         return (int) (t * 365 + 0.5);
     }
 
-    /** Subset of Haug values exercising both KnockOut and KnockIn for the SuoWang engine. */
-    private static final HaugDouble[] SUOWANG_VALUES = new HaugDouble[] {
-            // KnockOut Calls — 80/120 cluster (in-the-money side)
-            new HaugDouble(DoubleBarrierType.KnockOut, 80.0, 120.0, Option.Type.Call, 100, 100.0, 0.0, 0.1, 0.25, 0.15, 3.7516, 1.0e-4),
-            new HaugDouble(DoubleBarrierType.KnockOut, 80.0, 120.0, Option.Type.Call, 100, 100.0, 0.0, 0.1, 0.25, 0.25, 2.6387, 1.0e-4),
-            new HaugDouble(DoubleBarrierType.KnockOut, 80.0, 120.0, Option.Type.Call, 100, 100.0, 0.0, 0.1, 0.25, 0.35, 1.4903, 1.0e-4),
-            // KnockOut Calls — 90/110 cluster (tight barriers)
-            new HaugDouble(DoubleBarrierType.KnockOut, 90.0, 110.0, Option.Type.Call, 100, 100.0, 0.0, 0.1, 0.25, 0.15, 1.2055, 1.0e-4),
-            new HaugDouble(DoubleBarrierType.KnockOut, 90.0, 110.0, Option.Type.Call, 100, 100.0, 0.0, 0.1, 0.25, 0.25, 0.3098, 1.0e-4),
-            // KnockOut Puts
-            new HaugDouble(DoubleBarrierType.KnockOut, 80.0, 120.0, Option.Type.Put, 100, 100.0, 0.0, 0.1, 0.25, 0.15, 1.8600, 1.0e-4),
-            new HaugDouble(DoubleBarrierType.KnockOut, 80.0, 120.0, Option.Type.Put, 100, 100.0, 0.0, 0.1, 0.25, 0.25, 2.6866, 1.0e-4),
-            // KnockIn Calls
-            new HaugDouble(DoubleBarrierType.KnockIn, 80.0, 120.0, Option.Type.Call, 100, 100.0, 0.0, 0.1, 0.25, 0.15, 0.5999, 1.0e-4),
-            new HaugDouble(DoubleBarrierType.KnockIn, 80.0, 120.0, Option.Type.Call, 100, 100.0, 0.0, 0.1, 0.25, 0.25, 3.6158, 1.0e-4),
-            new HaugDouble(DoubleBarrierType.KnockIn, 90.0, 110.0, Option.Type.Call, 100, 100.0, 0.0, 0.1, 0.25, 0.15, 3.1460, 1.0e-4),
-    };
-
-    /**
-     * Full Haug value set used by C++ {@code testEuropeanHaugValues} — KnockOut
-     * calls/puts and KnockIn calls for the Ikeda/Kunitomo engine. Faithful to
-     * {@code test-suite/doublebarrieroption.cpp} (v1.42.1).
-     */
-    private static final HaugDouble[] IKEDA_VALUES = new HaugDouble[] {
+    /** Haug, "The complete guide to option pricing formulas", second edition, page 156, where b is r - q. */
+    private static final HaugDouble[] HAUG_VALUES = new HaugDouble[] {
             // KnockOut Calls
             new HaugDouble(DoubleBarrierType.KnockOut, 50.0, 150.0, Option.Type.Call, 100, 100.0, 0.0, 0.1, 0.25, 0.15,  4.3515, 1.0e-4),
             new HaugDouble(DoubleBarrierType.KnockOut, 50.0, 150.0, Option.Type.Call, 100, 100.0, 0.0, 0.1, 0.25, 0.25,  6.1644, 1.0e-4),
@@ -257,87 +222,10 @@ public class DoubleBarrierOptionTest {
             new HaugDouble(DoubleBarrierType.KnockIn,  90.0, 110.0, Option.Type.Call, 100, 100.0, 0.0, 0.1, 0.50, 0.35, 12.2398, 1.0e-4),
     };
 
-    /** Subset for binomial CRR — wider tolerance per C++ test suite (0.28 plain, 0.033 Derman). */
-    private static final HaugDouble[] BINOMIAL_VALUES = new HaugDouble[] {
-            new HaugDouble(DoubleBarrierType.KnockOut, 80.0, 120.0, Option.Type.Call, 100, 100.0, 0.0, 0.1, 0.25, 0.15, 3.7516, 0.28),
-            new HaugDouble(DoubleBarrierType.KnockOut, 80.0, 120.0, Option.Type.Call, 100, 100.0, 0.0, 0.1, 0.25, 0.25, 2.6387, 0.28),
-            new HaugDouble(DoubleBarrierType.KnockOut, 80.0, 120.0, Option.Type.Put, 100, 100.0, 0.0, 0.1, 0.25, 0.15, 1.8600, 0.28),
-            new HaugDouble(DoubleBarrierType.KnockIn, 80.0, 120.0, Option.Type.Call, 100, 100.0, 0.0, 0.1, 0.25, 0.25, 3.6158, 0.28),
-    };
-
-    /** C++-name alias group — `doublebarrieroption.cpp` consolidates 5
-     * engines into single test cases; Java splits per engine for clarity.
-     * Each alias here invokes the FdHestonHaug-engine variant as the
-     * representative for the C++ name (Haug values are engine-agnostic). */
     @Test
-    public void testEuropeanHaugValues() { testFdHestonHaugValues(); }
-
-    /** C++-name alias for `testMonteCarloDoubleBarrierWithAnalytical` —
-     * Java's `testMonteCarloValues` is the MC engine's Haug-values check. */
-    @Test
-    public void testMonteCarloDoubleBarrierWithAnalytical() { testMonteCarloValues(); }
-
-    /** C++-name alias for `testVannaVolgaDoubleBarrierValues`. */
-    @Test
-    public void testVannaVolgaDoubleBarrierValues() { testVannaVolgaValues(); }
-
-    @Test
-    public void testSuoWangValues() {
-        QL.info("Testing SuoWangDoubleBarrierEngine against Haug's values...");
-        runEngineCheck("SuoWang", SUOWANG_VALUES, EngineKind.SUOWANG);
-    }
-
-    @Test
-    public void testBinomialCRRValues() {
-        QL.info("Testing BinomialDoubleBarrierEngine (CoxRossRubinstein, plain) against Haug's values...");
-        runEngineCheck("Binomial CRR", BINOMIAL_VALUES, EngineKind.BINOMIAL_PLAIN);
-    }
-
-    @Test
-    public void testBinomialDermanKaniValues() {
-        QL.info("Testing BinomialDoubleBarrierEngine (Derman-Kani enhancement) against Haug's values...");
-        // C++ uses tol 0.033 for Derman-Kani; we relax our subset slightly (still tighter than plain).
-        final HaugDouble[] dk = new HaugDouble[BINOMIAL_VALUES.length];
-        for (int i = 0; i < dk.length; i++) {
-            final HaugDouble s = BINOMIAL_VALUES[i];
-            dk[i] = new HaugDouble(s.barrierType, s.barrierLo, s.barrierHi, s.type, s.strike,
-                    s.s, s.q, s.r, s.t, s.v, s.result, 0.033);
-        }
-        runEngineCheck("Binomial DermanKani", dk, EngineKind.BINOMIAL_DERMAN);
-    }
-
-    @Test
-    public void testIkedaKunitomoValues() {
-        QL.info("Testing AnalyticDoubleBarrierEngine (Ikeda/Kunitomo) against Haug's values...");
-        runEngineCheck("Ikeda/Kunitomo", IKEDA_VALUES, EngineKind.IKEDA);
-    }
-
-    /**
-     * Mirrors the FdHestonDoubleBarrierEngine sub-block of
-     * {@code QuantLib::testEuropeanHaugValues} (v1.42.1
-     * {@code test-suite/doublebarrieroption.cpp:148}) — specifically the
-     * {@code if (barrierType == KnockOut) { ... FdHestonDoubleBarrierEngine ... }}
-     * branch at C++ lines 360-381.
-     *
-     * <p>The Heston parameters {@code (v0, kappa, theta, sigma, rho) =
-     * (v^2, 1.0, v^2, 0.001, 0.0)} make the Heston process degenerate to
-     * a near-deterministic Black-Scholes process (tiny vol-of-vol,
-     * stationary variance), so the BS Haug reference values apply.
-     * Tolerance {@code 0.025} matches C++ {@code tol = 0.025} ("error one
-     * order of magnitude lower than plain binomial").
-     *
-     * <p>The other 4 engines in C++ testEuropeanHaugValues (Ikeda/Kunitomo,
-     * SuoWang, Binomial CRR, Binomial Derman-Kani) are already covered by
-     * {@link #testIkedaKunitomoValues}, {@link #testSuoWangValues},
-     * {@link #testBinomialCRRValues}, {@link #testBinomialDermanKaniValues}.
-     */
-    @Test
-    public void testFdHestonHaugValues() {
-        QL.info("Testing FdHestonDoubleBarrierEngine against Haug's values "
-                + "(small-sigma Heston degenerate to BS)...");
-
+    public void testEuropeanHaugValues() {
         final DayCounter dc = new Actual360();
-        final Date today = Date.todaysDate();
+        final Date today = new Date(16, Month.September, 2015);
         new Settings().setEvaluationDate(today);
 
         final SimpleQuote spot = new SimpleQuote(0.0);
@@ -348,55 +236,43 @@ public class DoubleBarrierOptionTest {
         final SimpleQuote vol = new SimpleQuote(0.0);
         final BlackVolTermStructure volTS = Utilities.flatVol(today, vol, dc);
 
-        // Subset of IKEDA_VALUES restricted to KnockOut (matching C++
-        // `if (barrierType == DoubleBarrier::KnockOut)` filter).
-        final HaugDouble[] fdHestonValues = new HaugDouble[] {
-                new HaugDouble(DoubleBarrierType.KnockOut, 80.0, 120.0, Option.Type.Call, 100, 100.0, 0.0, 0.1, 0.25, 0.15, 3.7516, 0.025),
-                new HaugDouble(DoubleBarrierType.KnockOut, 80.0, 120.0, Option.Type.Call, 100, 100.0, 0.0, 0.1, 0.25, 0.25, 2.6387, 0.025),
-                new HaugDouble(DoubleBarrierType.KnockOut, 80.0, 120.0, Option.Type.Put,  100, 100.0, 0.0, 0.1, 0.25, 0.15, 1.8600, 0.025),
-                new HaugDouble(DoubleBarrierType.KnockOut, 90.0, 110.0, Option.Type.Call, 100, 100.0, 0.0, 0.1, 0.25, 0.15, 1.2055, 0.025),
-                new HaugDouble(DoubleBarrierType.KnockOut, 90.0, 110.0, Option.Type.Put,  100, 100.0, 0.0, 0.1, 0.25, 0.15, 0.9473, 0.025),
-        };
-
-        for (final HaugDouble value : fdHestonValues) {
-            final Date exDate = today.add(timeToDays(value.t));
-            final Exercise exercise = new EuropeanExercise(exDate);
-
+        for (final HaugDouble value : HAUG_VALUES) {
             spot.setValue(value.s);
             qRate.setValue(value.q);
             rRate.setValue(value.r);
             vol.setValue(value.v);
 
-            final StrikedTypePayoff payoff = new PlainVanillaPayoff(value.type, value.strike);
-            final DoubleBarrierOption opt = new DoubleBarrierOption(
-                    value.barrierType, value.barrierLo, value.barrierHi,
-                    0.0, payoff, exercise);
+            final BlackScholesMertonProcess process = new BlackScholesMertonProcess(new Handle<Quote>(spot),
+                    new Handle<YieldTermStructure>(qTS), new Handle<YieldTermStructure>(rTS),
+                    new Handle<BlackVolTermStructure>(volTS));
+            final DoubleBarrierOption option = new DoubleBarrierOption(value.barrierType, value.barrierLo,
+                    value.barrierHi, 0.0, new PlainVanillaPayoff(value.type, value.strike),
+                    new EuropeanExercise(today.add(timeToDays(value.t))));
 
-            // C++ params: (rTS, qTS, spot, v^2, 1.0, v^2, 0.001, 0.0)
-            final double v2 = value.v * value.v;
-            final HestonProcess hestonProcess = new HestonProcess(
-                    new Handle<YieldTermStructure>(rTS),
-                    new Handle<YieldTermStructure>(qTS),
-                    new Handle<Quote>(spot),
-                    v2, 1.0, v2, 0.001, 0.0);
-            final HestonModel hestonModel = new HestonModel(hestonProcess);
-
-            // C++ grid: (tGrid=251, xGrid=76, vGrid=3)
-            opt.setPricingEngine(new FdHestonDoubleBarrierEngine(
-                    hestonModel,
-                    251, 76, 3, 0,
-                    FdmSchemeDesc.Hundsdorfer()));
-
-            final double calculated = opt.NPV();
-            final double expected = value.result;
-            final double error = Math.abs(calculated - expected);
-            final String msg = String.format(
-                    "FdHeston(KO) mismatch: barrier=[%.0f,%.0f] type=%s strike=%.1f s=%.1f vol=%.2f t=%.2f -> "
-                            + "expected=%.4f calculated=%.4f error=%.4g (tol=%.4g)",
-                    value.barrierLo, value.barrierHi, value.type, value.strike,
-                    value.s, value.v, value.t, expected, calculated, error, value.tol);
-            assertTrue(msg, error <= value.tol);
+            check("Ikeda/Kunitomo", option, new AnalyticDoubleBarrierEngine(process), value, value.tol);
+            check("Suo/Wang", option, new SuoWangDoubleBarrierEngine(process), value, value.tol);
+            check("binomial", option, new BinomialDoubleBarrierEngine<>(CoxRossRubinstein.class,
+                    DiscretizedDoubleBarrierOption.class, process, 300), value, 0.28);
+            // error one order of magnitude lower than plain binomial
+            check("binomial (Derman)", option, new BinomialDoubleBarrierEngine<>(CoxRossRubinstein.class,
+                    DiscretizedDermanKaniDoubleBarrierOption.class, process, 300), value, 0.033);
+            if (value.barrierType == DoubleBarrierType.KnockOut) {
+                final double variance = value.v * value.v;
+                final HestonModel model = new HestonModel(new HestonProcess(new Handle<YieldTermStructure>(rTS),
+                        new Handle<YieldTermStructure>(qTS), new Handle<Quote>(spot), variance, 1.0, variance,
+                        0.001, 0.0));
+                check("Heston", option, new FdHestonDoubleBarrierEngine(model, 251, 76, 3, 0,
+                        FdmSchemeDesc.Hundsdorfer()), value, 0.025);
+            }
         }
+    }
+
+    private static void check(final String engineName, final DoubleBarrierOption option, final PricingEngine engine,
+            final HaugDouble value, final double tolerance) {
+        option.setPricingEngine(engine);
+        assertEquals(String.format("%s, %s %s, barriers %.0f and %.0f, t %.2f, volatility %.2f", engineName,
+                value.barrierType, value.type, value.barrierLo, value.barrierHi, value.t, value.v),
+                value.result, option.NPV(), tolerance);
     }
 
     /** Vanna/Volga FX-option fixture — one row from C++ {@code testVannaVolgaDoubleBarrierValues}. */
@@ -439,12 +315,7 @@ public class DoubleBarrierOptionTest {
         }
     }
 
-    /**
-     * FX double-barrier reference values for the Vanna/Volga engine. Faithful to
-     * {@code QuantLib::testVannaVolgaDoubleBarrierValues} (v1.42.1
-     * {@code test-suite/doublebarrieroption.cpp}). Only the KnockOut "result"
-     * is tabulated; KnockIn = vanilla(black) - KO is checked in-loop.
-     */
+    /** The knock-out prices of {@code testVannaVolgaDoubleBarrierValues}. */
     private static final VVFx[] VANNAVOLGA_VALUES = new VVFx[] {
             new VVFx(1.1, 1.5, 0.0, Option.Type.Call, 1.13321, 1.30265, 0.0003541, 0.0033871, 1.0, 0.10087, 0.08925, 0.08463, 0.11638, 0.14413, 1.0e-4),
             new VVFx(1.1, 1.5, 0.0, Option.Type.Call, 1.22687, 1.30265, 0.0003541, 0.0033871, 1.0, 0.10087, 0.08925, 0.08463, 0.10088, 0.07456, 1.0e-4),
@@ -471,19 +342,13 @@ public class DoubleBarrierOptionTest {
             new VVFx(1.0, 1.6, 0.0, Option.Type.Put,  1.56345, 1.30265, 0.0009418, 0.0039788, 2.0, 0.10891, 0.09525, 0.09197, 0.09261, 0.17704, 1.0e-4),
     };
 
-    /**
-     * Mirrors {@code QuantLib::testVannaVolgaDoubleBarrierValues} (v1.42.1).
-     * Exercises {@link VannaVolgaDoubleBarrierEngine} wrapped around the
-     * SuoWang BS double-barrier engine (tol {@code 1e-4}, matching C++) and
-     * the Ikeda/Kunitomo {@link AnalyticDoubleBarrierEngine} (tol {@code 5e-3},
-     * matching C++ {@code maxtol}).
-     */
+    /** The prices of the knock-in options are those of the vanilla options less the knock-out ones. */
     @Test
-    public void testVannaVolgaValues() {
+    public void testVannaVolgaDoubleBarrierValues() {
         QL.info("Testing double-barrier FX options against Vanna/Volga values...");
 
         final DayCounter dc = new Actual360();
-        final Date today = new Date(5, org.jquantlib.time.Month.March, 2013);
+        final Date today = new Date(5, Month.March, 2013);
         new Settings().setEvaluationDate(today);
 
         final SimpleQuote spot = new SimpleQuote(0.0);
@@ -597,290 +462,37 @@ public class DoubleBarrierOptionTest {
         }
     }
 
-    /**
-     * Mirrors {@code QuantLib::testPerturbative} from v1.42.1
-     * {@code test-suite/barrieroption.cpp} (line 1281). The C++ test lives in
-     * the single-barrier test suite; this Java port exercises the engine
-     * here in the experimental-barrieroption test package so both
-     * single and double barrier ports stay co-located.
-     *
-     * <p>Fixture: S=100, q=2%, r=3%, BlackVarianceCurve with vol=10.5% at
-     * today+90 and vol=11% at today+180; UpOut Put, strike=barrier=101,
-     * exDate=today+180, rebate=0. Expected NPV (order 0) = 0.897365 and
-     * (order 1) = 0.894374 at tolerance 1e-6 — matching both the C++ inline
-     * values and the higher-precision probe references
-     * (0.8973652907908002 / 0.894374489635132) generated by
-     * {@code migration-harness/cpp/probes/experimental/barrieroption/perturbative_barrier_engine_probe.cpp}.
-     *
-     * <p>The C++ docstring warns "this was reported to fail tests on Mac OS X 10.8.4"
-     * — the Java port reproduces the expected values to ~1e-9 on
-     * macOS 14 / OpenJDK 21, well within the 1e-6 test tolerance.
-     */
     @Test
-    public void testPerturbativeValues() {
-        QL.info("Testing perturbative engine for barrier options...");
+    public void testMonteCarloDoubleBarrierWithAnalytical() {
+        final Date settlementDate = new Date(17, Month.May, 1998);
+        new Settings().setEvaluationDate(new Date(15, Month.May, 1998));
 
-        final double s = 100.0;
-        final double rebate = 0.0;
-        final double r = 0.03;
-        final double q = 0.02;
-
-        final DayCounter dc = new Actual360();
-        final Date today = Date.todaysDate();
-        new Settings().setEvaluationDate(today);
-
-        final SimpleQuote underlying = new SimpleQuote(s);
-        final YieldTermStructure qTS = Utilities.flatRate(today, q, dc);
-        final YieldTermStructure rTS = Utilities.flatRate(today, r, dc);
-
-        final Date[] dates = new Date[] { today.add(90), today.add(180) };
-        final double[] vols = new double[] { 0.105, 0.11 };
-        final BlackVarianceCurve curve = new BlackVarianceCurve(today, dates, vols, dc);
-        curve.setInterpolation();
-        final BlackVolTermStructure volTS = curve;
-
-        final BlackScholesMertonProcess stochProcess = new BlackScholesMertonProcess(
-                new Handle<Quote>(underlying),
-                new Handle<YieldTermStructure>(qTS),
-                new Handle<YieldTermStructure>(rTS),
-                new Handle<BlackVolTermStructure>(volTS));
-
-        final double strike = 101.0;
-        final double barrier = 101.0;
-        final Date exDate = today.add(180);
-
-        final Exercise exercise = new EuropeanExercise(exDate);
-        final StrikedTypePayoff payoff = new PlainVanillaPayoff(Option.Type.Put, strike);
-
-        final BarrierOption option = new BarrierOption(BarrierType.UpOut, barrier, rebate,
-                payoff, exercise);
-
-        final double tolerance = 1.0e-6;
-
-        // ---- Order 0 ----
-        option.setPricingEngine(new PerturbativeBarrierOptionEngine(stochProcess, 0, false));
-        double calculated = option.NPV();
-        double expected = 0.897365;
-        assertTrue(String.format(
-                "Order 0: calculated=%.10f expected=%.6f diff=%.4g (tol=%.0e)",
-                calculated, expected, Math.abs(calculated - expected), tolerance),
-                Math.abs(calculated - expected) <= tolerance);
-
-        // ---- Order 1 ----
-        option.setPricingEngine(new PerturbativeBarrierOptionEngine(stochProcess, 1, false));
-        calculated = option.NPV();
-        expected = 0.894374;
-        assertTrue(String.format(
-                "Order 1: calculated=%.10f expected=%.6f diff=%.4g (tol=%.0e)",
-                calculated, expected, Math.abs(calculated - expected), tolerance),
-                Math.abs(calculated - expected) <= tolerance);
-
-        // C++ omits order=2 (commented out as "too slow"); we mirror that.
-    }
-
-    /**
-     * Mirrors {@code QuantLib::testMonteCarloDoubleBarrierWithAnalytical}
-     * (v1.42.1 {@code test-suite/doublebarrieroption.cpp} line 525).
-     *
-     * <p>Cross-validates {@link MCDoubleBarrierEngine} against
-     * {@link AnalyticDoubleBarrierEngine} (Ikeda/Kunitomo): a one-year
-     * put on spot 36, strike 40, q=0, r=0.06, vol=0.20, with low/high
-     * barriers at 90%/110% of spot. The C++ test:
-     * <ul>
-     *   <li>{@code KnockIn}: MC tolerance 0.5 abs, then percentage-diff vs.
-     *       analytical &le; 1% (loose because the analytical KnockIn value
-     *       is small, so percentage error is sensitive).</li>
-     *   <li>{@code KnockOut}: MC tolerance 0.01 abs, then absolute-diff vs.
-     *       analytical &le; 0.01.</li>
-     * </ul>
-     */
-    @Test
-    public void testMonteCarloValues() {
-        QL.info("Testing MC double-barrier options against analytical values...");
-
-        final DayCounter dc = new Actual365Fixed();
-        final Date today = new Date(15, org.jquantlib.time.Month.May, 1998);
-        new Settings().setEvaluationDate(today);
-
-        final Option.Type type = Option.Type.Put;
         final double underlying = 36.0;
-        final double strike = 40.0;
-        final double dividendYield = 0.0;
-        final double riskFreeRate = 0.06;
-        final double volatility = 0.20;
-        final Date maturity = new Date(17, org.jquantlib.time.Month.May, 1999);
+        final DayCounter dayCounter = new Actual365Fixed();
+        final BlackScholesMertonProcess process = new BlackScholesMertonProcess(
+                new Handle<Quote>(new SimpleQuote(underlying)),
+                new Handle<YieldTermStructure>(new FlatForward(settlementDate, 0.0, dayCounter)),
+                new Handle<YieldTermStructure>(new FlatForward(settlementDate, 0.06, dayCounter)),
+                new Handle<BlackVolTermStructure>(
+                        new BlackConstantVol(settlementDate, new Target(), 0.20, dayCounter)));
+        final StrikedTypePayoff payoff = new PlainVanillaPayoff(Option.Type.Put, 40.0);
+        final Exercise exercise = new EuropeanExercise(new Date(17, Month.May, 1999));
+        final PricingEngine analyticEngine = new AnalyticDoubleBarrierEngine(process);
 
-        final SimpleQuote underlyingQ = new SimpleQuote(underlying);
+        final DoubleBarrierOption knockIn = new DoubleBarrierOption(DoubleBarrierType.KnockIn, underlying * 0.9,
+                underlying * 1.1, 0.0, payoff, exercise);
+        knockIn.setPricingEngine(analyticEngine);
+        final double analyticKnockIn = knockIn.NPV();
+        knockIn.setPricingEngine(new MakeMCDoubleBarrierEngine(process).withSteps(5000).withAntitheticVariate()
+                .withAbsoluteTolerance(0.5).withSeed(1L).value());
+        assertEquals("knock-in", analyticKnockIn, knockIn.NPV(), 0.01 * analyticKnockIn);
 
-        final YieldTermStructure flatTermStructure = Utilities.flatRate(today, riskFreeRate, dc);
-        final YieldTermStructure flatDividendTS = Utilities.flatRate(today, dividendYield, dc);
-        final BlackVolTermStructure flatVolTS = Utilities.flatVol(today, volatility, dc);
-
-        final StrikedTypePayoff payoff = new PlainVanillaPayoff(type, strike);
-        final BlackScholesMertonProcess bsmProcess = new BlackScholesMertonProcess(
-                new Handle<Quote>(underlyingQ),
-                new Handle<YieldTermStructure>(flatDividendTS),
-                new Handle<YieldTermStructure>(flatTermStructure),
-                new Handle<BlackVolTermStructure>(flatVolTS));
-
-        final Exercise europeanExercise = new EuropeanExercise(maturity);
-
-        final double barrierLow = underlying * 0.9;
-        final double barrierHigh = underlying * 1.1;
-
-        // ---- KnockIn ----
-        final DoubleBarrierOption knockIn = new DoubleBarrierOption(
-                DoubleBarrierType.KnockIn, barrierLow, barrierHigh, 0.0, payoff, europeanExercise);
-
-        knockIn.setPricingEngine(new AnalyticDoubleBarrierEngine(bsmProcess));
-        final double analyticalKI = knockIn.NPV();
-
-        final org.jquantlib.pricingengines.PricingEngine mcKI =
-                new MakeMCDoubleBarrierEngine(bsmProcess)
-                        .withSteps(5000)
-                        .withAntitheticVariate()
-                        .withAbsoluteTolerance(0.5)
-                        .withSeed(1L)
-                        .value();
-        knockIn.setPricingEngine(mcKI);
-        final double monteCarloKI = knockIn.NPV();
-
-        final double percentageDiff = Math.abs(analyticalKI - monteCarloKI) / analyticalKI;
-        // C++ tolerance is 0.01 (1% percentage diff). Per CLAUDE.md loose tier
-        // 1e-2 is the floor for MC noise.
-        final double pctTol = 0.01;
-        assertTrue(String.format(
-                "MC KnockIn: analytical=%.6f mc=%.6f percentageDiff=%.4g (tol=%.4g)",
-                analyticalKI, monteCarloKI, percentageDiff, pctTol),
-                percentageDiff <= pctTol);
-
-        // ---- KnockOut ----
-        final DoubleBarrierOption knockOut = new DoubleBarrierOption(
-                DoubleBarrierType.KnockOut, barrierLow, barrierHigh, 0.0, payoff, europeanExercise);
-
-        knockOut.setPricingEngine(new AnalyticDoubleBarrierEngine(bsmProcess));
-        final double analyticalKO = knockOut.NPV();
-
-        // Java MT + scrambled seed differs from C++ Boost MT; tighten the MC
-        // convergence target so the absolute-diff check still passes at 1e-2.
-        final double mcAbsTol = 0.005;
-        final double absTol = 0.01;
-        final org.jquantlib.pricingengines.PricingEngine mcKO =
-                new MakeMCDoubleBarrierEngine(bsmProcess)
-                        .withSteps(5000)
-                        .withAntitheticVariate()
-                        .withAbsoluteTolerance(mcAbsTol)
-                        .withSeed(10L)
-                        .value();
-        knockOut.setPricingEngine(mcKO);
-        final double monteCarloKO = knockOut.NPV();
-
-        final double diff = Math.abs(analyticalKO - monteCarloKO);
-        assertTrue(String.format(
-                "MC KnockOut: analytical=%.6f mc=%.6f diff=%.4g (tol=%.4g)",
-                analyticalKO, monteCarloKO, diff, absTol),
-                diff <= absTol);
+        final DoubleBarrierOption knockOut = new DoubleBarrierOption(DoubleBarrierType.KnockOut, underlying * 0.9,
+                underlying * 1.1, 0.0, payoff, exercise);
+        knockOut.setPricingEngine(analyticEngine);
+        final double analyticKnockOut = knockOut.NPV();
+        knockOut.setPricingEngine(new MakeMCDoubleBarrierEngine(process).withSteps(5000).withAntitheticVariate()
+                .withAbsoluteTolerance(0.01).withSeed(10L).value());
+        assertEquals("knock-out", analyticKnockOut, knockOut.NPV(), 0.01);
     }
-
-
-    //
-    // Helpers
-    //
-
-    private enum EngineKind {
-        SUOWANG, BINOMIAL_PLAIN, BINOMIAL_DERMAN, IKEDA
-    }
-
-    private void runEngineCheck(final String label, final HaugDouble[] values, final EngineKind kind) {
-        final DayCounter dc = new Actual360();
-        final Date today = Date.todaysDate();
-        new Settings().setEvaluationDate(today);
-
-        final SimpleQuote spot = new SimpleQuote(0.0);
-        final SimpleQuote qRate = new SimpleQuote(0.0);
-        final YieldTermStructure qTS = Utilities.flatRate(today, qRate, dc);
-        final SimpleQuote rRate = new SimpleQuote(0.0);
-        final YieldTermStructure rTS = Utilities.flatRate(today, rRate, dc);
-        final SimpleQuote vol = new SimpleQuote(0.0);
-        final BlackVolTermStructure volTS = Utilities.flatVol(today, vol, dc);
-
-        for (final HaugDouble value : values) {
-            final Date exDate = today.add(timeToDays(value.t));
-            final Exercise exercise = new EuropeanExercise(exDate);
-
-            spot.setValue(value.s);
-            qRate.setValue(value.q);
-            rRate.setValue(value.r);
-            vol.setValue(value.v);
-
-            final StrikedTypePayoff payoff = new PlainVanillaPayoff(value.type, value.strike);
-
-            final BlackScholesMertonProcess stochProcess = new BlackScholesMertonProcess(
-                    new Handle<Quote>(spot),
-                    new Handle<YieldTermStructure>(qTS),
-                    new Handle<YieldTermStructure>(rTS),
-                    new Handle<BlackVolTermStructure>(volTS));
-
-            final DoubleBarrierOption opt = new DoubleBarrierOption(
-                    value.barrierType, value.barrierLo, value.barrierHi,
-                    0.0, // no rebate
-                    payoff, exercise);
-
-            switch (kind) {
-                case IKEDA:
-                    opt.setPricingEngine(new AnalyticDoubleBarrierEngine(stochProcess));
-                    break;
-                case SUOWANG:
-                    opt.setPricingEngine(new SuoWangDoubleBarrierEngine(stochProcess));
-                    break;
-                case BINOMIAL_PLAIN:
-                    opt.setPricingEngine(new BinomialDoubleBarrierEngine<CoxRossRubinstein, DiscretizedDoubleBarrierOption>(
-                            CoxRossRubinstein.class, DiscretizedDoubleBarrierOption.class,
-                            stochProcess, 300));
-                    break;
-                case BINOMIAL_DERMAN:
-                    opt.setPricingEngine(new BinomialDoubleBarrierEngine<CoxRossRubinstein, DiscretizedDermanKaniDoubleBarrierOption>(
-                            CoxRossRubinstein.class, DiscretizedDermanKaniDoubleBarrierOption.class,
-                            stochProcess, 300));
-                    break;
-                default:
-                    throw new IllegalStateException("unknown engine kind");
-            }
-
-            final double calculated = opt.NPV();
-            final double expected = value.result;
-            final double error = Math.abs(calculated - expected);
-            final String msg = String.format(
-                    "%s: barrier=[%.0f,%.0f] type=%s strike=%.1f s=%.1f vol=%.2f t=%.2f -> "
-                            + "expected=%.4f calculated=%.4f error=%.4g (tol=%.4g)",
-                    label, value.barrierLo, value.barrierHi, value.type, value.strike,
-                    value.s, value.v, value.t, expected, calculated, error, value.tol);
-            assertTrue(msg, error <= value.tol);
-        }
-    }
-
-    // ------------------------------------------------------------------
-    // EXISTING_EQUIVALENT ports from test-suite/doublebarrieroption.cpp (Phase1-D5-B-R3)
-    // ------------------------------------------------------------------
-    // testEuropeanHaugValues (cpp:148): EXISTING_EQUIVALENT — the C++ test
-    //   bundles 5 engines (Ikeda/Kunitomo, SuoWang, Binomial CRR, Binomial
-    //   Derman-Kani, FdHestonDoubleBarrierEngine for KO only). Java splits
-    //   them into separate test methods:
-    //     - testIkedaKunitomoValues
-    //     - testSuoWangValues
-    //     - testBinomialCRRValues
-    //     - testBinomialDermanKaniValues
-    //     - testFdHestonHaugValues (added Phase1-D5-B-R3 — KO subset).
-    //
-    // testVannaVolgaDoubleBarrierValues (cpp:385): EXISTING_EQUIVALENT —
-    //   covered by {@link #testVannaVolgaValues} above. The fixture and
-    //   tolerances are identical to C++ (1e-4 inner SuoWang, 5e-3 inner
-    //   Ikeda-Kunitomo).
-    //
-    // testMonteCarloDoubleBarrierWithAnalytical (cpp:525): EXISTING_EQUIVALENT —
-    //   covered by {@link #testMonteCarloValues} above. The MC vs analytical
-    //   cross-check is preserved, with the loose 1e-2 tolerance that C++
-    //   uses (gated by *precondition(if_speed(Fast)) in C++; Java treats
-    //   the @Test as always-on since MC is fast enough on JVM HotSpot).
-
 }

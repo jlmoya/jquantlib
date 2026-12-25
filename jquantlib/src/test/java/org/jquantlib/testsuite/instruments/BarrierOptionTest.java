@@ -35,6 +35,7 @@ import org.jquantlib.daycounters.Business252;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.exercise.Exercise;
+import org.jquantlib.experimental.barrieroption.PerturbativeBarrierOptionEngine;
 import org.jquantlib.experimental.barrieroption.VannaVolgaBarrierEngine;
 import org.jquantlib.experimental.fx.DeltaVolQuote;
 import org.jquantlib.instruments.BarrierOption;
@@ -61,6 +62,7 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.BlackVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.termstructures.volatilities.BlackVarianceCurve;
 import org.jquantlib.termstructures.volatilities.BlackVarianceSurface;
 import org.jquantlib.termstructures.yieldcurves.InterpolatedZeroCurve;
 import org.jquantlib.testsuite.util.Utilities;
@@ -1145,29 +1147,30 @@ public class BarrierOptionTest {
         }
     }
 
-    // ------------------------------------------------------------------
-    // BLOCKED / EXISTING_EQUIVALENT ports from test-suite/barrieroption.cpp (Phase1-D5-B-R3)
-    // ------------------------------------------------------------------
-    // testPerturbative (cpp:1281)
-    //   EXISTING_EQUIVALENT: the test is already ported as
-    //   {@link org.jquantlib.testsuite.experimental.barrieroption.DoubleBarrierOptionTest#testPerturbativeValues}
-    //   (Phase 4e.5 split: PerturbativeBarrierOptionEngine lives in
-    //   ql/experimental/, so its Java test lives in the experimental test
-    //   package alongside the other experimental barrier engines).
-
-    /**
-     * Name-alias for the cross-package
-     * {@code DoubleBarrierOptionTest.testPerturbativeValues} so the audit
-     * script's @Test-name match against
-     * {@code test-suite/barrieroption.cpp testPerturbative} passes
-     * (Round A8-E). Delegation rather than duplicate body because the Java
-     * port deliberately groups all PerturbativeBarrierOptionEngine
-     * coverage in the experimental test package.
-     */
     @Test
     public void testPerturbative() {
-        new org.jquantlib.testsuite.experimental.barrieroption.DoubleBarrierOptionTest()
-                .testPerturbativeValues();
+        QL.info("Testing perturbative engine for barrier options...");
+
+        final DayCounter dc = new Actual360();
+        final Date today = new Date(16, Month.September, 2015);
+        new Settings().setEvaluationDate(today);
+
+        final BlackVarianceCurve volTS = new BlackVarianceCurve(today, new Date[] { today.add(90), today.add(180) },
+                new double[] { 0.105, 0.11 }, dc);
+        final BlackScholesMertonProcess process = new BlackScholesMertonProcess(
+                new Handle<Quote>(new SimpleQuote(100.0)),
+                new Handle<YieldTermStructure>(Utilities.flatRate(today, 0.02, dc)),
+                new Handle<YieldTermStructure>(Utilities.flatRate(today, 0.03, dc)),
+                new Handle<BlackVolTermStructure>(volTS));
+
+        final BarrierOption option = new BarrierOption(BarrierType.UpOut, 101.0, 0.0,
+                new PlainVanillaPayoff(Option.Type.Put, 101.0), new EuropeanExercise(today.add(180)));
+
+        option.setPricingEngine(new PerturbativeBarrierOptionEngine(process, 0, false));
+        assertEquals("order 0", 0.897365, option.NPV(), 1.0e-6);
+
+        option.setPricingEngine(new PerturbativeBarrierOptionEngine(process, 1, false));
+        assertEquals("order 1", 0.894374, option.NPV(), 1.0e-6);
     }
 
     /** Port of C++ {@code barrieroption.cpp}, {@code testImpliedVolatility}, with its tolerance for the price. */
