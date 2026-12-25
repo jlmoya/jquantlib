@@ -1,0 +1,39 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "hazard_isda": 0.01776876253295173,
+        "hazard_midpoint": 0.017767132264949623,
+        "spread_isda": 0.010000000001762729,
+        "spread_midpoint": 0.010000000001549842
+      },
+      "inputs": {},
+      "name": "defaults"
+    },
+    {
+      "expected": {
+        "hazard_isda": 0.02834167312926016,
+        "hazard_midpoint": 0.028339069871596585,
+        "spread_isda": 0.01683593543005248,
+        "spread_midpoint": 0.01683675000180319
+      },
+      "inputs": {},
+      "name": "reference_date_events"
+    },
+    {
+      "expected": {
+        "hazard_isda": 0.02834167312926016,
+        "hazard_midpoint": 0.028339069871596585,
+        "spread_isda": 0.01683593543005248,
+        "spread_midpoint": 0.01683675000180319
+      },
+      "inputs": {},
+      "name": "todays_cash_flows"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T07:34:50Z",
+  "generated_by": "instruments/cds_implied_todays_flows_probe.cpp",
+  "test_group": "instruments/cds_implied_todays_flows"
+}
