@@ -461,7 +461,6 @@ public class VanillaSwap extends Swap {
         @Override
         public void validate() /* @ReadOnly */ {
             super.validate();
-            QL.require(!Double.isNaN(nominal), "nominal null or not set");
             QL.require(fixedResetDates.size() == fixedPayDates.size(),
                     "number of fixed start dates different from number of fixed payment dates");
             QL.require(fixedPayDates.size() == fixedCoupons.size(),

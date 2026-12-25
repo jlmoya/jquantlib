@@ -28,6 +28,7 @@ package org.jquantlib.instruments;
 
 import org.jquantlib.QL;
 import org.jquantlib.cashflow.SimpleEvent;
+import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
@@ -57,7 +58,7 @@ public class VarianceSwap extends Instrument {
     protected final Date maturityDate_;
 
     // results
-    protected double variance_ = Double.NaN;
+    protected double variance_ = Constants.NULL_REAL;
 
     //
     // constructor
@@ -113,7 +114,7 @@ public class VarianceSwap extends Instrument {
     /** Mirrors C++ {@code VarianceSwap::variance()}. */
     public double variance() {
         calculate();
-        QL.require(!Double.isNaN(variance_), "result not available");
+        QL.require(variance_ != Constants.NULL_REAL, "result not available");
         return variance_;
     }
 
@@ -143,7 +144,7 @@ public class VarianceSwap extends Instrument {
     @Override
     protected void setupExpired() {
         super.setupExpired();
-        variance_ = Double.NaN;
+        variance_ = Constants.NULL_REAL;
     }
 
     //
@@ -163,19 +164,19 @@ public class VarianceSwap extends Instrument {
      */
     public static class ArgumentsImpl implements VarianceSwap.Arguments {
         public Position position;
-        public double strike = Double.NaN;
-        public double notional = Double.NaN;
+        public double strike = Constants.NULL_REAL;
+        public double notional = Constants.NULL_REAL;
         public Date startDate;
         public Date maturityDate;
 
         @Override
         public void validate() {
-            QL.require(!Double.isNaN(strike), "no strike given");
+            QL.require(strike != Constants.NULL_REAL, "no strike given");
             QL.require(strike > 0.0, "negative or null strike given");
-            QL.require(!Double.isNaN(notional), "no notional given");
+            QL.require(notional != Constants.NULL_REAL, "no notional given");
             QL.require(notional > 0.0, "negative or null notional given");
-            QL.require(startDate != null, "null start date given");
-            QL.require(maturityDate != null, "null maturity date given");
+            QL.require(startDate != null && !startDate.isNull(), "null start date given");
+            QL.require(maturityDate != null && !maturityDate.isNull(), "null maturity date given");
         }
     }
 
@@ -184,12 +185,12 @@ public class VarianceSwap extends Instrument {
      */
     public static class ResultsImpl extends Instrument.ResultsImpl implements VarianceSwap.Results {
 
-        public double variance = Double.NaN;
+        public double variance = Constants.NULL_REAL;
 
         @Override
         public void reset() {
             super.reset();
-            variance = Double.NaN;
+            variance = Constants.NULL_REAL;
         }
     }
 

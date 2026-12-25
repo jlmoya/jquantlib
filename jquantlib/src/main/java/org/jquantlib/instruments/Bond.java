@@ -679,7 +679,7 @@ public class Bond extends Instrument {
         private final Type type_;
         /** Default-constructed price: invalid (no amount given). */
         public Price() {
-            this.amount_ = Double.NaN;
+            this.amount_ = Constants.NULL_REAL;
             this.type_ = Type.Clean;
         }
 
@@ -689,7 +689,7 @@ public class Bond extends Instrument {
         }
 
         public double amount() {
-            QL.require(!Double.isNaN(amount_), "no amount given");
+            QL.require(amount_ != Constants.NULL_REAL, "no amount given");
             return amount_;
         }
 
@@ -698,7 +698,7 @@ public class Bond extends Instrument {
         }
 
         public boolean isValid() {
-            return !Double.isNaN(amount_);
+            return amount_ != Constants.NULL_REAL;
         }
 
         public enum Type {Dirty, Clean}

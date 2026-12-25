@@ -257,8 +257,8 @@ public class BarrierOption extends OneAssetOption {
                 throw new LibraryException(UNKNOWN_TYPE); // QA:[RG]::verified
             }
 
-            QL.require(!Double.isNaN(barrier), "no barrier given");
-            QL.require(!Double.isNaN(rebate), "no rebate given");
+            QL.require(barrier != Constants.NULL_REAL, "no barrier given");
+            QL.require(rebate != Constants.NULL_REAL, "no rebate given");
         }
     }
 

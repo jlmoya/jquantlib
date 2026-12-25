@@ -182,7 +182,7 @@ public class BinomialVanillaEngine< T extends Tree > extends VanillaOption.Engin
         // Rollback to third-last step, and get underlying prices (s2) & option values (p2) at this point
         option.rollback(grid.at(2));
         final Array va2 = option.values();
-        QL.require(va2.size() == 3, "expect 3 nodes in grid at second step");
+        QL.require(va2.size() == 3, "Expect 3 nodes in grid at second step");
         final double p2u = va2.get(2); // up
         final double p2m = va2.get(1); // mid
         final double p2d = va2.get(0); // down (low)
@@ -198,7 +198,7 @@ public class BinomialVanillaEngine< T extends Tree > extends VanillaOption.Engin
         // Rollback to second-last step, and get option values (p1) at this point
         option.rollback(grid.at(1));
         final Array va = option.values();
-        QL.require(va.size() == 2, "expect 2 nodes in grid at first step");
+        QL.require(va.size() == 2, "Expect 2 nodes in grid at first step");
         final double p1u = va.get(1);
         final double p1d = va.get(0);
         final double s1u = lattice.underlying(1, 1); // up (high) price

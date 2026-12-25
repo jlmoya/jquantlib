@@ -459,11 +459,96 @@
       "expected": "negative probability",
       "inputs": {},
       "name": "tree/barrier"
+    },
+    {
+      "expected": "not an European option",
+      "inputs": {},
+      "name": "not given/exercise, analytic"
+    },
+    {
+      "expected": "not an European Option",
+      "inputs": {},
+      "name": "not given/exercise, integral"
+    },
+    {
+      "expected": "not an European Option",
+      "inputs": {},
+      "name": "not given/exercise, stulz"
+    },
+    {
+      "expected": "unknown basket type",
+      "inputs": {},
+      "name": "not given/basket, stulz"
+    },
+    {
+      "expected": "no barrier given",
+      "inputs": {},
+      "name": "not given/barrier"
+    },
+    {
+      "expected": "no rebate given",
+      "inputs": {},
+      "name": "not given/rebate"
+    },
+    {
+      "expected": "no strike given",
+      "inputs": {},
+      "name": "not given/variance strike"
+    },
+    {
+      "expected": "negative or null strike given",
+      "inputs": {},
+      "name": "not given/variance strike zero"
+    },
+    {
+      "expected": "no notional given",
+      "inputs": {},
+      "name": "not given/variance notional"
+    },
+    {
+      "expected": "negative or null notional given",
+      "inputs": {},
+      "name": "not given/variance notional zero"
+    },
+    {
+      "expected": "null start date given",
+      "inputs": {},
+      "name": "not given/variance start"
+    },
+    {
+      "expected": "strike less than zero not allowed",
+      "inputs": {},
+      "name": "not given/heston strike"
+    },
+    {
+      "expected": "non tradable at September 16th, 2016 settlement date (maturity being September 15th, 2016)",
+      "inputs": {},
+      "name": "not given/bond price"
+    },
+    {
+      "expected": "non tradable at September 16th, 2016 (maturity being September 15th, 2016)",
+      "inputs": {},
+      "name": "not given/bond bps"
+    },
+    {
+      "expected": "no amount given",
+      "inputs": {},
+      "name": "not given/bond amount"
+    },
+    {
+      "expected": "no amount given",
+      "inputs": {},
+      "name": "not given/bond amount null"
+    },
+    {
+      "expected": "null spread set",
+      "inputs": {},
+      "name": "not given/cms spread"
     }
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-25T20:16:40Z",
+  "generated_at": "2026-12-25T21:28:56Z",
   "generated_by": "engine_messages_probe",
   "test_group": "pricingengines/engine_messages"
 }

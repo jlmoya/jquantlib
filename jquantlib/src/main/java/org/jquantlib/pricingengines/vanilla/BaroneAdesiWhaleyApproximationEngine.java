@@ -70,7 +70,7 @@ public class BaroneAdesiWhaleyApproximationEngine extends VanillaOption.EngineIm
     private static final String PAYOFF_AT_EXPIRY_NOT_HANDLED = "payoff at expiry not handled";
     private static final String NON_STRIKE_PAYOFF_GIVEN = "non-striked payoff given";
     private static final String BLACK_SCHOLES_PROCESS_REQUIRED = "Black-Scholes process required";
-    private static final String UNKNOWN_OPTION_TYPE = "unknown Option type";
+    private static final String UNKNOWN_OPTION_TYPE = "unknown option type";
 
     //
     // private final fields

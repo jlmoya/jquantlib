@@ -128,14 +128,12 @@ public class StulzEngine extends BasketOption.Engine {
 
     @Override
     public void calculate() {
-        QL.require(arguments_.exercise.type() == Exercise.Type.European, "not a European Option");
+        QL.require(arguments_.exercise.type() == Exercise.Type.European, "not an European Option");
 
-        final BasketPayoff basketPayoff = (BasketPayoff) arguments_.payoff;
-        QL.require(basketPayoff != null, "non-basket payoff given");
-
-        final boolean isMin = basketPayoff instanceof MinBasketPayoff;
-        final boolean isMax = basketPayoff instanceof MaxBasketPayoff;
+        final boolean isMin = arguments_.payoff instanceof MinBasketPayoff;
+        final boolean isMax = arguments_.payoff instanceof MaxBasketPayoff;
         QL.require(isMin || isMax, "unknown basket type");
+        final BasketPayoff basketPayoff = (BasketPayoff) arguments_.payoff;
 
         QL.require(basketPayoff.basePayoff() instanceof PlainVanillaPayoff, "non-plain payoff given");
         final PlainVanillaPayoff payoff = (PlainVanillaPayoff) basketPayoff.basePayoff();

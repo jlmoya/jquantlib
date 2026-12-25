@@ -209,7 +209,8 @@ public final class BondFunctions {
 
     public static double dirtyPrice(final Bond bond, final YieldTermStructure discountCurve, Date settlement) {
         settlement = orSettlementDate(bond, settlement);
-        checkTradable(bond, settlement);
+        QL.require(isTradable(bond, settlement),
+                "non tradable at " + settlement + " settlement date (maturity being " + bond.maturityDate() + ")");
         return CashFlows.npv(bond.cashflows(), discountCurve, false, settlement, null) * 100.0
                 / bond.notional(settlement);
     }

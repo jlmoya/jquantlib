@@ -24,6 +24,7 @@ import org.jquantlib.currencies.Europe.EURCurrency;
 import org.jquantlib.currencies.Europe.GBPCurrency;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.exercise.AmericanExercise;
 import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.experimental.exoticoptions.AnalyticComplexChooserEngine;
@@ -31,11 +32,13 @@ import org.jquantlib.experimental.exoticoptions.AnalyticSimpleChooserEngine;
 import org.jquantlib.indexes.Euribor6M;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.IndexManager;
+import org.jquantlib.indexes.EuriborSwapIsdaFixA;
 import org.jquantlib.instruments.AverageBasketPayoff;
 import org.jquantlib.instruments.AverageType;
 import org.jquantlib.instruments.BarrierOption;
 import org.jquantlib.instruments.BarrierType;
 import org.jquantlib.instruments.BasketOption;
+import org.jquantlib.instruments.Bond;
 import org.jquantlib.instruments.Cap;
 import org.jquantlib.instruments.CashOrNothingPayoff;
 import org.jquantlib.instruments.ComplexChooserOption;
@@ -44,14 +47,20 @@ import org.jquantlib.instruments.ContinuousAveragingAsianOption;
 import org.jquantlib.instruments.DiscreteAveragingAsianOption;
 import org.jquantlib.instruments.EuropeanOption;
 import org.jquantlib.instruments.Instrument;
+import org.jquantlib.instruments.MakeCms;
 import org.jquantlib.instruments.MakeVanillaSwap;
+import org.jquantlib.instruments.MinBasketPayoff;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PercentageStrikePayoff;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.instruments.Position;
 import org.jquantlib.instruments.SimpleChooserOption;
 import org.jquantlib.instruments.SpreadBasketPayoff;
 import org.jquantlib.instruments.SuperSharePayoff;
 import org.jquantlib.instruments.Swaption;
+import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.instruments.VarianceSwap;
+import org.jquantlib.instruments.bonds.FixedRateBond;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.methods.lattices.CoxRossRubinstein;
@@ -66,12 +75,15 @@ import org.jquantlib.pricingengines.BlackScholesCalculator;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.asian.AnalyticContinuousGeometricAveragePriceAsianEngine;
 import org.jquantlib.pricingengines.asian.AnalyticDiscreteGeometricAveragePriceAsianEngine;
+import org.jquantlib.pricingengines.barrier.AnalyticBarrierEngine;
 import org.jquantlib.pricingengines.barrier.BinomialBarrierEngine;
 import org.jquantlib.pricingengines.barrier.DiscretizedBarrierOption;
 import org.jquantlib.pricingengines.barrier.MakeMCBarrierEngine;
 import org.jquantlib.pricingengines.basket.FdndimBlackScholesVanillaEngine;
 import org.jquantlib.pricingengines.basket.MakeMCAmericanBasketEngine;
 import org.jquantlib.pricingengines.basket.MakeMCEuropeanBasketEngine;
+import org.jquantlib.pricingengines.basket.StulzEngine;
+import org.jquantlib.pricingengines.bond.BondFunctions;
 import org.jquantlib.pricingengines.capfloor.AnalyticCapFloorEngine;
 import org.jquantlib.pricingengines.capfloor.BachelierCapFloorEngine;
 import org.jquantlib.pricingengines.capfloor.BlackCapFloorEngine;
@@ -79,10 +91,12 @@ import org.jquantlib.pricingengines.capfloor.TreeCapFloorEngine;
 import org.jquantlib.pricingengines.cliquet.MakeMCPerformanceEngine;
 import org.jquantlib.pricingengines.forward.MakeMCForwardEuropeanBSEngine;
 import org.jquantlib.pricingengines.forward.MakeMCForwardEuropeanHestonEngine;
+import org.jquantlib.pricingengines.forward.ReplicatingVarianceSwapEngine;
 import org.jquantlib.pricingengines.swap.DiscountingConstNotionalCrossCurrencySwapEngine;
 import org.jquantlib.pricingengines.swaption.JamshidianSwaptionEngine;
 import org.jquantlib.pricingengines.vanilla.AnalyticHestonEngine;
 import org.jquantlib.pricingengines.vanilla.BinomialVanillaEngine;
+import org.jquantlib.pricingengines.vanilla.IntegralEngine;
 import org.jquantlib.pricingengines.vanilla.JumpDiffusionEngine;
 import org.jquantlib.pricingengines.vanilla.MakeMCAmericanEngine;
 import org.jquantlib.pricingengines.vanilla.MakeMCDigitalEngine;
@@ -107,6 +121,7 @@ import org.jquantlib.testsuite.util.ReferenceCheck;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.DateGeneration;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.Schedule;
 import org.jquantlib.time.TimeUnit;
@@ -433,5 +448,56 @@ public class EngineMessagesTest {
                         new BarrierOption(BarrierType.DownOut, 80.0, 0.0, payoff, exercise),
                         new BinomialBarrierEngine<>(CoxRossRubinstein.class, DiscretizedBarrierOption.class, still,
                                 5))));
+    }
+
+    private double american(final PricingEngine engine) {
+        return value(new VanillaOption(payoff, new AmericanExercise(TODAY, TODAY.add(365))), engine);
+    }
+
+    private double barrier(final double level, final double rebate) {
+        return value(new BarrierOption(BarrierType.DownOut, level, rebate, payoff, exercise),
+                new AnalyticBarrierEngine(process));
+    }
+
+    private double variance(final double strike, final double notional, final Date start) {
+        return value(new VarianceSwap(Position.Long, strike, notional, start, TODAY.add(365)),
+                new ReplicatingVarianceSwapEngine(process, 5.0, new double[] {100.0, 105.0},
+                        new double[] {95.0, 100.0}));
+    }
+
+    @Test
+    public void valuesThatAreNotGiven() {
+        final double none = Constants.NULL_REAL;
+        final Date later = TODAY.add(365);
+        final PricingEngine stulz = new StulzEngine(process, process, 0.5);
+        final FixedRateBond bond = new FixedRateBond(2, 100.0, new Schedule(TODAY.clone(), later,
+                new Period(6, TimeUnit.Months), new NullCalendar(), BusinessDayConvention.Unadjusted,
+                BusinessDayConvention.Unadjusted, DateGeneration.Rule.Backward, false), new double[] {0.04}, dc);
+        final YieldTermStructure curve = rate.currentLink();
+        final Map<String, DoubleSupplier> cases = new LinkedHashMap<>();
+        cases.put("not given/exercise, analytic", () -> american(new AnalyticEuropeanEngine(process)));
+        cases.put("not given/exercise, integral", () -> american(new IntegralEngine(process)));
+        cases.put("not given/exercise, stulz", () -> value(
+                new BasketOption(new MinBasketPayoff(payoff), new AmericanExercise(TODAY, later)), stulz));
+        cases.put("not given/basket, stulz",
+                () -> value(new BasketOption(new SpreadBasketPayoff(payoff), exercise), stulz));
+        cases.put("not given/barrier", () -> barrier(none, 0.0));
+        cases.put("not given/rebate", () -> barrier(80.0, none));
+        cases.put("not given/variance strike", () -> variance(none, 100.0, TODAY));
+        cases.put("not given/variance strike zero", () -> variance(0.0, 100.0, TODAY));
+        cases.put("not given/variance notional", () -> variance(0.04, none, TODAY));
+        cases.put("not given/variance notional zero", () -> variance(0.04, 0.0, TODAY));
+        cases.put("not given/variance start", () -> variance(0.04, 100.0, new Date()));
+        cases.put("not given/heston strike", () -> value(
+                new EuropeanOption(new PlainVanillaPayoff(Option.Type.Call, -1.0), exercise),
+                new MakeMCEuropeanHestonEngine(new HestonProcess(rate, dividend, spot, 0.04, 1.0, 0.04, 0.3, -0.5))
+                        .withSteps(2).withSamples(3).value()));
+        cases.put("not given/bond price", () -> BondFunctions.dirtyPrice(bond, curve, later.add(1)));
+        cases.put("not given/bond bps", () -> BondFunctions.bps(bond, curve, later.add(1)));
+        cases.put("not given/bond amount", () -> new Bond.Price().amount());
+        cases.put("not given/bond amount null", () -> new Bond.Price(none, Bond.Price.Type.Clean).amount());
+        cases.put("not given/cms spread", () -> new MakeCms(new Period(2, TimeUnit.Years),
+                new EuriborSwapIsdaFixA(new Period(5, TimeUnit.Years), rate, rate), none).value().leg(0).size());
+        compare(cases);
     }
 }

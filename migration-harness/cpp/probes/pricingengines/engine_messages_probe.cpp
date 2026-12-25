@@ -14,17 +14,22 @@
 #include <ql/instruments/capfloor.hpp>
 #include <ql/instruments/complexchooseroption.hpp>
 #include <ql/instruments/constnotionalcrosscurrencyswap.hpp>
+#include <ql/instruments/bonds/fixedratebond.hpp>
 #include <ql/instruments/europeanoption.hpp>
 #include <ql/instruments/forwardvanillaoption.hpp>
+#include <ql/indexes/swap/euriborswap.hpp>
+#include <ql/instruments/makecms.hpp>
 #include <ql/instruments/makevanillaswap.hpp>
 #include <ql/instruments/payoffs.hpp>
 #include <ql/instruments/simplechooseroption.hpp>
 #include <ql/instruments/swaption.hpp>
+#include <ql/instruments/varianceswap.hpp>
 #include <ql/models/shortrate/onefactormodels/hullwhite.hpp>
 #include <ql/models/shortrate/onefactormodels/vasicek.hpp>
 #include <ql/pricingengines/americanpayoffathit.hpp>
 #include <ql/pricingengines/asian/analytic_cont_geom_av_price.hpp>
 #include <ql/pricingengines/asian/analytic_discr_geom_av_price.hpp>
+#include <ql/pricingengines/barrier/analyticbarrierengine.hpp>
 #include <ql/pricingengines/bacheliercalculator.hpp>
 #include <ql/pricingengines/barrier/binomialbarrierengine.hpp>
 #include <ql/pricingengines/barrier/discretizedbarrieroption.hpp>
@@ -32,9 +37,11 @@
 #include <ql/pricingengines/basket/fdndimblackscholesvanillaengine.hpp>
 #include <ql/pricingengines/basket/mcamericanbasketengine.hpp>
 #include <ql/pricingengines/basket/mceuropeanbasketengine.hpp>
+#include <ql/pricingengines/basket/stulzengine.hpp>
 #include <ql/pricingengines/blackcalculator.hpp>
 #include <ql/pricingengines/blackformula.hpp>
 #include <ql/pricingengines/blackscholescalculator.hpp>
+#include <ql/pricingengines/bond/bondfunctions.hpp>
 #include <ql/pricingengines/capfloor/analyticcapfloorengine.hpp>
 #include <ql/pricingengines/capfloor/bacheliercapfloorengine.hpp>
 #include <ql/pricingengines/capfloor/blackcapfloorengine.hpp>
@@ -45,11 +52,13 @@
 #include <ql/pricingengines/exotic/analyticsimplechooserengine.hpp>
 #include <ql/pricingengines/forward/mcforwardeuropeanbsengine.hpp>
 #include <ql/pricingengines/forward/mcforwardeuropeanhestonengine.hpp>
+#include <ql/pricingengines/forward/replicatingvarianceswapengine.hpp>
 #include <ql/pricingengines/swap/discountingconstnotionalcrosscurrencyswapengine.hpp>
 #include <ql/pricingengines/swaption/jamshidianswaptionengine.hpp>
 #include <ql/pricingengines/vanilla/analyticeuropeanengine.hpp>
 #include <ql/pricingengines/vanilla/analytichestonengine.hpp>
 #include <ql/pricingengines/vanilla/binomialengine.hpp>
+#include <ql/pricingengines/vanilla/integralengine.hpp>
 #include <ql/pricingengines/vanilla/jumpdiffusionengine.hpp>
 #include <ql/pricingengines/vanilla/mcamericanengine.hpp>
 #include <ql/pricingengines/vanilla/mcdigitalengine.hpp>
@@ -350,6 +359,63 @@ int main() {
         option.setPricingEngine(
             ext::make_shared<BinomialBarrierEngine<CoxRossRubinstein, DiscretizedBarrierOption> >(still, 5));
         return option.NPV();
+    });
+
+    // wrong exercises and values that are not given
+    const auto early = ext::make_shared<AmericanExercise>(today, today + 365);
+    const auto american = [&](const ext::shared_ptr<PricingEngine>& engine) {
+        VanillaOption option(payoff, early);
+        option.setPricingEngine(engine);
+        return option.NPV();
+    };
+    add("not given/exercise, analytic", [&] { return american(ext::make_shared<AnalyticEuropeanEngine>(process)); });
+    add("not given/exercise, integral", [&] { return american(ext::make_shared<IntegralEngine>(process)); });
+    const auto basket = [&](const ext::shared_ptr<BasketPayoff>& basketPayoff,
+                            const ext::shared_ptr<Exercise>& basketExercise) {
+        BasketOption option(basketPayoff, basketExercise);
+        option.setPricingEngine(ext::make_shared<StulzEngine>(process, process, 0.5));
+        return option.NPV();
+    };
+    add("not given/exercise, stulz", [&] { return basket(ext::make_shared<MinBasketPayoff>(payoff), early); });
+    add("not given/basket, stulz", [&] { return basket(ext::make_shared<SpreadBasketPayoff>(payoff), exercise); });
+    const auto barrier = [&](Real level, Real rebate) {
+        BarrierOption option(Barrier::DownOut, level, rebate, payoff, exercise);
+        option.setPricingEngine(ext::make_shared<AnalyticBarrierEngine>(process));
+        return option.NPV();
+    };
+    add("not given/barrier", [&] { return barrier(Null<Real>(), 0.0); });
+    add("not given/rebate", [&] { return barrier(80.0, Null<Real>()); });
+    const auto variance = [&](Real strike, Real notional, const Date& start, const Date& maturity) {
+        VarianceSwap swap(Position::Long, strike, notional, start, maturity);
+        swap.setPricingEngine(ext::make_shared<ReplicatingVarianceSwapEngine>(
+            process, 5.0, std::vector<Real>{100.0, 105.0}, std::vector<Real>{95.0, 100.0}));
+        return swap.NPV();
+    };
+    const Date nextYear = today + 365;
+    add("not given/variance strike", [&] { return variance(Null<Real>(), 100.0, today, nextYear); });
+    add("not given/variance strike zero", [&] { return variance(0.0, 100.0, today, nextYear); });
+    add("not given/variance notional", [&] { return variance(0.04, Null<Real>(), today, nextYear); });
+    add("not given/variance notional zero", [&] { return variance(0.04, 0.0, today, nextYear); });
+    add("not given/variance start", [&] { return variance(0.04, 100.0, Date(), nextYear); });
+    add("not given/heston strike", [&] {
+        EuropeanOption option(ext::make_shared<PlainVanillaPayoff>(Option::Call, -1.0), exercise);
+        option.setPricingEngine(MakeMCEuropeanHestonEngine<PseudoRandom>(
+                                    ext::make_shared<HestonProcess>(rate, dividend, spot, 0.04, 1.0, 0.04, 0.3, -0.5))
+                                    .withSteps(2)
+                                    .withSamples(3));
+        return option.NPV();
+    });
+    FixedRateBond bond(2, 100.0, Schedule(today, nextYear, 6 * Months, NullCalendar(), Unadjusted, Unadjusted,
+                                          DateGeneration::Backward, false),
+                       std::vector<Rate>(1, 0.04), dc);
+    add("not given/bond price", [&] { return BondFunctions::dirtyPrice(bond, **rate, nextYear + 1); });
+    add("not given/bond bps", [&] { return BondFunctions::bps(bond, **rate, nextYear + 1); });
+    add("not given/bond amount", [&] { return Bond::Price().amount(); });
+    add("not given/bond amount null", [&] { return Bond::Price(Null<Real>(), Bond::Price::Clean).amount(); });
+    add("not given/cms spread", [&] {
+        const ext::shared_ptr<Swap> swap =
+            MakeCms(2 * Years, ext::make_shared<EuriborSwapIsdaFixA>(5 * Years, rate, rate), Null<Spread>());
+        return Real(swap->leg(0).size());
     });
     out.write();
     return 0;
