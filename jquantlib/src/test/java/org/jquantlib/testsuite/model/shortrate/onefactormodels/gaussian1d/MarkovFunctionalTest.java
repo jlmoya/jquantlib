@@ -31,6 +31,7 @@ import org.jquantlib.instruments.MakeVanillaSwap;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.Swaption;
 import org.jquantlib.instruments.VanillaSwap;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.interpolations.factories.LogLinear;
 import org.jquantlib.math.matrixutilities.Array;
@@ -1632,7 +1633,7 @@ public class MarkovFunctionalTest {
                 strikeSpreads, qSwSmile, swapIndex, shortSwapIndex, true,
                 parameterGuess, parameterFixed, true, ec,
                 0.0050 /* maxErrorTolerance */, (OptimizationMethod) null,
-                Double.NaN /* errorAccept -> defaults to maxErr/5 */,
+                Constants.NULL_REAL /* errorAccept -> defaults to maxErr/5 */,
                 false /* useMaxError */, 50 /* maxGuesses */,
                 false /* backwardFlat */, 0.0001 /* cutoffStrike */);
 

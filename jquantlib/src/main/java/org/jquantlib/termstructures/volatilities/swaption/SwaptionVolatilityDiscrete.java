@@ -31,6 +31,7 @@ package org.jquantlib.termstructures.volatilities.swaption;
 
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.LinearInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
@@ -39,9 +40,12 @@ import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
+import org.jquantlib.time.TimeUnit;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.ordinal;
 
 /**
  * Discretized swaption volatility — abstract base for {@link SwaptionVolatilityMatrix}.
@@ -263,11 +267,23 @@ public abstract class SwaptionVolatilityDiscrete extends SwaptionVolatilityStruc
     }
 
     private void checkOptionTenors() {
-        QL.require(optionTenors_.get(0).length() > 0, "first option tenor is negative (" + optionTenors_.get(0) + ")");
-        for ( int i = 1; i < nOptionTenors_; ++i ) {
-            QL.require(optionTenors_.get(i).gt(optionTenors_.get(i - 1)),
-                    "non increasing option tenor: position " + i + " is " + optionTenors_.get(i - 1) + ", position " + (
-                            i + 1) + " is " + optionTenors_.get(i));
+        checkTenors("option", optionTenors_);
+    }
+
+    private void checkSwapTenors() {
+        checkTenors("swap", swapTenors_);
+    }
+
+    private static void checkTenors(final String kind, final List< Period > tenors) {
+        QL.require(!tenors.isEmpty(), "no " + kind + " tenors given");
+        if ( !(tenors.get(0).gt(new Period(0, TimeUnit.Days))) ) {
+            throw new LibraryException("first " + kind + " tenor is negative (" + tenors.get(0) + ")");
+        }
+        for ( int i = 1; i < tenors.size(); ++i ) {
+            if ( !(tenors.get(i).gt(tenors.get(i - 1))) ) {
+                throw new LibraryException("non increasing " + kind + " tenor: " + ordinal(i) + " is "
+                        + tenors.get(i - 1) + ", " + ordinal(i + 1) + " is " + tenors.get(i));
+            }
         }
     }
 
@@ -276,22 +292,16 @@ public abstract class SwaptionVolatilityDiscrete extends SwaptionVolatilityStruc
     //
 
     private void checkOptionDates(final Date reference) {
-        QL.require(optionDates_.get(0).gt(reference),
-                "first option date (" + optionDates_.get(0) + ") must be greater than reference date (" + reference
-                        + ")");
-        for ( int i = 1; i < nOptionTenors_; ++i ) {
-            QL.require(optionDates_.get(i).gt(optionDates_.get(i - 1)),
-                    "non increasing option dates: position " + i + " is " + optionDates_.get(i - 1) + ", position " + (i
-                            + 1) + " is " + optionDates_.get(i));
+        QL.require(!optionDates_.isEmpty(), "no option dates given");
+        if ( !(optionDates_.get(0).gt(reference)) ) {
+            throw new LibraryException("first option date (" + optionDates_.get(0)
+                    + ") must be greater than reference date (" + reference + ")");
         }
-    }
-
-    private void checkSwapTenors() {
-        QL.require(swapTenors_.get(0).length() > 0, "first swap tenor is negative (" + swapTenors_.get(0) + ")");
-        for ( int i = 1; i < nSwapTenors_; ++i ) {
-            QL.require(swapTenors_.get(i).gt(swapTenors_.get(i - 1)),
-                    "non increasing swap tenor: position " + i + " is " + swapTenors_.get(i - 1) + ", position " + (i
-                            + 1) + " is " + swapTenors_.get(i));
+        for ( int i = 1; i < nOptionTenors_; ++i ) {
+            if ( !(optionDates_.get(i).gt(optionDates_.get(i - 1))) ) {
+                throw new LibraryException("non increasing option dates: " + ordinal(i) + " is "
+                        + optionDates_.get(i - 1) + ", " + ordinal(i + 1) + " is " + optionDates_.get(i));
+            }
         }
     }
 
