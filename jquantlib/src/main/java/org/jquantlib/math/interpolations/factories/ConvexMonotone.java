@@ -26,6 +26,8 @@ import org.jquantlib.math.interpolations.ConvexMonotoneInterpolation;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.matrixutilities.Array;
 
+import java.util.TreeMap;
+
 /**
  * Convex-monotone interpolation factory and traits.
  * <p>
@@ -70,8 +72,13 @@ public class ConvexMonotone implements Interpolation.Interpolator {
 
     @Override
     public Interpolation interpolate(final Array vx, final Array vy) {
+        return interpolate(vx, vy, true);
+    }
+
+    @Override
+    public Interpolation interpolate(final Array vx, final Array vy, final boolean update) {
         return new ConvexMonotoneInterpolation(vx, vy, quadraticity, monotonicity,
-                forcePositive, false);
+                forcePositive, false, new TreeMap<>(), update);
     }
 
     @Override

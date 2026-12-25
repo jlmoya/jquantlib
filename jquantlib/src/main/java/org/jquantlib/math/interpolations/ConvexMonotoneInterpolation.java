@@ -66,9 +66,19 @@ public class ConvexMonotoneInterpolation extends AbstractInterpolation {
             final double quadraticity, final double monotonicity,
             final boolean forcePositive, final boolean flatFinalPeriod,
             final Map<Double, SectionHelper> preExistingHelpers) {
+        this(vx, vy, quadraticity, monotonicity, forcePositive, flatFinalPeriod, preExistingHelpers, true);
+    }
+
+    /** Without {@code update} the interpolation is not usable until {@link #update()} is called. */
+    public ConvexMonotoneInterpolation(final Array vx, final Array vy,
+            final double quadraticity, final double monotonicity,
+            final boolean forcePositive, final boolean flatFinalPeriod,
+            final Map<Double, SectionHelper> preExistingHelpers, final boolean update) {
         super.impl = new ConvexMonotoneImpl(vx, vy, quadraticity, monotonicity,
                 forcePositive, flatFinalPeriod, preExistingHelpers);
-        super.impl.update();
+        if ( update ) {
+            super.impl.update();
+        }
     }
 
     /** Returns a snapshot of the section helpers built so far. */

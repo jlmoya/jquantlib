@@ -42,9 +42,21 @@ public class LogMixedLinearCubicInterpolation extends AbstractInterpolation {
             final boolean monotonic, final CubicInterpolation.BoundaryCondition leftCondition,
             final double leftConditionValue, final CubicInterpolation.BoundaryCondition rightCondition,
             final double rightConditionValue) {
+        this(vx, vy, n, behavior, da, monotonic, leftCondition, leftConditionValue, rightCondition,
+                rightConditionValue, true);
+    }
+
+    /** Without {@code update} the interpolation is not usable until {@link #update()} is called. */
+    public LogMixedLinearCubicInterpolation(final Array vx, final Array vy, final int n,
+            final MixedLinearCubicInterpolation.Behavior behavior, final CubicInterpolation.DerivativeApprox da,
+            final boolean monotonic, final CubicInterpolation.BoundaryCondition leftCondition,
+            final double leftConditionValue, final CubicInterpolation.BoundaryCondition rightCondition,
+            final double rightConditionValue, final boolean update) {
         super.impl = new AbstractInterpolation.LogInterpolationImpl(vx, vy,
                 new MixedLinearCubic(n, behavior, da, monotonic, leftCondition, leftConditionValue, rightCondition,
                         rightConditionValue));
-        super.impl.update();
+        if ( update ) {
+            super.impl.update();
+        }
     }
 }

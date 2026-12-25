@@ -66,6 +66,11 @@ public class ForwardFlat implements Interpolation.Interpolator {
 
     @Override
     public Interpolation interpolate(final Array vx, final Array vy) /* @ReadOnly */ {
-        return new ForwardFlatInterpolation(vx, vy);
+        return interpolate(vx, vy, true);
+    }
+
+    @Override
+    public Interpolation interpolate(final Array vx, final Array vy, final boolean update) /* @ReadOnly */ {
+        return new ForwardFlatInterpolation(vx, vy, update);
     }
 }

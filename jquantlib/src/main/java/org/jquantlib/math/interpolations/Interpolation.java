@@ -80,6 +80,14 @@ public interface Interpolation extends Extrapolator, Ops.DoubleOp {
 
     void update();
 
+    /**
+     * Interpolation that is not usable until {@link #update()} is called, for callers that change the data first. An
+     * interpolator without the update flag updates it anyway.
+     */
+    static Interpolation interpolateWithoutUpdate(final Interpolator interpolator, final Array vx, final Array vy) {
+        return interpolator.interpolate(vx, vy, false);
+    }
+
     interface Interpolator {
 
         boolean global() /*@ReadOnly*/;
@@ -87,6 +95,14 @@ public interface Interpolation extends Extrapolator, Ops.DoubleOp {
         int requiredPoints() /*@ReadOnly*/;
 
         Interpolation interpolate(final Array vx, final Array vy);
+
+        /**
+         * As {@link #interpolate(Array, Array)}, but the first update is skipped if {@code update} is false. An
+         * interpolator that does not override this method always updates.
+         */
+        default Interpolation interpolate(final Array vx, final Array vy, final boolean update) {
+            return interpolate(vx, vy);
+        }
 
         /**
          * Localised-interpolation entry point used by

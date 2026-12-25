@@ -55,9 +55,15 @@ public class LinearInterpolation extends AbstractInterpolation {
     //
 
     public LinearInterpolation(final Array vx, final Array vy) {
-        super.impl = new LinearInterpolationImpl(vx, vy);
-        super.impl.update();
+        this(vx, vy, true);
+    }
 
+    /** Without {@code update} the interpolation is not usable until {@link #update()} is called. */
+    public LinearInterpolation(final Array vx, final Array vy, final boolean update) {
+        super.impl = new LinearInterpolationImpl(vx, vy);
+        if ( update ) {
+            super.impl.update();
+        }
     }
 
     //

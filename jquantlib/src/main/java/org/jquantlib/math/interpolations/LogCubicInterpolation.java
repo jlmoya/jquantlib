@@ -59,9 +59,18 @@ public class LogCubicInterpolation extends AbstractInterpolation {
     public LogCubicInterpolation(final Array vx, final Array vy, final DerivativeApprox da, final boolean monotonic,
             final BoundaryCondition leftCondition, final double leftConditionValue,
             final BoundaryCondition rightCondition, final double rightConditionValue) {
+        this(vx, vy, da, monotonic, leftCondition, leftConditionValue, rightCondition, rightConditionValue, true);
+    }
+
+    /** Without {@code update} the interpolation is not usable until {@link #update()} is called. */
+    public LogCubicInterpolation(final Array vx, final Array vy, final DerivativeApprox da, final boolean monotonic,
+            final BoundaryCondition leftCondition, final double leftConditionValue,
+            final BoundaryCondition rightCondition, final double rightConditionValue, final boolean update) {
         super.impl = new AbstractInterpolation.LogInterpolationImpl(vx, vy,
                 new Cubic(da, monotonic, leftCondition, leftConditionValue, rightCondition, rightConditionValue));
-        super.impl.update();
+        if ( update ) {
+            super.impl.update();
+        }
     }
 
 }

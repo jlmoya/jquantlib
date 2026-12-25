@@ -108,11 +108,25 @@ public class AbcdInterpolation extends AbstractInterpolation {
             final boolean vegaWeighted,
             final EndCriteria endCriteria,
             final OptimizationMethod optMethod) {
+        this(vx, vy, a, b, c, d, aIsFixed, bIsFixed, cIsFixed, dIsFixed, vegaWeighted, endCriteria, optMethod, true);
+    }
+
+    /** Without {@code update} the interpolation is not usable until {@link #update()} is called. */
+    public AbcdInterpolation(final Array vx, final Array vy,
+            final double a, final double b, final double c, final double d,
+            final boolean aIsFixed, final boolean bIsFixed,
+            final boolean cIsFixed, final boolean dIsFixed,
+            final boolean vegaWeighted,
+            final EndCriteria endCriteria,
+            final OptimizationMethod optMethod,
+            final boolean update) {
         this.abcdImpl_ = new AbcdInterpolationImpl(vx, vy,
                 a, b, c, d, aIsFixed, bIsFixed, cIsFixed, dIsFixed,
                 vegaWeighted, endCriteria, optMethod);
         this.impl = abcdImpl_;
-        this.impl.update();
+        if ( update ) {
+            this.impl.update();
+        }
     }
 
     // ---- inspectors (mirror C++ AbcdInterpolation::a/b/c/d/k/rmsError/maxError/endCriteria) ----

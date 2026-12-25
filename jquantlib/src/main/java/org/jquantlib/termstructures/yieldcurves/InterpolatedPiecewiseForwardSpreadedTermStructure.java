@@ -222,7 +222,7 @@ public class InterpolatedPiecewiseForwardSpreadedTermStructure extends ZeroYield
             times[i] = timeFromReference(dates[i]);
             spreadValues[i] = spreads[i].currentLink().value();
         }
-        interpolator = factory.interpolate(new Array(times), new Array(spreadValues));
+        interpolator = Interpolation.interpolateWithoutUpdate(factory, new Array(times), new Array(spreadValues));
         interpolator.update();
     }
 }

@@ -57,8 +57,15 @@ public class LogLinearInterpolation extends AbstractInterpolation {
     //
 
     public LogLinearInterpolation(final Array vx, final Array vy) {
+        this(vx, vy, true);
+    }
+
+    /** Without {@code update} the interpolation is not usable until {@link #update()} is called. */
+    public LogLinearInterpolation(final Array vx, final Array vy, final boolean update) {
         super.impl = new AbstractInterpolation.LogInterpolationImpl(vx, vy, new Linear());
-        super.impl.update();
+        if ( update ) {
+            super.impl.update();
+        }
     }
 
 }

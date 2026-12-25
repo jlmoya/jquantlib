@@ -302,7 +302,7 @@ public abstract class AbstractInterpolation implements Interpolation {
         public LogInterpolationImpl(final Array vx, final Array vy, final Interpolation.Interpolator factory) {
             super(vx, vy);
             this.logY_ = new Array(vx.size());
-            this.interpolation_ = factory.interpolate(vx, logY_);
+            this.interpolation_ = Interpolation.interpolateWithoutUpdate(factory, vx, logY_);
         }
 
         @Override

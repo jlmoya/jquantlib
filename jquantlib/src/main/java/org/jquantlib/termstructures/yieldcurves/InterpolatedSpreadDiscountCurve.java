@@ -352,7 +352,8 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends A
                 QL.require(!Closeness.isClose(times[i], times[i - 1]),
                         "two dates correspond to the same time under this curve's day count convention");
             }
-            this.interpolation = interpolator.interpolate(new Array(times), new Array(data));
+            this.interpolation = Interpolation.interpolateWithoutUpdate(interpolator, new Array(times),
+                    new Array(data));
             this.interpolation.update();
             this.prevDayCount = dc;
         }

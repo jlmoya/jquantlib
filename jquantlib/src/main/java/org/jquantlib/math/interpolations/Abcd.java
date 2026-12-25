@@ -83,10 +83,15 @@ public class Abcd implements Interpolation.Interpolator {
 
     @Override
     public Interpolation interpolate(final Array vx, final Array vy) {
+        return interpolate(vx, vy, true);
+    }
+
+    @Override
+    public Interpolation interpolate(final Array vx, final Array vy, final boolean update) {
         return new AbcdInterpolation(vx, vy,
                 a_, b_, c_, d_,
                 aIsFixed_, bIsFixed_, cIsFixed_, dIsFixed_,
-                vegaWeighted_, endCriteria_, optMethod_);
+                vegaWeighted_, endCriteria_, optMethod_, update);
     }
 
     /** C++ {@code Abcd::global = true}. */

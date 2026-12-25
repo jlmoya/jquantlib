@@ -63,9 +63,20 @@ public class MixedLinearCubicInterpolation extends AbstractInterpolation {
             final CubicInterpolation.DerivativeApprox da, final boolean monotonic,
             final CubicInterpolation.BoundaryCondition leftC, final double leftConditionValue,
             final CubicInterpolation.BoundaryCondition rightC, final double rightConditionValue) {
+        this(vx, vy, n, behavior, da, monotonic, leftC, leftConditionValue, rightC, rightConditionValue, true);
+    }
+
+    /** Without {@code update} the interpolation is not usable until {@link #update()} is called. */
+    public MixedLinearCubicInterpolation(final Array vx, final Array vy, final int n, final Behavior behavior,
+            final CubicInterpolation.DerivativeApprox da, final boolean monotonic,
+            final CubicInterpolation.BoundaryCondition leftC, final double leftConditionValue,
+            final CubicInterpolation.BoundaryCondition rightC, final double rightConditionValue,
+            final boolean update) {
         super.impl = new MixedInterpolationImpl(vx, vy, n, behavior, da, monotonic, leftC, leftConditionValue, rightC,
                 rightConditionValue);
-        super.impl.update();
+        if ( update ) {
+            super.impl.update();
+        }
     }
 
     /**
@@ -245,12 +256,12 @@ public class MixedLinearCubicInterpolation extends AbstractInterpolation {
                 throw new LibraryException("unknown mixed-interpolation behavior");
             }
 
-            this.interpolation1_ = new LinearInterpolation(vx1_, vy1_);
+            this.interpolation1_ = new LinearInterpolation(vx1_, vy1_, false);
             // Always construct an initial cubic; if matchDerivatives, it will
             // be rebuilt inside update() with the linear segment's derivative.
             final double initialLeftValue = matchDerivatives_ ? 0.0 : leftConditionValue_;
             this.interpolation2_ = new CubicInterpolation(vx2_, vy2_, da_, monotonic_, leftC_, initialLeftValue,
-                    rightC_, rightConditionValue_);
+                    rightC_, rightConditionValue_, false);
         }
 
         //

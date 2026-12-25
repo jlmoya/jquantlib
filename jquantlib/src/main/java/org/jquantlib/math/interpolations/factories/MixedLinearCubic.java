@@ -85,7 +85,12 @@ public class MixedLinearCubic implements Interpolation.Interpolator {
 
     @Override
     public final Interpolation interpolate(final Array vx, final Array vy) /* @ReadOnly */ {
+        return interpolate(vx, vy, true);
+    }
+
+    @Override
+    public final Interpolation interpolate(final Array vx, final Array vy, final boolean update) /* @ReadOnly */ {
         return new MixedLinearCubicInterpolation(vx, vy, n, behavior, da, monotonic, leftType, leftValue, rightType,
-                rightValue);
+                rightValue, update);
     }
 }

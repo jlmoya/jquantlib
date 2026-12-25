@@ -38,8 +38,15 @@ public class BackwardFlatInterpolation extends AbstractInterpolation {
     //
 
     public BackwardFlatInterpolation(final Array vx, final Array vy) {
+        this(vx, vy, true);
+    }
+
+    /** Without {@code update} the interpolation is not usable until {@link #update()} is called. */
+    public BackwardFlatInterpolation(final Array vx, final Array vy, final boolean update) {
         super.impl = new BackwardFlatInterpolationImpl(vx, vy);
-        super.impl.update();
+        if ( update ) {
+            super.impl.update();
+        }
     }
 
     //

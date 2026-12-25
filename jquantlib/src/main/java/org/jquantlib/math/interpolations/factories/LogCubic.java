@@ -86,7 +86,13 @@ public class LogCubic implements Interpolation.Interpolator {
 
     @Override
     public final Interpolation interpolate(final Array vx, final Array vy) /* @ReadOnly */ {
-        return new LogCubicInterpolation(vx, vy, da, monotonic, leftType, leftValue, rightType, rightValue);
+        return interpolate(vx, vy, true);
+    }
+
+    @Override
+    public final Interpolation interpolate(final Array vx, final Array vy, final boolean update) /* @ReadOnly */ {
+        return new LogCubicInterpolation(vx, vy, da, monotonic, leftType, leftValue, rightType, rightValue,
+                update);
     }
 
 }

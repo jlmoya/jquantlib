@@ -261,7 +261,8 @@ public class IterativeBootstrap< Curve extends PiecewiseYieldCurve > implements 
                     // BOTH times AND data; previous Java code passed full
                     // `data` array which mismatched the partial times.
                     try {
-                        ts.setInterpolation(interpolator.interpolate(new Array(times, i + 1), new Array(data, i + 1)));
+                        ts.setInterpolation(Interpolation.interpolateWithoutUpdate(interpolator,
+                                new Array(times, i + 1), new Array(data, i + 1)));
                     } catch ( final Exception e ) {
                         // Phase Bug-Fix-3: align to v1.42.1 — C++ pattern at
                         // iterativebootstrap.hpp:301-309 is:
@@ -277,7 +278,8 @@ public class IterativeBootstrap< Curve extends PiecewiseYieldCurve > implements 
 
                         // otherwise use Linear while the target interpolation
                         // is not usable yet
-                        ts.setInterpolation(new Linear().interpolate(new Array(times, i + 1), new Array(data, i + 1)));
+                        ts.setInterpolation(Interpolation.interpolateWithoutUpdate(new Linear(),
+                                new Array(times, i + 1), new Array(data, i + 1)));
                     }
                 }
                 // required because we just changed the data
