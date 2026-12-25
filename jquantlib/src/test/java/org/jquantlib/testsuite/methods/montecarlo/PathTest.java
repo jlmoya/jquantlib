@@ -29,6 +29,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.methods.montecarlo.Path;
 import org.jquantlib.time.TimeGrid;
 import org.junit.Test;
@@ -119,8 +120,8 @@ public class PathTest {
         final Path p = new Path(grid);
         try {
             p.at(99);
-            fail("expected IndexOutOfBoundsException for out-of-range index");
-        } catch (final IndexOutOfBoundsException expected) {
+            fail("expected LibraryException for out-of-range index");
+        } catch (final LibraryException expected) {
             // ok
         }
     }
@@ -139,8 +140,8 @@ public class PathTest {
         final TimeGrid grid = new TimeGrid(1.0, 4); // 5 points expected
         try {
             new Path(grid, new double[] {1.0, 2.0, 3.0});
-            fail("expected IllegalArgumentException for mismatched values length");
-        } catch (final IllegalArgumentException expected) {
+            fail("expected LibraryException for mismatched values length");
+        } catch (final LibraryException expected) {
             // ok
         }
     }

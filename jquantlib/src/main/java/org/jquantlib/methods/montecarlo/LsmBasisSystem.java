@@ -18,6 +18,7 @@
 package org.jquantlib.methods.montecarlo;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.*;
 import org.jquantlib.math.matrixutilities.Array;
@@ -131,7 +132,7 @@ public final class LsmBasisSystem {
             case Legendre -> new WeightedPoly(i, new GaussLegendrePolynomial());
             case Chebyshev -> new WeightedPoly(i, new GaussChebyshevPolynomial());
             case Chebyshev2nd -> new WeightedPoly(i, new GaussChebyshev2ndPolynomial());
-            default -> throw new RuntimeException("unknown regression type");
+            default -> throw new LibraryException("unknown regression type");
         };
     }
 

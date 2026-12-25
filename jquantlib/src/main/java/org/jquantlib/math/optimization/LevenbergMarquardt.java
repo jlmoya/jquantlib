@@ -154,7 +154,7 @@ public class LevenbergMarquardt extends OptimizationMethod {
             ecType = Type.FunctionEpsilonTooSmall;
             break;
         default:
-            throw new LibraryException("unknown MINPACK info result: " + info[0]);
+            throw new LibraryException("unknown MINPACK result: " + info[0]);
         }
 
         final Array finalX = new Array(xx);

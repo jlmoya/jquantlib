@@ -41,6 +41,7 @@
 
 package org.jquantlib.math.optimization;
 
+import org.jquantlib.QL;
 import org.jquantlib.lang.annotation.QualityAssurance;
 import org.jquantlib.lang.annotation.QualityAssurance.Quality;
 import org.jquantlib.lang.annotation.QualityAssurance.Version;
@@ -100,6 +101,7 @@ public class Problem {
         this.costFunction_ = costFunction;
         this.constraint_ = constraint;
         this.currentValue_ = initialValue.clone();
+        QL.require(!constraint.empty(), "empty constraint given");
     }
 
     //
@@ -164,7 +166,7 @@ public class Problem {
     }
 
     public void setCurrentValue(final Array currentValue) {
-        this.currentValue_ = currentValue;
+        this.currentValue_ = currentValue.clone();
     }
 
     /**

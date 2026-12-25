@@ -22,14 +22,16 @@
 
 package org.jquantlib.testsuite.methods.montecarlo;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.fail;
 
 import java.util.Arrays;
 import java.util.List;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.methods.montecarlo.MultiPath;
 import org.jquantlib.methods.montecarlo.Path;
 import org.jquantlib.time.TimeGrid;
@@ -71,8 +73,9 @@ public class MultiPathTest {
         final MultiPath mp = new MultiPath(paths);
         assertEquals(2, mp.assetNumber());
         assertEquals(3, mp.pathSize());
-        assertSame(p1, mp.get(0));
-        assertSame(p2, mp.get(1));
+        assertArrayEquals(p1.values(), mp.get(0).values(), 0.0);
+        assertArrayEquals(p2.values(), mp.get(1).values(), 0.0);
+        assertNotSame(p1, mp.get(0));
     }
 
     @Test
@@ -89,7 +92,7 @@ public class MultiPathTest {
         final Path replacement = new Path(grid, new double[] {7.0, 8.0, 9.0});
         mp.set(1, replacement);
 
-        assertSame(replacement, mp.get(1));
+        assertNotSame(replacement, mp.get(1));
         assertEquals(7.0, mp.get(1).front(), 0.0);
         assertEquals(9.0, mp.get(1).back(), 0.0);
     }
@@ -99,8 +102,8 @@ public class MultiPathTest {
         final TimeGrid grid = new TimeGrid(1.0, 2);
         try {
             new MultiPath(0, grid);
-            fail("expected IllegalArgumentException for nAsset=0");
-        } catch (final IllegalArgumentException expected) {
+            fail("expected LibraryException for nAsset=0");
+        } catch (final LibraryException expected) {
             // ok
         }
     }

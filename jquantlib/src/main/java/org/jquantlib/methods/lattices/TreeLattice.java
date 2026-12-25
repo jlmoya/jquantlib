@@ -41,11 +41,14 @@ package org.jquantlib.methods.lattices;
 
 import org.jquantlib.QL;
 import org.jquantlib.instruments.DiscretizedAsset;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.time.TimeGrid;
 
 import java.util.Vector;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Tree-based lattice-method base class
@@ -70,8 +73,7 @@ public abstract class TreeLattice extends Lattice {
     public TreeLattice(final TimeGrid t, final int n) {
         super(t);
         this.n = n;
-        if ( n <= 0 )
-            throw new IllegalStateException("there is no zeronomial lattice!");
+        QL.require(n > 0, "there is no zeronomial lattice!");
         statePrices = new Vector<>();
         statePrices.add(new Array(1).fill(1.0));//ZH: Verified with QL097
         statePricesLimit = 0;
@@ -164,7 +166,10 @@ public abstract class TreeLattice extends Lattice {
         if ( Closeness.isClose(from, to) )
             return;
 
-        QL.require(from > to, "cannot roll the asset");
+        if ( !(from > to) ) {
+            throw new LibraryException(
+                    "cannot roll the asset back to" + number(to) + " (it is already at t = " + number(from) + ")");
+        }
 
         final int iFrom = t.index(from);
         final int iTo = t.index(to);

@@ -27,6 +27,7 @@
 package org.jquantlib.methods.montecarlo;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.*;
 
@@ -206,7 +207,7 @@ public final class GenericEarlyExercise {
          */
         @Override
         public Array values(final Array x) {
-            throw new UnsupportedOperationException("GenericEarlyExercise.ValueEstimate.values: not implemented");
+            throw new LibraryException("values method not implemented");
         }
     }
 }

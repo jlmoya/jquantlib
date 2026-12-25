@@ -32,6 +32,7 @@ import org.jquantlib.processes.StochasticProcess;
 import org.jquantlib.processes.StochasticProcess1D;
 import org.jquantlib.time.Date;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -40,22 +41,19 @@ import java.util.List;
  */
 public class StochasticProcessArray extends StochasticProcess {
 
-    private static final String no_process_given = "no process given";
-    private static final String mismatch_processnumber_sizecorrelationmatrix = "mismatch between number of processes and size of correlation matrix";
-
     protected List< StochasticProcess1D > processes_;
     protected Matrix sqrtCorrelation_;
 
     public StochasticProcessArray(final List< StochasticProcess1D > processes, final Matrix correlation) {
-
-        QL.require(!processes.isEmpty(), no_process_given);
-        QL.require(correlation.rows() == processes.size(),
-                mismatch_processnumber_sizecorrelationmatrix);
-
-        this.processes_ = processes;
+        this.processes_ = new ArrayList<>(processes);
         this.sqrtCorrelation_ = PseudoSqrt.pseudoSqrt(correlation, SalvagingAlgorithm.Spectral);
-        for ( int i = 0; i < processes_.size(); i++ ) {
-            processes_.get(i).addObserver(this);
+
+        QL.require(!processes.isEmpty(), "no processes given");
+        QL.require(correlation.rows() == processes.size(),
+                "mismatch between number of processes and size of correlation matrix");
+        for ( final StochasticProcess1D process : processes_ ) {
+            QL.require(process != null, "null 1-D stochastic process");
+            process.addObserver(this);
         }
     }
 

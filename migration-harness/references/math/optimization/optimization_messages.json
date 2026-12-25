@@ -1,0 +1,24 @@
+{
+  "cases": [
+    {
+      "expected": "empty constraint given",
+      "inputs": {},
+      "name": "problem, empty constraint"
+    },
+    {
+      "expected": "Newton requires function's derivative",
+      "inputs": {},
+      "name": "newton, no derivative"
+    },
+    {
+      "expected": "NewtonSafe requires function's derivative",
+      "inputs": {},
+      "name": "safe newton, no derivative"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T19:47:08Z",
+  "generated_by": "optimization_messages_probe",
+  "test_group": "math/optimization/optimization_messages"
+}

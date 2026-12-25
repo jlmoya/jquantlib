@@ -28,6 +28,7 @@
 
 package org.jquantlib.methods.montecarlo;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.randomnumbers.RandomSequenceGeneratorIntf;
 import org.jquantlib.processes.StochasticProcess1D;
 import org.jquantlib.time.TimeGrid;
@@ -96,7 +97,7 @@ public class PathGenerator</*<RNG extends RandomNumberGenerator,*/ GSG extends R
         this.bb_ = new BrownianBridge(this.timeGrid_);
 
         if ( dimension_ != timeSteps ) {
-            throw new IllegalArgumentException(
+            throw new LibraryException(
                     "sequence generator dimensionality (" + dimension_ + ") != timeSteps (" + timeSteps + ")");
         }
     }
@@ -117,7 +118,7 @@ public class PathGenerator</*<RNG extends RandomNumberGenerator,*/ GSG extends R
         this.bb_ = new BrownianBridge(this.timeGrid_);
 
         if ( dimension_ != timeGrid_.size() - 1 ) {
-            throw new IllegalArgumentException(
+            throw new LibraryException(
                     "sequence generator dimensionality (" + dimension_ + ") != timeSteps (" + (timeGrid_.size() - 1)
                             + ")");
         }

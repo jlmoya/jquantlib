@@ -27,6 +27,7 @@
 
 package org.jquantlib.methods.montecarlo;
 
+import org.jquantlib.QL;
 import org.jquantlib.time.TimeGrid;
 
 import java.util.ArrayList;
@@ -68,9 +69,7 @@ public class MultiPath {
      * {@code MultiPath(Size nAsset, const TimeGrid&)}.
      */
     public MultiPath(final int nAsset, final TimeGrid timeGrid) {
-        if ( nAsset <= 0 ) {
-            throw new IllegalArgumentException("number of assets must be positive (got " + nAsset + ")");
-        }
+        QL.require(nAsset > 0, "number of asset must be positive");
         this.multiPath_ = new ArrayList<>(nAsset);
         for ( int j = 0; j < nAsset; j++ ) {
             this.multiPath_.add(new Path(timeGrid));
@@ -81,8 +80,10 @@ public class MultiPath {
      * Constructs a multi-path from an explicit list of sub-paths. Mirrors C++ {@code MultiPath(std::vector<Path>)}.
      */
     public MultiPath(final List< Path > multiPath) {
-        // Defensive copy so caller mutations cannot leak into us.
-        this.multiPath_ = new ArrayList<>(multiPath);
+        this.multiPath_ = new ArrayList<>(multiPath.size());
+        for ( final Path path : multiPath ) {
+            this.multiPath_.add(new Path(path.timeGrid(), path.values()));
+        }
     }
 
     //
@@ -125,10 +126,9 @@ public class MultiPath {
     }
 
     /**
-     * Replaces the {@code j}-th sub-path. Mirrors C++ non-const {@code operator[](Size)} returning a reference to a
-     * {@link Path} member.
+     * Replaces the {@code j}-th sub-path by a copy of {@code p}, as an assignment to C++ {@code operator[](Size)}.
      */
     public void set(final int j, final Path p) {
-        multiPath_.set(j, p);
+        multiPath_.set(j, new Path(p.timeGrid(), p.values()));
     }
 }
