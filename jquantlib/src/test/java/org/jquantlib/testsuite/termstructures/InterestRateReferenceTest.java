@@ -11,7 +11,9 @@ import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.CashFlows;
@@ -24,6 +26,8 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.InterestRate;
+import org.jquantlib.termstructures.yieldcurves.FlatForward;
+import org.jquantlib.testsuite.util.ReferenceCheck;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.testsuite.util.Tolerance;
 import org.jquantlib.time.Date;
@@ -97,9 +101,9 @@ public class InterestRateReferenceTest {
             check("discountFactor" + at, e.get("discountFactor"),
                     () -> new InterestRate(-0.01, dc, comp.get(), freq).discountFactor(t));
             check("impliedRate" + at, e.get("impliedRate"),
-                    () -> InterestRate.impliedRate(1.03, t, dc, comp.get(), freq).rate());
+                    () -> InterestRate.impliedRate(1.03, dc, comp.get(), freq, t).rate());
             check("impliedFromOne" + at, e.get("impliedFromOne"),
-                    () -> InterestRate.impliedRate(1.0, t, dc, comp.get(), freq).rate());
+                    () -> InterestRate.impliedRate(1.0, dc, comp.get(), freq, t).rate());
         }
         assertNoFailures(4 * 240);
     }
@@ -119,16 +123,16 @@ public class InterestRateReferenceTest {
         check("compoundFactorBackwards", e.get("compoundFactorBackwards"), () -> act.compoundFactor(d2, d1, r1, r2));
         check("discountFactor", e.get("discountFactor"), () -> act.discountFactor(d1, d2, r1, r2));
         check("discountFactorBackwards", e.get("discountFactorBackwards"), () -> act.discountFactor(d2, d1, r1, r2));
-        check("impliedRate", e.get("impliedRate"), () -> InterestRate.impliedRate(1.02, d1, d2, isma,
-                Compounding.Compounded, Frequency.Quarterly, r1, r2).rate());
+        check("impliedRate", e.get("impliedRate"), () -> InterestRate.impliedRate(1.02, isma,
+                Compounding.Compounded, Frequency.Quarterly, d1, d2, r1, r2).rate());
         check("impliedRateBackwards", e.get("impliedRateBackwards"),
-                () -> InterestRate.impliedRate(1.02, d2, d1, a360, Compounding.Simple, Frequency.Annual).rate());
-        check("equivalentRate", e.get("equivalentRate"), () -> act.equivalentRate(d1, d2, isma,
-                Compounding.Continuous, Frequency.Annual, r1, r2).rate());
+                () -> InterestRate.impliedRate(1.02, a360, Compounding.Simple, Frequency.Annual, d2, d1).rate());
+        check("equivalentRate", e.get("equivalentRate"), () -> act.equivalentRate(isma,
+                Compounding.Continuous, Frequency.Annual, d1, d2, r1, r2).rate());
         check("equivalentRateOfNoTime", e.get("equivalentRateOfNoTime"),
-                () -> act.equivalentRate(d1, d1, a360, Compounding.Simple, Frequency.Annual).rate());
+                () -> act.equivalentRate(a360, Compounding.Simple, Frequency.Annual, d1, d1).rate());
         check("equivalentRateBackwards", e.get("equivalentRateBackwards"),
-                () -> act.equivalentRate(d2, d1, a360, Compounding.Simple, Frequency.Annual).rate());
+                () -> act.equivalentRate(a360, Compounding.Simple, Frequency.Annual, d2, d1).rate());
         check("nullRateHasNoFactor", e.get("nullRateHasNoFactor"), () -> new InterestRate().compoundFactor(1.0));
         check("nullRateIsZero", e.get("nullRateIsZero"), () -> new InterestRate().rate() == 0.0);
         assertNoFailures(12);
@@ -148,6 +152,48 @@ public class InterestRateReferenceTest {
                     Compounding.valueOf(name), Frequency.Quarterly).toString());
         }
         assertNoFailures(7);
+    }
+
+    @Test
+    public void frequencies() {
+        for (final Object x : REFERENCE.getCase("frequencies").expectedArray()) {
+            final JSONObject e = (JSONObject) x;
+            check("frequency", e.get("name"), () -> Frequency.valueOf(e.getInt("value")).toString());
+        }
+        assertNoFailures(13);
+    }
+
+    @Test
+    public void refused() {
+        final JSONObject cpp = (JSONObject) REFERENCE.getCase("refused").expectedRaw();
+        final ReferenceCheck texts = new ReferenceCheck();
+        final Date d1 = new Date(15, Month.January, 2026);
+        final Date d2 = new Date(20, Month.May, 2026);
+        final DayCounter dc = new Actual360();
+        final InterestRate simple = new InterestRate(0.05, dc, Compounding.Simple, Frequency.Annual);
+        final FlatForward curve = new FlatForward(new Date(15, Month.May, 2026), 0.03, new Actual365Fixed());
+        final Map<String, Runnable> calls = new HashMap<>();
+        calls.put("frequency", () -> new InterestRate(0.05, dc, Compounding.Compounded, Frequency.Once));
+        calls.put("factor of a negative time", () -> simple.compoundFactor(-0.12345678901));
+        calls.put("factor of a null rate", () -> new InterestRate().compoundFactor(1.0));
+        calls.put("factor of a null rate for dates", () -> new InterestRate().compoundFactor(d1, d2));
+        calls.put("factor backwards", () -> simple.compoundFactor(d2, d1));
+        calls.put("discount backwards", () -> simple.discountFactor(d2, d1));
+        calls.put("implied by no factor",
+                () -> InterestRate.impliedRate(0.0, dc, Compounding.Simple, Frequency.Annual, 1.0));
+        calls.put("implied by one",
+                () -> InterestRate.impliedRate(1.0, dc, Compounding.Simple, Frequency.Annual, -0.5));
+        calls.put("implied in no time",
+                () -> InterestRate.impliedRate(1.1, dc, Compounding.Simple, Frequency.Annual, 0.0));
+        calls.put("implied backwards",
+                () -> InterestRate.impliedRate(1.1, dc, Compounding.Simple, Frequency.Annual, d2, d1));
+        calls.put("equivalent backwards",
+                () -> simple.equivalentRate(dc, Compounding.Simple, Frequency.Annual, d2, d1));
+        calls.put("forward backwards", () -> curve.forwardRate(d2, d1, dc, Compounding.Simple));
+        calls.put("forward backwards in time", () -> curve.forwardRate(0.7, 0.1234567, Compounding.Simple));
+        assertEquals(cpp.keySet(), calls.keySet());
+        calls.forEach((name, call) -> texts.error(name, cpp.get(name), call));
+        texts.assertNoDifference();
     }
 
     @Test

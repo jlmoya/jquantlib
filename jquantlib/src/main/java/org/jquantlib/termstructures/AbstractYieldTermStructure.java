@@ -43,6 +43,7 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.time.*;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -263,7 +264,13 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
     public void update() {
         super.update();
         if ( jumps.length > 0 && !jumpTimesFixed ) {
-            final Date newReference = referenceDate();
+            final Date newReference;
+            try {
+                newReference = referenceDate();
+            } catch ( final LibraryException e ) {
+                // most of the times a handle below the curve is not set; the jumps follow when it is
+                return;
+            }
             if ( !newReference.equals(latestReference) ) {
                 setJumps(newReference);
             }
@@ -329,11 +336,11 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
             final double compound = 1 / discount(dt, extrapolate);
             // t has been calculated with a possibly different daycounter
             // but the difference should not matter for very small times
-            return InterestRate.impliedRate(compound, dt, dayCounter, comp, freq);
+            return InterestRate.impliedRate(compound, dayCounter, comp, freq, dt);
         }
         /*@CompoundFactor*/
         final double compound = 1 / discount(d, extrapolate); // 1/discount(d,extrapolate)
-        return InterestRate.impliedRate(compound, referenceDate(), d, dayCounter, comp, freq);
+        return InterestRate.impliedRate(compound, dayCounter, comp, freq, referenceDate(), d);
     }
 
     /* (non-Javadoc)
@@ -349,7 +356,7 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
         }
         /*@CompoundFactor*/
         final double compound = 1 / discount(t, extrapolate);
-        return InterestRate.impliedRate(compound, t, this.dayCounter(), comp, freq);
+        return InterestRate.impliedRate(compound, dayCounter(), comp, freq, t);
     }
 
     // ----- public methods ::: forward rates -----
@@ -385,7 +392,7 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
             /*@Time*/
             final double dt = 1.0e-4;
             /*@Time*/
-            final double t1 = Math.max(timeFromReference(d1) - dt / 2.0, 0.0);
+            final double t1 = CppMath.max(timeFromReference(d1) - dt / 2.0, 0.0);
             /*@Time*/
             final double t2 = t1 + dt;
             /*@DiscountFactor*/
@@ -394,7 +401,7 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
             final double factor2 = discount(t2, true);
             /*@CompoundFactor*/
             final double compound = factor1 / factor2;
-            return InterestRate.impliedRate(compound, dt, dayCounter, comp, freq);
+            return InterestRate.impliedRate(compound, dayCounter, comp, freq, dt);
         } else if ( d1.lt(d2) ) {
             /*@DiscountFactor*/
             final double discount1 = discount(d1, extrapolate);
@@ -402,9 +409,9 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
             final double discount2 = discount(d2, extrapolate);
             /*@CompoundFactor*/
             final double compound = discount1 / discount2;
-            return InterestRate.impliedRate(compound, d1, d2, dayCounter, comp, freq);
+            return InterestRate.impliedRate(compound, dayCounter, comp, freq, d1, d2);
         } else
-            throw new LibraryException("d1 later than d2");
+            throw new LibraryException(d1 + " later than " + d2);
     }
 
     /* (non-Javadoc)
@@ -443,16 +450,16 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
         if ( t1 == t2 ) {
             checkRange(t1, extrapolate);
             final double dt = 1.0e-4;
-            t1 = Math.max(t1 - dt / 2.0, 0.0);
+            t1 = CppMath.max(t1 - dt / 2.0, 0.0);
             t2 = t1 + dt;
             compound = discount(t1, true) / discount(t2, true);
         } else {
-            QL.require(t2 > t1, "t2 must be > t1");
+            if ( !(t2 > t1) ) {
+                throw new LibraryException("t1 (" + number(t1) + ") >= t2 (" + number(t2) + ")");
+            }
             compound = discount(t1, extrapolate) / discount(t2, extrapolate);
         }
-        /*@Time*/
-        final double delta = t2 - t1;
-        return InterestRate.impliedRate(compound, delta, this.dayCounter(), comp, freq);
+        return InterestRate.impliedRate(compound, dayCounter(), comp, freq, t2 - t1);
     }
 
     /* (non-Javadoc)

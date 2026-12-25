@@ -2322,11 +2322,88 @@
       ],
       "inputs": {},
       "name": "measures"
+    },
+    {
+      "expected": [
+        {
+          "name": "No-Frequency",
+          "value": -1
+        },
+        {
+          "name": "Once",
+          "value": 0
+        },
+        {
+          "name": "Annual",
+          "value": 1
+        },
+        {
+          "name": "Semiannual",
+          "value": 2
+        },
+        {
+          "name": "Every-Fourth-Month",
+          "value": 3
+        },
+        {
+          "name": "Quarterly",
+          "value": 4
+        },
+        {
+          "name": "Bimonthly",
+          "value": 6
+        },
+        {
+          "name": "Monthly",
+          "value": 12
+        },
+        {
+          "name": "Every-fourth-week",
+          "value": 13
+        },
+        {
+          "name": "Biweekly",
+          "value": 26
+        },
+        {
+          "name": "Weekly",
+          "value": 52
+        },
+        {
+          "name": "Daily",
+          "value": 365
+        },
+        {
+          "name": "Unknown frequency",
+          "value": 999
+        }
+      ],
+      "inputs": {},
+      "name": "frequencies"
+    },
+    {
+      "expected": {
+        "discount backwards": "d1 (May 20th, 2026) later than d2 (January 15th, 2026)",
+        "equivalent backwards": "d1 (May 20th, 2026) later than d2 (January 15th, 2026)",
+        "factor backwards": "d1 (May 20th, 2026) later than d2 (January 15th, 2026)",
+        "factor of a negative time": "negative time (-0.123457) not allowed",
+        "factor of a null rate": "null interest rate",
+        "factor of a null rate for dates": "no day counter implementation provided",
+        "forward backwards": "May 20th, 2026 later than January 15th, 2026",
+        "forward backwards in time": "t1 (0.7) >= t2 (0.123457)",
+        "frequency": "frequency not allowed for this interest rate",
+        "implied backwards": "d1 (May 20th, 2026) later than d2 (January 15th, 2026)",
+        "implied by no factor": "positive compound factor required",
+        "implied by one": "non negative time (-0.5) required",
+        "implied in no time": "positive time (0) required"
+      },
+      "inputs": {},
+      "name": "refused"
     }
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-25T08:25:34Z",
+  "generated_at": "2026-12-25T19:40:58Z",
   "generated_by": "interest_rate_probe",
   "test_group": "termstructures/interest_rate"
 }

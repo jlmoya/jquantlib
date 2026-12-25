@@ -149,8 +149,8 @@ public class InterestRatesTest {
             }
 
             // (2) equivalentRate with same conventions returns same rate
-            final InterestRate ir2 = ir.equivalentRate(d1, d2, ir.dayCounter(),
-                    ir.compounding(), ir.frequency());
+            final InterestRate ir2 = ir.equivalentRate(ir.dayCounter(),
+                    ir.compounding(), ir.frequency(), d1, d2);
             error = Math.abs(ir.rate() - ir2.rate());
             if (error > 1e-15) {
                 fail("\n    original interest rate: " + ir
@@ -174,7 +174,7 @@ public class InterestRatesTest {
             }
 
             // (3) equivalentRate with different conventions matches expected
-            final InterestRate ir3 = ir.equivalentRate(d1, d2, ir.dayCounter(), row.comp2, row.freq2);
+            final InterestRate ir3 = ir.equivalentRate(ir.dayCounter(), row.comp2, row.freq2, d1, d2);
             final InterestRate expectedIR = new InterestRate(row.expected, ir.dayCounter(), row.comp2, row.freq2);
             final double r3 = roundingPrecision.operator(ir3.rate());
             error = Math.abs(r3 - expectedIR.rate());

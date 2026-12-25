@@ -150,7 +150,7 @@ public class InterpolatedZeroCurve< I extends Interpolator > extends ZeroYieldSt
                 // the first time is zero: about one day in its place
                 final double t = i == 0 ? 1.0 / 365 : times[i];
                 data[i] = new InterestRate(data[i], dc, compounding, frequency)
-                        .equivalentRate(t, Compounding.Continuous, Frequency.NoFrequency).rate();
+                        .equivalentRate(Compounding.Continuous, Frequency.NoFrequency, t).rate();
             }
         }
         this.interpolation = this.interpolator.interpolate(new Array(times), new Array(data));
