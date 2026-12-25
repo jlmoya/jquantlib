@@ -83,6 +83,13 @@ public class FdBlackScholesBarrierEngine extends BarrierOption.EngineImpl {
         this(process, null, 100, 100, 0, FdmSchemeDesc.Douglas(), false, Double.NaN);
     }
 
+    /**
+     * With discrete dividends and the C++ defaults for all other parameters.
+     */
+    public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends) {
+        this(process, dividends, 100, 100, 0, FdmSchemeDesc.Douglas());
+    }
+
     public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process, final int tGrid, final int xGrid,
             final int dampingSteps, final FdmSchemeDesc schemeDesc) {
         this(process, null, tGrid, xGrid, dampingSteps, schemeDesc, false, Double.NaN);

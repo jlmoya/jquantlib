@@ -26,22 +26,23 @@ package org.jquantlib.experimental.barrieroption;
 
 import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
+import org.jquantlib.instruments.ImpliedVolatilityHelper;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.StrikedTypePayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
+import org.jquantlib.pricingengines.barrier.AnalyticDoubleBarrierEngine;
+import org.jquantlib.processes.GeneralizedBlackScholesProcess;
+import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.util.Observer;
 
 /**
  * Double Barrier option on a single asset.
  * <p>
  * Mirrors {@code QuantLib::DoubleBarrierOption} from {@code ql/instruments/doublebarrieroption.hpp} (v1.42.1).
- *
- * <p>The implied-volatility helper present in C++ is omitted in this initial port
- * (Phase 4e.5 may add it once {@code AnalyticDoubleBarrierEngine} ships in
- * {@code org.jquantlib.pricingengines.barrier}).
  *
  * @author JQuantLib migration
  */
@@ -67,6 +68,54 @@ public class DoubleBarrierOption extends OneAssetOption {
         this.barrier_lo = barrier_lo;
         this.barrier_hi = barrier_hi;
         this.rebate = rebate;
+    }
+
+    //
+    // public methods
+    //
+
+    /**
+     * The volatility at which the option has the given price. See {@link org.jquantlib.instruments.VanillaOption} for
+     * the limits of this method.
+     */
+    public /*@Volatility*/ double impliedVolatility(final double targetValue,
+            final GeneralizedBlackScholesProcess process) {
+        return impliedVolatility(targetValue, process, 1.0e-4, 100, 1.0e-7, 4.0);
+    }
+
+    public /*@Volatility*/ double impliedVolatility(final double targetValue,
+            final GeneralizedBlackScholesProcess process, final double accuracy) {
+        return impliedVolatility(targetValue, process, accuracy, 100, 1.0e-7, 4.0);
+    }
+
+    public /*@Volatility*/ double impliedVolatility(final double targetValue,
+            final GeneralizedBlackScholesProcess process, final double accuracy, final int maxEvaluations) {
+        return impliedVolatility(targetValue, process, accuracy, maxEvaluations, 1.0e-7, 4.0);
+    }
+
+    public /*@Volatility*/ double impliedVolatility(final double targetValue,
+            final GeneralizedBlackScholesProcess process, final double accuracy, final int maxEvaluations,
+            final double minVol) {
+        return impliedVolatility(targetValue, process, accuracy, maxEvaluations, minVol, 4.0);
+    }
+
+    public /*@Volatility*/ double impliedVolatility(final double targetValue,
+            final GeneralizedBlackScholesProcess process, final double accuracy, final int maxEvaluations,
+            final double minVol, final double maxVol) {
+        QL.require(!isExpired(), "option expired");
+        final SimpleQuote volQuote = new SimpleQuote();
+        final GeneralizedBlackScholesProcess newProcess = ImpliedVolatilityHelper.clone(process, volQuote);
+
+        // engines are built-in for the time being
+        final PricingEngine engine = switch (exercise.type()) {
+            case European -> new AnalyticDoubleBarrierEngine(newProcess);
+            case American, Bermudan ->
+                throw new LibraryException("engine not available for non-European barrier option");
+            default -> throw new LibraryException("unknown exercise type");
+        };
+
+        return ImpliedVolatilityHelper.calculate(this, engine, volQuote, targetValue, accuracy, maxEvaluations, minVol,
+                maxVol);
     }
 
     //

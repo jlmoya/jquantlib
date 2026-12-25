@@ -1183,6 +1183,54 @@ public class BarrierOptionTest {
                 .testPerturbativeValues();
     }
 
+    /** Port of C++ {@code barrieroption.cpp}, {@code testImpliedVolatility}, with its tolerance for the price. */
+    @Test
+    public void testImpliedVolatility() {
+        QL.info("Testing implied volatility for barrier options...");
+
+        final DayCounter dc = new Actual365Fixed();
+        final Date today = new Date(11, Month.February, 2018);
+        final Date maturity = today.add(new Period(1, TimeUnit.Years));
+        new Settings().setEvaluationDate(today);
+
+        final Handle<Quote> s0 = new Handle<Quote>(new SimpleQuote(100.0));
+        final Handle<YieldTermStructure> qTS = new Handle<YieldTermStructure>(Utilities.flatRate(today, 0.0, dc));
+        final Handle<YieldTermStructure> rTS = new Handle<YieldTermStructure>(Utilities.flatRate(today, 0.05, dc));
+        final BlackScholesMertonProcess bsProcess = new BlackScholesMertonProcess(s0, qTS, rTS,
+                new Handle<BlackVolTermStructure>(Utilities.flatVol(today, 0.0, dc)));
+
+        final DividendSchedule dividends = new DividendSchedule();
+        dividends.add(new FixedDividend(10.0, today.add(new Period(6, TimeUnit.Months))));
+
+        final StrikedTypePayoff payoff = new PlainVanillaPayoff(Option.Type.Put, 105.0);
+        final Exercise exercise = new EuropeanExercise(maturity);
+        final double rebate = 5.0;
+
+        final double[] barriers = { 90.0, 110.0, 90.0, 110.0 };
+        final BarrierType[] barrierTypes = { BarrierType.DownOut, BarrierType.UpOut, BarrierType.DownIn,
+                BarrierType.UpIn };
+        final double[] targetWithoutDividends = { 1.0, 1.0, 5.0, 5.0 };
+        final double[] targetWithDividends = { 8.0, 12.0, 9.0, 8.0 };
+        final double tolerance = 1e-5;
+
+        for (int i = 0; i < barriers.length; i++) {
+            final String name = barrierTypes[i] + " " + barriers[i];
+            final BarrierOption option = new BarrierOption(barrierTypes[i], barriers[i], rebate, payoff, exercise);
+            double impliedVol = option.impliedVolatility(targetWithoutDividends[i], bsProcess, 1e-6);
+
+            final RelinkableHandle<BlackVolTermStructure> volTS = new RelinkableHandle<BlackVolTermStructure>(
+                    Utilities.flatVol(today, impliedVol, dc));
+            final BlackScholesMertonProcess process = new BlackScholesMertonProcess(s0, qTS, rTS, volTS);
+            option.setPricingEngine(new AnalyticBarrierEngine(process));
+            assertEquals(name, targetWithoutDividends[i], option.NPV(), tolerance);
+
+            impliedVol = option.impliedVolatility(targetWithDividends[i], bsProcess, dividends, 1e-6);
+            volTS.linkTo(Utilities.flatVol(today, impliedVol, dc));
+            option.setPricingEngine(new FdBlackScholesBarrierEngine(process, dividends));
+            assertEquals(name + " with dividends", targetWithDividends[i], option.NPV(), tolerance);
+        }
+    }
+
     /**
      * Port of C++ {@code barrieroption.cpp}, {@code testParity}. The evaluation date is fixed: C++ takes today, but its
      * engine divides the rate by the variance per year without regard to the different day counters, so that its own

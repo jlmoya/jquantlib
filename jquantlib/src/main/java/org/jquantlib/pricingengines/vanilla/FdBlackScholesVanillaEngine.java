@@ -107,6 +107,13 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
         this(process, null, null, 100, 100, 0, FdmSchemeDesc.Douglas(), false, Double.NaN, CashDividendModel.Spot);
     }
 
+    /**
+     * With discrete dividends and the C++ defaults for all other parameters.
+     */
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends) {
+        this(process, dividends, 100, 100, 0, FdmSchemeDesc.Douglas());
+    }
+
     // --------------------------------------------------------------------
     // constructors
     // --------------------------------------------------------------------

@@ -45,8 +45,8 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
 import org.jquantlib.pricingengines.PricingEngine;
-import org.jquantlib.pricingengines.vanilla.finitedifferences.FDAmericanEngine;
-import org.jquantlib.pricingengines.vanilla.finitedifferences.FDBermudanEngine;
+import org.jquantlib.pricingengines.vanilla.AnalyticDividendEuropeanEngine;
+import org.jquantlib.pricingengines.vanilla.FdBlackScholesVanillaEngine;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.quotes.SimpleQuote;
 
@@ -57,99 +57,79 @@ import org.jquantlib.quotes.SimpleQuote;
  */
 public class VanillaOption extends OneAssetOption {
 
-    static private final String UNKNOWN_EXERCISE_TYPE = "unknown exercise type";
-
     public VanillaOption(final Payoff payoff, final Exercise exercise) {
         super(/*process,*/ payoff, exercise/*, engine*/);
     }
 
     /**
-     * Currently, this method returns the Black-Scholes implied volatility using analytic formulas for European options
-     * and a finite-difference method for American and Bermudan options. It will give inconsistent results if the
-     * pricing was performed with any other methods (such as jump-diffusion models.)
+     * The volatility at which the option has the given price: with analytic formulas for European options and finite
+     * differences for American and Bermudan ones. It will give inconsistent results if the pricing was performed with
+     * any other methods (such as jump-diffusion models.)
      * <p>
      * Options with a gamma that changes sign (e.g., binary options) have values that are <b>not</b> monotonic in the
      * volatility. In these cases, the calculation can fail and the result (if any) is almost meaningless. Another
      * possible source of failure is to have a target value that is not attainable with any volatility, e.g., a target
      * value lower than the intrinsic value in the case of American options.
      */
-    public /*@Volatility*/ double impliedVolatility(final /*@Real*/ double price,
-            final GeneralizedBlackScholesProcess process) /* @ReadOnly */ {
+    public /*@Volatility*/ double impliedVolatility(final double price,
+            final GeneralizedBlackScholesProcess process) {
         return impliedVolatility(price, process, 1.0e-4, 100, 1.0e-7, 4.0);
     }
 
-    /**
-     * Currently, this method returns the Black-Scholes implied volatility using analytic formulas for European options
-     * and a finite-difference method for American and Bermudan options. It will give inconsistent results if the
-     * pricing was performed with any other methods (such as jump-diffusion models.)
-     * <p>
-     * Options with a gamma that changes sign (e.g., binary options) have values that are <b>not</b> monotonic in the
-     * volatility. In these cases, the calculation can fail and the result (if any) is almost meaningless. Another
-     * possible source of failure is to have a target value that is not attainable with any volatility, e.g., a target
-     * value lower than the intrinsic value in the case of American options.
-     */
-    public /*@Volatility*/ double impliedVolatility(final /*@Real*/ double price,
-            final GeneralizedBlackScholesProcess process, final /*@Real*/ double accuracy) /* @ReadOnly */ {
+    public /*@Volatility*/ double impliedVolatility(final double price, final GeneralizedBlackScholesProcess process,
+            final double accuracy) {
         return impliedVolatility(price, process, accuracy, 100, 1.0e-7, 4.0);
     }
 
-    /**
-     * Currently, this method returns the Black-Scholes implied volatility using analytic formulas for European options
-     * and a finite-difference method for American and Bermudan options. It will give inconsistent results if the
-     * pricing was performed with any other methods (such as jump-diffusion models.)
-     * <p>
-     * Options with a gamma that changes sign (e.g., binary options) have values that are <b>not</b> monotonic in the
-     * volatility. In these cases, the calculation can fail and the result (if any) is almost meaningless. Another
-     * possible source of failure is to have a target value that is not attainable with any volatility, e.g., a target
-     * value lower than the intrinsic value in the case of American options.
-     */
-    public /*@Volatility*/ double impliedVolatility(final /*@Real*/ double price,
-            final GeneralizedBlackScholesProcess process, final /*@Real*/ double accuracy,
-            final /*@NonNegative*/ int maxEvaluations) /* @ReadOnly */ {
+    public /*@Volatility*/ double impliedVolatility(final double price, final GeneralizedBlackScholesProcess process,
+            final double accuracy, final int maxEvaluations) {
         return impliedVolatility(price, process, accuracy, maxEvaluations, 1.0e-7, 4.0);
     }
 
-    /**
-     * Currently, this method returns the Black-Scholes implied volatility using analytic formulas for European options
-     * and a finite-difference method for American and Bermudan options. It will give inconsistent results if the
-     * pricing was performed with any other methods (such as jump-diffusion models.)
-     * <p>
-     * Options with a gamma that changes sign (e.g., binary options) have values that are <b>not</b> monotonic in the
-     * volatility. In these cases, the calculation can fail and the result (if any) is almost meaningless. Another
-     * possible source of failure is to have a target value that is not attainable with any volatility, e.g., a target
-     * value lower than the intrinsic value in the case of American options.
-     */
-    public /*@Volatility*/ double impliedVolatility(final /*@Real*/ double price,
-            final GeneralizedBlackScholesProcess process, final /*@Real*/ double accuracy,
-            final /*@NonNegative*/ int maxEvaluations, final /*@Volatility*/ double minVol) /* @ReadOnly */ {
+    public /*@Volatility*/ double impliedVolatility(final double price, final GeneralizedBlackScholesProcess process,
+            final double accuracy, final int maxEvaluations, final double minVol) {
         return impliedVolatility(price, process, accuracy, maxEvaluations, minVol, 4.0);
     }
 
-    /**
-     * Currently, this method returns the Black-Scholes implied volatility using analytic formulas for European options
-     * and a finite-difference method for American and Bermudan options. It will give inconsistent results if the
-     * pricing was performed with any other methods (such as jump-diffusion models.)
-     * <p>
-     * Options with a gamma that changes sign (e.g., binary options) have values that are <b>not</b> monotonic in the
-     * volatility. In these cases, the calculation can fail and the result (if any) is almost meaningless. Another
-     * possible source of failure is to have a target value that is not attainable with any volatility, e.g., a target
-     * value lower than the intrinsic value in the case of American options.
-     */
-    public /*@Volatility*/ double impliedVolatility(final /*@Real*/ double price,
-            final GeneralizedBlackScholesProcess process, final /*@Real*/ double accuracy,
-            final /*@NonNegative*/ int maxEvaluations, final /*@Volatility*/ double minVol,
-            final /*@Volatility*/ double maxVol) /* @ReadOnly */ {
+    public /*@Volatility*/ double impliedVolatility(final double price, final GeneralizedBlackScholesProcess process,
+            final double accuracy, final int maxEvaluations, final double minVol, final double maxVol) {
+        return impliedVolatility(price, process, new DividendSchedule(), accuracy, maxEvaluations, minVol,
+                maxVol);
+    }
 
+    public /*@Volatility*/ double impliedVolatility(final double price, final GeneralizedBlackScholesProcess process,
+            final DividendSchedule dividends) {
+        return impliedVolatility(price, process, dividends, 1.0e-4, 100, 1.0e-7, 4.0);
+    }
+
+    public /*@Volatility*/ double impliedVolatility(final double price, final GeneralizedBlackScholesProcess process,
+            final DividendSchedule dividends, final double accuracy) {
+        return impliedVolatility(price, process, dividends, accuracy, 100, 1.0e-7, 4.0);
+    }
+
+    public /*@Volatility*/ double impliedVolatility(final double price, final GeneralizedBlackScholesProcess process,
+            final DividendSchedule dividends, final double accuracy, final int maxEvaluations) {
+        return impliedVolatility(price, process, dividends, accuracy, maxEvaluations, 1.0e-7, 4.0);
+    }
+
+    public /*@Volatility*/ double impliedVolatility(final double price, final GeneralizedBlackScholesProcess process,
+            final DividendSchedule dividends, final double accuracy, final int maxEvaluations, final double minVol) {
+        return impliedVolatility(price, process, dividends, accuracy, maxEvaluations, minVol, 4.0);
+    }
+
+    public /*@Volatility*/ double impliedVolatility(final double price, final GeneralizedBlackScholesProcess process,
+            final DividendSchedule dividends, final double accuracy, final int maxEvaluations, final double minVol,
+            final double maxVol) {
         QL.require(!isExpired(), "option expired");
         final SimpleQuote volQuote = new SimpleQuote();
         final GeneralizedBlackScholesProcess newProcess = ImpliedVolatilityHelper.clone(process, volQuote);
 
         // engines are built-in for the time being
         final PricingEngine engine = switch (exercise.type()) {
-            case European -> new AnalyticEuropeanEngine(newProcess);
-            case American -> new FDAmericanEngine(newProcess);
-            case Bermudan -> new FDBermudanEngine(newProcess);
-            default -> throw new LibraryException(UNKNOWN_EXERCISE_TYPE);
+            case European -> dividends.isEmpty() ? new AnalyticEuropeanEngine(newProcess)
+                    : new AnalyticDividendEuropeanEngine(newProcess, dividends);
+            case American, Bermudan -> new FdBlackScholesVanillaEngine(newProcess, dividends);
+            default -> throw new LibraryException("unknown exercise type");
         };
 
         return ImpliedVolatilityHelper.calculate(this, engine, volQuote, price, accuracy, maxEvaluations, minVol,
