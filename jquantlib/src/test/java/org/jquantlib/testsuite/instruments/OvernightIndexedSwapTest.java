@@ -20,10 +20,19 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.Euribor3M;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.OvernightIndex;
+import org.jquantlib.indexes.ibor.Aonia;
+import org.jquantlib.indexes.ibor.Corra;
+import org.jquantlib.indexes.ibor.Destr;
 import org.jquantlib.indexes.ibor.Eonia;
+import org.jquantlib.indexes.ibor.Estr;
 import org.jquantlib.indexes.ibor.FedFunds;
+import org.jquantlib.indexes.ibor.Kofr;
+import org.jquantlib.indexes.ibor.Nzocr;
+import org.jquantlib.indexes.ibor.Saron;
 import org.jquantlib.indexes.ibor.Sofr;
 import org.jquantlib.indexes.ibor.Sonia;
+import org.jquantlib.indexes.ibor.Swestr;
+import org.jquantlib.indexes.ibor.Tonar;
 import org.jquantlib.instruments.MakeOIS;
 import org.jquantlib.instruments.OvernightIndexedSwap;
 import org.jquantlib.instruments.VanillaSwap;
@@ -1299,18 +1308,9 @@ public class OvernightIndexedSwapTest {
      * (overnightindexedswap.cpp:951-1025).
      *
      * <p>Verifies that {@link MakeOIS} applies the correct default settlement
-     * days per overnight index (SONIA = 0, others = 2), respects manual
-     * overrides via {@code withSettlementDays(...)}, and rolls weekend
+     * days per overnight index (SONIA = 0, CORRA = 1, others = 2), respects
+     * manual overrides via {@code withSettlementDays(...)}, and rolls weekend
      * evaluation dates forward correctly.
-     *
-     * <p><strong>Divergence:</strong> the C++ test exercises 13 overnight
-     * indices including CORRA (1-day settlement), AONIA, TONAR, SARON, NZOCR,
-     * ESTR, DESTR, SWESTR, KOFR — none of these are ported to JQuantLib yet.
-     * This Java port restricts coverage to {@link Sonia} (0-day),
-     * {@link Eonia} / {@link FedFunds} / {@link Sofr} (2-day); the 1-day
-     * branch (CORRA) is therefore not exercised here. Behavior of the
-     * remaining indices is identical: the Java {@code MakeOIS} only
-     * special-cases {@code SONIA} (= 0) vs the 2-day default.
      */
     @Test
     public void testMakeOISDefaultSettlementDays() {
@@ -1319,15 +1319,11 @@ public class OvernightIndexedSwapTest {
         final Date today = new Date(12, Month.May, 2025);
         new Settings().setEvaluationDate(today);
 
-        // (name, index) pairs covering the indices ported to JQuantLib.
-        // Use a parallel array structure to mirror the C++ vector<pair>.
-        final String[] names = { "SONIA", "EONIA", "FedFunds", "SOFR" };
-        final OvernightIndex[] indices = {
-                new Sonia(),
-                new Eonia(),
-                new FedFunds(),
-                new Sofr()
-        };
+        final String[] names = { "SONIA", "CORRA", "EONIA", "ESTR", "FedFunds", "SOFR", "AONIA", "TONAR", "SARON",
+                "NZOCR", "DESTR", "SWESTR", "KOFR" };
+        final OvernightIndex[] indices = { new Sonia(), new Corra(), new Eonia(), new Estr(), new FedFunds(),
+                new Sofr(), new Aonia(), new Tonar(), new Saron(), new Nzocr(), new Destr(), new Swestr(),
+                new Kofr() };
 
         // Test default settlement days.
         for (int i = 0; i < names.length; i++) {
@@ -1338,6 +1334,8 @@ public class OvernightIndexedSwapTest {
             final Date expected;
             if ("SONIA".equals(name)) {
                 expected = today; // T+0 settlement for SONIA
+            } else if ("CORRA".equals(name)) {
+                expected = today.add(new Period(1, TimeUnit.Days)); // T+1 settlement for CORRA
             } else {
                 expected = today.add(new Period(2, TimeUnit.Days)); // T+2 default
             }
@@ -1345,11 +1343,11 @@ public class OvernightIndexedSwapTest {
                          expected, swap.startDate());
         }
 
-        // Test manual override: settlementDays = 1 for all.
+        // Test manual override: 2 for CORRA, 1 for all others.
         for (int i = 0; i < names.length; i++) {
             final String name = names[i];
             final OvernightIndex index = indices[i];
-            final int override = 1;
+            final int override = "CORRA".equals(name) ? 2 : 1;
             final OvernightIndexedSwap swap = new MakeOIS(
                     new Period(6, TimeUnit.Months), index, 0.01)
                     .withSettlementDays(override)
@@ -1370,10 +1368,17 @@ public class OvernightIndexedSwapTest {
             assertEquals("SONIA weekend startDate",
                          new Date(12, Month.May, 2025), swap.startDate());
         }
-        // EONIA: 2-day → first biz day (Mon) + 2 biz days = Wed 14 May 2025.
+        // CORRA: 1-day → first business day (Mon) + 1 = Tue 13 May 2025.
         {
             final OvernightIndexedSwap swap = new MakeOIS(
                     new Period(6, TimeUnit.Months), indices[1], 0.01).value();
+            assertEquals("CORRA weekend startDate",
+                         new Date(13, Month.May, 2025), swap.startDate());
+        }
+        // EONIA: 2-day → first biz day (Mon) + 2 biz days = Wed 14 May 2025.
+        {
+            final OvernightIndexedSwap swap = new MakeOIS(
+                    new Period(6, TimeUnit.Months), indices[2], 0.01).value();
             assertEquals("EONIA weekend startDate",
                          new Date(14, Month.May, 2025), swap.startDate());
         }
@@ -1387,14 +1392,6 @@ public class OvernightIndexedSwapTest {
      * {@code withSettlementDays(1).withEndOfMonth(true)} on a non-EOM
      * evaluation date would roll backward from the day-after-tenor-end
      * (creating a front stub) instead of from the exact tenor-end date.
-     *
-     * <p><strong>Divergence:</strong> the C++ test uses {@code Aonia}
-     * (Australia calendar); this is not ported to JQuantLib. We substitute
-     * {@link Eonia} (TARGET calendar). The dates {@code 17 December 2025}
-     * (Wed) and {@code 17 December 2026} (Thu) are both TARGET business
-     * days, so the substitution preserves the regression check: the first
-     * overnight period must run from the exact start date to start + 1 year,
-     * with no front stub.
      */
     @Test
     public void testMakeOisEndOfMonthRegression2453() {
@@ -1405,9 +1402,9 @@ public class OvernightIndexedSwapTest {
 
         final Handle<YieldTermStructure> yts = new Handle<YieldTermStructure>(
                 Utilities.flatRate(today, 0.03, new Actual365Fixed()));
-        final Eonia eonia = new Eonia(yts);
+        final Aonia aonia = new Aonia(yts);
         final OvernightIndexedSwap swap = new MakeOIS(
-                new Period(3, TimeUnit.Years), eonia, 0.0)
+                new Period(3, TimeUnit.Years), aonia, 0.0)
                 .withSettlementDays(1)
                 .withEndOfMonth(true)
                 .value();
