@@ -22,6 +22,7 @@
  */
 package org.jquantlib.methods.lattices;
 
+import org.jquantlib.QL;
 import org.jquantlib.lang.annotation.NonNegative;
 import org.jquantlib.lang.annotation.Real;
 import org.jquantlib.lang.annotation.Time;
@@ -45,8 +46,8 @@ public class Trigeorgis extends EqualJumpsBinomialTree {
         pu = 0.5 + 0.5 * driftPerStep / dx;
         pd = 1.0 - pu;
 
-        if ( pu < 0.0 || pu > 1.0 )
-            throw new IllegalStateException("negative probability");
+        QL.require(pu <= 1.0, "negative probability");
+        QL.require(pu >= 0.0, "negative probability");
     }
 
 }

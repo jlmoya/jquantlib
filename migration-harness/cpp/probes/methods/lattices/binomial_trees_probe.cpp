@@ -1,5 +1,6 @@
 // migration-harness/cpp/probes/methods/lattices/binomial_trees_probe.cpp
-// Nodes and probabilities of the binomial trees, for odd and even numbers of steps.
+// Nodes and probabilities of the binomial trees, for odd and even numbers of steps and for parameters that some trees
+// refuse.
 
 #include <ql/version.hpp>
 #include <ql/methods/lattices/binomialtree.hpp>
@@ -78,6 +79,14 @@ int main() {
             cases.push_back({0.01, 0.06, 0.20, 1.0, steps, strike});
             cases.push_back({0.06, 0.01, 0.35, 0.4, steps, strike});
         }
+    for (Size steps : {3, 4}) {
+        cases.push_back({0.0, 0.05, 0.0, 1.0, steps, 100.0});  // no volatility: an infinite probability
+        cases.push_back({0.03, 0.03, 0.0, 1.0, steps, 100.0}); // no drift either: 0/0
+        cases.push_back({0.0, 1.5, 0.1, 1.0, steps, 100.0});   // the drift of a step exceeds its volatility
+        cases.push_back({1.5, 0.0, 0.1, 1.0, steps, 100.0});
+        cases.push_back({0.01, 0.06, 0.2, 1.0, steps, 0.0});
+        cases.push_back({0.01, 0.06, 0.2, 1.0, steps, -5.0});
+    }
     for (const auto& c : cases) {
         add<JarrowRudd>(out, "JarrowRudd", c);
         add<CoxRossRubinstein>(out, "CoxRossRubinstein", c);

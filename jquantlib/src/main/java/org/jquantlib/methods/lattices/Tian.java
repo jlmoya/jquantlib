@@ -21,6 +21,7 @@
  */
 package org.jquantlib.methods.lattices;
 
+import org.jquantlib.QL;
 import org.jquantlib.lang.annotation.NonNegative;
 import org.jquantlib.lang.annotation.Real;
 import org.jquantlib.lang.annotation.Time;
@@ -58,8 +59,8 @@ public class Tian extends BinomialTree {
         // treeCentering_ = (up_+down_)/2.0;
         // up_ = up_-treeCentering_;
 
-        if ( pu < 0.0 || pu > 1.0 )
-            throw new IllegalStateException("negative probablity");
+        QL.require(pu <= 1.0, "negative probability");
+        QL.require(pu >= 0.0, "negative probability");
     }
 
     @Override

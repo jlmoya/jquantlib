@@ -7,12 +7,14 @@
 package org.jquantlib.testsuite.methods.lattices;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import java.util.List;
 
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.methods.lattices.AdditiveEQPBinomialTree;
 import org.jquantlib.methods.lattices.CoxRossRubinstein;
 import org.jquantlib.methods.lattices.JarrowRudd;
@@ -104,6 +106,10 @@ public class BinomialTreesReferenceTest {
         new Settings().setEvaluationDate(TODAY);
         final JSONObject in = REFERENCE.getCase(name).inputs();
         final JSONObject cpp = (JSONObject) REFERENCE.getCase(name).expectedRaw();
+        if (cpp.has("throws")) {
+            assertThrows(LibraryException.class, () -> tree(in));
+            return;
+        }
         final Tree tree = tree(in);
         check("down probability", cpp.get("down"), tree.probability(0, 0, 0));
         check("up probability", cpp.get("up"), tree.probability(0, 0, 1));
