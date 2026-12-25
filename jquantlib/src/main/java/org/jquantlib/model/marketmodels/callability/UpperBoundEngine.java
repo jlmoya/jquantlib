@@ -275,7 +275,7 @@ public class UpperBoundEngine {
         private boolean recording_;
 
         DecoratedHedge(final CallSpecifiedMultiProduct product) {
-            super(product.underlying(), product.strategy(), extractRebate(product));
+            super(product.underlying(), product.strategy(), product.rebate());
             final int N = product.numberOfProducts();
             this.numberCashFlowsThisStep_ = new int[N];
             this.cashFlowsGenerated_ = new MarketModelMultiProduct.CashFlow[N][];
@@ -286,25 +286,6 @@ public class UpperBoundEngine {
                 }
             }
             clear();
-        }
-
-        // Helper: rebuild the rebate from the existing CallSpecifiedMultiProduct
-        // is not directly accessible, so we capture it from the underlying
-        // structure. C++ uses CallSpecifiedMultiProduct copy constructor which
-        // re-clones the rebate; here we replicate the constructor signature
-        // by passing a reference to the rebate via an explicit accessor (the
-        // CallSpecifiedMultiProduct port lacks a public rebate() accessor in
-        // some revisions). For UpperBoundEngine usage, the rebate is the
-        // ExerciseAdapter constructed by the engine and we can reuse it via
-        // cloning the underlying composite. As a safe fallback for tests
-        // (no rebate accessor present) we use a NothingExerciseValue-backed
-        // adapter sized to underlying.numberOfProducts().
-        private static MarketModelMultiProduct extractRebate(final CallSpecifiedMultiProduct p) {
-            // The CallSpecifiedMultiProduct port does not expose rebate(); we
-            // reuse the strategy's relevant times to construct a NothingExerciseValue
-            // matching the rate-time grid of p.
-            final double[] rateTimes = p.evolution().rateTimes();
-            return new ExerciseAdapter(new NothingExerciseValue(rateTimes));
         }
 
         @Override
