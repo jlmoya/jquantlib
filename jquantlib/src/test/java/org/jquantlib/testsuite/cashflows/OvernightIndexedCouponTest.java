@@ -6,6 +6,10 @@
  */
 package org.jquantlib.testsuite.cashflows;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.util.Arrays;
@@ -30,12 +34,15 @@ import org.jquantlib.indexes.OvernightIndex;
 import org.jquantlib.indexes.ibor.Sofr;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.Rounding;
 import org.jquantlib.math.interpolations.factories.Cubic;
+import org.jquantlib.math.interpolations.factories.LogLinear;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.RelinkableHandle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.optionlet.ConstantOptionletVolatility;
 import org.jquantlib.termstructures.volatilities.optionlet.OptionletVolatilityStructure;
+import org.jquantlib.termstructures.yieldcurves.InterpolatedDiscountCurve;
 import org.jquantlib.termstructures.yieldcurves.InterpolatedZeroCurve;
 import org.jquantlib.testsuite.util.Utilities;
 import org.jquantlib.time.BusinessDayConvention;
@@ -235,6 +242,20 @@ public class OvernightIndexedCouponTest {
                     lockoutDays,
                     applyObservationShift,
                     /* compoundSpreadDaily */ false);
+        }
+
+        /** The arguments of C++ {@code CommonVars::makeCoupon} that the other overloads leave out. */
+        OvernightIndexedCoupon makeCoupon(final Date startDate, final Date endDate,
+                                          final Date paymentDate, final double nominal,
+                                          final Date rateComputationStartDate,
+                                          final Date rateComputationEndDate,
+                                          final Date exCouponDate) {
+            return new OvernightIndexedCoupon(paymentDate, nominal, startDate, endDate, sofr,
+                    1.0, 0.0, new Date(), new Date(), sofr.dayCounter(),
+                    /* telescopicValueDates */ true, RateAveraging.Type.Compound,
+                    /* lookbackDays */ 0, /* lockoutDays */ 0, /* applyObservationShift */ false,
+                    /* compoundSpreadDaily */ false, rateComputationStartDate, rateComputationEndDate,
+                    exCouponDate, null);
         }
 
         /**
@@ -1558,5 +1579,156 @@ public class OvernightIndexedCouponTest {
         } catch (final LibraryException expected) {
             // OK
         }
+    }
+
+    @Test
+    public void testOvernightCouponAmountRounding() {
+        QL.info("Testing overnight coupon amount with rounded rate...");
+
+        final CommonVars vars = new CommonVars();
+        vars.forecastCurve.linkTo(Utilities.flatRate(0.0010, new Actual360()));
+
+        final Date start = new Date(10, Month.December, 2021);
+        final Date end = new Date(10, Month.January, 2022);
+        final OvernightIndexedCoupon unrounded = vars.makeCoupon(start, end);
+        final OvernightIndexedCoupon rounded = new OvernightIndexedCoupon(end, vars.notional, start, end, vars.sofr,
+                1.0, 0.0, new Date(), new Date(), vars.sofr.dayCounter(), false, RateAveraging.Type.Compound,
+                Constants.NULL_NATURAL, 0, false, false, new Date(), new Date(), new Date(), 5);
+
+        final double roundedRate = new Rounding.ClosestRounding(5).operator(unrounded.rate());
+        final double expected = vars.notional * roundedRate * unrounded.accrualPeriod();
+        assertNotEquals(unrounded.amount(), rounded.amount(), 0.0);
+        // 1e-10 percent
+        assertEquals(expected, rounded.amount(), 1e-12 * Math.abs(expected));
+    }
+
+    @Test
+    public void testInterestCalculatedAccrualDateFixingHoliday() {
+        QL.info("Testing compounded interest when an accrual start/end date lands on a fixing holiday...");
+
+        final CommonVars vars = new CommonVars(new Date(19, Month.April, 2023));
+        final OvernightIndex sofr = vars.sofr;
+        final Calendar fixingCal = sofr.fixingCalendar();
+        vars.forecastCurve.linkTo(Utilities.flatRate(0.0432, new Actual360()));
+        // Good Friday is the only holiday of the SOFR fixing calendar that is not one of the Federal Reserve calendar,
+        // with which SOFR swap coupons are generated.
+        sofr.clearFixings();
+        final Schedule schedule = new MakeSchedule().from(new Date(15, Month.October, 2021))
+                .to(new Date(14, Month.April, 2023)).withTenor(new Period(1, TimeUnit.Days)).withCalendar(fixingCal)
+                .withConvention(sofr.businessDayConvention()).forwards().schedule();
+        for (final Date d : schedule.dates()) {
+            sofr.addFixing(d, 0.048);
+        }
+        final DayCounter dc = sofr.dayCounter();
+        final Date[][] cases = {
+                // fixed
+                { new Date(15, Month.October, 2021), new Date(17, Month.April, 2023), new Date(15, Month.April, 2022) },
+                // forward
+                { new Date(18, Month.October, 2024), new Date(20, Month.April, 2026), new Date(18, Month.April, 2025) },
+        };
+        for (final Date[] c : cases) {
+            final Date start = c[0];
+            final Date end = c[1];
+            final Date splitAt = c[2];
+            assertTrue(fixingCal.isHoliday(splitAt));
+            final Date payment = fixingCal.advance(end, 2, TimeUnit.Days);
+            final OvernightIndexedCoupon total = new OvernightIndexedCoupon(payment, 10000000.0, start, end, sofr);
+            final OvernightIndexedCoupon left = new OvernightIndexedCoupon(
+                    fixingCal.advance(splitAt, 2, TimeUnit.Days), 10000000.0, start, splitAt, sofr);
+            final OvernightIndexedCoupon right = new OvernightIndexedCoupon(payment, 10000000.0, splitAt, end, sofr);
+            final double compounded = (1.0 + left.rate() * left.accrualPeriod())
+                    * (1.0 + right.rate() * right.accrualPeriod());
+            final Date valueDate = fixingCal.adjust(splitAt, BusinessDayConvention.Preceding);
+            final Date maturityDate = fixingCal.adjust(splitAt, BusinessDayConvention.Following);
+            final double fixing = sofr.fixing(valueDate);
+            // the interest over the holiday is split between the coupons
+            final double adjustment = (1.0 + fixing * dc.yearFraction(valueDate, maturityDate))
+                    / (1.0 + fixing * dc.yearFraction(valueDate, splitAt))
+                    / (1.0 + fixing * dc.yearFraction(splitAt, maturityDate));
+            assertEquals("compound factor", 1.0 + total.rate() * total.accrualPeriod(), compounded * adjustment,
+                    1e-12);
+        }
+    }
+
+    private static void assertRateFails(final OvernightIndexedCoupon coupon, final String message) {
+        final LibraryException e = assertThrows(LibraryException.class, coupon::rate);
+        assertTrue(e.getMessage(), e.getMessage().contains(message));
+    }
+
+    private static YieldTermStructure curveUntil(final Date today, final Date end, final boolean extrapolate) {
+        final InterpolatedDiscountCurve<LogLinear> curve = new InterpolatedDiscountCurve<LogLinear>(
+                LogLinear.class, new Date[] { today, end }, new double[] { 1.0, 0.9 }, new Actual360());
+        if (extrapolate) {
+            curve.enableExtrapolation();
+        }
+        return curve;
+    }
+
+    @Test
+    public void testErrorWhenCurveNullOrTooNarrow() {
+        QL.info("Test that the expected error is raised when the curve cannot value the coupon...");
+
+        final CommonVars vars = new CommonVars(new Date(26, Month.March, 2026));
+        final OvernightIndexedCoupon coupon = vars.makeCoupon(new Date(31, Month.March, 2026),
+                new Date(31, Month.March, 2027), new Date(2, Month.April, 2027), 1.0, new Date(), new Date(),
+                new Date());
+        assertRateFails(coupon, "null term structure set to this instance");
+
+        final Date end = coupon.accrualEndDate();
+        vars.forecastCurve.linkTo(curveUntil(vars.today, end.sub(1), false));
+        assertRateFails(coupon, "coupon requires a range");
+        vars.forecastCurve.linkTo(curveUntil(vars.today, end, false));
+        coupon.rate();
+        vars.forecastCurve.linkTo(curveUntil(vars.today, end.sub(1), true));
+        coupon.rate();
+    }
+
+    @Test
+    public void testExCouponAccruedAmountAroundAccrualEndDate() {
+        QL.info("Test ex-coupon accrued amount around the accrual end date...");
+
+        final CommonVars vars = new CommonVars(new Date(26, Month.March, 2026));
+        vars.forecastCurve.linkTo(Utilities.flatRate(0.04, new Actual360()));
+        final Date exCouponDate = new Date(27, Month.March, 2027);
+        final OvernightIndexedCoupon coupon = vars.makeCoupon(new Date(31, Month.March, 2026),
+                new Date(31, Month.March, 2027), new Date(2, Month.April, 2027), 100.0, new Date(), new Date(),
+                exCouponDate);
+        assertTrue(coupon.tradingExCoupon(exCouponDate));
+        assertEquals(-0.0445, coupon.accruedAmount(new Date(27, Month.March, 2027)), 1e-5);
+        assertEquals(-0.01134, coupon.accruedAmount(new Date(30, Month.March, 2027)), 1e-5);
+        assertEquals(0.0, coupon.accruedAmount(new Date(31, Month.March, 2027)), 1e-12);
+        assertEquals(0.0, coupon.accruedAmount(new Date(1, Month.April, 2027)), 1e-12);
+    }
+
+    @Test
+    public void testAccruedAmountExCouponDateAfterAccrualEndDate() {
+        QL.info("Test ex-coupon accrued amount when ex-coupon date is after the accrual end date...");
+
+        final CommonVars vars = new CommonVars(new Date(26, Month.March, 2026));
+        vars.forecastCurve.linkTo(Utilities.flatRate(0.04, new Actual360()));
+        // between the end of the accrual period and the payment
+        final Date exCouponDate = new Date(1, Month.April, 2027);
+        final OvernightIndexedCoupon coupon = vars.makeCoupon(new Date(31, Month.March, 2026),
+                new Date(31, Month.March, 2027), new Date(2, Month.April, 2027), 100.0, new Date(), new Date(),
+                exCouponDate);
+        assertTrue(coupon.tradingExCoupon(exCouponDate));
+        assertEquals(0.0, coupon.accruedAmount(exCouponDate), 1e-12);
+    }
+
+    @Test
+    public void testRateComputationStartDateFixingHoliday() {
+        QL.info("Test forward accrued amount when the rate-computation start date lands on a fixing holiday...");
+
+        final CommonVars vars = new CommonVars(new Date(16, Month.April, 2025));
+        vars.forecastCurve.linkTo(Utilities.flatRate(0.04, new Actual360()));
+        final OvernightIndexedCoupon coupon = vars.makeCoupon(new Date(21, Month.April, 2025),
+                new Date(21, Month.April, 2026), new Date(23, Month.April, 2026), 10000000.0,
+                new Date(18, Month.April, 2025), new Date(20, Month.April, 2026), new Date());
+        assertTrue(vars.sofr.fixingCalendar().isHoliday(coupon.rateComputationStartDate()));
+        assertEquals(0.0, coupon.accruedAmount(vars.today), 1e-12);
+        assertEquals(0.0, coupon.accruedAmount(coupon.accrualStartDate()), 1e-12);
+        final double accrued = ((1.0 + vars.sofr.fixing(new Date(17, Month.April, 2025)) * 3.0 / 360.0)
+                * (1.0 + vars.sofr.fixing(new Date(21, Month.April, 2025)) / 360.0) - 1.0) / 4.0 * coupon.nominal();
+        assertEquals(accrued, coupon.accruedAmount(coupon.accrualStartDate().add(1)), 1e-8);
     }
 }
