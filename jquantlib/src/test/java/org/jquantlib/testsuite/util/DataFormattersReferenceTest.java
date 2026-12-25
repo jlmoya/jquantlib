@@ -21,11 +21,13 @@ public class DataFormattersReferenceTest {
     @Test
     public void numbersLookAsInCpp() {
         for (final String name : REFERENCE.caseNames()) {
-            if (!"special".equals(name)) {
+            if (!"special".equals(name) && !"sequence".equals(name)) {
                 final double x = REFERENCE.getCase(name).inputs().getDouble("number");
                 final JSONObject expected = (JSONObject) REFERENCE.getCase(name).expectedRaw();
                 assertEquals(name, expected.getString("plain"), DataFormatters.number(x));
                 assertEquals(name, expected.getString("scientific"), DataFormatters.scientific(x));
+                assertEquals(name, expected.getString("digits12"), DataFormatters.number(x, 12));
+                assertEquals(name, expected.getString("digits16"), DataFormatters.number(x, 16));
                 // the largest number is Null<Rate> here, and a smaller one in C++
                 final String rate = x == Constants.NULL_REAL ? "null" : expected.getString("rate");
                 assertEquals(name, rate, DataFormatters.rate(x));
@@ -41,6 +43,13 @@ public class DataFormattersReferenceTest {
             assertEquals(expected.getString(i), DataFormatters.number(numbers[i]));
             assertEquals(expected.getString(i), DataFormatters.scientific(numbers[i]));
         }
+    }
+
+    @Test
+    public void sequences() {
+        final var expected = REFERENCE.getCase("sequence").expectedArray();
+        assertEquals(expected.getString(0), DataFormatters.sequence());
+        assertEquals(expected.getString(1), DataFormatters.sequence(1.0, 0.25, 1.0 / 3.0));
     }
 
     @Test

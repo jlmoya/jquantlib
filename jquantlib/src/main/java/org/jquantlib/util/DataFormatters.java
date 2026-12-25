@@ -29,12 +29,17 @@ public final class DataFormatters {
 
     /** A number as C++ prints it by default, with six significant digits. */
     public static String number(final double x) {
+        return number(x, 6);
+    }
+
+    /** A number as C++ prints it with {@code std::setprecision(digits)}. */
+    public static String number(final double x, final int digits) {
         if ( x == 0.0 || Double.isNaN(x) || Double.isInfinite(x) ) {
             return withoutDigits(x);
         }
-        final BigDecimal rounded = new BigDecimal(x).round(new MathContext(6, RoundingMode.HALF_EVEN));
+        final BigDecimal rounded = new BigDecimal(x).round(new MathContext(digits, RoundingMode.HALF_EVEN));
         final int exponent = rounded.precision() - rounded.scale() - 1;
-        if ( exponent >= -4 && exponent < 6 ) {
+        if ( exponent >= -4 && exponent < digits ) {
             return rounded.stripTrailingZeros().toPlainString();
         }
         return rounded.scaleByPowerOfTen(-exponent).stripTrailingZeros().toPlainString() + exponent(exponent);
@@ -66,6 +71,15 @@ public final class DataFormatters {
         final BigDecimal rounded = new BigDecimal(percent).setScale(6, RoundingMode.HALF_EVEN);
         final String sign = rounded.signum() == 0 && Math.copySign(1.0, percent) < 0.0 ? "-" : "";
         return sign + rounded.toPlainString() + " %";
+    }
+
+    /** ( 1 0.25 ) */
+    public static String sequence(final double... values) {
+        final StringBuilder text = new StringBuilder("( ");
+        for ( final double x : values ) {
+            text.append(number(x)).append(' ');
+        }
+        return text.append(')').toString();
     }
 
     private static String withoutDigits(final double x) {

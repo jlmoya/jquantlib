@@ -196,10 +196,10 @@ public class TimeGrid {
             return i;
         else if ( t < front() )
             throw new LibraryException("using inadequate time grid: all nodes are later than the required time t = "
-                    + number(t) + " (earliest node is t1 = " + number(times.first()) + ")");
+                    + number(t, 12) + " (earliest node is t1 = " + number(times.first(), 12) + ")");
         else if ( t > back() )
             throw new LibraryException("using inadequate time grid: all nodes are earlier than the required time t = "
-                    + number(t) + " (latest node is t1 = " + number(back()) + ")");
+                    + number(t, 12) + " (latest node is t1 = " + number(back(), 12) + ")");
         else {
             /*@NonNegative*/
             int j, k;
@@ -211,7 +211,7 @@ public class TimeGrid {
                 k = i;
             }
             throw new LibraryException("using inadequate time grid: the nodes closest to the required time t = "
-                    + number(t) + " are t1 = " + number(times.get(j)) + " and t2 = " + number(times.get(k)));
+                    + number(t, 12) + " are t1 = " + number(times.get(j), 12) + " and t2 = " + number(times.get(k), 12));
         }
     }
 
