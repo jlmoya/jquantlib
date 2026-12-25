@@ -62,7 +62,7 @@ public class FilonIntegral extends Integrator {
         // is unused; QuantLib stores it as Null<Real>(). The Java
         // Integrator base requires accuracy > QL_EPSILON, so we use
         // QL_MAX_REAL as a placeholder (matches TanhSinhIntegral's choice).
-        super(Constants.QL_MAX_REAL, intervals + 1);
+        super(Constants.NULL_REAL, intervals + 1);
         QL.require((intervals & 1) == 0, "number of intervals must be even");
         this.type_ = type;
         this.t_ = t;

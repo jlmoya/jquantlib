@@ -38,10 +38,11 @@
 
 package org.jquantlib.math.distributions;
 
-import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.math.Ops;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Cumulative bivariate normal distribution function (Drezner 1978 algorithm, six decimal places accuracy).
@@ -66,8 +67,12 @@ public class BivariateCumulativeNormalDistributionDr78 implements Ops.BinaryDoub
      * @param rho correlation
      */
     public BivariateCumulativeNormalDistributionDr78(final double rho) {
-        QL.require(rho >= -1.0, "rho must be >= -1.0");
-        QL.require(rho <= 1.0, "rho must be <= 1.0");
+        if ( !(rho >= -1.0) ) {
+            throw new LibraryException("rho must be >= -1.0 (" + number(rho) + " not allowed)");
+        }
+        if ( !(rho <= 1.0) ) {
+            throw new LibraryException("rho must be <= 1.0 (" + number(rho) + " not allowed)");
+        }
         this.rho = rho;
         this.rho2 = rho * rho;
     }

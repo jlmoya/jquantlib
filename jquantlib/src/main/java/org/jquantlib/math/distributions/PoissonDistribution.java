@@ -22,9 +22,11 @@
 
 package org.jquantlib.math.distributions;
 
-import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Factorial;
 import org.jquantlib.math.Ops;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Normal distribution function
@@ -54,7 +56,9 @@ public class PoissonDistribution implements Ops.IntToDouble {
      * @param the mean value {@latex$ \mu}
      */
     public PoissonDistribution(final double mu) {
-        QL.require(mu >= 0.0, "mu must be non negative");
+        if ( !(mu >= 0.0) ) {
+            throw new LibraryException("mu must be non negative (" + number(mu) + " not allowed)");
+        }
         this.mu = mu;
     }
 

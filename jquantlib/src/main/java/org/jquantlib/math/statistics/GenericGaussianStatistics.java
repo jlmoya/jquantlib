@@ -41,13 +41,15 @@
 
 package org.jquantlib.math.statistics;
 
-import org.jquantlib.QL;
 import org.jquantlib.lang.annotation.QualityAssurance;
 import org.jquantlib.lang.annotation.QualityAssurance.Quality;
 import org.jquantlib.lang.annotation.QualityAssurance.Version;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.distributions.NormalDistribution;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Statistics tool for gaussian-assumption risk measures
@@ -122,8 +124,12 @@ public abstract class GenericGaussianStatistics extends GeneralStatistics {
     }
 
     public /*@Real*/ double gaussianPercentile(/*@Real*/ double percentile) /* @ReadOnly */ {
-        QL.require(percentile > 0.0, "percentile must be > 0.0");
-        QL.require(percentile < 1.0, "percentile must be < 1.0");
+        if ( !(percentile > 0.0) ) {
+            throw new LibraryException("percentile (" + number(percentile) + ") must be > 0.0");
+        }
+        if ( !(percentile < 1.0) ) {
+            throw new LibraryException("percentile (" + number(percentile) + ") must be < 1.0");
+        }
         final InverseCumulativeNormal gInverse = new InverseCumulativeNormal(mean(), standardDeviation());
         return gInverse.op(percentile);
     }
@@ -139,7 +145,9 @@ public abstract class GenericGaussianStatistics extends GeneralStatistics {
      * percentile must be in range [90%-100%)
      */
     public /*@Real*/ double gaussianPotentialUpside(/*@Real*/ double percentile) /* @ReadOnly */ {
-        QL.require(percentile < 1.0 && percentile >= 0.9, "percentile is out of range [0.9, 1)");
+        if ( !(percentile < 1.0 && percentile >= 0.9) ) {
+            throw new LibraryException("percentile (" + number(percentile) + ") out of range [0.9, 1)");
+        }
         /*@Real*/
         double result = gaussianPercentile(percentile);
         // potential upside must be a gain, i.e., floored at 0.0
@@ -150,7 +158,9 @@ public abstract class GenericGaussianStatistics extends GeneralStatistics {
      * percentile must be in range [90%-100%)
      */
     public /*@Real*/ double gaussianValueAtRisk(/*@Real*/ double percentile) /* @ReadOnly */ {
-        QL.require(percentile < 1.0 && percentile >= 0.9, "percentile is out of range [0.9, 1)");
+        if ( !(percentile < 1.0 && percentile >= 0.9) ) {
+            throw new LibraryException("percentile (" + number(percentile) + ") out of range [0.9, 1)");
+        }
         /*@Real*/
         double result = gaussianPercentile(1.0 - percentile);
         // VaR must be a loss: this means that it has to be MIN(dist(1.0-percentile), 0.0)
@@ -171,7 +181,9 @@ public abstract class GenericGaussianStatistics extends GeneralStatistics {
      * @see Artzner, Delbaen, Eber and Heath, "Coherent measures of risk", Mathematical Finance 9 (1999)
      */
     public /*@Real*/ double gaussianExpectedShortfall(/*@Real*/ double percentile) /* @ReadOnly */ {
-        QL.require(percentile < 1.0 && percentile >= 0.9, "percentile is out of range [0.9, 1)");
+        if ( !(percentile < 1.0 && percentile >= 0.9) ) {
+            throw new LibraryException("percentile (" + number(percentile) + ") out of range [0.9, 1)");
+        }
         /*@Real*/
         double m = this.mean();
         /*@Real*/

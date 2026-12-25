@@ -81,7 +81,8 @@ public class InverseCumulativePoisson implements Ops.DoubleOp, InverseCumulative
      */
     @Override
     public double op(final double x) /* @Read-only */ {
-        QL.require(x >= 0.0 && x <= 1.0, "undefined outside interval [0,1]");
+        QL.require(x >= 0.0 && x <= 1.0,
+                "Inverse cumulative Poisson distribution is only defined on the interval [0,1]");
 
         if ( x == 1.0 ) {
             return Constants.QL_MAX_REAL;

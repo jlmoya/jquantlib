@@ -45,6 +45,7 @@ import org.jquantlib.QL;
 import org.jquantlib.lang.annotation.QualityAssurance;
 import org.jquantlib.lang.annotation.QualityAssurance.Quality;
 import org.jquantlib.lang.annotation.QualityAssurance.Version;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.functions.*;
@@ -55,6 +56,8 @@ import org.jquantlib.util.Pair;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Statistics tool
@@ -259,7 +262,9 @@ public class GeneralStatistics {
     }
 
     public /*@Real*/ double percentile(final /*@Real*/ double percent) /*@ReadOnly*/ {
-        QL.require(percent > 0.0 && percent <= 1.0, "percentile must be in (0.0, 1.0]");
+        if ( !(percent > 0.0 && percent <= 1.0) ) {
+            throw new LibraryException("percentile (" + number(percent) + ") must be in (0.0, 1.0]");
+        }
         /*@Real*/
         final double sampleWeight = weightSum();
         QL.require(sampleWeight > 0.0, "empty sample set");
@@ -283,7 +288,9 @@ public class GeneralStatistics {
     }
 
     public /*@Real*/ double topPercentile(final /*@Real*/ double percent) /*@ReadOnly*/ {
-        QL.require(percent > 0.0 && percent <= 1.0, "percentile must be in (0.0, 1.0]");
+        if ( !(percent > 0.0 && percent <= 1.0) ) {
+            throw new LibraryException("percentile (" + number(percent) + ") must be in (0.0, 1.0]");
+        }
         /*@Real*/
         final double sampleWeight = weightSum();
         QL.require(sampleWeight > 0.0, "empty sample set");

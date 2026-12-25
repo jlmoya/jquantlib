@@ -77,7 +77,7 @@ public abstract class MomentBasedGaussianPolynomial extends GaussianOrthogonalPo
     @Override
     public double mu_0() {
         final double m0 = moment(0);
-        QL.require(Closeness.isClose(m0, 1.0), "MomentBasedGaussianPolynomial: zero moment must be one");
+        QL.require(Closeness.isCloseEnough(m0, 1.0), "zero moment must by one.");
         return m0;
     }
 

@@ -22,8 +22,10 @@
 
 package org.jquantlib.math.distributions;
 
-import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Provides the probability density function (pdf) of the (unit) normal distribution
@@ -76,7 +78,9 @@ public class NormalDistribution implements Derivative {
      * @param sigma
      */
     public NormalDistribution(final double average, final double sigma) {
-        QL.require(sigma > 0.0, "sigma must be greater than 0.0");
+        if ( !(sigma > 0.0) ) {
+            throw new LibraryException("sigma must be greater than 0.0 (" + number(sigma) + " not allowed)");
+        }
 
         this.average = average;
         this.sigma = sigma;

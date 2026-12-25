@@ -141,7 +141,7 @@ public class TabulatedGaussLegendre {
             n_ = n20;
             break;
         default:
-            throw new LibraryException("order not supported");
+            throw new LibraryException("order " + order + " not supported");
         }
     }
 

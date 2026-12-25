@@ -22,9 +22,11 @@
 
 package org.jquantlib.math.integrals;
 
-import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
+
+import static org.jquantlib.util.DataFormatters.scientific;
 
 /**
  * This is the abstract base class for all integrators
@@ -47,7 +49,10 @@ public abstract class Integrator {
     //
 
     public Integrator(final double absoluteAccuracy, final int maxEvaluations) {
-        QL.require(absoluteAccuracy > Constants.QL_EPSILON, "required tolerance must be > epsilon");
+        if ( !(absoluteAccuracy > Constants.QL_EPSILON) ) {
+            throw new LibraryException("required tolerance (" + scientific(absoluteAccuracy)
+                    + ") not allowed. It must be > " + scientific(Constants.QL_EPSILON));
+        }
 
         this.absoluteAccuracy = absoluteAccuracy;
         this.maxEvaluations = maxEvaluations;

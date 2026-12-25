@@ -22,7 +22,6 @@
 
 package org.jquantlib.math.distributions;
 
-import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
@@ -42,8 +41,6 @@ import static org.jquantlib.util.DataFormatters.number;
  */
 
 public class InverseCumulativeNormal implements InverseCumulative {
-
-    static final private String SIGMA_MUST_BE_POSITIVE = "sigma must be greater than 0.0";
 
     //
     // static final private fields
@@ -105,7 +102,9 @@ public class InverseCumulativeNormal implements InverseCumulative {
     }
 
     public InverseCumulativeNormal(final double average, final double sigma) {
-        QL.require(sigma > 0.0, SIGMA_MUST_BE_POSITIVE);
+        if ( !(sigma > 0.0) ) {
+            throw new LibraryException("sigma must be greater than 0.0 (" + number(sigma) + " not allowed)");
+        }
         this.average = average;
         this.sigma = sigma;
         this.highPrecision = new Settings().isRefineHighPrecisionUsingHalleysMethod();
@@ -123,8 +122,6 @@ public class InverseCumulativeNormal implements InverseCumulative {
      */
     @Override
     public double op(final double x)/* @ReadOnly */ {
-        QL.require(sigma > 0.0, SIGMA_MUST_BE_POSITIVE);
-
         double z;
         double r;
 
