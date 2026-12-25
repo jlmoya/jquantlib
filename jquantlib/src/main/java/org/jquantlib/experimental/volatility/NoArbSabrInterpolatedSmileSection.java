@@ -24,12 +24,19 @@
 
 package org.jquantlib.experimental.volatility;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.OptimizationMethod;
+import org.jquantlib.quotes.Handle;
+import org.jquantlib.quotes.Quote;
+import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.jquantlib.time.Date;
 
@@ -40,19 +47,21 @@ import org.jquantlib.time.Date;
  * {@code ql/experimental/volatility/noarbsabrinterpolatedsmilesection.{hpp,cpp}}. Java single-inheritance precludes the
  * C++ {@code public SmileSection, public LazyObject} double-inheritance; the {@code dirty_} flag pattern (cf.
  * {@link org.jquantlib.termstructures.volatilities.SabrInterpolatedSmileSection}) substitutes.
- *
- * <p>While the underlying {@link NoArbSabrModel} pricing methods are
- * deferred to Phase 4f.5, the calibration and smile evaluation already function (Hagan SABR fallback inside
- * {@link NoArbSabrInterpolation.NoArbSabrSpecs#volatility(double, double, double, double[])}).
  */
 public class NoArbSabrInterpolatedSmileSection extends SmileSection {
 
+    private final Handle< Quote > forward_;
+    private final Handle< Quote > atmVolatility_;
+    private final List< Handle< Quote > > volHandles_;
+
+    /** Relative to the forward if {@link #hasFloatingStrikes_}. */
     private final double[] strikes_;
-    private final double[] actualStrikes_;
     private final boolean hasFloatingStrikes_;
-    private final double forwardValue_;
-    private final double atmVolatility_;
-    private final double[] vols_;
+
+    // the market of the last calculation, with the strikes of the valid quotes only
+    private double forwardValue_;
+    private double[] actualStrikes_;
+    private double[] vols_;
 
     private final double alpha0_, beta0_, nu0_, rho0_;
     private final boolean isAlphaFixed_, isBetaFixed_, isNuFixed_, isRhoFixed_;
@@ -64,20 +73,23 @@ public class NoArbSabrInterpolatedSmileSection extends SmileSection {
     private boolean dirty_ = true;
     private NoArbSabrInterpolation interpolation_;
 
-    public NoArbSabrInterpolatedSmileSection(final Date optionDate, final double forward, final double[] strikes,
-            final boolean hasFloatingStrikes, final double atmVolatility, final double[] vols, final double alpha,
+    /** All market data are quotes. */
+    public NoArbSabrInterpolatedSmileSection(final Date optionDate, final Handle< Quote > forward,
+            final double[] strikes, final boolean hasFloatingStrikes, final Handle< Quote > atmVolatility,
+            final List< Handle< Quote > > vols, final double alpha,
             final double beta, final double nu, final double rho, final boolean isAlphaFixed, final boolean isBetaFixed,
             final boolean isNuFixed, final boolean isRhoFixed, final boolean vegaWeighted,
             final EndCriteria endCriteria, final OptimizationMethod method, final DayCounter dc) {
         super(optionDate, dc == null ? new Actual365Fixed() : dc, new Date());
 
         QL.require(strikes != null && vols != null, "strikes and vols must not be null");
-        QL.require(strikes.length == vols.length, "strikes (%d) and vols (%d) must have the same length",
-                strikes.length, vols.length);
+        QL.require(strikes.length == vols.size(), "strikes (%d) and vols (%d) must have the same length",
+                strikes.length, vols.size());
         QL.require(strikes.length >= 1, "at least one strike/vol pair is required");
 
-        this.forwardValue_ = forward;
+        this.forward_ = forward;
         this.atmVolatility_ = atmVolatility;
+        this.volHandles_ = List.copyOf(vols);
         this.hasFloatingStrikes_ = hasFloatingStrikes;
         this.strikes_ = strikes.clone();
         this.alpha0_ = alpha;
@@ -92,27 +104,59 @@ public class NoArbSabrInterpolatedSmileSection extends SmileSection {
         this.endCriteria_ = endCriteria;
         this.method_ = method;
 
-        if ( hasFloatingStrikes ) {
-            final double[] aStrikes = new double[vols.length];
-            final double[] aVols = new double[vols.length];
-            for ( int i = 0; i < vols.length; i++ ) {
-                aStrikes[i] = forward + strikes[i];
-                aVols[i] = atmVolatility + vols[i];
-            }
-            this.actualStrikes_ = aStrikes;
-            this.vols_ = aVols;
-        } else {
-            this.actualStrikes_ = strikes.clone();
-            this.vols_ = vols.clone();
-        }
+        forward_.addObserver(this);
+        atmVolatility_.addObserver(this);
+        for ( final Handle< Quote > vol : volHandles_ )
+            vol.addObserver(this);
+    }
+
+    /** No quotes. */
+    public NoArbSabrInterpolatedSmileSection(final Date optionDate, final double forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final double atmVolatility, final double[] vols, final double alpha,
+            final double beta, final double nu, final double rho, final boolean isAlphaFixed, final boolean isBetaFixed,
+            final boolean isNuFixed, final boolean isRhoFixed, final boolean vegaWeighted,
+            final EndCriteria endCriteria, final OptimizationMethod method, final DayCounter dc) {
+        this(optionDate, quote(forward), strikes, hasFloatingStrikes, quote(atmVolatility), quotes(vols),
+                alpha, beta, nu, rho, isAlphaFixed, isBetaFixed, isNuFixed, isRhoFixed, vegaWeighted,
+                endCriteria, method, dc);
+    }
+
+    private static Handle< Quote > quote(final double value) {
+        return new Handle<>(new SimpleQuote(value));
+    }
+
+    private static List< Handle< Quote > > quotes(final double[] values) {
+        final List< Handle< Quote > > quotes = new ArrayList<>();
+        for ( final double value : values )
+            quotes.add(quote(value));
+        return quotes;
     }
 
     private void ensureCalculated() {
         if ( dirty_ ) {
-            createInterpolation();
-            interpolation_.update();
+            performCalculations();
             dirty_ = false;
         }
+    }
+
+    private void performCalculations() {
+        forwardValue_ = forward_.currentLink().value();
+        final int n = volHandles_.size();
+        actualStrikes_ = new double[n];
+        vols_ = new double[n];
+        int valid = 0;
+        for ( int i = 0; i < n; ++i ) {
+            final Quote vol = volHandles_.get(i).currentLink();
+            if ( !vol.isValid() )
+                continue;
+            actualStrikes_[valid] = hasFloatingStrikes_ ? forwardValue_ + strikes_[i] : strikes_[i];
+            vols_[valid] = hasFloatingStrikes_ ? atmVolatility_.currentLink().value() + vol.value() : vol.value();
+            ++valid;
+        }
+        actualStrikes_ = Arrays.copyOf(actualStrikes_, valid);
+        vols_ = Arrays.copyOf(vols_, valid);
+        createInterpolation();
+        interpolation_.update();
     }
 
     private void createInterpolation() {
@@ -136,6 +180,7 @@ public class NoArbSabrInterpolatedSmileSection extends SmileSection {
 
     @Override
     public double atmLevel() {
+        ensureCalculated();
         return forwardValue_;
     }
 
@@ -190,6 +235,7 @@ public class NoArbSabrInterpolatedSmileSection extends SmileSection {
     @Override
     public void update() {
         dirty_ = true;
+        notifyObservers();
         super.update();
     }
 }

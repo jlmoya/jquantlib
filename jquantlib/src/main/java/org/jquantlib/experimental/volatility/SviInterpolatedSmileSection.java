@@ -24,12 +24,19 @@
 
 package org.jquantlib.experimental.volatility;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.OptimizationMethod;
+import org.jquantlib.quotes.Handle;
+import org.jquantlib.quotes.Quote;
+import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.jquantlib.time.Date;
 
@@ -48,23 +55,18 @@ import org.jquantlib.time.Date;
  */
 public class SviInterpolatedSmileSection extends SmileSection {
 
-    /** Raw market strikes supplied at construction. */
+    private final Handle< Quote > forward_;
+    private final Handle< Quote > atmVolatility_;
+    private final List< Handle< Quote > > volHandles_;
+
+    /** Relative to the forward if {@link #hasFloatingStrikes_}. */
     private final double[] strikes_;
-
-    /** Strikes actually used in calibration. */
-    private final double[] actualStrikes_;
-
-    /** Whether supplied strikes are floating (relative to forward). */
     private final boolean hasFloatingStrikes_;
 
-    /** Market forward rate. */
-    private final double forwardValue_;
-
-    /** ATM volatility (used when hasFloatingStrikes_ to adjust vols). */
-    private final double atmVolatility_;
-
-    /** Market vols (after merging atm offsets if floating). */
-    private final double[] vols_;
+    // the market of the last calculation, with the strikes of the valid quotes only
+    private double forwardValue_;
+    private double[] actualStrikes_;
+    private double[] vols_;
 
     // SVI initial / fixed parameters
     private final double a0_, b0_, sigma0_, rho0_, m0_;
@@ -81,11 +83,10 @@ public class SviInterpolatedSmileSection extends SmileSection {
     /** The calibrated SVI interpolation (recreated each calculate()). */
     private SviInterpolation sviInterpolation_;
 
-    /**
-     * Plain-values constructor — mirrors C++ second ctor (no Handle&lt;Quote&gt;).
-     */
-    public SviInterpolatedSmileSection(final Date optionDate, final double forward, final double[] strikes,
-            final boolean hasFloatingStrikes, final double atmVolatility, final double[] vols, final double a,
+    /** All market data are quotes. */
+    public SviInterpolatedSmileSection(final Date optionDate, final Handle< Quote > forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final Handle< Quote > atmVolatility,
+            final List< Handle< Quote > > vols, final double a,
             final double b, final double sigma, final double rho, final double m, final boolean isAFixed,
             final boolean isBFixed, final boolean isSigmaFixed, final boolean isRhoFixed, final boolean isMFixed,
             final boolean vegaWeighted, final EndCriteria endCriteria, final OptimizationMethod method,
@@ -93,12 +94,13 @@ public class SviInterpolatedSmileSection extends SmileSection {
         super(optionDate, dc == null ? new Actual365Fixed() : dc, new Date());
 
         QL.require(strikes != null && vols != null, "strikes and vols must not be null");
-        QL.require(strikes.length == vols.length, "strikes (%d) and vols (%d) must have the same length",
-                strikes.length, vols.length);
+        QL.require(strikes.length == vols.size(), "strikes (%d) and vols (%d) must have the same length",
+                strikes.length, vols.size());
         QL.require(strikes.length >= 1, "at least one strike/vol pair is required");
 
-        this.forwardValue_ = forward;
+        this.forward_ = forward;
         this.atmVolatility_ = atmVolatility;
+        this.volHandles_ = List.copyOf(vols);
         this.hasFloatingStrikes_ = hasFloatingStrikes;
         this.strikes_ = strikes.clone();
         this.a0_ = a;
@@ -115,19 +117,33 @@ public class SviInterpolatedSmileSection extends SmileSection {
         this.endCriteria_ = endCriteria;
         this.method_ = method;
 
-        if ( hasFloatingStrikes ) {
-            final double[] aStrikes = new double[vols.length];
-            final double[] aVols = new double[vols.length];
-            for ( int i = 0; i < vols.length; i++ ) {
-                aStrikes[i] = forward + strikes[i];
-                aVols[i] = atmVolatility + vols[i];
-            }
-            this.actualStrikes_ = aStrikes;
-            this.vols_ = aVols;
-        } else {
-            this.actualStrikes_ = strikes.clone();
-            this.vols_ = vols.clone();
-        }
+        forward_.addObserver(this);
+        atmVolatility_.addObserver(this);
+        for ( final Handle< Quote > vol : volHandles_ )
+            vol.addObserver(this);
+    }
+
+    /** No quotes. */
+    public SviInterpolatedSmileSection(final Date optionDate, final double forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final double atmVolatility, final double[] vols, final double a,
+            final double b, final double sigma, final double rho, final double m, final boolean isAFixed,
+            final boolean isBFixed, final boolean isSigmaFixed, final boolean isRhoFixed, final boolean isMFixed,
+            final boolean vegaWeighted, final EndCriteria endCriteria, final OptimizationMethod method,
+            final DayCounter dc) {
+        this(optionDate, quote(forward), strikes, hasFloatingStrikes, quote(atmVolatility), quotes(vols), a,
+                b, sigma, rho, m, isAFixed, isBFixed, isSigmaFixed, isRhoFixed, isMFixed, vegaWeighted,
+                endCriteria, method, dc);
+    }
+
+    private static Handle< Quote > quote(final double value) {
+        return new Handle<>(new SimpleQuote(value));
+    }
+
+    private static List< Handle< Quote > > quotes(final double[] values) {
+        final List< Handle< Quote > > quotes = new ArrayList<>();
+        for ( final double value : values )
+            quotes.add(quote(value));
+        return quotes;
     }
 
     private void ensureCalculated() {
@@ -138,6 +154,21 @@ public class SviInterpolatedSmileSection extends SmileSection {
     }
 
     private void performCalculations() {
+        forwardValue_ = forward_.currentLink().value();
+        final int n = volHandles_.size();
+        actualStrikes_ = new double[n];
+        vols_ = new double[n];
+        int valid = 0;
+        for ( int i = 0; i < n; ++i ) {
+            final Quote vol = volHandles_.get(i).currentLink();
+            if ( !vol.isValid() )
+                continue;
+            actualStrikes_[valid] = hasFloatingStrikes_ ? forwardValue_ + strikes_[i] : strikes_[i];
+            vols_[valid] = hasFloatingStrikes_ ? atmVolatility_.currentLink().value() + vol.value() : vol.value();
+            ++valid;
+        }
+        actualStrikes_ = Arrays.copyOf(actualStrikes_, valid);
+        vols_ = Arrays.copyOf(vols_, valid);
         createInterpolation();
         sviInterpolation_.update();
     }
@@ -163,6 +194,7 @@ public class SviInterpolatedSmileSection extends SmileSection {
 
     @Override
     public double atmLevel() {
+        ensureCalculated();
         return forwardValue_;
     }
 
@@ -222,6 +254,7 @@ public class SviInterpolatedSmileSection extends SmileSection {
     @Override
     public void update() {
         dirty_ = true;
+        notifyObservers();
         super.update();
     }
 }
