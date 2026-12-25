@@ -241,6 +241,15 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
         return dates[dates.length - 1];
     }
 
+    /** Which quantity is interpolated. */
+    public Flavor flavor() {
+        return flavor;
+    }
+
+    public Interpolator interpolator() {
+        return interpolator;
+    }
+
     public Date[] dates() {
         ensureCalculated();
         return dates;
