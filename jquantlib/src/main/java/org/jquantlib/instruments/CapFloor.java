@@ -65,6 +65,7 @@ import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -95,14 +96,26 @@ public class CapFloor extends Instrument {
     private final Handle< YieldTermStructure > termStructure_;
     private List</*@Rate*/ Double > capRates_;
     private List</*@Rate*/ Double > floorRates_;
+
+    /** The rates of the last caplet or floorlet given are used for the ones that follow. */
+    public CapFloor(final CapFloor.Type type, final Leg floatingLeg, final List</*@Rate*/ Double > capRates,
+            final List</*@Rate*/ Double > floorRates) {
+        this(type, floatingLeg, capRates, floorRates, null, null);
+    }
+
+    /** A cap or a floor; a collar needs two lists of rates. */
+    public CapFloor(final Type type, final Leg floatingLeg, final List</*@Rate*/ Double > strikes) {
+        this(type, floatingLeg, strikes, null, null);
+    }
+
     public CapFloor(final CapFloor.Type type, final Leg floatingLeg, final List</*@Rate*/ Double > capRates,
             final List</*@Rate*/ Double > floorRates, final Handle< YieldTermStructure > termStructure,
             final PricingEngine engine) {
 
         this.type_ = type;
         this.floatingLeg_ = floatingLeg;
-        this.capRates_ = capRates;
-        this.floorRates_ = floorRates;
+        this.capRates_ = capRates == null ? null : new ArrayList<>(capRates);
+        this.floorRates_ = floorRates == null ? null : new ArrayList<>(floorRates);
         this.termStructure_ = termStructure;
 
         if ( engine != null ) {
@@ -111,16 +124,13 @@ public class CapFloor extends Instrument {
 
         if ( type_ == Type.Cap || type_ == Type.Collar ) {
             QL.require(capRates_.size() > 0, "no cap rates given");
-            // capRates_.reserve(floatingLeg_.size());
             while ( capRates_.size() < floatingLeg_.size() ) {
-                // this looks kind of suspicious...
                 capRates_.add(capRates_.get(capRates_.size() - 1));
             }
         }
 
         if ( type_ == Type.Floor || type_ == Type.Collar ) {
             QL.require(floorRates_.size() > 0, "no floor rates given");
-            // floorRates_.reserve(floatingLeg_.size());
             while ( floorRates_.size() < floatingLeg_.size() ) {
                 floorRates_.add(floorRates_.get(floorRates_.size() - 1));
             }
@@ -153,14 +163,12 @@ public class CapFloor extends Instrument {
 
         QL.require(strikes.size() > 0, "no strikes given");
         if ( type_ == Type.Cap ) {
-            capRates_ = strikes;
-            //capRates_.reserve(floatingLeg_.size());
+            capRates_ = new ArrayList<>(strikes);
             while ( capRates_.size() < floatingLeg_.size() ) {
                 capRates_.add(capRates_.get(capRates_.size() - 1));
             }
         } else if ( type_ == Type.Floor ) {
-            floorRates_ = strikes;
-            //floorRates_.reserve(floatingLeg_.size());
+            floorRates_ = new ArrayList<>(strikes);
             while ( floorRates_.size() < floatingLeg_.size() ) {
                 floorRates_.add(floorRates_.get(floorRates_.size() - 1));
             }
@@ -198,21 +206,20 @@ public class CapFloor extends Instrument {
         return CashFlows.getInstance().atmRate(floatingLeg_, termStructure_);
     }
 
+    public /*@Rate*/double atmRate(final YieldTermStructure discountCurve) {
+        final Date settlementDate = discountCurve.referenceDate();
+        return CashFlows.getInstance().atmRate(floatingLeg_, new Handle< YieldTermStructure >(discountCurve),
+                settlementDate, settlementDate, 0, 0.0);
+    }
+
     @Override
     public boolean isExpired() {
-        Date lastPaymentDate = Date.minDate();
-        for ( int i = 0; i < floatingLeg_.size(); i++ ) {
-            // Track the latest date across all floating-leg cashflows
-            // (equivalent to std::max_element over their dates).
-            lastPaymentDate = lastPaymentDate.le(floatingLeg_.get(i).date())
-                    ? floatingLeg_.get(i).date()
-                    : lastPaymentDate;
+        for ( int i = floatingLeg_.size(); i > 0; --i ) {
+            if ( !floatingLeg_.get(i - 1).hasOccurred(null, (Boolean) null) ) {
+                return false;
+            }
         }
-        // termStructure may be null in v1.42.1-style construction; fall back
-        // to the global evaluation date in that case.
-        final Date ref = (termStructure_ != null && !termStructure_.empty()) ? termStructure_.currentLink()
-                .referenceDate() : new Settings().evaluationDate();
-        return lastPaymentDate.le(ref);
+        return true;
     }
 
     public Date startDate() {
@@ -221,6 +228,28 @@ public class CapFloor extends Instrument {
 
     public Date maturityDate() {
         return CashFlows.getInstance().maturityDate(floatingLeg_);
+    }
+
+    /** The last coupon, null if the last cash flow is not a floating-rate coupon. */
+    public FloatingRateCoupon lastFloatingRateCoupon() {
+        return floatingLeg_.get(floatingLeg_.size() - 1) instanceof final FloatingRateCoupon coupon ? coupon : null;
+    }
+
+    /** The i-th optionlet, counted from zero, as a cap, floor or collar with only one cash flow. */
+    public CapFloor optionlet(final int i) {
+        QL.require(i >= 0 && i < floatingLeg_.size(),
+                "optionlet number " + (i + 1) + " does not exist, only " + floatingLeg_.size());
+        final Leg cf = new Leg();
+        cf.add(floatingLeg_.get(i));
+        final List< Double > cap = new ArrayList<>();
+        final List< Double > floor = new ArrayList<>();
+        if ( type_ == Type.Cap || type_ == Type.Collar ) {
+            cap.add(capRates_.get(i));
+        }
+        if ( type_ == Type.Floor || type_ == Type.Collar ) {
+            floor.add(floorRates_.get(i));
+        }
+        return new CapFloor(type_, cf, cap, floor);
     }
 
     public Date lastFixingDate() {
