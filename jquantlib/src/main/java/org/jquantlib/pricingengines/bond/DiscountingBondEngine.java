@@ -1,48 +1,53 @@
 package org.jquantlib.pricingengines.bond;
 
 import org.jquantlib.QL;
+import org.jquantlib.Settings;
 import org.jquantlib.cashflow.CashFlows;
-import org.jquantlib.cashflow.Leg;
 import org.jquantlib.instruments.Bond;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
-import org.jquantlib.time.Date;
 
 public class DiscountingBondEngine extends Bond.EngineImpl {
 
     private final Handle< YieldTermStructure > discountCurve;
+    private final Boolean includeSettlementDateFlows;
 
-    /**
-     * No-arg constructor — installs an empty {@link Handle}, matching C++
-     * {@code DiscountingBondEngine(const Handle<YieldTermStructure>& h = {})}
-     * default of {@code Handle<>{}}. The empty handle satisfies the field
-     * invariant; {@link #calculate()} guards against dispatch via
-     * {@code QL.require(!discountCurve.empty(), ...)}.
-     */
+    /** An engine with an empty handle; it prices nothing. */
     public DiscountingBondEngine() {
         this(new Handle< YieldTermStructure >());
     }
 
     public DiscountingBondEngine(final Handle< YieldTermStructure > discountCurve) {
+        this(discountCurve, null);
+    }
+
+    /**
+     * @param includeSettlementDateFlows whether the NPV counts flows on the reference date of the curve; if null, the
+     *                                   settings decide. The settlement value never counts flows on the settlement date.
+     */
+    public DiscountingBondEngine(final Handle< YieldTermStructure > discountCurve,
+            final Boolean includeSettlementDateFlows) {
         this.discountCurve = discountCurve;
+        this.includeSettlementDateFlows = includeSettlementDateFlows;
         this.discountCurve.addObserver(this);
     }
 
     @Override
     public void calculate() /* @ReadOnly */ {
-        // QL.require(Bond.Arguments.class.isAssignableFrom(arguments.getClass()), ReflectConstants.WRONG_ARGUMENT_TYPE); // QA:[RG]::verified
-        // QL.require(Bond.Results.class.isAssignableFrom(results.getClass()), ReflectConstants.WRONG_ARGUMENT_TYPE); // QA:[RG]::verified
+        QL.require(!discountCurve.empty(), "discounting term structure handle is empty");
 
         final Bond.ArgumentsImpl a = (Bond.ArgumentsImpl) arguments_;
         final Bond.ResultsImpl r = (Bond.ResultsImpl) results_;
+        final YieldTermStructure curve = discountCurve.currentLink();
 
-        final Leg cashflows = a.cashflows;
-        final Date settlementDate = a.settlementDate;
-        final Date valuationDate = discountCurve.currentLink().referenceDate();
-        QL.require(!discountCurve.empty(), "no discounting term structure set"); //
-
-        r.value = CashFlows.getInstance().npv(cashflows, discountCurve, valuationDate, valuationDate);
-        r.settlementValue = CashFlows.getInstance().npv(cashflows, discountCurve, settlementDate, settlementDate);
+        r.valuationDate = curve.referenceDate();
+        final boolean includeRefDateFlows = includeSettlementDateFlows != null
+                ? includeSettlementDateFlows
+                : new Settings().includeReferenceDateEvents();
+        r.value = CashFlows.npv(a.cashflows, curve, includeRefDateFlows, r.valuationDate, r.valuationDate);
+        r.settlementValue = !includeRefDateFlows && r.valuationDate.equals(a.settlementDate)
+                ? r.value
+                : CashFlows.npv(a.cashflows, curve, false, a.settlementDate, a.settlementDate);
     }
 
     public Handle< YieldTermStructure > discountCurve() /* @ReadOnly */ {

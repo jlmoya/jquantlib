@@ -185,7 +185,7 @@ public class CmsMarket extends LazyObject {
                 final Leg spotFloatLeg = spotSwaps_[i][j].leg(1);
                 spotFloatLegNPV_.set(i, j, CashFlows.npv(spotFloatLeg, discTS_.currentLink(), false,
                         discTS_.currentLink().referenceDate(), new Date()));
-                spotFloatLegBPS_.set(i, j, CashFlows.getInstance().bps(spotFloatLeg, discTS_,
+                spotFloatLegBPS_.set(i, j, CashFlows.bps(spotFloatLeg, discTS_.currentLink(), false,
                         discTS_.currentLink().referenceDate(), new Date()));
 
                 // imply the spot CMS leg NPV from the spot ibor floating leg NPV

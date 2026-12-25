@@ -24,6 +24,7 @@ import org.jquantlib.daycounters.ActualActual;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.daycounters.Thirty360;
 import org.jquantlib.indexes.ibor.AUDLibor;
+import org.jquantlib.instruments.Bond;
 import org.jquantlib.instruments.bonds.FixedRateBond;
 import org.jquantlib.instruments.bonds.FloatingRateBond;
 import org.jquantlib.math.matrixutilities.Array;
@@ -132,8 +133,8 @@ public class BondAdditionalTest {
                         bond.setPricingEngine(bondEngine);
 
                         // ---- Clean price round-trip ----
-                        BondFunctions.Price price = new BondFunctions.Price(
-                                bond.cleanPrice(), BondFunctions.Price.Type.Clean);
+                        Bond.Price price = new Bond.Price(
+                                bond.cleanPrice(), Bond.Price.Type.Clean);
                         double calculated = BondFunctions.atmRate(bond,
                                 disc.currentLink(), bond.settlementDate(), price);
                         if (Math.abs(coupon - calculated) > tolerance) {
@@ -149,8 +150,8 @@ public class BondAdditionalTest {
                         }
 
                         // ---- Dirty price round-trip ----
-                        price = new BondFunctions.Price(
-                                bond.dirtyPrice(), BondFunctions.Price.Type.Dirty);
+                        price = new Bond.Price(
+                                bond.dirtyPrice(), Bond.Price.Type.Dirty);
                         calculated = BondFunctions.atmRate(bond,
                                 disc.currentLink(), bond.settlementDate(), price);
                         if (Math.abs(coupon - calculated) > tolerance) {
@@ -244,9 +245,9 @@ public class BondAdditionalTest {
                                 final double cleanAmt = BondFunctions.cleanPrice(bond,
                                         discountCurve.currentLink(),
                                         spread, n, frequency, new Date());
-                                final BondFunctions.Price cleanPrice =
-                                        new BondFunctions.Price(cleanAmt,
-                                                BondFunctions.Price.Type.Clean);
+                                final Bond.Price cleanPrice =
+                                        new Bond.Price(cleanAmt,
+                                                Bond.Price.Type.Clean);
                                 double calculated = BondFunctions.zSpread(bond,
                                         cleanPrice, discountCurve.currentLink(),
                                         n, frequency, new Date(),
@@ -277,9 +278,9 @@ public class BondAdditionalTest {
                                 final double dirtyAmt = BondFunctions.dirtyPrice(bond,
                                         discountCurve.currentLink(),
                                         spread, n, frequency, new Date());
-                                final BondFunctions.Price dirtyPrice =
-                                        new BondFunctions.Price(dirtyAmt,
-                                                BondFunctions.Price.Type.Dirty);
+                                final Bond.Price dirtyPrice =
+                                        new Bond.Price(dirtyAmt,
+                                                Bond.Price.Type.Dirty);
                                 calculated = BondFunctions.zSpread(bond,
                                         dirtyPrice, discountCurve.currentLink(),
                                         n, frequency, new Date(),
@@ -394,8 +395,8 @@ public class BondAdditionalTest {
             // duration, convexity}. The C++ test uses CashFlows::yield/npv;
             // the Java BondFunctions path resolves to the same Newton/Brent
             // IRR on bond.cashflows().
-            final BondFunctions.Price cleanPrice =
-                    new BondFunctions.Price(testPrice, BondFunctions.Price.Type.Clean);
+            final Bond.Price cleanPrice =
+                    new Bond.Price(testPrice, Bond.Price.Type.Clean);
             final double yield = BondFunctions.yield(bond, cleanPrice,
                     dc, comp, freq, settle[i]);
             final InterestRate ir = new InterestRate(yield, dc, comp, freq);
@@ -470,8 +471,8 @@ public class BondAdditionalTest {
             final double testPrice = 103.0;
             final double npv = testPrice + accrued;
 
-            final BondFunctions.Price cleanPrice =
-                    new BondFunctions.Price(testPrice, BondFunctions.Price.Type.Clean);
+            final Bond.Price cleanPrice =
+                    new Bond.Price(testPrice, Bond.Price.Type.Clean);
             final double yield = BondFunctions.yield(bond, cleanPrice,
                     dc, comp, freq, settle[i]);
             final InterestRate ir = new InterestRate(yield, dc, comp, freq);
@@ -854,8 +855,8 @@ public class BondAdditionalTest {
                 BusinessDayConvention.Unadjusted,
                 100.0);
 
-        final BondFunctions.Price cleanPrice =
-                new BondFunctions.Price(100.0, BondFunctions.Price.Type.Clean);
+        final Bond.Price cleanPrice =
+                new Bond.Price(100.0, Bond.Price.Type.Clean);
 
         final double yield = BondFunctions.yield(fixedRateBond, cleanPrice,
                 dayCounter, compounding, Frequency.Semiannual, settlement);
@@ -916,8 +917,8 @@ public class BondAdditionalTest {
                 BusinessDayConvention.Unadjusted, 100.0);
 
         final Date defaultSettlement = fixedRateBond.settlementDate();
-        final BondFunctions.Price cleanPrice =
-                new BondFunctions.Price(102.890625, BondFunctions.Price.Type.Clean);
+        final Bond.Price cleanPrice =
+                new Bond.Price(102.890625, Bond.Price.Type.Clean);
 
         final double tolerance = 1.0e-6;
 

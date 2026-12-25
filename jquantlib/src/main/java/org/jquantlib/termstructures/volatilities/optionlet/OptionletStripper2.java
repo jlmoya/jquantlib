@@ -16,8 +16,6 @@
 package org.jquantlib.termstructures.volatilities.optionlet;
 
 import org.jquantlib.QL;
-import org.jquantlib.cashflow.CashFlows;
-import org.jquantlib.cashflow.Leg;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.CapFloor;
 import org.jquantlib.instruments.MakeCapFloor;
@@ -50,9 +48,6 @@ import java.util.List;
  *  <li>Brent solver in Java is parameterized on {@link Ops.DoubleOp} — the
  *      inner {@code ObjectiveFunction} implements that, mirroring C++
  *      {@code Real operator()(Volatility) const}.</li>
- *  <li>{@code CapFloor.atmRate(YieldTermStructure)} is not exposed; we
- *      compute the ATM directly from the floating leg via
- *      {@code CashFlows.atmRate(leg, discountCurve)}.</li>
  * </ul>
  */
 public class OptionletStripper2 extends OptionletStripper {
@@ -156,11 +151,7 @@ public class OptionletStripper2 extends OptionletStripper {
             final CapFloor cap = new MakeCapFloor(CapFloor.Type.Cap, optionExpiriesTenors.get(j), iborIndex_,
                     Constants.NULL_REAL, new Period(0, TimeUnit.Days)).withPricingEngine(engine).value();
             caps_.set(j, cap);
-            // ATM = CashFlows.atmRate over the cap's floating leg
-            final Leg leg = cap.floatingLeg();
-            final Handle< YieldTermStructure > fwd = iborIndex_.termStructure();
-            atmCapFloorStrikes_.set(j, CashFlows.getInstance()
-                    .atmRate(leg, fwd, fwd.currentLink().referenceDate(), fwd.currentLink().referenceDate(), 0, 0.0));
+            atmCapFloorStrikes_.set(j, cap.atmRate(iborIndex_.termStructure().currentLink()));
             atmCapFloorPrices_.set(j, cap.NPV());
         }
 

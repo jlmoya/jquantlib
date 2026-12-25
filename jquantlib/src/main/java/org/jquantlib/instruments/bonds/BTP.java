@@ -44,6 +44,7 @@ import org.jquantlib.time.Schedule;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.time.calendars.Target;
+import org.jquantlib.instruments.Bond;
 import org.jquantlib.pricingengines.bond.BondFunctions;
 
 /**
@@ -127,7 +128,7 @@ public class BTP extends FixedRateBond {
     public /* @Rate */ double yield(final /* @Real */ double cleanPrice, final Date settlementDate,
             final /* @Real */ double accuracy, final /* @Size */ int maxEvaluations) {
         return BondFunctions.yield(this,
-                new BondFunctions.Price(cleanPrice, BondFunctions.Price.Type.Clean),
+                new Bond.Price(cleanPrice, Bond.Price.Type.Clean),
                 new ActualActual(ActualActual.Convention.ISMA),
                 Compounding.Compounded, Frequency.Annual,
                 (settlementDate == null) ? new Date() : settlementDate,

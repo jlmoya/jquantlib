@@ -190,7 +190,8 @@ public class MakeYoYInflationCapFloor {
         if ( strike_ == Constants.NULL_REAL || Double.isNaN(strike_) ) {
             // ATM on the forecasting curve
             QL.require(!nominalTermStructure_.empty(), "either a strike or a nominal term structure must be supplied");
-            strikeVector.add(CashFlows.getInstance().atmRate(leg, nominalTermStructure_));
+            final YieldTermStructure curve = nominalTermStructure_.currentLink();
+            strikeVector.add(CashFlows.atmRate(leg, curve, false, curve.referenceDate(), null, null));
         } else {
             strikeVector.add(strike_);
         }

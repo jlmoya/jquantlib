@@ -189,10 +189,10 @@ public class CashFlowsYieldTest {
         f.put("basis point value", () -> BondFunctions.basisPointValue(b, y, s));
         f.put("yield value of a basis point", () -> BondFunctions.yieldValueBasisPoint(b, y, s));
         f.put("yield", () -> BondFunctions.yield(b,
-                new BondFunctions.Price(97.0, BondFunctions.Price.Type.Clean), y.dayCounter(), y.compounding(),
+                new Bond.Price(97.0, Bond.Price.Type.Clean), y.dayCounter(), y.compounding(),
                 y.frequency(), s));
         f.put("yield for a price of the wrong sign", () -> BondFunctions.yield(b,
-                new BondFunctions.Price(-97.0, BondFunctions.Price.Type.Dirty), y.dayCounter(), y.compounding(),
+                new Bond.Price(-97.0, Bond.Price.Type.Dirty), y.dayCounter(), y.compounding(),
                 y.frequency(), s));
         return f;
     }
@@ -202,11 +202,11 @@ public class CashFlowsYieldTest {
     }
 
     private static Map<String, DoubleSupplier> curveFunctions(final Leg l, final Date s, final Date n) {
-        final CashFlows c = CashFlows.getInstance();
+        final YieldTermStructure c = curve(s).currentLink();
         final Map<String, DoubleSupplier> f = new TreeMap<>();
-        f.put("npv", () -> c.npv(l, curve(s), s, n));
-        f.put("bps", () -> c.bps(l, curve(s), s, n));
-        f.put("atm rate", () -> c.atmRate(l, curve(s), s, n, 0, 0.0));
+        f.put("npv", () -> CashFlows.npv(l, c, null, s, n));
+        f.put("bps", () -> CashFlows.bps(l, c, null, s, n));
+        f.put("atm rate", () -> CashFlows.atmRate(l, c, null, s, n, null));
         return f;
     }
 

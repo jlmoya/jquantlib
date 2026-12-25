@@ -27,7 +27,6 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.Derivative;
 import org.jquantlib.math.solvers1D.Brent;
@@ -44,8 +43,9 @@ import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
-import org.jquantlib.util.PolymorphicVisitor;
-import org.jquantlib.util.Visitor;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Cashflow-analysis functions
@@ -53,11 +53,6 @@ import org.jquantlib.util.Visitor;
  * @author Ueli Hofstetter
  * @author Richard Gomes
  */
-
-//
-// =================== W A R N I N G ================
-//
-// This class requires a total rewrite. See: http://bugs.jquantlib.org/view.php?id=357
 
 public class CashFlows {
 
@@ -72,7 +67,6 @@ public class CashFlows {
      * is Broken" Declaration </a>
      */
     private static volatile CashFlows instance = null;
-    private final String no_cashflows = "no cashflows";
 
     //
     // private constructors
@@ -125,7 +119,7 @@ public class CashFlows {
      * Mirrors C++ {@code QuantLib::setCouponPricers(const Leg&, const std::vector<...> &)} in
      * ql/cashflows/couponpricer.cpp lines 468-484.
      */
-    public static void setCouponPricers(final Leg leg, final java.util.List< FloatingRateCouponPricer > pricers) {
+    public static void setCouponPricers(final Leg leg, final List< FloatingRateCouponPricer > pricers) {
         final int nCashFlows = leg.size();
         QL.require(nCashFlows > 0, "no cashflows");
         final int nPricers = pricers.size();
@@ -143,43 +137,42 @@ public class CashFlows {
     //
 
     /**
-     * NPV of the cash flows. Mirrors C++
-     * {@code CashFlows::npv(leg, discountCurve, includeSettlementDateFlows, settlementDate, npvDate)}
-     * (ql/cashflows/cashflows.cpp:424-447).
+     * NPV of the cash flows: the sum of the flows still to come, each discounted according to the given curve. Mirrors
+     * C++ {@code CashFlows::npv(leg, discountCurve, includeSettlementDateFlows, settlementDate, npvDate)}.
      *
-     * <p>Skips any cashflow that has already occurred or for which
-     * {@link CashFlow#tradingExCoupon(Date) tradingExCoupon(settlementDate)}
-     * is {@code true} (cashflows.cpp:441-443) — the ex-coupon filter that
-     * goes hand-in-hand with {@code hasOccurred} in the C++ reference.
-     * Phase 5e.5b-CFC-d-302.
-     *
-     * @param leg                        the cash-flow leg
-     * @param discountCurve              discount-curve handle (raw, like the C++ reference)
-     * @param includeSettlementDateFlows whether a flow on the settlement date is treated as still-pending (true) or as
-     *                                   already paid (false)
-     * @param settlementDate             the settlement date; if null, the curve's reference date is used
-     * @param npvDate                    the date the NPV is discounted to; if null, the result is the dirty present
-     *                                   value at {@code settlementDate}
+     * @param includeSettlementDateFlows whether a flow on the settlement date is still pending (true) or already paid
+     *                                   (false); if null, the settings decide
+     * @param settlementDate             the settlement date; if null, the evaluation date is used
+     * @param npvDate                    the date the NPV is discounted to; if null, defaults to {@code settlementDate}
      */
     public static double npv(final Leg leg, final YieldTermStructure discountCurve,
-            final Boolean includeSettlementDateFlows, final Date settlementDate, final Date npvDate) {
-        Date date = settlementDate;
-        if ( date == null || date.isNull() ) {
-            date = discountCurve.referenceDate();
+            final Boolean includeSettlementDateFlows, Date settlementDate, Date npvDate) {
+        if ( leg.isEmpty() ) {
+            return 0.0;
         }
+        settlementDate = orEvaluationDate(settlementDate);
+        npvDate = isNull(npvDate) ? settlementDate : npvDate;
 
         double totalNPV = 0.0;
-        for ( int i = 0; i < leg.size(); ++i ) {
-            final CashFlow cf = leg.get(i);
-            if ( !cf.hasOccurred(date, includeSettlementDateFlows) && !cf.tradingExCoupon(date) ) {
+        for ( final CashFlow cf : leg ) {
+            if ( !cf.hasOccurred(settlementDate, includeSettlementDateFlows)
+                    && !cf.tradingExCoupon(settlementDate) ) {
                 totalNPV += cf.amount() * discountCurve.discount(cf.date());
             }
         }
-
-        if ( npvDate == null || npvDate.isNull() ) {
-            return totalNPV;
-        }
         return totalNPV / discountCurve.discount(npvDate);
+    }
+
+    public static double npv(final Leg leg, final YieldTermStructure discountCurve) {
+        return npv(leg, discountCurve, null, null, null);
+    }
+
+    private static boolean isNull(final Date date) {
+        return date == null || date.isNull();
+    }
+
+    private static Date orEvaluationDate(final Date date) {
+        return isNull(date) ? new Settings().evaluationDate() : date;
     }
 
     /**
@@ -346,6 +339,58 @@ public class CashFlows {
             }
         }
         return basisPoint_ * bps / discountCurve.discount(npvDate);
+    }
+
+    public static double bps(final Leg leg, final YieldTermStructure discountCurve) {
+        return bps(leg, discountCurve, null, null, null);
+    }
+
+    /**
+     * At-the-money rate of the cash flows: the fixed rate for which a fixed-rate leg, equivalent to the given one, has
+     * the required NPV. Mirrors C++
+     * {@code CashFlows::atmRate(leg, discountCurve, includeSettlementDateFlows, settlementDate, npvDate, npv)}.
+     *
+     * @param targetNpv the required NPV; if null, the NPV of the given leg is used
+     */
+    public static double atmRate(final Leg leg, final YieldTermStructure discountCurve,
+            final Boolean includeSettlementDateFlows, Date settlementDate, Date npvDate, final Double targetNpv) {
+        if ( leg.isEmpty() ) {
+            return 0.0;
+        }
+        settlementDate = orEvaluationDate(settlementDate);
+        npvDate = isNull(npvDate) ? settlementDate : npvDate;
+
+        double npv = 0.0;
+        double bps = 0.0;
+        double nonSensNPV = 0.0;
+        for ( final CashFlow cf : leg ) {
+            if ( !cf.hasOccurred(settlementDate, includeSettlementDateFlows)
+                    && !cf.tradingExCoupon(settlementDate) ) {
+                final double discount = discountCurve.discount(cf.date());
+                npv += cf.amount() * discount;
+                if ( cf instanceof final Coupon c ) {
+                    bps += c.nominal() * c.accrualPeriod() * discount;
+                } else {
+                    nonSensNPV += cf.amount() * discount;
+                }
+            }
+        }
+
+        final double target = (targetNpv == null ? npv : targetNpv * discountCurve.discount(npvDate)) - nonSensNPV;
+        if ( target == 0.0 ) {
+            return 0.0;
+        }
+        QL.require(bps != 0.0, "null bps: impossible atm rate");
+        return target / bps;
+    }
+
+    public static double atmRate(final Leg leg, final YieldTermStructure discountCurve,
+            final Boolean includeSettlementDateFlows) {
+        return atmRate(leg, discountCurve, includeSettlementDateFlows, null, null, null);
+    }
+
+    public static double atmRate(final Leg leg, final YieldTermStructure discountCurve) {
+        return atmRate(leg, discountCurve, null, null, null, null);
     }
 
     /**
@@ -648,23 +693,57 @@ public class CashFlows {
     }
 
     //
-    // C++-style static overloads (mirror QuantLib::CashFlows static API)
+    // inspectors
     //
 
-    /**
-     * Iterator-style "next cash flow" helper used by {@link #accruedAmount(Leg, boolean, Date)}; returns the index of
-     * the first {@code CashFlow} not yet occurred relative to {@code settlementDate}, or {@code leg.size()} if none.
-     *
-     * <p>Mirrors C++ {@code CashFlows::nextCashFlow}
-     * (cashflows.cpp:101-117).
-     */
-    public static int nextCashFlow(final Leg leg, final boolean includeSettlementDateFlows, Date settlementDate) {
-        if ( leg.isEmpty() ) {
-            return 0;
+    /** Earliest date of the leg: the start of accrual of a coupon, or the payment date of any other flow. */
+    public static Date startDate(final Leg leg) {
+        QL.require(!leg.isEmpty(), "empty leg");
+        Date d = Date.maxDate();
+        for ( final CashFlow cf : leg ) {
+            d = Date.min(d, cf instanceof final Coupon c ? c.accrualStartDate() : cf.date());
         }
-        if ( settlementDate == null || settlementDate.isNull() ) {
-            settlementDate = new Settings().evaluationDate();
+        return d;
+    }
+
+    /** Latest date of the leg: the end of accrual of a coupon, or the payment date of any other flow. */
+    public static Date maturityDate(final Leg leg) {
+        QL.require(!leg.isEmpty(), "empty leg");
+        Date d = Date.minDate();
+        for ( final CashFlow cf : leg ) {
+            d = Date.max(d, cf instanceof final Coupon c ? c.accrualEndDate() : cf.date());
         }
+        return d;
+    }
+
+    public static boolean isExpired(final Leg leg, final Boolean includeSettlementDateFlows, Date settlementDate) {
+        settlementDate = orEvaluationDate(settlementDate);
+        for ( int i = leg.size(); i > 0; --i ) {
+            if ( !leg.get(i - 1).hasOccurred(settlementDate, includeSettlementDateFlows) ) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public static boolean isExpired(final Leg leg, final Boolean includeSettlementDateFlows) {
+        return isExpired(leg, includeSettlementDateFlows, null);
+    }
+
+    /** Index of the last flow paid at the settlement date, -1 if there is none. */
+    public static int previousCashFlow(final Leg leg, final Boolean includeSettlementDateFlows, Date settlementDate) {
+        settlementDate = orEvaluationDate(settlementDate);
+        for ( int i = leg.size() - 1; i >= 0; --i ) {
+            if ( leg.get(i).hasOccurred(settlementDate, includeSettlementDateFlows) ) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Index of the first flow not paid yet at the settlement date, the size of the leg if there is none. */
+    public static int nextCashFlow(final Leg leg, final Boolean includeSettlementDateFlows, Date settlementDate) {
+        settlementDate = orEvaluationDate(settlementDate);
         for ( int i = 0; i < leg.size(); ++i ) {
             if ( !leg.get(i).hasOccurred(settlementDate, includeSettlementDateFlows) ) {
                 return i;
@@ -673,126 +752,234 @@ public class CashFlows {
         return leg.size();
     }
 
-    /**
-     * Accrued amount of a leg. Mirrors C++
-     * {@code CashFlows::accruedAmount(leg, includeSettlementDateFlows, settlementDate)} (cashflows.cpp:376-393).
-     *
-     * <p>Sums {@link Coupon#accruedAmount(Date)} across all coupons whose
-     * payment date equals the next cash-flow's payment date.
-     */
-    public static double accruedAmount(final Leg leg, final boolean includeSettlementDateFlows, Date settlementDate) {
-        if ( settlementDate == null || settlementDate.isNull() ) {
-            settlementDate = new Settings().evaluationDate();
+    /** The flows paid on the date of the last flow already paid, latest first. */
+    private static List<CashFlow> previousCashFlows(final Leg leg, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        final int last = previousCashFlow(leg, includeSettlementDateFlows, settlementDate);
+        final List<CashFlow> flows = new ArrayList<>();
+        for ( int i = last; i >= 0 && leg.get(i).date().equals(leg.get(last).date()); --i ) {
+            flows.add(leg.get(i));
         }
-        final int idx = nextCashFlow(leg, includeSettlementDateFlows, settlementDate);
-        if ( idx >= leg.size() ) {
+        return flows;
+    }
+
+    /** The flows paid on the date of the next flow. */
+    private static List<CashFlow> nextCashFlows(final Leg leg, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        final int first = nextCashFlow(leg, includeSettlementDateFlows, settlementDate);
+        final List<CashFlow> flows = new ArrayList<>();
+        for ( int i = first; i < leg.size() && leg.get(i).date().equals(leg.get(first).date()); ++i ) {
+            flows.add(leg.get(i));
+        }
+        return flows;
+    }
+
+    /** The first coupon paid on the date of the next flow, null if there is none. */
+    private static Coupon nextCoupon(final Leg leg, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        for ( final CashFlow cf : nextCashFlows(leg, includeSettlementDateFlows, settlementDate) ) {
+            if ( cf instanceof final Coupon c ) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    private static double totalAmount(final List<CashFlow> flows) {
+        double result = 0.0;
+        for ( final CashFlow cf : flows ) {
+            result += cf.amount();
+        }
+        return result;
+    }
+
+    private static double aggregateRate(final List<CashFlow> flows) {
+        if ( flows.isEmpty() ) {
             return 0.0;
         }
-        final Date paymentDate = leg.get(idx).date();
+        final Date paymentDate = flows.get(0).date();
+        Coupon first = null;
         double result = 0.0;
-        for ( int i = idx; i < leg.size() && leg.get(i).date().equals(paymentDate); ++i ) {
-            final CashFlow cf = leg.get(i);
-            if ( cf instanceof Coupon ) {
-                result += ((Coupon) cf).accruedAmount(settlementDate);
+        for ( final CashFlow cf : flows ) {
+            if ( cf instanceof final Coupon c ) {
+                if ( first == null ) {
+                    first = c;
+                } else {
+                    QL.require(first.nominal() == c.nominal() && first.accrualPeriod() == c.accrualPeriod()
+                            && first.dayCounter().equals(c.dayCounter()),
+                            "cannot aggregate two different coupons on " + paymentDate);
+                }
+                result += c.rate();
+            }
+        }
+        QL.ensure(first != null, "no coupon paid at cashflow date " + paymentDate);
+        return result;
+    }
+
+    /** Date of the last flow already paid, the null date if there is none. */
+    public static Date previousCashFlowDate(final Leg leg, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        final int i = previousCashFlow(leg, includeSettlementDateFlows, settlementDate);
+        return i < 0 ? new Date() : leg.get(i).date();
+    }
+
+    public static Date previousCashFlowDate(final Leg leg, final Boolean includeSettlementDateFlows) {
+        return previousCashFlowDate(leg, includeSettlementDateFlows, null);
+    }
+
+    /** Date of the next flow, the null date if there is none. */
+    public static Date nextCashFlowDate(final Leg leg, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        final int i = nextCashFlow(leg, includeSettlementDateFlows, settlementDate);
+        return i == leg.size() ? new Date() : leg.get(i).date();
+    }
+
+    public static Date nextCashFlowDate(final Leg leg, final Boolean includeSettlementDateFlows) {
+        return nextCashFlowDate(leg, includeSettlementDateFlows, null);
+    }
+
+    public static double previousCashFlowAmount(final Leg leg, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        return totalAmount(previousCashFlows(leg, includeSettlementDateFlows, settlementDate));
+    }
+
+    public static double previousCashFlowAmount(final Leg leg, final Boolean includeSettlementDateFlows) {
+        return previousCashFlowAmount(leg, includeSettlementDateFlows, null);
+    }
+
+    public static double nextCashFlowAmount(final Leg leg, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        return totalAmount(nextCashFlows(leg, includeSettlementDateFlows, settlementDate));
+    }
+
+    public static double nextCashFlowAmount(final Leg leg, final Boolean includeSettlementDateFlows) {
+        return nextCashFlowAmount(leg, includeSettlementDateFlows, null);
+    }
+
+    /** Rate of the coupons paid last; throws if several coupons were paid that differ in more than their rate. */
+    public static double previousCouponRate(final Leg leg, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        return aggregateRate(previousCashFlows(leg, includeSettlementDateFlows, settlementDate));
+    }
+
+    public static double previousCouponRate(final Leg leg, final Boolean includeSettlementDateFlows) {
+        return previousCouponRate(leg, includeSettlementDateFlows, null);
+    }
+
+    /** Rate of the coupons paid next; throws if several coupons are paid that differ in more than their rate. */
+    public static double nextCouponRate(final Leg leg, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        return aggregateRate(nextCashFlows(leg, includeSettlementDateFlows, settlementDate));
+    }
+
+    public static double nextCouponRate(final Leg leg, final Boolean includeSettlementDateFlows) {
+        return nextCouponRate(leg, includeSettlementDateFlows, null);
+    }
+
+    public static double nominal(final Leg leg, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        final Coupon c = nextCoupon(leg, includeSettlementDateFlows, settlementDate);
+        return c == null ? 0.0 : c.nominal();
+    }
+
+    public static double nominal(final Leg leg, final Boolean includeSettlementDateFlows) {
+        return nominal(leg, includeSettlementDateFlows, null);
+    }
+
+    public static Date accrualStartDate(final Leg leg, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        final Coupon c = nextCoupon(leg, includeSettlementDateFlows, settlementDate);
+        return c == null ? new Date() : c.accrualStartDate();
+    }
+
+    public static Date accrualStartDate(final Leg leg, final Boolean includeSettlementDateFlows) {
+        return accrualStartDate(leg, includeSettlementDateFlows, null);
+    }
+
+    public static Date accrualEndDate(final Leg leg, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        final Coupon c = nextCoupon(leg, includeSettlementDateFlows, settlementDate);
+        return c == null ? new Date() : c.accrualEndDate();
+    }
+
+    public static Date accrualEndDate(final Leg leg, final Boolean includeSettlementDateFlows) {
+        return accrualEndDate(leg, includeSettlementDateFlows, null);
+    }
+
+    public static Date referencePeriodStart(final Leg leg, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        final Coupon c = nextCoupon(leg, includeSettlementDateFlows, settlementDate);
+        return c == null ? new Date() : c.referencePeriodStart();
+    }
+
+    public static Date referencePeriodStart(final Leg leg, final Boolean includeSettlementDateFlows) {
+        return referencePeriodStart(leg, includeSettlementDateFlows, null);
+    }
+
+    public static Date referencePeriodEnd(final Leg leg, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        final Coupon c = nextCoupon(leg, includeSettlementDateFlows, settlementDate);
+        return c == null ? new Date() : c.referencePeriodEnd();
+    }
+
+    public static Date referencePeriodEnd(final Leg leg, final Boolean includeSettlementDateFlows) {
+        return referencePeriodEnd(leg, includeSettlementDateFlows, null);
+    }
+
+    public static double accrualPeriod(final Leg leg, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        final Coupon c = nextCoupon(leg, includeSettlementDateFlows, settlementDate);
+        return c == null ? 0.0 : c.accrualPeriod();
+    }
+
+    public static double accrualPeriod(final Leg leg, final Boolean includeSettlementDateFlows) {
+        return accrualPeriod(leg, includeSettlementDateFlows, null);
+    }
+
+    public static long accrualDays(final Leg leg, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        final Coupon c = nextCoupon(leg, includeSettlementDateFlows, settlementDate);
+        return c == null ? 0 : c.accrualDays();
+    }
+
+    public static long accrualDays(final Leg leg, final Boolean includeSettlementDateFlows) {
+        return accrualDays(leg, includeSettlementDateFlows, null);
+    }
+
+    public static double accruedPeriod(final Leg leg, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        final Coupon c = nextCoupon(leg, includeSettlementDateFlows, settlementDate);
+        return c == null ? 0.0 : c.accruedPeriod(orEvaluationDate(settlementDate));
+    }
+
+    public static double accruedPeriod(final Leg leg, final Boolean includeSettlementDateFlows) {
+        return accruedPeriod(leg, includeSettlementDateFlows, null);
+    }
+
+    public static long accruedDays(final Leg leg, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        final Coupon c = nextCoupon(leg, includeSettlementDateFlows, settlementDate);
+        return c == null ? 0 : c.accruedDays(orEvaluationDate(settlementDate));
+    }
+
+    public static long accruedDays(final Leg leg, final Boolean includeSettlementDateFlows) {
+        return accruedDays(leg, includeSettlementDateFlows, null);
+    }
+
+    public static double accruedAmount(final Leg leg, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        final Date date = orEvaluationDate(settlementDate);
+        double result = 0.0;
+        for ( final CashFlow cf : nextCashFlows(leg, includeSettlementDateFlows, date) ) {
+            if ( cf instanceof final Coupon c ) {
+                result += c.accruedAmount(date);
             }
         }
         return result;
     }
 
-    /**
-     * Accrued amount with default settlement date. Mirrors C++
-     * {@code CashFlows::accruedAmount(leg, includeSettlementDateFlows)} (header default
-     * {@code settlementDate = Date()}) which dispatches to the three-arg form and falls back to
-     * {@link Settings#evaluationDate()}. Phase 5e.5b-CFC-d-97.
-     */
-    public static double accruedAmount(final Leg leg, final boolean includeSettlementDateFlows) {
-        return accruedAmount(leg, includeSettlementDateFlows, new Date());
-    }
-
-    /**
-     * Accrued time-period of a leg. Mirrors C++
-     * {@code CashFlows::accruedPeriod(leg, includeSettlementDateFlows, settlementDate)} (cashflows.cpp:340-356).
-     * Returns the day-count fraction from the active coupon's accrual-start date up to {@code settlementDate}, using
-     * the coupon's day counter and reference period; returns 0 when no still-pending cashflow exists.
-     *
-     * <p>Inlines C++ {@code Coupon::accruedPeriod(d)} (coupon.cpp:57-69)
-     * since the JQL {@link Coupon} base class doesn't yet expose that accessor. Phase 5e.5b-CFC-d-97.
-     */
-    public static double accruedPeriod(final Leg leg, final boolean includeSettlementDateFlows, Date settlementDate) {
-        if ( settlementDate == null || settlementDate.isNull() ) {
-            settlementDate = new Settings().evaluationDate();
-        }
-        final int idx = nextCashFlow(leg, includeSettlementDateFlows, settlementDate);
-        if ( idx >= leg.size() ) {
-            return 0.0;
-        }
-        final Date paymentDate = leg.get(idx).date();
-        for ( int i = idx; i < leg.size() && leg.get(i).date().equals(paymentDate); ++i ) {
-            final CashFlow cf = leg.get(i);
-            if (cf instanceof Coupon cp) {
-                if ( settlementDate.le(cp.accrualStartDate()) || settlementDate.gt(cp.date()) ) {
-                    return 0.0;
-                }
-                final Date exDate = cp.exCouponDate();
-                final boolean tradingEx = exDate != null && !exDate.isNull() && settlementDate.ge(exDate);
-                if ( tradingEx ) {
-                    final Date hi = settlementDate.ge(cp.accrualEndDate()) ? settlementDate : cp.accrualEndDate();
-                    return -cp.dayCounter()
-                            .yearFraction(settlementDate, hi, cp.referencePeriodStart(), cp.referencePeriodEnd());
-                }
-                final Date hi = settlementDate.le(cp.accrualEndDate()) ? settlementDate : cp.accrualEndDate();
-                return cp.dayCounter()
-                        .yearFraction(cp.accrualStartDate(), hi, cp.referencePeriodStart(), cp.referencePeriodEnd());
-            }
-        }
-        return 0.0;
-    }
-
-    /**
-     * Accrued time-period with default settlement date. Mirrors C++ header default {@code settlementDate = Date()}.
-     * Phase 5e.5b-CFC-d-97.
-     */
-    public static double accruedPeriod(final Leg leg, final boolean includeSettlementDateFlows) {
-        return accruedPeriod(leg, includeSettlementDateFlows, new Date());
-    }
-
-    /**
-     * Accrued days of a leg. Mirrors C++
-     * {@code CashFlows::accruedDays(leg, includeSettlementDateFlows, settlementDate)} (cashflows.cpp:358-374). Returns
-     * the day count from the active coupon's accrual-start date up to {@code settlementDate}, using the coupon's day
-     * counter; returns 0 when no still-pending cashflow exists.
-     *
-     * <p>Inlines C++ {@code Coupon::accruedDays(d)} (coupon.cpp:71-78).
-     * Phase 5e.5b-CFC-d-97.
-     */
-    public static long accruedDays(final Leg leg, final boolean includeSettlementDateFlows, Date settlementDate) {
-        if ( settlementDate == null || settlementDate.isNull() ) {
-            settlementDate = new Settings().evaluationDate();
-        }
-        final int idx = nextCashFlow(leg, includeSettlementDateFlows, settlementDate);
-        if ( idx >= leg.size() ) {
-            return 0L;
-        }
-        final Date paymentDate = leg.get(idx).date();
-        for ( int i = idx; i < leg.size() && leg.get(i).date().equals(paymentDate); ++i ) {
-            final CashFlow cf = leg.get(i);
-            if (cf instanceof Coupon cp) {
-                if ( settlementDate.le(cp.accrualStartDate()) || settlementDate.gt(cp.date()) ) {
-                    return 0L;
-                }
-                final Date hi = settlementDate.le(cp.accrualEndDate()) ? settlementDate : cp.accrualEndDate();
-                return cp.dayCounter().dayCount(cp.accrualStartDate(), hi);
-            }
-        }
-        return 0L;
-    }
-
-    /**
-     * Accrued days with default settlement date. Mirrors C++ header default {@code settlementDate = Date()}. Phase
-     * 5e.5b-CFC-d-97.
-     */
-    public static long accruedDays(final Leg leg, final boolean includeSettlementDateFlows) {
-        return accruedDays(leg, includeSettlementDateFlows, new Date());
+    public static double accruedAmount(final Leg leg, final Boolean includeSettlementDateFlows) {
+        return accruedAmount(leg, includeSettlementDateFlows, null);
     }
 
     /**
@@ -804,7 +991,7 @@ public class CashFlows {
      * <p>Phase 5e.5b-CFC-d-98.
      */
     public static double npv(final Leg leg, final YieldTermStructure discountCurve, final double zSpread,
-            final Compounding compounding, final Frequency frequency, final boolean includeSettlementDateFlows,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
             Date settlementDate, Date npvDate) {
         if ( leg.isEmpty() ) {
             return 0.0;
@@ -832,7 +1019,7 @@ public class CashFlows {
      * <p>Phase 5e.5b-CFC-d-98.
      */
     public static double zSpread(final Leg leg, final double npv, final YieldTermStructure discount,
-            final Compounding compounding, final Frequency frequency, final boolean includeSettlementDateFlows,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
             Date settlementDate, Date npvDate, final double accuracy, final int maxIterations, final double guess) {
         if ( settlementDate == null || settlementDate.isNull() ) {
             settlementDate = new Settings().evaluationDate();
@@ -865,98 +1052,10 @@ public class CashFlows {
      * Convenience overload with the C++ canonical defaults {@code (accuracy=1e-10, maxIterations=100, guess=0.0)}.
      */
     public static double zSpread(final Leg leg, final double npv, final YieldTermStructure discount,
-            final Compounding compounding, final Frequency frequency, final boolean includeSettlementDateFlows,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
             final Date settlementDate, final Date npvDate) {
         return zSpread(leg, npv, discount, compounding, frequency, includeSettlementDateFlows, settlementDate, npvDate,
                 1.0e-10, 100, 0.0);
-    }
-
-    /**
-     * Earliest date of the leg: a {@link Coupon}'s accrual start date, or a plain cashflow's payment date.
-     * <p>
-     * Mirrors C++ v1.43 {@code CashFlows::startDate} ({@code ql/cashflows/cashflows.cpp:38}). The previous Java code
-     * cast every element to {@code Coupon} unconditionally, which threw on legs holding plain cashflows — exactly the
-     * shape a cross-currency leg takes once its notional exchanges are attached.
-     */
-    public Date startDate(final Leg cashflows) {
-        QL.require(!cashflows.isEmpty(), no_cashflows);
-        Date d = Date.maxDate();
-        for ( int i = 0; i < cashflows.size(); ++i ) {
-            final CashFlow cf = cashflows.get(i);
-            final Date candidate = (cf instanceof Coupon) ? ((Coupon) cf).accrualStartDate() : cf.date();
-            d = Date.min(candidate, d);
-        }
-        return d;
-    }
-
-    /**
-     * Latest date of the leg: a {@link Coupon}'s accrual end date, or a plain cashflow's payment date.
-     * <p>
-     * Mirrors C++ v1.43 {@code CashFlows::maturityDate} ({@code ql/cashflows/cashflows.cpp:52}). The previous Java code
-     * used the payment date for coupons too, which differs whenever a payment lag or a payment-calendar adjustment
-     * pushes the payment past the accrual end.
-     */
-    public Date maturityDate(final Leg cashflows) {
-        QL.require(!cashflows.isEmpty(), no_cashflows);
-        Date d = Date.minDate();
-        for ( int i = 0; i < cashflows.size(); i++ ) {
-            final CashFlow cf = cashflows.get(i);
-            final Date candidate = (cf instanceof Coupon) ? ((Coupon) cf).accrualEndDate() : cf.date();
-            d = Date.max(d, candidate);
-        }
-        return d;
-    }
-
-    public double npv(final Leg cashflows, final Handle< YieldTermStructure > discountCurve, final Date settlementDate,
-            final Date npvDate) {
-        return npv(cashflows, discountCurve, settlementDate, npvDate, 0);
-    }
-
-    /**
-     * NPV of the cash flows.
-     * <p>
-     * The NPV is the sum of the cash flows, each discounted according to the given term structure.
-     *
-     * @param cashflows
-     * @param discountCurve
-     * @param settlementDate
-     * @param npvDate
-     * @param exDividendDays
-     * @return
-     */
-    public double npv(final Leg cashflows, final Handle< YieldTermStructure > discountCurve, final Date settlementDate,
-            final Date npvDate, final int exDividendDays) {
-
-        Date date = settlementDate;
-        if ( date.isNull() ) {
-            date = discountCurve.currentLink().referenceDate();
-        }
-
-        double totalNPV = 0.0;
-        for ( int i = 0; i < cashflows.size(); ++i ) {
-            if ( !cashflows.get(i).hasOccurred(date.add(exDividendDays))
-                    && !cashflows.get(i).tradingExCoupon(date) ) {
-                totalNPV += cashflows.get(i).amount() * discountCurve.currentLink().discount(cashflows.get(i).date());
-            }
-        }
-
-        if ( npvDate.isNull() )
-            return totalNPV;
-        else
-            return totalNPV / discountCurve.currentLink().discount(npvDate);
-    }
-
-    //
-    // Z-spread functions
-    //
-    // Faithful Java port of CashFlows::npv(zSpread) and CashFlows::zSpread
-    // from ql/cashflows/cashflows.cpp v1.42.1 (lines 1144-1240). Both wrap
-    // a {@link ZeroSpreadedTermStructure} over the supplied discount curve
-    // and re-use the static NPV machinery already in this class.
-    //
-
-    public double npv(final Leg leg, final Handle< YieldTermStructure > discountCurve) {
-        return npv(leg, discountCurve, new Date(), new Date(), 0);
     }
 
     /** The NPV with a constant yield; the settings decide on the flows of the settlement date. */
@@ -968,132 +1067,9 @@ public class CashFlows {
         return npv(leg, interestRate, new Date());
     }
 
-    /*
-     * BPS Functions implied from quantlib default variables
-     * since we cannot assign variables to defaults in the parameter lists of functions,
-     * we use function chaining to effectively assign a single default at each level.
-     */
-
-    public double bps(final Leg cashflows, final Handle< YieldTermStructure > discountCurve) {
-        // default variable of settlement date
-        return bps(cashflows, discountCurve, new Settings().evaluationDate());
-    }
-
-    public double bps(final Leg cashflows, final Handle< YieldTermStructure > discountCurve,
-            final Date settlementDate) {
-        // C++ default: npvDate = Date() (null) — no NPV-date normalization.
-        // Previously passed settlementDate as npvDate, which caused
-        // BPSCalculator.result() to divide by discount(settlementDate). When
-        // the curve reference date is after the settlementDate (e.g. one-day
-        // offset for InterpolatedZeroCurve) this threw "date before reference
-        // date". Matches C++ CashFlows::bps(leg, curve, settlementDate) which
-        // defaults npvDate = Date(). Phase 2y A.1 align.
-        return bps(cashflows, discountCurve, settlementDate, new Date());
-    }
-
-    public double bps(final Leg cashflows, final Handle< YieldTermStructure > discountCurve, final Date settlementDate,
-            final Date npvDate) {
-        // default variable of ex-dividend days
-        return bps(cashflows, discountCurve, settlementDate, npvDate, 0);
-    }
-
-
-    /*
-     * Acutal BPS Functions ported from quantlib
-     */
-
-    /**
-     * Basis-point sensitivity of the cash flows.
-     * <p>
-     * The result is the change in NPV due to a uniform 1-basis-point change in the rate paid by the cash flows. The
-     * change for each coupon is discounted according to the given term structure.
-     */
-    public double bps(final Leg cashflows, final Handle< YieldTermStructure > discountCurve, final Date settlementDate,
-            final Date npvDate, final int exDividendDays) {
-
-        Date date = settlementDate;
-        if ( date.isNull() ) {
-            date = discountCurve.currentLink().referenceDate();
-        }
-
-        final BPSCalculator calc = new BPSCalculator(discountCurve, npvDate);
-        for ( int i = 0; i < cashflows.size(); ++i ) {
-            if ( !cashflows.get(i).hasOccurred(date.add(exDividendDays))
-                    && !cashflows.get(i).tradingExCoupon(date) ) {
-                cashflows.get(i).accept(calc);
-            }
-        }
-        return basisPoint_ * calc.result();
-    }
-
     /** The basis-point sensitivity with a constant yield; the settings decide on the flows of the settlement date. */
     public double bps(final Leg cashflows, final InterestRate irr, final Date settlementDate) {
         return bps(cashflows, irr, null, settlementDate, null);
-    }
-
-    /**
-     * Non-sensitive NPV: the present value of all cash-flows that are not {@link Coupon}s (typically the redemption
-     * leg), i.e. the portion of the NPV that does not move with a uniform 1-bp shift in the coupon rate. Mirrors the
-     * {@code nonSensNPV_} accumulator inside C++ {@code BPSCalculator::visit(CashFlow&)} (cashflows.cpp:410-413),
-     * divided by {@code discount(npvDate)} to keep parity with {@link #npv(Leg, Handle, Date, Date, int)} and
-     * {@link #bps(Leg, Handle, Date, Date, int)}.
-     *
-     * <p>Phase 5e.5b-CFC-d-118 — extracted so {@link #atmRate} can subtract
-     * the redemption NPV per C++ {@code CashFlows::atmRate} (cashflows.cpp: 509-551).
-     */
-    public double nonSensNPV(final Leg leg, final Handle< YieldTermStructure > discountCurve, final Date settlementDate,
-            final Date npvDate, final int exDividendDays) {
-        Date date = settlementDate;
-        if ( date.isNull() ) {
-            date = discountCurve.currentLink().referenceDate();
-        }
-        double total = 0.0;
-        for ( int i = 0; i < leg.size(); ++i ) {
-            final CashFlow cf = leg.get(i);
-            if ( cf.hasOccurred(date.add(exDividendDays)) || cf.tradingExCoupon(date) ) {
-                continue;
-            }
-            // C++ BPSCalculator visits CashFlow (non-Coupon) here. Coupons go
-            // through the Coupon-overload (which only fills bps_).
-            if ( !(cf instanceof Coupon) ) {
-                total += cf.amount() * discountCurve.currentLink().discount(cf.date());
-            }
-        }
-        if ( npvDate.isNull() ) {
-            return total;
-        }
-        return total / discountCurve.currentLink().discount(npvDate);
-    }
-
-    /**
-     * At-the-money rate of the cash flows.
-     * <p>
-     * The result is the fixed rate for which a fixed rate cash flow vector, equivalent to the input vector, has the
-     * required NPV according to the given term structure. If the required NPV is not given, the input cash flow
-     * vector's NPV is used instead.
-     *
-     * <p>Phase 5e.5b-CFC-d-118 align: mirrors C++ {@code CashFlows::atmRate}
-     * (cashflows.cpp:509-551) by splitting out the non-sensitive (redemption) NPV before dividing by BPS. Previously
-     * returned {@code basisPoint_ * npv / bps} which double-counted the redemption leg when the leg contained a
-     * redemption flow.
-     */
-    public double atmRate(final Leg leg, final Handle< YieldTermStructure > discountCurve, final Date settlementDate,
-            final Date npvDate, final int exDividendDays, double npv) {
-        final double bps = bps(leg, discountCurve, settlementDate, npvDate, exDividendDays);
-        if ( npv == 0 ) {
-            npv = npv(leg, discountCurve, settlementDate, npvDate, exDividendDays);
-        }
-        final double nonSens = nonSensNPV(leg, discountCurve, settlementDate, npvDate, exDividendDays);
-        final double target = npv - nonSens;
-        if ( target == 0.0 ) {
-            return 0.0;
-        }
-        QL.require(bps != 0.0, "null bps: impossible atm rate");
-        return basisPoint_ * target / bps;
-    }
-
-    public double atmRate(final Leg leg, final Handle< YieldTermStructure > discountCurve) {
-        return atmRate(leg, discountCurve, new Date(), new Date(), 0, 0);
     }
 
     /** The implied internal rate of return; the settings decide on the flows of the settlement date. */
@@ -1125,126 +1101,12 @@ public class CashFlows {
         return convexity(leg, y, new Date());
     }
 
-    final public int previousCashFlow(final Leg leg) {
-        return previousCashFlow(leg, new Date());
-    }
-
-    final public int previousCashFlow(final Leg leg, Date refDate) {
-        if ( refDate.isNull() ) {
-            refDate = new Settings().evaluationDate();
-        }
-
-        if ( !(leg.get(0).hasOccurred(refDate)) )
-            return leg.size();
-
-        final int i = nextCashFlowIndex(leg, refDate);
-        final Date beforeLastPaymentDate = leg.get(i - 1).date();// (*--i)->date()-1;
-        return nextCashFlowIndex(leg, beforeLastPaymentDate);
-    }
-
-    final public double previousCouponRate(final Leg cashFlows) {
-        return previousCouponRate(cashFlows, new Date());
-    }
-
-    final public double previousCouponRate(final Leg cashFlows, final Date settlement) {
-        final int cf = previousCashFlow(cashFlows, settlement);
-        return couponRate(cashFlows, cashFlows, cf);
-    }
-
-    final public double nextCouponRate(final Leg leg) {
-        return nextCouponRate(leg, new Date());
-    }
-
-    final public double nextCouponRate(final Leg cashFlows, final Date settlement) {
-        final int cf = nextCashFlowIndex(cashFlows, settlement);
-        return couponRate(cashFlows, cashFlows, cf);
-    }
-
-    /**
-     * NOTE: should return null when no cashflow could be found!
-     *
-     * @param cashFlows
-     * @param settlement
-     * @return
-     */
-    final public CashFlow nextCashFlow(final Leg cashFlows, Date settlement) {
-        if ( settlement.isNull() ) {
-            settlement = new Settings().evaluationDate();
-        }
-        for ( int i = 0; i < cashFlows.size(); ++i ) {
-            // the first coupon paying after d is the one we're after
-            if ( !cashFlows.get(i).hasOccurred(settlement) )
-                return cashFlows.get(i);
-        }
-        return null;// cashFlows.get(cashFlows.size());
-    }
-
-    /**
-     * NOTE: returns the index! for cashflow.end() the returned index would throw a index out of bounds exception
-     *
-     * @param cashFlows
-     * @param settlement
-     * @return
-     */
-    final public int nextCashFlowIndex(final Leg cashFlows, Date settlement) {
-        if ( settlement.isNull() ) {
-            settlement = new Settings().evaluationDate();
-        }
-        for ( int i = 0; i < cashFlows.size(); ++i ) {
-            // the first coupon paying after d is the one we're after
-            if ( !cashFlows.get(i).hasOccurred(settlement) )
-                return i;
-        }
-        return cashFlows.size();
-    }
-
-    final public CashFlow nextCashFlow(final Leg cashFlows) {
-        return nextCashFlow(cashFlows, new Date());
-    }
-
     final public double yieldValueBasisPoint(final Leg leg, final InterestRate y, final Date settlementDate) {
         return yieldValueBasisPoint(leg, y, null, settlementDate, null);
     }
 
     final public double yieldValueBasisPoint(final Leg leg, final InterestRate y) {
         return yieldValueBasisPoint(leg, y, new Date());
-    }
-
-    // utility functions
-    final public double couponRate(final Leg leg, final Leg iteratorLeg, final int iteratorIndex) {
-        if ( iteratorLeg.size() <= iteratorIndex )
-            return 0.0;
-
-        final Date paymentDate = iteratorLeg.get(iteratorIndex).date();
-        boolean firstCouponFound = false;
-        /* @Real */
-        double nominal = Constants.NULL_REAL;
-        /* @Time */
-        double accrualPeriod = Constants.NULL_TIME;
-        DayCounter dc = null;
-        /* @Rate */
-        double result = 0.0;
-
-        for ( int i = iteratorIndex; i < leg.size(); i++ ) {
-            final CashFlow cf = iteratorLeg.get(i);
-            if ( cf.date().eq(paymentDate) ) {
-                if (cf instanceof Coupon cp) {
-                    if ( firstCouponFound ) {
-                        QL.require(
-                                nominal == cp.nominal() && accrualPeriod == cp.accrualPeriod() && dc == cp.dayCounter(),
-                                "cannot aggregate two different coupons");
-                    } else {
-                        firstCouponFound = true;
-                        nominal = cp.nominal();
-                        accrualPeriod = cp.accrualPeriod();
-                        dc = cp.dayCounter();
-                    }
-                    result += cp.rate();
-                }
-            }
-        }
-        QL.ensure((firstCouponFound), "next cashflow (" + paymentDate + ") is not a coupon");
-        return result;
     }
 
     //
@@ -1323,68 +1185,6 @@ public class CashFlows {
             }
             QL.require(signChanges > 0,
                     "the given cash flows cannot result in the given market price due to their sign");
-        }
-    }
-
-    private class BPSCalculator implements PolymorphicVisitor {
-
-        private static final String UNKNOWN_VISITABLE = "unknow visitable object";
-
-        private final Handle< YieldTermStructure > termStructure;
-        private final Date npvDate;
-
-        private double result;
-
-        public BPSCalculator(final Handle< YieldTermStructure > termStructure, final Date npvDate) {
-            this.termStructure = termStructure;
-            this.npvDate = npvDate;
-            this.result = 0.0;
-        }
-
-        public double result() {
-            if ( npvDate.isNull() )
-                return result;
-            else
-                return result / termStructure.currentLink().discount(npvDate);
-        }
-
-        //
-        // private inner classes
-        //
-
-        @Override
-        @SuppressWarnings("unchecked") // raw cast to the method-level CashFlow type-param;
-                                        // the runtime isAssignableFrom guards verify type
-                                        // compatibility at the call site.
-        public < CashFlow > Visitor< CashFlow > visitor(final Class< ? extends CashFlow > klass) {
-
-            // Coupon is a CashFlow, therefore any Coupon types will never
-            // reach the CashFlowVisitor branch — they always match the
-            // Coupon branch first.
-            if ( Coupon.class.isAssignableFrom(klass) )
-                return (Visitor< CashFlow >) new CouponVisitor();
-            if ( org.jquantlib.cashflow.CashFlow.class.isAssignableFrom(klass) )
-                return (Visitor< CashFlow >) new CashFlowVisitor();
-            throw new LibraryException(UNKNOWN_VISITABLE); // QA:[RG]::verified
-        }
-
-        private class CashFlowVisitor implements Visitor< CashFlow > {
-            @Override
-            public void visit(final CashFlow o) {
-                // nothing
-            }
-        }
-
-        //
-        // implements PolymorphicVisitor
-        //
-
-        private class CouponVisitor implements Visitor< CashFlow > {
-            @Override
-            public void visit(final CashFlow o) {
-                final Coupon c = (Coupon) o;
-                result += c.accrualPeriod() * c.nominal() * termStructure.currentLink().discount(c.date());
-            }
         }
     }
 }

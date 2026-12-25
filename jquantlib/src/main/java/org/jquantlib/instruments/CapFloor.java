@@ -195,7 +195,11 @@ public class CapFloor extends Instrument {
     }
 
     public /*@Rate*/double atmRate() {
-        return CashFlows.getInstance().atmRate(floatingLeg_, termStructure_);
+        return atmRate(termStructure_.currentLink());
+    }
+
+    public /*@Rate*/double atmRate(final YieldTermStructure discountCurve) {
+        return CashFlows.atmRate(floatingLeg_, discountCurve, false, discountCurve.referenceDate(), null, null);
     }
 
     @Override

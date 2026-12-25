@@ -42,6 +42,7 @@ import org.jquantlib.instruments.MakeVanillaSwap;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.math.Constants;
 import org.jquantlib.cashflow.CashFlows.Duration;
+import org.jquantlib.instruments.Bond;
 import org.jquantlib.pricingengines.bond.BondFunctions;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -231,7 +232,7 @@ public class RendistatoCalculator extends LazyObject {
 
         for (int i = 0; i < basket_.size(); ++i) {
             final double y = BondFunctions.yield(btps.get(i),
-                    new BondFunctions.Price(quotes.get(i).currentLink().value(), BondFunctions.Price.Type.Clean),
+                    new Bond.Price(quotes.get(i).currentLink().value(), Bond.Price.Type.Clean),
                     aaIsma, Compounding.Compounded, Frequency.Annual, bondSettlementDate,
                     /* accuracy */ 1.0e-10, /* maxIterations */ 100, /* guess */ yields_.get(i));
             yields_.set(i, y);
@@ -255,7 +256,7 @@ public class RendistatoCalculator extends LazyObject {
         FixedRateBond swapBond0 = new FixedRateBond(settlDays, /* faceAmount */ 100.0, swaps_.get(0).fixedSchedule(),
                 new double[] { swapRates_.get(0) }, fixedDayCount, BusinessDayConvention.Following, /* redemption */ 100.0);
         double sy0 = BondFunctions.yield(swapBond0,
-                new BondFunctions.Price(100.0, BondFunctions.Price.Type.Clean), aaIsma,
+                new Bond.Price(100.0, Bond.Price.Type.Clean), aaIsma,
                 Compounding.Compounded, Frequency.Annual, bondSettlementDate,
                 1.0e-10, 100, swapBondYields_.get(0));
         swapBondYields_.set(0, sy0);
@@ -267,7 +268,7 @@ public class RendistatoCalculator extends LazyObject {
             FixedRateBond swapBond = new FixedRateBond(settlDays, 100.0, swaps_.get(i).fixedSchedule(),
                     new double[] { swapRates_.get(i) }, fixedDayCount, BusinessDayConvention.Following, 100.0);
             double sy = BondFunctions.yield(swapBond,
-                    new BondFunctions.Price(100.0, BondFunctions.Price.Type.Clean), aaIsma,
+                    new Bond.Price(100.0, Bond.Price.Type.Clean), aaIsma,
                     Compounding.Compounded, Frequency.Annual, bondSettlementDate,
                     1.0e-10, 100, swapBondYields_.get(i));
             swapBondYields_.set(i, sy);
