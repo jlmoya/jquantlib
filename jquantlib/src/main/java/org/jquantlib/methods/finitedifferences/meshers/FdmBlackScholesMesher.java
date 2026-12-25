@@ -162,16 +162,11 @@ public class FdmBlackScholesMesher extends Fdm1dMesher {
         System.arraycopy(helper.dminus, 0, dminus, 0, size);
     }
 
-    /**
-     * Convenience constructor matching C++ call from {@code FdBlackScholesVanillaEngine::calculate}. Forwards
-     * concentration point as {@code (strike, 0.1)}.
-     */
+    /** The defaults of C++: no bounds, no concentration point, no dividends. */
     public FdmBlackScholesMesher(final int size, final GeneralizedBlackScholesProcess process, final double maturity,
-            final double strike, final DividendSchedule dividendSchedule, final double spotAdjustment) {
-        this(size, process, maturity, strike, Double.NaN, Double.NaN,   // no min/max constraint
-                0.0001, 1.5,              // eps, scaleFactor
-                strike, 0.1,             // cPoint (strike, density=0.1)
-                dividendSchedule, spotAdjustment);
+            final double strike) {
+        this(size, process, maturity, strike, Double.NaN, Double.NaN, 0.0001, 1.5, Double.NaN, Double.NaN,
+                new DividendSchedule(), 0.0);
     }
 
     /**

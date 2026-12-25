@@ -188,6 +188,7 @@ public class FdHestonHullWhiteVanillaEngine
         final Fdm1dMesher equityMesher = new FdmBlackScholesMesher(xGrid,
                 FdmBlackScholesMesher.processHelper(hestonProcess.s0(), hestonProcess.dividendYield(),
                         hestonProcess.riskFreeRate(), varianceMesher.volaEstimate()), maturity, payoff.strike(),
+                Double.NaN, Double.NaN, 0.0001, 1.5, payoff.strike(), 0.1,
                 new org.jquantlib.instruments.DividendSchedule(), 0.0);
 
         // 2.3 Short-rate mesher (Hull-White OU process)

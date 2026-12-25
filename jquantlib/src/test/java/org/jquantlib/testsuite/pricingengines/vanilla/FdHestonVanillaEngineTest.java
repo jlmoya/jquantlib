@@ -44,19 +44,9 @@ import org.junit.Test;
  * ({@code migration-harness/cpp/probes/pricingengines/vanilla/
  *   fd_heston_vanilla_engine_probe.cpp}).
  *
- * <p><strong>Tolerance tier — LOOSE 1e-2 abs/rel.</strong>
- * Justification: 2-factor FD on a 50-time / 50-x / 20-v grid (intentionally
- * coarse for CI runtime). The C++ side uses the same grid by construction;
- * the only error here is Java-vs-C++ floating-point arithmetic divergence,
- * which is empirically well below 1e-6 for FD sweeps. 1e-2 is conservative.
- *
  * @author Phase 4n.5 port
  */
 public class FdHestonVanillaEngineTest {
-
-    private static final double TOL = 1e-2;
-    private static final String TOL_NOTE =
-            "Phase 4n.5 LOOSE — coarse FD grid 50t x 50x x 20v";
 
     @Test
     public void eurCallAtm1yMatchesCpp() {
@@ -139,15 +129,15 @@ public class FdHestonVanillaEngineTest {
         final double expDelta = exp.getDouble("delta");
         final double expGamma = exp.getDouble("gamma");
 
-        if (!Tolerance.within(npv, expNpv, TOL, TOL_NOTE)) {
+        if (!Tolerance.tight(npv, expNpv)) {
             fail(caseName + " NPV mismatch: exp=" + expNpv + " got=" + npv
                     + " absDiff=" + Math.abs(npv - expNpv));
         }
-        if (!Tolerance.within(delta, expDelta, TOL, TOL_NOTE)) {
+        if (!Tolerance.tight(delta, expDelta)) {
             fail(caseName + " delta mismatch: exp=" + expDelta + " got=" + delta
                     + " absDiff=" + Math.abs(delta - expDelta));
         }
-        if (!Tolerance.within(gamma, expGamma, TOL, TOL_NOTE)) {
+        if (!Tolerance.tight(gamma, expGamma)) {
             fail(caseName + " gamma mismatch: exp=" + expGamma + " got=" + gamma
                     + " absDiff=" + Math.abs(gamma - expGamma));
         }

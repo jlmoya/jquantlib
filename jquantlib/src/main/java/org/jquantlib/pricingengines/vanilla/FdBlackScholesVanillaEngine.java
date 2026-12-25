@@ -314,7 +314,7 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
 
         // 1. Mesher
         final Fdm1dMesher equityMesher = new FdmBlackScholesMesher(xGrid, effectiveProcess, maturity, payoff.strike(),
-                dividendSchedule, spotAdjustment);
+                Double.NaN, Double.NaN, 0.0001, 1.5, payoff.strike(), 0.1, dividendSchedule, spotAdjustment);
 
         final FdmMesher mesher = new FdmMesherComposite(equityMesher);
 

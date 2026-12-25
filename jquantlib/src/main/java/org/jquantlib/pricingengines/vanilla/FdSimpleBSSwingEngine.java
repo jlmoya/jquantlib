@@ -26,7 +26,6 @@ package org.jquantlib.pricingengines.vanilla;
 
 import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
-import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaSwingOption;
 import org.jquantlib.math.matrixutilities.Array;
@@ -113,8 +112,7 @@ public class FdSimpleBSSwingEngine extends GenericEngine< VanillaSwingOption.Arg
         final Date maturityDate = a.exercise.lastDate();
         final double maturity = process_.time(maturityDate);
 
-        final Fdm1dMesher equityMesher = new FdmBlackScholesMesher(xGrid_, process_, maturity, payoff.strike(),
-                new DividendSchedule(), 0.0);
+        final Fdm1dMesher equityMesher = new FdmBlackScholesMesher(xGrid_, process_, maturity, payoff.strike());
 
         final Fdm1dMesher exerciseMesher = new Uniform1dMesher(0.0, a.maxExerciseRights,
                 a.maxExerciseRights + 1);

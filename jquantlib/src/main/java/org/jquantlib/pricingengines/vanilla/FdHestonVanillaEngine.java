@@ -192,7 +192,7 @@ public class FdHestonVanillaEngine
             equityMesher = new FdmBlackScholesMesher(xGrid,
                     FdmBlackScholesMesher.processHelper(hestonProcess.s0(), hestonProcess.dividendYield(),
                             hestonProcess.riskFreeRate(), varianceMesher.volaEstimate()), maturity, payoff.strike(),
-                    dividends, 0.0);
+                    Double.NaN, Double.NaN, 0.0001, 2.0, payoff.strike(), 0.1, dividends, 0.0);
         } else {
             QL.require(dividends.size() == 0, "multiple strikes engine does not work with discrete dividends");
             equityMesher = new FdmBlackScholesMultiStrikeMesher(xGrid,

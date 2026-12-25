@@ -37,7 +37,7 @@ public class TridiagonalOperator implements Operator {
     protected Array upperDiagonal;
 
     public TridiagonalOperator(final int size) {
-        if ( size >= 3 ) {
+        if ( size >= 2 ) {
             this.lowerDiagonal = new Array(size - 1);
             this.diagonal = new Array(size);
             this.upperDiagonal = new Array(size - 1);
