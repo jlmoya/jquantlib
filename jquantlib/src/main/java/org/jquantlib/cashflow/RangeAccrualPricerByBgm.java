@@ -204,8 +204,8 @@ public class RangeAccrualPricerByBgm extends RangeAccrualPricer {
         final double upperPrice = digitalPrice(upperTrigger, initialValue, expiry, deflator);
         final double result = lowerPrice - upperPrice;
         if ( !(result >= 0.0) ) {
-            throw new LibraryException("RangeAccrualPricerByBgm::digitalRangePrice: digitalPrice("
-                    + number(upperTrigger) + "): " + number(upperPrice) + " >  digitalPrice(" + number(lowerTrigger)
+            throw new LibraryException("RangeAccrualPricerByBgm::digitalRangePrice:\n digitalPrice("
+                    + number(upperTrigger) + "): " + number(upperPrice) + " > digitalPrice(" + number(lowerTrigger)
                     + "): " + number(lowerPrice));
         }
         return result;

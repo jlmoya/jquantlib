@@ -19,7 +19,7 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.ArithmeticAveragedOvernightIndexedCouponPricer;
 import org.jquantlib.cashflow.BlackAveragingOvernightIndexedCouponPricer;
-import org.jquantlib.cashflow.BlackOvernightIndexedCouponPricer;
+import org.jquantlib.cashflow.BlackCompoundingOvernightIndexedCouponPricer;
 import org.jquantlib.cashflow.CappedFlooredOvernightIndexedCoupon;
 import org.jquantlib.cashflow.CashFlow;
 import org.jquantlib.cashflow.CompoundingOvernightIndexedCouponPricer;
@@ -487,7 +487,7 @@ public class OvernightIndexedCouponTest {
                         BusinessDayConvention.Following, 0.05, dc));
                 if (averaging == RateAveraging.Type.Compound) {
                     leg.withCouponPricer(
-                            new BlackOvernightIndexedCouponPricer(rateVolTS));
+                            new BlackCompoundingOvernightIndexedCouponPricer(rateVolTS));
                 } else {
                     leg.withCouponPricer(
                             new BlackAveragingOvernightIndexedCouponPricer(rateVolTS));
@@ -1055,8 +1055,8 @@ public class OvernightIndexedCouponTest {
                 start, end, RateAveraging.Type.Compound);
         final double baseExpectedRate = vanillaCoupon.rate();
 
-        final BlackOvernightIndexedCouponPricer pricer =
-                new BlackOvernightIndexedCouponPricer(vars.vol);
+        final BlackCompoundingOvernightIndexedCouponPricer pricer =
+                new BlackCompoundingOvernightIndexedCouponPricer(vars.vol);
         vanillaCoupon.setPricer(pricer);
 
         double rate = vanillaCoupon.rate();
@@ -1216,8 +1216,8 @@ public class OvernightIndexedCouponTest {
 
         final CappedFlooredOvernightIndexedCoupon cf = vars.makeCoupon(
                 start, end, 0.045, 0.035, RateAveraging.Type.Compound);
-        final BlackOvernightIndexedCouponPricer blackPricer =
-                new BlackOvernightIndexedCouponPricer(vars.vol);
+        final BlackCompoundingOvernightIndexedCouponPricer blackPricer =
+                new BlackCompoundingOvernightIndexedCouponPricer(vars.vol);
         cf.setPricer(blackPricer);
         final double blackRate = cf.rate();
 

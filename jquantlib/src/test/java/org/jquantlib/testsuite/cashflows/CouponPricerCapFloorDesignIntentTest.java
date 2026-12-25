@@ -41,7 +41,7 @@ import org.junit.Test;
  *
  * <p>The intent: these are aggregate-rate / digital-range pricers; per-fixing
  * caplet and floorlet pricing is delegated to dedicated Black-formula pricers
- * (e.g. {@link org.jquantlib.cashflow.BlackOvernightIndexedCouponPricer}).
+ * (e.g. {@link org.jquantlib.cashflow.BlackCompoundingOvernightIndexedCouponPricer}).
  * This test pins the contract so future contributors can see the rationale.
  *
  * @author JQuantLib migration team (Phase 3-C)

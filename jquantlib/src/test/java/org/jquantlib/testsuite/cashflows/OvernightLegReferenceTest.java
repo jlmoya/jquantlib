@@ -16,7 +16,7 @@ import java.util.function.Consumer;
 
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.ArithmeticAveragedOvernightIndexedCouponPricer;
-import org.jquantlib.cashflow.BlackOvernightIndexedCouponPricer;
+import org.jquantlib.cashflow.BlackCompoundingOvernightIndexedCouponPricer;
 import org.jquantlib.cashflow.CappedFlooredOvernightIndexedCoupon;
 import org.jquantlib.cashflow.CashFlow;
 import org.jquantlib.cashflow.CompoundingOvernightIndexedCouponPricer;
@@ -91,7 +91,7 @@ public class OvernightLegReferenceTest {
     }
 
     private static OvernightIndexedCouponPricer blackPricer() {
-        return new BlackOvernightIndexedCouponPricer(new Handle<OptionletVolatilityStructure>(
+        return new BlackCompoundingOvernightIndexedCouponPricer(new Handle<OptionletVolatilityStructure>(
                 new ConstantOptionletVolatility(TODAY, new NullCalendar(), BusinessDayConvention.Following, 0.30,
                         new Actual365Fixed(), VolatilityType.ShiftedLognormal, 0.01)));
     }

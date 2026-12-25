@@ -23,9 +23,9 @@ package org.jquantlib.cashflow;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
-import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.quotes.Handle;
@@ -56,21 +56,11 @@ public class BlackIborCouponPricer extends IborCouponPricer {
     private final static String missing_caplet_volatility = "missing optionlet volatility";
     private final static String no_forecast_curve = "no forecast curve provided";
     private final static String no_correlation = "no correlation given";
-    private final static String unknown_timing_adjustment = "unknown timing adjustment";
     private final TimingAdjustment timingAdjustment_;
     private final Handle< Quote > correlation_;
     /** Mirrors C++ {@code discount_}; {@link Constants#NULL_REAL} when no curve. */
     protected double discount_ = Constants.NULL_REAL;
-    // Cached on each initialize().
-    protected IborCoupon coupon_;
-    protected double gearing_;
-    protected double spread_;
-    protected double accrualPeriod_;
-    protected Date fixingDate_;
-    protected Date fixingValueDate_;
-    protected Date fixingMaturityDate_;
-    protected double spanningTimeIndexMaturity_;
-    protected IborIndex iborIndex_;
+
     /** Default: empty caplet vol, Black76, correlation = 1.0. */
     public BlackIborCouponPricer() {
         this(new Handle< OptionletVolatilityStructure >(), TimingAdjustment.Black76,
@@ -102,33 +92,17 @@ public class BlackIborCouponPricer extends IborCouponPricer {
             final TimingAdjustment timingAdjustment, final Handle< Quote > correlation,
             final Boolean useIndexedCoupon) {
         super(capletVol, useIndexedCoupon);
-        QL.require(
-                timingAdjustment == TimingAdjustment.Black76 || timingAdjustment == TimingAdjustment.BivariateLognormal,
-                unknown_timing_adjustment);
         this.timingAdjustment_ = timingAdjustment;
         this.correlation_ = correlation;
-        if ( correlation_ != null ) {
-            correlation_.addObserver(this);
-        }
+        correlation_.addObserver(this);
     }
 
     @Override
     public void initialize(final FloatingRateCoupon coupon) {
-        coupon_ = (IborCoupon) coupon;
-        iborIndex_ = (IborIndex) coupon_.index();
-        gearing_ = coupon_.gearing();
-        spread_ = coupon_.spread();
-        accrualPeriod_ = coupon_.accrualPeriod();
-        QL.require(accrualPeriod_ != 0.0, "null accrual period");
+        super.initialize(coupon);
 
-        fixingDate_ = coupon_.fixingDate();
-
-        fixingValueDate_ = coupon_.fixingValueDate();
-        fixingMaturityDate_ = coupon_.fixingMaturityDate();
-        spanningTimeIndexMaturity_ = coupon_.spanningTimeIndexMaturity();
-
-        final Handle< YieldTermStructure > rateCurve = iborIndex_.termStructure();
-        if ( rateCurve == null || rateCurve.empty() ) {
+        final Handle< YieldTermStructure > rateCurve = index_.termStructure();
+        if ( rateCurve.empty() ) {
             discount_ = Constants.NULL_REAL;
         } else {
             final Date paymentDate = coupon_.date();
@@ -209,10 +183,10 @@ public class BlackIborCouponPricer extends IborCouponPricer {
                 a = effStrike;
                 b = coupon_.indexFixing();
             }
-            return Math.max(a - b, 0.0);
+            return CppMath.max(a - b, 0.0);
         }
         // not yet fixed: Black model
-        QL.require(capletVolatility() != null && !capletVolatility().empty(), missing_caplet_volatility);
+        QL.require(!capletVolatility().empty(), missing_caplet_volatility);
         final OptionletVolatilityStructure vol = capletVolatility().currentLink();
         final double stdDev = Math.sqrt(vol.blackVariance(fixingDate_, effStrike));
         final double shift = vol.displacement();
@@ -231,7 +205,7 @@ public class BlackIborCouponPricer extends IborCouponPricer {
      * Pass {@link Constants#NULL_REAL} to use the coupon's intrinsic fixing.
      */
     public double adjustedFixing(double fixing) {
-        if ( fixing == Constants.NULL_REAL || Double.isNaN(fixing) ) {
+        if ( fixing == Constants.NULL_REAL ) {
             fixing = coupon_.indexFixing();
         }
         // No convexity if the pay date equals the index estimation end date,
@@ -245,7 +219,7 @@ public class BlackIborCouponPricer extends IborCouponPricer {
         if ( coupon_.date().equals(d3) ) {
             return fixing;
         }
-        QL.require(capletVolatility() != null && !capletVolatility().empty(), missing_caplet_volatility);
+        QL.require(!capletVolatility().empty(), missing_caplet_volatility);
         final OptionletVolatilityStructure vol = capletVolatility().currentLink();
         final Date referenceDate = vol.referenceDate();
         // No accumulated variance -> zero convexity.
@@ -262,17 +236,17 @@ public class BlackIborCouponPricer extends IborCouponPricer {
                 : variance * tau / (1.0 + fixing * tau);
 
         if ( timingAdjustment_ == TimingAdjustment.BivariateLognormal ) {
-            QL.require(correlation_ != null && !correlation_.empty(), no_correlation);
+            QL.require(!correlation_.empty(), no_correlation);
             final Date d4 = coupon_.date();
             final Date d5 = d4.ge(d3) ? d3 : d2;
-            final double tau2 = iborIndex_.dayCounter().yearFraction(d5, d4);
+            final double tau2 = index_.dayCounter().yearFraction(d5, d4);
             if ( d4.ge(d3) ) {
                 adjustment = 0.0;
             }
             // If d4 < d2 (payment before index start), apply Black76 in-arrears.
             if ( tau2 > 0.0 ) {
-                final double disc1 = iborIndex_.termStructure().currentLink().discount(d5);
-                final double disc2 = iborIndex_.termStructure().currentLink().discount(d4);
+                final double disc1 = index_.termStructure().currentLink().discount(d5);
+                final double disc2 = index_.termStructure().currentLink().discount(d4);
                 final double fixing2 = (disc1 / disc2 - 1.0) / tau2;
                 adjustment -= shiftedLn
                         ? correlation_.currentLink().value() * tau2 * variance * (fixing + shift) * (fixing2 + shift)

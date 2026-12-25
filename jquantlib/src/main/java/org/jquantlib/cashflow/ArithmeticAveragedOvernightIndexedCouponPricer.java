@@ -185,48 +185,38 @@ public class ArithmeticAveragedOvernightIndexedCouponPricer extends OvernightInd
 
     @Override
     public double swapletPrice() {
-        throw new LibraryException(
-                "ArithmeticAveragedOvernightIndexedCouponPricer: swapletPrice not available "
-                        + "(aggregate-rate pricer; use BlackAveragingOvernightIndexedCouponPricer for cap/floor pricing)");
+        throw new LibraryException("swapletPrice not available");
     }
 
     @Override
     public double capletPrice(final double effectiveCap) {
-        throw new LibraryException(
-                "ArithmeticAveragedOvernightIndexedCouponPricer: capletPrice not available "
-                        + "(aggregate-rate pricer; use BlackAveragingOvernightIndexedCouponPricer for cap pricing)");
+        throw new LibraryException("capletPrice not available");
     }
 
     @Override
     public double capletRate(final double effectiveCap) {
-        throw new LibraryException(
-                "ArithmeticAveragedOvernightIndexedCouponPricer: capletRate not available "
-                        + "(aggregate-rate pricer; use BlackAveragingOvernightIndexedCouponPricer for cap pricing)");
+        throw new LibraryException("capletRate not available");
     }
 
     @Override
     public double floorletPrice(final double effectiveFloor) {
-        throw new LibraryException(
-                "ArithmeticAveragedOvernightIndexedCouponPricer: floorletPrice not available "
-                        + "(aggregate-rate pricer; use BlackAveragingOvernightIndexedCouponPricer for floor pricing)");
+        throw new LibraryException("floorletPrice not available");
     }
 
     @Override
     public double floorletRate(final double effectiveFloor) {
-        throw new LibraryException(
-                "ArithmeticAveragedOvernightIndexedCouponPricer: floorletRate not available "
-                        + "(aggregate-rate pricer; use BlackAveragingOvernightIndexedCouponPricer for floor pricing)");
+        throw new LibraryException("floorletRate not available");
     }
 
     @Override
     public double capletRate(final double effectiveCap, final boolean dailyCapFloor) {
         throw new LibraryException(
-                "ArithmeticAveragedOvernightIndexedCouponPricer.capletRate(Rate, bool) not implemented");
+                "ArithmeticAveragedOvernightIndexedCouponPricer::capletRate(Rate, bool) not implemented");
     }
 
     @Override
     public double floorletRate(final double effectiveFloor, final boolean dailyCapFloor) {
         throw new LibraryException(
-                "ArithmeticAveragedOvernightIndexedCouponPricer.floorletRate(Rate, bool) not implemented");
+                "ArithmeticAveragedOvernightIndexedCouponPricer::floorletRate(Rate, bool) not implemented");
     }
 }

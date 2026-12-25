@@ -13,7 +13,7 @@ import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
-import org.jquantlib.cashflow.BlackOvernightIndexedCouponPricer;
+import org.jquantlib.cashflow.BlackCompoundingOvernightIndexedCouponPricer;
 import org.jquantlib.cashflow.CappedFlooredOvernightIndexedCoupon;
 import org.jquantlib.cashflow.CompoundingOvernightIndexedCouponPricer;
 import org.jquantlib.cashflow.Leg;
@@ -40,7 +40,7 @@ import org.junit.Test;
 
 /**
  * Smoke tests for {@link CappedFlooredOvernightIndexedCoupon},
- * {@link BlackOvernightIndexedCouponPricer}, and the
+ * {@link BlackCompoundingOvernightIndexedCouponPricer}, and the
  * {@link OvernightLeg#withCaps(double)}/{@code withFloors}/{@code withNakedOption}/
  * {@code withDailyCapFloor} builder methods.
  *
@@ -148,9 +148,9 @@ public class CappedFlooredOvernightIndexedCouponSmokeTest {
                         Constants.NULL_REAL, Constants.NULL_REAL);
         // pricer set on underlying; cap/floor branches are inactive, so rate
         // = swapletRate (no caplet/floorlet contribution).
-        cf.setPricer(under.pricer() instanceof BlackOvernightIndexedCouponPricer
+        cf.setPricer(under.pricer() instanceof BlackCompoundingOvernightIndexedCouponPricer
                 ? under.pricer()
-                : new BlackOvernightIndexedCouponPricer());
+                : new BlackCompoundingOvernightIndexedCouponPricer());
         assertEquals("rate matches underlying when cap/floor missing",
                 underRate, cf.rate(), 1e-12);
     }
@@ -169,8 +169,8 @@ public class CappedFlooredOvernightIndexedCouponSmokeTest {
         // No-vol Black floor at 1% (well above the 0.1% forward).
         // With zero vol, the floor's intrinsic max(floor - underRate, 0) ~=
         // 0.01 - 0.001 = 0.009.
-        final BlackOvernightIndexedCouponPricer pricer =
-                new BlackOvernightIndexedCouponPricer();
+        final BlackCompoundingOvernightIndexedCouponPricer pricer =
+                new BlackCompoundingOvernightIndexedCouponPricer();
         under.setPricer(pricer);
 
         final CappedFlooredOvernightIndexedCoupon cf =

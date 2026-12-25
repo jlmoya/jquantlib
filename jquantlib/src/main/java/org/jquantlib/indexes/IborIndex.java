@@ -51,6 +51,8 @@ import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Base class for Inter-Bank-Offered-Rate indexes (e.g. %Libor, etc.)
  *
@@ -202,13 +204,22 @@ public class IborIndex extends InterestRateIndex {
 
     @Override
     protected double forecastFixing(final Date fixingDate) {
+        final Date d1 = valueDate(fixingDate);
+        final Date d2 = maturityDate(d1);
+        final double t = dayCounter().yearFraction(d1, d2);
+        if ( !(t > 0.0) ) {
+            throw new LibraryException("\n cannot calculate forward rate between " + d1 + " and " + d2
+                    + ":\n non positive time (" + number(t) + ") using " + dayCounter().name() + " daycounter");
+        }
+        return forecastFixing(d1, d2, t);
+    }
+
+    /** The forward rate from {@code valueDate} to {@code endDate}, which are {@code t} apart. */
+    public double forecastFixing(final Date valueDate, final Date endDate, final double t) {
         QL.require(!termStructure.empty(), "null term structure set to this instance of " + name());
-        final Date fixingValueDate = valueDate(fixingDate);
-        final Date endValueDate = maturityDate(fixingValueDate);
-        final double fixingDiscount = termStructure.currentLink().discount(fixingValueDate);
-        final double endDiscount = termStructure.currentLink().discount(endValueDate);
-        final double fixingPeriod = dayCounter().yearFraction(fixingValueDate, endValueDate);
-        return (fixingDiscount / endDiscount - 1.0) / fixingPeriod;
+        final double disc1 = termStructure.currentLink().discount(valueDate);
+        final double disc2 = termStructure.currentLink().discount(endDate);
+        return (disc1 / disc2 - 1.0) / t;
     }
 
     @Override

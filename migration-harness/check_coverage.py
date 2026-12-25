@@ -123,7 +123,6 @@ ALLOWLIST = {
     "Average": "case-rename -> instruments.AverageType (enum-holder struct)",
     "Barrier": "case-rename -> instruments.BarrierType (enum-holder struct)",
     "DoubleBarrier": "case-rename -> experimental.barrieroption.DoubleBarrierType (enum-holder)",
-    "BlackCompoundingOvernightIndexedCouponPricer": "case-rename -> cashflow.BlackOvernightIndexedCouponPricer",
     "PiecewiseYoYOptionletVolatilityCurve": "case-rename -> experimental.inflation.PiecewiseYoYOptionletVolatility",
     "ZeroInflationTraits": "case-rename -> termstructures.inflation.InflationTraits",
 

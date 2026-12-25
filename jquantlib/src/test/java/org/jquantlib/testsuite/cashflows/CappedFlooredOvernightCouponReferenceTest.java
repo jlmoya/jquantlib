@@ -13,7 +13,7 @@ import org.jquantlib.Settings;
 import org.jquantlib.cashflow.ArithmeticAveragedOvernightIndexedCouponPricer;
 import org.jquantlib.cashflow.BlackAveragingOvernightIndexedCouponPricer;
 import org.jquantlib.cashflow.BlackIborCouponPricer;
-import org.jquantlib.cashflow.BlackOvernightIndexedCouponPricer;
+import org.jquantlib.cashflow.BlackCompoundingOvernightIndexedCouponPricer;
 import org.jquantlib.cashflow.CappedFlooredOvernightIndexedCoupon;
 import org.jquantlib.cashflow.CashFlows;
 import org.jquantlib.cashflow.CompoundingOvernightIndexedCouponPricer;
@@ -105,7 +105,7 @@ public class CappedFlooredOvernightCouponReferenceTest {
                         normal ? 0.0020 : 0.30, new Actual365Fixed(),
                         normal ? VolatilityType.Normal : VolatilityType.ShiftedLognormal, normal ? 0.0 : 0.01));
         return in.getBoolean("simple") ? new BlackAveragingOvernightIndexedCouponPricer(vol)
-                : new BlackOvernightIndexedCouponPricer(vol);
+                : new BlackCompoundingOvernightIndexedCouponPricer(vol);
     }
 
     @Test

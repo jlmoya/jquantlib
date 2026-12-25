@@ -1,0 +1,107 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "cms": [
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0
+        ],
+        "ibor": [
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0
+        ],
+        "overnight": [
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0
+        ]
+      },
+      "inputs": {},
+      "name": "notifications"
+    },
+    {
+      "expected": {
+        "averaging": [
+          "swapletPrice not available",
+          "capletPrice not available",
+          "capletRate not available",
+          "floorletPrice not available",
+          "floorletRate not available",
+          "ArithmeticAveragedOvernightIndexedCouponPricer::capletRate(Rate, bool) not implemented",
+          "ArithmeticAveragedOvernightIndexedCouponPricer::floorletRate(Rate, bool) not implemented"
+        ],
+        "compounding": [
+          "swapletPrice not available",
+          "capletPrice not available",
+          "capletRate not available",
+          "floorletPrice not available",
+          "floorletRate not available",
+          "CompoundingOvernightIndexedCouponPricer::capletRate(Rate, bool) not implemented",
+          "CompoundingOvernightIndexedCouponPricer::floorletRate(Rate, bool) not implemented"
+        ]
+      },
+      "inputs": {},
+      "name": "no options"
+    },
+    {
+      "expected": {
+        "CMS coupon with an Ibor pricer": "IborCouponPricer: expected IborCoupon",
+        "averaging a compounded coupon": "Averaging method required to be simple for BlackAveragingOvernightIndexedCouponPricer",
+        "averaging, caplet price": "BlackAveragingOvernightIndexedCouponPricer::capletPrice() not provided",
+        "averaging, effective and daily": "BlackAveragingOvernightIndexedCouponPricer::optionletRateLocal() does not support effective volatility input.",
+        "averaging, floorlet price": "BlackAveragingOvernightIndexedCouponPricer::floorletPrice() not provided",
+        "averaging, no volatility": "BlackAveragingOvernightIndexedCouponPricer: missing optionlet volatility",
+        "averaging, swaplet price": "BlackAveragingOvernightIndexedCouponPricer::swapletPrice() not provided",
+        "compounding, caplet price": "BlackCompoundingOvernightIndexedCouponPricer::capletPrice() not provided",
+        "compounding, effective and daily": "BlackAverageONIndexedCouponPricer::optionletRateLocal() does not support effective volatility input.",
+        "compounding, floorlet price": "BlackCompoundingOvernightIndexedCouponPricer::floorletPrice() not provided",
+        "compounding, no volatility": "BlackCompoundingOvernightIndexedCouponPricer: missing optionlet volatility",
+        "compounding, swaplet price": "BlackCompoundingOvernightIndexedCouponPricer::swapletPrice() not provided",
+        "end date without pricer": "IborCoupon: pricer not set or not derived from IborCouponPricer",
+        "fixing with a CMS pricer": "IborCoupon: pricer not set or not derived from IborCouponPricer",
+        "fixing without pricer": "IborCoupon: pricer not set or not derived from IborCouponPricer",
+        "no accrual": "null accrual period",
+        "no curve": "null term structure set to this instance of Euribor6M Actual/360",
+        "no time": "\n cannot calculate forward rate between October 30th, 2016 and October 31st, 2016:\n non positive time (0) using 30E/360 (Eurobond Basis) daycounter",
+        "no time of the index": "\n cannot calculate forward rate between October 30th, 2016 and October 31st, 2016:\n non positive time (0) using 30E/360 (Eurobond Basis) daycounter",
+        "no time of the index, no curve": "\n cannot calculate forward rate between October 30th, 2016 and October 31st, 2016:\n non positive time (0) using 30E/360 (Eurobond Basis) daycounter",
+        "no volatility": "missing optionlet volatility",
+        "overnight pricer, Ibor coupon": "OvernightIndexedCouponPricer: unsupported coupon type",
+        "past fixing missing": "Missing Euribor6M Actual/360 fixing for March 16th, 2015",
+        "rate without pricer": "pricer not set",
+        "simple cash flow without amount": "null amount SimpleCashFlow",
+        "simple cash flow without date": "null date SimpleCashFlow"
+      },
+      "inputs": {},
+      "name": "refused"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T19:20:22Z",
+  "generated_by": "coupon_pricers_probe",
+  "test_group": "cashflows/coupon_pricers"
+}
