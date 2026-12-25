@@ -70,6 +70,14 @@ public class BlackFormula {
     /** {@code phi(0) = 1/sqrt(2*pi)}; standard normal pdf at zero. */
     private static final double BACHELIER_PHI_AT_ZERO = 1.0 / Math.sqrt(2.0 * Math.PI);
 
+    private static void checkParameters(final double strike, final double forward, final double displacement) {
+        QL.require(displacement >= 0.0, "displacement (" + displacement + ") must be non-negative");
+        QL.require(strike + displacement >= 0.0,
+                "strike + displacement (" + strike + " + " + displacement + ") must be non-negative");
+        QL.require(forward + displacement > 0.0,
+                "forward + displacement (" + forward + " + " + displacement + ") must be positive");
+    }
+
     /**
      * Black 1976 formula
      *
@@ -219,18 +227,14 @@ public class BlackFormula {
             @Real double strike, @Real double forward, @Real final double blackPrice,
             @DiscountFactor final double discount, @Real final double displacement) {
 
-        // strike may be negative when displacement > 0; the shifted strike must be non-negative.
-        // Mirrors C++ QuantLib v1.42.1 blackFormulaImpliedStdDevApproximation check (Phase 2o A.2).
-        QL.require(strike + displacement >= 0.0, "strike+displacement must be non-negative");
-        QL.require(forward > 0.0, "forward must be positive");
-        QL.require(displacement >= 0.0, "displacement must be non-negative");
+        checkParameters(strike, forward, displacement);
         QL.require(blackPrice >= 0.0, "blackPrice must be non-negative");
         QL.require(discount > 0.0, "discount must be positive");
 
         double stddev;
         forward = forward + displacement;
         strike = strike + displacement;
-        if ( Closeness.isClose(strike, forward) )
+        if ( strike == forward )
             // Brenner-Subrahmanyan (1988) and Feinstein (1988) ATM approx.
             stddev = blackPrice / discount * Math.sqrt(2.0 * Math.PI) / forward;
         else {
@@ -252,9 +256,8 @@ public class BlackFormula {
             stddev = temp / (forward + strike);
         }
 
-        if ( stddev >= 0.0 )
-            return stddev;
-        throw new ArithmeticException("a negative value was calculated");
+        QL.ensure(stddev >= 0.0, "stdDev (" + stddev + ") must be non-negative");
+        return stddev;
     }
 
     /**
@@ -370,11 +373,7 @@ public class BlackFormula {
             @Real double guess, @Real final double accuracy, @Real final double displacement,
             final int maxIterations) {
 
-        // strike may be negative when displacement > 0; the shifted strike must be non-negative.
-        // Mirrors C++ QuantLib v1.42.1 blackFormulaImpliedStdDev check (Phase 2o A.2).
-        QL.require(strike + displacement >= 0.0, "strike+displacement must be non-negative");
-        QL.require(forward + displacement > 0.0, "forward+displacement must be positive");
-        QL.require(displacement >= 0.0, "displacement must be non-negative");
+        checkParameters(strike, forward, displacement);
         QL.require(blackPrice >= 0.0, "blackPrice must be non-negative");
         QL.require(discount > 0.0, "discount must be positive");
 
@@ -411,8 +410,8 @@ public class BlackFormula {
         if ( Double.isNaN(guess) )
             guess = blackFormulaImpliedStdDevApproximation(solvedType, strike, forward, solvedPrice, discount,
                     displacement);
-        else if ( guess < 0.0 )
-            throw new IllegalArgumentException("stddev guess (" + guess + ") must be non-negative");
+        else
+            QL.require(guess >= 0.0, "stdDev guess (" + guess + ") must be non-negative");
 
         final BlackImpliedStdDevHelper f = new BlackImpliedStdDevHelper(solvedType, strike, forward,
                 solvedPrice / discount);
@@ -426,9 +425,8 @@ public class BlackFormula {
         final double minSdtDev = 0.0, maxstddev = 24.0;
         final double stddev = solver.solve(f, accuracy, guess, minSdtDev, maxstddev);
 
-        if ( stddev >= 0.0 )
-            return stddev;
-        throw new ArithmeticException("a negative value was calculated");
+        QL.ensure(stddev >= 0.0, "stdDev (" + stddev + ") must be non-negative");
+        return stddev;
     }
 
     /**
@@ -754,16 +752,16 @@ public class BlackFormula {
     public static /*@Real*/ double blackFormulaStdDevDerivative(@Real double strike, @Real double forward,
             @StdDev final double stddev, @DiscountFactor final double discount, @Real final double displacement) {
 
-        // strike may be negative when displacement > 0; the shifted strike must be non-negative.
-        // Mirrors C++ QuantLib v1.42.1 blackFormulaStdDevDerivative check (Phase 2o A.2).
-        QL.require(strike + displacement >= 0.0, "strike+displacement must be non-negative");
-        QL.require(forward > 0.0, "forward must be positive");
-        QL.require(stddev >= 0.0, "blackPrice must be non-negative");
+        checkParameters(strike, forward, displacement);
+        QL.require(stddev >= 0.0, "stdDev must be non-negative");
         QL.require(discount > 0.0, "discount must be positive");
-        QL.require(displacement >= 0.0, "displacement must be non-negative");
 
         forward = forward + displacement;
         strike = strike + displacement;
+
+        if ( stddev == 0.0 || strike == 0.0 )
+            return 0.0;
+
         final double d1 = Math.log(forward / strike) / stddev + .5 * stddev;
 
         final CumulativeNormalDistribution cdf = new CumulativeNormalDistribution();
@@ -1005,11 +1003,9 @@ public class BlackFormula {
      */
     public static double blackFormulaStdDevSecondDerivative(final double strike, final double forward,
             final double stdDev, final double discount, final double displacement) {
-        QL.require(strike + displacement >= 0.0, "strike+displacement must be non-negative");
-        QL.require(forward > 0.0, "forward must be positive");
+        checkParameters(strike, forward, displacement);
         QL.require(stdDev >= 0.0, "stdDev must be non-negative");
         QL.require(discount > 0.0, "discount must be positive");
-        QL.require(displacement >= 0.0, "displacement must be non-negative");
 
         final double f = forward + displacement;
         final double k = strike + displacement;
