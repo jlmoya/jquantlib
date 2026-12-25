@@ -94,11 +94,13 @@ public class TrapezoidIntegral< T extends TrapezoidIntegral.IntegrationPolicy > 
         // start from the coarsest trapezoid...
         int N = 1;
         double I = (f.op(a) + f.op(b)) * (b - a) / 2.0;
+        increaseNumberOfEvaluations(2);
 
         // ...and refine it
         int i = 1;
         do {
             final double newI = policy.integrate(f, a, b, I, N);
+            increaseNumberOfEvaluations(N * (policy.nbEvalutions() - 1));
             N *= policy.nbEvalutions();
             // good enough? Also, don't run away immediately
             if ( Math.abs(I - newI) <= super.absoluteAccuracy() && i > 5 ) {

@@ -68,6 +68,7 @@ public class SimpsonIntegral extends TrapezoidIntegral< TrapezoidIntegral.Defaul
         // start from the coarsest trapezoid...
         int N = 1;
         double I = (f.op(a) + f.op(b)) * (b - a) / 2.0;
+        increaseNumberOfEvaluations(2);
         double adjI = I;
 
         double newI, newAdjI;
@@ -75,6 +76,7 @@ public class SimpsonIntegral extends TrapezoidIntegral< TrapezoidIntegral.Defaul
         int i = 1;
         do {
             newI = policy.integrate(f, a, b, I, N);
+            increaseNumberOfEvaluations(N);
             N *= 2;
             newAdjI = (4.0 * newI - I) / 3.0;
 

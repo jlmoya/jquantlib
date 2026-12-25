@@ -58,6 +58,7 @@ public abstract class Integrator {
     //
 
     final public double op(final Ops.DoubleOp f, final double a, final double b) /* @ReadOnly */ {
+        numberOfEvaluations = 0;
         if ( a == b ) {
             return 0.0;
         }
