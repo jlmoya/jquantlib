@@ -34,7 +34,13 @@ import org.jquantlib.instruments.Instrument;
 import org.jquantlib.instruments.Protection;
 import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.Ops;
+import org.jquantlib.math.solvers1D.Brent;
 import org.jquantlib.pricingengines.PricingEngine;
+import org.jquantlib.quotes.Handle;
+import org.jquantlib.quotes.Quote;
+import org.jquantlib.quotes.SimpleQuote;
+import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Schedule;
@@ -52,11 +58,6 @@ import java.util.List;
  * detachment {@code D_2}. Construction uses the probability-bucketing algorithm from Hull-White (2004), implemented in
  * pricing engines (MidPoint / Integral) that pull the loss distribution from the basket's attached
  * {@link DefaultLossModel}.
- *
- * <p><b>Phase 4m.5 scope</b>: instrument plus arguments/results DTOs.
- * The {@code implicitCorrelation} helper is deferred — it depends on {@code GaussianLHPLossModel} and
- * {@code MidPointCDOEngine}, which are scheduled for a follow-up commit (the model is in 4m.5 priority list item 8 /
- * engine in item 6).
  */
 public class SyntheticCdo extends Instrument {
 
@@ -175,6 +176,48 @@ public class SyntheticCdo extends Instrument {
     /** Last protection date — accrual end of the last fixed-rate coupon. */
     public Date maturity() {
         return ((FixedRateCoupon) normalizedLeg.last()).accrualEndDate();
+    }
+
+    /** Implied correlation that makes the contract worth zero, to an accuracy of 1e-3. */
+    public double implicitCorrelation(final List< Double > recoveries,
+            final Handle< YieldTermStructure > discountCurve) {
+        return implicitCorrelation(recoveries, discountCurve, 0.0);
+    }
+
+    /** Implied correlation for a target NPV, to an accuracy of 1e-3. */
+    public double implicitCorrelation(final List< Double > recoveries,
+            final Handle< YieldTermStructure > discountCurve, final double targetNPV) {
+        return implicitCorrelation(recoveries, discountCurve, targetNPV, 1.0e-3);
+    }
+
+    /**
+     * The Gaussian copula LHP implied correlation that gives the contract the target NPV. This is for a flat
+     * correlation along time and portfolio loss level.
+     *
+     * <p>As in C++ the basket keeps the loss model used here, and stays frozen if there is no solution.
+     */
+    public double implicitCorrelation(final List< Double > recoveries,
+            final Handle< YieldTermStructure > discountCurve, final double targetNPV, final double accuracy) {
+        final SimpleQuote correl = new SimpleQuote(0.0);
+        basket.setLossModel(new GaussianLHPLossModel(new Handle< Quote >(correl), recoveries));
+
+        final MidPointCdoEngine engine = new MidPointCdoEngine(discountCurve);
+        setupArguments(engine.getArguments());
+        final ResultsImpl results = engine.getResults();
+
+        // avoid recalculation of the basket on engine updates through the quote
+        basket.recalculate();
+        basket.freeze();
+
+        final Ops.DoubleOp f = guess -> {
+            correl.setValue(guess);
+            engine.calculate();
+            return results.value - targetNPV;
+        };
+        final double solution = new Brent().solve(f, accuracy, 0.001, Constants.QL_EPSILON,
+                1.0 - Constants.QL_EPSILON);
+        basket.unfreeze();
+        return solution;
     }
 
     @Override

@@ -1,6 +1,6 @@
 // migration-harness/cpp/probes/credit/synthetic_cdo_probe.cpp
 // SyntheticCDO with the midpoint engine and the Gaussian LHP loss model: prices and basket statistics while the
-// quotes of the model change.
+// quotes of the model change, and the implied correlation.
 
 #include <ql/version.hpp>
 #include <ql/currencies/europe.hpp>
@@ -96,10 +96,68 @@ void quotes(ReferenceWriter& out) {
     add("4_recovery_changed");
 }
 
+struct Implied {
+    std::string name;
+    Protection::Side side;
+    Real attachment, detachment, upfront, running;
+    ext::optional<Real> notional;
+    Date evaluationDate;
+    Rate discountRate;
+    Real target, accuracy;
+};
+
+void impliedCorrelation(ReferenceWriter& out) {
+    const Date later(1, March, 2012);
+    const auto none = ext::nullopt;
+    const Real defaultAccuracy = 1.0e-3;
+    for (const Implied& c : std::vector<Implied>{
+             {"equity", Protection::Seller, 0.0, 0.03, 0.0, 0.25, none, inception, 0.03, 0.0, defaultAccuracy},
+             {"equity_accurate", Protection::Seller, 0.0, 0.03, 0.0, 0.25, none, inception, 0.03, 0.0, 1.0e-10},
+             {"equity_buyer", Protection::Buyer, 0.0, 0.03, 0.0, 0.25, none, inception, 0.03, 0.0, 1.0e-10},
+             {"equity_upfront", Protection::Seller, 0.0, 0.03, 0.4, 0.05, none, inception, 0.03, 0.0, 1.0e-10},
+             {"equity_target", Protection::Seller, 0.0, 0.03, 0.0, 0.25, none, inception, 0.03, 5.0, 1.0e-10},
+             {"equity_other_curve", Protection::Seller, 0.0, 0.03, 0.0, 0.25, none, inception, 0.08, 0.0, 1.0e-10},
+             {"equity_levered", Protection::Seller, 0.0, 0.03, 0.0, 0.25, Real(16.5), inception, 0.03, 0.0, 1.0e-10},
+             {"equity_later", Protection::Seller, 0.0, 0.03, 0.0, 0.25, none, later, 0.03, 0.0, 1.0e-10},
+             {"mezzanine_target", Protection::Seller, 0.03, 0.07, 0.0, 0.08, none, inception, 0.03, 1.0, 1.0e-10},
+             {"mezzanine_no_root", Protection::Seller, 0.03, 0.07, 0.0, 0.08, none, inception, 0.03, 0.0, 1.0e-10},
+             {"senior", Protection::Seller, 0.12, 0.22, 0.0, 0.01, none, inception, 0.03, 0.0, defaultAccuracy},
+             {"senior_accurate", Protection::Seller, 0.12, 0.22, 0.0, 0.01, none, inception, 0.03, 0.0, 1.0e-10},
+             {"super_senior", Protection::Seller, 0.22, 0.6, 0.0, 0.001, none, inception, 0.03, 0.0, 1.0e-10},
+             {"whole_basket", Protection::Seller, 0.0, 1.0, 0.0, 0.01, none, inception, 0.03, 0.0, 1.0e-10}}) {
+        Settings::instance().evaluationDate() = c.evaluationDate;
+        const Setup s(c.side, c.attachment, c.detachment, c.upfront, c.running, c.notional);
+        const Handle<YieldTermStructure> curve(
+            ext::make_shared<FlatForward>(inception, c.discountRate, Actual365Fixed()));
+        json expected{{"error", ""}};
+        try {
+            expected["correlation"] = c.accuracy != defaultAccuracy ?
+                                          s.cdo->implicitCorrelation(recoveries, curve, c.target, c.accuracy) :
+                                          s.cdo->implicitCorrelation(recoveries, curve);
+        } catch (const std::exception& e) {
+            expected["error"] = e.what();
+        }
+        // the basket keeps the model that was used to solve
+        expected["prices"] = prices(s);
+        json inputs{{"buyer", c.side == Protection::Buyer},
+                    {"attachment", c.attachment},
+                    {"detachment", c.detachment},
+                    {"upfront", c.upfront},
+                    {"running", c.running},
+                    {"evaluation_date", c.evaluationDate.serialNumber()},
+                    {"discount_rate", c.discountRate},
+                    {"target", c.target},
+                    {"accuracy", c.accuracy}};
+        inputs["notional"] = c.notional ? json(*c.notional) : json(nullptr);
+        out.addCase("implied/" + c.name, inputs, expected);
+    }
+}
+
 int main() {
     ReferenceWriter out("credit/synthetic_cdo", QL_VERSION, "synthetic_cdo_probe");
     Settings::instance().evaluationDate() = inception;
     quotes(out);
+    impliedCorrelation(out);
     out.write();
     return 0;
 }

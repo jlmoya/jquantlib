@@ -7,9 +7,11 @@
 package org.jquantlib.testsuite.experimental.credit;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.TreeSet;
 
@@ -28,6 +30,7 @@ import org.jquantlib.experimental.credit.RecoveryRateQuote;
 import org.jquantlib.experimental.credit.Seniority;
 import org.jquantlib.experimental.credit.SyntheticCdo;
 import org.jquantlib.instruments.Protection;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.RelinkableHandle;
@@ -136,6 +139,42 @@ public class SyntheticCdoTest {
         checkQuotes("4_recovery_changed", s);
     }
 
+    @Test
+    public void impliesTheCorrelation() {
+        int cases = 0;
+        for (final String name : REFERENCE.caseNames()) {
+            if (name.startsWith("implied/")) {
+                checkImplied(name);
+                cases++;
+            }
+        }
+        assertEquals(14, cases);
+    }
+
+    private static void checkImplied(final String name) {
+        final JSONObject in = REFERENCE.getCase(name).inputs();
+        final JSONObject cpp = (JSONObject) REFERENCE.getCase(name).expectedRaw();
+        new Settings().setEvaluationDate(new Date(in.getInt("evaluation_date")));
+        final Setup s = new Setup(in.getBoolean("buyer") ? Protection.Side.Buyer : Protection.Side.Seller,
+                in.getDouble("attachment"), in.getDouble("detachment"), in.getDouble("upfront"),
+                in.getDouble("running"), in.isNull("notional") ? null : in.getDouble("notional"));
+        final Handle<YieldTermStructure> curve = new Handle<YieldTermStructure>(
+                new FlatForward(INCEPTION, in.getDouble("discount_rate"), new Actual365Fixed()));
+        final List<Double> recoveries = Arrays.stream(RECOVERIES).boxed().toList();
+        final double target = in.getDouble("target");
+        final double accuracy = in.getDouble("accuracy");
+        if (!cpp.getString("error").isEmpty()) {
+            final LibraryException e = assertThrows(name, LibraryException.class,
+                    () -> s.cdo.implicitCorrelation(recoveries, curve, target, accuracy));
+            assertTrue(e.getMessage(), e.getMessage().startsWith("root not bracketed"));
+        } else {
+            // the accuracy of 1e-3 is the default
+            check(name, accuracy == 1.0e-3 ? s.cdo.implicitCorrelation(recoveries, curve)
+                    : s.cdo.implicitCorrelation(recoveries, curve, target, accuracy), cpp.getDouble("correlation"));
+        }
+        checkPrices(name, s.cdo, cpp.getJSONObject("prices"));
+    }
+
     private static void checkQuotes(final String name, final Setup s) {
         final JSONObject cpp = (JSONObject) REFERENCE.getCase("quotes/" + name).expectedRaw();
         final Date date = new Date(15, Month.June, 2013);
@@ -147,11 +186,14 @@ public class SyntheticCdoTest {
     }
 
     private static void checkPrices(final String name, final SyntheticCdo cdo, final JSONObject cpp) {
-        check(name + " NPV", cdo.NPV(), cpp.getDouble("npv"));
+        // both are differences of the legs, which cancel at the implied correlation
+        final double legs = 1.0e-12 * Math.abs(cpp.getDouble("premium"));
+        assertEquals(name + " NPV", cpp.getDouble("npv"), cdo.NPV(), legs);
+        assertEquals(name + " fairUpfrontPremium", cpp.getDouble("fair_upfront"), cdo.fairUpfrontPremium(),
+                legs / cdo.remainingNotional());
         check(name + " premiumValue", cdo.premiumValue(), cpp.getDouble("premium"));
         check(name + " protectionValue", cdo.protectionValue(), cpp.getDouble("protection"));
         check(name + " fairPremium", cdo.fairPremium(), cpp.getDouble("fair_premium"));
-        check(name + " fairUpfrontPremium", cdo.fairUpfrontPremium(), cpp.getDouble("fair_upfront"));
         check(name + " leverageFactor", cdo.leverageFactor(), cpp.getDouble("leverage"));
         final JSONArray losses = cpp.getJSONArray("tranche_losses");
         assertEquals(losses.length(), cdo.expectedTrancheLoss().size());
