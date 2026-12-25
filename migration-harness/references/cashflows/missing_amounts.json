@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "no nominal": "no nominal given",
+        "nominal": 2.0,
+        "of an underlying": 3.0
+      },
+      "inputs": {},
+      "name": "dividend"
+    },
+    {
+      "expected": {
+        "clean": true,
+        "given": 101.0,
+        "none": "no amount given",
+        "valid": false
+      },
+      "inputs": {},
+      "name": "price"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T20:44:08Z",
+  "generated_by": "missing_amounts_probe",
+  "test_group": "cashflows/missing_amounts"
+}
