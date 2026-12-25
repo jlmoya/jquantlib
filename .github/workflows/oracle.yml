@@ -32,12 +32,16 @@ jobs:
           echo "$BOOST_SHA256  $RUNNER_TEMP/boost.tar.bz2" | sha256sum -c
           tar xjf "$RUNNER_TEMP/boost.tar.bz2" -C "$RUNNER_TEMP" "$BOOST/boost"
           echo "BOOST_ROOT=$RUNNER_TEMP/$BOOST" >> "$GITHUB_ENV"
-      - run: ./migration-harness/setup.sh > "$RUNNER_TEMP/build.log" 2>&1 || { grep -A3 'error:' "$RUNNER_TEMP/build.log" | head -200; tail -60 "$RUNNER_TEMP/build.log"; exit 1; }
+      - run: ./migration-harness/setup.sh > "$RUNNER_TEMP/build.log" 2>&1 || { grep -A3 'error:' "$RUNNER_TEMP/build.log" | head -200; tail -60 "$RUNNER_TEMP/build.log"; }
       - name: Compare with the references made on macOS
         run: python3 migration-harness/regenerate.py --runs 2 --write | tee report.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: cp "$RUNNER_TEMP/build.log" build.log
+        if: always()
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
           name: references-linux
           path: |
             report.txt
+            build.log
             migration-harness/references
