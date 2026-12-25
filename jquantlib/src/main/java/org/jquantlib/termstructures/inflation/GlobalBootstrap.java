@@ -30,7 +30,6 @@
 package org.jquantlib.termstructures.inflation;
 
 import org.jquantlib.QL;
-import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.*;
 import org.jquantlib.time.Date;
@@ -48,18 +47,10 @@ import java.util.List;
  *
  * <h3>Algorithm</h3>
  * <ol>
- *   <li>Collect alive helpers (pillarDate &gt; baseDate).</li>
- *   <li>Build dates from {@code [baseDate, helper[0].pillarDate, ...,
- *       helper[n-1].pillarDate]} (sorted, deduplicated).</li>
- *   <li>Set initial data{@code [i]} = {@link InflationTraits#AVG_INFLATION}
- *       for all pillars (data[0] is the curve's base — special-cased).</li>
- *   <li>Wire each helper to the curve (so its
- *       {@link org.jquantlib.termstructures.BootstrapHelper#impliedQuote()}
- *       reads from the curve being built).</li>
- *   <li>Run {@link LevenbergMarquardt} on the cost function whose
- *       {@code values(x)} returns the vector
- *       {@code [helper[0].quoteError(), ..., helper[n-1].quoteError()]} where
- *       {@code data[i+1] = x[i]} (and {@code data[0] = x[0]} per
+ *   <li>The first time: collect the helpers whose pillar is after the base date and build the dates from the base date
+ *       and their pillars (sorted, deduplicated).</li>
+ *   <li>Start from the present curve if it holds a solution, otherwise from {@link InflationTraits#guess}.</li>
+ *   <li>Minimize the quote errors of the helpers, where {@code data[i+1] = x[i]} (and {@code data[0] = x[0]} per
  *       {@link InflationTraits#updateGuess updateGuess}).</li>
  * </ol>
  *
@@ -93,9 +84,14 @@ public final class GlobalBootstrap {
     // private fields
     //
 
-    private final double accuracy;
-    private final LevenbergMarquardt optimizer;
+    private final OptimizationMethod optimizer;
     private final EndCriteria endCriteria;
+    private final InflationTraits traits = new InflationTraits();
+
+    private PiecewiseZeroInflationCurve< ? > ts = null;
+    private List< ZeroCouponInflationSwapHelper > aliveInstruments = null;
+    private boolean initialized = false;
+    private boolean validCurve = false;
 
     //
     // public constructors
@@ -108,15 +104,14 @@ public final class GlobalBootstrap {
 
     /** Default optimizer / criteria with custom accuracy. */
     public GlobalBootstrap(final double accuracy) {
-        this(accuracy, new LevenbergMarquardt(accuracy, accuracy, accuracy),
-                new EndCriteria(1000, 10, accuracy, accuracy, accuracy));
+        this(accuracy, null, null);
     }
 
-    /** Full constructor — explicit optimizer + end criteria. */
-    public GlobalBootstrap(final double accuracy, final LevenbergMarquardt optimizer, final EndCriteria endCriteria) {
-        this.accuracy = accuracy;
-        this.optimizer = optimizer;
-        this.endCriteria = endCriteria;
+    /** Full constructor — explicit optimizer + end criteria; as in C++, the accuracy only matters if one is missing. */
+    public GlobalBootstrap(final double accuracy, final OptimizationMethod optimizer, final EndCriteria endCriteria) {
+        this.optimizer = optimizer != null ? optimizer : new LevenbergMarquardt(accuracy, accuracy, accuracy);
+        this.endCriteria = endCriteria != null ? endCriteria
+                : new EndCriteria(1000, 10, accuracy, accuracy, accuracy);
     }
 
     //
@@ -124,130 +119,98 @@ public final class GlobalBootstrap {
     //
 
     /**
-     * Run the global-bootstrap solve on the supplied piecewise inflation curve, using the supplied helpers (in the
-     * order provided; sort is done here).
-     *
-     * <p>Mutates the curve's internal {@code dates_/times_/data_} arrays and
-     * its base rate. Mirrors C++ {@code GlobalBootstrap<Curve>::calculate()}
-     * ({@code ql/termstructures/globalbootstrap.hpp:405-429}).
+     * Run the global-bootstrap solve on the supplied piecewise inflation curve. Mirrors C++
+     * {@code GlobalBootstrap<Curve>::calculate()}. The solution is where the next solve of the same curve starts.
      *
      * @param curve       the piecewise inflation curve to bootstrap
-     * @param instruments the bootstrap helpers (will be sorted by pillarDate)
+     * @param instruments the bootstrap helpers, in any order
      */
     public void calculate(final PiecewiseZeroInflationCurve< ? > curve,
             final List< ZeroCouponInflationSwapHelper > instruments) {
         QL.require(curve != null, "null piecewise inflation curve");
         QL.require(instruments != null && !instruments.isEmpty(), "no helpers provided to GlobalBootstrap");
 
-        final InflationTraits traits = new InflationTraits();
+        if ( curve != ts ) {
+            ts = curve;
+            initialized = false;
+            validCurve = false;
+        }
+        // the reference date of an inflation curve is fixed, so once is enough
+        if ( !initialized ) {
+            initialize(instruments);
+        }
 
-        // Sort instruments by pillar date — mirrors C++ assumption that
-        // instruments are monotonically arranged along the time axis.
-        final List< ZeroCouponInflationSwapHelper > sorted = new ArrayList<>(instruments);
-        sorted.sort((a, b) -> a.pillarDate().compareTo(b.pillarDate()));
-
-        // Validate quotes.
-        for ( final ZeroCouponInflationSwapHelper h : sorted ) {
+        for ( final ZeroCouponInflationSwapHelper h : aliveInstruments ) {
             QL.require(h.quoteIsValid(), "instrument has an invalid quote (pillar: " + h.pillarDate() + ")");
+            h.setTermStructure(ts);
         }
 
-        // Build dates: [baseDate, pillar[0], ..., pillar[n-1]] dedup. Use
-        // pillarDate() (not latestDate()) — matches C++ IterativeBootstrap and
-        // is required for CPI::Linear with sub-annual helpers, where two
-        // consecutive helpers may share a right-node latestDate but resolve to
-        // different left/right pillars via the issue-#2454 weight calculation.
-        final Date baseDate = traits.initialDate(curve);
-        final List< Date > dateList = new ArrayList<>();
-        dateList.add(baseDate);
-        for ( int i = 0; i < sorted.size(); ++i ) {
-            final Date d = sorted.get(i).pillarDate();
-            QL.require(d.gt(baseDate) || d.eq(baseDate) || !d.le(baseDate),
-                    "instrument pillar must be on or after baseDate: " + d);
-            // Deduplicate consecutive equal pillar dates (rare but possible
-            // with CPI::Linear collisions — mirrors C++ std::unique).
-            if ( !dateList.get(dateList.size() - 1).eq(d) ) {
-                dateList.add(d);
-            }
-        }
-        final int nDates = dateList.size();
-        QL.require(nDates >= 2, "GlobalBootstrap: at least 2 dates required (baseDate + 1 pillar)");
-
-        final Date[] newDates = dateList.toArray(new Date[nDates]);
-        final double[] newTimes = new double[nDates];
-        for ( int i = 0; i < nDates; ++i ) {
-            newTimes[i] = curve.timeFromReference(newDates[i]);
+        final double[] data = ts.data();
+        final Array guess = new Array(data.length - 1);
+        for ( int i = 1; i < data.length; ++i ) {
+            traits.updateGuess(data, traits.guess(i, data, validCurve), i);
+            guess.set(i - 1, data[i]);
         }
 
-        // Initial guess: avgInflation everywhere. The LM will solve for all
-        // pillars simultaneously.
-        final double[] newData = new double[nDates];
-        Arrays.fill(newData, traits.initialValue(curve));
-
-        // Compute the rightmost latestDate across all helpers — the GlobalBootstrap
-        // pillar grid uses pillarDate (may be a left node for CPI::Linear); the
-        // curve's maxDate must still cover the right interpolation node so that
-        // impliedQuote() can forecast at fixingPeriod.second+1.
-        Date maxLatest = sorted.get(0).latestDate();
-        for ( int i = 1; i < sorted.size(); ++i ) {
-            final Date d = sorted.get(i).latestDate();
-            if ( d.gt(maxLatest) )
-                maxLatest = d;
-        }
-        curve.installGlobalBootstrapState(newDates, newTimes, newData, maxLatest);
-
-        // Wire helpers to the curve being built so their impliedQuote()
-        // reads from the curve.
-        for ( final ZeroCouponInflationSwapHelper h : sorted ) {
-            h.setTermStructure(curve);
-        }
-
-        // Run LM. The cost-function dimension is nInstruments (one residual
-        // per helper); the variable dimension is nDates - 1 (data[0] is
-        // mirrored from data[1] inside updateGuess for i==1).
-        final int nVars = nDates - 1;
-        final Array x0 = new Array(nVars);
-        for ( int i = 0; i < nVars; ++i ) {
-            x0.set(i, traits.initialValue(curve));
-        }
-
-        final CostFunction cost = new GlobalBootstrapCostFunction(curve, sorted);
-        final NoConstraint noConstraint = new NoConstraint();
-        final Problem problem = new Problem(cost, noConstraint, x0);
+        final Problem problem = new Problem(new GlobalBootstrapCostFunction(), new NoConstraint(), guess);
         final EndCriteria.Type endType = optimizer.minimize(problem, endCriteria);
-        QL.require(EndCriteria.Type.None != endType, "GlobalBootstrap: optimizer reported End=None");
-        // Mirror C++ check that we converged — we don't fail on suboptimal
-        // EndCriteria because LM may legitimately stop on StationaryPoint
-        // when the curve is flat. Verify residual is acceptable instead.
-        final Array resid = cost.values(problem.currentValue());
-        double maxResid = 0.0;
-        for ( int i = 0; i < resid.size(); ++i ) {
-            maxResid = Math.max(maxResid, Math.abs(resid.get(i)));
-        }
-        if ( maxResid > Math.max(accuracy * 1.0e3, 1.0e-6) ) {
-            throw new LibraryException(
-                    "GlobalBootstrap failed to converge: max residual = " + maxResid + " (accuracy = " + accuracy
-                            + ", endCriteria = " + endType + ")");
-        }
+        // As in C++, the residuals are not checked: with more helpers than pillars they need not vanish.
+        QL.require(EndCriteria.succeeded(endType),
+                "global bootstrap failed to minimize to required accuracy: " + endType);
+        validCurve = true;
 
         // Final data already mutated via cost-function side effects.
-        curve.overrideBaseRateForGlobalBootstrap(curve.data()[0]);
+        ts.overrideBaseRateForGlobalBootstrap(ts.data()[0]);
+    }
+
+    /** Finds the helpers in use and sets up the dates, times and first data of the curve. */
+    private void initialize(final List< ZeroCouponInflationSwapHelper > instruments) {
+        final Date baseDate = traits.initialDate(ts);
+        aliveInstruments = new ArrayList<>();
+        final List< Date > sorted = new ArrayList<>();
+        for ( final ZeroCouponInflationSwapHelper h : instruments ) {
+            if ( h.pillarDate().gt(baseDate) ) {
+                aliveInstruments.add(h);
+                sorted.add(h.pillarDate());
+            }
+        }
+        sorted.sort(Date::compareTo);
+
+        // Helpers with CPI::Linear can share a pillar.
+        final List< Date > unique = new ArrayList<>();
+        unique.add(baseDate);
+        for ( final Date d : sorted ) {
+            if ( !unique.get(unique.size() - 1).eq(d) ) {
+                unique.add(d);
+            }
+        }
+        final int nDates = unique.size();
+        QL.require(nDates >= ts.interpolator().requiredPoints(),
+                "GlobalBootstrap: not enough curve points (" + nDates
+                        + ") for interpolation requiring at least " + ts.interpolator().requiredPoints());
+
+        final double[] times = new double[nDates];
+        for ( int i = 0; i < nDates; ++i ) {
+            times[i] = ts.timeFromReference(unique.get(i));
+        }
+
+        // The pillar may be the left node of CPI::Linear; the curve must reach the right one too.
+        Date maxDate = unique.get(nDates - 1);
+        for ( final ZeroCouponInflationSwapHelper h : aliveInstruments ) {
+            maxDate = Date.max(maxDate, h.latestRelevantDate());
+        }
+
+        final double[] data = new double[nDates];
+        Arrays.fill(data, traits.initialValue(ts));
+        ts.installGlobalBootstrapState(unique.toArray(new Date[nDates]), times, data, maxDate);
+        initialized = true;
     }
 
     /**
      * Cost function that evaluates one helper.quoteError() per dimension. Each LM step writes the candidate {@code x}
      * into the curve's data slots via {@link InflationTraits#updateGuess updateGuess}.
      */
-    private static final class GlobalBootstrapCostFunction extends CostFunction {
-
-        private final PiecewiseZeroInflationCurve< ? > curve;
-        private final List< ZeroCouponInflationSwapHelper > helpers;
-        private final InflationTraits traits = new InflationTraits();
-
-        GlobalBootstrapCostFunction(final PiecewiseZeroInflationCurve< ? > curve,
-                final List< ZeroCouponInflationSwapHelper > helpers) {
-            this.curve = curve;
-            this.helpers = helpers;
-        }
+    private final class GlobalBootstrapCostFunction extends CostFunction {
 
         @Override
         public double value(final Array x) {
@@ -256,24 +219,20 @@ public final class GlobalBootstrap {
             for ( int i = 0; i < v.size(); ++i ) {
                 sum += v.get(i) * v.get(i);
             }
-            return 0.5 * sum;
+            return Math.sqrt(sum / v.size());
         }
 
         @Override
         public Array values(final Array x) {
-            // Update curve data: data[i+1] = x[i] for i=0..nVars-1.
-            // updateGuess(data, x[0], 1) also propagates to data[0].
-            final double[] data = curve.data();
+            final double[] data = ts.data();
             for ( int i = 0; i < x.size(); ++i ) {
                 traits.updateGuess(data, x.get(i), i + 1);
             }
-            curve.refreshInterpolationForGlobalBootstrap();
+            ts.refreshInterpolationForGlobalBootstrap();
 
-            // One residual per helper. The number of helpers may exceed
-            // nVars (when pillar deduplication shrinks the date grid).
-            final Array result = new Array(helpers.size());
-            for ( int i = 0; i < helpers.size(); ++i ) {
-                result.set(i, helpers.get(i).quoteError());
+            final Array result = new Array(aliveInstruments.size());
+            for ( int i = 0; i < result.size(); ++i ) {
+                result.set(i, aliveInstruments.get(i).quoteError());
             }
             return result;
         }
