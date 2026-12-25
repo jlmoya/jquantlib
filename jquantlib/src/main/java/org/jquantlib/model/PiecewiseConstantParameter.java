@@ -39,6 +39,7 @@ When applicable, the original copyright notice follows this notice.
 package org.jquantlib.model;
 
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.optimization.Constraint;
 import org.jquantlib.math.optimization.NoConstraint;
 
 /**
@@ -57,7 +58,11 @@ public class PiecewiseConstantParameter extends Parameter {
     //
 
     public PiecewiseConstantParameter(final /* @Time */ double[] times) {
-        super(times.length + 1, new Impl(times), new NoConstraint());
+        this(times, new NoConstraint());
+    }
+
+    public PiecewiseConstantParameter(final /* @Time */ double[] times, final Constraint constraint) {
+        super(times.length + 1, new Impl(times), constraint);
     }
 
     //

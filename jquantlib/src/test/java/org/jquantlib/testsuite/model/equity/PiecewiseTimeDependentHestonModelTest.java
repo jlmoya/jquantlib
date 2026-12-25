@@ -6,8 +6,11 @@
  */
 package org.jquantlib.testsuite.model.equity;
 
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertEquals;
 
+import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
@@ -119,5 +122,14 @@ public class PiecewiseTimeDependentHestonModelTest {
                 assertEquals(caseName + ".rho",   exp.getDouble("rho"),   model.rho(t),   EXACT);
             }
         }
+    }
+
+    @Test
+    public void piecewiseConstantParameterTestsItsConstraint() {
+        final double[] times = { 1.0, 2.0 };
+        final Array params = new Array(new double[] { 0.5, -0.1, 0.5 });
+        assertTrue(new PiecewiseConstantParameter(times).testParams(params));
+        assertFalse(new PiecewiseConstantParameter(times,
+                new org.jquantlib.math.optimization.PositiveConstraint()).testParams(params));
     }
 }
