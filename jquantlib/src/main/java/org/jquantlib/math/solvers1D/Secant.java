@@ -74,6 +74,6 @@ public class Secant extends AbstractSolver1D< Ops.DoubleOp > {
             if ( Math.abs(dx) < xAccuracy || Closeness.isClose(froot, 0.0) )
                 return root;
         }
-        throw new LibraryException("maximum number of function evaluations exceeded");
+        throw new LibraryException("maximum number of function evaluations (" + getMaxEvaluations() + ") exceeded");
     }
 }

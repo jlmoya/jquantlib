@@ -101,6 +101,6 @@ public class NewtonSafe extends AbstractSolver1D< Derivative > {
             else
                 xh = root;
         }
-        throw new LibraryException("maximum number of function evaluations exceeded");
+        throw new LibraryException("maximum number of function evaluations (" + getMaxEvaluations() + ") exceeded");
     }
 }

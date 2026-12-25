@@ -45,6 +45,7 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.util.DataFormatters;
 
 import static org.jquantlib.math.Closeness.isClose;
 
@@ -309,7 +310,10 @@ public abstract class AbstractInterpolation implements Interpolation {
         @Override
         public void update() {
             for ( int i = 0; i < logY_.size(); i++ ) {
-                QL.require(vy.get(i) > 0.0, "invalid value");
+                if ( !(vy.get(i) > 0.0) ) {
+                    throw new LibraryException(
+                            "invalid value (" + DataFormatters.number(vy.get(i)) + ") at index " + i);
+                }
                 logY_.set(i, Math.log(vy.get(i)));
             }
             interpolation_.update();

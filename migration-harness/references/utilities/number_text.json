@@ -1,0 +1,418 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "plain": "0",
+        "scientific": "0.000000e+00"
+      },
+      "inputs": {
+        "number": 0.0
+      },
+      "name": "0"
+    },
+    {
+      "expected": {
+        "plain": "-0",
+        "scientific": "-0.000000e+00"
+      },
+      "inputs": {
+        "number": -0.0
+      },
+      "name": "-0"
+    },
+    {
+      "expected": {
+        "plain": "1",
+        "scientific": "1.000000e+00"
+      },
+      "inputs": {
+        "number": 1.0
+      },
+      "name": "1"
+    },
+    {
+      "expected": {
+        "plain": "-1",
+        "scientific": "-1.000000e+00"
+      },
+      "inputs": {
+        "number": -1.0
+      },
+      "name": "-1"
+    },
+    {
+      "expected": {
+        "plain": "0.5",
+        "scientific": "5.000000e-01"
+      },
+      "inputs": {
+        "number": 0.5
+      },
+      "name": "0.5"
+    },
+    {
+      "expected": {
+        "plain": "0.1",
+        "scientific": "1.000000e-01"
+      },
+      "inputs": {
+        "number": 0.1
+      },
+      "name": "0.10000000000000001"
+    },
+    {
+      "expected": {
+        "plain": "0.333333",
+        "scientific": "3.333333e-01"
+      },
+      "inputs": {
+        "number": 0.3333333333333333
+      },
+      "name": "0.33333333333333331"
+    },
+    {
+      "expected": {
+        "plain": "-0.666667",
+        "scientific": "-6.666667e-01"
+      },
+      "inputs": {
+        "number": -0.6666666666666666
+      },
+      "name": "-0.66666666666666663"
+    },
+    {
+      "expected": {
+        "plain": "100",
+        "scientific": "1.000000e+02"
+      },
+      "inputs": {
+        "number": 100.0
+      },
+      "name": "100"
+    },
+    {
+      "expected": {
+        "plain": "1100",
+        "scientific": "1.100000e+03"
+      },
+      "inputs": {
+        "number": 1100.0
+      },
+      "name": "1100"
+    },
+    {
+      "expected": {
+        "plain": "99999",
+        "scientific": "9.999900e+04"
+      },
+      "inputs": {
+        "number": 99999.0
+      },
+      "name": "99999"
+    },
+    {
+      "expected": {
+        "plain": "100000",
+        "scientific": "1.000000e+05"
+      },
+      "inputs": {
+        "number": 100000.0
+      },
+      "name": "100000"
+    },
+    {
+      "expected": {
+        "plain": "999999",
+        "scientific": "9.999990e+05"
+      },
+      "inputs": {
+        "number": 999999.0
+      },
+      "name": "999999"
+    },
+    {
+      "expected": {
+        "plain": "999999",
+        "scientific": "9.999994e+05"
+      },
+      "inputs": {
+        "number": 999999.4
+      },
+      "name": "999999.40000000002"
+    },
+    {
+      "expected": {
+        "plain": "1e+06",
+        "scientific": "9.999995e+05"
+      },
+      "inputs": {
+        "number": 999999.5
+      },
+      "name": "999999.5"
+    },
+    {
+      "expected": {
+        "plain": "1e+06",
+        "scientific": "1.000000e+06"
+      },
+      "inputs": {
+        "number": 1000000.0
+      },
+      "name": "1000000"
+    },
+    {
+      "expected": {
+        "plain": "1.23457e+06",
+        "scientific": "1.234567e+06"
+      },
+      "inputs": {
+        "number": 1234567.0
+      },
+      "name": "1234567"
+    },
+    {
+      "expected": {
+        "plain": "123456",
+        "scientific": "1.234565e+05"
+      },
+      "inputs": {
+        "number": 123456.5
+      },
+      "name": "123456.5"
+    },
+    {
+      "expected": {
+        "plain": "123458",
+        "scientific": "1.234575e+05"
+      },
+      "inputs": {
+        "number": 123457.5
+      },
+      "name": "123457.5"
+    },
+    {
+      "expected": {
+        "plain": "0.0001",
+        "scientific": "1.000000e-04"
+      },
+      "inputs": {
+        "number": 0.0001
+      },
+      "name": "0.0001"
+    },
+    {
+      "expected": {
+        "plain": "0.000123457",
+        "scientific": "1.234568e-04"
+      },
+      "inputs": {
+        "number": 0.00012345678
+      },
+      "name": "0.00012345678000000001"
+    },
+    {
+      "expected": {
+        "plain": "0.0001",
+        "scientific": "9.999995e-05"
+      },
+      "inputs": {
+        "number": 9.999995e-05
+      },
+      "name": "9.9999950000000001e-05"
+    },
+    {
+      "expected": {
+        "plain": "9.99999e-05",
+        "scientific": "9.999995e-05"
+      },
+      "inputs": {
+        "number": 9.9999949e-05
+      },
+      "name": "9.9999949000000005e-05"
+    },
+    {
+      "expected": {
+        "plain": "1e-05",
+        "scientific": "1.000000e-05"
+      },
+      "inputs": {
+        "number": 1e-05
+      },
+      "name": "1.0000000000000001e-05"
+    },
+    {
+      "expected": {
+        "plain": "1e-12",
+        "scientific": "1.000000e-12"
+      },
+      "inputs": {
+        "number": 1e-12
+      },
+      "name": "9.9999999999999998e-13"
+    },
+    {
+      "expected": {
+        "plain": "2.22045e-16",
+        "scientific": "2.220446e-16"
+      },
+      "inputs": {
+        "number": 2.220446049250313e-16
+      },
+      "name": "2.2204460492503131e-16"
+    },
+    {
+      "expected": {
+        "plain": "-0.0136986",
+        "scientific": "-1.369863e-02"
+      },
+      "inputs": {
+        "number": -0.0136986301369863
+      },
+      "name": "-0.013698630136986301"
+    },
+    {
+      "expected": {
+        "plain": "1.5e+10",
+        "scientific": "1.500000e+10"
+      },
+      "inputs": {
+        "number": 15000000000.0
+      },
+      "name": "15000000000"
+    },
+    {
+      "expected": {
+        "plain": "1e+100",
+        "scientific": "1.000000e+100"
+      },
+      "inputs": {
+        "number": 1e+100
+      },
+      "name": "1e+100"
+    },
+    {
+      "expected": {
+        "plain": "1.23457e-100",
+        "scientific": "1.234567e-100"
+      },
+      "inputs": {
+        "number": 1.234567e-100
+      },
+      "name": "1.2345669999999999e-100"
+    },
+    {
+      "expected": {
+        "plain": "1e-300",
+        "scientific": "1.000000e-300"
+      },
+      "inputs": {
+        "number": 1e-300
+      },
+      "name": "1e-300"
+    },
+    {
+      "expected": {
+        "plain": "4.94066e-324",
+        "scientific": "4.940656e-324"
+      },
+      "inputs": {
+        "number": 5e-324
+      },
+      "name": "4.9406564584124654e-324"
+    },
+    {
+      "expected": {
+        "plain": "1.79769e+308",
+        "scientific": "1.797693e+308"
+      },
+      "inputs": {
+        "number": 1.7976931348623157e+308
+      },
+      "name": "1.7976931348623157e+308"
+    },
+    {
+      "expected": {
+        "plain": "0.999999",
+        "scientific": "9.999995e-01"
+      },
+      "inputs": {
+        "number": 0.99999949
+      },
+      "name": "0.99999948999999999"
+    },
+    {
+      "expected": {
+        "plain": "1",
+        "scientific": "9.999995e-01"
+      },
+      "inputs": {
+        "number": 0.9999995
+      },
+      "name": "0.99999950000000004"
+    },
+    {
+      "expected": {
+        "plain": "0.00795508",
+        "scientific": "7.955081e-03"
+      },
+      "inputs": {
+        "number": 0.00795508112
+      },
+      "name": "0.0079550811200000005"
+    },
+    {
+      "expected": {
+        "plain": "2.5",
+        "scientific": "2.500000e+00"
+      },
+      "inputs": {
+        "number": 2.5
+      },
+      "name": "2.5"
+    },
+    {
+      "expected": {
+        "plain": "1",
+        "scientific": "1.000001e+00"
+      },
+      "inputs": {
+        "number": 1.0000005
+      },
+      "name": "1.0000005000000001"
+    },
+    {
+      "expected": {
+        "plain": "1",
+        "scientific": "1.000001e+00"
+      },
+      "inputs": {
+        "number": 1.0000015
+      },
+      "name": "1.0000015"
+    },
+    {
+      "expected": {
+        "plain": "262144",
+        "scientific": "2.621445e+05"
+      },
+      "inputs": {
+        "number": 262144.5
+      },
+      "name": "262144.5"
+    },
+    {
+      "expected": [
+        "inf",
+        "-inf",
+        "nan"
+      ],
+      "inputs": {},
+      "name": "special"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T15:54:48Z",
+  "generated_by": "number_text_probe",
+  "test_group": "utilities/number_text"
+}

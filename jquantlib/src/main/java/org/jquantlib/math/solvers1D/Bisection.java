@@ -73,6 +73,6 @@ public class Bisection extends AbstractSolver1D< Ops.DoubleOp > {
                 return root;
             }
         }
-        throw new LibraryException("maximum number of function evaluations exceeded");
+        throw new LibraryException("maximum number of function evaluations (" + getMaxEvaluations() + ") exceeded");
     }
 }

@@ -51,6 +51,7 @@ import org.jquantlib.math.interpolations.Extrapolator;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.TimeUnit;
+import org.jquantlib.util.DataFormatters;
 import org.jquantlib.util.DefaultObservable;
 import org.jquantlib.util.Observable;
 import org.jquantlib.util.Observer;
@@ -304,10 +305,10 @@ public abstract class AbstractTermStructure implements TermStructure {
      */
     protected void checkRange(/*@Time*/ final double t, final boolean extrapolate) /* @ReadOnly */ {
         if (!(t >= 0.0)) {
-            throw new LibraryException("negative time (" + t + ") given");
+            throw new LibraryException("negative time (" + DataFormatters.number(t) + ") given");
         }
         if (!(extrapolate || allowsExtrapolation() || t <= maxTime() || Closeness.isCloseEnough(t, maxTime()))) {
-            throw new LibraryException("time (" + t + ") is past max curve time (" + maxTime() + ")");
+            throw new LibraryException("time (" + DataFormatters.number(t) + ") is past max curve time (" + DataFormatters.number(maxTime()) + ")");
         }
     }
 

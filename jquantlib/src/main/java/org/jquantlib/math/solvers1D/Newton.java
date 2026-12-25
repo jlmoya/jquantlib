@@ -72,6 +72,6 @@ public class Newton extends AbstractSolver1D< Derivative > {
             dfroot = f.derivative(root);
             evaluationNumber++;
         }
-        throw new LibraryException("maximum number of function evaluations exceeded");
+        throw new LibraryException("maximum number of function evaluations (" + getMaxEvaluations() + ") exceeded");
     }
 }

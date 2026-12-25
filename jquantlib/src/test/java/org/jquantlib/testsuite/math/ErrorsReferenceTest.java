@@ -58,6 +58,8 @@ public class ErrorsReferenceTest {
 
     private static final JSONObject EXPECTED =
             (JSONObject) ReferenceReader.load("math/errors").getCase("errors").expectedRaw();
+    private static final JSONObject SOLVER_TEXTS =
+            (JSONObject) ReferenceReader.load("math/errors").getCase("solver texts").expectedRaw();
 
     private final List<String> failures = new ArrayList<>();
     private final Set<String> called = new TreeSet<>();
@@ -103,23 +105,42 @@ public class ErrorsReferenceTest {
         }
     }
 
+    private void solve(final String name, final DoubleSupplier f) {
+        call(name, f);
+        String text = "";
+        try {
+            f.getAsDouble();
+        } catch (final RuntimeException e) {
+            text = e.getMessage();
+        }
+        if (!SOLVER_TEXTS.optString(name).equals(text)) {
+            failures.add(name + ": " + text + ", C++ " + SOLVER_TEXTS.optString(name));
+        }
+    }
+
     private void solver(final String name, final Supplier<AbstractSolver1D<? super Square>> solver) {
         final Square f = new Square(-2.0);
-        call(name + "/too few evaluations", () -> {
+        solve(name + "/too few evaluations", () -> {
             final AbstractSolver1D<? super Square> s = solver.get();
             s.setMaxEvaluations(3);
             return s.solve(f, 1.0e-10, 1.7, 0.0, 2.0);
         });
-        call(name + "/no bracket", () -> solver.get().solve(new Square(1.0), 1.0e-10, 1.0, 0.1));
-        call(name + "/not bracketed", () -> solver.get().solve(f, 1.0e-10, 2.5, 2.0, 3.0));
-        call(name + "/accuracy", () -> solver.get().solve(f, 0.0, 1.5, 0.0, 2.0));
-        call(name + "/range", () -> solver.get().solve(f, 1.0e-10, 1.5, 2.0, 0.0));
-        call(name + "/guess", () -> solver.get().solve(f, 1.0e-10, 2.0, 0.0, 2.0));
-        call(name + "/lower bound", () -> {
+        solve(name + "/no bracket", () -> solver.get().solve(new Square(1.0), 1.0e-10, 1.0, 0.1));
+        solve(name + "/not bracketed", () -> solver.get().solve(f, 1.0e-10, 2.5, 2.0, 3.0));
+        solve(name + "/accuracy", () -> solver.get().solve(f, 0.0, 1.5, 0.0, 2.0));
+        solve(name + "/range", () -> solver.get().solve(f, 1.0e-10, 1.5, 2.0, 0.0));
+        solve(name + "/guess", () -> solver.get().solve(f, 1.0e-10, 2.0, 0.0, 2.0));
+        solve(name + "/lower bound", () -> {
             final AbstractSolver1D<? super Square> s = solver.get();
             s.setLowerBound(0.5);
             return s.solve(f, 1.0e-10, 1.5, 0.0, 2.0);
         });
+        solve(name + "/upper bound", () -> {
+            final AbstractSolver1D<? super Square> s = solver.get();
+            s.setUpperBound(1.95);
+            return s.solve(f, 1.0e-10, 1.5, 0.0, 2.0);
+        });
+        solve(name + "/small guess", () -> solver.get().solve(f, 1.0e-10, -0.5, 0.0, 2.0));
     }
 
     @Test

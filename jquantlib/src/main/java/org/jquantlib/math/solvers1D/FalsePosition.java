@@ -84,6 +84,6 @@ public class FalsePosition extends AbstractSolver1D< Ops.DoubleOp > {
             if ( Math.abs(del) < xAccuracy || Closeness.isClose(froot, 0.0) )
                 return root;
         }
-        throw new LibraryException("maximum number of function evaluations exceeded");
+        throw new LibraryException("maximum number of function evaluations (" + getMaxEvaluations() + ") exceeded");
     }
 }

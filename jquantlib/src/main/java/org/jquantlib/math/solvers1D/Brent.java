@@ -135,7 +135,7 @@ public class Brent extends AbstractSolver1D< Ops.DoubleOp > {
             froot = f.op(root);
             evaluationNumber++;
         }
-        throw new LibraryException("maximum number of function evaluations exceeded");
+        throw new LibraryException("maximum number of function evaluations (" + getMaxEvaluations() + ") exceeded");
     }
 
     private double sign(final double a, final double b) {

@@ -49,12 +49,22 @@ using namespace jqml_harness;
 
 namespace {
     json results = json::object();
+    json solverTexts = json::object();
 
     void call(const std::string& name, const std::function<Real()>& f) {
         try {
             results[name] = f();
         } catch (const std::exception&) {
             results[name] = "error";
+        }
+    }
+
+    void solve(const std::string& name, const std::function<Real()>& f) {
+        call(name, f);
+        try {
+            f();
+        } catch (const std::exception& e) {
+            solverTexts[name] = e.what();
         }
     }
 
@@ -68,21 +78,27 @@ namespace {
     template <class Solver>
     void solver(const std::string& name) {
         const Square f{-2.0};
-        call(name + "/too few evaluations", [&] {
+        solve(name + "/too few evaluations", [&] {
             Solver s;
             s.setMaxEvaluations(3);
             return s.solve(f, 1.0e-10, 1.7, 0.0, 2.0);
         });
-        call(name + "/no bracket", [] { return Solver().solve(Square{1.0}, 1.0e-10, 1.0, 0.1); });
-        call(name + "/not bracketed", [&] { return Solver().solve(f, 1.0e-10, 2.5, 2.0, 3.0); });
-        call(name + "/accuracy", [&] { return Solver().solve(f, 0.0, 1.5, 0.0, 2.0); });
-        call(name + "/range", [&] { return Solver().solve(f, 1.0e-10, 1.5, 2.0, 0.0); });
-        call(name + "/guess", [&] { return Solver().solve(f, 1.0e-10, 2.0, 0.0, 2.0); });
-        call(name + "/lower bound", [&] {
+        solve(name + "/no bracket", [] { return Solver().solve(Square{1.0}, 1.0e-10, 1.0, 0.1); });
+        solve(name + "/not bracketed", [&] { return Solver().solve(f, 1.0e-10, 2.5, 2.0, 3.0); });
+        solve(name + "/accuracy", [&] { return Solver().solve(f, 0.0, 1.5, 0.0, 2.0); });
+        solve(name + "/range", [&] { return Solver().solve(f, 1.0e-10, 1.5, 2.0, 0.0); });
+        solve(name + "/guess", [&] { return Solver().solve(f, 1.0e-10, 2.0, 0.0, 2.0); });
+        solve(name + "/lower bound", [&] {
             Solver s;
             s.setLowerBound(0.5);
             return s.solve(f, 1.0e-10, 1.5, 0.0, 2.0);
         });
+        solve(name + "/upper bound", [&] {
+            Solver s;
+            s.setUpperBound(1.95);
+            return s.solve(f, 1.0e-10, 1.5, 0.0, 2.0);
+        });
+        solve(name + "/small guess", [&] { return Solver().solve(f, 1.0e-10, -0.5, 0.0, 2.0); });
     }
 
     template <class C>
@@ -255,6 +271,7 @@ int main() {
     call("Period/no frequency", [] { return (Real)Period(NoFrequency).length(); });
     call("Period/other frequency", [] { return (Real)Period(OtherFrequency).length(); });
     out.addCase("errors", json::object(), results);
+    out.addCase("solver texts", json::object(), solverTexts);
     out.write();
     return 0;
 }

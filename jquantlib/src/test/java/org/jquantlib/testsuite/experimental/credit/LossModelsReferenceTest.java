@@ -246,9 +246,8 @@ public class LossModelsReferenceTest {
         }
     }
 
-    /** The solvers of the port do not print the numbers of an invalid range. */
     private void refuses(final String name, final Runnable call) {
-        comparison.same(name, message(call), ((String) cpp(name)).replaceAll("_ \\([^)]*\\)", ""));
+        comparison.same(name, message(call), cpp(name));
     }
 
     private <P extends CopulaPolicy> void compareRecursive(final String tag, final Names p,

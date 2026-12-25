@@ -22,8 +22,8 @@
 
 package org.jquantlib.math;
 
-import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.util.DataFormatters;
 
 /**
  * @author <Richard Gomes>
@@ -34,7 +34,7 @@ abstract public class AbstractSolver1D< F extends Ops.DoubleOp > {
     // Constants
     //
 
-    private static final int MAX_FUNCTION_EVALUATIONS = 100;
+    public static final int MAX_FUNCTION_EVALUATIONS = 100;
 
     //
     // private fields
@@ -88,7 +88,7 @@ abstract public class AbstractSolver1D< F extends Ops.DoubleOp > {
      */
     public double solve(final F f, double accuracy, final double guess, final double step) {
 
-        QL.require(accuracy > 0.0, "accuracy must be positive");
+        checkAccuracy(accuracy);
         // check whether we really want to use epsilon
         accuracy = Math.max(accuracy, Constants.QL_EPSILON);
 
@@ -141,7 +141,9 @@ abstract public class AbstractSolver1D< F extends Ops.DoubleOp > {
             evaluationNumber++;
         }
 
-        throw new LibraryException("unable to bracket root after function evaluation");
+        throw new LibraryException("unable to bracket root in " + maxEvaluations
+                + " function evaluations (last bracket attempt: f[" + number(xMin) + "," + number(xMax) + "] -> ["
+                + number(fxMin) + "," + number(fxMax) + "])");
     }
 
     /**
@@ -161,10 +163,17 @@ abstract public class AbstractSolver1D< F extends Ops.DoubleOp > {
      * @return a zero of a function
      */
     public double solve(final F f, double accuracy, final double guess, final double xMin, final double xMax) {
-        QL.require(accuracy > 0.0, "accuracy must be positive");
-        QL.require(xMin < xMax, "invalid range: xMin >= xMax");
-        QL.require(!lowerBoundEnforced || xMin >= lowerBound, "xMin < enforced low bound");
-        QL.require(!upperBoundEnforced || xMax <= upperBound, "xMax > enforced hi bound");
+        checkAccuracy(accuracy);
+        if ( !(xMin < xMax) ) {
+            throw new LibraryException("invalid range: xMin_ (" + number(xMin) + ") >= xMax_ (" + number(xMax) + ")");
+        }
+        if ( lowerBoundEnforced && !(xMin >= lowerBound) ) {
+            throw new LibraryException(
+                    "xMin_ (" + number(xMin) + ") < enforced low bound (" + number(lowerBound) + ")");
+        }
+        if ( upperBoundEnforced && !(xMax <= upperBound) ) {
+            throw new LibraryException("xMax_ (" + number(xMax) + ") > enforced hi bound (" + number(upperBound) + ")");
+        }
 
         // check whether we really want to use epsilon
         accuracy = Math.max(accuracy, Constants.QL_EPSILON);
@@ -182,9 +191,16 @@ abstract public class AbstractSolver1D< F extends Ops.DoubleOp > {
 
         evaluationNumber = 2;
 
-        QL.require(fxMin * fxMax < 0.0, "root not bracketed");
-        QL.require(guess > this.xMin, "guess must be greather than xMin");
-        QL.require(guess < this.xMax, "guess must be lesser than xMax");
+        if ( !(fxMin * fxMax < 0.0) ) {
+            throw new LibraryException("root not bracketed: f[" + number(xMin) + "," + number(xMax) + "] -> ["
+                    + DataFormatters.scientific(fxMin) + "," + DataFormatters.scientific(fxMax) + "]");
+        }
+        if ( !(guess > xMin) ) {
+            throw new LibraryException("guess (" + number(guess) + ") < xMin_ (" + number(xMin) + ")");
+        }
+        if ( !(guess < xMax) ) {
+            throw new LibraryException("guess (" + number(guess) + ") > xMax_ (" + number(xMax) + ")");
+        }
 
         root = guess;
 
@@ -216,6 +232,16 @@ abstract public class AbstractSolver1D< F extends Ops.DoubleOp > {
     //
     // private methods
     //
+
+    private static void checkAccuracy(final double accuracy) {
+        if ( !(accuracy > 0.0) ) {
+            throw new LibraryException("accuracy (" + number(accuracy) + ") must be positive");
+        }
+    }
+
+    private static String number(final double x) {
+        return DataFormatters.number(x);
+    }
 
     private double enforceBounds(final double x) {
         if ( lowerBoundEnforced && x < lowerBound )
