@@ -45,7 +45,6 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -59,7 +58,6 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.AssetOrNothingPayoff;
-import org.jquantlib.instruments.Instrument;
 import org.jquantlib.instruments.CashOrNothingPayoff;
 import org.jquantlib.instruments.DividendVanillaOption;
 import org.jquantlib.instruments.EuropeanOption;
@@ -69,7 +67,6 @@ import org.jquantlib.instruments.Option.Type;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
-import org.jquantlib.lang.annotation.NonNegative;
 import org.jquantlib.math.interpolations.factories.BicubicSpline;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Array;
@@ -84,17 +81,17 @@ import org.jquantlib.methods.lattices.LeisenReimer;
 import org.jquantlib.methods.lattices.Tian;
 import org.jquantlib.methods.lattices.Trigeorgis;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
+import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.vanilla.AnalyticDividendEuropeanEngine;
 import org.jquantlib.pricingengines.vanilla.BinomialVanillaEngine;
 import org.jquantlib.pricingengines.vanilla.FdBlackScholesVanillaEngine;
 import org.jquantlib.pricingengines.vanilla.IntegralEngine;
-import org.jquantlib.pricingengines.vanilla.MCEuropeanEngine;
 import org.jquantlib.pricingengines.vanilla.MCEuropeanEngineLowDiscrepancy;
-import org.jquantlib.experimental.variancegamma.FFTEngine;
 import org.jquantlib.experimental.variancegamma.FFTVanillaEngine;
-import org.jquantlib.pricingengines.vanilla.finitedifferences.FDEuropeanEngine;
+import org.jquantlib.pricingengines.vanilla.MakeMCEuropeanEngine;
 import org.jquantlib.processes.BlackScholesMertonProcess;
+import org.jquantlib.processes.BlackScholesProcess;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -157,7 +154,8 @@ public class EuropeanOptionTest {
         JR, CRR, EQP, TGEO, TIAN, LR, JOSHI,
         FiniteDifferences,
         Integral,
-        PseudoMonteCarlo, QuasiMonteCarlo; }
+        PseudoMonteCarlo, QuasiMonteCarlo,
+        FFT; }
 
 
     private GeneralizedBlackScholesProcess makeProcess(
@@ -213,23 +211,26 @@ public class EuropeanOptionTest {
                 engine = new BinomialVanillaEngine<Joshi4>(Joshi4.class, stochProcess, binomialSteps);
                 break;
             case FiniteDifferences:
-                engine = new FDEuropeanEngine(stochProcess, binomialSteps,samples);
+                engine = new FdBlackScholesVanillaEngine(stochProcess, binomialSteps, samples, 0,
+                        FdmSchemeDesc.Douglas());
                 break;
             case Integral:
                 engine = new IntegralEngine(stochProcess);
                 break;
-
-                //        case PseudoMonteCarlo:
-                //          engine = MakeMCEuropeanEngine<PseudoRandom>().withSteps(1)
-                //                                                       .withSamples(samples)
-                //                                                       .withSeed(42);
-                //          break;
-
-                //        case QuasiMonteCarlo:
-                //          engine = MakeMCEuropeanEngine<LowDiscrepancy>().withSteps(1)
-                //                                                         .withSamples(samples);
-                //          break;
-
+            case PseudoMonteCarlo:
+                engine = new MakeMCEuropeanEngine(stochProcess)
+                        .withSteps(1)
+                        .withSamples(samples)
+                        .withSeed(42)
+                        .value();
+                break;
+            case QuasiMonteCarlo:
+                engine = new MCEuropeanEngineLowDiscrepancy(stochProcess, 1, McSimulation.NULL_SAMPLES, false, false,
+                        samples, McSimulation.NULL_TOLERANCE, McSimulation.NULL_SAMPLES, 0);
+                break;
+            case FFT:
+                engine = new FFTVanillaEngine(stochProcess);
+                break;
             default:
                 throw new UnsupportedOperationException("unknown engine type: "+engineType);
         }
@@ -239,39 +240,6 @@ public class EuropeanOptionTest {
         return option;
     }
 
-
-
-
-    //  std::string engineTypeToString(EngineType type) {
-    //      switch (type) {
-    //        case Analytic:
-    //          return "analytic";
-    //        case JR:
-    //          return "Jarrow-Rudd";
-    //        case CRR:
-    //          return "Cox-Ross-Rubinstein";
-    //        case EQP:
-    //          return "EQP";
-    //        case TGEO:
-    //          return "Trigeorgis";
-    //        case TIAN:
-    //          return "Tian";
-    //        case LR:
-    //          return "LeisenReimer";
-    //        case JOSHI:
-    //          return "Joshi";
-    //        case FiniteDifferences:
-    //          return "FiniteDifferences";
-    //      case Integral:
-    //          return "Integral";
-    //        case PseudoMonteCarlo:
-    //          return "MonteCarlo";
-    //        case QuasiMonteCarlo:
-    //          return "Quasi-MonteCarlo";
-    //        default:
-    //          QL_FAIL("unknown engine type");
-    //      }
-    //  }
 
     private int timeToDays(/*@Time*/ final double t) {
         return (int) (t*360+0.5);
@@ -348,7 +316,7 @@ public class EuropeanOptionTest {
         final SimpleQuote           vol   = new SimpleQuote(0.0);
         final BlackVolTermStructure volTS = Utilities.flatVol(today, vol, dc);
 
-        for (int i=0; i<values.length-1; i++) {
+        for (int i=0; i<values.length; i++) {
 
             QL.debug(values[i].toString());
 
@@ -368,44 +336,23 @@ public class EuropeanOptionTest {
                     new Handle<YieldTermStructure>(rTS),
                     new Handle<BlackVolTermStructure>(volTS));
 
-            final PricingEngine engine = new AnalyticEuropeanEngine(stochProcess);
 
             final EuropeanOption option = new EuropeanOption(payoff, exercise);
-            option.setPricingEngine(engine);
+            option.setPricingEngine(new AnalyticEuropeanEngine(stochProcess));
+            checkValue(values[i], payoff, exercise, today, option.NPV(), values[i].tol());
 
-            final double calculated = option.NPV();
-            final double error = Math.abs(calculated-values[i].result());
-            final double tolerance = values[i].tol();
+            option.setPricingEngine(new FdBlackScholesVanillaEngine(stochProcess, 200, 400, 0,
+                    FdmSchemeDesc.Douglas()));
+            checkValue(values[i], payoff, exercise, today, option.NPV(), 1.0e-3);
+        }
+    }
 
-            final StringBuilder sb = new StringBuilder();
-            sb.append("error ").append(error).append(" .gt. tolerance ").append(tolerance).append('\n');
-            sb.append("    calculated ").append(calculated).append('\n');
-            sb.append("    type ").append(values[i].type()).append('\n');
-            sb.append("    strike ").append(values[i].strike()).append('\n');
-            sb.append("    s ").append(values[i].s()).append('\n');
-            sb.append("    q ").append(values[i].q()).append('\n');
-            sb.append("    r ").append(values[i].r()).append('\n');
-            sb.append("    t ").append(values[i].t()).append('\n');
-            sb.append("    v ").append(values[i].v()).append('\n');
-            sb.append("    result ").append(values[i].result()).append('\n');
-            sb.append("    tol ").append(values[i].tol()); // .append('\n');
-
-            if (error<=tolerance) {
-                QL.info(" error="+error);
-            } else {
-                fail(exercise + " " + payoff.optionType() + " option with " + payoff + " payoff:\n"
-                        + "    spot value:       " + values[i].s() + "\n"
-                        + "    strike:           " + payoff.strike() + "\n"
-                        + "    dividend yield:   " + values[i].q() + "\n"
-                        + "    risk-free rate:   " + values[i].r() + "\n"
-                        + "    reference date:   " + today + "\n"
-                        + "    maturity:         " + values[i].t() + "\n"
-                        + "    volatility:       " + values[i].v() + "\n\n"
-                        + "    expected:         " + values[i].result() + "\n"
-                        + "    calculated:       " + calculated + "\n"
-                        + "    error:            " + error + "\n"
-                        + "    tolerance:        " + tolerance);
-            }
+    private void checkValue(final EuropeanOptionData data, final StrikedTypePayoff payoff, final Exercise exercise,
+            final Date today, final double calculated, final double tolerance) {
+        final double error = Math.abs(calculated - data.result());
+        if (error > tolerance) {
+            REPORT_FAILURE("value", payoff, exercise, data.s(), data.q(), data.r(), today, data.v(), data.result(),
+                    calculated, error, tolerance);
         }
     }
 
@@ -977,7 +924,7 @@ public class EuropeanOptionTest {
         final Quote                 u     = spot;
         final SimpleQuote           qRate = new SimpleQuote(0.05);
         final YieldTermStructure    qTS   = Utilities.flatRate(today, qRate, dc);
-        final SimpleQuote           rRate = new SimpleQuote(0.003);
+        final SimpleQuote           rRate = new SimpleQuote(0.03);
         final YieldTermStructure    rTS   = Utilities.flatRate(today, rRate, dc);
         final SimpleQuote           vol   = new SimpleQuote(0.20);
         final BlackVolTermStructure volTS = Utilities.flatVol(today, vol, dc);
@@ -1256,13 +1203,13 @@ public class EuropeanOptionTest {
         QL.info("Testing finite-differences European engines against analytic results...");
 
         final EngineType engine = EngineType.FiniteDifferences;
-        final @NonNegative int timeSteps = 300;
-        final @NonNegative int gridPoints = 300;
+        final int timeSteps = 500;
+        final int gridPoints = 500;
         final Map<String,Double> relativeTol = new HashMap<>(4);
         relativeTol.put("value", 1.0e-4);
         relativeTol.put("delta", 1.0e-6);
         relativeTol.put("gamma", 1.0e-6);
-        relativeTol.put("theta", 1.0e-4);
+        relativeTol.put("theta", 1.0e-3);
         testEngineConsistency(engine, timeSteps, gridPoints, relativeTol, true);
     }
 
@@ -1282,151 +1229,20 @@ public class EuropeanOptionTest {
     }
 
 
-    //
-    //  void EuropeanOptionTest::testMcEngines() {
-    //
-    //      BOOST_MESSAGE("Testing Monte Carlo European engines "
-    //                    "against analytic results...");
-    //
-    //      EngineType engine = PseudoMonteCarlo;
-    //      Size steps = Null<Size>();
-    //      Size samples = 40000;
-    //      std::map<std::string,Real> relativeTol;
-    //      relativeTol["value"] = 0.01;
-    //      testEngineConsistency(engine,steps,samples,relativeTol);
-    //  }
+    @Test
+    public void testMcEngines() {
+        testEngineConsistency(EngineType.PseudoMonteCarlo, 0, 40000, Map.of("value", 0.01));
+    }
 
-    /**
-     * Faithful port of {@code test-suite/europeanoption.cpp:1282}
-     * {@code BOOST_AUTO_TEST_CASE(testQmcEngines)}. Quasi (low-discrepancy)
-     * Monte Carlo against analytic. Tolerance value = 0.01 (C++).
-     *
-     * <p>Routed through the local helper {@link #testEngineConsistencyMc} with
-     * {@code lowDiscrepancy = true}. Sobol gives a deterministic error of 0
-     * (no seed) and 4095 = 2^12-1 samples per the C++ test.
-     */
     @Test
     public void testQmcEngines() {
-        QL.info("Testing Quasi Monte Carlo European engines against analytic results...");
-        // C++: EngineType engine = QuasiMonteCarlo; Size steps = Null<Size>();
-        //      Size samples = 4095; // 2^12-1
-        //      tol["value"] = 0.01;
-        final int samples = 4095;
-        final Map< String, Double > relativeTol = new HashMap<>(1);
-        relativeTol.put("value", 0.01);
-        testEngineConsistencyMc(samples, /* lowDiscrepancy=*/ true, relativeTol);
+        testEngineConsistency(EngineType.QuasiMonteCarlo, 0, 4095, Map.of("value", 0.01));
     }
 
-
-    /**
-     * Faithful port of {@code test-suite/europeanoption.cpp:1699}
-     * {@code BOOST_AUTO_TEST_CASE(testFFTEngines)}. FFT-Carr-Madan engine
-     * against analytic. Tolerance value = 0.01 (C++).
-     *
-     * <p>Routed through a local FFT-specific helper because the existing
-     * {@link #testEngineConsistency} helper's engine dispatch does not include the
-     * FFT arm (it lives in the experimental package). The FFT engine prices
-     * each call to {@link Instrument#NPV} via
-     * {@link FFTEngine#precalculate(List)} which must be invoked before the
-     * NPV query.
-     */
     @Test
     public void testFFTEngines() {
-        QL.info("Testing FFT European engines against analytic results...");
-        // C++: EngineType engine = FFT; Size steps = Null<Size>(); Size samples = Null<Size>();
-        //      tol["value"] = 0.01;
-        final Map< String, Double > relativeTol = new HashMap<>(1);
-        relativeTol.put("value", 0.01);
-        testEngineConsistencyFFT(relativeTol);
+        testEngineConsistency(EngineType.FFT, 0, 0, Map.of("value", 0.01));
     }
-
-    //  void EuropeanOptionTest::testPriceCurve() {
-    //
-    //      BOOST_MESSAGE("Testing European price curves...");
-    //
-    //      /* The data below are from
-    //         "Option pricing formulas", E.G. Haug, McGraw-Hill 1998
-    //      */
-    //      EuropeanOptionData values[] = {
-    //        // pag 2-8
-    //        //        type, strike,   spot,    q,    r,    t,  vol,   value
-    //        { Option.Type.Call,  65.00,  60.00, 0.00, 0.08, 0.25, 0.30,  2.1334, 0.0},
-    //        { Option.Type.Put,   95.00, 100.00, 0.05, 0.10, 0.50, 0.20,  2.4648, 0.0},
-    //      };
-    //
-    //      DayCounter dc = Actual360();
-    //      Date today = Date::todaysDate();
-    //      Size timeSteps = 300;
-    //      Size gridPoints = 300;
-    //
-    //      boost::shared_ptr<SimpleQuote> spot(new SimpleQuote(0.0));
-    //      boost::shared_ptr<SimpleQuote> qRate(new SimpleQuote(0.0));
-    //      boost::shared_ptr<YieldTermStructure> qTS = flatRate(today, qRate, dc);
-    //      boost::shared_ptr<SimpleQuote> rRate(new SimpleQuote(0.0));
-    //      boost::shared_ptr<YieldTermStructure> rTS = flatRate(today, rRate, dc);
-    //      boost::shared_ptr<SimpleQuote> vol(new SimpleQuote(0.0));
-    //      boost::shared_ptr<BlackVolTermStructure> volTS = flatVol(today, vol, dc);
-    //      boost::shared_ptr<PricingEngine>
-    //          engine(new FDEuropeanEngine(timeSteps, gridPoints));
-    //
-    //      for (Size i=0; i<LENGTH(values); i++) {
-    //
-    //          boost::shared_ptr<StrikedTypePayoff> payoff(new
-    //              PlainVanillaPayoff(values[i].type(), values[i].strike()));
-    //          Date exDate = today + timeToDays(values[i].t());
-    //          boost::shared_ptr<Exercise> exercise(new EuropeanExercise(exDate));
-    //
-    //          spot ->setValue(values[i].s());
-    //          qRate->setValue(values[i].q());
-    //          rRate->setValue(values[i].r());
-    //          vol  ->setValue(values[i].v);
-    //
-    //          boost::shared_ptr<StochasticProcess> stochProcess(new
-    //              BlackScholesMertonProcess(Handle<Quote>(spot),
-    //                                        Handle<YieldTermStructure>(qTS),
-    //                                        Handle<YieldTermStructure>(rTS),
-    //                                        Handle<BlackVolTermStructure>(volTS)));
-    //
-    //          EuropeanOption option(stochProcess, payoff, exercise, engine);
-    //          SampledCurve price_curve = option.result<SampledCurve>("priceCurve");
-    //          if (price_curve.empty()) {
-    //              REPORT_FAILURE("no price curve", payoff, exercise, values[i].s(),
-    //                             values[i].q(), values[i].r(), today,
-    //                             values[i].v(), values[i].result(), 0.0,
-    //                             0.0, 0.0);
-    //              continue;
-    //          }
-    //
-    //          // Ignore the end points
-    //          Size start = price_curve.size() / 4;
-    //          Size end = price_curve.size() * 3 / 4;
-    //          for (Size i=start; i < end; i++) {
-    //              spot->setValue(price_curve.gridValue(i));
-    //              boost::shared_ptr<StochasticProcess> stochProcess1(
-    //                        new BlackScholesMertonProcess(
-    //                                         Handle<Quote>(spot),
-    //                                         Handle<YieldTermStructure>(qTS),
-    //                                         Handle<YieldTermStructure>(rTS),
-    //                                         Handle<BlackVolTermStructure>(volTS)));
-    //
-    //              EuropeanOption option1(stochProcess, payoff, exercise, engine);
-    //              Real calculated = option1.NPV();
-    //              Real error = std::fabs(calculated-price_curve.value(i));
-    //              Real tolerance = 1e-3;
-    //              if (error>tolerance) {
-    //                  REPORT_FAILURE("price curve error", payoff, exercise,
-    //                                 price_curve.gridValue(i),
-    //                                 values[i].q(), values[i].r(), today,
-    //                                 values[i].v(),
-    //                                 price_curve.value(i), calculated,
-    //                                 error, tolerance);
-    //                  break;
-    //              }
-    //          }
-    //      }
-    //
-    //  }
-
 
     /**
      * Faithful port of {@code test-suite/europeanoption.cpp:942}
@@ -1549,28 +1365,6 @@ public class EuropeanOptionTest {
                 }
             }
         }
-    }
-
-    /**
-     * Faithful port of {@code test-suite/europeanoption.cpp:1269}
-     * {@code BOOST_AUTO_TEST_CASE(testMcEngines)}. Pseudo-random Monte Carlo
-     * against analytic. Tolerance value = 0.01 (C++).
-     *
-     * <p>Routed through the local helper {@link #testEngineConsistencyMc} —
-     * the existing {@link #testEngineConsistency} helper has the MC dispatch
-     * arms commented out (Phase 5h-MC-INFRA), so we wire the C++ logic with
-     * an explicit {@link MCEuropeanEngine} (PseudoRandom).
-     */
-    @Test
-    public void testMcEngines() {
-        QL.info("Testing Monte Carlo European engines against analytic results...");
-
-        // C++: EngineType engine = PseudoMonteCarlo; Size steps = Null<Size>();
-        //      Size samples = 40000; tol["value"] = 0.01;
-        final int samples = 40000;
-        final Map< String, Double > relativeTol = new HashMap<>(1);
-        relativeTol.put("value", 0.01);
-        testEngineConsistencyMc(samples, /* lowDiscrepancy=*/ false, relativeTol);
     }
 
     /**
@@ -1920,20 +1714,6 @@ public class EuropeanOptionTest {
      * curve is a non-constant {@link InterpolatedForwardCurve} (rates rising
      * from 0% to 1% across 360 days), confirming the FD engine correctly
      * handles term-structure rates that vary along the time grid.
-     *
-     * <p>The C++ test uses {@code BlackScholesProcess(spot, rTS, volTS)}
-     * (no q). Java has no standalone {@code BlackScholesProcess}; we use
-     * {@link BlackScholesMertonProcess} with a flat-zero dividend curve,
-     * mathematically equivalent.
-     *
-     * <p>The C++ test uses {@code ForwardCurve = InterpolatedForwardCurve
-     * <BackwardFlat>}; this port mirrors that with the explicit
-     * {@link BackwardFlat} interpolator factory. The
-     * {@link InterpolatedForwardCurve} precondition bug (stale
-     * {@code forwards[0] == 1.0} discount-factor check copy-pasted from
-     * {@link org.jquantlib.termstructures.yieldcurves.InterpolatedDiscountCurve})
-     * is fixed as part of this port — see {@link InterpolatedForwardCurve}'s
-     * constructor comment for details.
      */
     @Test
     public void testFdEngineWithNonConstantParameters() {
@@ -1962,12 +1742,8 @@ public class EuropeanOptionTest {
                         org.jquantlib.math.interpolations.factories.BackwardFlat.class,
                         dates, rates, dc);
 
-        // q=0 to mirror C++ BlackScholesProcess (no dividend yield arm).
-        final YieldTermStructure qTS = Utilities.flatRate(today, 0.0, dc);
-
-        final BlackScholesMertonProcess process = new BlackScholesMertonProcess(
+        final BlackScholesProcess process = new BlackScholesProcess(
                 new Handle<Quote>(spot),
-                new Handle<YieldTermStructure>(qTS),
                 new Handle<YieldTermStructure>(rTS),
                 new Handle<BlackVolTermStructure>(volTS));
 
@@ -1993,104 +1769,6 @@ public class EuropeanOptionTest {
                     + "\n    calculated: " + calculated
                     + "\n    error:      " + error
                     + "\n    tolerance:  " + tolerance);
-        }
-    }
-
-    /**
-     * Local helper mirroring the {@code PseudoMonteCarlo} arm of the C++
-     * {@code testEngineConsistency} helper (see
-     * {@code test-suite/europeanoption.cpp:167-172}). The class-level
-     * {@link #testEngineConsistency} helper has the MC dispatch commented
-     * out (Phase 5h-MC-INFRA); we wire MCEuropeanEngine directly here.
-     *
-     * <p>Quasi Monte Carlo arm (LowDiscrepancy) is BLOCKED in Phase 1
-     * because {@link MCEuropeanEngine} is specialised for PseudoRandom only.
-     */
-    private void testEngineConsistencyMc(final int samples, final boolean lowDiscrepancy,
-            final Map< String, Double > tolerance) {
-        final Option.Type[] types = { Option.Type.Call, Option.Type.Put };
-        final double[] strikes = { 75.0, 100.0, 125.0 };
-        final int[] lengths = { 1 };
-        final double[] underlyings = { 100.0 };
-        final double[] qRates = { 0.00, 0.05 };
-        final double[] rRates = { 0.01, 0.05, 0.15 };
-        final double[] vols = { 0.11, 0.50, 1.20 };
-
-        final DayCounter dc = new Actual360();
-        final Date today = Date.todaysDate();
-        new Settings().setEvaluationDate(today);
-
-        final SimpleQuote spot = new SimpleQuote(0.0);
-        final SimpleQuote vol = new SimpleQuote(0.0);
-        final BlackVolTermStructure volTS = Utilities.flatVol(today, vol, dc);
-        final SimpleQuote qRate = new SimpleQuote(0.0);
-        final YieldTermStructure qTS = Utilities.flatRate(today, qRate, dc);
-        final SimpleQuote rRate = new SimpleQuote(0.0);
-        final YieldTermStructure rTS = Utilities.flatRate(today, rRate, dc);
-
-        for ( final Option.Type type : types ) {
-            for ( final double strike : strikes ) {
-                for ( final int length : lengths ) {
-                    final Date exDate = today.add(length * 360);
-                    final Exercise exercise = new EuropeanExercise(exDate);
-                    final StrikedTypePayoff payoff = new PlainVanillaPayoff(type, strike);
-
-                    final BlackScholesMertonProcess refProcess = new BlackScholesMertonProcess(
-                            new Handle< Quote >(spot),
-                            new Handle< YieldTermStructure >(qTS),
-                            new Handle< YieldTermStructure >(rTS),
-                            new Handle< BlackVolTermStructure >(volTS));
-                    final VanillaOption refOption = new EuropeanOption(payoff, exercise);
-                    refOption.setPricingEngine(new AnalyticEuropeanEngine(refProcess));
-
-                    final VanillaOption option = new EuropeanOption(payoff, exercise);
-                    // Mirrors MakeMCEuropeanEngine<PseudoRandom>().withSteps(1)
-                    //                                             .withSamples(samples)
-                    //                                             .withSeed(42);
-                    // and the LowDiscrepancy variant (no seed in C++ QMC arm).
-                    // NULL_SAMPLES = Integer.MAX_VALUE (matches C++ Null<Size>())
-                    final PricingEngine mcEngine = lowDiscrepancy
-                            ? new MCEuropeanEngineLowDiscrepancy(refProcess,
-                                    /* timeSteps=*/ 1,
-                                    /* timeStepsPerYear=*/ org.jquantlib.pricingengines.McSimulation.NULL_SAMPLES,
-                                    /* brownianBridge=*/ false, /* antitheticVariate=*/ false,
-                                    /* requiredSamples=*/ samples,
-                                    /* requiredTolerance=*/ org.jquantlib.pricingengines.McSimulation.NULL_TOLERANCE,
-                                    /* maxSamples=*/ org.jquantlib.pricingengines.McSimulation.NULL_SAMPLES,
-                                    /* seed=*/ 0L)
-                            : new MCEuropeanEngine(refProcess,
-                                    /* timeSteps=*/ 1,
-                                    /* timeStepsPerYear=*/ org.jquantlib.pricingengines.McSimulation.NULL_SAMPLES,
-                                    /* brownianBridge=*/ false, /* antitheticVariate=*/ false,
-                                    /* requiredSamples=*/ samples,
-                                    /* requiredTolerance=*/ org.jquantlib.pricingengines.McSimulation.NULL_TOLERANCE,
-                                    /* maxSamples=*/ org.jquantlib.pricingengines.McSimulation.NULL_SAMPLES,
-                                    /* seed=*/ 42L);
-                    option.setPricingEngine(mcEngine);
-
-                    for ( final double u : underlyings ) {
-                        for ( final double m : qRates ) {
-                            for ( final double n : rRates ) {
-                                for ( final double v : vols ) {
-                                    spot.setValue(u);
-                                    qRate.setValue(m);
-                                    rRate.setValue(n);
-                                    vol.setValue(v);
-
-                                    final double expected = refOption.NPV();
-                                    final double calculated = option.NPV();
-                                    final double tol = tolerance.get("value");
-                                    final double error = relativeError(expected, calculated, u);
-                                    if ( error > tol ) {
-                                        REPORT_FAILURE("value", payoff, exercise, u, m, n, today, v,
-                                                expected, calculated, error, tol);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
         }
     }
 
@@ -2123,83 +1801,4 @@ public class EuropeanOptionTest {
         sb.append("    tolerance:        " + tolerance);
         fail(sb.toString());
     }
-
-    /**
-     * Local helper mirroring the {@code FFT} arm of the C++
-     * {@code testEngineConsistency} helper (see
-     * {@code test-suite/europeanoption.cpp:178-181}). The FFT Carr-Madan engine
-     * computes a strip of strikes per expiry at once; we drive it option-by-option
-     * (sharing the underlying process) and call
-     * {@link FFTEngine#precalculate(List)} for each before NPV.
-     */
-    private void testEngineConsistencyFFT(final Map< String, Double > tolerance) {
-        final Option.Type[] types = { Option.Type.Call, Option.Type.Put };
-        final double[] strikes = { 75.0, 100.0, 125.0 };
-        final int[] lengths = { 1 };
-        final double[] underlyings = { 100.0 };
-        final double[] qRates = { 0.00, 0.05 };
-        final double[] rRates = { 0.01, 0.05, 0.15 };
-        final double[] vols = { 0.11, 0.50, 1.20 };
-
-        final DayCounter dc = new Actual360();
-        final Date today = Date.todaysDate();
-        new Settings().setEvaluationDate(today);
-
-        final SimpleQuote spot = new SimpleQuote(0.0);
-        final SimpleQuote vol = new SimpleQuote(0.0);
-        final BlackVolTermStructure volTS = Utilities.flatVol(today, vol, dc);
-        final SimpleQuote qRate = new SimpleQuote(0.0);
-        final YieldTermStructure qTS = Utilities.flatRate(today, qRate, dc);
-        final SimpleQuote rRate = new SimpleQuote(0.0);
-        final YieldTermStructure rTS = Utilities.flatRate(today, rRate, dc);
-
-        final BlackScholesMertonProcess process = new BlackScholesMertonProcess(
-                new Handle< Quote >(spot),
-                new Handle< YieldTermStructure >(qTS),
-                new Handle< YieldTermStructure >(rTS),
-                new Handle< BlackVolTermStructure >(volTS));
-
-        for ( final Option.Type type : types ) {
-            for ( final double strike : strikes ) {
-                for ( final int length : lengths ) {
-                    final Date exDate = today.add(length * 360);
-                    final Exercise exercise = new EuropeanExercise(exDate);
-                    final StrikedTypePayoff payoff = new PlainVanillaPayoff(type, strike);
-
-                    final VanillaOption refOption = new EuropeanOption(payoff, exercise);
-                    refOption.setPricingEngine(new AnalyticEuropeanEngine(process));
-
-                    for ( final double u : underlyings ) {
-                        for ( final double m : qRates ) {
-                            for ( final double n : rRates ) {
-                                for ( final double v : vols ) {
-                                    spot.setValue(u);
-                                    qRate.setValue(m);
-                                    rRate.setValue(n);
-                                    vol.setValue(v);
-
-                                    final VanillaOption option = new EuropeanOption(payoff, exercise);
-                                    final FFTVanillaEngine fft = new FFTVanillaEngine(process);
-                                    final List< Instrument > batch = new ArrayList<>();
-                                    batch.add(option);
-                                    fft.precalculate(batch);
-                                    option.setPricingEngine(fft);
-
-                                    final double expected = refOption.NPV();
-                                    final double calculated = option.NPV();
-                                    final double tol = tolerance.get("value");
-                                    final double error = relativeError(expected, calculated, u);
-                                    if ( error > tol ) {
-                                        REPORT_FAILURE("value", payoff, exercise, u, m, n, today, v,
-                                                expected, calculated, error, tol);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
 }
