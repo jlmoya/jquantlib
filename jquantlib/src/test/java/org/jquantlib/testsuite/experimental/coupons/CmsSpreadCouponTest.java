@@ -96,7 +96,7 @@ public class CmsSpreadCouponTest {
     public void setUp() {
         // Mirrors C++ TestData ctor: refDate = 23-Feb-2018; flat forward at 2%.
         refDate = new Date(23, Month.February, 2018);
-        savedEvalDate = new Settings().evaluationDate();
+        savedEvalDate = new Settings().evaluationDate().clone();
         savedEnforce = new Settings().isEnforcesTodaysHistoricFixings();
         new Settings().setEvaluationDate(refDate);
 

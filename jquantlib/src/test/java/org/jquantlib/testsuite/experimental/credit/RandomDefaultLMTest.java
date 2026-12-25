@@ -70,7 +70,7 @@ public class RandomDefaultLMTest {
 
     @Before
     public void setUp() {
-        savedEvalDate = new Settings().evaluationDate();
+        savedEvalDate = new Settings().evaluationDate().clone();
         today = new Date(15, Month.June, 2010);
         new Settings().setEvaluationDate(today);
     }

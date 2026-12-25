@@ -148,7 +148,7 @@ public class BasisModelsTest {
     private static Handle<YieldTermStructure> getYTS(final Period[] terms,
                                                      final double[] rates,
                                                      final double spread) {
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final NullCalendar nullCal = new NullCalendar();
         final Date[] dates = new Date[terms.length];
         final double[] ratesPlusSpread = new double[rates.length];
@@ -169,7 +169,7 @@ public class BasisModelsTest {
 
     /** Build the 3m optionlet VTS used by {@code testTenoroptionletvts}. */
     private static Handle<OptionletVolatilityStructure> getOptionletTS() {
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final Target target = new Target();
         final List<Date> dates = new ArrayList<>(CAPLET_TERMS.length);
         for (Period t : CAPLET_TERMS) {
@@ -268,7 +268,7 @@ public class BasisModelsTest {
 
         // Vanilla swap details
         final Target target = new Target();
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final Date swapStart = target.advance(today, new Period(5, TimeUnit.Years),
                 BusinessDayConvention.Following);
         final Date swapEnd = target.advance(swapStart, new Period(10, TimeUnit.Years),

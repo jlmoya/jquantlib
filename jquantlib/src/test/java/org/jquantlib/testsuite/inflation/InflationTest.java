@@ -1778,7 +1778,7 @@ public class InflationTest {
     public void testNotifications() {
         // Faithful port — exercises ZeroInflationCashFlow as an Observer of
         // its underlying ZeroInflationCurve handle.
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final double nominal = 10000.0;
 
         final Date[] dates = new Date[] {

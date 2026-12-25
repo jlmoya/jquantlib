@@ -80,7 +80,7 @@ public class DefaultProbabilityCurvesTest {
         final int n = 20;
         final double tolerance = 1.0e-10;
 
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         Date startDate = today;
         Date endDate = startDate;
 
@@ -123,7 +123,7 @@ public class DefaultProbabilityCurvesTest {
         final int n = 20;
         final double tolerance = 1.0e-10;
 
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         Date startDate = today;
         Date endDate = startDate;
 
@@ -155,7 +155,7 @@ public class DefaultProbabilityCurvesTest {
     void testBootstrapFromSpread(final PiecewiseDefaultCurve.Flavor flavor,
                                  final Class<I> interpClass) {
         final Calendar calendar = new Target();
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
 
         final int settlementDays = 1;
         final double[] quote = {0.005, 0.006, 0.007, 0.009};
@@ -226,7 +226,7 @@ public class DefaultProbabilityCurvesTest {
     void testBootstrapFromUpfront(final PiecewiseDefaultCurve.Flavor flavor,
                                   final Class<I> interpClass) {
         final Calendar calendar = new Target();
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
 
         final int settlementDays = 1;
         final double[] quote = {0.01, 0.02, 0.04, 0.06};
@@ -331,7 +331,7 @@ public class DefaultProbabilityCurvesTest {
     @Test
     public void testSingleInstrumentBootstrap() {
         final Calendar calendar = new Target();
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final int settlementDays = 0;
         final double quote = 0.005;
         final Period tenor = new Period(2, TimeUnit.Years);
@@ -405,7 +405,7 @@ public class DefaultProbabilityCurvesTest {
         // retry/fallback paths against an inverted CDS spread curve.
         final Date asof = new Date(1, Month.April, 2020);
         final Settings settings = new Settings();
-        final Date prevEval = settings.evaluationDate();
+        final Date prevEval = settings.evaluationDate().clone();
         try {
             settings.setEvaluationDate(asof);
 

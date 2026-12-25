@@ -66,7 +66,7 @@ public class CliquetOptionTest {
     public void testValues() {
         QL.info("Testing Cliquet option values...");
 
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final DayCounter dc = new Actual360();
 
         final SimpleQuote spot = new SimpleQuote(60.0);

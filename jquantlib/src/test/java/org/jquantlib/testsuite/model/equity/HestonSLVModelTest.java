@@ -121,7 +121,7 @@ public class HestonSLVModelTest {
 
     @Before
     public void setUp() {
-        savedDate = new Settings().evaluationDate();
+        savedDate = new Settings().evaluationDate().clone();
     }
 
     @After
@@ -401,7 +401,7 @@ public class HestonSLVModelTest {
     }
 
     private static SmoothImpliedVol createSmoothImpliedVol(final DayCounter dc) {
-        final Date todaysDate = new Settings().evaluationDate();
+        final Date todaysDate = new Settings().evaluationDate().clone();
 
         final int[] times = { 13, 41, 75, 165, 256, 345, 524, 703 };
         final Date[] dates = new Date[times.length];

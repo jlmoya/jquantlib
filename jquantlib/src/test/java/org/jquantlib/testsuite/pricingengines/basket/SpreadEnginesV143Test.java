@@ -117,7 +117,7 @@ public class SpreadEnginesV143Test {
 
     @Before
     public void setUp() {
-        savedEvaluationDate = new Settings().evaluationDate();
+        savedEvaluationDate = new Settings().evaluationDate().clone();
         new Settings().setEvaluationDate(TODAY);
         riskFree = new Handle< YieldTermStructure >(new FlatForward(TODAY, RISK_FREE, dayCounter()));
     }

@@ -62,7 +62,7 @@ public class MCEuropeanHestonEngineTest {
 
     @Before
     public void setUp() {
-        savedDate = new Settings().evaluationDate();
+        savedDate = new Settings().evaluationDate().clone();
         new Settings().setEvaluationDate(TODAY);
     }
 

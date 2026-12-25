@@ -149,7 +149,7 @@ public class FdBlackScholesAsianEngineTest {
      */
     @Test
     public void testSingleFixingMatchesVanillaPut() {
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final DayCounter dc = new Actual360();
         final SimpleQuote spot = new SimpleQuote(90.0);
         final YieldTermStructure qTS = Utilities.flatRate(today, 0.06, dc);
@@ -193,7 +193,7 @@ public class FdBlackScholesAsianEngineTest {
      */
     @Test
     public void testMultiFixingEngineRunsAndProducesFiniteResult() {
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final DayCounter dc = new Actual360();
         final SimpleQuote spot = new SimpleQuote(90.0);
         final YieldTermStructure qTS = Utilities.flatRate(today, 0.06, dc);

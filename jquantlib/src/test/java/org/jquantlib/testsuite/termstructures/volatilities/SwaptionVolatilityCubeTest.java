@@ -331,7 +331,7 @@ public class SwaptionVolatilityCubeTest {
     @Test
     public void testObservability() {
         final Settings settings = new Settings();
-        final org.jquantlib.time.Date refDate = settings.evaluationDate();
+        final org.jquantlib.time.Date refDate = settings.evaluationDate().clone();
 
         final SwaptionVolatilityMatrix atm = buildAtmMatrix();
         final Handle<SwaptionVolatilityStructure> atmHandle =
@@ -969,7 +969,7 @@ public class SwaptionVolatilityCubeTest {
     @Test
     public void testZabrObservability() {
         final Settings settings = new Settings();
-        final org.jquantlib.time.Date refDate = settings.evaluationDate();
+        final org.jquantlib.time.Date refDate = settings.evaluationDate().clone();
 
         final SwaptionVolatilityMatrix atm = buildAtmMatrix();
         final Handle<SwaptionVolatilityStructure> atmHandle =

@@ -206,7 +206,7 @@ public class JumpDiffusionEngineTest {
                 new HaugMertonData( Option.Type.Call, 120.00, 100.00, 0.00, 0.08, 0.50, 0.25,10.0,  0.75,  2.23, 1e-2)  // Haug 2.17
         };
 
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final DayCounter dc = new Actual360();
 
         final SimpleQuote           spot  = new SimpleQuote(0.0);
@@ -321,7 +321,7 @@ public class JumpDiffusionEngineTest {
 
         final DayCounter dc = new Actual360();
         new Settings().setEvaluationDate(Date.todaysDate());
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
 
         final SimpleQuote           spot  = new SimpleQuote(0.0);
         final SimpleQuote           qRate = new SimpleQuote(0.0);

@@ -105,7 +105,7 @@ public class BasisSwapRateHelpersTest {
         final boolean endOfMonth = false;
         final Actual365Fixed dc = new Actual365Fixed();
 
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
 
         final Handle<YieldTermStructure> knownForecastCurve =
                 new Handle<YieldTermStructure>(new FlatForward(today, 0.01, dc));
@@ -211,7 +211,7 @@ public class BasisSwapRateHelpersTest {
         final boolean endOfMonth = false;
         final Actual365Fixed dc = new Actual365Fixed();
 
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
 
         final Handle<YieldTermStructure> knownForecastCurve =
                 new Handle<YieldTermStructure>(new FlatForward(today, 0.01, dc));

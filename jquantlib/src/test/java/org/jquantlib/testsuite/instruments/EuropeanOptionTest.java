@@ -336,7 +336,7 @@ public class EuropeanOptionTest {
                 new EuropeanOptionData( Option.Type.Call,  40.00,  42.00, 0.08, 0.04, 0.75, 0.35,  5.0975, 1.0e-4)
         };
 
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
 
         final DayCounter dc = new Actual360();
 
@@ -437,7 +437,7 @@ public class EuropeanOptionTest {
         final double tolerance = 1e-4;
 
 
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
 
         final DayCounter         dc    = new Actual360();
         final SimpleQuote        spot  = new SimpleQuote(0.0);
@@ -715,7 +715,7 @@ public class EuropeanOptionTest {
 
         final DayCounter dc = new Actual360();
         new Settings().setEvaluationDate(Date.todaysDate());
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
 
         final SimpleQuote           spot  = new SimpleQuote(0.0);
         final SimpleQuote           qRate = new SimpleQuote(0.0);
@@ -970,7 +970,7 @@ public class EuropeanOptionTest {
         final int maxEvaluations = 100;
         final double tolerance = 1.0e-6;
 
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
 
         final DayCounter dc = new Actual360();
         final SimpleQuote           spot  = new SimpleQuote(100.0);
@@ -1060,7 +1060,7 @@ public class EuropeanOptionTest {
         final double /* @Rate */rRates[] = { 0.01, 0.05, 0.15 };
         final double /* @Volatility */vols[] = { 0.11, 0.50, 1.20 };
 
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
 
         final DayCounter dc = new Actual360();
 
@@ -1943,7 +1943,7 @@ public class EuropeanOptionTest {
         final double v = 0.20;
 
         final DayCounter dc = new Actual360();
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
 
         final SimpleQuote spot = new SimpleQuote(u);
         final BlackVolTermStructure volTS = Utilities.flatVol(today, v, dc);

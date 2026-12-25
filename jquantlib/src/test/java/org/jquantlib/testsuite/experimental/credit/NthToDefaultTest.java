@@ -93,7 +93,7 @@ public class NthToDefaultTest {
 
     @Before
     public void setUp() {
-        savedEvalDate = new Settings().evaluationDate();
+        savedEvalDate = new Settings().evaluationDate().clone();
     }
 
     @After

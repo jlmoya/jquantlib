@@ -119,7 +119,7 @@ public class SwapResultAvailabilityTest {
 
     @Before
     public void setUp() {
-        savedDate = new Settings().evaluationDate();
+        savedDate = new Settings().evaluationDate().clone();
         new Settings().setEvaluationDate(TODAY);
         forward = new Handle<YieldTermStructure>(new FlatForward(TODAY, 0.03, new Actual365Fixed()));
         discount = new Handle<YieldTermStructure>(new FlatForward(TODAY, 0.02, new Actual365Fixed()));

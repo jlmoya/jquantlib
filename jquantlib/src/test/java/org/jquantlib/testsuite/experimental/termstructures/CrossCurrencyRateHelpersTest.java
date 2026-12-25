@@ -609,7 +609,7 @@ public class CrossCurrencyRateHelpersTest {
         QL.info("::::: CrossCurrencyRateHelpersTest::"
                 + "testConstNotionalCrossCurrencySwapRateHelperRelinking :::::");
 
-        final Date savedToday = new Settings().evaluationDate();
+        final Date savedToday = new Settings().evaluationDate().clone();
         try {
             final Date today = new Date(15, Month.January, 2026);
             new Settings().setEvaluationDate(today);

@@ -240,7 +240,7 @@ public class BasketOptionTest {
             new TwoAssets(Basket.Spread, Call, 3.0, 122.0, 120.0, 0.0, 0.0, 0.10, 0.5, 0.20, 0.25, 0.5, 6.9284,
                     1.0e-3)
         };
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         for (final TwoAssets v : values) {
             final Handle<YieldTermStructure> rTS = curve(today, v.r(), ACT_360);
             final Handle<BlackVolTermStructure> vol1 = vol(today, v.v1(), ACT_360);
@@ -285,7 +285,7 @@ public class BasketOptionTest {
             new ThreeAssets(Basket.Max, Put, 45.0, 40.0, 40.0, 40.0, 0.05, 7.00, 0.20, 0.30, 0.50, 0.0, 1.41, 5.00),
             new ThreeAssets(Basket.Max, Put, 40.0, 40.0, 40.0, 40.0, 0.05, 7.00, 0.20, 0.30, 0.50, 0.5, 0.91, 1.19)
         };
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         for (final ThreeAssets v : values) {
             final StochasticProcessArray process =
                     array(constantCorrelation(3, v.rho()), threeProcesses(today, v, 0.0));
@@ -309,7 +309,7 @@ public class BasketOptionTest {
     public void testTavellaValues() {
         final ThreeAssets v = new ThreeAssets(Basket.Max, Call, 100, 100, 100, 100, 0.05, 3.00, 0.20, 0.20, 0.20,
                 0.0, -999, 18.082);
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final Matrix correlation = new Matrix(new double[][] {
             { 1.0, -0.25, 0.25 },
             { -0.25, 1.0, 0.3 },
@@ -364,7 +364,7 @@ public class BasketOptionTest {
     }
 
     private static void checkOneAsset(final int timeSteps, final int samples, final OneAsset... values) {
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         for (final OneAsset v : values) {
             final StochasticProcessArray process = array(new Matrix(1, 1).fill(1.0),
                     new BlackScholesMertonProcess(quote(v.s()), curve(today, v.q(), ACT_360),
@@ -402,7 +402,7 @@ public class BasketOptionTest {
 
     @Test
     public void test2DPDEGreeks() {
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final SimpleQuote spot1 = new SimpleQuote(100);
         final SimpleQuote spot2 = new SimpleQuote(100);
         final Handle<YieldTermStructure> rTS = curve(today, 0.013, ACT_365);

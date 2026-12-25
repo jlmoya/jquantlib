@@ -54,7 +54,7 @@ public class CdsOptionTest {
     @Test
     public void testCached() {
         final Settings s = new Settings();
-        final Date prevEval = s.evaluationDate();
+        final Date prevEval = s.evaluationDate().clone();
         try {
             final Date cachedToday = new Date(10, Month.December, 2007);
             s.setEvaluationDate(cachedToday);

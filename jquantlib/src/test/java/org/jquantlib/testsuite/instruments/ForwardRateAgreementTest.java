@@ -59,10 +59,10 @@ public class ForwardRateAgreementTest {
         // Pin evaluation date so the FRA pillars and the FraRateHelper
         // initialiseDates() snapshot of evaluationDate agree.
         final Settings settings = new Settings();
-        final Date savedEval = settings.evaluationDate();
+        final Date savedEval = settings.evaluationDate().clone();
         settings.setEvaluationDate(new Date(15, Month.May, 2026));
         try {
-            final Date today = settings.evaluationDate();
+            final Date today = settings.evaluationDate().clone();
 
             // set up the index
             final RelinkableHandle<YieldTermStructure> curveHandle =

@@ -140,7 +140,7 @@ public class CreditDefaultSwapTest {
     public void testCachedValue() {
         // C++ creditdefaultswap.cpp:57-166.
         final Settings s = new Settings();
-        final Date prevEval = s.evaluationDate();
+        final Date prevEval = s.evaluationDate().clone();
         // Match C++ default `Settings::includeReferenceDateEvents()=false`
         // (cash flows on the eval date are treated as already occurred).
         // Java's `Settings.TODAYS_PAYMENTS` initial value is `true`, opposite
@@ -149,7 +149,7 @@ public class CreditDefaultSwapTest {
         // Java but not in C++.
         try {
             s.setEvaluationDate(new Date(9, Month.June, 2006));
-            final Date today = s.evaluationDate();
+            final Date today = s.evaluationDate().clone();
             final Calendar calendar = new Target();
 
             final Handle<Quote> hazardRate = new Handle<Quote>(new SimpleQuote(0.01234));
@@ -222,10 +222,10 @@ public class CreditDefaultSwapTest {
     public void testCachedMarketValue() {
         // C++ creditdefaultswap.cpp:168-311.
         final Settings s = new Settings();
-        final Date prevEval = s.evaluationDate();
+        final Date prevEval = s.evaluationDate().clone();
         try {
             s.setEvaluationDate(new Date(9, Month.June, 2006));
-            final Date evalDate = s.evaluationDate();
+            final Date evalDate = s.evaluationDate().clone();
             final Calendar calendar = new UnitedStates(UnitedStates.Market.GOVERNMENTBOND);
 
             final Date[] discountDates = {
@@ -370,7 +370,7 @@ public class CreditDefaultSwapTest {
     public void testImpliedHazardRate() {
         // C++ creditdefaultswap.cpp:313-415.
         final Settings s = new Settings();
-        final Date prevEval = s.evaluationDate();
+        final Date prevEval = s.evaluationDate().clone();
         try {
             final Calendar calendar = new Target();
             final Date today = calendar.adjust(Date.todaysDate());
@@ -476,7 +476,7 @@ public class CreditDefaultSwapTest {
     public void testFairSpread() {
         // C++ creditdefaultswap.cpp:417-478.
         final Settings s = new Settings();
-        final Date prevEval = s.evaluationDate();
+        final Date prevEval = s.evaluationDate().clone();
         try {
             final Calendar calendar = new Target();
             final Date today = calendar.adjust(Date.todaysDate());
@@ -548,7 +548,7 @@ public class CreditDefaultSwapTest {
     public void testFairUpfront() {
         // C++ creditdefaultswap.cpp:480-565.
         final Settings s = new Settings();
-        final Date prevEval = s.evaluationDate();
+        final Date prevEval = s.evaluationDate().clone();
         try {
             final Calendar calendar = new Target();
             final Date today = calendar.adjust(Date.todaysDate());
@@ -654,7 +654,7 @@ public class CreditDefaultSwapTest {
                 org.jquantlib.cashflow.IborCoupon.Settings.getInstance().usingAtParCoupons();
 
         final org.jquantlib.Settings settings = new org.jquantlib.Settings();
-        final Date prevEval = settings.evaluationDate();
+        final Date prevEval = settings.evaluationDate().clone();
         try {
             final Date tradeDate = new Date(21, Month.May, 2009);
             settings.setEvaluationDate(tradeDate);
@@ -869,7 +869,7 @@ public class CreditDefaultSwapTest {
         };
 
         final org.jquantlib.Settings s = new org.jquantlib.Settings();
-        final org.jquantlib.time.Date prevEval = s.evaluationDate();
+        final org.jquantlib.time.Date prevEval = s.evaluationDate().clone();
         try {
             for (final Object[] kase : cases) {
                 final org.jquantlib.time.Date tradeDate = (org.jquantlib.time.Date) kase[0];
@@ -912,7 +912,7 @@ public class CreditDefaultSwapTest {
     public void testIsdaCalculatorReconcileSingleQuote() {
         // C++ creditdefaultswap.cpp:759-861.
         final org.jquantlib.Settings settings = new org.jquantlib.Settings();
-        final Date prevEval = settings.evaluationDate();
+        final Date prevEval = settings.evaluationDate().clone();
         try {
             final Date tradeDate = new Date(26, Month.July, 2021);
             settings.setEvaluationDate(tradeDate);
@@ -1058,7 +1058,7 @@ public class CreditDefaultSwapTest {
     public void testIsdaCalculatorReconcileSingleWithIssueDateInThePast() {
         // C++ creditdefaultswap.cpp:863-960.
         final org.jquantlib.Settings settings = new org.jquantlib.Settings();
-        final Date prevEval = settings.evaluationDate();
+        final Date prevEval = settings.evaluationDate().clone();
         try {
             final Date valueDate = new Date(26, Month.July, 2021);
             settings.setEvaluationDate(valueDate);
@@ -1202,7 +1202,7 @@ public class CreditDefaultSwapTest {
         // C++ creditdefaultswap.cpp:962-1078.
         final Date today = new Date(6, Month.March, 2026); // a Friday
         final Settings s = new Settings();
-        final Date prevEval = s.evaluationDate();
+        final Date prevEval = s.evaluationDate().clone();
         try {
             s.setEvaluationDate(today);
 

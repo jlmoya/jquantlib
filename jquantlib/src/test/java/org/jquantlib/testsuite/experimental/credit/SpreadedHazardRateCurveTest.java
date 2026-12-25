@@ -47,7 +47,7 @@ public class SpreadedHazardRateCurveTest {
 
     @Before
     public void setUp() {
-        savedEvalDate = new Settings().evaluationDate();
+        savedEvalDate = new Settings().evaluationDate().clone();
         new Settings().setEvaluationDate(new Date(15, Month.June, 2010));
     }
 

@@ -460,7 +460,7 @@ public class CPISwapTest {
                 fixedSchedule, fixedPaymentConvention, contractObservationLag,
                 common.ii2, observationInterpolation, Constants.NULL_REAL);
 
-        final Date asofDate = new Settings().evaluationDate();
+        final Date asofDate = new Settings().evaluationDate().clone();
 
         // --- Seed past fixings (inflationcpiswap.cpp:305-319) ---
         final double[] floatFix = {
@@ -933,7 +933,7 @@ public class CPISwapTest {
         // C++ assertion (cpp:336-341):
         //   diff = fabs(zicV->rate() - (fixedRate*(zicV->indexFixing()/baseCPI)));
         //   QL_REQUIRE(diff < 1e-8, ...);
-        final Date evalDate = new Settings().evaluationDate();
+        final Date evalDate = new Settings().evaluationDate().clone();
         int checked = 0;
         int total = 0;
         for (final CashFlow cf : zisV.cpiLeg()) {

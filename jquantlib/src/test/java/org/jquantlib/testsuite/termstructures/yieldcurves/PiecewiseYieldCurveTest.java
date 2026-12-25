@@ -1179,7 +1179,7 @@ public class PiecewiseYieldCurveTest {
 	    QL.info("Testing SwapRateHelper last relevant date...");
 
 	    new Settings().setEvaluationDate(new Date(22, Month.December, 2016));
-	    final Date today = new Settings().evaluationDate();
+	    final Date today = new Settings().evaluationDate().clone();
 
 	    final Handle<YieldTermStructure> flat3m = new Handle<YieldTermStructure>(
 	            new FlatForward(today, new Handle<Quote>(new SimpleQuote(0.02)), new Actual365Fixed()));
@@ -3190,7 +3190,7 @@ public class PiecewiseYieldCurveTest {
     public void testSwapRateHelperWithCouponPricer() {
         QL.info("Testing SwapRateHelper with a custom coupon pricer...");
 
-        final Date savedEvaluationDate = new Settings().evaluationDate();
+        final Date savedEvaluationDate = new Settings().evaluationDate().clone();
         try {
             final Date today = new Date(15, Month.June, 2020);
             new Settings().setEvaluationDate(today);

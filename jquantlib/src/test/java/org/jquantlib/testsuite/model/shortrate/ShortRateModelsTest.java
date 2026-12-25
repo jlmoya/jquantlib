@@ -321,7 +321,7 @@ public class ShortRateModelsTest {
     @Test
     public void testSwaps() {
         final Calendar calendar = new Target();
-        Date today = new Settings().evaluationDate();
+        Date today = new Settings().evaluationDate().clone();
         today = calendar.adjust(today);
         new Settings().setEvaluationDate(today);
 
@@ -476,7 +476,7 @@ public class ShortRateModelsTest {
      */
     @Test
     public void testExtendedCoxIngersollRossDiscountFactor() {
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final double rate = 0.1;
         final Handle<YieldTermStructure> rTS = new Handle<YieldTermStructure>(
                 new FlatForward(today, rate, new Actual365Fixed()));

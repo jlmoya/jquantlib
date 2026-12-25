@@ -452,7 +452,7 @@ public class ObservableTest {
     public void testDeepUpdate() {
         QL.info("Testing deep update of observers...");
 
-        final Date refDate = new Settings().evaluationDate();
+        final Date refDate = new Settings().evaluationDate().clone();
 
         ObservableSettings.instance().disableUpdates(true);
         try {
@@ -610,7 +610,7 @@ public class ObservableTest {
 
         final Settings settings = new Settings();
         final Date today = new Date(24, Month.December, 2025);
-        final Date savedEvalDate = settings.evaluationDate();
+        final Date savedEvalDate = settings.evaluationDate().clone();
         try {
             settings.setEvaluationDate(today);
             final Handle<Quote> quote =

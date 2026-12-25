@@ -273,7 +273,7 @@ public class FittedBondDiscountCurveTest {
     /** C++ {@code testEvaluation}: fitted bond curves work as evaluators. */
     @Test
     public void testEvaluation() {
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final Date maxDate = today.add(new Period(10, TimeUnit.Years));
         final ExponentialSplinesFitting fittingMethod = new ExponentialSplinesFitting();
         final Array parameters = new Array(new double[] { -51293.44, -212240.36, 168668.51, 88792.74, 120712.13,
@@ -392,7 +392,7 @@ public class FittedBondDiscountCurveTest {
      */
     @Test
     public void testRequiredGuess() {
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final Target cal = new Target();
         final ZeroCouponBond bond1 = new ZeroCouponBond(3, cal, 100.0, today.add(new Period(1, TimeUnit.Years)));
         final ZeroCouponBond bond2 = new ZeroCouponBond(3, cal, 100.0, today.add(new Period(2, TimeUnit.Years)));
@@ -432,7 +432,7 @@ public class FittedBondDiscountCurveTest {
      */
     @Test
     public void testGuessSize() {
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final Target cal = new Target();
         final ZeroCouponBond bond1 = new ZeroCouponBond(3, cal, 100.0, today.add(new Period(1, TimeUnit.Years)));
         final ZeroCouponBond bond2 = new ZeroCouponBond(3, cal, 100.0, today.add(new Period(2, TimeUnit.Years)));
@@ -472,7 +472,7 @@ public class FittedBondDiscountCurveTest {
      */
     @Test
     public void testConstraint() {
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final Target cal = new Target();
         final ZeroCouponBond bond1 = new ZeroCouponBond(3, cal, 100.0, today.add(new Period(1, TimeUnit.Years)));
         final ZeroCouponBond bond2 = new ZeroCouponBond(3, cal, 100.0, today.add(new Period(2, TimeUnit.Years)));

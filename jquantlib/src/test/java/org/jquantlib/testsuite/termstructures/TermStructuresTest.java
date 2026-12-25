@@ -175,7 +175,7 @@ public class TermStructuresTest {
         final int days[] = { 10, 30, 60, 120, 360, 720 };
         /*@DiscountFactor*/ final double[] expected = new /*@DiscountFactor*/ double[days.length];
 
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
 
         for (int i=0; i<days.length; i++) {
             final Date anotherDay = today.add(days[i]);
@@ -210,7 +210,7 @@ public class TermStructuresTest {
         QL.info("Testing consistency of implied term structure...");
 
         final double tolerance = 1.0e-10;
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final Date newToday = today.add(new Period(3, TimeUnit.Years));
         final Date newSettlement = calendar.advance(newToday, settlementDays, TimeUnit.Days);
         final Date testDate = newSettlement.add(new Period(5, TimeUnit.Years));
@@ -244,7 +244,7 @@ public class TermStructuresTest {
     public void testImpliedObs() {
         QL.info("Testing observability of implied term structure...");
 
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final Date newToday = today.add(new Period(3, TimeUnit.Years));
         final Date newSettlement = calendar.advance(newToday, settlementDays, TimeUnit.Days);
 
@@ -510,7 +510,7 @@ public class TermStructuresTest {
         QL.info("Testing linear interpolation of forward rates between two dates...");
 
         final DayCounter dc = termStructure.dayCounter();
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final Date settlement = calendar.advance(today, settlementDays, TimeUnit.Days);
 
         final SimpleQuote spread1 = new SimpleQuote(0.02);
@@ -565,7 +565,7 @@ public class TermStructuresTest {
         QL.info("Testing forward flat interpolation of forward rates between two dates...");
 
         final DayCounter dc = termStructure.dayCounter();
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
 
         final SimpleQuote spread1 = new SimpleQuote(0.02);
         final SimpleQuote spread2 = new SimpleQuote(0.03);
@@ -609,7 +609,7 @@ public class TermStructuresTest {
         QL.info("Testing backward flat interpolation of forward rates between two dates...");
 
         final DayCounter dc = termStructure.dayCounter();
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
 
         final SimpleQuote spread1 = new SimpleQuote(0.02);
         final SimpleQuote spread2 = new SimpleQuote(0.03);
@@ -655,7 +655,7 @@ public class TermStructuresTest {
         QL.info("Testing backward flat interpolation of zero rates between two dates...");
 
         final DayCounter dc = termStructure.dayCounter();
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final Date referenceDate = termStructure.referenceDate();
 
         final SimpleQuote spread1 = new SimpleQuote(0.02);

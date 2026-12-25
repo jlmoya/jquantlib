@@ -307,7 +307,7 @@ public class SwapTest {
      */
     @Test
     public void testInArrears() {
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final Date maturity = today.add(new Period(5, TimeUnit.Years));
         final NullCalendar calendar = new NullCalendar();
         final Schedule schedule = new Schedule(today, maturity,
@@ -408,7 +408,7 @@ public class SwapTest {
                 org.jquantlib.cashflow.IborCoupon.Settings.getInstance()
                         .usingAtParCoupons();
         final Settings settings = new Settings();
-        final Date prevEval = settings.evaluationDate();
+        final Date prevEval = settings.evaluationDate().clone();
         try {
             final CommonVars vars = new CommonVars();
             final Date today = new Date(17, Month.June, 2002);
@@ -588,7 +588,7 @@ public class SwapTest {
     public void testFixedTenorInferenceWithTerminationDate() {
         QL.info("Testing MakeVanillaSwap fixed-tenor inference with explicit termination date...");
 
-        final org.jquantlib.time.Date savedDate = new Settings().evaluationDate();
+        final org.jquantlib.time.Date savedDate = new Settings().evaluationDate().clone();
         try {
             final org.jquantlib.time.Date today =
                     new org.jquantlib.time.Date(15,
@@ -746,7 +746,7 @@ public class SwapTest {
     public void testSettlementDaysEffectiveDateConflict() {
         QL.info("Testing that MakeVanillaSwap rejects settlementDays and effectiveDate together...");
 
-        final org.jquantlib.time.Date savedDate = new Settings().evaluationDate();
+        final org.jquantlib.time.Date savedDate = new Settings().evaluationDate().clone();
         try {
             final org.jquantlib.time.Date today =
                     new org.jquantlib.time.Date(15,

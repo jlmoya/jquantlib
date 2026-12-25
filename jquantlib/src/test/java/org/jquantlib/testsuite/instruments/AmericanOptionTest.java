@@ -707,7 +707,7 @@ public class AmericanOptionTest {
     public void testBaroneAdesiWhaleyNegativeRates() {
         QL.info("Testing Barone-Adesi-Whaley engine with negative rates...");
 
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final DayCounter dc = new Actual360();
 
         final SimpleQuote spot = new SimpleQuote(36.0);

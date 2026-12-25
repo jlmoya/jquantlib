@@ -86,7 +86,7 @@ public class CashFlowsTest {
         // Save Settings state for restoration at the end (mirrors C++
         // SavedSettings RAII; Java has no destructor, so we restore manually).
         final Settings settings = new Settings();
-        final Date savedEval = settings.evaluationDate();
+        final Date savedEval = settings.evaluationDate().clone();
         final boolean savedIncludeRef = settings.includeReferenceDateEvents();
         final Boolean savedIncludeToday = settings.includeTodaysCashFlows();
 
@@ -210,7 +210,7 @@ public class CashFlowsTest {
      */
     private static void checkInclusion(final Leg leg, final int n, final int days,
                                        final boolean expected) {
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final boolean included = !leg.get(n).hasOccurred(today.add(days));
         if (included != expected) {
             fail("cashflow at T+" + n + " " + (expected ? "not " : "")
@@ -245,7 +245,7 @@ public class CashFlowsTest {
     @Test
     public void testAccessViolation() {
         final Settings settings = new Settings();
-        final Date savedEval = settings.evaluationDate();
+        final Date savedEval = settings.evaluationDate().clone();
         try {
             final Date todaysDate = new Date(7, Month.April, 2010);
             final Date settlementDate = new Date(9, Month.April, 2010);
@@ -323,7 +323,7 @@ public class CashFlowsTest {
                 IborCoupon.Settings.getInstance().usingAtParCoupons());
 
         final Settings settings = new Settings();
-        final Date today = settings.evaluationDate();
+        final Date today = settings.evaluationDate().clone();
         // C++ MakeSchedule().from(today-2*Months).to(today+4*Months)
         //     .withFrequency(Semiannual).withCalendar(TARGET())
         //     .withConvention(Following).backwards()
@@ -372,9 +372,9 @@ public class CashFlowsTest {
     @Test
     public void testDefaultSettlementDate() {
         final Settings settings = new Settings();
-        final Date savedEval = settings.evaluationDate();
+        final Date savedEval = settings.evaluationDate().clone();
         try {
-            final Date today = settings.evaluationDate();
+            final Date today = settings.evaluationDate().clone();
             // C++ MakeSchedule().from(today-2*Months).to(today+4*Months)
             //   .withFrequency(Semiannual).withCalendar(TARGET())
             //   .withConvention(Unadjusted).backwards()
@@ -830,7 +830,7 @@ public class CashFlowsTest {
     @Test
     public void testFixedIborCouponWithoutForecastCurve() {
         final Settings settings = new Settings();
-        final Date today = settings.evaluationDate();
+        final Date today = settings.evaluationDate().clone();
 
         // C++ test constructs USDLibor(6*Months) with no forwarding curve.
         // In Java, the single-arg ctor wraps a *non-empty* handle to a
@@ -907,7 +907,7 @@ public class CashFlowsTest {
     @Test
     public void testIborCouponKnowsWhenitHasFixed() {
         final Settings settings = new Settings();
-        final Date savedEval = settings.evaluationDate();
+        final Date savedEval = settings.evaluationDate().clone();
         final boolean savedEnforce = settings.isEnforcesTodaysHistoricFixings();
 
         final Euribor3M index = new Euribor3M();

@@ -418,7 +418,7 @@ public class CPICapFloorTest {
                         common.cPriceUK,
                         common.fPriceUK);
 
-        final Date startDate = new Settings().evaluationDate();
+        final Date startDate = new Settings().evaluationDate().clone();
         final Date maturity = startDate.add(new Period(3, TimeUnit.Years));
         final Calendar fixCalendar = new UnitedKingdom();
         final Calendar payCalendar = new UnitedKingdom();
