@@ -47,7 +47,8 @@ public class GbpLiborSwapIsdaFix extends SwapIndex {
 
     public GbpLiborSwapIsdaFix(final Period tenor, final Handle< YieldTermStructure > h) {
         super("GbpLiborSwapIsdaFix", tenor, 0, // settlement days
-                new GBPCurrency(), new UnitedKingdom(UnitedKingdom.Market.Exchange), tenor.gt(new Period(1, TimeUnit.Years))
+                new GBPCurrency(), new UnitedKingdom(UnitedKingdom.Market.Exchange),
+                tenor.gt(new Period(1, TimeUnit.Years))
                         ? new Period(6, TimeUnit.Months)
                         : new Period(1, TimeUnit.Years), BusinessDayConvention.ModifiedFollowing, new Actual365Fixed(),
                 tenor.gt(new Period(1, TimeUnit.Years))
@@ -55,5 +56,18 @@ public class GbpLiborSwapIsdaFix extends SwapIndex {
                         : new GBPLibor(new Period(3, TimeUnit.Months), h)
 
         );
+    }
+
+    public GbpLiborSwapIsdaFix(final Period tenor, final Handle< YieldTermStructure > forwarding,
+            final Handle< YieldTermStructure > discounting) {
+        super("GbpLiborSwapIsdaFix", tenor, 0, // settlement days
+                new GBPCurrency(), new UnitedKingdom(UnitedKingdom.Market.Exchange),
+                tenor.gt(new Period(1, TimeUnit.Years))
+                        ? new Period(6, TimeUnit.Months)
+                        : new Period(1, TimeUnit.Years), BusinessDayConvention.ModifiedFollowing, new Actual365Fixed(),
+                tenor.gt(new Period(1, TimeUnit.Years))
+                        ? new GBPLibor(new Period(6, TimeUnit.Months), forwarding)
+                        : new GBPLibor(new Period(3, TimeUnit.Months), forwarding),
+                discounting);
     }
 }

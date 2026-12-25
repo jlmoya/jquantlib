@@ -55,4 +55,14 @@ public class ChfLiborSwapIsdaFix extends SwapIndex {
 
         );
     }
+
+    public ChfLiborSwapIsdaFix(final Period tenor, final Handle< YieldTermStructure > forwarding,
+            final Handle< YieldTermStructure > discounting) {
+        super("ChfLiborSwapIsdaFix", tenor, 2, // settlement days
+                new CHFCurrency(), new Target(), new Period(1, TimeUnit.Years), BusinessDayConvention.ModifiedFollowing,
+                new Thirty360(Thirty360.Convention.BondBasis), tenor.gt(new Period(1, TimeUnit.Years))
+                        ? new CHFLibor(new Period(6, TimeUnit.Months), forwarding)
+                        : new CHFLibor(new Period(3, TimeUnit.Months), forwarding),
+                discounting);
+    }
 }

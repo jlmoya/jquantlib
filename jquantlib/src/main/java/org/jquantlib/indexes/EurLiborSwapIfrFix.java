@@ -52,4 +52,14 @@ public class EurLiborSwapIfrFix extends SwapIndex {
 
         );
     }
+
+    public EurLiborSwapIfrFix(final Period tenor, final Handle< YieldTermStructure > forwarding,
+            final Handle< YieldTermStructure > discounting) {
+        super("EurLiborSwapIfrFix", tenor, 2, // settlement days
+                new EURCurrency(), new Target(), new Period(1, TimeUnit.Years), BusinessDayConvention.ModifiedFollowing,
+                new Thirty360(Thirty360.Convention.BondBasis), tenor.gt(new Period(1, TimeUnit.Years))
+                        ? new EURLibor(new Period(6, TimeUnit.Months), forwarding)
+                        : new EURLibor(new Period(3, TimeUnit.Months), forwarding),
+                discounting);
+    }
 }

@@ -1,0 +1,3086 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -9.88352982259397e-05,
+          "exogenous": false,
+          "fixing": 0.011478169888368259,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "ChfLiborSwapIsdaFix1Y 30/360 (Bond Basis)",
+          "npv": 0.011344483440048778
+        },
+        "one_curve_both": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.02169973920257109,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "ChfLiborSwapIsdaFix1Y 30/360 (Bond Basis)",
+          "npv": 0.0210542646416651
+        },
+        "one_curve_forward": {
+          "annuity": -9.78223854155023e-05,
+          "exogenous": false,
+          "fixing": 0.02164369449773482,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "ChfLiborSwapIsdaFix1Y 30/360 (Bond Basis)",
+          "npv": 0.02117237824972802
+        },
+        "one_curve_moved": {
+          "annuity": -9.603106274376068e-05,
+          "exogenous": false,
+          "fixing": 0.040075807437251164,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "ChfLiborSwapIsdaFix1Y 30/360 (Bond Basis)",
+          "npv": 0.03848522378513537
+        },
+        "one_curve_relinked": {
+          "annuity": -9.603106274376068e-05,
+          "exogenous": false,
+          "fixing": 0.040075807437251164,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "ChfLiborSwapIsdaFix1Y 30/360 (Bond Basis)",
+          "npv": 0.03848522378513537
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009011204209218226,
+          "exogenous": false,
+          "fixing": 0.02318603867630095,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "ChfLiborSwapIsdaFix10Y 30/360 (Bond Basis)",
+          "npv": 0.2089341293149797
+        },
+        "two_curves": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.011548436424613374,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "ChfLiborSwapIsdaFix1Y 30/360 (Bond Basis)",
+          "npv": 0.011204919764770529
+        },
+        "two_curves_forward": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.02169973920257109,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "ChfLiborSwapIsdaFix1Y 30/360 (Bond Basis)",
+          "npv": 0.0210542646416651
+        },
+        "two_curves_moved": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.03992367519032086,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "ChfLiborSwapIsdaFix1Y 30/360 (Bond Basis)",
+          "npv": 0.038736116368868645
+        },
+        "two_curves_relinked": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.03992367519032086,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "ChfLiborSwapIsdaFix1Y 30/360 (Bond Basis)",
+          "npv": 0.038736116368868645
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008715612808490988,
+          "exogenous": true,
+          "fixing": 0.023191551689786805,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "ChfLiborSwapIsdaFix10Y 30/360 (Bond Basis)",
+          "npv": 0.2021285849562867
+        }
+      },
+      "inputs": {},
+      "name": "ChfLiborSwapIsdaFix 1Y"
+    },
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -0.0004782939739328349,
+          "exogenous": false,
+          "fixing": 0.01680954377765483,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "ChfLiborSwapIsdaFix5Y 30/360 (Bond Basis)",
+          "npv": 0.08039903493412486
+        },
+        "one_curve_both": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.026979249303667602,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "ChfLiborSwapIsdaFix5Y 30/360 (Bond Basis)",
+          "npv": 0.12423836875541905
+        },
+        "one_curve_forward": {
+          "annuity": -0.0004642174918011315,
+          "exogenous": false,
+          "fixing": 0.026979576329768946,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "ChfLiborSwapIsdaFix5Y 30/360 (Bond Basis)",
+          "npv": 0.12524391253662517
+        },
+        "one_curve_moved": {
+          "annuity": -0.00044701454863155,
+          "exogenous": false,
+          "fixing": 0.037426359973116045,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "ChfLiborSwapIsdaFix5Y 30/360 (Bond Basis)",
+          "npv": 0.16730127410304377
+        },
+        "one_curve_relinked": {
+          "annuity": -0.00044701454863155,
+          "exogenous": false,
+          "fixing": 0.037426359973116045,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "ChfLiborSwapIsdaFix5Y 30/360 (Bond Basis)",
+          "npv": 0.16730127410304377
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009011204209218226,
+          "exogenous": false,
+          "fixing": 0.023186038676301,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "ChfLiborSwapIsdaFix10Y 30/360 (Bond Basis)",
+          "npv": 0.20893412931498015
+        },
+        "two_curves": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.016797824364754913,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "ChfLiborSwapIsdaFix5Y 30/360 (Bond Basis)",
+          "npv": 0.07735331232635455
+        },
+        "two_curves_forward": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.026979249303667602,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "ChfLiborSwapIsdaFix5Y 30/360 (Bond Basis)",
+          "npv": 0.12423836875541905
+        },
+        "two_curves_moved": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.037303584151614444,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "ChfLiborSwapIsdaFix5Y 30/360 (Bond Basis)",
+          "npv": 0.17178151962504956
+        },
+        "two_curves_relinked": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.037303584151614444,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "ChfLiborSwapIsdaFix5Y 30/360 (Bond Basis)",
+          "npv": 0.17178151962504956
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008715612808490988,
+          "exogenous": true,
+          "fixing": 0.02320253493838386,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "ChfLiborSwapIsdaFix10Y 30/360 (Bond Basis)",
+          "npv": 0.20222431069843802
+        }
+      },
+      "inputs": {},
+      "name": "ChfLiborSwapIsdaFix 5Y"
+    },
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -9.88352982259397e-05,
+          "exogenous": false,
+          "fixing": 0.011478169888368259,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIsdaFixA1Y 30/360 (Bond Basis)",
+          "npv": 0.011344483440048778
+        },
+        "one_curve_both": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.02169973920257109,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIsdaFixA1Y 30/360 (Bond Basis)",
+          "npv": 0.0210542646416651
+        },
+        "one_curve_forward": {
+          "annuity": -9.78223854155023e-05,
+          "exogenous": false,
+          "fixing": 0.02164369449773482,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIsdaFixA1Y 30/360 (Bond Basis)",
+          "npv": 0.02117237824972802
+        },
+        "one_curve_moved": {
+          "annuity": -9.603106274376068e-05,
+          "exogenous": false,
+          "fixing": 0.040075807437251164,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIsdaFixA1Y 30/360 (Bond Basis)",
+          "npv": 0.03848522378513537
+        },
+        "one_curve_relinked": {
+          "annuity": -9.603106274376068e-05,
+          "exogenous": false,
+          "fixing": 0.040075807437251164,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIsdaFixA1Y 30/360 (Bond Basis)",
+          "npv": 0.03848522378513537
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009011204209218226,
+          "exogenous": false,
+          "fixing": 0.02318603867630095,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)",
+          "npv": 0.2089341293149797
+        },
+        "two_curves": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.011548436424613374,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIsdaFixA1Y 30/360 (Bond Basis)",
+          "npv": 0.011204919764770529
+        },
+        "two_curves_forward": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.02169973920257109,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIsdaFixA1Y 30/360 (Bond Basis)",
+          "npv": 0.0210542646416651
+        },
+        "two_curves_moved": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.03992367519032086,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIsdaFixA1Y 30/360 (Bond Basis)",
+          "npv": 0.038736116368868645
+        },
+        "two_curves_relinked": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.03992367519032086,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIsdaFixA1Y 30/360 (Bond Basis)",
+          "npv": 0.038736116368868645
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008715612808490988,
+          "exogenous": true,
+          "fixing": 0.023191551689786805,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)",
+          "npv": 0.2021285849562867
+        }
+      },
+      "inputs": {},
+      "name": "EuriborSwapIsdaFixA 1Y"
+    },
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -0.0004782939739328349,
+          "exogenous": false,
+          "fixing": 0.01680954377765483,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIsdaFixA5Y 30/360 (Bond Basis)",
+          "npv": 0.08039903493412486
+        },
+        "one_curve_both": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.026979249303667602,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIsdaFixA5Y 30/360 (Bond Basis)",
+          "npv": 0.12423836875541905
+        },
+        "one_curve_forward": {
+          "annuity": -0.0004642174918011315,
+          "exogenous": false,
+          "fixing": 0.026979576329768946,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIsdaFixA5Y 30/360 (Bond Basis)",
+          "npv": 0.12524391253662517
+        },
+        "one_curve_moved": {
+          "annuity": -0.00044701454863155,
+          "exogenous": false,
+          "fixing": 0.037426359973116045,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIsdaFixA5Y 30/360 (Bond Basis)",
+          "npv": 0.16730127410304377
+        },
+        "one_curve_relinked": {
+          "annuity": -0.00044701454863155,
+          "exogenous": false,
+          "fixing": 0.037426359973116045,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIsdaFixA5Y 30/360 (Bond Basis)",
+          "npv": 0.16730127410304377
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009011204209218226,
+          "exogenous": false,
+          "fixing": 0.023186038676301,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)",
+          "npv": 0.20893412931498015
+        },
+        "two_curves": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.016797824364754913,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIsdaFixA5Y 30/360 (Bond Basis)",
+          "npv": 0.07735331232635455
+        },
+        "two_curves_forward": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.026979249303667602,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIsdaFixA5Y 30/360 (Bond Basis)",
+          "npv": 0.12423836875541905
+        },
+        "two_curves_moved": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.037303584151614444,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIsdaFixA5Y 30/360 (Bond Basis)",
+          "npv": 0.17178151962504956
+        },
+        "two_curves_relinked": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.037303584151614444,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIsdaFixA5Y 30/360 (Bond Basis)",
+          "npv": 0.17178151962504956
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008715612808490988,
+          "exogenous": true,
+          "fixing": 0.02320253493838386,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)",
+          "npv": 0.20222431069843802
+        }
+      },
+      "inputs": {},
+      "name": "EuriborSwapIsdaFixA 5Y"
+    },
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -9.88352982259397e-05,
+          "exogenous": false,
+          "fixing": 0.011478169888368259,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIsdaFixB1Y 30/360 (Bond Basis)",
+          "npv": 0.011344483440048778
+        },
+        "one_curve_both": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.02169973920257109,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIsdaFixB1Y 30/360 (Bond Basis)",
+          "npv": 0.0210542646416651
+        },
+        "one_curve_forward": {
+          "annuity": -9.78223854155023e-05,
+          "exogenous": false,
+          "fixing": 0.02164369449773482,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIsdaFixB1Y 30/360 (Bond Basis)",
+          "npv": 0.02117237824972802
+        },
+        "one_curve_moved": {
+          "annuity": -9.603106274376068e-05,
+          "exogenous": false,
+          "fixing": 0.040075807437251164,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIsdaFixB1Y 30/360 (Bond Basis)",
+          "npv": 0.03848522378513537
+        },
+        "one_curve_relinked": {
+          "annuity": -9.603106274376068e-05,
+          "exogenous": false,
+          "fixing": 0.040075807437251164,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIsdaFixB1Y 30/360 (Bond Basis)",
+          "npv": 0.03848522378513537
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009011204209218226,
+          "exogenous": false,
+          "fixing": 0.02318603867630095,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EuriborSwapIsdaFixB10Y 30/360 (Bond Basis)",
+          "npv": 0.2089341293149797
+        },
+        "two_curves": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.011548436424613374,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIsdaFixB1Y 30/360 (Bond Basis)",
+          "npv": 0.011204919764770529
+        },
+        "two_curves_forward": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.02169973920257109,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIsdaFixB1Y 30/360 (Bond Basis)",
+          "npv": 0.0210542646416651
+        },
+        "two_curves_moved": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.03992367519032086,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIsdaFixB1Y 30/360 (Bond Basis)",
+          "npv": 0.038736116368868645
+        },
+        "two_curves_relinked": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.03992367519032086,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIsdaFixB1Y 30/360 (Bond Basis)",
+          "npv": 0.038736116368868645
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008715612808490988,
+          "exogenous": true,
+          "fixing": 0.023191551689786805,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EuriborSwapIsdaFixB10Y 30/360 (Bond Basis)",
+          "npv": 0.2021285849562867
+        }
+      },
+      "inputs": {},
+      "name": "EuriborSwapIsdaFixB 1Y"
+    },
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -0.0004782939739328349,
+          "exogenous": false,
+          "fixing": 0.01680954377765483,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIsdaFixB5Y 30/360 (Bond Basis)",
+          "npv": 0.08039903493412486
+        },
+        "one_curve_both": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.026979249303667602,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIsdaFixB5Y 30/360 (Bond Basis)",
+          "npv": 0.12423836875541905
+        },
+        "one_curve_forward": {
+          "annuity": -0.0004642174918011315,
+          "exogenous": false,
+          "fixing": 0.026979576329768946,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIsdaFixB5Y 30/360 (Bond Basis)",
+          "npv": 0.12524391253662517
+        },
+        "one_curve_moved": {
+          "annuity": -0.00044701454863155,
+          "exogenous": false,
+          "fixing": 0.037426359973116045,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIsdaFixB5Y 30/360 (Bond Basis)",
+          "npv": 0.16730127410304377
+        },
+        "one_curve_relinked": {
+          "annuity": -0.00044701454863155,
+          "exogenous": false,
+          "fixing": 0.037426359973116045,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIsdaFixB5Y 30/360 (Bond Basis)",
+          "npv": 0.16730127410304377
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009011204209218226,
+          "exogenous": false,
+          "fixing": 0.023186038676301,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EuriborSwapIsdaFixB10Y 30/360 (Bond Basis)",
+          "npv": 0.20893412931498015
+        },
+        "two_curves": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.016797824364754913,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIsdaFixB5Y 30/360 (Bond Basis)",
+          "npv": 0.07735331232635455
+        },
+        "two_curves_forward": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.026979249303667602,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIsdaFixB5Y 30/360 (Bond Basis)",
+          "npv": 0.12423836875541905
+        },
+        "two_curves_moved": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.037303584151614444,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIsdaFixB5Y 30/360 (Bond Basis)",
+          "npv": 0.17178151962504956
+        },
+        "two_curves_relinked": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.037303584151614444,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIsdaFixB5Y 30/360 (Bond Basis)",
+          "npv": 0.17178151962504956
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008715612808490988,
+          "exogenous": true,
+          "fixing": 0.02320253493838386,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EuriborSwapIsdaFixB10Y 30/360 (Bond Basis)",
+          "npv": 0.20222431069843802
+        }
+      },
+      "inputs": {},
+      "name": "EuriborSwapIsdaFixB 5Y"
+    },
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -9.88352982259397e-05,
+          "exogenous": false,
+          "fixing": 0.011478169888368259,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIfrFix1Y 30/360 (Bond Basis)",
+          "npv": 0.011344483440048778
+        },
+        "one_curve_both": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.02169973920257109,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIfrFix1Y 30/360 (Bond Basis)",
+          "npv": 0.0210542646416651
+        },
+        "one_curve_forward": {
+          "annuity": -9.78223854155023e-05,
+          "exogenous": false,
+          "fixing": 0.02164369449773482,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIfrFix1Y 30/360 (Bond Basis)",
+          "npv": 0.02117237824972802
+        },
+        "one_curve_moved": {
+          "annuity": -9.603106274376068e-05,
+          "exogenous": false,
+          "fixing": 0.040075807437251164,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIfrFix1Y 30/360 (Bond Basis)",
+          "npv": 0.03848522378513537
+        },
+        "one_curve_relinked": {
+          "annuity": -9.603106274376068e-05,
+          "exogenous": false,
+          "fixing": 0.040075807437251164,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIfrFix1Y 30/360 (Bond Basis)",
+          "npv": 0.03848522378513537
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009011204209218226,
+          "exogenous": false,
+          "fixing": 0.02318603867630095,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EuriborSwapIfrFix10Y 30/360 (Bond Basis)",
+          "npv": 0.2089341293149797
+        },
+        "two_curves": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.011548436424613374,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIfrFix1Y 30/360 (Bond Basis)",
+          "npv": 0.011204919764770529
+        },
+        "two_curves_forward": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.02169973920257109,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIfrFix1Y 30/360 (Bond Basis)",
+          "npv": 0.0210542646416651
+        },
+        "two_curves_moved": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.03992367519032086,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIfrFix1Y 30/360 (Bond Basis)",
+          "npv": 0.038736116368868645
+        },
+        "two_curves_relinked": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.03992367519032086,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EuriborSwapIfrFix1Y 30/360 (Bond Basis)",
+          "npv": 0.038736116368868645
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008715612808490988,
+          "exogenous": true,
+          "fixing": 0.023191551689786805,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EuriborSwapIfrFix10Y 30/360 (Bond Basis)",
+          "npv": 0.2021285849562867
+        }
+      },
+      "inputs": {},
+      "name": "EuriborSwapIfrFix 1Y"
+    },
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -0.0004782939739328349,
+          "exogenous": false,
+          "fixing": 0.01680954377765483,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIfrFix5Y 30/360 (Bond Basis)",
+          "npv": 0.08039903493412486
+        },
+        "one_curve_both": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.026979249303667602,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIfrFix5Y 30/360 (Bond Basis)",
+          "npv": 0.12423836875541905
+        },
+        "one_curve_forward": {
+          "annuity": -0.0004642174918011315,
+          "exogenous": false,
+          "fixing": 0.026979576329768946,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIfrFix5Y 30/360 (Bond Basis)",
+          "npv": 0.12524391253662517
+        },
+        "one_curve_moved": {
+          "annuity": -0.00044701454863155,
+          "exogenous": false,
+          "fixing": 0.037426359973116045,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIfrFix5Y 30/360 (Bond Basis)",
+          "npv": 0.16730127410304377
+        },
+        "one_curve_relinked": {
+          "annuity": -0.00044701454863155,
+          "exogenous": false,
+          "fixing": 0.037426359973116045,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIfrFix5Y 30/360 (Bond Basis)",
+          "npv": 0.16730127410304377
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009011204209218226,
+          "exogenous": false,
+          "fixing": 0.023186038676301,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EuriborSwapIfrFix10Y 30/360 (Bond Basis)",
+          "npv": 0.20893412931498015
+        },
+        "two_curves": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.016797824364754913,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIfrFix5Y 30/360 (Bond Basis)",
+          "npv": 0.07735331232635455
+        },
+        "two_curves_forward": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.026979249303667602,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIfrFix5Y 30/360 (Bond Basis)",
+          "npv": 0.12423836875541905
+        },
+        "two_curves_moved": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.037303584151614444,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIfrFix5Y 30/360 (Bond Basis)",
+          "npv": 0.17178151962504956
+        },
+        "two_curves_relinked": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.037303584151614444,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EuriborSwapIfrFix5Y 30/360 (Bond Basis)",
+          "npv": 0.17178151962504956
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008715612808490988,
+          "exogenous": true,
+          "fixing": 0.02320253493838386,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EuriborSwapIfrFix10Y 30/360 (Bond Basis)",
+          "npv": 0.20222431069843802
+        }
+      },
+      "inputs": {},
+      "name": "EuriborSwapIfrFix 5Y"
+    },
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -9.88352982259397e-05,
+          "exogenous": false,
+          "fixing": 0.011478169888368259,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIsdaFixA1Y 30/360 (Bond Basis)",
+          "npv": 0.011344483440048778
+        },
+        "one_curve_both": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.02169973920257109,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIsdaFixA1Y 30/360 (Bond Basis)",
+          "npv": 0.0210542646416651
+        },
+        "one_curve_forward": {
+          "annuity": -9.78223854155023e-05,
+          "exogenous": false,
+          "fixing": 0.02164369449773482,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIsdaFixA1Y 30/360 (Bond Basis)",
+          "npv": 0.02117237824972802
+        },
+        "one_curve_moved": {
+          "annuity": -9.603106274376068e-05,
+          "exogenous": false,
+          "fixing": 0.040075807437251164,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIsdaFixA1Y 30/360 (Bond Basis)",
+          "npv": 0.03848522378513537
+        },
+        "one_curve_relinked": {
+          "annuity": -9.603106274376068e-05,
+          "exogenous": false,
+          "fixing": 0.040075807437251164,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIsdaFixA1Y 30/360 (Bond Basis)",
+          "npv": 0.03848522378513537
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009011204209218226,
+          "exogenous": false,
+          "fixing": 0.02318603867630095,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EurLiborSwapIsdaFixA10Y 30/360 (Bond Basis)",
+          "npv": 0.2089341293149797
+        },
+        "two_curves": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.011548436424613374,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIsdaFixA1Y 30/360 (Bond Basis)",
+          "npv": 0.011204919764770529
+        },
+        "two_curves_forward": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.02169973920257109,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIsdaFixA1Y 30/360 (Bond Basis)",
+          "npv": 0.0210542646416651
+        },
+        "two_curves_moved": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.03992367519032086,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIsdaFixA1Y 30/360 (Bond Basis)",
+          "npv": 0.038736116368868645
+        },
+        "two_curves_relinked": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.03992367519032086,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIsdaFixA1Y 30/360 (Bond Basis)",
+          "npv": 0.038736116368868645
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008715612808490988,
+          "exogenous": true,
+          "fixing": 0.023191551689786805,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EurLiborSwapIsdaFixA10Y 30/360 (Bond Basis)",
+          "npv": 0.2021285849562867
+        }
+      },
+      "inputs": {},
+      "name": "EurLiborSwapIsdaFixA 1Y"
+    },
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -0.0004782939739328349,
+          "exogenous": false,
+          "fixing": 0.01680954377765483,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIsdaFixA5Y 30/360 (Bond Basis)",
+          "npv": 0.08039903493412486
+        },
+        "one_curve_both": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.026979249303667602,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIsdaFixA5Y 30/360 (Bond Basis)",
+          "npv": 0.12423836875541905
+        },
+        "one_curve_forward": {
+          "annuity": -0.0004642174918011315,
+          "exogenous": false,
+          "fixing": 0.026979576329768946,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIsdaFixA5Y 30/360 (Bond Basis)",
+          "npv": 0.12524391253662517
+        },
+        "one_curve_moved": {
+          "annuity": -0.00044701454863155,
+          "exogenous": false,
+          "fixing": 0.037426359973116045,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIsdaFixA5Y 30/360 (Bond Basis)",
+          "npv": 0.16730127410304377
+        },
+        "one_curve_relinked": {
+          "annuity": -0.00044701454863155,
+          "exogenous": false,
+          "fixing": 0.037426359973116045,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIsdaFixA5Y 30/360 (Bond Basis)",
+          "npv": 0.16730127410304377
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009011204209218226,
+          "exogenous": false,
+          "fixing": 0.023186038676301,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EurLiborSwapIsdaFixA10Y 30/360 (Bond Basis)",
+          "npv": 0.20893412931498015
+        },
+        "two_curves": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.016797824364754913,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIsdaFixA5Y 30/360 (Bond Basis)",
+          "npv": 0.07735331232635455
+        },
+        "two_curves_forward": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.026979249303667602,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIsdaFixA5Y 30/360 (Bond Basis)",
+          "npv": 0.12423836875541905
+        },
+        "two_curves_moved": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.037303584151614444,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIsdaFixA5Y 30/360 (Bond Basis)",
+          "npv": 0.17178151962504956
+        },
+        "two_curves_relinked": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.037303584151614444,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIsdaFixA5Y 30/360 (Bond Basis)",
+          "npv": 0.17178151962504956
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008715612808490988,
+          "exogenous": true,
+          "fixing": 0.02320253493838386,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EurLiborSwapIsdaFixA10Y 30/360 (Bond Basis)",
+          "npv": 0.20222431069843802
+        }
+      },
+      "inputs": {},
+      "name": "EurLiborSwapIsdaFixA 5Y"
+    },
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -9.88352982259397e-05,
+          "exogenous": false,
+          "fixing": 0.011478169888368259,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIsdaFixB1Y 30/360 (Bond Basis)",
+          "npv": 0.011344483440048778
+        },
+        "one_curve_both": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.02169973920257109,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIsdaFixB1Y 30/360 (Bond Basis)",
+          "npv": 0.0210542646416651
+        },
+        "one_curve_forward": {
+          "annuity": -9.78223854155023e-05,
+          "exogenous": false,
+          "fixing": 0.02164369449773482,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIsdaFixB1Y 30/360 (Bond Basis)",
+          "npv": 0.02117237824972802
+        },
+        "one_curve_moved": {
+          "annuity": -9.603106274376068e-05,
+          "exogenous": false,
+          "fixing": 0.040075807437251164,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIsdaFixB1Y 30/360 (Bond Basis)",
+          "npv": 0.03848522378513537
+        },
+        "one_curve_relinked": {
+          "annuity": -9.603106274376068e-05,
+          "exogenous": false,
+          "fixing": 0.040075807437251164,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIsdaFixB1Y 30/360 (Bond Basis)",
+          "npv": 0.03848522378513537
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009011204209218226,
+          "exogenous": false,
+          "fixing": 0.02318603867630095,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EurLiborSwapIsdaFixB10Y 30/360 (Bond Basis)",
+          "npv": 0.2089341293149797
+        },
+        "two_curves": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.011548436424613374,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIsdaFixB1Y 30/360 (Bond Basis)",
+          "npv": 0.011204919764770529
+        },
+        "two_curves_forward": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.02169973920257109,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIsdaFixB1Y 30/360 (Bond Basis)",
+          "npv": 0.0210542646416651
+        },
+        "two_curves_moved": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.03992367519032086,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIsdaFixB1Y 30/360 (Bond Basis)",
+          "npv": 0.038736116368868645
+        },
+        "two_curves_relinked": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.03992367519032086,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIsdaFixB1Y 30/360 (Bond Basis)",
+          "npv": 0.038736116368868645
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008715612808490988,
+          "exogenous": true,
+          "fixing": 0.023191551689786805,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EurLiborSwapIsdaFixB10Y 30/360 (Bond Basis)",
+          "npv": 0.2021285849562867
+        }
+      },
+      "inputs": {},
+      "name": "EurLiborSwapIsdaFixB 1Y"
+    },
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -0.0004782939739328349,
+          "exogenous": false,
+          "fixing": 0.01680954377765483,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIsdaFixB5Y 30/360 (Bond Basis)",
+          "npv": 0.08039903493412486
+        },
+        "one_curve_both": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.026979249303667602,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIsdaFixB5Y 30/360 (Bond Basis)",
+          "npv": 0.12423836875541905
+        },
+        "one_curve_forward": {
+          "annuity": -0.0004642174918011315,
+          "exogenous": false,
+          "fixing": 0.026979576329768946,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIsdaFixB5Y 30/360 (Bond Basis)",
+          "npv": 0.12524391253662517
+        },
+        "one_curve_moved": {
+          "annuity": -0.00044701454863155,
+          "exogenous": false,
+          "fixing": 0.037426359973116045,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIsdaFixB5Y 30/360 (Bond Basis)",
+          "npv": 0.16730127410304377
+        },
+        "one_curve_relinked": {
+          "annuity": -0.00044701454863155,
+          "exogenous": false,
+          "fixing": 0.037426359973116045,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIsdaFixB5Y 30/360 (Bond Basis)",
+          "npv": 0.16730127410304377
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009011204209218226,
+          "exogenous": false,
+          "fixing": 0.023186038676301,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EurLiborSwapIsdaFixB10Y 30/360 (Bond Basis)",
+          "npv": 0.20893412931498015
+        },
+        "two_curves": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.016797824364754913,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIsdaFixB5Y 30/360 (Bond Basis)",
+          "npv": 0.07735331232635455
+        },
+        "two_curves_forward": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.026979249303667602,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIsdaFixB5Y 30/360 (Bond Basis)",
+          "npv": 0.12423836875541905
+        },
+        "two_curves_moved": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.037303584151614444,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIsdaFixB5Y 30/360 (Bond Basis)",
+          "npv": 0.17178151962504956
+        },
+        "two_curves_relinked": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.037303584151614444,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIsdaFixB5Y 30/360 (Bond Basis)",
+          "npv": 0.17178151962504956
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008715612808490988,
+          "exogenous": true,
+          "fixing": 0.02320253493838386,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EurLiborSwapIsdaFixB10Y 30/360 (Bond Basis)",
+          "npv": 0.20222431069843802
+        }
+      },
+      "inputs": {},
+      "name": "EurLiborSwapIsdaFixB 5Y"
+    },
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -9.88352982259397e-05,
+          "exogenous": false,
+          "fixing": 0.011478169888368259,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIfrFix1Y 30/360 (Bond Basis)",
+          "npv": 0.011344483440048778
+        },
+        "one_curve_both": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.02169973920257109,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIfrFix1Y 30/360 (Bond Basis)",
+          "npv": 0.0210542646416651
+        },
+        "one_curve_forward": {
+          "annuity": -9.78223854155023e-05,
+          "exogenous": false,
+          "fixing": 0.02164369449773482,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIfrFix1Y 30/360 (Bond Basis)",
+          "npv": 0.02117237824972802
+        },
+        "one_curve_moved": {
+          "annuity": -9.603106274376068e-05,
+          "exogenous": false,
+          "fixing": 0.040075807437251164,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIfrFix1Y 30/360 (Bond Basis)",
+          "npv": 0.03848522378513537
+        },
+        "one_curve_relinked": {
+          "annuity": -9.603106274376068e-05,
+          "exogenous": false,
+          "fixing": 0.040075807437251164,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIfrFix1Y 30/360 (Bond Basis)",
+          "npv": 0.03848522378513537
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009011204209218226,
+          "exogenous": false,
+          "fixing": 0.02318603867630095,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EurLiborSwapIfrFix10Y 30/360 (Bond Basis)",
+          "npv": 0.2089341293149797
+        },
+        "two_curves": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.011548436424613374,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIfrFix1Y 30/360 (Bond Basis)",
+          "npv": 0.011204919764770529
+        },
+        "two_curves_forward": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.02169973920257109,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIfrFix1Y 30/360 (Bond Basis)",
+          "npv": 0.0210542646416651
+        },
+        "two_curves_moved": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.03992367519032086,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIfrFix1Y 30/360 (Bond Basis)",
+          "npv": 0.038736116368868645
+        },
+        "two_curves_relinked": {
+          "annuity": -9.702542710361463e-05,
+          "exogenous": true,
+          "fixing": 0.03992367519032086,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "EurLiborSwapIfrFix1Y 30/360 (Bond Basis)",
+          "npv": 0.038736116368868645
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008715612808490988,
+          "exogenous": true,
+          "fixing": 0.023191551689786805,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EurLiborSwapIfrFix10Y 30/360 (Bond Basis)",
+          "npv": 0.2021285849562867
+        }
+      },
+      "inputs": {},
+      "name": "EurLiborSwapIfrFix 1Y"
+    },
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -0.0004782939739328349,
+          "exogenous": false,
+          "fixing": 0.01680954377765483,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIfrFix5Y 30/360 (Bond Basis)",
+          "npv": 0.08039903493412486
+        },
+        "one_curve_both": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.026979249303667602,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIfrFix5Y 30/360 (Bond Basis)",
+          "npv": 0.12423836875541905
+        },
+        "one_curve_forward": {
+          "annuity": -0.0004642174918011315,
+          "exogenous": false,
+          "fixing": 0.026979576329768946,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIfrFix5Y 30/360 (Bond Basis)",
+          "npv": 0.12524391253662517
+        },
+        "one_curve_moved": {
+          "annuity": -0.00044701454863155,
+          "exogenous": false,
+          "fixing": 0.037426359973116045,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIfrFix5Y 30/360 (Bond Basis)",
+          "npv": 0.16730127410304377
+        },
+        "one_curve_relinked": {
+          "annuity": -0.00044701454863155,
+          "exogenous": false,
+          "fixing": 0.037426359973116045,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIfrFix5Y 30/360 (Bond Basis)",
+          "npv": 0.16730127410304377
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009011204209218226,
+          "exogenous": false,
+          "fixing": 0.023186038676301,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EurLiborSwapIfrFix10Y 30/360 (Bond Basis)",
+          "npv": 0.20893412931498015
+        },
+        "two_curves": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.016797824364754913,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIfrFix5Y 30/360 (Bond Basis)",
+          "npv": 0.07735331232635455
+        },
+        "two_curves_forward": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.026979249303667602,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIfrFix5Y 30/360 (Bond Basis)",
+          "npv": 0.12423836875541905
+        },
+        "two_curves_moved": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.037303584151614444,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIfrFix5Y 30/360 (Bond Basis)",
+          "npv": 0.17178151962504956
+        },
+        "two_curves_relinked": {
+          "annuity": -0.00046049601809539564,
+          "exogenous": true,
+          "fixing": 0.037303584151614444,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "EurLiborSwapIfrFix5Y 30/360 (Bond Basis)",
+          "npv": 0.17178151962504956
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008715612808490988,
+          "exogenous": true,
+          "fixing": 0.02320253493838386,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "EurLiborSwapIfrFix10Y 30/360 (Bond Basis)",
+          "npv": 0.20222431069843802
+        }
+      },
+      "inputs": {},
+      "name": "EurLiborSwapIfrFix 5Y"
+    },
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -9.884908811943699e-05,
+          "exogenous": false,
+          "fixing": 0.011448630024540359,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46423,
+          "name": "GbpLiborSwapIsdaFix1Y Actual/365 (Fixed)",
+          "npv": 0.011316866381426219
+        },
+        "one_curve_both": {
+          "annuity": -9.705587889924348e-05,
+          "exogenous": true,
+          "fixing": 0.02167018474335471,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46423,
+          "name": "GbpLiborSwapIsdaFix1Y Actual/365 (Fixed)",
+          "npv": 0.021032188261752682
+        },
+        "one_curve_forward": {
+          "annuity": -9.784675632804368e-05,
+          "exogenous": false,
+          "fixing": 0.02161385775333984,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46423,
+          "name": "GbpLiborSwapIsdaFix1Y Actual/365 (Fixed)",
+          "npv": 0.021148458729000407
+        },
+        "one_curve_moved": {
+          "annuity": -9.607173028631153e-05,
+          "exogenous": false,
+          "fixing": 0.04009099529380074,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46423,
+          "name": "GbpLiborSwapIsdaFix1Y Actual/365 (Fixed)",
+          "npv": 0.03851611286775809
+        },
+        "one_curve_relinked": {
+          "annuity": -9.607173028631153e-05,
+          "exogenous": false,
+          "fixing": 0.04009099529380074,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46423,
+          "name": "GbpLiborSwapIsdaFix1Y Actual/365 (Fixed)",
+          "npv": 0.03851611286775809
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009014377117569312,
+          "exogenous": false,
+          "fixing": 0.023137119994728145,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49710,
+          "name": "GbpLiborSwapIsdaFix10Y Actual/365 (Fixed)",
+          "npv": 0.2085667250469328
+        },
+        "two_curves": {
+          "annuity": -9.705587889924348e-05,
+          "exogenous": true,
+          "fixing": 0.011518882542646295,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46423,
+          "name": "GbpLiborSwapIsdaFix1Y Actual/365 (Fixed)",
+          "npv": 0.011179752691136887
+        },
+        "two_curves_forward": {
+          "annuity": -9.705587889924348e-05,
+          "exogenous": true,
+          "fixing": 0.02167018474335471,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46423,
+          "name": "GbpLiborSwapIsdaFix1Y Actual/365 (Fixed)",
+          "npv": 0.021032188261752682
+        },
+        "two_curves_moved": {
+          "annuity": -9.705587889924348e-05,
+          "exogenous": true,
+          "fixing": 0.039938807991447764,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46423,
+          "name": "GbpLiborSwapIsdaFix1Y Actual/365 (Fixed)",
+          "npv": 0.038762961117980915
+        },
+        "two_curves_relinked": {
+          "annuity": -9.705587889924348e-05,
+          "exogenous": true,
+          "fixing": 0.039938807991447764,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46423,
+          "name": "GbpLiborSwapIsdaFix1Y Actual/365 (Fixed)",
+          "npv": 0.038762961117980915
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008718277354322498,
+          "exogenous": true,
+          "fixing": 0.02314205773395824,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49710,
+          "name": "GbpLiborSwapIsdaFix10Y Actual/365 (Fixed)",
+          "npv": 0.20175887787439192
+        }
+      },
+      "inputs": {},
+      "name": "GbpLiborSwapIsdaFix 1Y"
+    },
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -0.00048047842785845857,
+          "exogenous": false,
+          "fixing": 0.016694729061101213,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47884,
+          "name": "GbpLiborSwapIsdaFix5Y Actual/365 (Fixed)",
+          "npv": 0.0802145717280083
+        },
+        "one_curve_both": {
+          "annuity": -0.00046370159041145617,
+          "exogenous": true,
+          "fixing": 0.026753433015819384,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47884,
+          "name": "GbpLiborSwapIsdaFix5Y Actual/365 (Fixed)",
+          "npv": 0.12405609438401809
+        },
+        "one_curve_forward": {
+          "annuity": -0.00046756408967088715,
+          "exogenous": false,
+          "fixing": 0.02674791350702143,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47884,
+          "name": "GbpLiborSwapIsdaFix5Y Actual/365 (Fixed)",
+          "npv": 0.125063638295061
+        },
+        "one_curve_moved": {
+          "annuity": -0.0004513220367388193,
+          "exogenous": false,
+          "fixing": 0.037082049772961506,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47884,
+          "name": "GbpLiborSwapIsdaFix5Y Actual/365 (Fixed)",
+          "npv": 0.16735946229983256
+        },
+        "one_curve_relinked": {
+          "annuity": -0.0004513220367388193,
+          "exogenous": false,
+          "fixing": 0.037082049772961506,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47884,
+          "name": "GbpLiborSwapIsdaFix5Y Actual/365 (Fixed)",
+          "npv": 0.16735946229983256
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009067717321205638,
+          "exogenous": false,
+          "fixing": 0.023001017528323394,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49710,
+          "name": "GbpLiborSwapIsdaFix10Y Actual/365 (Fixed)",
+          "npv": 0.20856672504693252
+        },
+        "two_curves": {
+          "annuity": -0.00046370159041145617,
+          "exogenous": true,
+          "fixing": 0.01664488511029599,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47884,
+          "name": "GbpLiborSwapIsdaFix5Y Actual/365 (Fixed)",
+          "npv": 0.07718259697860216
+        },
+        "two_curves_forward": {
+          "annuity": -0.00046370159041145617,
+          "exogenous": true,
+          "fixing": 0.026753433015819384,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47884,
+          "name": "GbpLiborSwapIsdaFix5Y Actual/365 (Fixed)",
+          "npv": 0.12405609438401809
+        },
+        "two_curves_moved": {
+          "annuity": -0.00046370159041145617,
+          "exogenous": true,
+          "fixing": 0.0370540332082582,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47884,
+          "name": "GbpLiborSwapIsdaFix5Y Actual/365 (Fixed)",
+          "npv": 0.1718201412982824
+        },
+        "two_curves_relinked": {
+          "annuity": -0.00046370159041145617,
+          "exogenous": true,
+          "fixing": 0.0370540332082582,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47884,
+          "name": "GbpLiborSwapIsdaFix5Y Actual/365 (Fixed)",
+          "npv": 0.1718201412982824
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008769239755858574,
+          "exogenous": true,
+          "fixing": 0.023018260739319292,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49710,
+          "name": "GbpLiborSwapIsdaFix10Y Actual/365 (Fixed)",
+          "npv": 0.20185264718595727
+        }
+      },
+      "inputs": {},
+      "name": "GbpLiborSwapIsdaFix 5Y"
+    },
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -9.913461496092602e-05,
+          "exogenous": false,
+          "fixing": 0.011443513897260105,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "JpyLiborSwapIsdaFixAm1Y Actual/Actual (ISDA)",
+          "npv": 0.011344483440048864
+        },
+        "one_curve_both": {
+          "annuity": -9.773304475165572e-05,
+          "exogenous": true,
+          "fixing": 0.021523074022781585,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "JpyLiborSwapIsdaFixAm1Y Actual/Actual (ISDA)",
+          "npv": 0.021035155566617114
+        },
+        "one_curve_forward": {
+          "annuity": -9.83652918530799e-05,
+          "exogenous": false,
+          "fixing": 0.021524236700635968,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "JpyLiborSwapIsdaFixAm1Y Actual/Actual (ISDA)",
+          "npv": 0.021172378249728306
+        },
+        "one_curve_moved": {
+          "annuity": -9.697562731308551e-05,
+          "exogenous": false,
+          "fixing": 0.03968545999799092,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "JpyLiborSwapIsdaFixAm1Y Actual/Actual (ISDA)",
+          "npv": 0.0384852237851353
+        },
+        "one_curve_relinked": {
+          "annuity": -9.697562731308551e-05,
+          "exogenous": false,
+          "fixing": 0.03968545999799092,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "JpyLiborSwapIsdaFixAm1Y Actual/Actual (ISDA)",
+          "npv": 0.0384852237851353
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009064330155191434,
+          "exogenous": false,
+          "fixing": 0.023050145541677655,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "JpyLiborSwapIsdaFixAm10Y Actual/Actual (ISDA)",
+          "npv": 0.20893412931498015
+        },
+        "two_curves": {
+          "annuity": -9.773304475165572e-05,
+          "exogenous": true,
+          "fixing": 0.011440677464935139,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "JpyLiborSwapIsdaFixAm1Y Actual/Actual (ISDA)",
+          "npv": 0.01118132242669765
+        },
+        "two_curves_forward": {
+          "annuity": -9.773304475165572e-05,
+          "exogenous": true,
+          "fixing": 0.021523074022781585,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "JpyLiborSwapIsdaFixAm1Y Actual/Actual (ISDA)",
+          "npv": 0.021035155566617114
+        },
+        "two_curves_moved": {
+          "annuity": -9.773304475165572e-05,
+          "exogenous": true,
+          "fixing": 0.039684611061177044,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "JpyLiborSwapIsdaFixAm1Y Actual/Actual (ISDA)",
+          "npv": 0.038784978687940674
+        },
+        "two_curves_relinked": {
+          "annuity": -9.773304475165572e-05,
+          "exogenous": true,
+          "fixing": 0.039684611061177044,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "JpyLiborSwapIsdaFixAm1Y Actual/Actual (ISDA)",
+          "npv": 0.038784978687940674
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008766216893913736,
+          "exogenous": true,
+          "fixing": 0.023068595398185912,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "JpyLiborSwapIsdaFixAm10Y Actual/Actual (ISDA)",
+          "npv": 0.20222431069843802
+        }
+      },
+      "inputs": {},
+      "name": "JpyLiborSwapIsdaFixAm 1Y"
+    },
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -0.0004803717620758182,
+          "exogenous": false,
+          "fixing": 0.016736836192597703,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "JpyLiborSwapIsdaFixAm5Y Actual/Actual (ISDA)",
+          "npv": 0.08039903493412486
+        },
+        "one_curve_both": {
+          "annuity": -0.0004635503268726264,
+          "exogenous": true,
+          "fixing": 0.026801484445842502,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "JpyLiborSwapIsdaFixAm5Y Actual/Actual (ISDA)",
+          "npv": 0.12423836875541905
+        },
+        "one_curve_forward": {
+          "annuity": -0.00046740246467339157,
+          "exogenous": false,
+          "fixing": 0.02679573215861031,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "JpyLiborSwapIsdaFixAm5Y Actual/Actual (ISDA)",
+          "npv": 0.12524391253662517
+        },
+        "one_curve_moved": {
+          "annuity": -0.0004511187038448043,
+          "exogenous": false,
+          "fixing": 0.037085865134201895,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "JpyLiborSwapIsdaFixAm5Y Actual/Actual (ISDA)",
+          "npv": 0.16730127410304377
+        },
+        "one_curve_relinked": {
+          "annuity": -0.0004511187038448043,
+          "exogenous": false,
+          "fixing": 0.037085865134201895,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "JpyLiborSwapIsdaFixAm5Y Actual/Actual (ISDA)",
+          "npv": 0.16730127410304377
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009064330155191434,
+          "exogenous": false,
+          "fixing": 0.023050145541677655,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "JpyLiborSwapIsdaFixAm10Y Actual/Actual (ISDA)",
+          "npv": 0.20893412931498015
+        },
+        "two_curves": {
+          "annuity": -0.0004635503268726264,
+          "exogenous": true,
+          "fixing": 0.016687144381544047,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "JpyLiborSwapIsdaFixAm5Y Actual/Actual (ISDA)",
+          "npv": 0.07735331232635455
+        },
+        "two_curves_forward": {
+          "annuity": -0.0004635503268726264,
+          "exogenous": true,
+          "fixing": 0.026801484445842502,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "JpyLiborSwapIsdaFixAm5Y Actual/Actual (ISDA)",
+          "npv": 0.12423836875541905
+        },
+        "two_curves_moved": {
+          "annuity": -0.0004635503268726264,
+          "exogenous": true,
+          "fixing": 0.03705779279328421,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "JpyLiborSwapIsdaFixAm5Y Actual/Actual (ISDA)",
+          "npv": 0.17178151962504956
+        },
+        "two_curves_relinked": {
+          "annuity": -0.0004635503268726264,
+          "exogenous": true,
+          "fixing": 0.03705779279328421,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "JpyLiborSwapIsdaFixAm5Y Actual/Actual (ISDA)",
+          "npv": 0.17178151962504956
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008766216893913736,
+          "exogenous": true,
+          "fixing": 0.023068595398185912,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "JpyLiborSwapIsdaFixAm10Y Actual/Actual (ISDA)",
+          "npv": 0.20222431069843802
+        }
+      },
+      "inputs": {},
+      "name": "JpyLiborSwapIsdaFixAm 5Y"
+    },
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -9.913461496092602e-05,
+          "exogenous": false,
+          "fixing": 0.011443513897260105,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "JpyLiborSwapIsdaFixPm1Y Actual/Actual (ISDA)",
+          "npv": 0.011344483440048864
+        },
+        "one_curve_both": {
+          "annuity": -9.773304475165572e-05,
+          "exogenous": true,
+          "fixing": 0.021523074022781585,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "JpyLiborSwapIsdaFixPm1Y Actual/Actual (ISDA)",
+          "npv": 0.021035155566617114
+        },
+        "one_curve_forward": {
+          "annuity": -9.83652918530799e-05,
+          "exogenous": false,
+          "fixing": 0.021524236700635968,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "JpyLiborSwapIsdaFixPm1Y Actual/Actual (ISDA)",
+          "npv": 0.021172378249728306
+        },
+        "one_curve_moved": {
+          "annuity": -9.697562731308551e-05,
+          "exogenous": false,
+          "fixing": 0.03968545999799092,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "JpyLiborSwapIsdaFixPm1Y Actual/Actual (ISDA)",
+          "npv": 0.0384852237851353
+        },
+        "one_curve_relinked": {
+          "annuity": -9.697562731308551e-05,
+          "exogenous": false,
+          "fixing": 0.03968545999799092,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "JpyLiborSwapIsdaFixPm1Y Actual/Actual (ISDA)",
+          "npv": 0.0384852237851353
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009064330155191434,
+          "exogenous": false,
+          "fixing": 0.023050145541677655,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "JpyLiborSwapIsdaFixPm10Y Actual/Actual (ISDA)",
+          "npv": 0.20893412931498015
+        },
+        "two_curves": {
+          "annuity": -9.773304475165572e-05,
+          "exogenous": true,
+          "fixing": 0.011440677464935139,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "JpyLiborSwapIsdaFixPm1Y Actual/Actual (ISDA)",
+          "npv": 0.01118132242669765
+        },
+        "two_curves_forward": {
+          "annuity": -9.773304475165572e-05,
+          "exogenous": true,
+          "fixing": 0.021523074022781585,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "JpyLiborSwapIsdaFixPm1Y Actual/Actual (ISDA)",
+          "npv": 0.021035155566617114
+        },
+        "two_curves_moved": {
+          "annuity": -9.773304475165572e-05,
+          "exogenous": true,
+          "fixing": 0.039684611061177044,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "JpyLiborSwapIsdaFixPm1Y Actual/Actual (ISDA)",
+          "npv": 0.038784978687940674
+        },
+        "two_curves_relinked": {
+          "annuity": -9.773304475165572e-05,
+          "exogenous": true,
+          "fixing": 0.039684611061177044,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "JpyLiborSwapIsdaFixPm1Y Actual/Actual (ISDA)",
+          "npv": 0.038784978687940674
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008766216893913736,
+          "exogenous": true,
+          "fixing": 0.023068595398185912,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "JpyLiborSwapIsdaFixPm10Y Actual/Actual (ISDA)",
+          "npv": 0.20222431069843802
+        }
+      },
+      "inputs": {},
+      "name": "JpyLiborSwapIsdaFixPm 1Y"
+    },
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -0.0004803717620758182,
+          "exogenous": false,
+          "fixing": 0.016736836192597703,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "JpyLiborSwapIsdaFixPm5Y Actual/Actual (ISDA)",
+          "npv": 0.08039903493412486
+        },
+        "one_curve_both": {
+          "annuity": -0.0004635503268726264,
+          "exogenous": true,
+          "fixing": 0.026801484445842502,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "JpyLiborSwapIsdaFixPm5Y Actual/Actual (ISDA)",
+          "npv": 0.12423836875541905
+        },
+        "one_curve_forward": {
+          "annuity": -0.00046740246467339157,
+          "exogenous": false,
+          "fixing": 0.02679573215861031,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "JpyLiborSwapIsdaFixPm5Y Actual/Actual (ISDA)",
+          "npv": 0.12524391253662517
+        },
+        "one_curve_moved": {
+          "annuity": -0.0004511187038448043,
+          "exogenous": false,
+          "fixing": 0.037085865134201895,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "JpyLiborSwapIsdaFixPm5Y Actual/Actual (ISDA)",
+          "npv": 0.16730127410304377
+        },
+        "one_curve_relinked": {
+          "annuity": -0.0004511187038448043,
+          "exogenous": false,
+          "fixing": 0.037085865134201895,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "JpyLiborSwapIsdaFixPm5Y Actual/Actual (ISDA)",
+          "npv": 0.16730127410304377
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009064330155191434,
+          "exogenous": false,
+          "fixing": 0.023050145541677655,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "JpyLiborSwapIsdaFixPm10Y Actual/Actual (ISDA)",
+          "npv": 0.20893412931498015
+        },
+        "two_curves": {
+          "annuity": -0.0004635503268726264,
+          "exogenous": true,
+          "fixing": 0.016687144381544047,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "JpyLiborSwapIsdaFixPm5Y Actual/Actual (ISDA)",
+          "npv": 0.07735331232635455
+        },
+        "two_curves_forward": {
+          "annuity": -0.0004635503268726264,
+          "exogenous": true,
+          "fixing": 0.026801484445842502,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "JpyLiborSwapIsdaFixPm5Y Actual/Actual (ISDA)",
+          "npv": 0.12423836875541905
+        },
+        "two_curves_moved": {
+          "annuity": -0.0004635503268726264,
+          "exogenous": true,
+          "fixing": 0.03705779279328421,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "JpyLiborSwapIsdaFixPm5Y Actual/Actual (ISDA)",
+          "npv": 0.17178151962504956
+        },
+        "two_curves_relinked": {
+          "annuity": -0.0004635503268726264,
+          "exogenous": true,
+          "fixing": 0.03705779279328421,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "JpyLiborSwapIsdaFixPm5Y Actual/Actual (ISDA)",
+          "npv": 0.17178151962504956
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008766216893913736,
+          "exogenous": true,
+          "fixing": 0.023068595398185912,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "JpyLiborSwapIsdaFixPm10Y Actual/Actual (ISDA)",
+          "npv": 0.20222431069843802
+        }
+      },
+      "inputs": {},
+      "name": "JpyLiborSwapIsdaFixPm 5Y"
+    },
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -9.913710469872468e-05,
+          "exogenous": false,
+          "fixing": 0.011443226503864921,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "UsdLiborSwapIsdaFixAm1Y 30/360 (Bond Basis)",
+          "npv": 0.011344483440048778
+        },
+        "one_curve_both": {
+          "annuity": -9.773893076536424e-05,
+          "exogenous": true,
+          "fixing": 0.021541329004517922,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "UsdLiborSwapIsdaFixAm1Y 30/360 (Bond Basis)",
+          "npv": 0.0210542646416651
+        },
+        "one_curve_forward": {
+          "annuity": -9.836980778727525e-05,
+          "exogenous": false,
+          "fixing": 0.02152324857187207,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "UsdLiborSwapIsdaFixAm1Y 30/360 (Bond Basis)",
+          "npv": 0.02117237824972802
+        },
+        "one_curve_moved": {
+          "annuity": -9.69834842680654e-05,
+          "exogenous": false,
+          "fixing": 0.03968224494673856,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "UsdLiborSwapIsdaFixAm1Y 30/360 (Bond Basis)",
+          "npv": 0.03848522378513537
+        },
+        "one_curve_relinked": {
+          "annuity": -9.69834842680654e-05,
+          "exogenous": false,
+          "fixing": 0.03968224494673856,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "UsdLiborSwapIsdaFixAm1Y 30/360 (Bond Basis)",
+          "npv": 0.03848522378513537
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009065061108232372,
+          "exogenous": false,
+          "fixing": 0.023048286913944536,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "UsdLiborSwapIsdaFixAm10Y 30/360 (Bond Basis)",
+          "npv": 0.2089341293149797
+        },
+        "two_curves": {
+          "annuity": -9.773893076536424e-05,
+          "exogenous": true,
+          "fixing": 0.011464131720112103,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "UsdLiborSwapIsdaFixAm1Y 30/360 (Bond Basis)",
+          "npv": 0.011204919764770529
+        },
+        "two_curves_forward": {
+          "annuity": -9.773893076536424e-05,
+          "exogenous": true,
+          "fixing": 0.021541329004517922,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "UsdLiborSwapIsdaFixAm1Y 30/360 (Bond Basis)",
+          "npv": 0.0210542646416651
+        },
+        "two_curves_moved": {
+          "annuity": -9.773893076536424e-05,
+          "exogenous": true,
+          "fixing": 0.039632228494355055,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "UsdLiborSwapIsdaFixAm1Y 30/360 (Bond Basis)",
+          "npv": 0.038736116368868645
+        },
+        "two_curves_relinked": {
+          "annuity": -9.773893076536424e-05,
+          "exogenous": true,
+          "fixing": 0.039632228494355055,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "UsdLiborSwapIsdaFixAm1Y 30/360 (Bond Basis)",
+          "npv": 0.038736116368868645
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008766927535912357,
+          "exogenous": true,
+          "fixing": 0.023055806510125506,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "UsdLiborSwapIsdaFixAm10Y 30/360 (Bond Basis)",
+          "npv": 0.2021285849562867
+        }
+      },
+      "inputs": {},
+      "name": "UsdLiborSwapIsdaFixAm 1Y"
+    },
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -0.0004803919464733829,
+          "exogenous": false,
+          "fixing": 0.01673613296899413,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "UsdLiborSwapIsdaFixAm5Y 30/360 (Bond Basis)",
+          "npv": 0.08039903493412447
+        },
+        "one_curve_both": {
+          "annuity": -0.00046357817481773367,
+          "exogenous": true,
+          "fixing": 0.026795700350598698,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "UsdLiborSwapIsdaFixAm5Y 30/360 (Bond Basis)",
+          "npv": 0.1242190186149345
+        },
+        "one_curve_forward": {
+          "annuity": -0.0004674313507264537,
+          "exogenous": false,
+          "fixing": 0.026794076251406396,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "UsdLiborSwapIsdaFixAm5Y 30/360 (Bond Basis)",
+          "npv": 0.12524391253662487
+        },
+        "one_curve_moved": {
+          "annuity": -0.00045115480738053395,
+          "exogenous": false,
+          "fixing": 0.03708289734834423,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "UsdLiborSwapIsdaFixAm5Y 30/360 (Bond Basis)",
+          "npv": 0.16730127410304355
+        },
+        "one_curve_relinked": {
+          "annuity": -0.00045115480738053395,
+          "exogenous": false,
+          "fixing": 0.03708289734834423,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "UsdLiborSwapIsdaFixAm5Y 30/360 (Bond Basis)",
+          "npv": 0.16730127410304355
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009065061108232372,
+          "exogenous": false,
+          "fixing": 0.023048286913944536,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "UsdLiborSwapIsdaFixAm10Y 30/360 (Bond Basis)",
+          "npv": 0.2089341293149797
+        },
+        "two_curves": {
+          "annuity": -0.00046357817481773367,
+          "exogenous": true,
+          "fixing": 0.016703037519471154,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "UsdLiborSwapIsdaFixAm5Y 30/360 (Bond Basis)",
+          "npv": 0.07743163647188563
+        },
+        "two_curves_forward": {
+          "annuity": -0.00046357817481773367,
+          "exogenous": true,
+          "fixing": 0.026795700350598698,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "UsdLiborSwapIsdaFixAm5Y 30/360 (Bond Basis)",
+          "npv": 0.1242190186149345
+        },
+        "two_curves_moved": {
+          "annuity": -0.00046357817481773367,
+          "exogenous": true,
+          "fixing": 0.03700883703901845,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "UsdLiborSwapIsdaFixAm5Y 30/360 (Bond Basis)",
+          "npv": 0.17156489126675112
+        },
+        "two_curves_relinked": {
+          "annuity": -0.00046357817481773367,
+          "exogenous": true,
+          "fixing": 0.03700883703901845,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "UsdLiborSwapIsdaFixAm5Y 30/360 (Bond Basis)",
+          "npv": 0.17156489126675112
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008766927535912357,
+          "exogenous": true,
+          "fixing": 0.023055806510125506,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "UsdLiborSwapIsdaFixAm10Y 30/360 (Bond Basis)",
+          "npv": 0.2021285849562867
+        }
+      },
+      "inputs": {},
+      "name": "UsdLiborSwapIsdaFixAm 5Y"
+    },
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -9.913710469872468e-05,
+          "exogenous": false,
+          "fixing": 0.011443226503864921,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "UsdLiborSwapIsdaFixPm1Y 30/360 (Bond Basis)",
+          "npv": 0.011344483440048778
+        },
+        "one_curve_both": {
+          "annuity": -9.773893076536424e-05,
+          "exogenous": true,
+          "fixing": 0.021541329004517922,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "UsdLiborSwapIsdaFixPm1Y 30/360 (Bond Basis)",
+          "npv": 0.0210542646416651
+        },
+        "one_curve_forward": {
+          "annuity": -9.836980778727525e-05,
+          "exogenous": false,
+          "fixing": 0.02152324857187207,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "UsdLiborSwapIsdaFixPm1Y 30/360 (Bond Basis)",
+          "npv": 0.02117237824972802
+        },
+        "one_curve_moved": {
+          "annuity": -9.69834842680654e-05,
+          "exogenous": false,
+          "fixing": 0.03968224494673856,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "UsdLiborSwapIsdaFixPm1Y 30/360 (Bond Basis)",
+          "npv": 0.03848522378513537
+        },
+        "one_curve_relinked": {
+          "annuity": -9.69834842680654e-05,
+          "exogenous": false,
+          "fixing": 0.03968224494673856,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "UsdLiborSwapIsdaFixPm1Y 30/360 (Bond Basis)",
+          "npv": 0.03848522378513537
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009065061108232372,
+          "exogenous": false,
+          "fixing": 0.023048286913944536,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "UsdLiborSwapIsdaFixPm10Y 30/360 (Bond Basis)",
+          "npv": 0.2089341293149797
+        },
+        "two_curves": {
+          "annuity": -9.773893076536424e-05,
+          "exogenous": true,
+          "fixing": 0.011464131720112103,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "UsdLiborSwapIsdaFixPm1Y 30/360 (Bond Basis)",
+          "npv": 0.011204919764770529
+        },
+        "two_curves_forward": {
+          "annuity": -9.773893076536424e-05,
+          "exogenous": true,
+          "fixing": 0.021541329004517922,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "UsdLiborSwapIsdaFixPm1Y 30/360 (Bond Basis)",
+          "npv": 0.0210542646416651
+        },
+        "two_curves_moved": {
+          "annuity": -9.773893076536424e-05,
+          "exogenous": true,
+          "fixing": 0.039632228494355055,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "UsdLiborSwapIsdaFixPm1Y 30/360 (Bond Basis)",
+          "npv": 0.038736116368868645
+        },
+        "two_curves_relinked": {
+          "annuity": -9.773893076536424e-05,
+          "exogenous": true,
+          "fixing": 0.039632228494355055,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 46427,
+          "name": "UsdLiborSwapIsdaFixPm1Y 30/360 (Bond Basis)",
+          "npv": 0.038736116368868645
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008766927535912357,
+          "exogenous": true,
+          "fixing": 0.023055806510125506,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "UsdLiborSwapIsdaFixPm10Y 30/360 (Bond Basis)",
+          "npv": 0.2021285849562867
+        }
+      },
+      "inputs": {},
+      "name": "UsdLiborSwapIsdaFixPm 1Y"
+    },
+    {
+      "expected": {
+        "one_curve": {
+          "annuity": -0.0004803919464733829,
+          "exogenous": false,
+          "fixing": 0.01673613296899413,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "UsdLiborSwapIsdaFixPm5Y 30/360 (Bond Basis)",
+          "npv": 0.08039903493412447
+        },
+        "one_curve_both": {
+          "annuity": -0.00046357817481773367,
+          "exogenous": true,
+          "fixing": 0.026795700350598698,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "UsdLiborSwapIsdaFixPm5Y 30/360 (Bond Basis)",
+          "npv": 0.1242190186149345
+        },
+        "one_curve_forward": {
+          "annuity": -0.0004674313507264537,
+          "exogenous": false,
+          "fixing": 0.026794076251406396,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "UsdLiborSwapIsdaFixPm5Y 30/360 (Bond Basis)",
+          "npv": 0.12524391253662487
+        },
+        "one_curve_moved": {
+          "annuity": -0.00045115480738053395,
+          "exogenous": false,
+          "fixing": 0.03708289734834423,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "UsdLiborSwapIsdaFixPm5Y 30/360 (Bond Basis)",
+          "npv": 0.16730127410304355
+        },
+        "one_curve_relinked": {
+          "annuity": -0.00045115480738053395,
+          "exogenous": false,
+          "fixing": 0.03708289734834423,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "UsdLiborSwapIsdaFixPm5Y 30/360 (Bond Basis)",
+          "npv": 0.16730127410304355
+        },
+        "one_curve_tenor": {
+          "annuity": -0.0009065061108232372,
+          "exogenous": false,
+          "fixing": 0.023048286913944536,
+          "fixing_date": 46058,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "UsdLiborSwapIsdaFixPm10Y 30/360 (Bond Basis)",
+          "npv": 0.2089341293149797
+        },
+        "two_curves": {
+          "annuity": -0.00046357817481773367,
+          "exogenous": true,
+          "fixing": 0.016703037519471154,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "UsdLiborSwapIsdaFixPm5Y 30/360 (Bond Basis)",
+          "npv": 0.07743163647188563
+        },
+        "two_curves_forward": {
+          "annuity": -0.00046357817481773367,
+          "exogenous": true,
+          "fixing": 0.026795700350598698,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "UsdLiborSwapIsdaFixPm5Y 30/360 (Bond Basis)",
+          "npv": 0.1242190186149345
+        },
+        "two_curves_moved": {
+          "annuity": -0.00046357817481773367,
+          "exogenous": true,
+          "fixing": 0.03700883703901845,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "UsdLiborSwapIsdaFixPm5Y 30/360 (Bond Basis)",
+          "npv": 0.17156489126675112
+        },
+        "two_curves_relinked": {
+          "annuity": -0.00046357817481773367,
+          "exogenous": true,
+          "fixing": 0.03700883703901845,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 47889,
+          "name": "UsdLiborSwapIsdaFixPm5Y 30/360 (Bond Basis)",
+          "npv": 0.17156489126675112
+        },
+        "two_curves_tenor": {
+          "annuity": -0.0008766927535912357,
+          "exogenous": true,
+          "fixing": 0.023055806510125506,
+          "fixing_date": 46058,
+          "has_discounting": true,
+          "has_forwarding": true,
+          "maturity": 49716,
+          "name": "UsdLiborSwapIsdaFixPm10Y 30/360 (Bond Basis)",
+          "npv": 0.2021285849562867
+        }
+      },
+      "inputs": {},
+      "name": "UsdLiborSwapIsdaFixPm 5Y"
+    },
+    {
+      "expected": {
+        "clone": {
+          "annuity": -0.00019602727507056906,
+          "exogenous": false,
+          "fixing": 0.022812059265288946,
+          "fixing_date": 46078,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46811,
+          "name": "probe2Y Actual/360",
+          "npv": 0.0447178581652292
+        },
+        "ois_maturity": 46812,
+        "swap_index": {
+          "annuity": -0.00019914245256776964,
+          "exogenous": false,
+          "fixing": 0.012777625210597715,
+          "fixing_date": 46078,
+          "has_discounting": false,
+          "has_forwarding": true,
+          "maturity": 46811,
+          "name": "probe2Y Actual/360",
+          "npv": 0.02544567622430193
+        }
+      },
+      "inputs": {},
+      "name": "OvernightIndexedSwapIndex"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T07:47:51Z",
+  "generated_by": "swap_index_curves_probe",
+  "test_group": "indexes/swap_index_curves"
+}
