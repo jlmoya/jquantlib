@@ -120,7 +120,6 @@ ALLOWLIST = {
     "VolatilityInterpolationSpecifierabcd": "case-rename -> VolatilityInterpolationSpecifierAbcd",
     "HestonSLVProcess": "case-rename -> experimental.processes.HestonStochasticLocalVolProcess",
     "Cdi": "case-rename -> indexes.ibor.Brlcdi",
-    "IrrFinder": "case-rename -> IRRFinder (cashflows)",
     "Average": "case-rename -> instruments.AverageType (enum-holder struct)",
     "Barrier": "case-rename -> instruments.BarrierType (enum-holder struct)",
     "DoubleBarrier": "case-rename -> experimental.barrieroption.DoubleBarrierType (enum-holder)",

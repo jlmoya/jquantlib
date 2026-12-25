@@ -4,7 +4,6 @@ subsystem,class,status
 (root),Error,allowlisted
 cashflows,BlackCompoundingOvernightIndexedCouponPricer,allowlisted
 cashflows,Function,allowlisted
-cashflows,IrrFinder,allowlisted
 cashflows,PriceHelper,allowlisted
 cashflows,VegaRatioHelper,allowlisted
 experimental,AffineHazardRate,allowlisted
@@ -65,8 +64,6 @@ math,SABRWrapper,allowlisted
 math,Solver1D,allowlisted
 math,UpdatedYInterpolation,allowlisted
 methods,EarlyExerciseTraits,allowlisted
-methods,FdmBatesSolver,allowlisted
-methods,FdmCIRSolver,allowlisted
 methods,OperatorTraits,allowlisted
 models,GJRGARCHModel,allowlisted
 models,VolatilityInterpolationSpecifierabcd,allowlisted
