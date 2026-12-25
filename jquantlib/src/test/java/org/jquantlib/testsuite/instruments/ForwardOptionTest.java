@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.instruments;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -23,12 +24,11 @@ import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.methods.lattices.CoxRossRubinstein;
 import org.jquantlib.experimental.forward.AnalyticHestonForwardEuropeanEngine;
 import org.jquantlib.model.equity.HestonModel;
-import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.forward.ForwardPerformanceVanillaEngine;
 import org.jquantlib.pricingengines.forward.ForwardVanillaEngine;
-import org.jquantlib.pricingengines.forward.MCForwardEuropeanBSEngine;
-import org.jquantlib.pricingengines.forward.MCForwardEuropeanHestonEngine;
+import org.jquantlib.pricingengines.forward.MakeMCForwardEuropeanBSEngine;
+import org.jquantlib.pricingengines.forward.MakeMCForwardEuropeanHestonEngine;
 import org.jquantlib.pricingengines.vanilla.AnalyticHestonEngine;
 import org.jquantlib.pricingengines.vanilla.BinomialVanillaEngine;
 import org.jquantlib.processes.BlackScholesMertonProcess;
@@ -45,57 +45,18 @@ import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
-import org.jquantlib.time.Month;
+import org.jquantlib.time.Period;
+import org.jquantlib.time.TimeUnit;
+import org.jquantlib.testsuite.util.CppEvaluationDate;
 import org.jquantlib.time.calendars.NullCalendar;
+import org.junit.Rule;
 import org.junit.Test;
 
-/**
- * Phase Body-Fill-5 port of {@code test-suite/forwardoption.cpp} v1.42.1
- * (805 LOC, 7 cases).
- *
- * <p>Exercises forward-start vanilla options under both the standard
- * Black-Scholes-driven analytic engine ({@code ForwardEngine} /
- * {@code ForwardPerformanceEngine}) and the Heston-driven analytic and
- * MC engines.
- *
- * <p><strong>Body-fills (Phase Body-Fill-5 + Phase 5e.5b-CFC-d-38):</strong>
- * <ul>
- *   <li>{@link #testValues()} — Haug pag.37 reference values, BS analytic.
- *   <li>{@link #testPerformanceValues()} — Haug pag.37 performance variant.
- *   <li>{@link #testGreeks()} — finite-difference cross-check of delta,
- *       gamma, theta, rho, divRho, vega on the analytic
- *       {@link ForwardVanillaEngine}, tolerance 1.0e-5.
- *   <li>{@link #testPerformanceGreeks()} — same FD harness on the
- *       performance-variant {@link ForwardPerformanceVanillaEngine}.
- * </ul>
- *
- * <p><strong>Phase 5e.5b-CFC-d-58 addition:</strong>
- * <ul>
- *   <li>{@link #testGreeksInitialization()} — verifies the
- *       {@link ForwardVanillaEngine} correctly propagates "not-provided"
- *       greeks from a binomial inner engine
- *       ({@link BinomialVanillaEngine} parameterised on
- *       {@link CoxRossRubinstein}, 300 fixed steps). C++ uses a local
- *       {@code TestBinomialEngine} subclass; Java uses the protected
- *       {@code ForwardVanillaEngine.buildInnerEngine} hook (see
- *       {@link BinomialInnerForwardEngine} below).
- * </ul>
- *
- * <p><strong>Phase 5e.5b-CFC-d-119 addition:</strong>
- * <ul>
- *   <li>{@link #testMCPrices()} — MC BS forward engine vs analytic
- *       forward BS, LOOSE 1e-2 MC tier.
- *   <li>{@link #testHestonMCPrices()} — MC Heston forward engine vs
- *       analytic forward BS (flat-Heston) and vs analytic vanilla
- *       Heston (reset=today), LOOSE 1e-2 MC tier.
- *   <li>{@link #testHestonAnalyticalVsMCPrices()} — MC Heston forward
- *       engine (plain and CV) vs semi-analytic
- *       {@code AnalyticHestonForwardEuropeanEngine}, LOOSE 1e-2 MC tier.
- * </ul>
- *
- * <p>Source: {@code test-suite/forwardoption.cpp} v1.42.1 @ {@code 099987f0ca}.
- */
+/** Port of the C++ test suite {@code forwardoption.cpp}. */
 public class ForwardOptionTest {
+
+    @Rule
+    public final CppEvaluationDate evaluationDate = new CppEvaluationDate();
 
     public ForwardOptionTest() {
         QL.info("::::: " + getClass().getSimpleName() + " :::::");
@@ -155,8 +116,7 @@ public class ForwardOptionTest {
         };
 
         final DayCounter dc = new Actual360();
-        final Date today = new Date(15, Month.January, 2026);
-        new Settings().setEvaluationDate(today);
+        final Date today = new Settings().evaluationDate().clone();
 
         final SimpleQuote spot  = new SimpleQuote(0.0);
         final SimpleQuote qRate = new SimpleQuote(0.0);
@@ -221,8 +181,7 @@ public class ForwardOptionTest {
         };
 
         final DayCounter dc = new Actual360();
-        final Date today = new Date(15, Month.January, 2026);
-        new Settings().setEvaluationDate(today);
+        final Date today = new Settings().evaluationDate().clone();
 
         final SimpleQuote spot  = new SimpleQuote(0.0);
         final SimpleQuote qRate = new SimpleQuote(0.0);
@@ -330,8 +289,7 @@ public class ForwardOptionTest {
         final double[] vols        = { 0.11, 0.50, 1.20 };
 
         final DayCounter dc = new Actual360();
-        final Date today = new Date(15, Month.January, 2026);
-        new Settings().setEvaluationDate(today);
+        final Date today = new Settings().evaluationDate().clone();
 
         final SimpleQuote spot  = new SimpleQuote(0.0);
         final SimpleQuote qRate = new SimpleQuote(0.0);
@@ -453,8 +411,7 @@ public class ForwardOptionTest {
                                             valueM = option.NPV();
                                             new Settings().setEvaluationDate(today.add(1));
                                             valueP = option.NPV();
-                                            new Settings().setEvaluationDate(today);
-                                            expected.put("theta", (valueP - valueM) / dT);
+                                                                                expected.put("theta", (valueP - valueM) / dT);
 
                                             for (final String greek : calculated.keySet()) {
                                                 final double expct = expected.get(greek);
@@ -534,8 +491,7 @@ public class ForwardOptionTest {
         QL.info("Testing forward option greeks initialization...");
 
         final DayCounter dc = new Actual360();
-        final Date today = new Date(15, Month.January, 2026);
-        new Settings().setEvaluationDate(today);
+        final Date today = new Settings().evaluationDate().clone();
 
         final SimpleQuote spot  = new SimpleQuote(100.0);
         final SimpleQuote qRate = new SimpleQuote(0.04);
@@ -644,358 +600,143 @@ public class ForwardOptionTest {
         }
     }
 
-    /**
-     * Port of C++ {@code forwardoption.cpp::testMCPrices} (v1.42.1
-     * lines 477-539).
-     *
-     * <p>Cross-checks {@link MCForwardEuropeanBSEngine} against the
-     * analytic {@link ForwardVanillaEngine} over a range of moneynesses
-     * under a flat Black-Scholes process.
-     *
-     * <p>C++ uses 100 timesteps, 5000 samples, seed 42, and per-moneyness
-     * tolerances {0.002, 0.001, 0.0006, 5e-4, 5e-4}. Java port uses the
-     * same fixture but relaxes to the project-wide LOOSE 1e-2 MC tier
-     * (see CLAUDE.md) — sufficient to detect engine regressions while
-     * being robust to {@code MersenneTwisterUniformRng} stream
-     * differences across builds.
-     */
+    private static final int MC_SEED = 42;
+    private static final double[] MONEYNESSES = { 0.8, 0.9, 1.0, 1.1, 1.2 };
+
     @Test
     public void testMCPrices() {
         QL.info("Testing forward option MC prices...");
 
-        final int timeSteps = 100;
-        final int numberOfSamples = 5000;
-        final long mcSeed = 42L;
+        final double[] tolerances = { 0.002, 0.001, 0.0006, 5.0e-4, 5.0e-4 };
+        final McMarket market = new McMarket(0.04, 0.01, 0.11);
 
-        final double q = 0.04;
-        final double r = 0.01;
-        final double sigma = 0.11;
-        final double s = 100.0;
+        final PricingEngine analyticEngine = new ForwardVanillaEngine(market.blackScholes);
+        final PricingEngine mcEngine = new MakeMCForwardEuropeanBSEngine(market.blackScholes)
+                .withSteps(100).withSamples(5000).withSeed(MC_SEED).value();
 
-        final DayCounter dc = new Actual360();
-        final Date today = new Date(15, Month.January, 2026);
-        new Settings().setEvaluationDate(today);
-
-        final SimpleQuote spot  = new SimpleQuote(s);
-        final SimpleQuote qRate = new SimpleQuote(q);
-        final SimpleQuote rRate = new SimpleQuote(r);
-        final SimpleQuote vol   = new SimpleQuote(sigma);
-
-        final Handle<? extends Quote> spotH = new Handle<SimpleQuote>(spot);
-        final Handle<YieldTermStructure> qTS = new Handle<YieldTermStructure>(
-                new FlatForward(today, new Handle<Quote>(qRate), dc,
-                        Compounding.Continuous, Frequency.Annual));
-        final Handle<YieldTermStructure> rTS = new Handle<YieldTermStructure>(
-                new FlatForward(today, new Handle<Quote>(rRate), dc,
-                        Compounding.Continuous, Frequency.Annual));
-        final Calendar cal = new NullCalendar();
-        final Handle<BlackVolTermStructure> volTS = new Handle<BlackVolTermStructure>(
-                new BlackConstantVol(today, cal, new Handle<Quote>(vol), dc));
-
-        final BlackScholesMertonProcess stochProcess =
-                new BlackScholesMertonProcess(spotH, qTS, rTS, volTS);
-
-        final PricingEngine analyticEngine = new ForwardVanillaEngine(stochProcess);
-        final PricingEngine mcEngine = new MCForwardEuropeanBSEngine(
-                stochProcess, timeSteps, McSimulation.NULL_SAMPLES,
-                /* brownianBridge */ false, /* antitheticVariate */ false,
-                numberOfSamples, McSimulation.NULL_TOLERANCE,
-                McSimulation.NULL_SAMPLES, mcSeed);
-
-        final Date exDate = today.add(new org.jquantlib.time.Period(1,
-                org.jquantlib.time.TimeUnit.Years));
-        final Exercise exercise = new EuropeanExercise(exDate);
-        final Date reset = today.add(new org.jquantlib.time.Period(6,
-                org.jquantlib.time.TimeUnit.Months));
-        final StrikedTypePayoff payoff = new PlainVanillaPayoff(Option.Type.Call, 0.0);
-
-        final double[] moneynesses = { 0.8, 0.9, 1.0, 1.1, 1.2 };
-        final double tolerance = 1.0e-2;   // LOOSE MC tier (CLAUDE.md)
-
-        for (final double m : moneynesses) {
-            final ForwardVanillaOption option =
-                    new ForwardVanillaOption(m, reset, payoff, exercise);
-
-            option.setPricingEngine(analyticEngine);
-            final double analyticPrice = option.NPV();
-
-            option.setPricingEngine(mcEngine);
-            final double mcPrice = option.NPV();
-
-            final double error = Math.abs(analyticPrice - mcPrice) / s;
-            assertTrue("testMCPrices moneyness=" + m
-                    + " analytic=" + analyticPrice + " mc=" + mcPrice
-                    + " error=" + error + " tolerance=" + tolerance,
-                    error <= tolerance);
+        for (int i = 0; i < MONEYNESSES.length; ++i) {
+            final ForwardVanillaOption option = market.option(Option.Type.Call, MONEYNESSES[i], market.reset);
+            check("Black-Scholes, " + MONEYNESSES[i], value(option, analyticEngine), value(option, mcEngine),
+                    tolerances[i]);
         }
     }
 
-    /**
-     * Port of C++ {@code forwardoption.cpp::testHestonMCPrices} (v1.42.1
-     * lines 541-700).
-     *
-     * <p>Two sub-cases:
-     * <ol>
-     *   <li><strong>Flat Heston vs analytic BS:</strong> set up a
-     *       Heston process that degenerates to Black-Scholes
-     *       ({@code kappa ≈ 0}, {@code sigma ≈ 0}, {@code v0 = theta =
-     *       sigma_bs^2}) and compare the MC forward price against the
-     *       analytic forward-start BS engine.
-     *   <li><strong>Smile Heston, reset=today, vs analytic vanilla
-     *       Heston:</strong> with {@code reset = today}, the forward-
-     *       start option degenerates to a vanilla, so the MC forward
-     *       price must match the semi-analytic Heston vanilla price.
-     * </ol>
-     *
-     * <p>C++ uses {@code LowDiscrepancy} RNG with 50 steps × 4095 samples.
-     * Java is specialised for {@code PseudoRandom} only, so this test
-     * uses {@code PseudoRandom} + the project-wide LOOSE 1e-2 MC tier
-     * (CLAUDE.md) — robust to MT stream differences.
-     */
     @Test
     public void testHestonMCPrices() {
         QL.info("Testing forward option Heston MC prices...");
 
-        final Option.Type[] optionTypes = { Option.Type.Call, Option.Type.Put };
+        final Option.Type[] types = { Option.Type.Call, Option.Type.Put };
+        final double[][] flatTolerances = { { 7.0e-4, 8.0e-4, 6.0e-4, 5.0e-4, 5.0e-4 },
+                { 6.0e-4, 5.0e-4, 6.0e-4, 0.001, 0.001 } };
+        final double[][] smileTolerances = { { 9.0e-4, 9.0e-4, 6.0e-4, 5.0e-4, 5.0e-4 },
+                { 6.0e-4, 5.0e-4, 8.0e-4, 0.002, 0.002 } };
+        final double analyticTolerance = 5.0e-4;
 
-        for (final Option.Type optionType : optionTypes) {
+        final double sigmaBs = 0.245;
+        final McMarket market = new McMarket(0.04, 0.01, sigmaBs);
 
-            final double analyticTolerance = 1.0e-2; // LOOSE MC tier
-            final double mcTolerance       = 1.0e-2;
+        // a Heston process that is as good as flat, against the Black-Scholes price
+        final HestonProcess flat = market.heston(sigmaBs * sigmaBs, 1.0e-8, sigmaBs * sigmaBs, 1.0e-8, -0.93);
+        final PricingEngine blackScholesEngine = new ForwardVanillaEngine(market.blackScholes);
+        final PricingEngine flatMcEngine = sobolEngine(flat);
 
-            final int timeSteps = 50;
-            final int numberOfSamples = 4095;
-            final long mcSeed = 42L;
+        // a process with a smile and a reset today, against the price of the vanilla option
+        final HestonProcess smile = market.heston(sigmaBs * sigmaBs, 1.0, 0.08, 0.39, -0.93);
+        final PricingEngine hestonEngine = new AnalyticHestonEngine(new HestonModel(smile), 96);
+        final PricingEngine smileMcEngine = sobolEngine(smile);
+        final PricingEngine forwardHestonEngine = new AnalyticHestonForwardEuropeanEngine(smile);
 
-            final double q = 0.04;
-            final double r = 0.01;
-            final double sigma_bs = 0.245;
-            final double s = 100.0;
+        for (int t = 0; t < types.length; ++t) {
+            for (int i = 0; i < MONEYNESSES.length; ++i) {
+                final double m = MONEYNESSES[i];
+                final ForwardVanillaOption option = market.option(types[t], m, market.reset);
+                check("flat Heston, " + types[t] + " " + m, value(option, blackScholesEngine),
+                        value(option, flatMcEngine), flatTolerances[t][i]);
 
-            // Sub-case 1: Heston ≈ flat BS
-            double v0 = sigma_bs * sigma_bs;
-            double kappa = 1.0e-8;
-            double theta = sigma_bs * sigma_bs;
-            double sigmaHes = 1.0e-8;
-            double rho = -0.93;
-
-            final DayCounter dc = new Actual360();
-            final Date today = new Date(15, Month.January, 2026);
-            new Settings().setEvaluationDate(today);
-
-            final Date exDate = today.add(new org.jquantlib.time.Period(1,
-                    org.jquantlib.time.TimeUnit.Years));
-            final Exercise exercise = new EuropeanExercise(exDate);
-            Date reset = today.add(new org.jquantlib.time.Period(6,
-                    org.jquantlib.time.TimeUnit.Months));
-            final StrikedTypePayoff payoff = new PlainVanillaPayoff(optionType, 0.0);
-
-            final SimpleQuote spot  = new SimpleQuote(s);
-            final SimpleQuote qRate = new SimpleQuote(q);
-            final SimpleQuote rRate = new SimpleQuote(r);
-            final SimpleQuote vol   = new SimpleQuote(sigma_bs);
-
-            final Handle<? extends Quote> spotH = new Handle<SimpleQuote>(spot);
-            final Handle<YieldTermStructure> qTS = new Handle<YieldTermStructure>(
-                    new FlatForward(today, new Handle<Quote>(qRate), dc,
-                            Compounding.Continuous, Frequency.Annual));
-            final Handle<YieldTermStructure> rTS = new Handle<YieldTermStructure>(
-                    new FlatForward(today, new Handle<Quote>(rRate), dc,
-                            Compounding.Continuous, Frequency.Annual));
-            final Calendar cal = new NullCalendar();
-            final Handle<BlackVolTermStructure> volTS = new Handle<BlackVolTermStructure>(
-                    new BlackConstantVol(today, cal, new Handle<Quote>(vol), dc));
-
-            final BlackScholesMertonProcess bsProcess =
-                    new BlackScholesMertonProcess(spotH, qTS, rTS, volTS);
-
-            final PricingEngine analyticEngine = new ForwardVanillaEngine(bsProcess);
-
-            final HestonProcess hestonProcess = new HestonProcess(
-                    rTS, qTS, new Handle<Quote>(spot),
-                    v0, kappa, theta, sigmaHes, rho);
-
-            final PricingEngine mcEngine = new MCForwardEuropeanHestonEngine(
-                    hestonProcess, timeSteps, McSimulation.NULL_SAMPLES,
-                    /* antithetic */ false,
-                    numberOfSamples, McSimulation.NULL_TOLERANCE,
-                    McSimulation.NULL_SAMPLES, mcSeed);
-
-            final double[] moneynesses = { 0.8, 0.9, 1.0, 1.1, 1.2 };
-
-            for (final double m : moneynesses) {
-                final ForwardVanillaOption option =
-                        new ForwardVanillaOption(m, reset, payoff, exercise);
-
-                option.setPricingEngine(analyticEngine);
-                final double analyticPrice = option.NPV();
-
-                option.setPricingEngine(mcEngine);
-                final double mcPrice = option.NPV();
-
-                final double mcError = Math.abs(analyticPrice - mcPrice) / s;
-                assertTrue("testHestonMCForwardStartPrices type=" + optionType
-                        + " moneyness=" + m
-                        + " analytic=" + analyticPrice + " mc=" + mcPrice
-                        + " error=" + mcError + " tolerance=" + mcTolerance,
-                        mcError <= mcTolerance);
-            }
-
-            // Sub-case 2: smile-Heston with reset=today vs analytic vanilla
-            v0 = sigma_bs * sigma_bs;
-            kappa = 1.0;
-            theta = 0.08;
-            sigmaHes = 0.39;
-            rho = -0.93;
-
-            reset = today;
-
-            final HestonProcess hestonProcessSmile = new HestonProcess(
-                    rTS, qTS, new Handle<Quote>(spot),
-                    v0, kappa, theta, sigmaHes, rho);
-
-            final HestonModel hestonModel = new HestonModel(hestonProcessSmile);
-            final PricingEngine analyticHestonEngine =
-                    new AnalyticHestonEngine(hestonModel, 96);
-
-            final PricingEngine mcEngineSmile = new MCForwardEuropeanHestonEngine(
-                    hestonProcessSmile, timeSteps, McSimulation.NULL_SAMPLES,
-                    /* antithetic */ false,
-                    numberOfSamples, McSimulation.NULL_TOLERANCE,
-                    McSimulation.NULL_SAMPLES, mcSeed);
-
-            for (final double m : moneynesses) {
-                final double strike = s * m;
-                final StrikedTypePayoff vanillaPayoff =
-                        new PlainVanillaPayoff(optionType, strike);
-                final VanillaOption vanillaOption =
-                        new VanillaOption(vanillaPayoff, exercise);
-                final ForwardVanillaOption forwardOption =
-                        new ForwardVanillaOption(m, reset, payoff, exercise);
-
-                vanillaOption.setPricingEngine(analyticHestonEngine);
-                final double analyticPrice = vanillaOption.NPV();
-
-                forwardOption.setPricingEngine(mcEngineSmile);
-                final double mcPrice = forwardOption.NPV();
-
-                final double mcError = Math.abs(analyticPrice - mcPrice) / s;
-                assertTrue("testHestonMCPrices type=" + optionType
-                        + " moneyness=" + m
-                        + " analytic=" + analyticPrice + " mc=" + mcPrice
-                        + " error=" + mcError + " tolerance=" + analyticTolerance,
-                        mcError <= analyticTolerance);
+                final VanillaOption vanilla =
+                        new VanillaOption(new PlainVanillaPayoff(types[t], SPOT * m), market.exercise);
+                vanilla.setPricingEngine(hestonEngine);
+                final ForwardVanillaOption resetToday = market.option(types[t], m, market.today);
+                check("Heston, " + types[t] + " " + m, vanilla.NPV(), value(resetToday, smileMcEngine),
+                        smileTolerances[t][i]);
+                check("analytic Heston, " + types[t] + " " + m, vanilla.NPV(),
+                        value(resetToday, forwardHestonEngine), analyticTolerance);
             }
         }
     }
 
-    /**
-     * Port of C++ {@code forwardoption.cpp::testHestonAnalyticalVsMCPrices}
-     * (v1.42.1 lines 702-801).
-     *
-     * <p>Cross-checks {@link MCForwardEuropeanHestonEngine} (with and
-     * without control variate) against
-     * {@link AnalyticHestonForwardEuropeanEngine} on a non-trivial
-     * Heston model under both Call and Put types.
-     *
-     * <p>C++ uses 50 timesteps, 5000 samples, seed 42, PseudoRandom RNG
-     * with per-moneyness tolerances {0.001 - 0.003}. Java relaxes to the
-     * project-wide LOOSE 1e-2 MC tier (CLAUDE.md).
-     */
+    /** The C++ loop advances its index twice, so it never gets to the options at the money; they are tested here. */
     @Test
     public void testHestonAnalyticalVsMCPrices() {
         QL.info("Testing Heston analytic vs MC prices...");
 
-        final Option.Type[] optionTypes = { Option.Type.Call, Option.Type.Put };
+        final Option.Type[] types = { Option.Type.Call, Option.Type.Put };
+        final double[] moneynesses = { 0.8, 1.0, 1.2 };
+        final double[][] tolerances = { { 0.002, 0.001, 0.001 }, { 0.001, 0.003, 0.003 } };
 
-        for (final Option.Type optionType : optionTypes) {
+        final double vol = 0.3;
+        final McMarket market = new McMarket(0.03, 0.005, vol);
+        final HestonProcess process = market.heston(vol * vol, 11.35, 0.022, 0.618, -0.5);
+        final PricingEngine mcEngine = new MakeMCForwardEuropeanHestonEngine(process)
+                .withSteps(50).withSamples(5000).withSeed(MC_SEED).value();
+        final PricingEngine controlledMcEngine = new MakeMCForwardEuropeanHestonEngine(process)
+                .withSteps(50).withSamples(5000).withSeed(MC_SEED).withControlVariate(true).value();
+        final PricingEngine analyticEngine = new AnalyticHestonForwardEuropeanEngine(process);
 
-            final int timeSteps = 50;
-            final int numberOfSamples = 5000;
-            final long mcSeed = 42L;
-
-            final double q = 0.03;
-            final double r = 0.005;
-            final double s = 100.0;
-
-            final double volBs = 0.3;
-            final double v0 = volBs * volBs;
-            final double kappa = 11.35;
-            final double theta = 0.022;
-            final double sigmaHes = 0.618;
-            final double rho = -0.5;
-
-            final DayCounter dc = new Actual360();
-            final Date today = new Date(15, Month.January, 2026);
-            new Settings().setEvaluationDate(today);
-
-            final Date exDate = today.add(new org.jquantlib.time.Period(1,
-                    org.jquantlib.time.TimeUnit.Years));
-            final Exercise exercise = new EuropeanExercise(exDate);
-            final Date reset = today.add(new org.jquantlib.time.Period(6,
-                    org.jquantlib.time.TimeUnit.Months));
-            final StrikedTypePayoff payoff =
-                    new PlainVanillaPayoff(optionType, 0.0);
-
-            final SimpleQuote spot  = new SimpleQuote(s);
-            final SimpleQuote qRate = new SimpleQuote(q);
-            final SimpleQuote rRate = new SimpleQuote(r);
-
-            final Handle<YieldTermStructure> qTS = new Handle<YieldTermStructure>(
-                    new FlatForward(today, new Handle<Quote>(qRate), dc,
-                            Compounding.Continuous, Frequency.Annual));
-            final Handle<YieldTermStructure> rTS = new Handle<YieldTermStructure>(
-                    new FlatForward(today, new Handle<Quote>(rRate), dc,
-                            Compounding.Continuous, Frequency.Annual));
-
-            final HestonProcess hestonProcess = new HestonProcess(
-                    rTS, qTS, new Handle<Quote>(spot),
-                    v0, kappa, theta, sigmaHes, rho);
-
-            final PricingEngine mcEngine = new MCForwardEuropeanHestonEngine(
-                    hestonProcess, timeSteps, McSimulation.NULL_SAMPLES,
-                    /* antithetic */ false,
-                    numberOfSamples, McSimulation.NULL_TOLERANCE,
-                    McSimulation.NULL_SAMPLES, mcSeed);
-
-            final PricingEngine mcEngineCv = new MCForwardEuropeanHestonEngine(
-                    hestonProcess, timeSteps, McSimulation.NULL_SAMPLES,
-                    /* antithetic */ false,
-                    numberOfSamples, McSimulation.NULL_TOLERANCE,
-                    McSimulation.NULL_SAMPLES, mcSeed,
-                    /* controlVariate */ true);
-
-            final PricingEngine analyticEngine =
-                    new AnalyticHestonForwardEuropeanEngine(hestonProcess);
-
-            final double[] moneynesses = { 0.8, 1.0, 1.2 };
-            final double tolerance = 1.0e-2;   // LOOSE MC tier
-
-            for (final double m : moneynesses) {
-                final ForwardVanillaOption option =
-                        new ForwardVanillaOption(m, reset, payoff, exercise);
-
-                option.setPricingEngine(analyticEngine);
-                final double analyticPrice = option.NPV();
-
-                option.setPricingEngine(mcEngine);
-                final double mcPrice = option.NPV();
-                final double error = Math.abs(analyticPrice - mcPrice) / s;
-                assertTrue("testHestonMCVsAnalyticPrices type=" + optionType
-                        + " moneyness=" + m
-                        + " analytic=" + analyticPrice + " mc=" + mcPrice
-                        + " error=" + error + " tolerance=" + tolerance,
-                        error <= tolerance);
-
-                option.setPricingEngine(mcEngineCv);
-                final double mcPriceCv = option.NPV();
-                final double errorCv = Math.abs(analyticPrice - mcPriceCv) / s;
-                assertTrue("testHestonMCControlVariateVsAnalyticPrices type=" + optionType
-                        + " moneyness=" + m
-                        + " analytic=" + analyticPrice + " mc(CV)=" + mcPriceCv
-                        + " error=" + errorCv + " tolerance=" + tolerance,
-                        errorCv <= tolerance);
+        for (int t = 0; t < types.length; ++t) {
+            for (int i = 0; i < moneynesses.length; ++i) {
+                final String name = types[t] + " " + moneynesses[i];
+                final ForwardVanillaOption option = market.option(types[t], moneynesses[i], market.reset);
+                final double analytic = value(option, analyticEngine);
+                check("Monte Carlo, " + name, analytic, value(option, mcEngine), tolerances[t][i]);
+                check("Monte Carlo with control variate, " + name, analytic, value(option, controlledMcEngine),
+                        tolerances[t][i]);
             }
+        }
+    }
+
+    private static final double SPOT = 100.0;
+
+    private static PricingEngine sobolEngine(final HestonProcess process) {
+        return new MakeMCForwardEuropeanHestonEngine(process)
+                .withLowDiscrepancy().withSteps(50).withSamples(4095).withSeed(MC_SEED).value();
+    }
+
+    private static double value(final ForwardVanillaOption option, final PricingEngine engine) {
+        option.setPricingEngine(engine);
+        return option.NPV();
+    }
+
+    private static void check(final String name, final double expected, final double calculated,
+            final double tolerance) {
+        assertEquals(name, 0.0, relativeError(expected, calculated, SPOT), tolerance);
+    }
+
+    /** What the Monte Carlo cases have in common: a one-year option that resets after six months. */
+    private static final class McMarket {
+        private final Date today = new Settings().evaluationDate().clone();
+        private final Exercise exercise = new EuropeanExercise(today.add(new Period(1, TimeUnit.Years)));
+        private final Date reset = today.add(new Period(6, TimeUnit.Months));
+        private final Handle<Quote> spot = new Handle<Quote>(new SimpleQuote(SPOT));
+        private final Handle<YieldTermStructure> dividends;
+        private final Handle<YieldTermStructure> rates;
+        private final BlackScholesMertonProcess blackScholes;
+
+        private McMarket(final double q, final double r, final double sigma) {
+            final DayCounter dc = new Actual360();
+            dividends = new Handle<YieldTermStructure>(new FlatForward(today, q, dc));
+            rates = new Handle<YieldTermStructure>(new FlatForward(today, r, dc));
+            blackScholes = new BlackScholesMertonProcess(spot, dividends, rates, new Handle<BlackVolTermStructure>(
+                    new BlackConstantVol(today, new NullCalendar(), sigma, dc)));
+        }
+
+        private HestonProcess heston(final double v0, final double kappa, final double theta, final double sigma,
+                final double rho) {
+            return new HestonProcess(rates, dividends, spot, v0, kappa, theta, sigma, rho);
+        }
+
+        private ForwardVanillaOption option(final Option.Type type, final double moneyness, final Date reset) {
+            return new ForwardVanillaOption(moneyness, reset, new PlainVanillaPayoff(type, 0.0), exercise);
         }
     }
 }
