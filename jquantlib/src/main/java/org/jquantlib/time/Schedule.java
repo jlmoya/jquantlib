@@ -31,7 +31,6 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.time.calendars.NullCalendar;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 /**
@@ -46,18 +45,12 @@ public class Schedule {
     // private final fields
     //
 
-    private final boolean fullInterface_;
     private final Calendar calendar_;
     private final BusinessDayConvention convention_;
-    /**
-     * Termination-date BDC. Phase 1-cert-D5-A: relaxed from {@code final} so {@link #until(Date)} and {@link #after(Date)}
-     * can mutate the cloned schedule's convention, mirroring C++ {@code Schedule::until} / {@code Schedule::after}
-     * (ql/time/schedule.cpp:424-491) which assign {@code result.terminationDateConvention_ = Unadjusted} or the original
-     * {@code convention_} depending on whether the truncation date is on-grid.
-     */
+    /** Null when not given; it changes when the schedule is truncated. */
     private BusinessDayConvention terminationDateConvention_;
-    private final boolean endOfMonth_;
-    private final boolean finalIsRegular_;
+    /** Null when not given. */
+    private final Boolean endOfMonth_;
     private final List< Date > dates_;
     private final List< Boolean > isRegular_;
 
@@ -65,7 +58,9 @@ public class Schedule {
     // private fields
     //
 
+    /** Null when not given. */
     private Period tenor_;
+    /** Null when not given. */
     private DateGeneration.Rule rule_;
     private Date firstDate_;
     private Date nextToLastDate_;
@@ -83,59 +78,30 @@ public class Schedule {
     }
 
     public Schedule(final List< Date > dates, final Calendar calendar, final BusinessDayConvention convention) {
-        this.dates_ = dates;
-        this.isRegular_ = new ArrayList<>();
-
-        this.calendar_ = calendar;
-        this.convention_ = convention;
-
-        //Default values
-        this.fullInterface_ = false;
-        this.tenor_ = new Period();
-        this.terminationDateConvention_ = convention;
-        this.rule_ = DateGeneration.Rule.Forward;
-        this.endOfMonth_ = false;
-        this.finalIsRegular_ = true;
+        this(dates, calendar, convention, null, null, null, null, null);
     }
 
     /**
-     * Mirror of C++
-     * {@code Schedule(dates, calendar, convention, terminationDateConvention, tenor, rule, endOfMonth, isRegular)}
-     * (ql/time/schedule.cpp:53-74). Preserves the meta-info (tenor, rule, EOM, isRegular per-period) from an existing
-     * schedule while replacing the date vector — used by date-vector "clone" patterns such as the South-African R2048
-     * bond test where individual dates are adjusted (e.g. 29-Feb -> 28-Feb) but the schedule's tenor / rule /
-     * regularity metadata should be retained.
+     * Constructor from given dates. Any of the arguments after the convention can be null when it is not known; the
+     * inspector of such a value throws an exception. The dates are copied.
      *
-     * <p>Phase 5e.5b-CFC-d-93.
+     * @param isRegular whether each period is regular; empty or null, or one value for each period
      */
     public Schedule(final List< Date > dates, final Calendar calendar, final BusinessDayConvention convention,
             final BusinessDayConvention terminationDateConvention, final Period tenor, final DateGeneration.Rule rule,
-            final boolean endOfMonth, final List< Boolean > isRegular) {
-        this.dates_ = dates;
+            final Boolean endOfMonth, final List< Boolean > isRegular) {
+        this.dates_ = new ArrayList<>();
+        dates.forEach(d -> this.dates_.add(d.clone()));
         this.isRegular_ = (isRegular == null) ? new ArrayList<>() : new ArrayList<>(isRegular);
-
         this.calendar_ = calendar;
         this.convention_ = convention;
         this.terminationDateConvention_ = terminationDateConvention;
+        this.tenor_ = tenor;
+        this.rule_ = rule;
+        this.endOfMonth_ = tenor != null && !allowsEndOfMonth(tenor) ? Boolean.FALSE : endOfMonth;
+        this.firstDate_ = new Date();
+        this.nextToLastDate_ = new Date();
 
-        // Mirrors C++ schedule.cpp:65-68 — if tenor doesn't allow EOM the
-        // flag is forced false. {@code allowsEndOfMonth} is conditional on
-        // tenor.length() >= 1 Month; we approximate the C++ behaviour by
-        // honouring the caller's flag when tenor is non-empty.
-        this.tenor_ = (tenor == null) ? new Period() : tenor;
-        this.endOfMonth_ = this.tenor_.length() != 0 && endOfMonth;
-
-        this.rule_ = (rule == null) ? DateGeneration.Rule.Forward : rule;
-
-        // Has-tenor / hasIsRegular metadata derives from the supplied
-        // arguments — flagging the schedule as "full interface" so
-        // downstream callers (FixedRateLeg, FixedRateBond,
-        // ActualActual ISMA) can read tenor / rule / isRegular without
-        // throwing.
-        this.fullInterface_ = (this.tenor_.length() != 0);
-        this.finalIsRegular_ = this.isRegular_.isEmpty() || this.isRegular_.get(this.isRegular_.size() - 1);
-
-        // Mirror C++ schedule.cpp:70-73 isRegular size invariant.
         QL.require(this.isRegular_.isEmpty() || this.isRegular_.size() == dates.size() - 1,
                 "isRegular size (" + this.isRegular_.size() + ") must be zero or equal to the number of dates minus 1 ("
                         + (dates.size() - 1) + ")");
@@ -155,7 +121,6 @@ public class Schedule {
         this.dates_ = new ArrayList<>();
         this.isRegular_ = new ArrayList<>();
 
-        this.fullInterface_ = true;
         this.tenor_ = tenor;
         this.calendar_ = calendar;
         this.convention_ = convention;
@@ -168,7 +133,6 @@ public class Schedule {
         final Date nextToLastDate = nextToLast == null || nextToLast.equals(terminationDate) ? new Date() : nextToLast;
         this.firstDate_ = firstDate;
         this.nextToLastDate_ = nextToLastDate;
-        this.finalIsRegular_ = true;
 
         // sanity checks
         QL.require(terminationDate != null && !terminationDate.isNull(), "null termination date");
@@ -262,7 +226,7 @@ public class Schedule {
         switch ( rule_ ) {
 
         case Zero:
-            tenor_ = new Period(0, TimeUnit.Days);
+            tenor_ = new Period(0, TimeUnit.Years);
             dates_.add(effectiveDate);
             dates_.add(terminationDate);
             isRegular_.add(Boolean.TRUE);
@@ -532,6 +496,9 @@ public class Schedule {
             isRegular_.remove(0);
         }
 
+        // the dates that were given must not change with the caller's objects
+        dates_.replaceAll(Date::clone);
+
         QL.ensure(dates_.size() > 1, "degenerate single date (" + dates_.get(0) + ") schedule");
     }
 
@@ -596,12 +563,10 @@ public class Schedule {
      * <p>Phase 1-cert-D5-A.
      */
     private Schedule(final Schedule other) {
-        this.fullInterface_ = other.fullInterface_;
         this.calendar_ = other.calendar_;
         this.convention_ = other.convention_;
         this.terminationDateConvention_ = other.terminationDateConvention_;
         this.endOfMonth_ = other.endOfMonth_;
-        this.finalIsRegular_ = other.finalIsRegular_;
         this.dates_ = new ArrayList<>(other.dates_);
         this.isRegular_ = new ArrayList<>(other.isRegular_);
         this.tenor_ = other.tenor_;
@@ -711,19 +676,13 @@ public class Schedule {
     }
 
     public Date previousDate(final Date refDate) /* @ReadOnly */ {
-        final int index = Date.lowerBound(dates_, refDate);
-        if ( index > 0 )
-            return dates_.get(index - 1).clone();
-        else
-            return new Date();
+        final int index = lowerBound(refDate);
+        return index > 0 ? dates_.get(index - 1).clone() : new Date();
     }
 
     public Date nextDate(final Date refDate) /* @ReadOnly */ {
-        final int index = Date.lowerBound(dates_, refDate);
-        if ( index < dates_.size() )
-            return dates_.get(index).clone();
-        else
-            return new Date();
+        final int index = lowerBound(refDate);
+        return index < dates_.size() ? dates_.get(index).clone() : new Date();
     }
 
     public List< Date > dates() /* @ReadOnly */ {
@@ -749,56 +708,36 @@ public class Schedule {
         return isRegular_;
     }
 
-    /**
-     * Whether this schedule was constructed with a tenor / rule / EOM meta-information block. Mirrors C++
-     * {@code Schedule::hasTenor()} (ql/time/schedule.hpp:88, schedule.hpp:206-208). The C++ accessor tests
-     * {@code static_cast<bool>(tenor_)}; the Java port's {@code fullInterface_} flag is set true iff the rule-based
-     * constructor was used (i.e. tenor was supplied), so the two are equivalent for our purposes.
-     */
-    public boolean hasTenor() /* @ReadOnly */ {
-        return fullInterface_;
-    }
-
-    // Other inspectors
-
-    /**
-     * Whether per-period regularity flags are available. Mirrors C++ {@code Schedule::hasIsRegular()}
-     * (ql/time/schedule.hpp:82). Returns true iff the {@link #isRegular(int)} accessor can be invoked without
-     * throwing.
-     */
     public boolean hasIsRegular() /* @ReadOnly */ {
-        return fullInterface_ && !isRegular_.isEmpty();
-    }
-
-    /**
-     * Whether the schedule was built with the full meta-information interface (rule-based constructor) versus the
-     * date-vector constructor. Exposes the existing {@code fullInterface_} field so callers (e.g.
-     * {@link org.jquantlib.cashflow.FixedRateLeg}, {@link org.jquantlib.instruments.bonds.FixedRateBond}) can branch on
-     * the C++ {@code hasTenor()} / {@code hasIsRegular()} fall-back logic without catching
-     * {@link org.jquantlib.lang.exceptions.LibraryException}.
-     */
-    public boolean fullInterface() /* @ReadOnly */ {
-        return fullInterface_;
+        return !isRegular_.isEmpty();
     }
 
     public boolean empty() /* @ReadOnly */ {
         return dates_.isEmpty();
     }
 
+    // Other inspectors
+
     public final Calendar calendar() /* @ReadOnly */ {
         return calendar_;
     }
 
     public final Date startDate() /* @ReadOnly */ {
-        return dates_.isEmpty() ? null : dates_.get(0);
+        QL.require(!dates_.isEmpty(), "empty Schedule: no start date");
+        return dates_.get(0);
     }
 
     public final Date endDate() /* @ReadOnly */ {
-        return dates_.isEmpty() ? null : dates_.get(dates_.size() - 1);
+        QL.require(!dates_.isEmpty(), "empty Schedule: no end date");
+        return dates_.get(dates_.size() - 1);
+    }
+
+    public boolean hasTenor() /* @ReadOnly */ {
+        return tenor_ != null;
     }
 
     public final Period tenor() /* @ReadOnly */ {
-        QL.require(hasTenor(), "full interface (tenor) not available"); // mirrors C++ schedule.hpp:211-212
+        QL.require(hasTenor(), "full interface (tenor) not available");
         return tenor_;
     }
 
@@ -806,83 +745,41 @@ public class Schedule {
         return convention_;
     }
 
+    public boolean hasTerminationDateBusinessDayConvention() /* @ReadOnly */ {
+        return terminationDateConvention_ != null;
+    }
+
     public BusinessDayConvention terminationDateBusinessDayConvention() /* @ReadOnly */ {
-        QL.require(fullInterface_, "full interface not available");
+        QL.require(hasTerminationDateBusinessDayConvention(),
+                "full interface (termination date bdc) not available");
         return terminationDateConvention_;
     }
 
-    // Iterators
+    public boolean hasRule() /* @ReadOnly */ {
+        return rule_ != null;
+    }
 
     public DateGeneration.Rule rule() /* @ReadOnly */ {
-        QL.require(fullInterface_, "full interface not available");
+        QL.require(hasRule(), "full interface (rule) not available");
         return rule_;
     }
 
+    public boolean hasEndOfMonth() /* @ReadOnly */ {
+        return endOfMonth_ != null;
+    }
+
     public boolean endOfMonth() /* @ReadOnly */ {
-        QL.require(fullInterface_, "full interface not available");
+        QL.require(hasEndOfMonth(), "full interface (end of month) not available");
         return endOfMonth_;
     }
-
-    /**
-     * @deprecated C++ iterator-pair API; use {@link #dates()} and standard
-     *             {@link java.util.List} iteration instead. Throws
-     *             unconditionally because the C++ begin()/end() return
-     *             {@code const_iterator}s into the internal vector — Java
-     *             has no analogous concept and no caller exists. Retained
-     *             only for signature/audit parity.
-     */
-    @Deprecated
-    public Iterator< Date > begin() /* @ReadOnly */ {
-        throw new UnsupportedOperationException("Schedule.begin: use dates().iterator() instead");
-    }
-
-    /** See {@link #begin()} — same rationale. */
-    @Deprecated
-    public Iterator< Date > end() /* @ReadOnly */ {
-        throw new UnsupportedOperationException("Schedule.end: use dates().iterator() instead");
-    }
-
 
     public int lowerBound() /* @ReadOnly */ {
         return lowerBound(new Date());
     }
 
+    /** Index of the first date not before the given one; the evaluation date is used when the date is null. */
     public int lowerBound(final Date refDate) /* @ReadOnly */ {
-        final Date d = (refDate.isNull() ? new Settings().evaluationDate() : refDate);
+        final Date d = refDate.isNull() ? new Settings().evaluationDate() : refDate;
         return Date.lowerBound(dates_, d.clone());
-    }
-
-    /**
-     * Standard C++ Library Reference lower_bound Finds the position of the first element in an ordered range that has a
-     * value greater than or equivalent to a specified value, where the ordering criterion may be specified by a binary
-     * predicate.
-     *
-     * @see http://www.sgi.com/tech/stl/lower_bound.html
-     */
-    private Iterator< Date > std_lower_bound(final Date date) {
-
-        final List< Date > ldates = new ArrayList<>();
-
-        if ( dates_.size() > 0 ) {
-            int index = -1;
-            for ( int i = 0; i < dates_.size(); i++ ) {
-                final Date d = dates_.get(i);
-                if ( d.equals(date) ) {
-                    index = i;
-                    break;
-                }
-            }
-            if ( index > 0 ) {
-                for ( int i = index; i < dates_.size(); i++ ) {
-                    ldates.add(dates_.get(i));
-                }
-                return ldates.iterator();
-            }
-        }
-        return ldates.iterator();
-    }
-
-    public Iterator< Date > getDatesAfter(final Date date) {
-        return std_lower_bound(date);
     }
 }

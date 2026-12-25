@@ -48,6 +48,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.credit.FlatHazardRate;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.DateGeneration;
 import org.jquantlib.time.Schedule;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.NullCalendar;
@@ -261,21 +262,8 @@ public class CreditDefaultSwap extends Instrument {
 
         QL.require(!schedule.empty(), "CreditDefaultSwap needs a non-empty schedule.");
 
-        // C++ branches on schedule.hasRule() && rule == DateGeneration::CDS /
-        // CDS2015 (creditdefaultswap.cpp:88-93). Java has no hasRule() alias —
-        // accessing schedule.rule() throws when the schedule was built with
-        // the simplified date-list constructor; guard with try/catch so legacy
-        // call sites (no rule) still work.
-        boolean postBigBang = false;
-        try {
-            final org.jquantlib.time.DateGeneration.Rule r = schedule.rule();
-            if ( r == org.jquantlib.time.DateGeneration.Rule.CDS
-                    || r == org.jquantlib.time.DateGeneration.Rule.CDS2015 ) {
-                postBigBang = true;
-            }
-        } catch ( final RuntimeException ignored ) {
-            // schedule has no rule — leave postBigBang = false.
-        }
+        final boolean postBigBang = schedule.hasRule() && (schedule.rule() == DateGeneration.Rule.CDS
+                || schedule.rule() == DateGeneration.Rule.CDS2015);
 
         if ( !postBigBang ) {
             QL.require(protectionStart_.le(schedule.date(0)), "protection can not start after accrual");
