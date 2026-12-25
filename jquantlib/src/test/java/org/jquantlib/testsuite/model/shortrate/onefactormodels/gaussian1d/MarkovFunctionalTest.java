@@ -26,14 +26,15 @@ import org.jquantlib.indexes.EuriborSwapIsdaFixA;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.instruments.CapFloor;
-import org.jquantlib.instruments.Instrument;
 import org.jquantlib.instruments.MakeCapFloor;
+import org.jquantlib.instruments.MakeSwaption;
 import org.jquantlib.instruments.MakeVanillaSwap;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.Swaption;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.interpolations.factories.LogLinear;
+import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.LevenbergMarquardt;
@@ -85,6 +86,7 @@ import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Assume;
 import org.junit.Test;
@@ -1011,240 +1013,126 @@ public class MarkovFunctionalTest {
         }
     }
 
-    // -----------------------------------------------------------------------
-    //  Phase 1 closure A8-B R563 — port v1.42.1 testCalibrationTwoInstrumentSets
-    //  (markovfunctional.cpp:1401-1639). Smoke test: drive the secondary
-    //  LevenbergMarquardt loop over SwaptionHelper instruments to verify that
-    //  the new {@code Gaussian1dModel.calibrate(...)} surface (CalibratedModel
-    //  composition delegate from align(model.Gaussian1dModel) — same batch)
-    //  completes without throwing. C++ uses {@code BOOST_TEST_MESSAGE} for
-    //  all discrepancy reports rather than {@code BOOST_CHECK}, i.e. the test
-    //  is also a smoke test in C++ — it logs deviations but does not fail.
-    //  Fast-gated per C++ {@code *precondition(if_speed(Fast))}.
-    // -----------------------------------------------------------------------
-
     /**
-     * Mirrors C++ {@code testCalibrationTwoInstrumentSets} (markovfunctional.cpp:1401-1639).
-     *
-     * <p>Builds two {@link MarkovFunctional} instances (flat and md0 termstructures),
-     * primary-calibrates each via the Gaussian1dSwaptionEngine, then runs a
-     * secondary calibration over four coterminal SwaptionHelpers driven by
-     * {@link LevenbergMarquardt}. The C++ test uses {@code BOOST_TEST_MESSAGE}
-     * for all reporting, so the only failure mode tested here is that the
-     * {@link MarkovFunctional#calibrate} surface resolves and runs to
-     * completion. Discrepancies (vs Black engine) are logged via {@code
-     * System.out} for informational purposes only — matching C++ semantics
-     * exactly (Phase 1 closure A8-B-563).
-     *
-     * <p><strong>Fast-gated</strong> via {@code -Dql.fastTests=1} to mirror C++
-     * {@code *precondition(if_speed(Fast))}. The full secondary calibration
-     * (two LM loops × 4 helpers × ~1000 iterations of full numeraire
-     * tabulation per evaluation) is multi-minute wall time — exclude from
-     * default builds.
+     * Port of {@code testCalibrationTwoInstrumentSets} (markovfunctional.cpp): calibrate the model to a second set of
+     * instruments, four coterminal swaptions. The C++ test only prints a message when a price is off, so the
+     * calibrated volatilities and the prices are compared with those of C++.
      */
     @Test
     public void testCalibrationTwoInstrumentSets() {
-        Assume.assumeTrue("test gated -Dql.fastTests=1 to mirror C++ if_speed(Fast)",
-                System.getProperty("ql.fastTests") != null);
+        new Settings().setEvaluationDate(REFERENCE_DATE);
 
-        final double tol1 = 0.1; // 0.1 times vega tolerance (C++ markovfunctional.cpp:1403-1404)
+        final List<String> failures = new ArrayList<>();
+        checkCalibration(failures, "flat", flatYts(), flatSwaptionVts(), new double[]{0.20, 0.20, 0.20, 0.20});
 
-        final Date referenceDate = new Date(14, Month.November, 2012);
-        new Settings().setEvaluationDate(referenceDate);
-
-        final Handle<YieldTermStructure> flatYts_ = flatYts();
-        final Handle<YieldTermStructure> md0Yts_ = md0Yts();
-        final Handle<SwaptionVolatilityStructure> flatSwaptionVts_ = flatSwaptionVts();
-        final Handle<SwaptionVolatilityStructure> md0SwaptionVts_ = md0SwaptionVts();
-
-        final SwapIndex swapIndexBase = new EuriborSwapIsdaFixA(
-                new Period(1, TimeUnit.Years));
-
-        final List<Date> volStepDates = new ArrayList<>();
-        volStepDates.add(new Target().advance(referenceDate, new Period(1, TimeUnit.Years)));
-        volStepDates.add(new Target().advance(referenceDate, new Period(2, TimeUnit.Years)));
-        volStepDates.add(new Target().advance(referenceDate, new Period(3, TimeUnit.Years)));
-        volStepDates.add(new Target().advance(referenceDate, new Period(4, TimeUnit.Years)));
-
-        final double[] vols = new double[]{1.0, 1.0, 1.0, 1.0, 1.0};
-        final double[] money = new double[]{
-                0.1, 0.25, 0.50, 0.75, 1.0, 1.25, 1.50, 2.0, 5.0};
-
-        final OptimizationMethod om = new LevenbergMarquardt();
-        final EndCriteria ec = new EndCriteria(1000, 500, 1e-2, 1e-2, 1e-2);
-
-        // ──────────────────────────────────────────────────────────────────
-        // Calibration Basket 1 / flat yts, vts / Secondary set = coterminals
-        // ──────────────────────────────────────────────────────────────────
-
-        final IborIndex iborIndex1 = new Euribor(new Period(6, TimeUnit.Months), flatYts_);
-
-        final double[] calibrationHelperVols1 = new double[]{0.20, 0.20, 0.20, 0.20};
-
-        final List<CalibrationHelper> calibrationHelper1 = new ArrayList<>();
-        calibrationHelper1.add(new SwaptionHelper(
-                new Period(1, TimeUnit.Years), new Period(4, TimeUnit.Years),
-                new Handle<Quote>(new SimpleQuote(calibrationHelperVols1[0])),
-                iborIndex1, new Period(1, TimeUnit.Years), new Thirty360(),
-                new Actual360(), flatYts_));
-        calibrationHelper1.add(new SwaptionHelper(
-                new Period(2, TimeUnit.Years), new Period(3, TimeUnit.Years),
-                new Handle<Quote>(new SimpleQuote(calibrationHelperVols1[1])),
-                iborIndex1, new Period(1, TimeUnit.Years), new Thirty360(),
-                new Actual360(), flatYts_));
-        calibrationHelper1.add(new SwaptionHelper(
-                new Period(3, TimeUnit.Years), new Period(2, TimeUnit.Years),
-                new Handle<Quote>(new SimpleQuote(calibrationHelperVols1[2])),
-                iborIndex1, new Period(1, TimeUnit.Years), new Thirty360(),
-                new Actual360(), flatYts_));
-        calibrationHelper1.add(new SwaptionHelper(
-                new Period(4, TimeUnit.Years), new Period(1, TimeUnit.Years),
-                new Handle<Quote>(new SimpleQuote(calibrationHelperVols1[3])),
-                iborIndex1, new Period(1, TimeUnit.Years), new Thirty360(),
-                new Actual360(), flatYts_));
-
-        final MarkovFunctional mf1 = new MarkovFunctional(
-                flatYts_, 0.01, volStepDates, vols, flatSwaptionVts_,
-                expiriesCalBasket1(referenceDate), tenorsCalBasket1(),
-                swapIndexBase,
-                new MarkovFunctional.ModelSettings()
-                        .withYGridPoints(64)
-                        .withYStdDevs(7.0)
-                        .withGaussHermitePoints(32)
-                        .withDigitalGap(1e-5)
-                        .withMarketRateAccuracy(1e-7)
-                        .withLowerRateBound(0.0)
-                        .withUpperRateBound(2.0)
-                        .withSmileMoneynessCheckpoints(money));
-
-        final PricingEngine mfSwaptionEngine1 = new Gaussian1dSwaptionEngine(mf1, 64, 7.0);
-        for (final CalibrationHelper h : calibrationHelper1) {
-            ((SwaptionHelper) h).setPricingEngine(mfSwaptionEngine1);
+        final Handle<SwaptionVolatilityStructure> vts = md0SwaptionVts();
+        final SabrSwaptionVolatilityCube cube = (SabrSwaptionVolatilityCube) vts.currentLink();
+        final double[] helperVols = new double[4];
+        for (int i = 1; i <= 4; i++) {
+            final Period option = new Period(i, TimeUnit.Years);
+            final Period swap = new Period(5 - i, TimeUnit.Years);
+            helperVols[i - 1] = cube.volatility(option, swap, cube.atmStrike(option, swap));
         }
-
-        // Drive secondary calibration via the freshly hoisted
-        // Gaussian1dModel.calibrate(...) surface (Phase 1 closure A8-B).
-        // Smoke validate — completion without exception is the assertion.
-        // Mirrors C++ MarkovFunctional::calibrate override (markovfunctional.hpp:340)
-        // which fixes vols[0] so that #free-params (4) == #instruments (4) —
-        // LevenbergMarquardt requires equal or more functions than free parameters.
-        final boolean[] fixFirstVol1 = new boolean[]{true, false, false, false, false};
-        mf1.calibrate(calibrationHelper1, om, ec, new NoConstraint(), null, fixFirstVol1);
-
-        // C++ uses BOOST_TEST_MESSAGE (informational only); we mirror by
-        // logging to System.out without failing the test.
-        for (int i = 0; i < calibrationHelper1.size(); i++) {
-            final SwaptionHelper sh = (SwaptionHelper) calibrationHelper1.get(i);
-            final Swaption swp = sh.swaption();
-            final BlackSwaptionEngine blackEngine = new BlackSwaptionEngine(flatYts_, calibrationHelperVols1[i]);
-            swp.setPricingEngine(blackEngine);
-            final double blackPrice = swp.NPV();
-            final Object vegaObj = ((Instrument.ResultsImpl) blackEngine.getResults())
-                    .additionalResults().get("vega");
-            final double blackVega = vegaObj instanceof Number ? ((Number) vegaObj).doubleValue() : 0.0;
-            swp.setPricingEngine(mfSwaptionEngine1);
-            final double mfPrice = swp.NPV();
-            if (blackVega > 0.0 && Math.abs(blackPrice - mfPrice) / blackVega > tol1) {
-                System.out.println("Basket 1 / flat yts, vts: Secondary instrument set "
-                        + "calibration deviation for instrument #" + i
-                        + " black premium=" + blackPrice
-                        + " model premium=" + mfPrice
-                        + " (vega=" + blackVega + ")");
-            }
+        checkCalibration(failures, "real", md0Yts(), vts, helperVols);
+        if (!failures.isEmpty()) {
+            fail(String.join("\n", failures));
         }
-
-        // ──────────────────────────────────────────────────────────────────
-        // Calibration Basket 1 / real yts, vts / Secondary set = coterminals
-        // ──────────────────────────────────────────────────────────────────
-
-        final IborIndex iborIndex2 = new Euribor(new Period(6, TimeUnit.Months), md0Yts_);
-
-        final MarkovFunctional mf2 = new MarkovFunctional(
-                md0Yts_, 0.01, volStepDates, vols, md0SwaptionVts_,
-                expiriesCalBasket1(referenceDate), tenorsCalBasket1(),
-                swapIndexBase,
-                new MarkovFunctional.ModelSettings()
-                        .withYGridPoints(64)
-                        .withYStdDevs(7.0)
-                        .withGaussHermitePoints(32)
-                        .withDigitalGap(1e-5)
-                        .withMarketRateAccuracy(1e-7)
-                        .withLowerRateBound(0.0)
-                        .withUpperRateBound(2.0)
-                        .withSmileMoneynessCheckpoints(money));
-
-        // ATM-strike vols from the SabrSwaptionVolatilityCube.
-        final SabrSwaptionVolatilityCube cube =
-                (SabrSwaptionVolatilityCube) md0SwaptionVts_.currentLink();
-        final double[] calibrationHelperVols2 = new double[]{
-                md0SwaptionVts_.currentLink().volatility(
-                        new Period(1, TimeUnit.Years), new Period(4, TimeUnit.Years),
-                        cube.atmStrike(new Period(1, TimeUnit.Years), new Period(4, TimeUnit.Years))),
-                md0SwaptionVts_.currentLink().volatility(
-                        new Period(2, TimeUnit.Years), new Period(3, TimeUnit.Years),
-                        cube.atmStrike(new Period(2, TimeUnit.Years), new Period(3, TimeUnit.Years))),
-                md0SwaptionVts_.currentLink().volatility(
-                        new Period(3, TimeUnit.Years), new Period(2, TimeUnit.Years),
-                        cube.atmStrike(new Period(3, TimeUnit.Years), new Period(2, TimeUnit.Years))),
-                md0SwaptionVts_.currentLink().volatility(
-                        new Period(4, TimeUnit.Years), new Period(1, TimeUnit.Years),
-                        cube.atmStrike(new Period(4, TimeUnit.Years), new Period(1, TimeUnit.Years)))};
-
-        final List<CalibrationHelper> calibrationHelper2 = new ArrayList<>();
-        calibrationHelper2.add(new SwaptionHelper(
-                new Period(1, TimeUnit.Years), new Period(4, TimeUnit.Years),
-                new Handle<Quote>(new SimpleQuote(calibrationHelperVols2[0])),
-                iborIndex2, new Period(1, TimeUnit.Years), new Thirty360(),
-                new Actual360(), md0Yts_));
-        calibrationHelper2.add(new SwaptionHelper(
-                new Period(2, TimeUnit.Years), new Period(3, TimeUnit.Years),
-                new Handle<Quote>(new SimpleQuote(calibrationHelperVols2[1])),
-                iborIndex2, new Period(1, TimeUnit.Years), new Thirty360(),
-                new Actual360(), md0Yts_));
-        calibrationHelper2.add(new SwaptionHelper(
-                new Period(3, TimeUnit.Years), new Period(2, TimeUnit.Years),
-                new Handle<Quote>(new SimpleQuote(calibrationHelperVols2[2])),
-                iborIndex2, new Period(1, TimeUnit.Years), new Thirty360(),
-                new Actual360(), md0Yts_));
-        calibrationHelper2.add(new SwaptionHelper(
-                new Period(4, TimeUnit.Years), new Period(1, TimeUnit.Years),
-                new Handle<Quote>(new SimpleQuote(calibrationHelperVols2[3])),
-                iborIndex2, new Period(1, TimeUnit.Years), new Thirty360(),
-                new Actual360(), md0Yts_));
-
-        final PricingEngine mfSwaptionEngine2 = new Gaussian1dSwaptionEngine(mf2, 64, 7.0);
-        for (final CalibrationHelper h : calibrationHelper2) {
-            ((SwaptionHelper) h).setPricingEngine(mfSwaptionEngine2);
-        }
-
-        final boolean[] fixFirstVol2 = new boolean[]{true, false, false, false, false};
-        mf2.calibrate(calibrationHelper2, om, ec, new NoConstraint(), null, fixFirstVol2);
-
-        for (int i = 0; i < calibrationHelper2.size(); i++) {
-            final SwaptionHelper sh = (SwaptionHelper) calibrationHelper2.get(i);
-            final Swaption swp = sh.swaption();
-            final BlackSwaptionEngine blackEngine = new BlackSwaptionEngine(md0Yts_, calibrationHelperVols2[i]);
-            swp.setPricingEngine(blackEngine);
-            final double blackPrice = swp.NPV();
-            final Object vegaObj = ((Instrument.ResultsImpl) blackEngine.getResults())
-                    .additionalResults().get("vega");
-            final double blackVega = vegaObj instanceof Number ? ((Number) vegaObj).doubleValue() : 0.0;
-            swp.setPricingEngine(mfSwaptionEngine2);
-            final double mfPrice = swp.NPV();
-            if (blackVega > 0.0 && Math.abs(blackPrice - mfPrice) / blackVega > tol1) {
-                System.out.println("Basket 1 / real yts, vts: Secondary instrument set "
-                        + "calibration deviation for instrument #" + i
-                        + " black premium=" + blackPrice
-                        + " model premium=" + mfPrice
-                        + " (vega=" + blackVega + ")");
-            }
-        }
-
-        // No tolerance assertion — C++ uses BOOST_TEST_MESSAGE throughout.
-        // Test passes if both calibrate() calls complete without throwing.
-        assertTrue("testCalibrationTwoInstrumentSets completed", true);
     }
-    // -----------------------------------------------------------------------
+
+    private static void checkCalibration(final List<String> failures, final String name,
+                                         final Handle<YieldTermStructure> yts,
+                                         final Handle<SwaptionVolatilityStructure> vts,
+                                         final double[] helperVols) {
+        final List<Date> volStepDates = new ArrayList<>();
+        for (int i = 1; i <= 4; i++) {
+            volStepDates.add(new Target().advance(REFERENCE_DATE, new Period(i, TimeUnit.Years)));
+        }
+        final MarkovFunctional model = new MarkovFunctional(
+                yts, 0.01, volStepDates, new double[]{1.0, 1.0, 1.0, 1.0, 1.0}, vts,
+                expiriesCalBasket1(REFERENCE_DATE), tenorsCalBasket1(),
+                new EuriborSwapIsdaFixA(new Period(1, TimeUnit.Years)),
+                new MarkovFunctional.ModelSettings()
+                        .withYGridPoints(64)
+                        .withYStdDevs(7.0)
+                        .withGaussHermitePoints(32)
+                        .withDigitalGap(1e-5)
+                        .withMarketRateAccuracy(1e-7)
+                        .withLowerRateBound(0.0)
+                        .withUpperRateBound(2.0)
+                        .withSmileMoneynessCheckpoints(
+                                new double[]{0.1, 0.25, 0.50, 0.75, 1.0, 1.25, 1.50, 2.0, 5.0}));
+        final PricingEngine engine = new Gaussian1dSwaptionEngine(model, 64, 7.0);
+
+        final IborIndex index = new Euribor(new Period(6, TimeUnit.Months), yts);
+        final List<CalibrationHelper> helpers = new ArrayList<>();
+        for (int i = 1; i <= 4; i++) {
+            final SwaptionHelper helper = new SwaptionHelper(
+                    new Period(i, TimeUnit.Years), new Period(5 - i, TimeUnit.Years),
+                    new Handle<Quote>(new SimpleQuote(helperVols[i - 1])),
+                    index, new Period(1, TimeUnit.Years), new Thirty360(Thirty360.Convention.BondBasis),
+                    new Actual360(), yts);
+            helper.setPricingEngine(engine);
+            helpers.add(helper);
+        }
+
+        final ReferenceReader ref = ReferenceReader.load(
+                "models/shortrate/onefactormodels/markov_functional_calibration");
+        for (int k = 0; k < 2; k++) {
+            final ReferenceReader.Case expected = ref.getCase(name + "_given_" + k);
+            model.setParams(toArray(expected.inputs().getJSONArray("volatilities")));
+            for (int i = 0; i < 4; i++) {
+                assertClose(failures, name + " given volatilities " + k + ", price " + i,
+                        ((SwaptionHelper) helpers.get(i)).modelValue(), expected.expectedArray().getDouble(i));
+            }
+        }
+
+        // The first volatility stays fixed, as in the C++ overload without that argument.
+        model.setParams(new Array(new double[]{1.0, 1.0, 1.0, 1.0, 1.0}));
+        model.calibrate(helpers, new LevenbergMarquardt(), new EndCriteria(1000, 500, 1e-2, 1e-2, 1e-2),
+                new NoConstraint(), null, new boolean[]{true, false, false, false, false});
+
+        final ReferenceReader.Case calibrated = ref.getCase(name + "_calibrated");
+        final JSONObject values = (JSONObject) calibrated.expectedRaw();
+        for (int i = 0; i < 4; i++) {
+            assertClose(failures, name + " market volatility " + i, helperVols[i],
+                    calibrated.inputs().getJSONArray("marketVolatilities").getDouble(i));
+            final Swaption swaption = new MakeSwaption(
+                    new EuriborSwapIsdaFixA(new Period(4 - i, TimeUnit.Years), yts),
+                    new Period(i + 1, TimeUnit.Years)).value();
+            swaption.setPricingEngine(new BlackSwaptionEngine(yts, helperVols[i]));
+            final double black = swaption.NPV();
+            assertClose(failures, name + " black price " + i, black, values.getJSONArray("black").getDouble(i));
+            swaption.setPricingEngine(engine);
+            // The tolerance of the C++ test.
+            if (!(Math.abs(black - swaption.NPV()) / values.getJSONArray("vega").getDouble(i) <= 0.1)) {
+                failures.add(name + " instrument " + i + ": black price " + black + ", model price " + swaption.NPV());
+            }
+        }
+        // Where the optimizer stops depends on the last digits of the swap rates. With the market data, that is on
+        // the fifth digit of the volatilities, so only the flat case is compared.
+        if ("flat".equals(name)) {
+            final Array expected = toArray(values.getJSONArray("volatilities"));
+            for (int i = 0; i < expected.size(); i++) {
+                assertClose(failures, name + " calibrated volatility " + i, model.params().get(i), expected.get(i));
+            }
+        }
+    }
+
+    /** 1e-8 relative instead of 1e-12: the model solves its swap rates to an accuracy of 1e-7 only. */
+    private static void assertClose(final List<String> failures, final String name,
+                                    final double java, final double cpp) {
+        if (!(Math.abs(java - cpp) <= 1e-8 * Math.abs(cpp))) {
+            failures.add(name + ": " + java + ", C++ " + cpp);
+        }
+    }
+
+    private static Array toArray(final JSONArray values) {
+        final Array array = new Array(values.length());
+        for (int i = 0; i < array.size(); i++) {
+            array.set(i, values.getDouble(i));
+        }
+        return array;
+    }
 
     // -----------------------------------------------------------------------
     //  Phase 1 closure A7-I R563 — port v1.42.1 testVanillaEngines

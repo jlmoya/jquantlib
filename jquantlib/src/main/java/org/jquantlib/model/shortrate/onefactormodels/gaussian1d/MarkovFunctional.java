@@ -43,6 +43,7 @@ import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.optimization.NoConstraint;
+import org.jquantlib.math.optimization.PositiveConstraint;
 import org.jquantlib.math.solvers1D.Brent;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.*;
@@ -417,7 +418,7 @@ public class MarkovFunctional extends Gaussian1dModel {
 
         updateTimes2();
 
-        sigma_ = new PiecewiseConstantParameter(toDoubleArray(volsteptimes_));
+        sigma_ = new PiecewiseConstantParameter(toDoubleArray(volsteptimes_), new PositiveConstraint());
         for ( int i = 0; i < sigma_.size(); i++ ) {
             sigma_.setParam(i, volatilities_[i]);
         }
@@ -983,22 +984,12 @@ public class MarkovFunctional extends Gaussian1dModel {
     @Override
     protected void generateArguments() {
         ((MfStateProcess) stateProcess_).setVols(arrayCopy(sigma_.params()));
-        if ( isModelCalibrated() ) {
+        if ( isCalculated() ) {
             updateNumeraireTabulation();
         } else {
             calculate();
         }
         notifyObservers();
-    }
-
-    /**
-     * Java equivalent of C++ CalibratedModel::isCalculated() — Phase 2j stub that always reports false (forcing
-     * recomputation on every parameter change). Renamed from {@code isCalculated()} in Phase 5e.5b-CFC-d-62 because
-     * LazyObject now exposes a {@code public isCalculated()} which cannot be shadowed (Java JLS §8.4.6.3 forbids
-     * reducing access).
-     */
-    private boolean isModelCalibrated() {
-        return false; // Conservative default — recompute on parameter change.
     }
 
     // ──────────────────────────────────────────────────────────────────────
