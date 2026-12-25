@@ -30,6 +30,10 @@ reading only. Check an item against the code before changing anything. Delete it
 - `Coupon` does not set missing reference period dates to the accrual dates.
 - `ForwardRateAgreement` has no `setupExpired` and still extends the old `Forward` class.
 - Overnight caps: `MakeVanillaSwap` and `OptionletStripper1` build 3M overnight coupons, C++ v1.43 a 1-day Ibor leg. v1.44.1.
+- `Array.range(a, b).fill` fills from index 0; `Matrix.range(...).fill` leaves the matrix as it was; `Matrix.range` with index arrays throws.
+- `Gaussian1dModel` and `AbcdAtmVolCurve` keep the live evaluation date object, `Schedule` keeps the caller's list of dates.
+- `DiscretizedSwap` always counts today's cash flows; `TreeVanillaSwapEngine` lacks the C++ arguments for it.
+- `IncrementalStatistics` differs from C++ for few or no samples. An empty `Currency` throws `NullPointerException`.
 - `LowDiscrepancySequencesTest` uses Jaeckel's direction integers where C++ uses Kuo and JoeKuoD7, and leaves out C++'s bounds.
 
 ### Missing
@@ -43,6 +47,9 @@ reading only. Check an item against the code before changing anything. Delete it
   `LognormalCmsSpreadPricer` and `MakeSwaption` depend on it. `MakeSwaption` has no branch for overnight indexes and ignores the coupon type.
 - `Gaussian1dSwaptionEngine` throws for the `Naive` and `Digital` probabilities. v1.44.1.
 - `SwaptionVolatilityStructure.smileSection(double, double, boolean)`; the overload with dates skips the range checks.
+- `BlackFormula.blackFormulaVolDerivative`, `AtmAdjustedSmileSection.density`, `HestonProcess.pdf`; `HaltonRsg` does not implement
+  `UniformRandomSequenceGenerator`.
+- `TanhSinhIntegral` is not Boost's algorithm; its test passes, the numbers were not compared with C++.
 - `CalibratedModel.problemValues` and `functionEvaluation`. The default arguments of `ExtendedCoxIngersollRoss`.
 - `test-suite/cdo.cpp` (`testHW`) has no Java equivalent, `IntegralCdoEngine` has no test.
 
@@ -52,12 +59,18 @@ reading only. Check an item against the code before changing anything. Delete it
 - `ExtendedLeisenReimer` and `ExtendedJoshi4` check probabilities, C++ does not. `LazyObject.unfreeze` always notifies.
 
 ### Structure
-- Two classes for one: `HybridHestonHullWhiteProcess`, `HestonBlackVolSurface`, `NonCentralCumulativeChiSquare(d)Distribution` and its
+- Two classes for one: `HybridHestonHullWhiteProcess`, `HestonBlackVolSurface`, `NoExceptLocalVolSurface`, `NonCentralCumulativeChiSquare(d)Distribution` and its
   inverse, `VolatilityType`, `CallableBondTest`.
 - `BlackFormula.blackFormulaImpliedStdDev` has its arguments in another order than C++. All are doubles, so a change would silently give
   existing calls another meaning.
 - `Settings.todaysPayments` has no effect on cash flows any more. Several tests save the live evaluation date, so their clean-up
   restores nothing.
+- Weaker than the C++ test: `ForwardOptionTest.testMCPrices` (1e-2, C++ 5e-4 to 2e-3), market model tests with 127 or 31 paths instead of
+  32767 or 8191, `AmericanOptionTest.testFdShoutGreeks` (old engine), `RiskNeutralDensityCalculatorTest` (no local volatility part).
+- Little more than smoke tests: `PathwiseAccountingEngineTest`, `HaganPricerTest`, `LinearTsrPricerTest`, `MCExoticEnginesTest`,
+  `GemanRoncoroniProcessTest`, `CallableBondTest`, `AssetSwapTest`, `VolatilityInterpolationSpecifierTest`,
+  `MarkovFunctionalTest.testSabrSmileNoLongerThrows`.
+- `-Dql.slowTests` still keeps tests of a few classes out of the normal run.
 - `Gaussian1dSwaptionEngineTest`, `Gaussian1dCapFloorEngineTest`, `GaussianLHPLossModelTest`, `BaseCorrelationLossModelTest` and `CDOTest`
   compare at 1e-8 or 1e-9 without a reason.
 
@@ -91,6 +104,12 @@ reading only. Check an item against the code before changing anything. Delete it
 - Overnight branches in `make_swaption.py` and `linear_tsr_pricer.py`; `CapFloor.atmRate` and `impliedVolatility`.
 - `blackFormulaAssetItmProbability` and its Bachelier twin.
 - `set_coupon_pricer` checks the pricer type for overnight coupons only.
+- `GaussianLHPLossModel` has an interface of its own, so `Basket` cannot use it. `Basket` keeps no account of defaulted names.
+- The SVI, SABR and no-arbitrage SABR smile sections take no quotes and are not lazy. The swaption cubes for these models lack the C++
+  calibration arguments and do not fail when the error exceeds the tolerance.
+- `PiecewiseDefaultCurve` bootstraps once and has no constructor with settlement days; neither has `FlatForward`.
+- `SavedSettings.restore()` pins the evaluation date to today when none was set.
+- `heston_process.py` and `analytic_heston_forward_european_engine.py` use SciPy's Bessel function, not the ported one.
 
 ## C++ itself
 
@@ -101,6 +120,11 @@ Matched in both ports. Nothing is sent upstream without Jose's explicit yes.
   goes from 0.14 to 0.85 when v0 changes in its last bit.
 - `HybridHestonHullWhiteProcess` test: the rho error is divided by a negative number, so that check can never fail.
 - `Gaussian1dSmileSection` for an `IborIndex` always throws in its constructor.
+- `AlphaFinder::solve` never ends when all volatilities are 0; `sabrGuess` can pick a wrong root for beta = 1 and rho > 0.
+- The recursive loss model places the i-th attainable loss at i times the loss unit, so percentiles of a mixed pool are wrong.
+  `BinomialLossModel::percentile(1)` returns the loss of the portfolio, not of the tranche.
+- SABR-type fits with several restarts return the values of the last start, even if an earlier one was better.
+- `modifiedBesselFunction_i` uses its expansion for large x from x = 13 for every order: order 25 gives 0.0075 instead of 1.5e-10.
 - `OptionletStripper2` prices the at-the-money cap without the displacement of the other side, and refuses normal volatilities.
 - `blackFormulaImpliedStdDev` and `...LiRS` add the displacement twice in their first guess.
 - Overnight coupons: with a spread compounded daily, the telescopic discount ratio leaves the spread out; the arithmetic average divides by 0
