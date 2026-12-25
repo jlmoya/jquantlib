@@ -61,6 +61,7 @@ import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.LevenbergMarquardt;
 import org.jquantlib.math.randomnumbers.HaltonRsg;
+import org.jquantlib.model.VolatilityType;
 import org.jquantlib.termstructures.volatilities.Sabr;
 import org.junit.Test;
 
@@ -360,17 +361,50 @@ public class InterpolationsTest {
                 leftSide, rightSide, tolerance);
     }
 
-    /**
-     * C++ {@code testSabrGuess} (interpolations.cpp) is covered by
-     * {@link SABRInterpolationTest} and {@link SABRInterpolationConstructionTest}
-     * in this same package, which exercise SABR alpha/beta/nu/rho guessing
-     * through the full XABRInterpolationImpl path. This stub is kept as a
-     * per-file pointer so the InterpolationsTest catalogue stays in
-     * lock-step with the C++ test list (Phase 5e.5b-CFC-d-154).
-     */
+    /** Port of {@code testSabrGuess}: the guess has to find the parameters that made the smile. */
     @Test
     public void testSabrGuess() {
-        QL.info("Delegated to SABRInterpolationTest / SABRInterpolationConstructionTest.");
+        // table 3 in Le Floc'h and Kennedy: expiry, forward, alpha, beta, nu, rho
+        final double[][] cases = {
+                { 0.058, 2016, 0.271, 1.0, 1.010, -0.345 },
+                { 0.153, 2016, 0.256, 1.0, 0.933, -0.321 },
+                { 0.230, 2016, 0.256, 1.0, 0.820, -0.346 },
+                { 0.479, 2016, 0.255, 1.0, 0.629, -0.370 },
+                { 0.729, 2016, 0.257, 1.0, 0.528, -0.403 },
+                { 1.227, 2016, 0.260, 1.0, 0.448, -0.429 },
+                { 1.726, 2016, 0.261, 1.0, 0.392, -0.440 },
+                { 2.244, 2016, 0.262, 1.0, 0.355, -0.445 },
+                { 2.742, 2016, 0.262, 1.0, 0.329, -0.445 },
+                { 3.241, 2016, 0.262, 1.0, 0.310, -0.447 },
+                { 4.239, 2016, 0.263, 1.0, 0.284, -0.452 }
+        };
+        final Sabr sabr = new Sabr();
+        for (final double[] c : cases) {
+            final double expiry = c[0];
+            final double forward = c[1];
+            final double alpha = c[2];
+            final double beta = c[3];
+            final double nu = c[4];
+            final double rho = c[5];
+            for (final VolatilityType type : VolatilityType.values()) {
+                for (final double shift : new double[] { 0.0, 0.01, 0.1 }) {
+                    // strikes at forward and plus or minus 5%
+                    final double km = forward * 0.95;
+                    final double kp = forward * 1.05;
+                    final double[] guess = sabr.sabrGuess(
+                            km, sabr.shiftedSabrVolatility(km, forward, expiry, alpha, beta, nu, rho, shift, type),
+                            forward,
+                            sabr.shiftedSabrVolatility(forward, forward, expiry, alpha, beta, nu, rho, shift, type),
+                            kp, sabr.shiftedSabrVolatility(kp, forward, expiry, alpha, beta, nu, rho, shift, type),
+                            forward, expiry, beta, shift, type);
+                    final String which = "expiry=" + expiry + " " + type + " shift=" + shift;
+                    assertEquals("alpha, " + which, alpha, guess[0], 0.0001);
+                    assertEquals("beta, " + which, beta, guess[1], 0.0);
+                    assertEquals("nu, " + which, nu, guess[2], 0.01);
+                    assertEquals("rho, " + which, rho, guess[3], 0.005);
+                }
+            }
+        }
     }
 
     /**
