@@ -54,22 +54,12 @@ import java.util.Set;
  */
 public class MappedMatrixAddress extends MappedAddress implements Address.MatrixAddress {
 
-    public MappedMatrixAddress(final double[] data, final int[] ridx, final Address.MatrixAddress chain, final int col0,
-            final int col1, final Set< Address.Flags > flags, final boolean contiguous, final int rows,
-            final int cols) {
-        super(data, ridx, chain, col0, col1, flags, contiguous, rows, cols);
+    public MappedMatrixAddress(final int[] ridx, final Address.MatrixAddress chain, final int[] cidx) {
+        super(ridx, chain, cidx);
     }
 
-    public MappedMatrixAddress(final double[] data, final int row0, final int row1, final Address.MatrixAddress chain,
-            final int[] cidx, final Set< Address.Flags > flags, final boolean contiguous, final int rows,
-            final int cols) {
-        super(data, row0, row1, chain, cidx, flags, contiguous, rows, cols);
-    }
-
-    public MappedMatrixAddress(final double[] data, final int[] ridx, final Address.MatrixAddress chain,
-            final int[] cidx, final Set< Address.Flags > flags, final boolean contiguous, final int rows,
-            final int cols) {
-        super(data, ridx, chain, cidx, flags, contiguous, rows, cols);
+    private MappedMatrixAddress(final MappedMatrixAddress other, final Set< Address.Flags > flags) {
+        super(other.ridx, other.cidx, flags, other.rows, other.cols);
     }
 
     //
@@ -78,31 +68,27 @@ public class MappedMatrixAddress extends MappedAddress implements Address.Matrix
 
     @Override
     public MatrixAddress toFortran() {
-        return isFortran()
-                ? this
-                : new DirectMatrixAddress(data, row0, row1, this.chain, col0, col1, EnumSet.of(Address.Flags.FORTRAN),
-                        contiguous, rows, cols);
+        return isFortran() ? this : new MappedMatrixAddress(this, EnumSet.of(Address.Flags.FORTRAN));
     }
 
     @Override
     public MatrixAddress toJava() {
-        return isFortran() ? new DirectMatrixAddress(data, row0 + 1, row1 + 1, this.chain, col0 + 1, col1 + 1,
-                EnumSet.noneOf(Address.Flags.class), contiguous, rows, cols) : this;
+        return isFortran() ? new MappedMatrixAddress(this, EnumSet.noneOf(Address.Flags.class)) : this;
     }
 
     @Override
     public MatrixOffset offset() {
-        return new FastMatrixIndexAddressOffset(0, 0);
+        return new MappedMatrixAddressOffset(offset, offset);
     }
 
     @Override
     public MatrixOffset offset(final int row, final int col) {
-        return new FastMatrixIndexAddressOffset(row, col);
+        return new MappedMatrixAddressOffset(row, col);
     }
 
     @Override
     public int op(final int row, final int col) {
-        return (row0 + ridx[row]) * cols + (col0 + cidx[col]);
+        return ridx[row - offset] * cols + cidx[col - offset];
     }
 
     //
@@ -122,47 +108,49 @@ public class MappedMatrixAddress extends MappedAddress implements Address.Matrix
     // private inner classes
     //
 
-    private class FastMatrixIndexAddressOffset extends FastIndexAddressOffset
-            implements Address.MatrixAddress.MatrixOffset {
+    private class MappedMatrixAddressOffset implements Address.MatrixAddress.MatrixOffset {
 
-        public FastMatrixIndexAddressOffset(final int row, final int col) {
-            super.row = row0 + row;
-            super.col = col0 + col;
+        private int row;
+        private int col;
+
+        public MappedMatrixAddressOffset(final int row, final int col) {
+            this.row = row;
+            this.col = col;
         }
 
         @Override
         public void nextRow() {
-            super.row++;
+            row++;
         }
 
         @Override
         public void nextCol() {
-            super.col++;
+            col++;
         }
 
         @Override
         public void prevRow() {
-            super.row--;
+            row--;
         }
 
         @Override
         public void prevCol() {
-            super.col--;
+            col--;
         }
 
         @Override
         public void setRow(final int row) {
-            super.row = row0 + row;
+            this.row = row;
         }
 
         @Override
         public void setCol(final int col) {
-            super.col = col0 + col;
+            this.col = col;
         }
 
         @Override
         public int op() {
-            return ridx[row] * cols + cidx[col];
+            return MappedMatrixAddress.this.op(row, col);
         }
 
     }

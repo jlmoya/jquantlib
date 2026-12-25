@@ -37,6 +37,7 @@ POSSIBILITY OF SUCH DAMAGE.
 */
 package org.jquantlib.math.matrixutilities.internal;
 
+import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 
 import java.util.EnumSet;
@@ -72,6 +73,7 @@ public abstract class DirectAddress implements Address, Cloneable {
     public DirectAddress(final double[] data, final int row0, final int row1, final Address chain, final int col0,
             final int col1, final Set< Address.Flags > flags, final boolean contiguous, final int rows,
             final int cols) {
+        QL.require(!(chain instanceof MappedAddress), "a row or column of chosen rows and columns is not supported");
         this.data = data; // DO NOT use clone: direct reference on purpose!
         this.chain = chain;
         this.contiguous = contiguous;

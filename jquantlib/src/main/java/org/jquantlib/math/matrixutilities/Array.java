@@ -221,14 +221,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
     public Array(final Array array, final Set< Address.Flags > flags) {
         super(1, array.size(), null);
         this.addr = new DirectArrayRowAddress(this.$, 0, null, 0, array.size(), array.flags(), true, 1, array.size());
-        if ( array.addr.isContiguous() ) {
-            final int begin = array.addr.col0() + (addr.isFortran() ? 1 : 0);
-            System.arraycopy(array.$, begin, $, 0, this.size());
-        } else {
-            for ( int i = 0; i < array.size(); i++ ) {
-                this.$[i] = array.get(i);
-            }
-        }
+        array.copyTo(this.$);
     }
 
     //
@@ -248,15 +241,18 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
         final Array clone = (Array) super.clone();
         clone.$ = new double[this.size()];
         clone.addr = new DirectArrayRowAddress(clone.$, 0, null, 0, this.size(), this.flags(), true, 1, this.size());
-        if ( this.addr.isContiguous() ) {
-            final int begin = this.addr.col0() + (addr.isFortran() ? 1 : 0);
-            System.arraycopy(this.$, begin, clone.$, 0, this.size());
+        copyTo(clone.$);
+        return clone;
+    }
+
+    private void copyTo(final double[] data) {
+        if ( addr.isContiguous() ) {
+            System.arraycopy(this.$, 0, data, 0, this.size());
         } else {
             for ( int i = 0; i < this.size(); i++ ) {
-                clone.$[i] = this.get(i);
+                data[i] = this.get(begin() + i);
             }
         }
-        return clone;
     }
 
     //
@@ -790,7 +786,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
     public double accumulate(final int first, final int last, final double init) {
         QL.require(first >= 0 && last > first && last <= size(), INVALID_ARGUMENTS); // QA:[RG]::verified
         double sum = init;
-        final Address.ArrayAddress.ArrayOffset src = this.addr.offset(first);
+        final Address.ArrayAddress.ArrayOffset src = this.addr.offset(first + begin());
         for ( int i = 0; i < last - first; i++ ) {
             final double elem = this.$[src.op()];
             sum += elem;
@@ -1013,29 +1009,37 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
     //
 
     public Array fill(final double scalar) {
-        QL.require(addr.isContiguous(), NON_CONTIGUOUS_DATA);
-        final int offset = addr.isFortran() ? 1 : 0;
-        Arrays.fill($, begin() - offset, end() - offset, scalar);
+        if ( addr.isContiguous() ) {
+            Arrays.fill($, 0, size(), scalar);
+        } else {
+            for ( int i = begin(); i < end(); i++ ) {
+                $[addr.op(i)] = scalar;
+            }
+        }
         return this;
     }
 
     public Array fill(final Array another) {
-        QL.require(addr.isContiguous(), NON_CONTIGUOUS_DATA);
-        QL.require(another.addr.isContiguous(), NON_CONTIGUOUS_DATA);
-        QL.require(this.rows() == another.rows() && this.cols() == another.cols() && this.size() == another.size(),
-                WRONG_BUFFER_LENGTH);
-        // copies data
-        final int offsetT = this.addr.isFortran() ? 1 : 0;
-        final int offsetA = another.addr.isFortran() ? 1 : 0;
-        System.arraycopy(another.$, another.begin() - offsetA, this.$, this.begin() - offsetT, another.size());
+        QL.require(this.size() == another.size(), WRONG_BUFFER_LENGTH);
+        if ( addr.isContiguous() ) {
+            another.copyTo(this.$);
+        } else {
+            for ( int i = 0; i < size(); i++ ) {
+                $[addr.op(begin() + i)] = another.get(another.begin() + i);
+            }
+        }
         return this;
     }
 
     public Array swap(final Array another) {
-        QL.require(addr.isContiguous(), NON_CONTIGUOUS_DATA);
-        QL.require(another.addr.isContiguous(), NON_CONTIGUOUS_DATA);
-        QL.require(this.rows() == another.rows() && this.cols() == another.cols() && this.size() == another.size(),
-                WRONG_BUFFER_LENGTH);
+        QL.require(this.size() == another.size(), WRONG_BUFFER_LENGTH);
+        if ( !addr.isContiguous() || !another.addr.isContiguous() ) {
+            // a range exchanges its elements, so that its array or matrix sees them
+            final Array copy = clone();
+            fill(another);
+            another.fill(copy);
+            return this;
+        }
         // swaps data
         final double[] tdata;
         final Address.ArrayAddress taddr;
@@ -1049,9 +1053,11 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
     }
 
     public Array sort() {
-        QL.require(addr.isContiguous(), NON_CONTIGUOUS_DATA);
-        final int offset = addr.isFortran() ? 1 : 0;
-        Arrays.sort($, begin() - offset, end() - offset);
+        if ( addr.isContiguous() ) {
+            Arrays.sort($, 0, size());
+        } else {
+            fill(clone().sort());
+        }
         return this;
     }
 
@@ -1150,7 +1156,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
         public Range(final int row0, final Address.ArrayAddress chain, final double[] data, final int col0,
                 final int col1, final int rows, final int cols) {
             super(1, col1 - col0, data,
-                    new DirectArrayRowAddress(data, row0, chain, col0, col1, null, true, rows, cols));
+                    new DirectArrayRowAddress(data, row0, chain, col0, col1, null, false, rows, cols));
         }
     }
 

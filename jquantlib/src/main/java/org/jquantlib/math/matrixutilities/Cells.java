@@ -53,7 +53,6 @@ public abstract class Cells< T extends Address > implements Cloneable {
     protected final static String MATRIX_MUST_BE_SQUARE = "matrix must be square";
     protected final static String MATRIX_MUST_BE_SYMMETRIC = "matrix must be symmetric";
     protected final static String MATRIX_IS_SINGULAR = "matrix is singular";
-    protected final static String NON_CONTIGUOUS_DATA = "Operation not supported on non-contiguous data";
     private final static String FORTRAN_ADDRESSING_EXPECTED = "variable \"%s\" should be FORTRAN-style addressing";
 
     //
