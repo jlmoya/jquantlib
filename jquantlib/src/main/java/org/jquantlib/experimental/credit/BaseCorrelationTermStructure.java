@@ -38,11 +38,13 @@ import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
+import org.jquantlib.time.TimeUnit;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.jquantlib.util.DataFormatters.number;
+import static org.jquantlib.util.DataFormatters.ordinal;
 
 /**
  * Matrix based base correlation term structure.
@@ -134,7 +136,6 @@ public abstract class BaseCorrelationTermStructure extends CorrelationTermStruct
         }
 
         checkTrancheTenors();
-        checkLosses();
 
         for ( final Period tenor : this.tenors ) {
             this.trancheDates.add(calendar().advance(referenceDate(), tenor, businessDayConvention()));
@@ -151,22 +152,6 @@ public abstract class BaseCorrelationTermStructure extends CorrelationTermStruct
     // ---------------------------------------------------------------------
     // Concrete public API mirroring C++ surface
     // ---------------------------------------------------------------------
-
-    /** Compare two periods by total-day equivalence (sufficient for monotonicity check). */
-    private static int compare(final Period a, final Period b) {
-        return Integer.compare(toDays(a), toDays(b));
-    }
-
-    private static int toDays(final Period p) {
-        // Coarse comparison is enough for monotonicity validation; use rough day counts.
-        return switch (p.units()) {
-            case Days -> p.length();
-            case Weeks -> p.length() * 7;
-            case Months -> p.length() * 30;
-            case Years -> p.length() * 365;
-            default -> p.length();
-        };
-    }
 
     @Override
     public int correlationSize() {
@@ -225,29 +210,29 @@ public abstract class BaseCorrelationTermStructure extends CorrelationTermStruct
 
     /** Mirrors C++ {@code checkTrancheTenors()}. Tenors must be strictly increasing and positive. */
     public final void checkTrancheTenors() {
-        QL.require(tenors.get(0).length() > 0, "first tranche tenor is negative (" + tenors.get(0) + ")");
+        QL.require(tenors.get(0).gt(new Period(0, TimeUnit.Days)), "first tranche tenor is negative (" + tenors.get(0) + ")");
         for ( int i = 1; i < nTrancheTenors; ++i ) {
-            QL.require(compare(tenors.get(i), tenors.get(i - 1)) > 0,
-                    "non increasing tranche tenor: " + i + "th is " + tenors.get(i - 1) + ", " + (i + 1) + "th is "
-                            + tenors.get(i));
+            QL.require(tenors.get(i).gt(tenors.get(i - 1)),
+                    "non increasing tranche tenor: " + ordinal(i) + " is " + tenors.get(i - 1) + ", " + ordinal(i + 1)
+                            + " is " + tenors.get(i));
         }
     }
 
-    /** Mirrors C++ {@code checkLosses()}. Loss levels strictly increasing in (0, 1]. */
+    /** Loss levels must be strictly increasing in (0, 1]. As in C++ nothing calls this, also not the constructor. */
     public final void checkLosses() {
         if (!(lossLevel.get(0) > 0.0)) {
             throw new LibraryException("first loss level is negative (" + number(lossLevel.get(0)) + ")");
         }
         if (!(lossLevel.get(0) <= 1.0)) {
-            throw new LibraryException("first loss level larger than 100% (" + number(lossLevel.get(0)) + ")");
+            throw new LibraryException("First loss level larger than 100% (" + number(lossLevel.get(0)) + ")");
         }
         for ( int i = 1; i < nLosses; ++i ) {
             if (!(lossLevel.get(i) > lossLevel.get(i - 1))) {
-                throw new LibraryException("non increasing losses: " + i + "th is " + number(lossLevel.get(i - 1))
-                        + ", " + (i + 1) + "th is " + number(lossLevel.get(i)));
+                throw new LibraryException("non increasing losses: " + ordinal(i) + " is " + number(lossLevel.get(i - 1))
+                        + ", " + ordinal(i + 1) + " is " + number(lossLevel.get(i)));
             }
             if (!(lossLevel.get(i) <= 1.0)) {
-                throw new LibraryException("loss level " + i + " larger than 100% (" + number(lossLevel.get(i)) + ")");
+                throw new LibraryException("Loss level " + i + " larger than 100% (" + number(lossLevel.get(i)) + ")");
             }
         }
     }
