@@ -135,7 +135,7 @@ public class SabrVolSurface extends InterestRateVolSurface {
         for ( int i = 0; i < optionTenors_.size(); ++i ) {
             for ( int j = 0; j < atmRateSpreads_.size(); ++j ) {
                 final Handle< Quote > q = volSpreads_.get(i).get(j);
-                if ( q != null && q.currentLink() != null ) {
+                if ( q != null && !q.empty() ) {
                     q.currentLink().addObserver(new Observer() {
                         @Override
                         public void update() {

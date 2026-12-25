@@ -74,4 +74,9 @@ public class RelinkableHandle< T extends Observable > extends Handle< T > {
         super.internalLinkTo(observable, isObserver);
     }
 
+    /** Links the handle to nothing. */
+    public final void reset() {
+        super.internalLinkTo(null, true);
+    }
+
 }

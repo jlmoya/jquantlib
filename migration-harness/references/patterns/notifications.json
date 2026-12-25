@@ -1,0 +1,113 @@
+{
+  "cases": [
+    {
+      "expected": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          1
+        ],
+        [
+          3,
+          1,
+          1
+        ],
+        [
+          3,
+          2,
+          1
+        ],
+        [
+          4,
+          2,
+          1
+        ],
+        [
+          5,
+          3,
+          1
+        ],
+        [
+          6,
+          3,
+          1
+        ],
+        [
+          7,
+          3,
+          1
+        ],
+        [
+          8,
+          3,
+          1
+        ]
+      ],
+      "inputs": {},
+      "name": "handle"
+    },
+    {
+      "expected": true,
+      "inputs": {},
+      "name": "emptyHandle"
+    },
+    {
+      "expected": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "inputs": {},
+      "name": "lazy"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T07:12:44Z",
+  "generated_by": "notifications_probe",
+  "test_group": "patterns/notifications"
+}

@@ -156,7 +156,7 @@ public class AbcdAtmVolCurve extends BlackAtmVolCurve {
 
     private void registerWithMarketData() {
         for ( final Handle< Quote > h : volHandles_ ) {
-            if ( h != null && h.currentLink() != null ) {
+            if ( h != null && !h.empty() ) {
                 h.currentLink().addObserver(new Observer() {
                     @Override
                     public void update() {
