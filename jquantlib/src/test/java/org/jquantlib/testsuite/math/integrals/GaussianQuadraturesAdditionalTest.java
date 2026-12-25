@@ -232,17 +232,9 @@ public class GaussianQuadraturesAdditionalTest {
     public void testMomentBasedGaussianPolynomial() {
         QL.info("Testing moment-based Gaussian polynomials...");
 
-        // C++ test-suite/gaussianquadratures.cpp:214 — verify that
-        // MomentBasedGaussLaguerrePolynomial reproduces the Laguerre
-        // alpha/beta coefficients. Java port uses double (not boost mp_float
-        // multiprecision); we therefore use a looser tolerance (1e-8) than
-        // the C++ 1e-12 to absorb the loss of precision in the moment-based
-        // Chebyshev recursion. Cross-validation tier: LOOSE per CLAUDE.md
-        // §7 — justified inline because the Java port intentionally uses
-        // double precision while the C++ template parameter is mp_float.
         final GaussLaguerrePolynomial g = new GaussLaguerrePolynomial();
         final MomentBasedGaussianPolynomial k = new MomentBasedGaussLaguerrePolynomial();
-        final double tol = 1e-8;
+        final double tol = 1e-12;
         for (int i = 0; i < 10; ++i) {
             final double diffAlpha = Math.abs(k.alpha(i) - g.alpha(i));
             final double diffBeta = Math.abs(k.beta(i) - g.beta(i));
