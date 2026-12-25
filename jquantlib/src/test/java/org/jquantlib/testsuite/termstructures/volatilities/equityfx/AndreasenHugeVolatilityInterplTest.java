@@ -1163,7 +1163,7 @@ public class AndreasenHugeVolatilityInterplTest {
         final HestonModel hestonModel = new HestonModel(hestonProcess);
         final PricingEngine hestonEngine =
                 new org.jquantlib.pricingengines.vanilla.AnalyticHestonEngine(
-                        hestonModel, hestonProcess, 128);
+                        hestonModel, 128);
 
         for (int i = 0; i < calibrationSet.size(); ++i) {
             final AndreasenHugeVolatilityInterpl.CalibrationEntry oldEntry = calibrationSet.get(i);

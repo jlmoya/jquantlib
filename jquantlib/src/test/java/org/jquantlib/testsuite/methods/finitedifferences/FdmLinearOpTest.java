@@ -1440,7 +1440,7 @@ public class FdmLinearOpTest {
                         dim[0], process, maturity, payoff.strike(),
                         Double.NaN, Double.NaN, 0.0001, 1.5,
                         payoff.strike(), 0.01,
-                        new org.jquantlib.instruments.DividendSchedule(), 0.0);
+                        new org.jquantlib.instruments.DividendSchedule());
 
         final FdmMesher mesher = new FdmMesherComposite(equityMesher);
 
@@ -1664,7 +1664,7 @@ public class FdmLinearOpTest {
                         size, process, maturity, strike,
                         Double.NaN, Double.NaN, eps, scaleFactor,
                         Double.NaN, Double.NaN,
-                        new org.jquantlib.instruments.DividendSchedule(), 0.0);
+                        new org.jquantlib.instruments.DividendSchedule());
 
         final double[] loc = mesher.locations();
         final double calculatedMin = Math.exp(loc[0]);
@@ -1757,7 +1757,7 @@ public class FdmLinearOpTest {
                         size, process, maturity, strike,
                         Double.NaN, Double.NaN, eps, scaleFactor,
                         Double.NaN, Double.NaN,
-                        divSchedule, 0.0);
+                        divSchedule);
 
         final double maximum = spot.currentLink().value()
                 * qTS.currentLink().discount(firstDivDate)

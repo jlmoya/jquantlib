@@ -379,10 +379,10 @@ public class HestonSLVFDMModel extends LazyObject {
         final YieldTermStructure rTS = hestonProcess.riskFreeRate().currentLink();
         final YieldTermStructure qTS = hestonProcess.dividendYield().currentLink();
 
-        final double v0 = hestonProcess.v0().currentLink().value();
-        final double kappa = hestonProcess.kappa().currentLink().value();
-        final double theta = hestonProcess.theta().currentLink().value();
-        final double sigma = hestonProcess.sigma().currentLink().value();
+        final double v0 = hestonProcess.v0();
+        final double kappa = hestonProcess.kappa();
+        final double theta = hestonProcess.theta();
+        final double sigma = hestonProcess.sigma();
         final double mixedSigma = mixingFactor * sigma;
         final double alphaPow = 2.0 * kappa * theta / (mixedSigma * mixedSigma);
 

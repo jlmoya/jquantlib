@@ -93,7 +93,7 @@ public class HybridHestonHullWhiteProcess extends StochasticProcess {
                 hullWhiteProcess.sigma());
         this.corrEquityShortRate_ = corrEquityShortRate;
         this.discretization_ = discretization;
-        final double rho = hestonProcess.rho().currentLink().value();
+        final double rho = hestonProcess.rho();
         this.maxRho_ = Math.sqrt(1.0 - rho * rho) - Math.sqrt(Constants.QL_EPSILON);
         this.T_ = hullWhiteProcess.getForwardMeasureTime();
         this.endDiscount_ = hestonProcess.riskFreeRate().currentLink().discount(T_);
@@ -116,7 +116,7 @@ public class HybridHestonHullWhiteProcess extends StochasticProcess {
     @Override
     public Array initialValues() {
         return new Array(
-                new double[] { hestonProcess_.s0().currentLink().value(), hestonProcess_.v0().currentLink().value(),
+                new double[] { hestonProcess_.s0().currentLink().value(), hestonProcess_.v0(),
                         hullWhiteProcess_.x0() });
     }
 
@@ -161,7 +161,7 @@ public class HybridHestonHullWhiteProcess extends StochasticProcess {
         final double a = hullWhiteProcess_.a();
         final double sigma = hullWhiteProcess_.sigma();
         final double rho = corrEquityShortRate_;
-        final double xi = hestonProcess_.rho().currentLink().value();
+        final double xi = hestonProcess_.rho();
         final double eta = (x0.get(1) > 0.0) ? Math.sqrt(x0.get(1)) : 0.0;
         final double s = t0;
         final double t = t0 + dt;
@@ -191,10 +191,10 @@ public class HybridHestonHullWhiteProcess extends StochasticProcess {
         final double mu = m1 + m2 + m3 + m4 + m5;
 
         final Array retVal = new Array(3);
-        final double sigmaHeston = hestonProcess_.sigma().currentLink().value();
+        final double sigmaHeston = hestonProcess_.sigma();
         final double eta2 = sigmaHeston * eta;
-        final double kappa = hestonProcess_.kappa().currentLink().value();
-        final double theta = hestonProcess_.theta().currentLink().value();
+        final double kappa = hestonProcess_.kappa();
+        final double theta = hestonProcess_.theta();
         final double nu = kappa * (theta - eta * eta);
 
         retVal.set(1,

@@ -19,7 +19,7 @@ package org.jquantlib.model.equity;
 import org.jquantlib.math.optimization.PositiveConstraint;
 import org.jquantlib.model.ConstantParameter;
 import org.jquantlib.model.NullParameter;
-import org.jquantlib.processes.HestonProcess;
+import org.jquantlib.processes.BatesProcess;
 
 /**
  * BatesModel variant with deterministic jump intensity.
@@ -30,13 +30,12 @@ import org.jquantlib.processes.HestonProcess;
  */
 public class BatesDetJumpModel extends BatesModel {
 
-    public BatesDetJumpModel(final HestonProcess process) {
-        this(process, 0.1, 0.0, 0.1, 1.0, 0.1);
+    public BatesDetJumpModel(final BatesProcess process) {
+        this(process, 1.0, 0.1);
     }
 
-    public BatesDetJumpModel(final HestonProcess process, final double lambda, final double nu, final double delta,
-            final double kappaLambda, final double thetaLambda) {
-        super(process, lambda, nu, delta);
+    public BatesDetJumpModel(final BatesProcess process, final double kappaLambda, final double thetaLambda) {
+        super(process);
         // Match C++ arguments_.resize(10): extend by 2 NullParameter slots.
         while ( arguments_.size() < 10 ) {
             arguments_.add(new NullParameter());

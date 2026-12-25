@@ -105,7 +105,7 @@ public class ExponentialFittingHestonEngine
         this.cv_ = cv;
         this.scaling_ = scaling;
         this.alpha_ = alpha;
-        this.analyticEngine_ = new AnalyticHestonEngine(model, model.process(), 1);
+        this.analyticEngine_ = new AnalyticHestonEngine(model, 1);
     }
 
     // ------------------------------------------------------------------

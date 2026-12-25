@@ -158,7 +158,6 @@ public class HestonProcessTest {
                 new Handle<YieldTermStructure>(rCurve),
                 new Handle<YieldTermStructure>(qCurve),
                 spot, v0, kappa, theta, sigma, rho, disc);
-        process.update();
 
         final Array x0 = new Array(new double[] { x0a.getDouble(0), x0a.getDouble(1) });
         // BroadieKaya uses a 3-factor draw; the nccv runner expects 2.
@@ -248,7 +247,6 @@ public class HestonProcessTest {
                 new Handle<YieldTermStructure>(qCurve),
                 spot, v0, kappa, theta, sigma, rho,
                 disc);
-        process.update();
 
         final Array x0 = new Array(new double[] { x0a.getDouble(0), x0a.getDouble(1) });
         final Array dw = new Array(new double[] { dwa.getDouble(0), dwa.getDouble(1) });

@@ -25,6 +25,7 @@ package org.jquantlib.methods.finitedifferences.operators;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
+import org.jquantlib.methods.finitedifferences.utilities.FdmQuantoHelper;
 import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.LocalVolTermStructure;
@@ -80,44 +81,25 @@ public class FdmHestonOp implements FdmLinearOpComposite {
     private final FdmHestonVariancePart dyMap;
     private final FdmHestonEquityPart dxMap;
 
-    /**
-     * Construct the Heston FD operator with default {@code mixingFactor=1.0}, no quanto adjustment and no leverage
-     * function.
-     */
+    /** The operator without quanto adjustment and leverage function. */
     public FdmHestonOp(final FdmMesher mesher, final HestonProcess hestonProcess) {
-        this(mesher, hestonProcess, 1.0, null);
+        this(mesher, hestonProcess, null, null, 1.0);
     }
 
     /**
-     * Construct the Heston FD operator with no leverage function.
-     *
      * @param mesher        2-D mesher (dim 0 = log-spot, dim 1 = variance)
-     * @param hestonProcess the Heston process supplying r, q, kappa, theta, sigma, rho
-     * @param mixingFactor  mixing factor applied to {@code sigma} (default 1.0)
+     * @param hestonProcess the Heston process
+     * @param quantoHelper  quanto adjustment of the drift, or {@code null}
+     * @param leverageFct   leverage function L(t, S) of the stochastic local volatility model, or {@code null}
+     * @param mixingFactor  factor on the volatility of the variance
      */
-    public FdmHestonOp(final FdmMesher mesher, final HestonProcess hestonProcess, final double mixingFactor) {
-        this(mesher, hestonProcess, mixingFactor, null);
-    }
+    public FdmHestonOp(final FdmMesher mesher, final HestonProcess hestonProcess, final FdmQuantoHelper quantoHelper,
+            final LocalVolTermStructure leverageFct, final double mixingFactor) {
 
-    /**
-     * Construct the Heston FD operator with an optional leverage function.
-     * <p>
-     * Mirrors C++ v1.42.1 {@code FdmHestonOp(mesher, hestonProcess, quantoHelper, leverageFct, mixingFactor)} with
-     * {@code quantoHelper = null}.
-     *
-     * @param mesher        2-D mesher (dim 0 = log-spot, dim 1 = variance)
-     * @param hestonProcess the Heston process supplying r, q, kappa, theta, sigma, rho
-     * @param mixingFactor  mixing factor applied to {@code sigma} (default 1.0)
-     * @param leverageFct   optional Heston-SLV leverage surface {@code L(t, S)} (may be {@code null}; null ⇒
-     *                      pure-Heston)
-     */
-    public FdmHestonOp(final FdmMesher mesher, final HestonProcess hestonProcess, final double mixingFactor,
-            final LocalVolTermStructure leverageFct) {
-
-        final double rho = hestonProcess.rho().currentLink().value();
-        final double sigma = hestonProcess.sigma().currentLink().value();
-        final double kappa = hestonProcess.kappa().currentLink().value();
-        final double theta = hestonProcess.theta().currentLink().value();
+        final double rho = hestonProcess.rho();
+        final double sigma = hestonProcess.sigma();
+        final double kappa = hestonProcess.kappa();
+        final double theta = hestonProcess.theta();
         final double sigmaTimesMix = sigma * mixingFactor;
 
         // Heston v-S correlation: rho * sigma * v * d^2/dxdv  on the (0,1) mesh
@@ -129,7 +111,7 @@ public class FdmHestonOp implements FdmLinearOpComposite {
                 theta);
 
         this.dxMap = new FdmHestonEquityPart(mesher, hestonProcess.riskFreeRate().currentLink(),
-                hestonProcess.dividendYield().currentLink(), leverageFct);
+                hestonProcess.dividendYield().currentLink(), quantoHelper, leverageFct);
     }
 
     @Override
@@ -207,24 +189,22 @@ public class FdmHestonOp implements FdmLinearOpComposite {
     /** Equity (log-spot) part of the Heston operator, time-dependent. */
     static class FdmHestonEquityPart {
         private final Array varianceValues;     // 0.5 * v (boundaries zeroed)
-        private final Array volatilityValues;   // sqrt(2 * varianceValues) — for quanto helper (unused here)
+        private final Array volatilityValues;   // sqrt(2 * varianceValues)
         private final FirstDerivativeOp dxMap;
         private final TripleBandLinearOp dxxMap;
         private final FdmMesher mesher;
         private final YieldTermStructure rTS, qTS;
+        private final FdmQuantoHelper quantoHelper;
         private final LocalVolTermStructure leverageFct;
         private Array L;                        // leverage slice (refreshed each setTime when leverageFct != null)
         private final TripleBandLinearOp mapT;
 
-        FdmHestonEquityPart(final FdmMesher mesher, final YieldTermStructure rTS, final YieldTermStructure qTS) {
-            this(mesher, rTS, qTS, null);
-        }
-
         FdmHestonEquityPart(final FdmMesher mesher, final YieldTermStructure rTS, final YieldTermStructure qTS,
-                final LocalVolTermStructure leverageFct) {
+                final FdmQuantoHelper quantoHelper, final LocalVolTermStructure leverageFct) {
             this.mesher = mesher;
             this.rTS = rTS;
             this.qTS = qTS;
+            this.quantoHelper = quantoHelper;
             this.leverageFct = leverageFct;
 
             // C++: varianceValues_ = 0.5 * mesher->locations(1)
@@ -263,7 +243,10 @@ public class FdmHestonOp implements FdmLinearOpComposite {
 
             // drift = r - q - varianceValues * Lsquare  (per grid point)
             // varianceValues already = 0.5 * v (boundaries zeroed).
-            final Array drift = varianceValues.mul(Lsquare).mul(-1.0).add(r - q);
+            Array drift = varianceValues.mul(Lsquare).mul(-1.0).add(r - q);
+            if ( quantoHelper != null ) {
+                drift = drift.sub(quantoHelper.quantoAdjustment(volatilityValues.mul(L), t1, t2));
+            }
             // mapT_.axpyb(drift, dxMap_, dxxMap_*Lsquare, Array(1, -0.5*r))
             final Array constDiag = new Array(1).fill(-0.5 * r);
             mapT.axpyb(drift, dxMap, dxxScaled, constDiag);

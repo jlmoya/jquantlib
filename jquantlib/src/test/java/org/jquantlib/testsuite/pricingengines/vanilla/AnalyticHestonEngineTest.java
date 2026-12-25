@@ -52,11 +52,6 @@ public class AnalyticHestonEngineTest {
      * settlement 2004-12-27, exercise 2005-03-28, S=1.0, K=1.05,
      * r=0.0225, q=0.02, v0=0.10, kappa=3.16, theta=0.09, sigma=0.4,
      * rho=-0.2, n=64. Expected NPV = 0.0404774515.
-     *
-     * <p>The Java port runs Gauss-Laguerre at n=128 (the only embedded
-     * order in {@link org.jquantlib.math.integrals.GaussLaguerreIntegration}).
-     * For a smooth Heston Gatheral integrand at moderate parameters the
-     * difference between n=64 and n=128 is far below the loose tier.
      */
     @Test
     public void cachedAnalyticValueOtmCall() {
@@ -88,15 +83,10 @@ public class AnalyticHestonEngineTest {
         final HestonModel model = new HestonModel(process);
 
         final VanillaOption option = new VanillaOption(payoff, exercise);
-        option.setPricingEngine(new AnalyticHestonEngine(model, process, 128));
+        option.setPricingEngine(new AnalyticHestonEngine(model, 64));
 
-        final double calculated = option.NPV();
-        final double expected   = 0.0404774515; // from C++ test-suite testAnalyticVsCached
-
-        // Loose-numerical tier per phase1-design §4.2. Empirically observed
-        // delta ≈ a few units of 1e-7 between n=64 (C++) and n=128 (Java).
-        assertEquals("Heston OTM call NPV vs C++ cached value",
-                expected, calculated, 1.0e-5);
+        // expected value and tolerance from testAnalyticVsCached
+        assertEquals("Heston OTM call", 0.0404774515, option.NPV(), 1.0e-8);
     }
 
     /**
@@ -133,7 +123,7 @@ public class AnalyticHestonEngineTest {
         final HestonModel model = new HestonModel(process);
 
         final VanillaOption option = new VanillaOption(payoff, exercise);
-        option.setPricingEngine(new AnalyticHestonEngine(model, process, 128));
+        option.setPricingEngine(new AnalyticHestonEngine(model, 144));
 
         final double t = process.time(exerciseDate);
         final double dr = flatR.discount(exerciseDate);
@@ -152,19 +142,17 @@ public class AnalyticHestonEngineTest {
 
         final double calculated = option.NPV();
 
-        // Looser tolerance: BS limit reproduction is approximate at sigma=1e-4
-        // with the integration here. C++ test uses 2e-7 with Gauss-Laguerre n=144.
         assertTrue("Heston BS-limit NPV close to Black-Scholes: calc=" + calculated
                 + " expected=" + expected,
-                Math.abs(calculated - expected) < 1.0e-5);
+                Math.abs(calculated - expected) < 2.0e-7);
     }
 
     /**
-     * Sanity: numberOfEvaluations should equal 2 * integrationOrder
-     * after a single calculate().
+     * The default formula has a control variate and needs one integration, so it evaluates the integrand as often as
+     * the quadrature has nodes.
      */
     @Test
-    public void evaluationCountIsExactlyTwoTimesOrder() {
+    public void evaluationCountEqualsOrder() {
         final Date settlementDate = new Date(15, Month.January, 2026);
         new Settings().setEvaluationDate(settlementDate);
         final DayCounter dc = new ActualActual(ActualActual.Convention.ISDA);
@@ -183,13 +171,12 @@ public class AnalyticHestonEngineTest {
                 0.04, 1.0, 0.04, 0.3, -0.5);
         final HestonModel model = new HestonModel(process);
 
-        final AnalyticHestonEngine engine = new AnalyticHestonEngine(model, process, 128);
+        final AnalyticHestonEngine engine = new AnalyticHestonEngine(model, 128);
         final VanillaOption option = new VanillaOption(
                 new PlainVanillaPayoff(Option.Type.Call, 100.0),
                 new EuropeanExercise(exerciseDate));
         option.setPricingEngine(engine);
         option.NPV();
-        // Two integrations (j=1 and j=2), each consuming `order()` evaluations.
-        assertEquals(2 * 128, engine.numberOfEvaluations());
+        assertEquals(128, engine.numberOfEvaluations());
     }
 }

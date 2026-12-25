@@ -106,9 +106,9 @@ public class HestonRNDCalculator extends RiskNeutralDensityCalculator {
 
     @Override
     public double invcdf(final double q, final double t) {
-        final double v0 = hestonProcess_.v0().currentLink().value();
-        final double kappa = hestonProcess_.kappa().currentLink().value();
-        final double theta = hestonProcess_.theta().currentLink().value();
+        final double v0 = hestonProcess_.v0();
+        final double kappa = hestonProcess_.kappa();
+        final double theta = hestonProcess_.theta();
 
         // Effective lognormal vol: theta + (v0-theta)*(1-exp(-kappa*t))/(kappa*t).
         final double expVol = Math.sqrt(theta + (v0 - theta) * (1.0 - Math.exp(-kappa * t)) / (t * kappa));
@@ -140,8 +140,8 @@ public class HestonRNDCalculator extends RiskNeutralDensityCalculator {
         }
 
         static HestonParams of(final HestonProcess p) {
-            return new HestonParams(p.v0().currentLink().value(), p.kappa().currentLink().value(),
-                    p.theta().currentLink().value(), p.sigma().currentLink().value(), p.rho().currentLink().value());
+            return new HestonParams(p.v0(), p.kappa(),
+                    p.theta(), p.sigma(), p.rho());
         }
     }
 

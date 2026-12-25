@@ -85,11 +85,11 @@ public class AnalyticContinuousGeometricAveragePriceAsianHestonEngine
         this.xiRightLimit_ = xiRightLimit;
         this.integrator_ = new GaussLegendreIntegration(128);
 
-        this.v0_ = process_.v0().currentLink().value();
-        this.rho_ = process_.rho().currentLink().value();
-        this.kappa_ = process_.kappa().currentLink().value();
-        this.theta_ = process_.theta().currentLink().value();
-        this.sigma_ = process_.sigma().currentLink().value();
+        this.v0_ = process_.v0();
+        this.rho_ = process_.rho();
+        this.kappa_ = process_.kappa();
+        this.theta_ = process_.theta();
+        this.sigma_ = process_.sigma();
         this.s0_ = process_.s0();
 
         this.riskFreeRate_ = process_.riskFreeRate();

@@ -162,13 +162,13 @@ public class Fd2dBlackScholesVanillaEngine extends BasketOption.Engine {
                 xGrid, p1, maturity, p1.x0(),
                 Double.NaN, Double.NaN, 0.0001, 1.5,
                 p1.x0(), 0.1,
-                new DividendSchedule(), 0.0);
+                new DividendSchedule());
 
         final Fdm1dMesher em2 = new FdmBlackScholesMesher(
                 yGrid, p2, maturity, p2.x0(),
                 Double.NaN, Double.NaN, 0.0001, 1.5,
                 p2.x0(), 0.1,
-                new DividendSchedule(), 0.0);
+                new DividendSchedule());
 
         final FdmMesher mesher = new FdmMesherComposite(em1, em2);
 

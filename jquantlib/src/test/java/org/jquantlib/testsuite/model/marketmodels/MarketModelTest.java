@@ -2638,7 +2638,7 @@ public class MarketModelTest {
                         final HestonProcess process = new HestonProcess(rfHandle, divHandle, s0Handle,
                                 v1, kappa, theta, sigma, rho);
                         final HestonModel hestonModel = new HestonModel(process);
-                        final AnalyticHestonEngine engine = new AnalyticHestonEngine(hestonModel, process, 128);
+                        final AnalyticHestonEngine engine = new AnalyticHestonEngine(hestonModel, 128);
                         double trueValue = engine.priceVanillaPayoff(payoff,
                                 MarketModelTestSetup.rateTimes[i]);
                         trueValue *= MarketModelTestSetup.accruals[i]

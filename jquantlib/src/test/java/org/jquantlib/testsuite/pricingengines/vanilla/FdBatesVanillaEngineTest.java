@@ -31,6 +31,7 @@ import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.model.equity.BatesModel;
 import org.jquantlib.model.equity.HestonModel;
+import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
 import org.jquantlib.pricingengines.vanilla.AnalyticHestonEngine;
 import org.jquantlib.pricingengines.vanilla.BatesEngine;
 import org.jquantlib.pricingengines.vanilla.FdBatesVanillaEngine;
@@ -105,39 +106,28 @@ public class FdBatesVanillaEngineTest {
                 /* lambda */ 1.0e-6,
                 /* nu */     0.0,
                 /* delta */  1.0e-4);
-        batesProc.update();
 
         final HestonProcess hestonProc = new HestonProcess(
                 new Handle<YieldTermStructure>(rTS),
                 new Handle<YieldTermStructure>(qTS),
                 spot, v0, kappa, theta, sigma, rho);
-        hestonProc.update();
 
         final Date exDate = today.add(365);
         final HestonModel hModel = new HestonModel(hestonProc);
-        final BatesModel bModel = new BatesModel(batesProc, 1.0e-6, 0.0, 1.0e-4);
+        final BatesModel bModel = new BatesModel(batesProc);
 
-        // Match the FdHestonTest grid (100t/400x/10v) — vGrid=50 default
-        // legitimately produces a degenerate / unsorted variance mesh on
-        // these parameters (FdmHestonVarianceMesher's chi-square bin packs
-        // duplicates), Phase 5h.5-Bates-c carry-forward to fix the mesher.
         final double npvBates = npv(Option.Type.Call, 100.0, exDate,
-                new FdBatesVanillaEngine(bModel, batesProc, 100, 200, 10, 0,
-                        org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc.Hundsdorfer()));
+                new FdBatesVanillaEngine(bModel, 100, 100, 50, 0, FdmSchemeDesc.Hundsdorfer()));
         final double npvHeston = npv(Option.Type.Call, 100.0, exDate,
-                new FdHestonVanillaEngine(hModel, hestonProc, 100, 200, 10, 0,
-                        org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc.Hundsdorfer()));
+                new FdHestonVanillaEngine(hModel, 100, 100, 50, 0, FdmSchemeDesc.Hundsdorfer()));
 
-        // Both should agree to ~1e-1 (FD discretisation noise, negligible
-        // jump contribution at lambda=1e-6).
-        assertEquals("FdBates(lambda=0) ≈ FdHeston",
-                npvHeston, npvBates, 1.0e-1);
+        // jumps of this size and intensity are worth about lambda * T * delta^2
+        assertEquals(npvHeston, npvBates, 1.0e-6);
     }
 
     /**
      * Cross-validate FdBates with the analytic {@link BatesEngine} at
-     * moderate jump intensity. Tier LOOSE — FD truncation + integro
-     * quadrature error.
+     * moderate jump intensity, with the tolerance that C++ uses for this comparison in testAnalyticVsMCPricing.
      */
     @Test
     public void testFdBatesVsAnalyticBates() {
@@ -156,25 +146,16 @@ public class FdBatesVanillaEngineTest {
                 new Handle<YieldTermStructure>(rTS),
                 new Handle<YieldTermStructure>(qTS),
                 spot, v0, kappa, theta, sigma, rho, lambda, nu, delta);
-        batesProc.update();
 
         final Date exDate = today.add(365);
-        final BatesModel bModel = new BatesModel(batesProc, lambda, nu, delta);
+        final BatesModel bModel = new BatesModel(batesProc);
 
         // Analytic Bates as the cross-validation reference.
         final double npvAnalytic = npv(Option.Type.Call, 100.0, exDate,
-                new BatesEngine(bModel, batesProc, 128));
-        // 100t/200x/10v grid — see {@link #testFdBatesReducesToFdHeston}
-        // for why vGrid=50 default is unsafe on these params.
+                new BatesEngine(bModel, 160));
         final double npvFd = npv(Option.Type.Call, 100.0, exDate,
-                new FdBatesVanillaEngine(bModel, batesProc, 100, 200, 10, 0,
-                        org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc.Hundsdorfer()));
+                new FdBatesVanillaEngine(bModel, 100, 100, 50, 0, FdmSchemeDesc.Hundsdorfer()));
 
-        // ATM Bates call at lambda=0.1, nu=-0.1, delta=0.1 ~ 6-8.
-        // FD floor at default 100t/100x/50v with 16-pt Gauss-Hermite is
-        // ~5% of the analytic price (the integro term adds quadrature
-        // error on top of the FD truncation).
-        assertEquals("FdBates vs analytic BatesEngine",
-                npvAnalytic, npvFd, 0.10 * Math.abs(npvAnalytic) + 0.5);
+        assertEquals(npvAnalytic, npvFd, 0.2);
     }
 }

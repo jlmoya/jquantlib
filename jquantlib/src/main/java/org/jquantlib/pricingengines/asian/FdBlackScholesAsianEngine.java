@@ -102,7 +102,7 @@ public class FdBlackScholesAsianEngine extends DiscreteAveragingAsianOption.Engi
         final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
         final double maturity = process_.time(a.exercise.lastDate());
         final Fdm1dMesher equityMesher = new FdmBlackScholesMesher(xGrid_, process_, maturity, payoff.strike(),
-                Double.NaN, Double.NaN, 0.0001, 1.5, Double.NaN, Double.NaN, null, 0.0);
+                Double.NaN, Double.NaN, 0.0001, 1.5, Double.NaN, Double.NaN, null);
 
         final double spot = process_.x0();
         QL.require(spot > 0.0, "negative or null underlying given");
@@ -121,7 +121,7 @@ public class FdBlackScholesAsianEngine extends DiscreteAveragingAsianOption.Engi
         final double xMax = Math.max(Math.log(avg) + 0.25 * rRange, Math.log(spot) + 1.5 * rRange);
 
         final Fdm1dMesher averageMesher = new FdmBlackScholesMesher(aGrid_, process_, maturity, payoff.strike(),
-                xMin, xMax, 0.0001, 1.5, Double.NaN, Double.NaN, null, 0.0);
+                xMin, xMax, 0.0001, 1.5, Double.NaN, Double.NaN, null);
 
         final FdmMesher mesher = new FdmMesherComposite(equityMesher, averageMesher);
 

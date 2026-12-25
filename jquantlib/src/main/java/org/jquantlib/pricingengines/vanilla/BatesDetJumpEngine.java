@@ -19,7 +19,6 @@ package org.jquantlib.pricingengines.vanilla;
 
 import org.jquantlib.math.Complex;
 import org.jquantlib.model.equity.BatesDetJumpModel;
-import org.jquantlib.processes.BatesProcess;
 
 /**
  * BatesEngine variant for jump-diffusion with deterministic jump intensity.
@@ -39,12 +38,19 @@ public class BatesDetJumpEngine extends BatesEngine {
 
     private final BatesDetJumpModel detJumpModel_;
 
-    public BatesDetJumpEngine(final BatesDetJumpModel model, final BatesProcess process) {
-        this(model, process, 144);
+    /** Gauss-Laguerre integration of order 144. */
+    public BatesDetJumpEngine(final BatesDetJumpModel model) {
+        this(model, 144);
     }
 
-    public BatesDetJumpEngine(final BatesDetJumpModel model, final BatesProcess process, final int integrationOrder) {
-        super(model, process, integrationOrder);
+    public BatesDetJumpEngine(final BatesDetJumpModel model, final int integrationOrder) {
+        super(model, integrationOrder);
+        this.detJumpModel_ = model;
+    }
+
+    /** Adaptive Gauss-Lobatto integration. */
+    public BatesDetJumpEngine(final BatesDetJumpModel model, final double relTolerance, final int maxEvaluations) {
+        super(model, relTolerance, maxEvaluations);
         this.detJumpModel_ = model;
     }
 

@@ -35,7 +35,6 @@ import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.math.Complex;
 import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.pricingengines.GenericModelEngine;
-import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.time.Date;
 
 /**
@@ -60,35 +59,27 @@ import org.jquantlib.time.Date;
  * truncation interval (the {@code c4} contribution is left commented out in
  * C++ and similarly omitted here). All four cumulants are exposed as public
  * accessors for diagnostic / calibration use.
- *
- * <p>The Java {@link HestonModel} does not currently expose a {@code process()}
- * accessor; the engine therefore takes the {@link HestonProcess} as an
- * explicit constructor argument, mirroring the convention of
- * {@link AnalyticHestonEngine}.
  */
 public class COSHestonEngine
         extends GenericModelEngine< HestonModel, OneAssetOption.Arguments, OneAssetOption.Results > {
 
-    private final HestonProcess process_;
     private final double L_;
     private final int N_;
 
     private double kappa_, theta_, sigma_, rho_, v0_;
 
     /** Convenience constructor: {@code L=16, N=200} per C++ defaults. */
-    public COSHestonEngine(final HestonModel model, final HestonProcess process) {
-        this(model, process, 16.0, 200);
+    public COSHestonEngine(final HestonModel model) {
+        this(model, 16.0, 200);
     }
 
     /**
      * @param model   Heston model (provides v0/kappa/theta/sigma/rho)
-     * @param process Heston process (provides s0/discount/div/time)
      * @param L       cosine-truncation half-width multiplier (C++ default 16)
      * @param N       number of cosine terms (C++ default 200)
      */
-    public COSHestonEngine(final HestonModel model, final HestonProcess process, final double L, final int N) {
+    public COSHestonEngine(final HestonModel model, final double L, final int N) {
         super(model, new OneAssetOption.ArgumentsImpl(), new OneAssetOption.ResultsImpl());
-        this.process_ = process;
         this.L_ = L;
         this.N_ = N;
         refreshFromModel();
@@ -118,7 +109,7 @@ public class COSHestonEngine
         final PlainVanillaPayoff payoff = (PlainVanillaPayoff) args.payoff;
 
         final Date maturityDate = args.exercise.lastDate();
-        final double maturity = process_.time(maturityDate);
+        final double maturity = model.process().time(maturityDate);
 
         final double cum1 = c1(maturity);
         final double w = Math.sqrt(Math.abs(c2(maturity)));
@@ -126,11 +117,11 @@ public class COSHestonEngine
         // commented out — kept omitted here for fidelity.
 
         final double k = payoff.strike();
-        final double spot = process_.s0().currentLink().value();
+        final double spot = model.process().s0().currentLink().value();
         QL.require(spot > 0.0, "negative or null underlying given");
 
-        final double df = process_.riskFreeRate().currentLink().discount(maturityDate);
-        final double qf = process_.dividendYield().currentLink().discount(maturityDate);
+        final double df = model.process().riskFreeRate().currentLink().discount(maturityDate);
+        final double qf = model.process().dividendYield().currentLink().discount(maturityDate);
         final double fwd = spot * qf / df;
         final double x = Math.log(fwd / k);
 
@@ -185,7 +176,7 @@ public class COSHestonEngine
     /** Drift contribution to {@code c1}: {@code log(qf/df)}. */
     public double muT(final double t) {
         return Math.log(
-                process_.dividendYield().currentLink().discount(t) / process_.riskFreeRate().currentLink().discount(t));
+                model.process().dividendYield().currentLink().discount(t) / model.process().riskFreeRate().currentLink().discount(t));
     }
 
     /**

@@ -101,13 +101,13 @@ public class IntegralHestonVarianceOptionEngine extends VarianceOption.EngineImp
         final Handle< YieldTermStructure > riskFreeRate = process_.riskFreeRate();
         final DayCounter dc = riskFreeRate.currentLink().dayCounter();
 
-        final double epsilon = process_.sigma().currentLink().value();
-        final double chi = process_.kappa().currentLink().value();
-        final double theta = process_.theta().currentLink().value();
+        final double epsilon = process_.sigma();
+        final double chi = process_.kappa();
+        final double theta = process_.theta();
         // rho is unused in the current C++ implementation (commented stub).
         // process_.rho() retained for parity but not consumed:
         // (Real rho = process_->rho(); — unused inside IvopOneDim/IvopTwoDim.)
-        final double v0 = process_.v0().currentLink().value();
+        final double v0 = process_.v0();
 
         final Date evalDate = new Settings().evaluationDate();
         final /*@Time*/ double tau = dc.yearFraction(evalDate, arguments_.maturityDate);

@@ -814,7 +814,6 @@ public class ForwardOptionTest {
             final HestonProcess hestonProcess = new HestonProcess(
                     rTS, qTS, new Handle<Quote>(spot),
                     v0, kappa, theta, sigmaHes, rho);
-            hestonProcess.update();
 
             final PricingEngine mcEngine = new MCForwardEuropeanHestonEngine(
                     hestonProcess, timeSteps, McSimulation.NULL_SAMPLES,
@@ -854,11 +853,10 @@ public class ForwardOptionTest {
             final HestonProcess hestonProcessSmile = new HestonProcess(
                     rTS, qTS, new Handle<Quote>(spot),
                     v0, kappa, theta, sigmaHes, rho);
-            hestonProcessSmile.update();
 
             final HestonModel hestonModel = new HestonModel(hestonProcessSmile);
             final PricingEngine analyticHestonEngine =
-                    new AnalyticHestonEngine(hestonModel, hestonProcessSmile, 96);
+                    new AnalyticHestonEngine(hestonModel, 96);
 
             final PricingEngine mcEngineSmile = new MCForwardEuropeanHestonEngine(
                     hestonProcessSmile, timeSteps, McSimulation.NULL_SAMPLES,
@@ -953,7 +951,6 @@ public class ForwardOptionTest {
             final HestonProcess hestonProcess = new HestonProcess(
                     rTS, qTS, new Handle<Quote>(spot),
                     v0, kappa, theta, sigmaHes, rho);
-            hestonProcess.update();
 
             final PricingEngine mcEngine = new MCForwardEuropeanHestonEngine(
                     hestonProcess, timeSteps, McSimulation.NULL_SAMPLES,

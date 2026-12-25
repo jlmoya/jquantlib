@@ -732,13 +732,13 @@ public class NthOrderDerivativeOpTest {
                     new BicubicSplineInterpolation(
                             new Array(xLoc), new Array(vLoc), resultValues);
 
-            final double fdmPrice = interp.op(y, hestonProcess.v0().currentLink().value());
+            final double fdmPrice = interp.op(y, hestonProcess.v0());
 
             // Analytic Heston reference.
             final VanillaOption option = new VanillaOption(
                     new PlainVanillaPayoff(Option.Type.Put, strike),
                     new EuropeanExercise(maturity));
-            option.setPricingEngine(new AnalyticHestonEngine(hestonModel, hestonProcess, 192));
+            option.setPricingEngine(new AnalyticHestonEngine(hestonModel, 192));
             final double npv = option.NPV();
 
             diffs.set(k, npv - fdmPrice);

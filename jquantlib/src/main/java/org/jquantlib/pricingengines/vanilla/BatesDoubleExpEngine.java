@@ -18,9 +18,8 @@
 package org.jquantlib.pricingengines.vanilla;
 
 import org.jquantlib.math.Complex;
+import org.jquantlib.math.Constants;
 import org.jquantlib.model.equity.BatesDoubleExpModel;
-import org.jquantlib.processes.BatesProcess;
-import org.jquantlib.processes.HestonProcess;
 
 /**
  * Bates engine variant for asymmetric double-exponential jumps (Kou).
@@ -41,13 +40,20 @@ public class BatesDoubleExpEngine extends AnalyticHestonEngine {
 
     private final BatesDoubleExpModel doubleExpModel_;
 
-    public BatesDoubleExpEngine(final BatesDoubleExpModel model, final BatesProcess process) {
-        this(model, process, 144);
+    /** Gauss-Laguerre integration of order 144. */
+    public BatesDoubleExpEngine(final BatesDoubleExpModel model) {
+        this(model, 144);
     }
 
-    public BatesDoubleExpEngine(final BatesDoubleExpModel model, final BatesProcess process,
-            final int integrationOrder) {
-        super(model, process, integrationOrder);
+    public BatesDoubleExpEngine(final BatesDoubleExpModel model, final int integrationOrder) {
+        super(model, ComplexLogFormula.Gatheral, Integration.gaussLaguerre(integrationOrder));
+        this.doubleExpModel_ = model;
+    }
+
+    /** Adaptive Gauss-Lobatto integration. */
+    public BatesDoubleExpEngine(final BatesDoubleExpModel model, final double relTolerance, final int maxEvaluations) {
+        super(model, ComplexLogFormula.Gatheral,
+                Integration.gaussLobatto(relTolerance, Constants.NULL_REAL, maxEvaluations, false));
         this.doubleExpModel_ = model;
     }
 

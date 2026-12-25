@@ -319,7 +319,7 @@ public class DoubleBinaryOptionTest {
         final PricingEngine analyticEngine = new AnalyticDoubleBarrierBinaryEngine(bsProcess);
 
         final PricingEngine fdEngine = new FdHestonDoubleBarrierEngine(
-                hestonModel, hestonProcess,
+                hestonModel,
                 201, 101, 3, 0,
                 FdmSchemeDesc.Hundsdorfer());
 

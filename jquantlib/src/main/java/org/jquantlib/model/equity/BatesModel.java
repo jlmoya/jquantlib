@@ -27,7 +27,7 @@ import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.PositiveConstraint;
 import org.jquantlib.model.ConstantParameter;
 import org.jquantlib.model.NullParameter;
-import org.jquantlib.processes.HestonProcess;
+import org.jquantlib.processes.BatesProcess;
 
 /**
  * Bates stochastic-volatility model (Heston SV plus jump diffusion).
@@ -40,20 +40,25 @@ import org.jquantlib.processes.HestonProcess;
  */
 public class BatesModel extends HestonModel {
 
-    public BatesModel(final HestonProcess process, final double lambda, final double nu, final double delta) {
+    public BatesModel(final BatesProcess process) {
         super(process);
-        // Match C++ arguments_.resize(8): extend by 3 NullParameter slots.
         while ( arguments_.size() < 8 ) {
             arguments_.add(new NullParameter());
         }
-        arguments_.set(5, new ConstantParameter(nu, new NoConstraint()));
-        arguments_.set(6, new ConstantParameter(delta, new PositiveConstraint()));
-        arguments_.set(7, new ConstantParameter(lambda, new PositiveConstraint()));
-
+        arguments_.set(5, new ConstantParameter(process.nu(), new NoConstraint()));
+        arguments_.set(6, new ConstantParameter(process.delta(), new PositiveConstraint()));
+        arguments_.set(7, new ConstantParameter(process.lambda(), new PositiveConstraint()));
+        rebuildBatesProcess();
     }
 
-    public BatesModel(final HestonProcess process) {
-        this(process, 0.1, 0.0, 0.1);
+    @Override
+    public void generateArguments() {
+        rebuildBatesProcess();
+    }
+
+    private void rebuildBatesProcess() {
+        process_ = new BatesProcess(process_.riskFreeRate(), process_.dividendYield(), process_.s0(), v0(), kappa(),
+                theta(), sigma(), rho(), lambda(), nu(), delta());
     }
 
     public double nu() {

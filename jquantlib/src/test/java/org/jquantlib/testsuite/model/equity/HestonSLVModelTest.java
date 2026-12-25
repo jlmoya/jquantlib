@@ -388,7 +388,7 @@ public class HestonSLVModelTest {
                 hestonProcess.riskFreeRate(),
                 hestonProcess.dividendYield(),
                 hestonProcess.s0(),
-                Math.sqrt(hestonProcess.theta().currentLink().value()));
+                Math.sqrt(hestonProcess.theta()));
 
         final LocalVolRNDCalculator localVolRND = new LocalVolRNDCalculator(
                 hestonProcess.s0().currentLink(),
@@ -495,7 +495,7 @@ public class HestonSLVModelTest {
                 new FdmBlackScholesMesher(xGrid, process, maturity, s0,
                         Double.NaN, Double.NaN, 0.0001, 1.5,
                         Double.NaN, 0.1,                 // no cPoint
-                        null, 0.0));
+                        null));
         final FdmLinearOpComposite uniformBSFwdOp =
                 new FdmBlackScholesFwdOp(uniformMesher, process, s0, false);
 
@@ -504,7 +504,7 @@ public class HestonSLVModelTest {
                 new FdmBlackScholesMesher(xGrid, process, maturity, s0,
                         Double.NaN, Double.NaN, 0.0001, 1.5,
                         s0, 0.1,
-                        null, 0.0));
+                        null));
         final FdmLinearOpComposite concentratedBSFwdOp =
                 new FdmBlackScholesFwdOp(concentratedMesher, process, s0, false);
 
@@ -513,7 +513,7 @@ public class HestonSLVModelTest {
                 new FdmBlackScholesMesher(xGrid, process, maturity, s0,
                         Double.NaN, Double.NaN, 0.0001, 1.5,
                         s0 * 1.1, 0.2,
-                        null, 0.0));
+                        null));
         final FdmLinearOpComposite shiftedBSFwdOp =
                 new FdmBlackScholesFwdOp(shiftedMesher, process, s0, false);
 
@@ -667,7 +667,7 @@ public class HestonSLVModelTest {
                                            final double eps,
                                            final HestonModel model) {
         final AnalyticPDFHestonEngine pdfEngine =
-                new AnalyticPDFHestonEngine(model, model.process());
+                new AnalyticPDFHestonEngine(model);
         final double sInit = model.process().s0().currentLink().value();
         final Ops.DoubleOp residual = new Ops.DoubleOp() {
             @Override
@@ -789,7 +789,7 @@ public class HestonSLVModelTest {
         final HestonProcess process = new HestonProcess(
                 rTS, qTS, spot, v0, kappa, theta, sigma, rho);
         final HestonModel model = new HestonModel(process);
-        final PricingEngine engine = new AnalyticHestonEngine(model, process, 144);
+        final PricingEngine engine = new AnalyticHestonEngine(model, 144);
 
         // Variance mesher: Plain transform -> cPoints = {lowerBound, v0Center}.
         final SquareRootProcessRNDCalculator rnd =
@@ -1228,7 +1228,7 @@ public class HestonSLVModelTest {
                         new FdmBlackScholesMesher(xGrid, process, maturity, s0,
                                 Double.NaN, Double.NaN, 0.0001, 1.5,
                                 Double.NaN, 0.1,
-                                null, 0.0));
+                                null));
                 final FdmLinearOpComposite uniformBSFwdOp =
                         new FdmLocalVolFwdOp(uniformMesher,
                                 spot.currentLink(), rTS.currentLink(),
@@ -1239,7 +1239,7 @@ public class HestonSLVModelTest {
                         new FdmBlackScholesMesher(xGrid, process, maturity, s0,
                                 Double.NaN, Double.NaN, 0.0001, 1.5,
                                 s0, 0.1,
-                                null, 0.0));
+                                null));
                 final FdmLinearOpComposite concentratedBSFwdOp =
                         new FdmLocalVolFwdOp(concentratedMesher,
                                 spot.currentLink(), rTS.currentLink(),
@@ -1250,7 +1250,7 @@ public class HestonSLVModelTest {
                         new FdmBlackScholesMesher(xGrid, process, maturity, s0,
                                 Double.NaN, Double.NaN, 0.0001, 1.5,
                                 s0 * 1.1, 0.2,
-                                null, 0.0));
+                                null));
                 final FdmLinearOpComposite shiftedBSFwdOp =
                         new FdmLocalVolFwdOp(shiftedMesher,
                                 spot.currentLink(), rTS.currentLink(),
@@ -1881,9 +1881,9 @@ public class HestonSLVModelTest {
             final int tGrid = Math.max(26, (int) (maturityTime * 51));
 
             final PricingEngine fdEngine = new FdHestonVanillaEngine(
-                    hestonModel, hestonProcess, null,
+                    hestonModel,
                     tGrid, 201, 51, 0,
-                    FdmSchemeDesc.ModifiedCraigSneyd(), 1.0, leverageFct);
+                    FdmSchemeDesc.ModifiedCraigSneyd(), leverageFct, 1.0);
 
             final Exercise exercise = new EuropeanExercise(maturity);
 
@@ -2010,7 +2010,7 @@ public class HestonSLVModelTest {
                 surf, rTS, qTS, spot);
 
         final PricingEngine hestonEngine = new AnalyticHestonEngine(
-                hestonModel.currentLink(), hestonProcess, 164);
+                hestonModel.currentLink(), 164);
 
         for (final double strike : strikeValues) {
             for (final Period maturity : maturities) {
@@ -2136,9 +2136,9 @@ public class HestonSLVModelTest {
 
         // Non-mixing FDM engine: sigma=0.8, mixingFactor=1.0.
         final PricingEngine fdEngine = new FdHestonVanillaEngine(
-                hestonModel, hestonProcess, null,
+                hestonModel,
                 51, 401, 101, 0,
-                FdmSchemeDesc.ModifiedCraigSneyd(), 1.0, leverageFct);
+                FdmSchemeDesc.ModifiedCraigSneyd(), leverageFct, 1.0);
 
         // Mixing FDM engine: sigma=8.0, mixingFactor=0.1 → effective
         // sigma*mix = 0.8 (matches non-mixing case).
@@ -2147,9 +2147,9 @@ public class HestonSLVModelTest {
                 HestonProcess.Discretization.QuadraticExponentialMartingale);
         final HestonModel mixingModel = new HestonModel(mixingProcess);
         final PricingEngine fdEngineWithMixingFactor = new FdHestonVanillaEngine(
-                mixingModel, mixingProcess, null,
+                mixingModel,
                 51, 401, 101, 0,
-                FdmSchemeDesc.ModifiedCraigSneyd(), 0.1, leverageFct);
+                FdmSchemeDesc.ModifiedCraigSneyd(), leverageFct, 0.1);
 
         final Exercise exercise = new EuropeanExercise(exerciseDate);
 
@@ -2279,7 +2279,7 @@ public class HestonSLVModelTest {
                         .value();
 
         // Reference: closed-form Heston via AnalyticHestonEngine.
-        final PricingEngine refEngine = new AnalyticHestonEngine(hestonModel, hestonProcess, 144);
+        final PricingEngine refEngine = new AnalyticHestonEngine(hestonModel, 144);
 
         final Exercise exercise = new EuropeanExercise(exerciseDate);
 
@@ -2384,13 +2384,13 @@ public class HestonSLVModelTest {
         final int damp  = 0;
 
         final FdHestonVanillaEngine pureEngine = new FdHestonVanillaEngine(
-                hestonModel, hestonProcess, null,
+                hestonModel,
                 tGrid, xGrid, vGrid, damp,
-                FdmSchemeDesc.Hundsdorfer(), 1.0, null);
+                FdmSchemeDesc.Hundsdorfer(), null, 1.0);
         final FdHestonVanillaEngine slvEngine  = new FdHestonVanillaEngine(
-                hestonModel, hestonProcess, null,
+                hestonModel,
                 tGrid, xGrid, vGrid, damp,
-                FdmSchemeDesc.Hundsdorfer(), 1.0, leverageFct);
+                FdmSchemeDesc.Hundsdorfer(), leverageFct, 1.0);
 
         final Exercise exercise = new EuropeanExercise(exerciseDate);
         final double[] strikes = { 90.0, 100.0, 110.0 };
@@ -2510,7 +2510,7 @@ public class HestonSLVModelTest {
         final VanillaOption vanillaOption = new VanillaOption(
                 new PlainVanillaPayoff(Option.Type.Call, s0), europeanExercise);
         vanillaOption.setPricingEngine(
-                new AnalyticHestonEngine(hestonModel, hestonProcess, 164));
+                new AnalyticHestonEngine(hestonModel, 164));
 
         final double implVol = vanillaOption.impliedVolatility(
                 vanillaOption.NPV(),
@@ -2571,7 +2571,7 @@ public class HestonSLVModelTest {
 
         // FD Heston SLV double-barrier engine: tGrid=51, xGrid=101, vGrid=31.
         final PricingEngine fdEngine = new FdHestonDoubleBarrierEngine(
-                modHestonModel.currentLink(), modHestonProcess,
+                modHestonModel.currentLink(),
                 51, 101, 31, 0,
                 FdmSchemeDesc.Hundsdorfer(), leverageFct, 1.0);
 
@@ -2739,10 +2739,10 @@ public class HestonSLVModelTest {
         // localVol leverage surface, grid (tGrid=26, xGrid=201, vGrid=101,
         // dampingSteps=0), ModifiedCraigSneyd scheme.
         option.setPricingEngine(new FdHestonVanillaEngine(
-                hestonModel.currentLink(), hestonProcess, null,
+                hestonModel.currentLink(),
                 26, 201, 101, 0,
-                FdmSchemeDesc.ModifiedCraigSneyd(),
-                1.0, localVol));
+                FdmSchemeDesc.ModifiedCraigSneyd(), localVol,
+                1.0));
 
         final double expected = option.NPV();
 

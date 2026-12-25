@@ -135,7 +135,7 @@ public class HestonSLVMCModel extends LazyObject {
         final HestonProcess hestonProcess = hestonModel.currentLink().process();
         final SimpleQuote spot = (SimpleQuote) hestonProcess.s0().currentLink();
 
-        final double v0 = hestonProcess.v0().currentLink().value();
+        final double v0 = hestonProcess.v0();
         final DayCounter dc = hestonProcess.riskFreeRate().currentLink().dayCounter();
         final Date refDate = hestonProcess.riskFreeRate().currentLink().referenceDate();
 

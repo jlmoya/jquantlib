@@ -314,7 +314,7 @@ public class HestonModelTest {
             final HestonModel model = new HestonModel(process);
             // C++ uses integrationOrder=96. Java GaussLaguerre supports
             // arbitrary orders via Golub-Welsch (Phase 5h.5-Integration).
-            final PricingEngine engine = new AnalyticHestonEngine(model, process, 96);
+            final PricingEngine engine = new AnalyticHestonEngine(model, 96);
 
             for (final CalibrationHelper helper : options) {
                 ((BlackCalibrationHelper) helper).setPricingEngine(engine);
@@ -465,7 +465,7 @@ public class HestonModelTest {
         // Java AHE n=144 (the default — neither COS nor ExpFitting engines are
         // wired to the LM calibration path). The SSE minimum is independent
         // of quadrature order to within LM tolerance (1e-8).
-        final PricingEngine engine = new AnalyticHestonEngine(model, process, 144);
+        final PricingEngine engine = new AnalyticHestonEngine(model, 144);
 
         for (final CalibrationHelper helper : options) {
             ((BlackCalibrationHelper) helper).setPricingEngine(engine);
@@ -707,7 +707,7 @@ public class HestonModelTest {
                 0.25 * 0.25, 1.0, 0.25 * 0.25, 0.001, 0.0);
         final HestonModel model = new HestonModel(process);
 
-        final PricingEngine engine = new FdHestonBarrierEngine(model, process,
+        final PricingEngine engine = new FdHestonBarrierEngine(model,
                 /* tGrid */ 200, /* xGrid */ 400, /* vGrid */ 100,
                 /* dampingSteps */ 0, FdmSchemeDesc.Hundsdorfer());
 
@@ -778,7 +778,7 @@ public class HestonModelTest {
 
         // C++ uses MakeFdHestonVanillaEngine builder with default
         // Hundsdorfer scheme, dampingSteps=0.
-        option.setPricingEngine(new FdHestonVanillaEngine(model, process,
+        option.setPricingEngine(new FdHestonVanillaEngine(model,
                 /* tGrid */ 100, /* xGrid */ 200, /* vGrid */ 100,
                 /* dampingSteps */ 0, FdmSchemeDesc.Hundsdorfer()));
 
@@ -843,10 +843,10 @@ public class HestonModelTest {
 
         final org.jquantlib.instruments.VanillaOption option =
                 new org.jquantlib.instruments.VanillaOption(payoff, exercise);
-        option.setPricingEngine(new FdHestonVanillaEngine(model, process,
+        option.setPricingEngine(new FdHestonVanillaEngine(model,
                 divs,
                 /* tGrid */ 200, /* xGrid */ 400, /* vGrid */ 100,
-                /* dampingSteps */ 0, FdmSchemeDesc.Hundsdorfer(),
+                /* dampingSteps */ 0, FdmSchemeDesc.Hundsdorfer(), null,
                 /* mixingFactor */ 1.0));
 
         final double calculated = option.NPV();
@@ -896,7 +896,7 @@ public class HestonModelTest {
 
         final org.jquantlib.instruments.VanillaOption option =
                 new org.jquantlib.instruments.VanillaOption(payoff, exercise);
-        option.setPricingEngine(new FdHestonVanillaEngine(model, process,
+        option.setPricingEngine(new FdHestonVanillaEngine(model,
                 /* tGrid */ 200, /* xGrid */ 400, /* vGrid */ 100,
                 /* dampingSteps */ 0, FdmSchemeDesc.Hundsdorfer()));
         final double calculated = option.NPV();
@@ -1146,7 +1146,7 @@ public class HestonModelTest {
                 new HestonProcess(riskFreeTS, dividendTS, s0,
                         v0, kappa, theta, sigma, rho));
         option.setPricingEngine(new FdHestonVanillaEngine(
-                hestonModel, hestonModel.process(),
+                hestonModel,
                 200, 401, 101, 0, FdmSchemeDesc.Hundsdorfer()));
 
         double calculated = option.NPV();
@@ -1163,7 +1163,7 @@ public class HestonModelTest {
         // signature is (model, process, ComplexLogFormula.Gatheral,
         // Integration.gaussLobatto(1e-6, NULL_REAL, 1000, false))).
         option.setPricingEngine(new AnalyticHestonEngine(
-                hestonModel, hestonModel.process(),
+                hestonModel,
                 AnalyticHestonEngine.ComplexLogFormula.Gatheral,
                 AnalyticHestonEngine.Integration.gaussLobatto(
                         1e-6, org.jquantlib.math.Constants.NULL_REAL, 1000, false)));
@@ -1178,7 +1178,7 @@ public class HestonModelTest {
         }
 
         // COS Heston engine
-        option.setPricingEngine(new COSHestonEngine(hestonModel, hestonModel.process(),
+        option.setPricingEngine(new COSHestonEngine(hestonModel,
                 16.0, 400));
 
         calculated = option.NPV();
@@ -1271,22 +1271,22 @@ public class HestonModelTest {
 
             // Reference: Gatheral + adaptive Gauss-Lobatto at 1e-10 / 1e6 evals.
             final AnalyticHestonEngine lobattoEngine = new AnalyticHestonEngine(
-                    model, process,
+                    model,
                     AnalyticHestonEngine.ComplexLogFormula.Gatheral,
                     AnalyticHestonEngine.Integration.gaussLobatto(
                             1e-10, 1e-10, 1_000_000, false));
             final AnalyticHestonEngine laguerreEngine = new AnalyticHestonEngine(
-                    model, process, 128);
+                    model, 128);
             final AnalyticHestonEngine legendreEngine = new AnalyticHestonEngine(
-                    model, process,
+                    model,
                     AnalyticHestonEngine.ComplexLogFormula.Gatheral,
                     AnalyticHestonEngine.Integration.gaussLegendre(512));
             final AnalyticHestonEngine chebyshevEngine = new AnalyticHestonEngine(
-                    model, process,
+                    model,
                     AnalyticHestonEngine.ComplexLogFormula.Gatheral,
                     AnalyticHestonEngine.Integration.gaussChebyshev(512));
             final AnalyticHestonEngine chebyshev2ndEngine = new AnalyticHestonEngine(
-                    model, process,
+                    model,
                     AnalyticHestonEngine.ComplexLogFormula.Gatheral,
                     AnalyticHestonEngine.Integration.gaussChebyshev2nd(512));
 
@@ -1584,8 +1584,7 @@ public class HestonModelTest {
         // the AP truncation upper bound is tight enough to hit the 1e-8
         // assertion tolerance.
         final AnalyticHestonEngine engine = new AnalyticHestonEngine(
-                model, process, formula, integration)
-                    .withAndersenPiterbargEpsilon(1e-9);
+                model, formula, integration, 1e-9, -0.5);
 
         option.setPricingEngine(engine);
         final double calculated = option.NPV();
@@ -1681,9 +1680,9 @@ public class HestonModelTest {
         final double[] u = { 1.0, 0.45, 3, 4 };
         final double[] t = { 0.01, 23.2, 3.2 };
 
-        final COSHestonEngine cosEngine = new COSHestonEngine(model, process);
+        final COSHestonEngine cosEngine = new COSHestonEngine(model);
         final AnalyticHestonEngine analyticEngine =
-                new AnalyticHestonEngine(model, process, 128);
+                new AnalyticHestonEngine(model, 128);
 
         // C++ tolerance is 100 * QL_EPSILON ≈ 2.22e-14.
         final double tol = 100.0 * 2.220446049250313e-16;
@@ -1746,7 +1745,7 @@ public class HestonModelTest {
                 v0, kappa, theta, sigma, rho);
         final HestonModel model = new HestonModel(process);
 
-        final COSHestonEngine cosEngine = new COSHestonEngine(model, process);
+        final COSHestonEngine cosEngine = new COSHestonEngine(model);
 
         final double tol = 1e-7;
         final org.jquantlib.methods.finitedifferences.operators.NumericalDifferentiation.Scheme central =
@@ -1879,7 +1878,7 @@ public class HestonModelTest {
 
         final Exercise exercise = new EuropeanExercise(maturityDate);
 
-        final PricingEngine cosEngine = new COSHestonEngine(model, process, 25.0, 600);
+        final PricingEngine cosEngine = new COSHestonEngine(model, 25.0, 600);
 
         final StrikedTypePayoff[] payoffs = {
             new PlainVanillaPayoff(Option.Type.Call, s0.currentLink().value() + 20),
@@ -1955,7 +1954,7 @@ public class HestonModelTest {
 
         // Java COSHestonEngine takes (model, process); convenience ctor
         // delegates to L=16, N=200 — same as the C++ default.
-        europeanOption.setPricingEngine(new COSHestonEngine(hestonModel, hestonProcess));
+        europeanOption.setPricingEngine(new COSHestonEngine(hestonModel));
 
         final double tol = 1e-7;
         final double error = Math.abs(europeanOption.NPV() - 0.0);
@@ -2019,28 +2018,25 @@ public class HestonModelTest {
 
         // AP engines (C++ default andersenPiterbargEpsilon=1e-8 / 1e-9 per case).
         final AnalyticHestonEngine apLaguerre = new AnalyticHestonEngine(
-                model, process,
+                model,
                 AnalyticHestonEngine.ComplexLogFormula.AndersenPiterbarg,
                 AnalyticHestonEngine.Integration.gaussLaguerre());
 
         final AnalyticHestonEngine apLobatto = new AnalyticHestonEngine(
-                model, process,
+                model,
                 AnalyticHestonEngine.ComplexLogFormula.AndersenPiterbarg,
                 AnalyticHestonEngine.Integration.gaussLobatto(
-                        org.jquantlib.math.Constants.NULL_REAL, 1e-9, 10000, false))
-                    .withAndersenPiterbargEpsilon(1e-9);
+                        org.jquantlib.math.Constants.NULL_REAL, 1e-9, 10000, false), 1e-9, -0.5);
 
         final AnalyticHestonEngine apSimpson = new AnalyticHestonEngine(
-                model, process,
+                model,
                 AnalyticHestonEngine.ComplexLogFormula.AndersenPiterbarg,
-                AnalyticHestonEngine.Integration.discreteSimpson(256))
-                    .withAndersenPiterbargEpsilon(1e-8);
+                AnalyticHestonEngine.Integration.discreteSimpson(256), 1e-8, -0.5);
 
         final AnalyticHestonEngine apTrapezoid = new AnalyticHestonEngine(
-                model, process,
+                model,
                 AnalyticHestonEngine.ComplexLogFormula.AndersenPiterbarg,
-                AnalyticHestonEngine.Integration.trapezoid(1e-8, 256))
-                    .withAndersenPiterbargEpsilon(1e-8);
+                AnalyticHestonEngine.Integration.trapezoid(1e-8, 256), 1e-8, -0.5);
 
         final org.jquantlib.pricingengines.vanilla.ExponentialFittingHestonEngine apExpFitting =
                 new org.jquantlib.pricingengines.vanilla.ExponentialFittingHestonEngine(model);
@@ -2055,7 +2051,7 @@ public class HestonModelTest {
 
         // Reference engine: Gatheral + Gauss-Laguerre at order 192.
         final AnalyticHestonEngine analyticEngine =
-                new AnalyticHestonEngine(model, process, 192);
+                new AnalyticHestonEngine(model, 192);
 
         final Date[] maturityDates = {
                 settlementDate.add(new org.jquantlib.time.Period(1,
@@ -2162,10 +2158,10 @@ public class HestonModelTest {
                 v0, kappa, theta, sigma, rho);
         final HestonModel hestonModel = new HestonModel(process);
 
-        final COSHestonEngine cosEngine = new COSHestonEngine(hestonModel, process);
+        final COSHestonEngine cosEngine = new COSHestonEngine(hestonModel);
 
         final AnalyticHestonEngine engine = new AnalyticHestonEngine(
-                hestonModel, process,
+                hestonModel,
                 AnalyticHestonEngine.ComplexLogFormula.AndersenPiterbarg,
                 AnalyticHestonEngine.Integration.gaussLaguerre());
 
@@ -2324,10 +2320,9 @@ public class HestonModelTest {
 
         for (int n = 10; n <= 50; n += 10) {
             final AnalyticHestonEngine engine = new AnalyticHestonEngine(
-                    model, process,
+                    model,
                     AnalyticHestonEngine.ComplexLogFormula.AndersenPiterbarg,
-                    AnalyticHestonEngine.Integration.discreteTrapezoid(n))
-                .withAndersenPiterbargEpsilon(1e-13);
+                    AnalyticHestonEngine.Integration.discreteTrapezoid(n), 1e-13, -0.5);
 
             option.setPricingEngine(engine);
 
@@ -2445,11 +2440,11 @@ public class HestonModelTest {
         };
 
         final PricingEngine[] engines = {
-                new AnalyticHestonEngine(model, process,
+                new AnalyticHestonEngine(model,
                         AnalyticHestonEngine.ComplexLogFormula.OptimalCV,
                         AnalyticHestonEngine.Integration.gaussLobatto(
                                 1e-10, 1e-10, 100000, false)),
-                new AnalyticHestonEngine(model, process,
+                new AnalyticHestonEngine(model,
                         AnalyticHestonEngine.ComplexLogFormula.OptimalCV,
                         AnalyticHestonEngine.Integration.gaussLaguerre(96)),
                 new org.jquantlib.pricingengines.vanilla.ExponentialFittingHestonEngine(model)
@@ -2530,7 +2525,7 @@ public class HestonModelTest {
         final HestonModel model = new HestonModel(process);
 
         final AnalyticHestonEngine engine = new AnalyticHestonEngine(
-                model, process,
+                model,
                 AnalyticHestonEngine.ComplexLogFormula.Gatheral,
                 AnalyticHestonEngine.Integration.gaussLobatto(
                         org.jquantlib.math.Constants.NULL_REAL, 1e-12, 100000, false));
@@ -2582,7 +2577,7 @@ public class HestonModelTest {
         // case 1: kappa - sigma*rho > 0
         HestonProcess process = new HestonProcess(yTS, yTS, spot, 0.1, 1.2, 0.2, 0.2, -0.8);
         HestonModel model = new HestonModel(process);
-        AnalyticHestonEngine engine = new AnalyticHestonEngine(model, process);
+        AnalyticHestonEngine engine = new AnalyticHestonEngine(model);
         double alphaStar = new AnalyticHestonEngine.OptimalAlpha(T, engine)
                 .alphaGreaterZero(strike)[0];
         assertEquals("case 1 (kappa - sigma*rho > 0)", 3.22615, alphaStar, 1e-4);
@@ -2590,7 +2585,7 @@ public class HestonModelTest {
         // case 2: kappa - sigma*rho < 0, T < t_cut
         process = new HestonProcess(yTS, yTS, spot, 0.1, 1.2, 0.2, 1.5, 0.9);
         model = new HestonModel(process);
-        engine = new AnalyticHestonEngine(model, process);
+        engine = new AnalyticHestonEngine(model);
         alphaStar = new AnalyticHestonEngine.OptimalAlpha(T, engine)
                 .alphaGreaterZero(strike)[0];
         assertEquals("case 2 (kappa - sigma*rho < 0, T < t_cut)", 0.31137, alphaStar, 1e-4);
@@ -2598,7 +2593,7 @@ public class HestonModelTest {
         // case 3: kappa - sigma*rho < 0, T >= t_cut
         process = new HestonProcess(yTS, yTS, spot, 0.1, 1.2, 0.2, 2.25, 0.9);
         model = new HestonModel(process);
-        engine = new AnalyticHestonEngine(model, process);
+        engine = new AnalyticHestonEngine(model);
         alphaStar = new AnalyticHestonEngine.OptimalAlpha(T, engine)
                 .alphaGreaterZero(strike)[0];
         assertEquals("case 3 (kappa - sigma*rho < 0, T >= t_cut)", 0.11940, alphaStar, 1e-4);
@@ -2606,7 +2601,7 @@ public class HestonModelTest {
         // case 4: kappa - sigma*rho == 0
         process = new HestonProcess(yTS, yTS, spot, 0.1, 1.0, 0.2, 2.0, 0.5);
         model = new HestonModel(process);
-        engine = new AnalyticHestonEngine(model, process);
+        engine = new AnalyticHestonEngine(model);
         alphaStar = new AnalyticHestonEngine.OptimalAlpha(T, engine)
                 .alphaGreaterZero(strike)[0];
         assertEquals("case 4 (kappa - sigma*rho == 0)", 0.28006, alphaStar, 1e-4);
@@ -2651,10 +2646,10 @@ public class HestonModelTest {
         final HestonModel model = new HestonModel(process);
 
         final PricingEngine laguerreEngine =
-                new AnalyticHestonEngine(model, process, 128);
+                new AnalyticHestonEngine(model, 128);
         // COS — same defaults as C++ test (L=20, N=400).
         final PricingEngine cosEngine =
-                new COSHestonEngine(model, process, 20.0, 400);
+                new COSHestonEngine(model, 20.0, 400);
 
         final double[] strikes = { 80, 90, 100, 110, 120 };
         final Option.Type[] types = { Option.Type.Put, Option.Type.Call };
@@ -2751,7 +2746,7 @@ public class HestonModelTest {
         final HestonModel model = new HestonModel(process);
 
         final PricingEngine lpp2Engine = new HestonExpansionEngine(
-                model, process, HestonExpansionEngine.Formula.LPP2);
+                model, HestonExpansionEngine.Formula.LPP2);
 
         final double[] strikes = { 80, 90, 100, 110, 120 };
         final Option.Type[] types = { Option.Type.Put, Option.Type.Call };
@@ -2912,7 +2907,7 @@ public class HestonModelTest {
         final HestonModel hestonModel = new HestonModel(process);
 
         final AnalyticHestonEngine engine =
-                new AnalyticHestonEngine(hestonModel, process, 128);
+                new AnalyticHestonEngine(hestonModel, 128);
 
         // C++ expected chF at u = (0.55, -0.5), t = 2.0 (~ Actual365 year).
         final org.jquantlib.math.Complex expectedChF =
@@ -3335,7 +3330,7 @@ public class HestonModelTest {
                 kappa.get(0.0), theta.get(0.0),
                 sigma.get(0.0), rho.get(0.0));
         final HestonModel hestonModel = new HestonModel(hestonProcess);
-        option.setPricingEngine(new AnalyticHestonEngine(hestonModel, hestonProcess));
+        option.setPricingEngine(new AnalyticHestonEngine(hestonModel));
 
         final double expected = option.NPV();
 
@@ -3402,7 +3397,7 @@ public class HestonModelTest {
                 rTS, qTS, s0, v0, kappa, theta, sigma, rho);
         final HestonModel hestonModel = new HestonModel(hestonProcess);
         final AnalyticHestonEngine analyticEngine =
-                new AnalyticHestonEngine(hestonModel, hestonProcess);
+                new AnalyticHestonEngine(hestonModel);
 
         final double T = dc.yearFraction(settlementDate, maturityDate);
         final PiecewiseTimeDependentHestonModel ptdModel =
@@ -3755,13 +3750,13 @@ public class HestonModelTest {
 
         // singleStrikeEngine: no enableMultipleStrikesCaching call.
         final FdHestonVanillaEngine singleStrikeEngine = new FdHestonVanillaEngine(
-                model, process,
+                model,
                 /* tGrid */ 20, /* xGrid */ 400, /* vGrid */ 50,
                 /* dampingSteps */ 0, FdmSchemeDesc.Hundsdorfer());
 
         // multiStrikeEngine: enable multi-strike grid for the full strike set.
         final FdHestonVanillaEngine multiStrikeEngine = new FdHestonVanillaEngine(
-                model, process,
+                model,
                 /* tGrid */ 20, /* xGrid */ 400, /* vGrid */ 50,
                 /* dampingSteps */ 0, FdmSchemeDesc.Hundsdorfer());
         multiStrikeEngine.enableMultipleStrikesCaching(strikes);
@@ -3883,7 +3878,7 @@ public class HestonModelTest {
         // returns the original Heston NPV. Reproduce across the same
         // strike grid the C++ test prices (anchor strike 120 + bracket).
         final AnalyticHestonEngine engine = new AnalyticHestonEngine(
-                hestonModel, process,
+                hestonModel,
                 AnalyticHestonEngine.ComplexLogFormula.Gatheral,
                 AnalyticHestonEngine.Integration.gaussLaguerre(160));
 
@@ -3975,14 +3970,14 @@ public class HestonModelTest {
 
         final double tol = 1e-6;
         final AnalyticPDFHestonEngine pdfEngine =
-                new AnalyticPDFHestonEngine(model, process, tol, 10000);
+                new AnalyticPDFHestonEngine(model, tol, 10000);
 
         // C++ uses n=178; Java GaussLaguerreIntegration only embeds the
         // n=128 table (Phase 2f §C.2). For the smooth Heston Gatheral
         // integrand at these parameters both orders are well past
         // convergence — empirical cross-check delta is far below 3*tol.
         final PricingEngine analyticEngine =
-                new AnalyticHestonEngine(model, process, 128);
+                new AnalyticHestonEngine(model, 128);
 
         final Date maturityDate = new Date(5, Month.July, 2014);
         final double maturity = dayCounter.yearFraction(settlementDate, maturityDate);

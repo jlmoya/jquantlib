@@ -144,7 +144,7 @@ public class FdBlackScholesBarrierEngine extends BarrierOption.EngineImpl {
         }
 
         final Fdm1dMesher equityMesher = new FdmBlackScholesMesher(xGrid, process, maturity, payoff.strike(), xMin, xMax,
-                0.0001, 1.5, Double.NaN, Double.NaN, dividends, 0.0);
+                0.0001, 1.5, Double.NaN, Double.NaN, dividends);
 
         final FdmMesher mesher = new FdmMesherComposite(equityMesher);
 
@@ -196,8 +196,8 @@ public class FdBlackScholesBarrierEngine extends BarrierOption.EngineImpl {
             final VanillaOption vanillaOption = new VanillaOption(payoff, a.exercise);
             vanillaOption.setPricingEngine(new FdBlackScholesVanillaEngine(process, dividends, null, tGrid, xGrid,
                     0, // dampingSteps
-                    schemeDesc, FdBlackScholesVanillaEngine.CashDividendModel.Spot, localVol,
-                    illegalLocalVolOverwrite));
+                    schemeDesc, localVol,
+                    illegalLocalVolOverwrite, FdBlackScholesVanillaEngine.CashDividendModel.Spot));
 
             // Rebate option (same barrier/payoff/exercise) — calls FdBlackScholesRebateEngine.
             final BarrierOption rebateOption = new BarrierOption(a.barrierType, a.barrier, a.rebate, payoff,

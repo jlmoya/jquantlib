@@ -154,7 +154,7 @@ public class FdBlackScholesShoutEngine extends OneAssetOption.EngineImpl {
         //    zeroDividendSchedule stopping-time hook below.
         final DividendSchedule emptyDividendSchedule = new DividendSchedule();
         final Fdm1dMesher equityMesher = new FdmBlackScholesMesher(xGrid, process, maturity, payoff.strike(), Double.NaN,
-                Double.NaN, 0.0001, 1.5, payoff.strike(), 0.1, emptyDividendSchedule, divAdj);
+                Double.NaN, 0.0001, 1.5, payoff.strike(), 0.1, emptyDividendSchedule, null, divAdj);
         final FdmMesher mesher = new FdmMesherComposite(equityMesher);
 
         // 2. Inner-value calculator — shout-specific

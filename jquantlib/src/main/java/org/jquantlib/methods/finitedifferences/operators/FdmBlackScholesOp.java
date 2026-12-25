@@ -24,6 +24,7 @@ package org.jquantlib.methods.finitedifferences.operators;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
+import org.jquantlib.methods.finitedifferences.utilities.FdmQuantoHelper;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.BlackVolTermStructure;
 import org.jquantlib.termstructures.Compounding;
@@ -73,6 +74,7 @@ public class FdmBlackScholesOp implements FdmLinearOpComposite {
     private final double illegalLocalVolOverwrite;
     private final int direction;
     private final double strike;
+    private final FdmQuantoHelper quantoHelper;
 
     private final FirstDerivativeOp dxMap;
     private final SecondDerivativeOp dxxMap;
@@ -109,7 +111,15 @@ public class FdmBlackScholesOp implements FdmLinearOpComposite {
      */
     public FdmBlackScholesOp(final FdmMesher mesher, final GeneralizedBlackScholesProcess process, final double strike,
             final boolean localVol, final double illegalLocalVolOverwrite, final int direction) {
+        this(mesher, process, strike, localVol, illegalLocalVolOverwrite, direction, null);
+    }
+
+    /** @param quantoHelper quanto adjustment of the drift, or {@code null} */
+    public FdmBlackScholesOp(final FdmMesher mesher, final GeneralizedBlackScholesProcess process, final double strike,
+            final boolean localVol, final double illegalLocalVolOverwrite, final int direction,
+            final FdmQuantoHelper quantoHelper) {
         this.mesher = mesher;
+        this.quantoHelper = quantoHelper;
         this.rTS = process.riskFreeRate().currentLink();
         this.qTS = process.dividendYield().currentLink();
         this.volTS = process.blackVolatility().currentLink();
@@ -148,8 +158,8 @@ public class FdmBlackScholesOp implements FdmLinearOpComposite {
      */
     @Override
     public void setTime(final double t1, final double t2) {
-        final double r = rTS.forwardRate(t1, t2, Compounding.Continuous, Frequency.NoFrequency, true).rate();
-        final double q = qTS.forwardRate(t1, t2, Compounding.Continuous, Frequency.NoFrequency, true).rate();
+        final double r = rTS.forwardRate(t1, t2, Compounding.Continuous, Frequency.NoFrequency).rate();
+        final double q = qTS.forwardRate(t1, t2, Compounding.Continuous, Frequency.NoFrequency).rate();
 
         final int n = mesher.layout().size();
 
@@ -181,13 +191,15 @@ public class FdmBlackScholesOp implements FdmLinearOpComposite {
                 halfV.set(i, 0.5 * v.get(i));
             }
             final Array minusR = new Array(1).fill(-r);
-            mapT.axpyb(drift, dxMap, dxxMap.mult(halfV), minusR);
+            mapT.axpyb(quantoHelper == null ? drift : drift.sub(quantoHelper.quantoAdjustment(v.sqrt(), t1, t2)), dxMap,
+                    dxxMap.mult(halfV), minusR);
             return;
         }
 
-        final double v = volTS.blackForwardVariance(t1, t2, strike, true) / (t2 - t1);
+        final double v = volTS.blackForwardVariance(t1, t2, strike, false) / (t2 - t1);
 
-        final Array drift = new Array(1).fill(r - q - 0.5 * v);
+        final double quanto = quantoHelper == null ? 0.0 : quantoHelper.quantoAdjustment(Math.sqrt(v), t1, t2);
+        final Array drift = new Array(1).fill(r - q - 0.5 * v - quanto);
         final Array halfV = new Array(n).fill(0.5 * v);
         final Array minusR = new Array(1).fill(-r);
 
@@ -218,7 +230,7 @@ public class FdmBlackScholesOp implements FdmLinearOpComposite {
         if ( direction == this.direction ) {
             return mapT.solveSplitting(r, s, 1.0);
         }
-        return new Array(r.size()).fill(0.0);
+        return r;
     }
 
     @Override

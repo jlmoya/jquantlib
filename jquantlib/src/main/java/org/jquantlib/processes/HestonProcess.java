@@ -42,15 +42,14 @@ public class HestonProcess extends StochasticProcess {
 
     private final Handle< YieldTermStructure > riskFreeRate_, dividendYield_;
     private final Handle< Quote > s0_;
-    private final RelinkableHandle< Quote > v0_, kappa_, theta_, sigma_, rho_;
+    private final double v0_, kappa_, theta_, sigma_, rho_;
     private final Discretization discretization_;
 
-    private double s0v_, v0v_, kappav_, thetav_, sigmav_, rhov_, sqrhov_;
 
     public HestonProcess(final Handle< YieldTermStructure > riskFreeRate,
             final Handle< YieldTermStructure > dividendYield, final Handle< Quote > s0, final double v0,
             final double kappa, final double theta, final double sigma, final double rho) {
-        this(riskFreeRate, dividendYield, s0, v0, kappa, theta, sigma, rho, Discretization.FullTruncation);
+        this(riskFreeRate, dividendYield, s0, v0, kappa, theta, sigma, rho, Discretization.QuadraticExponentialMartingale);
     }
 
     public HestonProcess(final Handle< YieldTermStructure > riskFreeRate,
@@ -63,11 +62,11 @@ public class HestonProcess extends StochasticProcess {
         this.riskFreeRate_ = (riskFreeRate);
         this.dividendYield_ = (dividendYield);
         this.s0_ = (s0);
-        this.v0_ = new RelinkableHandle< Quote >(new SimpleQuote(v0));
-        this.kappa_ = new RelinkableHandle< Quote >(new SimpleQuote(kappa));
-        this.theta_ = new RelinkableHandle< Quote >(new SimpleQuote(theta));
-        this.sigma_ = new RelinkableHandle< Quote >(new SimpleQuote(sigma));
-        this.rho_ = new RelinkableHandle< Quote >(new SimpleQuote(rho));
+        this.v0_ = v0;
+        this.kappa_ = kappa;
+        this.theta_ = theta;
+        this.sigma_ = sigma;
+        this.rho_ = rho;
         this.discretization_ = (d);
 
         this.riskFreeRate_.addObserver(this);
@@ -75,36 +74,23 @@ public class HestonProcess extends StochasticProcess {
         this.s0_.addObserver(this);
     }
 
-    public void update() {
-        // helper variables to improve performance
-        s0v_ = s0_.currentLink().value();
-        v0v_ = v0_.currentLink().value();
-        kappav_ = kappa_.currentLink().value();
-        thetav_ = theta_.currentLink().value();
-        sigmav_ = sigma_.currentLink().value();
-        rhov_ = rho_.currentLink().value();
-        sqrhov_ = Math.sqrt(1.0 - rhov_ * rhov_);
-
-        // this->StochasticProcess::update();
-    }
-
-    public final RelinkableHandle< Quote > v0() {
+    public final double v0() {
         return v0_;
     }
 
-    public final RelinkableHandle< Quote > rho() {
+    public final double rho() {
         return rho_;
     }
 
-    public final RelinkableHandle< Quote > kappa() {
+    public final double kappa() {
         return kappa_;
     }
 
-    public final RelinkableHandle< Quote > theta() {
+    public final double theta() {
         return theta_;
     }
 
-    public final RelinkableHandle< Quote > sigma() {
+    public final double sigma() {
         return sigma_;
     }
 
@@ -122,7 +108,7 @@ public class HestonProcess extends StochasticProcess {
 
     @Override
     public Array initialValues() {
-        return new Array(new double[] { s0v_, v0v_ });
+        return new Array(new double[] { s0_.currentLink().value(), v0_ });
     }
 
     //
@@ -160,13 +146,13 @@ public class HestonProcess extends StochasticProcess {
         final double x1 = x.get(1);
         final double vol = (x1 > 0.0)
                 ? Math.sqrt(x1)
-                : (discretization_ == Discretization.PartialTruncation) ? -Math.sqrt(-x1) : 0.0;
+                : (discretization_ == Discretization.Reflection) ? -Math.sqrt(-x1) : 0.0;
 
         final double[] result = new double[2];
         result[0] = riskFreeRate_.currentLink().forwardRate(t, t, Compounding.Continuous).rate()
                 - dividendYield_.currentLink().forwardRate(t, t, Compounding.Continuous).rate() - 0.5 * vol * vol;
 
-        result[1] = kappav_ * (thetav_ - ((discretization_ == Discretization.PartialTruncation) ? x1 : vol * vol));
+        result[1] = kappa_ * (theta_ - ((discretization_ == Discretization.PartialTruncation) ? x1 : vol * vol));
         return new Array(result);
     }
 
@@ -178,14 +164,14 @@ public class HestonProcess extends StochasticProcess {
         final double x1 = x.get(1);
         final double vol = (x1 > 0.0)
                 ? Math.sqrt(x1)
-                : (discretization_ == Discretization.Reflection) ? -Math.sqrt(-x1) : 0.0;
-        final double sigma2 = sigmav_ * vol;
+                : (discretization_ == Discretization.Reflection) ? -Math.sqrt(-x1) : 1e-8; // almost zero, but still showing the correlation
+        final double sigma2 = sigma_ * vol;
 
         final Matrix result = new Matrix(2, 2);
         result.set(0, 0, vol);
         result.set(0, 1, 0.0);
-        result.set(1, 0, rhov_ * sigma2);
-        result.set(1, 1, sqrhov_ * sigma2);
+        result.set(1, 0, rho_ * sigma2);
+        result.set(1, 1, Math.sqrt(1.0 - rho_ * rho_) * sigma2);
         return result;
     }
 
@@ -202,16 +188,16 @@ public class HestonProcess extends StochasticProcess {
      * 569-582.
      */
     private double varianceDistribution(final double v, final double dw, final double dt) {
-        final double df = 4.0 * thetav_ * kappav_ / (sigmav_ * sigmav_);
+        final double df = 4.0 * theta_ * kappa_ / (sigma_ * sigma_);
         final double ncp =
-                4.0 * kappav_ * Math.exp(-kappav_ * dt) / (sigmav_ * sigmav_ * (1.0 - Math.exp(-kappav_ * dt))) * v;
+                4.0 * kappa_ * Math.exp(-kappa_ * dt) / (sigma_ * sigma_ * (1.0 - Math.exp(-kappa_ * dt))) * v;
 
         final double cn = new org.jquantlib.math.distributions.CumulativeNormalDistribution().op(dw);
         final double p = Math.min(1.0 - Constants.QL_EPSILON, Math.max(0.0, cn));
 
         final double x = new org.jquantlib.math.distributions.InverseNonCentralCumulativeChiSquaredDistribution(df, ncp,
                 100, 1.0e-8).op(p);
-        return sigmav_ * sigmav_ * (1.0 - Math.exp(-kappav_ * dt)) / (4.0 * kappav_) * x;
+        return sigma_ * sigma_ * (1.0 - Math.exp(-kappa_ * dt)) / (4.0 * kappa_) * x;
     }
 
     @Override
@@ -234,33 +220,33 @@ public class HestonProcess extends StochasticProcess {
         // Working Paper, Tinbergen Institute
         case PartialTruncation:
             vol = (x01 > 0.0) ? Math.sqrt(x01) : 0.0;
-            vol2 = sigmav_ * vol;
-            mu = riskFreeRate_.currentLink().forwardRate(t0, t0, Compounding.Continuous).rate()
-                    - dividendYield_.currentLink().forwardRate(t0, t0, Compounding.Continuous).rate() - 0.5 * vol * vol;
-            nu = kappav_ * (thetav_ - x01);
+            vol2 = sigma_ * vol;
+            mu = riskFreeRate_.currentLink().forwardRate(t0, t0 + dt, Compounding.Continuous).rate()
+                    - dividendYield_.currentLink().forwardRate(t0, t0 + dt, Compounding.Continuous).rate() - 0.5 * vol * vol;
+            nu = kappa_ * (theta_ - x01);
 
             retVal[0] = x00 * Math.exp(mu * dt + vol * dw0 * sdt);
-            retVal[1] = x01 + nu * dt + vol2 * sdt * (rhov_ * dw0 + sqrhov_ * dw1);
+            retVal[1] = x01 + nu * dt + vol2 * sdt * (rho_ * dw0 + Math.sqrt(1.0 - rho_ * rho_) * dw1);
             break;
         case FullTruncation:
             vol = (x01 > 0.0) ? Math.sqrt(x01) : 0.0;
-            vol2 = sigmav_ * vol;
-            mu = riskFreeRate_.currentLink().forwardRate(t0, t0, Compounding.Continuous).rate()
-                    - dividendYield_.currentLink().forwardRate(t0, t0, Compounding.Continuous).rate() - 0.5 * vol * vol;
-            nu = kappav_ * (thetav_ - vol * vol);
+            vol2 = sigma_ * vol;
+            mu = riskFreeRate_.currentLink().forwardRate(t0, t0 + dt, Compounding.Continuous).rate()
+                    - dividendYield_.currentLink().forwardRate(t0, t0 + dt, Compounding.Continuous).rate() - 0.5 * vol * vol;
+            nu = kappa_ * (theta_ - vol * vol);
 
             retVal[0] = x00 * Math.exp(mu * dt + vol * dw0 * sdt);
-            retVal[1] = x01 + nu * dt + vol2 * sdt * (rhov_ * dw0 + sqrhov_ * dw1);
+            retVal[1] = x01 + nu * dt + vol2 * sdt * (rho_ * dw0 + Math.sqrt(1.0 - rho_ * rho_) * dw1);
             break;
         case Reflection:
             vol = Math.sqrt(Math.abs(x01));
-            vol2 = sigmav_ * vol;
-            mu = riskFreeRate_.currentLink().forwardRate(t0, t0, Compounding.Continuous).rate()
-                    - dividendYield_.currentLink().forwardRate(t0, t0, Compounding.Continuous).rate() - 0.5 * vol * vol;
-            nu = kappav_ * (thetav_ - vol * vol);
+            vol2 = sigma_ * vol;
+            mu = riskFreeRate_.currentLink().forwardRate(t0, t0 + dt, Compounding.Continuous).rate()
+                    - dividendYield_.currentLink().forwardRate(t0, t0 + dt, Compounding.Continuous).rate() - 0.5 * vol * vol;
+            nu = kappa_ * (theta_ - vol * vol);
 
             retVal[0] = x00 * Math.exp(mu * dt + vol * dw0 * sdt);
-            retVal[1] = vol * vol + nu * dt + vol2 * sdt * (rhov_ * dw0 + sqrhov_ * dw1);
+            retVal[1] = vol * vol + nu * dt + vol2 * sdt * (rho_ * dw0 + Math.sqrt(1.0 - rho_ * rho_) * dw1);
             break;
         case NonCentralChiSquareVariance: {
             // Alan Lewis decorrelation trick — exact sampling for the
@@ -272,8 +258,8 @@ public class HestonProcess extends StochasticProcess {
                     - 0.5 * vol * vol;
 
             retVal[1] = varianceDistribution(x01, dw1, dt);
-            final double dy = (mu - rhov_ / sigmav_ * kappav_ * (thetav_ - vol * vol)) * dt + vol * sqrhov_ * dw0 * sdt;
-            retVal[0] = x00 * Math.exp(dy + rhov_ / sigmav_ * (retVal[1] - x01));
+            final double dy = (mu - rho_ / sigma_ * kappa_ * (theta_ - vol * vol)) * dt + vol * Math.sqrt(1.0 - rho_ * rho_) * dw0 * sdt;
+            retVal[0] = x00 * Math.exp(dy + rho_ / sigma_ * (retVal[1] - x01));
             break;
         }
         case QuadraticExponential:
@@ -283,20 +269,20 @@ public class HestonProcess extends StochasticProcess {
             // ql/processes/hestonprocess.cpp 461-516. See Leif
             // Andersen, "Efficient Simulation of the Heston Stochastic
             // Volatility Model" (2008) for the derivation.
-            final double ex = Math.exp(-kappav_ * dt);
-            final double m = thetav_ + (x01 - thetav_) * ex;
+            final double ex = Math.exp(-kappa_ * dt);
+            final double m = theta_ + (x01 - theta_) * ex;
             final double s2 =
-                    x01 * sigmav_ * sigmav_ * ex / kappav_ * (1 - ex) + thetav_ * sigmav_ * sigmav_ / (2 * kappav_) * (1
+                    x01 * sigma_ * sigma_ * ex / kappa_ * (1 - ex) + theta_ * sigma_ * sigma_ / (2 * kappa_) * (1
                             - ex) * (1 - ex);
             final double psi = s2 / (m * m);
 
             final double g1 = 0.5;
             final double g2 = 0.5;
-            double k0 = -rhov_ * kappav_ * thetav_ * dt / sigmav_;
-            final double k1 = g1 * dt * (kappav_ * rhov_ / sigmav_ - 0.5) - rhov_ / sigmav_;
-            final double k2 = g2 * dt * (kappav_ * rhov_ / sigmav_ - 0.5) + rhov_ / sigmav_;
-            final double k3 = g1 * dt * (1 - rhov_ * rhov_);
-            final double k4 = g2 * dt * (1 - rhov_ * rhov_);
+            double k0 = -rho_ * kappa_ * theta_ * dt / sigma_;
+            final double k1 = g1 * dt * (kappa_ * rho_ / sigma_ - 0.5) - rho_ / sigma_;
+            final double k2 = g2 * dt * (kappa_ * rho_ / sigma_ - 0.5) + rho_ / sigma_;
+            final double k3 = g1 * dt * (1 - rho_ * rho_);
+            final double k4 = g2 * dt * (1 - rho_ * rho_);
             final double A = k2 + 0.5 * k4;
 
             if ( psi < 1.5 ) {
@@ -353,15 +339,15 @@ public class HestonProcess extends StochasticProcess {
                     return HestonHelpers.cdfNuDsMinusX(self, xi, nu_0, nu_t, dt, discretization_, xVal);
                 }
             };
-            final double vds = new Brent().solve(resid, 1.0e-5, thetav_ * dt, 0.1 * thetav_ * dt);
+            final double vds = new Brent().solve(resid, 1.0e-5, theta_ * dt, 0.1 * theta_ * dt);
 
-            final double vdw = (nu_t - nu_0 - kappav_ * thetav_ * dt + kappav_ * vds) / sigmav_;
+            final double vdw = (nu_t - nu_0 - kappa_ * theta_ * dt + kappa_ * vds) / sigma_;
 
             final double muLocal = (riskFreeRate_.currentLink().forwardRate(t0, t0 + dt, Compounding.Continuous).rate()
                     - dividendYield_.currentLink().forwardRate(t0, t0 + dt, Compounding.Continuous).rate()) * dt
-                    - 0.5 * vds + rhov_ * vdw;
+                    - 0.5 * vds + rho_ * vdw;
 
-            final double sig = Math.sqrt((1 - rhov_ * rhov_) * vds);
+            final double sig = Math.sqrt((1 - rho_ * rho_) * vds);
             final double s = x00 * Math.exp(muLocal + sig * dw0);
 
             retVal[0] = s;

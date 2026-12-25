@@ -26,7 +26,6 @@ import org.jquantlib.math.Complex;
 import org.jquantlib.math.distributions.GammaFunction;
 import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.model.shortrate.onefactormodels.HullWhite;
-import org.jquantlib.processes.HestonProcess;
 
 /**
  * Analytic Heston-Hull-White engine based on the H1-HW (Grzelak-Oosterlee) approximation.
@@ -65,16 +64,23 @@ public class AnalyticH1HWEngine extends AnalyticHestonHullWhiteEngine {
 
     private final double rhoSr_;
 
-    public AnalyticH1HWEngine(final HestonModel model, final HestonProcess hestonProcess,
-            final HullWhite hullWhiteModel, final double rhoSr) {
-        this(model, hestonProcess, hullWhiteModel, rhoSr, 128);
+    /** Gauss-Laguerre integration of order 144. */
+    public AnalyticH1HWEngine(final HestonModel model, final HullWhite hullWhiteModel, final double rhoSr) {
+        this(model, hullWhiteModel, rhoSr, 144);
     }
 
-    public AnalyticH1HWEngine(final HestonModel model, final HestonProcess hestonProcess,
-            final HullWhite hullWhiteModel, final double rhoSr, final int integrationOrder) {
-        super(model, hestonProcess, hullWhiteModel, integrationOrder);
+    public AnalyticH1HWEngine(final HestonModel model, final HullWhite hullWhiteModel, final double rhoSr,
+            final int integrationOrder) {
+        super(model, hullWhiteModel, integrationOrder);
         QL.require(rhoSr >= 0.0,
-                "Fourier integration is not stable if " + "the equity interest rate correlation is negative");
+                "Fourier integration is not stable if the equity interest rate correlation is negative");
+        this.rhoSr_ = rhoSr;
+    }
+
+    /** Adaptive Gauss-Lobatto integration. */
+    public AnalyticH1HWEngine(final HestonModel model, final HullWhite hullWhiteModel, final double rhoSr,
+            final double relTolerance, final int maxEvaluations) {
+        super(model, hullWhiteModel, relTolerance, maxEvaluations);
         this.rhoSr_ = rhoSr;
     }
 

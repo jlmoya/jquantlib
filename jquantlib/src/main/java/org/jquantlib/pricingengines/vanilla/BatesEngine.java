@@ -18,9 +18,8 @@
 package org.jquantlib.pricingengines.vanilla;
 
 import org.jquantlib.math.Complex;
+import org.jquantlib.math.Constants;
 import org.jquantlib.model.equity.BatesModel;
-import org.jquantlib.processes.BatesProcess;
-import org.jquantlib.processes.HestonProcess;
 
 /**
  * Analytic Bates-model engine — Heston SV plus log-normal jump diffusion.
@@ -37,29 +36,27 @@ import org.jquantlib.processes.HestonProcess;
  *   where g = i + i*phi if j == 1, else i*phi
  * </pre>
  *
- * <p>The {@link BatesProcess} is supplied separately because (matching
- * the Java {@link AnalyticHestonEngine} constructor pattern) the Java {@code HestonModel} does not currently expose a
- * {@code process()} accessor.
- *
  * @see AnalyticHestonEngine
  * @see BatesModel
- * @see BatesProcess
  */
 public class BatesEngine extends AnalyticHestonEngine {
 
     private final BatesModel batesModel_;
 
-    /**
-     * Convenience constructor: Gatheral formula + Gauss-Laguerre 144 (the C++ default). Java currently uses the
-     * embedded n=128 quadrature table.
-     */
-    public BatesEngine(final BatesModel model, final BatesProcess process) {
-        this(model, process, 144);
+    /** Gauss-Laguerre integration of order 144. */
+    public BatesEngine(final BatesModel model) {
+        this(model, 144);
     }
 
-    /** Standard constructor: Gauss-Laguerre quadrature of the requested order. */
-    public BatesEngine(final BatesModel model, final BatesProcess process, final int integrationOrder) {
-        super(model, process, integrationOrder);
+    public BatesEngine(final BatesModel model, final int integrationOrder) {
+        super(model, ComplexLogFormula.Gatheral, Integration.gaussLaguerre(integrationOrder));
+        this.batesModel_ = model;
+    }
+
+    /** Adaptive Gauss-Lobatto integration. */
+    public BatesEngine(final BatesModel model, final double relTolerance, final int maxEvaluations) {
+        super(model, ComplexLogFormula.Gatheral,
+                Integration.gaussLobatto(relTolerance, Constants.NULL_REAL, maxEvaluations, false));
         this.batesModel_ = model;
     }
 

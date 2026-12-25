@@ -24,6 +24,7 @@ package org.jquantlib.methods.finitedifferences.solvers;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.operators.FdmBlackScholesOp;
 import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
+import org.jquantlib.methods.finitedifferences.utilities.FdmQuantoHelper;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.util.LazyObject;
 
@@ -48,6 +49,7 @@ public class FdmBlackScholesSolver extends LazyObject {
     private final FdmSchemeDesc schemeDesc;
     private final boolean localVol;
     private final double illegalLocalVolOverwrite;
+    private final FdmQuantoHelper quantoHelper;
 
     private Fdm1DimSolver solver;
 
@@ -72,19 +74,30 @@ public class FdmBlackScholesSolver extends LazyObject {
     public FdmBlackScholesSolver(final GeneralizedBlackScholesProcess process, final double strike,
             final FdmSolverDesc solverDesc, final FdmSchemeDesc schemeDesc, final boolean localVol,
             final double illegalLocalVolOverwrite) {
+        this(process, strike, solverDesc, schemeDesc, localVol, illegalLocalVolOverwrite, null);
+    }
+
+    /** @param quantoHelper quanto adjustment of the drift, or {@code null} */
+    public FdmBlackScholesSolver(final GeneralizedBlackScholesProcess process, final double strike,
+            final FdmSolverDesc solverDesc, final FdmSchemeDesc schemeDesc, final boolean localVol,
+            final double illegalLocalVolOverwrite, final FdmQuantoHelper quantoHelper) {
         this.process = process;
         this.strike = strike;
         this.solverDesc = solverDesc;
         this.schemeDesc = schemeDesc;
         this.localVol = localVol;
         this.illegalLocalVolOverwrite = illegalLocalVolOverwrite;
+        this.quantoHelper = quantoHelper;
         process.addObserver(this);
+        if ( quantoHelper != null ) {
+            quantoHelper.addObserver(this);
+        }
     }
 
     @Override
     protected void performCalculations() {
         final FdmBlackScholesOp op = new FdmBlackScholesOp(solverDesc.mesher, process, strike, localVol,
-                illegalLocalVolOverwrite, 0);
+                illegalLocalVolOverwrite, 0, quantoHelper);
         solver = new Fdm1DimSolver(solverDesc, schemeDesc, op);
     }
 

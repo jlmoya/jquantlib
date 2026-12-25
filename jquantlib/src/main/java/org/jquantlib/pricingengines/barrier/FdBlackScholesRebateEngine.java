@@ -112,7 +112,7 @@ public class FdBlackScholesRebateEngine extends BarrierOption.EngineImpl {
         }
 
         final Fdm1dMesher equityMesher = new FdmBlackScholesMesher(xGrid, process, maturity, payoff.strike(), xMin, xMax,
-                0.0001, 1.5, Double.NaN, Double.NaN, dividends, 0.0);
+                0.0001, 1.5, Double.NaN, Double.NaN, dividends);
 
         final FdmMesher mesher = new FdmMesherComposite(equityMesher);
 

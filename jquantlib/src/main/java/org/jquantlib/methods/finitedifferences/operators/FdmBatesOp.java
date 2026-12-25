@@ -32,6 +32,7 @@ import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet;
+import org.jquantlib.methods.finitedifferences.utilities.FdmQuantoHelper;
 import org.jquantlib.processes.BatesProcess;
 import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.quotes.Handle;
@@ -104,9 +105,14 @@ public class FdmBatesOp implements FdmLinearOpComposite {
         this(mesher, batesProcess, bcSet, 16);
     }
 
-    /** Standard constructor (no quanto helper). */
     public FdmBatesOp(final FdmMesher mesher, final BatesProcess batesProcess, final FdmBoundaryConditionSet bcSet,
             final int integroIntegrationOrder) {
+        this(mesher, batesProcess, bcSet, integroIntegrationOrder, null);
+    }
+
+    /** @param quantoHelper quanto adjustment of the drift, or {@code null} */
+    public FdmBatesOp(final FdmMesher mesher, final BatesProcess batesProcess, final FdmBoundaryConditionSet bcSet,
+            final int integroIntegrationOrder, final FdmQuantoHelper quantoHelper) {
         QL.require(mesher != null, "null mesher");
         QL.require(batesProcess != null, "null Bates process");
         QL.require(bcSet != null, "null boundary set");
@@ -132,12 +138,11 @@ public class FdmBatesOp implements FdmLinearOpComposite {
                 defaultDayCounter(batesProcess));
 
         final HestonProcess equivHeston = new HestonProcess(batesProcess.riskFreeRate(),
-                new Handle< YieldTermStructure >(spreadedQ), batesProcess.s0(), batesProcess.v0().currentLink().value(),
-                batesProcess.kappa().currentLink().value(), batesProcess.theta().currentLink().value(),
-                batesProcess.sigma().currentLink().value(), batesProcess.rho().currentLink().value());
-        equivHeston.update();
+                new Handle< YieldTermStructure >(spreadedQ), batesProcess.s0(), batesProcess.v0(),
+                batesProcess.kappa(), batesProcess.theta(),
+                batesProcess.sigma(), batesProcess.rho());
 
-        this.hestonOp_ = new FdmHestonOp(mesher, equivHeston);
+        this.hestonOp_ = new FdmHestonOp(mesher, equivHeston, quantoHelper, null, 1.0);
     }
 
     //

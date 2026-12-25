@@ -72,10 +72,10 @@ public class FdmHestonVarianceMesher extends Fdm1dMesher {
                                     final double mixingFactor) {
         super(size);
 
-        final double kappa     = process.kappa().currentLink().value();
-        final double theta     = process.theta().currentLink().value();
-        final double sigma     = process.sigma().currentLink().value();
-        final double v0        = process.v0().currentLink().value();
+        final double kappa     = process.kappa();
+        final double theta     = process.theta();
+        final double sigma     = process.sigma();
+        final double v0        = process.v0();
         final double mixSigma  = sigma * mixingFactor;
         final double df        = 4.0 * theta * kappa / (mixSigma * mixSigma);
 

@@ -68,7 +68,6 @@ public class BatesProcessTest {
                 new Handle<YieldTermStructure>(rCurve),
                 new Handle<YieldTermStructure>(qCurve),
                 spot, v0, kappa, theta, sigma, rho, lambda, nu, delta);
-        process.update();
         return process;
     }
 

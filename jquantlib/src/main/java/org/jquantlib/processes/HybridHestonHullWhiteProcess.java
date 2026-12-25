@@ -95,7 +95,7 @@ public class HybridHestonHullWhiteProcess extends StochasticProcess {
         this.corrEquityShortRate_ = corrEquityShortRate;
         this.discretization_ = discretization;
 
-        final double hestonRho = hestonProcess.rho().currentLink().value();
+        final double hestonRho = hestonProcess.rho();
         this.maxRho_ = Math.sqrt(1.0 - hestonRho * hestonRho) - Math.sqrt(Constants.QL_EPSILON);
 
         QL.require(corrEquityShortRate * corrEquityShortRate + hestonRho * hestonRho <= 1.0,
@@ -118,7 +118,7 @@ public class HybridHestonHullWhiteProcess extends StochasticProcess {
     @Override
     public Array initialValues() {
         return new Array(
-                new double[] { hestonProcess_.s0().currentLink().value(), hestonProcess_.v0().currentLink().value(),
+                new double[] { hestonProcess_.s0().currentLink().value(), hestonProcess_.v0(),
                         hullWhiteProcess_.x0() });
     }
 
@@ -171,7 +171,7 @@ public class HybridHestonHullWhiteProcess extends StochasticProcess {
         final double a = hullWhiteProcess_.a();
         final double sigma = hullWhiteProcess_.sigma();
         final double rho = corrEquityShortRate_;
-        final double xi = hestonProcess_.rho().currentLink().value();
+        final double xi = hestonProcess_.rho();
         final double eta = (x0.get(1) > 0.0) ? Math.sqrt(x0.get(1)) : 0.0;
         final double s = t0;
         final double t = t0 + dt;
@@ -207,9 +207,9 @@ public class HybridHestonHullWhiteProcess extends StochasticProcess {
 
         final double[] retVal = new double[3];
 
-        final double sigmaHeston = hestonProcess_.sigma().currentLink().value();
-        final double kappaHeston = hestonProcess_.kappa().currentLink().value();
-        final double thetaHeston = hestonProcess_.theta().currentLink().value();
+        final double sigmaHeston = hestonProcess_.sigma();
+        final double kappaHeston = hestonProcess_.kappa();
+        final double thetaHeston = hestonProcess_.theta();
 
         final double eta2 = sigmaHeston * eta;
         final double nu = kappaHeston * (thetaHeston - eta * eta);

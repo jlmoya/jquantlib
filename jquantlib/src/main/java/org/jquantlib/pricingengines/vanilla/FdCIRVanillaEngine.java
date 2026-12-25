@@ -28,15 +28,14 @@ import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.StrikedTypePayoff;
-import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.meshers.*;
-import org.jquantlib.methods.finitedifferences.operators.FdmCIROp;
 import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
-import org.jquantlib.methods.finitedifferences.solvers.Fdm2DimSolver;
+import org.jquantlib.methods.finitedifferences.solvers.FdmCIRSolver;
 import org.jquantlib.methods.finitedifferences.solvers.FdmSolverDesc;
 import org.jquantlib.methods.finitedifferences.stepconditions.FdmStepConditionComposite;
 import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet;
 import org.jquantlib.methods.finitedifferences.utilities.FdmLogInnerValue;
+import org.jquantlib.methods.finitedifferences.utilities.FdmQuantoHelper;
 import org.jquantlib.processes.CoxIngersollRossProcess;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.time.Date;
@@ -49,25 +48,8 @@ import org.jquantlib.time.Date;
  * <p>
  * The 2-D PDE is rolled back on a (log-S, r) grid using a configurable ADI scheme (default ModifiedHundsdorfer per
  * C++). Greeks {@code delta}, {@code gamma}, and {@code theta} come from the bicubic-spline derivatives of
- * {@link Fdm2DimSolver} in log-spot space (with the chain-rule jacobian applied for delta/gamma).
+ * {@link FdmCIRSolver} in log-spot space (with the chain-rule jacobian applied for delta/gamma).
  *
- * <h3>Constructor variants</h3>
- * <ul>
- *   <li>{@link #FdCIRVanillaEngine(CoxIngersollRossProcess, GeneralizedBlackScholesProcess,
- *       int, int, int, int, double, FdmSchemeDesc)} — full grid parameters.</li>
- *   <li>{@link #FdCIRVanillaEngine(CoxIngersollRossProcess, GeneralizedBlackScholesProcess,
- *       DividendSchedule, int, int, int, int, double, FdmSchemeDesc)} — with discrete
- *       dividends (Spot model).</li>
- * </ul>
- *
- * <h3>Limitations vs. C++ v1.42.1</h3>
- * <ul>
- *   <li>{@code FdmQuantoHelper} not yet ported — quanto path omitted.</li>
- *   <li>{@code LocalVolTermStructure} leverage function not yet ported —
- *       constant-vol Black-Scholes only.</li>
- * </ul>
- *
- * @author Phase 5e.5b-CFC-d-86 port
  */
 public class FdCIRVanillaEngine extends OneAssetOption.EngineImpl {
 
@@ -77,6 +59,7 @@ public class FdCIRVanillaEngine extends OneAssetOption.EngineImpl {
     private final int tGrid, xGrid, rGrid, dampingSteps;
     private final double rho;
     private final FdmSchemeDesc schemeDesc;
+    private final FdmQuantoHelper quantoHelper;
 
     private final OneAssetOption.ArgumentsImpl a;
     private final OneAssetOption.ResultsImpl r;
@@ -90,13 +73,16 @@ public class FdCIRVanillaEngine extends OneAssetOption.EngineImpl {
     public FdCIRVanillaEngine(final CoxIngersollRossProcess cirProcess, final GeneralizedBlackScholesProcess bsProcess,
             final int tGrid, final int xGrid, final int rGrid, final int dampingSteps, final double rho,
             final FdmSchemeDesc schemeDesc) {
-        this(cirProcess, bsProcess, null, tGrid, xGrid, rGrid, dampingSteps, rho, schemeDesc);
+        this(cirProcess, bsProcess, null, tGrid, xGrid, rGrid, dampingSteps, rho, schemeDesc, null);
     }
 
-    /** Full constructor mirroring C++ v1.42.1. */
+    /**
+     * @param dividends    cash dividends, or {@code null}
+     * @param quantoHelper quanto adjustment, or {@code null}; as in C++ it only shapes the equity grid
+     */
     public FdCIRVanillaEngine(final CoxIngersollRossProcess cirProcess, final GeneralizedBlackScholesProcess bsProcess,
             final DividendSchedule dividends, final int tGrid, final int xGrid, final int rGrid, final int dampingSteps,
-            final double rho, final FdmSchemeDesc schemeDesc) {
+            final double rho, final FdmSchemeDesc schemeDesc, final FdmQuantoHelper quantoHelper) {
         super();
         QL.require(cirProcess != null, "null CIR process");
         QL.require(bsProcess != null, "null BS process");
@@ -111,6 +97,7 @@ public class FdCIRVanillaEngine extends OneAssetOption.EngineImpl {
         this.dampingSteps = dampingSteps;
         this.rho = rho;
         this.schemeDesc = schemeDesc;
+        this.quantoHelper = quantoHelper;
 
         this.a = (OneAssetOption.ArgumentsImpl) arguments_;
         this.r = (OneAssetOption.ResultsImpl) results_;
@@ -124,8 +111,7 @@ public class FdCIRVanillaEngine extends OneAssetOption.EngineImpl {
     /**
      * Build the {@link FdmSolverDesc} for the configured grid sizes.
      *
-     * @param equityScaleFactor scale factor (unused in this port — mirrors the C++ signature which also ignores it
-     *                          since the quanto helper is not wired)
+     * @param equityScaleFactor not used, as in C++
      */
     public FdmSolverDesc getSolverDesc(final double equityScaleFactor) {
         final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
@@ -139,7 +125,8 @@ public class FdCIRVanillaEngine extends OneAssetOption.EngineImpl {
 
         // The equity mesher (log-spot Black-Scholes)
         final Fdm1dMesher equityMesher = new FdmBlackScholesMesher(xGrid, bsProcess, maturity, payoff.strike(),
-                Double.NaN, Double.NaN, 0.0001, 1.5, payoff.strike(), 0.1, dividends, 0.0);
+                Double.NaN, Double.NaN, 0.0001, 1.5, payoff.strike(), 0.1, dividends, quantoHelper,
+                0.0);
 
         final FdmMesher mesher = new FdmMesherComposite(equityMesher, shortRateMesher);
 
@@ -167,20 +154,15 @@ public class FdCIRVanillaEngine extends OneAssetOption.EngineImpl {
     public void calculate() {
         final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
 
-        final FdmSolverDesc solverDesc = getSolverDesc(1.5);
-
-        // FdmCIRSolver wiring — inlined here since the only consumer is
-        // this engine. Mirrors C++ FdmCIRSolver::performCalculations.
-        final FdmCIROp op = new FdmCIROp(solverDesc.mesher, cirProcess, bsProcess, rho, payoff.strike());
-        final Fdm2DimSolver solver = new Fdm2DimSolver(solverDesc, schemeDesc, op);
+        final FdmCIRSolver solver = new FdmCIRSolver(cirProcess, bsProcess, getSolverDesc(1.5), schemeDesc, rho,
+                payoff.strike());
 
         final double r0 = cirProcess.x0();
         final double spot = bsProcess.x0();
-        final double logS = JQuantMath.log(spot);
 
-        this.r.value = solver.interpolateAt(logS, r0);
-        this.greeks.delta = solver.derivativeX(logS, r0) / spot;
-        this.greeks.gamma = (solver.derivativeXX(logS, r0) - solver.derivativeX(logS, r0)) / (spot * spot);
-        this.greeks.theta = solver.thetaAt(logS, r0);
+        this.r.value = solver.valueAt(spot, r0);
+        this.greeks.delta = solver.deltaAt(spot, r0);
+        this.greeks.gamma = solver.gammaAt(spot, r0);
+        this.greeks.theta = solver.thetaAt(spot, r0);
     }
 }

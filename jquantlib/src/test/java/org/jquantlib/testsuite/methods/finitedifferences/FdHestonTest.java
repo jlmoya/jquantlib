@@ -224,7 +224,7 @@ public class FdHestonTest {
             final BarrierOption barrierOption2 = new BarrierOption(
                     barrierTypes[i], barriers[i], rebates[i], payoff, exercise);
             barrierOption2.setPricingEngine(new FdHestonBarrierEngine(
-                    hestonModel, hestonProcess, 50, 200, 11, 0,
+                    hestonModel, 50, 200, 11, 0,
                     FdmSchemeDesc.Hundsdorfer()));
             final double calculated = barrierOption2.NPV();
 
@@ -275,7 +275,7 @@ public class FdHestonTest {
 
         // C++ defaults: tGrid=50, xGrid=400, vGrid=100, dampingSteps=0.
         barrierOption.setPricingEngine(new FdHestonBarrierEngine(
-                hestonModel, hestonProcess, 50, 400, 100, 0,
+                hestonModel, 50, 400, 100, 0,
                 FdmSchemeDesc.Hundsdorfer()));
 
         final double tol = 0.01;
@@ -347,7 +347,7 @@ public class FdHestonTest {
         // C++ defaults: tGrid=200, xGrid=100, vGrid=50, dampingSteps=0,
         // scheme=Hundsdorfer.
         option.setPricingEngine(new FdHestonVanillaEngine(
-                hestonModel, hestonProcess, 200, 100, 50, 0,
+                hestonModel, 200, 100, 50, 0,
                 FdmSchemeDesc.Hundsdorfer()));
 
         final double tol = 0.01;
@@ -418,7 +418,7 @@ public class FdHestonTest {
 
             // C++ uses (100t, 400x) and default vGrid=50.
             option.setPricingEngine(new FdHestonVanillaEngine(
-                    hestonModel, hestonProcess, 100, 400, 50, 0,
+                    hestonModel, 100, 400, 50, 0,
                     FdmSchemeDesc.Hundsdorfer()));
 
             final double calculated = option.NPV();
@@ -512,7 +512,7 @@ public class FdHestonTest {
 
             // Hundsdorfer scheme, 100t x 400x x 10v (vGrid increased; see Javadoc)
             option.setPricingEngine(new FdHestonVanillaEngine(
-                    hestonModel, hestonProcess, 100, 400, 10, 0,
+                    hestonModel, 100, 400, 10, 0,
                     FdmSchemeDesc.Hundsdorfer()));
             final double calculated = option.NPV();
 
@@ -562,8 +562,8 @@ public class FdHestonTest {
 
         // C++ defaults: tGrid=50, xGrid=100, vGrid=50, dampingSteps=0
         option.setPricingEngine(new FdHestonVanillaEngine(
-                hestonModel, hestonProcess, dividends, 50, 100, 50, 0,
-                FdmSchemeDesc.Hundsdorfer(), 1.0));
+                hestonModel, dividends, 50, 100, 50, 0,
+                FdmSchemeDesc.Hundsdorfer(), null, 1.0));
 
         final double tol = 0.01;
         final double npvExpected   =  7.38216;
@@ -662,11 +662,11 @@ public class FdHestonTest {
                 final VanillaOption option = new VanillaOption(payoff, exercise);
 
                 option.setPricingEngine(new FdHestonVanillaEngine(
-                        hestonModel, hestonProcess, tn, 101, 51, 0, scheme));
+                        hestonModel, tn, 101, 51, 0, scheme));
                 final double calculated = option.NPV();
 
                 option.setPricingEngine(
-                        new AnalyticHestonEngine(hestonModel, hestonProcess, 144));
+                        new AnalyticHestonEngine(hestonModel, 144));
                 final double expected = option.NPV();
 
                 final double absDiff = Math.abs(expected - calculated);
@@ -790,7 +790,7 @@ public class FdHestonTest {
             // port uses tGrid=100 (vs C++ 20) and re-sets the engine each
             // iteration; see method-level Javadoc.
             option.setPricingEngine(new FdHestonVanillaEngine(
-                    model, process, 100, 100, 26, 0, FdmSchemeDesc.Hundsdorfer()));
+                    model, 100, 100, 26, 0, FdmSchemeDesc.Hundsdorfer()));
 
             final double gammaCalculated = option.gamma();
             final double diff = Math.abs(gammaCalculated - gammaExpected[i]);
@@ -858,9 +858,9 @@ public class FdHestonTest {
         final int vGrid = 7;
 
         final FdHestonVanillaEngine fdmDefault = new FdHestonVanillaEngine(
-                model, process, 10, xGrid, vGrid, 0, FdmSchemeDesc.Hundsdorfer());
+                model, 10, xGrid, vGrid, 0, FdmSchemeDesc.Hundsdorfer());
         final FdHestonVanillaEngine fdmMol = new FdHestonVanillaEngine(
-                model, process, 10, xGrid, vGrid, 0, FdmSchemeDesc.MethodOfLines());
+                model, 10, xGrid, vGrid, 0, FdmSchemeDesc.MethodOfLines());
 
         final PlainVanillaPayoff payoff = new PlainVanillaPayoff(
                 Option.Type.Put, spot.currentLink().value());
@@ -884,7 +884,7 @@ public class FdHestonTest {
         }
 
         final FdHestonVanillaEngine fdmCN = new FdHestonVanillaEngine(
-                model, process, 10, xGrid, vGrid, 0, FdmSchemeDesc.CrankNicolson());
+                model, 10, xGrid, vGrid, 0, FdmSchemeDesc.CrankNicolson());
         option.setPricingEngine(fdmCN);
 
         final double calculatedCN = option.NPV();
@@ -951,7 +951,7 @@ public class FdHestonTest {
         final HestonModel model = new HestonModel(process);
 
         final FdHestonVanillaEngine hestonEngine = new FdHestonVanillaEngine(
-                model, process, 6, 200, 13, 0, FdmSchemeDesc.TrBDF2());
+                model, 6, 200, 13, 0, FdmSchemeDesc.TrBDF2());
 
         final VanillaOption option = new VanillaOption(
                 new PlainVanillaPayoff(Option.Type.Call, spot.currentLink().value()),
@@ -964,7 +964,7 @@ public class FdHestonTest {
         option.setPricingEngine(hestonEngine);
         option.NPV();
 
-        final FdmSolverDesc solverDesc = hestonEngine.getSolverDesc();
+        final FdmSolverDesc solverDesc = hestonEngine.getSolverDesc(1.0);
 
         // (FdmSchemeDesc, name, expectedSpurious)
         final Object[][] descs = {
@@ -1061,7 +1061,7 @@ public class FdHestonTest {
             final VanillaOption callOption = new VanillaOption(
                     new PlainVanillaPayoff(Option.Type.Call, strike), exercise);
             callOption.setPricingEngine(new FdHestonVanillaEngine(
-                    callModel, callProcess, tGrid, xGrid, vGrid, 0,
+                    callModel, tGrid, xGrid, vGrid, 0,
                     FdmSchemeDesc.Hundsdorfer()));
             final double callNpv = callOption.NPV();
 
@@ -1088,7 +1088,7 @@ public class FdHestonTest {
             final VanillaOption putOption = new VanillaOption(
                     new PlainVanillaPayoff(Option.Type.Put, newStrike), exercise);
             putOption.setPricingEngine(new FdHestonVanillaEngine(
-                    putModel, putProcess, tGrid, xGrid, vGrid, 0,
+                    putModel, tGrid, xGrid, vGrid, 0,
                     FdmSchemeDesc.Hundsdorfer()));
             final double putNpv = putOption.NPV();
 

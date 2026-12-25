@@ -79,7 +79,6 @@ public class HestonStochasticLocalVolProcess extends StochasticProcess {
         // notification — which can leave initialValues() returning (0, 0) and produce
         // degenerate S=0 trajectories through evolve(). Mirrors what would happen on
         // any subsequent notification while staying within our process file.
-        hestonProcess.update();
         setParameters();
     }
 
@@ -222,11 +221,11 @@ public class HestonStochasticLocalVolProcess extends StochasticProcess {
     }
 
     private void setParameters() {
-        v0 = hestonProcess.v0().currentLink().value();
-        kappa = hestonProcess.kappa().currentLink().value();
-        theta = hestonProcess.theta().currentLink().value();
-        sigma = hestonProcess.sigma().currentLink().value();
-        rho = hestonProcess.rho().currentLink().value();
+        v0 = hestonProcess.v0();
+        kappa = hestonProcess.kappa();
+        theta = hestonProcess.theta();
+        sigma = hestonProcess.sigma();
+        rho = hestonProcess.rho();
         mixedSigma = mixingFactor * sigma;
     }
 }

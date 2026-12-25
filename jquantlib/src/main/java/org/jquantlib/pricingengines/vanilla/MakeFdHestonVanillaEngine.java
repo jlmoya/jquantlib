@@ -113,10 +113,7 @@ public class MakeFdHestonVanillaEngine {
     }
 
     public PricingEngine value() {
-        QL.require(quantoHelper_ == null,
-                "FdmQuantoHelper is not wired through the Java FdHestonVanillaEngine yet "
-                        + "(Phase 2 L3-D port deferred); use a different engine until ported");
-        return new FdHestonVanillaEngine(hestonModel_, hestonModel_.process(), dividends_, tGrid_, xGrid_, vGrid_,
-                dampingSteps_, schemeDesc_, 1.0, leverageFct_);
+        return new FdHestonVanillaEngine(hestonModel_, dividends_, quantoHelper_, tGrid_, xGrid_, vGrid_, dampingSteps_,
+                schemeDesc_, leverageFct_, 1.0);
     }
 }

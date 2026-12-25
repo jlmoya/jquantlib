@@ -187,7 +187,7 @@ public class FdHestonBarrierEngineTest {
         final HestonModel model = new HestonModel(process);
 
         return new FdHestonBarrierEngine(
-                model, process, tGrid, xGrid, vGrid, dampingSteps,
+                model, tGrid, xGrid, vGrid, dampingSteps,
                 FdmSchemeDesc.Hundsdorfer());
     }
 }

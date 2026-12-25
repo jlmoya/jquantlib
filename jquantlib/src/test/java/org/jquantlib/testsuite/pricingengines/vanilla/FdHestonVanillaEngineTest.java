@@ -117,7 +117,7 @@ public class FdHestonVanillaEngineTest {
         final VanillaOption option = new VanillaOption(payoff, exercise);
 
         option.setPricingEngine(new FdHestonVanillaEngine(
-                hestonModel, hestonProcess,
+                hestonModel,
                 tGrid, xGrid, vGrid, dampingSteps,
                 FdmSchemeDesc.Hundsdorfer()));
 

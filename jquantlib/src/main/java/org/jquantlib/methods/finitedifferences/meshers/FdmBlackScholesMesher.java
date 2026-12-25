@@ -23,12 +23,14 @@ import org.jquantlib.QL;
 import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.transcendental.JQuantMath;
+import org.jquantlib.methods.finitedifferences.utilities.FdmQuantoHelper;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.BlackVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.BlackConstantVol;
+import org.jquantlib.termstructures.yieldcurves.QuantoTermStructure;
 import org.jquantlib.time.calendars.NullCalendar;
 
 import java.util.ArrayList;
@@ -68,12 +70,13 @@ public class FdmBlackScholesMesher extends Fdm1dMesher {
      * @param cPointValue      concentration point value (strike); NaN = no concentration
      * @param cPointDensity    concentration density (e.g. 0.1); NaN = no concentration
      * @param dividendSchedule discrete cash dividends (Spot model)
+     * @param quantoHelper     quanto adjustment of the dividend yield, or {@code null}
      * @param spotAdjustment   additive spot adjustment for Escrowed model (0.0 for Spot)
      */
     public FdmBlackScholesMesher(final int size, final GeneralizedBlackScholesProcess process, final double maturity,
             final double strike, final double xMinConstraint, final double xMaxConstraint, final double eps,
             final double scaleFactor, final double cPointValue, final double cPointDensity,
-            final DividendSchedule dividendSchedule, final double spotAdjustment) {
+            final DividendSchedule dividendSchedule, final FdmQuantoHelper quantoHelper, final double spotAdjustment) {
 
         super(size);
 
@@ -98,13 +101,17 @@ public class FdmBlackScholesMesher extends Fdm1dMesher {
         // intermediate non-dividend time steps for forward propagation
         final int intermediateTimeSteps = Math.max(2, (int) (24.0 * maturity));
         for ( int i = 0; i < intermediateTimeSteps; ++i ) {
-            intermediateSteps.add(new double[] { (i + 1) * maturity / intermediateTimeSteps, 0.0 });
+            intermediateSteps.add(new double[] { (i + 1) * (maturity / intermediateTimeSteps), 0.0 });
         }
 
         // sort by time
         intermediateSteps.sort((a, b) -> Double.compare(a[0], b[0]));
 
-        final YieldTermStructure qTS = process.dividendYield().currentLink();
+        final YieldTermStructure qTS = quantoHelper == null ? process.dividendYield().currentLink()
+                : new QuantoTermStructure(process.dividendYield(), process.riskFreeRate(),
+                        new Handle< YieldTermStructure >(quantoHelper.fTS()), process.blackVolatility(), strike,
+                        new Handle< BlackVolTermStructure >(quantoHelper.fxVolTS()), quantoHelper.exchRateATMlevel(),
+                        quantoHelper.equityFxCorrelation());
 
         // propagate forward price to track min and max
         double lastDivTime = 0.0;
@@ -133,7 +140,7 @@ public class FdmBlackScholesMesher extends Fdm1dMesher {
         // grid boundaries in log-space
         final InverseCumulativeNormal icn = new InverseCumulativeNormal();
         final double normInvEps = icn.op(1.0 - eps);
-        final double vol = process.blackVolatility().currentLink().blackVol(maturity, strike, true);
+        final double vol = process.blackVolatility().currentLink().blackVol(maturity, strike);
         final double sigmaSqrtT = vol * Math.sqrt(maturity);
 
         double xMin = JQuantMath.log(mi) - sigmaSqrtT * normInvEps * scaleFactor;
@@ -162,11 +169,20 @@ public class FdmBlackScholesMesher extends Fdm1dMesher {
         System.arraycopy(helper.dminus, 0, dminus, 0, size);
     }
 
+    /** Without quanto adjustment and spot adjustment. */
+    public FdmBlackScholesMesher(final int size, final GeneralizedBlackScholesProcess process, final double maturity,
+            final double strike, final double xMinConstraint, final double xMaxConstraint, final double eps,
+            final double scaleFactor, final double cPointValue, final double cPointDensity,
+            final DividendSchedule dividendSchedule) {
+        this(size, process, maturity, strike, xMinConstraint, xMaxConstraint, eps, scaleFactor, cPointValue,
+                cPointDensity, dividendSchedule, null, 0.0);
+    }
+
     /** The defaults of C++: no bounds, no concentration point, no dividends. */
     public FdmBlackScholesMesher(final int size, final GeneralizedBlackScholesProcess process, final double maturity,
             final double strike) {
         this(size, process, maturity, strike, Double.NaN, Double.NaN, 0.0001, 1.5, Double.NaN, Double.NaN,
-                new DividendSchedule(), 0.0);
+                new DividendSchedule());
     }
 
     /**

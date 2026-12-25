@@ -25,7 +25,9 @@ package org.jquantlib.methods.finitedifferences.solvers;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.operators.FdmHestonOp;
 import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
+import org.jquantlib.methods.finitedifferences.utilities.FdmQuantoHelper;
 import org.jquantlib.processes.HestonProcess;
+import org.jquantlib.termstructures.LocalVolTermStructure;
 import org.jquantlib.util.LazyObject;
 
 /**
@@ -49,36 +51,45 @@ public class FdmHestonSolver extends LazyObject {
     private final HestonProcess process;
     private final FdmSolverDesc solverDesc;
     private final FdmSchemeDesc schemeDesc;
+    private final FdmQuantoHelper quantoHelper;
+    private final LocalVolTermStructure leverageFct;
     private final double mixingFactor;
 
     private Fdm2DimSolver solver;
 
-    /**
-     * Two-argument convenience constructor.
-     * <p>
-     * Mirrors C++ v1.42.1 {@code FdmHestonSolver(Handle<HestonProcess>, FdmSolverDesc)} which defaults
-     * {@code schemeDesc} to {@link FdmSchemeDesc#Hundsdorfer()} and {@code mixingFactor} to {@code 1.0}.
-     */
+    /** Hundsdorfer scheme, no quanto adjustment and no leverage function. */
     public FdmHestonSolver(final HestonProcess process, final FdmSolverDesc solverDesc) {
-        this(process, solverDesc, FdmSchemeDesc.Hundsdorfer(), 1.0);
+        this(process, solverDesc, FdmSchemeDesc.Hundsdorfer());
     }
 
     public FdmHestonSolver(final HestonProcess process, final FdmSolverDesc solverDesc,
             final FdmSchemeDesc schemeDesc) {
-        this(process, solverDesc, schemeDesc, 1.0);
+        this(process, solverDesc, schemeDesc, null, null, 1.0);
     }
 
+    /**
+     * @param quantoHelper quanto adjustment of the drift, or {@code null}
+     * @param leverageFct  leverage function L(t, S), or {@code null}
+     * @param mixingFactor factor on the volatility of the variance
+     */
     public FdmHestonSolver(final HestonProcess process, final FdmSolverDesc solverDesc, final FdmSchemeDesc schemeDesc,
-            final double mixingFactor) {
+            final FdmQuantoHelper quantoHelper, final LocalVolTermStructure leverageFct, final double mixingFactor) {
         this.process = process;
         this.solverDesc = solverDesc;
         this.schemeDesc = schemeDesc;
+        this.quantoHelper = quantoHelper;
+        this.leverageFct = leverageFct;
         this.mixingFactor = mixingFactor;
+
+        process.addObserver(this);
+        if ( quantoHelper != null ) {
+            quantoHelper.addObserver(this);
+        }
     }
 
     @Override
     protected void performCalculations() {
-        final FdmHestonOp op = new FdmHestonOp(solverDesc.mesher, process, mixingFactor);
+        final FdmHestonOp op = new FdmHestonOp(solverDesc.mesher, process, quantoHelper, leverageFct, mixingFactor);
         solver = new Fdm2DimSolver(solverDesc, schemeDesc, op);
     }
 
@@ -132,8 +143,8 @@ public class FdmHestonSolver extends LazyObject {
      */
     public double meanVarianceDeltaAt(final double s, final double v) {
         calculate();
-        final double rho = process.rho().currentLink().value();
-        final double sigma = process.sigma().currentLink().value();
+        final double rho = process.rho();
+        final double sigma = process.sigma();
         final double alpha = rho * sigma / s;
         return deltaAt(s, v) + alpha * solver.derivativeY(JQuantMath.log(s), v);
     }
@@ -148,8 +159,8 @@ public class FdmHestonSolver extends LazyObject {
     public double meanVarianceGammaAt(final double s, final double v) {
         calculate();
         final double x = JQuantMath.log(s);
-        final double rho = process.rho().currentLink().value();
-        final double sigma = process.sigma().currentLink().value();
+        final double rho = process.rho();
+        final double sigma = process.sigma();
         final double alpha = rho * sigma / s;
         return gammaAt(s, v) + solver.derivativeYY(x, v) * alpha * alpha + 2.0 * solver.derivativeXY(x, v) * alpha / s;
     }

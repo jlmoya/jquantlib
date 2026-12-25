@@ -921,7 +921,7 @@ public class BarrierOptionTest {
         final HestonProcess hestonProcess = new HestonProcess(rTS, qTS, s0, v0, kappa, theta, sigma, rho);
         final HestonModel hestonModel = new HestonModel(hestonProcess);
 
-        final PricingEngine fdHestonEngine = new FdHestonBarrierEngine(hestonModel, hestonProcess, 100, 400, 50, 0,
+        final PricingEngine fdHestonEngine = new FdHestonBarrierEngine(hestonModel, 100, 400, 50, 0,
                 FdmSchemeDesc.Hundsdorfer());
 
         final PricingEngine fdLocalVolEngine = new FdBlackScholesBarrierEngine(localVolProcess, 100, 400, 0,
@@ -1018,8 +1018,8 @@ public class BarrierOptionTest {
 
         final HestonProcess hestonProc = new HestonProcess(rTS, qTS, s0, v * v, 1.0, v * v, 0.005, 0.0);
         final HestonModel hestonModel = new HestonModel(hestonProc);
-        final PricingEngine hestonEngine = new FdHestonBarrierEngine(hestonModel, hestonProc, dividends, 50, 101, 3, 0,
-                FdmSchemeDesc.Hundsdorfer(), 1.0);
+        final PricingEngine hestonEngine = new FdHestonBarrierEngine(hestonModel, dividends, 50, 101, 3, 0,
+                FdmSchemeDesc.Hundsdorfer(), null, 1.0);
 
         // MOL re-included (#A3-MOL-barrier-dividend resolved by Phase1-closure-A4-E-559):
         // MethodOfLinesScheme.step() now refreshes the time-dep Dirichlet boundary buffer (setTime) before
@@ -1113,7 +1113,7 @@ public class BarrierOptionTest {
         final HestonModel hestonModelNo = new HestonModel(hestonProcNo);
         final PricingEngine[] engines = {
                 new FdBlackScholesBarrierEngine(bsProcess, 100, 100, 0, FdmSchemeDesc.Douglas()),
-                new FdHestonBarrierEngine(hestonModelNo, hestonProcNo, 50, 101, 3, 0, FdmSchemeDesc.Hundsdorfer())
+                new FdHestonBarrierEngine(hestonModelNo, 50, 101, 3, 0, FdmSchemeDesc.Hundsdorfer())
         };
 
         // Engines with past-maturity dividends (must yield identical NPV).
@@ -1121,8 +1121,8 @@ public class BarrierOptionTest {
         final HestonModel hestonModelDiv = new HestonModel(hestonProcDiv);
         final PricingEngine[] enginesWithDividends = {
                 new FdBlackScholesBarrierEngine(bsProcess, dividends, 100, 100, 0, FdmSchemeDesc.Douglas()),
-                new FdHestonBarrierEngine(hestonModelDiv, hestonProcDiv, dividends, 50, 101, 3, 0,
-                        FdmSchemeDesc.Hundsdorfer(), 1.0)
+                new FdHestonBarrierEngine(hestonModelDiv, dividends, 50, 101, 3, 0,
+                        FdmSchemeDesc.Hundsdorfer(), null, 1.0)
         };
 
         final StrikedTypePayoff payoff = new PlainVanillaPayoff(Option.Type.Put, strike);

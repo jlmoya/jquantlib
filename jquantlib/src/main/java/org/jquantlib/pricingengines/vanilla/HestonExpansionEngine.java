@@ -33,7 +33,6 @@ import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.pricingengines.GenericModelEngine;
-import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.time.Date;
 
 /**
@@ -52,41 +51,20 @@ import org.jquantlib.time.Date;
  *       multifactor local-stochastic vol models.</i> arXiv 1306.5447v3, 2014.</li>
  * </ul>
  *
- * <p>Currently supported expansion formulas:
- * <ul>
- *   <li>{@link Formula#Forde} — Forde et al. small-time smile (degree-4
- *       polynomial in log-moneyness, coefficients via cumulant expansion).</li>
- *   <li>{@link Formula#LPP2} — Lorig-Pagliarani-Pascucci order-2 (deferred to
- *       Phase 5h.5b; throws {@link UnsupportedOperationException}).</li>
- *   <li>{@link Formula#LPP3} — Lorig-Pagliarani-Pascucci order-3 (deferred to
- *       Phase 5h.5b; throws {@link UnsupportedOperationException}).</li>
- * </ul>
- *
- * <p>The Forde formula is fully validated cross-platform vs C++ probe NPVs in
- * {@code HestonExpansionEngineTest}. LPP2/LPP3 are
- * 600-line Mathematica-emitted closed-forms whose port is intentionally
- * deferred to a follow-up commit (out of scope of the Phase 5h.5 ~90-min cap).
- *
- * <p>The Java {@link HestonModel} does not currently expose a {@code process()}
- * accessor; the engine therefore takes the {@link HestonProcess} as an
- * explicit constructor argument, mirroring the convention of
- * {@link AnalyticHestonEngine}.
+ * <p>The formulas are Forde et al. (small times) and Lorig, Pagliarani and Pascucci of order 2 and 3.
  */
 public class HestonExpansionEngine
         extends GenericModelEngine< HestonModel, OneAssetOption.Arguments, OneAssetOption.Results > {
 
-    private final HestonProcess process_;
     private final Formula formula_;
     /**
      * Construct an expansion engine using the supplied formula.
      *
      * @param model   the Heston model (provides v0/kappa/theta/sigma/rho)
-     * @param process the Heston process (provides s0/discount/div/time)
      * @param formula expansion formula to dispatch to
      */
-    public HestonExpansionEngine(final HestonModel model, final HestonProcess process, final Formula formula) {
+    public HestonExpansionEngine(final HestonModel model, final Formula formula) {
         super(model, new OneAssetOption.ArgumentsImpl(), new OneAssetOption.ResultsImpl());
-        this.process_ = process;
         this.formula_ = formula;
     }
 
@@ -100,14 +78,14 @@ public class HestonExpansionEngine
 
         final Date exerciseDate = args.exercise.lastDate();
 
-        final double riskFreeDiscount = process_.riskFreeRate().currentLink().discount(exerciseDate);
-        final double dividendDiscount = process_.dividendYield().currentLink().discount(exerciseDate);
+        final double riskFreeDiscount = model.process().riskFreeRate().currentLink().discount(exerciseDate);
+        final double dividendDiscount = model.process().dividendYield().currentLink().discount(exerciseDate);
 
-        final double spotPrice = process_.s0().currentLink().value();
+        final double spotPrice = model.process().s0().currentLink().value();
         QL.require(spotPrice > 0.0, "negative or null underlying given");
 
         final double strikePrice = payoff.strike();
-        final double term = process_.time(exerciseDate);
+        final double term = model.process().time(exerciseDate);
         final double forward = spotPrice * dividendDiscount / riskFreeDiscount;
 
         final double vol;
@@ -124,9 +102,12 @@ public class HestonExpansionEngine
             vol = expansion.impliedVolatility(strikePrice, forward);
             break;
         }
-        case LPP3:
-            throw new UnsupportedOperationException("LPP3 Heston expansion deferred to Phase 5h.5b "
-                    + "(requires porting ~600 LOC of Mathematica-emitted formulas)");
+        case LPP3: {
+            final LPP3HestonExpansion expansion = new LPP3HestonExpansion(model.kappa(), model.theta(), model.sigma(),
+                    model.v0(), model.rho(), term);
+            vol = expansion.impliedVolatility(strikePrice, forward);
+            break;
+        }
         default:
             throw new IllegalStateException("unknown expansion formula: " + formula_);
         }
@@ -140,11 +121,11 @@ public class HestonExpansionEngine
 
     /** Heston-implied-volatility expansion formula choice. */
     public enum Formula {
-        /** Lorig-Pagliarani-Pascucci order-2 expansion (deferred to Phase 5h.5b). */
+        /** Lorig-Pagliarani-Pascucci order-2 expansion. */
         LPP2,
-        /** Lorig-Pagliarani-Pascucci order-3 expansion (deferred to Phase 5h.5b). */
+        /** Lorig-Pagliarani-Pascucci order-3 expansion. */
         LPP3,
-        /** Forde-Jacquier-Lee small-time expansion. Fully implemented. */
+        /** Forde-Jacquier-Lee small-time expansion. */
         Forde
     }
 }

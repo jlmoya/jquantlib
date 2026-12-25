@@ -164,7 +164,7 @@ public class FdHestonRebateEngineTest {
         final HestonModel model = new HestonModel(process);
 
         return new FdHestonRebateEngine(
-                model, process, tGrid, xGrid, vGrid, dampingSteps,
+                model, tGrid, xGrid, vGrid, dampingSteps,
                 FdmSchemeDesc.Hundsdorfer());
     }
 }

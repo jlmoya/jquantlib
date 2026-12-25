@@ -198,8 +198,6 @@ ALLOWLIST = {
     "LinearFcts": "cpp-idiom -> details template builder folded into LinearRegression",
     "EarlyExerciseTraits": "cpp-idiom -> montecarlo template traits struct (Java generics)",
     "OperatorTraits": "cpp-idiom -> finitedifferences template traits struct (Java inlines typedefs)",
-    "FdmBatesSolver": "cpp-idiom -> thin LazyObject solver inlined into FdBatesVanillaEngine",
-    "FdmCIRSolver": "cpp-idiom -> thin LazyObject solver inlined into FdCIRVanillaEngine",
     "FdmSimple3dExtOUJumpSolver": "cpp-idiom -> inlined into FdSimpleExtOUJumpSwingEngine (SwingOptionTest covers)",
     "DistributionRandomWalk": "cpp-idiom -> firefly template intermediate (Java concrete walks subclass RandomWalk)",
     "Ziggurat": "cpp-idiom -> RNG traits struct (generator ZigguratRng is ported)",

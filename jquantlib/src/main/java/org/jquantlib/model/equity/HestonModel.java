@@ -50,25 +50,22 @@ import org.jquantlib.quotes.SimpleQuote;
 
 public class HestonModel extends CalibratedModel {
 
-    /** Calibration target — needed by SLV calibrators (Phase 5h.5-SLV-b). */
-    private final HestonProcess process_;
-    protected RelinkableHandle< Quote > v0_, kappa_, theta_, sigma_, rho_;
+    protected HestonProcess process_;
 
     public HestonModel(final HestonProcess process) {
         super(5);
         this.process_ = process;
-        this.v0_ = process.v0();
-        this.kappa_ = process.kappa();
-        this.theta_ = process.theta();
-        this.sigma_ = process.sigma();
-        this.rho_ = process.rho();
-        arguments_.set(0, new ConstantParameter(process.theta().currentLink().value(), new PositiveConstraint()));
-        arguments_.set(1, new ConstantParameter(process.kappa().currentLink().value(), new PositiveConstraint()));
-        arguments_.set(2, new ConstantParameter(process.sigma().currentLink().value(), new PositiveConstraint()));
+        arguments_.set(0, new ConstantParameter(process.theta(), new PositiveConstraint()));
+        arguments_.set(1, new ConstantParameter(process.kappa(), new PositiveConstraint()));
+        arguments_.set(2, new ConstantParameter(process.sigma(), new PositiveConstraint()));
         arguments_.set(3,
-                new ConstantParameter(process.rho().currentLink().value(), new BoundaryConstraint(-1.0, 1.0)));
-        arguments_.set(4, new ConstantParameter(process.v0().currentLink().value(), new PositiveConstraint()));
+                new ConstantParameter(process.rho(), new BoundaryConstraint(-1.0, 1.0)));
+        arguments_.set(4, new ConstantParameter(process.v0(), new PositiveConstraint()));
+        rebuildProcess();
 
+        process.riskFreeRate().addObserver(this);
+        process.dividendYield().addObserver(this);
+        process.s0().addObserver(this);
     }
 
     /**
@@ -81,11 +78,12 @@ public class HestonModel extends CalibratedModel {
 
     @Override
     public void generateArguments() {
-        v0_.linkTo(new SimpleQuote((SimpleQuote) v0_.currentLink()));
-        kappa_.linkTo(new SimpleQuote((SimpleQuote) kappa_.currentLink()));
-        theta_.linkTo(new SimpleQuote((SimpleQuote) theta_.currentLink()));
-        sigma_.linkTo(new SimpleQuote((SimpleQuote) sigma_.currentLink()));
-        rho_.linkTo(new SimpleQuote((SimpleQuote) rho_.currentLink()));
+        rebuildProcess();
+    }
+
+    private void rebuildProcess() {
+        process_ = new HestonProcess(process_.riskFreeRate(), process_.dividendYield(), process_.s0(), v0(), kappa(),
+                theta(), sigma(), rho());
     }
 
     // variance mean version level

@@ -138,7 +138,7 @@ public class HestonBlackVolSurface extends BlackVolTermStructure {
         // embedded quadrature table). C++ default is 160; the small order
         // gap accounts for the 1e-6 (not 1e-12) tolerance tier in the
         // cross-validation tests.
-        final AnalyticHestonEngine engine = new AnalyticHestonEngine(model, process, 128);
+        final AnalyticHestonEngine engine = new AnalyticHestonEngine(model, 128);
 
         final double df = process.riskFreeRate().currentLink().discount(t, true);
         final double fwd =

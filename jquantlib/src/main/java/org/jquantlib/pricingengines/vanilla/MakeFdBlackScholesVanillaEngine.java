@@ -107,6 +107,6 @@ public class MakeFdBlackScholesVanillaEngine {
 
     public PricingEngine value() {
         return new FdBlackScholesVanillaEngine(process_, dividends_, quantoHelper_, tGrid_, xGrid_, dampingSteps_,
-                schemeDesc_, cashDividendModel_, localVol_, illegalLocalVolOverwrite_);
+                schemeDesc_, localVol_, illegalLocalVolOverwrite_, cashDividendModel_);
     }
 }

@@ -51,9 +51,9 @@ public class AnalyticH1HWEngineTest {
         final Setup s = setupBaseline();
 
         final PricingEngine baseEng = new AnalyticHestonHullWhiteEngine(
-                s.hestonModel, s.hestonProc, s.hwModel);
+                s.hestonModel, s.hwModel);
         final PricingEngine h1hwEng = new AnalyticH1HWEngine(
-                s.hestonModel, s.hestonProc, s.hwModel, 0.0);
+                s.hestonModel, s.hwModel, 0.0);
 
         for (final int years : new int[] { 1, 5, 10 }) {
             final Date maturity = s.today.add(years * 365);
@@ -81,9 +81,9 @@ public class AnalyticH1HWEngineTest {
     public void testPositiveRhoSrPerturbsNPV() {
         final Setup s = setupBaseline();
         final PricingEngine baseEng = new AnalyticHestonHullWhiteEngine(
-                s.hestonModel, s.hestonProc, s.hwModel);
+                s.hestonModel, s.hwModel);
         final PricingEngine h1hwEng = new AnalyticH1HWEngine(
-                s.hestonModel, s.hestonProc, s.hwModel, 0.3);
+                s.hestonModel, s.hwModel, 0.3);
 
         final Date maturity = s.today.add(5 * 365);
         final EuropeanExercise exercise = new EuropeanExercise(maturity);
@@ -113,7 +113,7 @@ public class AnalyticH1HWEngineTest {
     @Test(expected = Exception.class)
     public void testNegativeRhoSrRejected() {
         final Setup s = setupBaseline();
-        new AnalyticH1HWEngine(s.hestonModel, s.hestonProc, s.hwModel, -0.1);
+        new AnalyticH1HWEngine(s.hestonModel, s.hwModel, -0.1);
     }
 
     // ---------------------------------------------------------------
@@ -145,7 +145,6 @@ public class AnalyticH1HWEngineTest {
                 0.3,     // sigma_v
                 -0.6     // rho_SV
         );
-        s.hestonProc.update();
         s.hestonModel = new HestonModel(s.hestonProc);
         s.hwModel = new HullWhite(s.rTS, 0.05, 0.01);
         return s;

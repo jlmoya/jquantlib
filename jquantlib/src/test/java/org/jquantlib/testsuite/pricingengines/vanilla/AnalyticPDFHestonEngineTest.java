@@ -63,7 +63,7 @@ public class AnalyticPDFHestonEngineTest {
                 0.1, 4.0, 0.05, 1.0, -0.5);
         final HestonModel model = new HestonModel(process);
 
-        return new AnalyticPDFHestonEngine(model, process, 1.0e-6, 10000);
+        return new AnalyticPDFHestonEngine(model, 1.0e-6, 10000);
     }
 
     @Test

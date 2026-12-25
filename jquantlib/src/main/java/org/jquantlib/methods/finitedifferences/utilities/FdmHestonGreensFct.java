@@ -90,13 +90,13 @@ public class FdmHestonGreensFct {
                 .forwardRate(0.0, t, Compounding.Continuous, Frequency.NoFrequency).rate();
 
         final double s0 = process.s0().currentLink().value();
-        final double v0 = process.v0().currentLink().value();
+        final double v0 = process.v0();
         final double x0 = Math.log(s0) + (r - q - 0.5 * v0 * l0 * l0) * t;
 
-        final double rho = process.rho().currentLink().value();
-        final double theta = process.theta().currentLink().value();
-        final double kappa = process.kappa().currentLink().value();
-        final double sigma = process.sigma().currentLink().value();
+        final double rho = process.rho();
+        final double theta = process.theta();
+        final double kappa = process.kappa();
+        final double sigma = process.sigma();
 
         final Array p = new Array(mesher.layout().size());
 

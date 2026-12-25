@@ -40,41 +40,6 @@ import org.jquantlib.time.Date;
  * (v1.42.1 ql/pricingengines/vanilla/analytichestonengine.{hpp,cpp}). Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *
- * <p><b>Scope of this Java port (Gatheral-only minimal subset).</b> This
- * port covers the subset of the C++ engine that is the ground-truth computation path used by the Phase 4a forward and
- * Asian engines:
- * <ul>
- *   <li>Single constructor (HestonModel + HestonProcess + integration order)
- *       defaulting to Gauss-Laguerre quadrature with order 144.</li>
- *   <li>{@code Gatheral} complex-log formula (Gatheral 2005 / Albrecher Trap)
- *       — discontinuity-free; default and recommended.</li>
- *   <li>{@link #calculate()} via {@link #priceVanillaPayoff} computes the
- *       European call/put NPV through the Fj_Helper integrand pair (P1, P2)
- *       integrated with Gauss-Laguerre.</li>
- *   <li>{@link #chF}/{@link #lnChF} normalized characteristic functions
- *       used by control-variate / asymptotic schemes elsewhere.</li>
- *   <li>{@link #addOnTerm} hook for Bates-style jump-diffusion extensions.</li>
- * </ul>
- *
- * <p><b>Deferred to a follow-up Phase</b> (see C++ for these features):
- * <ul>
- *   <li>BranchCorrection, AndersenPiterbarg(OptCV), AsymptoticChF,
- *       AngledContour(NoCV), OptimalCV complex-log formulas.</li>
- *   <li>{@code Integration} configurator with non-Gauss-Laguerre adaptive
- *       schemes (GaussLobatto, GaussKronrod, Simpson, Trapezoid, ExpSinh,
- *       DiscreteSimpson, DiscreteTrapezoid).</li>
- *   <li>{@code AP_Helper}, {@code OptimalAlpha}, and the
- *       {@code andersenPiterbargIntegrationLimit} support routines.</li>
- *   <li>The deprecated {@code doCalculation} static entry point.</li>
- * </ul>
- *
- * <p>The Java {@link HestonModel} does not currently expose a {@code process()}
- * accessor (unlike C++); the engine therefore takes the {@link HestonProcess}
- * as an explicit constructor argument, mirroring the Java pattern already used
- * in {@link FdHestonHullWhiteVanillaEngine}. The model is the Calibrated-Model
- * source of v0/kappa/theta/sigma/rho; the process supplies s0, riskFreeRate,
- * dividendYield, and the day-counter for {@code time(maturityDate)}.
- *
  * <p>References:
  * <ul>
  *   <li>Heston (1993), <i>A Closed-Form Solution for Options with Stochastic
@@ -86,67 +51,50 @@ import org.jquantlib.time.Date;
 public class AnalyticHestonEngine
         extends GenericModelEngine< HestonModel, OneAssetOption.Arguments, OneAssetOption.Results > {
 
-    private final HestonProcess process_;
     private final ComplexLogFormula cpxLog_;
     private final Integration integration_;
-    /** Andersen-Piterbarg integration-limit epsilon. C++ default {@code 1e-8}. */
-    private double andersenPiterbargEpsilon_;
-    /** AP_Helper shift parameter. C++ default {@code -0.5}. */
-    private double alpha_;
+    private final double andersenPiterbargEpsilon_;
+    private final double alpha_;
     private int evaluations_;
-    /**
-     * Convenience constructor: Gatheral formula with Gauss-Laguerre quadrature of order 144 (the C++ default).
-     */
-    public AnalyticHestonEngine(final HestonModel model, final HestonProcess process) {
-        this(model, process, 144);
+
+    /** Gauss-Laguerre integration of order 144 with the optimal control variate. */
+    public AnalyticHestonEngine(final HestonModel model) {
+        this(model, 144);
     }
 
-    /**
-     * Constructor using Gauss-Laguerre integration of the requested order and Gatheral's version of the complex log.
-     *
-     * @param model            calibrated Heston model (provides v0/kappa/theta/sigma/rho)
-     * @param process          the Heston process (provides s0/discount/div/time)
-     * @param integrationOrder Gauss-Laguerre quadrature order, 1..192 (Phase 5h.5-Integration: GaussLaguerreIntegration
-     *                         now supports arbitrary orders via Golub-Welsch). The C++ default is 144.
-     */
-    public AnalyticHestonEngine(final HestonModel model, final HestonProcess process, final int integrationOrder) {
-        super(model, new OneAssetOption.ArgumentsImpl(), new OneAssetOption.ResultsImpl());
-        this.process_ = process;
-        this.cpxLog_ = ComplexLogFormula.Gatheral;
-        this.integration_ = Integration.gaussLaguerre(integrationOrder);
-        this.andersenPiterbargEpsilon_ = 1e-8;
-        this.alpha_ = -0.5;
-        this.evaluations_ = 0;
+    /** Gauss-Laguerre integration of the given order with the optimal control variate. */
+    public AnalyticHestonEngine(final HestonModel model, final int integrationOrder) {
+        this(model, ComplexLogFormula.OptimalCV, Integration.gaussLaguerre(integrationOrder), Constants.NULL_REAL, -0.5);
     }
 
-    /**
-     * Constructor giving full control over the Fourier integration algorithm. Mirrors C++
-     * {@code AnalyticHestonEngine(model, cpxLog, integration, andersenPiterbargEpsilon=1e-25, alpha=-0.5)} — except
-     * this Java port only implements the {@link ComplexLogFormula#Gatheral} (and
-     * {@link ComplexLogFormula#BranchCorrection}, by way of falling through to Gatheral) formulations.
-     * Andersen-Piterbarg / Angled-Contour complex-log variants are deferred until {@code AP_Helper} ports.
-     *
-     * @param model       calibrated Heston model
-     * @param process     Heston process (s0/discount/div/time)
-     * @param cpxLog      complex-log formula choice (must currently be {@link ComplexLogFormula#Gatheral})
-     * @param integration Fourier-integration configurator
-     */
-    public AnalyticHestonEngine(final HestonModel model, final HestonProcess process, final ComplexLogFormula cpxLog,
+    /** Adaptive Gauss-Lobatto integration with the optimal control variate. */
+    public AnalyticHestonEngine(final HestonModel model, final double relTolerance, final int maxEvaluations) {
+        this(model, ComplexLogFormula.OptimalCV,
+                Integration.gaussLobatto(relTolerance, Constants.NULL_REAL, maxEvaluations, false), 1e-40, -0.5);
+    }
+
+    public AnalyticHestonEngine(final HestonModel model, final ComplexLogFormula cpxLog,
             final Integration integration) {
+        this(model, cpxLog, integration, 1e-25, -0.5);
+    }
+
+    /**
+     * Full control over the Fourier integration.
+     *
+     * @param cpxLog                   formula for the complex logarithm or the control variate
+     * @param integration              integration algorithm
+     * @param andersenPiterbargEpsilon accuracy that decides where the integration of the Andersen-Piterbarg formulas ends
+     * @param alpha                    shift of the integration contour in the Andersen-Piterbarg formulas
+     */
+    public AnalyticHestonEngine(final HestonModel model, final ComplexLogFormula cpxLog, final Integration integration,
+            final double andersenPiterbargEpsilon, final double alpha) {
         super(model, new OneAssetOption.ArgumentsImpl(), new OneAssetOption.ResultsImpl());
-        QL.require(integration != null, "AnalyticHestonEngine: integration must not be null");
-        // Phase 5e.5b-CFC-d-124: relaxed Gatheral-only guard. The Java
-        // calculate() path still drives Gatheral, but ExponentialFittingHestonEngine
-        // (and any future Andersen-Piterbarg engines) call into chF/lnChF and the
-        // AP_Helper nested class directly without going through calculate(); the
-        // constructor must therefore accept the full enum so those engines can
-        // hold a non-Gatheral instance for AP_Helper construction.
-        this.process_ = process;
+        QL.require(cpxLog != ComplexLogFormula.BranchCorrection || !integration.isAdaptiveIntegration(),
+                "Branch correction does not work in conjunction with adaptive integration methods");
         this.cpxLog_ = cpxLog;
         this.integration_ = integration;
-        this.andersenPiterbargEpsilon_ = 1e-8;
-        this.alpha_ = -0.5;
-        this.evaluations_ = 0;
+        this.andersenPiterbargEpsilon_ = andersenPiterbargEpsilon;
+        this.alpha_ = alpha;
     }
 
     /** Helper: scalar squared. */
@@ -232,30 +180,6 @@ public class AnalyticHestonEngine
     }
 
     /**
-     * Configure the Andersen-Piterbarg integration-limit epsilon used to size the truncation upper bound when
-     * {@code cpxLog ∈ {AndersenPiterbarg, AndersenPiterbargOptCV, AngledContour, AngledContourNoCV, AsymptoticChF,
-     * OptimalCV}}. Mirrors C++ {@code AnalyticHestonEngine(..., Real andersenPiterbargEpsilon, Real alpha)} constructor
-     * argument.
-     *
-     * @param epsilon truncation tolerance (C++ default {@code 1e-8}); the AP scaled epsilon is
-     *                {@code epsilon*π/(sqrt(K·F)·dr)}.
-     * @return {@code this} for fluent chaining
-     */
-    public AnalyticHestonEngine withAndersenPiterbargEpsilon(final double epsilon) {
-        this.andersenPiterbargEpsilon_ = epsilon;
-        return this;
-    }
-
-    /**
-     * Configure the AP_Helper {@code alpha} shift parameter. Mirrors C++
-     * {@code AnalyticHestonEngine(..., Real alpha=−0.5)} constructor argument.
-     */
-    public AnalyticHestonEngine withAlpha(final double alpha) {
-        this.alpha_ = alpha;
-        return this;
-    }
-
-    /**
      * Number of integrand evaluations consumed by the most recent {@link #calculate()} call. For Gauss-Laguerre this is
      * just {@code 2 * integrationOrder} (one pass per Fj integrand, j=1,2).
      */
@@ -263,12 +187,12 @@ public class AnalyticHestonEngine
         return evaluations_;
     }
 
-    /** {@link #process_} accessor for downstream forward / Asian engines. */
+    /** The process of the model, with the model's current parameters. */
     public HestonProcess process() {
-        return process_;
+        return model.process();
     }
 
-    /** Configured complex-log formula (always {@link ComplexLogFormula#Gatheral} in this port). */
+    /** The formula for the complex logarithm or the control variate. */
     public ComplexLogFormula complexLogFormula() {
         return cpxLog_;
     }
@@ -293,10 +217,10 @@ public class AnalyticHestonEngine
      * {@code AnalyticHestonEngine::priceVanillaPayoff(payoff, Date)}.
      */
     public double priceVanillaPayoff(final PlainVanillaPayoff payoff, final Date maturity) {
-        final double t = process_.time(maturity);
+        final double t = process().time(maturity);
         final double fwd =
-                process_.s0().currentLink().value() * process_.dividendYield().currentLink().discount(maturity)
-                        / process_.riskFreeRate().currentLink().discount(maturity);
+                process().s0().currentLink().value() * process().dividendYield().currentLink().discount(maturity)
+                        / process().riskFreeRate().currentLink().discount(maturity);
         return priceVanillaPayoff(payoff, t, fwd);
     }
 
@@ -306,8 +230,8 @@ public class AnalyticHestonEngine
      */
     public double priceVanillaPayoff(final PlainVanillaPayoff payoff, final double maturity) {
         final double fwd =
-                process_.s0().currentLink().value() * process_.dividendYield().currentLink().discount(maturity)
-                        / process_.riskFreeRate().currentLink().discount(maturity);
+                process().s0().currentLink().value() * process().dividendYield().currentLink().discount(maturity)
+                        / process().riskFreeRate().currentLink().discount(maturity);
         return priceVanillaPayoff(payoff, maturity, fwd);
     }
 
@@ -321,10 +245,10 @@ public class AnalyticHestonEngine
      * CFC-d-124).
      */
     private double priceVanillaPayoff(final PlainVanillaPayoff payoff, final double maturity, final double fwd) {
-        final double dr = process_.riskFreeRate().currentLink().discount(maturity);
+        final double dr = process().riskFreeRate().currentLink().discount(maturity);
 
         final double strike = payoff.strike();
-        final double spot = process_.s0().currentLink().value();
+        final double spot = process().s0().currentLink().value();
         QL.require(spot > 0.0, "negative or null underlying given");
 
         final double df = spot / fwd;
@@ -844,8 +768,8 @@ public class AnalyticHestonEngine
             QL.require(enginePtr != null, "pricing engine required");
             this.t_ = t;
             this.enginePtr_ = enginePtr;
-            this.fwd_ = enginePtr.process_.s0().currentLink().value() * enginePtr.process_.dividendYield().currentLink()
-                    .discount(t) / enginePtr.process_.riskFreeRate().currentLink().discount(t);
+            this.fwd_ = enginePtr.process().s0().currentLink().value() * enginePtr.process().dividendYield().currentLink()
+                    .discount(t) / enginePtr.process().riskFreeRate().currentLink().discount(t);
             this.kappa_ = enginePtr.model.kappa();
             this.theta_ = enginePtr.model.theta();
             this.sigma_ = enginePtr.model.sigma();
@@ -1116,9 +1040,7 @@ public class AnalyticHestonEngine
      *
      * <p>Phase 5e.5b-CFC-d-120 port of C++
      * {@code AnalyticHestonEngine::Integration} (v1.42.1 ql/pricingengines/vanilla/analytichestonengine.{hpp,cpp}).
-     * Provides the same set of static factory entry points as C++ — but on Java the {@code expSinh} and
-     * {@code discreteTrapezoid} variants are deferred until their underlying integrators ({@code ExpSinhIntegral},
-     * {@code DiscreteTrapezoidIntegrator}) are ported. Calling those factories throws
+     * The factories are those of C++; {@code expSinh} is not available yet and throws
      * {@link UnsupportedOperationException}.
      *
      * <p>The {@link #calculate(double, Ops.DoubleOp)} entry point maps the
@@ -1133,10 +1055,8 @@ public class AnalyticHestonEngine
      *   <li>For {@code GaussLobatto / GaussKronrod / Simpson / Trapezoid}:
      *       applies {@code integrand2(c_inf, f)} mapping {@code [0, 1]}
      *       → {@code [0, ∞)}.</li>
-     *   <li>For {@code DiscreteSimpson}: same as Simpson (the
-     *       {@code DiscreteSimpsonIntegrator} adaptive functor is not
-     *       ported yet — falls back to adaptive Simpson, which is
-     *       semantically equivalent for the integrals the engine drives).</li>
+     *   <li>For {@code DiscreteSimpson / DiscreteTrapezoid}: applies
+     *       {@code integrand3(c_inf, f)}.</li>
      * </ul>
      */
     public static final class Integration {
@@ -1261,17 +1181,9 @@ public class AnalyticHestonEngine
                             maxEvaluations));
         }
 
-        /**
-         * Discrete Simpson's rule on {@code n} evaluations.
-         *
-         * <p>Java port note: the C++ {@code DiscreteSimpsonIntegrator}
-         * (an {@link Integrator} subclass that samples the integrand on a regular grid before applying
-         * {@link org.jquantlib.math.integrals.DiscreteSimpsonIntegral}) is not yet ported. As a behaviorally-equivalent
-         * stand-in we drive {@link SimpsonIntegral} with the same evaluation budget — for AnalyticHestonEngine pricing
-         * this produces an integration error within the same tolerance band (the C++ tests pass at 1e-8).
-         */
+        /** Simpson's rule on a regular grid with the given number of points. */
         public static Integration discreteSimpson(final int evaluations) {
-            return new Integration(Algorithm.DiscreteSimpson, null, null, new SimpsonIntegral(1e-12, evaluations));
+            return new Integration(Algorithm.DiscreteSimpson, null, null, new DiscreteSimpsonIntegrator(evaluations));
         }
 
         /**
@@ -1309,7 +1221,6 @@ public class AnalyticHestonEngine
             final double uMaxStep = 0.1 * uMaxGuess;
 
             final Brent brent1 = new Brent();
-            brent1.setMaxEvaluations(1000);
             final double uMax = brent1.solve(new Ops.DoubleOp() {
                 @Override
                 public double op(final double u) {
@@ -1321,7 +1232,6 @@ public class AnalyticHestonEngine
                 final double v0T2 = 0.5 * v0 * t;
                 final double uHatMaxGuess = Math.sqrt(-logEpsilon / v0T2);
                 final Brent brent2 = new Brent();
-                brent2.setMaxEvaluations(1000);
                 final double uHatMax = brent2.solve(new Ops.DoubleOp() {
                     @Override
                     public double op(final double u) {
@@ -1545,6 +1455,9 @@ public class AnalyticHestonEngine
         private final double sigma2_, rsigma_;
         private final double t0_;
         private final AnalyticHestonEngine engine_;
+        /** Counts the branches of the logarithm that the integration has passed. */
+        private int b_ = 0;
+        private double g_km1_ = 0.0;
 
         Fj_Helper(final double kappa, final double theta, final double sigma, final double v0, final double s0,
                 final double rho, final AnalyticHestonEngine engine, final ComplexLogFormula cpxLog, final double term,
@@ -1567,8 +1480,6 @@ public class AnalyticHestonEngine
 
         @Override
         public double op(final double phi) {
-            QL.require(cpxLog_ == ComplexLogFormula.Gatheral,
-                    "AnalyticHestonEngine: only Gatheral complex-log is implemented");
             final double rpsig = rsigma_ * phi;
             final Complex t1 = new Complex(t0_, -rpsig);
             // d = sqrt(t1*t1 - sigma2*phi*(-phi, j==1?1:-1))
@@ -1576,6 +1487,11 @@ public class AnalyticHestonEngine
             final Complex d = t1.mul(t1).sub(inner).sqrt();
             final Complex ex = d.mul(-term_).exp();
             final Complex addOn = engine_ != null ? engine_.addOnTerm(phi, term_, j_) : Complex.ZERO;
+
+            if ( cpxLog_ == ComplexLogFormula.BranchCorrection ) {
+                return branchCorrection(phi, t1, d, ex, addOn);
+            }
+            QL.require(cpxLog_ == ComplexLogFormula.Gatheral, "unknown complex logarithm formula");
 
             if ( phi != 0.0 ) {
                 if ( sigma_ > 1e-5 ) {
@@ -1624,6 +1540,43 @@ public class AnalyticHestonEngine
                             / (2.0 * kappa_ * kappa_) - v0_ * (1.0 - Math.exp(-kappa_ * term_)) / (2.0 * kappa_);
                 }
             }
+        }
+
+        /** Follows the logarithm from one node to the next, so the nodes must come in increasing order. */
+        private double branchCorrection(final double phi, final Complex t1, final Complex d, final Complex ex,
+                final Complex addOn) {
+            final Complex p = t1.add(d).div(t1.sub(d));
+            final Complex e = p.log().add(d.mul(term_));
+
+            Complex g;
+            if ( Math.exp(-e.real()) > Constants.QL_EPSILON ) {
+                g = Complex.ONE.sub(p.div(ex)).div(Complex.ONE.sub(p)).log();
+            } else {
+                // approximation for large phi
+                g = d.mul(term_).add(p.div(p.sub(1.0)).log());
+                if ( g.imag() > Math.PI || g.imag() <= -Math.PI ) {
+                    double im = g.imag() % (2.0 * Math.PI);
+                    if ( im > Math.PI ) {
+                        im -= 2.0 * Math.PI;
+                    } else if ( im <= -Math.PI ) {
+                        im += 2.0 * Math.PI;
+                    }
+                    g = new Complex(g.real(), im);
+                }
+            }
+
+            final double tmp = g.imag() - g_km1_;
+            if ( tmp <= -Math.PI ) {
+                ++b_;
+            } else if ( tmp > Math.PI ) {
+                --b_;
+            }
+            g_km1_ = g.imag();
+            g = g.add(new Complex(0.0, 2.0 * b_ * Math.PI));
+
+            final Complex termA = t1.add(d).mul(v0_).mul(ex.sub(1.0)).div(ex.sub(p).mul(sigma2_));
+            final Complex termB = t1.add(d).mul(term_).sub(g.mul(2.0)).mul(kappa_ * theta_ / sigma2_);
+            return termA.add(termB).add(new Complex(0.0, phi * (dd_ - sx_))).add(addOn).exp().imag() / phi;
         }
     }
 }

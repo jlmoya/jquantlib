@@ -83,10 +83,9 @@ public class AnalyticHestonHullWhiteEngineTest {
                 1e-5,         // sigma_v (tiny → variance is essentially deterministic)
                 0.0           // rho (no leverage)
         );
-        hestonProc.update(); // refresh cached scalars
         final HestonModel hestonModel = new HestonModel(hestonProc);
         final PricingEngine hestonHwEngine = new AnalyticHestonHullWhiteEngine(
-                hestonModel, hestonProc, hwModel);
+                hestonModel, hwModel);
 
         // ---- Price an ATM-forward call at multiple maturities ----
         for (final int years : new int[] { 1, 5, 10 }) {
@@ -143,11 +142,10 @@ public class AnalyticHestonHullWhiteEngineTest {
                 new FlatForward(today, 0.02, dc));
         final HestonProcess hestonProc = new HestonProcess(rTS, qTS, spot,
                 0.04, 1.0, 0.04, 0.4, -0.7);
-        hestonProc.update();
         final HestonModel hestonModel = new HestonModel(hestonProc);
         final HullWhite hwModel = new HullWhite(rTS, 0.05, 0.01);
 
-        final TestableHHWEngine eng = new TestableHHWEngine(hestonModel, hestonProc, hwModel);
+        final TestableHHWEngine eng = new TestableHHWEngine(hestonModel, hwModel);
         // Precompute m_ via a calculate() that doesn't actually price.
         // Instead, manually invoke the formula for t = 5y.
         final double t = 5.0;
@@ -170,8 +168,8 @@ public class AnalyticHestonHullWhiteEngineTest {
     /** Subclass that exposes addOnTerm + m_ for unit-testing. */
     private static final class TestableHHWEngine extends AnalyticHestonHullWhiteEngine {
         private double mTest;
-        TestableHHWEngine(final HestonModel hm, final HestonProcess hp, final HullWhite hw) {
-            super(hm, hp, hw);
+        TestableHHWEngine(final HestonModel hm, final HullWhite hw) {
+            super(hm, hw);
         }
         void setMForTest(final double m) { this.mTest = m; }
         org.jquantlib.math.Complex exposeAddOnTerm(final double u, final double t, final int j) {

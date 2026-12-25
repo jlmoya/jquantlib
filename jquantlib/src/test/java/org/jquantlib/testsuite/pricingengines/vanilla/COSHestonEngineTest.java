@@ -91,7 +91,7 @@ public class COSHestonEngineTest {
 
             if (caseName.startsWith("cumulants_")) {
                 final double t = in.getDouble("t");
-                final COSHestonEngine eng = new COSHestonEngine(model, process);
+                final COSHestonEngine eng = new COSHestonEngine(model);
 
                 assertEquals(caseName + ".c1", exp.getDouble("c1"), eng.c1(t), CUMULANT_ABS);
                 assertEquals(caseName + ".c2", exp.getDouble("c2"), eng.c2(t), CUMULANT_ABS);
@@ -116,7 +116,7 @@ public class COSHestonEngineTest {
                 final Exercise exercise = new EuropeanExercise(exerciseDate);
 
                 final VanillaOption option = new VanillaOption(payoff, exercise);
-                option.setPricingEngine(new COSHestonEngine(model, process, L, N));
+                option.setPricingEngine(new COSHestonEngine(model, L, N));
 
                 final double npv = option.NPV();
                 assertEquals("COS Heston NPV mismatch (case=" + caseName + ")",

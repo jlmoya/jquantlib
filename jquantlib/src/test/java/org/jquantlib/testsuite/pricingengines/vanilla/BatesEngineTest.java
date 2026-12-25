@@ -92,7 +92,6 @@ public class BatesEngineTest {
                 new Handle<YieldTermStructure>(rCurve),
                 new Handle<YieldTermStructure>(qCurve),
                 spotH, v0, kappa, theta, sigma, rho, lambda, nu, delta);
-        process.update();
 
         final Option.Type optionType = "call".equals(typeStr) ? Option.Type.Call : Option.Type.Put;
         final PlainVanillaPayoff payoff = new PlainVanillaPayoff(optionType, strike);
@@ -102,21 +101,21 @@ public class BatesEngineTest {
 
         final PricingEngine engine;
         if ("bates".equals(engineName)) {
-            final BatesModel model = new BatesModel(process, lambda, nu, delta);
-            engine = new BatesEngine(model, process, integrationOrder);
+            final BatesModel model = new BatesModel(process);
+            engine = new BatesEngine(model, integrationOrder);
         } else if ("batesDetJump".equals(engineName)) {
             final org.jquantlib.model.equity.BatesDetJumpModel model =
                     new org.jquantlib.model.equity.BatesDetJumpModel(
-                            process, lambda, nu, delta, kappaLambda, thetaLambda);
-            engine = new BatesDetJumpEngine(model, process, integrationOrder);
+                            process, kappaLambda, thetaLambda);
+            engine = new BatesDetJumpEngine(model, integrationOrder);
         } else if ("batesDoubleExp".equals(engineName)) {
             final BatesDoubleExpModel model =
                     new BatesDoubleExpModel(process, lambda, nuUp, nuDown, p);
-            engine = new BatesDoubleExpEngine(model, process, integrationOrder);
+            engine = new BatesDoubleExpEngine(model, integrationOrder);
         } else if ("batesDoubleExpDetJump".equals(engineName)) {
             final BatesDoubleExpDetJumpModel model = new BatesDoubleExpDetJumpModel(
                     process, lambda, nuUp, nuDown, p, kappaLambda, thetaLambda);
-            engine = new BatesDoubleExpDetJumpEngine(model, process, integrationOrder);
+            engine = new BatesDoubleExpDetJumpEngine(model, integrationOrder);
         } else {
             throw new IllegalStateException("unknown engine: " + engineName);
         }

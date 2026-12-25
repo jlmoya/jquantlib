@@ -75,10 +75,10 @@ public class FdmHestonNthOrderOp implements FdmLinearOpComposite {
 
         final int n = mesher.layout().size();
 
-        final double kappa = hestonProcess.kappa().currentLink().value();
-        final double theta = hestonProcess.theta().currentLink().value();
-        final double sigma = hestonProcess.sigma().currentLink().value();
-        final double rho = hestonProcess.rho().currentLink().value();
+        final double kappa = hestonProcess.kappa();
+        final double theta = hestonProcess.theta();
+        final double sigma = hestonProcess.sigma();
+        final double rho = hestonProcess.rho();
 
         // vol2_ = 0.5 * theta
         final double vol2 = 0.5 * theta;

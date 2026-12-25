@@ -53,21 +53,13 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator
 import org.jquantlib.methods.finitedifferences.utilities.FdmLogInnerValue;
 import org.jquantlib.methods.finitedifferences.utilities.FdmQuantoHelper;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
-import org.jquantlib.quotes.Handle;
-import org.jquantlib.termstructures.BlackVolTermStructure;
-import org.jquantlib.termstructures.YieldTermStructure;
-import org.jquantlib.termstructures.yieldcurves.QuantoTermStructure;
 import org.jquantlib.time.Date;
 
 /**
  * Finite-differences Black-Scholes vanilla option engine.
  * <p>
- * Java port of v1.42.1 {@code ql/pricingengines/vanilla/fdblackscholesvanillaengine.{hpp,cpp}}. Supports European and
- * American exercises. Spot cash-dividend model (discrete dividends absorbed into the grid). Local-vol and the Escrowed
- * dividend model are deferred to Phase 2m.5; the Quanto-helper hook is supported via an analytic-equivalent process
- * re-write (the helper's continuous drift adjustment {@code r_d - r_f + corr * sigma_eq * sigma_fx} is folded into the
- * dividend yield through {@link org.jquantlib.termstructures.yieldcurves.QuantoTermStructure}, which gives the same
- * forward-rate drift as the C++ FdmBlackScholesOp quanto branch for non-localVol pricing).
+ * Java port of v1.42.1 {@code ql/pricingengines/vanilla/fdblackscholesvanillaengine.{hpp,cpp}}. With optional
+ * cash dividends, quanto adjustment and local volatility.
  *
  * <h3>Constructor variants</h3>
  * <ul>
@@ -112,7 +104,7 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
      * Convenience — all C++ defaults (tGrid=100, xGrid=100, dampingSteps=0, scheme=Douglas, no dividends, Spot model).
      */
     public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process) {
-        this(process, null, null, 100, 100, 0, FdmSchemeDesc.Douglas(), CashDividendModel.Spot, false, Double.NaN);
+        this(process, null, null, 100, 100, 0, FdmSchemeDesc.Douglas(), false, Double.NaN, CashDividendModel.Spot);
     }
 
     // --------------------------------------------------------------------
@@ -124,7 +116,7 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
      */
     public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final int tGrid, final int xGrid,
             final int dampingSteps, final FdmSchemeDesc schemeDesc) {
-        this(process, null, null, tGrid, xGrid, dampingSteps, schemeDesc, CashDividendModel.Spot, false, Double.NaN);
+        this(process, null, null, tGrid, xGrid, dampingSteps, schemeDesc, false, Double.NaN, CashDividendModel.Spot);
     }
 
     /**
@@ -140,8 +132,7 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
     public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final int tGrid, final int xGrid,
             final int dampingSteps, final FdmSchemeDesc schemeDesc, final boolean localVol,
             final double illegalLocalVolOverwrite) {
-        this(process, null, null, tGrid, xGrid, dampingSteps, schemeDesc, CashDividendModel.Spot, localVol,
-                illegalLocalVolOverwrite);
+        this(process, null, null, tGrid, xGrid, dampingSteps, schemeDesc, localVol, illegalLocalVolOverwrite, CashDividendModel.Spot);
     }
 
     /**
@@ -149,8 +140,7 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
      */
     public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
             final int tGrid, final int xGrid, final int dampingSteps, final FdmSchemeDesc schemeDesc) {
-        this(process, dividends, null, tGrid, xGrid, dampingSteps, schemeDesc, CashDividendModel.Spot, false,
-                Double.NaN);
+        this(process, dividends, null, tGrid, xGrid, dampingSteps, schemeDesc, false, Double.NaN, CashDividendModel.Spot);
     }
 
     /**
@@ -159,8 +149,7 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
      */
     public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final FdmQuantoHelper quantoHelper,
             final int tGrid, final int xGrid, final int dampingSteps) {
-        this(process, null, quantoHelper, tGrid, xGrid, dampingSteps, FdmSchemeDesc.Douglas(), CashDividendModel.Spot,
-                false, Double.NaN);
+        this(process, null, quantoHelper, tGrid, xGrid, dampingSteps, FdmSchemeDesc.Douglas(), false, Double.NaN, CashDividendModel.Spot);
     }
 
     /**
@@ -168,8 +157,7 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
      */
     public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final FdmQuantoHelper quantoHelper,
             final int tGrid, final int xGrid, final int dampingSteps, final FdmSchemeDesc schemeDesc) {
-        this(process, null, quantoHelper, tGrid, xGrid, dampingSteps, schemeDesc, CashDividendModel.Spot, false,
-                Double.NaN);
+        this(process, null, quantoHelper, tGrid, xGrid, dampingSteps, schemeDesc, false, Double.NaN, CashDividendModel.Spot);
     }
 
     /**
@@ -178,7 +166,7 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
     public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
             final FdmQuantoHelper quantoHelper, final int tGrid, final int xGrid, final int dampingSteps) {
         this(process, dividends, quantoHelper, tGrid, xGrid, dampingSteps, FdmSchemeDesc.Douglas(),
-                CashDividendModel.Spot, false, Double.NaN);
+                false, Double.NaN, CashDividendModel.Spot);
     }
 
     /**
@@ -188,7 +176,7 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
     public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
             final int tGrid, final int xGrid, final int dampingSteps, final FdmSchemeDesc schemeDesc,
             final CashDividendModel cashDividendModel) {
-        this(process, dividends, null, tGrid, xGrid, dampingSteps, schemeDesc, cashDividendModel, false, Double.NaN);
+        this(process, dividends, null, tGrid, xGrid, dampingSteps, schemeDesc, false, Double.NaN, cashDividendModel);
     }
 
     /**
@@ -209,11 +197,10 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
      */
     public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
             final FdmQuantoHelper quantoHelper, final int tGrid, final int xGrid, final int dampingSteps,
-            final FdmSchemeDesc schemeDesc, final CashDividendModel cashDividendModel, final boolean localVol,
-            final double illegalLocalVolOverwrite) {
+            final FdmSchemeDesc schemeDesc, final boolean localVol, final double illegalLocalVolOverwrite,
+            final CashDividendModel cashDividendModel) {
         super();
         QL.require(process != null, "null GBS process");
-        QL.require(!(localVol && quantoHelper != null), "localVol + quantoHelper combination is not yet supported");
 
         this.process = process;
         this.dividends = (dividends != null) ? dividends : new DividendSchedule();
@@ -242,8 +229,7 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
     public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
             final FdmQuantoHelper quantoHelper, final int tGrid, final int xGrid, final int dampingSteps,
             final FdmSchemeDesc schemeDesc, final CashDividendModel cashDividendModel) {
-        this(process, dividends, quantoHelper, tGrid, xGrid, dampingSteps, schemeDesc, cashDividendModel, false,
-                Double.NaN);
+        this(process, dividends, quantoHelper, tGrid, xGrid, dampingSteps, schemeDesc, false, Double.NaN, cashDividendModel);
     }
 
     /**
@@ -257,12 +243,6 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
      *   <li>Boundary conditions (empty)</li>
      *   <li>Solver ({@link FdmBlackScholesSolver} → {@link FdmBlackScholesSolver})</li>
      * </ol>
-     * When a non-null {@link FdmQuantoHelper} is supplied the GBS process is
-     * re-wrapped with a {@link QuantoTermStructure}-driven dividend yield, so
-     * that the BS PDE drift {@code (r - q_quanto - 0.5 sigma^2)} equals the
-     * original {@code (r - q - 0.5 sigma^2)} minus the helper's
-     * {@code quantoAdjustment(sigma, t1, t2)} — i.e. identical to the C++
-     * {@code FdmBlackScholesOp::setTime} non-localVol quanto branch.
      */
     @Override
     public void calculate() {
@@ -271,15 +251,10 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
         final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
         QL.require(payoff != null, "non-striked payoff given");
 
-        // Effective process: when a quanto helper is provided, fold the
-        // continuous quanto drift adjustment into the dividend yield.
-        final GeneralizedBlackScholesProcess effectiveProcess = (quantoHelper != null) ? buildQuantoProcess(
-                payoff.strike()) : process;
-
         // maturity / settlement (per v1.42.1)
         final Date exerciseDate = a.exercise.lastDate();
-        final double maturity = effectiveProcess.time(exerciseDate);
-        final Date settlementDate = effectiveProcess.riskFreeRate().currentLink().referenceDate();
+        final double maturity = process.time(exerciseDate);
+        final Date settlementDate = process.riskFreeRate().currentLink().referenceDate();
 
         // 0. Cash dividend model — Spot or Escrowed (port of v1.42.1
         // fdblackscholesvanillaengine.cpp lines 109-152)
@@ -300,21 +275,21 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
             }
             QL.require(quantoHelper == null, "Escrowed dividend model is not supported for Quanto-Options");
 
-            final GeneralizedBlackScholesProcess procRef = effectiveProcess;
-            escrowedDivAdj = new EscrowedDividendAdjustment(dividends, effectiveProcess.riskFreeRate(),
-                    effectiveProcess.dividendYield(), (final Date d) -> procRef.time(d), maturity);
+            escrowedDivAdj = new EscrowedDividendAdjustment(dividends, process.riskFreeRate(),
+                    process.dividendYield(), (final Date d) -> process.time(d), maturity);
 
-            spotAdjustment = escrowedDivAdj.dividendAdjustment(effectiveProcess.time(settlementDate));
+            spotAdjustment = escrowedDivAdj.dividendAdjustment(process.time(settlementDate));
 
-            QL.require(effectiveProcess.x0() + spotAdjustment > 0.0, "spot minus dividends becomes negative");
+            QL.require(process.x0() + spotAdjustment > 0.0, "spot minus dividends becomes negative");
             break;
         default:
             throw new LibraryException("unknown cash dividend model");
         }
 
         // 1. Mesher
-        final Fdm1dMesher equityMesher = new FdmBlackScholesMesher(xGrid, effectiveProcess, maturity, payoff.strike(),
-                Double.NaN, Double.NaN, 0.0001, 1.5, payoff.strike(), 0.1, dividendSchedule, spotAdjustment);
+        final Fdm1dMesher equityMesher = new FdmBlackScholesMesher(xGrid, process, maturity, payoff.strike(),
+                Double.NaN, Double.NaN, 0.0001, 1.5, payoff.strike(), 0.1, dividendSchedule,
+                quantoHelper, spotAdjustment);
 
         final FdmMesher mesher = new FdmMesherComposite(equityMesher);
 
@@ -329,7 +304,7 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
         };
 
         // 3. Step conditions
-        final org.jquantlib.daycounters.DayCounter dc = effectiveProcess.riskFreeRate().currentLink().dayCounter();
+        final org.jquantlib.daycounters.DayCounter dc = process.riskFreeRate().currentLink().dayCounter();
 
         final FdmStepConditionComposite conditions = FdmStepConditionComposite.vanillaComposite(dividendSchedule,
                 a.exercise, mesher, earlyExerciseCalculator, settlementDate, dc);
@@ -341,10 +316,10 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
         final FdmSolverDesc solverDesc = new FdmSolverDesc(mesher, boundaries, conditions, calculator, maturity, tGrid,
                 dampingSteps);
 
-        final FdmBlackScholesSolver solver = new FdmBlackScholesSolver(effectiveProcess, payoff.strike(), solverDesc,
-                schemeDesc, localVol, illegalLocalVolOverwrite);
+        final FdmBlackScholesSolver solver = new FdmBlackScholesSolver(process, payoff.strike(), solverDesc,
+                schemeDesc, localVol, illegalLocalVolOverwrite, quantoHelper);
 
-        final double spot = effectiveProcess.x0() + spotAdjustment;
+        final double spot = process.x0() + spotAdjustment;
 
         r.value = solver.valueAt(spot);
         greeks.delta = solver.deltaAt(spot);
@@ -355,26 +330,6 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
     // --------------------------------------------------------------------
     // PricingEngine implementation
     // --------------------------------------------------------------------
-
-    /**
-     * Build a quanto-adjusted GBS process: the dividend yield is the original dividend yield plus the helper's
-     * continuous quanto drift adjustment (folded via {@link QuantoTermStructure}). All other handles are inherited from
-     * {@link #process}.
-     */
-    private GeneralizedBlackScholesProcess buildQuantoProcess(final double strike) {
-        final Handle< YieldTermStructure > origDividend = process.dividendYield();
-        final Handle< YieldTermStructure > origRiskFree = process.riskFreeRate();
-        final Handle< YieldTermStructure > foreignTS = new Handle< YieldTermStructure >(quantoHelper.fTS());
-        final Handle< BlackVolTermStructure > fxVolTS = new Handle< BlackVolTermStructure >(quantoHelper.fxVolTS());
-        final Handle< BlackVolTermStructure > origBlackVol = process.blackVolatility();
-
-        final QuantoTermStructure quantoTS = new QuantoTermStructure(origDividend, origRiskFree, foreignTS,
-                origBlackVol, strike, fxVolTS, quantoHelper.exchRateATMlevel(), quantoHelper.equityFxCorrelation());
-
-        final Handle< YieldTermStructure > dividendYield = new Handle< YieldTermStructure >(quantoTS);
-
-        return new GeneralizedBlackScholesProcess(process.stateVariable(), dividendYield, origRiskFree, origBlackVol);
-    }
 
     /** Cash-dividend model for discrete dividends. */
     public enum CashDividendModel {

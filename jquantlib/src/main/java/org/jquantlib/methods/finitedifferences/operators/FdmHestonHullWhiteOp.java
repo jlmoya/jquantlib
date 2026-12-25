@@ -69,11 +69,11 @@ public class FdmHestonHullWhiteOp implements FdmLinearOpComposite {
 
     public FdmHestonHullWhiteOp(final FdmMesher mesher, final HestonProcess hestonProcess,
             final HullWhiteProcess hwProcess, final double equityShortRateCorrelation) {
-        this.v0 = hestonProcess.v0().currentLink().value();
-        this.kappa = hestonProcess.kappa().currentLink().value();
-        this.theta = hestonProcess.theta().currentLink().value();
-        this.sigma = hestonProcess.sigma().currentLink().value();
-        this.rho = hestonProcess.rho().currentLink().value();
+        this.v0 = hestonProcess.v0();
+        this.kappa = hestonProcess.kappa();
+        this.theta = hestonProcess.theta();
+        this.sigma = hestonProcess.sigma();
+        this.rho = hestonProcess.rho();
 
         // Build HullWhite model for the drift / discount-bond calculations
         this.hwModel = new HullWhite(hestonProcess.riskFreeRate(), hwProcess.a(), hwProcess.sigma());

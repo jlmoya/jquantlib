@@ -73,9 +73,9 @@ public final class HestonHelpers {
      */
     public static Complex phi(final HestonProcess process, final Complex a, final double nu_0, final double nu_t,
             final double dt) {
-        final double theta = process.theta().currentLink().value();
-        final double kappa = process.kappa().currentLink().value();
-        final double sigma = process.sigma().currentLink().value();
+        final double theta = process.theta();
+        final double kappa = process.kappa();
+        final double sigma = process.sigma();
         final double sigma2 = sigma * sigma;
 
         // ga = sqrt(kappa^2 - 2*sigma^2 * a * i)

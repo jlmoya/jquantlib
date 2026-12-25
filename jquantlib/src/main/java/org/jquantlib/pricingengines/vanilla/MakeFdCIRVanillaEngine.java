@@ -56,7 +56,7 @@ public class MakeFdCIRVanillaEngine {
     private int xGrid_ = 100;
     private int rGrid_ = 100;
     private int dampingSteps_ = 0;
-    private FdmSchemeDesc schemeDesc_ = FdmSchemeDesc.Hundsdorfer();
+    private FdmSchemeDesc schemeDesc_ = FdmSchemeDesc.ModifiedHundsdorfer();
     private FdmQuantoHelper quantoHelper_ = null;
 
     public MakeFdCIRVanillaEngine(final CoxIngersollRossProcess cirProcess,
@@ -108,10 +108,7 @@ public class MakeFdCIRVanillaEngine {
     }
 
     public PricingEngine value() {
-        QL.require(quantoHelper_ == null,
-                "FdmQuantoHelper is not wired through the Java FdCIRVanillaEngine yet "
-                        + "(Phase 2 L3-D port deferred); use a different engine until ported");
         return new FdCIRVanillaEngine(cirProcess_, bsProcess_, dividends_, tGrid_, xGrid_, rGrid_, dampingSteps_, rho_,
-                schemeDesc_);
+                schemeDesc_, quantoHelper_);
     }
 }

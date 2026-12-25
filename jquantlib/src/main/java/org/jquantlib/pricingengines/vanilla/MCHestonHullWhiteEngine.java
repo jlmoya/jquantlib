@@ -215,7 +215,7 @@ public class MCHestonHullWhiteEngine extends OneAssetOption.EngineImpl {
         final HestonModel hestonModel = new HestonModel(hestonProcess);
         final HullWhite hwModel = new HullWhite(hestonProcess.riskFreeRate(), hullWhiteProcess.a(),
                 hullWhiteProcess.sigma());
-        return new AnalyticHestonHullWhiteEngine(hestonModel, hestonProcess, hwModel);
+        return new AnalyticHestonHullWhiteEngine(hestonModel, hwModel);
     }
 
     //

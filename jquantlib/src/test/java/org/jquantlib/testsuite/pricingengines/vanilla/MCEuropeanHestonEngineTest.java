@@ -121,7 +121,7 @@ public class MCEuropeanHestonEngineTest {
 
         final HestonModel model = new HestonModel(process);
         final double analyticNpv = npv(process, Option.Type.Call, 100.0,
-                exDate, new AnalyticHestonEngine(model, process, 128));
+                exDate, new AnalyticHestonEngine(model, 128));
 
         final MCEuropeanHestonEngine mc = new MCEuropeanHestonEngine(
                 process,
@@ -155,7 +155,7 @@ public class MCEuropeanHestonEngineTest {
 
         final HestonModel model = new HestonModel(process);
         final double analyticNpv = npv(process, Option.Type.Put, 100.0,
-                exDate, new AnalyticHestonEngine(model, process, 128));
+                exDate, new AnalyticHestonEngine(model, 128));
 
         final MCEuropeanHestonEngine mc = new MCEuropeanHestonEngine(
                 process, 16, McSimulation.NULL_SAMPLES, true,

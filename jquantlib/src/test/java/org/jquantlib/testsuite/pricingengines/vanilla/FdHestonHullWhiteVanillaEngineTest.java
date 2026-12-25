@@ -107,8 +107,8 @@ public class FdHestonHullWhiteVanillaEngineTest {
         final VanillaOption option = new VanillaOption(payoff, exercise);
 
         option.setPricingEngine(new FdHestonHullWhiteVanillaEngine(
-                hestonModel, hestonProcess, hwProcess, corrEqIr,
-                tGrid, xGrid, vGrid, rGrid, dampingSteps,
+                hestonModel, hwProcess, corrEqIr,
+                tGrid, xGrid, vGrid, rGrid, dampingSteps, false,
                 FdmSchemeDesc.Hundsdorfer()));
 
         final double npv = option.NPV();

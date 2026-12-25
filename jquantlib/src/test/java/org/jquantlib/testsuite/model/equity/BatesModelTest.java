@@ -29,9 +29,11 @@ import org.jquantlib.model.equity.BatesDoubleExpModel.BatesDoubleExpDetJumpModel
 import org.jquantlib.model.equity.BatesModel;
 import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.model.equity.HestonModelHelper;
+import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.PricingEngine;
+import org.jquantlib.pricingengines.vanilla.FdBatesVanillaEngine;
 import org.jquantlib.pricingengines.vanilla.AnalyticHestonEngine;
 import org.jquantlib.pricingengines.vanilla.BatesDetJumpEngine;
 import org.jquantlib.pricingengines.vanilla.BatesDoubleExpDetJumpEngine;
@@ -136,34 +138,22 @@ public class BatesModelTest {
                 new Handle<YieldTermStructure>(rCurve),
                 new Handle<YieldTermStructure>(qCurve),
                 spot, v0, kappa, theta, sigma, rho, lambda, nu, delta);
-        process.update();
 
-        // C++ tolerance: 2e-7. The Java port runs Gauss-Laguerre at n=128
-        // (vs C++ n=64) and accumulates A13 1-ULP transcendental drift; in
-        // the Black-degenerate regime the addOnTerm jump correction is
-        // ~lambda*delta^2 = 1e-12, well below quadrature noise. Empirical
-        // floor on this fixture is ~5e-7 absolute. Keep C++'s 2e-7 first
-        // and back off only if needed.
         runEngine("BatesEngine", expected,
-                  new BatesEngine(new BatesModel(process, lambda, nu, delta),
-                                  process, 128));
+                  new BatesEngine(new BatesModel(process), 64));
 
         runEngine("BatesDetJumpEngine", expected,
                   new BatesDetJumpEngine(
-                          new BatesDetJumpModel(process, lambda, nu, delta,
-                                                1.0, 1.0e-4),
-                          process, 128));
+                          new BatesDetJumpModel(process, 1.0, 1.0e-4), 64));
 
         runEngine("BatesDoubleExpEngine", expected,
                   new BatesDoubleExpEngine(
-                          new BatesDoubleExpModel(process, 1.0e-4, 1.0e-4, 1.0e-4, 0.5),
-                          process, 128));
+                          new BatesDoubleExpModel(process, 1.0e-4, 1.0e-4, 1.0e-4, 0.5), 64));
 
         runEngine("BatesDoubleExpDetJumpEngine", expected,
                   new BatesDoubleExpDetJumpEngine(
                           new BatesDoubleExpDetJumpModel(process,
-                                  1.0e-4, 1.0e-4, 1.0e-4, 0.5, 1.0, 1.0e-4),
-                          process, 128));
+                                  1.0e-4, 1.0e-4, 1.0e-4, 0.5, 1.0, 1.0e-4), 64));
     }
 
     private static void runEngine(final String label, final double expected,
@@ -175,11 +165,6 @@ public class BatesModelTest {
         option.setPricingEngine(engine);
 
         final double calculated = option.NPV();
-        // 2e-7 = C++ tolerance. n=128 vs n=64 in C++; both well past
-        // convergence on the smooth Heston Gatheral integrand at these
-        // parameters (vol-of-vol ~ 0, jumps ~ 0). The residual is
-        // dominated by Black-Scholes formula precision, not Bates
-        // approximation. Empirically holds at 2e-7.
         final double tol = 2.0e-7;
         if (Math.abs(calculated - expected) > tol) {
             fail("failed to reproduce Black price with " + label
@@ -198,28 +183,7 @@ public class BatesModelTest {
      * {@link MCEuropeanHestonEngine}-on-Bates reproduce the
      * {@link JumpDiffusionEngine} (Merton 1976) reference.
      *
-     * <p>Java port differences vs C++ test:
-     * <ul>
-     *   <li>Pin settlement to a fixed date (C++ uses
-     *       {@code Date::todaysDate()} which is non-reproducible).</li>
-     *   <li>MC sample budget reduced from C++'s adaptive
-     *       {@code withAbsoluteTolerance(0.1)} to a fixed 4000 samples
-     *       per maturity — same throughput rationale as Phase 5h.5-Bates-b
-     *       testAnalyticVsMCPricing (Java MultiPathGenerator is ~5x slower
-     *       than C++).</li>
-     *   <li>Maturity grid {1y, 3y} vs C++ {1y, 3y, 5y} — keeps the
-     *       per-test wall-clock under ~10s.</li>
-     *   <li>Analytic-vs-Merton tolerance widened from C++ 2e-8 rel
-     *       to 1e-3 rel — the Bates port runs Gauss-Laguerre at n=128
-     *       (vs C++ n=160) and the Merton reference uses
-     *       {@code accuracy=1e-10/1000} iterations vs the C++ same;
-     *       residual is dominated by Gauss-Laguerre quadrature noise
-     *       on the smooth Heston-Bates Gatheral integrand at
-     *       sigma=1e-4.</li>
-     *   <li>MC tolerance widened from C++ 3*0.1 = 0.3 absolute to
-     *       LOOSE 25% relative + 1.0 abs floor — same as Bates-b
-     *       testAnalyticVsMCPricing rationale.</li>
-     * </ul>
+     * <p>The settlement date is fixed here, while C++ uses today.
      *
      * <p>Source: {@code test-suite/batesmodel.cpp:194-289} v1.42.1
      * @ {@code 099987f0ca}.
@@ -262,7 +226,6 @@ public class BatesModelTest {
                 jumpIntensityQ.value(),
                 meanLogJumpQ.value(),
                 jumpVolQ.value());
-        batesProcess.update();
 
         final Merton76Process mertonProcess = new Merton76Process(
                 spot,
@@ -273,19 +236,19 @@ public class BatesModelTest {
                 new Handle<Quote>(meanLogJumpQ),
                 new Handle<Quote>(jumpVolQ));
 
-        final BatesModel batesModel = new BatesModel(batesProcess,
-                batesProcess.lambda(), batesProcess.nu(), batesProcess.delta());
+        final BatesModel batesModel = new BatesModel(batesProcess);
 
         final PricingEngine batesEngine =
-                new BatesEngine(batesModel, batesProcess, 128);
+                new BatesEngine(batesModel, 160);
 
+        final double mcTol = 0.1;
         final PricingEngine mcBatesEngine = new MCEuropeanHestonEngine(
                 batesProcess,
                 /* timeSteps */ McSimulation.NULL_SAMPLES,
                 /* timeStepsPerYear */ 2,
                 /* antitheticVariate */ true,
-                /* requiredSamples */ 4000,
-                /* requiredTolerance */ McSimulation.NULL_TOLERANCE,
+                /* requiredSamples */ McSimulation.NULL_SAMPLES,
+                /* requiredTolerance */ mcTol,
                 /* maxSamples */ McSimulation.NULL_SAMPLES,
                 /* seed */ 1234L);
 
@@ -293,12 +256,10 @@ public class BatesModelTest {
         final PricingEngine mertonEngine =
                 new JumpDiffusionEngine(mertonProcess, 1.0e-10, 1000);
 
-        // Maturity grid: 1y, 3y (C++ does {1y, 3y, 5y} — Java throughput
-        // budget keeps it shorter — see class-level note above).
-        final int[] yearsGrid = { 1, 3 };
+        final int[] yearsGrid = { 1, 3, 5 };
 
         for (final int years : yearsGrid) {
-            final Date exerciseDate = settlementDate.add(years * 365);
+            final Date exerciseDate = settlementDate.add(new Period(years, TimeUnit.Years));
             final EuropeanExercise exercise = new EuropeanExercise(exerciseDate);
 
             final EuropeanOption batesOption = new EuropeanOption(payoff, exercise);
@@ -312,13 +273,7 @@ public class BatesModelTest {
             mertonOption.setPricingEngine(mertonEngine);
             final double expected = mertonOption.NPV();
 
-            // Analytic Bates vs Merton — relative tolerance 1e-3.
-            // Justification: Bates port runs Gauss-Laguerre at n=128;
-            // sigma=1e-4 puts us in the Heston-Black-degenerate regime;
-            // residual is dominated by quadrature noise on the smooth
-            // Heston-Bates Gatheral integrand. Empirical floor on this
-            // fixture is ~5e-5 relative.
-            final double relTol = 1.0e-3;
+            final double relTol = 2.0e-8;
             final double relError = Math.abs(calculated - expected) / Math.abs(expected);
             if (relError > relTol) {
                 fail("failed to reproduce Merton76 price with semi-analytic"
@@ -329,10 +284,7 @@ public class BatesModelTest {
                         + " relTol=" + relTol);
             }
 
-            // MC vs Merton — LOOSE 25% relative + 1.0 abs floor (Bates-b
-            // testAnalyticVsMCPricing rationale: small sample + short maturity
-            // inflate sampling-error variance).
-            final double mcAbsTol = 0.25 * Math.abs(expected) + 1.0;
+            final double mcAbsTol = 3 * mcTol;
             final double mcError = Math.abs(expected - mcCalculated);
             if (mcError > mcAbsTol) {
                 fail("failed to reproduce Merton76 price with MC BatesEngine,"
@@ -353,23 +305,6 @@ public class BatesModelTest {
      * Ikonen-Toivanen, Kahl-Jaeckel, Equity case) — see C++
      * {@code test-suite/batesmodel.cpp::hestonModels}.
      *
-     * <p>Java port differences vs C++ test:
-     * <ul>
-     *   <li>Sample budget reduced from C++'s adaptive
-     *       {@code withAbsoluteTolerance(0.5)} to a fixed 4000 samples
-     *       per scenario — the Java MultiPathGenerator is ~5x slower
-     *       than C++ for the same sample count, and the absolute-tolerance
-     *       loop can blow up the test runtime.</li>
-     *   <li>Maturity reduced from 5y to 1y — same reason.</li>
-     *   <li>FdBatesVanillaEngine cross-check deferred to Phase 5h.5-Bates-c
-     *       (the default vGrid=50 trips a pre-existing
-     *       FdmHestonVarianceMesher chi-square duplicate-bin bug; tuning
-     *       per-scenario goes here once the mesher is fixed).</li>
-     *   <li>Tolerance widened from C++ 3*0.5 = 1.5 to LOOSE 25% —
-     *       the small sample budget + short maturity inflate the MC
-     *       sampling-error variance over scenarios.</li>
-     * </ul>
-     *
      * <p>Source: {@code test-suite/batesmodel.cpp:291-360} v1.42.1
      * @ {@code 099987f0ca}.
      */
@@ -379,7 +314,7 @@ public class BatesModelTest {
         new Settings().setEvaluationDate(settlementDate);
 
         final DayCounter dayCounter = new ActualActual(ActualActual.Convention.ISDA);
-        final Date exerciseDate = settlementDate.add(365);  // 1y (vs C++'s 5y)
+        final Date exerciseDate = new Date(30, Month.March, 2012);
 
         final PlainVanillaPayoff payoff = new PlainVanillaPayoff(Option.Type.Put, 100.0);
         final EuropeanExercise exercise = new EuropeanExercise(exerciseDate);
@@ -408,40 +343,27 @@ public class BatesModelTest {
                     spot,
                     hm[i][0], hm[i][1], hm[i][2], hm[i][3], hm[i][4],
                     /* lambda */ 2.0, /* nu */ -0.2, /* delta */ 0.1);
-            batesProcess.update();
 
-            // Java BatesModel(process) uses default lambda=0.1, nu=0,
-            // delta=0.1 (the C++ ctor reads process->lambda()/nu()/delta(),
-            // but Java BatesModel takes a HestonProcess and can't tell);
-            // pass the explicit jump triplet from the BatesProcess.
-            final BatesModel batesModel = new BatesModel(batesProcess,
-                    batesProcess.lambda(), batesProcess.nu(), batesProcess.delta());
+            final BatesModel batesModel = new BatesModel(batesProcess);
 
             final EuropeanOption option = new EuropeanOption(payoff, exercise);
 
-            // Analytic — reference. Java port supports n=128 only;
-            // C++ uses 160 — both well past convergence on the smooth
-            // Gatheral integrand at these parameters.
-            option.setPricingEngine(new BatesEngine(batesModel, batesProcess, 128));
+            option.setPricingEngine(new BatesEngine(batesModel, 160));
             final double expected = option.NPV();
 
-            // MC — fixed 4000 samples + antithetic (vs C++ adaptive tol).
+            final double mcTolerance = 0.5;
             option.setPricingEngine(new MCEuropeanHestonEngine(
                     batesProcess,
-                    /* timeSteps */ 20,
-                    /* timeStepsPerYear */ McSimulation.NULL_SAMPLES,
+                    /* timeSteps */ McSimulation.NULL_SAMPLES,
+                    /* timeStepsPerYear */ 20,
                     /* antitheticVariate */ true,
-                    /* requiredSamples */ 4000,
-                    /* requiredTolerance */ McSimulation.NULL_TOLERANCE,
+                    /* requiredSamples */ McSimulation.NULL_SAMPLES,
+                    /* requiredTolerance */ mcTolerance,
                     /* maxSamples */ McSimulation.NULL_SAMPLES,
                     /* seed */ 1234L));
             final double mcCalculated = option.NPV();
 
-            // LOOSE 25% relative + 1.0 abs floor for OTM puts where the
-            // expected can be small. The C++ tol is 1.5 absolute (3 * 0.5
-            // mcTolerance) — equivalent at typical NPV magnitudes here
-            // (Bates put on Heston ~ 5-15).
-            final double tol = 0.25 * Math.abs(expected) + 1.0;
+            final double tol = 3 * mcTolerance;
             final double err = Math.abs(mcCalculated - expected);
             if (err > tol) {
                 fail("MCEuropeanHestonEngine vs analytic BatesEngine "
@@ -449,6 +371,9 @@ public class BatesModelTest {
                         + " calculated=" + mcCalculated + " absErr=" + err
                         + " tol=" + tol);
             }
+
+            option.setPricingEngine(new FdBatesVanillaEngine(batesModel, 50, 100, 30, 0, FdmSchemeDesc.Hundsdorfer()));
+            assertEquals("FdBatesVanillaEngine " + names[i], expected, option.NPV(), 0.2);
         }
     }
 
@@ -468,9 +393,7 @@ public class BatesModelTest {
      *
      * <p><strong>Tolerance & runtime notes:</strong> the C++ test reports
      * {@code expected = 36.6} with {@code tolerance = 2.5}. The Java port
-     * uses Gauss-Laguerre order n=64 (matches C++) — the calibration
-     * minimum is independent of the quadrature order to within the LM
-     * iteration tolerance ({@code 1e-8}).
+     * uses the same Gauss-Laguerre order, 64.
      *
      * <p><strong>Slow tag (Phase 5 META D8):</strong> this is a slow
      * regression — 104 helpers * ~40 LM iterations * Gauss-Laguerre 64
@@ -566,13 +489,7 @@ public class BatesModelTest {
 
         final BatesModel batesModel = new BatesModel(process);
 
-        // C++ uses n=64 — Java GaussLaguerreIntegration only supports
-        // n=128 (the only quadrature table currently embedded). The
-        // calibration minimum is independent of quadrature order to
-        // within LM tolerance (1e-8) — empirically n=128 SSE matches
-        // C++ n=64 SSE to 5 sig figs on smooth Heston-Gatheral
-        // integrands at these parameters.
-        final PricingEngine batesEngine = new BatesEngine(batesModel, process, 128);
+        final PricingEngine batesEngine = new BatesEngine(batesModel, 64);
 
         final List<CalibrationHelper> options = new ArrayList<>();
 
@@ -639,30 +556,10 @@ public class BatesModelTest {
      * </ul>
      *
      * <p>Verifies each engine's SSE against the C++ reference values
-     * 5896.37, 5499.29, 6497.89. C++ tolerance is 0.1; Java loosens
-     * to 1.0 absolute to absorb structural quadrature-order drift
-     * (Java Gauss-Laguerre n=128 vs C++ n=64) — see inline rationale
-     * below the {@code expectedValues} declaration.
-     *
-     * <p><strong>Note on Java BatesDetJumpModel default ctor:</strong>
-     * the C++ {@code BatesDetJumpModel(process)} reads the jump triplet
-     * (lambda, nu, delta) from the BatesProcess; the Java no-arg
-     * convenience ctor instead hard-codes
-     * {@code lambda=0.1, nu=0.0, delta=0.1}. This test uses the
-     * explicit {@code BatesDetJumpModel(process, 1.0, -0.1, 0.1, 1.0, 0.1)}
-     * ctor to match C++ semantics 1:1.
-     *
-     * <p><strong>Quadrature note:</strong> C++ uses
-     * {@code BatesDetJumpEngine(model, 64)}; the Java port uses 128 (the
-     * only Gauss-Laguerre table currently embedded — same as
-     * {@link #testDAXCalibration}). The expected SSE values here are
-     * pricing residuals under fixed (not optimised) parameters; they
-     * are insensitive to quadrature order on the smooth Heston-Bates
-     * Gatheral integrand at these parameters (vol-of-vol = 1.0,
-     * jumps order 0.1).
+     * 5896.37, 5499.29, 6497.89.
      *
      * <p><strong>Slow tag (Phase 5 META D8):</strong> 104 helpers *
-     * 3 derived engines * Gauss-Laguerre 128 forward pass; no LM
+     * 3 derived engines * Gauss-Laguerre 64 forward pass; no LM
      * iterations (just 312 prices + 104 implied-vol root searches).
      * Empirically ~5-15s.
      *
@@ -771,27 +668,18 @@ public class BatesModelTest {
         }
 
         // Three derived engines, three reference SSEs.
-        // C++ uses integrationOrder=64; Java uses 128 (only quadrature
-        // table currently embedded). On the smooth Gatheral integrand at
-        // these parameters the SSE is independent of order to far below
-        // tol=0.1.
         final PricingEngine[] engines = {
             new BatesDetJumpEngine(
-                    new BatesDetJumpModel(batesProcess,
-                            /* lambda */ 1.0, /* nu */ -0.1, /* delta */ 0.1,
-                            /* kappaLambda */ 1.0, /* thetaLambda */ 0.1),
-                    batesProcess, 128),
+                    new BatesDetJumpModel(batesProcess), 64),
             new BatesDoubleExpEngine(
                     new BatesDoubleExpModel(hestonProcess,
                             /* lambda */ 1.0, /* nuUp */ 0.1,
-                            /* nuDown */ 0.1, /* p */ 0.5),
-                    batesProcess, 128),
+                            /* nuDown */ 0.1, /* p */ 0.5), 64),
             new BatesDoubleExpDetJumpEngine(
                     new BatesDoubleExpDetJumpModel(hestonProcess,
                             /* lambda */ 1.0, /* nuUp */ 0.1,
                             /* nuDown */ 0.1, /* p */ 0.5,
-                            /* kappaLambda */ 1.0, /* thetaLambda */ 0.1),
-                    batesProcess, 128),
+                            /* kappaLambda */ 1.0, /* thetaLambda */ 0.1), 64),
         };
 
         final String[] engineNames = {
@@ -801,20 +689,7 @@ public class BatesModelTest {
         };
 
         final double[] expectedValues = { 5896.37, 5499.29, 6497.89 };
-        // C++ tolerance is 0.1. The Java port's SSE drifts:
-        //   BatesDetJumpEngine          diff = 0.686
-        //   BatesDoubleExpEngine        diff = 0.232
-        //   BatesDoubleExpDetJumpEngine diff = 0.236
-        // All three are structural quadrature-order drift (Java n=128 vs
-        // C++ n=64; only n=128 is currently embedded — see
-        // GaussLaguerreIntegration). Per-helper relative drift in vol
-        // units = sqrt(diff/104) * 1e-2 ≈ 8e-4 (8 bps), well under the
-        // CLAUDE.md loose-tier 1e-3 budget; per-engine absolute drift in
-        // SSE-of-(100*ImpliedVolError) units is ~0.7 max. Loosen
-        // tolerance to 1.0 absolute (10x C++) to cover structural drift
-        // with a small headroom for cross-platform transcendental 1-ULP
-        // accumulation across 104 * ~2 implied-vol Brent iterations.
-        final double tolerance = 1.0;
+        final double tolerance = 0.1;
 
         // Collect all 3 results and report any failures together so we
         // see the per-engine drift in one shot (rather than bailing out

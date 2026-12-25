@@ -28,7 +28,6 @@ import org.jquantlib.math.Complex;
 import org.jquantlib.math.Constants;
 import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.model.shortrate.onefactormodels.HullWhite;
-import org.jquantlib.processes.HestonProcess;
 
 /**
  * Analytic Heston engine including stochastic interest rates (Hull-White).
@@ -75,23 +74,26 @@ public class AnalyticHestonHullWhiteEngine extends AnalyticHestonEngine {
     private double a_;
     private double sigma_;
 
-    /**
-     * Default Gauss-Laguerre quadrature constructor.
-     *
-     * <p>C++ defaults to {@code integrationOrder = 144}; this Java port
-     * uses 128 because that is the only order with an embedded Gauss-Laguerre table in
-     * {@link org.jquantlib.math.integrals.GaussLaguerreIntegration} (see Phase 4a.5 A.5.2 design note in
-     * {@link AnalyticHestonEngine}). For Gatheral-form Heston integrands convergence is well achieved past order 64.
-     */
-    public AnalyticHestonHullWhiteEngine(final HestonModel hestonModel, final HestonProcess hestonProcess,
-            final HullWhite hullWhiteModel) {
-        this(hestonModel, hestonProcess, hullWhiteModel, 128);
+    /** Gauss-Laguerre integration of order 144. */
+    public AnalyticHestonHullWhiteEngine(final HestonModel hestonModel, final HullWhite hullWhiteModel) {
+        this(hestonModel, hullWhiteModel, 144);
     }
 
-    public AnalyticHestonHullWhiteEngine(final HestonModel hestonModel, final HestonProcess hestonProcess,
-            final HullWhite hullWhiteModel, final int integrationOrder) {
-        super(hestonModel, hestonProcess, integrationOrder);
-        QL.require(hullWhiteModel != null, "no Hull-White model specified");
+    public AnalyticHestonHullWhiteEngine(final HestonModel hestonModel, final HullWhite hullWhiteModel,
+            final int integrationOrder) {
+        this(hestonModel, hullWhiteModel, Integration.gaussLaguerre(integrationOrder));
+    }
+
+    /** Adaptive Gauss-Lobatto integration. */
+    public AnalyticHestonHullWhiteEngine(final HestonModel hestonModel, final HullWhite hullWhiteModel,
+            final double relTolerance, final int maxEvaluations) {
+        this(hestonModel, hullWhiteModel,
+                Integration.gaussLobatto(relTolerance, Constants.NULL_REAL, maxEvaluations, false));
+    }
+
+    private AnalyticHestonHullWhiteEngine(final HestonModel hestonModel, final HullWhite hullWhiteModel,
+            final Integration integration) {
+        super(hestonModel, ComplexLogFormula.Gatheral, integration);
         this.hullWhiteModel_ = hullWhiteModel;
         setParameters();
         this.hullWhiteModel_.addObserver(this);

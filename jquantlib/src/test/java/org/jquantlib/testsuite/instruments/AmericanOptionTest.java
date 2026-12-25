@@ -2061,8 +2061,8 @@ public class AmericanOptionTest {
         vol.setValue(100.0 / 90.0 * 0.3);
 
         option.setPricingEngine(
-                new FdBlackScholesVanillaEngine(process, dividends, null, 100, 400, 0, FdmSchemeDesc.Douglas(),
-                        FdBlackScholesVanillaEngine.CashDividendModel.Escrowed, false, Double.NaN));
+                new FdBlackScholesVanillaEngine(process, dividends, null, 100, 400, 0, FdmSchemeDesc.Douglas(), false, Double.NaN,
+                        FdBlackScholesVanillaEngine.CashDividendModel.Escrowed));
 
         final double escrowedNpv = option.NPV();
         final double escrowedDelta = option.delta();
@@ -2146,8 +2146,8 @@ public class AmericanOptionTest {
         vol.setValue(100.0 / 95.0 * 0.3);
 
         PricingEngine escrowedEngine = new FdBlackScholesVanillaEngine(
-                process, dividends, null, 100, 400, 0, FdmSchemeDesc.Douglas(),
-                FdBlackScholesVanillaEngine.CashDividendModel.Escrowed, false, Double.NaN);
+                process, dividends, null, 100, 400, 0, FdmSchemeDesc.Douglas(), false, Double.NaN,
+                FdBlackScholesVanillaEngine.CashDividendModel.Escrowed);
         option.setPricingEngine(escrowedEngine);
 
         double escrowedNpv = option.NPV();
@@ -2182,8 +2182,8 @@ public class AmericanOptionTest {
         spotEngine = new FdBlackScholesVanillaEngine(
                 process, dividends, 100, 400, 0, FdmSchemeDesc.Douglas());
         escrowedEngine = new FdBlackScholesVanillaEngine(
-                process, dividends, null, 100, 400, 0, FdmSchemeDesc.Douglas(),
-                FdBlackScholesVanillaEngine.CashDividendModel.Escrowed, false, Double.NaN);
+                process, dividends, null, 100, 400, 0, FdmSchemeDesc.Douglas(), false, Double.NaN,
+                FdBlackScholesVanillaEngine.CashDividendModel.Escrowed);
 
         vol.setValue(0.3);
         option.setPricingEngine(spotEngine);

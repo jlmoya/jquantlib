@@ -451,7 +451,6 @@ public class AsianOptionsAdditionalTest {
                 spot, v0, kappa, theta, sigma, rho);
         // Java HestonProcess doesn't call update() in its ctor (cached
         // helper-vars stay at 0); see MCEuropeanHestonEngineTest workaround.
-        hestonProcess.update();
 
         final AnalyticDiscreteGeometricAveragePriceAsianHestonEngine analyticEngine =
                 new AnalyticDiscreteGeometricAveragePriceAsianHestonEngine(hestonProcess);
@@ -709,7 +708,6 @@ public class AsianOptionsAdditionalTest {
         // Java HestonProcess doesn't call update() in its ctor (cached
         // helper-vars stay at 0); MCEuropeanHestonEngineTest + BatesModelTest
         // workaround.
-        hestonProcess.update();
 
         final PricingEngine engine =
                 new MakeMCDiscreteGeometricAPHestonEngine(hestonProcess)
@@ -909,7 +907,6 @@ public class AsianOptionsAdditionalTest {
                 new Handle<YieldTermStructure>(rTS),
                 new Handle<YieldTermStructure>(qTS),
                 spot, v0, kappa, theta, sigma, rho);
-        hestonProcess.update();  // workaround — see testMCDiscreteGeometricAveragePriceHeston
 
         final PricingEngine engine =
                 new MakeMCDiscreteArithmeticAPHestonEngine(hestonProcess)

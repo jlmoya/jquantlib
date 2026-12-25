@@ -383,7 +383,7 @@ public class DoubleBarrierOptionTest {
 
             // C++ grid: (tGrid=251, xGrid=76, vGrid=3)
             opt.setPricingEngine(new FdHestonDoubleBarrierEngine(
-                    hestonModel, hestonProcess,
+                    hestonModel,
                     251, 76, 3, 0,
                     FdmSchemeDesc.Hundsdorfer()));
 

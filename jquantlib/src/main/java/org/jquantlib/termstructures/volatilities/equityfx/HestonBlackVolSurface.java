@@ -171,7 +171,7 @@ public class HestonBlackVolSurface extends BlackVolTermStructure {
 
     @Override
     protected double blackVolImpl(final double t, final double strike) {
-        final AnalyticHestonEngine hestonEngine = new AnalyticHestonEngine(hestonModel_, hestonModel_.process(),
+        final AnalyticHestonEngine hestonEngine = new AnalyticHestonEngine(hestonModel_,
                 cpxLogFormula_, integration_);
 
         final HestonProcess process = hestonModel_.process();

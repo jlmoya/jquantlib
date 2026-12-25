@@ -332,13 +332,12 @@ public class HybridHestonHullWhiteProcessTest {
         final HestonProcess hestonProc = new HestonProcess(rTS, qTS, spot,
                 vol.value() * vol.value(), 1.0, vol.value() * vol.value(),
                 1e-4, 0.0);
-        hestonProc.update();
         final HestonModel hestonModel = new HestonModel(hestonProc);
 
         final HullWhite hwModel = new HullWhite(rTS, 0.01, 0.01);
         final PricingEngine bsmHw = new AnalyticBSMHullWhiteEngine(0.0, bsmProc, hwModel);
         final PricingEngine hestonHw = new AnalyticHestonHullWhiteEngine(
-                hestonModel, hestonProc, hwModel, 128);
+                hestonModel, hwModel, 128);
 
         // Loose tolerance — Java GaussLaguerre is n=128 (vs C++ 144) and
         // the residual sigma_v=1e-4 perturbation is amplified through
@@ -435,7 +434,6 @@ public class HybridHestonHullWhiteProcessTest {
 
         final HestonProcess hestonProcess = new HestonProcess(
                 ts, ds, s0, 0.02, 1.0, 0.2, 0.5, -0.8);
-        hestonProcess.update();
         final HullWhiteForwardProcess hwProcess =
                 new HullWhiteForwardProcess(ts, 0.05, 0.05);
         hwProcess.setForwardMeasureTime(dc.yearFraction(today, maturity));
@@ -564,7 +562,6 @@ public class HybridHestonHullWhiteProcessTest {
                 s0, qTS, rTS, volTS);
         final HestonProcess hestonProcess = new HestonProcess(
                 rTS, qTS, s0, 0.0625, 0.5, 0.0625, 1e-5, 0.3);
-        hestonProcess.update();
         final HullWhiteForwardProcess hwProcess =
                 new HullWhiteForwardProcess(rTS, 0.01, 0.01);
         hwProcess.setForwardMeasureTime(dc.yearFraction(today, maturity));
@@ -657,7 +654,6 @@ public class HybridHestonHullWhiteProcessTest {
 
         final HestonProcess hestonProcess = new HestonProcess(
                 rTS, qTS, s0, 0.08, 1.5, 0.0625, 0.5, -0.8);
-        hestonProcess.update();
         final HullWhiteForwardProcess hwProcess =
                 new HullWhiteForwardProcess(rTS, 0.1, 1e-8);
         hwProcess.setForwardMeasureTime(
@@ -678,7 +674,7 @@ public class HybridHestonHullWhiteProcessTest {
                 final EuropeanOption optionPureHeston = new EuropeanOption(payoff, exercise);
                 optionPureHeston.setPricingEngine(
                         new org.jquantlib.pricingengines.vanilla.AnalyticHestonEngine(
-                                new HestonModel(hestonProcess), hestonProcess));
+                                new HestonModel(hestonProcess)));
                 final double expected = optionPureHeston.NPV();
 
                 final EuropeanOption optionHestonHW = new EuropeanOption(payoff, exercise);
@@ -744,7 +740,6 @@ public class HybridHestonHullWhiteProcessTest {
 
         final HestonProcess hestonProcess = new HestonProcess(
                 rTS, qTS, s0, 0.08, 1.5, 0.0625, 0.5, -0.8);
-        hestonProcess.update();
         final HestonModel hestonModel = new HestonModel(hestonProcess);
 
         final HullWhiteForwardProcess hwFwdProcess =
@@ -780,7 +775,7 @@ public class HybridHestonHullWhiteProcessTest {
 
                 final EuropeanOption optionAnalytic = new EuropeanOption(payoff, exercise);
                 optionAnalytic.setPricingEngine(new AnalyticHestonHullWhiteEngine(
-                        hestonModel, hestonProcess, hullWhiteModel, 128));
+                        hestonModel, hullWhiteModel, 128));
 
                 final double calculated = optionHestonHW.NPV();
                 final double error      = optionHestonHW.errorEstimate();
@@ -857,7 +852,6 @@ public class HybridHestonHullWhiteProcessTest {
         final HestonProcess hestonProcess = new HestonProcess(
                 rTS, qTS, spot, 0.0625, 1.0, 0.24 * 0.24, 1e-4, 0.0,
                 HestonProcess.Discretization.QuadraticExponentialMartingale);
-        hestonProcess.update();
 
         final HullWhiteForwardProcess hwProcess =
                 new HullWhiteForwardProcess(rTS, 0.00883, 0.00526);
@@ -1005,7 +999,6 @@ public class HybridHestonHullWhiteProcessTest {
 
         final HestonProcess hestonProcess = new HestonProcess(
                 rTS, qTS, s0, v * v, 1.0, v * v, 1e-6, -0.4);
-        hestonProcess.update();
 
         final HullWhiteForwardProcess hwProcess =
                 new HullWhiteForwardProcess(rTS, 0.01, 0.01);
@@ -1186,8 +1179,8 @@ public class HybridHestonHullWhiteProcessTest {
                 // C++ defaults to fit inside the LOOSE-tier envelope —
                 // see method JavaDoc.
                 option.setPricingEngine(new FdHestonHullWhiteVanillaEngine(
-                        hestonModel, hestonProcess, hwProcess, i,
-                        50, 500, 10, 30, 0,
+                        hestonModel, hwProcess, i,
+                        50, 500, 10, 30, 0, false,
                         FdmSchemeDesc.Hundsdorfer()));
 
                 final double calculated      = option.NPV();
@@ -1335,7 +1328,7 @@ public class HybridHestonHullWhiteProcessTest {
         // vGrid to 4 (still within the LOOSE tier envelope).
         final FdHestonHullWhiteVanillaEngine fdEngine =
                 new FdHestonHullWhiteVanillaEngine(
-                        hestonModel, hp, hwProcess, equityIrCorr,
+                        hestonModel, hwProcess, equityIrCorr,
                         tSteps, 400, 4, 10, 0,
                         /* controlVariate */ true, scheme);
         fdEngine.enableMultipleStrikesCaching(strikes);
@@ -1470,14 +1463,13 @@ public class HybridHestonHullWhiteProcessTest {
 
                 final HestonProcess hestonProcess = new HestonProcess(
                         rTS, qTS, spot, p[0], p[1], p[2], p[3], p[4]);
-                hestonProcess.update();
                 final HestonModel hestonModel = new HestonModel(hestonProcess);
 
                 final PricingEngine analyticEngine =
-                        new AnalyticHestonEngine(hestonModel, hestonProcess, 172);
+                        new AnalyticHestonEngine(hestonModel, 172);
 
                 final PricingEngine fdEngine = new FdHestonVanillaEngine(
-                        hestonModel, hestonProcess,
+                        hestonModel,
                         tSteps, 200, 40, 0, schemes[s]);
 
                 double avgPriceDiff = 0.0;
@@ -1583,10 +1575,9 @@ public class HybridHestonHullWhiteProcessTest {
         final HestonProcess hestonProcess = new HestonProcess(
                 rTS, qTS, s0, startV0, startKappa,
                 startTheta, startSigma, startRho);
-        hestonProcess.update();
         final HestonModel analyticHestonModel = new HestonModel(hestonProcess);
         final PricingEngine analyticHestonEngine = new AnalyticHestonEngine(
-                analyticHestonModel, hestonProcess, 144);
+                analyticHestonModel, 144);
 
         final double equityShortRateCorr = -0.5;
 
@@ -1786,7 +1777,6 @@ public class HybridHestonHullWhiteProcessTest {
         for (int j = 0; j < sigmaV.length; ++j) {
             final HestonProcess hestonProcess = new HestonProcess(
                     rTS, qTS, s0, v0, kappaV, theta, sigmaV[j], rhoSv);
-            hestonProcess.update();
             final HestonModel hestonModel = new HestonModel(hestonProcess);
 
             for (int k = 0; k < strikes.length; ++k) {
@@ -1795,7 +1785,7 @@ public class HybridHestonHullWhiteProcessTest {
                 final EuropeanOption option = new EuropeanOption(payoff, exercise);
 
                 final PricingEngine analyticH1HWEngine = new AnalyticH1HWEngine(
-                        hestonModel, hestonProcess, hullWhiteModel, rhoSr, 144);
+                        hestonModel, hullWhiteModel, rhoSr, 144);
                 option.setPricingEngine(analyticH1HWEngine);
 
                 final double npv = option.NPV();

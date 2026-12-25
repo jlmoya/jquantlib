@@ -89,11 +89,11 @@ public class FdmHestonFwdOp implements FdmLinearOpComposite {
             final LocalVolTermStructure leverageFct, final double mixingFactor) {
         this.mesher = mesher;
         this.type = type;
-        this.kappa = process.kappa().currentLink().value();
-        this.theta = process.theta().currentLink().value();
-        this.sigma = process.sigma().currentLink().value();
-        this.rho = process.rho().currentLink().value();
-        this.v0 = process.v0().currentLink().value();
+        this.kappa = process.kappa();
+        this.theta = process.theta();
+        this.sigma = process.sigma();
+        this.rho = process.rho();
+        this.v0 = process.v0();
         this.mixedSigma = mixingFactor * sigma;
         this.rTS = process.riskFreeRate().currentLink();
         this.qTS = process.dividendYield().currentLink();

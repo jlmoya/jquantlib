@@ -242,7 +242,7 @@ public class MCForwardEuropeanHestonEngine extends ForwardVanillaOption.EngineIm
      */
     protected PricingEngine controlPricingEngine() {
         final HestonModel hestonModel = new HestonModel(process_);
-        return new AnalyticHestonEngine(hestonModel, process_);
+        return new AnalyticHestonEngine(hestonModel);
     }
 
     //
