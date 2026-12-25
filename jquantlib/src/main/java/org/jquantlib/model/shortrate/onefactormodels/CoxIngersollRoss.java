@@ -27,7 +27,7 @@ import org.jquantlib.QL;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
-import org.jquantlib.math.distributions.NonCentralChiSquaredDistribution;
+import org.jquantlib.math.distributions.NonCentralCumulativeChiSquareDistribution;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.Constraint;
 import org.jquantlib.math.optimization.PositiveConstraint;
@@ -151,8 +151,8 @@ public class CoxIngersollRoss extends OneFactorAffineModel {
         final double /* @Real */ncps = 2.0 * rho * rho * x0() * Math.exp(h * t) / (rho + psi + b);
         final double /* @Real */ncpt = 2.0 * rho * rho * x0() * Math.exp(h * t) / (rho + psi);
 
-        final NonCentralChiSquaredDistribution chis = new NonCentralChiSquaredDistribution(df, ncps);
-        final NonCentralChiSquaredDistribution chit = new NonCentralChiSquaredDistribution(df, ncpt);
+        final NonCentralCumulativeChiSquareDistribution chis = new NonCentralCumulativeChiSquareDistribution(df, ncps);
+        final NonCentralCumulativeChiSquareDistribution chit = new NonCentralCumulativeChiSquareDistribution(df, ncpt);
 
         final double /* @Real */z = Math.log(A(t, s) / strike) / b;
         final double /*@Real*/ call =

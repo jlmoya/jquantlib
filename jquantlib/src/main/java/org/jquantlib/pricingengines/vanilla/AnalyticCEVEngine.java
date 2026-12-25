@@ -31,7 +31,7 @@ import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.math.distributions.BoostGamma;
 import org.jquantlib.math.distributions.BoostNonCentralChiSquared;
 import org.jquantlib.math.distributions.GammaDistribution;
-import org.jquantlib.math.distributions.NonCentralCumulativeChiSquaredDistribution;
+import org.jquantlib.math.distributions.NonCentralCumulativeChiSquareDistribution;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;

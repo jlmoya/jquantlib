@@ -414,7 +414,7 @@ public class RiskNeutralDensityCalculatorTest {
                 if (cdfExpected < (1 - 1e-6) && cdfExpected > 1e-6) {
                     final double vCalculated = rnd.invcdf(cdfCalculated, t);
                     // Per-test exception (justified): JQuantLib's
-                    // InverseNonCentralCumulativeChiSquaredDistribution uses
+                    // InverseNonCentralCumulativeChiSquareDistribution uses
                     // a Brent solver with internal tol 1e-8 (vs Boost's
                     // bracketed quantile at machine precision). Round-trip
                     // residual hits ~1.3e-10 for very small v (v ~ 1e-5);

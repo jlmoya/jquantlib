@@ -31,7 +31,7 @@ package org.jquantlib.math;
  * Euler).
  *
  * <p><b>Note on bit-faithfulness.</b> Per the same A13 phenomenon
- * documented in {@link org.jquantlib.math.distributions.NonCentralCumulativeChiSquaredDistribution}, results of
+ * documented in {@link org.jquantlib.math.distributions.NonCentralCumulativeChiSquareDistribution}, results of
  * {@link #exp()} / {@link #log()} / {@link #sqrt()} can drift by a few ULPs from libc++ because Java's
  * {@code Math.exp}, {@code Math.cos}, {@code Math.sin} are within-1-ULP rather than correctly-rounded. Downstream tests
  * use the loose tier accordingly.

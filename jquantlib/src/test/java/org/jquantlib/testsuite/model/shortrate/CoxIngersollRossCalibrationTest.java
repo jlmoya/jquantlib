@@ -24,7 +24,7 @@ import static org.junit.Assert.fail;
  * routes theta()/k()/sigma()/x0() reads through arguments_.get(i)
  * (via discountBond), and (b) the Phase 2c WI-1 stub-fill of
  * discountBondOption produces the C++ values for both Call and Put,
- * which exercises the new NonCentralCumulativeChiSquaredDistribution.
+ * which exercises the new NonCentralCumulativeChiSquareDistribution.
  */
 public class CoxIngersollRossCalibrationTest {
 
@@ -56,7 +56,7 @@ public class CoxIngersollRossCalibrationTest {
             // discountBondOption chains the chi-squared CDF through a
             // dozen arithmetic operations on (rho, psi, b, z). The CDF
             // itself matches C++ at tight tier (see
-            // NonCentralCumulativeChiSquaredDistributionTest), but the
+            // NonCentralCumulativeChiSquareDistributionTest), but the
             // chained intermediates accumulate ~3.5e-14 of IEEE 754
             // rounding drift between Java and C++. That is below the
             // tight-tier hybrid bound `1e-14 + 1e-12 * |cpp|` for very

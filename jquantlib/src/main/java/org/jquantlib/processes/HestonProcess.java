@@ -197,7 +197,7 @@ public class HestonProcess extends StochasticProcess {
         final double cn = new org.jquantlib.math.distributions.CumulativeNormalDistribution().op(dw);
         final double p = Math.min(1.0 - Constants.QL_EPSILON, Math.max(0.0, cn));
 
-        final double x = new org.jquantlib.math.distributions.InverseNonCentralCumulativeChiSquaredDistribution(df, ncp,
+        final double x = new org.jquantlib.math.distributions.InverseNonCentralCumulativeChiSquareDistribution(df, ncp,
                 100, 1.0e-8).op(p);
         return sigma_ * sigma_ * (1.0 - Math.exp(-kappa_ * dt)) / (4.0 * kappa_) * x;
     }

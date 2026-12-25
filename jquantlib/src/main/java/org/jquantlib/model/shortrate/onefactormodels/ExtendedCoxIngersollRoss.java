@@ -26,7 +26,7 @@ import org.jquantlib.QL;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
-import org.jquantlib.math.distributions.NonCentralChiSquaredDistribution;
+import org.jquantlib.math.distributions.NonCentralCumulativeChiSquareDistribution;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.methods.lattices.Lattice;
 import org.jquantlib.methods.lattices.TrinomialTree;
@@ -116,8 +116,8 @@ public class ExtendedCoxIngersollRoss extends CoxIngersollRoss implements TermSt
         final double ncps = 2.0 * rho * rho * (r0 - phi_.get(0.0)) * Math.exp(h * t) / (rho + psi + b);
         final double ncpt = 2.0 * rho * rho * (r0 - phi_.get(0.0)) * Math.exp(h * t) / (rho + psi);
 
-        final NonCentralChiSquaredDistribution chis = new NonCentralChiSquaredDistribution(df, ncps);
-        final NonCentralChiSquaredDistribution chit = new NonCentralChiSquaredDistribution(df, ncpt);
+        final NonCentralCumulativeChiSquareDistribution chis = new NonCentralCumulativeChiSquareDistribution(df, ncps);
+        final NonCentralCumulativeChiSquareDistribution chit = new NonCentralCumulativeChiSquareDistribution(df, ncpt);
 
         final double discountShift = (discountT * super.A(0.0, s) * Math.exp(-B(0.0, s) * x0()))
                 / (discountS * super.A(0.0, t) * Math.exp(-B(0.0, t) * x0()));

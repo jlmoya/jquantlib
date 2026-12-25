@@ -28,9 +28,9 @@ import org.jquantlib.QL;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.BivariateCumulativeStudentDistribution;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
-import org.jquantlib.math.distributions.InverseNonCentralCumulativeChiSquaredDistribution;
-import org.jquantlib.math.distributions.NonCentralCumulativeChiSquaredDistribution;
-import org.jquantlib.math.distributions.NonCentralCumulativeChiSquaredSankaranApprox;
+import org.jquantlib.math.distributions.InverseNonCentralCumulativeChiSquareDistribution;
+import org.jquantlib.math.distributions.NonCentralCumulativeChiSquareDistribution;
+import org.jquantlib.math.distributions.NonCentralCumulativeChiSquareSankaranApprox;
 import org.jquantlib.math.distributions.StochasticCollocationInvCDF;
 import org.junit.Test;
 
@@ -52,15 +52,15 @@ import org.junit.Test;
  * <p>Phase 5e.5b-CFC-d-22: {@code testBivariateCumulativeStudent} and
  * {@code testSankaranApproximation} are now body-filled against the new
  * {@link BivariateCumulativeStudentDistribution} and
- * {@link NonCentralCumulativeChiSquaredSankaranApprox} ports respectively.
+ * {@link NonCentralCumulativeChiSquareSankaranApprox} ports respectively.
  *
  * <p>Phase 5e.5b-CFC-d-193: {@code testInvCDFviaStochasticCollocation} is
  * body-filled against the new {@link StochasticCollocationInvCDF} port. The
  * underlying inverse non-central chi-squared distribution differs between
  * implementations — Boost (C++) uses a Cornish–Fisher / Sankaran initial
  * guess refined by Halley, while Java uses
- * {@link InverseNonCentralCumulativeChiSquaredDistribution} (a Brent solver
- * against {@link NonCentralCumulativeChiSquaredDistribution}). For this test
+ * {@link InverseNonCentralCumulativeChiSquareDistribution} (a Brent solver
+ * against {@link NonCentralCumulativeChiSquareDistribution}). For this test
  * both the {@code invCDF} argument to {@code StochasticCollocationInvCDF}
  * and the expected value come from the same Java implementation, so only
  * the collocation-truncation error is exercised (matching C++ semantics).
@@ -280,7 +280,7 @@ public class DistributionsAdditionalTest {
      *       {@code x ∈ [-4, 4]} step 0.1, verify
      *       {@code |scInvCDF30(u) − invCDF(u)| ≤ 1e-6}.</li>
      * </ol>
-     * Target invCDF is {@link InverseNonCentralCumulativeChiSquaredDistribution}
+     * Target invCDF is {@link InverseNonCentralCumulativeChiSquareDistribution}
      * with {@code df=3, ncp=1}, constructed with {@code maxEvaluations=100}
      * and {@code accuracy=1e-10} to give Brent enough budget to converge for
      * {@code u} approaching 1 (the C++ test uses Boost's
@@ -296,7 +296,7 @@ public class DistributionsAdditionalTest {
         // Heavy Brent budget so the target invCDF doesn't bottleneck the
         // collocation truncation error.
         final Ops.DoubleOp invCDF =
-                new InverseNonCentralCumulativeChiSquaredDistribution(k, lambda, 100, 1.0e-10);
+                new InverseNonCentralCumulativeChiSquareDistribution(k, lambda, 100, 1.0e-10);
 
         final StochasticCollocationInvCDF scInvCDF10 = new StochasticCollocationInvCDF(invCDF, 10);
 
@@ -356,7 +356,7 @@ public class DistributionsAdditionalTest {
      * steps of 0.1. Tolerance 0.01.
      * <p>
      * The reference values come from
-     * {@link NonCentralCumulativeChiSquaredDistribution} (already cross-validated
+     * {@link NonCentralCumulativeChiSquareDistribution} (already cross-validated
      * against the C++ {@code NonCentralCumulativeChiSquareDistribution}); this
      * test confirms the approximation tracks the exact CDF within the
      * documented tolerance, not absolute correctness of the approximation
@@ -370,10 +370,10 @@ public class DistributionsAdditionalTest {
         final double tol = 0.01;
         for (final double df : dfs) {
             for (final double ncp : ncps) {
-                final NonCentralCumulativeChiSquaredDistribution d =
-                        new NonCentralCumulativeChiSquaredDistribution(df, ncp);
-                final NonCentralCumulativeChiSquaredSankaranApprox sankaran =
-                        new NonCentralCumulativeChiSquaredSankaranApprox(df, ncp);
+                final NonCentralCumulativeChiSquareDistribution d =
+                        new NonCentralCumulativeChiSquareDistribution(df, ncp);
+                final NonCentralCumulativeChiSquareSankaranApprox sankaran =
+                        new NonCentralCumulativeChiSquareSankaranApprox(df, ncp);
 
                 for (double x = 0.25; x < 10.0; x += 0.1) {
                     final double expected = d.op(x);
