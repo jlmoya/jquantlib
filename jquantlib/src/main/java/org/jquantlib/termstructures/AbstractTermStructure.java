@@ -382,6 +382,18 @@ public abstract class AbstractTermStructure implements TermStructure {
         delegatedExtrapolator.enableExtrapolation();
     }
 
+    /** Whether the reference date follows the evaluation date. */
+    protected final boolean isMoving() {
+        return moving;
+    }
+
+    /** For a class whose own {@link #update()} notifies the observers. */
+    protected final void invalidateReferenceDate() {
+        if ( moving ) {
+            updated = false;
+        }
+    }
+
     //
     // implements Observable
     //

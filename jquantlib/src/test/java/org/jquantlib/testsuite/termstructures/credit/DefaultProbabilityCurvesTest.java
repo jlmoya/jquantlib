@@ -396,18 +396,6 @@ public class DefaultProbabilityCurvesTest {
      *    <li>same as above + {@code dontThrow=true, dontThrowSteps=2} — must
      *        return a fallback curve without throwing.</li>
      *  </ol>
-     *
-     *  <p><b>Phase 3c status:</b> Phase 3c L0 A.2 added retry-with-widened-
-     *  bounds + progressive-interpolation fallback to
-     *  {@link PiecewiseDefaultCurve} (sufficient to unblock
-     *  {@link #testLogLinearSurvivalConsistency}). The remaining work is
-     *  structural: a dedicated {@code IterativeBootstrap} configuration
-     *  object passed through the {@link PiecewiseDefaultCurve} constructor
-     *  (currently the parameters are hard-coded), plus the
-     *  {@code dontThrow} / fallback-search mechanism. Both are pure-additive
-     *  ports of {@code ql/termstructures/iterativebootstrap.hpp}; deferred to
-     *  Phase 3d (along with the {@code BOOST_CHECK_EXCEPTION} pattern that
-     *  matches specific error-message prefixes).
      */
     @Test
     public void testIterativeBootstrapRetries() {
@@ -522,7 +510,7 @@ public class DefaultProbabilityCurvesTest {
             // Curve with IterativeBootstrap(maxAttempts=5, minFactor=1.0, maxFactor=10.0)
             // — still throws but later (3rd alive helper).
             final PiecewiseDefaultCurve.Config cfg2 =
-                    new PiecewiseDefaultCurve.Config(5, 1.0, 10.0, false, 10);
+                    new PiecewiseDefaultCurve.Config(Double.NaN, Double.NaN, Double.NaN, 5, 1.0, 10.0, false, 10, 100);
             final PiecewiseDefaultCurve<LogLinear> dpts2 =
                     new PiecewiseDefaultCurve<LogLinear>(
                             PiecewiseDefaultCurve.Flavor.SURVIVAL_PROBABILITY,
@@ -541,7 +529,7 @@ public class DefaultProbabilityCurvesTest {
             // Curve with dontThrow=true — must produce a fallback curve and
             // return without throwing.
             final PiecewiseDefaultCurve.Config cfg3 =
-                    new PiecewiseDefaultCurve.Config(5, 1.0, 10.0, true, 2);
+                    new PiecewiseDefaultCurve.Config(Double.NaN, Double.NaN, Double.NaN, 5, 1.0, 10.0, true, 2, 100);
             final PiecewiseDefaultCurve<LogLinear> dpts3 =
                     new PiecewiseDefaultCurve<LogLinear>(
                             PiecewiseDefaultCurve.Flavor.SURVIVAL_PROBABILITY,

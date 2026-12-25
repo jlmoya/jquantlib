@@ -37,130 +37,141 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
+import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.solvers1D.Brent;
 import org.jquantlib.math.solvers1D.FiniteDifferenceNewtonSafe;
+import org.jquantlib.quotes.Handle;
+import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.DefaultProbabilityTermStructure;
+import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.calendars.NullCalendar;
+import org.jquantlib.util.LazyObject;
+import org.jquantlib.util.Observer;
 import org.jquantlib.util.Pair;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 
 /**
- * Piecewise default-probability term structure — Java port of QuantLib v1.42.1
- * {@code PiecewiseDefaultCurve<Traits, Interpolator, Bootstrap>}
- * ({@code ql/termstructures/credit/piecewisedefaultcurve.hpp}).
+ * Piecewise default-probability term structure, bootstrapped on a number of credit instruments. Their pillar dates mark
+ * the boundaries of the interpolated segments; each segment is chosen so that the instrument at its end is repriced.
  *
- * <p>The C++ class is templated on {@code (Traits, Interpolator, Bootstrap)}:
- * the trait selects which curve flavor to extend (interpolated hazard / survival / density). Java does not have
- * C++-style template parametric inheritance, so this port uses a {@link Flavor} enum to dispatch to the correct
- * {@link InterpolatedHazardRateCurve} / {@link InterpolatedSurvivalProbabilityCurve} /
- * {@link InterpolatedDefaultDensityCurve} via composition.
+ * <p>C++ ({@code ql/termstructures/credit/piecewisedefaultcurve.hpp}) derives the class from the interpolated curve its
+ * traits name. Here the {@link Flavor} names it and the class holds one, which has neither jumps nor observers.
  *
- * <p>Bootstrap is performed lazily on first access, mirroring C++
- * {@code IterativeBootstrap::calculate} (LazyObject pattern). The convergence loop uses Brent on the first pass and
- * FiniteDifferenceNewtonSafe on subsequent passes — same precedent as
- * {@link org.jquantlib.termstructures.inflation.PiecewiseZeroInflationCurve}.
- *
- * <p><b>Phase 3a scope:</b> the bootstrap loop and helper-driven solving are
- * implemented but are exercised only by tests using {@code DefaultProbabilityHelper} subclasses (CDS-spread /
- * CDS-upfront). Those subclasses depend on {@code CreditDefaultSwap} and are deferred to Phase 3b, so the bootstrap
- * path here is currently exercised only by synthetic L1 unit tests.
+ * <p>Not ported: the constructor of C++ for a deterministic hazard rate on top of an affine model.
  *
  * @param <I> interpolator type (e.g. BackwardFlat, Linear, LogLinear).
  */
 @SuppressWarnings("deprecation")
 public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProbabilityTermStructure {
 
+    private static final double ACCURACY = 1.0e-12;
+
     private final Flavor flavor;
-
-    /**
-     * Configuration mirror of C++ template
-     * {@code IterativeBootstrap<Curve>(accuracy, minValue, maxValue, maxAttempts,
-     * maxFactor, minFactor, dontThrow, dontThrowSteps, maxEvaluations)}
-     * (ql/termstructures/iterativebootstrap.hpp:80-101).
-     *
-     * <p>Captures all retry / fallback knobs without exposing the C++ Curve
-     * template parameter. The Java port wires {@code accuracy} via the
-     * existing constructor argument; the rest of the fields tune the bootstrap
-     * loop in {@link PiecewiseDefaultCurve#performCalculations()}.
-     *
-     * <p>{@code minValue} / {@code maxValue} default to {@link Double#NaN}
-     * (= C++ {@code Null<Real>()}); when NaN, the per-pillar bound comes from
-     * the curve traits. A non-NaN value overrides on every attempt.
-     */
-    private final Class< I > classI;
-
-    //
-    // private fields
-    //
     private final Interpolator interpolator;
     private final List< DefaultProbabilityHelper > instruments;
     private final ProbabilityTraits.Traits traits;
-    private final double accuracy;
     private final Config config;
-    /** Cached underlying curve flavour delegate (built lazily by bootstrap). */
-    private DefaultProbabilityTermStructure baseCurve;
-    /** Mutable bootstrap state. */
+    private final DefaultProbabilityTermStructure baseCurve;
+    private final Bootstrap bootstrap = new Bootstrap();
+    /** Observers are held weakly, so this one needs a field. */
+    private final Observer forwarder = this::notifyObservers;
+
+    // the state of the bootstrap
     private Date[] dates;
     private double[] times;
     private double[] data;
-    private Interpolation interpolation;
+    private Date maxDate;
+    private boolean initialized;
     private boolean validCurve;
-    private boolean calculated;
-    private boolean calculating;
+    private boolean loopRequired;
+    private int firstAliveHelper;
+    private int alive;
+
     public PiecewiseDefaultCurve(final Flavor flavor, final Class< I > classI, final Date referenceDate,
             final List< ? extends DefaultProbabilityHelper > instruments, final DayCounter dayCounter) {
-        this(flavor, classI, referenceDate, instruments, dayCounter, 1.0e-12, new Config());
-    }
-    public PiecewiseDefaultCurve(final Flavor flavor, final Class< I > classI, final Date referenceDate,
-            final List< ? extends DefaultProbabilityHelper > instruments, final DayCounter dayCounter,
-            final double accuracy) {
-        this(flavor, classI, referenceDate, instruments, dayCounter, accuracy, new Config());
+        this(flavor, classI, referenceDate, instruments, dayCounter, new Config());
     }
 
-    //
-    // public constructor
-    //
-
-    /**
-     * Constructor accepting an {@link Config} mirroring C++ template
-     * {@code PiecewiseDefaultCurve<Traits, Interpolator, IterativeBootstrap>( referenceDate, instruments, dayCounter,
-     * IterativeBootstrap)} (ql/termstructures/credit/piecewisedefaultcurve.hpp).
-     *
-     * @since Phase 3d L0 A.1
-     */
     public PiecewiseDefaultCurve(final Flavor flavor, final Class< I > classI, final Date referenceDate,
             final List< ? extends DefaultProbabilityHelper > instruments, final DayCounter dayCounter,
             final Config config) {
-        this(flavor, classI, referenceDate, instruments, dayCounter, 1.0e-12, config);
+        this(flavor, classI, referenceDate, instruments, dayCounter, constructInterpolator(classI), config);
     }
 
     public PiecewiseDefaultCurve(final Flavor flavor, final Class< I > classI, final Date referenceDate,
             final List< ? extends DefaultProbabilityHelper > instruments, final DayCounter dayCounter,
-            final double accuracy, final Config config) {
-        super(referenceDate, new org.jquantlib.time.calendars.NullCalendar(), dayCounter);
-        QL.require(flavor != null, "flavor must be non-null");
-        QL.require(classI != null, "interpolator class must be non-null");
-        QL.require(instruments != null && !instruments.isEmpty(), "no helpers provided to piecewise default curve");
-        QL.require(config != null, "config must be non-null");
-        this.flavor = flavor;
-        this.classI = classI;
-        this.interpolator = constructInterpolator(classI);
-        this.instruments = new ArrayList<>(instruments);
-        this.traits = flavor.traits();
-        this.accuracy = accuracy;
-        this.config = config;
-        this.validCurve = false;
-        this.calculated = false;
-        for ( final DefaultProbabilityHelper h : this.instruments ) {
-            h.addObserver(this);
-        }
+            final Interpolator interpolator, final Config config) {
+        this(flavor, classI, referenceDate, instruments, dayCounter, List.of(), List.of(), interpolator, config);
     }
 
-    static private Interpolator constructInterpolator(final Class< ? > klass) {
+    public PiecewiseDefaultCurve(final Flavor flavor, final Class< I > classI, final Date referenceDate,
+            final List< ? extends DefaultProbabilityHelper > instruments, final DayCounter dayCounter,
+            final List< Handle< Quote > > jumps, final List< Date > jumpDates) {
+        this(flavor, classI, referenceDate, instruments, dayCounter, jumps, jumpDates, constructInterpolator(classI),
+                new Config());
+    }
+
+    public PiecewiseDefaultCurve(final Flavor flavor, final Class< I > classI, final Date referenceDate,
+            final List< ? extends DefaultProbabilityHelper > instruments, final DayCounter dayCounter,
+            final List< Handle< Quote > > jumps, final List< Date > jumpDates, final Interpolator interpolator,
+            final Config config) {
+        super(referenceDate, new NullCalendar(), dayCounter, jumps, jumpDates);
+        this.flavor = flavor;
+        this.interpolator = interpolator;
+        this.instruments = new ArrayList<>(instruments);
+        this.traits = flavor.traits();
+        this.config = config;
+        this.baseCurve = constructBaseCurve(classI);
+        setup();
+    }
+
+    public PiecewiseDefaultCurve(final Flavor flavor, final Class< I > classI, final int settlementDays,
+            final Calendar calendar, final List< ? extends DefaultProbabilityHelper > instruments,
+            final DayCounter dayCounter) {
+        this(flavor, classI, settlementDays, calendar, instruments, dayCounter, new Config());
+    }
+
+    public PiecewiseDefaultCurve(final Flavor flavor, final Class< I > classI, final int settlementDays,
+            final Calendar calendar, final List< ? extends DefaultProbabilityHelper > instruments,
+            final DayCounter dayCounter, final Config config) {
+        this(flavor, classI, settlementDays, calendar, instruments, dayCounter, constructInterpolator(classI), config);
+    }
+
+    public PiecewiseDefaultCurve(final Flavor flavor, final Class< I > classI, final int settlementDays,
+            final Calendar calendar, final List< ? extends DefaultProbabilityHelper > instruments,
+            final DayCounter dayCounter, final Interpolator interpolator, final Config config) {
+        this(flavor, classI, settlementDays, calendar, instruments, dayCounter, List.of(), List.of(), interpolator,
+                config);
+    }
+
+    public PiecewiseDefaultCurve(final Flavor flavor, final Class< I > classI, final int settlementDays,
+            final Calendar calendar, final List< ? extends DefaultProbabilityHelper > instruments,
+            final DayCounter dayCounter, final List< Handle< Quote > > jumps, final List< Date > jumpDates) {
+        this(flavor, classI, settlementDays, calendar, instruments, dayCounter, jumps, jumpDates,
+                constructInterpolator(classI), new Config());
+    }
+
+    public PiecewiseDefaultCurve(final Flavor flavor, final Class< I > classI, final int settlementDays,
+            final Calendar calendar, final List< ? extends DefaultProbabilityHelper > instruments,
+            final DayCounter dayCounter, final List< Handle< Quote > > jumps, final List< Date > jumpDates,
+            final Interpolator interpolator, final Config config) {
+        super(settlementDays, calendar, dayCounter, jumps, jumpDates);
+        this.flavor = flavor;
+        this.interpolator = interpolator;
+        this.instruments = new ArrayList<>(instruments);
+        this.traits = flavor.traits();
+        this.config = config;
+        this.baseCurve = constructBaseCurve(classI);
+        setup();
+    }
+
+    private static Interpolator constructInterpolator(final Class< ? > klass) {
         try {
             return (Interpolator) klass.newInstance();
         } catch ( final Exception e ) {
@@ -168,78 +179,30 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
         }
     }
 
-    /**
-     * Mirror of C++ {@code detail::dontThrowFallback} — sweep [xMin, xMax] with {@code steps} samples and return the x
-     * value with the smallest absolute error (ql/termstructures/iterativebootstrap.hpp:44-71).
-     */
-    private static double dontThrowFallback(final Ops.DoubleOp error, double xMin, final double xMax, final int steps) {
-        QL.require(xMin < xMax, "Expected xMin to be less than xMax");
-        double result = xMin;
-        double minAbsError = Math.abs(error.op(xMin));
-        final double stepSize = (xMax - xMin) / steps;
-        for ( int i = 0; i < steps; ++i ) {
-            xMin += stepSize;
-            final double absError = Math.abs(error.op(xMin));
-            if ( absError < minAbsError ) {
-                result = xMin;
-                minAbsError = absError;
-            }
-        }
-        return result;
-    }
-
-    /**
-     * 1-based English ordinal — mirror of C++ {@code QuantLib::io::ordinal} needed to reproduce the iterative-bootstrap
-     * exception message format the Boost test {@code BOOST_CHECK_EXCEPTION} pattern matches against.
-     */
-    private static String ordinal(final int n) {
-        if ( n <= 0 )
-            return Integer.toString(n);
-        final int mod100 = n % 100;
-        final int mod10 = n % 10;
-        if ( mod100 >= 11 && mod100 <= 13 )
-            return n + "th";
-        return switch (mod10) {
-            case 1 -> n + "st";
-            case 2 -> n + "nd";
-            case 3 -> n + "rd";
-            default -> n + "th";
+    private DefaultProbabilityTermStructure constructBaseCurve(final Class< I > classI) {
+        return switch (flavor) {
+            case HAZARD_RATE -> new InterpolatedHazardRateCurve<>(classI, dayCounter());
+            case SURVIVAL_PROBABILITY -> new InterpolatedSurvivalProbabilityCurve<>(classI, dayCounter());
+            case DEFAULT_DENSITY -> new InterpolatedDefaultDensityCurve<>(classI, dayCounter());
         };
     }
 
-    //
-    // calculate-on-access
-    //
-
-    private void ensureCalculated() {
-        if ( calculated || calculating )
-            return;
-        calculating = true;
-        try {
-            performCalculations();
-            calculated = true;
-        } finally {
-            calculating = false;
+    private void setup() {
+        QL.require(!instruments.isEmpty(), "no bootstrap helpers given");
+        for ( final DefaultProbabilityHelper helper : instruments ) {
+            helper.addObserver(this);
         }
-    }
-
-    @Override
-    public void update() {
-        if ( !calculating ) {
-            calculated = false;
-            validCurve = false;
-        }
-        super.update();
+        bootstrap.addObserver(forwarder);
     }
 
     //
-    // accessors
+    // TermStructure and inspectors
     //
 
     @Override
     public Date maxDate() {
-        ensureCalculated();
-        return dates[dates.length - 1];
+        bootstrap.run();
+        return maxDate;
     }
 
     /** Which quantity is interpolated. */
@@ -252,24 +215,24 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
     }
 
     public Date[] dates() {
-        ensureCalculated();
+        bootstrap.run();
         return dates;
     }
 
     public double[] times() {
-        ensureCalculated();
+        bootstrap.run();
         return times;
     }
 
     public double[] data() {
-        ensureCalculated();
+        bootstrap.run();
         return data;
     }
 
-    public List<Pair<Date, Double>> nodes() {
-        ensureCalculated();
-        final List<Pair<Date, Double>> result = new ArrayList<>(dates.length);
-        for (int i = 0; i < dates.length; i++) {
+    public List< Pair< Date, Double > > nodes() {
+        bootstrap.run();
+        final List< Pair< Date, Double > > result = new ArrayList<>(dates.length);
+        for ( int i = 0; i < dates.length; i++ ) {
             result.add(new Pair<>(dates[i], data[i]));
         }
         return result;
@@ -277,263 +240,294 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
 
     @Override
     protected double survivalProbabilityImpl(final double t) {
-        ensureCalculated();
+        bootstrap.run();
         return baseCurve.survivalProbability(t, true);
     }
 
     @Override
     protected double defaultDensityImpl(final double t) {
-        ensureCalculated();
+        bootstrap.run();
         return baseCurve.defaultDensity(t, true);
     }
 
     @Override
     protected double hazardRateImpl(final double t) {
-        ensureCalculated();
-        return baseCurve.hazardRate(t, true);
+        bootstrap.run();
+        // the others derive it from the survival probability with the jumps, which only this curve knows
+        return flavor == Flavor.HAZARD_RATE ? baseCurve.hazardRate(t, true) : super.hazardRateImpl(t);
     }
 
     //
-    // bootstrap loop — mirrors C++ IterativeBootstrap::calculate
+    // Observer and LazyObject
     //
 
-    private void performCalculations() {
+    /** As in C++, the jumps keep their times when the reference date moves. */
+    @Override
+    public void update() {
+        bootstrap.update();
+        invalidateReferenceDate();
+    }
+
+    public boolean isCalculated() {
+        return bootstrap.isCalculated();
+    }
+
+    public void recalculate() {
+        bootstrap.recalculate();
+    }
+
+    public void freeze() {
+        bootstrap.freeze();
+    }
+
+    public void unfreeze() {
+        bootstrap.unfreeze();
+    }
+
+    public void alwaysForwardNotifications() {
+        bootstrap.alwaysForwardNotifications();
+    }
+
+    public void forwardFirstNotificationOnly() {
+        bootstrap.forwardFirstNotificationOnly();
+    }
+
+    /** C++ derives the curve from LazyObject too. */
+    private final class Bootstrap extends LazyObject {
+
+        @Override
+        protected void performCalculations() {
+            calculateNodes();
+        }
+
+        void run() {
+            calculate();
+        }
+    }
+
+    //
+    // the bootstrap, as in ql/termstructures/iterativebootstrap.hpp
+    //
+
+    private void initialize() {
+        instruments.sort(Comparator.comparing(DefaultProbabilityHelper::pillarDate));
         final int n = instruments.size();
+        // skip expired helpers
+        final Date firstDate = referenceDate();
+        QL.require(instruments.get(n - 1).pillarDate().gt(firstDate), "all instruments expired");
+        firstAliveHelper = 0;
+        while ( instruments.get(firstAliveHelper).pillarDate().le(firstDate) ) {
+            ++firstAliveHelper;
+        }
+        alive = n - firstAliveHelper;
+        final int required = interpolator.requiredPoints();
+        QL.require(alive + 1 >= required,
+                "not enough alive instruments: " + alive + " provided, " + (required - 1) + " required");
 
-        instruments.sort((a, b) -> a.latestDate().compareTo(b.latestDate()));
+        dates = new Date[alive + 1];
+        times = new double[alive + 1];
+        dates[0] = firstDate;
+        times[0] = timeFromReference(firstDate);
+        loopRequired |= interpolator.global();
+        Date latest = firstDate;
+        for ( int i = 1, j = firstAliveHelper; j < n; ++i, ++j ) {
+            final DefaultProbabilityHelper helper = instruments.get(j);
+            dates[i] = helper.pillarDate();
+            times[i] = timeFromReference(dates[i]);
+            QL.require(!dates[i - 1].eq(dates[i]), "more than one instrument with pillar " + dates[i]);
 
-        for ( int i = 1; i < n; ++i ) {
-            QL.require(!instruments.get(i - 1).latestDate().eq(instruments.get(i).latestDate()),
-                    "two instruments have the same maturity");
+            // pillar-sorted helpers must also be sorted by latestRelevantDate
+            final Date latestRelevantDate = helper.latestRelevantDate();
+            QL.require(latestRelevantDate.gt(latest),
+                    ordinal(j + 1) + " instrument (pillar: " + dates[i] + ") has latestRelevantDate ("
+                            + latestRelevantDate + ") before or equal to previous instrument's latestRelevantDate ("
+                            + latest + ")");
+            latest = Date.max(dates[i], latestRelevantDate);
+
+            // a pillar before the last relevant date needs the loop even if the interpolator is local
+            if ( dates[i].lt(latestRelevantDate) ) {
+                loopRequired = true;
+            }
+        }
+        maxDate = latest;
+
+        // set initial guess only if the current curve cannot be used as guess
+        if ( !validCurve || data.length != alive + 1 ) {
+            data = new double[alive + 1];
+            Arrays.fill(data, traits.initialValue());
+            validCurve = false;
+        }
+        initialized = true;
+    }
+
+    private void calculateNodes() {
+        // helpers might be date relative and change with the evaluation date
+        if ( !initialized || isMoving() ) {
+            initialize();
+        }
+        for ( int j = firstAliveHelper; j < instruments.size(); ++j ) {
+            final DefaultProbabilityHelper helper = instruments.get(j);
+            QL.require(helper.quoteIsValid(), ordinal(j + 1) + " instrument (maturity: " + helper.maturityDate()
+                    + ", pillar: " + helper.pillarDate() + ") has an invalid quote");
+            helper.setTermStructure(this);
         }
 
-        for ( int i = 0; i < n; ++i ) {
-            QL.require(instruments.get(i).quoteIsValid(), "instrument has an invalid quote");
-        }
-
-        // Setup pre-bootstrap dates / times / data: dates[0] = referenceDate,
-        // dates[i+1] = helper[i].latestDate.
-        final Date[] newDates = new Date[n + 1];
-        final double[] newTimes = new double[n + 1];
-        final double[] newData = new double[n + 1];
-
-        newDates[0] = referenceDate();
-        newTimes[0] = 0.0;
-        newData[0] = traits.initialValue();
-
-        for ( int i = 0; i < n; ++i ) {
-            newDates[i + 1] = instruments.get(i).latestDate();
-            newTimes[i + 1] = timeFromReference(newDates[i + 1]);
-        }
-        // First-pass guesses default to initialValue across the board.
-        for ( int i = 1; i < n + 1; ++i ) {
-            newData[i] = newData[0];
-        }
-
-        this.dates = newDates;
-        this.times = newTimes;
-        this.data = newData;
-
-        // Build the base curve flavor with the initial dates/data.
-        this.baseCurve = buildBaseCurve(newDates, newData);
-
-        for ( int i = 0; i < n; ++i ) {
-            instruments.get(i).setTermStructure(baseCurve);
-        }
-
-        // C++ IterativeBootstrap uses two solvers:
-        //   firstSolver_ (Brent)               when validData == false (first pass)
-        //   solver_ (FiniteDifferenceNewtonSafe) when validData == true  (subsequent passes)
+        final double accuracy = Double.isNaN(config.accuracy) ? ACCURACY : config.accuracy;
         final Brent firstSolver = new Brent();
         final FiniteDifferenceNewtonSafe solver = new FiniteDifferenceNewtonSafe();
-        final int maxIterations = traits.maxIterations();
+        firstSolver.setMaxEvaluations(config.maxEvaluations);
+        solver.setMaxEvaluations(config.maxEvaluations);
 
-        // Phase 3d L0 A.1 — pull retry / fallback knobs from Config
-        // (ql/termstructures/iterativebootstrap.hpp:80-101).
-        final int maxAttempts = config.maxAttempts;
-        final double minFactor = config.minFactor;
-        final double maxFactor = config.maxFactor;
-        final boolean dontThrow = config.dontThrow;
-        final int dontThrowSteps = config.dontThrowSteps;
-        final double minValueOverride = config.minValue;
-        final double maxValueOverride = config.maxValue;
+        // there might be a valid curve state to use as guess
+        boolean validData = validCurve;
+        if ( validData ) {
+            interpolate(interpolator, alive + 1);
+        }
 
         for ( int iteration = 0; ; ++iteration ) {
             final double[] previousData = data.clone();
 
-            // Per-pillar min/max state so we can widen the search range on retry.
-            final double[] minValues = new double[n + 1];
-            final double[] maxValues = new double[n + 1];
-            final int[] attempts = new int[n + 1];
-            java.util.Arrays.fill(minValues, Double.NaN);
-            java.util.Arrays.fill(maxValues, Double.NaN);
-            java.util.Arrays.fill(attempts, 1);
+            for ( int i = 1; i <= alive; ++i ) {
+                final DefaultProbabilityHelper helper = instruments.get(firstAliveHelper + i - 1);
+                double min = Double.isNaN(config.minValue) ? traits.minValueAfter(i, data, validData, times)
+                        : config.minValue;
+                double max = Double.isNaN(config.maxValue) ? traits.maxValueAfter(i, data, validData, times)
+                        : config.maxValue;
 
-            for ( int i = 1; i < n + 1; ++i ) {
-                final DefaultProbabilityHelper instrument = instruments.get(i - 1);
-                final boolean validData = validCurve || iteration > 0;
+                for ( int attempt = 1; ; ++attempt ) {
+                    double guess = traits.guess(i, this, validData);
+                    if ( guess >= max ) {
+                        guess = max - (max - min) / 5.0;
+                    } else if ( guess <= min ) {
+                        guess = min + (max - min) / 5.0;
+                    }
 
-                // bracket root and calculate guess (mirrors C++ iterativebootstrap.hpp:269-294).
-                if ( Double.isNaN(minValues[i]) ) {
-                    // First attempt
-                    minValues[i] = !Double.isNaN(minValueOverride)
-                            ? minValueOverride
-                            : traits.minValueAfter(i, data, validData, times);
-                    maxValues[i] = !Double.isNaN(maxValueOverride)
-                            ? maxValueOverride
-                            : traits.maxValueAfter(i, data, validData, times);
-                } else {
-                    // Extending a previous attempt: a negative min is enlarged
-                    // (multiplied), a positive one is shrunk towards zero.
-                    minValues[i] = (minValues[i] < 0.0 ? minValues[i] * minFactor : minValues[i] / minFactor);
-                    maxValues[i] = (maxValues[i] > 0.0 ? maxValues[i] * maxFactor : maxValues[i] / maxFactor);
-                }
-                final double min = minValues[i];
-                final double max = maxValues[i];
-
-                double guess = traits.guess(i, data, validData, times);
-                if ( guess >= max ) {
-                    guess = max - (max - min) / 5.0;
-                } else if ( guess <= min ) {
-                    guess = min + (max - min) / 5.0;
-                }
-
-                final BootstrapErrorFn error = new BootstrapErrorFn(instrument, this, i, validData);
-                try {
-                    final double r = validData
-                            ? solver.solve(error, accuracy, guess, min, max)
-                            : firstSolver.solve(error, accuracy, guess, min, max);
-                    traits.updateGuess(data, r, i);
-                    if ( validData ) {
-                        rebuildBaseCurve();
-                    } else {
-                        // Use a partial curve: it includes only [0..i] which are
-                        // already bootstrapped — avoids validation tripping over
-                        // the unbootstrapped tail.
-                        rebuildPartialBaseCurve(i);
+                    // extend the interpolation a point at a time, including the pillar to be bootstrapped
+                    final int pillar = i;
+                    final int points = validData ? alive + 1 : i + 1;
+                    final Interpolator used = validData ? interpolator : usable(points);
+                    final Ops.DoubleOp error = x -> {
+                        traits.updateGuess(data, x, pillar);
+                        interpolate(used, points);
+                        return helper.quoteError();
+                    };
+                    try {
+                        if ( validData ) {
+                            solver.solve(error, accuracy, guess, min, max);
+                        } else {
+                            firstSolver.solve(error, accuracy, guess, min, max);
+                        }
+                        break;
+                    } catch ( final RuntimeException e ) {
+                        if ( validCurve ) {
+                            // the previous curve state might have been a bad guess, so we retry without using it
+                            validCurve = false;
+                            initialized = false;
+                            calculateNodes();
+                            return;
+                        }
+                        if ( attempt < config.maxAttempts ) {
+                            // a negative min is enlarged, a positive one is shrunk towards 0; the opposite for the max
+                            min = min < 0.0 ? min * config.minFactor : min / config.minFactor;
+                            max = max > 0.0 ? max * config.maxFactor : max / config.maxFactor;
+                            continue;
+                        }
+                        if ( !config.dontThrow ) {
+                            throw new LibraryException(ordinal(iteration + 1) + " iteration: failed at " + ordinal(i)
+                                    + " alive instrument, pillar " + helper.pillarDate() + ", maturity "
+                                    + helper.maturityDate() + ", reference date " + dates[0] + ": " + e.getMessage(),
+                                    e);
+                        }
+                        data[i] = dontThrowFallback(error, min, max, config.dontThrowSteps);
+                        interpolate(used, points);
+                        break;
                     }
-                } catch ( final RuntimeException e ) {
-                    if ( validCurve ) {
-                        // Previous curve state may be a bad guess; invalidate
-                        // and recurse — C++ iterativebootstrap.hpp:325-335.
-                        validCurve = false;
-                        calculated = false;
-                        performCalculations();
-                        return;
-                    }
-                    if ( attempts[i] < maxAttempts ) {
-                        attempts[i]++;
-                        --i; // retry this pillar with widened bounds
-                        continue;
-                    }
-                    if ( dontThrow ) {
-                        // C++ iterativebootstrap.hpp:346-352 — use the
-                        // fallback value that minimizes |error| over [min, max].
-                        traits.updateGuess(data, dontThrowFallback(error, min, max, dontThrowSteps), i);
-                        rebuildPartialBaseCurve(i);
-                        continue;
-                    }
-                    // C++ iterativebootstrap.hpp:354-359 — message format
-                    // expected by Boost test BOOST_CHECK_EXCEPTION:
-                    //   "Nth iteration: failed at Nth alive instrument, ..."
-                    final String msg =
-                            ordinal(iteration + 1) + " iteration: failed " + "at " + ordinal(i) + " alive instrument, "
-                                    + "pillar " + instruments.get(i - 1).latestDate() + ": " + e.getMessage();
-                    throw new LibraryException(msg, e);
                 }
             }
 
-            if ( !interpolator.global() )
+            if ( !loopRequired ) {
                 break;
-            if ( !validCurve && iteration == 0 ) {
-                validCurve = true;
-                continue;
             }
-
-            double improvement = 0.0;
-            for ( int i = 1; i < n + 1; ++i ) {
-                improvement = Math.max(improvement, Math.abs(data[i] - previousData[i]));
-            }
-            if ( improvement <= accuracy )
-                break;
-
-            // C++ iterativebootstrap.hpp:377-385 — if dontThrow + max iterations,
-            // accept best-effort result.
-            if ( iteration == maxIterations - 1 ) {
-                if ( dontThrow )
+            double change = 0.0;
+            if ( validData ) {
+                for ( int i = 1; i <= alive; ++i ) {
+                    change = Math.max(change, Math.abs(data[i] - previousData[i]));
+                }
+                if ( change <= accuracy ) {
                     break;
-                QL.require(false, "convergence not reached after " + (iteration + 1) + " iterations; last improvement "
-                        + improvement + ", required accuracy " + accuracy);
+                }
             }
-        }
-        // Final full-curve rebuild — bootstrap is done; the data array is
-        // valid across all pillars. Rebinds helpers to the full curve.
-        rebuildBaseCurve();
-        for ( final DefaultProbabilityHelper h : instruments ) {
-            h.setTermStructure(baseCurve);
+            if ( iteration == traits.maxIterations() - 1 ) {
+                if ( config.dontThrow ) {
+                    break;
+                }
+                throw new LibraryException("convergence not reached after " + iteration
+                        + " iterations; last improvement " + change + ", required accuracy " + accuracy);
+            }
+            validData = true;
         }
         validCurve = true;
     }
 
-    private DefaultProbabilityTermStructure buildBaseCurve(final Date[] ds, final double[] vals) {
-        return switch (flavor) {
-            case HAZARD_RATE -> new InterpolatedHazardRateCurve< I >(classI, ds, vals, dayCounter(),
-                    new org.jquantlib.time.calendars.NullCalendar(), interpolator);
-            case SURVIVAL_PROBABILITY -> new InterpolatedSurvivalProbabilityCurve< I >(classI, ds, vals, dayCounter(),
-                    new org.jquantlib.time.calendars.NullCalendar(), interpolator);
-            case DEFAULT_DENSITY -> new InterpolatedDefaultDensityCurve< I >(classI, ds, vals, dayCounter(),
-                    new org.jquantlib.time.calendars.NullCalendar(), interpolator);
-            default -> throw new LibraryException("unknown flavor: " + flavor);
-        };
-    }
-
-    private void rebuildBaseCurve() {
-        this.baseCurve = buildBaseCurve(dates, data);
-    }
-
-    /**
-     * Builds a partial base curve covering only the first {@code activePillars+1} dates / data values. Mirrors C++
-     * IterativeBootstrap's progressive interpolation pattern
-     * ({@code interpolator.interpolate(times.begin(), times.begin()+i+1, data.begin())}) and avoids the
-     * {@code InterpolatedSurvivalProbabilityCurve} monotonicity check tripping on unbootstrapped tail values that are
-     * still at their initial-guess sentinel.
-     *
-     * <p>Required for LogLinear-survival bootstraps where the un-bootstrapped
-     * tail has data[i] = 1.0 but data[i-1] is already smaller.
-     */
-    private void rebuildPartialBaseCurve(final int activePillars) {
-        if ( activePillars + 1 >= dates.length ) {
-            this.baseCurve = buildBaseCurve(dates, data);
-            return;
-        }
-        // Need at least the minimum points the interpolator requires.
-        final int needed = Math.max(2, activePillars + 1);
-        final Date[] ds = java.util.Arrays.copyOfRange(dates, 0, needed);
-        final double[] vs = java.util.Arrays.copyOfRange(data, 0, needed);
-        this.baseCurve = buildBaseCurve(ds, vs);
-    }
-
-    //
-    // 1D function adapter for the solver: wraps helper.quoteError() as a function
-    // of data[i].
-    //
-
-    @SuppressWarnings( "unused" )
-    private void touchInterpolation() {
-        if ( interpolation != null )
-            interpolation.update();
-        if ( data != null && times != null ) {
-            this.interpolation = interpolator.interpolate(new Array(Arrays.copyOf(times, times.length)),
-                    new Array(Arrays.copyOf(data, data.length)));
+    /** Linear replaces a global interpolation as long as that has too few points. */
+    private Interpolator usable(final int points) {
+        try {
+            interpolate(interpolator, points);
+            return interpolator;
+        } catch ( final RuntimeException e ) {
+            if ( !interpolator.global() ) {
+                throw e;
+            }
+            return new Linear();
         }
     }
 
-    //
-    // unused fields warning suppression — the interpolation handle is currently
-    // managed inside each baseCurve flavor; the field is kept for parity with the
-    // C++ structure / future GlobalBootstrap support.
-    //
+    /** Gives the base curve the present nodes and an interpolation of the first ones. */
+    private void interpolate(final Interpolator interpolator, final int points) {
+        final Interpolation interpolation = interpolator.interpolate(new Array(Arrays.copyOf(times, points)),
+                new Array(Arrays.copyOf(data, points)));
+        interpolation.update();
+        switch (baseCurve) {
+            case InterpolatedHazardRateCurve< ? > c -> {
+                c.setDates(dates);
+                c.setTimes(times);
+                c.setData(data);
+                c.setInterpolation(interpolation);
+            }
+            case InterpolatedSurvivalProbabilityCurve< ? > c -> {
+                c.setDates(dates);
+                c.setTimes(times);
+                c.setData(data);
+                c.setInterpolation(interpolation);
+            }
+            case InterpolatedDefaultDensityCurve< ? > c -> {
+                c.setDates(dates);
+                c.setTimes(times);
+                c.setData(data);
+                c.setInterpolation(interpolation);
+            }
+            default -> throw new LibraryException("unknown curve");
+        }
+    }
 
+    /** The value between the bounds, taken in the given number of steps, with the smallest error. */
+    private static double dontThrowFallback(final Ops.DoubleOp error, double xMin, final double xMax, final int steps) {
+        QL.require(xMin < xMax, "Expected xMin to be less than xMax");
+        double result = xMin;
+        double minError = Math.abs(error.op(xMin));
+        final double stepSize = (xMax - xMin) / steps;
+        for ( int i = 0; i < steps; ++i ) {
+            xMin += stepSize;
+            final double absError = Math.abs(error.op(xMin));
+            if ( absError < minError ) {
+                result = xMin;
+                minError = absError;
+            }
+        }
+        return result;
+    }
+
+    /** Which quantity is interpolated; the {@code Traits} of C++. */
     public enum Flavor {
         HAZARD_RATE, SURVIVAL_PROBABILITY, DEFAULT_DENSITY;
 
@@ -542,86 +536,55 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
                 case HAZARD_RATE -> new ProbabilityTraits.HazardRate();
                 case SURVIVAL_PROBABILITY -> new ProbabilityTraits.SurvivalProbability();
                 case DEFAULT_DENSITY -> new ProbabilityTraits.DefaultDensity();
-                default -> throw new LibraryException("unknown flavor");
             };
         }
     }
 
-    /**
-     * Configuration mirror of C++
-     * {@code IterativeBootstrap<Curve>(accuracy, minValue, maxValue, maxAttempts, maxFactor, minFactor, dontThrow,
-     * dontThrowSteps, maxEvaluations)}.
-     *
-     * <p>Constructor positional argument order matches C++ exactly
-     * ({@code maxAttempts, maxFactor, minFactor, dontThrow, dontThrowSteps, minValue, maxValue}) so call sites can be
-     * transcribed mechanically.
-     */
+    /** The arguments of {@code IterativeBootstrap} in C++; {@link Double#NaN} is its {@code Null<Real>()}. */
     public static final class Config {
+        public final double accuracy;
+        public final double minValue;
+        public final double maxValue;
         public final int maxAttempts;
         public final double maxFactor;
         public final double minFactor;
         public final boolean dontThrow;
         public final int dontThrowSteps;
-        public final double minValue;
-        public final double maxValue;
+        public final int maxEvaluations;
 
         public Config() {
-            this(1, 2.0, 2.0, false, 10, Double.NaN, Double.NaN);
+            this(Double.NaN);
         }
 
-        public Config(final int maxAttempts, final double maxFactor, final double minFactor, final boolean dontThrow,
-                final int dontThrowSteps) {
-            this(maxAttempts, maxFactor, minFactor, dontThrow, dontThrowSteps, Double.NaN, Double.NaN);
+        public Config(final double accuracy) {
+            this(accuracy, Double.NaN, Double.NaN, 1, 2.0, 2.0, false, 10, 100);
         }
 
-        public Config(final int maxAttempts, final double maxFactor, final double minFactor, final boolean dontThrow,
-                final int dontThrowSteps, final double minValue, final double maxValue) {
-            QL.require(maxFactor >= 1.0, "maxFactor must be >= 1.0 (got " + maxFactor + ")");
-            QL.require(minFactor >= 1.0, "minFactor must be >= 1.0 (got " + minFactor + ")");
-            QL.require(maxAttempts >= 1, "maxAttempts must be >= 1 (got " + maxAttempts + ")");
+        /**
+         * @param accuracy       of the solver and of the loop over all pillars, by default that of the curve
+         * @param minValue       replaces the first minimum of the traits
+         * @param maxValue       replaces the first maximum of the traits
+         * @param maxAttempts    at each pillar; the bounds are widened after each
+         * @param maxFactor      by which the maximum is widened
+         * @param minFactor      by which the minimum is widened
+         * @param dontThrow      whether a pillar without a solution takes the value with the smallest error
+         * @param dontThrowSteps in which that value is looked for
+         * @param maxEvaluations of the solver
+         */
+        public Config(final double accuracy, final double minValue, final double maxValue, final int maxAttempts,
+                final double maxFactor, final double minFactor, final boolean dontThrow, final int dontThrowSteps,
+                final int maxEvaluations) {
+            QL.require(maxFactor >= 1.0, "Expected that maxFactor would be at least 1.0 but got " + maxFactor);
+            QL.require(minFactor >= 1.0, "Expected that minFactor would be at least 1.0 but got " + minFactor);
+            this.accuracy = accuracy;
+            this.minValue = minValue;
+            this.maxValue = maxValue;
             this.maxAttempts = maxAttempts;
             this.maxFactor = maxFactor;
             this.minFactor = minFactor;
             this.dontThrow = dontThrow;
             this.dontThrowSteps = dontThrowSteps;
-            this.minValue = minValue;
-            this.maxValue = maxValue;
-        }
-    }
-
-    private static final class BootstrapErrorFn implements Ops.DoubleOp {
-        private final DefaultProbabilityHelper helper;
-        private final PiecewiseDefaultCurve< ? > curve;
-        private final int idx;
-        private final boolean validData;
-
-        BootstrapErrorFn(final DefaultProbabilityHelper helper, final PiecewiseDefaultCurve< ? > curve, final int idx,
-                final boolean validData) {
-            this.helper = helper;
-            this.curve = curve;
-            this.idx = idx;
-            this.validData = validData;
-        }
-
-        @Override
-        public double op(final double x) {
-            curve.traits.updateGuess(curve.data, x, idx);
-            // While the curve is still being bootstrapped (validData == false),
-            // rebuild only the active prefix to avoid the
-            // {@link InterpolatedSurvivalProbabilityCurve} monotonicity check
-            // tripping on the unbootstrapped tail. Once validData is true (or
-            // we have all pillars), use the full curve so the chosen
-            // interpolator (e.g. LogLinear) operates over the entire dataset.
-            if ( validData ) {
-                curve.rebuildBaseCurve();
-            } else {
-                curve.rebuildPartialBaseCurve(idx);
-            }
-            // Re-bind helpers so they reference the freshly rebuilt curve.
-            for ( final DefaultProbabilityHelper h : curve.instruments ) {
-                h.setTermStructure(curve.baseCurve);
-            }
-            return helper.quoteError();
+            this.maxEvaluations = maxEvaluations;
         }
     }
 }
