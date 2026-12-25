@@ -315,37 +315,26 @@ public class InterpolatedForwardCurve< I extends Interpolator > extends ForwardR
     }
 
     //
-    // overrides AbstractYieldTermStructure
-    //
-
-    @Override
-    public double discountImpl(final double t) {
-        // Phase Bug-Fix-2 align: v1.42.1 InterpolatedForwardCurve inherits
-        // from ZeroYieldStructure, which derives discount from zero yield via
-        // exp(-r*t) (zeroyieldstructure.hpp:97). The Java port previously
-        // threw UnsupportedOperationException, breaking
-        // PiecewiseYieldCurveTest#testLinearForwardConsistency &
-        // testFlatForwardConsistency. Delegating to the parent
-        // ForwardRateStructure.discountImpl mirrors the C++ behaviour
-        // (zero is computed from forwards via integration; discount = exp(-r*t)).
-        return super.discountImpl(t);
-    }
-
-    //
     // overrides ForwardRateStructure
     //
 
     @Override
     public double forwardImpl(final double t) {
-        return interpolation.op(t, true);
+        // flat forward extrapolation
+        return t <= times[times.length - 1] ? interpolation.op(t, true) : data[data.length - 1];
     }
 
     @Override
     public double zeroYieldImpl(final double t) {
-        if ( t == 0.0 )
-            return forwardImpl(0.0);
-        else
+        if ( t == 0.0 ) {
+            return interpolation.op(t, true);
+        }
+        final double tMax = times[times.length - 1];
+        if ( t <= tMax ) {
             return interpolation.primitive(t, true) / t;
+        }
+        // flat forward extrapolation
+        return (interpolation.primitive(tMax, true) + data[data.length - 1] * (t - tMax)) / t;
     }
 
 }

@@ -328,7 +328,14 @@ public class InterpolatedDiscountCurve< I extends Interpolator > extends Abstrac
 
     @Override
     protected double discountImpl(final double t) {
-        return interpolation.op(t, true);
+        final double tMax = times[times.length - 1];
+        if ( t <= tMax ) {
+            return interpolation.op(t, true);
+        }
+        // flat forward extrapolation
+        final double dMax = data[data.length - 1];
+        final double instFwdMax = -interpolation.derivative(tMax) / dMax;
+        return dMax * Math.exp(-instFwdMax * (t - tMax));
     }
 
 }
