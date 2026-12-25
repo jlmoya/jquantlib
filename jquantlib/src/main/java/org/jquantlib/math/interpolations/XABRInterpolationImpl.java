@@ -171,12 +171,12 @@ public class XABRInterpolationImpl< S extends XABRSpecs > extends XABRCoeffHolde
             // sample. The first iteration uses the params populated by
             // Model().defaultValues(...) in XABRCoeffHolder's ctor.
             if ( iterations > 0 ) {
-                final HaltonRsg.Sample s = halton.nextSequence();
+                final double[] s = halton.nextSequence().value();
                 final double[] guessArr = new double[specs_.dimension()];
                 for ( int i = 0; i < specs_.dimension(); ++i ) {
                     guessArr[i] = guess.get(i);
                 }
-                specs_.guess(guessArr, paramIsFixed_, forward_, t_, s.value, addParams_);
+                specs_.guess(guessArr, paramIsFixed_, forward_, t_, s, addParams_);
                 for ( int i = 0; i < paramIsFixed_.length; ++i ) {
                     if ( paramIsFixed_[i] ) {
                         guessArr[i] = params_[i];

@@ -249,7 +249,7 @@ public class LowDiscrepancySequencesTest {
         HaltonRsg rsg = new HaltonRsg(dimensionality, 0L, false, false);
         int points = 100;
         for (int i = 0; i < points; i++) {
-            final double[] point = rsg.nextSequence().value;
+            final double[] point = rsg.nextSequence().value();
             if (point.length != dimensionality) {
                 fail("Halton sequence generator returns a sequence of wrong"
                         + " dimensionality: " + point.length
@@ -279,7 +279,7 @@ public class LowDiscrepancySequencesTest {
         rsg = new HaltonRsg(dimensionality, 0L, false, false);
         points = (int) Math.pow(2.0, 5) - 1; // five cycles
         for (int i = 0; i < points; i++) {
-            final double[] point = rsg.nextSequence().value;
+            final double[] point = rsg.nextSequence().value();
             final double error = Math.abs(point[0] - vanderCorputSequenceModuloTwo[i]);
             if (error > tolerance) {
                 fail((i + 1) + "th draw (" + point[0]
@@ -311,7 +311,7 @@ public class LowDiscrepancySequencesTest {
         // three cycles of the higher dimension (base 3, three cycles)
         points = (int) Math.pow(3.0, 3) - 1;
         for (int i = 0; i < points; i++) {
-            final double[] point = rsg.nextSequence().value;
+            final double[] point = rsg.nextSequence().value();
             double error = Math.abs(point[0] - vanderCorputSequenceModuloTwo[i]);
             if (error > tolerance) {
                 fail("First component of " + (i + 1) + "th draw (" + point[0]
@@ -338,7 +338,7 @@ public class LowDiscrepancySequencesTest {
         for (int j = 1; j < 5; j++) { // five cycles in base 2
             points = (int) Math.pow(2.0, j) - 1;
             for (; k < points; k++) {
-                final double[] point = rsg.nextSequence().value;
+                final double[] point = rsg.nextSequence().value();
                 stat.add(point);
             }
             final double meanZero = stat.mean().get(0);
@@ -358,7 +358,7 @@ public class LowDiscrepancySequencesTest {
         for (int j = 1; j < 3; j++) { // three cycles in base 3
             points = (int) Math.pow(3.0, j) - 1;
             for (; k < points; k++) {
-                final double[] point = rsg.nextSequence().value;
+                final double[] point = rsg.nextSequence().value();
                 stat.add(point);
             }
             final double meanOne = stat.mean().get(1);
@@ -404,8 +404,7 @@ public class LowDiscrepancySequencesTest {
             for (int j = jMin; j < jMin + DISCREPANCY_MEASURES_NUMBER; j++) {
                 final int points = (int) Math.pow(2.0, j) - 1;
                 for (; k < points; k++) {
-                    final HaltonRsg.Sample sample = rsg.nextSequence();
-                    stat.add(sample.value);
+                    stat.add(rsg.nextSequence().value());
                 }
                 final double discr = stat.discrepancy();
                 final double expected = PLAIN_HALTON_DISCR[idx];
@@ -785,8 +784,7 @@ public class LowDiscrepancySequencesTest {
             for (int j = jMin; j < jMin + DISCREPANCY_MEASURES_NUMBER; j++) {
                 final int points = (int) Math.pow(2.0, j) - 1;
                 for (; k < points; k++) {
-                    final HaltonRsg.Sample sample = rsg.nextSequence();
-                    stat.add(sample.value);
+                    stat.add(rsg.nextSequence().value());
                 }
                 final double discr = stat.discrepancy();
                 final double pivot = expected[idx];

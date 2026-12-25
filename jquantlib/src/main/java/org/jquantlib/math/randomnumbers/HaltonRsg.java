@@ -24,6 +24,7 @@ package org.jquantlib.math.randomnumbers;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.PrimeNumbers;
+import org.jquantlib.methods.montecarlo.Sample;
 
 /**
  * Halton low-discrepancy sequence generator.
@@ -37,10 +38,10 @@ import org.jquantlib.math.PrimeNumbers;
  * integer drawn from a Mersenne-Twister-seeded RSG; the optional {@code randomShift} adds a uniform [0,1) shift modulo
  * 1 (Cranley-Patterson rotation).
  */
-public class HaltonRsg {
+public class HaltonRsg implements UniformRandomSequenceGenerator {
 
     private final int dimensionality_;
-    private final Sample sequence_;
+    private final Sample< double[] > sequence_;
     private final long[] randomStart_;
     private final double[] randomShift_;
     private final PrimeNumbers primes_;
@@ -58,7 +59,7 @@ public class HaltonRsg {
         QL.require(dimensionality > 0, "dimensionality must be greater than 0");
         this.dimensionality_ = dimensionality;
         this.sequenceCounter_ = 0L;
-        this.sequence_ = new Sample(dimensionality);
+        this.sequence_ = new Sample< double[] >(new double[dimensionality], 1.0);
         this.randomStart_ = new long[dimensionality];
         this.randomShift_ = new double[dimensionality];
         this.primes_ = new PrimeNumbers();
@@ -68,21 +69,7 @@ public class HaltonRsg {
             final RandomSequenceGenerator< MersenneTwisterUniformRng > uniformRsg = new RandomSequenceGenerator< MersenneTwisterUniformRng >(
                     MersenneTwisterUniformRng.class, dimensionality, seed);
             if ( randomStart ) {
-                final long[] starts = uniformRsg.nextInt32Sequence();
-                // C++ stores randomStart_ as unsigned long (haltonrsg.hpp:59);
-                // Java's nextInt32() returns SIGNED long (sign-extended from
-                // the MT 32-bit word — see MersenneTwisterTest:432 for the
-                // documented workaround pattern). Mask each value to the
-                // low 32 bits so the radical-inverse counter
-                // `k = sequenceCounter_ + randomStart_[i]` stays non-negative
-                // and matches the C++ unsigned arithmetic. Without this mask,
-                // a negative randomStart_ propagates a negative k through the
-                // van der Corput loop and produces NEGATIVE Halton sample
-                // values (observed: SABR Halton restart at iteration 1 for
-                // free-alpha free-beta combos generated sample[1]=-0.308).
-                for ( int i = 0; i < dimensionality; ++i ) {
-                    this.randomStart_[i] = starts[i] & 0xFFFFFFFFL;
-                }
+                System.arraycopy(uniformRsg.nextInt32Sequence(), 0, this.randomStart_, 0, dimensionality);
             }
             if ( randomShift ) {
                 final double[] shifts = uniformRsg.nextSequence().value();
@@ -96,7 +83,8 @@ public class HaltonRsg {
      * {@code p_i = primes(i)} of the scalar counter (offset by the per-dimension {@code randomStart}), with an optional
      * Cranley-Patterson shift modulo 1.
      */
-    public Sample nextSequence() {
+    @Override
+    public Sample< double[] > nextSequence() {
         ++sequenceCounter_;
         for ( int i = 0; i < dimensionality_; ++i ) {
             double h = 0.0;
@@ -112,27 +100,24 @@ public class HaltonRsg {
             // C++: sequence_.value[i] -= long(sequence_.value[i]);
             // i.e. truncate-to-zero of the *double* value, then subtract.
             v -= (long) v;
-            sequence_.value[i] = v;
+            sequence_.value()[i] = v;
         }
         return sequence_;
     }
 
-    public Sample lastSequence() {
+    @Override
+    public Sample< double[] > lastSequence() {
         return sequence_;
     }
 
+    /** Not available: C++ has no integer sequence here either. */
+    @Override
+    public long[] nextInt32Sequence() {
+        throw new UnsupportedOperationException("a Halton sequence has no integer sequence");
+    }
+
+    @Override
     public int dimension() {
         return dimensionality_;
-    }
-
-    /** Weighted Halton sample (value vector + scalar weight). */
-    public static final class Sample {
-        public final double[] value;
-        public double weight;
-
-        public Sample(final int dim) {
-            this.value = new double[dim];
-            this.weight = 1.0;
-        }
     }
 }
