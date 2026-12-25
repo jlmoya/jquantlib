@@ -73,10 +73,6 @@ import java.util.Map;
  * <li>{@code dampingSteps = 0} by default. Higher values trigger an
  *     implicit-Euler damping pre-roll; this is supported by the
  *     {@link FdmG2Solver} damping path.</li>
- * <li>Only {@link Exercise.Type#European} with no dividend schedule is
- *     supported; {@link FdmStepConditionComposite#vanillaComposite}
- *     does not yet port the American/Bermudan/dividend handlers
- *     (Phase 2h WI-1.3 implementer's note).</li>
  * </ul>
  *
  * <h3>Default constructor parameters (matching C++ v1.42.1)</h3>

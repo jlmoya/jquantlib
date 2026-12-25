@@ -144,8 +144,6 @@ public class ZeroCouponSwap extends Swap {
         //              .withConvention(index.businessDayConvention())
         //              .backwards()
         //              .endOfMonth(index.endOfMonth());
-        // The Java MakeSchedule helper does not yet expose the fluent setters
-        // used in C++, so build the Schedule directly with equivalent inputs.
         final Schedule schedule = new Schedule(startDate_,                                 // effective
                 maturityDate_,                              // termination
                 iborIndex_.tenor(),                         // tenor

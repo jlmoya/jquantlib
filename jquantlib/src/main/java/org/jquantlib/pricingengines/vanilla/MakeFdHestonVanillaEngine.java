@@ -36,19 +36,6 @@ import java.util.List;
  * <p>C++ defaults: {@code tGrid_=100, xGrid_=100, vGrid_=50, dampingSteps_=0,
  * scheme=Hundsdorfer}.
  *
- * <p>Java port deviations from C++ v1.42.1:
- * <ul>
- *   <li>{@code withQuantoHelper} accepted but the underlying Java
- *       {@link FdHestonVanillaEngine} does not yet support the quanto
- *       adjustment (see its JavaDoc). Calling {@code value()} with a
- *       non-null quanto helper throws — the call site should branch on
- *       quanto and use a different engine until {@code FdmQuantoHelper} is
- *       wired through Heston.</li>
- *   <li>{@code mixingFactor} is fixed at 1.0 by the C++ builder; the Java
- *       engine exposes it as a constructor parameter but
- *       {@code MakeFdHestonVanillaEngine} mirrors C++ and locks it to 1.0.</li>
- * </ul>
- *
  * @see FdHestonVanillaEngine
  */
 public class MakeFdHestonVanillaEngine {

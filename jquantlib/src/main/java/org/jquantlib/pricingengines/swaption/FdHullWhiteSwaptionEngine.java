@@ -73,11 +73,6 @@ import java.util.Map;
  * <li>The exercise dates -&gt; {@code t2d} mapping uses Java {@code Double}
  *     keys (year-fraction times). C++ uses {@code std::map<Time, Date>}
  *     with the same key type.
- * <li>Only {@link Exercise.Type#European} with no dividend schedule is
- *     supported because {@link FdmStepConditionComposite#vanillaComposite}
- *     does not yet port the {@code FdmAmericanStepCondition} /
- *     {@code FdmBermudanStepCondition} / {@code FdmDividendHandler}
- *     classes (Phase 2h WI-1.3 implementer's note).
  * </ul>
  *
  * <h3>Default constructor parameters (matching C++ v1.42.1)</h3>

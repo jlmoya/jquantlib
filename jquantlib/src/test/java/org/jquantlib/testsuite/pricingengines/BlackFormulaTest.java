@@ -32,6 +32,7 @@
 package org.jquantlib.testsuite.pricingengines;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -39,6 +40,7 @@ import org.json.JSONObject;
 import org.jquantlib.QL;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.pricingengines.LetsBeRational;
 import org.jquantlib.testsuite.util.ReferenceReader;
@@ -512,5 +514,7 @@ public class BlackFormulaTest {
             }
         }
         assertTrue("LBR round-trip exercised at least one probe", probes > 0);
+        assertThrows(LibraryException.class, () -> LetsBeRational.impliedStdDev(1.0, -0.05, 0.05, 0.01));
+        assertThrows(LibraryException.class, () -> LetsBeRational.impliedVolatilityFromAPrice(0.01, 0.05, 0.05, 0.0, 1.0));
     }
 }

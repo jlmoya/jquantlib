@@ -404,7 +404,7 @@ public class AnalyticPTDHestonEngine extends
     public enum ComplexLogFormula {
         /** Gatheral's discontinuity-free formulation (default). */
         Gatheral,
-        /** Andersen-Piterbarg control-variate scheme. Not yet implemented. */
+        /** Andersen-Piterbarg control-variate scheme. */
         AndersenPiterbarg
     }
 

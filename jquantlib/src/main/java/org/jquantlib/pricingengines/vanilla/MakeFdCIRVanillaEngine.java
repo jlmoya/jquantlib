@@ -34,15 +34,7 @@ import java.util.List;
  * {@code MakeFdCIRVanillaEngine} (Phase 2 L3-D).
  *
  * <p>C++ defaults: {@code tGrid_=10, xGrid_=100, rGrid_=100,
- * dampingSteps_=0, scheme=Hundsdorfer}.
- *
- * <p>Java port deviations from C++ v1.42.1:
- * <ul>
- *   <li>{@code withQuantoHelper} accepted but the underlying Java
- *       {@link FdCIRVanillaEngine} does not yet support the quanto
- *       adjustment. Calling {@code value()} with a non-null quanto helper
- *       throws.</li>
- * </ul>
+ * dampingSteps_=0, scheme=ModifiedHundsdorfer}.
  *
  * @see FdCIRVanillaEngine
  */
