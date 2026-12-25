@@ -42,7 +42,6 @@ import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.math.Constants;
-import org.jquantlib.math.ErrorFunction;
 import org.jquantlib.math.interpolations.CubicInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.Constraint;
@@ -169,9 +168,8 @@ public abstract class Gaussian1dModel extends LazyObject implements TermStructur
         final double x0 = y0 * Constants.M_SQRT_2;   // M_SQRT_2 = 1/sqrt(2)
         final double x1 = y1 * Constants.M_SQRT_2;
 
-        final ErrorFunction erf = new ErrorFunction();
-        final double erfX1 = erf.op(x1);
-        final double erfX0 = erf.op(x0);
+        final double erfX1 = JQuantMath.erf(x1);
+        final double erfX0 = JQuantMath.erf(x0);
         // M_1_SQRTPI ≡ 1 / sqrt(pi). The C++ formula uses 1 / (4*sqrt(pi)).
         final double invFourSqrtPi = 0.25 * Constants.M_1_SQRTPI;
 
