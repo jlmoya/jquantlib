@@ -107,4 +107,15 @@ public enum Frequency {
         return this.enumValue;
     }
 
+    @Override
+    public String toString() {
+        return switch ( this ) {
+            case NoFrequency -> "No-Frequency";
+            case EveryFourthMonth -> "Every-Fourth-Month";
+            case EveryFourthWeek -> "Every-fourth-week";
+            case OtherFrequency -> "Unknown frequency";
+            default -> name();
+        };
+    }
+
 }

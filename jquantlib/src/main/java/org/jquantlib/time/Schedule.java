@@ -69,6 +69,11 @@ public class Schedule {
     // public methods
     //
 
+    /** A schedule without dates, to be replaced by another. */
+    public Schedule() {
+        this(new ArrayList<>(), new Calendar(), BusinessDayConvention.Unadjusted);
+    }
+
     public Schedule(final List< Date > dates) {
         this(dates, new NullCalendar(), BusinessDayConvention.Unadjusted);
     }
@@ -720,6 +725,16 @@ public class Schedule {
 
     public final Calendar calendar() /* @ReadOnly */ {
         return calendar_;
+    }
+
+    public final Date front() /* @ReadOnly */ {
+        QL.require(!dates_.isEmpty(), "no front date for empty schedule");
+        return dates_.get(0);
+    }
+
+    public final Date back() /* @ReadOnly */ {
+        QL.require(!dates_.isEmpty(), "no back date for empty schedule");
+        return dates_.get(dates_.size() - 1);
     }
 
     public final Date startDate() /* @ReadOnly */ {

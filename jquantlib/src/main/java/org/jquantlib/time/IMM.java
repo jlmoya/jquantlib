@@ -145,7 +145,7 @@ public class IMM {
      * @return
      */
     public static Date date(final String immCode, final Date refDate) {
-        QL.require(isIMMcode(immCode, false), "not a valid IMM code");
+        QL.require(isIMMcode(immCode, false), immCode + " is not a valid IMM code");
 
         Date referenceDate;
         if ( refDate.isNull() ) {
@@ -154,7 +154,7 @@ public class IMM {
             referenceDate = refDate;
         }
 
-        final char code = immCode.charAt(0);
+        final char code = Character.toUpperCase(immCode.charAt(0));
         final Month m = Month.valueOf(code);
 
         int y = immCode.charAt(1) - '0';
@@ -343,15 +343,12 @@ public class IMM {
      * @return
      */
     public static String code(final Date date) {
-        QL.require(isIMMdate(date, false), "not an IMM date");
+        QL.require(isIMMdate(date, false), date + " is not an IMM date");
 
         final int y = date.year() % 10;
         final char code = date.month().getImmChar();
 
-        final String imm = String.valueOf(code) + y;
-
-        QL.ensure(isIMMcode(imm, false), "the result is an invalid IMM code");
-        return imm;
+        return String.valueOf(code) + y;
     }
 
 }

@@ -25,6 +25,8 @@ package org.jquantlib.time;
 
 import java.util.Map;
 
+import org.jquantlib.QL;
+
 /**
  * Container for historical data
  * <p>
@@ -66,6 +68,18 @@ public class TimeSeries< V > extends Series< Date, V > {
                 put(e.getKey(), e.getValue());
             }
         }
+    }
+
+    /** The first date with a value. */
+    public Date firstDate() {
+        QL.require(!isEmpty(), "empty timeseries");
+        return firstKey();
+    }
+
+    /** The last date with a value. */
+    public Date lastDate() {
+        QL.require(!isEmpty(), "empty timeseries");
+        return lastKey();
     }
 
 }
