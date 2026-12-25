@@ -45,3 +45,8 @@ jobs:
           submodules: true          # the denominator is the pinned QuantLib source
 
       - run: python3 migration-harness/check_coverage.py
+
+      - name: No two probes have the same name
+        run: |
+          doubled=$(find migration-harness/cpp/probes -name '*_probe.cpp' -exec basename {} \; | sort | uniq -d)
+          [ -z "$doubled" ] || { echo "$doubled"; exit 1; }

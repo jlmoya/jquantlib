@@ -1,4 +1,4 @@
-// migration-harness/cpp/probes/termstructures/inflation/global_bootstrap_guess_probe.cpp
+// migration-harness/cpp/probes/termstructures/inflation/inflation_global_bootstrap_guess_probe.cpp
 // Reference values for zero-inflation curves with GlobalBootstrap: the curve the optimizer starts from, the first time
 // and after the quotes change, and the curve it finds. Covers expired helpers and two helpers on one pillar.
 
@@ -110,7 +110,7 @@ namespace {
 }
 
 int main() {
-    ReferenceWriter out("termstructures/inflation/global_bootstrap_guess", QL_VERSION, "global_bootstrap_guess_probe");
+    ReferenceWriter out("termstructures/inflation/global_bootstrap_guess", QL_VERSION, "inflation_global_bootstrap_guess_probe");
     const Date early(6, February, 2026), late(20, February, 2026);
     for (const auto type : {CPI::Flat, CPI::Linear}) {
         const std::string suffix = type == CPI::Linear ? "/linear" : "/flat";

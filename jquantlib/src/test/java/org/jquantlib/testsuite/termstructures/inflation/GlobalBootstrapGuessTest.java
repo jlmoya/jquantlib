@@ -60,7 +60,7 @@ import org.junit.runners.Parameterized.Parameters;
 
 /**
  * Where the global bootstrap of a zero-inflation curve starts from, and the curve it finds, against C++. Reference:
- * {@code migration-harness/cpp/probes/termstructures/inflation/global_bootstrap_guess_probe.cpp}.
+ * {@code migration-harness/cpp/probes/termstructures/inflation/inflation_global_bootstrap_guess_probe.cpp}.
  */
 @RunWith(Parameterized.class)
 public class GlobalBootstrapGuessTest {
