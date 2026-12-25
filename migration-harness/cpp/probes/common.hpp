@@ -38,8 +38,7 @@ public:
     }
 
     // Write to <harness_root>/references/<test_group>.json
-    // Assumes the process cwd is the harness root (setup.sh / generate-references.sh
-    // always cd there before running probes).
+    // Relative to the working directory: regenerate.py gives every run an empty folder of its own.
     void write() const {
         namespace fs = std::filesystem;
         const fs::path out = fs::path("references") / (test_group_ + ".json");

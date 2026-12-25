@@ -239,7 +239,7 @@ jquantlib/                              ← this repo root
 │   │       └── transcendental/
 │   │           └── coremath/          ← vendored CORE-MATH algorithm sources
 │   ├── references/                     ← generated reference JSONs
-│   ├── setup.sh / generate-references.sh / verify-harness.sh
+│   ├── setup.sh / regenerate.py
 │   └── README.md
 │
 ├── docs/migration/                     ← phase design, plan, progress, completion docs
@@ -260,8 +260,8 @@ cd jquantlib && mvn test
 python3 tools/stub-scanner/scan_stubs.py
 # Expected: 0 stubs
 
-# Verify the C++ harness is functional
-./migration-harness/verify-harness.sh
+# Compare every reference with what C++ returns now (needs migration-harness/setup.sh once)
+./migration-harness/regenerate.py
 ```
 
 ### Regenerate probe references
@@ -269,7 +269,7 @@ python3 tools/stub-scanner/scan_stubs.py
 ```bash
 # (re-)build the C++ harness and emit all references/*.json
 bash migration-harness/setup.sh
-bash migration-harness/generate-references.sh
+./migration-harness/regenerate.py --write
 ```
 
 ### Run a sample
