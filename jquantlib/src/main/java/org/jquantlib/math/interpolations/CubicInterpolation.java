@@ -264,7 +264,8 @@ public class CubicInterpolation extends AbstractInterpolation {
             this.vx_ = x.$;
             this.vy_ = y.$;
 
-            this.n = vx_.length;
+            // an array can be the first part of a longer buffer
+            this.n = x.size();
 
             // The Akima scheme indexes S[2] and S[n-4] while estimating the end derivatives; with three points S has
             // size two and both are out of range. Fail with the reason rather than an index error five frames deep.
@@ -422,7 +423,7 @@ public class CubicInterpolation extends AbstractInterpolation {
                 Q.set(n - 1, n - 2, 7.0 / 8.0 * 1.0 / (n - 1) * dx[n - 2] * dx[n - 2] * dx[n - 2]);
                 Q.set(n - 1, n - 1, 1.0 / (n - 1) * dx[n - 2] * dx[n - 2] * dx[n - 2]);
                 final Matrix J = I.sub(V.mul(V.transpose().mul(Q).mul(V).inverse()).mul(V.transpose()).mul(Q)).mul(W);
-                final Array Y = new Array(vy_);
+                final Array Y = new Array(vy_, n);
                 final Array D = J.mul(Y);
                 for ( int i = 0; i < n - 1; ++i ) {
                     tmp[i] = (vy_[i + 1] - vy_[i]) / dx[i] - (2.0 * D.get(i) + D.get(i + 1)) * dx[i] / 6.0;
@@ -469,7 +470,7 @@ public class CubicInterpolation extends AbstractInterpolation {
                 Q.set(n - 1, n - 2, 1.0 / 2.0 * 1.0 / (n - 1) * dx[n - 2]);
                 Q.set(n - 1, n - 1, 1.0 / (n - 1) * dx[n - 2]);
                 final Matrix J = I.sub(V.mul(V.transpose().mul(Q).mul(V).inverse()).mul(V.transpose()).mul(Q)).mul(W);
-                final Array Y = new Array(vy_);
+                final Array Y = new Array(vy_, n);
                 final Array D = J.mul(Y);
                 for ( int i = 0; i < n - 1; ++i ) {
                     tmp[i] = (vy_[i + 1] - vy_[i]) / dx[i] - (2.0 * D.get(i) + D.get(i + 1)) * dx[i] / 6.0;
