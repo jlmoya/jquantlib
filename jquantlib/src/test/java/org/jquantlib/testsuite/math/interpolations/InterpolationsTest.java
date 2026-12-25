@@ -43,11 +43,13 @@ import org.jquantlib.math.GaussianKernel;
 import org.jquantlib.math.KernelFunction;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.RichardsonExtrapolation;
+import org.jquantlib.math.interpolations.AbstractInterpolation;
 import org.jquantlib.math.interpolations.BicubicSplineInterpolation;
 import org.jquantlib.math.interpolations.ChebyshevInterpolation;
 import org.jquantlib.math.interpolations.CubicInterpolation;
 import org.jquantlib.math.interpolations.FlatExtrapolator2D;
 import org.jquantlib.math.interpolations.FritschButlandCubic;
+import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation2D;
 import org.jquantlib.math.interpolations.KernelInterpolation;
 import org.jquantlib.math.interpolations.KernelInterpolation2D;
@@ -76,8 +78,7 @@ import org.junit.Test;
  * LaplaceInterpolation, FlatExtrapolation.
  *
  * <p><b>Existing Java coverage</b> ({@link InterpolationTest} sibling class):
- * 12 tests already cover testInterpolateWithoutUpdate (via testAsFunctor),
- * testSplineErrorOnGaussianValues, testSplineOnGaussianValues,
+ * 11 tests already cover testSplineErrorOnGaussianValues, testSplineOnGaussianValues,
  * testSplineOnGenericValues, testSimmetricEndConditions,
  * testDerivativeEndConditions, testNonRestrictiveHymanFilter,
  * testMultiSpline, testAsFunctor, testBackwardFlat, testForwardFlat,
@@ -238,16 +239,86 @@ public class InterpolationsTest {
         }
     }
 
-    /**
-     * C++ {@code testInterpolateWithoutUpdate} (interpolations.cpp) is
-     * covered by {@link InterpolationTest#testInterpolateWithoutUpdate}
-     * (which delegates through {@code testAsFunctor}). This stub is kept
-     * as a per-file pointer so the InterpolationsTest catalogue stays in
-     * lock-step with the C++ test list (Phase 5e.5b-CFC-d-154).
-     */
+    /** Counts the calls of update(). */
+    private static class TestInterpolation extends AbstractInterpolation {
+
+        TestInterpolation(final Array vx, final Array vy, final boolean update) {
+            super.impl = new AbstractInterpolation.Impl(vx, vy) {
+                private int updateCalls;
+
+                @Override
+                public void update() {
+                    updateCalls++;
+                }
+
+                @Override
+                public double op(final double x) {
+                    return updateCalls;
+                }
+
+                @Override
+                public double primitive(final double x) {
+                    return 0.0;
+                }
+
+                @Override
+                public double derivative(final double x) {
+                    return 0.0;
+                }
+
+                @Override
+                public double secondDerivative(final double x) {
+                    return 0.0;
+                }
+            };
+            if (update) {
+                super.impl.update();
+            }
+        }
+    }
+
+    /** An interpolator written before the update flag existed. */
+    private static class TestInterpOld implements Interpolation.Interpolator {
+        @Override
+        public boolean global() {
+            return false;
+        }
+
+        @Override
+        public int requiredPoints() {
+            return 2;
+        }
+
+        @Override
+        public Interpolation interpolate(final Array vx, final Array vy) {
+            return new TestInterpolation(vx, vy, true);
+        }
+    }
+
+    private static class TestInterpNew extends TestInterpOld {
+        @Override
+        public Interpolation interpolate(final Array vx, final Array vy, final boolean update) {
+            return new TestInterpolation(vx, vy, update);
+        }
+    }
+
+    /** Port of {@code testInterpolateWithoutUpdate}. */
     @Test
     public void testInterpolateWithoutUpdate() {
-        QL.info("Delegated to InterpolationTest.testInterpolateWithoutUpdate.");
+        final Array x = new Array(4); // xRange(-2.0, 2.0, 4)
+        final Array y = new Array(4); // parabolic
+        for (int i = 0; i < 4; ++i) {
+            x.set(i, -2.0 + 4.0 / 3.0 * i);
+            y.set(i, -x.get(i) * x.get(i));
+        }
+        Interpolation interp = Interpolation.interpolateWithoutUpdate(new TestInterpOld(), x, y);
+        assertEquals(1.0, interp.op(0.0), 0.0);
+        interp.update();
+        assertEquals(2.0, interp.op(0.0), 0.0);
+        interp = Interpolation.interpolateWithoutUpdate(new TestInterpNew(), x, y);
+        assertEquals(0.0, interp.op(0.0), 0.0);
+        interp.update();
+        assertEquals(1.0, interp.op(0.0), 0.0);
     }
 
     /**
