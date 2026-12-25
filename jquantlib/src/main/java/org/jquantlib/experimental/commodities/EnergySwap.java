@@ -19,7 +19,7 @@
 
 package org.jquantlib.experimental.commodities;
 
-import org.jquantlib.Settings;
+import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.currencies.Currency;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.time.Calendar;
@@ -66,7 +66,7 @@ public class EnergySwap extends EnergyCommodity {
             return true;
         }
         final Date paymentDate = pricingPeriods_.get(pricingPeriods_.size() - 1).paymentDate();
-        return paymentDate.le(new Settings().evaluationDate());
+        return new SimpleEvent(paymentDate).hasOccurred(null, null);
     }
 
     public Calendar calendar() {

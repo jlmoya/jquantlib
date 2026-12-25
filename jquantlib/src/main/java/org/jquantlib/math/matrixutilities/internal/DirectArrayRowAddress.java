@@ -162,28 +162,28 @@ public class DirectArrayRowAddress extends DirectAddress implements Address.Arra
 
         @Override
         public boolean hasNext() {
-            return super.col < col1;
+            return super.col < col1 + offset;
         }
 
         @Override
         public boolean hasPrevious() {
-            return super.col > -1;
+            return super.col > col0 + offset;
         }
 
         @Override
         public Double next() {
-            final int idx = op();
-            nextIndex();
-            if ( idx == col1 )
+            if ( !hasNext() )
                 throw new NoSuchElementException();
-            return data[idx];
+            final double value = data[op()];
+            super.col++;
+            return value;
         }
 
         @Override
         public Double previous() {
-            final int idx = previousIndex();
-            if ( idx == -1 )
+            if ( !hasPrevious() )
                 throw new NoSuchElementException();
+            super.col--;
             return data[op()];
         }
 

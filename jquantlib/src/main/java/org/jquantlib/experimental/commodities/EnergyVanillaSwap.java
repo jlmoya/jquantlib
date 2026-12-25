@@ -20,6 +20,7 @@
 package org.jquantlib.experimental.commodities;
 
 import org.jquantlib.Settings;
+import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.currencies.Currency;
 import org.jquantlib.currencies.Money;
 import org.jquantlib.lang.exceptions.LibraryException;
@@ -73,8 +74,8 @@ public class EnergyVanillaSwap extends EnergySwap {
         if ( pricingPeriods_.isEmpty() ) {
             return true;
         }
-        final Date paymentDate = pricingPeriods_.get(pricingPeriods_.size() - 1).paymentDate();
-        return paymentDate.le(new Settings().evaluationDate());
+        final Date endDate = pricingPeriods_.get(pricingPeriods_.size() - 1).endDate();
+        return new SimpleEvent(endDate).hasOccurred(null, null);
     }
 
     public int payReceive() {

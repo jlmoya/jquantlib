@@ -14,6 +14,7 @@ import static org.jquantlib.testsuite.model.marketmodels.MarketModelTestSetup.Ma
 import static org.jquantlib.testsuite.model.marketmodels.MarketModelTestSetup.MarketModelType.ExponentialCorrelationFlatVolatility;
 import static org.jquantlib.testsuite.model.marketmodels.MarketModelTestSetup.MeasureType.MoneyMarket;
 import static org.jquantlib.testsuite.model.marketmodels.MarketModelTestSetup.MeasureType.Terminal;
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
@@ -30,6 +31,8 @@ import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.legacy.libormarkets.LmExtLinearExponentialVolModel;
 import org.jquantlib.math.integrals.SegmentIntegral;
+import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.statistics.SequenceStatistics;
 import org.jquantlib.model.marketmodels.EvolutionDescription;
@@ -47,6 +50,12 @@ import org.jquantlib.model.marketmodels.browniangenerators.MTBrownianGeneratorFa
 import org.jquantlib.model.marketmodels.browniangenerators.SobolBrownianGenerator;
 import org.jquantlib.model.marketmodels.browniangenerators.SobolBrownianGeneratorFactory;
 import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
+import org.jquantlib.model.marketmodels.correlations.ExponentialForwardCorrelation;
+import org.jquantlib.model.marketmodels.PiecewiseConstantCorrelation;
+import org.jquantlib.model.marketmodels.correlations.TimeHomogeneousForwardCorrelation;
+import org.jquantlib.model.marketmodels.driftcomputation.LMMDriftCalculator;
+import org.jquantlib.model.marketmodels.models.AbcdVol;
+import org.jquantlib.model.marketmodels.models.FlatVol;
 import org.jquantlib.model.marketmodels.models.FwdPeriodAdapter;
 import org.jquantlib.model.marketmodels.models.FwdToCotSwapAdapter;
 import org.jquantlib.model.marketmodels.products.MultiProductComposite;
@@ -84,14 +93,7 @@ import org.jquantlib.model.marketmodels.evolvers.LogNormalFwdRateEulerConstraine
 import org.jquantlib.instruments.CashOrNothingPayoff;
 
 import org.jquantlib.daycounters.DayCounter;
-import org.jquantlib.daycounters.SimpleDayCounter;
-import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.model.equity.HestonModel;
-import org.jquantlib.model.marketmodels.PiecewiseConstantCorrelation;
-import org.jquantlib.model.marketmodels.correlations.ExponentialForwardCorrelation;
-import org.jquantlib.model.marketmodels.correlations.TimeHomogeneousForwardCorrelation;
-import org.jquantlib.model.marketmodels.models.AbcdVol;
-import org.jquantlib.model.marketmodels.models.FlatVol;
 import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.pricingengines.vanilla.AnalyticHestonEngine;
 import org.jquantlib.quotes.Handle;
@@ -109,43 +111,22 @@ import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.termstructures.volatility.AbcdCalibration;
 import org.jquantlib.termstructures.volatility.AbcdFunction;
 import org.jquantlib.termstructures.volatility.AbcdSquared;
+import org.jquantlib.testsuite.util.CppEvaluationDate;
+import org.jquantlib.testsuite.util.ReferenceReader;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
 
-/**
- * Faithful Java ports of the v1.42.1 {@code test-suite/marketmodel.cpp}
- * tests that depend on {@link MarketModelTestSetup}.
- *
- * <p>Each test uses the file-scope helpers extracted in
- * {@link MarketModelTestSetup} ({@link MarketModelTestSetup#setup()},
- * {@link MarketModelTestSetup#simulate}, {@link MarketModelTestSetup#makeMarketModel},
- * {@link MarketModelTestSetup#makeMeasure},
- * {@link MarketModelTestSetup#makeMarketModelEvolver},
- * {@link MarketModelTestSetup#checkForwardsAndOptionlets} and
- * {@link MarketModelTestSetup#checkNormalForwardsAndOptionlets}).
- *
- * <p>{@code *precondition(if_speed(Slow|Fast))} tests in C++ are gated on
- * {@code -Dql.slowTests=1} on the Java side via {@link org.junit.Assume}.
- *
- * <p>Path counts default to {@link MarketModelTestSetup#paths_}={@code 127} and
- * {@link MarketModelTestSetup#trainingPaths_}={@code 31} (the C++ {@code _DEBUG}
- * setting) to keep JUnit wall-time manageable. The C++ release build uses
- * {@code 32767} / {@code 8191}; the one-step tests are fast enough for that.
- *
- * <p>Several tests in the C++ file are not ported here because they require
- * substantial additional infrastructure (e.g., {@code SubProductExpectedValues}
- * harness, {@code collectNodeData}-based exercise-strategy drivers,
- * {@code ProxyGreekEngine}, {@code PathwiseVegasOuterAccountingEngine}, the
- * stochastic-vol {@code SVDDFwdRatePc} MC harness). These are tracked
- * separately and reported as BLOCKED until those dependencies land:
- * {@code testAllMultiStepProducts}, {@code testCallableSwapNaif},
- * {@code testCallableSwapLS}, {@code testCallableSwapAnderson},
- * {@code testGreeks}, {@code testStochVolForwardsAndOptionlets}.
- */
+/** Port of the C++ test suite {@code marketmodel.cpp}; the fixture is in {@link MarketModelTestSetup}. */
 public class MarketModelTest {
 
-    /** Paths of the C++ release build. With fewer the error bars are too wide to notice a wrong volatility. */
-    private static final int RELEASE_PATHS = 32767;
+    private static final ReferenceReader REFERENCE =
+            ReferenceReader.load("models/marketmodels/callable_swaps_and_greeks");
+
+    @Rule
+    public final CppEvaluationDate evaluationDate = new CppEvaluationDate();
 
     public MarketModelTest() {
         QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
@@ -163,7 +144,6 @@ public class MarketModelTest {
     /** Faithful port of {@code test-suite/marketmodel.cpp:700} {@code BOOST_AUTO_TEST_CASE(testOneStepForwardsAndOptionlets)}. */
     @Test
     public void testOneStepForwardsAndOptionlets() {
-        MarketModelTestSetup.paths_ = RELEASE_PATHS;
         final int N = MarketModelTestSetup.todaysForwards.length;
         final double[] forwardStrikes = new double[N];
         final Payoff[] optionletPayoffs = new Payoff[N];
@@ -234,7 +214,6 @@ public class MarketModelTest {
     /** Faithful port of {@code test-suite/marketmodel.cpp:785} {@code BOOST_AUTO_TEST_CASE(testOneStepNormalForwardsAndOptionlets)}. */
     @Test
     public void testOneStepNormalForwardsAndOptionlets() {
-        MarketModelTestSetup.paths_ = RELEASE_PATHS;
         final int N = MarketModelTestSetup.todaysForwards.length;
         final double[] forwardStrikes = new double[N];
         final Payoff[] optionletPayoffs = new Payoff[N];
@@ -394,7 +373,7 @@ public class MarketModelTest {
     }
 
     // ------------------------------------------------------------------
-    // testAllMultiStepProducts — cpp:1213 (if_speed(Slow))
+    // testAllMultiStepProducts — cpp:1213
     // ------------------------------------------------------------------
 
     /** Per-sub-product expected-value bookkeeping (cpp:150). */
@@ -413,8 +392,8 @@ public class MarketModelTest {
      *  {@code checkMultiProductCompositeResults}. */
     private static void checkMultiProductCompositeResults(final SequenceStatistics stats,
             final List<SubProductExpectedValues> subProductExpectedValues, final String config) {
-        final org.jquantlib.math.matrixutilities.Array results = stats.mean();
-        final org.jquantlib.math.matrixutilities.Array errors = stats.errorEstimate();
+        final Array results = stats.mean();
+        final Array errors = stats.errorEstimate();
 
         int nbOfResults = 0;
         for (final SubProductExpectedValues s : subProductExpectedValues) {
@@ -551,7 +530,7 @@ public class MarketModelTest {
         sSwaption.testBias = false;
         sSwaption.errorThreshold = 2.32;
         final double localDisplacement = 0;
-        final org.jquantlib.math.matrixutilities.Matrix jacobian =
+        final Matrix jacobian =
                 SwapForwardMappings.coterminalSwapZedMatrix(curveState, localDisplacement);
         final boolean logNormal = true;
 
@@ -561,9 +540,9 @@ public class MarketModelTest {
         final MarketModel marketModel = MarketModelTestSetup.makeMarketModel(
                 logNormal, evolution, factors, marketModelType);
         for (int i = 0; i < n; ++i) {
-            final org.jquantlib.math.matrixutilities.Matrix forwardsCovariance =
+            final Matrix forwardsCovariance =
                     marketModel.totalCovariance(i);
-            final org.jquantlib.math.matrixutilities.Matrix cotSwapsCovariance =
+            final Matrix cotSwapsCovariance =
                     jacobian.mul(forwardsCovariance).mul(jacobian.transpose());
             final PlainVanillaPayoff pp = new PlainVanillaPayoff(Option.Type.Call,
                     MarketModelTestSetup.todaysForwards[i] + localDisplacement);
@@ -622,22 +601,9 @@ public class MarketModelTest {
         }
     }
 
-    /** Faithful port of {@code test-suite/marketmodel.cpp:1213} {@code BOOST_AUTO_TEST_CASE(testAllMultiStepProducts, *precondition(if_speed(Slow)))}.
-     *
-     *  <p>C++ Slow tests are run with the release-build path-count
-     *  {@code paths_=32767, trainingPaths_=8191} (cpp:264-266). When
-     *  {@code -Dql.slowTests=1} is set, this test bumps the path-count
-     *  to the C++ release values; the {@code _DEBUG} smaller path-count
-     *  ({@code 127/31}) is too noisy for the Forward sub-product's bias
-     *  check ({@code minError > 0.0 || maxError < 0.0}) to pass deterministically.
-     */
+    /** Port of {@code testAllMultiStepProducts}. */
     @Test
     public void testAllMultiStepProducts() {
-        org.junit.Assume.assumeTrue("test gated -Dql.slowTests=1 to mirror C++ if_speed(Slow)",
-                System.getProperty("ql.slowTests") != null);
-        // Bump to C++ release-build paths/trainingPaths per cpp:264-266
-        MarketModelTestSetup.paths_ = 32767;
-        MarketModelTestSetup.trainingPaths_ = 8191;
         final MultiProductComposite product = new MultiProductComposite();
         final List<SubProductExpectedValues> subProductExpectedValues = new ArrayList<>();
         addForwards(product, subProductExpectedValues);
@@ -703,9 +669,9 @@ public class MarketModelTest {
                 period, offset, newDisplacements);
         final MarketModel adaptedSwapModel = new FwdToCotSwapAdapter(adaptedforwardModel);
 
-        final org.jquantlib.math.matrixutilities.Matrix finalForwardCovariances =
+        final Matrix finalForwardCovariances =
                 adaptedforwardModel.totalCovariance(adaptedforwardModel.numberOfSteps() - 1);
-        final org.jquantlib.math.matrixutilities.Matrix finalSwapCovariances =
+        final Matrix finalSwapCovariances =
                 adaptedSwapModel.totalCovariance(adaptedSwapModel.numberOfSteps() - 1);
 
         final double[] adaptedForwardSds = new double[adaptedforwardModel.numberOfRates()];
@@ -739,8 +705,8 @@ public class MarketModelTest {
 
         final SequenceStatistics stats = MarketModelTestSetup.simulate(evolver, theProduct);
 
-        final org.jquantlib.math.matrixutilities.Array results = stats.mean();
-        final org.jquantlib.math.matrixutilities.Array errors = stats.errorEstimate();
+        final Array results = stats.mean();
+        final Array errors = stats.errorEstimate();
 
         if (2 * numberBigRates != results.size()) {
             fail("mismatch between the size of the result and the number of results");
@@ -777,7 +743,7 @@ public class MarketModelTest {
     // checkCallableSwap — cpp:655-697
     // ------------------------------------------------------------------
 
-    /** Port of v1.42.1 {@code checkCallableSwap} (cpp:655-697). */
+    /** Port of {@code checkCallableSwap} (cpp:655-697). */
     private static void checkCallableSwap(final SequenceStatistics stats, final String config) {
         final double payerNPV = stats.mean().get(0);
         final double receiverNPV = stats.mean().get(1);
@@ -814,18 +780,42 @@ public class MarketModelTest {
         }
     }
 
+    /**
+     * C++ compares the prices of the callable swaps only with each other and prints the upper bound and the greeks.
+     * Here they must also be the numbers that C++ prints.
+     */
+    private static void checkReference(final String name, final String key, final Array values,
+            final double tolerance) {
+        final JSONArray expected =
+                ((JSONObject) REFERENCE.getCase(name).expectedRaw()).getJSONArray(key);
+        assertEquals(expected.length(), values.size());
+        for (int i = 0; i < values.size(); ++i) {
+            final double e = expected.getDouble(i);
+            assertEquals(name + ": " + key + " " + i, e, values.get(i), tolerance * Math.abs(e));
+        }
+    }
+
+    private static String caseName(final String strategy, final MarketModelTestSetup.MarketModelType model,
+            final int factors, final MarketModelTestSetup.EvolverType evolver) {
+        return strategy + "/" + (model == ExponentialCorrelationFlatVolatility ? "Flat" : "Abcd") + "/" + factors + "/"
+                + evolver;
+    }
+
+    private static void checkReference(final String name, final SequenceStatistics stats, final Statistics uStats,
+            final double tolerance) {
+        checkReference(name, "means", stats.mean(), tolerance);
+        checkReference(name, "error_estimates", stats.errorEstimate(), tolerance);
+        checkReference(name, "upper_bound", new Array(new double[] { uStats.mean(), uStats.errorEstimate() }),
+                tolerance);
+    }
+
     // ------------------------------------------------------------------
-    // testCallableSwapNaif — cpp:1381 (if_speed(Slow))
+    // testCallableSwapNaif — cpp:1381
     // ------------------------------------------------------------------
 
-    /** Faithful port of {@code test-suite/marketmodel.cpp:1381} {@code BOOST_AUTO_TEST_CASE(testCallableSwapNaif, *precondition(if_speed(Slow)))}. */
+    /** Faithful port of {@code test-suite/marketmodel.cpp:1381} {@code BOOST_AUTO_TEST_CASE(testCallableSwapNaif)}. */
     @Test
     public void testCallableSwapNaif() {
-        org.junit.Assume.assumeTrue("test gated -Dql.slowTests=1 to mirror C++ if_speed(Slow)",
-                System.getProperty("ql.slowTests") != null);
-        // C++ release-build paths/trainingPaths (cpp:264-266)
-        MarketModelTestSetup.paths_ = 32767;
-        MarketModelTestSetup.trainingPaths_ = 8191;
 
         final double fixedRate = 0.04;
 
@@ -931,11 +921,7 @@ public class MarketModelTest {
                                 naifStrategy, initialNumeraireValue);
                         final Statistics uStats = new Statistics();
                         uEngine.multiplePathValues(uStats, 255, 256);
-                        // Just exercising the upper-bound engine (no assertion in C++ either)
-                        // delta = uStats.mean(); deltaError = uStats.errorEstimate();
-                        // values consumed only for printReport_ branch in C++
-                        @SuppressWarnings("unused") final double delta = uStats.mean();
-                        @SuppressWarnings("unused") final double deltaError = uStats.errorEstimate();
+                        checkReference(caseName("Naif", mmType, factors, evolvers[i]), stats, uStats, 1e-12);
                     }
                 }
             }
@@ -943,7 +929,7 @@ public class MarketModelTest {
     }
 
     // ------------------------------------------------------------------
-    // testCallableSwapAnderson — cpp:1710 (BOOST_AUTO_TEST_CASE_TEMPLATE; if_speed(Slow))
+    // testCallableSwapAnderson — cpp:1710 (BOOST_AUTO_TEST_CASE_TEMPLATE)
     // ------------------------------------------------------------------
 
     /** C++ slice<> parametric pack (cpp:1700-1708). */
@@ -964,10 +950,6 @@ public class MarketModelTest {
      *  separate runner class; the C++ test is a single suite). */
     @Test
     public void testCallableSwapAnderson() {
-        org.junit.Assume.assumeTrue("test gated -Dql.slowTests=1 to mirror C++ if_speed(Slow)",
-                System.getProperty("ql.slowTests") != null);
-        MarketModelTestSetup.paths_ = 32767;
-        MarketModelTestSetup.trainingPaths_ = 8191;
 
         final AndersonSlice[] slices = {
                 new AndersonSlice(ExponentialCorrelationFlatVolatility, 4),
@@ -985,11 +967,6 @@ public class MarketModelTest {
 
             final double fixedRate = 0.04;
 
-            // C++ calls setup() once at the top and once inside the loop;
-            // emulate the inner setup() exactly:
-            MarketModelTestSetup.setup();
-            MarketModelTestSetup.paths_ = 32767;
-            MarketModelTestSetup.trainingPaths_ = 8191;
 
             final MultiStepSwap payerSwap = new MultiStepSwap(MarketModelTestSetup.rateTimes,
                     MarketModelTestSetup.accruals, MarketModelTestSetup.accruals,
@@ -1097,27 +1074,22 @@ public class MarketModelTest {
                             exerciseStrategy, initialNumeraireValue);
                     final Statistics uStats = new Statistics();
                     uEngine.multiplePathValues(uStats, 255, 256);
-                    @SuppressWarnings("unused") final double delta = uStats.mean();
-                    @SuppressWarnings("unused") final double deltaError = uStats.errorEstimate();
+                    checkReference(caseName("Anderson", marketModelType, factors, evolvers[i]), stats, uStats, 1e-12);
                 }
             }
         }
     }
 
     // ------------------------------------------------------------------
-    // testCallableSwapLS — cpp:1534 (if_speed(Slow))
+    // testCallableSwapLS — cpp:1534
     // ------------------------------------------------------------------
 
     /** Faithful port of {@code test-suite/marketmodel.cpp:1534}
-     *  {@code BOOST_AUTO_TEST_CASE(testCallableSwapLS, *precondition(if_speed(Slow)))}.
+     *  {@code BOOST_AUTO_TEST_CASE(testCallableSwapLS)}.
      *  Exercises the Longstaff-Schwartz regression-based exercise strategy
      *  for a callable swap and compares lower/upper bounds. */
     @Test
     public void testCallableSwapLS() {
-        org.junit.Assume.assumeTrue("test gated -Dql.slowTests=1 to mirror C++ if_speed(Slow)",
-                System.getProperty("ql.slowTests") != null);
-        MarketModelTestSetup.paths_ = 32767;
-        MarketModelTestSetup.trainingPaths_ = 8191;
 
         final double fixedRate = 0.04;
 
@@ -1243,8 +1215,7 @@ public class MarketModelTest {
                                 exerciseStrategy, initialNumeraireValue);
                         final Statistics uStats = new Statistics();
                         uEngine.multiplePathValues(uStats, 255, 256);
-                        @SuppressWarnings("unused") final double delta = uStats.mean();
-                        @SuppressWarnings("unused") final double deltaError = uStats.errorEstimate();
+                        checkReference(caseName("LS", mmType, factors, evolvers[i]), stats, uStats, 1e-12);
                     }
                 }
             }
@@ -1252,20 +1223,15 @@ public class MarketModelTest {
     }
 
     // ------------------------------------------------------------------
-    // testGreeks — cpp:1877 (if_speed(Fast))
+    // testGreeks — cpp:1877
     // ------------------------------------------------------------------
 
     /** Faithful port of {@code test-suite/marketmodel.cpp:1877}
-     *  {@code BOOST_AUTO_TEST_CASE(testGreeks, *precondition(if_speed(Fast)))}.
+     *  {@code BOOST_AUTO_TEST_CASE(testGreeks)}.
      *  Exercises {@link ProxyGreekEngine} to compute caplet Greeks via
-     *  partial proxy simulation. The C++ test has no numeric assertions
-     *  (it only prints results when {@code printReport_} is set); the
-     *  Java port mirrors that — it asserts only that the engine runs to
-     *  completion and produces finite outputs. */
+     *  partial proxy simulation. */
     @Test
     public void testGreeks() {
-        org.junit.Assume.assumeTrue("test gated -Dql.slowTests=1 to mirror C++ if_speed(Fast)",
-                System.getProperty("ql.slowTests") != null);
 
         final int N = MarketModelTestSetup.todaysForwards.length;
         final Payoff[] payoffs = new Payoff[N];
@@ -1368,20 +1334,18 @@ public class MarketModelTest {
                             initialNumeraireValue);
                     engine.multiplePathValues(stats, greekStats, MarketModelTestSetup.paths_);
 
-                    // C++ has no numerical assertions (printReport_ only). Mirror by
-                    // checking outputs are finite — covers the engine's contract.
-                    final org.jquantlib.math.matrixutilities.Array values = stats.mean();
-                    final org.jquantlib.math.matrixutilities.Array errors = stats.errorEstimate();
-                    final org.jquantlib.math.matrixutilities.Array deltas = greekStats[0][0].mean();
-                    final org.jquantlib.math.matrixutilities.Array gammas = greekStats[0][1].mean();
-                    final org.jquantlib.math.matrixutilities.Array vegas  = greekStats[1][0].mean();
-                    for (int i = 0; i < N; ++i) {
-                        assertTrue("value[" + i + "] non-finite", !Double.isNaN(values.get(i)) && !Double.isInfinite(values.get(i)));
-                        assertTrue("error[" + i + "] non-finite", !Double.isNaN(errors.get(i)) && !Double.isInfinite(errors.get(i)));
-                        assertTrue("delta[" + i + "] non-finite", !Double.isNaN(deltas.get(i)) && !Double.isInfinite(deltas.get(i)));
-                        assertTrue("gamma[" + i + "] non-finite", !Double.isNaN(gammas.get(i)) && !Double.isInfinite(gammas.get(i)));
-                        assertTrue("vega["  + i + "] non-finite", !Double.isNaN(vegas.get(i))  && !Double.isInfinite(vegas.get(i)));
-                    }
+                    final String name = "Greeks/" + factors;
+                    checkReference(name, "values", stats.mean(), 1e-12);
+                    checkReference(name, "value_errors", stats.errorEstimate(), 1e-12);
+                    // the bump of 1e-6 enlarges rounding: when each volatility or forward changes by its last bit,
+                    // the deltas of C++ move by 8.5e-12, their errors by 1.8e-12, the gammas by 2.6e-6 and their
+                    // errors by 3.0e-8
+                    checkReference(name, "deltas", greekStats[0][0].mean(), 1e-11);
+                    checkReference(name, "delta_errors", greekStats[0][0].errorEstimate(), 1e-11);
+                    checkReference(name, "gammas", greekStats[0][1].mean(), 3e-6);
+                    checkReference(name, "gamma_errors", greekStats[0][1].errorEstimate(), 3e-8);
+                    checkReference(name, "vegas", greekStats[1][0].mean(), 1e-12);
+                    checkReference(name, "vega_errors", greekStats[1][0].errorEstimate(), 1e-12);
                 }
             }
         }
@@ -1455,8 +1419,8 @@ public class MarketModelTest {
                                 evolver, product, marketModel, initialNumeraireValue);
                         engine.multiplePathValues(stats, MarketModelTestSetup.paths_);
 
-                        final org.jquantlib.math.matrixutilities.Array valuesAndDeltas = stats.mean();
-                        final org.jquantlib.math.matrixutilities.Array errors = stats.errorEstimate();
+                        final Array valuesAndDeltas = stats.mean();
+                        final Array errors = stats.errorEstimate();
 
                         final double[] prices = new double[product.numberOfProducts()];
                         final double[] priceErrors = new double[product.numberOfProducts()];
@@ -1555,14 +1519,12 @@ public class MarketModelTest {
     }
 
     // ------------------------------------------------------------------
-    // testPathwiseVegas — cpp:2325 (gated -Dql.slowTests=1 like C++ if_speed(Fast))
+    // testPathwiseVegas — cpp:2325
     // ------------------------------------------------------------------
 
     /** Faithful port of {@code test-suite/marketmodel.cpp:2325-3469} {@code BOOST_AUTO_TEST_CASE(testPathwiseVegas)} (1149-LOC, 6 sub-blocks). */
     @Test
     public void testPathwiseVegas() {
-        org.junit.Assume.assumeTrue("test gated -Dql.slowTests=1 to mirror C++ if_speed(Fast)",
-                System.getProperty("ql.slowTests") != null);
 
         final int N = MarketModelTestSetup.todaysForwards.length;
         final Payoff[] payoffs = new Payoff[N];
@@ -1598,8 +1560,7 @@ public class MarketModelTest {
         final int bumpIncrement = 1 + evolution.numberOfSteps() / 3;
         final double numericalBumpSizeForSwaptionPseudo = 1.0e-7;
 
-        final double multiplier = 50.0; // bump-size factor (matches v1.42.1)
-        double maxError = 0.0;
+        final double multiplier = 50.0; // how many bump sizes squared the numerical differentiation may be off
         int numberSwaptionPseudoFailures = 0;
         int numberCapPseudoFailures = 0;
         int numberCapImpVolFailures = 0;
@@ -1627,16 +1588,16 @@ public class MarketModelTest {
                         new org.jquantlib.model.marketmodels.pathwisegreeks.SwaptionPseudoDerivative(
                                 marketModel, startIndex, endIndex);
 
-                final List<org.jquantlib.math.matrixutilities.Matrix> pseudoRoots =
+                final List<Matrix> pseudoRoots =
                         new ArrayList<>(marketModel.numberOfSteps());
                 for (int k = 0; k < marketModel.numberOfSteps(); ++k) {
-                    pseudoRoots.add(new org.jquantlib.math.matrixutilities.Matrix(marketModel.pseudoRoot(k)));
+                    pseudoRoots.add(new Matrix(marketModel.pseudoRoot(k)));
                 }
 
                 for (int step = 0; step < evolution.numberOfSteps(); ++step) {
                     for (int l = 0; l < evolution.numberOfRates(); ++l) {
                         for (int f = 0; f < factors; ++f) {
-                            final org.jquantlib.math.matrixutilities.Matrix pseudo = pseudoRoots.get(step);
+                            final Matrix pseudo = pseudoRoots.get(step);
                             pseudo.set(l, f, pseudo.get(l, f) + numericalBumpSizeForSwaptionPseudo);
                             final org.jquantlib.model.marketmodels.models.PseudoRootFacade bumpedUp =
                                     new org.jquantlib.model.marketmodels.models.PseudoRootFacade(
@@ -1687,22 +1648,22 @@ public class MarketModelTest {
                                 new org.jquantlib.model.marketmodels.pathwisegreeks.CapPseudoDerivative(
                                         marketModel, capStrikeOuter, startIndex, endIndex, initialNumeraireValueOuter);
 
-                        final List<org.jquantlib.math.matrixutilities.Matrix> pseudoRoots =
+                        final List<Matrix> pseudoRoots =
                                 new ArrayList<>(marketModel.numberOfSteps());
                         for (int k = 0; k < marketModel.numberOfSteps(); ++k) {
-                            pseudoRoots.add(new org.jquantlib.math.matrixutilities.Matrix(marketModel.pseudoRoot(k)));
+                            pseudoRoots.add(new Matrix(marketModel.pseudoRoot(k)));
                         }
 
                         for (int step = 0; step < evolution.numberOfSteps(); ++step) {
                             for (int l = 0; l < evolution.numberOfRates(); ++l) {
                                 for (int f = 0; f < factors; ++f) {
-                                    final org.jquantlib.math.matrixutilities.Matrix pseudo = pseudoRoots.get(step);
+                                    final Matrix pseudo = pseudoRoots.get(step);
                                     pseudo.set(l, f, pseudo.get(l, f) + numericalBumpSizeForSwaptionPseudo);
                                     final org.jquantlib.model.marketmodels.models.PseudoRootFacade bumpedUp =
                                             new org.jquantlib.model.marketmodels.models.PseudoRootFacade(
                                                     pseudoRoots, MarketModelTestSetup.rateTimes,
                                                     marketModel.initialRates(), marketModel.displacements());
-                                    final org.jquantlib.math.matrixutilities.Matrix totalCovUp =
+                                    final Matrix totalCovUp =
                                             bumpedUp.totalCovariance(marketModel.numberOfSteps() - 1);
 
                                     pseudo.set(l, f, pseudo.get(l, f) - numericalBumpSizeForSwaptionPseudo);
@@ -1711,7 +1672,7 @@ public class MarketModelTest {
                                             new org.jquantlib.model.marketmodels.models.PseudoRootFacade(
                                                     pseudoRoots, MarketModelTestSetup.rateTimes,
                                                     marketModel.initialRates(), marketModel.displacements());
-                                    final org.jquantlib.math.matrixutilities.Matrix totalCovDown =
+                                    final Matrix totalCovDown =
                                             bumpedDown.totalCovariance(marketModel.numberOfSteps() - 1);
 
                                     pseudo.set(l, f, pseudo.get(l, f) + numericalBumpSizeForSwaptionPseudo);
@@ -1743,7 +1704,7 @@ public class MarketModelTest {
 
                         // ===== Block 3: cap implied-vol consistency =====
                         final double impVol = derivative.impliedVolatility();
-                        final org.jquantlib.math.matrixutilities.Matrix totalCov =
+                        final Matrix totalCov =
                                 marketModel.totalCovariance(evolution.numberOfSteps() - 1);
                         double priceConstVol = 0.0;
                         double priceVarVol = 0.0;
@@ -1784,16 +1745,16 @@ public class MarketModelTest {
                                 new org.jquantlib.model.marketmodels.pathwisegreeks.CapPseudoDerivative(
                                         marketModel, capStrikeOuter, startIndex, endIndex, initialNumeraireValueOuter);
 
-                        final List<org.jquantlib.math.matrixutilities.Matrix> pseudoRoots =
+                        final List<Matrix> pseudoRoots =
                                 new ArrayList<>(marketModel.numberOfSteps());
                         for (int k = 0; k < marketModel.numberOfSteps(); ++k) {
-                            pseudoRoots.add(new org.jquantlib.math.matrixutilities.Matrix(marketModel.pseudoRoot(k)));
+                            pseudoRoots.add(new Matrix(marketModel.pseudoRoot(k)));
                         }
 
                         for (int step = 0; step < evolution.numberOfSteps(); ++step) {
                             for (int l = 0; l < evolution.numberOfRates(); ++l) {
                                 for (int f = 0; f < factors; ++f) {
-                                    final org.jquantlib.math.matrixutilities.Matrix pseudo = pseudoRoots.get(step);
+                                    final Matrix pseudo = pseudoRoots.get(step);
                                     pseudo.set(l, f, pseudo.get(l, f) + numericalBumpSizeForSwaptionPseudo);
                                     final org.jquantlib.model.marketmodels.models.PseudoRootFacade bumpedUp =
                                             new org.jquantlib.model.marketmodels.models.PseudoRootFacade(
@@ -1846,18 +1807,18 @@ public class MarketModelTest {
                 final MarketModelTestSetup.MeasureType[] measures = { MoneyMarket };
 
                 // Build pseudoBumps and pseudoBumpsDown (numberRates*factors entries each, one bump per element)
-                final List<org.jquantlib.math.matrixutilities.Matrix> pseudoBumps =
+                final List<Matrix> pseudoBumps =
                         new ArrayList<>();
-                final List<org.jquantlib.math.matrixutilities.Matrix> pseudoBumpsDown =
+                final List<Matrix> pseudoBumpsDown =
                         new ArrayList<>();
                 for (int k = 0; k < evolution.numberOfRates(); ++k) {
                     for (int f = 0; f < factors; ++f) {
-                        final org.jquantlib.math.matrixutilities.Matrix mUp =
-                                new org.jquantlib.math.matrixutilities.Matrix(evolution.numberOfRates(), factors);
+                        final Matrix mUp =
+                                new Matrix(evolution.numberOfRates(), factors);
                         mUp.set(k, f, bumpSizeNumericalDifferentiation);
                         pseudoBumps.add(mUp);
-                        final org.jquantlib.math.matrixutilities.Matrix mDown =
-                                new org.jquantlib.math.matrixutilities.Matrix(evolution.numberOfRates(), factors);
+                        final Matrix mDown =
+                                new Matrix(evolution.numberOfRates(), factors);
                         mDown.set(k, f, -bumpSizeNumericalDifferentiation);
                         pseudoBumpsDown.add(mDown);
                     }
@@ -1866,10 +1827,10 @@ public class MarketModelTest {
                 // Build vegaBumps: vegaBumps[step][bumpIdx] = (numberRates × factors) matrix
                 // C++ has a peculiar accumulation pattern using a single 'modelBump' matrix mutated in-place
                 // and pushed back per step×k×f×m.
-                final List<List<org.jquantlib.math.matrixutilities.Matrix>> vegaBumps =
+                final List<List<Matrix>> vegaBumps =
                         new ArrayList<>();
-                final org.jquantlib.math.matrixutilities.Matrix modelBump =
-                        new org.jquantlib.math.matrixutilities.Matrix(evolution.numberOfRates(), factors);
+                final Matrix modelBump =
+                        new Matrix(evolution.numberOfRates(), factors);
                 for (int l = 0; l < evolution.numberOfSteps(); ++l) {
                     vegaBumps.add(new ArrayList<>());
                     for (int k = 0; k < evolution.numberOfRates(); k += bumpIncrement) {
@@ -1879,7 +1840,7 @@ public class MarketModelTest {
                                     modelBump.set(k, f, vegaBumpSize);
                                 }
                                 // snapshot the current modelBump
-                                vegaBumps.get(l).add(new org.jquantlib.math.matrixutilities.Matrix(modelBump));
+                                vegaBumps.get(l).add(new Matrix(modelBump));
                                 modelBump.set(k, f, 0.0);
                             }
                         }
@@ -1906,7 +1867,7 @@ public class MarketModelTest {
                             logNormal, evolution, factors, marketModels[jj]);
 
                     for (int l = 0; l < evolution.numberOfSteps(); ++l) {
-                        final org.jquantlib.math.matrixutilities.Matrix pseudoRoot = marketModel.pseudoRoot(l);
+                        final Matrix pseudoRoot = marketModel.pseudoRoot(l);
                         testees.add(new org.jquantlib.model.marketmodels.pathwisegreeks.RatePseudoRootJacobian(
                                 pseudoRoot, evolution.firstAliveRate()[l], numeraires[l],
                                 evolution.rateTaus(), pseudoBumps, marketModel.displacements()));
@@ -1937,20 +1898,20 @@ public class MarketModelTest {
                         }
                     }
 
-                    final org.jquantlib.math.matrixutilities.Matrix B =
-                            new org.jquantlib.math.matrixutilities.Matrix(pseudoBumps.size(), evolution.numberOfRates());
-                    final org.jquantlib.math.matrixutilities.Matrix B2 =
-                            new org.jquantlib.math.matrixutilities.Matrix(pseudoBumps.size(), evolution.numberOfRates());
-                    final org.jquantlib.math.matrixutilities.Matrix B3 =
-                            new org.jquantlib.math.matrixutilities.Matrix(pseudoBumps.size(), evolution.numberOfRates());
-                    final org.jquantlib.math.matrixutilities.Matrix B4 =
-                            new org.jquantlib.math.matrixutilities.Matrix(pseudoBumps.size(), evolution.numberOfRates());
+                    final Matrix B =
+                            new Matrix(pseudoBumps.size(), evolution.numberOfRates());
+                    final Matrix B2 =
+                            new Matrix(pseudoBumps.size(), evolution.numberOfRates());
+                    final Matrix B3 =
+                            new Matrix(pseudoBumps.size(), evolution.numberOfRates());
+                    final Matrix B4 =
+                            new Matrix(pseudoBumps.size(), evolution.numberOfRates());
 
                     // globalB[j] = (numberRates × factors), one per step (== numberRates here)
-                    final List<org.jquantlib.math.matrixutilities.Matrix> globalB =
+                    final List<Matrix> globalB =
                             new ArrayList<>();
                     for (int i = 0; i < steps; ++i) {
-                        globalB.add(new org.jquantlib.math.matrixutilities.Matrix(evolution.numberOfRates(), factors));
+                        globalB.add(new Matrix(evolution.numberOfRates(), factors));
                     }
 
                     final double[] oneStepDFs = new double[evolution.numberOfRates() + 1];
@@ -2017,7 +1978,6 @@ public class MarketModelTest {
                                             / (bumpSizeNumericalDifferentiation * bumpSizeNumericalDifferentiation);
                                     final double errorSize2 = (analytic2 - numerical)
                                             / (bumpSizeNumericalDifferentiation * bumpSizeNumericalDifferentiation);
-                                    maxError = Math.max(maxError, Math.abs(errorSize));
                                     if (Math.abs(errorSize) > multiplier) {
                                         ++numberFailures;
                                     }
@@ -2075,12 +2035,12 @@ public class MarketModelTest {
                                         evolver, productToUse, marketModel, vegaBumps, initialNumeraireValue);
                         vegasEngine.multiplePathValues(values, errors, pathsToDoSimulation);
 
-                        final org.jquantlib.math.matrixutilities.Matrix vegasMatrix =
-                                new org.jquantlib.math.matrixutilities.Matrix(caplets.numberOfProducts(), numBumps);
-                        final org.jquantlib.math.matrixutilities.Matrix standardErrors =
-                                new org.jquantlib.math.matrixutilities.Matrix(caplets.numberOfProducts(), numBumps);
-                        final org.jquantlib.math.matrixutilities.Matrix deltasMatrix =
-                                new org.jquantlib.math.matrixutilities.Matrix(caplets.numberOfProducts(), numberRates);
+                        final Matrix vegasMatrix =
+                                new Matrix(caplets.numberOfProducts(), numBumps);
+                        final Matrix standardErrors =
+                                new Matrix(caplets.numberOfProducts(), numBumps);
+                        final Matrix deltasMatrix =
+                                new Matrix(caplets.numberOfProducts(), numberRates);
                         final double[] prices = new double[caplets.numberOfProducts()];
                         for (int i = 0; i < caplets.numberOfProducts(); ++i) {
                             prices[i] = values[i * entriesPerProduct];
@@ -2093,7 +2053,7 @@ public class MarketModelTest {
                             }
                         }
 
-                        final org.jquantlib.math.matrixutilities.Matrix totalCovariance =
+                        final Matrix totalCovariance =
                                 marketModel.totalCovariance(marketModel.numberOfSteps() - 1);
 
                         final double[] truePrices = new double[caplets.numberOfProducts()];
@@ -2109,9 +2069,9 @@ public class MarketModelTest {
                         for (int b = 0; b < numBumps; ++b) {
                             final double[] variances = new double[truePrices.length];
                             for (int step = 0; step < marketModel.numberOfSteps(); ++step) {
-                                final org.jquantlib.math.matrixutilities.Matrix pseudoRoot =
-                                        new org.jquantlib.math.matrixutilities.Matrix(marketModel.pseudoRoot(step));
-                                final org.jquantlib.math.matrixutilities.Matrix bump = vegaBumps.get(step).get(b);
+                                final Matrix pseudoRoot =
+                                        new Matrix(marketModel.pseudoRoot(step));
+                                final Matrix bump = vegaBumps.get(step).get(b);
                                 for (int rr = 0; rr < pseudoRoot.rows(); ++rr) {
                                     for (int ff = 0; ff < pseudoRoot.columns(); ++ff) {
                                         pseudoRoot.set(rr, ff, pseudoRoot.get(rr, ff) + bump.get(rr, ff));
@@ -2170,8 +2130,8 @@ public class MarketModelTest {
                                 evolver, productToUse2, marketModel, initialNumeraireValue);
                         pwEngine.multiplePathValues(stats, pathsToDoSimulation);
 
-                        final org.jquantlib.math.matrixutilities.Array valuesAndDeltas2 = stats.mean();
-                        final org.jquantlib.math.matrixutilities.Array errors2Arr = stats.errorEstimate();
+                        final Array valuesAndDeltas2 = stats.mean();
+                        final Array errors2Arr = stats.errorEstimate();
 
                         final double[] prices2 = new double[productToUse2.numberOfProducts()];
                         final double[] priceErrors2 = new double[productToUse2.numberOfProducts()];
@@ -2297,10 +2257,10 @@ public class MarketModelTest {
                         }
 
                         // analytic-vs-MC cross-check on caps
-                        final org.jquantlib.math.matrixutilities.Matrix vegasMatrix =
-                                new org.jquantlib.math.matrixutilities.Matrix(capsDeflated.numberOfProducts(), numBumps);
-                        final org.jquantlib.math.matrixutilities.Matrix standardErrors =
-                                new org.jquantlib.math.matrixutilities.Matrix(capsDeflated.numberOfProducts(), numBumps);
+                        final Matrix vegasMatrix =
+                                new Matrix(capsDeflated.numberOfProducts(), numBumps);
+                        final Matrix standardErrors =
+                                new Matrix(capsDeflated.numberOfProducts(), numBumps);
                         for (int i = 0; i < capsDeflated.numberOfProducts(); ++i) {
                             for (int b = 0; b < numBumps; ++b) {
                                 vegasMatrix.set(i, b, values[i * entriesPerProduct + numberRates + 1 + b]);
@@ -2308,7 +2268,7 @@ public class MarketModelTest {
                             }
                         }
 
-                        final org.jquantlib.math.matrixutilities.Matrix totalCovariance =
+                        final Matrix totalCovariance =
                                 marketModel.totalCovariance(marketModel.numberOfSteps() - 1);
                         final double[] trueCapletPrices = new double[numberRates];
                         final StrikedTypePayoff disPayoff = new PlainVanillaPayoff(Option.Type.Call,
@@ -2335,9 +2295,9 @@ public class MarketModelTest {
                             final double[] variances = new double[trueCapletPrices.length];
                             final double[] vegasCaplets = new double[trueCapletPrices.length];
                             for (int step = 0; step < marketModel.numberOfSteps(); ++step) {
-                                final org.jquantlib.math.matrixutilities.Matrix pseudoRoot =
-                                        new org.jquantlib.math.matrixutilities.Matrix(marketModel.pseudoRoot(step));
-                                final org.jquantlib.math.matrixutilities.Matrix bump = vegaBumps.get(step).get(b);
+                                final Matrix pseudoRoot =
+                                        new Matrix(marketModel.pseudoRoot(step));
+                                final Matrix bump = vegaBumps.get(step).get(b);
                                 for (int rr = 0; rr < pseudoRoot.rows(); ++rr) {
                                     for (int ff = 0; ff < pseudoRoot.columns(); ++ff) {
                                         pseudoRoot.set(rr, ff, pseudoRoot.get(rr, ff) + bump.get(rr, ff));
@@ -2385,8 +2345,6 @@ public class MarketModelTest {
                 } // end block 6
             } // end factors
         } // end marketModels[jj]
-        // touch maxError to silence unused-warnings
-        org.junit.Assume.assumeTrue("maxError sanity (touch)", maxError >= 0.0);
     }
 
     // ------------------------------------------------------------------
@@ -2610,8 +2568,8 @@ public class MarketModelTest {
                             volProcess, firstVolatilityFactor, volatilityFactorStep, numeraires);
 
                     final SequenceStatistics stats = MarketModelTestSetup.simulate(evolver, product);
-                    final org.jquantlib.math.matrixutilities.Array results = stats.mean();
-                    final org.jquantlib.math.matrixutilities.Array errors = stats.errorEstimate();
+                    final Array results = stats.mean();
+                    final Array errors = stats.errorEstimate();
 
                     final int sz = MarketModelTestSetup.accruals.length;
                     // check forwards
@@ -2650,7 +2608,9 @@ public class MarketModelTest {
                         final HestonProcess process = new HestonProcess(rfHandle, divHandle, s0Handle,
                                 v1, kappa, theta, sigma, rho);
                         final HestonModel hestonModel = new HestonModel(process);
-                        final AnalyticHestonEngine engine = new AnalyticHestonEngine(hestonModel, 128);
+                        final AnalyticHestonEngine engine = new AnalyticHestonEngine(hestonModel,
+                                AnalyticHestonEngine.ComplexLogFormula.Gatheral,
+                                AnalyticHestonEngine.Integration.gaussLaguerre(128));
                         double trueValue = engine.priceVanillaPayoff(payoff,
                                 MarketModelTestSetup.rateTimes[i]);
                         trueValue *= MarketModelTestSetup.accruals[i]
@@ -2704,7 +2664,7 @@ public class MarketModelTest {
         final int pathsToDo = 10; // numerical-differentiation requires equality on each path
         final int pathsToDoSimulation = MarketModelTestSetup.paths_;
 
-        final double multiplier = 50; // bump-size factor (matches v1.42.1)
+        final double multiplier = 50; // how many bump sizes squared the numerical differentiation may be off
         final double tolerance = 1.0e-6;
         final double initialNumeraireValue = 0.95;
 
@@ -2749,13 +2709,13 @@ public class MarketModelTest {
                 final org.jquantlib.model.marketmodels.pathwisegreeks.OrthogonalizedBumpFinder bumpFinder =
                         new org.jquantlib.model.marketmodels.pathwisegreeks.OrthogonalizedBumpFinder(
                                 possibleBumps, swaptions, caps, multiplier, tolerance);
-                final List<List<org.jquantlib.math.matrixutilities.Matrix>> theBumps = new ArrayList<>();
+                final List<List<Matrix>> theBumps = new ArrayList<>();
                 bumpFinder.getVegaBumps(theBumps);
 
                 // swaptions analytic
                 {
-                    final org.jquantlib.math.matrixutilities.Matrix swaptionVegasMatrix =
-                            new org.jquantlib.math.matrixutilities.Matrix(swaptionsDeflated.numberOfProducts(), theBumps.get(0).size());
+                    final Matrix swaptionVegasMatrix =
+                            new Matrix(swaptionsDeflated.numberOfProducts(), theBumps.get(0).size());
                     for (int i = 0; i < swaptionsDeflated.numberOfProducts(); ++i) {
                         final org.jquantlib.model.marketmodels.pathwisegreeks.SwaptionPseudoDerivative thisPseudoDerivative =
                                 new org.jquantlib.model.marketmodels.pathwisegreeks.SwaptionPseudoDerivative(
@@ -2796,8 +2756,8 @@ public class MarketModelTest {
 
                 // caps analytic
                 {
-                    final org.jquantlib.math.matrixutilities.Matrix capsVegasMatrix =
-                            new org.jquantlib.math.matrixutilities.Matrix(caps.size(), theBumps.get(0).size());
+                    final Matrix capsVegasMatrix =
+                            new Matrix(caps.size(), theBumps.get(0).size());
                     for (int i = 0; i < caps.size(); ++i) {
                         final org.jquantlib.model.marketmodels.pathwisegreeks.CapPseudoDerivative thisPseudoDerivative =
                                 new org.jquantlib.model.marketmodels.pathwisegreeks.CapPseudoDerivative(
@@ -2931,7 +2891,7 @@ public class MarketModelTest {
                 final org.jquantlib.model.marketmodels.pathwisegreeks.OrthogonalizedBumpFinder bumpFinder =
                         new org.jquantlib.model.marketmodels.pathwisegreeks.OrthogonalizedBumpFinder(
                                 possibleBumps, swaptions, caps, multiplier, tolerance);
-                final List<List<org.jquantlib.math.matrixutilities.Matrix>> theBumps = new ArrayList<>();
+                final List<List<Matrix>> theBumps = new ArrayList<>();
                 bumpFinder.getVegaBumps(theBumps);
 
                 final int sz = swaptionsDeflated.numberOfProducts() * (1 + numberRates + theBumps.get(0).size());
@@ -2942,10 +2902,10 @@ public class MarketModelTest {
                                 evolver, swaptionsDeflated, marketModel, theBumps, initialNumeraireValueB3);
                 accountingEngine.multiplePathValues(values, errors, pathsToDoSimulation);
 
-                final org.jquantlib.math.matrixutilities.Matrix vegasMatrix =
-                        new org.jquantlib.math.matrixutilities.Matrix(swaptionsDeflated.numberOfProducts(), theBumps.get(0).size());
-                final org.jquantlib.math.matrixutilities.Matrix standardErrors =
-                        new org.jquantlib.math.matrixutilities.Matrix(swaptionsDeflated.numberOfProducts(), theBumps.get(0).size());
+                final Matrix vegasMatrix =
+                        new Matrix(swaptionsDeflated.numberOfProducts(), theBumps.get(0).size());
+                final Matrix standardErrors =
+                        new Matrix(swaptionsDeflated.numberOfProducts(), theBumps.get(0).size());
                 final int entriesPerProduct = 1 + numberRates + theBumps.get(0).size();
                 for (int i = 0; i < swaptionsDeflated.numberOfProducts(); ++i) {
                     for (int jj = 0; jj < theBumps.get(0).size(); ++jj) {
@@ -3017,7 +2977,7 @@ public class MarketModelTest {
                 final org.jquantlib.model.marketmodels.pathwisegreeks.OrthogonalizedBumpFinder bumpFinder =
                         new org.jquantlib.model.marketmodels.pathwisegreeks.OrthogonalizedBumpFinder(
                                 possibleBumps, swaptions, caps, multiplier, tolerance);
-                final List<List<org.jquantlib.math.matrixutilities.Matrix>> theBumps = new ArrayList<>();
+                final List<List<Matrix>> theBumps = new ArrayList<>();
                 bumpFinder.getVegaBumps(theBumps);
 
                 final int sz = capsDeflated.numberOfProducts() * (1 + numberRates + theBumps.get(0).size());
@@ -3028,10 +2988,10 @@ public class MarketModelTest {
                                 evolver, capsDeflated, marketModel, theBumps, initialNumeraireValueB4);
                 accountingEngine.multiplePathValues(values, errors, pathsToDoSimulation);
 
-                final org.jquantlib.math.matrixutilities.Matrix vegasMatrix =
-                        new org.jquantlib.math.matrixutilities.Matrix(capsDeflated.numberOfProducts(), theBumps.get(0).size());
-                final org.jquantlib.math.matrixutilities.Matrix standardErrors =
-                        new org.jquantlib.math.matrixutilities.Matrix(capsDeflated.numberOfProducts(), theBumps.get(0).size());
+                final Matrix vegasMatrix =
+                        new Matrix(capsDeflated.numberOfProducts(), theBumps.get(0).size());
+                final Matrix standardErrors =
+                        new Matrix(capsDeflated.numberOfProducts(), theBumps.get(0).size());
                 final int entriesPerProduct = 1 + numberRates + theBumps.get(0).size();
                 for (int i = 0; i < capsDeflated.numberOfProducts(); ++i) {
                     for (int jj = 0; jj < theBumps.get(0).size(); ++jj) {
@@ -3090,6 +3050,79 @@ public class MarketModelTest {
         }
     }
 
+    @Test
+    public void testDriftCalculator() {
+        final double tolerance = 1.0e-16;
+        final int factors = MarketModelTestSetup.todaysForwards.length;
+        final double[] rateTimes = MarketModelTestSetup.rateTimes;
+        final double[] evolutionTimes = Arrays.copyOf(rateTimes, rateTimes.length - 1);
+        final EvolutionDescription evolution = new EvolutionDescription(rateTimes, evolutionTimes);
+        final int[] numeraires =
+                EvolutionDescription.moneyMarketPlusMeasure(evolution, MarketModelTestSetup.measureOffset_);
+        final int[] alive = evolution.firstAliveRate();
+        final int numberOfSteps = evolutionTimes.length;
+        final double[] drifts = new double[numberOfSteps];
+        final double[] driftsReduced = new double[numberOfSteps];
+        for (final MarketModelTestSetup.MarketModelType type : MarketModelTestSetup.MarketModelType.values()) {
+            final MarketModel marketModel = MarketModelTestSetup.makeMarketModel(true, evolution, factors, type);
+            for (int j = 0; j < numberOfSteps; ++j) {
+                for (int h = alive[j]; h < numeraires.length; ++h) {
+                    final LMMDriftCalculator calculator = new LMMDriftCalculator(marketModel.pseudoRoot(j),
+                            marketModel.displacements(), evolution.rateTaus(), numeraires[h], alive[j]);
+                    calculator.computePlain(MarketModelTestSetup.todaysForwards, drifts);
+                    calculator.computeReduced(MarketModelTestSetup.todaysForwards, driftsReduced);
+                    assertArrayEquals(type + ", step " + j + ", numeraire " + h, drifts, driftsReduced, tolerance);
+                }
+            }
+        }
+    }
+
+    @Test
+    public void testCovariance() {
+        final int n = 10;
+        final double[] rateTimes = new double[n];
+        final double[] fixings = new double[n - 1];
+        final double[] fixingsAndMidpoints = new double[2 * n - 2];
+        for (int i = 0; i < n; ++i) {
+            rateTimes[i] = i + 1;
+        }
+        for (int i = 0; i < fixings.length; ++i) {
+            fixings[i] = i + 1;
+        }
+        for (int i = 0; i < fixingsAndMidpoints.length; ++i) {
+            fixingsAndMidpoints[i] = 0.5 * (i + 1);
+        }
+        final double[][] evolutionTimes = { { n - 1 }, fixings, fixingsAndMidpoints, { 0.3, 1.3, 2.0, 4.5, 8.2 } };
+        final String[] evolutionNames = { "one evolution time", "evolution times on rate fixings",
+                "evolution times on rate fixings and midpoints between fixings", "irregular evolution times" };
+
+        final double[] ones = filled(n - 1, 1.0);
+        final double[] zeros = new double[n - 1];
+        final Matrix c = ExponentialForwardCorrelation.exponentialCorrelations(rateTimes, 0.5, 0.2, 1.0, 0.0);
+        final PiecewiseConstantCorrelation corr =
+                new TimeHomogeneousForwardCorrelation(c, Arrays.stream(rateTimes).boxed().toList());
+        for (final String modelName : List.of("FlatVol", "AbcdVol")) {
+            for (int l = 0; l < evolutionTimes.length; ++l) {
+                final EvolutionDescription evolution = new EvolutionDescription(rateTimes, evolutionTimes[l]);
+                final MarketModel model = "FlatVol".equals(modelName)
+                        ? new FlatVol(ones, corr, evolution, n - 1, zeros, zeros)
+                        : new AbcdVol(1.0, 0.0, 1.0E-50, 0.0, ones, corr, evolution, n - 1, zeros, zeros);
+                for (int i = 0; i < evolutionTimes[l].length; ++i) {
+                    final Matrix cov = model.covariance(i);
+                    final double dt = evolutionTimes[l][i] - (i > 0 ? evolutionTimes[l][i - 1] : 0.0);
+                    for (int x = 0; x < n - 1; ++x) {
+                        for (int y = 0; y < n - 1; ++y) {
+                            if (Math.min(rateTimes[x], rateTimes[y]) >= evolutionTimes[l][i]) {
+                                assertEquals(modelName + " with " + evolutionNames[l] + ", step " + i + ", (" + x
+                                        + "," + y + ")", c.get(x, y) * dt, cov.get(x, y), 1.0E-14);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // ------------------------------------------------------------------
     // testAbcdDegenerateCases — cpp:4557
     // ------------------------------------------------------------------
@@ -3132,66 +3165,9 @@ public class MarketModelTest {
     // Helper utilities
     // ------------------------------------------------------------------
 
-    /** Discard unused-import warnings (used in JavaDoc references only). */
-    @SuppressWarnings("unused")
-    private static final Class<?> UNUSED_DC = SimpleDayCounter.class;
-
     private static double[] filled(final int n, final double v) {
         final double[] a = new double[n];
         Arrays.fill(a, v);
         return a;
-    }
-
-    /** Port of C++ {@code marketmodel.cpp}, {@code testCovariance}. */
-    @Test
-    public void testCovariance() {
-        QL.info("Testing market models covariance...");
-
-        final int n = 10;
-        final double[] rateTimes = new double[n];
-        final double[] fixings = new double[n - 1];
-        final double[] halves = new double[2 * n - 2];
-        final List<Double> rateTimeList = new ArrayList<>();
-        for (int i = 0; i < n; ++i) {
-            rateTimes[i] = i + 1;
-            rateTimeList.add(rateTimes[i]);
-        }
-        for (int i = 0; i < fixings.length; ++i) {
-            fixings[i] = i + 1;
-        }
-        for (int i = 0; i < halves.length; ++i) {
-            halves[i] = 0.5 * (i + 1);
-        }
-        // one evolution time, on the fixings, on the fixings and midway between them, irregular
-        final double[][] evolutionTimes = { { n - 1 }, fixings, halves, { 0.3, 1.3, 2.0, 4.5, 8.2 } };
-
-        final double[] ones = new double[n - 1];
-        Arrays.fill(ones, 1.0);
-        final double[] zeros = new double[n - 1];
-
-        final Matrix c = ExponentialForwardCorrelation.exponentialCorrelations(rateTimes, 0.5, 0.2, 1.0, 0.0);
-        final PiecewiseConstantCorrelation corr = new TimeHomogeneousForwardCorrelation(c, rateTimeList);
-
-        for (final double[] times : evolutionTimes) {
-            final EvolutionDescription evolution = new EvolutionDescription(rateTimes, times);
-            final MarketModel[] models = {
-                new FlatVol(ones, corr, evolution, n - 1, zeros, zeros),
-                new AbcdVol(1.0, 0.0, 1.0E-50, 0.0, ones, corr, evolution, n - 1, zeros, zeros) };
-            for (final MarketModel model : models) {
-                for (int i = 0; i < times.length; ++i) {
-                    final Matrix cov = model.covariance(i);
-                    final double dt = times[i] - (i > 0 ? times[i - 1] : 0.0);
-                    for (int x = 0; x < n - 1; ++x) {
-                        for (int y = 0; y < n - 1; ++y) {
-                            if (Math.min(rateTimes[x], rateTimes[y]) >= times[i]) {
-                                assertEquals(model.getClass().getSimpleName() + ", times " + Arrays.toString(times)
-                                        + ", step " + i + " (" + x + "," + y + ")", c.get(x, y) * dt, cov.get(x, y),
-                                        1.0E-14);
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
 }

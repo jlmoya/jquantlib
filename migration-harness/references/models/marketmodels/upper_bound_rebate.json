@@ -1,0 +1,42 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "error_estimate": 0.00021917858927365458,
+        "mean": 0.001479996350479404
+      },
+      "inputs": {
+        "inner_paths": 64,
+        "outer_paths": 63
+      },
+      "name": "no rebate"
+    },
+    {
+      "expected": {
+        "error_estimate": 0.0007483107768283878,
+        "mean": 0.005582202592657938
+      },
+      "inputs": {
+        "inner_paths": 64,
+        "outer_paths": 63
+      },
+      "name": "rebate"
+    },
+    {
+      "expected": {
+        "error_estimate": 0.0011319398551029236,
+        "mean": -0.0005259308006056335
+      },
+      "inputs": {
+        "inner_paths": 64,
+        "outer_paths": 63
+      },
+      "name": "rebate of the hedge only"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T11:26:13Z",
+  "generated_by": "upper_bound_rebate_probe",
+  "test_group": "models/marketmodels/upper_bound_rebate"
+}

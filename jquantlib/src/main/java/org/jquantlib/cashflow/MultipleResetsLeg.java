@@ -105,17 +105,6 @@ public class MultipleResetsLeg {
         this.exCouponEndOfMonth_ = false;
     }
 
-    private static void setMultipleResetsPricer(final Leg cashflows, final MultipleResetsPricer pricer) {
-        // PricerSetter's visitor list does not yet include MultipleResetsCoupon
-        // (Phase 5d.5-MR delivers the production family; PricerSetter will be
-        // extended in 5d.5-MRb if we want generic dispatch). Wire directly.
-        for ( final CashFlow cf : cashflows ) {
-            if ( cf instanceof MultipleResetsCoupon ) {
-                ((MultipleResetsCoupon) cf).setPricer(pricer);
-            }
-        }
-    }
-
     /** The value of a coupon; the last one given holds for all later coupons. */
     private static < V > V get(final List< V > v, final int i, final V defaultValue) {
         return v.isEmpty() ? defaultValue : v.get(Math.min(i, v.size() - 1));
@@ -268,10 +257,10 @@ public class MultipleResetsLeg {
 
         switch ( averagingMethod_ ) {
         case Simple:
-            setMultipleResetsPricer(cashflows, new AveragingMultipleResetsPricer());
+            PricerSetter.setCouponPricer(cashflows, new AveragingMultipleResetsPricer());
             break;
         case Compound:
-            setMultipleResetsPricer(cashflows, new CompoundingMultipleResetsPricer());
+            PricerSetter.setCouponPricer(cashflows, new CompoundingMultipleResetsPricer());
             break;
         default:
             throw new LibraryException("unknown compounding convention (" + averagingMethod_ + ")");

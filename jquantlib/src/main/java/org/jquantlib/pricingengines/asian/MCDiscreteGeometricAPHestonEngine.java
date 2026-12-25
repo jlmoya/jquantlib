@@ -23,14 +23,9 @@
 package org.jquantlib.pricingengines.asian;
 
 import org.jquantlib.QL;
-import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.instruments.DiscreteAveragingAsianOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
-import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.matrixutilities.Array;
-import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
-import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
-import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
 import org.jquantlib.methods.montecarlo.MonteCarloModel;
 import org.jquantlib.methods.montecarlo.MultiPath;
 import org.jquantlib.methods.montecarlo.MultiPathGenerator;
@@ -50,14 +45,26 @@ import org.jquantlib.time.TimeGrid;
  */
 public class MCDiscreteGeometricAPHestonEngine extends MCDiscreteAveragingAsianEngineBase< MultiPath > {
 
+    /** Uses pseudo-random numbers. */
     public MCDiscreteGeometricAPHestonEngine(final HestonProcess process, final boolean antitheticVariate,
             final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
             final int timeSteps, final int timeStepsPerYear) {
+        this(process, antitheticVariate, requiredSamples, requiredTolerance, maxSamples, seed, timeSteps,
+                timeStepsPerYear, false);
+    }
+
+    /**
+     * @param lowDiscrepancy whether to use a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random
+     *                       numbers
+     */
+    public MCDiscreteGeometricAPHestonEngine(final HestonProcess process, final boolean antitheticVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final int timeSteps, final int timeStepsPerYear, final boolean lowDiscrepancy) {
         super(process,
                 /* brownianBridge */ false, antitheticVariate,
                 /* controlVariate */ false, requiredSamples, requiredTolerance, maxSamples, seed, timeSteps,
                 timeStepsPerYear,
-                /* includeExerciseDate */ false);
+                /* includeExerciseDate */ false, lowDiscrepancy);
         QL.require(timeSteps == McSimulation.NULL_SAMPLES || timeStepsPerYear == McSimulation.NULL_SAMPLES,
                 "both time steps and time steps per year were provided");
     }
@@ -65,14 +72,7 @@ public class MCDiscreteGeometricAPHestonEngine extends MCDiscreteAveragingAsianE
     @Override
     protected PathPricer< MultiPath > pathPricer() {
         final DiscreteAveragingAsianOption.ArgumentsImpl a = (DiscreteAveragingAsianOption.ArgumentsImpl) arguments_;
-        final PlainVanillaPayoff payoff;
-        try {
-            payoff = (PlainVanillaPayoff) a.payoff;
-        } catch ( final ClassCastException e ) {
-            throw new RuntimeException("non-plain payoff given");
-        }
-        QL.require(payoff != null, "non-plain payoff given");
-        QL.require(a.exercise instanceof EuropeanExercise, "wrong exercise given");
+        final PlainVanillaPayoff payoff = plainVanillaPayoff();
 
         final HestonProcess process = (HestonProcess) process_;
 
@@ -91,13 +91,7 @@ public class MCDiscreteGeometricAPHestonEngine extends MCDiscreteAveragingAsianE
     @Override
     protected MonteCarloModel.PathGeneratorAdapter< MultiPath > pathGenerator() {
         final TimeGrid grid = timeGrid();
-        final int dimensions = process_.factors() * (grid.size() - 1);
-        final RandomSequenceGenerator< MersenneTwisterUniformRng > uniformRsg = new RandomSequenceGenerator< MersenneTwisterUniformRng >(
-                MersenneTwisterUniformRng.class, dimensions, seed_);
-        final InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > gsg = new InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal >(
-                uniformRsg, new InverseCumulativeNormal());
-        final MultiPathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > > gen = new MultiPathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > >(
-                process_, grid, gsg, brownianBridge_);
-        return new MonteCarloModel.MultiPathGeneratorAdapterImpl(gen);
+        return new MonteCarloModel.MultiPathGeneratorAdapterImpl(
+                new MultiPathGenerator<>(process_, grid, sequenceGenerator(grid), brownianBridge_));
     }
 }

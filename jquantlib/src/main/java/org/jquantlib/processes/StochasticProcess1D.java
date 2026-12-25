@@ -187,7 +187,7 @@ public abstract class StochasticProcess1D extends StochasticProcess {
     public final /*@Covariance*/ Matrix covariance(final /*@Time*/ double t0, final /*@Real*/ Array x0,
             final /*@Time*/ double dt) {
         QL.require(x0.size() == 1, ARRAY_1D_REQUIRED);
-        final double v = discretization1D.varianceDiscretization(this, t0, x0.first(), dt);
+        final double v = variance(t0, x0.first(), dt);
         return new Matrix(1, 1).fill(v);
     }
 

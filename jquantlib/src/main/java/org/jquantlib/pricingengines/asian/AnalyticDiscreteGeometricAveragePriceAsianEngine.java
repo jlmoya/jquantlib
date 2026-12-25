@@ -46,7 +46,7 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.AverageType;
 import org.jquantlib.instruments.DiscreteAveragingAsianOption;
 import org.jquantlib.instruments.Option;
-import org.jquantlib.instruments.StrikedTypePayoff;
+import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.NormalDistribution;
@@ -71,7 +71,7 @@ import java.util.List;
 public class AnalyticDiscreteGeometricAveragePriceAsianEngine extends DiscreteAveragingAsianOption.EngineImpl {
 
     private static final String NOT_AN_EUROPEAN_OPTION = "not an European Option";
-    private static final String NON_STRIKED_PAYOFF_GIVEN = "non-striked payoff given";
+    private static final String NON_PLAIN_PAYOFF_GIVEN = "non-plain payoff given";
     private static final String BLACK_SCHOLES_PROCESS_REQUIRED = "Black-Scholes process required";
 
     //
@@ -104,8 +104,8 @@ public class AnalyticDiscreteGeometricAveragePriceAsianEngine extends DiscreteAv
     @Override
     public void calculate() /*@ReadOnly*/ {
         QL.require(a.exercise.type() == Exercise.Type.European, NOT_AN_EUROPEAN_OPTION);
-        final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
-        QL.require(a.payoff instanceof StrikedTypePayoff, NON_STRIKED_PAYOFF_GIVEN);
+        QL.require(a.payoff instanceof PlainVanillaPayoff, NON_PLAIN_PAYOFF_GIVEN);
+        final PlainVanillaPayoff payoff = (PlainVanillaPayoff) a.payoff;
 
         /*
          * This engine cannot really check for the averageType==Geometric
@@ -117,9 +117,8 @@ public class AnalyticDiscreteGeometricAveragePriceAsianEngine extends DiscreteAv
         double runningLog;
         int pastFixings;
         if ( a.averageType == AverageType.Geometric ) {
-            if ( !(a.runningAccumulator > 0.0) )
-                throw new IllegalArgumentException(
-                        "positive running product required: " + a.runningAccumulator + " not allowed");
+            QL.require(a.runningAccumulator > 0.0,
+                    "positive running product required: " + a.runningAccumulator + " not allowed");
             runningLog = Math.log(a.runningAccumulator);
             pastFixings = a.pastFixings;
         } else {  // it is being used as control variate
@@ -190,9 +189,12 @@ public class AnalyticDiscreteGeometricAveragePriceAsianEngine extends DiscreteAv
 
         /*@Real*/
         final double s = process.stateVariable().currentLink().value();
+        QL.require(s > 0.0, "positive underlying value required");
 
+        /*@Size*/
+        final int M = (pastFixings == 0 ? 1 : pastFixings);
         /*@Real*/
-        final double muG = pastWeight * runningLog + futureWeight * Math.log(s) + nu * timeSum / N;
+        final double muG = pastWeight * runningLog / M + futureWeight * Math.log(s) + nu * timeSum / N;
         /*@Real*/
         final double forwardPrice = Math.exp(muG + variance / 2.0);
 

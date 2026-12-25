@@ -22,7 +22,7 @@ When applicable, the original copyright notice follows this notice.
 package org.jquantlib.instruments;
 
 import org.jquantlib.QL;
-import org.jquantlib.Settings;
+import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.lang.exceptions.LibraryException;
@@ -36,7 +36,6 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.YieldTermStructure;
-import org.jquantlib.time.Date;
 
 /**
  * %Swaption class.
@@ -237,9 +236,7 @@ public class Swaption extends Option {
 
     @Override
     public boolean isExpired() /* @ReadOnly */ {
-        final Date today = new Settings().evaluationDate();
-        // Mirror C++: the swaption is expired when its last exercise date has occurred.
-        return exercise.lastDate().lt(today) || exercise.lastDate().eq(today);
+        return new SimpleEvent(exercise.lastDate()).hasOccurred(null, null);
     }
 
     //

@@ -73,8 +73,16 @@ public class BlackProcess extends GeneralizedBlackScholesProcess {
             final Handle< YieldTermStructure > riskFreeTS,
             final Handle< BlackVolTermStructure > blackVolTS,
             final StochasticProcess1D.Discretization1D discretization) {
+        this(x0, riskFreeTS, blackVolTS, discretization, false);
+    }
+
+    /** @param forceDiscretization whether to use the discretization even where the step is known exactly */
+    public BlackProcess(final Handle< ? extends Quote > x0,
+            final Handle< YieldTermStructure > riskFreeTS,
+            final Handle< BlackVolTermStructure > blackVolTS,
+            final StochasticProcess1D.Discretization1D discretization, final boolean forceDiscretization) {
         // risk-free curve passed as BOTH dividend and risk-free => zero cost of carry
-        super(x0, riskFreeTS, riskFreeTS, blackVolTS, discretization);
+        super(x0, riskFreeTS, riskFreeTS, blackVolTS, discretization, forceDiscretization);
     }
 
 }

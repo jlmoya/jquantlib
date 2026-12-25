@@ -23,14 +23,21 @@
 package org.jquantlib.testsuite.time;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.fail;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.TimeGrid;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.Test;
 
 /**
@@ -183,6 +190,46 @@ public class TimeGridTest {
         assertEquals(testTimes.size(), mandatoryTimes.size());
         for (int i = 0; i < testTimes.size(); i++) {
             assertEquals("mandatory[" + i + "]", testTimes.get(i), mandatoryTimes.get(i), 1e-12);
+        }
+    }
+
+    /** The grids of C++ through mandatory points, with an automatic step, without additional points, with five steps. */
+    @Test
+    public void testMandatoryPointsAgainstCpp() {
+        final JSONArray cases = (JSONArray) ReferenceReader.load("time/time_grid_mandatory").getCase("mandatoryPoints")
+                .expectedRaw();
+        for (int i = 0; i < cases.length(); i++) {
+            final JSONObject c = cases.getJSONObject(i);
+            final List<Double> points = new ArrayList<>();
+            final JSONArray given = c.getJSONArray("points");
+            for (int j = 0; j < given.length(); j++) {
+                points.add(given.getDouble(j));
+            }
+            final String name = "points " + points;
+            if (c.isNull("automatic")) {
+                assertThrows(name, LibraryException.class, () -> new TimeGrid(points, 0));
+            } else {
+                assertGrid(name + ", automatic", c.getJSONArray("automatic"), new TimeGrid(points, 0));
+            }
+            assertGrid(name + ", five steps", c.getJSONArray("fiveSteps"), new TimeGrid(points, 5));
+            assertGrid(name + ", mandatory", c.getJSONArray("mandatory"), new TimeGrid(points));
+
+            final Array array = new Array(points.stream().mapToDouble(Double::doubleValue).toArray());
+            final TimeGrid fromArray = new TimeGrid(array);
+            assertGrid(name + ", array", c.getJSONArray("mandatory"), fromArray);
+            final Array mandatoryTimes = fromArray.mandatoryTimes();
+            assertEquals(name, c.getJSONArray("mandatoryTimes").length(), mandatoryTimes.size());
+            for (int j = 0; j < mandatoryTimes.size(); j++) {
+                assertEquals(name, c.getJSONArray("mandatoryTimes").getDouble(j), mandatoryTimes.get(j), 0.0);
+            }
+            assertEquals("the points given must not change", points.get(0), array.get(0), 0.0);
+        }
+    }
+
+    private static void assertGrid(final String message, final JSONArray expected, final TimeGrid grid) {
+        assertEquals(message + ": size", expected.length(), grid.size());
+        for (int i = 0; i < grid.size(); i++) {
+            assertEquals(message + ": time " + i, expected.getDouble(i), grid.get(i), 1.0e-15);
         }
     }
 

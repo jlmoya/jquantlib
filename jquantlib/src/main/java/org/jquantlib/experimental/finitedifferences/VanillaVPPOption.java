@@ -25,7 +25,7 @@
 package org.jquantlib.experimental.finitedifferences;
 
 import org.jquantlib.QL;
-import org.jquantlib.Settings;
+import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.instruments.AverageBasketPayoff;
 import org.jquantlib.instruments.MultiAssetOption;
 import org.jquantlib.instruments.Payoff;
@@ -116,7 +116,7 @@ public class VanillaVPPOption extends MultiAssetOption {
 
     @Override
     public boolean isExpired() /* @ReadOnly */ {
-        return exercise.lastDate().lt(new Settings().evaluationDate());
+        return new SimpleEvent(exercise.lastDate()).hasOccurred(null, null);
     }
 
     @Override

@@ -41,6 +41,7 @@
 
 package org.jquantlib.processes;
 
+import org.jquantlib.QL;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.RelinkableHandle;
@@ -71,7 +72,9 @@ public class GeneralizedBlackScholesProcess extends StochasticProcess1D {
     private final RelinkableHandle< LocalVolTermStructure > localVolatility;
     private final Handle< LocalVolTermStructure > externalLocalVolTS;
     private final boolean hasExternalLocalVol;
+    private final boolean forceDiscretization;
     private boolean updated;
+    private boolean isStrikeIndependent;
 
     /**
      * @param discretization is an Object that <b>must</b> implement {@link Discretization}
@@ -103,7 +106,7 @@ public class GeneralizedBlackScholesProcess extends StochasticProcess1D {
             final Handle< YieldTermStructure > dividendTS, final Handle< YieldTermStructure > riskFreeTS,
             final Handle< BlackVolTermStructure > blackVolTS,
             final Handle< LocalVolTermStructure > localVolTS) {
-        this(x0, dividendTS, riskFreeTS, blackVolTS, new EulerDiscretization(), localVolTS);
+        this(x0, dividendTS, riskFreeTS, blackVolTS, new EulerDiscretization(), localVolTS, false);
     }
 
     /**
@@ -114,7 +117,18 @@ public class GeneralizedBlackScholesProcess extends StochasticProcess1D {
             final Handle< YieldTermStructure > dividendTS, final Handle< YieldTermStructure > riskFreeTS,
             final Handle< BlackVolTermStructure > blackVolTS,
             final StochasticProcess1D.Discretization1D discretization) {
-        this(x0, dividendTS, riskFreeTS, blackVolTS, discretization, null);
+        this(x0, dividendTS, riskFreeTS, blackVolTS, discretization, false);
+    }
+
+    /**
+     * @param forceDiscretization whether to use the discretization even where the step is known exactly, that is, for a
+     *                            volatility that does not depend on the strike
+     */
+    public GeneralizedBlackScholesProcess(final Handle< ? extends Quote > x0,
+            final Handle< YieldTermStructure > dividendTS, final Handle< YieldTermStructure > riskFreeTS,
+            final Handle< BlackVolTermStructure > blackVolTS,
+            final StochasticProcess1D.Discretization1D discretization, final boolean forceDiscretization) {
+        this(x0, dividendTS, riskFreeTS, blackVolTS, discretization, null, forceDiscretization);
     }
 
     /**
@@ -123,12 +137,13 @@ public class GeneralizedBlackScholesProcess extends StochasticProcess1D {
      * (Dupire-fallback) behaviour; non-null pins {@link #localVolatility()}
      * to the supplied surface.
      */
-    public GeneralizedBlackScholesProcess(final Handle< ? extends Quote > x0,
+    private GeneralizedBlackScholesProcess(final Handle< ? extends Quote > x0,
             final Handle< YieldTermStructure > dividendTS, final Handle< YieldTermStructure > riskFreeTS,
             final Handle< BlackVolTermStructure > blackVolTS,
             final StochasticProcess1D.Discretization1D discretization,
-            final Handle< LocalVolTermStructure > externalLocalVolTS) {
+            final Handle< LocalVolTermStructure > externalLocalVolTS, final boolean forceDiscretization) {
         super(discretization);
+        this.forceDiscretization = forceDiscretization;
         this.localVolatility = new RelinkableHandle< LocalVolTermStructure >();
         this.externalLocalVolTS = externalLocalVolTS;
         this.hasExternalLocalVol = (externalLocalVolTS != null);
@@ -143,6 +158,9 @@ public class GeneralizedBlackScholesProcess extends StochasticProcess1D {
         this.riskFreeRate.addObserver(this);
         this.dividendYield.addObserver(this);
         this.blackVolatility.addObserver(this);
+        if ( hasExternalLocalVol ) {
+            this.externalLocalVolTS.addObserver(this);
+        }
     }
 
     public final Handle< ? extends Quote > stateVariable() {
@@ -169,6 +187,7 @@ public class GeneralizedBlackScholesProcess extends StochasticProcess1D {
             return externalLocalVolTS;
         }
         if ( !updated ) {
+            isStrikeIndependent = true;
             final Class< ? extends BlackVolTermStructure > klass = blackVolatility.currentLink().getClass();
 
             // constant Black vol?
@@ -196,6 +215,7 @@ public class GeneralizedBlackScholesProcess extends StochasticProcess1D {
             // LocalVolSurface as the catch-all branch (no exception).
             localVolatility.linkTo(new LocalVolSurface(blackVolatility, riskFreeRate, dividendYield, x0));
             updated = true;
+            isStrikeIndependent = false;
             return localVolatility;
         } else
             return localVolatility;
@@ -232,6 +252,55 @@ public class GeneralizedBlackScholesProcess extends StochasticProcess1D {
         /* @Volatility */
         final double vol = localVolatility().currentLink().localVol(t, x, true);
         return vol;
+    }
+
+    /** Whether the volatility does not depend on the strike, so that a step of the process is known exactly. */
+    private boolean isStepExact() {
+        localVolatility(); // sets isStrikeIndependent
+        return isStrikeIndependent && !forceDiscretization;
+    }
+
+    /** The difference of the interest rate and the dividend yield over the step, times its length. */
+    private double carry(final /* @Time */ double t0, final /* @Time */ double dt) {
+        final double r = riskFreeRate.currentLink()
+                .forwardRate(t0, t0 + dt, Compounding.Continuous, Frequency.NoFrequency, true).rate();
+        final double q = dividendYield.currentLink()
+                .forwardRate(t0, t0 + dt, Compounding.Continuous, Frequency.NoFrequency, true).rate();
+        return (r - q) * dt;
+    }
+
+    /** Only known where the step is exact; the discretization describes the logarithm of the asset value. */
+    @Override
+    public /* @Expectation */ double expectation(final /* @Time */ double t0, final /* @Real */ double x0,
+            final /* @Time */ double dt) {
+        QL.require(isStepExact(), "not implemented");
+        return x0 * Math.exp(carry(t0, dt));
+    }
+
+    @Override
+    public /* @StdDev */ double stdDeviation(final /* @Time */ double t0, final /* @Real */ double x0,
+            final /* @Time */ double dt) {
+        return isStepExact() ? Math.sqrt(variance(t0, x0, dt)) : super.stdDeviation(t0, x0, dt);
+    }
+
+    @Override
+    public /* @Variance */ double variance(final /* @Time */ double t0, final /* @Real */ double x0,
+            final /* @Time */ double dt) {
+        if ( isStepExact() ) {
+            final BlackVolTermStructure volatility = blackVolatility.currentLink();
+            return volatility.blackVariance(t0 + dt, 0.01) - volatility.blackVariance(t0, 0.01);
+        }
+        return super.variance(t0, x0, dt);
+    }
+
+    @Override
+    public /* @Real */ double evolve(final /* @Time */ double t0, final /* @Real */ double x0,
+            final /* @Time */ double dt, final double dw) {
+        if ( isStepExact() ) {
+            final double var = variance(t0, x0, dt);
+            return apply(x0, Math.sqrt(var) * dw + (carry(t0, dt) - 0.5 * var));
+        }
+        return apply(x0, discretization1D.driftDiscretization(this, t0, x0, dt) + stdDeviation(t0, x0, dt) * dw);
     }
 
     @Override

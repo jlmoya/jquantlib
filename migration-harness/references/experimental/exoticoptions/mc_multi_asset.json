@@ -1,0 +1,81 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "error_estimate": 0.6656861836620849,
+        "value": 79.01458829925986,
+        "yield": -0.14831427583553536
+      },
+      "inputs": {},
+      "name": "everest/one step"
+    },
+    {
+      "expected": {
+        "error_estimate": 0.27686955814802033,
+        "value": 79.65380271742468,
+        "yield": -0.14142428493196735
+      },
+      "inputs": {},
+      "name": "everest/three steps a year, antithetic"
+    },
+    {
+      "expected": {
+        "value": 79.46022832252388,
+        "yield": -0.14351079265477396
+      },
+      "inputs": {},
+      "name": "everest/two steps, low discrepancy"
+    },
+    {
+      "expected": {
+        "error_estimate": 0.2833773884125303,
+        "value": 8.155459843795757
+      },
+      "inputs": {},
+      "name": "himalaya/plain"
+    },
+    {
+      "expected": {
+        "error_estimate": 0.11977680895964461,
+        "value": 8.34262864923751
+      },
+      "inputs": {},
+      "name": "himalaya/antithetic"
+    },
+    {
+      "expected": {
+        "value": 8.503553885381095
+      },
+      "inputs": {},
+      "name": "himalaya/low discrepancy"
+    },
+    {
+      "expected": {
+        "error_estimate": 0.1765051318486396,
+        "value": 4.0270559548310665
+      },
+      "inputs": {},
+      "name": "pagoda/plain"
+    },
+    {
+      "expected": {
+        "error_estimate": 0.08980111323056678,
+        "value": 4.168877949896993
+      },
+      "inputs": {},
+      "name": "pagoda/antithetic"
+    },
+    {
+      "expected": {
+        "value": 4.222608402922041
+      },
+      "inputs": {},
+      "name": "pagoda/low discrepancy"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T11:51:51Z",
+  "generated_by": "mc_multi_asset_probe",
+  "test_group": "experimental/exoticoptions/mc_multi_asset"
+}

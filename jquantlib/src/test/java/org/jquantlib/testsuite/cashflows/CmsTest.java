@@ -31,13 +31,13 @@ import org.jquantlib.Settings;
 import org.jquantlib.cashflow.AnalyticHaganPricer;
 import org.jquantlib.cashflow.CappedFlooredCmsCoupon;
 import org.jquantlib.cashflow.CashFlows;
-import org.jquantlib.cashflow.CmsCoupon;
 import org.jquantlib.cashflow.CmsCouponPricer;
 import org.jquantlib.cashflow.GFunctionFactory;
 import org.jquantlib.cashflow.LinearTsrPricer;
 import org.jquantlib.cashflow.NumericHaganPricer;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.indexes.Euribor6M;
+import org.jquantlib.indexes.EuriborSwapIsdaFixA;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.instruments.MakeCms;
@@ -49,6 +49,8 @@ import org.jquantlib.quotes.RelinkableHandle;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.SwaptionVolatilityStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.termstructures.volatilities.swaption.InterpolatedSwaptionVolatilityCube;
+import org.jquantlib.termstructures.volatilities.swaption.SabrSwaptionVolatilityCube;
 import org.jquantlib.termstructures.volatilities.swaption.SwaptionVolatilityMatrix;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.time.BusinessDayConvention;
@@ -62,19 +64,8 @@ import org.junit.Test;
 import static org.junit.Assert.fail;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/cms.cpp (Phase 5e.5b-CFC-d-76).
- *
- * <p>3 BOOST_AUTO_TEST_CASE methods exercising
- * {@link org.jquantlib.cashflow.CmsCoupon} pricing under a lognormal
- * {@link SwaptionVolatilityMatrix}. The companion file {@code cms_normal.cpp}
- * repeats the trio against a normal vol surface.
- *
- * <p>Three C++ {@code GFunctionFactory::YieldCurveModel} variants drive the
- * pricer pair (NumericHaganPricer + AnalyticHaganPricer), with the fifth
- * model slot occupied by a {@link LinearTsrPricer}. The two Hagan pricers
- * must agree to {@code 2e-4} on swaplet rate / swap NPV — the analytic
- * variant evaluates Hagan's closed-form (eq. 3.5b/3.5c) while the numeric
- * variant Gauss-Kronrod integrates the same kernel.
+ * Port of {@code test-suite/cms.cpp}: CMS coupons and swaps with lognormal volatilities. {@link CmsNormalTest} has the
+ * same cases with normal volatilities.
  */
 public class CmsTest {
 
@@ -82,18 +73,13 @@ public class CmsTest {
         QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
     }
 
-    /**
-     * Mirror of C++ {@code CommonVars} struct. ATM vol surface, ibor index,
-     * yield-curve-model variants and numeric/analytic pricer pairs are
-     * shared across tests. Vol cubes (SabrVolCube1/2) are deferred until
-     * {@link org.jquantlib.termstructures.volatilities.swaption.SwaptionVolatilityMatrix}
-     * has SABR/Interpolated cube companions.
-     */
     private static final class CommonVars {
 
         final RelinkableHandle<YieldTermStructure> termStructure = new RelinkableHandle<YieldTermStructure>();
         IborIndex iborIndex;
         Handle<SwaptionVolatilityStructure> atmVol;
+        Handle<SwaptionVolatilityStructure> sabrVolCube1;
+        Handle<SwaptionVolatilityStructure> sabrVolCube2;
 
         List<GFunctionFactory.YieldCurveModel> yieldCurveModels;
         List<CmsCouponPricer> numericalPricers;
@@ -140,6 +126,7 @@ public class CmsTest {
                             /*shifts*/ (Matrix) null));
 
             iborIndex = new Euribor6M(termStructure);
+            buildVolCubes();
 
             // Five yield-curve-model slots (last one == LinearTsr; mirrors
             // C++ cms.cpp:220-224).
@@ -163,27 +150,60 @@ public class CmsTest {
                 analyticPricers.add(new AnalyticHaganPricer(atmVol, yieldCurveModels.get(j), zeroMeanRev));
             }
         }
+
+        private void buildVolCubes() {
+            final List<Period> optionTenors = Arrays.asList(new Period(1, TimeUnit.Years),
+                    new Period(10, TimeUnit.Years), new Period(30, TimeUnit.Years));
+            final List<Period> swapTenors = Arrays.asList(new Period(2, TimeUnit.Years),
+                    new Period(10, TimeUnit.Years), new Period(30, TimeUnit.Years));
+            final List<Double> strikeSpreads = Arrays.asList(-0.020, -0.005, 0.000, 0.005, 0.020);
+            final double[][] spreads = {
+                    { 0.0599, 0.0049, 0.0000, -0.0001, 0.0127 },
+                    { 0.0729, 0.0086, 0.0000, -0.0024, 0.0098 },
+                    { 0.0738, 0.0102, 0.0000, -0.0039, 0.0065 },
+                    { 0.0465, 0.0063, 0.0000, -0.0032, -0.0010 },
+                    { 0.0558, 0.0084, 0.0000, -0.0050, -0.0057 },
+                    { 0.0576, 0.0083, 0.0000, -0.0043, -0.0014 },
+                    { 0.0437, 0.0059, 0.0000, -0.0030, -0.0006 },
+                    { 0.0533, 0.0078, 0.0000, -0.0045, -0.0046 },
+                    { 0.0545, 0.0079, 0.0000, -0.0042, -0.0020 } };
+            final List<List<Handle<Quote>>> volSpreads = new ArrayList<>();
+            final List<List<Handle<Quote>>> guess = new ArrayList<>();
+            for (final double[] row : spreads) {
+                volSpreads.add(quotes(row));
+                guess.add(quotes(0.2, 0.5, 0.4, 0.0));
+            }
+            final SwapIndex swapIndexBase = new EuriborSwapIsdaFixA(new Period(10, TimeUnit.Years), termStructure);
+            final SwapIndex shortSwapIndexBase = new EuriborSwapIsdaFixA(new Period(2, TimeUnit.Years), termStructure);
+            final boolean vegaWeightedSmileFit = false;
+
+            sabrVolCube2 = new Handle<SwaptionVolatilityStructure>(new InterpolatedSwaptionVolatilityCube(atmVol,
+                    optionTenors, swapTenors, strikeSpreads, volSpreads, swapIndexBase, shortSwapIndexBase,
+                    vegaWeightedSmileFit));
+            sabrVolCube2.currentLink().enableExtrapolation();
+
+            final boolean[] isParameterFixed = { false, true, false, false };
+            final boolean isAtmCalibrated = false;
+            sabrVolCube1 = new Handle<SwaptionVolatilityStructure>(new SabrSwaptionVolatilityCube(atmVol,
+                    optionTenors, swapTenors, strikeSpreads, volSpreads, swapIndexBase, shortSwapIndexBase,
+                    vegaWeightedSmileFit, guess, isParameterFixed, isAtmCalibrated));
+            sabrVolCube1.currentLink().enableExtrapolation();
+        }
+
+        private static List<Handle<Quote>> quotes(final double... values) {
+            final List<Handle<Quote>> quotes = new ArrayList<>();
+            for (final double value : values) {
+                quotes.add(new Handle<Quote>(new SimpleQuote(value)));
+            }
+            return quotes;
+        }
     }
 
-    /**
-     * Hagan-pricer flat-vol equivalence for coupons. Mirrors C++
-     * {@code cms.cpp::testFairRate} — replicates a 20-year-forward 1-year
-     * CMS coupon and checks numeric vs analytic rate agreement to {@code 2e-4}.
-     *
-     * <p>The C++ test wraps the coupon in {@code CappedFlooredCmsCoupon}
-     * with {@code Null<Real>()} cap/floor (i.e. effectively no cap/floor).
-     * Java's {@code CappedFlooredCmsCoupon} ctor still throws "work in
-     * progress" (Phase 5e.5b-CFC-d-76 leaves the
-     * {@code CappedFlooredCoupon} delegation gap untouched), so we
-     * construct {@link CmsCoupon} directly — semantically equivalent when
-     * both cap and floor are absent.
-     */
+    /** The numerical and the analytic Hagan pricer agree on a coupon in 20 years when the volatility has no smile. */
     @Test
     public void testFairRate() {
         final CommonVars vars = new CommonVars();
 
-        // C++ inlines a SwapIndex ctor mirroring EuriborSwapIsdaFixA(10Y);
-        // we use the same convenience subclass for parity.
         final SwapIndex swapIndex = new SwapIndex("EuriborSwapIsdaFixA",
                 new Period(10, TimeUnit.Years),
                 vars.iborIndex.fixingDays(),
@@ -201,11 +221,11 @@ public class CmsTest {
         final double gearing = 1.0;
         final double spread = 0.0;
 
-        // CappedFlooredCmsCoupon with Null<Real>() caps == plain CmsCoupon.
-        final CmsCoupon coupon = new CmsCoupon(paymentDate, nominal,
+        final CappedFlooredCmsCoupon coupon = new CappedFlooredCmsCoupon(paymentDate, nominal,
                 startDate, endDate,
                 swapIndex.fixingDays(), swapIndex,
                 gearing, spread,
+                Double.NaN, Double.NaN,
                 startDate, endDate,
                 vars.iborIndex.dayCounter());
 
@@ -239,12 +259,7 @@ public class CmsTest {
         }
     }
 
-    /**
-     * Hagan-pricer flat-vol equivalence for swaps. Mirrors C++
-     * {@code cms.cpp::testCmsSwap} — builds CMS swaps of various lengths
-     * via {@link MakeCms} and asserts numeric/analytic NPV agreement to
-     * {@code 2e-4}.
-     */
+    /** The numerical and the analytic Hagan pricer agree on CMS swaps when the volatility has no smile. */
     @Test
     public void testCmsSwap() {
         final CommonVars vars = new CommonVars();
@@ -299,43 +314,16 @@ public class CmsTest {
         }
     }
 
-    /**
-     * Put-call parity for capped-floored CMS coupons. Mirrors C++
-     * {@code cms.cpp::testParity} — for each strike in {2%, 7%}, builds
-     * an uncapped/unfloored swaplet, a caplet ({@code cap = strike}), and
-     * a floorlet ({@code floor = strike}) sharing the same CMS swap
-     * index, then verifies the put-call identity
-     * <pre>
-     *   caplet + floorlet == swaplet + N * accrual * strike * discount
-     * </pre>
-     * to a {@code 2e-5} tolerance ({@code 1e-7} for the LinearTsr pricer).
-     *
-     * <p>C++ iterates the assertion over three vol surfaces
-     * {@code {atmVol, SabrVolCube1, SabrVolCube2}}. Java only ports the
-     * ATM matrix today (SabrSwaptionVolatilityCube /
-     * InterpolatedSwaptionVolatilityCube belong to a future work-item),
-     * so we exercise the parity over {@code atmVol} alone — the SABR-cube
-     * iteration is purely additional vol surfaces feeding the same
-     * arithmetic identity, not an independent assertion.
-     */
+    /** Put-call parity of capped and floored coupons, also with the smile of two volatility cubes. */
     @Test
     public void testParity() {
         final CommonVars vars = new CommonVars();
 
-        // C++ cms.cpp iterates {atmVol, SabrVolCube1, SabrVolCube2}. Java
-        // only ports the ATM matrix; SABR cubes are deferred.
         final List<Handle<SwaptionVolatilityStructure>> swaptionVols =
-                Arrays.asList(vars.atmVol);
+                Arrays.asList(vars.atmVol, vars.sabrVolCube1, vars.sabrVolCube2);
 
-        final SwapIndex swapIndex = new SwapIndex("EuriborSwapIsdaFixA",
-                new Period(10, TimeUnit.Years),
-                vars.iborIndex.fixingDays(),
-                vars.iborIndex.currency(),
-                vars.iborIndex.fixingCalendar(),
-                new Period(1, TimeUnit.Years),
-                BusinessDayConvention.Unadjusted,
-                vars.iborIndex.dayCounter(),
-                vars.iborIndex);
+        final SwapIndex swapIndex =
+                new EuriborSwapIsdaFixA(new Period(10, TimeUnit.Years), vars.iborIndex.termStructure());
 
         final Date startDate = vars.termStructure.currentLink().referenceDate().add(new Period(20, TimeUnit.Years));
         final Date paymentDate = startDate.add(new Period(1, TimeUnit.Years));

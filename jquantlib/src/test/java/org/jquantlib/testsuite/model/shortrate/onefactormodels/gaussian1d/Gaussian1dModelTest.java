@@ -1,154 +1,159 @@
-// jquantlib/src/test/java/org/jquantlib/testsuite/model/shortrate/onefactormodels/gaussian1d/Gaussian1dModelTest.java
-//
-// Phase 2j WI-1.3 — re-enable Gaussian1dModel base-behavior test (deferred
-// from WI-1.1 until a concrete subclass existed).
-//
-// Cross-validates {@code Gaussian1dModel} via a {@code Gsr} subclass against
-// migration-harness/references/models/shortrate/onefactormodels/gaussian1d_model.json
-// (oracle: C++ QuantLib v1.42.1, gaussian1d_model_probe.cpp).
+/*
+ Copyright (C) 2026 JQuantLib migration contributors.
+
+ This source code is release under the BSD License.
+ See LICENSE.TXT in the project root for licence terms.
+ */
 package org.jquantlib.testsuite.model.shortrate.onefactormodels.gaussian1d;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual360;
+import org.jquantlib.daycounters.Actual365Fixed;
+import org.jquantlib.indexes.EuriborSwapIsdaFixA;
+import org.jquantlib.instruments.Option;
+import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.model.shortrate.onefactormodels.gaussian1d.Gaussian1dModel;
 import org.jquantlib.model.shortrate.onefactormodels.gaussian1d.Gsr;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.testsuite.util.ReferenceReader;
-import org.jquantlib.testsuite.util.Tolerance;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
+import org.json.JSONArray;
 import org.json.JSONObject;
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Cross-validates the Java {@link Gaussian1dModel} base behaviors via a
- * {@link Gsr} fixture against the C++ v1.42.1 probe.
- * <p>
- * Single {@code @Test} with collect-all-failures pattern. Tier:
- * {@link Tolerance#tight} for forward-measure quantities and
- * {@link Tolerance#exact} for the static {@code gaussianPolynomialIntegral}
- * helpers (pure-math closed forms).
- * <p>
- * The {@code sr_*} (swap-rate / swap-annuity) cases are skipped: they require
- * the {@code EuriborSwapIsdaFixA} swap-index template which is not available
- * in the JQuantLib indexes package yet (an A4/A14 dependency). Those will be
- * picked up in WI-1.4 / WI-2.x once swap-index templates land.
+ * The methods of {@link Gaussian1dModel}, through a {@link Gsr} model, against the probes
+ * {@code gaussian1d_model_probe.cpp} and {@code gaussian1d_bond_option_probe.cpp} in
+ * {@code migration-harness/cpp/probes/models/shortrate/onefactormodels}.
  */
 public class Gaussian1dModelTest {
 
-    private static final Date EVAL_DATE = new Date(15, Month.May, 2026);
+    private static final Date TODAY = new Date(15, Month.May, 2026);
 
-    /** Builds the same Gsr fixture as the C++ probe. */
-    private static Gsr buildStandardGsr() {
-        new Settings().setEvaluationDate(EVAL_DATE);
-        final Handle<YieldTermStructure> yts = new Handle<YieldTermStructure>(
-                new FlatForward(EVAL_DATE, 0.03, new Actual360()));
-        final List<Date> volStepDates = new ArrayList<>();
-        volStepDates.add(EVAL_DATE.add(new Period(1, TimeUnit.Years)));
-        volStepDates.add(EVAL_DATE.add(new Period(2, TimeUnit.Years)));
-        final double[] vols = new double[]{0.01, 0.012, 0.015};
-        return new Gsr(yts, volStepDates, vols, 0.01);
+    private final Date savedEvaluationDate = new Settings().evaluationDate().clone();
+    private Handle<YieldTermStructure> curve;
+    private Gsr gsr;
+
+    @Before
+    public void setUp() {
+        new Settings().setEvaluationDate(TODAY);
+        curve = new Handle<>(new FlatForward(TODAY, 0.03, new Actual360()));
+        gsr = new Gsr(curve,
+                List.of(TODAY.add(new Period(1, TimeUnit.Years)), TODAY.add(new Period(2, TimeUnit.Years))),
+                new double[] { 0.01, 0.012, 0.015 }, 0.01);
+    }
+
+    @After
+    public void restoreEvaluationDate() {
+        new Settings().setEvaluationDate(savedEvaluationDate);
     }
 
     @Test
-    public void gaussian1dModel_baseBehaviorsMatchCpp() {
-        final ReferenceReader ref = ReferenceReader.load(
-                "models/shortrate/onefactormodels/gaussian1d_model");
-
-        final Gsr gsr = buildStandardGsr();
-        final List<String> failures = new ArrayList<>();
-        int srSkipped = 0;
-
-        for (final String name : ref.caseNames()) {
-            final ReferenceReader.Case c = ref.getCase(name);
-            try {
-                if (name.startsWith("fm_")) {
-                    final JSONObject in = c.inputs();
+    public void testModelMatchesCpp() {
+        final ReferenceReader reference = ReferenceReader.load("models/shortrate/onefactormodels/gaussian1d_model");
+        final EuriborSwapIsdaFixA swapIndex = new EuriborSwapIsdaFixA(new Period(2, TimeUnit.Years), curve);
+        for (final String name : reference.caseNames()) {
+            final JSONObject in = reference.getCase(name).inputs();
+            final JSONObject expected = (JSONObject) reference.getCase(name).expectedRaw();
+            switch (name.substring(0, name.indexOf('_'))) {
+                case "fm" -> {
                     final double t = in.getDouble("t");
                     final double x = in.getDouble("x");
-                    final double T = in.getDouble("T");
-                    final JSONObject exp = (JSONObject) c.expectedRaw();
-                    assertTight(failures, name + ".numeraire",
-                            gsr.numeraire(t, x), exp.getDouble("numeraire"));
-                    assertTight(failures, name + ".zerobond",
-                            gsr.zerobond(T, t, x), exp.getDouble("zerobond"));
-
-                } else if (name.startsWith("mesh_")) {
-                    final JSONObject in = c.inputs();
-                    final double t = in.getDouble("t");
-                    final double x = in.getDouble("x");
-                    final JSONObject exp = (JSONObject) c.expectedRaw();
-                    assertTight(failures, name + ".numeraire",
-                            gsr.numeraire(t, x), exp.getDouble("numeraire"));
-
-                } else if (name.startsWith("gpi_")) {
-                    final JSONObject in = c.inputs();
-                    final double a = in.getDouble("a");
-                    final double b = in.getDouble("b");
-                    final double cc = in.getDouble("c");
-                    final double d = in.getDouble("d");
-                    final double e = in.getDouble("e");
-                    final double x0 = in.getDouble("x0");
-                    final double x1 = in.getDouble("x1");
-                    final double v = Gaussian1dModel.gaussianPolynomialIntegral(
-                            a, b, cc, d, e, x0, x1);
-                    final double cpp = ((JSONObject) c.expectedRaw()).getDouble("value");
-                    assertTight(failures, name, v, cpp);
-
-                } else if (name.startsWith("gspi_")) {
-                    final JSONObject in = c.inputs();
-                    final double a = in.getDouble("a");
-                    final double b = in.getDouble("b");
-                    final double cc = in.getDouble("c");
-                    final double d = in.getDouble("d");
-                    final double e = in.getDouble("e");
-                    final double h = in.getDouble("h");
-                    final double x0 = in.getDouble("x0");
-                    final double x1 = in.getDouble("x1");
-                    final double v = Gaussian1dModel.gaussianShiftedPolynomialIntegral(
-                            a, b, cc, d, e, h, x0, x1);
-                    final double cpp = ((JSONObject) c.expectedRaw()).getDouble("value");
-                    assertTight(failures, name, v, cpp);
-
-                } else if (name.startsWith("sr_")) {
-                    // Swap-rate cases require EuriborSwapIsdaFixA / SwapIndex
-                    // templating that isn't available on the Java side yet
-                    // (A14: SwapIndex.clone(Period) follow-up). Defer to
-                    // WI-1.4 / WI-2.x. Counted, not failed.
-                    srSkipped++;
-                } else {
-                    failures.add(name + ": no dispatcher branch");
+                    check(name, expected.getDouble("numeraire"), gsr.numeraire(t, x));
+                    check(name, expected.getDouble("zerobond"), gsr.zerobond(in.getDouble("T"), t, x));
                 }
-            } catch (final RuntimeException e) {
-                failures.add(name + ": exception " + e.getClass().getSimpleName()
-                        + ": " + e.getMessage());
+                case "mesh" -> check(name, expected.getDouble("numeraire"),
+                        gsr.numeraire(in.getDouble("t"), in.getDouble("x")));
+                case "gpi" -> check(name, expected.getDouble("value"),
+                        Gaussian1dModel.gaussianPolynomialIntegral(in.getDouble("a"), in.getDouble("b"),
+                                in.getDouble("c"), in.getDouble("d"), in.getDouble("e"), in.getDouble("x0"),
+                                in.getDouble("x1")));
+                case "gspi" -> check(name, expected.getDouble("value"),
+                        Gaussian1dModel.gaussianShiftedPolynomialIntegral(in.getDouble("a"), in.getDouble("b"),
+                                in.getDouble("c"), in.getDouble("d"), in.getDouble("e"), in.getDouble("h"),
+                                in.getDouble("x0"), in.getDouble("x1")));
+                case "sr" -> {
+                    final Date fixing = new Date(in.getLong("expiry_serial"));
+                    // the tenors of the probe are 1, 2 and 5 years
+                    final Period tenor = new Period(in.getInt("tenor_length"), TimeUnit.Years);
+                    final double x = in.getDouble("x");
+                    check(name, expected.getDouble("swap_rate"), gsr.swapRate(fixing, tenor, null, x, swapIndex));
+                    check(name, expected.getDouble("swap_annuity"),
+                            gsr.swapAnnuity(fixing, tenor, null, x, swapIndex));
+                }
+                default -> fail(name);
             }
-        }
-
-        if (!failures.isEmpty()) {
-            fail("Gaussian1dModelTest: " + failures.size() + " mismatch(es) "
-                    + "(" + srSkipped + " sr_* cases deferred to WI-1.4)\n  "
-                    + String.join("\n  ", failures.subList(0,
-                            Math.min(30, failures.size())))
-                    + (failures.size() > 30
-                            ? "\n  ... (" + (failures.size() - 30) + " more)" : ""));
         }
     }
 
-    private static void assertTight(final List<String> failures, final String name,
-                                    final double java, final double cpp) {
-        if (!Tolerance.tight(java, cpp)) {
-            failures.add(name + ": TIGHT mismatch java=" + java + " cpp=" + cpp
-                    + " (diff=" + Math.abs(java - cpp) + ")");
+    @Test
+    public void testBondOptionsAndGridsMatchCpp() {
+        final ReferenceReader reference =
+                ReferenceReader.load("models/shortrate/onefactormodels/gaussian1d_bond_option");
+        final Handle<YieldTermStructure> other =
+                new Handle<>(new FlatForward(TODAY, 0.045, new Actual365Fixed()));
+        final Date expiry = TODAY.add(new Period(3, TimeUnit.Years));
+        final Date value = expiry.add(2);
+        final Date maturity = value.add(new Period(5, TimeUnit.Years));
+        final Date midway = TODAY.add(new Period(18, TimeUnit.Months));
+        for (final String name : reference.caseNames()) {
+            if (!name.startsWith("option")) {
+                continue;
+            }
+            final JSONObject in = reference.getCase(name).inputs();
+            final JSONObject expected = (JSONObject) reference.getCase(name).expectedRaw();
+            final boolean later = in.getBoolean("later");
+            final Date referenceDate = later ? midway : null;
+            final double y = later ? 0.7 : 0.0;
+            final Handle<YieldTermStructure> yts = in.getBoolean("own_curve") ? other : new Handle<>();
+            final int tail = in.getInt("tail");
+            checkOption(name + " " + in, expected.getDouble("option"),
+                    gsr.zerobondOption(in.getBoolean("call") ? Option.Type.Call : Option.Type.Put, expiry, value,
+                            maturity, in.getDouble("strike"), referenceDate, y, yts, 5.0, 24, tail > 0, tail > 1));
+            check(name + ", bond", expected.getDouble("bond"), gsr.zerobond(maturity, referenceDate, y, yts));
+            check(name + ", numeraire", expected.getDouble("numeraire"),
+                    gsr.numeraire(later ? midway : TODAY, y, yts));
         }
+
+        final JSONObject defaults = (JSONObject) reference.getCase("defaults").expectedRaw();
+        checkOption("call", defaults.getDouble("call"),
+                gsr.zerobondOption(Option.Type.Call, expiry, value, maturity, 0.86));
+        checkOption("put", defaults.getDouble("put"),
+                gsr.zerobondOption(Option.Type.Put, expiry, value, maturity, 0.86));
+        check("bond", defaults.getDouble("bond"), gsr.zerobond(maturity));
+        check("numeraire", defaults.getDouble("numeraire"), gsr.numeraire(midway, 0.0));
+
+        final JSONArray grids = (JSONArray) reference.getCase("grids").expectedRaw();
+        final Array[] actual = { gsr.yGrid(7.0, 4), gsr.yGrid(5.0, 3, 2.5), gsr.yGrid(5.0, 3, 2.5, 1.25, -0.4) };
+        for (int i = 0; i < actual.length; i++) {
+            assertEquals("grid " + i, grids.getJSONArray(i).length(), actual[i].size());
+            for (int j = 0; j < actual[i].size(); j++) {
+                check("grid " + i + ", point " + j, grids.getJSONArray(i).getDouble(j), actual[i].get(j));
+            }
+        }
+    }
+
+    /**
+     * The integral multiplies the rounding of erf: C++'s own prices move by up to 1.6e-11 when its erf changes by the
+     * last bit, and with the erf of {@code QuantLib::ErrorFunction}, which the port uses, they are the port's.
+     */
+    private static void checkOption(final String name, final double expected, final double actual) {
+        assertEquals(name, expected, actual, 2e-11 * expected);
+    }
+
+    private static void check(final String name, final double expected, final double actual) {
+        assertEquals(name, expected, actual, Math.max(1e-14, 1e-12 * Math.abs(expected)));
     }
 }

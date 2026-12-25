@@ -45,6 +45,7 @@
 package org.jquantlib.instruments;
 
 import org.jquantlib.QL;
+import org.jquantlib.Settings;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.lang.reflect.ReflectConstants;
@@ -65,20 +66,51 @@ import java.util.List;
  */
 public class DiscreteAveragingAsianOption extends OneAssetOption {
 
+    private static final String UNRECOGNISED_AVERAGE_TYPE =
+            "Unrecognised average type, must be Average::Arithmetic or Average::Geometric";
+
     protected final AverageType averageType;
     protected final /* @Real */ double runningAccumulator;
     protected final /* @Size */ int pastFixings;
     protected final List< Date > fixingDates;
 
+    /** All past fixings in the order of the fixing dates, or {@code null} if the running value was given instead. */
+    private final double[] allPastFixings;
+
+    /**
+     * Takes the running sum or product of the past fixings, depending on the average type. The fixing dates can be only
+     * the future ones.
+     */
     public DiscreteAveragingAsianOption(final AverageType averageType, final /* @Real */ double runningAccumulator,
             final /* @Size */ int pastFixings, final List< Date > fixingDates, final StrikedTypePayoff payoff,
             final Exercise exercise) {
         super(payoff, exercise);
         this.averageType = averageType;
-        this.runningAccumulator = runningAccumulator;
+        // an option without past fixings starts from an empty sum or product, whatever it was given
+        this.runningAccumulator = pastFixings == 0 ? emptyAccumulator(averageType) : runningAccumulator;
         this.pastFixings = pastFixings;
         this.fixingDates = new ArrayList<>(fixingDates);
         Collections.sort(this.fixingDates);
+        this.allPastFixings = null;
+    }
+
+    /**
+     * Takes all fixing dates, sorted, and the values fixed so far. At each calculation the dates before the evaluation
+     * date are the past ones; the option uses as many values as there are such dates.
+     */
+    public DiscreteAveragingAsianOption(final AverageType averageType, final List< Date > fixingDates,
+            final StrikedTypePayoff payoff, final Exercise exercise, final double... allPastFixings) {
+        super(payoff, exercise);
+        this.averageType = averageType;
+        this.runningAccumulator = 0.0;
+        this.pastFixings = 0;
+        this.fixingDates = new ArrayList<>(fixingDates);
+        this.allPastFixings = allPastFixings.clone();
+    }
+
+    private static double emptyAccumulator(final AverageType averageType) {
+        QL.require(averageType != null, UNRECOGNISED_AVERAGE_TYPE);
+        return averageType == AverageType.Geometric ? 1.0 : 0.0;
     }
 
     @Override
@@ -88,9 +120,33 @@ public class DiscreteAveragingAsianOption extends OneAssetOption {
                 ReflectConstants.WRONG_ARGUMENT_TYPE); // QA:[RG]::verified
         final DiscreteAveragingAsianOption.ArgumentsImpl a = (DiscreteAveragingAsianOption.ArgumentsImpl) arguments;
         a.averageType = averageType;
-        a.runningAccumulator = runningAccumulator;
-        a.pastFixings = pastFixings;
-        a.fixingDates = fixingDates;
+        if ( allPastFixings == null ) {
+            a.runningAccumulator = runningAccumulator;
+            a.pastFixings = pastFixings;
+            a.fixingDates = fixingDates;
+            return;
+        }
+
+        final Date today = new Settings().evaluationDate();
+        final List< Date > futureFixingDates = new ArrayList<>();
+        int past = 0;
+        for ( final Date fixingDate : fixingDates ) {
+            if ( fixingDate.lt(today) ) {
+                past++;
+            } else {
+                futureFixingDates.add(fixingDate);
+            }
+        }
+        QL.require(past <= allPastFixings.length,
+                "Not enough past fixings have been provided for the required historical fixing dates");
+        double accumulator = emptyAccumulator(averageType);
+        for ( int i = 0; i < past; i++ ) {
+            accumulator = averageType == AverageType.Geometric
+                    ? accumulator * allPastFixings[i] : accumulator + allPastFixings[i];
+        }
+        a.runningAccumulator = accumulator;
+        a.pastFixings = past;
+        a.fixingDates = futureFixingDates;
     }
 
     //

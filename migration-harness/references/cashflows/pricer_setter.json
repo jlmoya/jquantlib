@@ -1,0 +1,422 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "accepted": [
+          "yes",
+          "yes",
+          "yes",
+          "yes",
+          "yes",
+          "yes",
+          "yes",
+          "yes",
+          "yes"
+        ]
+      },
+      "inputs": {
+        "cashflow": "redemption"
+      },
+      "name": "redemption"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "yes",
+          "yes",
+          "yes",
+          "yes",
+          "yes",
+          "yes",
+          "yes",
+          "yes",
+          "yes"
+        ]
+      },
+      "inputs": {
+        "cashflow": "fixed"
+      },
+      "name": "fixed"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "yes",
+          "yes",
+          "yes",
+          "yes",
+          "yes",
+          "yes",
+          "yes",
+          "yes",
+          "yes"
+        ]
+      },
+      "inputs": {
+        "cashflow": "bma"
+      },
+      "name": "bma"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "yes",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no"
+        ]
+      },
+      "inputs": {
+        "cashflow": "ibor"
+      },
+      "name": "ibor"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "yes",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no"
+        ]
+      },
+      "inputs": {
+        "cashflow": "cappedFlooredIbor"
+      },
+      "name": "cappedFlooredIbor"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "yes",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no"
+        ]
+      },
+      "inputs": {
+        "cashflow": "cappedFlooredOverIbor"
+      },
+      "name": "cappedFlooredOverIbor"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "yes",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no"
+        ]
+      },
+      "inputs": {
+        "cashflow": "digitalIbor"
+      },
+      "name": "digitalIbor"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "no",
+          "yes",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no"
+        ]
+      },
+      "inputs": {
+        "cashflow": "cms"
+      },
+      "name": "cms"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "no",
+          "yes",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no"
+        ]
+      },
+      "inputs": {
+        "cashflow": "cappedFlooredCms"
+      },
+      "name": "cappedFlooredCms"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "no",
+          "yes",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no"
+        ]
+      },
+      "inputs": {
+        "cashflow": "cappedFlooredOverCms"
+      },
+      "name": "cappedFlooredOverCms"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "no",
+          "yes",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no"
+        ]
+      },
+      "inputs": {
+        "cashflow": "digitalCms"
+      },
+      "name": "digitalCms"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "no",
+          "no",
+          "yes",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no"
+        ]
+      },
+      "inputs": {
+        "cashflow": "cmsSpread"
+      },
+      "name": "cmsSpread"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "no",
+          "no",
+          "yes",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no"
+        ]
+      },
+      "inputs": {
+        "cashflow": "cappedFlooredCmsSpread"
+      },
+      "name": "cappedFlooredCmsSpread"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "no",
+          "no",
+          "yes",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no"
+        ]
+      },
+      "inputs": {
+        "cashflow": "cappedFlooredOverCmsSpread"
+      },
+      "name": "cappedFlooredOverCmsSpread"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "no",
+          "no",
+          "yes",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no"
+        ]
+      },
+      "inputs": {
+        "cashflow": "digitalCmsSpread"
+      },
+      "name": "digitalCmsSpread"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "no",
+          "no",
+          "no",
+          "yes",
+          "no",
+          "yes",
+          "no",
+          "no",
+          "no"
+        ]
+      },
+      "inputs": {
+        "cashflow": "overnightCompound"
+      },
+      "name": "overnightCompound"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "no",
+          "no",
+          "no",
+          "no",
+          "yes",
+          "no",
+          "yes",
+          "no",
+          "no"
+        ]
+      },
+      "inputs": {
+        "cashflow": "overnightSimple"
+      },
+      "name": "overnightSimple"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "no",
+          "no",
+          "no",
+          "yes",
+          "no",
+          "yes",
+          "no",
+          "no",
+          "no"
+        ]
+      },
+      "inputs": {
+        "cashflow": "cappedFlooredOvernightCompound"
+      },
+      "name": "cappedFlooredOvernightCompound"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "no",
+          "no",
+          "no",
+          "no",
+          "yes",
+          "no",
+          "yes",
+          "no",
+          "no"
+        ]
+      },
+      "inputs": {
+        "cashflow": "cappedFlooredOvernightSimple"
+      },
+      "name": "cappedFlooredOvernightSimple"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "yes",
+          "no"
+        ]
+      },
+      "inputs": {
+        "cashflow": "rangeAccrual"
+      },
+      "name": "rangeAccrual"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "no",
+          "yes"
+        ]
+      },
+      "inputs": {
+        "cashflow": "multipleResets"
+      },
+      "name": "multipleResets"
+    },
+    {
+      "expected": {
+        "used": [
+          "blackIbor",
+          "analyticHagan",
+          "lognormalCmsSpread",
+          "own"
+        ]
+      },
+      "inputs": {
+        "leg": "ibor, cms, cmsSpread, overnightCompound"
+      },
+      "name": "firstMatching"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T07:19:19Z",
+  "generated_by": "pricer_setter_probe",
+  "test_group": "cashflows/pricer_setter"
+}

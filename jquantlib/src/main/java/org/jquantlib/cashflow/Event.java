@@ -91,11 +91,12 @@ public abstract class Event implements Observable, PolymorphicVisitable {
         final Date d = (refDate == null || refDate.isNull()) ? settings.evaluationDate() : refDate;
         final boolean includeRefDateEvent =
                 includeRefDate != null ? includeRefDate.booleanValue() : settings.includeReferenceDateEvents();
-        if ( includeRefDateEvent ) {
-            return date().compareTo(d) < 0;
-        } else {
-            return date().compareTo(d) <= 0;
+        int order = date().compareTo(d);
+        if ( order == 0 ) {
+            // on the same day the time of day decides, as with the high-resolution dates of C++
+            order = Long.compare(date().timeOfDayNanos(), d.timeOfDayNanos());
         }
+        return includeRefDateEvent ? order < 0 : order <= 0;
     }
 
     //

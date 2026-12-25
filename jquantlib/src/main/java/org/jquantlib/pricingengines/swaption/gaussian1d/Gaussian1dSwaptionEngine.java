@@ -54,7 +54,6 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Schedule;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -84,13 +83,6 @@ import java.util.List;
  *     {@code Handle<Gaussian1dModel>} via overloaded ctors. Java collapses to
  *     the single direct-reference form (Java has no "handle of model"
  *     pattern in current use).
- * <li>The probability-distribution branches (C++ {@code Probabilities::Naive}
- *     and {@code Digital}) are <strong>not implemented</strong> in this port
- *     — they are an additional-results decoration that no Java caller in
- *     scope of Phase 2j depends on. The {@link Probabilities#None} default
- *     branch is fully ported; the other two will fail-fast with an
- *     {@code UnsupportedOperationException} if requested. Tracked as a
- *     follow-up for Phase 2j WI-3.x once a non-{@code None} caller appears.
  * <li>OpenMP parallelism around the inner state-grid loop is omitted (no
  *     analogue exists in the JQuantLib engine layer). The serial loop matches
  *     the C++ semantics exactly.
@@ -234,15 +226,6 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
         return r;
     }
 
-    /**
-     * Backwards-compat factory wrapper kept for an eventual probabilities-mode port (currently unused outside future
-     * {@link Probabilities} branches).
-     */
-    @SuppressWarnings( "unused" )
-    private static List< double[] > emptyProbabilityVectors() {
-        return new ArrayList<>();
-    }
-
     public Gaussian1dModel model() {
         return model_;
     }
@@ -297,12 +280,6 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
         final double nominal = swap != null ? swap.nominal() : ois.nominal();
         QL.require(!Double.isNaN(nominal) && nominal != Constants.NULL_REAL,
                 "non-constant nominals are not supported yet");
-
-        if ( probabilities_ != Probabilities.None ) {
-            throw new UnsupportedOperationException(
-                    "Gaussian1dSwaptionEngine: Probabilities." + probabilities_ + " mode is not yet ported "
-                            + "(Phase 2j follow-up; only None is implemented)");
-        }
 
         final Date settlement = model_.termStructure().currentLink().referenceDate();
 
@@ -364,6 +341,10 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
         final Array z = model_.yGrid(stddevs_, integrationPoints_);
         final double[] zArr = arrayToDoubles(z);
         final double[] p = new double[gridSize];
+        // one grid for each exercise date that is alive, the last one for no exercise at all
+        final boolean withProbabilities = probabilities_ != Probabilities.None;
+        final double[][] npvp0 = new double[withProbabilities ? idx - minIdxAlive + 2 : 0][gridSize];
+        final double[][] npvp1 = new double[npvp0.length][gridSize];
 
         // C++ uses Null<Real>() as a sentinel for "no expiry1Time set yet".
         // We use NaN — equivalently checked via Double.isNaN — because
@@ -398,37 +379,9 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
                 if ( !Double.isNaN(expiry1Time) ) {
                     final Array yg = model_.yGrid(stddevs_, integrationPoints_, expiry1Time, expiry0Time,
                             afterSettlement ? zArr[k] : 0.0);
-                    final CubicInterpolation payoff0 = newCubicSpline(z, npv1Array(npv1, gridSize));
-                    payoff0.enableExtrapolation();
-                    for ( int i = 0; i < yg.size(); i++ ) {
-                        p[i] = payoff0.op(yg.get(i), true);
-                    }
-                    final CubicInterpolation payoff1 = newCubicSpline(z, new Array(p));
-                    payoff1.enableExtrapolation();
-                    final Array aCoef = payoff1.aCoefficients();
-                    final Array bCoef = payoff1.bCoefficients();
-                    final Array cCoef = payoff1.cCoefficients();
-                    for ( int i = 0; i < gridSize - 1; i++ ) {
-                        price += Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, cCoef.get(i), bCoef.get(i),
-                                aCoef.get(i), p[i], zArr[i], zArr[i], zArr[i + 1]);
-                    }
-                    if ( extrapolatePayoff_ ) {
-                        if ( flatPayoffExtrapolation_ ) {
-                            price += Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, 0.0, 0.0, 0.0,
-                                    p[gridSize - 2], zArr[gridSize - 2], zArr[gridSize - 1], 100.0);
-                            price += Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, 0.0, 0.0, 0.0, p[0],
-                                    zArr[0], -100.0, zArr[0]);
-                        } else {
-                            if ( type == Option.Type.Call ) {
-                                price += Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, cCoef.get(gridSize - 2),
-                                        bCoef.get(gridSize - 2), aCoef.get(gridSize - 2), p[gridSize - 2],
-                                        zArr[gridSize - 2], zArr[gridSize - 1], 100.0);
-                            }
-                            if ( type == Option.Type.Put ) {
-                                price += Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, cCoef.get(0),
-                                        bCoef.get(0), aCoef.get(0), p[0], zArr[0], -100.0, zArr[0]);
-                            }
-                        }
+                    price = continuationValue(npv1, yg, z, zArr, p, type);
+                    for ( int m = 0; m < npvp0.length; m++ ) {
+                        npvp0[m][k] = continuationValue(npvp1[m], yg, z, zArr, p, type);
                     }
                 }
 
@@ -453,6 +406,21 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
                             (type == Option.Type.Call ? 1.0 : -1.0) * (floatingLegNpv - fixedLegNpv) / model_.numeraire(
                                     expiry0Time, zArr[k], discountCurve_);
 
+                    if ( withProbabilities ) {
+                        final double exercised = probabilities_ == Probabilities.Naive ? 1.0
+                                : 1.0 / (model_.zerobond(expiry0Time, 0.0, 0.0, discountCurve_) * model_.numeraire(
+                                        expiry0Time, zArr[k], discountCurve_));
+                        if ( idx == exerciseDates.size() - 1 ) {
+                            npvp0[npvp0.length - 1][k] = exercised;
+                        }
+                        if ( exerciseValue >= npv0[k] ) {
+                            npvp0[idx - minIdxAlive][k] = exercised;
+                            for ( int m = idx - minIdxAlive + 1; m < npvp0.length; m++ ) {
+                                npvp0[m][k] = 0.0;
+                            }
+                        }
+                    }
+
                     npv0[k] = Math.max(npv0[k], exerciseValue);
                 }
             }
@@ -461,6 +429,9 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
             // next iteration. C++ uses npv1.swap(npv0); — we copy npv0 into
             // npv1 and zero npv0 for the next pass.
             System.arraycopy(npv0, 0, npv1, 0, gridSize);
+            for ( int m = 0; m < npvp0.length; m++ ) {
+                System.arraycopy(npvp0[m], 0, npvp1[m], 0, gridSize);
+            }
             // npv0 will be overwritten next iteration — no zero needed for
             // semantics, but reset to keep state predictable for k=0 branch.
 
@@ -469,18 +440,72 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
         } while ( --idx >= minIdxAlive - 1 );
 
         results.value = npv1[0] * model_.numeraire(0.0, 0.0, discountCurve_);
+
+        if ( withProbabilities ) {
+            final double[] prob = new double[npvp1.length];
+            for ( int m = 0; m < prob.length; m++ ) {
+                prob[m] = npvp1[m][0] * (probabilities_ == Probabilities.Naive ? 1.0
+                        : model_.numeraire(0.0, 0.0, discountCurve_));
+            }
+            results.additionalResults().put("probabilities", prob);
+        }
     }
 
     /**
-     * Probability-table mode (mirrors C++ {@code enum Probabilities}). Only {@link #None} is implemented in this Java
-     * port — see class-level deviation note.
+     * Expectation, over the state at the later exercise date, of a value given on the grid.
+     *
+     * @param values the value on the grid {@code z} of the later date
+     * @param yg     that grid as seen from the state at the earlier date
+     * @param p      work space of the size of the grid
+     */
+    private double continuationValue(final double[] values, final Array yg, final Array z, final double[] zArr,
+            final double[] p, final Option.Type type) {
+        final int gridSize = zArr.length;
+        final CubicInterpolation payoff0 = newCubicSpline(z, npv1Array(values, gridSize));
+        payoff0.enableExtrapolation();
+        for ( int i = 0; i < yg.size(); i++ ) {
+            p[i] = payoff0.op(yg.get(i), true);
+        }
+        final CubicInterpolation payoff1 = newCubicSpline(z, new Array(p));
+        payoff1.enableExtrapolation();
+        final Array aCoef = payoff1.aCoefficients();
+        final Array bCoef = payoff1.bCoefficients();
+        final Array cCoef = payoff1.cCoefficients();
+        double price = 0.0;
+        for ( int i = 0; i < gridSize - 1; i++ ) {
+            price += Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, cCoef.get(i), bCoef.get(i), aCoef.get(i),
+                    p[i], zArr[i], zArr[i], zArr[i + 1]);
+        }
+        if ( extrapolatePayoff_ ) {
+            if ( flatPayoffExtrapolation_ ) {
+                price += Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, 0.0, 0.0, 0.0, p[gridSize - 2],
+                        zArr[gridSize - 2], zArr[gridSize - 1], 100.0);
+                price += Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, 0.0, 0.0, 0.0, p[0], zArr[0], -100.0,
+                        zArr[0]);
+            } else {
+                if ( type == Option.Type.Call ) {
+                    price += Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, cCoef.get(gridSize - 2),
+                            bCoef.get(gridSize - 2), aCoef.get(gridSize - 2), p[gridSize - 2], zArr[gridSize - 2],
+                            zArr[gridSize - 1], 100.0);
+                }
+                if ( type == Option.Type.Put ) {
+                    price += Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, cCoef.get(0), bCoef.get(0),
+                            aCoef.get(0), p[0], zArr[0], -100.0, zArr[0]);
+                }
+            }
+        }
+        return price;
+    }
+
+    /**
+     * Whether the engine also gives, as the additional result "probabilities", the probability of an exercise at each
+     * date that is alive and, last, of no exercise at all. Mirrors C++ {@code enum Probabilities}.
      */
     public enum Probabilities {
-        /** No probability table emitted (default). */
         None,
-        /** "Naive" exercise indicator probabilities. */
+        /** in the measure of the model */
         Naive,
-        /** "Digital" exercise indicator probabilities. */
+        /** in the forward measure of the exercise date, so as the undiscounted price of a digital */
         Digital
     }
 }

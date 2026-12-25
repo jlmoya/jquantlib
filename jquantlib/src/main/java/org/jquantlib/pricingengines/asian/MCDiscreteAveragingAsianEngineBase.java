@@ -25,7 +25,12 @@
 package org.jquantlib.pricingengines.asian;
 
 import org.jquantlib.QL;
+import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.instruments.DiscreteAveragingAsianOption;
+import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.math.randomnumbers.LowDiscrepancy;
+import org.jquantlib.math.randomnumbers.PseudoRandom;
+import org.jquantlib.math.randomnumbers.RandomSequenceGeneratorIntf;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.processes.StochasticProcess;
@@ -58,13 +63,14 @@ public abstract class MCDiscreteAveragingAsianEngineBase< PathType > extends Dis
     protected final boolean controlVariate_;
     protected final long seed_;
     protected final boolean includeExerciseDate_;
+    protected final boolean lowDiscrepancy_;
 
     protected McSimulation< PathType > simulation_;
 
     protected MCDiscreteAveragingAsianEngineBase(final StochasticProcess process, final boolean brownianBridge,
             final boolean antitheticVariate, final boolean controlVariate, final int requiredSamples,
             final double requiredTolerance, final int maxSamples, final long seed, final int timeSteps,
-            final int timeStepsPerYear, final boolean includeExerciseDate) {
+            final int timeStepsPerYear, final boolean includeExerciseDate, final boolean lowDiscrepancy) {
         super();
         QL.require(process != null, "null stochastic process");
         this.process_ = process;
@@ -78,6 +84,7 @@ public abstract class MCDiscreteAveragingAsianEngineBase< PathType > extends Dis
         this.timeStepsPerYear_ = timeStepsPerYear;
         this.seed_ = seed;
         this.includeExerciseDate_ = includeExerciseDate;
+        this.lowDiscrepancy_ = lowDiscrepancy;
         this.process_.addObserver(this);
     }
 
@@ -92,7 +99,7 @@ public abstract class MCDiscreteAveragingAsianEngineBase< PathType > extends Dis
             }
         }
         if ( fixingTimes.isEmpty() || (fixingTimes.size() == 1 && fixingTimes.get(0) == 0.0) ) {
-            throw new PastFixingsOnlyException();
+            throw new PastFixingsOnly();
         }
 
         final Date lastExerciseDate = a.exercise.lastDate();
@@ -107,8 +114,26 @@ public abstract class MCDiscreteAveragingAsianEngineBase< PathType > extends Dis
         } else if ( timeStepsPerYear_ != McSimulation.NULL_SAMPLES ) {
             return new TimeGrid(fixingTimes, (int) (timeStepsPerYear_ * t));
         }
-        // Equivalent to C++ `TimeGrid(begin, end)` — mandatory points only.
-        return new TimeGrid(fixingTimes, 0);
+        // the fixing times only: the path pricers count on it
+        return new TimeGrid(fixingTimes);
+    }
+
+    /**
+     * The random sequence for the grid, C++'s {@code RNG::make_sequence_generator}: a Sobol sequence or pseudo-random
+     * numbers.
+     */
+    protected RandomSequenceGeneratorIntf sequenceGenerator(final TimeGrid grid) {
+        final int dimensions = process_.factors() * (grid.size() - 1);
+        return lowDiscrepancy_ ? LowDiscrepancy.makeSequenceGenerator(dimensions, seed_)
+                : PseudoRandom.makeSequenceGenerator(dimensions, seed_);
+    }
+
+    /** The payoff of the option; all these engines require a plain vanilla payoff and a European exercise. */
+    protected PlainVanillaPayoff plainVanillaPayoff() {
+        final DiscreteAveragingAsianOption.ArgumentsImpl a = (DiscreteAveragingAsianOption.ArgumentsImpl) arguments_;
+        QL.require(a.payoff instanceof PlainVanillaPayoff, "non-plain payoff given");
+        QL.require(a.exercise instanceof EuropeanExercise, "wrong exercise given");
+        return (PlainVanillaPayoff) a.payoff;
     }
 
     protected abstract org.jquantlib.methods.montecarlo.PathPricer< PathType > pathPricer();
@@ -172,15 +197,9 @@ public abstract class MCDiscreteAveragingAsianEngineBase< PathType > extends Dis
         if ( controlVariate_ ) {
             r.value = Math.max(0.0, r.value);
         }
-        r.errorEstimate = this.simulation_.errorEstimate();
-    }
-
-    /** Mirrors C++ {@code detail::PastFixingsOnly}. */
-    public static class PastFixingsOnlyException extends RuntimeException {
-        private static final long serialVersionUID = 1L;
-
-        public PastFixingsOnlyException() {
-            super("all fixings are in the past");
+        if ( !lowDiscrepancy_ ) {
+            r.errorEstimate = this.simulation_.errorEstimate();
         }
+        r.additionalResults().put("TimeGrid", timeGrid());
     }
 }

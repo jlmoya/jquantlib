@@ -75,6 +75,14 @@ public class BlackScholesProcess extends GeneralizedBlackScholesProcess {
             final Handle< YieldTermStructure > riskFreeTS,
             final Handle< BlackVolTermStructure > blackVolTS,
             final StochasticProcess1D.Discretization1D discretization) {
+        this(x0, riskFreeTS, blackVolTS, discretization, false);
+    }
+
+    /** @param forceDiscretization whether to use the discretization even where the step is known exactly */
+    public BlackScholesProcess(final Handle< ? extends Quote > x0,
+            final Handle< YieldTermStructure > riskFreeTS,
+            final Handle< BlackVolTermStructure > blackVolTS,
+            final StochasticProcess1D.Discretization1D discretization, final boolean forceDiscretization) {
         super(x0,
                 // no dividend yield: flat-forward zero curve, matching C++
                 // FlatForward(0, NullCalendar(), 0.0, Actual365Fixed())
@@ -82,7 +90,7 @@ public class BlackScholesProcess extends GeneralizedBlackScholesProcess {
                         new FlatForward(0, new NullCalendar(), 0.0, new Actual365Fixed())),
                 riskFreeTS,
                 blackVolTS,
-                discretization);
+                discretization, forceDiscretization);
     }
 
 }

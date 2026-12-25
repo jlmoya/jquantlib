@@ -25,10 +25,10 @@
 package org.jquantlib.experimental.credit;
 
 import org.jquantlib.QL;
-import org.jquantlib.Settings;
 import org.jquantlib.cashflow.FixedRateCoupon;
 import org.jquantlib.cashflow.FixedRateLeg;
 import org.jquantlib.cashflow.Leg;
+import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Instrument;
 import org.jquantlib.instruments.Protection;
@@ -120,7 +120,7 @@ public class SyntheticCdo extends Instrument {
 
     @Override
     public boolean isExpired() {
-        return normalizedLeg.last().date().compareTo(new Settings().evaluationDate()) <= 0;
+        return new SimpleEvent(normalizedLeg.last().date()).hasOccurred(null, null);
     }
 
     public double premiumValue() {

@@ -1,0 +1,109 @@
+{
+  "cases": [
+    {
+      "expected": [
+        4.392612783854068,
+        14.784568098804732
+      ],
+      "inputs": {
+        "moneyness": 1.1
+      },
+      "name": "bs"
+    },
+    {
+      "expected": [
+        4.392612783854068,
+        14.784568098804732
+      ],
+      "inputs": {
+        "moneyness": 1.1
+      },
+      "name": "bsStepsPerYear"
+    },
+    {
+      "expected": [
+        4.1503536420381595,
+        15.185088382199373
+      ],
+      "inputs": {
+        "moneyness": 1.1
+      },
+      "name": "bsBridge"
+    },
+    {
+      "expected": [
+        4.493838412873936,
+        15.368306414577548
+      ],
+      "inputs": {
+        "moneyness": 1.1
+      },
+      "name": "bsAntithetic"
+    },
+    {
+      "expected": [
+        4.004726745385065,
+        15.48833225038183
+      ],
+      "inputs": {
+        "moneyness": 1.1
+      },
+      "name": "bsSobol"
+    },
+    {
+      "expected": [
+        2.6326600761703194,
+        14.105609392179712
+      ],
+      "inputs": {
+        "moneyness": 1.1
+      },
+      "name": "heston"
+    },
+    {
+      "expected": [
+        2.736472520045064,
+        13.98455161425956
+      ],
+      "inputs": {
+        "moneyness": 1.1
+      },
+      "name": "hestonAntithetic"
+    },
+    {
+      "expected": [
+        2.662875869523299,
+        13.943399802969704
+      ],
+      "inputs": {
+        "moneyness": 1.1
+      },
+      "name": "hestonControlled"
+    },
+    {
+      "expected": [
+        2.344901936226024,
+        13.766738816032868
+      ],
+      "inputs": {
+        "moneyness": 1.1
+      },
+      "name": "hestonSobol"
+    },
+    {
+      "expected": [
+        2.7997489938185214,
+        13.951447759273512
+      ],
+      "inputs": {
+        "moneyness": 1.1
+      },
+      "name": "hestonSobolControlled"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T10:16:38Z",
+  "generated_by": "mc_forward_vanilla_probe",
+  "test_group": "pricingengines/forward/mc_forward_vanilla"
+}

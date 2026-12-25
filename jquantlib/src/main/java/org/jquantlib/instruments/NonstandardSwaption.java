@@ -45,7 +45,7 @@
 package org.jquantlib.instruments;
 
 import org.jquantlib.QL;
-import org.jquantlib.Settings;
+import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.model.BlackCalibrationHelper;
@@ -54,7 +54,6 @@ import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.swaption.BasketGeneratingEngine;
 import org.jquantlib.pricingengines.swaption.gaussian1d.Gaussian1dNonstandardSwaptionEngine;
 import org.jquantlib.termstructures.SwaptionVolatilityStructure;
-import org.jquantlib.time.Date;
 
 import java.util.List;
 
@@ -194,8 +193,7 @@ public class NonstandardSwaption extends Option {
      */
     @Override
     public boolean isExpired() /* @ReadOnly */ {
-        final Date today = new Settings().evaluationDate();
-        return exercise.lastDate().le(today);
+        return new SimpleEvent(exercise.lastDate()).hasOccurred(null, null);
     }
 
     /**

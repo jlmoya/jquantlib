@@ -28,6 +28,7 @@ package org.jquantlib.instruments;
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.RateAveraging;
+import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.OvernightIndex;
 import org.jquantlib.lang.exceptions.LibraryException;
@@ -213,13 +214,7 @@ public class OvernightIndexFuture extends Instrument {
 
     @Override
     public boolean isExpired() {
-        // C++ uses detail::simple_event(maturityDate_).hasOccurred().
-        // The Java port does not yet have an Event abstraction here; replicate
-        // the contract: an event has occurred when its date is strictly before
-        // the evaluation date (with the customary "include reference date"
-        // option treated as the default true → strict <).
-        final Date today = new Settings().evaluationDate();
-        return maturityDate_.le(today);
+        return new SimpleEvent(maturityDate_).hasOccurred(null, null);
     }
 
     @Override

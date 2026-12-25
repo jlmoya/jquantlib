@@ -24,14 +24,8 @@
 
 package org.jquantlib.pricingengines.asian;
 
-import org.jquantlib.QL;
-import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.instruments.DiscreteAveragingAsianOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
-import org.jquantlib.math.distributions.InverseCumulativeNormal;
-import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
-import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
-import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
 import org.jquantlib.methods.montecarlo.MonteCarloModel;
 import org.jquantlib.methods.montecarlo.Path;
 import org.jquantlib.methods.montecarlo.PathGenerator;
@@ -51,27 +45,31 @@ import org.jquantlib.time.TimeGrid;
  */
 public class MCDiscreteGeometricAPEngine extends MCDiscreteAveragingAsianEngineBase< Path > {
 
+    /** Uses pseudo-random numbers. */
     public MCDiscreteGeometricAPEngine(final GeneralizedBlackScholesProcess process, final boolean brownianBridge,
             final boolean antitheticVariate, final int requiredSamples, final double requiredTolerance,
             final int maxSamples, final long seed) {
+        this(process, brownianBridge, antitheticVariate, requiredSamples, requiredTolerance, maxSamples, seed, false);
+    }
+
+    /**
+     * @param lowDiscrepancy whether to use a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random
+     *                       numbers
+     */
+    public MCDiscreteGeometricAPEngine(final GeneralizedBlackScholesProcess process, final boolean brownianBridge,
+            final boolean antitheticVariate, final int requiredSamples, final double requiredTolerance,
+            final int maxSamples, final long seed, final boolean lowDiscrepancy) {
         super(process, brownianBridge, antitheticVariate,
                 /* controlVariate */ false, requiredSamples, requiredTolerance, maxSamples, seed,
                 /* timeSteps */ McSimulation.NULL_SAMPLES,
                 /* timeStepsPerYear */ McSimulation.NULL_SAMPLES,
-                /* includeExerciseDate */ false);
+                /* includeExerciseDate */ false, lowDiscrepancy);
     }
 
     @Override
     protected PathPricer< Path > pathPricer() {
         final DiscreteAveragingAsianOption.ArgumentsImpl a = (DiscreteAveragingAsianOption.ArgumentsImpl) arguments_;
-        final PlainVanillaPayoff payoff;
-        try {
-            payoff = (PlainVanillaPayoff) a.payoff;
-        } catch ( final ClassCastException e ) {
-            throw new RuntimeException("non-plain payoff given");
-        }
-        QL.require(payoff != null, "non-plain payoff given");
-        QL.require(a.exercise instanceof EuropeanExercise, "wrong exercise given");
+        final PlainVanillaPayoff payoff = plainVanillaPayoff();
 
         final GeneralizedBlackScholesProcess process = (GeneralizedBlackScholesProcess) process_;
         final double discount = process.riskFreeRate().currentLink().discount(a.exercise.lastDate());
@@ -83,13 +81,7 @@ public class MCDiscreteGeometricAPEngine extends MCDiscreteAveragingAsianEngineB
     protected MonteCarloModel.PathGeneratorAdapter< Path > pathGenerator() {
         final GeneralizedBlackScholesProcess process = (GeneralizedBlackScholesProcess) process_;
         final TimeGrid grid = timeGrid();
-        final int dimensions = process.factors() * (grid.size() - 1);
-        final RandomSequenceGenerator< MersenneTwisterUniformRng > uniformRsg = new RandomSequenceGenerator< MersenneTwisterUniformRng >(
-                MersenneTwisterUniformRng.class, dimensions, seed_);
-        final InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > gsg = new InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal >(
-                uniformRsg, new InverseCumulativeNormal());
-        final PathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > > gen = new PathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > >(
-                process, grid, gsg, brownianBridge_);
-        return new MonteCarloModel.PathGeneratorAdapterImpl(gen);
+        return new MonteCarloModel.PathGeneratorAdapterImpl(
+                new PathGenerator<>(process, grid, sequenceGenerator(grid), brownianBridge_));
     }
 }

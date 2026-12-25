@@ -45,7 +45,14 @@ public class BlackScholesMertonProcess extends GeneralizedBlackScholesProcess {
     public BlackScholesMertonProcess(final Handle< ? extends Quote > x0, final Handle< YieldTermStructure > dividendTS,
             final Handle< YieldTermStructure > riskFreeTS, final Handle< BlackVolTermStructure > blackVolTS,
             final StochasticProcess1D.Discretization1D discretization) {
-        super(x0, dividendTS, riskFreeTS, blackVolTS, discretization);
+        this(x0, dividendTS, riskFreeTS, blackVolTS, discretization, false);
+    }
+
+    /** @param forceDiscretization whether to use the discretization even where the step is known exactly */
+    public BlackScholesMertonProcess(final Handle< ? extends Quote > x0, final Handle< YieldTermStructure > dividendTS,
+            final Handle< YieldTermStructure > riskFreeTS, final Handle< BlackVolTermStructure > blackVolTS,
+            final StochasticProcess1D.Discretization1D discretization, final boolean forceDiscretization) {
+        super(x0, dividendTS, riskFreeTS, blackVolTS, discretization, forceDiscretization);
     }
 
 }

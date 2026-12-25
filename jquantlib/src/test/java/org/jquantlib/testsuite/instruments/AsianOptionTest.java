@@ -215,7 +215,8 @@ public class AsianOptionTest {
                 new Handle<YieldTermStructure>(rTS),
                 new Handle<BlackVolTermStructure>(volTS));
 
-        final Date today = new Settings().evaluationDate();
+        // the loop moves the evaluation date, and evaluationDate() returns the live object
+        final Date today = new Settings().evaluationDate().clone();
 
         for (final Type type : types) {
             for (final double strike : strikes) {
@@ -446,7 +447,8 @@ public class AsianOptionTest {
 
 
 
-        final Date today = new Settings().evaluationDate();
+        // the loop moves the evaluation date, and evaluationDate() returns the live object
+        final Date today = new Settings().evaluationDate().clone();
 
         for (final Type type : types) {
             for (final double strike : strikes) {
