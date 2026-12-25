@@ -22,6 +22,7 @@ import org.jquantlib.instruments.MultiAssetOption;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.matrixutilities.CovarianceDecomposition;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.matrixutilities.SymmetricSchurDecomposition;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
@@ -136,25 +137,10 @@ public class FdndimBlackScholesVanillaEngine extends BasketOption.Engine {
         final VectorBsmProcessExtractor pExtractor = new VectorBsmProcessExtractor(processes);
         final Array s = pExtractor.getSpot();
         final Array stdDev = pExtractor.getBlackVariance(maturityDate).sqrt();
-        final Array vols = stdDev.mul(1.0 / sqrtT);
+        final Array vols = stdDev.div(sqrtT);
 
-        // Compute the covariance matrix C[i,j] = vol_i * vol_j * 0.5 * (rho[i,j] + rho[j,i])
         final int n = processes.size();
-        final Matrix cov = new Matrix(n, n);
-        for ( int i = 0; i < n; ++i ) {
-            for ( int j = 0; j <= i; ++j ) {
-                if ( i == j ) {
-                    QL.require(Math.abs(rho.get(i, i) - 1.0) <= 1e-12,
-                            "invalid correlation matrix: diagonal must be 1");
-                    cov.set(i, i, vols.get(i) * vols.get(i));
-                } else {
-                    QL.require(Math.abs(rho.get(i, j) - rho.get(j, i)) <= 1e-12, "correlation matrix not symmetric");
-                    final double c = vols.get(i) * vols.get(j) * 0.5 * (rho.get(i, j) + rho.get(j, i));
-                    cov.set(i, j, c);
-                    cov.set(j, i, c);
-                }
-            }
-        }
+        final Matrix cov = CovarianceDecomposition.getCovariance(vols, rho);
 
         final SymmetricSchurDecomposition schur = new SymmetricSchurDecomposition(cov);
         final Matrix Q = schur.eigenvectors();

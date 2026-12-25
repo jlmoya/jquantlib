@@ -36,6 +36,7 @@ import org.jquantlib.QL;
 import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.instruments.*;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.integrals.GaussHermiteIntegration;
 import org.jquantlib.math.matrixutilities.*;
@@ -123,8 +124,8 @@ public class ChoiBasketEngine extends BasketOption.Engine {
             dq[i] = p.dividendYield().currentLink().discount(maturityDate);
 
             final double variance = p.blackVolatility().currentLink().blackVariance(maturityDate, s[i]);
-            // sqrt(max(eps^2, var)) keeps zero-vol degenerate dimensions stable
-            stdDevArr[i] = Math.sqrt(Math.max(Constants.QL_EPSILON * Constants.QL_EPSILON, variance));
+            // keeps dimensions without volatility stable
+            stdDevArr[i] = CppMath.max(Constants.QL_EPSILON * Constants.QL_EPSILON, Math.sqrt(variance));
         }
 
         final double[] fwd = new double[n_];
@@ -157,12 +158,7 @@ public class ChoiBasketEngine extends BasketOption.Engine {
         final Array g = new Array(gArr);
 
         // Sigma = diag(stdDev) * rho * diag(stdDev)
-        final Matrix Sigma = new Matrix(n_, n_);
-        for ( int i = 0; i < n_; ++i ) {
-            for ( int j = 0; j < n_; ++j ) {
-                Sigma.set(i, j, stdDevArr[i] * stdDevArr[j] * rho_.get(i, j));
-            }
-        }
+        final Matrix Sigma = CovarianceDecomposition.getCovariance(stdDevArr, rho_);
 
         // vStar1 = Sigma * g;  vStar1 /= sqrt(g . vStar1)
         Array vStar1 = Sigma.mul(g);
@@ -180,7 +176,7 @@ public class ChoiBasketEngine extends BasketOption.Engine {
             vStarArr[i] = vStar1.get(i);
         }
         for ( int i = 0; i < n_; ++i ) {
-            final double signG = (gArr[i] >= 0.0) ? 1.0 : -1.0;
+            final double signG = Math.signum(gArr[i]);
             if ( signG * vStarArr[i] < tol * stdDevArr[i] ) {
                 flip = true;
                 vStarArr[i] = eps * signG * stdDevArr[i];
@@ -290,9 +286,6 @@ public class ChoiBasketEngine extends BasketOption.Engine {
         final BasketOption option = new BasketOption(avgPayoff, exercise);
         final SingleFactorBsmBasketEngine engine = new SingleFactorBsmBasketEngine(p1d);
         option.setPricingEngine(engine);
-        // Bridge "d" from engine.results_ (not propagated by the Java
-        // BasketOption.fetchResults path) using a tiny accessor in the
-        // SingleFactorBsmBasketEngine.
 
         // vq[i] = 0.5 * sum_j v[i,j]^2
         final double[] vq = new double[n_];
@@ -333,7 +326,8 @@ public class ChoiBasketEngine extends BasketOption.Engine {
                     quotes.get(i).setValue(f[i]);
                 }
                 final double npv = option.NPV();
-                final double d = engine.getLastD();
+                // without any volatility there is no d, and C++ refuses as well
+                final double d = (Double) option.result("d");
                 dStore[dStoreCounter[0]++] = d;
                 return Math.exp(-zNorm2) * npv;
             }

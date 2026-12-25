@@ -51,6 +51,7 @@ import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
 import org.jquantlib.util.LazyObject;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -99,6 +100,11 @@ public abstract class Instrument extends LazyObject {
      * {@code DiscountingConstNotionalCrossCurrencySwapEngine} — report it here.
      */
     protected Date valuationDate;
+
+    /**
+     * What the engine gives besides the price. Mirrors C++ {@code Instrument::additionalResults_}.
+     */
+    protected Map< String, Object > additionalResults = new HashMap<>();
 
     //
     // public abstract methods
@@ -177,6 +183,24 @@ public abstract class Instrument extends LazyObject {
         return valuationDate;
     }
 
+    /**
+     * returns the result of the pricing engine with the given name, such as "d" or "vega". Mirrors C++
+     * {@code Instrument::result<T>(tag)}.
+     */
+    public Object result(final String tag) /*@ReadOnly*/ {
+        calculate();
+        QL.require(additionalResults.containsKey(tag), tag + " not provided");
+        return additionalResults.get(tag);
+    }
+
+    /**
+     * returns all results of the pricing engine that have a name. Mirrors C++ {@code Instrument::additionalResults()}.
+     */
+    public Map< String, Object > additionalResults() /*@ReadOnly*/ {
+        calculate();
+        return Collections.unmodifiableMap(additionalResults);
+    }
+
     /** Results start as NaN, and engines set those they do not have to {@link Constants#NULL_REAL}. */
     private static boolean isProvided(final double result) {
         return !Double.isNaN(result) && result != Constants.NULL_REAL;
@@ -201,6 +225,7 @@ public abstract class Instrument extends LazyObject {
         NPV = results.value;
         errorEstimate = results.errorEstimate;
         valuationDate = results.valuationDate;
+        additionalResults = new HashMap<>(results.additionalResults());
     }
 
     /**
@@ -210,6 +235,7 @@ public abstract class Instrument extends LazyObject {
         NPV = 0.0;
         errorEstimate = 0.0;
         valuationDate = new Date();
+        additionalResults.clear();
     }
 
     //

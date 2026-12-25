@@ -72,6 +72,51 @@ public class CovarianceDecomposition {
         }
     }
 
+    /** Covariances from standard deviations and correlations, with the C++ default tolerance. */
+    public static Matrix getCovariance(final double[] stdDevs, final Matrix correlation) {
+        return getCovariance(stdDevs, correlation, 1.0e-12);
+    }
+
+    /** Covariances from standard deviations and correlations, with the C++ default tolerance. */
+    public static Matrix getCovariance(final Array stdDevs, final Matrix correlation) {
+        final double[] s = new double[stdDevs.size()];
+        for ( int i = 0; i < s.length; ++i ) {
+            s[i] = stdDevs.get(i);
+        }
+        return getCovariance(s, correlation);
+    }
+
+    /**
+     * Covariances from standard deviations and correlations. Mirrors the C++ function {@code getCovariance}
+     * ({@code ql/math/matrixutilities/getcovariance.hpp}).
+     *
+     * @param tolerance how much the correlation matrix may differ from a symmetric one with ones on the diagonal
+     */
+    public static Matrix getCovariance(final double[] stdDevs, final Matrix correlation, final double tolerance) {
+        final int size = stdDevs.length;
+        QL.require(correlation.rows() == size, "dimension mismatch between volatilities (" + size
+                + ") and correlation rows (" + correlation.rows() + ")");
+        QL.require(correlation.columns() == size, "correlation matrix is not square: " + size + " rows and "
+                + correlation.columns() + " columns");
+
+        final Matrix covariance = new Matrix(size, size);
+        for ( int i = 0; i < size; ++i ) {
+            for ( int j = 0; j < i; ++j ) {
+                QL.require(Math.abs(correlation.get(i, j) - correlation.get(j, i)) <= tolerance,
+                        "correlation matrix not symmetric:" + "\nc[" + i + "," + j + "] = " + correlation.get(i, j)
+                                + "\nc[" + j + "," + i + "] = " + correlation.get(j, i));
+                final double c = stdDevs[i] * stdDevs[j] * 0.5 * (correlation.get(i, j) + correlation.get(j, i));
+                covariance.set(i, j, c);
+                covariance.set(j, i, c);
+            }
+            QL.require(Math.abs(correlation.get(i, i) - 1.0) <= tolerance,
+                    "invalid correlation matrix, diagonal element of row " + (i + 1) + " is " + correlation.get(i, i)
+                            + " instead of 1.0");
+            covariance.set(i, i, stdDevs[i] * stdDevs[i]);
+        }
+        return covariance;
+    }
+
     /** @return the variances array */
     public double[] variances() {
         return variances_;

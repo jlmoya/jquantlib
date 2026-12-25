@@ -39,7 +39,12 @@
 
 package org.jquantlib.testsuite.instruments;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+
+import java.util.Map;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
@@ -56,6 +61,8 @@ import org.jquantlib.instruments.Stock;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
+import org.jquantlib.pricingengines.GenericEngine;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.processes.BlackScholesMertonProcess;
 import org.jquantlib.quotes.Handle;
@@ -67,6 +74,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.testsuite.util.Flag;
 import org.jquantlib.testsuite.util.Utilities;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.junit.Test;
@@ -95,6 +103,45 @@ public class InstrumentsTest {
 
     public InstrumentsTest() {
         QL.info("::::: "+this.getClass().getSimpleName()+" :::::");
+    }
+
+    /** An engine may give more than the price; C++: {@code Instrument::result} and {@code additionalResults}. */
+    @Test
+    public void testAdditionalResults() {
+        final Date today = new Date(17, Month.May, 2023);
+        new Settings().setEvaluationDate(today);
+        final Instrument instrument = new Instrument() {
+            @Override
+            public boolean isExpired() {
+                return new Settings().evaluationDate().gt(today);
+            }
+
+            @Override
+            protected void setupArguments(final PricingEngine.Arguments a) {
+                // none
+            }
+        };
+        instrument.setPricingEngine(new GenericEngine<Instrument.Arguments, Instrument.ResultsImpl>(
+                new Instrument.Arguments() {
+                    @Override
+                    public void validate() {
+                        // none
+                    }
+                }, new Instrument.ResultsImpl()) {
+            @Override
+            public void calculate() {
+                results_.value = 1.0;
+                results_.additionalResults().put("d", 0.25);
+            }
+        });
+
+        assertEquals(0.25, instrument.result("d"));
+        assertEquals(Map.of("d", 0.25), instrument.additionalResults());
+        final LibraryException e = assertThrows(LibraryException.class, () -> instrument.result("vega"));
+        assertEquals("vega not provided", e.getMessage());
+
+        new Settings().setEvaluationDate(today.add(1));
+        assertTrue("an expired instrument has none", instrument.additionalResults().isEmpty());
     }
 
     @Test

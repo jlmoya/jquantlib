@@ -7,6 +7,8 @@
  */
 package org.jquantlib.testsuite.math.matrixutilities;
 
+import org.jquantlib.lang.exceptions.LibraryException;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.math.matrixutilities.CovarianceDecomposition;
@@ -89,5 +91,32 @@ public class CovarianceDecompositionTest {
         final Matrix corr = d.correlationMatrix();
         assertEquals("corr[0][1]", -0.7, corr.get(0, 1), TOL);
         assertEquals("corr[1][0]", -0.7, corr.get(1, 0), TOL);
+    }
+
+    /** Port of the check of {@code getCovariance} in C++ {@code covariance.cpp}, and of what the function refuses. */
+    @Test
+    public void testGetCovariance() {
+        final double[] stdDevs = { 0.2, 0.3, 0.05 };
+        final Matrix correlation = new Matrix(3, 3);
+        final double[][] rho = { { 1.0, 0.4, -0.2 }, { 0.4, 1.0, 0.1 }, { -0.2, 0.1, 1.0 } };
+        for (int i = 0; i < 3; ++i) {
+            for (int j = 0; j < 3; ++j) {
+                correlation.set(i, j, rho[i][j]);
+            }
+        }
+        final Matrix covariance = CovarianceDecomposition.getCovariance(stdDevs, correlation);
+        for (int i = 0; i < 3; ++i) {
+            for (int j = 0; j < 3; ++j) {
+                assertEquals(stdDevs[i] * stdDevs[j] * rho[i][j], covariance.get(i, j), 1.0e-17);
+            }
+        }
+
+        correlation.set(0, 2, 0.2);
+        assertThrows(LibraryException.class, () -> CovarianceDecomposition.getCovariance(stdDevs, correlation));
+        correlation.set(0, 2, -0.2);
+        correlation.set(1, 1, Double.NaN);
+        assertThrows(LibraryException.class, () -> CovarianceDecomposition.getCovariance(stdDevs, correlation));
+        assertThrows(LibraryException.class,
+                () -> CovarianceDecomposition.getCovariance(new double[] { 0.2, 0.3 }, correlation));
     }
 }

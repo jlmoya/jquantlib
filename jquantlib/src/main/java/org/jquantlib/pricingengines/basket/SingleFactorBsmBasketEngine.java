@@ -73,7 +73,6 @@ public class SingleFactorBsmBasketEngine extends BasketOption.Engine {
     private final double xTol_;
     private final int n_;
     private final List< GeneralizedBlackScholesProcess > processes_;
-    private double lastD_ = Double.NaN;
 
     public SingleFactorBsmBasketEngine(final List< GeneralizedBlackScholesProcess > processes) {
         this(processes, 1e4 * Constants.QL_EPSILON);
@@ -170,16 +169,6 @@ public class SingleFactorBsmBasketEngine extends BasketOption.Engine {
         results_.value = cp * dr0 * sum;
 
         results_.additionalResults().put("d", Double.valueOf(d));
-        this.lastD_ = d;
-    }
-
-    /**
-     * Returns the value of {@code d} from the most recent {@link #calculate()} call (the solver root, sign-flipped).
-     * Used as a bridge by {@link ChoiBasketEngine} (the Java port does not propagate engine additionalResults through
-     * Instrument).
-     */
-    public double getLastD() {
-        return lastD_;
     }
 
     /**
