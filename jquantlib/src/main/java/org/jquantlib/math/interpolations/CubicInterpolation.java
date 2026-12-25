@@ -336,7 +336,7 @@ public class CubicInterpolation extends AbstractInterpolation {
                     // a 4-point cubic Lagrange interpolating polynomial.
                     // Mirrors C++ CubicInterpolation::Lagrange case (cubicinterpolation.hpp).
                     // Requires at least 4 points.
-                    QL.require(n >= 4, "Lagrange boundary condition requires at least 4 data points");
+                    QL.require(n >= 4, "Lagrange boundary condition requires at least 4 points (" + n + " are given)");
                     L.setFirstRow(1.0, 0.0);
                     tmp[0] = cubicInterpolatingPolynomialDerivative(vx_[0], vx_[1], vx_[2], vx_[3], vy_[0], vy_[1],
                             vy_[2], vy_[3], vx_[0]);
@@ -370,7 +370,7 @@ public class CubicInterpolation extends AbstractInterpolation {
                     // Lagrange boundary condition: first derivative estimated from
                     // the last 4 points via a 4-point cubic Lagrange polynomial.
                     // Mirrors C++ CubicInterpolation::Lagrange case (cubicinterpolation.hpp).
-                    QL.require(n >= 4, "Lagrange boundary condition requires at least 4 data points");
+                    QL.require(n >= 4, "Lagrange boundary condition requires at least 4 points (" + n + " are given)");
                     L.setLastRow(0.0, 1.0);
                     tmp[n - 1] = cubicInterpolatingPolynomialDerivative(vx_[n - 4], vx_[n - 3], vx_[n - 2], vx_[n - 1],
                             vy_[n - 4], vy_[n - 3], vy_[n - 2], vy_[n - 1], vx_[n - 1]);

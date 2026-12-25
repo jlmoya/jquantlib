@@ -1,0 +1,167 @@
+{
+  "cases": [
+    {
+      "expected": "not enough points to interpolate: at least 2 required, 1 provided",
+      "inputs": {},
+      "name": "linear, one point"
+    },
+    {
+      "expected": "not enough points to interpolate: at least 1 required, 0 provided",
+      "inputs": {},
+      "name": "backward flat, no point"
+    },
+    {
+      "expected": "not enough points to interpolate: at least 3 required, 2 provided",
+      "inputs": {},
+      "name": "logarithm of a mixed curve, two points"
+    },
+    {
+      "expected": "Lagrange boundary condition requires at least 4 points (3 are given)",
+      "inputs": {},
+      "name": "Lagrange condition on the left"
+    },
+    {
+      "expected": "Lagrange boundary condition requires at least 4 points (3 are given)",
+      "inputs": {},
+      "name": "Lagrange condition on the right"
+    },
+    {
+      "expected": "interpolation range is [1, 3]: extrapolation at 3.12346 not allowed",
+      "inputs": {},
+      "name": "linear, range"
+    },
+    {
+      "expected": "XABR primitive not implemented",
+      "inputs": {},
+      "name": "sabr primitive"
+    },
+    {
+      "expected": "XABR derivative not implemented",
+      "inputs": {},
+      "name": "sabr derivative"
+    },
+    {
+      "expected": "XABR secondDerivative not implemented",
+      "inputs": {},
+      "name": "sabr second derivative"
+    },
+    {
+      "expected": "not enough points to interpolate: at least 2 required, 1 provided",
+      "inputs": {},
+      "name": "Lagrange, one point"
+    },
+    {
+      "expected": "interpolation range is [1, 4]: extrapolation at 4.12346 not allowed",
+      "inputs": {},
+      "name": "Lagrange, range"
+    },
+    {
+      "expected": "interpolation range is [1, 4]: extrapolation at 0.5 not allowed",
+      "inputs": {},
+      "name": "Lagrange derivative, range"
+    },
+    {
+      "expected": "LagrangeInterpolation primitive is not implemented",
+      "inputs": {},
+      "name": "Lagrange primitive"
+    },
+    {
+      "expected": "LagrangeInterpolation secondDerivative is not implemented",
+      "inputs": {},
+      "name": "Lagrange second derivative"
+    },
+    {
+      "expected": [
+        0.9270833333333334,
+        0.9166666666666669,
+        3.0
+      ],
+      "inputs": {},
+      "name": "Lagrange, outside"
+    },
+    {
+      "expected": "interpolation range is [-0.866025, 0.866025]: extrapolation at 0.9 not allowed",
+      "inputs": {},
+      "name": "Chebyshev, range"
+    },
+    {
+      "expected": "not enough points to interpolate: at least 2 required, 1 provided",
+      "inputs": {},
+      "name": "Chebyshev, one node"
+    },
+    {
+      "expected": "interpolation override has the wrong length",
+      "inputs": {},
+      "name": "Chebyshev, other length"
+    },
+    {
+      "expected": [
+        1.2249038105676657,
+        1.4471687836487033
+      ],
+      "inputs": {},
+      "name": "Chebyshev, outside"
+    },
+    {
+      "expected": "not enough x points to interpolate: at least 2 required, 1 provided",
+      "inputs": {},
+      "name": "bilinear, one x"
+    },
+    {
+      "expected": "not enough y points to interpolate: at least 2 required, 1 provided",
+      "inputs": {},
+      "name": "bilinear, one y"
+    },
+    {
+      "expected": "interpolation range is [1, 2] x [1, 2]: extrapolation at (2.12346, 1.5) not allowed",
+      "inputs": {},
+      "name": "bilinear, range"
+    },
+    {
+      "expected": [
+        2.75,
+        3.875,
+        2.4375,
+        1.8125
+      ],
+      "inputs": {},
+      "name": "bilinear, x twice and x downwards"
+    },
+    {
+      "expected": "Dimension 0 : not enough points for interpolation",
+      "inputs": {},
+      "name": "spline, three points"
+    },
+    {
+      "expected": "Dimension 0 : invalid data",
+      "inputs": {},
+      "name": "spline, same point twice"
+    },
+    {
+      "expected": "Dimension 0: extrapolation is not allowed.",
+      "inputs": {},
+      "name": "spline, below"
+    },
+    {
+      "expected": "Dimension 1: extrapolation is not allowed.",
+      "inputs": {},
+      "name": "spline, last point"
+    },
+    {
+      "expected": [
+        0.6233770377206788,
+        -0.44917497840354537,
+        0.39627385130357884,
+        0.7037212141195005,
+        0.6233770377206788
+      ],
+      "inputs": {},
+      "name": "spline, values"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T18:15:24Z",
+  "generated_by": "interpolation_messages_probe",
+  "test_group": "math/interpolations/interpolation_messages"
+}

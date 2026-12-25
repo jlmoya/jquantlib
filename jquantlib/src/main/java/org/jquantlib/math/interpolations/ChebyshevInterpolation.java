@@ -100,29 +100,25 @@ public class ChebyshevInterpolation {
             }
             break;
         default:
-            throw new LibraryException("unknown Chebyshev interpolation points type: " + pointsType);
+            throw new LibraryException("unknonw Chebyshev interpolation points type");
         }
         return t;
     }
 
-    /** Evaluate the interpolation at {@code x}. */
+    /** The value at {@code x}, which must lie between the first and the last node. */
     public double op(final double x) {
-        return impl_.value(y_, x);
+        return op(x, false);
     }
 
-    /**
-     * Evaluate the interpolation at {@code x}. The {@code allowExtrapolation} flag is accepted for parity with the C++
-     * {@code Interpolation::operator()} but ignored: Lagrange interpolation extrapolates implicitly.
-     */
+    /** The value at {@code x}, also outside of the nodes if extrapolation is allowed. */
     public double op(final double x, final boolean allowExtrapolation) {
-        return impl_.value(y_, x);
+        return impl_.op(x, allowExtrapolation);
     }
 
     /** Replace the y-values in-place; the new array must have the same length. */
     public void updateY(final double[] y) {
         if ( y.length != y_.length ) {
-            throw new LibraryException(
-                    "interpolation override has the wrong length: " + y.length + " (expected " + y_.length + ")");
+            throw new LibraryException("interpolation override has the wrong length");
         }
         System.arraycopy(y, 0, y_, 0, y.length);
         impl_.setY(y_);

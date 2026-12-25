@@ -47,6 +47,7 @@ import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 
 import static org.jquantlib.math.Closeness.isClose;
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Base class for 2-D interpolations.
@@ -144,9 +145,9 @@ public class AbstractInterpolation2D implements Interpolation2D {
      */
     protected final void checkRange(final double x, final double y, final boolean extrapolate) /* @ReadOnly */ {
         if ( !(extrapolate || allowsExtrapolation() || isInRange(x, y)) ) {
-            final String sb = "interpolation range is [" + xMin() + ", " + xMax() + "] x [" + yMin() + ", " + yMax()
-                    + "]: extrapolation at (" + x + "," + y + ") not allowed";
-            throw new LibraryException(sb);
+            throw new LibraryException("interpolation range is [" + number(xMin()) + ", " + number(xMax()) + "] x ["
+                    + number(yMin()) + ", " + number(yMax()) + "]: extrapolation at (" + number(x) + ", "
+                    + number(y) + ") not allowed");
         }
     }
 
@@ -199,17 +200,13 @@ public class AbstractInterpolation2D implements Interpolation2D {
             this.vy = vy;
             this.mz = mz;
 
-            QL.require(vx.size() >= 2 && vy.size() >= 2, "not enough points to interpolate");
-            // Validate vx and vy independently — using a single combined loop
-            // bounded by vx.size()-1 is wrong when vx and vy have different
-            // sizes (e.g., FdSabrVanillaEngine uses a 400-point f-mesh and a
-            // 50-point x-mesh). Port mirrors C++ which validates x and y
-            // arrays separately.
-            for ( int i = 0; i < vx.size() - 1; i++ ) {
-                QL.require(vx.get(i) <= vx.get(i + 1), "unsorted values on array X");
+            if ( !(vx.size() >= 2) ) {
+                throw new LibraryException("not enough x points to interpolate: at least 2 required, " + vx.size()
+                        + " provided");
             }
-            for ( int i = 0; i < vy.size() - 1; i++ ) {
-                QL.require(vy.get(i) <= vy.get(i + 1), "unsorted values on array Y");
+            if ( !(vy.size() >= 2) ) {
+                throw new LibraryException("not enough y points to interpolate: at least 2 required, " + vy.size()
+                        + " provided");
             }
         }
 
@@ -239,13 +236,13 @@ public class AbstractInterpolation2D implements Interpolation2D {
         }
 
         public boolean isInRange(final double x, final double y) /*@ReadOnly*/ {
-            QL.require(extraSafetyChecksX(), "unsorted values on array X");
+            QL.require(extraSafetyChecksX(), "unsorted x values");
             final double x1 = xMin(), x2 = xMax();
             final boolean xIsInrange = (x >= x1 && x <= x2) || isClose(x, x1) || isClose(x, x2);
             if ( !xIsInrange )
                 return false;
 
-            QL.require(extraSafetyChecksY(), "unsorted values on array Y");
+            QL.require(extraSafetyChecksY(), "unsorted y values");
             final double y1 = yMin(), y2 = yMax();
             return (y >= y1 && y <= y2) || isClose(y, y1) || isClose(y, y2);
         }
@@ -263,33 +260,24 @@ public class AbstractInterpolation2D implements Interpolation2D {
         //
 
         protected int locateX(final double x) /* @ReadOnly */ {
-            QL.require(extraSafetyChecksX(), "unsorted values on array X");
-            // Mirror C++ v1.42.1 ql/math/interpolations/interpolation2d.hpp:
-            //   else if (x > *(xEnd_-1))
-            //       return xEnd_-xBegin_-2;
-            //   else
-            //       return upper_bound(xBegin_, xEnd_-1, x) - xBegin_ - 1;
-            // The C++ upper_bound search is bounded by xEnd_-1 (excludes the
-            // last element), so for x == last the result is size-2. Java's
-            // Array.upperBound searches the whole range and returns size for
-            // that case, leading to size-1 here; the off-by-one access in
-            // BilinearInterpolation.op then trips the matrix bounds.
-            if ( x <= vx.first() )
+            QL.require(extraSafetyChecksX(), "unsorted x values");
+            if ( x < vx.first() )
                 return 0;
-            else if ( x >= vx.last() )
+            else if ( x > vx.last() )
                 return vx.size() - 2;
             else
-                return vx.upperBound(x) - 1;
+                // the last point is left out of the search, so that it belongs to the last interval
+                return vx.upperBound(vx.begin(), vx.end() - 1, x) - 1;
         }
 
         protected int locateY(final double y) /* @ReadOnly */ {
-            QL.require(extraSafetyChecksY(), "unsorted values on array Y");
-            if ( y <= vy.first() )
+            QL.require(extraSafetyChecksY(), "unsorted y values");
+            if ( y < vy.first() )
                 return 0;
-            else if ( y >= vy.last() )
+            else if ( y > vy.last() )
                 return vy.size() - 2;
             else
-                return vy.upperBound(y) - 1;
+                return vy.upperBound(vy.begin(), vy.end() - 1, y) - 1;
         }
 
         //

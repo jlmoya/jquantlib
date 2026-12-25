@@ -346,17 +346,17 @@ public class SABRInterpolation extends AbstractInterpolation {
 
         @Override
         public double primitive(final double x) {
-            throw new LibraryException("SABR primitive not implemented");
+            return xabrImpl_.primitive(x);
         }
 
         @Override
         public double derivative(final double x) {
-            throw new LibraryException("SABR derivative not implemented");
+            return xabrImpl_.derivative(x);
         }
 
         @Override
         public double secondDerivative(final double x) {
-            throw new LibraryException("SABR secondDerivative not implemented");
+            return xabrImpl_.secondDerivative(x);
         }
     }
 }

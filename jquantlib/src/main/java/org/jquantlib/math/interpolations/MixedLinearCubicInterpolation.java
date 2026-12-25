@@ -204,7 +204,7 @@ public class MixedLinearCubicInterpolation extends AbstractInterpolation {
                 final CubicInterpolation.DerivativeApprox da, final boolean monotonic,
                 final CubicInterpolation.BoundaryCondition leftC, final double leftConditionValue,
                 final CubicInterpolation.BoundaryCondition rightC, final double rightConditionValue) {
-            super(vx, vy);
+            super(vx, vy, 1);
 
             this.matchDerivatives_ = leftC == CubicInterpolation.BoundaryCondition.FirstDerivative
                     && leftConditionValue == Constants.NULL_REAL;
@@ -253,7 +253,7 @@ public class MixedLinearCubicInterpolation extends AbstractInterpolation {
                 }
                 break;
             default:
-                throw new LibraryException("unknown mixed-interpolation behavior");
+                throw new LibraryException("unknown mixed-interpolation behavior: " + behavior);
             }
 
             this.interpolation1_ = new LinearInterpolation(vx1_, vy1_, false);

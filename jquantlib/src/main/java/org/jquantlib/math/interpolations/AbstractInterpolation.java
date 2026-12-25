@@ -157,9 +157,9 @@ public abstract class AbstractInterpolation implements Interpolation {
      */
     protected final void checkRange(final double x, final boolean extrapolate) /* @ReadOnly */ {
         if ( !(extrapolate || allowsExtrapolation() || impl.isInRange(x)) ) {
-            final String sb =
-                    "interpolation range is [" + xMin() + ", " + xMax() + "]: extrapolation at " + x + " not allowed";
-            throw new LibraryException(sb);
+            throw new LibraryException("interpolation range is [" + DataFormatters.number(xMin()) + ", "
+                    + DataFormatters.number(xMax()) + "]: extrapolation at " + DataFormatters.number(x)
+                    + " not allowed");
         }
     }
 
@@ -207,8 +207,10 @@ public abstract class AbstractInterpolation implements Interpolation {
             this.vx = vx;
             this.vy = vy;
 
-            QL.require(vx.size() >= requiredPoints, "not enough points to interpolate");
-            QL.require(extraSafetyChecks(), "unsorted values on array X");
+            if ( !(vx.size() >= requiredPoints) ) {
+                throw new LibraryException("not enough points to interpolate: at least " + requiredPoints
+                        + " required, " + vx.size() + " provided");
+            }
         }
 
         //
@@ -224,7 +226,7 @@ public abstract class AbstractInterpolation implements Interpolation {
         }
 
         public final boolean isInRange(final double x) {
-            QL.require(extraSafetyChecks(), "unsorted values on array X");
+            QL.require(extraSafetyChecks(), "unsorted x values");
             final double x1 = xMin(), x2 = xMax();
             return (x >= x1 && x <= x2) || isClose(x, x1) || isClose(x, x2);
         }
@@ -268,7 +270,7 @@ public abstract class AbstractInterpolation implements Interpolation {
         //
 
         protected int locate(final double x) /* @ReadOnly */ {
-            QL.require(extraSafetyChecks(), "unsorted values on array X");
+            QL.require(extraSafetyChecks(), "unsorted x values");
             if ( x < vx.first() )
                 return 0;
             else if ( x > vx.last() )
@@ -302,7 +304,7 @@ public abstract class AbstractInterpolation implements Interpolation {
         private final Interpolation interpolation_;
 
         public LogInterpolationImpl(final Array vx, final Array vy, final Interpolation.Interpolator factory) {
-            super(vx, vy);
+            super(vx, vy, factory.requiredPoints());
             this.logY_ = new Array(vx.size());
             this.interpolation_ = Interpolation.interpolateWithoutUpdate(factory, vx, logY_);
         }
