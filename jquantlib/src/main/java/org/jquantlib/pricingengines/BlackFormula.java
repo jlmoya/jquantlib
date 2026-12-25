@@ -52,6 +52,7 @@ import org.jquantlib.lang.annotation.NonNegative;
 import org.jquantlib.lang.annotation.Real;
 import org.jquantlib.lang.annotation.StdDev;
 import org.jquantlib.math.Closeness;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.Derivative;
 import org.jquantlib.math.distributions.MaddockCumulativeNormal;
@@ -944,6 +945,71 @@ public class BlackFormula {
         final double phiTildeStar = -Math.abs(timeValue / (strike - forward));
         final double xstar = inversePhiTilde(phiTildeStar);
         return Math.abs((strike - forward) / (xstar * Math.sqrt(tte)));
+    }
+
+    /** The Bachelier implied volatility of an undiscounted price. */
+    public static /*@Real*/ double bachelierBlackFormulaImpliedVol(final Option.Type optionType,
+            @Real final double strike, @Real final double forward, @Real final double tte,
+            @Real final double bachelierPrice) {
+
+        return bachelierBlackFormulaImpliedVol(optionType, strike, forward, tte, bachelierPrice, 1.0);
+    }
+
+    /**
+     * Approximated Bachelier implied volatility.
+     *
+     * <p>It is calculated using the analytic implied volatility approximation of J. Choi, K Kim and M. Kwak (2009),
+     * "Numerical Approximation of the Implied Volatility Under Arithmetic Brownian Motion", Applied Math. Finance,
+     * 16(3), pp. 261-268.
+     */
+    public static /*@Real*/ double bachelierBlackFormulaImpliedVolChoi(final Option.Type optionType,
+            @Real final double strike, @Real final double forward, @Real final double tte,
+            @Real final double bachelierPrice, @Real final double discount) {
+
+        QL.require(tte > 0.0, "tte (" + tte + ") must be positive");
+
+        final double forwardPremium = bachelierPrice / discount;
+
+        final double straddlePremium = (optionType == Option.Type.Call)
+                ? 2.0 * forwardPremium - (forward - strike)
+                : 2.0 * forwardPremium + (forward - strike);
+
+        double nu = (forward - strike) / straddlePremium;
+        QL.require(nu < 1.0 || Closeness.isCloseEnough(nu, 1.0), "nu (" + nu + ") must be <= 1.0");
+        QL.require(nu > -1.0 || Closeness.isCloseEnough(nu, -1.0), "nu (" + nu + ") must be >= -1.0");
+
+        nu = Math.max(-1.0 + Constants.QL_EPSILON, Math.min(nu, 1.0 - Constants.QL_EPSILON));
+
+        // nu / arctanh(nu) -> 1 as nu -> 0
+        final double eta = (Math.abs(nu) < Math.sqrt(Constants.QL_EPSILON))
+                ? 1.0
+                : nu / (0.5 * (Math.log1p(nu) - Math.log1p(-nu)));
+
+        return Math.sqrt(Math.PI / (2 * tte)) * straddlePremium * choiH(eta);
+    }
+
+    /** The approximated Bachelier implied volatility of an undiscounted price. */
+    public static /*@Real*/ double bachelierBlackFormulaImpliedVolChoi(final Option.Type optionType,
+            @Real final double strike, @Real final double forward, @Real final double tte,
+            @Real final double bachelierPrice) {
+
+        return bachelierBlackFormulaImpliedVolChoi(optionType, strike, forward, tte, bachelierPrice, 1.0);
+    }
+
+    /** The rational function h of Choi, Kim and Kwak. */
+    private static double choiH(final double eta) {
+        QL.require(eta >= 0.0, "eta (" + eta + ") must be non-negative");
+
+        final double num = 3.994961687345134e-1 + eta * (2.100960795068497e+1 + eta * (4.980340217855084e+1
+                + eta * (5.988761102690991e+2 + eta * (1.848489695437094e+3 + eta * (6.106322407867059e+3
+                + eta * (2.493415285349361e+4 + eta * 1.266458051348246e+4))))));
+
+        final double den = 1.000000000000000e+0 + eta * (4.990534153589422e+1 + eta * (3.093573936743112e+1
+                + eta * (1.495105008310999e+3 + eta * (1.323614537899738e+3 + eta * (1.598919697679745e+4
+                + eta * (2.392008891720782e+4 + eta * (3.608817108375034e+3 + eta * (-2.067719486400926e+2
+                + eta * 1.174240599306013e+1))))))));
+
+        return Math.sqrt(eta) * (num / den);
     }
 
     /** Standard normal pdf {@code phi(x)}. */

@@ -62,16 +62,6 @@ import org.junit.Test;
  *   <li>{@code testBachelierBlackFormulaForwardDerivative} +
  *       {@code testBachelierBlackFormulaForwardDerivativeWithZeroVolatility}.</li>
  * </ol>
- *
- * <p><b>Phase 5g.5 deferral:</b> Java {@link BlackFormula} is missing
- * {@code bachelierBlackFormulaImpliedVolChoi},
- * {@code bachelierBlackFormulaImpliedVol},
- * {@code blackFormulaImpliedStdDevApproximationRS},
- * {@code blackFormulaImpliedStdDevChambers},
- * {@code blackFormulaForwardDerivative},
- * {@code bachelierBlackFormulaForwardDerivative}. Faithful ports of those
- * tests deferred to Phase 5g.5; only
- * {@code testImpliedVolAdaptiveSuccessiveOverRelaxation} is portable today.
  */
 public class BlackFormulaTest {
 
@@ -146,11 +136,8 @@ public class BlackFormulaTest {
      * (lines 36-69). Iterates 9 strikes around the forward, computes the
      * Bachelier call premium, then inverts via
      * {@link BlackFormula#bachelierBlackFormulaImpliedVol} and verifies
-     * recovery within 1e-15 of the input vol.
-     *
-     * <p>Phase 5g.5b: only the Jäckel exact path is ported; the Choi
-     * rational-approximation path ({@code bachelierBlackFormulaImpliedVolChoi})
-     * is deferred — the Choi check at {@code 1e-12} is omitted here.
+     * recovery within 1e-15 of the input vol, and within 1e-12 for
+     * {@link BlackFormula#bachelierBlackFormulaImpliedVolChoi}.
      */
     @Test
     public void testBachelierImpliedVol() {
@@ -173,6 +160,11 @@ public class BlackFormulaTest {
             assertEquals(
                     "Bachelier-implied-vol round-trip failed at d=" + i + " strike=" + strike,
                     bpvol, impliedBpVolExact, 1.0e-15);
+            final double impliedBpVol = BlackFormula.bachelierBlackFormulaImpliedVolChoi(
+                    optionType, strike, forward, tte, callPrem, discount);
+            assertEquals(
+                    "Bachelier-implied-vol approximation failed at d=" + i + " strike=" + strike,
+                    bpvol, impliedBpVol, 1.0e-12);
         }
     }
 

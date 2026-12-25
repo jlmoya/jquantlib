@@ -54,6 +54,13 @@ public class BachelierImpliedVolReferenceTest {
                 in.getDouble("forward"), in.getDouble("tte"), in.getDouble("price"), in.getDouble("discount")));
     }
 
+    @Test
+    public void choiMatchesCpp() {
+        check("choi", () -> BlackFormula.bachelierBlackFormulaImpliedVolChoi(
+                in.getBoolean("call") ? Option.Type.Call : Option.Type.Put, in.getDouble("strike"),
+                in.getDouble("forward"), in.getDouble("tte"), in.getDouble("price"), in.getDouble("discount")));
+    }
+
     private void check(final String name, final DoubleSupplier f) {
         final Object cpp = expected.get(name);
         if ("throws".equals(cpp)) {
