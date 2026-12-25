@@ -23,6 +23,7 @@
 package org.jquantlib.math.solvers1D;
 
 import org.jquantlib.math.AbstractSolver1D;
+import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.Ops.DoubleOp;
 
@@ -69,7 +70,7 @@ public class Secant extends AbstractSolver1D< Ops.DoubleOp > {
             root += dx;
             froot = f.op(root);
             evaluationNumber++;
-            if ( Math.abs(dx) < xAccuracy || froot == 0.0 )
+            if ( Math.abs(dx) < xAccuracy || Closeness.isClose(froot, 0.0) )
                 return root;
         }
         throw new ArithmeticException("maximum number of function evaluations exceeded");

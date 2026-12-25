@@ -24,6 +24,7 @@ package org.jquantlib.math.solvers1D;
 
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.AbstractSolver1D;
+import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 
@@ -56,7 +57,7 @@ public class Ridder extends AbstractSolver1D< Ops.DoubleOp > {
         final double xAccuracy_ = xAccuracy / 100.0;
 
         // Any highly unlikely value, to simplify logic below
-        root = Constants.QL_MIN_POSITIVE_REAL;
+        root = Constants.QL_MIN_REAL;
 
         while ( evaluationNumber <= getMaxEvaluations() ) {
             xMid = 0.5 * (xMin + xMax);
@@ -64,18 +65,25 @@ public class Ridder extends AbstractSolver1D< Ops.DoubleOp > {
             fxMid = f.op(xMid);
             evaluationNumber++;
             s = Math.sqrt(fxMid * fxMid - fxMin * fxMax);
-            if ( s == 0.0 )
+            if ( Closeness.isClose(s, 0.0) ) {
+                // functions with a state must be left at the root
+                f.op(root);
+                evaluationNumber++;
                 return root;
+            }
             // Updating formula
             nextRoot = xMid + (xMid - xMin) * ((fxMin >= fxMax ? 1.0 : -1.0) * fxMid / s);
-            if ( Math.abs(nextRoot - root) <= xAccuracy_ )
+            if ( Math.abs(nextRoot - root) <= xAccuracy_ ) {
+                f.op(root);
+                evaluationNumber++;
                 return root;
+            }
 
             root = nextRoot;
             // Second of two function evaluations per iteration
             froot = f.op(root);
             evaluationNumber++;
-            if ( froot == 0.0 )
+            if ( Closeness.isClose(froot, 0.0) )
                 return root;
 
             // Bookkeeping to keep the root bracketed on next iteration
@@ -93,8 +101,11 @@ public class Ridder extends AbstractSolver1D< Ops.DoubleOp > {
             } else
                 throw new LibraryException("internal error");
 
-            if ( Math.abs(xMax - xMin) <= xAccuracy_ )
+            if ( Math.abs(xMax - xMin) <= xAccuracy_ ) {
+                f.op(root);
+                evaluationNumber++;
                 return root;
+            }
         }
         throw new ArithmeticException("maximum number of function evaluations exceeded");
     }

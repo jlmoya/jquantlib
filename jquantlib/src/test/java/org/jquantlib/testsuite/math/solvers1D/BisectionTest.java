@@ -84,10 +84,9 @@ public class BisectionTest {
 			fail("expected: 1.0" + " but root is: " + root);
 		}
 
-		// TODO Check why getNumEvalutions is 56 with guess = 0.01 and step = 0.1
-		//assertEquals(56, bisection.getNumEvaluations());
-		if(bisection.getNumEvaluations() != 56){
-			fail("expected: 56" + " but was: " + bisection.getNumEvaluations());
+		// as in C++
+		if(bisection.getNumEvaluations() != 57){
+			fail("expected: 57" + " but was: " + bisection.getNumEvaluations());
 		}
 
 	}

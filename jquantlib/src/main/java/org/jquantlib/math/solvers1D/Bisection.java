@@ -23,6 +23,7 @@
 package org.jquantlib.math.solvers1D;
 
 import org.jquantlib.math.AbstractSolver1D;
+import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Ops;
 
 /**
@@ -64,8 +65,12 @@ public class Bisection extends AbstractSolver1D< Ops.DoubleOp > {
             evaluationNumber++;
             if ( fMid <= 0.0 )
                 root = xMid;
-            if ( Math.abs(dx) < xAccuracy || fMid == 0.0 )
+            if ( Math.abs(dx) < xAccuracy || Closeness.isClose(fMid, 0.0) ) {
+                // functions with a state must be left at the root
+                f.op(root);
+                evaluationNumber++;
                 return root;
+            }
         }
         throw new ArithmeticException("maximum number of function evaluations exceeded");
     }

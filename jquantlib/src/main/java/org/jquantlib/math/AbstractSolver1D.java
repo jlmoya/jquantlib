@@ -98,7 +98,7 @@ abstract public class AbstractSolver1D< F extends Ops.DoubleOp > {
         fxMax = f.op(root);
 
         // monotonically crescent bias, as in optionValue(volatility)
-        if ( fxMax == 0.0 )
+        if ( Closeness.isClose(fxMax, 0.0) )
             return root;
         else if ( fxMax > 0.0 ) {
             xMin = enforceBounds(root - step);
@@ -114,9 +114,9 @@ abstract public class AbstractSolver1D< F extends Ops.DoubleOp > {
         evaluationNumber = 2;
         while ( evaluationNumber <= maxEvaluations ) {
             if ( fxMin * fxMax <= 0.0 ) {
-                if ( fxMin == 0.0 )
+                if ( Closeness.isClose(fxMin, 0.0) )
                     return xMin;
-                if ( fxMax == 0.0 )
+                if ( Closeness.isClose(fxMax, 0.0) )
                     return xMax;
                 root = (xMax + xMin) / 2.0;
                 return solveImpl(f, accuracy);
@@ -172,11 +172,11 @@ abstract public class AbstractSolver1D< F extends Ops.DoubleOp > {
         this.xMax = xMax;
 
         fxMin = f.op(this.xMin);
-        if ( fxMin == 0.0 )
+        if ( Closeness.isClose(fxMin, 0.0) )
             return this.xMin;
 
         fxMax = f.op(this.xMax);
-        if ( fxMax == 0.0 )
+        if ( Closeness.isClose(fxMax, 0.0) )
             return this.xMax;
 
         evaluationNumber = 2;

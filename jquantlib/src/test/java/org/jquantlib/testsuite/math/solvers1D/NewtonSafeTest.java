@@ -83,9 +83,9 @@ public class NewtonSafeTest {
 			fail("expected: 1.0" + " but root is: " + root);
 		}
 
-		//assertEquals(10, newtonsafe.getNumEvaluations());
-		if(newtonsafe.getNumEvaluations() != 10){
-			fail("expected: 10" + " but was: " + newtonsafe.getNumEvaluations());
+		// as in C++
+		if(newtonsafe.getNumEvaluations() != 11){
+			fail("expected: 11" + " but was: " + newtonsafe.getNumEvaluations());
 		}
 	}
 }

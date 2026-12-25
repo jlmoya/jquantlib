@@ -61,8 +61,12 @@ public class Newton extends AbstractSolver1D< Derivative > {
                 s.setMaxEvaluations(getMaxEvaluations() - evaluationNumber);
                 return s.solve(f, xAccuracy, root + dx, xMin, xMax);
             }
-            if ( Math.abs(dx) < xAccuracy )
+            if ( Math.abs(dx) < xAccuracy ) {
+                // functions with a state must be left at the root
+                f.op(root);
+                evaluationNumber++;
                 return root;
+            }
             froot = f.op(root);
             dfroot = f.derivative(root);
             evaluationNumber++;

@@ -84,8 +84,12 @@ public class NewtonSafe extends AbstractSolver1D< Derivative > {
                 root -= dx;
             }
             // Convergence criterion
-            if ( Math.abs(dx) < xAccuracy )
+            if ( Math.abs(dx) < xAccuracy ) {
+                // functions with a state must be left at the root
+                f.op(root);
+                evaluationNumber++;
                 return root;
+            }
 
             froot = f.op(root);
             dfroot = f.derivative(root);

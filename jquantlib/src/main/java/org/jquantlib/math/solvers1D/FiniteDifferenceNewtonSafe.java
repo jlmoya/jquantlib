@@ -113,7 +113,6 @@ public class FiniteDifferenceNewtonSafe extends AbstractSolver1D< Ops.DoubleOp >
                 if ( Closeness.isClose(root, rootold, 2500) ) {
                     rootold = xh;
                     frootold = f.op(xh);
-                    evaluationNumber++;
                 }
 
             } else {
