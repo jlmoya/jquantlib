@@ -248,14 +248,8 @@ public class IborLeg {
     }
 
     /**
-     * Phase 5d.5-Bonds-b — mirror of C++
-     * {@code IborLeg::withExCouponPeriod(Period, Calendar, BusinessDayConvention, bool endOfMonth = false)}. Records
-     * ex-coupon parameters for downstream coupon construction.
-     *
-     * <p>NOTE: the Java {@link FloatingRateCoupon} hierarchy does not yet
-     * carry an exCouponDate field (mirrors the gap noted on {@code FixedRateCoupon}/{@code CPICoupon}). The values are
-     * recorded on the builder and a TODO carry-forward is tracked for Phase 5d.5-Bonds-c (FloatingRateCoupon ex-coupon
-     * parameter + Coupon.exCouponDate accessor).
+     * The ex-coupon date of each coupon is this period before its payment date. Mirror of C++
+     * {@code IborLeg::withExCouponPeriod(Period, Calendar, BusinessDayConvention, bool endOfMonth = false)}.
      */
     public IborLeg withExCouponPeriod(final Period period, final Calendar cal, final BusinessDayConvention convention,
             final boolean endOfMonth) {
