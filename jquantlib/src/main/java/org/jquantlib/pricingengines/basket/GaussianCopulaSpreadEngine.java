@@ -32,6 +32,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.integrals.GaussHermiteIntegration;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.utilities.SmileSectionRNDCalculator;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.volatilities.AtmSmileSection;
@@ -144,8 +145,8 @@ public class GaussianCopulaSpreadEngine extends BasketOption.Engine {
             final double xi = gh.x(i);
             final double z1 = SQRT2 * xi;
             final double u1 = Math.min(Math.max(phi.op(z1), Constants.QL_EPSILON), 1.0 - Constants.QL_EPSILON);
-            final double s1 = Math.exp(rnd1.invcdf(u1));
-            final double expX1sq = Math.exp(-xi * xi);
+            final double s1 = JQuantMath.exp(rnd1.invcdf(u1));
+            final double expX1sq = JQuantMath.exp(-xi * xi);
 
             double innerSum = 0.0;
             for ( int j = 0; j < gh.order(); ++j ) {
@@ -153,10 +154,10 @@ public class GaussianCopulaSpreadEngine extends BasketOption.Engine {
                 final double z2perp = SQRT2 * xj;
                 final double z2 = rho * z1 + rhoComp * z2perp;
                 final double u2 = Math.min(Math.max(phi.op(z2), Constants.QL_EPSILON), 1.0 - Constants.QL_EPSILON);
-                final double s2 = Math.exp(rnd2.invcdf(u2));
+                final double s2 = JQuantMath.exp(rnd2.invcdf(u2));
 
                 final double payoffVal = payoff.get(s1 - s2);
-                final double kernel = expX1sq * Math.exp(-xj * xj);
+                final double kernel = expX1sq * JQuantMath.exp(-xj * xj);
                 innerSum += gh.weight(j) * kernel * payoffVal;
             }
             sum += gh.weight(i) * innerSum;

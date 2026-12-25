@@ -61,6 +61,7 @@ import org.jquantlib.math.distributions.MaddockCumulativeNormal;
 import org.jquantlib.math.distributions.MaddockInverseCumulativeNormal;
 import org.jquantlib.math.distributions.NormalDistribution;
 import org.jquantlib.math.solvers1D.NewtonSafe;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -151,7 +152,7 @@ public class BlackFormula {
             return (optionType == Option.Type.Call ? forward * discount : 0.0);
 
         @Real
-        final double d1 = Math.log(forward / strike) / stddev + 0.5 * stddev;
+        final double d1 = JQuantMath.log(forward / strike) / stddev + 0.5 * stddev;
         @Real
         final double d2 = d1 - stddev;
 
@@ -546,7 +547,7 @@ public class BlackFormula {
             requireNonNegative("stdDev guess", guess);
         }
 
-        double x = Math.log(forward / strike);
+        double x = JQuantMath.log(forward / strike);
         double cs = (optionType == Option.Type.Call)
                 ? blackPrice / (forward * discount)
                 : (blackPrice / (forward * discount) + 1.0 - strike / forward);
@@ -619,7 +620,7 @@ public class BlackFormula {
     }
 
     private static double lirsNm(final double x, final double v, final CumulativeNormalDistribution N) {
-        return Math.exp(-x) * N.op(x / v - 0.5 * v);
+        return JQuantMath.exp(-x) * N.op(x / v - 0.5 * v);
     }
 
     private static double lirsF(final double v, final double x, final double cs, final double w,
@@ -674,7 +675,7 @@ public class BlackFormula {
         strike = strike + displacement;
         if ( strike == 0.0 )
             return (optionType == Option.Type.Call ? 1.0 : 0.0);
-        final double d2 = Math.log(forward / strike) / stddev - 0.5 * stddev;
+        final double d2 = JQuantMath.log(forward / strike) / stddev - 0.5 * stddev;
         return new CumulativeNormalDistribution().op(sign * d2);
     }
 
@@ -733,7 +734,7 @@ public class BlackFormula {
         if ( kShifted == 0.0 ) {
             return (optionType == Option.Type.Call) ? 1.0 : 0.0;
         }
-        final double d1 = Math.log(fShifted / kShifted) / stddev + 0.5 * stddev;
+        final double d1 = JQuantMath.log(fShifted / kShifted) / stddev + 0.5 * stddev;
         final CumulativeNormalDistribution phi = new CumulativeNormalDistribution();
         return phi.op(sign * d1);
     }
@@ -805,7 +806,7 @@ public class BlackFormula {
         if ( stddev == 0.0 || strike == 0.0 )
             return 0.0;
 
-        final double d1 = Math.log(forward / strike) / stddev + .5 * stddev;
+        final double d1 = JQuantMath.log(forward / strike) / stddev + .5 * stddev;
 
         final CumulativeNormalDistribution cdf = new CumulativeNormalDistribution();
         return discount * forward * cdf.derivative(d1);
@@ -1082,7 +1083,7 @@ public class BlackFormula {
 
     /** Standard normal pdf {@code phi(x)}. */
     private static double phi(final double x) {
-        return Math.exp(-0.5 * x * x) * BACHELIER_PHI_AT_ZERO;
+        return JQuantMath.exp(-0.5 * x * x) * BACHELIER_PHI_AT_ZERO;
     }
 
     /** Standard normal cdf {@code Phi(x)}, accurate in the tail too. */
@@ -1112,7 +1113,7 @@ public class BlackFormula {
                             - g2 * (0.6635646938 - g2 * (0.14528712196 - 0.010472855461 * g2)));
             xbar = g * (0.3989422804014326 + xibar * g2);
         } else {
-            final double h = Math.sqrt(-Math.log(-phiTildeStar));
+            final double h = Math.sqrt(-JQuantMath.log(-phiTildeStar));
             xbar = (9.4883409779 - h * (9.6320903635 - h * (0.58556997323 + 2.1464093351 * h))) / (1.0 - h * (
                     0.65174820867 + h * (1.5120247828 + 6.6437847132E-5 * h)));
         }
@@ -1145,8 +1146,8 @@ public class BlackFormula {
         if ( stdDev == 0.0 || k == 0.0 ) {
             return 0.0;
         }
-        final double d1 = Math.log(f / k) / stdDev + 0.5 * stdDev;
-        final double d1p = -Math.log(f / k) / (stdDev * stdDev) + 0.5;
+        final double d1 = JQuantMath.log(f / k) / stdDev + 0.5 * stdDev;
+        final double d1p = -JQuantMath.log(f / k) / (stdDev * stdDev) + 0.5;
         return discount * f * new NormalDistribution().derivative(d1) * d1p;
     }
 
@@ -1178,7 +1179,7 @@ public class BlackFormula {
         if ( k == 0.0 ) {
             return (optionType == Option.Type.Call) ? discount : 0.0;
         }
-        final double d1 = Math.log(f / k) / stdDev + 0.5 * stdDev;
+        final double d1 = JQuantMath.log(f / k) / stdDev + 0.5 * stdDev;
         final CumulativeNormalDistribution phi = new CumulativeNormalDistribution();
         return sign * phi.op(sign * d1) * discount;
     }
@@ -1281,23 +1282,23 @@ public class BlackFormula {
         final double K = kIn + displacement;
         final double ey = F / K;
         final double ey2 = ey * ey;
-        final double y = Math.log(ey);
+        final double y = JQuantMath.log(ey);
         final double alpha = marketValue / (K * df);
         final double R = 2.0 * alpha + ((type == Option.Type.Call) ? -ey + 1.0 : ey - 1.0);
         final double R2 = R * R;
 
         final double TWO_OVER_PI = 2.0 / Math.PI;
-        final double a = Math.exp((1.0 - TWO_OVER_PI) * y);
+        final double a = JQuantMath.exp((1.0 - TWO_OVER_PI) * y);
         final double aDiff = a - 1.0 / a;
         final double A = aDiff * aDiff;
-        final double b = Math.exp(TWO_OVER_PI * y);
+        final double b = JQuantMath.exp(TWO_OVER_PI * y);
         final double yPlus1 = ey + 1.0;
         final double yMinus1 = ey - 1.0;
         final double B = 4.0 * (b + 1.0 / b) - 2.0 * K / F * (a + 1.0 / a) * (ey2 + 1.0 - R2);
         final double C = (R2 - yMinus1 * yMinus1) * (yPlus1 * yPlus1 - R2) / ey2;
 
         final double beta = 2.0 * C / (B + Math.sqrt(B * B + 4.0 * A * C));
-        final double gamma = -Math.PI / 2.0 * Math.log(beta);
+        final double gamma = -Math.PI / 2.0 * JQuantMath.log(beta);
 
         if ( y >= 0.0 ) {
             final double M0 = K * df * ((type == Option.Type.Call)
@@ -1326,7 +1327,7 @@ public class BlackFormula {
     /** Internal helper Af(x) used by {@link #blackFormulaImpliedStdDevApproximationRS}. */
     private static double af(final double x) {
         final double sign = (x > 0.0) ? 1.0 : (x < 0.0 ? -1.0 : 0.0);
-        return 0.5 * (1.0 + sign * Math.sqrt(1.0 - Math.exp(-2.0 / Math.PI * x * x)));
+        return 0.5 * (1.0 + sign * Math.sqrt(1.0 - JQuantMath.exp(-2.0 / Math.PI * x * x)));
     }
 
     /**
@@ -1400,7 +1401,7 @@ public class BlackFormula {
             this.signedStrike_ = (optionType.toInteger() * (strike + displacement));
             this.signedForward_ = (optionType.toInteger() * (forward + displacement));
             this.undiscountedBlackPrice_ = (undiscountedBlackPrice);
-            signedMoneyness_ = optionType.toInteger() * Math.log((forward + displacement) / (strike + displacement));
+            signedMoneyness_ = optionType.toInteger() * JQuantMath.log((forward + displacement) / (strike + displacement));
 
             this.N_ = new CumulativeNormalDistribution();
         }
