@@ -42,6 +42,7 @@
 
 package org.jquantlib.math.optimization;
 
+import org.jquantlib.QL;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 
@@ -144,6 +145,7 @@ public class Simplex extends OptimizationMethod {
         final EndCriteria.Type[] ecType = { EndCriteria.Type.None };
         P.reset();
         Array x_ = P.currentValue();
+        QL.require(P.constraint().test(x_), "Initial guess " + x_ + " is not in the feasible region.");
         Integer iterationNumber_ = 0;
 
         // Initialize vertices of the simplex

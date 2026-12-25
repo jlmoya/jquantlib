@@ -22,12 +22,14 @@
 
 package org.jquantlib.testsuite.math.optimization;
 
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.Bfgs;
 import org.jquantlib.math.optimization.ConjugateGradient;
@@ -37,6 +39,7 @@ import org.jquantlib.math.optimization.LBFGSB;
 import org.jquantlib.math.optimization.LevenbergMarquardt;
 import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.OptimizationMethod;
+import org.jquantlib.math.optimization.PositiveConstraint;
 import org.jquantlib.math.optimization.Problem;
 import org.jquantlib.math.optimization.Simplex;
 import org.junit.Test;
@@ -113,5 +116,17 @@ public class OptimizerTest {
             y.set(0, value(x));
             return y;
         }
+    }
+
+    /** The simplex refuses to start outside the constraint, as in C++. */
+    @Test
+    public void simplexRefusesAnUnfeasibleStart() {
+        final CostFunction costFunction = new OneDimensionalPolynomDegreeN(List.of(1.0, 1.0, 1.0));
+        final Problem problem =
+                new Problem(costFunction, new PositiveConstraint(), new Array(new double[] { -100.0 }));
+        final LibraryException e = assertThrows(LibraryException.class, () -> new Simplex(0.1).minimize(problem,
+                new EndCriteria(10000, 100, 1e-8, 1e-8, 1e-8)));
+        assertTrue(e.getMessage(), e.getMessage().startsWith("Initial guess "));
+        assertTrue(e.getMessage(), e.getMessage().endsWith(" is not in the feasible region."));
     }
 }
