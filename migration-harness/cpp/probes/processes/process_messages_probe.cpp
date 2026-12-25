@@ -7,6 +7,7 @@
 #include <ql/legacy/libormarketmodels/lmlinexpvolmodel.hpp>
 #include <ql/math/matrix.hpp>
 #include <ql/processes/geometricbrownianprocess.hpp>
+#include <ql/processes/ornsteinuhlenbeckprocess.hpp>
 #include <ql/processes/stochasticprocessarray.hpp>
 #include <functional>
 #include "../common.hpp"
@@ -47,6 +48,7 @@ int main() {
     refused("array, size", [] { StochasticProcessArray(Processes{process()}, unit(2)); });
     refused("array, null process", [] { StochasticProcessArray(Processes{process(), nullptr}, unit(2)); });
 
+    refused("Ornstein-Uhlenbeck, volatility", [] { OrnsteinUhlenbeckProcess(0.1, -0.2); });
     refused("covariance proxy, sizes", [] {
         std::vector<Time> times{0.5, 1.0, 1.5};
         LfmCovarianceProxy(ext::make_shared<LmLinearExponentialVolatilityModel>(times, 0.2, 0.3, 0.1, 0.4),

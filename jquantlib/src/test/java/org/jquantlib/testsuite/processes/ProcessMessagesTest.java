@@ -15,6 +15,7 @@ import org.jquantlib.legacy.libormarkets.LmLinearExponentialVolatilityModel;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.model.shortrate.StochasticProcessArray;
 import org.jquantlib.processes.GeometricBrownianMotionProcess;
+import org.jquantlib.processes.OrnsteinUhlenbeckProcess;
 import org.jquantlib.processes.StochasticProcess1D;
 import org.jquantlib.testsuite.util.ReferenceCheck;
 import org.jquantlib.testsuite.util.ReferenceReader;
@@ -53,6 +54,12 @@ public class ProcessMessagesTest {
         refused("array, correlation not square", () -> new StochasticProcessArray(List.of(), new Matrix(2, 3)));
         refused("array, size", () -> new StochasticProcessArray(List.of(process()), unit(2)));
         refused("array, null process", () -> new StochasticProcessArray(Arrays.asList(process(), null), unit(2)));
+        check.assertNoDifference();
+    }
+
+    @Test
+    public void ornsteinUhlenbeck() {
+        refused("Ornstein-Uhlenbeck, volatility", () -> new OrnsteinUhlenbeckProcess(0.1, -0.2));
         check.assertNoDifference();
     }
 

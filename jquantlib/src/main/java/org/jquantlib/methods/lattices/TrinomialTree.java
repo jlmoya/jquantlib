@@ -42,8 +42,10 @@
 package org.jquantlib.methods.lattices;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.processes.StochasticProcess1D;
 import org.jquantlib.time.TimeGrid;
+import org.jquantlib.util.DataFormatters;
 
 import java.util.Vector;
 
@@ -186,11 +188,12 @@ public class TrinomialTree extends Tree {
                 // exceed dx/2 -- the resulting signed weights were accepted by upstream before this change
                 // (CIR family models rely on this), so we skip the assertion in that case. In the floored
                 // regime the limitation is documented and accepted uniformly.
-                if ( !dxIsFloored && !tempBumped ) {
-                    QL.ensure(p1 >= 0.0 && p2 >= 0.0 && p3 >= 0.0,
-                            "negative probability in trinomial tree (unfloored regime) at step %d, node %d: "
-                                    + "p1=%s, p2=%s, p3=%s (v=%s, dx=%s, e=%s)",
-                            i, j, p1, p2, p3, v, dxNext, e);
+                if ( !dxIsFloored && !tempBumped && !(p1 >= 0.0 && p2 >= 0.0 && p3 >= 0.0) ) {
+                    throw new LibraryException("negative probability in trinomial tree (unfloored regime) at step " + i
+                            + ", node " + j + ": p1=" + DataFormatters.number(p1) + ", p2="
+                            + DataFormatters.number(p2) + ", p3=" + DataFormatters.number(p3) + " (v="
+                            + DataFormatters.number(v) + ", dx=" + DataFormatters.number(dxNext) + ", e="
+                            + DataFormatters.number(e) + ")");
                 }
 
                 branching.add(temp, p1, p2, p3);

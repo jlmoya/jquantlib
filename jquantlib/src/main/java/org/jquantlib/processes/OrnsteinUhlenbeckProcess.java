@@ -36,7 +36,7 @@ import org.jquantlib.math.Constants;
  */
 public class OrnsteinUhlenbeckProcess extends StochasticProcess1D {
 
-    static private final String NEGATIVE_VOLATILITY_GIVEN = "negative volatilty given";
+    static private final String NEGATIVE_VOLATILITY_GIVEN = "negative volatility given";
 
     private final double /* @Real */x0_, speed_, level_;
     private final double /* @Volatility */volatility_;
