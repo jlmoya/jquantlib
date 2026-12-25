@@ -10,10 +10,27 @@ permissions:
   contents: read
 
 jobs:
-  reactor-compile:
-    name: Reactor compile + test (JDK 25)
+  tests:
+    name: Compile + test (${{ matrix.part.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # The last part is everything that the others leave out, so no test can be forgotten.
+        part:
+          - name: instruments
+            modules: jquantlib
+            tests: org/jquantlib/testsuite/instruments/**
+          - name: models
+            modules: jquantlib
+            tests: org/jquantlib/testsuite/model/**
+          - name: experimental
+            modules: jquantlib
+            tests: org/jquantlib/testsuite/experimental/**
+          - name: the rest and the other modules
+            modules: jquantlib,jquantlib-helpers,jquantlib-samples
+            tests: "!org/jquantlib/testsuite/instruments/**,!org/jquantlib/testsuite/model/**,!org/jquantlib/testsuite/experimental/**"
 
     steps:
       - uses: actions/checkout@v7
@@ -28,11 +45,8 @@ jobs:
       - name: Compile reactor (all modules, main + test sources)
         run: mvn -B -ntp clean compile test-compile
 
-      - name: Run tests (full inner suite + outer modules)
-        # The full jquantlib suite (3721 tests) runs fine on hosted runners (~9 min).
-        # The old "full-suite memory issue" that once justified skipping it was traced
-        # to an unrelated local machine problem and closed 2026-05-22.
-        run: mvn -B -ntp test -pl jquantlib,jquantlib-helpers,jquantlib-samples -am
+      - name: Run tests
+        run: mvn -B -ntp test -pl ${{ matrix.part.modules }} -am '-Dtest=${{ matrix.part.tests }}' -Dsurefire.failIfNoSpecifiedTests=false
 
   coverage-gate:
     name: C++ class coverage (0 unflagged)
