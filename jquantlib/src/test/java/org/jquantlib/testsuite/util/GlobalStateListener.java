@@ -22,6 +22,8 @@
 
 package org.jquantlib.testsuite.util;
 
+import java.time.LocalDate;
+
 import org.jquantlib.Settings;
 import org.jquantlib.currencies.ExchangeRateManager;
 import org.jquantlib.indexes.IndexManager;
@@ -43,8 +45,8 @@ public class GlobalStateListener extends RunListener {
     @Override
     public void testRunStarted(final Description description) {
         final Settings settings = new Settings();
-        // a copy: evaluationDate() returns the live, mutable date
-        final Date evaluationDate = new Date(settings.evaluationDate().serialNumber());
+        final Date evaluationDate = startDate();
+        settings.setEvaluationDate(new Date(evaluationDate.serialNumber()));
         final boolean negativeRates = settings.isNegativeRates();
         final boolean extraSafetyChecks = settings.isExtraSafetyChecks();
         final boolean useIndexedCoupon = settings.isUseIndexedCoupon();
@@ -61,8 +63,22 @@ public class GlobalStateListener extends RunListener {
             settings.setIncludeReferenceDateEvents(referenceDateEvents);
             settings.setIncludeTodaysCashFlows(todaysCashFlows);
             // last: this notifies observers, and one left over from a finished test may throw
-            settings.setEvaluationDate(evaluationDate);
+            settings.setEvaluationDate(new Date(evaluationDate.serialNumber()));
         };
+    }
+
+    /**
+     * The evaluation date of the C++ test suite (quantlibglobalfixture.cpp), so that no test fails one day because an
+     * option has expired. The system property {@code ql.test.date} gives another one: {@code YYYY-MM-DD} or
+     * {@code today}.
+     */
+    private static Date startDate() {
+        final String date = System.getProperty("ql.test.date", "2015-09-16");
+        if ("today".equals(date)) {
+            return Date.todaysDate();
+        }
+        final LocalDate d = LocalDate.parse(date);
+        return new Date(d.getDayOfMonth(), d.getMonthValue(), d.getYear());
     }
 
     @Override
