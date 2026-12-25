@@ -20,6 +20,7 @@
 #include <ql/pricingengines/swap/discountingswapengine.hpp>
 #include <ql/pricingengines/swap/discretizedswap.hpp>
 #include <ql/pricingengines/swaption/discretizedswaption.hpp>
+#include <ql/pricingengines/swap/treeswapengine.hpp>
 #include <ql/pricingengines/swaption/treeswaptionengine.hpp>
 #include <ql/settings.hpp>
 #include <ql/termstructures/yield/flatforward.hpp>
@@ -143,6 +144,14 @@ int main() {
         s.setPricingEngine(treeEng);
         std::string k = "tree_npv_" + std::to_string(n) + "ex";
         expected[k] = s.NPV();
+    }
+
+    // The swap alone in the same tree. Some of its payments are later than the end of their coupon.
+    {
+        VanillaSwap receiver(Swap::Receiver, 1000.0, fixSched, 0.04, fixDc, fltSched, idx, 0.001,
+                             idx->dayCounter());
+        receiver.setPricingEngine(ext::make_shared<TreeVanillaSwapEngine>(hw, 50));
+        expected["tree_swap_npv"] = receiver.NPV();
     }
 
     // Dump fixed/floating pay times from arguments path (what DiscretizedSwap sees).

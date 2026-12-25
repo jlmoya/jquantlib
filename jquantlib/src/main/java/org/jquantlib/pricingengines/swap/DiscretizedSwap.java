@@ -102,11 +102,8 @@ public class DiscretizedSwap extends DiscretizedAsset {
      * Full constructor with optional snapped reset-date overrides.
      * <p>
      * If {@code snappedFixedResetDates} (resp. {@code snappedFloatingResetDates})
-     * is non-null, those dates replace each coupon's accrualStartDate when
-     * computing the discretized reset times. The original {@link VanillaSwap}
-     * is still used for nominal, type, fixed coupons, floating spreads, and
-     * pay times — so day-count conventions, payment-day shifts, and accrual
-     * fractions on the leg side stay aligned with the original schedule.
+     * is non-null, those dates replace each coupon's accrualStartDate, and the
+     * next one its payment date. Without them every coupon keeps its own dates.
      * <p>
      * Used by {@link org.jquantlib.pricingengines.swaption.DiscretizedSwaption}
      * to mirror C++ {@code prepareSwaptionWithSnappedDates} without having
@@ -140,8 +137,8 @@ public class DiscretizedSwap extends DiscretizedAsset {
         // mirrored in the Java Settings).
         final boolean includeTodaysCashFlows = true;
 
-        // C++ prepareSwaptionWithSnappedDates rebuilds a VanillaSwap on a
-        // Schedule(dates) — which uses NullCalendar — and reads its
+        // For snapped dates C++ prepareSwaptionWithSnappedDates rebuilds
+        // a VanillaSwap on a Schedule(dates) — which uses NullCalendar — and reads its
         // fixedResetDates/fixedPayDates back via setupArguments(). Pay
         // dates on the snapped swap therefore mirror the snapped
         // Schedule's dates directly (no businessDayConvention adjustment
@@ -174,15 +171,15 @@ public class DiscretizedSwap extends DiscretizedAsset {
             final FixedRateCoupon c = (FixedRateCoupon) fixedLeg.get(i);
             final Date resetDate = (snappedFixedResetDates != null)
                     ? snappedFixedResetDates.get(i)
-                    : fixedSchedDates.get(i);
+                    : c.accrualStartDate();
             // Pay date for coupon[i] = snapped accrualStart of coupon[i+1]
             // (for interior coupons) or the original Schedule's terminal
             // date (for the last coupon — the snap loop never touches it).
             final Date payDate;
-            if (i + 1 < nFixed) {
-                payDate = (snappedFixedResetDates != null)
-                        ? snappedFixedResetDates.get(i + 1)
-                        : fixedSchedDates.get(i + 1);
+            if (snappedFixedResetDates == null) {
+                payDate = c.date();
+            } else if (i + 1 < nFixed) {
+                payDate = snappedFixedResetDates.get(i + 1);
             } else {
                 payDate = fixedSchedDates.get(nFixed);
             }
@@ -226,12 +223,12 @@ public class DiscretizedSwap extends DiscretizedAsset {
             final FloatingRateCoupon c = (FloatingRateCoupon) floatingLeg.get(i);
             final Date resetDate = (snappedFloatingResetDates != null)
                     ? snappedFloatingResetDates.get(i)
-                    : floatSchedDates.get(i);
+                    : c.accrualStartDate();
             final Date payDate;
-            if (i + 1 < nFloat) {
-                payDate = (snappedFloatingResetDates != null)
-                        ? snappedFloatingResetDates.get(i + 1)
-                        : floatSchedDates.get(i + 1);
+            if (snappedFloatingResetDates == null) {
+                payDate = c.date();
+            } else if (i + 1 < nFloat) {
+                payDate = snappedFloatingResetDates.get(i + 1);
             } else {
                 payDate = floatSchedDates.get(nFloat);
             }
