@@ -49,23 +49,20 @@ public final class KnuthUniformRng implements RandomNumberGenerator {
     private int ranf_arr_sentinel;
     private final double[] ran_u;
 
-    /** Default-seed constructor (currently uses a clock-based fallback like C++ {@code SeedGenerator}). */
+    /** Constructor with a random seed. */
     public KnuthUniformRng() {
         this(0L);
     }
 
     /**
-     * Constructor with explicit seed. If {@code seed == 0}, a clock-based seed is used (mirroring C++
-     * {@code SeedGenerator::instance().get()}).
+     * Constructor with explicit seed. If {@code seed == 0}, a random one is taken from {@link SeedGenerator}.
      */
     public KnuthUniformRng(final long seed) {
         this.ranf_arr_buf = new double[QUALITY];
         this.ran_u = new double[QUALITY];
         this.ranf_arr_ptr = QUALITY;
         this.ranf_arr_sentinel = QUALITY;
-        // Note: when seed==0, C++ uses SeedGenerator::instance().get(); we approximate with currentTimeMillis().
-        // For deterministic reference comparisons callers always pass an explicit seed.
-        ranf_start(seed != 0L ? seed : System.currentTimeMillis());
+        ranf_start(seed != 0L ? seed : SeedGenerator.getInstance().get());
     }
 
     private double mod_sum(final double x, final double y) {

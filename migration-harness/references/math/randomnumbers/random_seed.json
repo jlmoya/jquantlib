@@ -1,0 +1,49 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "no seed": 20,
+        "seed zero": 20
+      },
+      "inputs": {
+        "generators": 20
+      },
+      "name": "mersenne twister"
+    },
+    {
+      "expected": {
+        "no seed": 20,
+        "seed zero": 20
+      },
+      "inputs": {
+        "generators": 20
+      },
+      "name": "knuth"
+    },
+    {
+      "expected": {
+        "no seed": 20,
+        "seed zero": 20
+      },
+      "inputs": {
+        "generators": 20
+      },
+      "name": "lecuyer"
+    },
+    {
+      "expected": {
+        "no seed": 20,
+        "seed zero": 20
+      },
+      "inputs": {
+        "generators": 20
+      },
+      "name": "xoshiro"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T17:01:46Z",
+  "generated_by": "random_seed_probe",
+  "test_group": "math/randomnumbers/random_seed"
+}
