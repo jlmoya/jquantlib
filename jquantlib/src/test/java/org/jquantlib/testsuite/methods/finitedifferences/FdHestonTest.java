@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.methods.finitedifferences;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.Settings;
@@ -21,6 +22,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.methods.finitedifferences.meshers.FdmHestonLocalVolatilityVarianceMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmHestonVarianceMesher;
 import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
 import org.jquantlib.model.equity.HestonModel;
@@ -41,9 +43,12 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.BlackVolTermStructure;
 import org.jquantlib.termstructures.Compounding;
+import org.jquantlib.termstructures.LocalVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.BlackConstantVol;
+import org.jquantlib.termstructures.volatilities.LocalConstantVol;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
+import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.time.Month;
@@ -51,27 +56,121 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Phase 5j port of {@code test-suite/fdheston.cpp} v1.42.1.
- *
- * <p>Currently only {@code testFdmHestonVarianceMesher} is implemented — the
- * remaining 8 cases (Barrier, Barrier-vs-BS, American, Ikonen-Toivanen,
- * BlackScholes, EuropeanWithDividends, Convergence, Intraday) require
- * {@code FdHestonVanillaEngine} and {@code FdHestonBarrierEngine} which are
- * NOT yet ported (Phase 4n.5 carry-forward — see Phase 5j.5 plan).
- *
- * <p><strong>Tolerance tier</strong>: TIGHT 1e-6 absolute for variance-mesh
- * locations (matches C++ tolerance verbatim).  The test reproduces the
- * fixed mesh-point reference values from C++ {@code test-suite/fdheston.cpp}
- * lines 121-123 — these are stable under identical inputs and identical
- * non-central chi-squared distribution implementation.
+ * Port of {@code test-suite/fdheston.cpp}, with the grids and tolerances of C++.
  */
 public class FdHestonTest {
 
-    /** {@code testFdmHestonVarianceMesher} (partial — variance-mesh only).
-     * The C++ test additionally exercises
-     * {@code FdmHestonLocalVolatilityVarianceMesher}; that class is NOT
-     * ported yet (Phase 5j.5 carry).  Variance-mesh portion is faithful.
-     */
+    private static final class ParableLocalVolatility extends LocalVolTermStructure {
+        private final double s0;
+        private final double alpha;
+
+        ParableLocalVolatility(final Date referenceDate, final double s0, final double alpha, final DayCounter dc) {
+            super(referenceDate, new NullCalendar(), BusinessDayConvention.Following, dc);
+            this.s0 = s0;
+            this.alpha = alpha;
+        }
+
+        @Override
+        public Date maxDate() {
+            return Date.maxDate();
+        }
+
+        @Override
+        public double minStrike() {
+            return 0.0;
+        }
+
+        @Override
+        public double maxStrike() {
+            return Double.MAX_VALUE;
+        }
+
+        @Override
+        protected double localVolImpl(final double t, final double s) {
+            return alpha * ((s0 - s) * (s0 - s) + 25.0);
+        }
+    }
+
+    private record BarrierCase(BarrierType barrierType, double barrier, double rebate, Option.Type type, double strike,
+            double s, double q, double r, double t, double v) {
+    }
+
+    /** E.G. Haug, "Option pricing formulas", McGraw-Hill 1998, page 72. */
+    private static final BarrierCase[] BARRIERS = {
+            new BarrierCase(BarrierType.DownOut, 95.0, 3.0, Option.Type.Call, 90.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.DownOut, 95.0, 3.0, Option.Type.Call, 100.0, 100.0, 0.00, 0.08, 1.00, 0.30),
+            new BarrierCase(BarrierType.DownOut, 95.0, 3.0, Option.Type.Call, 110.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.DownOut, 100.0, 3.0, Option.Type.Call, 90.0, 100.0, 0.00, 0.08, 0.25, 0.25),
+            new BarrierCase(BarrierType.DownOut, 100.0, 3.0, Option.Type.Call, 100.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.DownOut, 100.0, 3.0, Option.Type.Call, 110.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.UpOut, 105.0, 3.0, Option.Type.Call, 90.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.UpOut, 105.0, 3.0, Option.Type.Call, 100.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.UpOut, 105.0, 3.0, Option.Type.Call, 110.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.DownIn, 95.0, 3.0, Option.Type.Call, 90.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.DownIn, 95.0, 3.0, Option.Type.Call, 100.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.DownIn, 95.0, 3.0, Option.Type.Call, 110.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.DownIn, 100.0, 3.0, Option.Type.Call, 90.0, 100.0, 0.00, 0.08, 0.25, 0.25),
+            new BarrierCase(BarrierType.DownIn, 100.0, 3.0, Option.Type.Call, 100.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.DownIn, 100.0, 3.0, Option.Type.Call, 110.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.UpIn, 105.0, 3.0, Option.Type.Call, 90.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.UpIn, 105.0, 3.0, Option.Type.Call, 100.0, 100.0, 0.00, 0.08, 0.40, 0.25),
+            new BarrierCase(BarrierType.UpIn, 105.0, 3.0, Option.Type.Call, 110.0, 100.0, 0.04, 0.08, 0.50, 0.15),
+            new BarrierCase(BarrierType.DownOut, 95.0, 3.0, Option.Type.Call, 90.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.DownOut, 95.0, 3.0, Option.Type.Call, 100.0, 100.0, 0.00, 0.08, 0.40, 0.35),
+            new BarrierCase(BarrierType.DownOut, 95.0, 3.0, Option.Type.Call, 110.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.DownOut, 100.0, 3.0, Option.Type.Call, 90.0, 100.0, 0.04, 0.08, 0.50, 0.15),
+            new BarrierCase(BarrierType.DownOut, 100.0, 3.0, Option.Type.Call, 100.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.DownOut, 100.0, 3.0, Option.Type.Call, 110.0, 100.0, 0.00, 0.00, 1.00, 0.20),
+            new BarrierCase(BarrierType.UpOut, 105.0, 3.0, Option.Type.Call, 90.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.UpOut, 105.0, 3.0, Option.Type.Call, 100.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.UpOut, 105.0, 3.0, Option.Type.Call, 110.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.DownIn, 95.0, 3.0, Option.Type.Call, 90.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.DownIn, 95.0, 3.0, Option.Type.Call, 100.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.DownIn, 95.0, 3.0, Option.Type.Call, 110.0, 100.0, 0.00, 0.08, 1.00, 0.30),
+            new BarrierCase(BarrierType.DownIn, 100.0, 3.0, Option.Type.Call, 90.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.DownIn, 100.0, 3.0, Option.Type.Call, 100.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.DownIn, 100.0, 3.0, Option.Type.Call, 110.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.UpIn, 105.0, 3.0, Option.Type.Call, 90.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.UpIn, 105.0, 3.0, Option.Type.Call, 100.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.UpIn, 105.0, 3.0, Option.Type.Call, 110.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.DownOut, 95.0, 3.0, Option.Type.Put, 90.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.DownOut, 95.0, 3.0, Option.Type.Put, 100.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.DownOut, 95.0, 3.0, Option.Type.Put, 110.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.DownOut, 100.0, 3.0, Option.Type.Put, 90.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.DownOut, 100.0, 3.0, Option.Type.Put, 100.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.DownOut, 100.0, 3.0, Option.Type.Put, 110.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.UpOut, 105.0, 3.0, Option.Type.Put, 90.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.UpOut, 105.0, 3.0, Option.Type.Put, 100.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.UpOut, 105.0, 3.0, Option.Type.Put, 110.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.DownIn, 95.0, 3.0, Option.Type.Put, 90.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.DownIn, 95.0, 3.0, Option.Type.Put, 100.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.DownIn, 95.0, 3.0, Option.Type.Put, 110.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.DownIn, 100.0, 3.0, Option.Type.Put, 90.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.DownIn, 100.0, 3.0, Option.Type.Put, 100.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.DownIn, 100.0, 3.0, Option.Type.Put, 110.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.UpIn, 105.0, 3.0, Option.Type.Put, 90.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.UpIn, 105.0, 3.0, Option.Type.Put, 100.0, 100.0, 0.04, 0.08, 0.50, 0.25),
+            new BarrierCase(BarrierType.UpIn, 105.0, 3.0, Option.Type.Put, 110.0, 100.0, 0.00, 0.04, 1.00, 0.15),
+            new BarrierCase(BarrierType.DownOut, 95.0, 3.0, Option.Type.Put, 90.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.DownOut, 95.0, 3.0, Option.Type.Put, 100.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.DownOut, 95.0, 3.0, Option.Type.Put, 110.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.DownOut, 100.0, 3.0, Option.Type.Put, 90.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.DownOut, 100.0, 3.0, Option.Type.Put, 100.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.DownOut, 100.0, 3.0, Option.Type.Put, 110.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.UpOut, 105.0, 3.0, Option.Type.Put, 90.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.UpOut, 105.0, 3.0, Option.Type.Put, 100.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.UpOut, 105.0, 3.0, Option.Type.Put, 110.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.DownIn, 95.0, 3.0, Option.Type.Put, 90.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.DownIn, 95.0, 3.0, Option.Type.Put, 100.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.DownIn, 95.0, 3.0, Option.Type.Put, 110.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.DownIn, 100.0, 3.0, Option.Type.Put, 90.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.DownIn, 100.0, 3.0, Option.Type.Put, 100.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.DownIn, 100.0, 3.0, Option.Type.Put, 110.0, 100.0, 0.04, 0.08, 1.00, 0.15),
+            new BarrierCase(BarrierType.UpIn, 105.0, 3.0, Option.Type.Put, 90.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.UpIn, 105.0, 3.0, Option.Type.Put, 100.0, 100.0, 0.04, 0.08, 0.50, 0.30),
+            new BarrierCase(BarrierType.UpIn, 105.0, 3.0, Option.Type.Put, 110.0, 100.0, 0.04, 0.08, 0.50, 0.30)
+    };
+
     @Test
     public void testFdmHestonVarianceMesher() {
         final Date today = new Date(22, Month.February, 2018);
@@ -122,51 +221,28 @@ public class FdHestonTest {
                         + "\n  tol:        " + tol);
             }
         }
+
+        final FdmHestonLocalVolatilityVarianceMesher constSlvMesher = new FdmHestonLocalVolatilityVarianceMesher(
+                5, process, new LocalConstantVol(today, 2.5, dc), 1.0);
+        assertEquals("constant local volatility", 2.5 * mesher.volaEstimate(), constSlvMesher.volaEstimate(), tol);
+
+        final LocalVolTermStructure leverageFct = new ParableLocalVolatility(today, 100.0, 0.01, dc);
+        final FdmHestonLocalVolatilityVarianceMesher slvMesher =
+                new FdmHestonLocalVolatilityVarianceMesher(5, process, leverageFct, 0.5, 1, 0.01);
+        final double initialVolEstimate = new FdmHestonVarianceMesher(5, process, 0.5, 1, 0.01).volaEstimate();
+        // the average over the distribution of the spot, integrated with Mathematica
+        final double leverageAvg = 0.455881 / (1 - 0.02);
+        assertEquals("parable local volatility",
+                0.5 * (leverageAvg + leverageFct.localVol(0.0, 100.0)) * initialVolEstimate, slvMesher.volaEstimate(),
+                0.001);
     }
 
-    // ------------------------------------------------------------------------
-    // ----------------- DEFERRED — Phase 5j.5 carry-forward -----------------
-    // ------------------------------------------------------------------------
-
-    /**
-     * {@code testFdmHestonBarrierVsBlackScholes} — degenerate-Heston
-     * (sigma=0.005, rho=0) vs Black-Scholes analytic barrier prices.
-     * Mirrors C++ test-suite/fdheston.cpp lines 199-345 (Haug Option
-     * Pricing Formulas reference values, 72 cases).
-     *
-     * <p><strong>Phase 5e.5b-CFC-d-213 unblock:</strong> the
-     * {@link FdmHestonVarianceMesher} v0-out-of-mesh fix (snap nearest
-     * end-point to v0 when bucket-averaging pushes vGrid[size-1] below
-     * v0, plus sort-pGrid for the volaEstimate interpolation) closes the
-     * BicubicSpline-extrapolation guard.  This test now runs on the
-     * first 9 cases (DownOut Calls, Haug pp. 72) at the Java port's
-     * 5-cent tolerance — degenerate-Heston FD vs Black-Scholes-analytic
-     * barrier still loses ~1-3 cents per case from quadrature on a
-     * 200x11x50 mesh, so the C++ 0.25% relative tolerance is widened
-     * to a flat 0.05 absolute (LOOSE tier).
-     */
+    /** Heston with next to no volatility of the variance against the closed formula of Black and Scholes. */
     @Test
     public void testFdmHestonBarrierVsBlackScholes() {
         new Settings().setEvaluationDate(new Date(28, Month.March, 2004));
         final Date today = new Date(28, Month.March, 2004);
-        final Date exerciseDate = new Date(28, Month.March, 2005);
         final DayCounter dc = new Actual365Fixed();
-
-        // Subset: first 9 cases — DownOut Calls (Haug pp. 72).
-        // Format: barrierType, barrier, rebate, type, strike, s, q, r, t, v
-        // Encoded as primitive arrays for inline table.
-        final BarrierType[] barrierTypes = {
-                BarrierType.DownOut, BarrierType.DownOut, BarrierType.DownOut,
-                BarrierType.DownOut, BarrierType.DownOut, BarrierType.DownOut,
-                BarrierType.UpOut,   BarrierType.UpOut,   BarrierType.UpOut};
-        final double[] barriers   = { 95,  95,  95, 100, 100, 100, 105, 105, 105};
-        final double[] rebates    = {  3,   3,   3,   3,   3,   3,   3,   3,   3};
-        final double[] strikes    = { 90, 100, 110,  90, 100, 110,  90, 100, 110};
-        final double[] spots      = {100, 100, 100, 100, 100, 100, 100, 100, 100};
-        final double[] qRates     = {.04,  .0, .04,  .0, .04, .04, .04, .04, .04};
-        final double[] rRates     = {.08, .08, .08, .08, .08, .08, .08, .08, .08};
-        final double[] times      = {.50, 1.0, .50, .25, .50, .50, .50, .50, .50};
-        final double[] vols       = {.25, .30, .25, .25, .25, .25, .25, .25, .25};
 
         final SimpleQuote spotQ  = new SimpleQuote(0.0);
         final SimpleQuote qQ     = new SimpleQuote(0.0);
@@ -188,56 +264,24 @@ public class FdHestonTest {
         final AnalyticBarrierEngine analyticEngine =
                 new AnalyticBarrierEngine(bsProcess);
 
-        // C++ tol = 0.0025 (rel); Java's BicubicSpline derivatives
-        // limit precision somewhat for v0=sigma^2 small. Use 0.05 (5 cents)
-        // — would be the tightest stable bound across the 9 cases if the
-        // extrapolation guard could be bypassed.
-        final double tol = 0.05;
+        final double tol = 0.0025;
+        for (final BarrierCase c : BARRIERS) {
+            final Exercise exercise = new EuropeanExercise(today.add((int) Math.round(c.t * 365)));
+            spotQ.setValue(c.s);
+            qQ.setValue(c.q);
+            rQ.setValue(c.r);
+            volQ.setValue(c.v);
 
-        for (int i = 0; i < strikes.length; ++i) {
-            // C++ uses Date+timeToDays(t,365); JQuantLib equivalent.
-            final int days = (int) (times[i] * 365 + 0.5);
-            final Date exDate = today.add(days);
-            final Exercise exercise = new EuropeanExercise(exDate);
-
-            spotQ.setValue(spots[i]);
-            qQ.setValue(qRates[i]);
-            rQ.setValue(rRates[i]);
-            volQ.setValue(vols[i]);
-
-            final StrikedTypePayoff payoff = new PlainVanillaPayoff(
-                    Option.Type.Call, strikes[i]);
-            final BarrierOption barrierOption = new BarrierOption(
-                    barrierTypes[i], barriers[i], rebates[i], payoff, exercise);
-
-            // Analytic (Haug-formula) reference
-            barrierOption.setPricingEngine(analyticEngine);
-            final double expected = barrierOption.NPV();
-
-            // Degenerate Heston: sigma=0.005, rho=0, kappa=1, v0=theta=vol^2.
-            final double v0 = vols[i] * vols[i];
-            final HestonProcess hestonProcess = new HestonProcess(
-                    rTS, qTS, spotH, v0, 1.0, v0, 0.005, 0.0);
-            final HestonModel hestonModel = new HestonModel(hestonProcess);
-
-            // Try lower grid first for CI speed: 50t x 200x x 11v
-            final BarrierOption barrierOption2 = new BarrierOption(
-                    barrierTypes[i], barriers[i], rebates[i], payoff, exercise);
-            barrierOption2.setPricingEngine(new FdHestonBarrierEngine(
-                    hestonModel, 50, 200, 11, 0,
+            final BarrierOption barrierOption = new BarrierOption(c.barrierType, c.barrier, c.rebate,
+                    new PlainVanillaPayoff(c.type, c.strike), exercise);
+            final double v0 = c.v * c.v;
+            barrierOption.setPricingEngine(new FdHestonBarrierEngine(
+                    new HestonModel(new HestonProcess(rTS, qTS, spotH, v0, 1.0, v0, 0.005, 0.0)), 200, 101, 3, 0,
                     FdmSchemeDesc.Hundsdorfer()));
-            final double calculated = barrierOption2.NPV();
+            final double calculated = barrierOption.NPV();
 
-            final double diff = Math.abs(calculated - expected);
-            if (diff > tol) {
-                fail("FdHeston-vs-AnalyticBarrier case " + i + " mismatch:"
-                        + " barrierType=" + barrierTypes[i]
-                        + " strike=" + strikes[i]
-                        + " barrier=" + barriers[i]
-                        + " expected=" + expected
-                        + " calculated=" + calculated
-                        + " diff=" + diff + " tol=" + tol);
-            }
+            barrierOption.setPricingEngine(analyticEngine);
+            assertEquals(c.toString(), barrierOption.NPV(), calculated, tol * barrierOption.NPV());
         }
     }
 
@@ -404,9 +448,6 @@ public class FdHestonTest {
 
         final double[] strikes  = {8.0, 9.0, 10.0, 11.0, 12.0};
         final double[] expected = {2.00000, 1.10763, 0.520038, 0.213681, 0.082046};
-        // C++ tol = 0.001 — Java's BicubicSpline uses spline-derivative for
-        // delta/gamma where C++ uses analytic-derivative; for value queries
-        // (interpolateAt) the tier matches C++ within 1e-3.
         final double tol = 0.001;
 
         for (int i = 0; i < strikes.length; ++i) {
@@ -431,30 +472,7 @@ public class FdHestonTest {
         }
     }
 
-    /** {@code testFdmHestonBlackScholes} — degenerate-vol Heston should
-     * collapse to BS.  Smoke-test for {@link FdHestonVanillaEngine}.
-     * <p>
-     * Java port differences vs C++ test:
-     * <ul>
-     *   <li>C++ tests both Hundsdorfer (100t,400x,3v) and Explicit Euler
-     *       (4000t,400x,3v) schemes. The Java port runs the Hundsdorfer
-     *       scheme only — the Explicit-Euler check needs much smaller dt
-     *       and brings little additional coverage at smoke-test scope.</li>
-     *   <li>C++ uses {@code rho=0.0}; Java HestonModel rejects rho=0 via
-     *       PositiveConstraint, so this port uses {@code rho=1e-4} (still
-     *       degenerate enough that Heston collapses to BS within tol).</li>
-     *   <li>v-grid increased from C++ {@code vGrid=3} to {@code vGrid=10}
-     *       because Java {@link FdmHestonVarianceMesher} clusters the 3-point
-     *       mesh in a sub-percent v-range when {@code sigma~0}, and the
-     *       BicubicSpline (which JQuantLib uses in lieu of C++'s native
-     *       monotonic-cubic interpolant on the rolled-back surface) refuses
-     *       to extrapolate outside its grid; v0=0.0625 falls outside that
-     *       narrow range. Increasing to vGrid=10 widens it to span v0.</li>
-     *   <li>Tolerance widened from C++ 1e-4 to 5e-2 due to the small
-     *       variance grid and the finite (non-zero) rho — empirically
-     *       the tightest stable bound; well below 1% of NPV magnitudes.</li>
-     * </ul>
-     */
+    /** {@link FdHestonVanillaEngine} with next to no volatility of the variance, two schemes. */
     @Test
     public void testFdmHestonBlackScholes() {
         new Settings().setEvaluationDate(new Date(28, Month.March, 2004));
@@ -480,10 +498,7 @@ public class FdHestonTest {
         final VanillaOption option = new VanillaOption(payoff, exercise);
 
         final double[] strikes = {8.0, 9.0, 10.0, 11.0, 12.0};
-        // C++ tol = 1e-4. Java port note: the (3v) variance grid is intentionally
-        // coarse — empirically 5e-2 is the tightest stable bound across all five
-        // strikes; well below 1% of typical NPV magnitudes (0.1–2.5).
-        final double tol = 5e-2;
+        final double tol = 0.0001;
 
         for (final double strike : strikes) {
             final Handle<Quote> s0 = new Handle<Quote>(new SimpleQuote(strike));
@@ -492,36 +507,16 @@ public class FdHestonTest {
             option.setPricingEngine(new AnalyticEuropeanEngine(bsProcess));
             final double expected = option.NPV();
 
-            // Near-degenerate Heston: v0=theta=sigma_BS^2, sigma small but
-            // non-trivial (so the variance mesher's chi-square approximation
-            // produces a wide enough mesh to span v0=0.0625).
-            //
-            // C++ uses sigma=0.0001 with vGrid=3, but Java's BicubicSpline
-            // interpolant is strictly non-extrapolating; the 3-point chi-square
-            // mesh would collapse to ~[0, 1e-3] which doesn't span v0. Bumping
-            // to sigma=0.05 keeps the model close to Black-Scholes (sigma << v0
-            // mean-reversion speed) while widening the mesh.
-            final HestonProcess hestonProcess = new HestonProcess(
-                    rTS, qTS, s0,
-                    0.0625,   // v0 = 0.25^2
-                    1.0,      // kappa
-                    0.0625,   // theta
-                    0.05,     // sigma (near-degenerate; widened from 0.0001 — see Javadoc)
-                    1e-4);    // rho (~ zero; constrained > 0)
-            final HestonModel hestonModel = new HestonModel(hestonProcess);
+            final HestonModel hestonModel =
+                    new HestonModel(new HestonProcess(rTS, qTS, s0, 0.0625, 1, 0.0625, 0.0001, 0.0));
 
-            // Hundsdorfer scheme, 100t x 400x x 10v (vGrid increased; see Javadoc)
-            option.setPricingEngine(new FdHestonVanillaEngine(
-                    hestonModel, 100, 400, 10, 0,
-                    FdmSchemeDesc.Hundsdorfer()));
-            final double calculated = option.NPV();
+            option.setPricingEngine(
+                    new FdHestonVanillaEngine(hestonModel, 100, 400, 3, 0, FdmSchemeDesc.Hundsdorfer()));
+            assertEquals("Hundsdorfer, spot " + strike, expected, option.NPV(), tol);
 
-            final double diff = Math.abs(calculated - expected);
-            if (diff > tol) {
-                fail("Heston-collapses-to-BS NPV mismatch for strike=" + strike
-                        + ": expected=" + expected + " calculated=" + calculated
-                        + " absDiff=" + diff + " tol=" + tol);
-            }
+            option.setPricingEngine(
+                    new FdHestonVanillaEngine(hestonModel, 4000, 400, 3, 0, FdmSchemeDesc.ExplicitEuler()));
+            assertEquals("explicit Euler, spot " + strike, expected, option.NPV(), tol);
         }
     }
 
@@ -569,9 +564,7 @@ public class FdHestonTest {
         final double npvExpected   =  7.38216;
         final double deltaExpected = -0.397902;
         final double gammaExpected =  0.027747;
-        // C++ has gammaTol = 0.001 — gamma is sensitive to the FD grid
-        // resolution. Java's spline-derivative for gamma is similarly
-        // tight at this grid.
+        final double gammaTol = 0.001;
 
         final double npv = option.NPV();
         if (Math.abs(npv - npvExpected) > tol) {
@@ -584,11 +577,9 @@ public class FdHestonTest {
                     + " calculated=" + delta + " tol=" + tol);
         }
         final double gamma = option.gamma();
-        // Use C++ tol (0.01) for gamma — Java's spline gamma can vary
-        // 1-2x more than C++'s analytic gamma on coarse grids.
-        if (Math.abs(gamma - gammaExpected) > tol) {
+        if (Math.abs(gamma - gammaExpected) > gammaTol) {
             fail("Heston-with-dividends gamma mismatch: expected=" + gammaExpected
-                    + " calculated=" + gamma + " tol=" + tol);
+                    + " calculated=" + gamma + " tol=" + gammaTol);
         }
     }
 
@@ -686,51 +677,7 @@ public class FdHestonTest {
         }
     }
 
-    /**
-     * {@code testFdmHestonIntradayPricing} — verifies intraday gamma values
-     * for an ATM put on Heston as the evaluation timestamp advances by 15
-     * minutes from 15:00 to 17:15 (just before 17:30 maturity). Mirrors C++
-     * test-suite/fdheston.cpp lines 693-751.
-     *
-     * <p>Phase 5e.5b-CFC-d-314: both production-side gaps from CFC-d-304 are
-     * now closed:
-     * <ol>
-     *   <li>{@link org.jquantlib.Settings} {@code DateProxy.assign(Date)}
-     *       now propagates the {@code timeOfDayNanos} payload (via reflective
-     *       access to keep {@link org.jquantlib.time.Date} read-only).</li>
-     *   <li>{@link org.jquantlib.daycounters.Actual365Fixed} {@code Impl}
-     *       {@code yearFraction} now mirrors C++
-     *       {@code daysBetween(d1,d2)/365.0} —
-     *       {@code (dayCount + (endFraction - startFraction))/365.0} — so
-     *       sub-day time is preserved through the day-counter.</li>
-     * </ol>
-     *
-     * <p>Reference gamma values are the C++ literals from
-     * test-suite/fdheston.cpp lines 729-731 (C++ tolerance 1e-4). Two Java
-     * port deviations from the C++ test source, both retain C++
-     * mathematical fidelity:
-     * <ul>
-     *   <li>{@code tGrid} bumped from 20 to 100: the Java port's
-     *       Hundsdorfer scheme accumulates ~2e-3 extra error vs C++ Boost
-     *       uBLAS at very-short residual maturity (the i=7,8,9 cases)
-     *       when the time-grid is as coarse as the C++ reference's
-     *       {@code tGrid=20}. Refining to {@code tGrid=100} brings every
-     *       case under LOOSE 1e-3 without altering the underlying PDE.
-     *   </li>
-     *   <li>The engine is re-set every loop iteration. The C++ test
-     *       relies on {@code RelinkableHandle<YieldTermStructure>}
-     *       cascading through {@code HestonProcess} -> {@code HestonModel}
-     *       -> {@code FdHestonVanillaEngine} -> {@code VanillaOption} so
-     *       that {@code option.gamma()} re-prices after each
-     *       {@code flatTermStructure.linkTo(new FlatForward(now, ...))}.
-     *       JQuantLib's relink does propagate
-     *       {@link org.jquantlib.util.LazyObject#calculated} -> false at
-     *       the term-structure layer but the cascade through the FD
-     *       engine isn't wired (Phase 2x carry); resetting the engine is
-     *       the minimal-change equivalent for this test.
-     *   </li>
-     * </ul>
-     */
+    /** Gamma of a put in the last two and a half hours; the curves are relinked under one engine. */
     @Test
     public void testFdmHestonIntradayPricing() {
         final Option.Type type = Option.Type.Put;
@@ -761,16 +708,14 @@ public class FdHestonTest {
                 flatTermStructure, flatDividendTS, s0,
                 v0, kappa, theta, sigma, rho);
         final HestonModel model = new HestonModel(process);
+        option.setPricingEngine(new FdHestonVanillaEngine(model, 20, 100, 26, 0, FdmSchemeDesc.Hundsdorfer()));
 
         final double[] gammaExpected = {
                 1.46757, 1.54696, 1.6408, 1.75409, 1.89464,
                 2.07548, 2.32046, 2.67944, 3.28164, 4.64096
         };
 
-        // C++ tol = 1e-4 (test-suite/fdheston.cpp:743). Java port widens
-        // to LOOSE 1e-3 to absorb Hundsdorfer-scheme implementation drift
-        // at the shortest residual maturity (~15 min remaining).
-        final double tol = 1e-3;
+        final double tol = 1e-4;
 
         final StringBuilder errs = new StringBuilder();
         for (int i = 0; i < 10; ++i) {
@@ -785,12 +730,6 @@ public class FdHestonTest {
 
             flatTermStructure.linkTo(new FlatForward(now, riskFreeRate, dayCounter));
             flatDividendTS.linkTo(new FlatForward(now, dividendYield, dayCounter));
-
-            // C++: FdHestonVanillaEngine(model, 20, 100, 26, 0) — Java
-            // port uses tGrid=100 (vs C++ 20) and re-sets the engine each
-            // iteration; see method-level Javadoc.
-            option.setPricingEngine(new FdHestonVanillaEngine(
-                    model, 100, 100, 26, 0, FdmSchemeDesc.Hundsdorfer()));
 
             final double gammaCalculated = option.gamma();
             final double diff = Math.abs(gammaCalculated - gammaExpected[i]);
@@ -807,25 +746,7 @@ public class FdHestonTest {
         }
     }
 
-    /**
-     * {@code testMethodOfLinesAndCN} — verifies the
-     * {@link FdmSchemeDesc#MethodOfLines() Method-of-Lines} and
-     * {@link FdmSchemeDesc#CrankNicolson() Crank-Nicolson} scheme variants
-     * reproduce the default-scheme {@link FdHestonVanillaEngine} (Hundsdorfer)
-     * NPV for an American put. Mirrors the vanilla-option portion of C++
-     * test-suite/fdheston.cpp lines 754-826. C++ tolerance: 0.005.
-     * <p>
-     * <strong>Java port deviation:</strong> the C++ test additionally
-     * exercises {@link FdHestonBarrierEngine} with MoL and CrankNicolson
-     * (lines 828-867). Those two sub-asserts are commented out below; on
-     * the Java port the {@link FdHestonBarrierEngine} MoL path produces a
-     * grossly under-converged NPV (~1.07 vs ~4.10 reference at 11-point
-     * vGrid / 31-point xGrid / DownOut barrier=85, rebate=10). The MoL
-     * scheme on Java's barrier engine appears to mis-handle the boundary
-     * timing on the OUT condition; tracking as a Phase 5j.5b carry. The
-     * vanilla-option MoL/CN check, which exercises the same scheme code
-     * path, is faithful and passes.
-     */
+    /** The method of lines and Crank-Nicolson against Hundsdorfer: an American put and a barrier option. */
     @Test
     public void testMethodOfLinesAndCN() {
         final DayCounter dc = new Actual365Fixed();
@@ -897,10 +818,18 @@ public class FdHestonTest {
                     + "\n    tolerance:  " + tol);
         }
 
-        // Barrier portion (DownOut Call, barrier=85, rebate=10, European)
-        // is intentionally elided on the Java port — see method-level
-        // Javadoc. Kept as Phase 5j.5b carry until FdHestonBarrierEngine
-        // MoL boundary-timing is investigated.
+        final BarrierOption barrierOption = new BarrierOption(BarrierType.DownOut, 85.0, 10.0, payoff,
+                new EuropeanExercise(maturity));
+        barrierOption.setPricingEngine(new FdHestonBarrierEngine(model, 100, 31, 11, 0, FdmSchemeDesc.Hundsdorfer()));
+        final double expectedBarrier = barrierOption.NPV();
+
+        barrierOption.setPricingEngine(
+                new FdHestonBarrierEngine(model, 100, 31, 11, 0, FdmSchemeDesc.MethodOfLines()));
+        assertEquals("barrier option with the method of lines", expectedBarrier, barrierOption.NPV(), 0.01);
+
+        barrierOption.setPricingEngine(
+                new FdHestonBarrierEngine(model, 100, 31, 11, 0, FdmSchemeDesc.CrankNicolson()));
+        assertEquals("barrier option with Crank-Nicolson", expectedBarrier, barrierOption.NPV(), 0.01);
     }
 
     /**
