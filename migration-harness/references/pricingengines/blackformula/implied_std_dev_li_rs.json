@@ -1841,6 +1841,20 @@
       "name": "115"
     },
     {
+      "expected": {
+        "4": 0.3972874629344902,
+        "5": 0.41312741344929266,
+        "6": 0.40147687183393954
+      },
+      "inputs": {
+        "call": true,
+        "forward": 100.0,
+        "price": 12.0,
+        "strike": 110.0
+      },
+      "name": "defaults/call"
+    },
+    {
       "expected": 0.0499578540339396,
       "inputs": {
         "accuracy": 1e-06,
@@ -3679,11 +3693,25 @@
         "strike": 110.0
       },
       "name": "230"
+    },
+    {
+      "expected": {
+        "4": 0.1350014254524814,
+        "5": 0.15383272810897708,
+        "6": 0.14954529918538695
+      },
+      "inputs": {
+        "call": false,
+        "forward": 100.0,
+        "price": 12.0,
+        "strike": 110.0
+      },
+      "name": "defaults/put"
     }
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-25T02:26:56Z",
+  "generated_at": "2026-12-25T03:04:58Z",
   "generated_by": "implied_std_dev_li_rs_probe",
   "test_group": "pricingengines/blackformula/implied_std_dev_li_rs"
 }

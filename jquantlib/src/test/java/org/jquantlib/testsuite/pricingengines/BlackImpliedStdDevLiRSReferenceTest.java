@@ -69,6 +69,10 @@ public class BlackImpliedStdDevLiRSReferenceTest {
     @Test
     public void matchesCpp() {
         final JSONObject in = REFERENCE.getCase(name).inputs();
+        if (name.startsWith("defaults/")) {
+            matchesCppDefaults(in, (JSONObject) REFERENCE.getCase(name).expectedRaw());
+            return;
+        }
         if ("throws".equals(REFERENCE.getCase(name).expectedRaw())) {
             assertThrows(LibraryException.class, () -> implied(in));
             return;
@@ -82,5 +86,18 @@ public class BlackImpliedStdDevLiRSReferenceTest {
         final boolean illConditioned = exercise > 0.0 && in.getDouble("price") - exercise < 1.0e-9 * exercise;
         assertTrue(in + ": " + java + ", C++ " + cpp,
                 illConditioned ? Tolerance.loose(java, cpp) : Tolerance.tight(java, cpp));
+    }
+
+    private static void matchesCppDefaults(final JSONObject in, final JSONObject cpp) {
+        final double strike = in.getDouble("strike");
+        final double forward = in.getDouble("forward");
+        final double price = in.getDouble("price");
+        final double[] java = {BlackFormula.blackFormulaImpliedStdDevLiRS(type(in), strike, forward, price),
+                BlackFormula.blackFormulaImpliedStdDevLiRS(type(in), strike, forward, price, 0.95),
+                BlackFormula.blackFormulaImpliedStdDevLiRS(type(in), strike, forward, price, 0.95, 3.0)};
+        for (int i = 0; i < java.length; i++) {
+            final double value = cpp.getDouble(Integer.toString(i + 4));
+            assertTrue(i + 4 + " arguments: " + java[i] + ", C++ " + value, Tolerance.tight(java[i], value));
+        }
     }
 }

@@ -557,6 +557,25 @@ public class BlackFormula {
         return vk;
     }
 
+    /** The same with one as omega, an accuracy of 1.0e-6, at most 100 iterations and no guess. */
+    public static double blackFormulaImpliedStdDevLiRS(final Option.Type optionType, final double strike,
+            final double forward, final double blackPrice, final double discount, final double displacement) {
+        return blackFormulaImpliedStdDevLiRS(optionType, strike, forward, blackPrice, discount, displacement,
+                Double.NaN, 1.0, 1.0e-6, 100);
+    }
+
+    /** The same without displacement. */
+    public static double blackFormulaImpliedStdDevLiRS(final Option.Type optionType, final double strike,
+            final double forward, final double blackPrice, final double discount) {
+        return blackFormulaImpliedStdDevLiRS(optionType, strike, forward, blackPrice, discount, 0.0);
+    }
+
+    /** The same for an undiscounted price. */
+    public static double blackFormulaImpliedStdDevLiRS(final Option.Type optionType, final double strike,
+            final double forward, final double blackPrice) {
+        return blackFormulaImpliedStdDevLiRS(optionType, strike, forward, blackPrice, 1.0);
+    }
+
     /** PlainVanillaPayoff overload of {@link #blackFormulaImpliedStdDevLiRS}. */
     public static double blackFormulaImpliedStdDevLiRS(final PlainVanillaPayoff payoff, final double forward,
             final double blackPrice, final double discount, final double displacement, final double guess,

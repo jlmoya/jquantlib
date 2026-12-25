@@ -71,6 +71,12 @@ int main() {
         add(type, -5.0, 100.0, price, 0.95, 0.0, none, 1.0, 1.0e-6, 100);
         add(type, 110.0, 100.0, 120.0, 0.95, 0.0, none, 1.0, 1.0e-6, 100); // more than the option can be worth
         add(type, 110.0, 100.0, 0.0, 0.95, 0.0, none, 1.0, 1.0e-6, 100);
+        // every argument that has a default left at it
+        out.addCase(type == Option::Call ? "defaults/call" : "defaults/put",
+                    json{{"call", type == Option::Call}, {"strike", 110.0}, {"forward", 100.0}, {"price", 12.0}},
+                    json{{"4", blackFormulaImpliedStdDevLiRS(type, 110.0, 100.0, 12.0)},
+                         {"5", blackFormulaImpliedStdDevLiRS(type, 110.0, 100.0, 12.0, 0.95)},
+                         {"6", blackFormulaImpliedStdDevLiRS(type, 110.0, 100.0, 12.0, 0.95, 3.0)}});
     }
     out.write();
     return 0;
