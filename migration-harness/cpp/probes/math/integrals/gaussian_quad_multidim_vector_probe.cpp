@@ -1,6 +1,6 @@
 // migration-harness/cpp/probes/math/integrals/gaussian_quad_multidim_vector_probe.cpp
 // The integral of a vector of functions next to the integrals of its components. They differ: the vector version
-// gives its first node the weight one.
+// gives its last node the weight one.
 
 #include "../../common.hpp"
 #include <ql/experimental/math/multidimquadrature.hpp>
