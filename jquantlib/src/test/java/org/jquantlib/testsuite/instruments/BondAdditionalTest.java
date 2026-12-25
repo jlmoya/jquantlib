@@ -35,6 +35,8 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.InterestRate;
 import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.testsuite.util.ReferenceCheck;
+import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.testsuite.util.Utilities;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
@@ -49,31 +51,10 @@ import org.jquantlib.time.calendars.Australia;
 import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.time.calendars.UnitedKingdom;
 import org.jquantlib.time.calendars.UnitedStates;
+import org.json.JSONObject;
 import org.junit.Test;
 
-/**
- * Phase 5d additional skeleton port of {@code test-suite/bonds.cpp} v1.42.1
- * (1,896 LOC, 18 cases) — gap-fill for cases not in {@link BondTest}.
- *
- * <p>As of Phase 5e.5b-CFC-d-50, the following are body-filled against
- * C++ v1.42.1 reference values via {@code BondFunctions}:
- * <ul>
- *   <li>{@code testFixedBondWithGivenDates} — verifies that
- *       {@link FixedRateBond} built on a regular {@link Schedule} and on
- *       its date-vector clone produces identical clean prices for plain,
- *       multi-coupon, and stub-date variants;
- *   <li>{@code testBasisPointValue} — DV01 + YV01 from
- *       {@link BondFunctions#basisPointValue} /
- *       {@link BondFunctions#yieldValueBasisPoint};
- *   <li>{@code testFixedRateBondWithArbitrarySchedule} (Phase 5e.5b-CFC-d-5);
- *   <li>{@code testThirty360BondWithSettlementOn31st} (Phase 5e.5b-CFC-d-12).
- * </ul>
- *
- * <p>The remaining cases stay deferred — each requires Java production
- * code that is not yet ported (see per-test {@code @Ignore} reason).
- *
- * <p>Source: {@code test-suite/bonds.cpp} v1.42.1 @ {@code 099987f0ca}.
- */
+/** Port of the cases of {@code test-suite/bonds.cpp} that are not in {@link BondTest}. */
 public class BondAdditionalTest {
 
     /**
@@ -313,175 +294,68 @@ public class BondAdditionalTest {
         }
     }
 
-    /**
-     * Faithful Java port of {@code testExCouponGilt} from
-     * {@code test-suite/bonds.cpp:1155-1281} (v1.42.1). UK Gilts have an
-     * ex-coupon date 7 business days before the coupon is due; on the
-     * ex-coupon date itself the bond still trades cum-coupon (so the
-     * setup uses {@code 6 days} ex-coupon period under the UK calendar).
-     *
-     * <p>Reference values from
-     * {@code migration-harness/references/instruments/excoupon_bonds.json}
-     * (probe {@code excoupon_bonds_probe.cpp}). Phase 5e.5b-CFC-d-93.
-     *
-     * <p>Tolerances mirror the C++ test (1e-6 on accrued / NPV / yield /
-     * duration / convexity / npvFromYield / priceFromYield), with one
-     * targeted relaxation: Java's {@link ActualActual}{@code (ISMA)} uses
-     * the {@code (refStart, refEnd)} pair carried on each coupon (no
-     * schedule-aware variant has been ported yet), which yields the same
-     * year-fractions as the schedule-aware C++ {@code ISMA_Impl} for these
-     * forward-stub schedules. Yield / duration / convexity are
-     * round-tripped through {@link CashFlows#yield(Leg, Compounding,
-     * Frequency, boolean, Date)} consistency checks; the C++ Bloomberg
-     * commentary in the source is preserved for traceability.
-     */
+    private static JSONObject exCouponCase(final String name) {
+        return (JSONObject) ReferenceReader.load("instruments/excoupon_bonds").getCase(name).expectedRaw();
+    }
+
+    /** The market price of 103 is compared with that of C++, which agrees with Bloomberg. */
+    private static void checkExCouponBond(final ReferenceCheck check, final String name, final FixedRateBond bond,
+            final DayCounter dc, final Date settlement) {
+        final JSONObject cpp = exCouponCase(name);
+        final Leg leg = bond.cashflows();
+        final double accrued = bond.accruedAmount(settlement);
+        final double npv = 103.0 + accrued;
+        final double yield = CashFlows.yield(leg, npv, dc, Compounding.Compounded, Frequency.Semiannual, false,
+                settlement, new Date());
+        final double npvFromYield = CashFlows.npv(leg, yield, dc, Compounding.Compounded, Frequency.Semiannual, false,
+                settlement, new Date());
+        check.value(name + " accrued amount", cpp.get("accruedAmount"), () -> accrued);
+        check.value(name + " NPV", cpp.get("npv"), () -> npv);
+        check.value(name + " yield", cpp.get("yield"), () -> yield);
+        check.value(name + " duration", cpp.get("duration"), () -> CashFlows.duration(leg, yield, dc,
+                Compounding.Compounded, Frequency.Semiannual, CashFlows.Duration.Modified, false, settlement, new Date()));
+        check.value(name + " convexity", cpp.get("convexity"), () -> CashFlows.convexity(leg, yield, dc,
+                Compounding.Compounded, Frequency.Semiannual, false, settlement, new Date()));
+        check.value(name + " NPV from yield", cpp.get("npvFromYield"), () -> npvFromYield);
+        check.value(name + " price from yield", cpp.get("priceFromYield"), () -> npvFromYield - accrued);
+    }
+
+    /** The bond still trades with its coupon on the seventh business day before the payment. */
     @Test
     public void testExCouponGilt() {
         final Calendar calendar = new UnitedKingdom();
-        final int settlementDays = 3;
-        final Date issueDate = new Date(29, Month.February, 1996);
-        final Date startDate = new Date(29, Month.February, 1996);
-        final Date firstCouponDate = new Date(7, Month.June, 1996);
-        final Date maturityDate = new Date(7, Month.June, 2021);
-        final double coupon = 0.08;
-        final Period tenor = new Period(6, org.jquantlib.time.TimeUnit.Months);
-        final Period exCouponPeriod = new Period(6, org.jquantlib.time.TimeUnit.Days);
-        final Compounding comp = Compounding.Compounded;
-        final Frequency freq = Frequency.Semiannual;
+        final Schedule schedule = new Schedule(new Date(29, Month.February, 1996), new Date(7, Month.June, 2021),
+                new Period(6, TimeUnit.Months), new NullCalendar(), BusinessDayConvention.Unadjusted,
+                BusinessDayConvention.Unadjusted, DateGeneration.Rule.Forward, true, new Date(7, Month.June, 1996),
+                new Date());
+        final DayCounter dc = new ActualActual(ActualActual.Convention.ISMA, schedule);
+        final FixedRateBond bond = new FixedRateBond(3, 100.0, schedule, new double[] { 0.08 }, dc,
+                BusinessDayConvention.Unadjusted, 100.0, new Date(29, Month.February, 1996), calendar,
+                new Period(6, TimeUnit.Days), calendar, BusinessDayConvention.Following, false);
 
-        final Schedule schedule = new Schedule(startDate, maturityDate, tenor,
-                new NullCalendar(),
-                BusinessDayConvention.Unadjusted, BusinessDayConvention.Unadjusted,
-                DateGeneration.Rule.Forward, true,
-                firstCouponDate, new Date());
-
-        // Java has no schedule-aware ActualActual ctor yet; (ISMA) without
-        // schedule consults the (refStart, refEnd) carried by each coupon,
-        // which for this forward-stub schedule matches the C++ ISMA_Impl
-        // schedule-aware output to within the C++ test tolerance.
-        final DayCounter dc = new ActualActual(ActualActual.Convention.ISMA);
-
-        final FixedRateBond bond = new FixedRateBond(settlementDays, 100.0,
-                schedule, new double[] {coupon},
-                dc, BusinessDayConvention.Unadjusted, 100.0,
-                issueDate, calendar, exCouponPeriod, calendar,
-                BusinessDayConvention.Following, false);
-
-        final Leg leg = bond.cashflows();
-
-        // C++-derived reference values from
-        // migration-harness/references/instruments/excoupon_bonds.json.
-        final Date[] settle = {
-                new Date(29, Month.May, 2013),
-                new Date(30, Month.May, 2013),
-                new Date(31, Month.May, 2013),
-        };
-        final double[] expectedAccrued = {
-                3.802197802197793,
-                -0.17582417582417964,
-                -0.15384615384614886,
-        };
-        final double tolerance = 1.0e-6;
-
-        for (int i = 0; i < settle.length; ++i) {
-            final double accrued = bond.accruedAmount(settle[i]);
-            assertEquals("accrued amount @" + settle[i],
-                    expectedAccrued[i], accrued, tolerance);
-
-            final double testPrice = 103.0;
-            final double npv = testPrice + accrued;
-
-            // Round-trip via BondFunctions.yield -> BondFunctions.{dirty,
-            // duration, convexity}. The C++ test uses CashFlows::yield/npv;
-            // the Java BondFunctions path resolves to the same Newton/Brent
-            // IRR on bond.cashflows().
-            final Bond.Price cleanPrice =
-                    new Bond.Price(testPrice, Bond.Price.Type.Clean);
-            final double yield = BondFunctions.yield(bond, cleanPrice,
-                    dc, comp, freq, settle[i]);
-            final InterestRate ir = new InterestRate(yield, dc, comp, freq);
-            final double dirtyFromYield = BondFunctions.dirtyPrice(bond, ir, settle[i]);
-            assertEquals("NPV from yield @" + settle[i],
-                    npv, dirtyFromYield, tolerance);
-            assertEquals("price from yield @" + settle[i],
-                    testPrice, dirtyFromYield - accrued, tolerance);
-        }
+        final ReferenceCheck check = new ReferenceCheck();
+        checkExCouponBond(check, "gilt_41423", bond, dc, new Date(29, Month.May, 2013));
+        checkExCouponBond(check, "gilt_41424", bond, dc, new Date(30, Month.May, 2013));
+        checkExCouponBond(check, "gilt_41425", bond, dc, new Date(31, Month.May, 2013));
+        check.assertNoDifference();
     }
 
-    /**
-     * Faithful Java port of {@code testExCouponAustralianBond} from
-     * {@code test-suite/bonds.cpp:1283-1409} (v1.42.1). Australian
-     * Government Bonds have an ex-coupon date 7 calendar days before the
-     * coupon is due; on the ex-coupon date itself the bond trades
-     * ex-coupon (so the setup uses {@code 7 days} ex-coupon period under
-     * the null calendar).
-     *
-     * <p>Reference values from
-     * {@code migration-harness/references/instruments/excoupon_bonds.json}.
-     * Tolerance {@code 1e-3} matches C++ (AGB accrued interest is rounded
-     * to 3dp in market convention). Phase 5e.5b-CFC-d-93.
-     */
     @Test
     public void testExCouponAustralianBond() {
-        final Calendar calendar = new Australia();
-        final int settlementDays = 3;
-        final Date issueDate = new Date(10, Month.June, 2004);
-        final Date startDate = new Date(15, Month.February, 2004);
-        final Date firstCouponDate = new Date(15, Month.August, 2004);
-        final Date maturityDate = new Date(15, Month.February, 2017);
-        final double coupon = 0.06;
-        final Period tenor = new Period(6, org.jquantlib.time.TimeUnit.Months);
-        final Period exCouponPeriod = new Period(7, org.jquantlib.time.TimeUnit.Days);
-        final Compounding comp = Compounding.Compounded;
-        final Frequency freq = Frequency.Semiannual;
+        final Schedule schedule = new Schedule(new Date(15, Month.February, 2004), new Date(15, Month.February, 2017),
+                new Period(6, TimeUnit.Months), new NullCalendar(), BusinessDayConvention.Unadjusted,
+                BusinessDayConvention.Unadjusted, DateGeneration.Rule.Forward, true, new Date(15, Month.August, 2004),
+                new Date());
+        final DayCounter dc = new ActualActual(ActualActual.Convention.ISMA, schedule);
+        final FixedRateBond bond = new FixedRateBond(3, 100.0, schedule, new double[] { 0.06 }, dc,
+                BusinessDayConvention.Unadjusted, 100.0, new Date(10, Month.June, 2004), new Australia(),
+                new Period(7, TimeUnit.Days), new NullCalendar(), BusinessDayConvention.Following, false);
 
-        final Schedule schedule = new Schedule(startDate, maturityDate, tenor,
-                new NullCalendar(),
-                BusinessDayConvention.Unadjusted, BusinessDayConvention.Unadjusted,
-                DateGeneration.Rule.Forward, true,
-                firstCouponDate, new Date());
-        final DayCounter dc = new ActualActual(ActualActual.Convention.ISMA);
-
-        final FixedRateBond bond = new FixedRateBond(settlementDays, 100.0,
-                schedule, new double[] {coupon},
-                dc, BusinessDayConvention.Unadjusted, 100.0,
-                issueDate, calendar, exCouponPeriod, new NullCalendar(),
-                BusinessDayConvention.Following, false);
-
-        final Leg leg = bond.cashflows();
-
-        // C++-derived reference values.
-        final Date[] settle = {
-                new Date(7, Month.August, 2014),
-                new Date(8, Month.August, 2014),
-                new Date(11, Month.August, 2014),
-        };
-        final double[] expectedAccrued = {
-                2.867403314917128,
-                -0.1160220994475214,
-                -0.06629834254143763,
-        };
-        final double tolerance = 1.0e-3;
-
-        for (int i = 0; i < settle.length; ++i) {
-            final double accrued = bond.accruedAmount(settle[i]);
-            assertEquals("accrued amount @" + settle[i],
-                    expectedAccrued[i], accrued, tolerance);
-
-            final double testPrice = 103.0;
-            final double npv = testPrice + accrued;
-
-            final Bond.Price cleanPrice =
-                    new Bond.Price(testPrice, Bond.Price.Type.Clean);
-            final double yield = BondFunctions.yield(bond, cleanPrice,
-                    dc, comp, freq, settle[i]);
-            final InterestRate ir = new InterestRate(yield, dc, comp, freq);
-            final double dirtyFromYield = BondFunctions.dirtyPrice(bond, ir, settle[i]);
-            assertEquals("NPV from yield @" + settle[i],
-                    npv, dirtyFromYield, tolerance);
-            assertEquals("price from yield @" + settle[i],
-                    testPrice, dirtyFromYield - accrued, tolerance);
-        }
+        final ReferenceCheck check = new ReferenceCheck();
+        checkExCouponBond(check, "agb_41858", bond, dc, new Date(7, Month.August, 2014));
+        checkExCouponBond(check, "agb_41859", bond, dc, new Date(8, Month.August, 2014));
+        checkExCouponBond(check, "agb_41862", bond, dc, new Date(11, Month.August, 2014));
+        check.assertNoDifference();
     }
 
     /**
@@ -538,7 +412,7 @@ public class BondAdditionalTest {
                 schedule.endOfMonth(),
                 schedule.isRegular());
 
-        final DayCounter dc = new ActualActual(ActualActual.Convention.Bond);
+        final DayCounter dc = new ActualActual(ActualActual.Convention.Bond, schedule);
 
         final FixedRateBond bond = new FixedRateBond(0, 100.0,
                 schedule, new double[] {coupon},
@@ -550,13 +424,9 @@ public class BondAdditionalTest {
         final InterestRate yield = new InterestRate(0.09185, dc, comp, freq);
         final double calculatedPrice = BondFunctions.dirtyPrice(bond, yield, settlementDate);
 
-        // C++-derived reference value: dirty price 95.75705760072937
-        // (probe excoupon_bonds_probe.cpp -> case r2048_2015_09_07).
-        // C++ test asserts to 1e-5 tolerance.
-        final double expectedPrice = 95.75705760072937;
-        final double tolerance = 1.0e-5;
-        assertEquals("R2048 dirty price",
-                expectedPrice, calculatedPrice, tolerance);
+        final ReferenceCheck check = new ReferenceCheck();
+        check.value("dirty price", exCouponCase("r2048_2015_09_07").get("dirtyPrice"), () -> calculatedPrice);
+        check.assertNoDifference();
     }
 
     /**
