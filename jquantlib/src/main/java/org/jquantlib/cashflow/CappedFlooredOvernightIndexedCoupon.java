@@ -264,6 +264,12 @@ public class CappedFlooredOvernightIndexedCoupon extends FloatingRateCoupon {
     }
 
     @Override
+    public void deepUpdate() {
+        update();
+        underlying_.deepUpdate();
+    }
+
+    @Override
     public void accept(final PolymorphicVisitor pv) {
         final Visitor< CappedFlooredOvernightIndexedCoupon > v = (pv != null) ? pv.visitor(this.getClass()) : null;
         if ( v != null ) {

@@ -94,9 +94,6 @@ public class SpreadCdsHelper extends CdsHelper {
 
     @Override
     public double impliedQuote() {
-        swap_.update();
-        // C++ swap_->recalculate() — Java uses Instrument.recalculate()
-        // which is the standard LazyObject pattern. Ensure NPV pipeline runs.
         swap_.recalculate();
         return swap_.fairSpread();
     }

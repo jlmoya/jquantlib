@@ -409,6 +409,12 @@ public class DigitalCoupon extends FloatingRateCoupon {
         notifyObservers();
     }
 
+    @Override
+    public void deepUpdate() {
+        update();
+        underlying_.deepUpdate();
+    }
+
     //
     // implements PolymorphicVisitable
     //

@@ -214,8 +214,7 @@ public class ZeroCouponInflationSwapHelper extends RelativeDateBootstrapHelper< 
 
     @Override
     public double impliedQuote() {
-        // the bootstrap changes the curve without telling anybody
-        zciis.update();
+        zciis.deepUpdate();
         return zciis.fairRate();
     }
 

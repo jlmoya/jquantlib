@@ -221,6 +221,12 @@ public class CappedFlooredCoupon extends FloatingRateCoupon {
         notifyObservers();
     }
 
+    @Override
+    public void deepUpdate() {
+        update();
+        underlying_.deepUpdate();
+    }
+
     //
     // implements PolymorphicVisitable
     //
