@@ -114,8 +114,8 @@ public abstract class MCDiscreteAveragingAsianEngineBase< PathType > extends Dis
         } else if ( timeStepsPerYear_ != McSimulation.NULL_SAMPLES ) {
             return new TimeGrid(fixingTimes, (int) (timeStepsPerYear_ * t));
         }
-        // Equivalent to C++ `TimeGrid(begin, end)` — mandatory points only.
-        return new TimeGrid(fixingTimes, 0);
+        // the fixing times only: the path pricers count on it
+        return new TimeGrid(fixingTimes);
     }
 
     /**

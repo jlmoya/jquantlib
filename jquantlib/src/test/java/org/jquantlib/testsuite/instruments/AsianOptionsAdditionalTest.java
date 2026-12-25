@@ -6,9 +6,14 @@
  */
 package org.jquantlib.testsuite.instruments;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.jquantlib.Settings;
@@ -21,20 +26,28 @@ import org.jquantlib.experimental.asian.AnalyticContinuousGeometricAveragePriceA
 import org.jquantlib.experimental.asian.AnalyticDiscreteGeometricAveragePriceAsianHestonEngine;
 import org.jquantlib.experimental.exoticoptions.ContinuousArithmeticAsianVecerEngine;
 import org.jquantlib.instruments.AverageType;
+import org.jquantlib.instruments.ContinuousAveragingAsianOption;
 import org.jquantlib.instruments.DiscreteAveragingAsianOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
-import org.jquantlib.instruments.ContinuousAveragingAsianOption;
+import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Closeness;
+import org.jquantlib.math.Constants;
+import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.pricingengines.PricingEngine;
+import org.jquantlib.pricingengines.asian.AnalyticContinuousGeometricAveragePriceAsianEngine;
 import org.jquantlib.pricingengines.asian.AnalyticDiscreteGeometricAveragePriceAsianEngine;
 import org.jquantlib.pricingengines.asian.AnalyticDiscreteGeometricAverageStrikeAsianEngine;
+import org.jquantlib.pricingengines.asian.ChoiAsianEngine;
 import org.jquantlib.pricingengines.asian.ContinuousArithmeticAsianLevyEngine;
+import org.jquantlib.pricingengines.asian.FdBlackScholesAsianEngine;
 import org.jquantlib.pricingengines.asian.MakeMCDiscreteArithmeticAPEngine;
 import org.jquantlib.pricingengines.asian.MakeMCDiscreteArithmeticAPHestonEngine;
 import org.jquantlib.pricingengines.asian.MakeMCDiscreteArithmeticASEngine;
 import org.jquantlib.pricingengines.asian.MakeMCDiscreteGeometricAPEngine;
 import org.jquantlib.pricingengines.asian.MakeMCDiscreteGeometricAPHestonEngine;
+import org.jquantlib.pricingengines.asian.PastFixingsOnly;
 import org.jquantlib.pricingengines.asian.TurnbullWakemanAsianEngine;
 import org.jquantlib.processes.BlackScholesMertonProcess;
 import org.jquantlib.processes.HestonProcess;
@@ -43,94 +56,90 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.BlackVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.termstructures.volatilities.BlackConstantVol;
 import org.jquantlib.termstructures.volatilities.BlackVarianceCurve;
+import org.jquantlib.termstructures.yieldcurves.FlatForward;
+import org.jquantlib.termstructures.yieldcurves.ZeroCurve;
+import org.jquantlib.testsuite.util.CppEvaluationDate;
 import org.jquantlib.testsuite.util.Utilities;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Month;
+import org.jquantlib.time.Period;
+import org.jquantlib.time.TimeUnit;
+import org.jquantlib.time.calendars.Target;
+import org.junit.Rule;
 import org.junit.Test;
 
 /**
- * Phase 5i skeleton port of {@code test-suite/asianoptions.cpp} v1.42.1
- * test cases NOT already covered by {@link AsianOptionTest}.
- *
- * <p>{@link AsianOptionTest} (Phase 1 / 2) exercises the 4 base analytic
- * cases plus their Greeks:
- * <ul>
- *   <li>{@code testAnalyticContinuousGeometricAveragePrice}</li>
- *   <li>{@code testAnalyticContinuousGeometricAveragePriceGreeks}</li>
- *   <li>{@code testAnalyticDiscreteGeometricAveragePrice}</li>
- *   <li>{@code testAnalyticDiscreteGeometricAveragePriceGreeks}</li>
- * </ul>
- *
- * <p>The remaining ~19 cases below exercise:
- * <ul>
- *   <li><strong>MC discrete arithmetic / geometric engines</strong> —
- *       require {@code MCDiscreteGeometricAPEngine}, {@code
- *       MCDiscreteArithmeticAPEngine}, {@code MCDiscreteArithmeticASEngine}
- *       (Java has the {@code DiscreteAveragingAsianOption} instrument and
- *       the {@code MakeMCDiscreteGeometricAPEngine} factory family is
- *       partially scaffolded under {@code pricingengines.asian}, but the
- *       MC engines themselves are not yet ported);</li>
- *   <li><strong>Heston-driven Asian engines</strong> —
- *       {@code MCDiscreteGeometricAPHestonEngine},
- *       {@code MCDiscreteArithmeticAPHestonEngine},
- *       {@code AnalyticContinuousGeometricAveragePriceAsianHestonEngine},
- *       {@code AnalyticDiscreteGeometricAveragePriceAsianHestonEngine}
- *       (the analytic-Heston engines exist under
- *       {@code experimental.asian}; their tests live there too —
- *       these wrap the in-instrument-package C++ cases);</li>
- *   <li><strong>Turnbull-Wakeman / Levy / Vecer / Choi analytic engines</strong>
- *       — require {@code TurnbullWakemanAsianEngine},
- *       {@code AnalyticContinuousArithmeticAsianLevyEngine},
- *       {@code ContinuousArithmeticAsianVecerEngine},
- *       {@code ChoiAsianEngine}.  The Vecer engine has Java coverage
- *       under {@code experimental.exoticoptions.ContinuousArithmeticAsianVecerEngine};
- *       Turnbull-Wakeman ported in Phase 5e.5b-CFC-d-72;
- *       Levy / Choi are not yet ported.</li>
- *   <li><strong>Past fixings semantics</strong> — require completed past-fixing
- *       wiring on {@link org.jquantlib.instruments.DiscreteAveragingAsianOption}
- *       (Java instrument exists; past-fixing accumulator path is not
- *       fully ported).</li>
- * </ul>
- *
- * <p>Source: {@code test-suite/asianoptions.cpp} v1.42.1 @ {@code 099987f0ca}.
+ * The cases of {@code test-suite/asianoptions.cpp} that are not in {@link AsianOptionTest}.
  */
 public class AsianOptionsAdditionalTest {
 
-    private static final String REASON_MC_AS =
-            "Phase 5e.5b-CFC-d-162 — requires MCDiscreteArithmeticASEngine "
-          + "(Average-Strike MC engine); only the Average-Price (AP) MC "
-          + "family is ported under pricingengines.asian today";
+    @Rule
+    public final CppEvaluationDate evaluationDate = new CppEvaluationDate();
 
-    private static final String REASON_MC_HESTON =
-            "Phase 5i.5 — requires MC Heston-driven Asian engines "
-          + "(MCDiscreteGeometricAPHestonEngine, MCDiscreteArithmeticAPHestonEngine)";
+    /** The market of most cases: quotes for spot, dividend yield, interest rate and volatility. */
+    private static final class Market {
+        final SimpleQuote spot = new SimpleQuote(100.0);
+        final SimpleQuote dividendYield = new SimpleQuote(0.03);
+        final SimpleQuote riskFreeRate = new SimpleQuote(0.06);
+        final SimpleQuote volatility = new SimpleQuote(0.20);
+        final YieldTermStructure dividendCurve;
+        final YieldTermStructure riskFreeCurve;
+        final BlackVolTermStructure volatilityCurve;
+        final BlackScholesMertonProcess process;
 
-    private static final String REASON_ANALYTIC_STRIKE =
-            "Phase 5e.5b-CFC-d-162 — requires AnalyticDiscreteGeometric"
-          + "AverageStrikeAsianEngine port (no Java equivalent yet — only "
-          + "the AveragePrice analytic family is ported)";
+        Market(final Date today, final DayCounter dc) {
+            this.dividendCurve = Utilities.flatRate(today, dividendYield, dc);
+            this.riskFreeCurve = Utilities.flatRate(today, riskFreeRate, dc);
+            this.volatilityCurve = Utilities.flatVol(today, volatility, dc);
+            this.process = process(spot.value());
+        }
 
-    private static final String REASON_LEVY =
-            "Phase 5i.5 — requires AnalyticContinuousArithmeticAsianLevyEngine "
-          + "port (no Java equivalent yet)";
+        BlackScholesMertonProcess process(final double spotValue) {
+            return new BlackScholesMertonProcess(new Handle<Quote>(spotValue == spot.value() ? spot
+                    : new SimpleQuote(spotValue)), new Handle<>(dividendCurve), new Handle<>(riskFreeCurve),
+                    new Handle<>(volatilityCurve));
+        }
 
-    private static final String REASON_VECER =
-            "Phase 5i.5 — Vecer engine ported under experimental.exoticoptions; "
-          + "in-instruments-package wrapper test deferred until the experimental "
-          + "engine is promoted";
+        void set(final AverageRow row) {
+            spot.setValue(row.spot);
+            dividendYield.setValue(row.dividendYield);
+            riskFreeRate.setValue(row.riskFreeRate);
+            volatility.setValue(row.volatility);
+        }
+    }
 
-    private static final String REASON_CHOI =
-            "Phase 5i.5 — requires ChoiAsianEngine port (newer v1.41+ engine, "
-          + "no Java equivalent yet)";
+    /** One row of the discrete arithmetic tables, C++'s {@code DiscreteAverageData}. */
+    private record AverageRow(Option.Type type, double spot, double strike, double dividendYield, double riskFreeRate,
+            double first, double length, int fixings, double volatility, double result) {
 
-    private static final String REASON_PAST_FIXINGS =
-            "Phase 5i.5 — past-fixing accumulator path on "
-          + "DiscreteAveragingAsianOption requires completing the running-sum "
-          + "/ running-product wiring against C++ semantics";
+        /** The fixing times, equally spaced from the first one. */
+        double time(final int i) {
+            return i == 0 ? first : i * (length / (fixings - 1)) + first;
+        }
 
-    private static final String REASON_SEASONED =
-            "Phase 5i.5 — Choi engine prereq + seasoned-option time-step "
-          + "schedule generation against C++ v1.42.1 semantics";
+        String label(final String engine) {
+            return engine + ", first " + first + ", " + fixings + " fixings";
+        }
+    }
+
+    private static Date today() {
+        return new Settings().evaluationDate().clone();
+    }
+
+    private static Period months(final int n) {
+        return new Period(n, TimeUnit.Months);
+    }
+
+    private static Period weeks(final int n) {
+        return new Period(n, TimeUnit.Weeks);
+    }
+
+    /** C++'s {@code timeToDays} of the test utilities. */
+    private static int timeToDays360(final double t) {
+        return (int) Math.round(t * 360.0);
+    }
 
     /**
      * Port of {@code test-suite/asianoptions.cpp::testAnalyticContinuousGeometricAveragePriceHeston}.
@@ -311,221 +320,101 @@ public class AsianOptionsAdditionalTest {
         }
     }
 
-    /**
-     * Port of {@code test-suite/asianoptions.cpp::testAnalyticDiscreteGeometricAveragePriceHeston}.
-     *
-     * <p>Reference data from Kim, Kim, Kim & Wee, "A Recursive Method for
-     * Discretely Monitored Geometric Asian Option Prices", Bull. Korean Math.
-     * Soc. 53, 733-749 (2016), Tables 1-3 (weekly fixings). Engine:
-     * experimental {@link AnalyticDiscreteGeometricAveragePriceAsianHestonEngine}
-     * (Kim-Kim-Kim-Wee 2016 recursive method).
-     *
-     * <p>Tolerance: per-case 1e-2 to 8e-2 (matches the C++ per-case tolerance
-     * table). 30-day options need wider tolerance due to uncertainty around
-     * what "weekly fixing" dates mean over a 30-day month.
-     */
+    /** The process of the Kim, Kim, Kim and Wee (2016) tables. */
+    private static HestonProcess kimProcess() {
+        final DayCounter dc = new Actual365Fixed();
+        return new HestonProcess(new Handle<>(Utilities.flatRate(today(), 0.05, dc)),
+                new Handle<>(Utilities.flatRate(today(), 0.0, dc)), new Handle<Quote>(new SimpleQuote(100.0)),
+                0.09, 1.15, 0.0348, 0.39, -0.64);
+    }
+
+    /** Checks the tables 1 to 3 of Kim, Kim, Kim and Wee, "A Recursive Method...", with one tolerance per row. */
+    private static void checkDiscreteGeometricHeston(final PricingEngine engine, final double[] tolerances) {
+        final int[] days = { 30, 91, 182, 365, 730, 1095 };
+        final double[] strikes = { 90, 100, 110 };
+        final double[] prices = {
+            10.2732, 10.9554, 11.9916, 13.6950, 16.1773, 18.0146,
+            2.4389, 3.7881, 5.2132, 7.2243, 9.9948, 12.0639,
+            0.1012, 0.5949, 1.4444, 2.9479, 5.3531, 7.3315
+        };
+        for (int i = 0; i < prices.length; i++) {
+            final int day = days[i % days.length];
+            final double strike = strikes[i / days.length];
+            final Date expiryDate = today().add(day);
+            final DiscreteAveragingAsianOption option = new DiscreteAveragingAsianOption(AverageType.Geometric, 1.0, 0,
+                    fixingsBefore(expiryDate, day / 7, 7), new PlainVanillaPayoff(Option.Type.Call, strike),
+                    new EuropeanExercise(expiryDate));
+            option.setPricingEngine(engine);
+            assertEquals("strike " + strike + ", " + day + " days", prices[i], option.NPV(), tolerances[i]);
+        }
+    }
+
+    /** Fixings at the last date and every {@code step} days before it, the last date first. */
+    private static List<Date> fixingsBefore(final Date last, final int number, final int step) {
+        final List<Date> dates = new ArrayList<>(number);
+        for (int i = 0; i < number; i++) {
+            dates.add(last.add(-i * step));
+        }
+        return dates;
+    }
+
     @Test
     public void testAnalyticDiscreteGeometricAveragePriceHeston() {
-
-        // Per-case tolerances matching C++ tol[] in asianoptions.cpp.
-        final double[] tol = { 3.0e-2, 2.0e-2, 2.0e-2, 2.0e-2, 3.0e-2, 4.0e-2,
-                               8.0e-2, 1.0e-2, 2.0e-2, 3.0e-2, 3.0e-2, 4.0e-2,
-                               2.0e-2, 1.0e-2, 1.0e-2, 2.0e-2, 3.0e-2, 4.0e-2 };
-
-        final DayCounter dc = new Actual365Fixed();
-        final Date today = new Settings().evaluationDate();
-
-        final Handle<Quote> spot = new Handle<Quote>(new SimpleQuote(100.0));
-        final SimpleQuote qRate = new SimpleQuote(0.0);
-        final YieldTermStructure qTS = Utilities.flatRate(today, qRate, dc);
-        final SimpleQuote rRate = new SimpleQuote(0.05);
-        final YieldTermStructure rTS = Utilities.flatRate(today, rRate, dc);
-
-        final double v0     = 0.09;
-        final double kappa  = 1.15;
-        final double theta  = 0.0348;
-        final double sigma  = 0.39;
-        final double rho    = -0.64;
-        final HestonProcess hestonProcess = new HestonProcess(
-                new Handle<YieldTermStructure>(rTS),
-                new Handle<YieldTermStructure>(qTS),
-                spot, v0, kappa, theta, sigma, rho);
-        final AnalyticDiscreteGeometricAveragePriceAsianHestonEngine engine =
-                new AnalyticDiscreteGeometricAveragePriceAsianHestonEngine(hestonProcess);
-
-        // Tables 1, 2, 3 reference data (from helper testDiscreteGeometricAveragePriceHeston)
-        final int[] days = { 30, 91, 182, 365, 730, 1095,
-                             30, 91, 182, 365, 730, 1095,
-                             30, 91, 182, 365, 730, 1095 };
-        final double[] strikes = { 90, 90, 90, 90, 90, 90,
-                                   100, 100, 100, 100, 100, 100,
-                                   110, 110, 110, 110, 110, 110 };
-        final double[] prices = { 10.2732, 10.9554, 11.9916, 13.6950, 16.1773, 18.0146,
-                                  2.4389, 3.7881, 5.2132, 7.2243, 9.9948, 12.0639,
-                                  0.1012, 0.5949, 1.4444, 2.9479, 5.3531, 7.3315 };
-
-        final Option.Type type = Option.Type.Call;
-        final AverageType averageType = AverageType.Geometric;
-        final double runningAccumulator = 1.0;
-        final int pastFixings = 0;
-
-        for (int i = 0; i < strikes.length; i++) {
-            final double strike = strikes[i];
-            final int day = days[i];
-            final double expected = prices[i];
-            final double caseTolerance = tol[i];
-
-            // "weekly fixings" — floor(day/7) future fixings; C++ loop:
-            //   for (int i=futureFixings-1; i>=0; i--) fixingDates[i] = expiryDate - i*7;
-            // so fixingDates[0] = expiryDate and fixingDates[futureFixings-1] =
-            // expiryDate - (futureFixings-1)*7 (earliest). The engine sorts internally,
-            // so traversal order is immaterial for pricing.
-            final int futureFixings = (int) Math.floor(day / 7.0);
-            final List<Date> fixingDates = new ArrayList<>(futureFixings);
-            final Date expiryDate = today.add(day);
-            for (int j = 0; j < futureFixings; j++) {
-                fixingDates.add(null);
-            }
-            for (int j = futureFixings - 1; j >= 0; j--) {
-                fixingDates.set(j, expiryDate.add(-j * 7));
-            }
-
-            final Exercise europeanExercise = new EuropeanExercise(expiryDate);
-            final StrikedTypePayoff payoff = new PlainVanillaPayoff(type, strike);
-
-            final DiscreteAveragingAsianOption option =
-                    new DiscreteAveragingAsianOption(averageType, runningAccumulator,
-                            pastFixings, fixingDates, payoff, europeanExercise);
-            option.setPricingEngine(engine);
-
-            final double calculated = option.NPV();
-            final double error = Math.abs(calculated - expected);
-            if (error > caseTolerance) {
-                fail("Failed to reproduce Kim-Kim-Kim-Wee 2016 discrete NPV:"
-                        + "\n    strike:     " + strike
-                        + "\n    days:       " + day
-                        + "\n    expected:   " + expected
-                        + "\n    calculated: " + calculated
-                        + "\n    error:      " + error
-                        + "\n    tolerance:  " + caseTolerance);
-            }
-        }
+        checkDiscreteGeometricHeston(new AnalyticDiscreteGeometricAveragePriceAsianHestonEngine(kimProcess()),
+                new double[] {
+                    3.0e-2, 2.0e-2, 2.0e-2, 2.0e-2, 3.0e-2, 4.0e-2,
+                    8.0e-2, 1.0e-2, 2.0e-2, 3.0e-2, 3.0e-2, 4.0e-2,
+                    2.0e-2, 1.0e-2, 1.0e-2, 2.0e-2, 3.0e-2, 4.0e-2
+                });
     }
 
-    /**
-     * Port of {@code test-suite/asianoptions.cpp::testDiscreteGeometricAveragePriceHestonPastFixings}.
-     *
-     * <p>Cross-validates {@link AnalyticDiscreteGeometricAveragePriceAsianHestonEngine}
-     * (Kim-Wee 2014 closed form) against
-     * {@link org.jquantlib.pricingengines.asian.MCDiscreteGeometricAPHestonEngine}
-     * (Monte-Carlo) for seasoned (past-fixings present) Heston Asians.
-     *
-     * <p>C++ runs 3 strikes x 5 days x 2 past-fixing scenarios = 30 cases with
-     * per-case tolerance 0.04-0.06 against {@code MakeMCDiscreteGeometricAPHestonEngine
-     * <LowDiscrepancy>} (Sobol, 8191 samples, seed 43). The Java port currently
-     * uses PseudoRandom MT — O(1/sqrt(N)) vs O(1/N) — so we crank samples and
-     * relax tolerance to LOOSE 2.5e-1 on a representative subset (longer-dated
-     * options with k=1 — i.e. three past fixings) where the path-pricer
-     * past-fixings handoff is meaningfully exercised.
-     */
+    @Test
+    public void testMCDiscreteGeometricAveragePriceHeston() {
+        checkDiscreteGeometricHeston(new MakeMCDiscreteGeometricAPHestonEngine(kimProcess()).withLowDiscrepancy()
+                .withSamples(8191).withSeed(43).value(),
+                new double[] {
+                    4.0e-2, 2.0e-2, 2.0e-2, 4.0e-2, 8.0e-2, 2.0e-1,
+                    1.0e-1, 4.0e-2, 3.0e-2, 2.0e-2, 9.0e-2, 2.0e-1,
+                    2.0e-2, 1.0e-2, 2.0e-2, 2.0e-2, 7.0e-2, 2.0e-1
+                });
+    }
+
     @Test
     public void testDiscreteGeometricAveragePriceHestonPastFixings() {
+        final int[] days = { 30, 90, 180, 360, 720 };
+        final double[] strikes = { 90, 100, 110 };
+        // for each strike and maturity: one past fixing, three past fixings
+        final double[][][] tolerances = {
+            { { 0.04, 0.04 }, { 0.04, 0.04 }, { 0.04, 0.04 }, { 0.05, 0.04 }, { 0.04, 0.04 } },
+            { { 0.04, 0.04 }, { 0.04, 0.04 }, { 0.04, 0.04 }, { 0.06, 0.06 }, { 0.06, 0.05 } },
+            { { 0.04, 0.04 }, { 0.04, 0.04 }, { 0.04, 0.04 }, { 0.05, 0.04 }, { 0.06, 0.05 } }
+        };
+        final double[] runningProducts = { 100.0, 95.0 * 100.0 * 105.0 };
+        final int[] pastFixings = { 1, 3 };
 
-        final DayCounter dc = new Actual365Fixed();
-        final Date today = new Settings().evaluationDate();
+        final HestonProcess process = kimProcess();
+        final PricingEngine analyticEngine = new AnalyticDiscreteGeometricAveragePriceAsianHestonEngine(process);
+        final PricingEngine mcEngine = new MakeMCDiscreteGeometricAPHestonEngine(process).withLowDiscrepancy()
+                .withSamples(8191).withSeed(43).value();
 
-        final Handle<Quote> spot = new Handle<Quote>(new SimpleQuote(100.0));
-        final SimpleQuote qRate = new SimpleQuote(0.0);
-        final YieldTermStructure qTS = Utilities.flatRate(today, qRate, dc);
-        final SimpleQuote rRate = new SimpleQuote(0.05);
-        final YieldTermStructure rTS = Utilities.flatRate(today, rRate, dc);
-
-        final double v0     = 0.09;
-        final double kappa  = 1.15;
-        final double theta  = 0.0348;
-        final double sigma  = 0.39;
-        final double rho    = -0.64;
-        final HestonProcess hestonProcess = new HestonProcess(
-                new Handle<YieldTermStructure>(rTS),
-                new Handle<YieldTermStructure>(qTS),
-                spot, v0, kappa, theta, sigma, rho);
-        // Java HestonProcess doesn't call update() in its ctor (cached
-        // helper-vars stay at 0); see MCEuropeanHestonEngineTest workaround.
-
-        final AnalyticDiscreteGeometricAveragePriceAsianHestonEngine analyticEngine =
-                new AnalyticDiscreteGeometricAveragePriceAsianHestonEngine(hestonProcess);
-
-        final PricingEngine mcEngine =
-                new MakeMCDiscreteGeometricAPHestonEngine(hestonProcess)
-                        .withSamples(8191)
-                        .withSeed(43L)
-                        .value();
-
-        final Option.Type type = Option.Type.Call;
-        final AverageType averageType = AverageType.Geometric;
-
-        // Representative subset: strike 100, days 360 + 720, k=1 (three past
-        // fixings at 95, 100, 105). 30-day cases need wider C++ tolerance
-        // already; longer-dated cases stress the past-fixing handoff harder.
-        final int[] days = { 360, 720 };
-        final double strike = 100.0;
-        // LOOSE 2.5e-1 — MT vs Sobol at 8191 samples; C++ tolerance is
-        // 0.05-0.06 for these (strike=100, days=360/720, k=1) but with Sobol.
-        final double tolerance = 2.5e-1;
-
-        for (final int day : days) {
-
-            final int futureFixings = (int) Math.floor(day / 30.0);
-            final List<Date> fixingDates = new ArrayList<>(futureFixings);
-            final Date expiryDate = today.add(day);
-            for (int i = 0; i < futureFixings; i++) {
-                fixingDates.add(null);
-            }
-            for (int i = futureFixings - 1; i >= 0; i--) {
-                fixingDates.set(i, expiryDate.add(-i * 30));
-            }
-
-            final Exercise europeanExercise = new EuropeanExercise(expiryDate);
-            final StrikedTypePayoff payoff = new PlainVanillaPayoff(type, strike);
-
-            // C++ k=1: three past fixings at 95, 100, 105 → runningAccumulator
-            // is the geometric running product 95 * 100 * 105.
-            final double runningAccumulator = 95.0 * 100.0 * 105.0;
-            final int pastFixingsCount = 3;
-
-            final DiscreteAveragingAsianOption option = new DiscreteAveragingAsianOption(
-                    averageType, runningAccumulator, pastFixingsCount,
-                    fixingDates, payoff, europeanExercise);
-
-            option.setPricingEngine(analyticEngine);
-            final double analyticPrice = option.NPV();
-
-            option.setPricingEngine(mcEngine);
-            final double mcPrice = option.NPV();
-
-            final double error = Math.abs(analyticPrice - mcPrice);
-            if (error > tolerance) {
-                fail("Analytic vs MC discrete geometric Heston Asian with past fixings:"
-                        + "\n    strike:     " + strike
-                        + "\n    days:       " + day
-                        + "\n    analytic:   " + analyticPrice
-                        + "\n    mc:         " + mcPrice
-                        + "\n    error:      " + error
-                        + "\n    tolerance:  " + tolerance);
+        for (int i = 0; i < strikes.length; i++) {
+            for (int j = 0; j < days.length; j++) {
+                for (int k = 0; k < 2; k++) {
+                    final Date expiryDate = today().add(days[j]);
+                    final DiscreteAveragingAsianOption option = new DiscreteAveragingAsianOption(
+                            AverageType.Geometric, runningProducts[k], pastFixings[k],
+                            fixingsBefore(expiryDate, days[j] / 30, 30),
+                            new PlainVanillaPayoff(Option.Type.Call, strikes[i]), new EuropeanExercise(expiryDate));
+                    option.setPricingEngine(analyticEngine);
+                    final double analyticPrice = option.NPV();
+                    option.setPricingEngine(mcEngine);
+                    assertEquals("strike " + strikes[i] + ", " + days[j] + " days, " + pastFixings[k] + " past fixings",
+                            analyticPrice, option.NPV(), tolerances[i][j][k]);
+                }
             }
         }
     }
 
-    /**
-     * Port of {@code test-suite/asianoptions.cpp::testAnalyticDiscreteGeometricAverageStrike}.
-     *
-     * <p>Closed-form discrete geometric average-strike Asian against the single
-     * Clewlow-Strickland-style reference value (C++ tolerance 1e-5, expected
-     * 4.97109) used as a smoke test of the
-     * {@link AnalyticDiscreteGeometricAverageStrikeAsianEngine} (Levy 1997 formula).
-     *
-     * <p>Tolerance: TIGHT 1e-5 absolute — bit-for-bit closed-form against C++.
-     */
     @Test
     public void testAnalyticDiscreteGeometricAverageStrike() {
 
@@ -586,940 +475,329 @@ public class AsianOptionsAdditionalTest {
         }
     }
 
-    /**
-     * Port of {@code test-suite/asianoptions.cpp::testMCDiscreteGeometricAveragePrice}.
-     *
-     * <p>Cross-validates {@link org.jquantlib.pricingengines.asian.MCDiscreteGeometricAPEngine}
-     * against the closed-form
-     * {@link AnalyticDiscreteGeometricAveragePriceAsianEngine} on the
-     * Clewlow-Strickland reference setup.
-     *
-     * <p>C++ uses {@code MakeMCDiscreteGeometricAPEngine<LowDiscrepancy>}
-     * with 8191 Sobol samples (tolerance 4e-3); the Java port currently
-     * implements only {@code PseudoRandom} (MT) — error is O(1/sqrt(N)),
-     * so we crank samples to 65535 and relax the tolerance to LOOSE 1e-2.
-     */
     @Test
     public void testMCDiscreteGeometricAveragePrice() {
-
-        final DayCounter dc = new Actual360();
-        final Date today = new Settings().evaluationDate();
-
-        final SimpleQuote spotQ = new SimpleQuote(100.0);
-        final SimpleQuote qRate = new SimpleQuote(0.03);
-        final YieldTermStructure qTS = Utilities.flatRate(today, qRate, dc);
-        final SimpleQuote rRate = new SimpleQuote(0.06);
-        final YieldTermStructure rTS = Utilities.flatRate(today, rRate, dc);
-        final SimpleQuote vol = new SimpleQuote(0.20);
-        final BlackVolTermStructure volTS = Utilities.flatVol(today, vol, dc);
-
-        final BlackScholesMertonProcess stochProcess = new BlackScholesMertonProcess(
-                new Handle<Quote>(spotQ),
-                new Handle<YieldTermStructure>(qTS),
-                new Handle<YieldTermStructure>(rTS),
-                new Handle<BlackVolTermStructure>(volTS));
-
-        // LOOSE 3e-2 — Java port uses PseudoRandom MT vs C++ Sobol;
-        // O(1/sqrt(N)) vs O(1/N) convergence forces a wider tolerance
-        // than the C++ 4e-3, even with 65535 vs 8191 samples.
-        final double tolerance = 3.0e-2;
-
-        final PricingEngine engine =
-                new MakeMCDiscreteGeometricAPEngine(stochProcess)
-                        .withBrownianBridge(false)
-                        .withSamples(65535)
-                        .withSeed(42L)
-                        .value();
-
-        final AverageType averageType = AverageType.Geometric;
-        final double runningAccumulator = 1.0;
-        final int pastFixings = 0;
-        final int futureFixings = 10;
-        final Option.Type type = Option.Type.Call;
-        final double strike = 100.0;
-        final StrikedTypePayoff payoff = new PlainVanillaPayoff(type, strike);
-
-        final Date exerciseDate = today.add(360);
-        final Exercise exercise = new EuropeanExercise(exerciseDate);
-
-        final java.util.List<Date> fixingDates = new ArrayList<>(futureFixings);
-        final int dt = (int) Math.round(360.0 / futureFixings);
-        Date last = today.add(dt);
-        fixingDates.add(last);
-        for (int j = 1; j < futureFixings; j++) {
-            last = last.add(dt);
-            fixingDates.add(last);
+        final Date today = today();
+        final Market market = new Market(today, new Actual360());
+        final List<Date> fixingDates = new ArrayList<>();
+        for (int j = 1; j <= 10; j++) {
+            fixingDates.add(today.add(36 * j));
         }
-
-        final DiscreteAveragingAsianOption option = new DiscreteAveragingAsianOption(
-                averageType, runningAccumulator, pastFixings,
-                fixingDates, payoff, exercise);
-        option.setPricingEngine(engine);
+        final DiscreteAveragingAsianOption option = new DiscreteAveragingAsianOption(AverageType.Geometric, 1.0, 0,
+                fixingDates, new PlainVanillaPayoff(Option.Type.Call, 100.0), new EuropeanExercise(today.add(360)));
+        option.setPricingEngine(
+                new MakeMCDiscreteGeometricAPEngine(market.process).withLowDiscrepancy().withSamples(8191).value());
         final double calculated = option.NPV();
-
-        final PricingEngine engine2 =
-                new AnalyticDiscreteGeometricAveragePriceAsianEngine(stochProcess);
-        option.setPricingEngine(engine2);
-        final double expected = option.NPV();
-
-        final double error = Math.abs(calculated - expected);
-        if (error > tolerance) {
-            fail("MC discrete geometric average-price Asian:"
-                    + "\n    expected:   " + expected
-                    + "\n    calculated: " + calculated
-                    + "\n    error:      " + error
-                    + "\n    tolerance:  " + tolerance);
-        }
+        option.setPricingEngine(new AnalyticDiscreteGeometricAveragePriceAsianEngine(market.process));
+        assertEquals(option.NPV(), calculated, 4.0e-3);
     }
 
-    /**
-     * Port of {@code test-suite/asianoptions.cpp::testMCDiscreteGeometricAveragePriceHeston}.
-     *
-     * <p>Cross-validates
-     * {@link org.jquantlib.pricingengines.asian.MCDiscreteGeometricAPHestonEngine}
-     * against Kim-Kim-Kim-Wee 2016 published prices (Tables 1-3, weekly
-     * fixings, see {@link #testAnalyticDiscreteGeometricAveragePriceHeston}).
-     *
-     * <p>C++ uses Sobol 8191 samples seeded 43; the Java port uses MT
-     * with a single representative case (i=8 in the C++ table) and a
-     * generous sample count + LOOSE 1e-1 tolerance to stay fast.
-     */
-    @Test
-    public void testMCDiscreteGeometricAveragePriceHeston() {
-
-        final DayCounter dc = new Actual365Fixed();
-        final Date today = new Settings().evaluationDate();
-
-        final Handle<Quote> spot = new Handle<Quote>(new SimpleQuote(100.0));
-        final SimpleQuote qRate = new SimpleQuote(0.0);
-        final YieldTermStructure qTS = Utilities.flatRate(today, qRate, dc);
-        final SimpleQuote rRate = new SimpleQuote(0.05);
-        final YieldTermStructure rTS = Utilities.flatRate(today, rRate, dc);
-
-        final double v0 = 0.09;
-        final double kappa = 1.15;
-        final double theta = 0.0348;
-        final double sigma = 0.39;
-        final double rho = -0.64;
-        final HestonProcess hestonProcess = new HestonProcess(
-                new Handle<YieldTermStructure>(rTS),
-                new Handle<YieldTermStructure>(qTS),
-                spot, v0, kappa, theta, sigma, rho);
-        // Java HestonProcess doesn't call update() in its ctor (cached
-        // helper-vars stay at 0); MCEuropeanHestonEngineTest + BatesModelTest
-        // workaround.
-
-        final PricingEngine engine =
-                new MakeMCDiscreteGeometricAPHestonEngine(hestonProcess)
-                        .withSamples(8191)
-                        .withSeed(43L)
-                        .value();
-
-        // i=8 → days=182, strike=100, expected=5.2132, tol 3.0e-2
-        // We use a slightly looser 1.0e-1 to absorb MT vs Sobol variance.
-        final int day = 182;
-        final double strike = 100.0;
-        final double expected = 5.2132;
-        final double tolerance = 1.0e-1;
-
-        final Option.Type type = Option.Type.Call;
-        final AverageType averageType = AverageType.Geometric;
-        final double runningAccumulator = 1.0;
-        final int pastFixings = 0;
-
-        final int futureFixings = (int) Math.floor(day / 7.0);
-        final java.util.List<Date> fixingDates = new ArrayList<>(futureFixings);
-        final Date expiryDate = today.add(day);
-        for (int j = 0; j < futureFixings; j++) {
-            fixingDates.add(null);
-        }
-        for (int j = futureFixings - 1; j >= 0; j--) {
-            fixingDates.set(j, expiryDate.add(-j * 7));
-        }
-
-        final Exercise europeanExercise = new EuropeanExercise(expiryDate);
-        final StrikedTypePayoff payoff = new PlainVanillaPayoff(type, strike);
-
-        final DiscreteAveragingAsianOption option = new DiscreteAveragingAsianOption(
-                averageType, runningAccumulator, pastFixings,
-                fixingDates, payoff, europeanExercise);
-        option.setPricingEngine(engine);
-
-        final double calculated = option.NPV();
-        final double error = Math.abs(calculated - expected);
-        if (error > tolerance) {
-            fail("MC discrete geometric Heston Asian:"
-                    + "\n    strike:     " + strike
-                    + "\n    days:       " + day
-                    + "\n    expected:   " + expected
-                    + "\n    calculated: " + calculated
-                    + "\n    error:      " + error
-                    + "\n    tolerance:  " + tolerance);
-        }
-    }
-
-    /**
-     * Port of {@code test-suite/asianoptions.cpp::testMCDiscreteArithmeticAveragePrice}.
-     *
-     * <p>Cross-validates {@link org.jquantlib.pricingengines.asian.MCDiscreteArithmeticAPEngine}
-     * (with the analytic-geometric control variate enabled) against the
-     * Levy 1997 reference values. C++ runs ~30 cases; Java runs a
-     * representative subset (n=26 fixings, three first-fixing offsets)
-     * with LOOSE 1e-2 tolerance — increased from C++ 2e-2 due to MT
-     * vs Sobol convergence rate.
-     */
+    /** Levy, "Asian Option", 1997, in "Exotic Options: The State of the Art", edited by Clewlow and Strickland. */
     @Test
     public void testMCDiscreteArithmeticAveragePrice() {
-
-        // {first, fixings, expected} — three Levy 1997 reference rows
-        // with 26 fixings (Cases 4 row indices 4, 14, 24 from C++).
-        final double[][] cases = new double[][] {
-            { 0.0,        26.0, 1.7255070456 },
-            { 1.0 / 12.0, 26.0, 2.1346526695 },
-            { 3.0 / 12.0, 26.0, 2.88179560417 },
+        final double[][] results = {
+            {
+                1.3942835683, 1.5852442983, 1.66970673, 1.6980019214, 1.7255070456,
+                1.7401553533, 1.7478303712, 1.7490291943, 1.7515113291, 1.7537344885
+            },
+            {
+                1.8496053697, 2.0111495205, 2.0852138818, 2.1105094397, 2.1346526695,
+                2.147489651, 2.154728109, 2.1564276565, 2.1594238588, 2.1595367326
+            },
+            {
+                2.63315092584, 2.76723962361, 2.83124836881, 2.84290301412, 2.88179560417,
+                2.88447044543, 2.89985329603, 2.90047296063, 2.89813412160, 2.89703362437
+            }
         };
-        final double length = 11.0 / 12.0;
+        final Date today = today();
+        final Market market = new Market(today, new Actual360());
+        final PricingEngine fdEngine = new FdBlackScholesAsianEngine(market.process, 100, 100, 100);
+        final PricingEngine twEngine = new TurnbullWakemanAsianEngine(market.process);
+        final PricingEngine choiEngine = new ChoiAsianEngine(market.process, 10, 2 << 12);
 
-        final DayCounter dc = new Actual360();
-        final Date today = new Settings().evaluationDate();
+        for (final AverageRow row : averageRows(Option.Type.Put, results)) {
+            market.set(row);
+            final DiscreteAveragingAsianOption option = averageOption(today, row);
+            option.setPricingEngine(new MakeMCDiscreteArithmeticAPEngine(market.process).withLowDiscrepancy()
+                    .withSamples(2047).withControlVariate(true).value());
+            assertEquals(row.label("Monte Carlo"), row.result, option.NPV(), 2.0e-2);
 
-        // C++ struct DiscreteAverageData fields: ..., dividendYield, riskFreeRate, ...
-        // i.e. q=0.06, r=0.025 (NOT the other way around — the test rows
-        // intentionally use negative carry r-q for these put-option cases).
-        final SimpleQuote spotQ = new SimpleQuote(90.0);
-        final SimpleQuote qRate = new SimpleQuote(0.06);
-        final YieldTermStructure qTS = Utilities.flatRate(today, qRate, dc);
-        final SimpleQuote rRate = new SimpleQuote(0.025);
-        final YieldTermStructure rTS = Utilities.flatRate(today, rRate, dc);
-        final SimpleQuote vol = new SimpleQuote(0.13);
-        final BlackVolTermStructure volTS = Utilities.flatVol(today, vol, dc);
-
-        final BlackScholesMertonProcess stochProcess = new BlackScholesMertonProcess(
-                new Handle<Quote>(spotQ),
-                new Handle<YieldTermStructure>(qTS),
-                new Handle<YieldTermStructure>(rTS),
-                new Handle<BlackVolTermStructure>(volTS));
-
-        final AverageType averageType = AverageType.Arithmetic;
-        final double runningSum = 0.0;
-        final int pastFixings = 0;
-        final Option.Type type = Option.Type.Put;
-        final double strike = 87.0;
-
-        for (final double[] cs : cases) {
-            final double first = cs[0];
-            final int fixings = (int) cs[1];
-            final double expected = cs[2];
-
-            final StrikedTypePayoff payoff = new PlainVanillaPayoff(type, strike);
-
-            final double dt = length / (fixings - 1);
-            final Date[] fixingDatesArr = new Date[fixings];
-            fixingDatesArr[0] = today.add(timeToDays360(first));
-            for (int i = 1; i < fixings; i++) {
-                fixingDatesArr[i] = today.add(timeToDays360(i * dt + first));
-            }
-            final Exercise exercise = new EuropeanExercise(fixingDatesArr[fixings - 1]);
-
-            final PricingEngine engine =
-                    new MakeMCDiscreteArithmeticAPEngine(stochProcess)
-                            .withBrownianBridge(false)
-                            .withSamples(8191)
-                            .withSeed(42L)
-                            .withControlVariate(true)
-                            .value();
-
-            final java.util.List<Date> fixingList = new ArrayList<>(fixings);
-            for (final Date d : fixingDatesArr) {
-                fixingList.add(d);
+            if (row.fixings < 100) {
+                option.setPricingEngine(fdEngine);
+                assertEquals(row.label("finite differences"), row.result, option.NPV(), 2.0e-2);
             }
 
-            final DiscreteAveragingAsianOption option = new DiscreteAveragingAsianOption(
-                    averageType, runningSum, pastFixings,
-                    fixingList, payoff, exercise);
-            option.setPricingEngine(engine);
+            option.setPricingEngine(twEngine);
+            assertEquals(row.label("Turnbull-Wakeman"), row.result, option.NPV(), 3.0e-2);
 
-            final double calculated = option.NPV();
-            // LOOSE 1.5e-1 — Java port uses PseudoRandom MT vs C++ Sobol;
-            // O(1/sqrt(N)) vs O(1/N) convergence forces a much wider
-            // tolerance at the 8191-sample budget the C++ reference uses
-            // (and we've cranked to 65535).
-            final double tolerance = 1.5e-1;
-            final double error = Math.abs(calculated - expected);
-            if (error > tolerance) {
-                fail("MC discrete arithmetic average-price Asian:"
-                        + "\n    first:      " + first
-                        + "\n    fixings:    " + fixings
-                        + "\n    expected:   " + expected
-                        + "\n    calculated: " + calculated
-                        + "\n    error:      " + error
-                        + "\n    tolerance:  " + tolerance);
+            if (row.fixings < 100) {
+                option.setPricingEngine(choiEngine);
+                assertEquals(row.label("Choi"), row.result, option.NPV(), 3.0e-2);
             }
         }
     }
 
-    /**
-     * Port of {@code test-suite/asianoptions.cpp::testMCDiscreteArithmeticAveragePriceHeston}.
-     *
-     * <p>Single-case smoke port from Ballestra-Pacelli-Zirilli 2007
-     * (Section 4): Call, S=120, K=100, expected NPV ~22.50 (bounds
-     * "22.48 to 22.52"). C++ tagged Slow; Java port uses MT with
-     * generous samples + LOOSE 1e-1 tolerance to stay reasonably fast.
-     */
+    /** The 30 options of the arithmetic tables: three first fixing times, ten numbers of fixings. */
+    private static List<AverageRow> averageRows(final Option.Type type, final double[][] results) {
+        final double[] first = { 0.0, 1.0 / 12.0, 3.0 / 12.0 };
+        final int[] fixings = { 2, 4, 8, 12, 26, 52, 100, 250, 500, 1000 };
+        final List<AverageRow> rows = new ArrayList<>();
+        for (int i = 0; i < first.length; i++) {
+            for (int j = 0; j < fixings.length; j++) {
+                rows.add(new AverageRow(type, 90.0, 87.0, 0.06, 0.025, first[i], 11.0 / 12.0, fixings[j], 0.13,
+                        results[i][j]));
+            }
+        }
+        return rows;
+    }
+
+    private static DiscreteAveragingAsianOption averageOption(final Date today, final AverageRow row) {
+        final List<Date> fixingDates = new ArrayList<>(row.fixings);
+        for (int i = 0; i < row.fixings; i++) {
+            fixingDates.add(today.add(timeToDays360(row.time(i))));
+        }
+        return new DiscreteAveragingAsianOption(AverageType.Arithmetic, 0.0, 0, fixingDates,
+                new PlainVanillaPayoff(row.type, row.strike), new EuropeanExercise(fixingDates.get(row.fixings - 1)));
+    }
+
     @Test
     public void testMCDiscreteArithmeticAveragePriceHeston() {
+        final Date today = today();
 
-        final double vol = 0.3;
-        final double v0 = vol * vol;
-        final double kappa = 11.35;
-        final double theta = 0.022;
-        final double sigma = 0.618;
-        final double rho = -0.5;
-
+        // Ballestra, Pacelli and Zirilli, section 4; the volatility of the row is not used
         final DayCounter dc = new Actual360();
-        final Date today = new Settings().evaluationDate();
-
-        final Handle<Quote> spot = new Handle<Quote>(new SimpleQuote(120.0));
-        final SimpleQuote qRate = new SimpleQuote(0.0);
-        final YieldTermStructure qTS = Utilities.flatRate(today, qRate, dc);
-        final SimpleQuote rRate = new SimpleQuote(0.05);
-        final YieldTermStructure rTS = Utilities.flatRate(today, rRate, dc);
-
-        final AverageType averageType = AverageType.Arithmetic;
-        final double runningSum = 0.0;
-        final int pastFixings = 0;
-
-        final double first = 1.0 / 12.0;
-        final double length = 11.0 / 12.0;
-        final int fixings = 12;
-
-        final StrikedTypePayoff payoff = new PlainVanillaPayoff(Option.Type.Call, 100.0);
-
-        final double dt = length / (fixings - 1);
-        final Date[] fixingDatesArr = new Date[fixings];
-        fixingDatesArr[0] = today.add((int) (first * 365.25));
-        for (int i = 1; i < fixings; i++) {
-            fixingDatesArr[i] = today.add((int) ((i * dt + first) * 365.25));
+        final HestonProcess process = new HestonProcess(new Handle<>(Utilities.flatRate(today, 0.05, dc)),
+                new Handle<>(Utilities.flatRate(today, 0.0, dc)), new Handle<Quote>(new SimpleQuote(120.0)), 0.3 * 0.3,
+                11.35, 0.022, 0.618, -0.5);
+        final AverageRow row = new AverageRow(Option.Type.Call, 120.0, 100.0, 0.0, 0.05, 1.0 / 12.0, 11.0 / 12.0, 12,
+                0.1, 22.50);
+        final List<Date> fixingDates = new ArrayList<>();
+        for (int i = 0; i < row.fixings; i++) {
+            fixingDates.add(today.add((int) (row.time(i) * 365.25)));
         }
-        final Exercise exercise = new EuropeanExercise(fixingDatesArr[fixings - 1]);
+        final DiscreteAveragingAsianOption option = new DiscreteAveragingAsianOption(AverageType.Arithmetic, 0.0, 0,
+                fixingDates, new PlainVanillaPayoff(row.type, row.strike), new EuropeanExercise(fixingDates.get(11)));
+        option.setPricingEngine(new MakeMCDiscreteArithmeticAPHestonEngine(process).withLowDiscrepancy().withSeed(42)
+                .withSamples(4095).value());
+        assertEquals("without control variate", row.result, option.NPV(), 5.0e-2);
+        option.setPricingEngine(new MakeMCDiscreteArithmeticAPHestonEngine(process).withLowDiscrepancy().withSeed(42)
+                .withSteps(48).withSamples(4095).withControlVariate(true).value());
+        assertEquals("with control variate", row.result, option.NPV(), 3.0e-2);
 
-        final HestonProcess hestonProcess = new HestonProcess(
-                new Handle<YieldTermStructure>(rTS),
-                new Handle<YieldTermStructure>(qTS),
-                spot, v0, kappa, theta, sigma, rho);
-
-        final PricingEngine engine =
-                new MakeMCDiscreteArithmeticAPHestonEngine(hestonProcess)
-                        .withSeed(42L)
-                        .withSamples(4095)
-                        .value();
-
-        final java.util.List<Date> fixingList = new ArrayList<>(fixings);
-        for (final Date d : fixingDatesArr) {
-            fixingList.add(d);
+        // 120 monthly fixings
+        final double[] strikes = { 60.0, 80.0, 100.0, 120.0, 140.0 };
+        final double[] prices = { 42.5990, 29.3698, 18.2360, 10.0565, 4.9609 };
+        final DayCounter dc2 = new Actual365Fixed();
+        final HestonProcess process2 = new HestonProcess(new Handle<>(Utilities.flatRate(today, 0.03, dc2)),
+                new Handle<>(Utilities.flatRate(today, 0.0, dc2)), new Handle<Quote>(new SimpleQuote(100.0)), 0.0175,
+                1.5768, 0.0398, 0.5751, -0.5711);
+        final PricingEngine engine = new MakeMCDiscreteArithmeticAPHestonEngine(process2).withLowDiscrepancy()
+                .withSeed(42).withSteps(180).withSamples(8191).value();
+        final PricingEngine controlledEngine = new MakeMCDiscreteArithmeticAPHestonEngine(process2)
+                .withLowDiscrepancy().withSeed(42).withSteps(180).withSamples(8191).withControlVariate(true).value();
+        final List<Date> monthlyFixings = new ArrayList<>();
+        for (int i = 1; i <= 120; i++) {
+            monthlyFixings.add(today.add(months(i)));
         }
-
-        final DiscreteAveragingAsianOption option = new DiscreteAveragingAsianOption(
-                averageType, runningSum, pastFixings,
-                fixingList, payoff, exercise);
-        option.setPricingEngine(engine);
-
-        final double calculated = option.NPV();
-        final double expected = 22.50;
-        // C++ uses 5e-2; loosen to 5e-1 because Java MT vs C++ Sobol
-        // burns ~10x the variance per sample at the same N.
-        final double tolerance = 5.0e-1;
-        final double error = Math.abs(calculated - expected);
-        if (error > tolerance) {
-            fail("MC discrete arithmetic Heston Asian:"
-                    + "\n    expected:   " + expected
-                    + "\n    calculated: " + calculated
-                    + "\n    error:      " + error
-                    + "\n    tolerance:  " + tolerance);
+        for (int i = 0; i < strikes.length; i++) {
+            final DiscreteAveragingAsianOption option2 = new DiscreteAveragingAsianOption(AverageType.Arithmetic, 0.0,
+                    0, monthlyFixings, new PlainVanillaPayoff(Option.Type.Call, strikes[i]),
+                    new EuropeanExercise(monthlyFixings.get(119)));
+            option2.setPricingEngine(engine);
+            assertEquals("without control variate, strike " + strikes[i], prices[i], option2.NPV(), 9.0e-2);
+            option2.setPricingEngine(controlledEngine);
+            assertEquals("with control variate, strike " + strikes[i], prices[i], option2.NPV(), 3.0e-2);
         }
     }
 
-    /**
-     * Port of {@code test-suite/asianoptions.cpp::testMCDiscreteArithmeticAverageStrike}.
-     *
-     * <p>Cross-validates {@link org.jquantlib.pricingengines.asian.MCDiscreteArithmeticASEngine}
-     * against the Levy 1997 reference values. C++ runs 30 cases (3 first-fixing
-     * offsets x 10 fixing counts) with Sobol/LowDiscrepancy at 1023 samples
-     * and 2e-2 tolerance; the Java port uses PseudoRandom MT — O(1/sqrt(N))
-     * vs O(1/N) convergence — so we crank samples to 8191 and use a
-     * representative subset (3 first-fixing offsets x 1 fixing count) with
-     * LOOSE 1e-2 tolerance.
-     */
     @Test
     public void testMCDiscreteArithmeticAverageStrike() {
-
-        // {first, fixings, expected} — three Levy 1997 reference rows
-        // (n=26 fixings, three first-fixing offsets — same rows used by
-        // testMCDiscreteArithmeticAveragePrice for symmetry).
-        final double[][] cases = new double[][] {
-            { 0.0,        26.0, 1.81430536630 },
-            { 1.0 / 12.0, 26.0, 1.80528400613 },
-            { 3.0 / 12.0, 26.0, 1.78733801988 },
+        final double[][] results = {
+            {
+                1.51917595129, 1.67940165674, 1.75371215251, 1.77595318693, 1.81430536630,
+                1.82269246898, 1.83822402464, 1.83875059026, 1.83750703638, 1.83887181884
+            },
+            {
+                1.51154400089, 1.67103508506, 1.74529684070, 1.76667074564, 1.80528400613,
+                1.81400883891, 1.82922901451, 1.82937111773, 1.82826193186, 1.82967846654
+            },
+            {
+                1.49648170891, 1.65443100462, 1.72817806731, 1.74877367895, 1.78733801988,
+                1.79624826757, 1.81114186876, 1.81101152587, 1.81002311939, 1.81145760308
+            }
         };
-        final double length = 11.0 / 12.0;
-
-        final DayCounter dc = new Actual360();
-        final Date today = new Settings().evaluationDate();
-
-        // C++ struct DiscreteAverageData fields: ..., dividendYield, riskFreeRate, ...
-        // i.e. q=0.06, r=0.025 (matches the same Levy rows as the AP test).
-        final SimpleQuote spotQ = new SimpleQuote(90.0);
-        final SimpleQuote qRate = new SimpleQuote(0.06);
-        final YieldTermStructure qTS = Utilities.flatRate(today, qRate, dc);
-        final SimpleQuote rRate = new SimpleQuote(0.025);
-        final YieldTermStructure rTS = Utilities.flatRate(today, rRate, dc);
-        final SimpleQuote vol = new SimpleQuote(0.13);
-        final BlackVolTermStructure volTS = Utilities.flatVol(today, vol, dc);
-
-        final BlackScholesMertonProcess stochProcess = new BlackScholesMertonProcess(
-                new Handle<Quote>(spotQ),
-                new Handle<YieldTermStructure>(qTS),
-                new Handle<YieldTermStructure>(rTS),
-                new Handle<BlackVolTermStructure>(volTS));
-
-        final AverageType averageType = AverageType.Arithmetic;
-        final double runningSum = 0.0;
-        final int pastFixings = 0;
-        final Option.Type type = Option.Type.Call;
-        final double strike = 87.0;
-
-        for (final double[] cs : cases) {
-            final double first = cs[0];
-            final int fixings = (int) cs[1];
-            final double expected = cs[2];
-
-            final StrikedTypePayoff payoff = new PlainVanillaPayoff(type, strike);
-
-            final double dt = length / (fixings - 1);
-            final Date[] fixingDatesArr = new Date[fixings];
-            fixingDatesArr[0] = today.add(timeToDays360(first));
-            for (int i = 1; i < fixings; i++) {
-                fixingDatesArr[i] = today.add(timeToDays360(i * dt + first));
-            }
-            final Exercise exercise = new EuropeanExercise(fixingDatesArr[fixings - 1]);
-
-            final PricingEngine engine =
-                    new MakeMCDiscreteArithmeticASEngine(stochProcess)
-                            .withBrownianBridge(false)
-                            .withSamples(8191)
-                            .withSeed(3456789L)
-                            .value();
-
-            final java.util.List<Date> fixingList = new ArrayList<>(fixings);
-            for (final Date d : fixingDatesArr) {
-                fixingList.add(d);
-            }
-
-            final DiscreteAveragingAsianOption option = new DiscreteAveragingAsianOption(
-                    averageType, runningSum, pastFixings,
-                    fixingList, payoff, exercise);
-            option.setPricingEngine(engine);
-
-            final double calculated = option.NPV();
-            // LOOSE 1.5e-1 — Java port uses PseudoRandom MT vs C++ Sobol;
-            // O(1/sqrt(N)) vs O(1/N) convergence forces a much wider
-            // tolerance than C++ 2e-2 (which uses Sobol at 1023 samples).
-            // Even at 8191 MT samples the per-row residual MC noise
-            // reaches ~1.5e-1 for the first=3/12 row.  Same tolerance
-            // family as testMCDiscreteArithmeticAveragePrice (1.5e-1).
-            final double tolerance = 1.5e-1;
-            final double error = Math.abs(calculated - expected);
-            if (error > tolerance) {
-                fail("MC discrete arithmetic average-strike Asian:"
-                        + "\n    first:      " + first
-                        + "\n    fixings:    " + fixings
-                        + "\n    expected:   " + expected
-                        + "\n    calculated: " + calculated
-                        + "\n    error:      " + error
-                        + "\n    tolerance:  " + tolerance);
-            }
+        final Date today = today();
+        final Market market = new Market(today, new Actual360());
+        for (final AverageRow row : averageRows(Option.Type.Call, results)) {
+            market.set(row);
+            final DiscreteAveragingAsianOption option = averageOption(today, row);
+            option.setPricingEngine(new MakeMCDiscreteArithmeticASEngine(market.process).withLowDiscrepancy()
+                    .withSeed(3456789).withSamples(1023).value());
+            assertEquals(row.label("average strike"), row.result, option.NPV(), 2.0e-2);
         }
     }
 
-    /**
-     * Port of {@code test-suite/asianoptions.cpp::testMCDiscreteArithmeticAverageStrikeExerciseDate}.
-     *
-     * <p>Issue #646: the MC arithmetic average-strike engine was insensitive
-     * to the exercise date because {@code timeGrid()} did not include it.  This
-     * test verifies that, with {@code r=q=0} and {@code vol>0}, a later
-     * exercise date gives a strictly higher MC price than an exercise at the
-     * last fixing.
-     *
-     * <p>Tolerance: structural (strict {@code >} comparison).  Uses the
-     * same {@code includeExerciseDate=true} path through
-     * {@link org.jquantlib.pricingengines.asian.MCDiscreteArithmeticASEngine}
-     * as C++.
-     */
+    /** With an exercise after the last fixing the average-strike option is worth more. */
     @Test
     public void testMCDiscreteArithmeticAverageStrikeExerciseDate() {
-
-        final Date today = Date.todaysDate();
-        final DayCounter dc = new Actual360();
-
-        final SimpleQuote spotQ = new SimpleQuote(90.0);
-        final SimpleQuote qRate = new SimpleQuote(0.0);
-        final SimpleQuote rRate = new SimpleQuote(0.0);
-        final SimpleQuote vol = new SimpleQuote(0.20);
-
-        final YieldTermStructure qTS = Utilities.flatRate(today, qRate, dc);
-        final YieldTermStructure rTS = Utilities.flatRate(today, rRate, dc);
-        final BlackVolTermStructure volTS = Utilities.flatVol(today, vol, dc);
-
-        final BlackScholesMertonProcess stochProcess = new BlackScholesMertonProcess(
-                new Handle<Quote>(spotQ),
-                new Handle<YieldTermStructure>(qTS),
-                new Handle<YieldTermStructure>(rTS),
-                new Handle<BlackVolTermStructure>(volTS));
-
+        final Date today = today();
+        final Market market = new Market(today, new Actual360());
+        market.spot.setValue(90.0);
+        market.dividendYield.setValue(0.0);
+        market.riskFreeRate.setValue(0.0);
         final StrikedTypePayoff payoff = new PlainVanillaPayoff(Option.Type.Call, 90.0);
-        final AverageType averageType = AverageType.Arithmetic;
-        final double runningSum = 0.0;
-        final int pastFixings = 0;
+        final List<Date> fixingDates = monthlyFixings(today, 0, 6);
+        final Date lastFixing = fixingDates.get(6);
+        final PricingEngine engine = new MakeMCDiscreteArithmeticASEngine(market.process).withLowDiscrepancy()
+                .withSeed(42).withSamples(8191).value();
 
-        // monthly fixings for 6 months
-        final List<Date> fixingDates = new ArrayList<>();
-        for (int i = 0; i <= 6; i++) {
-            fixingDates.add(today.add(new org.jquantlib.time.Period(i,
-                    org.jquantlib.time.TimeUnit.Months)));
-        }
-
-        // price with exercise at last fixing
-        final Exercise exercise1 = new EuropeanExercise(
-                fixingDates.get(fixingDates.size() - 1));
-        final DiscreteAveragingAsianOption option1 = new DiscreteAveragingAsianOption(
-                averageType, runningSum, pastFixings, fixingDates, payoff, exercise1);
-        option1.setPricingEngine(
-                new MakeMCDiscreteArithmeticASEngine(stochProcess)
-                        .withSeed(42L).withSamples(8191).value());
+        final DiscreteAveragingAsianOption option1 = new DiscreteAveragingAsianOption(AverageType.Arithmetic, 0.0, 0,
+                fixingDates, payoff, new EuropeanExercise(lastFixing));
+        option1.setPricingEngine(engine);
         final double price1 = option1.NPV();
-
-        // price with exercise 3 months after last fixing
-        final Exercise exercise2 = new EuropeanExercise(
-                fixingDates.get(fixingDates.size() - 1).add(
-                        new org.jquantlib.time.Period(3,
-                                org.jquantlib.time.TimeUnit.Months)));
-        final DiscreteAveragingAsianOption option2 = new DiscreteAveragingAsianOption(
-                averageType, runningSum, pastFixings, fixingDates, payoff, exercise2);
-        option2.setPricingEngine(
-                new MakeMCDiscreteArithmeticASEngine(stochProcess)
-                        .withSeed(42L).withSamples(8191).value());
+        final DiscreteAveragingAsianOption option2 = new DiscreteAveragingAsianOption(AverageType.Arithmetic, 0.0, 0,
+                fixingDates, payoff, new EuropeanExercise(lastFixing.add(months(3))));
+        option2.setPricingEngine(engine);
         final double price2 = option2.NPV();
-
-        // with r=q=0 and vol>0, a later exercise date must give a higher price
-        if (price2 <= price1) {
-            fail("average-strike Asian option should be sensitive to "
-                    + "exercise date: price with exercise at last fixing = "
-                    + price1 + ", price with exercise 3 months later = " + price2);
-        }
+        assertTrue("exercise at the last fixing " + price1 + ", three months later " + price2, price2 > price1);
     }
 
-    /**
-     * Port of {@code test-suite/asianoptions.cpp::testPastFixings}.
-     *
-     * <p>Verifies that past-fixing accumulators (runningSum / runningProduct +
-     * pastFixings count) actually change the option price for the three engines
-     * the Java port supports today: {@link MakeMCDiscreteArithmeticAPEngine},
-     * {@link AnalyticDiscreteGeometricAveragePriceAsianEngine}, and
-     * {@link MakeMCDiscreteGeometricAPEngine}.
-     *
-     * <p>C++ tests four engines (adds MC arithmetic AS); the AS family is not
-     * yet ported under {@code REASON_MC_AS} so we skip it here.  C++ also exercises
-     * the {@code allPastFixings} vector constructor; that overload has not been
-     * ported (see {@code REASON_PAST_FIXINGS} — the running-accumulator interface
-     * suffices for engine wiring and is the only one used by all current Java
-     * engines).
-     */
+    private static List<Date> monthlyFixings(final Date today, final int from, final int to) {
+        final List<Date> dates = new ArrayList<>();
+        for (int i = from; i <= to; i++) {
+            dates.add(today.add(months(i)));
+        }
+        return dates;
+    }
+
     @Test
     public void testPastFixings() {
-
-        final DayCounter dc = new Actual360();
-        final Date today = new Settings().evaluationDate();
-
-        final SimpleQuote spotQ = new SimpleQuote(100.0);
-        final SimpleQuote qRate = new SimpleQuote(0.03);
-        final YieldTermStructure qTS = Utilities.flatRate(today, qRate, dc);
-        final SimpleQuote rRate = new SimpleQuote(0.06);
-        final YieldTermStructure rTS = Utilities.flatRate(today, rRate, dc);
-        final SimpleQuote vol = new SimpleQuote(0.20);
-        final BlackVolTermStructure volTS = Utilities.flatVol(today, vol, dc);
-
+        final Date today = today();
+        final Market market = new Market(today, new Actual360());
         final StrikedTypePayoff payoff = new PlainVanillaPayoff(Option.Type.Put, 100.0);
+        final Exercise exercise = new EuropeanExercise(today.add(new Period(1, TimeUnit.Years)));
+        final List<Date> fixingDates1 = monthlyFixings(today, 0, 12);
+        final List<Date> fixingDates2 = monthlyFixings(today, -2, 12);
 
-        final Exercise exercise =
-                new EuropeanExercise(today.add(new org.jquantlib.time.Period(1,
-                        org.jquantlib.time.TimeUnit.Years)));
+        final DiscreteAveragingAsianOption option1 = new DiscreteAveragingAsianOption(AverageType.Arithmetic, 0.0, 0,
+                fixingDates1, payoff, exercise);
+        final DiscreteAveragingAsianOption option2 = new DiscreteAveragingAsianOption(AverageType.Arithmetic,
+                2 * 100.0 * 0.8, 2, fixingDates2, payoff, exercise);
+        final PricingEngine averagePrice = new MakeMCDiscreteArithmeticAPEngine(market.process).withLowDiscrepancy()
+                .withSamples(2047).value();
+        checkDifferent("average price", averagePrice, option1, option2);
 
-        final BlackScholesMertonProcess stochProcess = new BlackScholesMertonProcess(
-                new Handle<Quote>(spotQ),
-                new Handle<YieldTermStructure>(qTS),
-                new Handle<YieldTermStructure>(rTS),
-                new Handle<BlackVolTermStructure>(volTS));
+        // the constructor that takes all the past fixings gives the same options
+        final DiscreteAveragingAsianOption option1a = new DiscreteAveragingAsianOption(AverageType.Arithmetic,
+                fixingDates1, payoff, exercise);
+        final DiscreteAveragingAsianOption option2a = new DiscreteAveragingAsianOption(AverageType.Arithmetic,
+                fixingDates2, payoff, exercise, 100.0 * 0.8, 100.0 * 0.8);
+        option1a.setPricingEngine(averagePrice);
+        option2a.setPricingEngine(averagePrice);
+        assertEquals("no past fixings", option1.NPV(), option1a.NPV(), 1e-8);
+        assertEquals("two past fixings", option2.NPV(), option2a.NPV(), 1e-8);
 
-        // ---- MC arithmetic average-price ----
+        checkDifferent("average strike", new MakeMCDiscreteArithmeticASEngine(market.process).withLowDiscrepancy()
+                .withSamples(2047).value(), option1, option2);
 
-        // C++ option1: pastFixings=0, runningSum=0, future fixings = today + i*Months, i=0..12.
-        // Note: C++ allows fixingDate == today (i=0), which is treated as a future fixing.
-        final List<Date> futureFixings1 = new ArrayList<>();
-        for (int i = 0; i <= 12; i++) {
-            futureFixings1.add(today.add(new org.jquantlib.time.Period(i,
-                    org.jquantlib.time.TimeUnit.Months)));
-        }
-        double runningSum = 0.0;
-        int pastFixings = 0;
-        final DiscreteAveragingAsianOption option1 = new DiscreteAveragingAsianOption(
-                AverageType.Arithmetic, runningSum, pastFixings, futureFixings1, payoff, exercise);
-
-        // C++ option2: pastFixings=2 with runningSum = 2 * spot * 0.8, plus same 13
-        // future fixings. C++ passes 15 fixingDates including i=-2,-1 (past); in our
-        // traditional interface we pass only future dates.
-        pastFixings = 2;
-        runningSum = pastFixings * spotQ.value() * 0.8;
-        final List<Date> futureFixings2 = new ArrayList<>(futureFixings1);
-        final DiscreteAveragingAsianOption option2 = new DiscreteAveragingAsianOption(
-                AverageType.Arithmetic, runningSum, pastFixings, futureFixings2, payoff, exercise);
-
-        // C++ uses MakeMCDiscreteArithmeticAPEngine<LowDiscrepancy> with 2047 samples.
-        // Java port has only PseudoRandom (MT) — keep the same sample count (no need
-        // for high precision; we only check that the two prices differ).
-        PricingEngine engine = new MakeMCDiscreteArithmeticAPEngine(stochProcess)
-                .withBrownianBridge(false)
-                .withSamples(2047)
-                .withSeed(42L)
-                .value();
-
-        option1.setPricingEngine(engine);
-        option2.setPricingEngine(engine);
-
-        double price1 = option1.NPV();
-        double price2 = option2.NPV();
-
-        if (Math.abs(price1 - price2) < 1.0e-10) {
-            fail("past fixings had no effect on arithmetic average-price option"
-                    + "\n  without fixings: " + price1
-                    + "\n  with fixings:    " + price2);
-        }
-
-        // ---- analytic geometric average-price ----
-
-        double runningProduct = 1.0;
-        pastFixings = 0;
-        final DiscreteAveragingAsianOption option3 = new DiscreteAveragingAsianOption(
-                AverageType.Geometric, runningProduct, pastFixings, futureFixings1, payoff, exercise);
-
-        pastFixings = 2;
-        runningProduct = spotQ.value() * spotQ.value();
-        final DiscreteAveragingAsianOption option4 = new DiscreteAveragingAsianOption(
-                AverageType.Geometric, runningProduct, pastFixings, futureFixings2, payoff, exercise);
-
-        engine = new AnalyticDiscreteGeometricAveragePriceAsianEngine(stochProcess);
-
-        option3.setPricingEngine(engine);
-        option4.setPricingEngine(engine);
-
-        double price3 = option3.NPV();
-        double price4 = option4.NPV();
-
-        if (Math.abs(price3 - price4) < 1.0e-10) {
-            fail("past fixings had no effect on analytic geometric average-price option"
-                    + "\n  without fixings: " + price3
-                    + "\n  with fixings:    " + price4);
-        }
-
-        // ---- MC geometric average-price ----
-
-        engine = new MakeMCDiscreteGeometricAPEngine(stochProcess)
-                .withBrownianBridge(false)
-                .withSamples(2047)
-                .withSeed(42L)
-                .value();
-
-        option3.setPricingEngine(engine);
-        option4.setPricingEngine(engine);
-
-        price3 = option3.NPV();
-        price4 = option4.NPV();
-
-        if (Math.abs(price3 - price4) < 1.0e-10) {
-            fail("past fixings had no effect on MC geometric average-price option"
-                    + "\n  without fixings: " + price3
-                    + "\n  with fixings:    " + price4);
-        }
+        final DiscreteAveragingAsianOption option3 = new DiscreteAveragingAsianOption(AverageType.Geometric, 1.0, 0,
+                fixingDates1, payoff, exercise);
+        final DiscreteAveragingAsianOption option4 = new DiscreteAveragingAsianOption(AverageType.Geometric,
+                100.0 * 100.0, 2, fixingDates2, payoff, exercise);
+        checkDifferent("analytic geometric average price",
+                new AnalyticDiscreteGeometricAveragePriceAsianEngine(market.process), option3, option4);
+        checkDifferent("geometric average price", new MakeMCDiscreteGeometricAPEngine(market.process)
+                .withLowDiscrepancy().withSamples(2047).value(), option3, option4);
     }
 
-    /**
-     * Port of {@code test-suite/asianoptions.cpp::testPastFixingsModelDependency}.
-     *
-     * <p>For a deeply ITM seasoned call where past fixings ensure exercise is
-     * guaranteed, the {@link TurnbullWakemanAsianEngine} NPV must equal the
-     * expected averaging-forward formula:
-     * <pre>
-     *   NPV = D(T) * ( (sum past + sum future-forward) / N  -  K )
-     * </pre>
-     * and the corresponding put (also seasoned, deep OTM) must be zero.
-     * Greeks are cross-validated against bump-and-revalue.
-     *
-     * <p>C++ uses the new {@code allPastFixings} vector constructor; we use the
-     * traditional (runningSum, pastFixings) interface with the equivalent
-     * data — past fixings = spot = 100 each, two of them, so runningSum = 200.
-     */
+    private static void checkDifferent(final String message, final PricingEngine engine,
+            final DiscreteAveragingAsianOption unseasoned, final DiscreteAveragingAsianOption seasoned) {
+        unseasoned.setPricingEngine(engine);
+        seasoned.setPricingEngine(engine);
+        assertFalse(message + ": past fixings had no effect", Closeness.isClose(unseasoned.NPV(), seasoned.NPV()));
+    }
+
+    /** With so low a strike the call is certain to be exercised: its value does not depend on the model. */
     @Test
     public void testPastFixingsModelDependency() {
+        final Date today = today();
+        final Market market = new Market(today, new Actual360());
+        final StrikedTypePayoff callPayoff = new PlainVanillaPayoff(Option.Type.Call, 20.0);
+        final StrikedTypePayoff putPayoff = new PlainVanillaPayoff(Option.Type.Put, 20.0);
+        final List<Date> fixingDates = Arrays.asList(today.add(weeks(-6)), today.add(weeks(-2)), today.add(weeks(2)),
+                today.add(weeks(6)));
+        final Exercise exercise = new EuropeanExercise(today.add(weeks(6)));
+        final DiscreteAveragingAsianOption call = new DiscreteAveragingAsianOption(AverageType.Arithmetic, fixingDates,
+                callPayoff, exercise, 100.0, 100.0);
+        final DiscreteAveragingAsianOption put = new DiscreteAveragingAsianOption(AverageType.Arithmetic, fixingDates,
+                putPayoff, exercise, 100.0, 100.0);
+        final PricingEngine engine = new TurnbullWakemanAsianEngine(market.process);
+        call.setPricingEngine(engine);
+        put.setPricingEngine(engine);
 
-        final DayCounter dc = new Actual360();
-        final Date today = new Settings().evaluationDate();
-
-        final SimpleQuote spotQ = new SimpleQuote(100.0);
-        final SimpleQuote qRate = new SimpleQuote(0.03);
-        final YieldTermStructure qTS = Utilities.flatRate(today, qRate, dc);
-        final SimpleQuote rRate = new SimpleQuote(0.06);
-        final YieldTermStructure rTS = Utilities.flatRate(today, rRate, dc);
-        final SimpleQuote vol = new SimpleQuote(0.20);
-        final BlackVolTermStructure volTS = Utilities.flatVol(today, vol, dc);
-
-        final StrikedTypePayoff callPayoff =
-                new PlainVanillaPayoff(Option.Type.Call, 20.0);
-        final StrikedTypePayoff putPayoff =
-                new PlainVanillaPayoff(Option.Type.Put,  20.0);
-
-        // C++: 4 fixingDates = { today-6W, today-2W, today+2W, today+6W }
-        // We pass only the 2 future ones plus runningSum=200, pastFixings=2.
-        final Date futureA = today.add(new org.jquantlib.time.Period(2,
-                org.jquantlib.time.TimeUnit.Weeks));
-        final Date futureB = today.add(new org.jquantlib.time.Period(6,
-                org.jquantlib.time.TimeUnit.Weeks));
-
-        final List<Date> futureFixingDates = new ArrayList<>();
-        futureFixingDates.add(futureA);
-        futureFixingDates.add(futureB);
-
-        final Exercise exercise = new EuropeanExercise(futureB);
-
-        final BlackScholesMertonProcess stochProcess = new BlackScholesMertonProcess(
-                new Handle<Quote>(spotQ),
-                new Handle<YieldTermStructure>(qTS),
-                new Handle<YieldTermStructure>(rTS),
-                new Handle<BlackVolTermStructure>(volTS));
-
-        final PricingEngine engine = new TurnbullWakemanAsianEngine(stochProcess);
-
-        // 2 past fixings @ spot=100 each → runningSum = 200.
-        final double runningSum = 2.0 * spotQ.value();
-        final int pastFixings = 2;
-
-        final DiscreteAveragingAsianOption callOption = new DiscreteAveragingAsianOption(
-                AverageType.Arithmetic, runningSum, pastFixings,
-                futureFixingDates, callPayoff, exercise);
-        final DiscreteAveragingAsianOption putOption = new DiscreteAveragingAsianOption(
-                AverageType.Arithmetic, runningSum, pastFixings,
-                futureFixingDates, putPayoff, exercise);
-
-        callOption.setPricingEngine(engine);
-        putOption.setPricingEngine(engine);
-
-        // Expected call NPV: averaging-forward formula. With pastFixings=2 fixings
-        // at spot=100, the running average contribution per past fixing is just
-        // spot/N for each fixing; the two future contributions are forwards:
-        //   F(t) = S * qTS.discount(t) / rTS.discount(t)
-        // Total: D(T) * ((100 + 100 + F(futureA) + F(futureB)) / 4 - K)
-        final int totalFixings = 4;
-        final double forwardA = 100.0 * qTS.discount(futureA) / rTS.discount(futureA);
-        final double forwardB = 100.0 * qTS.discount(futureB) / rTS.discount(futureB);
-        final double expectedCallNpv = rTS.discount(exercise.lastDate())
-                * ((100.0 + 100.0 + forwardA + forwardB) / totalFixings - callPayoff.strike());
-
-        final double callNpv = callOption.NPV();
-        final double putNpv  = putOption.NPV();
-
-        // Use a tight numerical tolerance — C++ uses BOOST_CHECK_EQUAL but with
-        // FP rounding through discount factors and intermediate sums we need a
-        // small slack.
-        final double tightTol = 1.0e-10;
-        if (Math.abs(callNpv - expectedCallNpv) > tightTol) {
-            fail("Seasoned call NPV did not match averaging-forward formula:"
-                    + "\n    expected:   " + expectedCallNpv
-                    + "\n    calculated: " + callNpv
-                    + "\n    error:      " + Math.abs(callNpv - expectedCallNpv));
-        }
-        if (Math.abs(putNpv) > tightTol) {
-            fail("Deeply OTM seasoned put NPV should be ~0:"
-                    + "\n    calculated: " + putNpv);
-        }
-
-        // ---- bump-and-revalue greeks ----
+        final YieldTermStructure q = market.dividendCurve;
+        final YieldTermStructure r = market.riskFreeCurve;
+        final double expectedCall = r.discount(exercise.lastDate())
+                * ((100.0 + 100.0 + 100.0 * q.discount(fixingDates.get(2)) / r.discount(fixingDates.get(2))
+                        + 100.0 * q.discount(fixingDates.get(3)) / r.discount(fixingDates.get(3))) / fixingDates.size()
+                        - callPayoff.strike());
+        assertEquals("call", expectedCall, call.NPV(), 0.0);
+        assertEquals("put", 0.0, put.NPV(), 0.0);
 
         final double dS = 0.001;
-        final double callDelta = callOption.delta();
-        final double callGamma = callOption.gamma();
-        final double putDelta  = putOption.delta();
-        final double putGamma  = putOption.gamma();
-
-        final SimpleQuote spotUp   = new SimpleQuote(100.0 + dS);
-        final SimpleQuote spotDown = new SimpleQuote(100.0 - dS);
-
-        final BlackScholesMertonProcess stochProcessUp = new BlackScholesMertonProcess(
-                new Handle<Quote>(spotUp),
-                new Handle<YieldTermStructure>(qTS),
-                new Handle<YieldTermStructure>(rTS),
-                new Handle<BlackVolTermStructure>(volTS));
-        final BlackScholesMertonProcess stochProcessDown = new BlackScholesMertonProcess(
-                new Handle<Quote>(spotDown),
-                new Handle<YieldTermStructure>(qTS),
-                new Handle<YieldTermStructure>(rTS),
-                new Handle<BlackVolTermStructure>(volTS));
-
-        final PricingEngine engineUp   = new TurnbullWakemanAsianEngine(stochProcessUp);
-        final PricingEngine engineDown = new TurnbullWakemanAsianEngine(stochProcessDown);
-
-        callOption.setPricingEngine(engineUp);
-        final double callUp = callOption.NPV();
-        putOption.setPricingEngine(engineUp);
-        final double putUp = putOption.NPV();
-
-        callOption.setPricingEngine(engineDown);
-        final double callDown = callOption.NPV();
-        putOption.setPricingEngine(engineDown);
-        final double putDown = putOption.NPV();
-
-        final double callDeltaBump = (callUp - callDown) / (2 * dS);
-        final double callGammaBump = (callUp + callDown - 2 * callNpv) / (dS * dS);
-        final double putDeltaBump  = (putUp - putDown) / (2 * dS);
-        final double putGammaBump  = (putUp + putDown - 2 * putNpv) / (dS * dS);
-
-        final double greekTol = 1.0e-8;
-        if (Math.abs(callDeltaBump - callDelta) > greekTol) {
-            fail("Seasoned analytic call delta did not match numerical delta:"
-                    + "\n    analytic:   " + callDelta
-                    + "\n    bump:       " + callDeltaBump
-                    + "\n    error:      " + Math.abs(callDeltaBump - callDelta));
-        }
-        if (Math.abs(callGammaBump - callGamma) > greekTol) {
-            fail("Seasoned analytic call gamma did not match numerical gamma:"
-                    + "\n    analytic:   " + callGamma
-                    + "\n    bump:       " + callGammaBump
-                    + "\n    error:      " + Math.abs(callGammaBump - callGamma));
-        }
-        if (Math.abs(putDeltaBump - putDelta) > greekTol) {
-            fail("Seasoned analytic put delta did not match numerical delta:"
-                    + "\n    analytic:   " + putDelta
-                    + "\n    bump:       " + putDeltaBump
-                    + "\n    error:      " + Math.abs(putDeltaBump - putDelta));
-        }
-        if (Math.abs(putGammaBump - putGamma) > greekTol) {
-            fail("Seasoned analytic put gamma did not match numerical gamma:"
-                    + "\n    analytic:   " + putGamma
-                    + "\n    bump:       " + putGammaBump
-                    + "\n    error:      " + Math.abs(putGammaBump - putGamma));
+        final PricingEngine engineUp = new TurnbullWakemanAsianEngine(market.process(100.0 + dS));
+        final PricingEngine engineDown = new TurnbullWakemanAsianEngine(market.process(100.0 - dS));
+        for (final DiscreteAveragingAsianOption option : Arrays.asList(call, put)) {
+            final double price = option.NPV();
+            final double delta = option.delta();
+            final double gamma = option.gamma();
+            option.setPricingEngine(engineUp);
+            final double up = option.NPV();
+            option.setPricingEngine(engineDown);
+            final double down = option.NPV();
+            final String name = option == call ? "call" : "put";
+            assertEquals(name + " delta", (up - down) / (2 * dS), delta, 1.0e-8);
+            assertEquals(name + " gamma", (up + down - 2 * price) / (dS * dS), gamma, 1.0e-8);
         }
     }
 
-    /**
-     * Port of {@code test-suite/asianoptions.cpp::testAllFixingsInThePast}.
-     *
-     * <p>When every fixing date sits strictly before the evaluation date,
-     * the MC Asian engines must raise the dedicated
-     * {@link org.jquantlib.pricingengines.asian.PastFixingsOnly}
-     * (mirroring C++ {@code detail::PastFixingsOnly}) instead of crashing
-     * on an empty time-grid.
-     *
-     * <p>C++ tests four engines (AP arithmetic, AS arithmetic, AP geometric,
-     * Choi); the AS family ({@code REASON_MC_AS}) and Choi ({@code REASON_CHOI})
-     * are not yet ported, so this Java port only covers the two AP MC engines
-     * that exist today. The exception check is also re-run with the
-     * evaluation date moved to the last fixing — at that point all fixing
-     * times are still &lt;= 0 from the engine's perspective, so the same
-     * exception is expected.
-     */
     @Test
     public void testAllFixingsInThePast() {
-
         final DayCounter dc = new Actual360();
-        final Date originalEvalDate = new Settings().evaluationDate();
-        try {
-            final Date today = originalEvalDate;
+        final Date today = today();
+        // curves that move with the evaluation date
+        final BlackScholesMertonProcess process = new BlackScholesMertonProcess(
+                new Handle<Quote>(new SimpleQuote(100.0)), new Handle<>(Utilities.flatRate(0.005, dc)),
+                new Handle<>(Utilities.flatRate(0.01, dc)), new Handle<>(Utilities.flatVol(0.20, dc)));
+        final Date exerciseDate = today.add(weeks(2));
+        final List<Date> fixingDates = monthlyFixings(exerciseDate.sub(new Period(1, TimeUnit.Years)), 0, 11);
+        final StrikedTypePayoff payoff = new PlainVanillaPayoff(Option.Type.Put, 100.0);
+        final Exercise exercise = new EuropeanExercise(exerciseDate);
+        final double runningSum = 12 * 100.0;
 
-            final SimpleQuote spotQ = new SimpleQuote(100.0);
-            final SimpleQuote qRate = new SimpleQuote(0.005);
-            final YieldTermStructure qTS = Utilities.flatRate(today, qRate, dc);
-            final SimpleQuote rRate = new SimpleQuote(0.01);
-            final YieldTermStructure rTS = Utilities.flatRate(today, rRate, dc);
-            final SimpleQuote vol = new SimpleQuote(0.20);
-            final BlackVolTermStructure volTS = Utilities.flatVol(today, vol, dc);
+        final DiscreteAveragingAsianOption option1 = new DiscreteAveragingAsianOption(AverageType.Arithmetic,
+                runningSum, 12, fixingDates, payoff, exercise);
+        option1.setPricingEngine(
+                new MakeMCDiscreteArithmeticAPEngine(process).withLowDiscrepancy().withSamples(2047).value());
+        final DiscreteAveragingAsianOption option2 = new DiscreteAveragingAsianOption(AverageType.Arithmetic,
+                runningSum, 12, fixingDates, payoff, exercise);
+        option2.setPricingEngine(
+                new MakeMCDiscreteArithmeticASEngine(process).withLowDiscrepancy().withSamples(2047).value());
+        final DiscreteAveragingAsianOption option3 = new DiscreteAveragingAsianOption(AverageType.Geometric,
+                Math.pow(100.0, 12), 12, fixingDates, payoff, exercise);
+        option3.setPricingEngine(
+                new MakeMCDiscreteGeometricAPEngine(process).withLowDiscrepancy().withSamples(2047).value());
+        final DiscreteAveragingAsianOption option4 = new DiscreteAveragingAsianOption(AverageType.Arithmetic,
+                runningSum, 12, fixingDates, payoff, exercise);
+        option4.setPricingEngine(new ChoiAsianEngine(process));
 
-            final BlackScholesMertonProcess stochProcess = new BlackScholesMertonProcess(
-                    new Handle<Quote>(spotQ),
-                    new Handle<YieldTermStructure>(qTS),
-                    new Handle<YieldTermStructure>(rTS),
-                    new Handle<BlackVolTermStructure>(volTS));
-
-            // Build a schedule entirely in the past:
-            //   exerciseDate = today + 2 weeks
-            //   startDate    = exerciseDate - 1 year  (clearly in the past)
-            //   fixings      = startDate + i months, i = 0..11  (all 12 in past)
-            final Date exerciseDate = today.add(new org.jquantlib.time.Period(2,
-                    org.jquantlib.time.TimeUnit.Weeks));
-            final Date startDate = exerciseDate.sub(new org.jquantlib.time.Period(1,
-                    org.jquantlib.time.TimeUnit.Years));
-            final List<Date> fixingDates = new ArrayList<>(12);
-            for (int i = 0; i < 12; i++) {
-                fixingDates.add(startDate.add(new org.jquantlib.time.Period(i,
-                        org.jquantlib.time.TimeUnit.Months)));
-            }
-            final int pastFixings = 12;
-
-            final StrikedTypePayoff payoff = new PlainVanillaPayoff(Option.Type.Put, 100.0);
-            final Exercise exercise = new EuropeanExercise(exerciseDate);
-
-            // ---- MC arithmetic average-price ----
-            final double runningSum = pastFixings * 100.0;
-            final DiscreteAveragingAsianOption option1 = new DiscreteAveragingAsianOption(
-                    AverageType.Arithmetic, runningSum, pastFixings,
-                    fixingDates, payoff, exercise);
-            option1.setPricingEngine(
-                    new MakeMCDiscreteArithmeticAPEngine(stochProcess)
-                            .withSamples(2047)
-                            .value());
-
-            // ---- MC geometric average-price ----
-            final double runningProduct = Math.pow(100.0, pastFixings);
-            final DiscreteAveragingAsianOption option3 = new DiscreteAveragingAsianOption(
-                    AverageType.Geometric, runningProduct, pastFixings,
-                    fixingDates, payoff, exercise);
-            option3.setPricingEngine(
-                    new MakeMCDiscreteGeometricAPEngine(stochProcess)
-                            .withSamples(2047)
-                            .value());
-
-            // Each NPV() must raise PastFixingsOnly instead of crashing.
-            assertPastFixingsOnly(option1, "MC arithmetic AP, evalDate=today");
-            assertPastFixingsOnly(option3, "MC geometric AP, evalDate=today");
-
-            // Re-run with the evaluation date moved to the last fixing.
-            // Even then every fixing time is <= 0 from the engine's perspective,
-            // so the same exception is expected.
-            new Settings().setEvaluationDate(fixingDates.get(fixingDates.size() - 1));
-            assertPastFixingsOnly(option1, "MC arithmetic AP, evalDate=lastFixing");
-            assertPastFixingsOnly(option3, "MC geometric AP, evalDate=lastFixing");
-        } finally {
-            new Settings().setEvaluationDate(originalEvalDate);
-        }
-    }
-
-    /** Helper for {@link #testAllFixingsInThePast}. */
-    private static void assertPastFixingsOnly(
-            final DiscreteAveragingAsianOption option, final String label) {
-        boolean raised = false;
-        try {
-            option.NPV();
-        } catch (final org.jquantlib.pricingengines.asian.PastFixingsOnly e) {
-            raised = true;
-        }
-        if (!raised) {
-            fail("PastFixingsOnly expected (" + label + ")");
+        // the engines have no time grid to build; the same must hold when the last fixing is today
+        for (final Date evaluationDate : Arrays.asList(today, fixingDates.get(11))) {
+            new Settings().setEvaluationDate(evaluationDate);
+            assertThrows(PastFixingsOnly.class, option1::NPV);
+            assertThrows(PastFixingsOnly.class, option2::NPV);
+            assertThrows(PastFixingsOnly.class, option3::NPV);
+            assertThrows(LibraryException.class, option4::NPV);
         }
     }
 
@@ -1911,329 +1189,109 @@ public class AsianOptionsAdditionalTest {
         }
     }
 
-    /**
-     * Port of {@code test-suite/asianoptions.cpp::testChoiAsianEngineVsMC}.
-     *
-     * <p>Cross-validates {@link org.jquantlib.pricingengines.asian.ChoiAsianEngine}
-     * against the Monte-Carlo arithmetic-Asian engine
-     * ({@link MakeMCDiscreteArithmeticAPEngine}) for an option with past
-     * fixings and monthly future fixings out to a 13-month maturity.
-     *
-     * <p>The C++ test uses {@code MakeMCDiscreteArithmeticAPEngine<LowDiscrepancy>}
-     * with 32000 Sobol samples (O(1/N) convergence) and asserts tol=0.01;
-     * the Java port wires {@link MakeMCDiscreteArithmeticAPEngine} (PseudoRandom MT,
-     * O(1/sqrt(N))) and relaxes the tolerance to LOOSE 1e-1 so the test is
-     * deterministic and cheap.  The point of the test is to confirm Choi
-     * tracks MC, not to bit-match the C++ reference.
-     *
-     * <p>Tolerance: LOOSE {@code 1e-1} (vs C++ {@code 1e-2}, justified by
-     * pseudo- vs low-discrepancy MC convergence gap).
-     */
     @Test
     public void testChoiAsianEngineVsMC() {
-
         final DayCounter dc = new Actual365Fixed();
-        final Date today = new Settings().evaluationDate();
-        final Date maturity = today.add(new org.jquantlib.time.Period(
-                13, org.jquantlib.time.TimeUnit.Months));
-
+        final Date today = new Date(5, Month.January, 2025);
+        final Date maturity = today.add(months(13));
         final List<Date> fixingDates = new ArrayList<>();
-        Date next = today.add(new org.jquantlib.time.Period(
-                1, org.jquantlib.time.TimeUnit.Months));
-        final Date stopBefore = maturity.sub(new org.jquantlib.time.Period(
-                1, org.jquantlib.time.TimeUnit.Months));
-        fixingDates.add(next);
-        while (fixingDates.get(fixingDates.size() - 1).lt(stopBefore)) {
-            next = fixingDates.get(fixingDates.size() - 1)
-                    .add(new org.jquantlib.time.Period(
-                            1, org.jquantlib.time.TimeUnit.Months));
-            fixingDates.add(next);
+        fixingDates.add(today.add(months(1)));
+        while (fixingDates.get(fixingDates.size() - 1).lt(maturity.sub(months(1)))) {
+            fixingDates.add(fixingDates.get(fixingDates.size() - 1).add(months(1)));
         }
+        final DiscreteAveragingAsianOption option = new DiscreteAveragingAsianOption(AverageType.Arithmetic, 2 * 97.0,
+                2, fixingDates, new PlainVanillaPayoff(Option.Type.Call, 110), new EuropeanExercise(maturity));
+        final Handle<Quote> spot = new Handle<Quote>(new SimpleQuote(100.0));
 
-        final int pastFixingsCount = 2;
-        final double runningAccumulator = pastFixingsCount * 97.0;
+        checkChoi("flat curves", option, new BlackScholesMertonProcess(spot,
+                new Handle<>(Utilities.flatRate(today, 0.035, dc)), new Handle<>(Utilities.flatRate(today, 0.1, dc)),
+                new Handle<>(Utilities.flatVol(today, 0.5, dc))));
 
-        final PlainVanillaPayoff payoff = new PlainVanillaPayoff(Option.Type.Call, 110.0);
-        final Exercise exercise = new EuropeanExercise(maturity);
-
-        final DiscreteAveragingAsianOption option = new DiscreteAveragingAsianOption(
-                AverageType.Arithmetic, runningAccumulator, pastFixingsCount,
-                fixingDates, payoff, exercise);
-
-        final BlackScholesMertonProcess process = new BlackScholesMertonProcess(
-                new Handle<Quote>(new SimpleQuote(100.0)),
-                new Handle<YieldTermStructure>(Utilities.flatRate(today, 0.035, dc)),
-                new Handle<YieldTermStructure>(Utilities.flatRate(today, 0.1, dc)),
-                new Handle<BlackVolTermStructure>(Utilities.flatVol(today, 0.5, dc)));
-
-        option.setPricingEngine(
-                new MakeMCDiscreteArithmeticAPEngine(process)
-                        .withSamples(32000)
-                        .withSeed(43L)
-                        .value());
-        final double expected = option.NPV();
-
-        option.setPricingEngine(
-                new org.jquantlib.pricingengines.asian.ChoiAsianEngine(
-                        process, 20.0, 2L << 12));
-        final double calculated = option.NPV();
-
-        final double diff = Math.abs(calculated - expected);
-        // LOOSE 1e-1 (vs C++ 1e-2) — see method-level Javadoc.
-        final double tol = 1.0e-1;
-        if (diff > tol) {
-            fail("ChoiAsianEngine vs MC:"
-                    + "\n    expected (MC): " + expected
-                    + "\n    calculated:    " + calculated
-                    + "\n    diff:          " + diff
-                    + "\n    tolerance:     " + tol);
-        }
+        final Date[] curveDates = { today, today.add(months(3)), maturity };
+        final YieldTermStructure dividendCurve = new ZeroCurve(curveDates, new double[] { 0.1, 0.0, 0.15 }, dc);
+        final YieldTermStructure riskFreeCurve = new ZeroCurve(curveDates, new double[] { 0.1, 0.2, 0.05 }, dc);
+        final BlackVolTermStructure volatilityCurve = new BlackVarianceCurve(today,
+                new Date[] { today.add(1), today.add(100), maturity }, new double[] { 0.25, 0.5, 0.4 }, dc);
+        checkChoi("steep curves", option, new BlackScholesMertonProcess(spot, new Handle<>(dividendCurve),
+                new Handle<>(riskFreeCurve), new Handle<>(volatilityCurve)));
     }
 
-    /**
-     * Port of {@code test-suite/asianoptions.cpp::testChoiAsianEngineSpecialCases}.
-     *
-     * <p>Exercises the three closed-form degenerate paths of
-     * {@link org.jquantlib.pricingengines.asian.ChoiAsianEngine}:
-     * <ol>
-     *   <li>single future fixing (futureFixings == 1) — closed-form
-     *       {@code blackFormula} against a 1-asset forward;</li>
-     *   <li>fixingDate equal to today (pushed to past) leaving a single
-     *       past-only branch (futureFixings == 0);</li>
-     *   <li>empty fixingDates list — pure intrinsic-on-past-avg branch.</li>
-     * </ol>
-     *
-     * <p>Tolerance: tight {@code 1000 * QL_EPSILON} (matches C++).
-     */
+    private static void checkChoi(final String message, final DiscreteAveragingAsianOption option,
+            final BlackScholesMertonProcess process) {
+        option.setPricingEngine(new MakeMCDiscreteArithmeticAPEngine(process).withLowDiscrepancy().withSamples(32000)
+                .withSeed(43).value());
+        final double expected = option.NPV();
+        option.setPricingEngine(new ChoiAsianEngine(process, 20, 2 << 12));
+        assertEquals(message, expected, option.NPV(), 0.01);
+    }
+
+    /** One future fixing, only today's fixing, and no fixing at all: each has a closed form. */
     @Test
     public void testChoiAsianEngineSpecialCases() {
-
         final DayCounter dc = new Actual365Fixed();
-        final Date today = new Settings().evaluationDate();
-        final Date maturity = today.add(new org.jquantlib.time.Period(
-                1, org.jquantlib.time.TimeUnit.Years));
-
-        final int pastFixingsCount = 2;
-        final double runningAccumulator = pastFixingsCount * 97.0;
-
-        final Handle<YieldTermStructure> rTS =
-                new Handle<YieldTermStructure>(Utilities.flatRate(today, 0.2, dc));
-        final Handle<YieldTermStructure> qTS =
-                new Handle<YieldTermStructure>(Utilities.flatRate(today, 0.075, dc));
-        final Handle<BlackVolTermStructure> vTS =
-                new Handle<BlackVolTermStructure>(Utilities.flatVol(today, 0.5, dc));
-
+        final Date today = new Date(5, Month.January, 2025);
+        final Date maturity = today.add(new Period(1, TimeUnit.Years));
+        final double runningSum = 2 * 97.0;
+        final YieldTermStructure rTS = Utilities.flatRate(today, 0.2, dc);
+        final YieldTermStructure qTS = Utilities.flatRate(today, 0.075, dc);
+        final BlackVolTermStructure vTS = Utilities.flatVol(today, 0.5, dc);
         final BlackScholesMertonProcess process = new BlackScholesMertonProcess(
-                new Handle<Quote>(new SimpleQuote(100.0)),
-                qTS, rTS, vTS);
-
-        final PricingEngine choiEngine =
-                new org.jquantlib.pricingengines.asian.ChoiAsianEngine(process);
-
+                new Handle<Quote>(new SimpleQuote(100.0)), new Handle<>(qTS), new Handle<>(rTS), new Handle<>(vTS));
         final PlainVanillaPayoff payoff = new PlainVanillaPayoff(Option.Type.Put, 103.0);
-        final Exercise exercise = new EuropeanExercise(maturity);
 
-        final double tol = 1000.0 * org.jquantlib.math.Constants.QL_EPSILON;
-
-        // --- Case 1: futureFixings == 1 (today + 3 weeks; today fixing pushed to past) ---
-        {
-            final List<Date> fixingDates = new ArrayList<>();
-            fixingDates.add(today);
-            fixingDates.add(today.add(new org.jquantlib.time.Period(
-                    3, org.jquantlib.time.TimeUnit.Weeks)));
-
-            final DiscreteAveragingAsianOption asianOption = new DiscreteAveragingAsianOption(
-                    AverageType.Arithmetic, runningAccumulator, pastFixingsCount,
-                    fixingDates, payoff, exercise);
-            asianOption.setPricingEngine(choiEngine);
-
-            final double calculated = asianOption.NPV();
-
-            // After "today" fixing is pushed to past, futureFixings=1, pastFixings=3,
-            // runningAccumulator -> runningAccumulator + spot.  Per C++ Choi:
-            //   effective strike = K - (running + spot)/(pastFixings+2)
-            //   forward          = spot / (pastFixings+2) * qDisc(fix) / rDisc(fix)
-            //   stdDev           = sqrt(blackVariance(fix, K))
-            //   value            = blackFormula(type, strike, fwd, stdDev, rDisc(maturity))
-            final Date lastFix = fixingDates.get(1);
-            final double effStrike = payoff.strike()
-                    - (runningAccumulator + process.x0()) / (pastFixingsCount + 2);
-            final double fwd = 100.0 / (pastFixingsCount + 2)
-                    * qTS.currentLink().discount(lastFix)
-                    / rTS.currentLink().discount(lastFix);
-            final double stdDev = Math.sqrt(
-                    vTS.currentLink().blackVariance(lastFix, payoff.strike()));
-            final double expected = org.jquantlib.pricingengines.BlackFormula.blackFormula(
-                    payoff.optionType(), effStrike, fwd, stdDev,
-                    rTS.currentLink().discount(maturity));
-
-            final double diff = Math.abs(calculated - expected);
-            if (diff > tol) {
-                fail("ChoiAsianEngine special-case 1 (1 future fixing):"
-                        + "\n    expected:   " + expected
-                        + "\n    calculated: " + calculated
-                        + "\n    diff:       " + diff
-                        + "\n    tolerance:  " + tol);
-            }
-        }
-
-        // --- Case 2: only "today" in fixing dates (pushed to past, futureFixings=0) ---
-        {
-            final List<Date> fixingDates = new ArrayList<>();
-            fixingDates.add(today);
-
-            final DiscreteAveragingAsianOption asianOption = new DiscreteAveragingAsianOption(
-                    AverageType.Arithmetic, runningAccumulator, pastFixingsCount,
-                    fixingDates, payoff, exercise);
-            asianOption.setPricingEngine(choiEngine);
-
-            final double calculated = asianOption.NPV();
-            final double expected = rTS.currentLink().discount(maturity)
-                    * payoff.get(
-                        (runningAccumulator + process.x0()) / (pastFixingsCount + 1));
-
-            final double diff = Math.abs(calculated - expected);
-            if (diff > tol) {
-                fail("ChoiAsianEngine special-case 2 (only today in fixings):"
-                        + "\n    expected:   " + expected
-                        + "\n    calculated: " + calculated
-                        + "\n    diff:       " + diff
-                        + "\n    tolerance:  " + tol);
-            }
-        }
-
-        // --- Case 3: empty fixing dates (pure intrinsic on past-only average) ---
-        {
-            final List<Date> fixingDates = new ArrayList<>();
-            final DiscreteAveragingAsianOption asianOption = new DiscreteAveragingAsianOption(
-                    AverageType.Arithmetic, runningAccumulator, pastFixingsCount,
-                    fixingDates, payoff, exercise);
-            asianOption.setPricingEngine(choiEngine);
-
-            final double calculated = asianOption.NPV();
-            final double expected = rTS.currentLink().discount(maturity)
-                    * payoff.get(runningAccumulator / pastFixingsCount);
-
-            final double diff = Math.abs(calculated - expected);
-            if (diff > tol) {
-                fail("ChoiAsianEngine special-case 3 (empty fixings):"
-                        + "\n    expected:   " + expected
-                        + "\n    calculated: " + calculated
-                        + "\n    diff:       " + diff
-                        + "\n    tolerance:  " + tol);
-            }
-        }
+        final Date fixing = today.add(weeks(3));
+        checkChoiSpecialCase("one future fixing", process, payoff, maturity, Arrays.asList(today, fixing),
+                BlackFormula.blackFormula(payoff.optionType(), payoff.strike() - (runningSum + process.x0()) / 4,
+                        100.0 / 4 * qTS.discount(fixing) / rTS.discount(fixing),
+                        Math.sqrt(vTS.blackVariance(fixing, payoff.strike())), rTS.discount(maturity)));
+        checkChoiSpecialCase("only today", process, payoff, maturity, Arrays.asList(today),
+                rTS.discount(maturity) * payoff.get((runningSum + process.x0()) / 3));
+        checkChoiSpecialCase("no fixing", process, payoff, maturity, new ArrayList<>(),
+                rTS.discount(maturity) * payoff.get(runningSum / 2));
     }
 
-    /**
-     * Port of {@code test-suite/asianoptions.cpp::testContinuousSeasonedAsianOptions}.
-     *
-     * <p>Sanity checks for the seasoned continuously-averaged Asian-option
-     * path through {@link ContinuousArithmeticAsianLevyEngine} (no Choi
-     * involvement on the seasoned branch — the engine accepts a
-     * {@code startDate} and a {@code currentAverage} quote):
-     * <ul>
-     *   <li>Test 1: build the fresh (unseasoned) option NPV;</li>
-     *   <li>Test 2: a seasoned put with {@code currentAverage} below strike
-     *       must be cheaper than the fresh option;</li>
-     *   <li>Test 3: a seasoned put with {@code currentAverage} above the
-     *       lower-average seasoned put must be cheaper still.</li>
-     * </ul>
-     *
-     * <p>Test 4 (seasoned geometric throws) is omitted — the Java analytic
-     * continuous-geometric engine does not yet implement the seasoned-throws
-     * guard.
-     */
+    private static void checkChoiSpecialCase(final String message, final BlackScholesMertonProcess process,
+            final PlainVanillaPayoff payoff, final Date maturity, final List<Date> fixingDates, final double expected) {
+        final DiscreteAveragingAsianOption option = new DiscreteAveragingAsianOption(AverageType.Arithmetic, 2 * 97.0,
+                2, fixingDates, payoff, new EuropeanExercise(maturity));
+        option.setPricingEngine(new ChoiAsianEngine(process));
+        assertEquals(message, expected, option.NPV(), 1000 * Constants.QL_EPSILON);
+    }
+
     @Test
     public void testContinuousSeasonedAsianOptions() {
-
         final DayCounter dc = new Actual365Fixed();
-        final Date today = new Date(15, org.jquantlib.time.Month.November, 2025);
-        final Date settlementDate = new Date(17, org.jquantlib.time.Month.November, 2025);
-        new Settings().setEvaluationDate(today);
+        final Date settlementDate = new Date(17, Month.November, 2025);
+        new Settings().setEvaluationDate(new Date(15, Month.November, 2025));
+        final Date maturity = new Date(17, Month.November, 2026);
+        final Date startDate = new Date(17, Month.August, 2025);
+        final BlackScholesMertonProcess process = new BlackScholesMertonProcess(
+                new Handle<Quote>(new SimpleQuote(100.0)),
+                new Handle<YieldTermStructure>(new FlatForward(settlementDate, 0.03, dc)),
+                new Handle<YieldTermStructure>(new FlatForward(settlementDate, 0.06, dc)),
+                new Handle<BlackVolTermStructure>(new BlackConstantVol(settlementDate, new Target(), 0.20, dc)));
+        final StrikedTypePayoff payoff = new PlainVanillaPayoff(Option.Type.Put, 100.0);
+        final Exercise exercise = new EuropeanExercise(maturity);
 
-        try {
-            final double spot = 100.0;
-            final double dividendYield = 0.03;
-            final double riskFreeRate = 0.06;
-            final double volatility = 0.20;
-            final Date maturity = new Date(17, org.jquantlib.time.Month.November, 2026);
-            final Date startDate = new Date(17, org.jquantlib.time.Month.August, 2025);
+        final double fresh = levyPrice(settlementDate, 0.0, process, payoff, exercise);
+        final double seasoned = levyPrice(startDate, 98.5, process, payoff, exercise);
+        final double seasonedHigh = levyPrice(startDate, 102.0, process, payoff, exercise);
+        assertTrue("seasoned " + seasoned + ", unseasoned " + fresh, seasoned < fresh);
+        assertTrue("average 102: " + seasonedHigh + ", average 98.5: " + seasoned, seasonedHigh < seasoned);
 
-            final Handle<Quote> underlyingH = new Handle<Quote>(new SimpleQuote(spot));
-            final Handle<YieldTermStructure> flatTermStructure =
-                    new Handle<YieldTermStructure>(
-                            new org.jquantlib.termstructures.yieldcurves.FlatForward(
-                                    settlementDate, riskFreeRate, dc));
-            final Handle<YieldTermStructure> flatDividendTS =
-                    new Handle<YieldTermStructure>(
-                            new org.jquantlib.termstructures.yieldcurves.FlatForward(
-                                    settlementDate, dividendYield, dc));
-            final Handle<BlackVolTermStructure> flatVolTS =
-                    new Handle<BlackVolTermStructure>(
-                            new org.jquantlib.termstructures.volatilities.BlackConstantVol(
-                                    settlementDate,
-                                    new org.jquantlib.time.calendars.Target(),
-                                    volatility, dc));
-
-            final BlackScholesMertonProcess bsmProcess = new BlackScholesMertonProcess(
-                    underlyingH, flatDividendTS, flatTermStructure, flatVolTS);
-
-            final double strike = 100.0;
-            final StrikedTypePayoff payoff = new PlainVanillaPayoff(Option.Type.Put, strike);
-            final Exercise europeanExercise = new EuropeanExercise(maturity);
-
-            // Test 1: Fresh continuous arithmetic option
-            final ContinuousAveragingAsianOption freshOption =
-                    new ContinuousAveragingAsianOption(
-                            AverageType.Arithmetic, settlementDate, payoff, europeanExercise);
-            freshOption.setPricingEngine(
-                    new ContinuousArithmeticAsianLevyEngine(bsmProcess,
-                            new Handle<Quote>(new SimpleQuote(0.0))));
-            final double freshNPV = freshOption.NPV();
-
-            // Test 2: Seasoned with current average below strike → cheaper than fresh
-            final double currentAverage = 98.5;
-            final ContinuousAveragingAsianOption seasonedOption =
-                    new ContinuousAveragingAsianOption(
-                            AverageType.Arithmetic, startDate, payoff, europeanExercise);
-            seasonedOption.setPricingEngine(
-                    new ContinuousArithmeticAsianLevyEngine(bsmProcess,
-                            new Handle<Quote>(new SimpleQuote(currentAverage))));
-            final double seasonedNPV = seasonedOption.NPV();
-
-            if (seasonedNPV >= freshNPV) {
-                fail("Seasoned Asian put option NPV (" + seasonedNPV
-                        + ") should be less than fresh option NPV (" + freshNPV
-                        + ") when current average (" + currentAverage
-                        + ") is below strike (" + strike + ")");
-            }
-
-            // Test 3: Seasoned with higher average → even cheaper
-            final double highAverage = 102.0;
-            final ContinuousAveragingAsianOption seasonedHighOption =
-                    new ContinuousAveragingAsianOption(
-                            AverageType.Arithmetic, startDate, payoff, europeanExercise);
-            seasonedHighOption.setPricingEngine(
-                    new ContinuousArithmeticAsianLevyEngine(bsmProcess,
-                            new Handle<Quote>(new SimpleQuote(highAverage))));
-            final double seasonedHighNPV = seasonedHighOption.NPV();
-
-            if (seasonedHighNPV >= seasonedNPV) {
-                fail("Seasoned Asian put with higher average (" + highAverage
-                        + ") should have lower NPV (" + seasonedHighNPV
-                        + ") than seasoned option with lower average ("
-                        + currentAverage + ", NPV=" + seasonedNPV + ")");
-            }
-        } finally {
-            // Restore the evaluation date for any subsequent tests
-            new Settings().setEvaluationDate(Date.todaysDate());
-        }
+        final ContinuousAveragingAsianOption geometric = new ContinuousAveragingAsianOption(AverageType.Geometric,
+                startDate, payoff, exercise);
+        geometric.setPricingEngine(new AnalyticContinuousGeometricAveragePriceAsianEngine(process));
+        assertThrows("seasoned geometric option", LibraryException.class, geometric::NPV);
     }
 
-    /** Port of {@code test-suite/utilities.hpp::timeToDays(t, 360)}. */
-    private static int timeToDays360(final double t) {
-        return (int) Math.round(t * 360.0);
+    private static double levyPrice(final Date startDate, final double currentAverage,
+            final BlackScholesMertonProcess process, final StrikedTypePayoff payoff, final Exercise exercise) {
+        final ContinuousAveragingAsianOption option = new ContinuousAveragingAsianOption(AverageType.Arithmetic,
+                startDate, payoff, exercise);
+        option.setPricingEngine(new ContinuousArithmeticAsianLevyEngine(process,
+                new Handle<Quote>(new SimpleQuote(currentAverage))));
+        return option.NPV();
     }
 
     /** Local row-data holder for {@link #testTurnbullWakemanAsianEngine}. */
