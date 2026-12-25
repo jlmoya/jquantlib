@@ -369,16 +369,13 @@ public class Garch11 implements VolatilityCompositor {
             }
         }
 
-        // C++ runs an inner NonLinearLeastSquare(constraint) refinement here
-        // with its default ConjugateGradient. JQuantLib's ConjugateGradient
-        // never honours its EndCriteria (the convergence check is commented
-        // out; the outer loop only exits when line-search fails), so the
-        // inner NLS call would hang in Java. Bypassing the NLS refinement
-        // (matching the C++ exception-fallback path) keeps the heuristic
-        // guess; the outer Simplex calibration converges to the same
-        // (alpha, beta, omega) regardless. NB: the "M1/M2 dummy" reference
-        // values in GarchTest are guarded with a Java-specific tolerance band
-        // rather than bit-for-bit against C++ ConjugateGradient.
+        final List<Integer> idx = new ArrayList<>();
+        for ( int i = 0; i < acf.size(); ++i ) {
+            if ( i < 2 || (acf.get(i) > 0.0 && acf.get(i - 1) > 0.0 && acf.get(i - 1) > acf.get(i)) ) {
+                idx.add(i);
+            }
+        }
+        fitAcf(acf, meanR2, idx, gammaLower, gamma, alpha, beta, omega);
         return gammaLower;
     }
 
@@ -396,11 +393,14 @@ public class Garch11 implements VolatilityCompositor {
 
         double gamma = 0.0;
         int nn = 0;
-        final int nCov = acf.size() - 1;
-        for ( int i = 0; i <= nCov; ++i ) {
-            if ( i > 1 && acf.get(i) > 0.0 && acf.get(i - 1) > 0.0 && acf.get(i - 1) > acf.get(i) ) {
+        final List<Integer> idx = new ArrayList<>();
+        for ( int i = 0; i < acf.size(); ++i ) {
+            if ( i < 2 ) {
+                idx.add(i);
+            } else if ( acf.get(i) > 0.0 && acf.get(i - 1) > 0.0 && acf.get(i - 1) > acf.get(i) ) {
                 gamma += acf.get(i) / acf.get(i - 1);
                 nn++;
+                idx.add(i);
             }
         }
         if ( nn > 0 )
@@ -408,11 +408,35 @@ public class Garch11 implements VolatilityCompositor {
         if ( gamma < gammaLower )
             gamma = gammaLower;
         beta[0] = Math.min(gamma, Math.max(gamma * (1.0 - a) - b, 0.0));
+        // C++ leaves alpha unset here, which only matters if the fit below fails
         alpha[0] = gamma - beta[0];
         omega[0] = meanR2 * (1.0 - gamma);
 
-        // See initialGuess1 comment: bypassed inner NLS refinement.
+        fitAcf(acf, meanR2, idx, gammaLower, gamma, alpha, beta, omega);
         return gammaLower;
+    }
+
+    /**
+     * Second half of both initial guesses: refines (gamma, beta) by a least-squares fit of the autocorrelations at the
+     * lags {@code idx}. Keeps the values passed in if the fit fails or gives inadmissible parameters.
+     */
+    private static void fitAcf(final Array acf, final double meanR2, final List<Integer> idx, final double gammaLower,
+            final double gamma, final double[] alpha, final double[] beta, final double[] omega) {
+        try {
+            final NonLinearLeastSquare nnls =
+                    new NonLinearLeastSquare(new FitAcfConstraint(gammaLower, 1.0 - TOL_LEVEL));
+            nnls.setInitialValue(new Array(new double[] { gamma, beta[0] }));
+            final Array x = nnls.perform(
+                    new FitAcfProblem(meanR2, acf, idx.stream().mapToInt(Integer::intValue).toArray()));
+            final Array guess = new Array(new double[] { meanR2 * (1.0 - x.get(0)), x.get(0) - x.get(1), x.get(1) });
+            if ( new Garch11Constraint(gammaLower, 1.0 - TOL_LEVEL).test(guess) ) {
+                omega[0] = guess.get(0);
+                alpha[0] = guess.get(1);
+                beta[0] = guess.get(2);
+            }
+        } catch ( final RuntimeException e ) {
+            // failed: keep the initial values
+        }
     }
 
     public double alpha() {

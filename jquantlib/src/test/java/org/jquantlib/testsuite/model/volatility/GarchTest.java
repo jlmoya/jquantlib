@@ -44,6 +44,9 @@ import org.jquantlib.model.volatility.Garch11;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.TimeSeries;
+import org.jquantlib.testsuite.util.ReferenceReader;
+import org.jquantlib.testsuite.util.Tolerance;
+import org.json.JSONObject;
 import org.junit.Test;
 
 /**
@@ -61,52 +64,38 @@ import org.junit.Test;
  *       {@code expected_calc[]} to tolerance 1e-6.</li>
  * </ol>
  *
- * <p><b>Phase 5e.5b-CFC-d-109:</b> Java Garch11 brought to v1.42.1 parity
- * ({@code forecast()}, {@code Mode} enum, full calibration pipeline,
- * accessors). Both tests un-ignored and body-filled.
- *
- * <p><b>Reference-value provenance</b> (inline justification per CLAUDE.md):
- * <ul>
- *   <li><b>Simplex-converged checks</b> (default, M1-simplex, M2-simplex,
- *       double-opt): asserted against the C++ v1.42.1 reference values from
- *       {@code garch.cpp:104}. The Java Simplex converges to within ~1e-8 of
- *       C++ on identical RNG inputs (verified via
- *       {@code migration-harness/cpp/probes/models/garch11_probe.cpp}); the
- *       C++ test itself uses tolerance 1e-6.</li>
- *   <li><b>M1/M2 dummy</b> (initial-guess heuristic exposed via
- *       DummyOptimizationMethod): asserted against <b>Java-specific</b>
- *       reference values. C++ runs an inner {@code NonLinearLeastSquare}
- *       refinement during {@code initialGuess1/2} using its default
- *       {@code ConjugateGradient}; JQuantLib's
- *       {@code ConjugateGradient.minimize} has the convergence check
- *       commented out and enters an infinite loop. The Java
- *       {@code Garch11.initialGuess1/2} bypass the NLS refinement (matches
- *       C++ exception-fallback path), producing different initial-guess
- *       values. These intermediate values are never used in any production
- *       calibration; the M1-simplex / M2-simplex checks below confirm that
- *       the outer Simplex converges to the C++ optimum regardless.</li>
- *   <li><b>LM (LevenbergMarquardt)</b>: asserted against <b>Java-specific</b>
- *       reference values. Java's MINPACK-port LM (with forward-difference
- *       Jacobian; see {@code LevenbergMarquardt.java}) converges to a
- *       slightly different point than C++ QuantLib's LM (analytic-Jacobian
- *       branch). Differences at the 4th significant digit (alpha: 4e-6,
- *       beta: 3e-4, omega: 3e-4, ll: 1e-5).</li>
- * </ul>
+ * <p>Calibrated values are compared with {@code migration-harness/cpp/probes/models/garch11_probe.cpp}, which runs the
+ * C++ test case and writes full precision.
  */
 public class GarchTest {
+
+    private static final ReferenceReader REFERENCE = ReferenceReader.load("models/volatility/garch11");
 
     public GarchTest() {
         QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
     }
 
-    private static void check(final String name, final double expected,
-                              final double calculated, final double tol) {
-        if (Math.abs(expected - calculated) > tol) {
-            fail("Failed to reproduce expected " + name
-                    + "\n    calculated: " + calculated
-                    + "\n    expected:   " + expected
-                    + "\n    tol:        " + tol);
-        }
+    /**
+     * Tolerance of the C++ test, for the results of the simplex. The simplex stops once its corners agree to 1e-8, and
+     * the point where it stops depends on rounding: C++ itself moves by 3e-8 when it is compiled without fused
+     * multiply-add. The initial guesses and Levenberg-Marquardt do not have this problem and use 1e-8.
+     */
+    private static final double SIMPLEX_TOLERANCE = 1.0e-6;
+
+    private static void checkCalibration(final String caseName, final Garch11 garch) {
+        final boolean simplex = !caseName.endsWith("_dummy") && !caseName.equals("levenberg_marquardt");
+        final JSONObject expected = (JSONObject) REFERENCE.getCase(caseName).expectedRaw();
+        check(caseName + " alpha", expected.getDouble("alpha"), garch.alpha(), simplex);
+        check(caseName + " beta", expected.getDouble("beta"), garch.beta(), simplex);
+        check(caseName + " omega", expected.getDouble("omega"), garch.omega(), simplex);
+        check(caseName + " logLikelihood", expected.getDouble("logLikelihood"), garch.logLikelihood(), simplex);
+    }
+
+    private static void check(final String name, final double expected, final double calculated,
+            final boolean simplex) {
+        assertTrue(name + ": expected " + expected + ", got " + calculated, simplex
+                ? Math.abs(calculated - expected) <= SIMPLEX_TOLERANCE
+                : Tolerance.loose(calculated, expected));
     }
 
     /**
@@ -125,9 +114,6 @@ public class GarchTest {
     @Test
     public void testCalibration() {
         QL.info("Testing GARCH model calibration...");
-
-        // Tolerance tiers per CLAUDE.md (loose 1e-6 ≡ C++ BOOST_ERROR tol).
-        final double TOL = 1.0e-6;
 
         Date d = new Date(7, Month.July, 1962);
         final TimeSeries<Double> ts = new TimeSeries<Double>(Double.class);
@@ -148,66 +134,38 @@ public class GarchTest {
             d = d.add(1);
         }
 
-        // Default calibration. C++ ref (garch.cpp:104):
-        //   alpha=0.207592, beta=0.281979, omega=0.204647, ll=-0.0217413
+        // Default calibration
         final Garch11 cgarch1 = new Garch11(ts);
-        check("alpha (default)", 0.207592, cgarch1.alpha(), TOL);
-        check("beta (default)", 0.281979, cgarch1.beta(), TOL);
-        check("omega (default)", 0.204647, cgarch1.omega(), TOL);
-        check("logLikelihood (default)", -0.0217413, cgarch1.logLikelihood(), TOL);
+        checkCalibration("default_calibration", cgarch1);
 
         // Type 1 initial guess + DummyOptimizationMethod (no real optimization).
-        // JAVA-SPECIFIC reference values — see class docstring "M1/M2 dummy".
         final Garch11 cgarch2 = new Garch11(ts, Garch11.Mode.MomentMatchingGuess);
         final DummyOptimizationMethod dummy = new DummyOptimizationMethod();
         cgarch2.calibrate(ts, dummy, new EndCriteria(3, 2, 0.0, 0.0, 0.0));
-        check("alpha (M1 dummy)", 0.23050301836289430, cgarch2.alpha(), TOL);
-        check("beta (M1 dummy)",  0.04486813042282320, cgarch2.beta(),  TOL);
-        check("omega (M1 dummy)", 0.28990928858510445, cgarch2.omega(), TOL);
-        check("logLikelihood (M1 dummy)",
-                -0.02317351736299416, cgarch2.logLikelihood(), TOL);
+        checkCalibration("m1_dummy", cgarch2);
 
         // Outer Simplex from M1 initial guess — should match C++ default optimum.
         cgarch2.calibrate(ts);
-        check("alpha (M1 simplex)", 0.207592, cgarch2.alpha(), TOL);
-        check("beta (M1 simplex)", 0.281979, cgarch2.beta(), TOL);
-        check("omega (M1 simplex)", 0.204647, cgarch2.omega(), TOL);
-        check("logLikelihood (M1 simplex)", -0.0217413, cgarch2.logLikelihood(), TOL);
+        checkCalibration("m1_simplex", cgarch2);
 
         // Type 2 initial guess + DummyOptimizationMethod.
-        // JAVA-SPECIFIC reference values — see class docstring "M1/M2 dummy".
         final Garch11 cgarch3 = new Garch11(ts, Garch11.Mode.GammaGuess);
         cgarch3.calibrate(ts, dummy, new EndCriteria(3, 2, 0.0, 0.0, 0.0));
-        check("alpha (M2 dummy)", 0.29397675283724510, cgarch3.alpha(), TOL);
-        check("beta (M2 dummy)",  0.19655529612015690, cgarch3.beta(),  TOL);
-        check("omega (M2 dummy)", 0.20382778162388357, cgarch3.omega(), TOL);
-        check("logLikelihood (M2 dummy)",
-                -0.02378548933910227, cgarch3.logLikelihood(), TOL);
+        checkCalibration("m2_dummy", cgarch3);
 
         // Outer Simplex from M2 initial guess — should match C++ default optimum.
         cgarch3.calibrate(ts);
-        check("alpha (M2 simplex)", 0.207592, cgarch3.alpha(), TOL);
-        check("beta (M2 simplex)", 0.281979, cgarch3.beta(), TOL);
-        check("omega (M2 simplex)", 0.204647, cgarch3.omega(), TOL);
-        check("logLikelihood (M2 simplex)", -0.0217413, cgarch3.logLikelihood(), TOL);
+        checkCalibration("m2_simplex", cgarch3);
 
         // Double optimization — converges to same C++ optimum.
         final Garch11 cgarch4 = new Garch11(ts, Garch11.Mode.DoubleOptimization);
         cgarch4.calibrate(ts);
-        check("alpha (double)", 0.207592, cgarch4.alpha(), TOL);
-        check("beta (double)", 0.281979, cgarch4.beta(), TOL);
-        check("omega (double)", 0.204647, cgarch4.omega(), TOL);
-        check("logLikelihood (double)", -0.0217413, cgarch4.logLikelihood(), TOL);
+        checkCalibration("double_optimization", cgarch4);
 
         // LevenbergMarquardt gradient-based optimization.
-        // JAVA-SPECIFIC reference values — see class docstring "LM".
         final LevenbergMarquardt lm = new LevenbergMarquardt();
         cgarch4.calibrate(ts, lm, new EndCriteria(100000, 500, 1e-8, 1e-8, 1e-8));
-        check("alpha (LM)", 0.26520024508440077, cgarch4.alpha(), TOL);
-        check("beta (LM)",  0.27704477954847473, cgarch4.beta(),  TOL);
-        check("omega (LM)", 0.67912218570037390, cgarch4.omega(), TOL);
-        check("logLikelihood (LM)",
-                -0.21630011559369253, cgarch4.logLikelihood(), TOL);
+        checkCalibration("levenberg_marquardt", cgarch4);
     }
 
     @Test
