@@ -36,7 +36,6 @@ import org.jquantlib.math.Constants;
  */
 public class OrnsteinUhlenbeckProcess extends StochasticProcess1D {
 
-    static private final String NEGATIVE_SPEED_GIVEN = "negative speed given";
     static private final String NEGATIVE_VOLATILITY_GIVEN = "negative volatilty given";
 
     private final double /* @Real */x0_, speed_, level_;
@@ -55,7 +54,6 @@ public class OrnsteinUhlenbeckProcess extends StochasticProcess1D {
             final double /* @Real */x0, final double /* @Real */level) {
         super();
 
-        QL.require(speed >= 0.0, NEGATIVE_SPEED_GIVEN);
         QL.require(vol >= 0.0, NEGATIVE_VOLATILITY_GIVEN);
 
         x0_ = (x0);
@@ -114,7 +112,7 @@ public class OrnsteinUhlenbeckProcess extends StochasticProcess1D {
     @Override
     public double /* @Real */variance(final double /* @Time */t0, final double /* @Real */x0,
             final double /* @Time */dt) {
-        if ( speed_ < Math.sqrt(Constants.QL_EPSILON) )
+        if ( Math.abs(speed_) < Math.sqrt(Constants.QL_EPSILON) )
             // algebraic limit for small speed
             return volatility_ * volatility_ * dt;
         else
