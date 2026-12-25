@@ -1,0 +1,513 @@
+{
+  "cases": [
+    {
+      "expected": [
+        {
+          "covariance": 0.010000000000000002,
+          "diffusion": 0.2,
+          "drift": -0.009998016303124684,
+          "dt": 0.25,
+          "evolve": 112.47153416022032,
+          "expectation": 105.3934152176826,
+          "stdDeviation": 0.1,
+          "t": 0.0,
+          "variance": 0.010000000000000002
+        },
+        {
+          "covariance": 0.020000000000000004,
+          "diffusion": 0.2,
+          "drift": 0.0019041576074230737,
+          "dt": 0.5,
+          "evolve": 116.06727425064338,
+          "expectation": 106.18416838105743,
+          "stdDeviation": 0.14142135623730953,
+          "t": 0.3,
+          "variance": 0.020000000000000004
+        },
+        {
+          "covariance": 0.04,
+          "diffusion": 0.2,
+          "drift": -1.2884589228878696e-12,
+          "dt": 1.0,
+          "evolve": 119.7518932831747,
+          "expectation": 106.21040148841975,
+          "stdDeviation": 0.2,
+          "t": 0.9,
+          "variance": 0.04
+        }
+      ],
+      "inputs": {
+        "dw": 0.7,
+        "x": 105.0
+      },
+      "name": "flat"
+    },
+    {
+      "expected": [
+        {
+          "covariance": 0.010000000000000002,
+          "diffusion": 0.2,
+          "drift": -0.009998016303124684,
+          "dt": 0.25,
+          "evolve": 112.47153416022032,
+          "expectation": 105.3934152176826,
+          "stdDeviation": 0.1,
+          "t": 0.0,
+          "variance": 0.010000000000000002
+        },
+        {
+          "covariance": 0.049834254143646416,
+          "diffusion": 0.19999999999999876,
+          "drift": 0.0019041576074233235,
+          "dt": 0.5,
+          "evolve": 121.08866026754606,
+          "expectation": 106.18416838105743,
+          "stdDeviation": 0.2232358710952306,
+          "t": 0.3,
+          "variance": 0.049834254143646416
+        },
+        {
+          "covariance": 0.057974801792745875,
+          "diffusion": 0.3752715407298658,
+          "drift": -0.05041436464217211,
+          "dt": 1.0,
+          "evolve": 122.11709081562016,
+          "expectation": 106.21040148841975,
+          "stdDeviation": 0.2407795709622099,
+          "t": 0.9,
+          "variance": 0.057974801792745875
+        }
+      ],
+      "inputs": {
+        "dw": 0.7,
+        "x": 105.0
+      },
+      "name": "curve"
+    },
+    {
+      "expected": [
+        {
+          "covariance": 0.012674988447703057,
+          "diffusion": 0.22516650237282682,
+          "drift": -0.015347993198530793,
+          "dt": 0.25,
+          "evolve": 113.17458514267291,
+          "expectation": null,
+          "stdDeviation": 0.11258325118641341,
+          "t": 0.0,
+          "variance": 0.012674988447703057
+        },
+        {
+          "covariance": 0.024454754672220743,
+          "diffusion": 0.22115494420076048,
+          "drift": -0.0025505970647976654,
+          "dt": 0.5,
+          "evolve": 116.99733586351837,
+          "expectation": null,
+          "stdDeviation": 0.15638016073729027,
+          "t": 0.3,
+          "variance": 0.024454754672220743
+        },
+        {
+          "covariance": 0.05935072272504824,
+          "diffusion": 0.24362003760989825,
+          "drift": -0.009675361363812574,
+          "dt": 1.0,
+          "evolve": 123.32449042225609,
+          "expectation": null,
+          "stdDeviation": 0.24362003760989825,
+          "t": 0.9,
+          "variance": 0.05935072272504824
+        }
+      ],
+      "inputs": {
+        "dw": 0.7,
+        "x": 105.0
+      },
+      "name": "surface"
+    },
+    {
+      "expected": [
+        {
+          "covariance": 0.030624999999999996,
+          "diffusion": 0.35,
+          "drift": -0.05124801630312467,
+          "dt": 0.25,
+          "evolve": 117.17263335523603,
+          "expectation": null,
+          "stdDeviation": 0.175,
+          "t": 0.0,
+          "variance": 0.030624999999999996
+        },
+        {
+          "covariance": 0.06124999999999999,
+          "diffusion": 0.35,
+          "drift": -0.039345842392576914,
+          "dt": 0.5,
+          "evolve": 122.42867191914381,
+          "expectation": null,
+          "stdDeviation": 0.24748737341529164,
+          "t": 0.3,
+          "variance": 0.06124999999999999
+        },
+        {
+          "covariance": 0.12249999999999998,
+          "diffusion": 0.35,
+          "drift": -0.04125000000128845,
+          "dt": 1.0,
+          "evolve": 128.72911980966353,
+          "expectation": null,
+          "stdDeviation": 0.35,
+          "t": 0.9,
+          "variance": 0.12249999999999998
+        }
+      ],
+      "inputs": {
+        "dw": 0.7,
+        "x": 105.0
+      },
+      "name": "localVol"
+    },
+    {
+      "expected": [
+        {
+          "covariance": 0.010000000000000002,
+          "diffusion": 0.2,
+          "drift": -0.009998016303124684,
+          "dt": 0.25,
+          "evolve": 112.33223296604078,
+          "expectation": null,
+          "stdDeviation": 0.1,
+          "t": 0.0,
+          "variance": 0.010000000000000002
+        },
+        {
+          "covariance": 0.019999999999999754,
+          "diffusion": 0.19999999999999876,
+          "drift": 0.0019041576074233235,
+          "dt": 0.5,
+          "evolve": 116.03679955349995,
+          "expectation": null,
+          "stdDeviation": 0.14142135623730864,
+          "t": 0.3,
+          "variance": 0.019999999999999754
+        },
+        {
+          "covariance": 0.14082872928176732,
+          "diffusion": 0.3752715407298658,
+          "drift": -0.05041436464217211,
+          "dt": 1.0,
+          "evolve": 129.83131929425429,
+          "expectation": null,
+          "stdDeviation": 0.3752715407298658,
+          "t": 0.9,
+          "variance": 0.14082872928176732
+        }
+      ],
+      "inputs": {
+        "dw": 0.7,
+        "x": 105.0
+      },
+      "name": "curveForced"
+    },
+    {
+      "expected": [
+        {
+          "covariance": 0.010000000000000002,
+          "diffusion": 0.2,
+          "drift": 5.951087828481166e-06,
+          "dt": 0.25,
+          "evolve": 112.61352657481491,
+          "expectation": null,
+          "stdDeviation": 0.1,
+          "t": 0.0,
+          "variance": 0.010000000000000002
+        },
+        {
+          "covariance": 0.019999999999999754,
+          "diffusion": 0.19999999999999876,
+          "drift": 0.03571247282558065,
+          "dt": 0.5,
+          "evolve": 118.01497650387523,
+          "expectation": null,
+          "stdDeviation": 0.14142135623730864,
+          "t": 0.3,
+          "variance": 0.019999999999999754
+        },
+        {
+          "covariance": 0.14082872928176732,
+          "diffusion": 0.3752715407298658,
+          "drift": -0.046548977901365605,
+          "dt": 1.0,
+          "evolve": 130.3341387241134,
+          "expectation": null,
+          "stdDeviation": 0.3752715407298658,
+          "t": 0.9,
+          "variance": 0.14082872928176732
+        }
+      ],
+      "inputs": {
+        "dw": 0.7,
+        "x": 105.0
+      },
+      "name": "noDividendForced"
+    },
+    {
+      "expected": [
+        {
+          "covariance": 0.010000000000000002,
+          "diffusion": 0.2,
+          "drift": 5.951087828481166e-06,
+          "dt": 0.25,
+          "evolve": 113.03299638620115,
+          "expectation": 105.91954320156472,
+          "stdDeviation": 0.1,
+          "t": 0.0,
+          "variance": 0.010000000000000002
+        },
+        {
+          "covariance": 0.049834254143646416,
+          "diffusion": 0.19999999999999876,
+          "drift": 0.03571247282558065,
+          "dt": 0.5,
+          "evolve": 122.63088075077825,
+          "expectation": 107.53656090989055,
+          "stdDeviation": 0.2232358710952306,
+          "t": 0.3,
+          "variance": 0.049834254143646416
+        },
+        {
+          "covariance": 0.057974801792745875,
+          "diffusion": 0.3752715407298658,
+          "drift": -0.046548977901365605,
+          "dt": 1.0,
+          "evolve": 127.58468487221714,
+          "expectation": 110.96579941059643,
+          "stdDeviation": 0.2407795709622099,
+          "t": 0.9,
+          "variance": 0.057974801792745875
+        }
+      ],
+      "inputs": {
+        "dw": 0.7,
+        "x": 105.0
+      },
+      "name": "noDividend"
+    },
+    {
+      "expected": [
+        {
+          "covariance": 0.010000000000000002,
+          "diffusion": 0.2,
+          "drift": -0.020000000000000004,
+          "dt": 0.25,
+          "evolve": 112.05169756034023,
+          "expectation": null,
+          "stdDeviation": 0.1,
+          "t": 0.0,
+          "variance": 0.010000000000000002
+        },
+        {
+          "covariance": 0.019999999999999754,
+          "diffusion": 0.19999999999999876,
+          "drift": -0.019999999999999754,
+          "dt": 0.5,
+          "evolve": 114.77288923695747,
+          "expectation": null,
+          "stdDeviation": 0.14142135623730864,
+          "t": 0.3,
+          "variance": 0.019999999999999754
+        },
+        {
+          "covariance": 0.14082872928176732,
+          "diffusion": 0.3752715407298658,
+          "drift": -0.07041436464088366,
+          "dt": 1.0,
+          "evolve": 127.26048692605775,
+          "expectation": null,
+          "stdDeviation": 0.3752715407298658,
+          "t": 0.9,
+          "variance": 0.14082872928176732
+        }
+      ],
+      "inputs": {
+        "dw": 0.7,
+        "x": 105.0
+      },
+      "name": "blackForced"
+    },
+    {
+      "expected": [
+        {
+          "covariance": 0.010000000000000002,
+          "diffusion": 0.2,
+          "drift": -0.020000000000000004,
+          "dt": 0.25,
+          "evolve": 112.05169756034023,
+          "expectation": 105.0,
+          "stdDeviation": 0.1,
+          "t": 0.0,
+          "variance": 0.010000000000000002
+        },
+        {
+          "covariance": 0.049834254143646416,
+          "diffusion": 0.19999999999999876,
+          "drift": -0.019999999999999754,
+          "dt": 0.5,
+          "evolve": 119.73827663710824,
+          "expectation": 105.0,
+          "stdDeviation": 0.2232358710952306,
+          "t": 0.3,
+          "variance": 0.049834254143646416
+        },
+        {
+          "covariance": 0.057974801792745875,
+          "diffusion": 0.3752715407298658,
+          "drift": -0.07041436464088366,
+          "dt": 1.0,
+          "evolve": 120.7254125391678,
+          "expectation": 105.0,
+          "stdDeviation": 0.2407795709622099,
+          "t": 0.9,
+          "variance": 0.057974801792745875
+        }
+      ],
+      "inputs": {
+        "dw": 0.7,
+        "x": 105.0
+      },
+      "name": "black"
+    },
+    {
+      "expected": [
+        {
+          "covariance": 0.010000000000000002,
+          "diffusion": 0.2,
+          "drift": -0.009998016303124684,
+          "dt": 0.25,
+          "evolve": 112.33223296604078,
+          "expectation": null,
+          "stdDeviation": 0.1,
+          "t": 0.0,
+          "variance": 0.010000000000000002
+        },
+        {
+          "covariance": 0.019999999999999754,
+          "diffusion": 0.19999999999999876,
+          "drift": 0.0019041576074233235,
+          "dt": 0.5,
+          "evolve": 116.03679955349995,
+          "expectation": null,
+          "stdDeviation": 0.14142135623730864,
+          "t": 0.3,
+          "variance": 0.019999999999999754
+        },
+        {
+          "covariance": 0.14082872928176732,
+          "diffusion": 0.3752715407298658,
+          "drift": -0.05041436464217211,
+          "dt": 1.0,
+          "evolve": 129.83131929425429,
+          "expectation": null,
+          "stdDeviation": 0.3752715407298658,
+          "t": 0.9,
+          "variance": 0.14082872928176732
+        }
+      ],
+      "inputs": {
+        "dw": 0.7,
+        "x": 105.0
+      },
+      "name": "fxForced"
+    },
+    {
+      "expected": [
+        {
+          "covariance": 0.010000000000000002,
+          "diffusion": 0.2,
+          "drift": -0.009998016303124684,
+          "dt": 0.25,
+          "evolve": 112.47153416022032,
+          "expectation": 105.3934152176826,
+          "stdDeviation": 0.1,
+          "t": 0.0,
+          "variance": 0.010000000000000002
+        },
+        {
+          "covariance": 0.049834254143646416,
+          "diffusion": 0.19999999999999876,
+          "drift": 0.0019041576074233235,
+          "dt": 0.5,
+          "evolve": 121.08866026754606,
+          "expectation": 106.18416838105743,
+          "stdDeviation": 0.2232358710952306,
+          "t": 0.3,
+          "variance": 0.049834254143646416
+        },
+        {
+          "covariance": 0.057974801792745875,
+          "diffusion": 0.3752715407298658,
+          "drift": -0.05041436464217211,
+          "dt": 1.0,
+          "evolve": 122.11709081562016,
+          "expectation": 106.21040148841975,
+          "stdDeviation": 0.2407795709622099,
+          "t": 0.9,
+          "variance": 0.057974801792745875
+        }
+      ],
+      "inputs": {
+        "dw": 0.7,
+        "x": 105.0
+      },
+      "name": "fx"
+    },
+    {
+      "expected": [
+        {
+          "covariance": 0.01990792952357356,
+          "diffusion": 0.3,
+          "drift": -7.5,
+          "dt": 0.25,
+          "evolve": 103.33622036248292,
+          "expectation": 103.23745353876893,
+          "stdDeviation": 0.14109546244856197,
+          "t": 0.0,
+          "variance": 0.01990792952357356
+        },
+        {
+          "covariance": 0.03541224062586299,
+          "diffusion": 0.3,
+          "drift": -7.5,
+          "dt": 0.5,
+          "evolve": 101.81373872852596,
+          "expectation": 101.68201174607107,
+          "stdDeviation": 0.1881814035069964,
+          "t": 0.3,
+          "variance": 0.03541224062586299
+        },
+        {
+          "covariance": 0.05689085029457019,
+          "diffusion": 0.3,
+          "drift": -7.5,
+          "dt": 1.0,
+          "evolve": 99.26492251618984,
+          "expectation": 99.0979598956895,
+          "stdDeviation": 0.23851802928619503,
+          "t": 0.9,
+          "variance": 0.05689085029457019
+        }
+      ],
+      "inputs": {
+        "dw": 0.7,
+        "x": 105.0
+      },
+      "name": "ornsteinUhlenbeck"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T08:36:53Z",
+  "generated_by": "black_scholes_process_probe",
+  "test_group": "processes/black_scholes_process"
+}
