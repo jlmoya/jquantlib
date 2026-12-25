@@ -33,7 +33,6 @@ import org.jquantlib.time.Month;
 import org.json.JSONObject;
 import org.junit.Test;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 /**
@@ -126,19 +125,12 @@ public class BatesEngineTest {
         final JSONObject exp = (JSONObject) c.expectedRaw();
         final double expectedNpv = exp.getDouble("npv");
 
-        // Bates engines compose Gauss-Laguerre integration of a Gatheral
-        // characteristic function with a Bates exp(nu*g + delta2*g^2) jump
-        // add-on. Both Java and C++ now use n=128 quadrature (probe was
-        // regenerated to match Java's only-supported order); the residual
-        // drift compounds A13 1-ULP-per-call transcendental error across
-        // 128 integration nodes × Math.exp/Math.log/Math.sqrt — empirically
-        // ~1e-12 relative on Heston-only payoff path, slightly larger after
-        // Bates jump add-on. Try LOOSE (1e-8 abs/rel) first.
-        if (!Tolerance.loose(npv, expectedNpv)) {
+        // the volatility of the variance is 1e-4 there and the characteristic function divides by its square,
+        // so C++ itself gives values 1e-9 apart on macOS and on Linux
+        final boolean degenerate = name.equals("bates_black_degenerate");
+        if (degenerate ? !Tolerance.loose(npv, expectedNpv) : !Tolerance.tight(npv, expectedNpv)) {
             fail(name + ".npv: exp=" + expectedNpv + " got=" + npv
                     + " Δ=" + Math.abs(expectedNpv - npv));
         }
-        assertEquals(name + ".npv", expectedNpv, npv,
-                Tolerance.LOOSE_ABS + Tolerance.LOOSE_REL * Math.abs(expectedNpv));
     }
 }
