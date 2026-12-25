@@ -46,7 +46,6 @@ package org.jquantlib.math.optimization;
 
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
-import org.jquantlib.math.optimization.EndCriteria.Type;
 
 /**
  * Broyden-Fletcher-Goldfarb-Shanno (BFGS) line-search optimization method.
@@ -60,13 +59,8 @@ import org.jquantlib.math.optimization.EndCriteria.Type;
  * is then {@code d = - H^{-1} g}. User has to provide a line-search method
  * and optimization end criteria.
  *
- * <p>The C++ implementation inherits {@code minimize} from
- * {@code LineSearchBasedMethod} and only overrides {@code getUpdatedDirection}.
- * Because the Java {@code LineSearchBasedMethod} does not expose that
- * template-method hook (it is a thin holder for {@code lineSearch_}), this
- * Java port implements {@code minimize} directly, mirroring the body of
- * {@code LineSearchBasedMethod::minimize} from v1.42.1 with the BFGS
- * direction-update inlined where {@code getUpdatedDirection} would be called.
+ * <p>As in C++, the inverse Hessian is kept between calls to {@link #minimize}. Use a new object for an unrelated
+ * problem.
  *
  * @see <a href="http://en.wikipedia.org/wiki/BFGS_method">BFGS on Wikipedia</a>
  */
@@ -89,7 +83,8 @@ public class Bfgs extends LineSearchBasedMethod {
     //-- Array BFGS::getUpdatedDirection(const Problem& P, Real,
     //--                                 const Array& oldGradient)
     //-- in ql/math/optimization/bfgs.cpp:26
-    private Array getUpdatedDirection(final Problem P, final Array oldGradient) {
+    @Override
+    protected Array getUpdatedDirection(final Problem P, final double gold2, final Array oldGradient) {
         final int n = P.currentValue().size();
 
         if (inverseHessian_ == null || inverseHessian_.rows() == 0) {
@@ -157,100 +152,5 @@ public class Bfgs extends LineSearchBasedMethod {
         }
 
         return direction;
-    }
-
-    //-- EndCriteria::Type LineSearchBasedMethod::minimize(Problem& P,
-    //--                                  const EndCriteria& endCriteria)
-    //-- in ql/math/optimization/linesearchbasedmethod.cpp:36
-    //
-    // Inlined here because the Java LineSearchBasedMethod base does not
-    // implement minimize() and does not expose the getUpdatedDirection
-    // template-method hook.
-    @Override
-    public Type minimize(final Problem P, final EndCriteria endCriteria) {
-        // Initialisations
-        final double ftol = endCriteria.functionEpsilon_;
-        // C++ uses maxStationaryStateIterations as the mutating ref handed to
-        // checkStationaryFunctionValue (an int-as-Size& quirk in the C++ code,
-        // ql/math/optimization/linesearchbasedmethod.cpp:101).
-        final int[] maxStationaryStateIterations = { endCriteria.maxStationaryStateIterations_ };
-        final EndCriteria.Type[] ecType = { EndCriteria.Type.None };  // reset end criteria
-        P.reset();                                                      // reset problem
-        Array x_ = P.currentValue();                                    // store the starting point
-        int iterationNumber = 0;
-        // dimension line search
-        lineSearch_.setSearchDirection(new Array(x_.size()));
-        // Prime lineSearch_.gradient_ to an empty Array so that ArmijoLineSearch's
-        // first-call branch `gradient_.empty() ? qpO : -gradient_·d` works in
-        // Java; in C++ the default-constructed Array is non-null with size 0.
-        lineSearch_.gradient_ = new Array(0);
-        boolean done = false;
-
-        // function and squared norm of gradient values
-        double fnew, fold, gold2;
-        double fdiff;
-        // classical initial value for line-search step
-        double t = 1.0;
-        final int sz = lineSearch_.searchDirection().size();
-        Array prevGradient = new Array(sz);
-        // Initialize cost function, gradient prevGradient and search direction
-        P.setFunctionValue(P.valueAndGradient(prevGradient, x_));
-        P.setGradientNormValue(prevGradient.dotProduct(prevGradient));
-        lineSearch_.setSearchDirection(prevGradient.mul(-1.0));
-
-        // Reset inverseHessian for each minimize call so successive runs
-        // start from identity (matches C++: BFGS member is reset by the
-        // C++ user via fresh BFGS instance; in Java we get the same effect
-        // by allocating per-minimize).
-        inverseHessian_ = null;
-
-        boolean firstTime = true;
-        // Loop over iterations
-        do {
-            // Linesearch
-            if (!firstTime)
-                prevGradient = lineSearch_.lastGradient();
-            t = lineSearch_.evaluate(P, ecType, endCriteria, t);
-            // don't throw: it can fail just because maxIterations exceeded
-            if (lineSearch_.succeed()) {
-                // Updates
-
-                // New point
-                x_ = lineSearch_.lastX();
-                // New function value
-                fold = P.functionValue();
-                P.setFunctionValue(lineSearch_.lastFunctionValue());
-
-                // orthogonalisation coef
-                gold2 = P.gradientNormValue();
-                P.setGradientNormValue(lineSearch_.lastGradientNorm2());
-
-                // BFGS search direction (replaces C++ getUpdatedDirection call;
-                // gold2 is unused by BFGS — it is only kept in the C++ ABI for
-                // ConjugateGradient).
-                final Array direction = getUpdatedDirection(P, prevGradient);
-                lineSearch_.setSearchDirection(direction);
-
-                // Now compute accuracy and check end criteria
-                // Numerical Recipes exit strategy on fx (see NR in C++, p.423)
-                fnew = P.functionValue();
-                fdiff = 2.0 * Math.abs(fnew - fold)
-                        / (Math.abs(fnew) + Math.abs(fold) + 1e-16);
-                if (fdiff < ftol
-                        || endCriteria.checkMaxIterations(iterationNumber, ecType)) {
-                    endCriteria.checkStationaryFunctionValue(0.0, 0.0,
-                            maxStationaryStateIterations, ecType);
-                    endCriteria.checkMaxIterations(iterationNumber, ecType);
-                    return ecType[0];
-                }
-                P.setCurrentValue(x_);      // update problem current value
-                ++iterationNumber;          // Increase iteration number
-                firstTime = false;
-            } else {
-                done = true;
-            }
-        } while (!done);
-        P.setCurrentValue(x_);
-        return ecType[0];
     }
 }

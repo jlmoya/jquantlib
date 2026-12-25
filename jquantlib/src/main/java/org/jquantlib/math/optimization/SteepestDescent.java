@@ -22,68 +22,24 @@
 package org.jquantlib.math.optimization;
 
 import org.jquantlib.math.matrixutilities.Array;
-import org.jquantlib.math.optimization.EndCriteria.Type;
 
+/**
+ * Multi-dimensional steepest-descent method. The search direction is {@code -f'(x)}.
+ * <p>
+ * Port of {@code ql/math/optimization/steepestdescent.{hpp,cpp}}.
+ */
 public class SteepestDescent extends LineSearchBasedMethod {
 
+    public SteepestDescent() {
+        this(null);
+    }
+
     public SteepestDescent(final LineSearch lineSearch) {
-        super(lineSearch);  // LineSearchBasedMethod handles the null fallback to ArmijoLineSearch.
+        super(lineSearch);
     }
 
     @Override
-    public Type minimize(final Problem P, final EndCriteria endCriteria) {
-        // Pass-by-reference holders for EndCriteria's mutating check methods.
-        final EndCriteria.Type[] ecType = { EndCriteria.Type.None };
-        P.reset();
-        Array x_ = P.currentValue();
-        int iterationNumber = 0;
-        final int[] stationaryStateIterationNumber_ = { 0 };
-        lineSearch_.setSearchDirection(new Array(x_.size()));
-        boolean end = false;
-
-        // function and squared norm of gradient values
-        double normdiff;
-        // classical initial value for line-search step
-        double t = 1.0;
-        // set gold at the size of the optimization problem search direction
-        Array gold = new Array(lineSearch_.searchDirection().size());
-        Array gdiff = new Array(lineSearch_.searchDirection().size());
-
-        P.setFunctionValue(P.valueAndGradient(gold, x_));
-        lineSearch_.searchDirection_ = gold.mul(-1);
-        P.setGradientNormValue(gold.dotProduct(gold));
-        normdiff = Math.sqrt(P.gradientNormValue());
-
-        do {
-            // Linesearch
-            t = lineSearch_.evaluate(P, ecType, endCriteria, t);
-            if ( !lineSearch_.succeed_ )
-                throw new ArithmeticException("line search failed");
-            // End
-            end = endCriteria.get(iterationNumber, stationaryStateIterationNumber_,
-                    true,
-                    P.functionValue(), Math.sqrt(P.gradientNormValue()), lineSearch_.lastFunctionValue(),
-                    Math.sqrt(lineSearch_.lastGradientNorm2()), ecType
-            );
-
-            // Updates
-            // New point
-            x_ = lineSearch_.lastX();
-            // New function value
-            P.setFunctionValue(lineSearch_.lastFunctionValue());
-            // New gradient and search direction vectors
-            gdiff = gold.sub(lineSearch_.lastGradient());
-            normdiff = Math.sqrt(gdiff.dotProduct(gdiff));
-            gold = lineSearch_.lastGradient();
-            lineSearch_.setSearchDirection(gold.mul(-1));
-            // New gradient squared norm
-            P.setGradientNormValue(lineSearch_.lastGradientNorm2());
-
-            // Increase iteration number
-            ++iterationNumber;
-        } while ( !end );
-
-        P.setCurrentValue(x_);
-        return ecType[0];
+    protected Array getUpdatedDirection(final Problem P, final double gold2, final Array oldGradient) {
+        return lineSearch_.lastGradient().mul(-1.0);
     }
 }

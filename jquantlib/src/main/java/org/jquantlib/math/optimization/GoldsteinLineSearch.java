@@ -64,7 +64,7 @@ public class GoldsteinLineSearch extends LineSearch {
         double tr = 0.0;
 
         qt_ = q0;
-        qpt_ = (gradient_ == null || gradient_.empty()) ? qp0 : -gradient_.dotProduct(searchDirection_);
+        qpt_ = gradient_.empty() ? qp0 : -gradient_.dotProduct(searchDirection_);
 
         // Initialize gradient
         gradient_ = new Array(P.currentValue().size());

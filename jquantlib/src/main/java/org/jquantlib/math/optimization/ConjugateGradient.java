@@ -46,21 +46,18 @@
 package org.jquantlib.math.optimization;
 
 import org.jquantlib.math.matrixutilities.Array;
-import org.jquantlib.math.optimization.EndCriteria.Type;
 
-//! Multi-dimensional Conjugate Gradient class.
-/*! User has to provide line-search method and
-    optimization end criteria.
-    Search direction \f$ d_i = - f'(x_i) + c_i*d_{i-1} \f$
-    where \f$ c_i = ||f'(x_i)||^2/||f'(x_{i-1})||^2 \f$
-    and \f$ d_1 = - f'(x_1) \f$
-*/
-
+/**
+ * Multi-dimensional conjugate gradient method (Fletcher-Reeves-Polak-Ribiere algorithm, adapted from Numerical Recipes
+ * in C, 2nd edition).
+ * <p>
+ * The search direction is {@code d(i) = -f'(x(i)) + c(i) * d(i-1)}, where {@code c(i) = |f'(x(i))|^2 / |f'(x(i-1))|^2}
+ * and {@code d(1) = -f'(x(1))}.
+ * <p>
+ * Port of {@code ql/math/optimization/conjugategradient.{hpp,cpp}}.
+ */
 public class ConjugateGradient extends LineSearchBasedMethod {
 
-    //-- ConjugateGradient(const ext::shared_ptr<LineSearch>& lineSearch = ext::shared_ptr<LineSearch>())
-    //-- : LineSearchBasedMethod(lineSearch) {}
-    //-- in ql/math/optimization/conjugategradient.hpp:52
     public ConjugateGradient() {
         this(null);
     }
@@ -69,61 +66,9 @@ public class ConjugateGradient extends LineSearchBasedMethod {
         super(lineSearch);
     }
 
-    /*! Multi-dimensional Conjugate Gradient
-    (Fletcher-Reeves-Polak-Ribiere algorithm
-    adapted from Numerical Recipes in C, 2nd edition).
-     */
     @Override
-    public Type minimize(final Problem P, final EndCriteria endCriteria) {
-        final EndCriteria.Type ecType = EndCriteria.Type.None;
-        P.reset();
-        Array x_ = P.currentValue();
-        int iterationNumber_ = 0;
-        final int stationaryStateIterationNumber_ = 0;
-        lineSearch_.setSearchDirection(new Array(x_.size()));
-
-        boolean done = false;
-
-        // function and squared norm of gradient values;
-        double fold, gold2;
-        final double c;
-        final double normdiff;
-        // clssical inital value for line-search step
-        final double t = 1.0;
-        // Set gradient g at the size of the optimization problem search direction.
-        final int sz = lineSearch_.searchDirection().size();
-        Array g = new Array(sz);
-        Array d = new Array(sz);
-        final Array sddiff = new Array(sz);
-        // Initialize cost function and gradient g
-        P.setFunctionValue(P.valueAndGradient(g, x_));
-        lineSearch_.setSearchDirection(g.mul(-1));
-        P.setGradientNormValue(g.dotProduct(g));
-        // Loop over iterations
-        do {
-            // Linesearch — caller-driven; we do not throw because the
-            // line search can fail simply because maxIterations was
-            // exceeded (matches C++ ConjugateGradient::minimize).
-            if ( lineSearch_.succeed_ ) {
-                // Updates
-                d = lineSearch_.searchDirection();
-                // New point
-                x_ = lineSearch_.lastX();
-                // New function value
-                fold = P.functionValue();
-                P.setFunctionValue(lineSearch_.lastFunctionValue());
-                // New gradient and search direction vectors
-                g = lineSearch_.lastGradient();
-                // orthogonalization coef
-                gold2 = P.gradientNormValue();
-                P.setGradientNormValue(lineSearch_.lastGradientNorm2());
-                // Increase iteration number
-                ++iterationNumber_;
-            } else {
-                done = true;
-            }
-        } while ( !done );
-        P.setCurrentValue(x_);
-        return ecType;
+    protected Array getUpdatedDirection(final Problem P, final double gold2, final Array oldGradient) {
+        return lineSearch_.lastGradient().mul(-1.0)
+                .add(lineSearch_.searchDirection().mul(P.gradientNormValue() / gold2));
     }
 }

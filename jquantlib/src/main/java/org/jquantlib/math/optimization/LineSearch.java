@@ -33,8 +33,11 @@ public abstract class LineSearch {
     /** current values of the search direction */
     protected Array searchDirection_;
 
-    /** new x and its gradient */
-    protected Array xtd_, gradient_;
+    /** new x */
+    protected Array xtd_;
+
+    /** gradient at the new x; empty until the first search, which is how a search knows that it is the first */
+    protected Array gradient_ = new Array(0);
 
     /** cost function value and gradient norm corresponding to xtd_ */
     protected double qt_, qpt_;

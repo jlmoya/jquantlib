@@ -22,13 +22,19 @@
 
 package org.jquantlib.testsuite.math.optimization;
 
+import static org.junit.Assert.assertTrue;
+
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.jquantlib.math.matrixutilities.Array;
-import org.jquantlib.math.optimization.Constraint;
+import org.jquantlib.math.optimization.Bfgs;
+import org.jquantlib.math.optimization.ConjugateGradient;
 import org.jquantlib.math.optimization.CostFunction;
 import org.jquantlib.math.optimization.EndCriteria;
+import org.jquantlib.math.optimization.LBFGSB;
 import org.jquantlib.math.optimization.LevenbergMarquardt;
 import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.OptimizationMethod;
@@ -38,161 +44,47 @@ import org.junit.Test;
 
 public class OptimizerTest {
 
-    private enum OptimizationMethodType {
-        simplex, levenbergMarquardt, conjugateGradient, steepestDescent
-    };
-
-
-    // Un-skipped in Phase 2b WI-2: Simplex 1D-dim bug fixed in commit
-    // f593de6; both Simplex and LevenbergMarquardt now run via the
-    // active optimizationMethodTypes matrix below.
-    /** C++-name alias for `optimizers.cpp::test` (the umbrella test case). */
-    @Test
-    public void test() { testOptimizers(); }
-
     /** C++-name alias for `optimizers.cpp::nestedOptimizationTest`. */
     @Test
     public void nestedOptimizationTest() { testNestedOptimization(); }
 
-    @Test
-    public void testOptimizers() {
-
-        System.out.println("::::: " + this.getClass().getSimpleName() + " :::::");
-        System.out.println("Testing optimizers... ");
-
-        // following block moved inside this method body
-        final List<CostFunction> costFunctions_ = new ArrayList<>();
-        final List<Constraint> constraints_ = new ArrayList<>();
-        final List<Array> initialValues_ = new ArrayList<>();
-        final List<Integer> maxIterations_ = new ArrayList<>();
-        final List<Integer> maxStationaryStateIterations_ = new ArrayList<>();
-        final List<Double> rootEpsilons_ = new ArrayList<>();
-        final List<Double> functionEpsilons_ = new ArrayList<>();
-        final List<Double> gradientNormEpsilons_ = new ArrayList<>();
-        final List<EndCriteria> endCriterias_ = new ArrayList<>();
-        final List<List<OptimizationMethod>> optimizationMethods_ = new ArrayList<>();
-        final double [] xMinExpected = new double[1];
-        final double [] yMinExpected = new double[1];
-
-        // following block moved from setup() to here
-        // keep stuff local... (move here from setup())
-        // Cost function n. 1: 1D polynomial of degree 2 (parabolic function y=a*x^2+b*x+c)
-        final double a = 1; // require a>0
+    /**
+     * Port of {@code test-suite/optimizers.cpp} {@code BOOST_AUTO_TEST_CASE(test)}: every optimizer has to find the
+     * minimum of x^2 + x + 1 from x = -100, and has to say that it converged.
+     */
+    @Test(timeout = 30_000)
+    public void test() {
+        final double a = 1;
         final double b = 1;
         final double c = 1;
+        final CostFunction costFunction = new OneDimensionalPolynomDegreeN(List.of(c, b, a));
+        final double xMinExpected = -b / (2.0 * a);
+        final double yMinExpected = -(b * b - 4.0 * a * c) / (4.0 * a);
+        final EndCriteria endCriteria = new EndCriteria(10000, 100, 1e-8, 1e-8, 1e-8);
 
-        final List<Double> coefficients = new ArrayList<>();
-        coefficients.add(c);
-        coefficients.add(b);
-        coefficients.add( a);
-        xMinExpected[0] = -b/(2.0*a);
-        yMinExpected[0] = -(b*b-4.0*a*c)/(4.0*a);
+        // steepestDescent is commented out in C++ too
+        final Map<String, OptimizationMethod> methods = new LinkedHashMap<>();
+        methods.put("Simplex", new Simplex(0.1));
+        methods.put("Levenberg Marquardt", new LevenbergMarquardt(1.0e-8, 1.0e-8, 1.0e-8));
+        methods.put("Conjugate Gradient", new ConjugateGradient());
+        methods.put("BFGS", new Bfgs());
+        methods.put("L-BFGS-B", new LBFGSB());
 
+        final Problem problem = new Problem(costFunction, new NoConstraint(), new Array(new double[] { -100.0 }));
+        methods.forEach((name, method) -> {
+            problem.setCurrentValue(new Array(new double[] { -100.0 }));
+            final EndCriteria.Type result = method.minimize(problem, endCriteria);
+            final double x = problem.currentValue().get(0);
+            final double y = problem.values(problem.currentValue()).get(0);
 
-        //List<Array> yMinExpected_ = new ArrayList<>();
-        final List<Double> xMinExpected_ = new ArrayList<>();
-        final List<Double> yMinExpected_ = new ArrayList<>();
-        xMinExpected_.add(xMinExpected[xMinExpected.length-1]);
-        yMinExpected_.add(xMinExpected[yMinExpected.length-1]);
-        costFunctions_.add(new OneDimensionalPolynomDegreeN(coefficients));
-        // Set Constraint for optimizers: unconstrained problem
-        constraints_.add(new NoConstraint());
-        // Set initial guess for optimizer
-        // Aligned with QuantLib v1.42.1 test-suite/optimizers.cpp:231-232:
-        //   Array initialValue(1); initialValue[0] = -100;
-        // Previously used `new Array(0); initialValue.add(-100.0);` which is a
-        // bug: Array.add(double) is non-mutating (returns a new Array); the
-        // original code discards the returned size-1 Array, leaving
-        // initialValue at size 0 and breaking the 1-D cost function.
-        final Array initialValue = new Array(new double[] { -100.0 });
-        initialValues_.add(initialValue);
-        // Set end criteria for optimizer
-        maxIterations_.add(1000); // maxIterations
-        maxStationaryStateIterations_.add(100); // MaxStationaryStateIterations
-        rootEpsilons_.add(1e-8); // rootEpsilon
-        functionEpsilons_.add(1e-16); // functionEpsilon
-        gradientNormEpsilons_.add(1e-8); // gradientNormEpsilon
-        endCriterias_.add(new EndCriteria(maxIterations_.get(maxIterations_.size() - 1), maxStationaryStateIterations_
-                .get(maxStationaryStateIterations_.size() - 1), rootEpsilons_.get(rootEpsilons_.size() - 1), functionEpsilons_
-                .get(functionEpsilons_.size() - 1), gradientNormEpsilons_.get(gradientNormEpsilons_.size() - 1)));
-        // Set optimization methods for optimizer
-        final OptimizationMethodType optimizationMethodTypes[] = {
-            OptimizationMethodType.simplex,
-            OptimizationMethodType.levenbergMarquardt
-        };
-        final double simplexLambda = 0.1;
-        final double levenbergMarquardtEpsfcn = Math.pow(10, -0.8); //FIXME: how to write this as 1e-0.8???
-        final double levenbergMarquardtXtol = Math.pow(10, -0.8); //FIXME: how to write this as 1e-0.8???
-        final double levenbergMarquardtGtol = Math.pow(10, -0.8); //FIXME: how to write this as 1e-0.8???
-
-        optimizationMethods_.add(makeOptimizationMethods(optimizationMethodTypes, simplexLambda, levenbergMarquardtEpsfcn, levenbergMarquardtXtol, levenbergMarquardtGtol));
-        // Set expected results for optimizer
-
-        for (int i=0; i<costFunctions_.size(); ++i) {
-            final Problem problem = new Problem(costFunctions_.get(i), constraints_.get(i), initialValues_.get(i));
-            for (int j=0; j<(optimizationMethods_.get(i)).size(); ++j) {
-                final EndCriteria.Type endCriteriaResult = optimizationMethods_.get(i).get(j).minimize(problem, endCriterias_.get(i));
-            final Array xMinCalculated = problem.currentValue();
-            final Array yMinCalculated = problem.values(xMinCalculated);
-            // Check optimizatin results vs known solution
-            for (int k=0; k < xMinCalculated.size(); ++k) {
-                //if(Math.abs(yMinExpected_.get(k)- yMinCalculated.get(k))> functionEpsilons_.get(i)){
-                //if (std::fabs(yMinExpected_[k]- yMinCalculated[k]) > functionEpsilons_[i]) {
-                if (true) {
-                    System.out.println(
-                            "costFunction = " + String.valueOf(i) + "\n"
-                          + "optimizer =  " +  j + "\n"
-                          + "    x expected:    " +  xMinExpected_.get(k) + "\n"
-                          + "    x calculated:  " +  xMinCalculated.get(k) + "\n"
-                          + "    x difference:  " +  ((Double)xMinExpected_.get(k)- xMinCalculated.get(k)) + "\n"
-                          + "    rootEpsilon:   " +  rootEpsilons_.get(i) + "\n"
-                          + "    y expected:    " +  yMinExpected_.get(k) + "\n"
-                          + "    y calculated:  " +  yMinCalculated.get(k) + "\n"
-                          + "    y difference:  " +  ((Double)yMinExpected_.get(k)- yMinCalculated.get(k)) + "\n"
-                          + "    functionEpsilon:   " +  functionEpsilons_.get(i) + "\n"
-                          + "    endCriteriaResult:  " + endCriteriaResult);
-                    }
-
-                }
-            }
-        }
+            final boolean completed = result != EndCriteria.Type.None && result != EndCriteria.Type.MaxIterations
+                    && result != EndCriteria.Type.Unknown;
+            final boolean correct = Math.abs(x - xMinExpected) <= endCriteria.getRootEpsilon()
+                    || Math.abs(y - yMinExpected) <= endCriteria.getFunctionEpsilon();
+            assertTrue(name + ": x=" + x + " (expected " + xMinExpected + "), y=" + y + " (expected " + yMinExpected
+                    + "), ended with " + result, completed && correct);
+        });
     }
-
-
-    private List<OptimizationMethod> makeOptimizationMethods(final OptimizationMethodType optimizationMethodTypes [],
-            final double simplexLambda,
-            final double levenbergMarquardtEpsfcn,
-            final double levenbergMarquardtXtol,
-            final double levenbergMarquardtGtol){
-        final List<OptimizationMethod> results = new ArrayList<>();
-        for(int i=0; i<optimizationMethodTypes.length; ++i) {
-            results.add(makeOptimizationMethod(optimizationMethodTypes[i],
-                    simplexLambda,
-                    levenbergMarquardtEpsfcn,
-                    levenbergMarquardtXtol,
-                    levenbergMarquardtGtol));
-        }
-        return results;
-    }
-
-    private OptimizationMethod makeOptimizationMethod(final OptimizationMethodType optimizationMethodType,
-            final double simplexLambda,
-            final double levenbergMarquardtEpsfcn,
-            final double levenbergMarquardtXtol,
-            final double levenbergMarquardtGtol)
-    {
-        switch(optimizationMethodType){
-        case simplex:
-            return new Simplex(simplexLambda);
-        case levenbergMarquardt:
-            return new LevenbergMarquardt(levenbergMarquardtEpsfcn,
-                    levenbergMarquardtXtol,
-                    levenbergMarquardtXtol);
-        default:
-            throw new IllegalArgumentException("unknown Optimization Method type");
-        }
-    }
-
 
     /**
      * Faithful port of {@code test-suite/optimizers.cpp:346}
