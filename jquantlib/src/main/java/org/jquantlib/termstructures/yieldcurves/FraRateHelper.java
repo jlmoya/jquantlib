@@ -233,7 +233,9 @@ public class FraRateHelper extends RelativeDateRateHelper {
     protected void initializeDates() {
         final Calendar calendar = iborIndex.fixingCalendar();
         if ( updateDates ) {
-            final Date spotDate = calendar.advance(evaluationDate, new Period(iborIndex.fixingDays(), TimeUnit.Days));
+            // from a holiday the next business day counts
+            final Date spotDate = calendar.advance(calendar.adjust(evaluationDate),
+                    new Period(iborIndex.fixingDays(), TimeUnit.Days));
             if ( periodToStart != null ) {
                 earliestDate = calendar.advance(spotDate, periodToStart, iborIndex.businessDayConvention(),
                         iborIndex.endOfMonth());

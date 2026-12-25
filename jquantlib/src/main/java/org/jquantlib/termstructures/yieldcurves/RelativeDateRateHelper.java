@@ -31,10 +31,7 @@ import org.jquantlib.termstructures.RateHelper;
 import org.jquantlib.time.Date;
 
 /**
- * Rate helper with date schedule relative to the global evaluation date
- *
- * <p>
- * This class takes care of rebuilding the date schedule when the global evaluation date changes
+ * Rate helper with dates relative to the evaluation date: they are built again whenever that date changes.
  *
  * @author Srinivas Hasti
  */
@@ -44,15 +41,9 @@ public abstract class RelativeDateRateHelper extends RateHelper {
     // protected fields
     //
 
+    /** Copy of the evaluation date the helper was last built on; not set if it does not follow that date. */
     protected Date evaluationDate;
-
-    /**
-     * Mirrors C++ v1.42.1 {@code RelativeDateRateHelper::updateDates_} (ratehelpers.hpp:47).
-     * When {@code false}, the helper uses caller-supplied absolute dates and skips
-     * recomputation on each {@link #update()} call. Default {@code true} preserves
-     * the historical Java behavior (recompute on evaluation-date change).
-     */
-    protected boolean updateDates = true;
+    protected final boolean updateDates;
 
     //
     // public constructors
@@ -67,31 +58,26 @@ public abstract class RelativeDateRateHelper extends RateHelper {
     }
 
     /**
-     * Mirrors C++ v1.42.1 {@code RelativeDateRateHelper(rate, updateDates)} overload
-     * (ratehelpers.hpp:42). {@code updateDates=false} is used by date-based helper
-     * ctors (e.g. {@code DepositRateHelper(quote, fixingDate, ibor)}) so that
-     * {@link #update()} does not overwrite the caller-supplied absolute date.
+     * @param updateDates false for a helper with given dates, which has nothing to do with the evaluation date
      */
     public RelativeDateRateHelper(/*@Real*/ final double d, final boolean updateDates) {
         super(d);
         this.updateDates = updateDates;
-        // Register as observer of the live evaluation-date proxy, but cache a
-        // *value* snapshot via clone() so the update() guard does not alias the
-        // proxy. Without the clone the cached reference would mutate in
-        // lock-step with Settings.setEvaluationDate(), silently skipping
-        // re-initializeDates() — see C++ v1.42.1 bootstraphelper.hpp:215-218.
-        final Date live = new Settings().evaluationDate();
-        live.addObserver(this);
-        this.evaluationDate = live.clone();
+        followEvaluationDate();
     }
 
     public RelativeDateRateHelper(final Handle< Quote > quote, final boolean updateDates) {
         super(quote);
         this.updateDates = updateDates;
-        // See ctor (double, boolean) note: clone-snapshot for proxy aliasing.
-        final Date live = new Settings().evaluationDate();
-        live.addObserver(this);
-        this.evaluationDate = live.clone();
+        followEvaluationDate();
+    }
+
+    private void followEvaluationDate() {
+        if ( updateDates ) {
+            final Date today = new Settings().evaluationDate();
+            today.addObserver(this);
+            this.evaluationDate = today.clone();
+        }
     }
 
     //
@@ -125,15 +111,10 @@ public abstract class RelativeDateRateHelper extends RateHelper {
 
     @Override
     public void update() {
-        // Mirrors C++ v1.42.1 RelativeDateRateHelper::update() (ratehelpers.cpp).
-        // When updateDates_ is false (date-based ctors), absolute caller-supplied
-        // dates must not be overwritten on evaluation-date change.
-        if ( this.updateDates ) {
-            final Date newEvaluationDate = new Settings().evaluationDate();
-            if ( !evaluationDate.equals(newEvaluationDate) ) {
-                // Take a value snapshot via clone — re-assigning the live proxy
-                // here would silently break the next-update guard.
-                evaluationDate = newEvaluationDate.clone();
+        if ( updateDates ) {
+            final Date today = new Settings().evaluationDate();
+            if ( !today.eq(evaluationDate) ) {
+                evaluationDate = today.clone();
                 initializeDates();
             }
         }
