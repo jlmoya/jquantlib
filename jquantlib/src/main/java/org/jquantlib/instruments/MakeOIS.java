@@ -319,17 +319,12 @@ public class MakeOIS {
                 overnightCalendar_, paymentAdjustment_, paymentAdjustment_, effectiveRule, useEOM, new Date(),
                 new Date());
 
-        // Default paymentCalendar -> overnight calendar (matches C++ where an
-        // unset paymentCalendar_ falls back to the overnight schedule's
-        // calendar in the OvernightIndexedSwap ctor).
-        final Calendar effectivePaymentCalendar = paymentCalendar_ != null ? paymentCalendar_ : overnightCalendar_;
-
         double usedFixedRate = fixedRate_;
         if ( fixedRate_ == Constants.NULL_REAL ) {
             // bootstrap fair rate
             final OvernightIndexedSwap temp = new OvernightIndexedSwap(type_, nominal_, fixedSchedule, 0.0,
                     fixedDayCount_, overnightSchedule, overnightIndex_, overnightSpread_, paymentLag_,
-                    paymentAdjustment_, effectivePaymentCalendar, telescopicValueDates_, averagingMethod_,
+                    paymentAdjustment_, paymentCalendar_, telescopicValueDates_, averagingMethod_,
                     lookbackDays_, lockoutDays_, applyObservationShift_);
             if ( engine_ == null ) {
                 final Handle< YieldTermStructure > disc = discountingTermStructure_.empty()
@@ -345,7 +340,7 @@ public class MakeOIS {
 
         final OvernightIndexedSwap ois = new OvernightIndexedSwap(type_, nominal_, fixedSchedule, usedFixedRate,
                 fixedDayCount_, overnightSchedule, overnightIndex_, overnightSpread_, paymentLag_, paymentAdjustment_,
-                effectivePaymentCalendar, telescopicValueDates_, averagingMethod_,
+                paymentCalendar_, telescopicValueDates_, averagingMethod_,
                 lookbackDays_, lockoutDays_, applyObservationShift_);
 
         if ( engine_ == null && !discountingTermStructure_.empty() ) {

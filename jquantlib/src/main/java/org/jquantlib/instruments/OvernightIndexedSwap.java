@@ -64,6 +64,7 @@ public class OvernightIndexedSwap extends Swap {
     private final double spread_;
     private final int paymentLag_;
     private final BusinessDayConvention paymentAdjustment_;
+    private final BusinessDayConvention paymentConvention_;
     private final Calendar paymentCalendar_;
     private final boolean telescopicValueDates_;
     private final RateAveraging.Type averagingMethod_;
@@ -99,6 +100,30 @@ public class OvernightIndexedSwap extends Swap {
         this(type, nominals, schedule, fixedRate, fixedDC, nominals, schedule, overnightIndex, 0.0, 0,
                 BusinessDayConvention.Following, null, false, RateAveraging.Type.Compound, Constants.NULL_NATURAL, 0,
                 false);
+    }
+
+    /** Single-schedule constructor with every argument of C++. */
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final double fixedRate, final DayCounter fixedDC, final OvernightIndex overnightIndex,
+            final double spread, final int paymentLag, final BusinessDayConvention paymentAdjustment,
+            final Calendar paymentCalendar, final boolean telescopicValueDates,
+            final RateAveraging.Type averagingMethod, final int lookbackDays, final int lockoutDays,
+            final boolean applyObservationShift) {
+        this(type, new double[] { nominal }, schedule, fixedRate, fixedDC, overnightIndex, spread, paymentLag,
+                paymentAdjustment, paymentCalendar, telescopicValueDates, averagingMethod, lookbackDays, lockoutDays,
+                applyObservationShift);
+    }
+
+    /** Single-schedule, multi-nominal constructor with every argument of C++. */
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double[] nominals, final Schedule schedule,
+            final double fixedRate, final DayCounter fixedDC, final OvernightIndex overnightIndex,
+            final double spread, final int paymentLag, final BusinessDayConvention paymentAdjustment,
+            final Calendar paymentCalendar, final boolean telescopicValueDates,
+            final RateAveraging.Type averagingMethod, final int lookbackDays, final int lockoutDays,
+            final boolean applyObservationShift) {
+        this(type, nominals, schedule, fixedRate, fixedDC, nominals, schedule, overnightIndex, spread, paymentLag,
+                paymentAdjustment, paymentCalendar, telescopicValueDates, averagingMethod, lookbackDays, lockoutDays,
+                applyObservationShift);
     }
 
     /** Full single-nominal constructor (separate fixed and overnight schedules). */
@@ -154,18 +179,21 @@ public class OvernightIndexedSwap extends Swap {
         super(2);
         QL.require(fixedNominals != null && fixedNominals.length > 0, "no fixed nominal given");
         QL.require(overnightNominals != null && overnightNominals.length > 0, "no overnight nominal given");
+        QL.require(overnightIndex != null, "null floating index provided");
         this.type_ = type;
         this.fixedNominals_ = fixedNominals.clone();
         this.overnightNominals_ = overnightNominals.clone();
         this.fixedSchedule_ = fixedSchedule;
         this.fixedRate_ = fixedRate;
-        this.fixedDC_ = fixedDC;
+        this.fixedDC_ = fixedDC == null || fixedDC.empty() ? overnightIndex.dayCounter() : fixedDC;
         this.overnightSchedule_ = overnightSchedule;
         this.overnightIndex_ = overnightIndex;
         this.spread_ = spread;
         this.paymentLag_ = paymentLag;
         this.paymentAdjustment_ = paymentAdjustment;
-        this.paymentCalendar_ = (paymentCalendar == null) ? overnightSchedule.calendar() : paymentCalendar;
+        // C++ hands no payment convention to FixedVsFloatingSwap, which then takes that of the overnight schedule
+        this.paymentConvention_ = overnightSchedule.businessDayConvention();
+        this.paymentCalendar_ = paymentCalendar == null ? new Calendar() : paymentCalendar;
         this.telescopicValueDates_ = telescopicValueDates;
         this.averagingMethod_ = averagingMethod;
         this.lookbackDays_ = lookbackDays;
@@ -174,7 +202,8 @@ public class OvernightIndexedSwap extends Swap {
 
         // Fixed leg
         final Leg fixedLeg = new FixedRateLeg(fixedSchedule_, fixedDC_).withNotionals(fixedNominals_)
-                .withCouponRates(fixedRate).withPaymentAdjustment(paymentAdjustment_).Leg();
+                .withCouponRates(fixedRate).withPaymentAdjustment(paymentConvention_).withPaymentLag(paymentLag_)
+                .withPaymentCalendar(paymentCalendar_.empty() ? fixedSchedule_.calendar() : paymentCalendar_).Leg();
 
         // Overnight leg
         final List< Double > overnightNominalList = new ArrayList<>(overnightNominals_.length);
@@ -183,7 +212,8 @@ public class OvernightIndexedSwap extends Swap {
         }
         final Leg floatingLeg = new OvernightLeg(overnightSchedule_, overnightIndex_).withNotionals(
                         overnightNominalList).withPaymentDayCounter(overnightIndex_.dayCounter())
-                .withPaymentAdjustment(paymentAdjustment_).withPaymentCalendar(paymentCalendar_)
+                .withPaymentAdjustment(paymentAdjustment_)
+                .withPaymentCalendar(paymentCalendar_.empty() ? overnightSchedule_.calendar() : paymentCalendar_)
                 .withPaymentLag(paymentLag_).withSpreads(spread).withTelescopicValueDates(telescopicValueDates_)
                 .withAveragingMethod(averagingMethod_).withLookbackDays(lookbackDays_).withLockoutDays(lockoutDays_)
                 .withObservationShift(applyObservationShift_).leg();
@@ -277,10 +307,17 @@ public class OvernightIndexedSwap extends Swap {
         return paymentLag_;
     }
 
+    /** The convention for the payment dates of the overnight leg. */
     public BusinessDayConvention paymentAdjustment() {
         return paymentAdjustment_;
     }
 
+    /** The convention for the payment dates of the fixed leg. */
+    public BusinessDayConvention paymentConvention() {
+        return paymentConvention_;
+    }
+
+    /** The payment calendar given at construction; empty if the calendars of the schedules apply. */
     public Calendar paymentCalendar() {
         return paymentCalendar_;
     }
