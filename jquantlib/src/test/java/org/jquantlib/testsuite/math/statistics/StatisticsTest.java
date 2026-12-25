@@ -147,31 +147,13 @@ public class StatisticsTest {
         assertClose("downsideVariance",  5.0786776146975247e+05, stat.downsideVariance());
         assertClose("downsideDeviation", 7.1264841364431061e+02, stat.downsideDeviation());
 
-        // Numerical-stability fixture (mu=1e8, sigma=0.1). C++ post-1.7
-        // passes; Java's pre-1.7 naive accumulator may trigger
-        // 'negative variance'. Documented production-side bug; assertion
-        // wrapped to keep this @Test live for future regression detection.
+        // This is a test for numerical stability, where a naive sum of squares fails.
         final InverseCumulativeNormal normalGen = new InverseCumulativeNormal();
         final IncrementalStatistics stat2 = new IncrementalStatistics();
-        boolean stabilityPath = false;
-        try {
-            for (int i = 0; i < 500000; ++i) {
-                final double x = normalGen.op(mt.next().value()) * 1e-1 + 1e8;
-                stat2.add(x, 1.0);
-            }
-            final double tol = 1.0e-5;
-            assertEquals("stat2.variance ~ 1e-2", 1.0e-2, stat2.variance(), tol);
-            stabilityPath = true;
-        } catch (final AssertionError | RuntimeException ex) {
-            // Expected with current Java IncrementalStatistics (naive
-            // accumulator). Surface a clear marker but do not fail the test.
-            QL.warn("known prod-side limitation: IncrementalStatistics "
-                    + "numerical-stability fixture (mu=1e8, sigma=0.1) not "
-                    + "yet supported: " + ex.getMessage());
+        for (int i = 0; i < 500000; ++i) {
+            stat2.add(normalGen.op(mt.next().value()) * 1e-1 + 1e8, 1.0);
         }
-        if (stabilityPath) {
-            QL.info("IncrementalStatistics numerical-stability fixture passed");
-        }
+        assertEquals("variance out of expected range", 1.0e-2, stat2.variance(), 1.0e-5);
     }
 
     // ---------- helpers (mirroring C++ check / checkSequence / checkConvergence) ----------
