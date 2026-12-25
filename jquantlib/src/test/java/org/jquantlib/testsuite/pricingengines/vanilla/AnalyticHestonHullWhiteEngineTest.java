@@ -6,8 +6,9 @@
  */
 package org.jquantlib.testsuite.pricingengines.vanilla;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+
+import org.json.JSONObject;
 
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
@@ -16,11 +17,12 @@ import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.instruments.EuropeanOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.math.Complex;
+import org.jquantlib.math.integrals.GaussLobattoIntegral;
 import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.model.shortrate.onefactormodels.HullWhite;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.vanilla.AnalyticBSMHullWhiteEngine;
-import org.jquantlib.pricingengines.vanilla.AnalyticHestonEngine;
 import org.jquantlib.pricingengines.vanilla.AnalyticHestonHullWhiteEngine;
 import org.jquantlib.processes.BlackScholesMertonProcess;
 import org.jquantlib.processes.HestonProcess;
@@ -31,152 +33,154 @@ import org.jquantlib.termstructures.BlackVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.BlackConstantVol;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
+import org.jquantlib.testsuite.util.ReferenceReader;
+import org.jquantlib.testsuite.util.Tolerance;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.calendars.NullCalendar;
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Phase 5h.5-HHW WI-3 tests for {@link AnalyticHestonHullWhiteEngine}.
- *
- * <p>The strategy mirrors C++ {@code testCompareBsmHWandHestonHW}: in the
- * deterministic-vol limit (Heston {@code sigma_v -> 0} with
- * {@code v0 = theta = vol^2}), the Heston-HW engine must collapse to
- * the BSM-HW analytic engine. Tolerance is loose ({@code 1e-3} absolute,
- * {@code 1e-2} relative) because Java's
- * {@link org.jquantlib.math.integrals.GaussLaguerreIntegration} only
- * carries an embedded n=128 quadrature table (see Phase 4a.5 A.5.2 note
- * in {@link AnalyticHestonEngine}).
+ * Tests {@link AnalyticHestonHullWhiteEngine} against C++ (probe
+ * {@code pricingengines/vanilla/analytic_heston_hull_white_probe.cpp}) and against theory. The C++ test of this engine
+ * is in {@code hybridhestonhullwhiteprocess.cpp}.
  */
 public class AnalyticHestonHullWhiteEngineTest {
 
-    @Test
-    public void testReducesToBsmHwInDeterministicVolLimit() {
-        final DayCounter dc = new Actual365Fixed();
-        final Date today = new Date(15, Month.July, 2026);
-        new Settings().setEvaluationDate(today);
+    private static final ReferenceReader REF = ReferenceReader
+            .load("pricingengines/vanilla/analytic_heston_hull_white");
 
-        // ---- common inputs --------------------------------------------------
+    private final Date today = new Date(15, Month.July, 2026);
+    private final DayCounter dc = new Actual365Fixed();
+    private final Handle<Quote> spot = new Handle<Quote>(new SimpleQuote(100.0));
+    private final Handle<YieldTermStructure> rTS = flatRate(0.0525);
+    private final Handle<YieldTermStructure> qTS = flatRate(0.04);
+
+    private Date savedDate;
+
+    @Before
+    public void setUp() {
+        savedDate = new Settings().evaluationDate();
+        new Settings().setEvaluationDate(today);
+    }
+
+    @After
+    public void tearDown() {
+        new Settings().setEvaluationDate(savedDate);
+    }
+
+    private Handle<YieldTermStructure> flatRate(final double rate) {
+        return new Handle<YieldTermStructure>(new FlatForward(today, rate, dc));
+    }
+
+    private HestonModel hestonModel(final double v0, final double kappa, final double theta, final double sigma,
+            final double rho) {
+        return new HestonModel(new HestonProcess(rTS, qTS, spot, v0, kappa, theta, sigma, rho));
+    }
+
+    private double price(final PricingEngine engine, final Option.Type type, final int years, final double moneyness) {
+        final Date maturity = today.add(years * 365);
+        final double fwd = spot.currentLink().value() * qTS.currentLink().discount(maturity)
+                / rTS.currentLink().discount(maturity);
+        final EuropeanOption option = new EuropeanOption(new PlainVanillaPayoff(type, moneyness * fwd),
+                new EuropeanExercise(maturity));
+        option.setPricingEngine(engine);
+        return option.NPV();
+    }
+
+    @Test
+    public void matchesCpp() {
+        final HestonModel heston = hestonModel(0.04, 1.0, 0.04, 0.4, -0.7);
+        for (final String name : REF.caseNames()) {
+            final JSONObject in = REF.getCase(name).inputs();
+            final JSONObject expected = (JSONObject) REF.getCase(name).expectedRaw();
+            final HullWhite hullWhite = new HullWhite(rTS, in.getDouble("a"), in.getDouble("sigma"));
+            final PricingEngine defaultEngine = new AnalyticHestonHullWhiteEngine(heston, hullWhite);
+            final PricingEngine adaptiveEngine = new AnalyticHestonHullWhiteEngine(heston, hullWhite, 1e-10, 1000000);
+
+            int n = 0;
+            for (final Object years : in.getJSONArray("years")) {
+                for (final Object moneyness : in.getJSONArray("moneyness")) {
+                    for (final Option.Type type : new Option.Type[] { Option.Type.Call, Option.Type.Put }) {
+                        final String option = name + ", " + type + ", years " + years + ", moneyness " + moneyness;
+                        final int y = ((Number) years).intValue();
+                        final double m = ((Number) moneyness).doubleValue();
+                        assertTight(option + ", default", expected.getJSONArray("default").getDouble(n),
+                                price(defaultEngine, type, y, m));
+                        assertTight(option + ", adaptive", expected.getJSONArray("adaptive").getDouble(n),
+                                price(adaptiveEngine, type, y, m));
+                        ++n;
+                    }
+                }
+            }
+        }
+    }
+
+    private static void assertTight(final String message, final double expected, final double calculated) {
+        assertTrue(message + ": " + expected + ", " + calculated, Tolerance.tight(calculated, expected));
+    }
+
+    /** With an almost constant variance the price is that of the Black-Scholes-Merton Hull-White engine. */
+    @Test
+    public void constantVarianceGivesTheBlackScholesHullWhitePrice() {
         final double vol = 0.25;
-        final SimpleQuote spotQ = new SimpleQuote(100.0);
-        final Handle<Quote> spot = new Handle<Quote>(spotQ);
-        final Handle<YieldTermStructure> rTS = new Handle<YieldTermStructure>(
-                new FlatForward(today, 0.0525, dc));
-        final Handle<YieldTermStructure> qTS = new Handle<YieldTermStructure>(
-                new FlatForward(today, 0.04, dc));
-        final SimpleQuote volQ = new SimpleQuote(vol);
         final Handle<BlackVolTermStructure> volTS = new Handle<BlackVolTermStructure>(
-                new BlackConstantVol(today, new NullCalendar(), new Handle<Quote>(volQ), dc));
+                new BlackConstantVol(today, new NullCalendar(), vol, dc));
+        final HullWhite hullWhite = new HullWhite(rTS, 0.01, 0.01);
+        final PricingEngine bsmEngine = new AnalyticBSMHullWhiteEngine(0.0,
+                new BlackScholesMertonProcess(spot, qTS, rTS, volTS), hullWhite);
+        final PricingEngine hestonEngine = new AnalyticHestonHullWhiteEngine(
+                hestonModel(vol * vol, 100.0, vol * vol, 1e-5, 0.0), hullWhite);
 
-        // ---- BSM-HW reference ---------------------------------------------
-        final BlackScholesMertonProcess bsmProc = new BlackScholesMertonProcess(
-                spot, qTS, rTS, volTS);
-        final HullWhite hwModel = new HullWhite(rTS, 0.01, 0.01);
-        final PricingEngine bsmHwEngine = new AnalyticBSMHullWhiteEngine(0.0, bsmProc, hwModel);
-
-        // ---- Heston-HW under Heston(sigma_v=tiny, v0=theta=vol^2,
-        //       rho_SV = 0, kappa = large) → deterministic-vol Heston ----
-        final HestonProcess hestonProc = new HestonProcess(rTS, qTS, spot,
-                vol * vol,    // v0
-                100.0,        // kappa (large -> rapid mean-reversion to theta)
-                vol * vol,    // theta = v0 → variance constant
-                1e-5,         // sigma_v (tiny → variance is essentially deterministic)
-                0.0           // rho (no leverage)
-        );
-        final HestonModel hestonModel = new HestonModel(hestonProc);
-        final PricingEngine hestonHwEngine = new AnalyticHestonHullWhiteEngine(
-                hestonModel, hwModel);
-
-        // ---- Price an ATM-forward call at multiple maturities ----
         for (final int years : new int[] { 1, 5, 10 }) {
-            final Date maturity = today.add(years * 365);
-            final EuropeanExercise exercise = new EuropeanExercise(maturity);
-
-            final double fwd = spotQ.value()
-                    * qTS.currentLink().discount(maturity)
-                    / rTS.currentLink().discount(maturity);
-            final PlainVanillaPayoff payoff =
-                    new PlainVanillaPayoff(Option.Type.Call, fwd);
-
-            final EuropeanOption optBsmHw = new EuropeanOption(payoff, exercise);
-            optBsmHw.setPricingEngine(bsmHwEngine);
-            final double npvBsmHw = optBsmHw.NPV();
-
-            final EuropeanOption optHestonHw = new EuropeanOption(payoff, exercise);
-            optHestonHw.setPricingEngine(hestonHwEngine);
-            final double npvHestonHw = optHestonHw.NPV();
-
-            assertTrue("BSM-HW NPV positive: t=" + years + "y", npvBsmHw > 0.0);
-            assertTrue("Heston-HW NPV positive: t=" + years + "y", npvHestonHw > 0.0);
-
-            // Loose tolerance: Heston Gauss-Laguerre at n=128 + flat HW
-            // correction matches BSM-HW to ~1% in this degenerate limit.
-            // The dominant residual comes from the addOnTerm Hull-White
-            // correction being applied to the Heston integrand vs the
-            // BSM-HW direct vol-shift; structurally the prices must agree
-            // by construction modulo quadrature error.
-            final double absErr = Math.abs(npvHestonHw - npvBsmHw);
-            final double relErr = absErr / Math.max(Math.abs(npvBsmHw), 1.0);
-            assertTrue(
-                    "Heston-HW vs BSM-HW @ t=" + years + "y:"
-                            + " bsmHw=" + npvBsmHw
-                            + " hestonHw=" + npvHestonHw
-                            + " relErr=" + relErr,
-                    relErr < 0.02);
+            for (final double moneyness : new double[] { 0.7, 1.0, 1.4 }) {
+                for (final Option.Type type : new Option.Type[] { Option.Type.Call, Option.Type.Put }) {
+                    assertTight(type + ", years " + years + ", moneyness " + moneyness,
+                            price(bsmEngine, type, years, moneyness), price(hestonEngine, type, years, moneyness));
+                }
+            }
         }
     }
 
+    /**
+     * The additional term contains half the variance of the integrated short rate, which is the integral of
+     * {@code (sigma * (1 - exp(-a * s)) / a)^2}.
+     */
     @Test
-    public void testAddOnTermStructure() {
-        // Direct unit-test of the addOnTerm formula at the per-quadrature-
-        // point level. This validates the integrand correction in
-        // isolation from the full integration.
-        final DayCounter dc = new Actual365Fixed();
-        final Date today = new Date(15, Month.July, 2026);
-        new Settings().setEvaluationDate(today);
-
-        final Handle<Quote> spot = new Handle<Quote>(new SimpleQuote(100.0));
-        final Handle<YieldTermStructure> rTS = new Handle<YieldTermStructure>(
-                new FlatForward(today, 0.05, dc));
-        final Handle<YieldTermStructure> qTS = new Handle<YieldTermStructure>(
-                new FlatForward(today, 0.02, dc));
-        final HestonProcess hestonProc = new HestonProcess(rTS, qTS, spot,
-                0.04, 1.0, 0.04, 0.4, -0.7);
-        final HestonModel hestonModel = new HestonModel(hestonProc);
-        final HullWhite hwModel = new HullWhite(rTS, 0.05, 0.01);
-
-        final TestableHHWEngine eng = new TestableHHWEngine(hestonModel, hwModel);
-        // Precompute m_ via a calculate() that doesn't actually price.
-        // Instead, manually invoke the formula for t = 5y.
-        final double t = 5.0;
-        final double a = 0.05;
+    public void additionalTerm() {
         final double sigma = 0.01;
-        final double m = sigma * sigma / (2.0 * a * a)
-                * (t + 2.0 / a * Math.exp(-a * t)
-                        - 1.0 / (2.0 * a) * Math.exp(-2.0 * a * t)
-                        - 3.0 / (2.0 * a));
-        // Hand-wired check: at u=2, j=1: (-m*4, 2*m); at j=2: (-m*4, -2*m)
-        eng.setMForTest(m);
-        final org.jquantlib.math.Complex termJ1 = eng.exposeAddOnTerm(2.0, t, 1);
-        final org.jquantlib.math.Complex termJ2 = eng.exposeAddOnTerm(2.0, t, 2);
-        assertEquals("re j=1", -m * 4.0, termJ1.real(), 1e-15);
-        assertEquals("im j=1",  2.0 * m, termJ1.imag(), 1e-15);
-        assertEquals("re j=2", -m * 4.0, termJ2.real(), 1e-15);
-        assertEquals("im j=2", -2.0 * m, termJ2.imag(), 1e-15);
+        final int years = 5;
+        for (final double a : new double[] { 0.05, 1e-6 }) {
+            final ExposedEngine engine = new ExposedEngine(hestonModel(0.04, 1.0, 0.04, 0.4, -0.7),
+                    new HullWhite(rTS, a, sigma));
+            price(engine, Option.Type.Call, years, 1.0);
+
+            final double m = 0.5 * new GaussLobattoIntegral(10000, 1e-15).op(s -> {
+                final double b = -sigma * Math.expm1(-a * s) / a;
+                return b * b;
+            }, 0.0, years);
+
+            final double u = 2.0;
+            for (int j = 1; j <= 2; ++j) {
+                final Complex term = engine.addOnTerm(u, years, j);
+                final String message = "a " + a + ", j " + j;
+                assertTight(message + ", real part", -m * u * u, term.real());
+                assertTight(message + ", imaginary part", j == 1 ? m * u : -m * u, term.imag());
+            }
+        }
     }
 
-    /** Subclass that exposes addOnTerm + m_ for unit-testing. */
-    private static final class TestableHHWEngine extends AnalyticHestonHullWhiteEngine {
-        private double mTest;
-        TestableHHWEngine(final HestonModel hm, final HullWhite hw) {
-            super(hm, hw);
+    private static final class ExposedEngine extends AnalyticHestonHullWhiteEngine {
+
+        ExposedEngine(final HestonModel hestonModel, final HullWhite hullWhiteModel) {
+            super(hestonModel, hullWhiteModel);
         }
-        void setMForTest(final double m) { this.mTest = m; }
-        org.jquantlib.math.Complex exposeAddOnTerm(final double u, final double t, final int j) {
-            // Mirror the same closed form using mTest; this ensures the
-            // protected accessor returns what addOnTerm should.
-            return new org.jquantlib.math.Complex(
-                    -mTest * u * u, u * (mTest - 2.0 * mTest * (j - 1)));
+
+        @Override
+        protected Complex addOnTerm(final double u, final double t, final int j) {
+            return super.addOnTerm(u, t, j);
         }
     }
 }
