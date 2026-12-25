@@ -60,6 +60,7 @@ public class FixedRateBond extends Bond {
 
     protected Frequency frequency_;
     protected DayCounter dayCounter_;
+    protected DayCounter firstPeriodDayCounter_ = new DayCounter();
 
     /**
      *
@@ -81,35 +82,43 @@ public class FixedRateBond extends Bond {
                 false);
     }
 
-    /**
-     * Mirror of C++
-     * {@code FixedRateBond(settlementDays, faceAmount, schedule, coupons, accrualDayCounter, paymentConvention,
-     * redemption, issueDate, paymentCalendar, exCouponPeriod, exCouponCalendar, exCouponConvention, exCouponEndOfMonth,
-     * firstPeriodDayCounter)} (ql/instruments/bonds/fixedratebond.cpp:31-69).
-     *
-     * <p>Phase 5e.5b-CFC-d-93 — adds the ex-coupon parameter overload
-     * needed for UK Gilt / Australian AGB / South-African R2048 bond tests. {@code paymentCalendar == null} falls back
-     * to {@code schedule.calendar()}.
-     */
+    /** No day counter of its own for the first period. */
     public FixedRateBond(/*@Natural*/final int settlementDays,
             /*@Real*/final double faceAmount, final Schedule schedule, final double[] coupons,
             final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention,
             /*Real*/final double redemption, final Date issueDate, final Calendar paymentCalendar,
             final Period exCouponPeriod, final Calendar exCouponCalendar,
             final BusinessDayConvention exCouponConvention, final boolean exCouponEndOfMonth) {
+        this(settlementDays, faceAmount, schedule, coupons, accrualDayCounter, paymentConvention, redemption, issueDate,
+                paymentCalendar, exCouponPeriod, exCouponCalendar, exCouponConvention, exCouponEndOfMonth,
+                new DayCounter());
+    }
 
-        super(settlementDays, (paymentCalendar == null) ? schedule.calendar() : paymentCalendar, issueDate);
+    /**
+     * @param paymentCalendar       {@code null} or an empty calendar for the one of the schedule
+     * @param firstPeriodDayCounter an empty day counter for {@code accrualDayCounter}
+     */
+    public FixedRateBond(/*@Natural*/final int settlementDays,
+            /*@Real*/final double faceAmount, final Schedule schedule, final double[] coupons,
+            final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention,
+            /*Real*/final double redemption, final Date issueDate, final Calendar paymentCalendar,
+            final Period exCouponPeriod, final Calendar exCouponCalendar,
+            final BusinessDayConvention exCouponConvention, final boolean exCouponEndOfMonth,
+            final DayCounter firstPeriodDayCounter) {
 
-        // Mirrors C++ ql/instruments/bonds/fixedratebond.cpp:48 —
-        // schedule.hasTenor() ? schedule.tenor().frequency() : NoFrequency.
-        // Date-vector ("arbitrary") schedules have no tenor; reporting
-        // NoFrequency lets the bond constructor proceed.
+        super(settlementDays, (paymentCalendar == null || paymentCalendar.empty())
+                ? schedule.calendar() : paymentCalendar, issueDate);
+
         frequency_ = schedule.hasTenor() ? schedule.tenor().frequency() : Frequency.NoFrequency;
         dayCounter_ = accrualDayCounter;
+        firstPeriodDayCounter_ = firstPeriodDayCounter;
         maturityDate_ = schedule.endDate().clone();
 
         final FixedRateLeg leg = new FixedRateLeg(schedule, accrualDayCounter).withNotionals(faceAmount)
                 .withCouponRates(coupons).withPaymentCalendar(calendar_).withPaymentAdjustment(paymentConvention);
+        if ( !firstPeriodDayCounter.empty() ) {
+            leg.withFirstPeriodDayCounter(firstPeriodDayCounter);
+        }
         if ( exCouponPeriod != null && exCouponPeriod.length() != 0 ) {
             leg.withExCouponPeriod(exCouponPeriod, (exCouponCalendar == null) ? new Calendar() : exCouponCalendar,
                     exCouponConvention, exCouponEndOfMonth);
@@ -339,6 +348,10 @@ public class FixedRateBond extends Bond {
 
     public DayCounter dayCounter() {
         return dayCounter_;
+    }
+
+    public DayCounter firstPeriodDayCounter() {
+        return firstPeriodDayCounter_;
     }
 
     private String reportFalseDateGenerationRule(final Date stubDate, final DateGeneration.Rule rule) {
