@@ -1,14 +1,5 @@
-// migration-harness/cpp/probes/math/randomnumbers/sobol_brownian_bridge_rsg_probe.cpp
-// Phase 5e.5b-CFC-d-163: cross-validate Java SobolBrownianBridgeRsg against
-// C++ v1.42.1.
-//
-// Emits the first few sequences from SobolBrownianBridgeRsg for several
-// (factors, steps, ordering, seed, directionIntegers) configurations so the
-// Java port can assert exact step-major arrays.
-//
-// Note: Java DirectionIntegers does not yet include JoeKuoD7; we therefore
-// emit references with DirectionIntegers::Jaeckel (the only one the Java
-// SobolRsg currently supports beyond Unit/SobolLevitan/SobolLevitanLemieux).
+// The first sequences of SobolBrownianBridgeRsg and Burley2020SobolBrownianBridgeRsg, for several orderings, seeds and
+// direction integers and with the default arguments of C++.
 
 #include <ql/version.hpp>
 #include <ql/math/randomnumbers/sobolbrownianbridgersg.hpp>
@@ -21,7 +12,8 @@ using namespace jqml_harness;
 
 namespace {
 
-json emitSequences(SobolBrownianBridgeRsg& rsg, int nSeq) {
+template <class Rsg>
+json emitSequences(Rsg& rsg, int nSeq) {
     json arr = json::array();
     for (int k = 0; k < nSeq; ++k) {
         const auto& s = rsg.nextSequence();
@@ -76,6 +68,22 @@ int main() {
                          {"nSequences", 3}},
                     json{{"dimension", rsg.dimension()},
                          {"sequences", emitSequences(rsg, 3)}});
+    }
+
+    // (4) the default arguments
+    {
+        SobolBrownianBridgeRsg rsg(3, 8);
+        out.addCase("f3s8_defaults",
+                    json{{"factors", 3}, {"steps", 8}, {"nSequences", 5}},
+                    json{{"dimension", rsg.dimension()},
+                         {"sequences", emitSequences(rsg, 5)}});
+    }
+    {
+        Burley2020SobolBrownianBridgeRsg rsg(3, 8);
+        out.addCase("burley2020_f3s8_defaults",
+                    json{{"factors", 3}, {"steps", 8}, {"nSequences", 5}},
+                    json{{"dimension", rsg.dimension()},
+                         {"sequences", emitSequences(rsg, 5)}});
     }
 
     out.write();

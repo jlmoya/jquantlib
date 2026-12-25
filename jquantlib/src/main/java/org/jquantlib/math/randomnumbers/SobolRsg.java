@@ -22,7 +22,6 @@ When applicable, the original copyright notice follows this notice.
 package org.jquantlib.math.randomnumbers;
 
 import org.jquantlib.QL;
-import org.jquantlib.math.Constants;
 import org.jquantlib.methods.montecarlo.Sample;
 
 /**
@@ -718,6 +717,7 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
     private Sample< double[] > sequence;
     private long sequenceCounter;
     private boolean firstDraw;
+    private final boolean useGrayCode;
     /**
      * dimensionality must be <= PPMT_MAX_DIM
      */
@@ -734,6 +734,15 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
     }
 
     public SobolRsg(final int dimensionality, final long seed, final DirectionIntegers direction) {
+        this(dimensionality, seed, direction, true);
+    }
+
+    /**
+     * @param useGrayCode if true the n-th sample is generated from the Gray code of n, which is faster; if false it is
+     *            generated from n itself. {@link Burley2020SobolRsg} needs the second form.
+     */
+    public SobolRsg(final int dimensionality, final long seed, final DirectionIntegers direction,
+            final boolean useGrayCode) {
         QL.require(dimensionality > 0, "dimensionality must be greater than 0");
 
         // In QuantLib/C++ PrimitivePolinomials is initialized in a template given its maximum dimensionality
@@ -746,6 +755,7 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
         this.dimensionality = dimensionality;
         this.sequenceCounter = 0;
         this.firstDraw = true;
+        this.useGrayCode = useGrayCode;
 
         this.directionIntegers = new long[this.dimensionality][BITS];
         this.integerSequence = new long[this.dimensionality];
@@ -1027,54 +1037,22 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
     /**
      * Skip to the n-th sample in the low-discrepancy sequence.
      *
-     * <p>Phase 5e.5b-CFC-d-145 align: mirrors C++
-     * {@code SobolRsg::skipTo(std::uint32_t skip)} (sobolrsg.cpp:78775). After this returns, {@code integerSequence}
-     * holds the Sobol vector at sample index {@code skip+1}, {@code sequenceCounter == skip}, and
-     * {@code firstDraw == true} so the very next call to {@link #nextInt32Sequence()} returns that same precomputed
-     * vector (matching the C++ pattern used by {@code testSobolSkipping}).
-     *
-     * <p>Previous bugs fixed:
-     * <ul>
-     *   <li>Used {@code =} instead of {@code ^=} when accumulating
-     *     direction integers for each set bit of the Gray code, so only
-     *     the highest-index bit ever survived.</li>
-     *   <li>Did not reset {@code firstDraw}, so calling
-     *     {@code nextInt32Sequence} after {@code skipTo} immediately
-     *     incremented the counter and applied a Gray-step from the
-     *     just-computed value, returning sample {@code skip+2} instead
-     *     of {@code skip+1}.</li>
-     * </ul>
-     *
-     * @param skip number of samples to skip (next sample returned is at index {@code skip+1}, 1-indexed)
-     * @return the integer Sobol vector at sample {@code skip+1} (same array reference as {@link #nextInt32Sequence()})
+     * @param skip number of samples to skip, an unsigned 32-bit value
+     * @return the integers of sample {@code skip + 1}, in the array that {@link #nextInt32Sequence()} returns too
      */
     public long[] skipTo(final /*@NonNegative*/ long skip) {
-        final long n = skip + 1;
-        // ops = ceil(log2(n+1)); +1 keeps the loop bound safe for n a power of two.
-        final long ops = (long) (Math.log(n) / Constants.M_LN2) + 1;
-
-        // Convert to Gray code
-        final long gray = n ^ (n >> 1);
+        final long n = (skip + 1) & 0xFFFFFFFFL;
+        final long generator = useGrayCode ? n ^ (n >>> 1) : n;
 
         for ( int k = 0; k < this.dimensionality; k++ ) {
             integerSequence[k] = 0;
-            for ( int index = 0; index < ops; index++ ) {
-                if ( ((gray >> index) & 1) != 0 ) {
+            for ( int index = 0; index < 32; index++ ) {
+                if ( ((generator >>> index) & 1) != 0 ) {
                     integerSequence[k] ^= directionIntegers[k][index];
                 }
             }
         }
         sequenceCounter = skip;
-        // After skipTo, integerSequence already holds sample (skip+1).
-        // Mark firstDraw=true so the next nextInt32Sequence() returns it
-        // verbatim rather than Gray-stepping past it. Matches C++ semantics:
-        // skipTo does not touch firstDraw_, and the constructor leaves
-        // firstDraw_=true, so the equivalent flow in C++ is
-        //   SobolRsg rsg(...); rsg.skipTo(k); rsg.nextInt32Sequence();
-        //   --> returns the value just installed by skipTo.
-        // Java's nextInt32Sequence increments the counter on every non-first
-        // call, so we must reset the flag explicitly.
-        firstDraw = true;
         return integerSequence;
     }
 
@@ -1087,19 +1065,29 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
     // implements UniformRandomSequenceGenerator
     //
 
+    /** The counter has 32 bits, as in C++. */
+    private void incrementCounter() {
+        sequenceCounter = (sequenceCounter + 1) & 0xFFFFFFFFL;
+        QL.require(sequenceCounter != 0, "period exceeded");
+    }
+
     @Override
     public final long[] nextInt32Sequence() /* @ReadOnly */ {
+        if ( !useGrayCode ) {
+            skipTo(sequenceCounter);
+            if ( firstDraw ) {
+                firstDraw = false;
+            } else {
+                incrementCounter();
+            }
+            return integerSequence;
+        }
         if ( firstDraw ) {
             // it was precomputed in the constructor
             firstDraw = false;
             return integerSequence;
         }
-        // increment the counter
-        sequenceCounter++;
-        // did we overflow?
-        if ( sequenceCounter == 0 ) {
-            throw new ArithmeticException("period exceeded");
-        }
+        incrementCounter();
 
         // Instead of using the counter n as new unique generating integer
         // for the n-th draw use the Gray code G(n) as proposed

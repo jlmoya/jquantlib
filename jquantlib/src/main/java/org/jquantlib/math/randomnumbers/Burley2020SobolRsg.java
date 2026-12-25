@@ -286,12 +286,7 @@ public class Burley2020SobolRsg {
     }
 
     private void reset() {
-        // C++ creates SobolRsg with useGrayCode=false; Java SobolRsg
-        // doesn't expose that flag but SobolRsg.skipTo is implemented in
-        // a use-Gray-code-agnostic way (it computes the sample at index
-        // skip+1 directly from the Gray-code expansion of skip+1), so the
-        // two modes agree on skipTo outputs.
-        sobolRsg = new SobolRsg(dimensionality, seed, directionIntegers);
+        sobolRsg = new SobolRsg(dimensionality, seed, directionIntegers, false);
         nextSequenceCounter = 0L;
     }
 }

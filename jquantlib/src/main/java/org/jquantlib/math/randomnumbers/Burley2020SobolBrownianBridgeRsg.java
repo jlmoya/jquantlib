@@ -42,7 +42,8 @@ import org.jquantlib.model.marketmodels.browniangenerators.SobolBrownianGenerato
  *
  * @author Jose Moya
  */
-public final class Burley2020SobolBrownianBridgeRsg {
+@SuppressWarnings( "deprecation" )
+public final class Burley2020SobolBrownianBridgeRsg implements RandomSequenceGeneratorIntf {
 
     private final int factors_;
     private final int steps_;
@@ -57,17 +58,17 @@ public final class Burley2020SobolBrownianBridgeRsg {
 
     public Burley2020SobolBrownianBridgeRsg(final int factors, final int steps) {
         this(factors, steps, SobolBrownianGenerator.Ordering.Diagonal, 42L,
-                SobolRsg.DirectionIntegers.Jaeckel, 43L);
+                SobolRsg.DirectionIntegers.JoeKuoD7, 43L);
     }
 
     public Burley2020SobolBrownianBridgeRsg(final int factors, final int steps,
             final SobolBrownianGenerator.Ordering ordering) {
-        this(factors, steps, ordering, 42L, SobolRsg.DirectionIntegers.Jaeckel, 43L);
+        this(factors, steps, ordering, 42L, SobolRsg.DirectionIntegers.JoeKuoD7, 43L);
     }
 
     public Burley2020SobolBrownianBridgeRsg(final int factors, final int steps,
             final SobolBrownianGenerator.Ordering ordering, final long seed) {
-        this(factors, steps, ordering, seed, SobolRsg.DirectionIntegers.Jaeckel, 43L);
+        this(factors, steps, ordering, seed, SobolRsg.DirectionIntegers.JoeKuoD7, 43L);
     }
 
     public Burley2020SobolBrownianBridgeRsg(final int factors, final int steps,
@@ -155,6 +156,7 @@ public final class Burley2020SobolBrownianBridgeRsg {
      * Produces the next Brownian-bridge sample (length = {@code factors * steps}, step-major).
      * The returned buffer is reused across calls.
      */
+    @Override
     public Sample< double[] > nextSequence() {
         // Pull next sobol uniform; apply inverse-cumulative-normal to get Gaussian variates.
         final Sample< double[] > uniform = sobol_.nextSequence();
@@ -181,11 +183,19 @@ public final class Burley2020SobolBrownianBridgeRsg {
     }
 
     /** Returns the last produced sequence (the buffer last filled by {@link #nextSequence()}). */
+    @Override
     public Sample< double[] > lastSequence() {
         return seq_;
     }
 
+    /** Not available: C++ has no integer sequence here either. */
+    @Override
+    public long[] nextInt32Sequence() {
+        throw new UnsupportedOperationException("a Brownian bridge has no integer sequence");
+    }
+
     /** @return {@code factors * steps} */
+    @Override
     public int dimension() {
         return factors_ * steps_;
     }

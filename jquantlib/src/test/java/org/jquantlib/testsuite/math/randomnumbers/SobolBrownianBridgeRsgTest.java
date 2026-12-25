@@ -20,10 +20,14 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.randomnumbers.RandomSequenceGeneratorIntf;
 import org.jquantlib.math.randomnumbers.SobolBrownianBridgeRsg;
 import org.jquantlib.math.randomnumbers.SobolRsg;
 import org.jquantlib.methods.montecarlo.Sample;
 import org.jquantlib.model.marketmodels.browniangenerators.SobolBrownianGenerator;
+import org.jquantlib.testsuite.util.ReferenceReader;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.Test;
 
 /**
@@ -192,7 +196,31 @@ public class SobolBrownianBridgeRsgTest {
         assertEquals("sample variance ≈ 1", 1.0, variance, 0.10);
     }
 
-    private static void runFixture(final SobolBrownianBridgeRsg rsg, final double[][] expected) {
+    /** The default arguments: diagonal ordering, seed 0 and the direction integers JoeKuoD7. */
+    @Test
+    public void defaultArguments() {
+        runFixture(new SobolBrownianBridgeRsg(3, 8), reference("f3s8_defaults"));
+        runFixture(new SobolBrownianBridgeRsg(3, 8, SobolBrownianGenerator.Ordering.Diagonal),
+                reference("f3s8_defaults"));
+        runFixture(new SobolBrownianBridgeRsg(3, 8, SobolBrownianGenerator.Ordering.Diagonal, 0L),
+                reference("f3s8_defaults"));
+    }
+
+    static double[][] reference(final String name) {
+        final JSONArray sequences = ((JSONObject) ReferenceReader.load("math/randomnumbers/sobol_brownian_bridge_rsg")
+                .getCase(name).expectedRaw()).getJSONArray("sequences");
+        final double[][] result = new double[sequences.length()][];
+        for (int i = 0; i < result.length; ++i) {
+            final JSONArray sequence = sequences.getJSONArray(i);
+            result[i] = new double[sequence.length()];
+            for (int j = 0; j < result[i].length; ++j) {
+                result[i][j] = sequence.getDouble(j);
+            }
+        }
+        return result;
+    }
+
+    static void runFixture(final RandomSequenceGeneratorIntf rsg, final double[][] expected) {
         if (expected.length == 0) {
             fail("empty expected fixture");
         }

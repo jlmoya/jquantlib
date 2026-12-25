@@ -86,4 +86,17 @@ public class Burley2020SobolBrownianBridgeRsgTest {
         }
         assertTrue("consecutive sequences should differ", differ);
     }
+
+    /** The default arguments: diagonal ordering, seed 42, the direction integers JoeKuoD7 and scramble seed 43. */
+    @Test
+    public void testDefaultArguments() {
+        SobolBrownianBridgeRsgTest.runFixture(new Burley2020SobolBrownianBridgeRsg(3, 8),
+                SobolBrownianBridgeRsgTest.reference("burley2020_f3s8_defaults"));
+        SobolBrownianBridgeRsgTest.runFixture(
+                new Burley2020SobolBrownianBridgeRsg(3, 8, SobolBrownianGenerator.Ordering.Diagonal),
+                SobolBrownianBridgeRsgTest.reference("burley2020_f3s8_defaults"));
+        SobolBrownianBridgeRsgTest.runFixture(
+                new Burley2020SobolBrownianBridgeRsg(3, 8, SobolBrownianGenerator.Ordering.Diagonal, 42L),
+                SobolBrownianBridgeRsgTest.reference("burley2020_f3s8_defaults"));
+    }
 }

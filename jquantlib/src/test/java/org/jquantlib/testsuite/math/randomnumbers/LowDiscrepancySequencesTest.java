@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.math.randomnumbers;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
@@ -38,6 +39,9 @@ import org.jquantlib.math.randomnumbers.SeedGenerator;
 import org.jquantlib.math.randomnumbers.SobolRsg;
 import org.jquantlib.math.statistics.DiscrepancyStatistics;
 import org.jquantlib.math.statistics.SequenceStatistics;
+import org.jquantlib.testsuite.util.ReferenceReader;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.Test;
 
 /**
@@ -1519,6 +1523,49 @@ public class LowDiscrepancySequencesTest {
                     fail("output " + seq[j] + " at sample " + i + ", dim " + j);
                 }
             }
+        }
+    }
+
+    /** Draws and {@code skipTo} with and without the Gray code; one draw has been made before skipping. */
+    @Test
+    public void testSobolGrayCodeAndSkippingAgainstCpp() {
+        for (final boolean useGrayCode : new boolean[] { true, false }) {
+            final JSONObject expected = sobolReference(useGrayCode ? "skip_after_draws_gray" : "skip_after_draws_no_gray");
+            final SobolRsg rsg = new SobolRsg(10, 42L, SobolRsg.DirectionIntegers.JoeKuoD7, useGrayCode);
+            for (int i = 0; i < 6; ++i) {
+                checkIntegers("draw " + i, expected.getJSONArray("draws").getJSONArray(i), rsg.nextInt32Sequence(), 32);
+            }
+            checkIntegers("skipTo", expected.getJSONArray("skipped"), rsg.skipTo(1000), 32);
+            for (int i = 0; i < 3; ++i) {
+                checkIntegers("draw after skipTo " + i, expected.getJSONArray("after").getJSONArray(i),
+                        rsg.nextInt32Sequence(), 32);
+            }
+        }
+    }
+
+    @Test
+    public void testBurley2020SobolRsgAgainstCpp() {
+        final JSONObject expected = sobolReference("burley2020_dim10");
+        final Burley2020SobolRsg rsg = new Burley2020SobolRsg(10, 42L, SobolRsg.DirectionIntegers.JoeKuoD7, 43L);
+        for (int i = 0; i < 6; ++i) {
+            checkIntegers("draw " + i, expected.getJSONArray("draws").getJSONArray(i), rsg.nextInt32Sequence(), 0);
+        }
+        checkIntegers("skipTo", expected.getJSONArray("skipped"), rsg.skipTo(1000), 0);
+        final double[] sample = rsg.nextSequence().value();
+        for (int k = 0; k < sample.length; ++k) {
+            assertEquals("sample " + k, expected.getJSONArray("sample").getDouble(k), sample[k], 0.0);
+        }
+    }
+
+    private static JSONObject sobolReference(final String name) {
+        return (JSONObject) ReferenceReader.load("math/randomnumbers/sobol_rsg").getCase(name).expectedRaw();
+    }
+
+    /** SobolRsg keeps the 32 bits of C++ in the upper half of a long; shift says where they are. */
+    private static void checkIntegers(final String what, final JSONArray expected, final long[] actual, final int shift) {
+        assertEquals(what + " length", expected.length(), actual.length);
+        for (int k = 0; k < actual.length; ++k) {
+            assertEquals(what + " dimension " + k, expected.getLong(k), actual[k] >>> shift);
         }
     }
 }

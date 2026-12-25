@@ -39,31 +39,28 @@ import org.jquantlib.model.marketmodels.browniangenerators.SobolBrownianGenerato
  * generation followed by inverse-cumulative Gaussian transform and Brownian-bridge reordering as configured by the
  * {@link SobolBrownianGenerator.Ordering ordering} parameter.
  * <p>
- * Note: C++ defaults the {@code directionIntegers} parameter to {@link SobolRsg.DirectionIntegers#Jaeckel JoeKuoD7};
- * the Java {@link SobolRsg.DirectionIntegers DirectionIntegers} enum does not yet include the JoeKuo or Kuo
- * direction-integer sets (these require additional initialization tables not yet ported). Until those land we default
- * to {@link SobolRsg.DirectionIntegers#Jaeckel}; pass an explicit value if a different direction-integer set is
- * desired.
+ * The default arguments are those of C++: diagonal ordering, seed 0 and the direction integers JoeKuoD7.
  *
  * @author Jose Moya
  * @see "ql/math/randomnumbers/sobolbrownianbridgersg.{hpp,cpp}" v1.42.1
  */
-public class SobolBrownianBridgeRsg {
+@SuppressWarnings( "deprecation" )
+public class SobolBrownianBridgeRsg implements RandomSequenceGeneratorIntf {
 
     private final SobolBrownianGenerator gen_;
     private final Sample< double[] > seq_;
 
     public SobolBrownianBridgeRsg(final int factors, final int steps) {
-        this(factors, steps, SobolBrownianGenerator.Ordering.Diagonal, 0L, SobolRsg.DirectionIntegers.Jaeckel);
+        this(factors, steps, SobolBrownianGenerator.Ordering.Diagonal, 0L);
     }
 
     public SobolBrownianBridgeRsg(final int factors, final int steps, final SobolBrownianGenerator.Ordering ordering) {
-        this(factors, steps, ordering, 0L, SobolRsg.DirectionIntegers.Jaeckel);
+        this(factors, steps, ordering, 0L);
     }
 
     public SobolBrownianBridgeRsg(final int factors, final int steps, final SobolBrownianGenerator.Ordering ordering,
             final long seed) {
-        this(factors, steps, ordering, seed, SobolRsg.DirectionIntegers.Jaeckel);
+        this(factors, steps, ordering, seed, SobolRsg.DirectionIntegers.JoeKuoD7);
     }
 
     public SobolBrownianBridgeRsg(final int factors, final int steps, final SobolBrownianGenerator.Ordering ordering,
@@ -87,6 +84,7 @@ public class SobolBrownianBridgeRsg {
      * Produces the next Brownian-bridge sample (length = {@code factors * steps}, step-major ordering) and returns it.
      * The underlying buffer is reused across calls — copy if the caller needs to retain a snapshot.
      */
+    @Override
     public Sample< double[] > nextSequence() {
         setNextSequence(gen_, seq_.value());
         return seq_;
@@ -95,11 +93,19 @@ public class SobolBrownianBridgeRsg {
     /**
      * Returns the last produced sequence (the buffer last filled by {@link #nextSequence()}; weight is always 1.0).
      */
+    @Override
     public Sample< double[] > lastSequence() {
         return seq_;
     }
 
+    /** Not available: C++ has no integer sequence here either. */
+    @Override
+    public long[] nextInt32Sequence() {
+        throw new UnsupportedOperationException("a Brownian bridge has no integer sequence");
+    }
+
     /** @return {@code factors * steps} */
+    @Override
     public int dimension() {
         return gen_.numberOfFactors() * gen_.numberOfSteps();
     }

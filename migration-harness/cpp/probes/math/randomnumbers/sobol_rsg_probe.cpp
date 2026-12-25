@@ -29,6 +29,7 @@
 //      Same grid, DirectionIntegers::Unit.
 
 #include <ql/version.hpp>
+#include <ql/math/randomnumbers/burley2020sobolrsg.hpp>
 #include <ql/math/randomnumbers/sobolrsg.hpp>
 #include <ql/math/statistics/discrepancystatistics.hpp>
 #include "../../common.hpp"
@@ -177,6 +178,40 @@ int main() {
     out.addCase("discrepancy_joekuod7_dim_grid",
                 json{{"directionIntegers", "JoeKuoD7"}, {"seed", 123456}},
                 json{{"grid", runDiscrepancyGrid(SobolRsg::JoeKuoD7)}});
+
+    // ----- (10) drawing and skipping with and without the Gray code -----
+    // One draw, five more draws, skipTo(1000) and three draws after it.
+    for (bool useGrayCode : {true, false}) {
+        const Size dim = 10;
+        SobolRsg rsg(dim, 42UL, SobolRsg::JoeKuoD7, useGrayCode);
+        json draws = json::array();
+        for (int i = 0; i < 6; ++i)
+            draws.push_back(rsg.nextInt32Sequence());
+        const json skipped = rsg.skipTo(1000);
+        json after = json::array();
+        for (int i = 0; i < 3; ++i)
+            after.push_back(rsg.nextInt32Sequence());
+        out.addCase(useGrayCode ? "skip_after_draws_gray" : "skip_after_draws_no_gray",
+                    json{{"dimensionality", dim}, {"seed", 42},
+                         {"directionIntegers", "JoeKuoD7"},
+                         {"useGrayCode", useGrayCode}, {"skip", 1000}},
+                    json{{"draws", draws}, {"skipped", skipped}, {"after", after}});
+    }
+
+    // ----- (11) the scrambled generator -----
+    {
+        const Size dim = 10;
+        Burley2020SobolRsg rsg(dim, 42UL, SobolRsg::JoeKuoD7, 43UL);
+        json draws = json::array();
+        for (int i = 0; i < 6; ++i)
+            draws.push_back(rsg.nextInt32Sequence());
+        const json skipped = rsg.skipTo(1000);
+        const json sample = rsg.nextSequence().value;
+        out.addCase("burley2020_dim10",
+                    json{{"dimensionality", dim}, {"seed", 42}, {"scrambleSeed", 43},
+                         {"directionIntegers", "JoeKuoD7"}, {"skip", 1000}},
+                    json{{"draws", draws}, {"skipped", skipped}, {"sample", sample}});
+    }
 
     out.write();
     return 0;
