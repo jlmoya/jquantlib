@@ -42,7 +42,6 @@ import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
-import org.jquantlib.util.Observer;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
@@ -75,15 +74,17 @@ public class AbcdAtmVolCurve extends BlackAtmVolCurve {
     private final List< Period > actualOptionTenors_;
     private final List< Date > optionDates_;
     private final List< Double > optionTimes_;
-    private final List< Double > actualOptionTimes_;
+    /** the interpolation reads these times and {@link #actualVols_} again whenever it is updated */
+    private final Array actualOptionTimes_;
     private final List< Handle< Quote > > volHandles_;
     private final List< Double > vols_;
-    private final List< Double > actualVols_;
+    private final Array actualVols_;
     private final List< Boolean > inclusionInInterpolation_;
 
-    private AbcdInterpolation interpolation_;
+    private final AbcdInterpolation interpolation_;
+    /** null until the first notification */
     private Date evaluationDate_;
-    private boolean dirty_;
+    private boolean calculated_;
 
     public AbcdAtmVolCurve(final int settlementDays, final Calendar cal, final List< Period > optionTenors,
             final List< Handle< Quote > > volsHandles) {
@@ -101,29 +102,27 @@ public class AbcdAtmVolCurve extends BlackAtmVolCurve {
         this.actualOptionTenors_ = new ArrayList<>(nOptionTenors_);
         this.optionDates_ = new ArrayList<>(nOptionTenors_);
         this.optionTimes_ = new ArrayList<>(nOptionTenors_);
-        this.actualOptionTimes_ = new ArrayList<>(nOptionTenors_);
         for ( int i = 0; i < nOptionTenors_; ++i ) {
             optionDates_.add(null);
             optionTimes_.add(0.0);
         }
         this.volHandles_ = new ArrayList<>(volsHandles);
         this.vols_ = new ArrayList<>(volsHandles.size());
-        this.actualVols_ = new ArrayList<>(volsHandles.size());
         for ( int i = 0; i < volsHandles.size(); ++i ) {
             vols_.add(0.0);
         }
         this.inclusionInInterpolation_ = new ArrayList<>(inclusionFlag);
 
         checkInputs();
+        final int included = (int) inclusionInInterpolation_.stream().filter(b -> b).count();
+        this.actualOptionTimes_ = new Array(included);
+        this.actualVols_ = new Array(included);
         initializeOptionDatesAndTimes();
         initializeVolatilities();
-        registerWithMarketData();
-        for ( int i = 0; i < vols_.size(); ++i ) {
-            vols_.set(i, volHandles_.get(i).currentLink().value());
+        for ( final Handle< Quote > h : volHandles_ ) {
+            h.addObserver(this);
         }
-        interpolate();
-        this.evaluationDate_ = new Settings().evaluationDate();
-        this.dirty_ = false;
+        this.interpolation_ = new AbcdInterpolation(actualOptionTimes_, actualVols_);
     }
 
     private static List< Boolean > singletonInclusion(final boolean v) {
@@ -154,89 +153,64 @@ public class AbcdAtmVolCurve extends BlackAtmVolCurve {
         }
     }
 
-    private void registerWithMarketData() {
-        for ( final Handle< Quote > h : volHandles_ ) {
-            if ( h != null && !h.empty() ) {
-                h.currentLink().addObserver(new Observer() {
-                    @Override
-                    public void update() {
-                        AbcdAtmVolCurve.this.dirty_ = true;
-                        AbcdAtmVolCurve.this.notifyObservers();
-                    }
-                });
-            }
-        }
-    }
-
-    private void interpolate() {
-        this.interpolation_ = new AbcdInterpolation(toArray(actualOptionTimes_), toArray(actualVols_),
-                -0.06, 0.17, 0.54, 0.17, false, false, false, false, false, null, null);
-    }
-
-    private static Array toArray(final List<Double> list) {
-        final double[] a = new double[list.size()];
-        for (int i = 0; i < a.length; i++) a[i] = list.get(i);
-        return new Array(a);
-    }
-
     private void initializeOptionDatesAndTimes() {
         for ( int i = 0; i < nOptionTenors_; ++i ) {
             optionDates_.set(i, optionDateFromTenor(optionTenors_.get(i)));
             optionTimes_.set(i, timeFromReference(optionDates_.get(i)));
         }
-        actualOptionTimes_.clear();
-        actualOptionTenors_.clear();
+        int included = 0;
         for ( int i = 0; i < nOptionTenors_; ++i ) {
             if ( inclusionInInterpolation_.get(i) ) {
-                actualOptionTimes_.add(optionTimes_.get(i));
+                actualOptionTimes_.set(included++, optionTimes_.get(i));
+                // as in C++, the tenors of earlier evaluation dates stay in the list
                 actualOptionTenors_.add(optionTenors_.get(i));
             }
         }
     }
 
     private void initializeVolatilities() {
-        actualVols_.clear();
+        int included = 0;
         for ( int i = 0; i < nOptionTenors_; ++i ) {
             vols_.set(i, volHandles_.get(i).currentLink().value());
             if ( inclusionInInterpolation_.get(i) ) {
-                actualVols_.add(vols_.get(i));
+                actualVols_.set(included++, vols_.get(i));
             }
         }
     }
 
     /**
-     * Re-snapshot all vols and re-run the Abcd calibration. Mirrors C++
-     * {@code performCalculations()} (called lazily by {@code calculate()}).
+     * Fits the curve to the current volatilities, starting from the last coefficients.
      */
     public void performCalculations() {
-        actualVols_.clear();
-        for ( int i = 0; i < vols_.size(); ++i ) {
-            vols_.set(i, volHandles_.get(i).currentLink().value());
-            if ( inclusionInInterpolation_.get(i) ) {
-                actualVols_.add(vols_.get(i));
-            }
-        }
-        interpolation_ = new AbcdInterpolation(toArray(actualOptionTimes_), toArray(actualVols_),
-                -0.06, 0.17, 0.54, 0.17, false, false, false, false, false, null, null);
-        dirty_ = false;
+        initializeVolatilities();
+        interpolation_.update();
     }
 
     private void calculate() {
-        if ( dirty_ ) {
-            performCalculations();
+        if ( !calculated_ ) {
+            calculated_ = true;
+            try {
+                performCalculations();
+            } catch ( final RuntimeException e ) {
+                calculated_ = false;
+                throw e;
+            }
         }
     }
 
     @Override
     public void update() {
-        // recalculate dates if necessary
+        // recalculate dates if necessary; as in C++, before the reference date moves
         final Date d = new Settings().evaluationDate();
-        if ( evaluationDate_ != null && !evaluationDate_.eq(d) ) {
-            evaluationDate_ = d;
+        if ( evaluationDate_ == null || !evaluationDate_.eq(d) ) {
+            evaluationDate_ = d.clone();
             initializeOptionDatesAndTimes();
         }
-        dirty_ = true;
         super.update();
+        if ( calculated_ ) {
+            calculated_ = false;
+            notifyObservers();
+        }
     }
 
     @Override
@@ -290,8 +264,7 @@ public class AbcdAtmVolCurve extends BlackAtmVolCurve {
     }
 
     public double k(final double t) {
-        final Array times = toArray(actualOptionTimes_);
-        return interpolation_.k(t, times, times);
+        return interpolation_.k(t, actualOptionTimes_, actualOptionTimes_);
     }
 
     public double a() {
