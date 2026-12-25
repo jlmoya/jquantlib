@@ -47,7 +47,6 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.*;
 import org.jquantlib.daycounters.DayCounter;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
@@ -496,8 +495,7 @@ public class Bond extends Instrument {
 
     @Override
     protected void setupArguments(final PricingEngine.Arguments args) {
-        QL.require(args != null, "Null arguments passed");
-        QL.require(Bond.ArgumentsImpl.class.isAssignableFrom(args.getClass()), ReflectConstants.WRONG_ARGUMENT_TYPE);
+        QL.require(args instanceof Bond.ArgumentsImpl, "wrong argument type");
         final Bond.ArgumentsImpl arguments = (Bond.ArgumentsImpl) args;
 
         arguments.settlementDate = settlementDate();
@@ -507,10 +505,9 @@ public class Bond extends Instrument {
 
     @Override
     protected void fetchResults(final PricingEngine.Results r) {
-        QL.require(r != null, "Null arguments passed");
         super.fetchResults(r);
 
-        QL.require(Bond.ResultsImpl.class.isAssignableFrom(r.getClass()), ReflectConstants.WRONG_ARGUMENT_TYPE);
+        QL.ensure(r instanceof Bond.ResultsImpl, "wrong result type");
         final Bond.ResultsImpl results = (Bond.ResultsImpl) r;
 
         settlementValue_ = results.settlementValue;

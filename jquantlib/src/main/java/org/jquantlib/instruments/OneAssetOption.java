@@ -155,9 +155,7 @@ public class OneAssetOption extends Option {
     public void fetchResults(final PricingEngine.Results r) {
         super.fetchResults(r);
 
-        QL.require(OneAssetOption.Results.class.isAssignableFrom(r.getClass()),
-                ReflectConstants.WRONG_ARGUMENT_TYPE); // QA:[RG]::verified
-        //final Greeks results = (Greeks)(r);
+        QL.ensure(r instanceof OneAssetOption.ResultsImpl, "no greeks returned from pricing engine");
 
         final OneAssetOption.ResultsImpl ri = (OneAssetOption.ResultsImpl) r;
         final GreeksImpl results = ri.greeks();
@@ -194,52 +192,6 @@ public class OneAssetOption extends Option {
         strikeSensitivity_ = moreResults.strikeSensitivity;
         itmCashProbability_ = moreResults.itmCashProbability;
     }
-
-    /**
-     * {@inheritDoc}
-     * <p>
-     * Obtains {@link Greeks} and {@link MoreGreeks} calculated by a {@link PricingEngine}
-     *
-     * @see Greeks
-     * @see MoreGreeks
-     * @see PricingEngine
-     */
-    //    @Override
-    //    public void fetchResults(final PricingEngine.Results results) /* @ReadOnly */ {
-    //        super.fetchResults(results);
-    //
-    //        // bind a Results interface to specific classes
-    //        QL.require(OneAssetOption.Results.class.isAssignableFrom(results.getClass()), ReflectConstants.WRONG_ARGUMENT_TYPE); // QA:[RG]::verified
-    //        final OneAssetOption.ResultsImpl r = (OneAssetOption.ResultsImpl)results;
-    //        final GreeksImpl     greeks = r.greeks();
-    //        final MoreGreeksImpl moreGreeks = r.moreGreeks();
-    //
-    //        //
-    //        // No check on Double.NaN values - just copy. this allows:
-    //        // a) To decide in derived options what to do when null results are returned
-    //        //    (throw numerical calculation?)
-    //        // b) To implement slim engines which only calculate the value.
-    //        //    Of course care must be taken not to call the greeks methods when using these.
-    //        //
-    //        delta          = greeks.delta;
-    //        gamma          = greeks.gamma;
-    //        theta          = greeks.theta;
-    //        vega           = greeks.vega;
-    //        rho            = greeks.rho;
-    //        dividendRho    = greeks.dividendRho;
-    //
-    //        //
-    //        // No check on Double.NaN values - just copy. this allows:
-    //        // a) To decide in derived options what to do when null results are returned
-    //        //    (throw numerical calculation?)
-    //        // b) To implement slim engines which only calculate the value.
-    //        //    Of course care must be taken not to call the greeks methods when using these.
-    //        //
-    //        deltaForward       = moreGreeks.deltaForward;
-    //        elasticity         = moreGreeks.elasticity;
-    //        thetaPerDay        = moreGreeks.thetaPerDay;
-    //        itmCashProbability = moreGreeks.itmCashProbability;
-    //    }
 
     //
     // public inner interfaces

@@ -15,32 +15,67 @@ import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
 import org.jquantlib.Settings;
+import org.jquantlib.cashflow.IborLeg;
+import org.jquantlib.cashflow.Leg;
+import org.jquantlib.cashflow.SimpleCashFlow;
+import org.jquantlib.currencies.America.USDCurrency;
+import org.jquantlib.currencies.Currency;
+import org.jquantlib.currencies.Europe.EURCurrency;
+import org.jquantlib.currencies.Europe.GBPCurrency;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.exercise.Exercise;
+import org.jquantlib.experimental.exoticoptions.AnalyticComplexChooserEngine;
+import org.jquantlib.experimental.exoticoptions.AnalyticSimpleChooserEngine;
+import org.jquantlib.indexes.Euribor6M;
+import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.indexes.IndexManager;
 import org.jquantlib.instruments.AverageBasketPayoff;
 import org.jquantlib.instruments.AverageType;
 import org.jquantlib.instruments.BasketOption;
+import org.jquantlib.instruments.Cap;
+import org.jquantlib.instruments.CashOrNothingPayoff;
+import org.jquantlib.instruments.ComplexChooserOption;
+import org.jquantlib.instruments.ConstNotionalCrossCurrencySwap;
 import org.jquantlib.instruments.ContinuousAveragingAsianOption;
+import org.jquantlib.instruments.DiscreteAveragingAsianOption;
 import org.jquantlib.instruments.EuropeanOption;
+import org.jquantlib.instruments.Instrument;
+import org.jquantlib.instruments.MakeVanillaSwap;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PercentageStrikePayoff;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.instruments.SimpleChooserOption;
+import org.jquantlib.instruments.SpreadBasketPayoff;
 import org.jquantlib.instruments.SuperSharePayoff;
+import org.jquantlib.instruments.Swaption;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.model.shortrate.onefactormodels.HullWhite;
+import org.jquantlib.model.shortrate.onefactormodels.Vasicek;
+import org.jquantlib.pricingengines.AmericanPayoffAtHit;
+import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
 import org.jquantlib.pricingengines.BachelierCalculator;
 import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.pricingengines.BlackFormula;
+import org.jquantlib.pricingengines.BlackScholesCalculator;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.asian.AnalyticContinuousGeometricAveragePriceAsianEngine;
+import org.jquantlib.pricingengines.asian.AnalyticDiscreteGeometricAveragePriceAsianEngine;
 import org.jquantlib.pricingengines.barrier.MakeMCBarrierEngine;
 import org.jquantlib.pricingengines.basket.FdndimBlackScholesVanillaEngine;
 import org.jquantlib.pricingengines.basket.MakeMCAmericanBasketEngine;
 import org.jquantlib.pricingengines.basket.MakeMCEuropeanBasketEngine;
+import org.jquantlib.pricingengines.capfloor.AnalyticCapFloorEngine;
+import org.jquantlib.pricingengines.capfloor.BachelierCapFloorEngine;
+import org.jquantlib.pricingengines.capfloor.BlackCapFloorEngine;
+import org.jquantlib.pricingengines.capfloor.TreeCapFloorEngine;
 import org.jquantlib.pricingengines.cliquet.MakeMCPerformanceEngine;
 import org.jquantlib.pricingengines.forward.MakeMCForwardEuropeanBSEngine;
 import org.jquantlib.pricingengines.forward.MakeMCForwardEuropeanHestonEngine;
+import org.jquantlib.pricingengines.swap.DiscountingConstNotionalCrossCurrencySwapEngine;
+import org.jquantlib.pricingengines.swaption.JamshidianSwaptionEngine;
 import org.jquantlib.pricingengines.vanilla.AnalyticHestonEngine;
 import org.jquantlib.pricingengines.vanilla.JumpDiffusionEngine;
 import org.jquantlib.pricingengines.vanilla.MakeMCAmericanEngine;
@@ -64,7 +99,11 @@ import org.jquantlib.termstructures.volatilities.BlackConstantVol;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.testsuite.util.ReferenceCheck;
 import org.jquantlib.testsuite.util.ReferenceReader;
+import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Period;
+import org.jquantlib.time.Schedule;
+import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.NullCalendar;
 import org.json.JSONArray;
 import org.junit.Before;
@@ -158,6 +197,23 @@ public class EngineMessagesTest {
                 () -> new BlackCalculator(new SuperSharePayoff(90.0, 110.0, 1.0), 100.0, 0.2, 1.0).value());
         cases.put("bachelier calculator/percentage strike",
                 () -> new BachelierCalculator(new PercentageStrikePayoff(c, 1.1), 100.0, 20.0, 1.0).value());
+        cases.put("black calculator/forward", () -> new BlackCalculator(c, 100.0, -5.5, 0.2, 0.9).value());
+        cases.put("black calculator/stdDev", () -> new BlackCalculator(c, 100.0, 100.0, -0.25, 0.9).value());
+        cases.put("black calculator/discount", () -> new BlackCalculator(c, 100.0, 100.0, 0.2, 0.0).value());
+        final BlackCalculator calculator = new BlackCalculator(c, 100.0, 100.0, 0.2, 0.9);
+        cases.put("black calculator/delta", () -> calculator.delta(-1.5));
+        cases.put("black calculator/gamma", () -> calculator.gamma(0.0));
+        cases.put("black calculator/vega", () -> calculator.vega(-1.5));
+        cases.put("black calculator/rho", () -> calculator.rho(-1.5));
+        cases.put("black calculator/theta", () -> calculator.theta(-1.0, 1.0));
+        cases.put("american payoff/variance", () -> new AmericanPayoffAtHit(100.0, 0.9, 0.95, -0.1,
+                new CashOrNothingPayoff(c, 110.0, 1.0)).value());
+        cases.put("black scholes calculator/spot",
+                () -> new BlackScholesCalculator(c, 100.0, -5.5, 0.9, 0.2, 0.95).value());
+        cases.put("black scholes calculator/no spot",
+                () -> new BlackScholesCalculator(c, 100.0, 0.0, 0.9, 0.2, 0.95).value());
+        cases.put("black scholes calculator/growth",
+                () -> new BlackScholesCalculator(new PlainVanillaPayoff(c, 100.0), 100.0, 0.0, 0.2, 0.95).value());
         compare(cases);
     }
 
@@ -196,6 +252,112 @@ public class EngineMessagesTest {
         cases.put("simulation/neither", () -> european(new MakeMCEuropeanEngine(process).withSteps(1).value()));
         cases.put("simulation/samples", () -> european(new MakeMCEuropeanEngine(process).withSteps(1)
                 .withAbsoluteTolerance(0.001).withMaxSamples(4000).withSeed(42).value()));
+        compare(cases);
+    }
+
+    private double asian(final AverageType type, final double accumulator) {
+        final DiscreteAveragingAsianOption option = new DiscreteAveragingAsianOption(type, accumulator, 1,
+                List.of(TODAY.add(100), TODAY.add(200)), payoff, exercise);
+        option.setPricingEngine(new AnalyticDiscreteGeometricAveragePriceAsianEngine(process));
+        return option.NPV();
+    }
+
+    private static double value(final Instrument instrument, final PricingEngine engine) {
+        instrument.setPricingEngine(engine);
+        return instrument.NPV();
+    }
+
+    @Test
+    public void arguments() {
+        final Map<String, DoubleSupplier> cases = new LinkedHashMap<>();
+        cases.put("asian/running sum", () -> asian(AverageType.Arithmetic, -2.5));
+        cases.put("asian/running product", () -> asian(AverageType.Geometric, 0.0));
+        cases.put("asian/no running product", () -> asian(AverageType.Geometric, Constants.NULL_REAL));
+        cases.put("option/no payoff",
+                () -> value(new EuropeanOption(null, exercise), new AnalyticEuropeanEngine(process)));
+        cases.put("chooser/no date", () -> value(new SimpleChooserOption(new Date(), 100.0, exercise),
+                new AnalyticSimpleChooserEngine(process)));
+        cases.put("complex chooser/no date",
+                () -> value(new ComplexChooserOption(new Date(), 100.0, 90.0, exercise, exercise),
+                        new AnalyticComplexChooserEngine(process)));
+        cases.put("basket/spread of three",
+                () -> new SpreadBasketPayoff(payoff).get(new double[] {110.0, 110.0, 110.0}));
+        cases.put("basket/more assets than weights",
+                () -> new AverageBasketPayoff(payoff, new double[] {0.5, 0.5}).get(new double[] {90.0, 130.0, 500.0}));
+        compare(cases);
+    }
+
+    @Test
+    public void capsOnModels() {
+        final IborIndex index = new Euribor6M(rate);
+        index.addFixing(new Date(12, 3, 2015), 0.05, true);
+        index.addFixing(new Date(14, 9, 2015), 0.04, true);
+        final Leg leg = new IborLeg(new Schedule(List.of(new Date(16, 3, 2015), TODAY, new Date(16, 3, 2016),
+                new Date(16, 9, 2016))), index).withNotionals(1000.0)
+                        .withPaymentAdjustment(BusinessDayConvention.Unadjusted).Leg();
+        final Settings settings = new Settings();
+        final boolean referenceDate = settings.includeReferenceDateEvents();
+        final Boolean todaysFlows = settings.includeTodaysCashFlows();
+        try {
+            final PricingEngine analytic = new AnalyticCapFloorEngine(new HullWhite(rate));
+            for (int k = 0; k < 6; ++k) {
+                settings.setIncludeReferenceDateEvents(k % 2 == 1);
+                settings.setIncludeTodaysCashFlows(k < 2 ? null : Boolean.valueOf(k < 4));
+                final String name = "cap/payment today " + k;
+                check.value(name, REFERENCE.getCase(name).expectedRaw(),
+                        () -> value(new Cap(leg, List.of(0.02)), analytic));
+            }
+        } finally {
+            settings.setIncludeReferenceDateEvents(referenceDate);
+            settings.setIncludeTodaysCashFlows(todaysFlows);
+        }
+        final Vasicek vasicek = new Vasicek(0.03, 0.1, 0.05, 0.01, 0.0);
+        final Map<String, DoubleSupplier> cases = new LinkedHashMap<>();
+        cases.put("cap/analytic without curve",
+                () -> value(new Cap(leg, List.of(0.02)), new AnalyticCapFloorEngine(vasicek)));
+        cases.put("cap/tree without curve",
+                () -> value(new Cap(leg, List.of(0.02)), new TreeCapFloorEngine(vasicek, 10)));
+        cases.put("cap/analytic with curve",
+                () -> value(new Cap(leg, List.of(0.02)), new AnalyticCapFloorEngine(vasicek, rate)));
+        cases.put("cap/no volatility",
+                () -> value(new Cap(leg, List.of(0.02)), new BlackCapFloorEngine(rate, Double.NaN)));
+        cases.put("cap/no normal volatility",
+                () -> value(new Cap(leg, List.of(0.02)), new BachelierCapFloorEngine(rate, Double.NaN)));
+        cases.put("swaption/jamshidian without curve", () -> value(new Swaption(
+                new MakeVanillaSwap(new Period(5, TimeUnit.Years), index, 0.03).withEffectiveDate(TODAY.add(367))
+                        .value(), new EuropeanExercise(TODAY.add(365))), new JamshidianSwaptionEngine(vasicek)));
+        compare(cases);
+        IndexManager.getInstance().clearHistory(index.name());
+    }
+
+    private double twoCurrencies(final Handle<YieldTermStructure> eur, final Handle<Quote> fx, final Date settlement,
+            final Date npv, final Date fxSettlement, final Currency second) {
+        final Leg first = new Leg();
+        first.add(new SimpleCashFlow(100.0, TODAY.add(300)));
+        final Leg other = new Leg();
+        other.add(new SimpleCashFlow(90.0, TODAY.add(300)));
+        final ConstNotionalCrossCurrencySwap swap =
+                new ConstNotionalCrossCurrencySwap(first, new USDCurrency(), other, second);
+        swap.setPricingEngine(new DiscountingConstNotionalCrossCurrencySwapEngine(new USDCurrency(), rate,
+                new EURCurrency(), eur, fx, false, settlement, npv, fxSettlement));
+        return swap.NPV();
+    }
+
+    @Test
+    public void swapsInTwoCurrencies() {
+        final Date open = new Date();
+        final Currency eur = new EURCurrency();
+        final Map<String, DoubleSupplier> cases = new LinkedHashMap<>();
+        cases.put("currencies/value", () -> twoCurrencies(dividend, spot, open, open, TODAY.add(5), eur));
+        cases.put("currencies/no curve", () -> twoCurrencies(new Handle<>(), spot, open, open, open, eur));
+        cases.put("currencies/no quote", () -> twoCurrencies(dividend, new Handle<>(), open, open, open, eur));
+        cases.put("currencies/reference dates", () -> twoCurrencies(
+                new Handle<>(new FlatForward(TODAY.add(1), 0.01, dc)), spot, open, open, open, eur));
+        cases.put("currencies/settlement", () -> twoCurrencies(dividend, spot, TODAY.sub(1), open, open, eur));
+        cases.put("currencies/npv date", () -> twoCurrencies(dividend, spot, open, TODAY.sub(2), open, eur));
+        cases.put("currencies/fx settlement", () -> twoCurrencies(dividend, spot, open, open, TODAY.sub(3), eur));
+        cases.put("currencies/other currency",
+                () -> twoCurrencies(dividend, spot, open, open, open, new GBPCurrency()));
         compare(cases);
     }
 

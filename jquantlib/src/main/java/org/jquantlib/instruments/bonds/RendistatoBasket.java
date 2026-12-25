@@ -36,8 +36,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
+import org.jquantlib.util.DataFormatters;
 import org.jquantlib.util.DefaultObservable;
 import org.jquantlib.util.Observable;
 import org.jquantlib.util.Observer;
@@ -84,8 +86,10 @@ public class RendistatoBasket implements Observer, Observable {
 
         // require non-negative outstanding
         for (int i = 0; i < k; ++i) {
-            QL.require(outstandings.get(i) >= 0,
-                    "negative outstanding for bond #" + i + ", maturity " + btps.get(i).maturityDate());
+            if ( !(outstandings.get(i) >= 0) ) {
+                throw new LibraryException("negative outstanding for " + DataFormatters.ordinal(i)
+                        + " bond, maturity " + btps.get(i).maturityDate());
+            }
             // add check for prices ??
         }
 

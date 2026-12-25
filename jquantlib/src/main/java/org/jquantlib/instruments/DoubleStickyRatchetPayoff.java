@@ -48,7 +48,7 @@ import org.jquantlib.util.Visitor;
  *
  * @author JQuantLib migration team (Phase 2 L3-A)
  */
-public abstract sealed class DoubleStickyRatchetPayoff extends Payoff
+public sealed class DoubleStickyRatchetPayoff extends Payoff
         permits RatchetPayoff, StickyPayoff,
                 RatchetMaxPayoff, RatchetMinPayoff,
                 StickyMaxPayoff, StickyMinPayoff {
@@ -103,9 +103,9 @@ public abstract sealed class DoubleStickyRatchetPayoff extends Payoff
     @Override
     public double get(final double forward) {
         QL.require(Math.abs(type1_) == 1.0 || type1_ == 0.0,
-                "unknown/illegal type1 value (only 0.0 and +/-1,0 are allowed)");
+                "unknown/illegal type1 value (only 0.0 and +/-1,0 are allowed))");
         QL.require(Math.abs(type2_) == 1.0 || type2_ == 0.0,
-                "unknown/illegal type2 value (only 0.0 and +/-1,0 are allowed)");
+                "unknown/illegal type2 value(only 0.0 and +/-1,0 are allowed)");
         final double swaplet = gearing3_ * forward + spread3_;
         final double effStrike1 = gearing1_ * initialValue1_ + spread1_;
         final double effStrike2 = gearing2_ * initialValue2_ + spread2_;

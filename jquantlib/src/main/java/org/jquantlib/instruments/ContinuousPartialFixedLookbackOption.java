@@ -30,7 +30,6 @@ package org.jquantlib.instruments;
 import org.jquantlib.QL;
 import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.exercise.Exercise;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
@@ -58,7 +57,7 @@ public class ContinuousPartialFixedLookbackOption extends ContinuousFixedLookbac
     public void setupArguments(final PricingEngine.Arguments arguments) {
         super.setupArguments(arguments);
         QL.require(ContinuousPartialFixedLookbackOption.Arguments.class.isAssignableFrom(arguments.getClass()),
-                ReflectConstants.WRONG_ARGUMENT_TYPE);
+                "wrong argument type");
         final ContinuousPartialFixedLookbackOption.ArgumentsImpl a = (ContinuousPartialFixedLookbackOption.ArgumentsImpl) arguments;
         a.lookbackPeriodStart = lookbackPeriodStart;
     }

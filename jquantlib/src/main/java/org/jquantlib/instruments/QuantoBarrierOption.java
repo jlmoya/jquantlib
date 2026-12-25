@@ -82,7 +82,7 @@ public class QuantoBarrierOption extends BarrierOption {
     public void fetchResults(final PricingEngine.Results r) {
         super.fetchResults(r);
         QL.require(r instanceof QuantoBarrierOption.ResultsImpl,
-                "no quanto barrier results returned from pricing engine");
+                "no quanto results returned from pricing engine");
         final QuantoBarrierOption.ResultsImpl qr = (QuantoBarrierOption.ResultsImpl) r;
         qrho_ = qr.qrho;
         qvega_ = qr.qvega;

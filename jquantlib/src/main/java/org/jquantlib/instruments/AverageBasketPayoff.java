@@ -34,7 +34,6 @@
 
 package org.jquantlib.instruments;
 
-import org.jquantlib.QL;
 
 /**
  * Weighted-average basket payoff: applies the base payoff to a weighted sum of the underlying asset values at
@@ -54,7 +53,6 @@ public final class AverageBasketPayoff extends BasketPayoff {
      */
     public AverageBasketPayoff(final Payoff basePayoff, final double[] weights) {
         super(basePayoff);
-        QL.require(weights != null && weights.length > 0, "empty weights array");
         this.weights = weights.clone();
     }
 
@@ -63,7 +61,6 @@ public final class AverageBasketPayoff extends BasketPayoff {
      */
     public AverageBasketPayoff(final Payoff basePayoff, final int n) {
         super(basePayoff);
-        QL.require(n > 0, "n must be > 0");
         this.weights = new double[n];
         final double w = 1.0 / n;
         for ( int i = 0; i < n; ++i ) {
@@ -77,10 +74,8 @@ public final class AverageBasketPayoff extends BasketPayoff {
 
     @Override
     public double accumulate(final double[] a) {
-        QL.require(a != null, "null underlying array");
-        QL.require(a.length == weights.length, "underlying array size does not match weights");
         double s = 0.0;
-        for ( int i = 0; i < a.length; ++i ) {
+        for ( int i = 0; i < weights.length; ++i ) {
             s += weights[i] * a[i];
         }
         return s;

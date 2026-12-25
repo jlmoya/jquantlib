@@ -53,7 +53,7 @@ public final class SpreadBasketPayoff extends BasketPayoff {
 
     @Override
     public double accumulate(final double[] a) {
-        QL.require(a != null && a.length == 2, "spread payoff is only defined for two underlyings");
+        QL.require(a != null && a.length == 2, "payoff is only defined for two underlyings");
         return a[0] - a[1];
     }
 }

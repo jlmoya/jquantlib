@@ -25,8 +25,14 @@ package org.jquantlib.testsuite.instruments;
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.IborLeg;
 import org.jquantlib.cashflow.Leg;
+import org.jquantlib.cashflow.SimpleCashFlow;
 import org.jquantlib.cashflow.YoYInflationLeg;
+import org.jquantlib.currencies.America.USDCurrency;
+import org.jquantlib.currencies.Currency;
+import org.jquantlib.currencies.Europe.EURCurrency;
 import org.jquantlib.daycounters.Actual365Fixed;
+import org.jquantlib.exercise.EuropeanExercise;
+import org.jquantlib.exercise.Exercise;
 import org.jquantlib.indexes.CPI;
 import org.jquantlib.indexes.Euribor6M;
 import org.jquantlib.indexes.IborIndex;
@@ -34,26 +40,48 @@ import org.jquantlib.indexes.IndexManager;
 import org.jquantlib.indexes.YoYInflationIndex;
 import org.jquantlib.indexes.ZeroInflationIndex;
 import org.jquantlib.indexes.inflation.UKRPI;
+import org.jquantlib.instruments.BarrierOption;
+import org.jquantlib.instruments.BarrierType;
+import org.jquantlib.instruments.BasketOption;
+import org.jquantlib.instruments.Bond;
+import org.jquantlib.instruments.CPICapFloor;
 import org.jquantlib.instruments.Cap;
 import org.jquantlib.instruments.CapFloor;
 import org.jquantlib.instruments.Collar;
+import org.jquantlib.instruments.ConstNotionalCrossCurrencySwap;
+import org.jquantlib.instruments.DoubleStickyRatchetPayoff;
+import org.jquantlib.instruments.EuropeanOption;
 import org.jquantlib.instruments.Floor;
 import org.jquantlib.instruments.Forward;
 import org.jquantlib.instruments.ForwardTypePayoff;
+import org.jquantlib.instruments.ForwardVanillaOption;
 import org.jquantlib.instruments.InflationCapFloor;
+import org.jquantlib.instruments.Instrument;
 import org.jquantlib.instruments.MakeCapFloor;
+import org.jquantlib.instruments.MaxBasketPayoff;
+import org.jquantlib.instruments.NonstandardSwap;
+import org.jquantlib.instruments.OneAssetOption;
+import org.jquantlib.instruments.Option;
+import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.Position;
 import org.jquantlib.instruments.Settlement;
 import org.jquantlib.instruments.Stock;
+import org.jquantlib.instruments.Swap;
+import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.instruments.YearOnYearInflationSwap;
 import org.jquantlib.instruments.YoYInflationCap;
+import org.jquantlib.instruments.bonds.BTP;
+import org.jquantlib.instruments.bonds.RendistatoBasket;
+import org.jquantlib.instruments.bonds.ZeroCouponBond;
 import org.jquantlib.math.Constants;
 import org.jquantlib.model.VolatilityType;
+import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.capfloor.BachelierCapFloorEngine;
 import org.jquantlib.pricingengines.capfloor.BlackCapFloorEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
+import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
@@ -415,6 +443,146 @@ public class InstrumentMessagesTest {
         check.error("negative strike", cpp.get("negative strike"),
                 () -> new ForwardTypePayoff(Position.Long, -1.0));
         check.error("stock", cpp.get("stock"), new Stock(new Handle<Quote>())::NPV);
+        check.assertNoDifference();
+    }
+
+    /** An engine that knows neither the instrument nor its results. */
+    private static final class OtherArguments implements Instrument.Arguments {
+        @Override
+        public void validate() {
+            // nothing to check
+        }
+    }
+
+    private static final class OtherResults implements Instrument.Results {
+        @Override
+        public void reset() {
+            // nothing to reset
+        }
+    }
+
+    private static final class Idle<A extends Instrument.Arguments, R extends Instrument.Results>
+            extends GenericEngine<A, R> {
+        Idle(final A arguments, final R results) {
+            super(arguments, results);
+        }
+
+        @Override
+        public void calculate() {
+            // no result
+        }
+    }
+
+    private static final class SwapResultsEngine extends
+            GenericEngine<ConstNotionalCrossCurrencySwap.ArgumentsImpl, ConstNotionalCrossCurrencySwap.ResultsImpl> {
+        private final String what;
+
+        SwapResultsEngine(final String what) {
+            super(new ConstNotionalCrossCurrencySwap.ArgumentsImpl(), new ConstNotionalCrossCurrencySwap.ResultsImpl());
+            this.what = what;
+        }
+
+        private double[] values(final String name) {
+            return what.equals("sizes, " + name) ? new double[] {0.5} : new double[] {0.5, 0.5};
+        }
+
+        @Override
+        public void calculate() {
+            results_.value = 1.0;
+            results_.legNPV = values("NPV");
+            results_.legBPS = values("BPS");
+            results_.startDiscounts = values("start");
+            results_.endDiscounts = values("end");
+            results_.inCcyLegNPV = values("own NPV");
+            results_.inCcyLegBPS = values("own BPS");
+            results_.npvDateDiscounts = values("discounts");
+        }
+    }
+
+    private Leg cashFlow(final double amount) {
+        final Leg result = new Leg();
+        result.add(new SimpleCashFlow(amount, TODAY.add(300)));
+        return result;
+    }
+
+    @Test
+    public void enginesOfOtherInstruments() {
+        final JSONObject cpp = expected("engines");
+        final PlainVanillaPayoff payoff = new PlainVanillaPayoff(Option.Type.Call, 100.0);
+        final Exercise exercise = new EuropeanExercise(TODAY.add(365));
+        final Calendar uk = new UnitedKingdom();
+        final BusinessDayConvention unadjusted = BusinessDayConvention.Unadjusted;
+        for (final String what : cpp.keySet()) {
+            final Instrument instrument = switch (what.substring(0, what.indexOf(','))) {
+            case "swap" -> new Swap(cashFlow(100.0), cashFlow(90.0));
+            case "currencies", "sizes" -> new ConstNotionalCrossCurrencySwap(cashFlow(100.0), new USDCurrency(),
+                    cashFlow(90.0), new EURCurrency());
+            case "cap" -> new Cap(leg, ONE);
+            case "yoy cap" -> new YoYInflationCap(yoyLeg, ONE);
+            case "cpi cap" -> new CPICapFloor(Option.Type.Call, 1000.0, TODAY, 100.0,
+                    TODAY.add(new Period(3, TimeUnit.Years)), uk, unadjusted, uk, unadjusted, 0.03, rpi,
+                    new Period(3, TimeUnit.Months), CPI.InterpolationType.Flat);
+            case "bond" -> new ZeroCouponBond(2, new Target(), 100.0, new Date(20, Month.October, 2020));
+            case "option" -> new EuropeanOption(payoff, exercise);
+            case "barrier" -> new BarrierOption(BarrierType.DownIn, 80.0, 0.0, payoff, exercise);
+            case "basket" -> new BasketOption(new MaxBasketPayoff(payoff), exercise);
+            case "forward start" -> new ForwardVanillaOption(1.1, TODAY.add(100), payoff, exercise);
+            default -> yoySwap(YearOnYearInflationSwap.Type.Payer);
+            };
+            instrument.setPricingEngine(switch (what) {
+            case "currencies, swap arguments" -> new Idle<>(new Swap.ArgumentsImpl(), new Swap.ResultsImpl());
+            case "barrier, option arguments" ->
+                new Idle<>(new Option.ArgumentsImpl(), new OneAssetOption.ResultsImpl());
+            case "swap, no results" -> new Idle<>(new Swap.ArgumentsImpl(), new OtherResults());
+            case "swap, results" -> new Idle<>(new Swap.ArgumentsImpl(), new Instrument.ResultsImpl());
+            case "bond, no results" -> new Idle<>(new Bond.ArgumentsImpl(), new OtherResults());
+            case "bond, results" -> new Idle<>(new Bond.ArgumentsImpl(), new Instrument.ResultsImpl());
+            case "option, no results" -> new Idle<>(new Option.ArgumentsImpl(), new OtherResults());
+            case "option, results" -> new Idle<>(new Option.ArgumentsImpl(), new Instrument.ResultsImpl());
+            case "basket, results" -> new Idle<>(new BasketOption.ArgumentsImpl(), new Instrument.ResultsImpl());
+            case "currencies, results" ->
+                new Idle<>(new ConstNotionalCrossCurrencySwap.ArgumentsImpl(), new Swap.ResultsImpl());
+            default -> what.startsWith("sizes") ? new SwapResultsEngine(what)
+                    : new Idle<>(new OtherArguments(), new OtherResults());
+            });
+            check.error(what, cpp.get(what), instrument::NPV);
+        }
+        check.assertNoDifference();
+    }
+
+    @Test
+    public void otherMessages() {
+        final JSONObject cpp = expected("others");
+        final Currency usd = new USDCurrency();
+        final double[] nominals = {100.0, 100.0, 100.0, 100.0};
+        final double[] ones = {1.0, 1.0, 1.0, 1.0};
+        final double[] rates = {0.02, 0.02, 0.02, 0.02};
+        final Schedule schedule = schedule(new Date(20, Month.October, 2015), 6, TimeUnit.Months, new Target(),
+                BusinessDayConvention.Following);
+        final NonstandardSwap vectors = new NonstandardSwap(VanillaSwap.Type.Payer, nominals, nominals, schedule,
+                rates, new Actual365Fixed(), schedule, index, ones, rates, new Actual365Fixed());
+        final Date start = new Date(1, Month.September, 2014);
+        final BTP btp = new BTP(new Date(1, Month.March, 2025), 0.05, start, start);
+        final List<BTP> btps = List.of(btp, btp);
+        final Handle<Quote> quote = new Handle<Quote>(new SimpleQuote(101.0));
+        final List<Handle<Quote>> quotes = List.of(quote, quote);
+        for (final String what : cpp.keySet()) {
+            check.error(what, cpp.get(what), switch (what) {
+            case "payer" -> () -> new ConstNotionalCrossCurrencySwap(List.of(leg, leg), new boolean[] {true},
+                    List.of(usd, usd));
+            case "currencies" -> () -> new ConstNotionalCrossCurrencySwap(List.of(leg, leg),
+                    new boolean[] {true, true}, List.of(usd, usd, usd));
+            case "type 1" -> () -> new DoubleStickyRatchetPayoff(2.0, 0.0, 1, 1, 1, 0, 0, 0, 1, 1, 1).get(1.0);
+            case "type 2" -> () -> new DoubleStickyRatchetPayoff(-1.0, 0.5, 1, 1, 1, 0, 0, 0, 1, 1, 1).get(1.0);
+            case "spread" -> vectors::spread;
+            case "gearing" -> vectors::gearing;
+            case "basket, empty" -> () -> new RendistatoBasket(List.of(), List.of(), List.of());
+            case "basket, outstandings" -> () -> new RendistatoBasket(btps, List.of(1.0), quotes);
+            case "basket, quotes" -> () -> new RendistatoBasket(btps, List.of(1.0, 2.0), List.of(quote));
+            case "basket, first" -> () -> new RendistatoBasket(btps, List.of(-1.0, 2.0), quotes);
+            default -> () -> new RendistatoBasket(btps, List.of(1.0, -2.0), quotes);
+            });
+        }
         check.assertNoDifference();
     }
 }

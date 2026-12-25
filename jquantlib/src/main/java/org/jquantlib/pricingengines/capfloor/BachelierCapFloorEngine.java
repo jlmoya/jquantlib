@@ -182,7 +182,6 @@ public class BachelierCapFloorEngine extends CapFloor.Engine {
                 vega += vegas[i];
             }
         }
-        QL.require(!Double.isNaN(value), "BachelierCapFloorEngine produced NaN value");
         results.value = value;
 
         // Populate additionalResults exactly as C++ does (lines 140-148).

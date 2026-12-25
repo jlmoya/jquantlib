@@ -447,11 +447,62 @@
       },
       "inputs": {},
       "name": "forward"
+    },
+    {
+      "expected": {
+        "barrier, arguments": "wrong argument type",
+        "barrier, option arguments": "wrong argument type",
+        "basket, arguments": "wrong argument type",
+        "basket, results": "no greeks returned from pricing engine",
+        "bond, arguments": "wrong argument type",
+        "bond, no results": "no results returned from pricing engine",
+        "bond, results": "wrong result type",
+        "cap, arguments": "wrong argument type",
+        "cpi cap, arguments": "wrong argument type, not CPICapFloor::arguments*",
+        "currencies, arguments": "wrong argument type",
+        "currencies, results": "The results are not of type cross currency swap",
+        "currencies, swap arguments": "The arguments are not of type cross currency swap",
+        "forward start, arguments": "wrong argument type",
+        "option, arguments": "wrong argument type",
+        "option, no results": "no results returned from pricing engine",
+        "option, results": "no greeks returned from pricing engine",
+        "sizes, BPS": "wrong number of leg BPS returned",
+        "sizes, NPV": "wrong number of leg NPV returned",
+        "sizes, discounts": "Wrong number of npv date discounts returned by engine",
+        "sizes, end": "wrong number of leg end discounts returned",
+        "sizes, own BPS": "Wrong number of in currency leg BPSs returned by engine",
+        "sizes, own NPV": "Wrong number of in currency leg NPVs returned by engine",
+        "sizes, start": "wrong number of leg start discounts returned",
+        "swap, arguments": "wrong argument type",
+        "swap, no results": "no results returned from pricing engine",
+        "swap, results": "wrong result type",
+        "yoy cap, arguments": "wrong argument type",
+        "yoy swap, arguments": "wrong argument type"
+      },
+      "inputs": {},
+      "name": "engines"
+    },
+    {
+      "expected": {
+        "basket, empty": "empty RendistatoCalculator Basket",
+        "basket, first": "negative outstanding for 0th bond, maturity March 1st, 2025",
+        "basket, outstandings": "mismatch between number of BTPs (2) and number of outstandings (1)",
+        "basket, quotes": "mismatch between number of BTPs (2) and number of clean prices quotes (1)",
+        "basket, second": "negative outstanding for 1st bond, maturity March 1st, 2025",
+        "currencies": "Size mismatch between payer (2) and currencies (3)",
+        "gearing": "gearing is a vector, use gearings inspector instead",
+        "payer": "size mismatch between payer (1) and legs (2)",
+        "spread": "spread is a vector, use spreads inspector instead",
+        "type 1": "unknown/illegal type1 value (only 0.0 and +/-1,0 are allowed))",
+        "type 2": "unknown/illegal type2 value(only 0.0 and +/-1,0 are allowed)"
+      },
+      "inputs": {},
+      "name": "others"
     }
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-25T19:16:15Z",
+  "generated_at": "2026-12-25T19:37:39Z",
   "generated_by": "instrument_messages_probe",
   "test_group": "instruments/instrument_messages"
 }

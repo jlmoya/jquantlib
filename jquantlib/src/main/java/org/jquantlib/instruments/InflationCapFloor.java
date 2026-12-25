@@ -217,8 +217,8 @@ public class InflationCapFloor extends Instrument {
 
     @Override
     protected void setupArguments(final PricingEngine.Arguments args) {
+        QL.require(args instanceof InflationCapFloor.ArgumentsImpl, "wrong argument type");
         final InflationCapFloor.ArgumentsImpl arguments = (InflationCapFloor.ArgumentsImpl) args;
-        QL.require(arguments != null, "wrong argument type");
 
         final int n = yoyLeg_.size();
         arguments.startDates = new Date[n];

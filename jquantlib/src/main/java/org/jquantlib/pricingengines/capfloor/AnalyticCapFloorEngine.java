@@ -23,6 +23,7 @@
 package org.jquantlib.pricingengines.capfloor;
 
 import org.jquantlib.QL;
+import org.jquantlib.Settings;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.CapFloor;
 import org.jquantlib.instruments.Option;
@@ -73,11 +74,6 @@ public class AnalyticCapFloorEngine extends CapFloor.Engine {
         this(model, new Handle< YieldTermStructure >());
     }
 
-    /**
-     * Mirrors C++ analyticcapfloorengine.cpp::calculate(). The {@code includeReferenceDateEvents} branch is not exposed
-     * by Java {@link org.jquantlib.Settings}; we use the conservative {@code paymentTime > 0.0} criterion which matches
-     * the C++ default ({@code Settings::includeReferenceDateEvents() == false}).
-     */
     @Override
     public void calculate() {
         QL.require(model_ != null, "null model");
@@ -88,11 +84,7 @@ public class AnalyticCapFloorEngine extends CapFloor.Engine {
         final Handle< YieldTermStructure > yts = switch (model_) {
             case final TermStructureConsistentModel tscm -> tscm.termStructure();
             case final org.jquantlib.model.TermStructureConsistentModel tscm -> tscm.termStructure();
-            default -> {
-                QL.require(termStructure_ != null && !termStructure_.empty(),
-                        "no term structure given to non-TS-consistent model");
-                yield termStructure_;
-            }
+            default -> termStructure_;
         };
         final Date referenceDate = yts.currentLink().referenceDate();
         final DayCounter dayCounter = yts.currentLink().dayCounter();
@@ -104,14 +96,17 @@ public class AnalyticCapFloorEngine extends CapFloor.Engine {
         final CapFloor.Type type = arguments.type;
         final int nPeriods = arguments.endDates.length;
 
+        final Settings settings = new Settings();
+        boolean includeRefDatePayments = settings.includeReferenceDateEvents();
+        if ( referenceDate.eq(settings.evaluationDate()) && settings.includeTodaysCashFlows() != null ) {
+            includeRefDatePayments = settings.includeTodaysCashFlows();
+        }
+
         for ( int i = 0; i < nPeriods; i++ ) {
             final double fixingTime = dayCounter.yearFraction(referenceDate, arguments.fixingDates[i]);
             final double paymentTime = dayCounter.yearFraction(referenceDate, arguments.endDates[i]);
 
-            // C++ uses includeReferenceDateEvents to choose between >= and >;
-            // Java Settings doesn't expose that toggle, default behavior
-            // matches C++ default (events on the ref date are excluded).
-            final boolean notExpired = paymentTime > 0.0;
+            final boolean notExpired = includeRefDatePayments ? paymentTime >= 0.0 : paymentTime > 0.0;
             if ( !notExpired ) {
                 continue;
             }

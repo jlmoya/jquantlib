@@ -578,7 +578,7 @@ public class CreditDefaultSwap extends Instrument {
         // delegate its CDS-arguments population through the underlying swap;
         // mirrors the C++ pattern where Instrument::setupArguments is public.
         QL.require(args instanceof CreditDefaultSwap.ArgumentsImpl,
-                "wrong argument type — expected CreditDefaultSwap.Arguments");
+                "wrong argument type");
         final CreditDefaultSwap.ArgumentsImpl a = (CreditDefaultSwap.ArgumentsImpl) args;
 
         a.side = side_;
@@ -599,7 +599,7 @@ public class CreditDefaultSwap extends Instrument {
     protected void fetchResults(final PricingEngine.Results r) {
         super.fetchResults(r);
         QL.require(r instanceof CreditDefaultSwap.ResultsImpl,
-                "wrong result type — expected CreditDefaultSwap.Results");
+                "wrong result type");
         final CreditDefaultSwap.ResultsImpl res = (CreditDefaultSwap.ResultsImpl) r;
 
         fairSpread_ = res.fairSpread;

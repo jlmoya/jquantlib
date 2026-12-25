@@ -44,7 +44,6 @@ package org.jquantlib.instruments;
 import org.jquantlib.QL;
 import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.exercise.Exercise;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
@@ -137,7 +136,7 @@ public class MultiAssetOption extends Option {
     public void fetchResults(final PricingEngine.Results r) /* @ReadOnly */ {
         super.fetchResults(r);
 
-        QL.require(MultiAssetOption.Results.class.isAssignableFrom(r.getClass()), ReflectConstants.WRONG_ARGUMENT_TYPE);
+        QL.ensure(r instanceof MultiAssetOption.ResultsImpl, "no greeks returned from pricing engine");
 
         final MultiAssetOption.ResultsImpl ri = (MultiAssetOption.ResultsImpl) r;
         final Option.GreeksImpl results = ri.greeks();

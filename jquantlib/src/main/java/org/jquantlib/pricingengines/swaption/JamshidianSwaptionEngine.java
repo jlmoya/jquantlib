@@ -116,7 +116,7 @@ public class JamshidianSwaptionEngine extends Swaption.EngineImpl {
         this.model_ = model;
         this.termStructure_ = termStructure;
         this.model_.addObserver(this);
-        if ( this.termStructure_ != null && !this.termStructure_.empty() ) {
+        if ( this.termStructure_ != null ) {
             this.termStructure_.addObserver(this);
         }
     }
@@ -162,9 +162,6 @@ public class JamshidianSwaptionEngine extends Swaption.EngineImpl {
             referenceDate = tsm.termStructure().currentLink().referenceDate();
             dayCounter = tsm.termStructure().currentLink().dayCounter();
         } else {
-            QL.require(termStructure_ != null && !termStructure_.empty(),
-                    "no term structure available — model is not " + "TermStructureConsistentModel and no fallback "
-                            + "Handle<YieldTermStructure> was provided");
             referenceDate = termStructure_.currentLink().referenceDate();
             dayCounter = termStructure_.currentLink().dayCounter();
         }

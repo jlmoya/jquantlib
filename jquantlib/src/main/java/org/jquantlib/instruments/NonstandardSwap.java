@@ -285,7 +285,7 @@ public class NonstandardSwap extends Swap {
      * {@code NonstandardSwap::spread()}.
      */
     public double spread() {
-        QL.require(singleSpreadAndGearing_, "spread is a vector, use spreads() inspector instead");
+        QL.require(singleSpreadAndGearing_, "spread is a vector, use spreads inspector instead");
         return spread_[0];
     }
 
@@ -294,7 +294,7 @@ public class NonstandardSwap extends Swap {
      * {@code NonstandardSwap::gearing()}.
      */
     public double gearing() {
-        QL.require(singleSpreadAndGearing_, "gearing is a vector, use gearings() inspector instead");
+        QL.require(singleSpreadAndGearing_, "gearing is a vector, use gearings inspector instead");
         return gearing_[0];
     }
 

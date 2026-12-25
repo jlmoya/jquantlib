@@ -45,7 +45,6 @@ import org.jquantlib.QL;
 import org.jquantlib.cashflow.Dividend;
 import org.jquantlib.cashflow.Event;
 import org.jquantlib.instruments.DividendVanillaOption;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.pricingengines.PricingEngine.Arguments;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.time.Date;
@@ -92,7 +91,7 @@ public abstract class FDDividendEngineBase extends FDMultiPeriodEngine {
     @Override
     protected void setupArguments(final Arguments args) /* @ReadOnly */ {
         QL.require(DividendVanillaOption.ArgumentsImpl.class.isAssignableFrom(args.getClass()),
-                ReflectConstants.WRONG_ARGUMENT_TYPE); // QA:[RG]::verified
+                "wrong argument type");
         final DividendVanillaOption.ArgumentsImpl arguments = (DividendVanillaOption.ArgumentsImpl) args;
         final List< Event > events = new ArrayList<>(arguments.cashFlow.size());
         for ( final Dividend cashFlow : arguments.cashFlow ) {

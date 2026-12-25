@@ -100,7 +100,6 @@ public class TreeCapFloorEngine extends CapFloor.Engine {
             referenceDate = tsm.termStructure().currentLink().referenceDate();
             dayCounter = tsm.termStructure().currentLink().dayCounter();
         } else {
-            QL.require(termStructure_ != null && !termStructure_.empty(), "no term structure available");
             referenceDate = termStructure_.currentLink().referenceDate();
             dayCounter = termStructure_.currentLink().dayCounter();
         }

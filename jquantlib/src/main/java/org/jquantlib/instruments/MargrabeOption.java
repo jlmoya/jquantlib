@@ -19,7 +19,6 @@ package org.jquantlib.instruments;
 
 import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
@@ -75,7 +74,7 @@ public class MargrabeOption extends MultiAssetOption {
     @Override
     public void setupArguments(final PricingEngine.Arguments args) {
         super.setupArguments(args);
-        QL.require(args instanceof MargrabeOption.ArgumentsImpl, ReflectConstants.WRONG_ARGUMENT_TYPE);
+        QL.require(args instanceof MargrabeOption.ArgumentsImpl, "wrong argument type");
         final MargrabeOption.ArgumentsImpl a = (MargrabeOption.ArgumentsImpl) args;
         a.Q1 = Q1_;
         a.Q2 = Q2_;

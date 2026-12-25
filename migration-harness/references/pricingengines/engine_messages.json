@@ -111,6 +111,66 @@
       "name": "bachelier calculator/percentage strike"
     },
     {
+      "expected": "forward (-5.21053) must be positive",
+      "inputs": {},
+      "name": "black scholes calculator/spot"
+    },
+    {
+      "expected": "forward (0) must be positive",
+      "inputs": {},
+      "name": "black scholes calculator/no spot"
+    },
+    {
+      "expected": "forward (0) must be positive",
+      "inputs": {},
+      "name": "black scholes calculator/growth"
+    },
+    {
+      "expected": "forward (-5.5) must be positive",
+      "inputs": {},
+      "name": "black calculator/forward"
+    },
+    {
+      "expected": "stdDev (-0.25) must be non-negative",
+      "inputs": {},
+      "name": "black calculator/stdDev"
+    },
+    {
+      "expected": "discount (0) must be positive",
+      "inputs": {},
+      "name": "black calculator/discount"
+    },
+    {
+      "expected": "positive spot value required: -1.5 not allowed",
+      "inputs": {},
+      "name": "black calculator/delta"
+    },
+    {
+      "expected": "positive spot value required: 0 not allowed",
+      "inputs": {},
+      "name": "black calculator/gamma"
+    },
+    {
+      "expected": "negative maturity not allowed",
+      "inputs": {},
+      "name": "black calculator/vega"
+    },
+    {
+      "expected": "negative maturity not allowed",
+      "inputs": {},
+      "name": "black calculator/rho"
+    },
+    {
+      "expected": "positive spot value required: -1 not allowed",
+      "inputs": {},
+      "name": "black calculator/theta"
+    },
+    {
+      "expected": "negative variance not allowed",
+      "inputs": {},
+      "name": "american payoff/variance"
+    },
+    {
       "expected": "seasoned continuous geometric Asian options not yet supported - requires adjustment of forward price and variance based on accumulated geometric average. This feature needs mathematical review and implementation.",
       "inputs": {},
       "name": "asian/seasoned"
@@ -129,6 +189,146 @@
       "expected": "3 iterations have been not enough to reach the required 1e-06 accuracy. The 3rd addendum was 2.60343 while the running sum was 8.20398",
       "inputs": {},
       "name": "jump diffusion/3"
+    },
+    {
+      "expected": "non negative running sum required: -2.5 not allowed",
+      "inputs": {},
+      "name": "asian/running sum"
+    },
+    {
+      "expected": "positive running product required: 0 not allowed",
+      "inputs": {},
+      "name": "asian/running product"
+    },
+    {
+      "expected": "null running product",
+      "inputs": {},
+      "name": "asian/no running product"
+    },
+    {
+      "expected": "no payoff given",
+      "inputs": {},
+      "name": "option/no payoff"
+    },
+    {
+      "expected": " no choosing date given",
+      "inputs": {},
+      "name": "chooser/no date"
+    },
+    {
+      "expected": " no choosing date given",
+      "inputs": {},
+      "name": "complex chooser/no date"
+    },
+    {
+      "expected": "payoff is only defined for two underlyings",
+      "inputs": {},
+      "name": "basket/spread of three"
+    },
+    {
+      "expected": 10.0,
+      "inputs": {},
+      "name": "basket/more assets than weights"
+    },
+    {
+      "expected": 14.934531332211428,
+      "inputs": {},
+      "name": "cap/payment today 0"
+    },
+    {
+      "expected": 30.267864665544764,
+      "inputs": {},
+      "name": "cap/payment today 1"
+    },
+    {
+      "expected": 30.267864665544764,
+      "inputs": {},
+      "name": "cap/payment today 2"
+    },
+    {
+      "expected": 30.267864665544764,
+      "inputs": {},
+      "name": "cap/payment today 3"
+    },
+    {
+      "expected": 14.934531332211428,
+      "inputs": {},
+      "name": "cap/payment today 4"
+    },
+    {
+      "expected": 14.934531332211428,
+      "inputs": {},
+      "name": "cap/payment today 5"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "cap/analytic without curve"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "cap/tree without curve"
+    },
+    {
+      "expected": 15.589658980602932,
+      "inputs": {},
+      "name": "cap/analytic with curve"
+    },
+    {
+      "expected": "stdDev (nan) must be non-negative",
+      "inputs": {},
+      "name": "cap/no volatility"
+    },
+    {
+      "expected": "stdDev (nan) must be non-negative",
+      "inputs": {},
+      "name": "cap/no normal volatility"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "swaption/jamshidian without curve"
+    },
+    {
+      "expected": 8826.320930112399,
+      "inputs": {},
+      "name": "currencies/value"
+    },
+    {
+      "expected": "Discounting term structure handle is empty.",
+      "inputs": {},
+      "name": "currencies/no curve"
+    },
+    {
+      "expected": "FX spot quote handle is empty.",
+      "inputs": {},
+      "name": "currencies/no quote"
+    },
+    {
+      "expected": "Term structures should have the same reference date.",
+      "inputs": {},
+      "name": "currencies/reference dates"
+    },
+    {
+      "expected": "Settlement date (September 15th, 2015) cannot be before discount curve reference date (September 16th, 2015)",
+      "inputs": {},
+      "name": "currencies/settlement"
+    },
+    {
+      "expected": "NPV date (September 14th, 2015) cannot be before discount curve reference date (September 16th, 2015)",
+      "inputs": {},
+      "name": "currencies/npv date"
+    },
+    {
+      "expected": "FX settlement date (September 13th, 2015) cannot be before discount curve reference date (September 16th, 2015)",
+      "inputs": {},
+      "name": "currencies/fx settlement"
+    },
+    {
+      "expected": "2nd leg: leg ccy (GBP) must be domesticCcy (USD) or foreignCcy (EUR)",
+      "inputs": {},
+      "name": "currencies/other currency"
     },
     {
       "expected": "maximum integraton order (192) exceeded",
@@ -253,7 +453,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-25T17:43:25Z",
+  "generated_at": "2026-12-25T19:45:57Z",
   "generated_by": "engine_messages_probe",
   "test_group": "pricingengines/engine_messages"
 }

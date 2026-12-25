@@ -192,8 +192,8 @@ public class CPICapFloor extends Instrument {
 
     @Override
     protected void setupArguments(final PricingEngine.Arguments args) {
+        QL.require(args instanceof CPICapFloor.ArgumentsImpl, "wrong argument type, not CPICapFloor::arguments*");
         final CPICapFloor.ArgumentsImpl arguments = (CPICapFloor.ArgumentsImpl) args;
-        QL.require(arguments != null, "wrong argument type, not CPICapFloor::arguments*");
 
         arguments.type = type_;
         arguments.nominal = nominal_;

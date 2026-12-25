@@ -224,7 +224,7 @@ public class ConstNotionalCrossCurrencyFixedVsFloatingSwap extends ConstNotional
             currencies.set(0, floatCurrency);
             break;
         default:
-            throw new LibraryException("unknown cross currency fix float swap type");
+            throw new LibraryException("Unknown cross currency fix float swap type");
         }
     }
 
@@ -350,7 +350,7 @@ public class ConstNotionalCrossCurrencyFixedVsFloatingSwap extends ConstNotional
      */
     public /*@Rate*/ double fairRate() {
         calculate();
-        QL.require(fairFixedRate != Constants.NULL_REAL, "fair fixed rate is not available");
+        QL.require(fairFixedRate != Constants.NULL_REAL, "Fair fixed rate is not available");
         return fairFixedRate;
     }
 
@@ -359,7 +359,7 @@ public class ConstNotionalCrossCurrencyFixedVsFloatingSwap extends ConstNotional
      */
     public /*@Spread*/ double fairSpread() {
         calculate();
-        QL.require(fairSpread != Constants.NULL_REAL, "fair spread is not available");
+        QL.require(fairSpread != Constants.NULL_REAL, "Fair spread is not available");
         return fairSpread;
     }
 
@@ -431,8 +431,8 @@ public class ConstNotionalCrossCurrencyFixedVsFloatingSwap extends ConstNotional
         @Override
         public void validate() /* @ReadOnly */ {
             super.validate();
-            QL.require(fixedRate != Constants.NULL_REAL, "fixed rate cannot be null");
-            QL.require(spread != Constants.NULL_REAL, "spread cannot be null");
+            QL.require(fixedRate != Constants.NULL_REAL, "Fixed rate cannot be null");
+            QL.require(spread != Constants.NULL_REAL, "Spread cannot be null");
         }
     }
 

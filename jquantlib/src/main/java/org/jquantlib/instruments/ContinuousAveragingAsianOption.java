@@ -46,7 +46,6 @@ package org.jquantlib.instruments;
 
 import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
@@ -90,7 +89,7 @@ public class ContinuousAveragingAsianOption extends OneAssetOption {
     public void setupArguments(final PricingEngine.Arguments arguments) /* @ReadOnly */ {
         super.setupArguments(arguments);
         QL.require(ContinuousAveragingAsianOption.Arguments.class.isAssignableFrom(arguments.getClass()),
-                ReflectConstants.WRONG_ARGUMENT_TYPE); // QA:[RG]::verified
+                "wrong argument type");
         final ContinuousAveragingAsianOption.ArgumentsImpl a = (ContinuousAveragingAsianOption.ArgumentsImpl) arguments;
         a.averageType = averageType;
         a.startDate = startDate;

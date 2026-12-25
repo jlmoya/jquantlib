@@ -3,10 +3,23 @@
 
 #include <ql/version.hpp>
 #include <ql/cashflows/iborcoupon.hpp>
+#include <ql/cashflows/simplecashflow.hpp>
 #include <ql/indexes/ibor/euribor.hpp>
 #include <ql/indexes/inflation/ukrpi.hpp>
 #include <ql/indexes/inflationindex.hpp>
+#include <ql/currencies/america.hpp>
+#include <ql/currencies/europe.hpp>
+#include <ql/instruments/barrieroption.hpp>
+#include <ql/instruments/basketoption.hpp>
+#include <ql/instruments/bonds/btp.hpp>
+#include <ql/instruments/bonds/zerocouponbond.hpp>
 #include <ql/instruments/capfloor.hpp>
+#include <ql/instruments/constnotionalcrosscurrencyswap.hpp>
+#include <ql/instruments/cpicapfloor.hpp>
+#include <ql/instruments/europeanoption.hpp>
+#include <ql/instruments/forwardvanillaoption.hpp>
+#include <ql/instruments/nonstandardswap.hpp>
+#include <ql/instruments/stickyratchet.hpp>
 #include <ql/instruments/forward.hpp>
 #include <ql/instruments/inflationcapfloor.hpp>
 #include <ql/instruments/makecapfloor.hpp>
@@ -17,6 +30,7 @@
 #include <ql/pricingengines/capfloor/bacheliercapfloorengine.hpp>
 #include <ql/pricingengines/capfloor/blackcapfloorengine.hpp>
 #include <ql/pricingengines/swap/discountingswapengine.hpp>
+#include <ql/quotes/simplequote.hpp>
 #include <ql/settings.hpp>
 #include <ql/termstructures/yield/flatforward.hpp>
 #include <ql/time/calendars/target.hpp>
@@ -90,6 +104,38 @@ namespace {
             result.push_back(d.serialNumber());
         return result;
     }
+
+    // an engine that knows neither the instrument nor its results
+    struct OtherArguments : public PricingEngine::arguments {
+        void validate() const override {}
+    };
+    struct OtherResults : public PricingEngine::results {
+        void reset() override {}
+    };
+    template <class A, class R>
+    struct Idle : public GenericEngine<A, R> {
+        void calculate() const override {}
+    };
+
+    class SwapResultsEngine : public GenericEngine<ConstNotionalCrossCurrencySwap::arguments,
+                                                   ConstNotionalCrossCurrencySwap::results> {
+      public:
+        explicit SwapResultsEngine(std::string what) : what_(std::move(what)) {}
+        void calculate() const override {
+            results_.value = 1.0;
+            const std::vector<Real> two(2, 0.5), one(1, 0.5);
+            results_.legNPV = what_ == "NPV" ? one : two;
+            results_.legBPS = what_ == "BPS" ? one : two;
+            results_.startDiscounts = what_ == "start" ? one : two;
+            results_.endDiscounts = what_ == "end" ? one : two;
+            results_.inCcyLegNPV = what_ == "own NPV" ? one : two;
+            results_.inCcyLegBPS = what_ == "own BPS" ? one : two;
+            results_.npvDateDiscounts = what_ == "discounts" ? one : two;
+        }
+
+      private:
+        std::string what_;
+    };
 
     // one shorter than the start dates
     template <class A>
@@ -291,6 +337,90 @@ int main() {
         forwards["stock"] = refusal([&] { stock.NPV(); });
     }
     out.addCase("forward", json::object(), forwards);
+
+    json engines;
+    {
+        const auto nothing = ext::make_shared<Idle<OtherArguments, OtherResults> >();
+        const auto payoff = ext::make_shared<PlainVanillaPayoff>(Option::Call, 100.0);
+        const auto exercise = ext::make_shared<EuropeanExercise>(today + 365);
+        const auto with = [&](Instrument& i, const ext::shared_ptr<PricingEngine>& e) {
+            i.setPricingEngine(e);
+            return refusal([&] { i.NPV(); });
+        };
+        const Leg first(1, ext::make_shared<SimpleCashFlow>(100.0, today + 300));
+        const Leg second(1, ext::make_shared<SimpleCashFlow>(90.0, today + 300));
+        Swap swap(first, second);
+        ConstNotionalCrossCurrencySwap currencies(first, USDCurrency(), second, EURCurrency());
+        Cap cap(leg, one);
+        YoYInflationCap yoyCap(yoyLeg, one);
+        CPICapFloor cpiCap(Option::Call, 1000.0, today, 100.0, today + 3 * Years, UnitedKingdom(), Unadjusted,
+                           UnitedKingdom(), Unadjusted, 0.03, rpi, 3 * Months, CPI::Flat);
+        ZeroCouponBond bond(2, TARGET(), 100.0, Date(20, October, 2020));
+        EuropeanOption option(payoff, exercise);
+        BarrierOption barrier(Barrier::DownIn, 80.0, 0.0, payoff, exercise);
+        BasketOption basket(ext::make_shared<MaxBasketPayoff>(payoff), exercise);
+        ForwardVanillaOption forward(1.1, today + 100, payoff, exercise);
+        const auto yoySwap = makeSwap(Swap::Payer);
+        engines["swap, arguments"] = with(swap, nothing);
+        engines["currencies, arguments"] = with(currencies, nothing);
+        engines["currencies, swap arguments"] =
+            with(currencies, ext::make_shared<Idle<Swap::arguments, Swap::results> >());
+        engines["cap, arguments"] = with(cap, nothing);
+        engines["yoy cap, arguments"] = with(yoyCap, nothing);
+        engines["cpi cap, arguments"] = with(cpiCap, nothing);
+        engines["bond, arguments"] = with(bond, nothing);
+        engines["option, arguments"] = with(option, nothing);
+        engines["barrier, arguments"] = with(barrier, nothing);
+        engines["barrier, option arguments"] =
+            with(barrier, ext::make_shared<Idle<Option::arguments, OneAssetOption::results> >());
+        engines["basket, arguments"] = with(basket, nothing);
+        engines["forward start, arguments"] = with(forward, nothing);
+        engines["yoy swap, arguments"] = with(*yoySwap, nothing);
+        engines["swap, no results"] = with(swap, ext::make_shared<Idle<Swap::arguments, OtherResults> >());
+        engines["swap, results"] = with(swap, ext::make_shared<Idle<Swap::arguments, Instrument::results> >());
+        engines["bond, no results"] = with(bond, ext::make_shared<Idle<Bond::arguments, OtherResults> >());
+        engines["bond, results"] = with(bond, ext::make_shared<Idle<Bond::arguments, Instrument::results> >());
+        engines["option, no results"] = with(option, ext::make_shared<Idle<Option::arguments, OtherResults> >());
+        engines["option, results"] = with(option, ext::make_shared<Idle<Option::arguments, Instrument::results> >());
+        engines["basket, results"] =
+            with(basket, ext::make_shared<Idle<BasketOption::arguments, Instrument::results> >());
+        engines["currencies, results"] =
+            with(currencies, ext::make_shared<Idle<ConstNotionalCrossCurrencySwap::arguments, Swap::results> >());
+        for (const std::string what : {"NPV", "BPS", "start", "end", "own NPV", "own BPS", "discounts"})
+            engines["sizes, " + what] = with(currencies, ext::make_shared<SwapResultsEngine>(what));
+    }
+    out.addCase("engines", json::object(), engines);
+
+    json others;
+    {
+        const std::vector<Leg> legs(2, leg);
+        others["payer"] = refusal([&] {
+            ConstNotionalCrossCurrencySwap(legs, std::vector<bool>(1, true),
+                                           std::vector<Currency>(2, USDCurrency()));
+        });
+        others["currencies"] = refusal([&] {
+            ConstNotionalCrossCurrencySwap(legs, std::vector<bool>(2, true),
+                                           std::vector<Currency>(3, USDCurrency()));
+        });
+        others["type 1"] = refusal([&] { DoubleStickyRatchetPayoff(2.0, 0.0, 1, 1, 1, 0, 0, 0, 1, 1, 1)(1.0); });
+        others["type 2"] = refusal([&] { DoubleStickyRatchetPayoff(-1.0, 0.5, 1, 1, 1, 0, 0, 0, 1, 1, 1)(1.0); });
+        const std::vector<Real> nominals(4, 100.0), ones(4, 1.0), rates(4, 0.02);
+        NonstandardSwap vectors(Swap::Payer, nominals, nominals, schedule, rates, Actual365Fixed(), schedule, index,
+                                ones, rates, Actual365Fixed());
+        others["spread"] = refusal([&] { vectors.spread(); });
+        others["gearing"] = refusal([&] { vectors.gearing(); });
+        const auto btp = ext::make_shared<BTP>(Date(1, March, 2025), 0.05, Date(1, September, 2014),
+                                               Date(1, September, 2014));
+        const std::vector<ext::shared_ptr<BTP> > btps(2, btp);
+        const Handle<Quote> quote(ext::make_shared<SimpleQuote>(101.0));
+        const std::vector<Handle<Quote> > quotes(2, quote);
+        others["basket, empty"] = refusal([&] { RendistatoBasket({}, {}, {}); });
+        others["basket, outstandings"] = refusal([&] { RendistatoBasket(btps, {1.0}, quotes); });
+        others["basket, quotes"] = refusal([&] { RendistatoBasket(btps, {1.0, 2.0}, {quote}); });
+        others["basket, first"] = refusal([&] { RendistatoBasket(btps, {-1.0, 2.0}, quotes); });
+        others["basket, second"] = refusal([&] { RendistatoBasket(btps, {1.0, -2.0}, quotes); });
+    }
+    out.addCase("others", json::object(), others);
     out.write();
     return 0;
 }

@@ -48,11 +48,11 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.DataFormatters;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -117,7 +117,7 @@ public class DiscreteAveragingAsianOption extends OneAssetOption {
     public void setupArguments(final PricingEngine.Arguments arguments) /* @ReadOnly */ {
         super.setupArguments(arguments);
         QL.require(DiscreteAveragingAsianOption.Arguments.class.isAssignableFrom(arguments.getClass()),
-                ReflectConstants.WRONG_ARGUMENT_TYPE); // QA:[RG]::verified
+                "wrong argument type");
         final DiscreteAveragingAsianOption.ArgumentsImpl a = (DiscreteAveragingAsianOption.ArgumentsImpl) arguments;
         a.averageType = averageType;
         if ( allPastFixings == null ) {
@@ -186,15 +186,20 @@ public class DiscreteAveragingAsianOption extends OneAssetOption {
             super.validate();
             QL.require(averageType != null, "unspecified average type");
             QL.require(pastFixings != Constants.NULL_INTEGER, "null past-fixing number");
-            QL.require(!Double.isNaN(runningAccumulator), "null running product");
+            QL.require(runningAccumulator != Constants.NULL_REAL, "null running product");
 
             switch ( averageType ) {
             case Arithmetic:
-                QL.require(runningAccumulator >= 0.0,
-                        "non negative running sum required: not allowed");
+                if ( !(runningAccumulator >= 0.0) ) {
+                    throw new LibraryException("non negative running sum required: "
+                            + DataFormatters.number(runningAccumulator) + " not allowed");
+                }
                 break;
             case Geometric:
-                QL.require(runningAccumulator > 0.0, "positive running product required: not allowed");
+                if ( !(runningAccumulator > 0.0) ) {
+                    throw new LibraryException("positive running product required: "
+                            + DataFormatters.number(runningAccumulator) + " not allowed");
+                }
                 break;
             default:
                 throw new LibraryException("invalid average type");

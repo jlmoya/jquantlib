@@ -104,7 +104,7 @@ public class ConstNotionalCrossCurrencySwap extends Swap {
             final List< Currency > currencies) {
         super(legs, payer);
         QL.require(payer.length == currencies.size(),
-                "size mismatch between payer (" + payer.length + ") and currencies (" + currencies.size() + ")");
+                "Size mismatch between payer (" + payer.length + ") and currencies (" + currencies.size() + ")");
         this.currencies = new ArrayList<>(currencies);
         allocateInCcyResults(legs.size());
     }
@@ -193,7 +193,7 @@ public class ConstNotionalCrossCurrencySwap extends Swap {
     public void setupArguments(final PricingEngine.Arguments args) /* @ReadOnly */ {
         super.setupArguments(args);
         QL.require(args instanceof ConstNotionalCrossCurrencySwap.ArgumentsImpl,
-                "the arguments are not of type cross currency swap");
+                "The arguments are not of type cross currency swap");
         final ConstNotionalCrossCurrencySwap.ArgumentsImpl a = (ConstNotionalCrossCurrencySwap.ArgumentsImpl) args;
         a.currencies = new ArrayList<>(currencies);
     }
@@ -202,29 +202,29 @@ public class ConstNotionalCrossCurrencySwap extends Swap {
     public void fetchResults(final PricingEngine.Results r) /* @ReadOnly */ {
         super.fetchResults(r);
         QL.require(r instanceof ConstNotionalCrossCurrencySwap.ResultsImpl,
-                "the results are not of type cross currency swap");
+                "The results are not of type cross currency swap");
         final ConstNotionalCrossCurrencySwap.ResultsImpl results = (ConstNotionalCrossCurrencySwap.ResultsImpl) r;
 
         if ( results.inCcyLegNPV != null && results.inCcyLegNPV.length > 0 ) {
             QL.require(results.inCcyLegNPV.length == inCcyLegNPV.length,
-                    "wrong number of in currency leg NPVs returned by engine");
-            inCcyLegNPV = results.inCcyLegNPV;
+                    "Wrong number of in currency leg NPVs returned by engine");
+            inCcyLegNPV = results.inCcyLegNPV.clone();
         } else {
             Arrays.fill(inCcyLegNPV, Constants.NULL_REAL);
         }
 
         if ( results.inCcyLegBPS != null && results.inCcyLegBPS.length > 0 ) {
             QL.require(results.inCcyLegBPS.length == inCcyLegBPS.length,
-                    "wrong number of in currency leg BPSs returned by engine");
-            inCcyLegBPS = results.inCcyLegBPS;
+                    "Wrong number of in currency leg BPSs returned by engine");
+            inCcyLegBPS = results.inCcyLegBPS.clone();
         } else {
             Arrays.fill(inCcyLegBPS, Constants.NULL_REAL);
         }
 
         if ( results.npvDateDiscounts != null && results.npvDateDiscounts.length > 0 ) {
             QL.require(results.npvDateDiscounts.length == npvDateDiscounts.length,
-                    "wrong number of npv date discounts returned by engine");
-            npvDateDiscounts = results.npvDateDiscounts;
+                    "Wrong number of npv date discounts returned by engine");
+            npvDateDiscounts = results.npvDateDiscounts.clone();
         } else {
             Arrays.fill(npvDateDiscounts, Constants.NULL_REAL);
         }
@@ -279,7 +279,7 @@ public class ConstNotionalCrossCurrencySwap extends Swap {
         @Override
         public void validate() /* @ReadOnly */ {
             super.validate();
-            QL.require(legs.size() == currencies.size(), "number of legs is not equal to number of currencies");
+            QL.require(legs.size() == currencies.size(), "Number of legs is not equal to number of currencies");
         }
     }
 

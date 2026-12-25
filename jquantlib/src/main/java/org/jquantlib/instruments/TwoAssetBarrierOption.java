@@ -32,7 +32,6 @@ package org.jquantlib.instruments;
 import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
@@ -77,7 +76,7 @@ public class TwoAssetBarrierOption extends MultiAssetOption {
     protected void setupArguments(final PricingEngine.Arguments args) /* @ReadOnly */ {
         super.setupArguments(args);
         QL.require(TwoAssetBarrierOption.ArgumentsImpl.class.isAssignableFrom(args.getClass()),
-                ReflectConstants.WRONG_ARGUMENT_TYPE);
+                "wrong argument type");
         final TwoAssetBarrierOption.ArgumentsImpl moreArgs = (TwoAssetBarrierOption.ArgumentsImpl) args;
         moreArgs.barrierType = barrierType_;
         moreArgs.barrier = barrier_;

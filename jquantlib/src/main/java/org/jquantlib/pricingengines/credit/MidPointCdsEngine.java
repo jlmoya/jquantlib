@@ -242,12 +242,6 @@ public class MidPointCdsEngine extends CreditDefaultSwap.Engine {
         } else {
             res.upfrontBPS = Constants.NULL_RATE;
         }
-
-        // suppress unused-variable warning while keeping Buyer/Seller branch
-        // structure 1:1 with C++ (upfrontSign feeds res.fairUpfront above).
-        if ( Double.isNaN(upfrontSign) ) {
-            QL.require(false, "upfrontSign is NaN");
-        }
     }
 
     private boolean hasOccurred(final CashFlow cf, final Date refDate) {

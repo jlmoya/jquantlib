@@ -208,7 +208,7 @@ public class ZeroCouponInflationSwap extends Swap {
             this.payer[1] = +1.0;
             break;
         default:
-            throw new LibraryException("unknown zero-inflation-swap type");
+            throw new LibraryException("Unknown zero-inflation-swap type");
         }
     }
 
@@ -341,7 +341,7 @@ public class ZeroCouponInflationSwap extends Swap {
 
     private IndexedCashFlow downcastInflationLeg() {
         final CashFlow cf = legs.get(1).get(0);
-        QL.require(cf instanceof IndexedCashFlow, "failed to downcast to IndexedCashFlow in fairRate()");
+        QL.require(cf instanceof IndexedCashFlow, "failed to downcast to IndexedCashFlow in ::fairRate()");
         return (IndexedCashFlow) cf;
     }
 

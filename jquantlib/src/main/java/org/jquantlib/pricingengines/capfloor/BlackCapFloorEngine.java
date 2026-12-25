@@ -228,7 +228,6 @@ public class BlackCapFloorEngine extends CapFloor.Engine {
                 vega += vegas[i];
             }
         }
-        QL.require(!Double.isNaN(value), "BlackCapFloorEngine produced NaN value");
         results.value = value;
 
         // Populate additionalResults exactly as C++ does (lines 157-165).

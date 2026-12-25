@@ -43,7 +43,6 @@ import org.jquantlib.QL;
 import org.jquantlib.cashflow.Dividend;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.vanilla.AnalyticDividendEuropeanEngine;
 import org.jquantlib.pricingengines.vanilla.finitedifferences.FDDividendAmericanEngine;
@@ -140,7 +139,7 @@ public class DividendVanillaOption extends VanillaOption {
     @Override
     public void setupArguments(final PricingEngine.Arguments args) {
         QL.require(DividendVanillaOption.ArgumentsImpl.class.isAssignableFrom(args.getClass()),
-                ReflectConstants.WRONG_ARGUMENT_TYPE); // QA:[RG]::verified
+                "wrong argument type");
         super.setupArguments(args);
         final DividendVanillaOption.ArgumentsImpl arguments = (DividendVanillaOption.ArgumentsImpl) args;
         arguments.cashFlow = cashFlow;

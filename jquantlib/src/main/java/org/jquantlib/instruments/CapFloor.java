@@ -295,8 +295,8 @@ public class CapFloor extends Instrument {
      */
     @Override
     protected void setupArguments(final PricingEngine.Arguments args) {
+        QL.require(args instanceof CapFloor.ArgumentsImpl, "wrong argument type");
         final CapFloor.ArgumentsImpl arguments = (CapFloor.ArgumentsImpl) args;
-        QL.require(arguments != null, "wrong argument type");
 
         final int n = floatingLeg_.size();
 

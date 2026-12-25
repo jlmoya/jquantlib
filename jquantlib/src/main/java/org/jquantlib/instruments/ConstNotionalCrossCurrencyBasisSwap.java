@@ -304,7 +304,7 @@ public class ConstNotionalCrossCurrencyBasisSwap extends ConstNotionalCrossCurre
      */
     public /*@Spread*/ double fairPaySpread() {
         calculate();
-        QL.require(fairPaySpread != Constants.NULL_REAL, "fair pay spread is not available");
+        QL.require(fairPaySpread != Constants.NULL_REAL, "Fair pay spread is not available");
         return fairPaySpread;
     }
 
@@ -313,7 +313,7 @@ public class ConstNotionalCrossCurrencyBasisSwap extends ConstNotionalCrossCurre
      */
     public /*@Spread*/ double fairRecSpread() {
         calculate();
-        QL.require(fairRecSpread != Constants.NULL_REAL, "fair rec spread is not available");
+        QL.require(fairRecSpread != Constants.NULL_REAL, "Fair pay spread is not available");
         return fairRecSpread;
     }
 
@@ -388,8 +388,8 @@ public class ConstNotionalCrossCurrencyBasisSwap extends ConstNotionalCrossCurre
         @Override
         public void validate() /* @ReadOnly */ {
             super.validate();
-            QL.require(paySpread != Constants.NULL_REAL, "pay spread cannot be null");
-            QL.require(recSpread != Constants.NULL_REAL, "rec spread cannot be null");
+            QL.require(paySpread != Constants.NULL_REAL, "Pay spread cannot be null");
+            QL.require(recSpread != Constants.NULL_REAL, "Rec spread cannot be null");
         }
     }
 
