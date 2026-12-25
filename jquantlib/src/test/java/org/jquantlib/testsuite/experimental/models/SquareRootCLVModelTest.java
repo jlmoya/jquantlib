@@ -15,7 +15,7 @@ import org.jquantlib.experimental.models.SquareRootCLVModel;
 import org.jquantlib.experimental.volatility.SABRVolTermStructure;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.math.Ops;
-import org.jquantlib.math.distributions.NonCentralChiSquaredDistribution;
+import org.jquantlib.math.distributions.BoostNonCentralChiSquared;
 import org.jquantlib.math.integrals.GaussLobattoIntegral;
 import org.jquantlib.math.interpolations.LagrangeInterpolation;
 import org.jquantlib.pricingengines.BlackCalculator;
@@ -303,8 +303,8 @@ public class SquareRootCLVModelTest {
         final double ncp = 4.0 * kappa * Math.exp(-kappa * maturity)
                 / (sigma * sigma * (1.0 - Math.exp(-kappa * maturity))) * sqrtProcess.x0();
 
-        final NonCentralChiSquaredDistribution dist =
-                new NonCentralChiSquaredDistribution(df, ncp);
+        final BoostNonCentralChiSquared dist =
+                new BoostNonCentralChiSquared(df, ncp);
 
         final double[] strikes = {50.0, 75.0, 100.0, 125.0, 150.0, 200.0};
         for (final double strike : strikes) {
@@ -424,8 +424,8 @@ public class SquareRootCLVModelTest {
             final double ncp = 4.0 * kappa * Math.exp(-kappa * t)
                     / (sigma * sigma * (1.0 - Math.exp(-kappa * t))) * sqrtProcess.x0();
 
-            final NonCentralChiSquaredDistribution dist =
-                    new NonCentralChiSquaredDistribution(df, ncp);
+            final BoostNonCentralChiSquared dist =
+                    new BoostNonCentralChiSquared(df, ncp);
 
             final double fwd = s0 * qTS.currentLink().discount(m)
                     / rTS.currentLink().discount(m);

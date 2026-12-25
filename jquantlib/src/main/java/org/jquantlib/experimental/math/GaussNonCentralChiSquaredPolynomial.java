@@ -22,7 +22,7 @@
 package org.jquantlib.experimental.math;
 
 import org.jquantlib.QL;
-import org.jquantlib.math.distributions.GammaFunction;
+import org.jquantlib.math.distributions.BoostNonCentralChiSquared;
 import org.jquantlib.math.integrals.MomentBasedGaussianPolynomial;
 
 /**
@@ -40,12 +40,7 @@ import org.jquantlib.math.integrals.MomentBasedGaussianPolynomial;
  * For i = 0..8, pre-expanded polynomial forms are used (faithfully ported from the C++ {@code moment_(n, x)} macro
  * expansions). For i = 9..27 the general closed-form is evaluated directly.
  *
- * <p>The weight function {@code w(x)} is the non-central chi-squared PDF,
- * evaluated using the Poisson-mixture representation:
- * <pre>
- *   f(x; nu, lambda) = exp(-(x+lambda)/2)
- *       * sum_{j=0}^{inf} [ (lambda/2)^j / j! * (x/2)^(nu/2+j-1) / (2 * Gamma(nu/2+j)) ]
- * </pre>
+ * <p>The weight function {@code w(x)} is the density of the distribution.
  *
  * @author Phase 4j port
  */
@@ -67,49 +62,10 @@ public class GaussNonCentralChiSquaredPolynomial extends MomentBasedGaussianPoly
         this.lambda_ = lambda;
     }
 
-    /**
-     * Weight function: the non-central chi-squared PDF at {@code x}. Uses the Poisson-mixture series.
-     */
+    /** Weight function: the density of the non-central chi-squared distribution. */
     @Override
     public double w(final double x) {
-        if ( x <= 0.0 )
-            return 0.0;
-
-        final double halfX = 0.5 * x;
-        final double halfLambda = 0.5 * lambda_;
-        final double halfNu = 0.5 * nu_;
-        final GammaFunction gf = new GammaFunction();
-
-        double sum = 0.0;
-        // j-th term (before the overall exp(-(x+lambda)/2) factor):
-        //   term_j = (halfLambda)^j / j!  *  (halfX)^(halfNu+j-1) / (halfX * Gamma(halfNu+j))
-        //   Because the PDF uses (x/2)^(k/2+j-1) / Gamma(k/2+j) * 1/2 normalisation,
-        //   but simplifying: f(x) = exp(-halfX-halfLambda) * sum_j [ halfLambda^j/j! * (halfX)^(halfNu+j-1) / Gamma(halfNu+j) ] * 0.5
-        //
-        // In log-space:
-        //   log_term_j = j*log(halfLambda) - log(j!) + (halfNu+j-1)*log(halfX) - logGamma(halfNu+j)
-
-        double logLambdaFactor = 0.0; // log((halfLambda)^j / j!) = 0 at j=0
-
-        for ( int j = 0; j < 200; ++j ) {
-            if ( halfLambda <= 0.0 && j > 0 )
-                break;  // lambda=0: only j=0 term
-
-            final double logTerm = logLambdaFactor + (halfNu + j - 1.0) * Math.log(halfX) - gf.logValue(halfNu + j);
-
-            final double term = Math.exp(logTerm);
-            sum += term;
-
-            // Early stop
-            if ( j > 2 && term < sum * 1e-15 )
-                break;
-
-            // Update: log((halfLambda)^{j+1} / (j+1)!) = logLambdaFactor + log(halfLambda) - log(j+1)
-            logLambdaFactor += Math.log(halfLambda) - Math.log(j + 1.0);
-        }
-
-        // multiply by 0.5 * exp(-(halfX + halfLambda)) to complete the PDF
-        return 0.5 * Math.exp(-halfX - halfLambda) * sum;
+        return new BoostNonCentralChiSquared(nu_, lambda_).pdf(x);
     }
 
     /**

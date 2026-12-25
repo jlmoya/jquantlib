@@ -44,10 +44,7 @@ import org.jquantlib.time.Frequency;
  *       both directions and full {@code rho} coupling. Useful for short
  *       time-to-first-step on smooth volatility surfaces.</li>
  *   <li>{@link Algorithm#SemiAnalytical} — exact density via
- *       {@link HestonProcess#pdf(double, double, double, double)}. Currently
- *       <strong>not supported</strong> in JQuantLib because the underlying
- *       {@code HestonProcess.pdf()} Fourier-inversion routine has not been
- *       ported (carry-forward to a future phase).</li>
+ *       {@link HestonProcess#pdf(double, double, double, double)}.</li>
  * </ul>
  *
  * <p>The result density is multiplied by the Jacobian of the variance
@@ -120,12 +117,8 @@ public class FdmHestonGreensFct {
                 break;
             }
             case SemiAnalytical:
-                // C++ uses HestonProcess::pdf(x, v, t, 1e-4) — a Fourier-inversion
-                // density routine that JQuantLib's HestonProcess does not yet
-                // expose. Carry-forward.
-                throw new UnsupportedOperationException("FdmHestonGreensFct.Algorithm.SemiAnalytical — "
-                        + "HestonProcess.pdf() not yet ported (Phase 5h.5-SLV-b "
-                        + "carry-forward); use Gaussian or ZeroCorrelation.");
+                retVal = process.pdf(x, v, t, 1.0e-4);
+                break;
             case Gaussian: {
                 final double sd_x = l0 * Math.sqrt(v0 * t);
                 final double sd_v = sigma * Math.sqrt(v0 * t);

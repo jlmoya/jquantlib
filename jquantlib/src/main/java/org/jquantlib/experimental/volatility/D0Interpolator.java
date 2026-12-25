@@ -25,9 +25,7 @@
 package org.jquantlib.experimental.volatility;
 
 import org.jquantlib.QL;
-import org.jquantlib.math.Ops;
-import org.jquantlib.math.distributions.IncompleteGamma;
-import org.jquantlib.math.solvers1D.Brent;
+import org.jquantlib.math.distributions.BoostGamma;
 
 /**
  * Five-linear interpolator for the no-arbitrage SABR absorption probability {@code d0(beta, nu, rho, sigmaI, tau)}.
@@ -36,17 +34,8 @@ import org.jquantlib.math.solvers1D.Brent;
  * {@code ql/experimental/volatility/noarbsabr.cpp} lines 184-329 (the {@code detail::D0Interpolator} class). Reads the
  * absorption-count table from {@link NoArbSabrAbsorptions} and applies the multilinear weights described in Doust
  * 2012.
- *
- * <p>The C++ implementation uses Boost's {@code boost::math::gamma_q}
- * (regularized upper incomplete gamma {@code Q(a,x) = 1 - P(a,x)}) and its inverse
- * {@code boost::math::gamma_q_inv(a, q)}. The Java port computes {@code Q} via
- * {@link IncompleteGamma#incompleteGammaFunction} (which returns {@code P}) and inverts numerically with a
- * {@link Brent} solver — {@code gamma_q_inv} is otherwise unavailable in the JQuantLib math layer.
- *
- * <p>The class is package-visible so it can also be unit-tested in
- * isolation against the C++ reference values.
  */
-final class D0Interpolator {
+public final class D0Interpolator {
 
     // grid axes (must match C++ verbatim, noarbsabr.cpp 194-217)
     private static final double[] TAU_G = { 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0, 3.25, 3.5,
@@ -69,14 +58,6 @@ final class D0Interpolator {
 
     private static final double[] BETA_G = { 0.01, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9 };
 
-    // accuracy / max iterations for the gamma_q_inv Brent inversion.
-    // Boost's tolerance is ~1e-12; we match.
-    private static final double GAMMA_Q_INV_ACCURACY = 1.0e-12;
-    private static final int GAMMA_Q_INV_MAX_ITER = 200;
-    // IncompleteGamma series/cf tolerances
-    private static final double GAMMA_ACCURACY = 1.0e-15;
-    private static final int GAMMA_MAX_ITER = 1000;
-
     private final double forward_;
     private final double expiryTime_;
     private final double alpha_;
@@ -89,7 +70,7 @@ final class D0Interpolator {
     /**
      * Constructor (noarbsabr.cpp 186-218).
      */
-    D0Interpolator(final double forward, final double expiryTime, final double alpha, final double beta,
+    public D0Interpolator(final double forward, final double expiryTime, final double alpha, final double beta,
             final double nu, final double rho) {
         this.forward_ = forward;
         this.expiryTime_ = expiryTime;
@@ -99,52 +80,6 @@ final class D0Interpolator {
         this.rho_ = rho;
         this.gamma_ = 1.0 / (2.0 * (1.0 - beta));
         this.sigmaI_ = alpha * Math.pow(forward, beta - 1.0);
-    }
-
-    /** Regularized upper incomplete gamma: {@code Q(a,x) = 1 - P(a,x)}. */
-    private static double gammaQ(final double a, final double x) {
-        if ( x <= 0.0 ) {
-            return 1.0;
-        }
-        return 1.0 - new IncompleteGamma().incompleteGammaFunction(a, x, GAMMA_ACCURACY, GAMMA_MAX_ITER);
-    }
-
-    /**
-     * Numerical inverse of {@link #gammaQ}: find {@code x} such that {@code Q(a, x) = q}. Brent root-find on
-     * {@code Q(a,x) - q}.
-     *
-     * <p>This mirrors the role of Boost's {@code gamma_q_inv}. Boost uses
-     * an asymptotic seed + Halley refinement; we use Brent on an interval that brackets the root, derived by doubling
-     * the upper bound until {@code Q(a,upper) < q}.
-     */
-    private static double gammaQInv(final double a, final double q) {
-        // q in (0, 1). Q is monotonically decreasing in x; Q(a,0)=1, Q(a,inf)=0.
-        QL.require(q > 0.0 && q < 1.0, "gamma_q_inv argument q (" + q + ") must lie in (0,1)");
-        // Bracket: start at x = max(1, a) and bisect outwards.
-        double lo = 0.0;
-        double hi = Math.max(1.0, a);
-        double qHi = gammaQ(a, hi);
-        // expand upward until Q(a, hi) < q
-        int expandIters = 0;
-        while ( qHi >= q ) {
-            lo = hi;
-            hi *= 2.0;
-            qHi = gammaQ(a, hi);
-            if ( ++expandIters > 200 ) {
-                throw new ArithmeticException("gamma_q_inv: failed to bracket");
-            }
-        }
-
-        // Brent root-find
-        final Ops.DoubleOp f = new Ops.DoubleOp() {
-            @Override
-            public double op(final double x) {
-                return gammaQ(a, x) - q;
-            }
-        };
-        final Brent brent = new Brent();
-        brent.setMaxEvaluations(GAMMA_Q_INV_MAX_ITER);
-        return brent.solve(f, GAMMA_Q_INV_ACCURACY, 0.5 * (lo + hi), lo, hi);
     }
 
     /**
@@ -163,8 +98,6 @@ final class D0Interpolator {
         }
         return lo;
     }
-
-    // --- gamma_q + gamma_q_inv helpers -----------------------------------
 
     /**
      * Mirrors C++ {@code std::upper_bound(rbegin, rend, val) - rbegin} on an ascending REVERSE iteration of {@code arr}
@@ -194,7 +127,7 @@ final class D0Interpolator {
      * Returns the interpolated absorption probability {@code d0} for the configured parameters. Mirrors C++
      * {@code D0Interpolator::operator()}.
      */
-    double value() {
+    public double value() {
         // tau index ------------------------------------------------------
         int tauInd = upperBound(TAU_G, expiryTime_);
         if ( tauInd == TAU_G.length ) {
@@ -290,13 +223,13 @@ final class D0Interpolator {
         if ( d0In < 1.0e-14 ) {
             return NoArbSabrModel.Constants.PHI_BY_TAU_CUTOFF * expiryTime_;
         }
-        return gammaQInv(gamma_, d0In) * expiryTime_;
+        return BoostGamma.gammaQInv(gamma_, d0In) * expiryTime_;
     }
 
     /**
      * {@code d0(phi) = gamma_q(gamma_, max(0, phi/expiryTime_))}.
      */
     private double d0(final double phiIn) {
-        return gammaQ(gamma_, Math.max(0.0, phiIn / expiryTime_));
+        return BoostGamma.gammaQ(gamma_, Math.max(0.0, phiIn / expiryTime_));
     }
 }

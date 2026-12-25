@@ -8,7 +8,6 @@
 package org.jquantlib.testsuite.methods.finitedifferences.utilities;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,6 +19,7 @@ import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesherComposite;
 import org.jquantlib.methods.finitedifferences.meshers.Uniform1dMesher;
+import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
 import org.jquantlib.methods.finitedifferences.operators.FdmSquareRootFwdOp.TransformationType;
 import org.jquantlib.methods.finitedifferences.utilities.FdmHestonGreensFct;
 import org.jquantlib.methods.finitedifferences.utilities.FdmHestonGreensFct.Algorithm;
@@ -142,22 +142,18 @@ public class FdmHestonGreensFctTest {
         runCase("log_t025", TransformationType.Log, /*logVariance=*/ true);
     }
 
+    /** The density itself is compared with C++ in {@link BoostBackedCalculatorsTest}. */
     @Test
-    public void testSemiAnalyticalCarryForward() {
-        // SemiAnalytical algorithm needs HestonProcess.pdf() which is not yet ported;
-        // the get() call must raise UnsupportedOperationException with a clear marker.
+    public void testSemiAnalyticalIsTheDensityOfTheProcess() {
         final HestonProcess process = buildProcess(0.03, 0.0, 100.0,
-                0.04, 2.5, 0.04, 0.2, -0.5);
-        final FdmMesher mesher = mesher2D(Math.log(50.0), Math.log(200.0), 6,
-                0.005, 0.5, 6);
-        final FdmHestonGreensFct gf = new FdmHestonGreensFct(mesher, process,
-                TransformationType.Plain);
-        try {
-            gf.get(0.1, Algorithm.SemiAnalytical);
-            fail("SemiAnalytical should raise UnsupportedOperationException — "
-                    + "Phase 5h.5-SLV-b carry-forward (HestonProcess.pdf)");
-        } catch (final UnsupportedOperationException e) {
-            // good
+                1.0, 1.0, 1.2, 0.8, -0.6);
+        final FdmMesher mesher = mesher2D(Math.log(20.0), Math.log(400.0), 4,
+                Math.log(0.3), Math.log(3.0), 4);
+        final Array p = new FdmHestonGreensFct(mesher, process, TransformationType.Log)
+                .get(5.0, Algorithm.SemiAnalytical);
+        for (final FdmLinearOpIterator iter : mesher.layout()) {
+            final double v = Math.exp(mesher.location(iter, 1));
+            assertEquals(process.pdf(mesher.location(iter, 0), v, 5.0, 1.0e-4) * v, p.get(iter.index()), 0.0);
         }
     }
 }

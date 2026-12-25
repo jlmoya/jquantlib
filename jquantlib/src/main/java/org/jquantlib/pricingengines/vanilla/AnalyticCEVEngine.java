@@ -28,6 +28,8 @@ import org.jquantlib.instruments.Instrument;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.math.distributions.BoostGamma;
+import org.jquantlib.math.distributions.BoostNonCentralChiSquared;
 import org.jquantlib.math.distributions.GammaDistribution;
 import org.jquantlib.math.distributions.NonCentralCumulativeChiSquaredDistribution;
 import org.jquantlib.math.transcendental.JQuantMath;
@@ -42,18 +44,13 @@ import org.jquantlib.time.Date;
  * Process:
  * <pre>  df_t = alpha * f_t^beta * dW_t</pre>
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of
  * {@code ql/pricingengines/vanilla/analyticcevengine.{hpp,cpp}}.
  *
  * <p>Reference:
  * D.R. Brecher, A.E. Lindsay, <i>Results on the CEV Process, Past and Present</i>.
  *
- * <p>The engine uses the non-central chi-squared CDF (boost on the C++ side,
- * {@link NonCentralCumulativeChiSquaredDistribution} on the Java side) for the standard {@code delta < 2} and
- * {@code delta >= 2} branches; for {@code delta >= 2} the call price further requires the regularized lower incomplete
- * gamma function {@code gamma_p}, supplied by {@link GammaDistribution}.
- *
- * @author Phase 5e.5b-CFC-d-112 port
+ * <p>The distribution is non-central chi-squared after a change of variable.
  */
 public class AnalyticCEVEngine extends VanillaOption.EngineImpl {
 
@@ -132,26 +129,20 @@ public class AnalyticCEVEngine extends VanillaOption.EngineImpl {
 
             if ( optionType == Option.Type.Call ) {
                 if ( delta_ < 2.0 ) {
-                    return f0_ * (1.0 - new NonCentralCumulativeChiSquaredDistribution(4.0 - delta_, x0_ / t).op(
-                            kTilde / t)) - strike * new NonCentralCumulativeChiSquaredDistribution(2.0 - delta_,
-                            kTilde / t).op(x0_ / t);
+                    return f0_ * (1.0 - new BoostNonCentralChiSquared(4.0 - delta_, x0_ / t).cdf(kTilde / t))
+                            - strike * new BoostNonCentralChiSquared(2.0 - delta_, kTilde / t).cdf(x0_ / t);
                 } else {
-                    // C++: g = boost::math::gamma_p(0.5*delta_-1.0, x0_/(2.0*t))
-                    final double g = new GammaDistribution(0.5 * delta_ - 1.0).op(x0_ / (2.0 * t));
-
-                    return f0_ * (g - new NonCentralCumulativeChiSquaredDistribution(delta_ - 2.0, kTilde / t).op(
-                            x0_ / t)) - strike * new NonCentralCumulativeChiSquaredDistribution(delta_, x0_ / t).op(
-                            kTilde / t);
+                    final double g = BoostGamma.gammaP(0.5 * delta_ - 1.0, x0_ / (2.0 * t));
+                    return f0_ * (g - new BoostNonCentralChiSquared(delta_ - 2.0, kTilde / t).cdf(x0_ / t))
+                            - strike * new BoostNonCentralChiSquared(delta_, x0_ / t).cdf(kTilde / t);
                 }
             } else if ( optionType == Option.Type.Put ) {
                 if ( delta_ < 2.0 ) {
-                    return -f0_ * new NonCentralCumulativeChiSquaredDistribution(4.0 - delta_, x0_ / t).op(kTilde / t)
-                            + strike * (1.0 - new NonCentralCumulativeChiSquaredDistribution(2.0 - delta_,
-                            kTilde / t).op(x0_ / t));
+                    return -f0_ * new BoostNonCentralChiSquared(4.0 - delta_, x0_ / t).cdf(kTilde / t)
+                            + strike * (1.0 - new BoostNonCentralChiSquared(2.0 - delta_, kTilde / t).cdf(x0_ / t));
                 } else {
-                    return -f0_ * new NonCentralCumulativeChiSquaredDistribution(delta_ - 2.0, kTilde / t).op(x0_ / t)
-                            + strike * (1.0 - new NonCentralCumulativeChiSquaredDistribution(delta_, x0_ / t).op(
-                            kTilde / t));
+                    return -f0_ * new BoostNonCentralChiSquared(delta_ - 2.0, kTilde / t).cdf(x0_ / t)
+                            + strike * (1.0 - new BoostNonCentralChiSquared(delta_, x0_ / t).cdf(kTilde / t));
                 }
             } else {
                 throw new IllegalArgumentException("unknown option type");

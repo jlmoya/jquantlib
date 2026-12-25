@@ -30,7 +30,7 @@ import org.jquantlib.QL;
 import org.jquantlib.experimental.math.GaussNonCentralChiSquaredPolynomial;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
-import org.jquantlib.math.distributions.NonCentralChiSquaredDistribution;
+import org.jquantlib.math.distributions.BoostNonCentralChiSquared;
 import org.jquantlib.math.distributions.NormalDistribution;
 import org.jquantlib.math.integrals.GaussHermiteIntegration;
 import org.jquantlib.math.integrals.GaussHyperbolicPolynomial;
@@ -283,8 +283,8 @@ public class GaussianQuadraturesAdditionalTest {
 
         // C++ test-suite/gaussianquadratures.cpp:271.
         // f(x) = x^2 * pdf(nonCentralChiSquared(4, 1))(x).
-        final NonCentralChiSquaredDistribution nccs41 =
-                new NonCentralChiSquaredDistribution(4.0, 1.0);
+        final BoostNonCentralChiSquared nccs41 =
+                new BoostNonCentralChiSquared(4.0, 1.0);
         testSingle(
                 new GaussianQuadrature(2, new GaussNonCentralChiSquaredPolynomial(4.0, 1.0)),
                 "f(x) = x^2 * nonCentralChiSquared(4, 1)(x)",
@@ -292,8 +292,8 @@ public class GaussianQuadraturesAdditionalTest {
                 37.0);
 
         // f(x) = x * sin(0.1*x) * exp(0.3*x) * pdf(nonCentralChiSquared(1, 1))(x).
-        final NonCentralChiSquaredDistribution nccs11 =
-                new NonCentralChiSquaredDistribution(1.0, 1.0);
+        final BoostNonCentralChiSquared nccs11 =
+                new BoostNonCentralChiSquared(1.0, 1.0);
         testSingle(
                 new GaussianQuadrature(14, new GaussNonCentralChiSquaredPolynomial(1.0, 1.0)),
                 "f(x) = x * sin(0.1*x) * exp(0.3*x) * nonCentralChiSquared(1, 1)(x)",

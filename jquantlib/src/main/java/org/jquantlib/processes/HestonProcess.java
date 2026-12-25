@@ -26,7 +26,9 @@ import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
+import org.jquantlib.math.distributions.BoostNonCentralChiSquared;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.integrals.SegmentIntegral;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.solvers1D.Brent;
@@ -198,6 +200,25 @@ public class HestonProcess extends StochasticProcess {
         final double x = new org.jquantlib.math.distributions.InverseNonCentralCumulativeChiSquaredDistribution(df, ncp,
                 100, 1.0e-8).op(p);
         return sigma_ * sigma_ * (1.0 - Math.exp(-kappa_ * dt)) / (4.0 * kappa_) * x;
+    }
+
+    /**
+     * Joint probability density of the logarithm of the spot and the variance.
+     *
+     * @param x   logarithm of the spot
+     * @param v   variance
+     * @param t   time
+     * @param eps accuracy of the integration bound
+     */
+    public double pdf(final double x, final double v, final double t, final double eps) {
+        final double k = sigma_ * sigma_ * (1.0 - Math.exp(-kappa_ * t)) / (4.0 * kappa_);
+        final double a = Math.log(dividendYield_.currentLink().discount(t) / riskFreeRate_.currentLink().discount(t))
+                + rho_ / sigma_ * (v - v0_ - kappa_ * theta_ * t);
+        // C++ also searches for a bound with eps here, but does not use what it finds
+        final double upper = 2.0 * HestonHelpers.cornishFisherEps(this, v0_, v, t, 1.0e-3);
+        final double ncp = 4.0 * kappa_ * Math.exp(-kappa_ * t) / ((sigma_ * sigma_) * (1.0 - Math.exp(-kappa_ * t))) * v0_;
+        return new SegmentIntegral(100).op(xi -> HestonHelpers.intPh(this, a, x, xi, v0_, v, t), Constants.QL_EPSILON, upper)
+                * new BoostNonCentralChiSquared(4.0 * theta_ * kappa_ / (sigma_ * sigma_), ncp).pdf(v / k) / k;
     }
 
     @Override

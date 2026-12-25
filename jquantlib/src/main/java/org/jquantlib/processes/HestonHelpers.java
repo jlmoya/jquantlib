@@ -16,7 +16,6 @@
  */
 package org.jquantlib.processes;
 
-import org.jquantlib.QL;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.ModifiedBesselFunction;
@@ -136,6 +135,18 @@ public final class HestonHelpers {
     public static double ch(final HestonProcess process, final double x, final double u, final double nu_0,
             final double nu_t, final double dt) {
         return M_2_PI * Math.sin(u * x) / u * phi(process, Complex.real(u), nu_0, nu_t, dt).real();
+    }
+
+    /** Kernel of the density of the integrated variance y, times the density of x given y. Mirrors {@code int_ph} in C++. */
+    static double intPh(final HestonProcess process, final double a, final double x, final double y, final double nu_0,
+            final double nu_t, final double t) {
+        final double rho = process.rho();
+        final double kappa = process.kappa();
+        final double sigma = process.sigma();
+        final double x0 = Math.log(process.s0().currentLink().value());
+        final double d = x - x0 - a + y * (0.5 - rho * kappa / sigma);
+        return GAUSS_LAGUERRE.op(u -> M_2_PI * Math.cos(u * y) * phi(process, Complex.real(u), nu_0, nu_t, t).real())
+                / Math.sqrt(2.0 * Math.PI * (1.0 - rho * rho) * y) * Math.exp(-0.5 * (d * d) / (y * (1.0 - rho * rho)));
     }
 
     /**
@@ -263,11 +274,5 @@ public final class HestonHelpers {
             final double g = y * pade(y, SI_GN, SI_GD, 10);
             return Math.PI / 2.0 - f * Math.cos(x) - g * Math.sin(x);
         }
-    }
-
-    /** Hide unused import warnings for QL.require. */
-    @SuppressWarnings( "unused" )
-    private static void touchQl() {
-        QL.require(true, "ignore");
     }
 }

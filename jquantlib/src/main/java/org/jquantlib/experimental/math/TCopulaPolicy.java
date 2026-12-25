@@ -21,15 +21,16 @@
 
 package org.jquantlib.experimental.math;
 
-import org.jquantlib.QL;
-import org.jquantlib.math.distributions.CumulativeStudentDistribution;
-import org.jquantlib.math.distributions.InverseCumulativeStudent;
-import org.jquantlib.math.distributions.StudentDistribution;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+
+import org.jquantlib.QL;
+import org.jquantlib.math.distributions.BoostStudentT;
+import org.jquantlib.math.distributions.CumulativeStudentDistribution;
+import org.jquantlib.math.distributions.InverseCumulativeStudent;
+import org.jquantlib.math.distributions.StudentDistribution;
 
 /**
  * Student-T Latent Model's copula policy.
@@ -52,9 +53,7 @@ import java.util.List;
  */
 public class TCopulaPolicy implements CopulaPolicy {
 
-    private final List< StudentDistribution > distributions_ = new ArrayList<>();
-    private final List< CumulativeStudentDistribution > cumulatives_ = new ArrayList<>();
-    private final List< InverseCumulativeStudent > inverseCumulatives_ = new ArrayList<>();
+    private final List< BoostStudentT > distributions_ = new ArrayList<>();
     private final List< Integer > tOrders_ = new ArrayList<>();
     private final List< Double > varianceFactors_ = new ArrayList<>();
     private final List< CumulativeBehrensFisher > latentVarsCumul_ = new ArrayList<>();
@@ -67,9 +66,7 @@ public class TCopulaPolicy implements CopulaPolicy {
         for ( final int tOrder : vals.tOrders ) {
             QL.require(tOrder > 2, "Non finite variance T in latent model.");
             tOrders_.add(tOrder);
-            distributions_.add(new StudentDistribution(tOrder));
-            cumulatives_.add(new CumulativeStudentDistribution(tOrder));
-            inverseCumulatives_.add(new InverseCumulativeStudent(tOrder));
+            distributions_.add(new BoostStudentT(tOrder));
             varianceFactors_.add(Math.sqrt((tOrder - 2.0) / tOrder));
         }
 
@@ -150,8 +147,8 @@ public class TCopulaPolicy implements CopulaPolicy {
 
     /** Cumulative probability of the idiosyncratic factor. */
     public double cumulativeZ(final double z) {
-        final int last = cumulatives_.size() - 1;
-        return cumulatives_.get(last).op(z / varianceFactors_.get(last));
+        final int last = distributions_.size() - 1;
+        return distributions_.get(last).cdf(z / varianceFactors_.get(last));
     }
 
     /**
@@ -162,7 +159,7 @@ public class TCopulaPolicy implements CopulaPolicy {
         double prod = 1.0;
         for ( int i = 0; i < m.size(); ++i ) {
             final double s = varianceFactors_.get(i);
-            prod *= distributions_.get(i).op(m.get(i) / s) / s;
+            prod *= distributions_.get(i).pdf(m.get(i) / s) / s;
         }
         return prod;
     }
@@ -174,13 +171,13 @@ public class TCopulaPolicy implements CopulaPolicy {
 
     /** Inverse of the cumulative distribution of the idiosyncratic factor. */
     public double inverseCumulativeZ(final double p) {
-        final int last = inverseCumulatives_.size() - 1;
-        return inverseCumulatives_.get(last).op(p) * varianceFactors_.get(last);
+        final int last = distributions_.size() - 1;
+        return distributions_.get(last).quantile(p) * varianceFactors_.get(last);
     }
 
     /** Inverse of the cumulative distribution of the systemic factor iFactor. */
     public double inverseCumulativeDensity(final double p, final int iFactor) {
-        return inverseCumulatives_.get(iFactor).op(p) * varianceFactors_.get(iFactor);
+        return distributions_.get(iFactor).quantile(p) * varianceFactors_.get(iFactor);
     }
 
     /**

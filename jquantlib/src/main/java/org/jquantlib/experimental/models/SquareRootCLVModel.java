@@ -21,11 +21,14 @@
 
 package org.jquantlib.experimental.models;
 
+import java.util.Arrays;
+import java.util.TreeMap;
+import java.util.function.BiFunction;
+
 import org.jquantlib.QL;
 import org.jquantlib.experimental.math.GaussNonCentralChiSquaredPolynomial;
 import org.jquantlib.math.Constants;
-import org.jquantlib.math.distributions.InverseNonCentralCumulativeChiSquaredDistribution;
-import org.jquantlib.math.distributions.NonCentralCumulativeChiSquaredDistribution;
+import org.jquantlib.math.distributions.BoostNonCentralChiSquared;
 import org.jquantlib.math.integrals.GaussianQuadrature;
 import org.jquantlib.math.interpolations.LagrangeInterpolation;
 import org.jquantlib.methods.finitedifferences.utilities.GBSMRNDCalculator;
@@ -33,10 +36,6 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.processes.SquareRootProcess;
 import org.jquantlib.time.Date;
 import org.jquantlib.util.LazyObject;
-
-import java.util.Arrays;
-import java.util.TreeMap;
-import java.util.function.BiFunction;
 
 /**
  * CLV (Collocation Local Volatility) model with a square-root (CIR-type) kernel process.
@@ -128,12 +127,10 @@ public class SquareRootCLVModel extends LazyObject {
         Arrays.sort(x);
 
         // Compute quantile bounds
-        final NonCentralCumulativeChiSquaredDistribution dist = new NonCentralCumulativeChiSquaredDistribution(df, ncp);
-        final InverseNonCentralCumulativeChiSquaredDistribution invDist = new InverseNonCentralCumulativeChiSquaredDistribution(
-                df, ncp, 100, 1e-8);
+        final BoostNonCentralChiSquared dist = new BoostNonCentralChiSquared(df, ncp);
 
-        final double xMin = Math.max(x[0], isNull(pMin_) ? 0.0 : invDist.op(pMin_));
-        final double xMax = Math.min(x[lagrangeOrder_ - 1], isNull(pMax_) ? Double.MAX_VALUE : invDist.op(pMax_));
+        final double xMin = Math.max(x[0], isNull(pMin_) ? 0.0 : dist.quantile(pMin_));
+        final double xMax = Math.min(x[lagrangeOrder_ - 1], isNull(pMax_) ? Double.MAX_VALUE : dist.quantile(pMax_));
 
         // Affine map x_i -> [xMin, xMax]
         final double b = xMin - x[0];
@@ -152,12 +149,11 @@ public class SquareRootCLVModel extends LazyObject {
     public double[] collocationPointsY(final Date d) {
         final double[] xPts = collocationPointsX(d);
         final double[] p = nonCentralChiSquaredParams(d);
-        final NonCentralCumulativeChiSquaredDistribution dist = new NonCentralCumulativeChiSquaredDistribution(p[0],
-                p[1]);
+        final BoostNonCentralChiSquared dist = new BoostNonCentralChiSquared(p[0], p[1]);
 
         final double[] s = new double[xPts.length];
         for ( int i = 0; i < s.length; ++i ) {
-            final double q = dist.op(xPts[i]);
+            final double q = dist.cdf(xPts[i]);
             s[i] = invCDF(d, q);
         }
         return s;
