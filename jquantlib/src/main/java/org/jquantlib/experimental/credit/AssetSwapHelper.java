@@ -87,8 +87,7 @@ public class AssetSwapHelper extends DefaultProbabilityHelper {
 
         initializeDates();
 
-        // C++ registers Settings::evaluationDate (handled implicitly by
-        // BootstrapHelper.update) and the yield term structure.
+        new Settings().evaluationDate().addObserver(this);
         yieldTS.addObserver(this);
     }
 
@@ -117,7 +116,8 @@ public class AssetSwapHelper extends DefaultProbabilityHelper {
     }
 
     private void initializeDates() {
-        evaluationDate_ = new Settings().evaluationDate();
+        // a copy, because the settings change their own date in place
+        evaluationDate_ = new Settings().evaluationDate().clone();
 
         earliestDate = calendar_.advance(evaluationDate_, settlementDays_, TimeUnit.Days);
 
