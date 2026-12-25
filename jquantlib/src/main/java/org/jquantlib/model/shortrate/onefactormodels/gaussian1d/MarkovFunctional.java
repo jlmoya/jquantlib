@@ -309,25 +309,144 @@ public class MarkovFunctional extends Gaussian1dModel {
             modelOutputs_.marketRawCallPremium_.clear();
             modelOutputs_.marketRawPutPremium_.clear();
 
-            for ( Map.Entry< Date, CalibrationPoint > e : calibrationPoints_.entrySet() ) {
-                modelOutputs_.atm_.add(e.getValue().atm_);
-                modelOutputs_.annuity_.add(e.getValue().annuity_);
-                // marketVega population skipped (Java SmileSection.vega not yet ported);
-                // placeholder empty list per case to keep shape consistent.
-                modelOutputs_.marketVega_.add(new ArrayList<>());
-                // smileStrikes / market*Premium population deferred — exposed as empty lists.
-                modelOutputs_.smileStrikes_.add(new ArrayList<>());
-                modelOutputs_.marketCallPremium_.add(new ArrayList<>());
-                modelOutputs_.marketPutPremium_.add(new ArrayList<>());
-                modelOutputs_.modelCallPremium_.add(new ArrayList<>());
-                modelOutputs_.modelPutPremium_.add(new ArrayList<>());
-                modelOutputs_.marketRawCallPremium_.add(new ArrayList<>());
-                modelOutputs_.marketRawPutPremium_.add(new ArrayList<>());
+            for ( final Map.Entry< Date, CalibrationPoint > e : calibrationPoints_.entrySet() ) {
+                addPremiumOutputs(e.getKey(), e.getValue());
             }
 
             modelOutputs_.dirty_ = false;
         }
         return modelOutputs_;
+    }
+
+    /** Adds the market and model premiums of one calibration point to the model outputs. */
+    private void addPremiumOutputs(final Date expiry, final CalibrationPoint point) {
+        final SmileSection sec = point.smileSection_;
+        final SmileSection rawSec = point.rawSmileSection_;
+        final double shift = sec.shift();
+        final double[] money = new SmileSectionUtils(sec, modelSettings_.smileMoneynessCheckpoints_, point.atm_)
+                .moneyGrid();
+        final List< Double > strikes = new ArrayList<>();
+        final List< Double > marketCall = new ArrayList<>();
+        final List< Double > marketPut = new ArrayList<>();
+        final List< Double > modelCall = new ArrayList<>();
+        final List< Double > modelPut = new ArrayList<>();
+        final List< Double > marketVega = new ArrayList<>();
+        final List< Double > marketRawCall = new ArrayList<>();
+        final List< Double > marketRawPut = new ArrayList<>();
+        for ( final double m : money ) {
+            final double strike = sec.volatilityType() == VolatilityType.Normal
+                    ? point.atm_ + m
+                    : m * (point.atm_ + shift) - shift;
+            strikes.add(strike);
+            double rawCall = 0.0;
+            double rawPut = 0.0;
+            try {
+                rawCall = rawSec.optionPrice(strike, Option.Type.Call, point.annuity_);
+                rawPut = rawSec.optionPrice(strike, Option.Type.Put, point.annuity_);
+            } catch ( final RuntimeException ex ) {
+                // the smile section might not be able to output an option price because it has no atm level
+                rawCall = 0.0;
+            }
+            marketRawCall.add(rawCall);
+            marketRawPut.add(rawPut);
+            marketCall.add(sec.optionPrice(strike, Option.Type.Call, point.annuity_));
+            marketPut.add(sec.optionPrice(strike, Option.Type.Put, point.annuity_));
+            modelCall.add(point.isCaplet_
+                    ? capletPriceInternal(Option.Type.Call, expiry, strike)
+                    : swaptionPriceInternal(Option.Type.Call, expiry, point.tenor_, strike));
+            modelPut.add(point.isCaplet_
+                    ? capletPriceInternal(Option.Type.Put, expiry, strike)
+                    : swaptionPriceInternal(Option.Type.Put, expiry, point.tenor_, strike));
+            marketVega.add(sec.vega(strike, point.annuity_));
+        }
+        modelOutputs_.atm_.add(point.atm_);
+        modelOutputs_.annuity_.add(point.annuity_);
+        modelOutputs_.smileStrikes_.add(strikes);
+        modelOutputs_.marketCallPremium_.add(marketCall);
+        modelOutputs_.marketPutPremium_.add(marketPut);
+        modelOutputs_.modelCallPremium_.add(modelCall);
+        modelOutputs_.modelPutPremium_.add(modelPut);
+        modelOutputs_.marketVega_.add(marketVega);
+        modelOutputs_.marketRawCallPremium_.add(marketRawCall);
+        modelOutputs_.marketRawPutPremium_.add(marketRawPut);
+    }
+
+    /**
+     * Price at the reference date of a swaption whose underlying starts on the expiry. The model is calibrated to such
+     * instruments, without fixing days, so the pricing engines cannot be used for the model outputs.
+     */
+    private double swaptionPriceInternal(final Option.Type type, final Date expiry, final Period tenor,
+            final double strike) {
+        final VanillaSwap underlying = underlyingSwap(swapIndexBase_, expiry, tenor);
+        final Schedule sched = underlying.fixedSchedule();
+        final double fixingTime = termStructure().currentLink().timeFromReference(expiry);
+        final Array yg = yGrid(modelSettings_.yStdDevs_, modelSettings_.yGridPoints_, fixingTime);
+        final Array p = new Array(yg.size());
+        for ( int i = 0; i < yg.size(); i++ ) {
+            final double y = yg.get(i);
+            double annuity = 0.0;
+            for ( int j = 1; j < sched.size(); j++ ) {
+                annuity += zerobond(sched.calendar().adjust(sched.date(j), underlying.paymentConvention()), expiry, y)
+                        * swapIndexBase_.dayCounter().yearFraction(j == 1 ? expiry : sched.date(j - 1), sched.date(j));
+            }
+            final Date end = sched.calendar().adjust(sched.date(sched.size() - 1), underlying.paymentConvention());
+            final double atm = (zerobond(expiry, expiry, y) - zerobond(end, expiry, y)) / annuity;
+            p.set(i, annuity * payoff(type, atm, strike) / numeraire(fixingTime, y));
+        }
+        return integratePayoff(type, p);
+    }
+
+    /** The same for a caplet or floorlet. */
+    private double capletPriceInternal(final Option.Type type, final Date expiry, final double strike) {
+        final double fixingTime = termStructure().currentLink().timeFromReference(expiry);
+        final Array yg = yGrid(modelSettings_.yStdDevs_, modelSettings_.yGridPoints_, fixingTime);
+        final Array p = new Array(yg.size());
+        final Date endDate = iborIndex_.fixingCalendar().advance(iborIndex_.valueDate(expiry), iborIndex_.tenor(),
+                iborIndex_.businessDayConvention(), iborIndex_.endOfMonth());
+        final double dcf = iborIndex_.dayCounter().yearFraction(expiry, endDate);
+        for ( int i = 0; i < yg.size(); i++ ) {
+            final double y = yg.get(i);
+            final double end = zerobond(endDate, expiry, y);
+            final double atm = (zerobond(expiry, expiry, y) - end) / (dcf * end);
+            p.set(i, end * dcf * payoff(type, atm, strike) / numeraire(fixingTime, y));
+        }
+        return integratePayoff(type, p);
+    }
+
+    private static double payoff(final Option.Type type, final double atm, final double strike) {
+        return Math.max((type == Option.Type.Call ? 1.0 : -1.0) * (atm - strike), 0.0);
+    }
+
+    /** Integrates deflated payoffs on the grid of the state variable, and multiplies by the numeraire at time 0. */
+    private double integratePayoff(final Option.Type type, final Array p) {
+        final Array z = yGrid(modelSettings_.yStdDevs_, modelSettings_.yGridPoints_);
+        final CubicInterpolation payoff = new CubicInterpolation(z, p, CubicInterpolation.DerivativeApprox.Spline,
+                true, CubicInterpolation.BoundaryCondition.Lagrange, 0.0,
+                CubicInterpolation.BoundaryCondition.Lagrange, 0.0);
+        final Array a = payoff.aCoefficients();
+        final Array b = payoff.bCoefficients();
+        final Array c = payoff.cCoefficients();
+        final int last = z.size() - 2;
+
+        double price = 0.0;
+        for ( int i = 0; i <= last; i++ ) {
+            price += gaussianShiftedPolynomialIntegral(0.0, c.get(i), b.get(i), a.get(i), p.get(i), z.get(i), z.get(i),
+                    z.get(i + 1));
+        }
+        if ( (modelSettings_.adjustments_ & NO_PAYOFF_EXTRAPOLATION) == 0 ) {
+            if ( (modelSettings_.adjustments_ & EXTRAPOLATE_PAYOFF_FLAT) != 0 ) {
+                price += gaussianShiftedPolynomialIntegral(0.0, 0.0, 0.0, 0.0, p.get(last), z.get(last),
+                        z.get(last + 1), 100.0);
+                price += gaussianShiftedPolynomialIntegral(0.0, 0.0, 0.0, 0.0, p.get(0), z.get(0), -100.0, z.get(0));
+            } else if ( type == Option.Type.Call ) {
+                price += gaussianShiftedPolynomialIntegral(0.0, c.get(last), b.get(last), a.get(last), p.get(last),
+                        z.get(last), z.get(last + 1), 100.0);
+            } else {
+                price += gaussianShiftedPolynomialIntegral(0.0, c.get(0), b.get(0), a.get(0), p.get(0), z.get(0),
+                        -100.0, z.get(0));
+            }
+        }
+        return numeraire(0.0, 0.0) * price;
     }
 
     private void initialize() {

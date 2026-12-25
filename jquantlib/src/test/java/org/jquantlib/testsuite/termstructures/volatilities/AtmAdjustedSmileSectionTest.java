@@ -118,6 +118,7 @@ public class AtmAdjustedSmileSectionTest {
         for (final double k : new double[] {0.03, 0.05, 0.07, 0.10}) {
             assertEquals("vol@" + k, src.volatility(k - 0.01), sec.volatility(k), TOL_EXACT);
             assertEquals("var@" + k, src.variance(k - 0.01), sec.variance(k), TOL_EXACT);
+            assertEquals("vega@" + k, src.vega(k + sec.adjustment(), 0.9), sec.vega(k, 0.9), TOL_EXACT);
         }
     }
 

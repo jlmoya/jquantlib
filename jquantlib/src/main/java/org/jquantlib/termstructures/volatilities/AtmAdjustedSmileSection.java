@@ -163,6 +163,12 @@ public class AtmAdjustedSmileSection extends SmileSection {
         return source_.digitalOptionPrice(adjustedStrike(strike), type, discount, gap);
     }
 
+    /** Forwards to the source at the adjusted strike. */
+    @Override
+    public double vega(final double strike, final double discount) {
+        return source_.vega(adjustedStrike(strike), discount);
+    }
+
     /**
      * Forwards to source's variance at the adjusted strike (mirrors C++
      * {@code varianceImpl}).

@@ -5,6 +5,7 @@
 // (oracle: C++ QuantLib v1.42.1, markov_functional_probe.cpp).
 package org.jquantlib.testsuite.model.shortrate.onefactormodels.gaussian1d;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -796,6 +797,7 @@ public class MarkovFunctionalTest {
                         .withYGridPoints(32)
                         .withYStdDevs(7.0)
                         .withGaussHermitePoints(16)
+                    .withMarketRateAccuracy(1e-10)
                         .withMarketRateAccuracy(1e-7)
                         .withDigitalGap(1e-5)
                         .withLowerRateBound(0.0)
@@ -1118,7 +1120,67 @@ public class MarkovFunctionalTest {
         }
     }
 
-    /** 1e-8 relative instead of 1e-12: the model solves its swap rates to an accuracy of 1e-7 only. */
+    /** The premiums in the model outputs, which the two tests above compare only with each other. */
+    @Test
+    public void testModelOutputs() {
+        new Settings().setEvaluationDate(REFERENCE_DATE);
+        final Target target = new Target();
+        final List<Date> expiries = List.of(target.advance(REFERENCE_DATE, new Period(1, TimeUnit.Years)),
+                target.advance(REFERENCE_DATE, new Period(2, TimeUnit.Years)));
+        final List<Period> tenors = List.of(new Period(3, TimeUnit.Years), new Period(2, TimeUnit.Years));
+
+        final List<String> failures = new ArrayList<>();
+        final ReferenceReader ref = ReferenceReader.load(
+                "models/shortrate/onefactormodels/markov_functional_outputs");
+        for (final String name : ref.caseNames()) {
+            final JSONObject inputs = ref.getCase(name).inputs();
+            final MarkovFunctional.ModelSettings settings = new MarkovFunctional.ModelSettings()
+                    .withYGridPoints(32)
+                    .withYStdDevs(4.0)
+                    .withGaussHermitePoints(16)
+                    .withMarketRateAccuracy(1e-10)
+                    .withAdjustments(inputs.getInt("adjustments"))
+                    .withSmileMoneynessCheckpoints(new double[]{0.8, 1.0, 1.2});
+            final MarkovFunctional.ModelOutputs outputs = (inputs.getBoolean("caplet")
+                    ? new MarkovFunctional(flatYts(), 0.01, new ArrayList<>(), new double[]{1.0}, flatOptionletVts(),
+                            expiries, new Euribor(new Period(6, TimeUnit.Months)), settings)
+                    : new MarkovFunctional(flatYts(), 0.01, new ArrayList<>(), new double[]{1.0}, flatSwaptionVts(),
+                            expiries, tenors, new EuriborSwapIsdaFixA(new Period(1, TimeUnit.Years)), settings))
+                    .modelOutputs();
+
+            final int i = inputs.getInt("expiry");
+            final JSONObject expected = (JSONObject) ref.getCase(name).expectedRaw();
+            assertEquals(name, expected.getInt("count"), outputs.expiries_.size());
+            assertClose(failures, name + " atm", outputs.atm_.get(i), expected.getDouble("atm"));
+            assertClose(failures, name + " annuity", outputs.annuity_.get(i), expected.getDouble("annuity"));
+            assertClose(failures, name + " market zero rate",
+                    outputs.marketZerorate_.get(i), expected.getDouble("marketZerorate"));
+            assertClose(failures, name + " model zero rate",
+                    outputs.modelZerorate_.get(i), expected.getDouble("modelZerorate"));
+            assertClose(failures, name, "strikes", outputs.smileStrikes_.get(i), expected);
+            assertClose(failures, name, "marketRawCall", outputs.marketRawCallPremium_.get(i), expected);
+            assertClose(failures, name, "marketRawPut", outputs.marketRawPutPremium_.get(i), expected);
+            assertClose(failures, name, "marketCall", outputs.marketCallPremium_.get(i), expected);
+            assertClose(failures, name, "marketPut", outputs.marketPutPremium_.get(i), expected);
+            assertClose(failures, name, "modelCall", outputs.modelCallPremium_.get(i), expected);
+            assertClose(failures, name, "modelPut", outputs.modelPutPremium_.get(i), expected);
+            assertClose(failures, name, "vega", outputs.marketVega_.get(i), expected);
+        }
+        if (!failures.isEmpty()) {
+            fail(failures.size() + " differences\n" + String.join("\n", failures));
+        }
+    }
+
+    private static void assertClose(final List<String> failures, final String name, final String what,
+                                    final List<Double> java, final JSONObject expected) {
+        final JSONArray cpp = expected.getJSONArray(what);
+        assertEquals(name + " " + what, cpp.length(), java.size());
+        for (int j = 0; j < java.size(); j++) {
+            assertClose(failures, name + " " + what + " " + j, java.get(j), cpp.getDouble(j));
+        }
+    }
+
+    /** 1e-8 relative instead of 1e-12: the model solves its swap rates to a given accuracy, 1e-7 or 1e-10 here. */
     private static void assertClose(final List<String> failures, final String name,
                                     final double java, final double cpp) {
         if (!(Math.abs(java - cpp) <= 1e-8 * Math.abs(cpp))) {
@@ -1244,6 +1306,7 @@ public class MarkovFunctionalTest {
                         .withYGridPoints(64)
                         .withYStdDevs(7.0)
                         .withGaussHermitePoints(16)
+                    .withMarketRateAccuracy(1e-10)
                         .withDigitalGap(1e-5)
                         .withMarketRateAccuracy(1e-7)
                         .withLowerRateBound(0.0)

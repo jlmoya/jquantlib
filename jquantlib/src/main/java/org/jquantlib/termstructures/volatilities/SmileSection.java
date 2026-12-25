@@ -257,6 +257,21 @@ public abstract class SmileSection implements Observer, Observable {
         return digitalOptionPrice(strike, type, 1.0, 1.0e-5);
     }
 
+    /** Black vega for a change of the volatility by 1%. */
+    public double vega(final double strike, final double discount) {
+        final double atm = atmLevel();
+        QL.require(atm != Constants.NULL_REAL, "smile section must provide atm level to compute option vega");
+        QL.require(volatilityType() == VolatilityType.ShiftedLognormal,
+                "vega for normal smilesection not yet implemented");
+        return BlackFormula.blackFormulaStdDevDerivative(strike, atm, Math.sqrt(variance(strike)), discount, shift())
+                * Math.sqrt(exerciseTime()) * 0.01;
+    }
+
+    /** Undiscounted vega. */
+    public double vega(final double strike) {
+        return vega(strike, 1.0);
+    }
+
     /**
      * Risk-neutral probability density at {@code strike}, by the Breeden-Litzenberger identity applied as a centred
      * finite difference of the digital price.
