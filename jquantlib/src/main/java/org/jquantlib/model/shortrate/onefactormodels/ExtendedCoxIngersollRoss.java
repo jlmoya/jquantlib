@@ -57,7 +57,12 @@ public class ExtendedCoxIngersollRoss extends CoxIngersollRoss {
 
     public ExtendedCoxIngersollRoss(final Handle< YieldTermStructure > termStructure, final double theta,
             final double k, final double sigma, final double x0) {
-        super(x0, theta, k, sigma);
+        this(termStructure, theta, k, sigma, x0, true);
+    }
+
+    public ExtendedCoxIngersollRoss(final Handle< YieldTermStructure > termStructure, final double theta,
+            final double k, final double sigma, final double x0, final boolean withFellerConstraint) {
+        super(x0, theta, k, sigma, withFellerConstraint);
         termstructureConsistentModel = new TermStructureConsistentModelClass(termStructure);
         generateArguments();
     }

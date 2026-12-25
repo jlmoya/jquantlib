@@ -61,14 +61,20 @@ public class CoxIngersollRoss extends OneFactorAffineModel {
 
     public CoxIngersollRoss(final double /* @Rate */r0, final double /* @Real */theta, final double /* @Real */k,
             final double /* @Real */sigma) {
+        this(r0, theta, k, sigma, true);
+    }
+
+    /**
+     * @param withFellerConstraint whether {@code sigma} must satisfy {@code sigma^2 < 2 k theta}, with the {@code k}
+     *                             and {@code theta} given here, also during a calibration
+     */
+    public CoxIngersollRoss(final double /* @Rate */r0, final double /* @Real */theta, final double /* @Real */k,
+            final double /* @Real */sigma, final boolean withFellerConstraint) {
         super(4);
-        // Matches v1.42.1 default (withFellerConstraint=false): all four
-        // arguments use PositiveConstraint. The previous Java code used
-        // VolatilityConstraint(k,theta) for sigma unconditionally, which
-        // diverges from the C++ default-arg branch.
         arguments_.set(0, new ConstantParameter(theta, new PositiveConstraint()));
         arguments_.set(1, new ConstantParameter(k, new PositiveConstraint()));
-        arguments_.set(2, new ConstantParameter(sigma, new PositiveConstraint()));
+        arguments_.set(2, new ConstantParameter(sigma,
+                withFellerConstraint ? new VolatilityConstraint(k, theta) : new PositiveConstraint()));
         arguments_.set(3, new ConstantParameter(r0, new PositiveConstraint()));
     }
 
@@ -221,22 +227,16 @@ public class CoxIngersollRoss extends OneFactorAffineModel {
     // private inner classes
     //
 
-    private class VolatilityConstraint extends Constraint {
-
-        double k, theta;
+    private static class VolatilityConstraint extends Constraint {
 
         public VolatilityConstraint(final double k, final double theta) {
-            this.k = k;
-            this.theta = theta;
-        }
-
-        @Override
-        public boolean test(final Array array) /*@ReadOnly*/ {
-            final double sigma = array.first();
-            if ( sigma <= 0.0 ) {
-                return false;
-            }
-            return !(sigma * sigma >= 2.0 * k * theta);
+            super.impl = new Impl() {
+                @Override
+                public boolean test(final Array params) /* @ReadOnly */ {
+                    final double sigma = params.first();
+                    return sigma > 0.0 && sigma * sigma < 2.0 * k * theta;
+                }
+            };
         }
     }
 

@@ -27,7 +27,8 @@ import org.junit.Test;
  * <p>Cross-validation: deterministic-component-only checks (single-pillar,
  * flat hazard rate) plus continuity at the reference date. Reference:
  * QuantLib v1.42.1
- * {@code ql/experimental/credit/interpolatedaffinehazardratecurve.hpp}.
+ * {@code ql/experimental/credit/interpolatedaffinehazardratecurve.hpp}. The models here violate the Feller condition,
+ * so they are built without that constraint.
  */
 public class InterpolatedAffineHazardRateCurveTest {
 
@@ -43,7 +44,7 @@ public class InterpolatedAffineHazardRateCurveTest {
         final double[] hazardRates = { 0.01, 0.02, 0.03, 0.04 };
         // CIR with very small initial rate so the affine bond contribution
         // doesn't dominate the deterministic part.
-        final CoxIngersollRoss model = new CoxIngersollRoss(0.001, 0.001, 0.1, 0.05);
+        final CoxIngersollRoss model = new CoxIngersollRoss(0.001, 0.001, 0.1, 0.05, false);
         final var curve = new InterpolatedAffineHazardRateCurve<BackwardFlat>(BackwardFlat.class, dates, hazardRates,
                         new Actual365Fixed(), model);
 
@@ -66,7 +67,7 @@ public class InterpolatedAffineHazardRateCurveTest {
         final Date today = new Date(15, Month.January, 2026);
         final Date[] dates = { today, today.add(new Period(1, TimeUnit.Years)) };
         final double[] hazardRates = { 0.01, 0.02, 0.03 };  // mismatch
-        final CoxIngersollRoss model = new CoxIngersollRoss(0.001, 0.001, 0.1, 0.05);
+        final CoxIngersollRoss model = new CoxIngersollRoss(0.001, 0.001, 0.1, 0.05, false);
         try {
             new InterpolatedAffineHazardRateCurve<>(BackwardFlat.class, dates, hazardRates,
                     new Actual365Fixed(), model);
@@ -88,7 +89,7 @@ public class InterpolatedAffineHazardRateCurveTest {
                 today.add(new Period(2, TimeUnit.Years))
         };
         final double[] hazardRates = { 0.01, 0.02, 0.03 };
-        final CoxIngersollRoss model = new CoxIngersollRoss(0.01, 0.01, 0.1, 0.05);
+        final CoxIngersollRoss model = new CoxIngersollRoss(0.01, 0.01, 0.1, 0.05, false);
         final var curve = new InterpolatedAffineHazardRateCurve<BackwardFlat>(BackwardFlat.class, dates, hazardRates,
                         new Actual365Fixed(), model);
         // survivalProbability(today) should be model.discountBond(0,0,...) = 1
@@ -105,7 +106,7 @@ public class InterpolatedAffineHazardRateCurveTest {
                 today.add(new Period(5, TimeUnit.Years))
         };
         final double[] hazardRates = { 0.01, 0.02, 0.03, 0.04 };
-        final CoxIngersollRoss model = new CoxIngersollRoss(0.001, 0.001, 0.1, 0.05);
+        final CoxIngersollRoss model = new CoxIngersollRoss(0.001, 0.001, 0.1, 0.05, false);
         final var curve = new InterpolatedAffineHazardRateCurve<BackwardFlat>(BackwardFlat.class, dates, hazardRates,
                         new Actual365Fixed(), model);
 
@@ -131,7 +132,7 @@ public class InterpolatedAffineHazardRateCurveTest {
                 today.add(new Period(2, TimeUnit.Years))
         };
         final double[] hazardRates = { 0.01, 0.02, 0.03 };
-        final CoxIngersollRoss model = new CoxIngersollRoss(0.001, 0.001, 0.1, 0.05);
+        final CoxIngersollRoss model = new CoxIngersollRoss(0.001, 0.001, 0.1, 0.05, false);
         final var curve = new InterpolatedAffineHazardRateCurve<BackwardFlat>(BackwardFlat.class, dates, hazardRates,
                         new Actual365Fixed(), model);
         // At time 0, BackwardFlat returns the first y value
