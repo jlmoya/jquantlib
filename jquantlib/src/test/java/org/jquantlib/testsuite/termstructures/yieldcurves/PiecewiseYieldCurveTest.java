@@ -580,7 +580,7 @@ public class PiecewiseYieldCurveTest {
 		} catch (final Exception e) {
 			throw new RuntimeException(e);
 		}
-    	testCurveConsistency(classT, classI, classB, vars, interpolator, 1.0e-9);
+    	testBMACurveConsistency(classT, classI, classB, vars, interpolator, 1.0e-9);
     }
     private <T extends Traits, I extends Interpolator, B extends Bootstrap> void testBMACurveConsistency(
     		final Class<T> classT,
@@ -588,7 +588,7 @@ public class PiecewiseYieldCurveTest {
     		final Class<B> classB,
     		final CommonVars vars,
             final Interpolator interpolator) {
-    	testCurveConsistency(classT, classI, classB, vars, interpolator, 1.0e-9);
+    	testBMACurveConsistency(classT, classI, classB, vars, interpolator, 1.0e-9);
     }
     private <T extends Traits, I extends Interpolator, B extends Bootstrap> void testBMACurveConsistency(
     		final Class<T> classT,
@@ -625,13 +625,13 @@ public class PiecewiseYieldCurveTest {
         }
 
         final Weekday w = vars.today.weekday();
-        final Date lastWednesday = (w.ordinal() >= 4) ? vars.today.sub(w.ordinal() - 4) : vars.today.add(4 - w.ordinal() - 7);
+        final Date lastWednesday = (w.value() >= 4) ? vars.today.sub(w.value() - 4) : vars.today.add(4 - w.value() - 7);
         final Date lastFixing = bmaIndex.fixingCalendar().adjust(lastWednesday);
         bmaIndex.addFixing(lastFixing, 0.03);
 
         vars.termStructure = new PiecewiseYieldCurve<T,I,B>(
         							classT, classI, classB,
-        							vars.settlement, vars.bmaHelpers,
+        							vars.today, vars.bmaHelpers,
                                     new Actual360(),
                                     new Handle/*<Quote>*/[0],
                                     new Date[0],
@@ -809,15 +809,6 @@ public class PiecewiseYieldCurveTest {
 	 * org.jquantlib.math.matrixutilities.Array, int,
 	 * org.jquantlib.math.interpolations.Interpolation, int)} was ported. Mirrors
 	 * the C++ helpers' tolerance contract (1.0e-6 for {@code testCurveConsistency}).
-	 * <p>The {@code testBMACurveConsistency} half follows the existing Phase 1.3
-	 * convention used by {@link #testConvexMonotoneForwardConsistency()} and the
-	 * other piecewise-curve tests: the 4-arg overload delegates to
-	 * {@link #testCurveConsistency} rather than to the real BMA path, because the
-	 * Java BMA pricing chain ({@link org.jquantlib.cashflow.AverageBMACoupon}
-	 * fixings) is not yet wired to honour the C++ default-fixing semantics. The
-	 * 6-arg variant that would invoke the full BMA pricer is a separate
-	 * dependency tracked in the BMA-pricing audit, not gated on
-	 * {@code LocalBootstrap}.
 	 */
 	@Test
 	public void testLocalBootstrapConsistency() {

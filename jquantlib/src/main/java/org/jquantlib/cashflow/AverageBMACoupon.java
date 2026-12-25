@@ -74,14 +74,38 @@ public class AverageBMACoupon extends FloatingRateCoupon {
         super(paymentDate, nominal, startDate, endDate, index.fixingDays(), index, gearing, spread, refPeriodStart,
                 refPeriodEnd, dayCounter, false);
 
-        this.fixingSchedule = index.fixingSchedule(index.fixingCalendar()
+        Date fixingStart = previousValidFixingDate(index.fixingCalendar()
                 .advance(startDate, new Period((index.fixingDays() + bmaCutoffDays) * -1, TimeUnit.Days),
-                        BusinessDayConvention.Preceding), endDate);
+                        BusinessDayConvention.Preceding), index);
+        // the first fixing must be valid from the start date on or earlier
+        while ( index.valueDate(fixingStart).gt(startDate) && fixingStart.gt(Date.minDate()) ) {
+            fixingStart = previousValidFixingDate(fixingStart.sub(1), index);
+        }
+        this.fixingSchedule = index.fixingSchedule(fixingStart, endDate);
         this.setPricer(new AverageBMACouponPricer());
     }
 
+    private static Date previousValidFixingDate(final Date date, final BMAIndex index) {
+        Date d = date;
+        while ( !index.isValidFixingDate(d) && d.gt(Date.minDate()) ) {
+            d = d.sub(1);
+        }
+        return d;
+    }
+
+    public AverageBMACoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
+            final BMAIndex index) {
+        this(paymentDate, nominal, startDate, endDate, index, 1.0, 0.0);
+    }
+
+    public AverageBMACoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
+            final BMAIndex index, final double gearing, final double spread) {
+        this(paymentDate, nominal, startDate, endDate, index, gearing, spread, new Date(), new Date(),
+                new DayCounter());
+    }
+
     public /*@Rate*/ Date fixingDate() {
-        throw new LibraryException("no single fixing for average-BMA coupon");
+        throw new LibraryException("no single fixing date for average-BMA coupon");
     }
 
     public List< Date > fixingDates() {
