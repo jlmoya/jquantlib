@@ -172,7 +172,9 @@ public class IborCoupon extends FloatingRateCoupon {
      * {@link #fixingMaturityDate()}: it is the value date of the fixing that follows the accrual end.
      */
     public Date fixingEndDate() {
-        if ( new org.jquantlib.Settings().isUseIndexedCoupon() || isInArrears() ) {
+        final boolean indexed = pricer() instanceof final IborCouponPricer p
+                ? p.useIndexedCoupon() : new org.jquantlib.Settings().isUseIndexedCoupon();
+        if ( indexed || isInArrears() ) {
             return fixingMaturityDate();
         }
         final Date nextFixingDate = index_.fixingCalendar().advance(accrualEndDate_, -fixingDays(), TimeUnit.Days);

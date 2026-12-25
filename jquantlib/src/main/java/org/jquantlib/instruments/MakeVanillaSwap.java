@@ -48,6 +48,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.daycounters.Thirty360;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.OvernightIndex;
+import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
 import org.jquantlib.quotes.Handle;
@@ -97,6 +98,8 @@ public class MakeVanillaSwap {
     private DayCounter floatDayCount;
     private Date terminationDate;
     private PricingEngine engine;
+    /** See {@link org.jquantlib.cashflow.IborLeg#withIndexedCoupons}. */
+    private Boolean useIndexedCoupons;
 
     public MakeVanillaSwap(final Period swapTenor, final IborIndex index) {
         this(swapTenor, index, Double.NaN, new Period(0, TimeUnit.Days));
@@ -322,12 +325,12 @@ public class MakeVanillaSwap {
                 ? engine
                 : new DiscountingSwapEngine(iborIndex.termStructure());
 
-        if ( Double.isNaN(fixedRate) ) {
+        if ( Double.isNaN(fixedRate) || fixedRate == Constants.NULL_REAL ) {
             QL.require(engine != null || !iborIndex.termStructure().empty(),
                     "null term structure set to this instance of " + iborIndex.name());
 
             final VanillaSwap temp = new VanillaSwap(type, nominal, fixedSchedule, 0.0, usedFixedDayCount,
-                    floatSchedule, iborIndex, floatSpread, floatDayCount, paymentConvention);
+                    floatSchedule, iborIndex, floatSpread, floatDayCount, paymentConvention, useIndexedCoupons);
             temp.setPricingEngine(usedEngine);
             usedFixedRate = temp.fairRate();
         }
@@ -348,7 +351,7 @@ public class MakeVanillaSwap {
             swap = buildOvernightVanillaSwap(usedFixedRate, fixedSchedule, floatSchedule, usedFixedDayCount);
         } else {
             swap = new VanillaSwap(type, nominal, fixedSchedule, usedFixedRate, usedFixedDayCount, floatSchedule,
-                    iborIndex, floatSpread, floatDayCount, paymentConvention);
+                    iborIndex, floatSpread, floatDayCount, paymentConvention, useIndexedCoupons);
         }
         swap.setPricingEngine(usedEngine);
         return swap;
@@ -537,6 +540,16 @@ public class MakeVanillaSwap {
 
     public MakeVanillaSwap withFloatingLegSpread(/* Spread */final double sp) {
         this.floatSpread = sp;
+        return this;
+    }
+
+    public MakeVanillaSwap withIndexedCoupons(final Boolean flag) {
+        this.useIndexedCoupons = flag;
+        return this;
+    }
+
+    public MakeVanillaSwap withAtParCoupons(final boolean flag) {
+        this.useIndexedCoupons = !flag;
         return this;
     }
 

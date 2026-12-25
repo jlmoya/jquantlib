@@ -47,6 +47,8 @@ import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.quotes.Handle;
+import org.jquantlib.quotes.Quote;
+import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.volatilities.optionlet.OptionletVolatilityStructure;
 import org.jquantlib.time.*;
 
@@ -92,6 +94,8 @@ public class IborLeg {
      * ql/cashflows/iborcoupon.hpp:179 (default {@code Preceding}).
      */
     private BusinessDayConvention fixingConvention_;
+    /** {@code null} takes what {@link IborCoupon.Settings} says. */
+    private Boolean useIndexedCoupons_;
 
     public IborLeg(final Schedule schedule, final IborIndex index) {
         schedule_ = (schedule);
@@ -280,6 +284,16 @@ public class IborLeg {
         return this;
     }
 
+    public IborLeg withIndexedCoupons(final Boolean flag) {
+        useIndexedCoupons_ = flag;
+        return this;
+    }
+
+    public IborLeg withAtParCoupons(final boolean flag) {
+        useIndexedCoupons_ = !flag;
+        return this;
+    }
+
     public Leg Leg() /* @ReadOnly */ {
 
         // Phase 5d.5-Bonds-b — thread paymentCalendar_/paymentLag_ through
@@ -301,7 +315,9 @@ public class IborLeg {
 
         if ( caps_.empty() && floors_.empty() && !inArrears_ ) {
             PricerSetter.setCouponPricer(cashflows,
-                    new BlackIborCouponPricer(new Handle< OptionletVolatilityStructure >()));
+                    new BlackIborCouponPricer(new Handle< OptionletVolatilityStructure >(),
+                            BlackIborCouponPricer.TimingAdjustment.Black76,
+                            new Handle< Quote >(new SimpleQuote(1.0)), useIndexedCoupons_));
         }
 
         // Phase 5e.5b-CFC-d-179 — when the caller selected a
