@@ -441,9 +441,6 @@ public class PiecewiseZeroInflationCurve< I extends Interpolator > extends Inter
                             + ", required accuracy " + accuracy);
         }
         validCurve = true;
-
-        // Update the base-rate slot from the bootstrapped data[0].
-        overrideBaseRate(data()[0]);
     }
 
     //
@@ -486,14 +483,6 @@ public class PiecewiseZeroInflationCurve< I extends Interpolator > extends Inter
      */
     void refreshInterpolationForGlobalBootstrap() {
         setInterpolation(interpolator().interpolate(new Array(times()), new Array(data())));
-    }
-
-    /**
-     * Update the curve's base-rate slot — called once at the end of each global-bootstrap calculation. Mirrors C++
-     * {@code Traits::updateGuess}'s propagation of {@code data[1]} to {@code data[0]} for the inflation trait.
-     */
-    void overrideBaseRateForGlobalBootstrap(final double r) {
-        overrideBaseRate(r);
     }
 
     /**

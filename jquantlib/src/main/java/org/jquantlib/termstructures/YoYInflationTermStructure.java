@@ -82,9 +82,12 @@ public abstract class YoYInflationTermStructure extends InflationTermStructure {
         return this.yoyRate(date, false);
     }
 
+    /** The rate of the inflation period that contains the date, with the seasonality if there is one. */
     public /*@Rate*/ double yoyRate(final Date date, final boolean extrapolate) {
-        this.checkRange(date, extrapolate);
-        return this.yoyRate(timeFromReference(date));
+        final Date start = inflationPeriod(date, frequency()).first();
+        this.checkRange(start, extrapolate);
+        final double rate = this.yoyRateImpl(timeFromReference(start));
+        return hasSeasonality() ? seasonality().correctYoYRate(date, rate, this) : rate;
     }
 
     public /*@Rate*/ double yoyRate(final @Time double time) {

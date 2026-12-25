@@ -33,6 +33,7 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.lang.reflect.ReflectConstants;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.interpolations.factories.Linear;
@@ -120,7 +121,7 @@ public class InterpolatedZeroInflationCurve< I extends Interpolator > extends Ze
             final double[] rates, final Frequency frequency, final DayCounter dayCounter,
             final Interpolator interpolator) {
         super(referenceDate, new NullCalendar(), dayCounter,
-                new Period((int) referenceDate.sub(dates[0]), TimeUnit.Days), frequency, rates[0],
+                new Period((int) referenceDate.sub(dates[0]), TimeUnit.Days), frequency, Constants.NULL_REAL,
                 new Handle< YieldTermStructure >());
         QL.require(classI != null, "Generic type for Interpolation is null");
         QL.require(dates != null && dates.length > 1, "too few dates: " + (dates == null ? 0 : dates.length));
@@ -162,7 +163,7 @@ public class InterpolatedZeroInflationCurve< I extends Interpolator > extends Ze
     protected InterpolatedZeroInflationCurve(final Class< I > classI, final Date referenceDate, final Date baseDate,
             final Frequency frequency, final DayCounter dayCounter, final Interpolator interpolator) {
         super(referenceDate, new NullCalendar(), dayCounter,
-                new Period((int) referenceDate.sub(baseDate), TimeUnit.Days), frequency, InflationTraits.AVG_INFLATION,
+                new Period((int) referenceDate.sub(baseDate), TimeUnit.Days), frequency, Constants.NULL_REAL,
                 new Handle< YieldTermStructure >());
         QL.require(classI != null, "Generic type for Interpolation is null");
         this.classI = classI;
@@ -216,41 +217,6 @@ public class InterpolatedZeroInflationCurve< I extends Interpolator > extends Ze
     @Override
     protected /*@Rate*/ double zeroRateImpl(final /*@Time*/ double t) {
         return interpolation.op(t, true);
-    }
-
-    /**
-     * Mirror C++ {@code ZeroInflationTermStructure::zeroRate(date, false)} which snaps the date to its inflation-period
-     * start before sampling the curve. The Java base-class default does NOT do this snap; we override here.
-     *
-     * <p>Important: the Java {@link org.jquantlib.termstructures.AbstractTermStructure}
-     * base-class {@code checkRange(Date, boolean)} forbids dates before the reference date, but the C++
-     * {@code InflationTermStructure::checkRange} permits dates {@code >= baseDate} (which can predate the reference
-     * date by the observation lag). We therefore validate against the curve's base date here and skip the stricter
-     * base-class check — this matches C++ semantics. {@code extrapolate=true} or {@link #allowsExtrapolation()}
-     * suppresses the upper-bound check.
-     */
-    @Override
-    public /*@Rate*/ double zeroRate(final Date d, final boolean extrapolate) {
-        // C++: useLag = 0, period = inflationPeriod(d, frequency).first.
-        final Pair< Date, Date > dd = org.jquantlib.termstructures.InflationTermStructure.inflationPeriod(d,
-                frequency());
-        // Inflation-checkRange semantics: allow dates >= baseDate.
-        QL.require(dd.first().ge(baseDate()), "date " + dd.first() + " before base date " + baseDate());
-        if ( !extrapolate && !allowsExtrapolation() ) {
-            QL.require(dd.first().le(maxDate()), "date " + dd.first() + " past max curve date " + maxDate());
-        }
-        double rate = zeroRateImpl(timeFromReference(dd.first()));
-        // Phase 2q L1 Track C: apply seasonality correction if installed.
-        // Mirrors C++ ZeroInflationTermStructure::zeroRate(date, ...) tail.
-        if ( hasSeasonality() ) {
-            rate = seasonality().correctZeroRate(d, rate, this);
-        }
-        return rate;
-    }
-
-    @Override
-    public /*@Rate*/ double zeroRate(final Date d) {
-        return zeroRate(d, false);
     }
 
     //
@@ -339,13 +305,5 @@ public class InterpolatedZeroInflationCurve< I extends Interpolator > extends Ze
     /** For bootstrap: optionally override the maxDate to a value beyond dates[end]. */
     protected void setMaxDate(final Date d) {
         this.maxDateOverride = d;
-    }
-
-    /**
-     * Override the base-rate slot. Used during bootstrap when the first helper is solved (the curve's base value comes
-     * from the bootstrap, not from construction).
-     */
-    protected void overrideBaseRate(final double r) {
-        this.setBaseRate(r);
     }
 }
