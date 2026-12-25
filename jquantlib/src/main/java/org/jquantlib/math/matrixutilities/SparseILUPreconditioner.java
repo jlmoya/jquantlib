@@ -31,6 +31,7 @@
 package org.jquantlib.math.matrixutilities;
 
 import java.util.TreeSet;
+import org.jquantlib.lang.exceptions.LibraryException;
 
 /**
  * Incomplete LU preconditioner with level-of-fill control (ILU(p)) for {@link SparseMatrix}.
@@ -64,7 +65,7 @@ public class SparseILUPreconditioner {
      */
     public SparseILUPreconditioner(final SparseMatrix A, final int lfil) {
         if ( A.rows() != A.columns() ) {
-            throw new IllegalArgumentException(
+            throw new LibraryException(
                     "SparseILUPreconditioner: requires square matrix (" + A.rows() + "x" + A.columns() + ")");
         }
 

@@ -23,6 +23,7 @@
 package org.jquantlib.math.distributions;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.Factorial;
 import org.jquantlib.math.Ops;
 
@@ -61,8 +62,8 @@ public class BinomialDistribution implements Ops.IntToDouble {
     // private fields
     //
 
-    private double logP;
-    private double logOneMinusP;
+    private final double logP;
+    private final double logOneMinusP;
 
     /**
      * Constructor of the Binomial Distribution taking two arguments for initialization.
@@ -74,9 +75,11 @@ public class BinomialDistribution implements Ops.IntToDouble {
         QL.require(p >= 0 && p <= 1.0, INVALID_PROBABILITY); // QA:[RG]::verified
         this.nExp = n;
         if ( p == 0.0 ) {
+            this.logP = -Constants.QL_MAX_REAL;
             this.logOneMinusP = 0.0;
         } else if ( p == 1.0 ) {
             this.logP = 0.0;
+            this.logOneMinusP = -Constants.QL_MAX_REAL;
         } else {
             this.logP = Math.log(p);
             this.logOneMinusP = Math.log(1.0 - p);

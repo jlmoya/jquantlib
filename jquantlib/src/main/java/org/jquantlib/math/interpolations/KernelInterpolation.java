@@ -24,6 +24,7 @@
 package org.jquantlib.math.interpolations;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.KernelFunction;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.LUDecomposition;
@@ -116,18 +117,18 @@ public class KernelInterpolation extends AbstractInterpolation {
 
         @Override
         public double primitive(final double x) {
-            throw new UnsupportedOperationException("Primitive calculation not implemented for kernel interpolation");
+            throw new LibraryException("Primitive calculation not implemented for kernel interpolation");
         }
 
         @Override
         public double derivative(final double x) {
-            throw new UnsupportedOperationException(
+            throw new LibraryException(
                     "First derivative calculation not implemented for kernel interpolation");
         }
 
         @Override
         public double secondDerivative(final double x) {
-            throw new UnsupportedOperationException(
+            throw new LibraryException(
                     "Second derivative calculation not implemented for kernel interpolation");
         }
 

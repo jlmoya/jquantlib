@@ -28,6 +28,7 @@
 package org.jquantlib.math.randomnumbers;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 
 /**
  * Rank-1 lattice rules used by {@link LatticeRsg}.
@@ -14568,7 +14569,7 @@ public final class LatticeRule {
             case B -> LATTICE_B;
             case C -> LATTICE_C;
             case D -> LATTICE_D;
-            default -> throw new IllegalStateException("unknown lattice rule requested");
+            default -> throw new LibraryException("unknown lattice rule requested");
         };
         System.arraycopy(src, 0, z, 0, ruleLength);
         return z;

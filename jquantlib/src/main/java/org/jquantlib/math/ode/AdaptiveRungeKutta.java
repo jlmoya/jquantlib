@@ -20,6 +20,7 @@
 package org.jquantlib.math.ode;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.transcendental.JQuantMath;
 
@@ -124,7 +125,7 @@ public class AdaptiveRungeKutta {
                     "Step size (" + hnext + ") too small (" + hmin + " min) in AdaptiveRungeKutta");
             h = hnext;
         }
-        throw new IllegalStateException("Too many steps (" + MAX_STEPS + ") in AdaptiveRungeKutta");
+        throw new LibraryException("Too many steps (" + MAX_STEPS + ") in AdaptiveRungeKutta");
     }
 
     /**
@@ -252,7 +253,7 @@ public class AdaptiveRungeKutta {
                     "Step size (" + hnext + ") too small (" + hmin + " min) in AdaptiveRungeKutta");
             h = hnext;
         }
-        throw new IllegalStateException("Too many steps (" + MAX_STEPS + ") in AdaptiveRungeKutta");
+        throw new LibraryException("Too many steps (" + MAX_STEPS + ") in AdaptiveRungeKutta");
     }
 
     // ------------------------------------------------------------------

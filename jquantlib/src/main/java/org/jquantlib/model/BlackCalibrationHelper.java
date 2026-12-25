@@ -22,6 +22,7 @@ When applicable, the original copyright notice follows this notice.
 package org.jquantlib.model;
 
 import org.jquantlib.lang.annotation.Time;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.solvers1D.Brent;
 import org.jquantlib.pricingengines.PricingEngine;
@@ -98,7 +99,7 @@ public abstract class BlackCalibrationHelper extends LazyObject implements Calib
             return implied - volatility_.currentLink().value();
         }
         default:
-            throw new IllegalStateException("unknown CalibrationErrorType");
+            throw new LibraryException("unknown CalibrationErrorType");
         }
     }
 

@@ -87,13 +87,13 @@ public class TabulatedGaussLegendre {
         final boolean isOrderOdd = ((order_ & 1) != 0);
 
         if ( w_ == null )
-            throw new ArithmeticException("null weights");
+            throw new LibraryException("null weights");
         if ( x_ == null )
-            throw new ArithmeticException("null abscissas");
+            throw new LibraryException("null abscissas");
 
         if ( isOrderOdd ) {
             if ( !(n_ > 0) )
-                throw new ArithmeticException("assume at least 1 point in quadrature");
+                throw new LibraryException("assume at least 1 point in quadrature");
             val = w_[0] * f.op(x_[0]);
             startIdx = 1;
         } else {

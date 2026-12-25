@@ -217,7 +217,7 @@ public class Period implements Cloneable {
                     // p.length()==0 fall-through (zero-length sub/different
                     // unit absorbs into this; otherwise INCOMPATIBLE).
                     if ( another.length() != 0 )
-                        throw new IllegalArgumentException(INCOMPATIBLE_TIME_UNIT);
+                        throw new LibraryException(INCOMPATIBLE_TIME_UNIT);
                     break;
                 default:
                     throw new LibraryException(UNKNOWN_TIME_UNIT);
@@ -236,7 +236,7 @@ public class Period implements Cloneable {
                 case Milliseconds:
                 case Microseconds:
                     if ( another.length() != 0 )
-                        throw new IllegalArgumentException(INCOMPATIBLE_TIME_UNIT);
+                        throw new LibraryException(INCOMPATIBLE_TIME_UNIT);
                     break;
                 default:
                     throw new LibraryException(UNKNOWN_TIME_UNIT);
@@ -256,7 +256,7 @@ public class Period implements Cloneable {
                 case Milliseconds:
                 case Microseconds:
                     if ( another.length() != 0 )
-                        throw new IllegalArgumentException(INCOMPATIBLE_TIME_UNIT);
+                        throw new LibraryException(INCOMPATIBLE_TIME_UNIT);
                     break;
                 default:
                     throw new LibraryException(UNKNOWN_TIME_UNIT);
@@ -275,7 +275,7 @@ public class Period implements Cloneable {
                 case Milliseconds:
                 case Microseconds:
                     if ( another.length() != 0 )
-                        throw new IllegalArgumentException(INCOMPATIBLE_TIME_UNIT);
+                        throw new LibraryException(INCOMPATIBLE_TIME_UNIT);
                     break;
                 default:
                     throw new LibraryException(UNKNOWN_TIME_UNIT);
@@ -289,7 +289,7 @@ public class Period implements Cloneable {
                 // Phase 1.3 D5-D-intraday: sub-day units never auto-convert
                 // (mirror C++ QL_REQUIRE pattern). Only zero-length absorbs.
                 if ( another.length() != 0 )
-                    throw new IllegalArgumentException(INCOMPATIBLE_TIME_UNIT);
+                    throw new LibraryException(INCOMPATIBLE_TIME_UNIT);
                 break;
             default:
                 throw new LibraryException(UNKNOWN_TIME_UNIT);
@@ -315,7 +315,7 @@ public class Period implements Cloneable {
      */
     public Period divAssign(final int scalar) {
         if ( scalar == 0 )
-            throw new ArithmeticException(DIVISION_BY_ZERO_ERROR);
+            throw new LibraryException(DIVISION_BY_ZERO_ERROR);
 
         if ( this.length % scalar == 0 ) {
             // keep the original units. If the user created a
@@ -562,7 +562,7 @@ public class Period implements Cloneable {
         switch ( p.units() ) {
         case Days:
         case Weeks:
-            throw new IllegalArgumentException(UNDECIDABLE_COMPARISON);
+            throw new LibraryException(UNDECIDABLE_COMPARISON);
         case Months:
             return p.length() / 12.0;
         case Years:
@@ -579,7 +579,7 @@ public class Period implements Cloneable {
         switch ( p.units() ) {
         case Days:
         case Weeks:
-            throw new IllegalArgumentException(UNDECIDABLE_COMPARISON);
+            throw new LibraryException(UNDECIDABLE_COMPARISON);
         case Months:
             return p.length();
         case Years:
@@ -600,7 +600,7 @@ public class Period implements Cloneable {
             return p.length();
         case Months:
         case Years:
-            throw new IllegalArgumentException(UNDECIDABLE_COMPARISON);
+            throw new LibraryException(UNDECIDABLE_COMPARISON);
         default:
             throw new LibraryException(UNKNOWN_TIME_UNIT);
         }
@@ -617,7 +617,7 @@ public class Period implements Cloneable {
             return p.length() * 7.0;
         case Months:
         case Years:
-            throw new IllegalArgumentException(UNDECIDABLE_COMPARISON);
+            throw new LibraryException(UNDECIDABLE_COMPARISON);
         default:
             throw new LibraryException(UNKNOWN_TIME_UNIT);
         }

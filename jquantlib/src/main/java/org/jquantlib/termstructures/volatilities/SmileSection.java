@@ -183,7 +183,7 @@ public abstract class SmileSection implements Observer, Observable {
         try {
             return BlackFormula.blackFormulaImpliedStdDev(optionType, strike, atm, premium, 1.0, Double.NaN, 1.0e-6,
                     shift) / Math.sqrt(exerciseTime());
-        } catch ( final LibraryException | ArithmeticException e ) {
+        } catch ( final LibraryException e ) {
             return BlackFormula.blackFormulaImpliedStdDevChambers(optionType, strike, atm, premium,
                     optionPrice(atm, optionType), 1.0, shift) / Math.sqrt(exerciseTime());
         }

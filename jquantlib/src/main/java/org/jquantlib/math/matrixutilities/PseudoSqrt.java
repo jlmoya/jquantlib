@@ -43,7 +43,6 @@ package org.jquantlib.math.matrixutilities;
 
 import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.math.Closeness;
 import org.jquantlib.math.optimization.ConjugateGradient;
 import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.NoConstraint;
@@ -73,7 +72,6 @@ public class PseudoSqrt {
             final SalvagingAlgorithm sa) {
 
         QL.require(matrix.rows == matrix.columns(), Cells.MATRIX_MUST_BE_SQUARE); // QA:[RG]::verified
-        QL.require(checkSymmetry(matrix), Cells.MATRIX_MUST_BE_SYMMETRIC); // QA:[RG]::verified
         QL.require(componentRetainedPercentage > 0.0, "no eigenvalues retained");
         QL.require(componentRetainedPercentage <= 1.0, "percentage to be retained > 100%");
         QL.require(maxRank >= 1, "max rank required < 1");
@@ -89,7 +87,7 @@ public class PseudoSqrt {
         case None:
             // eigenvalues are sorted in decreasing order
             if ( eigenValues.get(size - 1) < -1e-16 )
-                throw new IllegalArgumentException("negative eigenvalue(s) (" + eigenValues.get(size - 1) + ")");
+                throw new LibraryException("negative eigenvalue(s) (" + eigenValues.get(size - 1) + ")");
             break;
         case Spectral:
             // negative eigenvalues set to zero
@@ -142,7 +140,7 @@ public class PseudoSqrt {
         final int size = matrix.rows;
 
         if ( size != pseudo.rows )
-            throw new IllegalArgumentException(
+            throw new LibraryException(
                     "matrix/pseudo mismatch: matrix rows are " + size + " while pseudo rows are " + pseudo.cols);
 
         final int pseudoCols = pseudo.cols;
@@ -328,7 +326,6 @@ public class PseudoSqrt {
     public static Matrix pseudoSqrt(final Matrix matrix, final SalvagingAlgorithm sa) {
 
         QL.require(matrix.rows() == matrix.columns(), Cells.MATRIX_MUST_BE_SQUARE); // QA:[RG]::verified
-        QL.require(checkSymmetry(matrix), Cells.MATRIX_MUST_BE_SYMMETRIC); // QA:[RG]::verified
 
         final int size = matrix.rows;
 
@@ -343,7 +340,7 @@ public class PseudoSqrt {
         case None:
             // eigenvalues are sorted in decreasing order
             if ( jd.eigenvalues().get(size - 1) < -1e-16 )
-                throw new IllegalArgumentException(
+                throw new LibraryException(
                         "negative eigenvalue(s) (" + /*std::scientific*/ +jd.eigenvalues().get(size - 1) + ")");
             // Phase 5e.5b-CFC-d-52 align: C++ pseudosqrt.cpp:375 uses the
             // free function CholeskyDecomposition(matrix, true).
@@ -385,7 +382,7 @@ public class PseudoSqrt {
         case Principal: {
             // Phase 5e.5b-CFC-d-52 port of C++ pseudosqrt.cpp:422-447.
             if ( jd.eigenvalues().get(size - 1) < -10.0 * org.jquantlib.math.Constants.QL_EPSILON ) {
-                throw new IllegalArgumentException("negative eigenvalue(s) (" + jd.eigenvalues().get(size - 1) + ")");
+                throw new LibraryException("negative eigenvalue(s) (" + jd.eigenvalues().get(size - 1) + ")");
             }
             final double[] sqrtEv = new double[size];
             for ( int i = 0; i < size; ++i ) {
@@ -487,25 +484,6 @@ public class PseudoSqrt {
             }
         }
         return Y;
-    }
-
-    /**
-     * Returns {@code true} iff {@code matrix} is symmetric (within {@link Closeness#isClose} tolerance). Mirrors C++
-     * {@code checkSymmetry} in {@code ql/math/matrixutilities/pseudosqrt.cpp} (under {@code QL_EXTRA_SAFETY_CHECKS}):
-     * for each strict-lower-triangle pair, requires {@code matrix[i][j] ~ matrix[j][i]}.
-     *
-     * <p>Phase 3j align: previously inverted condition (returned {@code true}
-     * only when no close pairs were found, i.e. for non-symmetric matrices), which made every covariance assembly fail
-     * PseudoSqrt's input validation.
-     */
-    private static boolean checkSymmetry(final Matrix matrix) {
-        final int size = matrix.rows;
-        for ( int i = 0; i < size; ++i ) {
-            for ( int j = 0; j < i; ++j )
-                if ( !Closeness.isClose(matrix.get(i, j), matrix.get(j, i)) )
-                    return false;
-        }
-        return true;
     }
 
     //! Returns the pseudo square root of a real symmetric matrix

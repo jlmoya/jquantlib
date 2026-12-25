@@ -37,6 +37,7 @@ package org.jquantlib.math.matrixutilities;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
+import org.jquantlib.lang.exceptions.LibraryException;
 
 /**
  * Generalized Minimal RESidual (GMRES) iterative solver.
@@ -77,7 +78,7 @@ public class GMRES {
      */
     public GMRES(final MatrixMult A, final int maxIter, final double relTol, final MatrixMult preConditioner) {
         if ( maxIter <= 0 ) {
-            throw new IllegalArgumentException("GMRES: maxIter must be greater than zero");
+            throw new LibraryException("GMRES: maxIter must be greater than zero");
         }
         this.A_ = A;
         this.maxIter_ = maxIter;
@@ -168,12 +169,12 @@ public class GMRES {
      * @param b  right-hand side vector
      * @param x0 initial guess, or {@code null} (or empty) for zero start
      * @return solve result
-     * @throws IllegalStateException if convergence failed
+     * @throws LibraryException if convergence failed
      */
     public Result solve(final Array b, final Array x0) {
         final Result result = solveImpl(b, x0);
         if ( result.errors.get(result.errors.size() - 1) >= relTol_ ) {
-            throw new IllegalStateException("GMRES: could not converge");
+            throw new LibraryException("GMRES: could not converge");
         }
         return result;
     }
@@ -184,7 +185,7 @@ public class GMRES {
      * @param restart number of restart cycles (total iterations = restart * maxIter)
      * @param b       right-hand side vector
      * @return solve result (errors list includes all iterations across restarts)
-     * @throws IllegalStateException if convergence failed after all restarts
+     * @throws LibraryException if convergence failed after all restarts
      */
     public Result solveWithRestart(final int restart, final Array b) {
         return solveWithRestart(restart, b, null);
@@ -197,7 +198,7 @@ public class GMRES {
      * @param b       right-hand side vector
      * @param x0      initial guess or {@code null}
      * @return solve result
-     * @throws IllegalStateException if convergence failed
+     * @throws LibraryException if convergence failed
      */
     public Result solveWithRestart(final int restart, final Array b, final Array x0) {
         Result result = solveImpl(b, x0);
@@ -209,7 +210,7 @@ public class GMRES {
         }
 
         if ( errors.get(errors.size() - 1) >= relTol_ ) {
-            throw new IllegalStateException("GMRES: could not converge");
+            throw new LibraryException("GMRES: could not converge");
         }
 
         return new Result(errors, result.x);

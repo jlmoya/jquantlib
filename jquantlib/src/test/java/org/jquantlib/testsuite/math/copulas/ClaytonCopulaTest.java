@@ -6,6 +6,7 @@ package org.jquantlib.testsuite.math.copulas;
 
 import static org.junit.Assert.assertEquals;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.copulas.ClaytonCopula;
 import org.junit.Test;
 
@@ -29,12 +30,12 @@ public class ClaytonCopulaTest {
         assertEquals(0.5, c.apply(1.0, 0.5), 1.0e-15);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = LibraryException.class)
     public void testThetaZeroRejected() {
         new ClaytonCopula(0.0);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = LibraryException.class)
     public void testThetaBelowMinusOneRejected() {
         new ClaytonCopula(-2.0);
     }

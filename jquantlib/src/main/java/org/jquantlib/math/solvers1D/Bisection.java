@@ -22,6 +22,7 @@
 
 package org.jquantlib.math.solvers1D;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.AbstractSolver1D;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Ops;
@@ -72,6 +73,6 @@ public class Bisection extends AbstractSolver1D< Ops.DoubleOp > {
                 return root;
             }
         }
-        throw new ArithmeticException("maximum number of function evaluations exceeded");
+        throw new LibraryException("maximum number of function evaluations exceeded");
     }
 }

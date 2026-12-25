@@ -223,10 +223,7 @@ public class CashFlowsYieldTest {
         try {
             x = f.getAsDouble();
         } catch (final LibraryException e) {
-            return "error";
-        } catch (final ArithmeticException e) {
-            // what the solvers throw
-            return e.getMessage().startsWith("unable to bracket root") ? "no root" : e.getMessage();
+            return String.valueOf(e.getMessage()).startsWith("unable to bracket root") ? "no root" : "error";
         }
         return Double.isNaN(x) ? "nan" : Double.isInfinite(x) ? (x > 0.0 ? "inf" : "-inf") : Double.toString(x);
     }

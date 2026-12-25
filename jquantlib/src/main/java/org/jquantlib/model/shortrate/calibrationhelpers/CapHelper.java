@@ -30,6 +30,7 @@ import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.instruments.CapFloor;
 import org.jquantlib.instruments.Swap;
 import org.jquantlib.lang.annotation.Time;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.model.BlackCalibrationHelper;
 import org.jquantlib.model.VolatilityType;
@@ -160,7 +161,7 @@ public class CapHelper extends BlackCalibrationHelper {
         final PricingEngine engine = switch (volatilityType_) {
             case ShiftedLognormal -> new BlackCapFloorEngine(termStructure_, vol, new Actual365Fixed());
             case Normal -> new BachelierCapFloorEngine(termStructure_, vol, new Actual365Fixed());
-            default -> throw new IllegalStateException("unknown volatility type");
+            default -> throw new LibraryException("unknown volatility type");
         };
         cap_.setPricingEngine(engine);
         final double value = cap_.NPV();

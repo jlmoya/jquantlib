@@ -27,6 +27,7 @@ import static java.lang.Math.abs;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.interpolations.Interpolation2D;
 import org.jquantlib.math.interpolations.factories.Bilinear;
 import org.jquantlib.math.matrixutilities.Array;
@@ -61,8 +62,8 @@ public class BilinearInterpolationTest {
         tolerance = 1.0e-12;
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void shouldThrowIllegalArgumentExceptionWithoutEnableExtrapolation() {
+    @Test(expected = LibraryException.class)
+    public void shouldThrowWithoutEnableExtrapolation() {
         for (int i_x = 0; i_x < x_test.size(); i_x++)
             for (int i_y = 0; i_y < y_test.size(); i_y++)
                 interpolation2d.op(x_test.get(i_x), y_test.get(i_y));

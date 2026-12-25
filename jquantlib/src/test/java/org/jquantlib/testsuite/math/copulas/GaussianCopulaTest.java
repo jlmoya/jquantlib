@@ -6,6 +6,7 @@ package org.jquantlib.testsuite.math.copulas;
 
 import static org.junit.Assert.assertEquals;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.copulas.GaussianCopula;
 import org.junit.Test;
 
@@ -32,7 +33,7 @@ public class GaussianCopulaTest {
                 new GaussianCopula(0.0).apply(0.3, 0.6), 1.0e-15);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = LibraryException.class)
     public void testRhoOutOfRange() {
         new GaussianCopula(1.5);
     }

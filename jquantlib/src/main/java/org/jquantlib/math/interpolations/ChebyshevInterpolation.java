@@ -21,6 +21,7 @@
 
 package org.jquantlib.math.interpolations;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 
 /**
@@ -99,7 +100,7 @@ public class ChebyshevInterpolation {
             }
             break;
         default:
-            throw new IllegalArgumentException("unknown Chebyshev interpolation points type: " + pointsType);
+            throw new LibraryException("unknown Chebyshev interpolation points type: " + pointsType);
         }
         return t;
     }
@@ -120,7 +121,7 @@ public class ChebyshevInterpolation {
     /** Replace the y-values in-place; the new array must have the same length. */
     public void updateY(final double[] y) {
         if ( y.length != y_.length ) {
-            throw new IllegalArgumentException(
+            throw new LibraryException(
                     "interpolation override has the wrong length: " + y.length + " (expected " + y_.length + ")");
         }
         System.arraycopy(y, 0, y_, 0, y.length);

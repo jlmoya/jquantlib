@@ -23,6 +23,7 @@
 package org.jquantlib.math;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.GammaFunction;
 
 /**
@@ -96,7 +97,7 @@ public class Beta {
                 return result;
 
         }
-        throw new ArithmeticException("a or b too big, or maxIteration too small in betacf");
+        throw new LibraryException("a or b too big, or maxIteration too small in betacf");
     }
 
     public static double incompleteBetaFunction(final double a, final double b, final double x, final double accuracy,
@@ -112,7 +113,7 @@ public class Beta {
         else if ( x == 1.0 )
             return 1.0;
         else if ( x < 0.0 || x > 1.0 )
-            throw new ArithmeticException("x must be in [0,1]");
+            throw new LibraryException("x must be in [0,1]");
 
         final double result = Math.exp(
                 gf.logValue(a + b) - gf.logValue(a) - gf.logValue(b) + a * Math.log(x) + b * Math.log(1.0 - x));

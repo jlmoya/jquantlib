@@ -13,6 +13,7 @@
 package org.jquantlib.math.distributions;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
@@ -509,7 +510,7 @@ public final class BoostGamma {
                 return x;
             }
         }
-        throw new ArithmeticException("no convergence in the inverse of the incomplete gamma function");
+        throw new LibraryException("no convergence in the inverse of the incomplete gamma function");
     }
 
     private static double firstGuess(final double a, final double p, final double q) {

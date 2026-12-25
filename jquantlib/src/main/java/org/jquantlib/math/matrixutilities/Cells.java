@@ -51,7 +51,6 @@ public abstract class Cells< T extends Address > implements Cloneable {
     protected final static String ITERATOR_IS_INCOMPATIBLE = "iterator is incompatible";
     protected final static String NOT_ENOUGH_STORAGE = "not enough storage area for operation";
     protected final static String MATRIX_MUST_BE_SQUARE = "matrix must be square";
-    protected final static String MATRIX_MUST_BE_SYMMETRIC = "matrix must be symmetric";
     protected final static String MATRIX_IS_SINGULAR = "matrix is singular";
     private final static String FORTRAN_ADDRESSING_EXPECTED = "variable \"%s\" should be FORTRAN-style addressing";
 

@@ -23,6 +23,7 @@ package org.jquantlib.model;
 
 //reviewed once uh.
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.Constraint;
 
@@ -41,7 +42,7 @@ public class ConstantParameter extends Parameter {
         super(1, new Impl(), constraint);
         super.params.set(0, value);
         if ( !testParams(params) )
-            throw new IllegalArgumentException(value + ": invalid value");
+            throw new LibraryException(value + ": invalid value");
 
     }
 

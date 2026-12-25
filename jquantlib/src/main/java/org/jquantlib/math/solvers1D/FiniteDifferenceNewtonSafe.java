@@ -25,6 +25,7 @@
 
 package org.jquantlib.math.solvers1D;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.AbstractSolver1D;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Ops;
@@ -137,6 +138,6 @@ public class FiniteDifferenceNewtonSafe extends AbstractSolver1D< Ops.DoubleOp >
                 xh = root;
         }
 
-        throw new ArithmeticException("maximum number of function evaluations (" + getMaxEvaluations() + ") exceeded");
+        throw new LibraryException("maximum number of function evaluations (" + getMaxEvaluations() + ") exceeded");
     }
 }

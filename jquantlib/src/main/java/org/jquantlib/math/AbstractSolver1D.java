@@ -23,6 +23,7 @@
 package org.jquantlib.math;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 
 /**
  * @author <Richard Gomes>
@@ -140,7 +141,7 @@ abstract public class AbstractSolver1D< F extends Ops.DoubleOp > {
             evaluationNumber++;
         }
 
-        throw new ArithmeticException("unable to bracket root after function evaluation");
+        throw new LibraryException("unable to bracket root after function evaluation");
     }
 
     /**

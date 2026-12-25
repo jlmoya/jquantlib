@@ -6,6 +6,7 @@ package org.jquantlib.testsuite.math.copulas;
 
 import static org.junit.Assert.assertEquals;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.copulas.GalambosCopula;
 import org.junit.Test;
 
@@ -21,7 +22,7 @@ public class GalambosCopulaTest {
                 new GalambosCopula(2.5).apply(0.3, 0.6), 1.0e-15);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = LibraryException.class)
     public void testNegativeThetaRejected() {
         new GalambosCopula(-1.0);
     }
