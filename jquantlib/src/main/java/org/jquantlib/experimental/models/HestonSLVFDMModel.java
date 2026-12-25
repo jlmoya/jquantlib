@@ -43,7 +43,7 @@ import org.jquantlib.methods.finitedifferences.utilities.SquareRootProcessRNDCal
 import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.quotes.Handle;
-import org.jquantlib.quotes.SimpleQuote;
+import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.LocalVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.equityfx.FixedLocalVolSurface;
@@ -59,14 +59,12 @@ import java.util.List;
 /**
  * FDM-based calibration of a Heston Stochastic-Local-Volatility model.
  * <p>
- * Java port of v1.42.1 {@code ql/models/equity/hestonslvfdmmodel.{hpp,cpp}} (Phase 5h.5-SLV-b body-fill).
+ * Port of C++ {@code ql/models/equity/hestonslvfdmmodel.hpp}.
  *
  * <p>Calibrates the leverage function {@code L(S, t)} so that the Heston
  * stochastic-volatility model with extra leverage matches the Dupire local volatility surface exactly. The forward
  * Fokker-Planck PDE is rolled forward in time on a 2D (log-spot, variance) grid; at each step the leverage column is
  * updated from the conditional second-moment integral of the joint density.
- *
- * @author Phase 5h.5-SLV-b port
  */
 public class HestonSLVFDMModel extends LazyObject {
 
@@ -134,19 +132,8 @@ public class HestonSLVFDMModel extends LazyObject {
     }
 
     /**
-     * Build the variance mesher.
-     *
-     * <p>Mirrors C++ v1.42.1
-     * {@code hestonslvfdmmodel.cpp::varianceMesher} (lines 53-121): a
-     * multi-critical-point {@link Concentrating1dMesher} with three cPoints
-     * (lower / v0 / upper, with {@code requireCPoint=true} on v0) and a
-     * tolerance of {@code 1e-8}. The bounds are scanned over 11 evenly spaced
-     * times in {@code [t0, t1]} using the SquareRootProcessRNDCalculator's
-     * inverse CDF, then clamped to {@code params.vMin}. For the {@code Log}
-     * trafo the cPoints sit in log-variance space; for {@code Plain} and
-     * {@code Power} they sit in plain variance space. Phase 5e.5b-CFC-d-308:
-     * un-blocks {@code testLocalVolsvSLVPropDensity} by providing the proper
-     * boundary-density concentration that the single-cPoint variant lacked.
+     * Build the variance mesher for the times in {@code [t0, t1]}, concentrated at the bounds and at v0. For the
+     * {@code Log} transformation it is a mesher of the logarithm of the variance.
      */
     private static Fdm1dMesher buildVarianceMesher(final SquareRootProcessRNDCalculator rnd, final double t0,
             final double t1, final int vGrid, final double v0, final HestonSLVFokkerPlanckFdmParams params) {
@@ -367,6 +354,7 @@ public class HestonSLVFDMModel extends LazyObject {
     }
 
     public List< LogEntry > logEntries() {
+        performCalculations();
         return Collections.unmodifiableList(logEntries);
     }
 
@@ -375,7 +363,7 @@ public class HestonSLVFDMModel extends LazyObject {
         logEntries.clear();
 
         final HestonProcess hestonProcess = hestonModel.currentLink().process();
-        final SimpleQuote spot = (SimpleQuote) hestonProcess.s0().currentLink();
+        final Quote spot = hestonProcess.s0().currentLink();
         final YieldTermStructure rTS = hestonProcess.riskFreeRate().currentLink();
         final YieldTermStructure qTS = hestonProcess.dividendYield().currentLink();
 

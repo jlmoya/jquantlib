@@ -32,7 +32,7 @@ import org.jquantlib.model.marketmodels.BrownianGenerator;
 import org.jquantlib.model.marketmodels.BrownianGeneratorFactory;
 import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.quotes.Handle;
-import org.jquantlib.quotes.SimpleQuote;
+import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.LocalVolTermStructure;
 import org.jquantlib.termstructures.volatilities.equityfx.FixedLocalVolSurface;
 import org.jquantlib.time.Date;
@@ -47,7 +47,7 @@ import java.util.List;
 /**
  * MC-based calibration of a Heston Stochastic-Local-Volatility model.
  * <p>
- * Java port of v1.42.1 {@code ql/models/equity/hestonslvmcmodel.{hpp,cpp}} (Phase 5h.5-SLV-b body-fill).
+ * Port of C++ {@code ql/models/equity/hestonslvmcmodel.hpp}.
  * <p>
  * References:
  * <pre>
@@ -55,8 +55,6 @@ import java.util.List;
  *   "The Heston Stochastic-Local Volatility Model: Efficient Monte Carlo Simulation"
  *   http://papers.ssrn.com/sol3/papers.cfm?abstract_id=2278122
  * </pre>
- *
- * @author Phase 5h.5-SLV-b port
  */
 public class HestonSLVMCModel extends LazyObject {
 
@@ -64,8 +62,6 @@ public class HestonSLVMCModel extends LazyObject {
     private final Handle< HestonModel > hestonModel;
     private final BrownianGeneratorFactory brownianGeneratorFactory;
     private final Date endDate;
-    @SuppressWarnings( "unused" )
-    private final int timeStepsPerYear;
     private final int nBins;
     private final int calibrationPaths;
     private final List< Date > mandatoryDates;
@@ -86,7 +82,6 @@ public class HestonSLVMCModel extends LazyObject {
         this.hestonModel = hestonModel;
         this.brownianGeneratorFactory = brownianGeneratorFactory;
         this.endDate = endDate;
-        this.timeStepsPerYear = timeStepsPerYear;
         this.nBins = nBins;
         this.calibrationPaths = calibrationPaths;
         this.mandatoryDates = (mandatoryDates != null)
@@ -133,7 +128,7 @@ public class HestonSLVMCModel extends LazyObject {
         QL.require(brownianGeneratorFactory != null, "BrownianGeneratorFactory required for MC calibration");
 
         final HestonProcess hestonProcess = hestonModel.currentLink().process();
-        final SimpleQuote spot = (SimpleQuote) hestonProcess.s0().currentLink();
+        final Quote spot = hestonProcess.s0().currentLink();
 
         final double v0 = hestonProcess.v0();
         final DayCounter dc = hestonProcess.riskFreeRate().currentLink().dayCounter();
@@ -217,13 +212,8 @@ public class HestonSLVMCModel extends LazyObject {
                 pairs[i][1] = next.get(1);
             }
 
-            // Sort by S (first component).
-            Arrays.sort(pairs, new Comparator< double[] >() {
-                @Override
-                public int compare(final double[] a, final double[] b) {
-                    return Double.compare(a[0], b[0]);
-                }
-            });
+            // Sort by S, then by v.
+            Arrays.sort(pairs, Comparator.< double[] >comparingDouble(a -> a[0]).thenComparingDouble(a -> a[1]));
 
             // Bin into nBins equally-sized buckets; estimate leverage per bin.
             int s = 0;
@@ -238,26 +228,7 @@ public class HestonSLVMCModel extends LazyObject {
                 final double midStrike = 0.5 * (pairs[e - 1][0] + pairs[s][0]);
                 vStrikes.get(n)[i] = midStrike;
                 final double lv = localVol.currentLink().localVol(t, midStrike, true);
-                // Per-bin leverage estimate L = sqrt(lv^2 / E[v|bin]).
-                // C++ v1.42.1 (hestonslvmcmodel.cpp:181) does not guard the
-                // denominator; the C++ paths happen to keep the mean variance
-                // strictly positive in every bin under their Sobol+QE
-                // realisation. The Java Sobol+QE realisation occasionally
-                // produces a bin whose paths all hit the absorbing v=0 branch
-                // (psi >= 1.5, u <= p), driving E[v|bin] to zero and the raw
-                // estimator to +Inf/NaN. The companion FDM calibrator clamps
-                // the leverage cell to [1e-3, 50.0] (hestonslvfdmmodel.cpp:484)
-                // for the same robustness reason; we apply the same clamp here
-                // so that downstream FdmHestonOp solvers see a finite L on
-                // every interior cell.
-                final double lRaw = Math.sqrt(lv * lv / sum);
-                final double lClamped;
-                if ( Double.isNaN(lRaw) || Double.isInfinite(lRaw) ) {
-                    lClamped = 50.0;
-                } else {
-                    lClamped = Math.min(50.0, Math.max(1.0e-3, lRaw));
-                }
-                L.set(i, n, lClamped);
+                L.set(i, n, Math.sqrt(lv * lv / sum));
 
                 s = e;
             }

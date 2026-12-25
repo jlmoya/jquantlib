@@ -1,6 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Phase 5h.5-RND-b — FixedLocalVolSurface tests.
 
  This source code is release under the BSD License.
 
@@ -33,8 +32,6 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * Tests for {@link FixedLocalVolSurface}.
- *
- * @author Phase 5h.5-RND-b
  */
 public class FixedLocalVolSurfaceTest {
 
@@ -121,6 +118,29 @@ public class FixedLocalVolSurfaceTest {
         assertEquals(0.27, s.localVol(2.0,  85.0, true), TIGHT);
         assertEquals(0.22, s.localVol(2.0,  95.0, true), TIGHT);
         assertEquals(0.27, s.localVol(2.0, 105.0, true), TIGHT);
+    }
+
+    /** The surface uses the strikes and volatilities that its caller sets after the construction, as in C++. */
+    @Test
+    public void strikesAndVolatilitiesAreSharedWithTheCaller() {
+        final DayCounter dc = new Actual365Fixed();
+        final Date today = new Date(15, Month.January, 2026);
+
+        final List<double[]> strikes = Arrays.asList(new double[] { 99.0, 101.0 }, new double[] { 99.0, 101.0 });
+        final Matrix vols = new Matrix(2, 2);
+        final FixedLocalVolSurface s = new FixedLocalVolSurface(today, new double[] { 1.0, 2.0 }, strikes, vols, dc,
+                Extrapolation.ConstantExtrapolation, Extrapolation.ConstantExtrapolation);
+
+        strikes.get(1)[0] = 80.0;
+        strikes.get(1)[1] = 120.0;
+        vols.set(0, 1, 0.3);
+        vols.set(1, 1, 0.2);
+        s.setLinearInterpolation();
+
+        assertEquals(80.0, s.minStrike(), 0.0);
+        assertEquals(120.0, s.maxStrike(), 0.0);
+        assertEquals(0.3, s.localVol(2.0, 80.0), TIGHT);
+        assertEquals(0.225, s.localVol(2.0, 110.0), TIGHT);
     }
 
     @Test

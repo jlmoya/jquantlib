@@ -39,24 +39,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Local-volatility surface from a caller-supplied fixed grid of values.
+ * Local volatility surface based on fixed values plus interpolation.
  *
- * <p>Java port of v1.42.1
- * {@code ql/termstructures/volatility/equityfx/fixedlocalvolsurface.{hpp,cpp}}.
+ * <p>Port of C++ {@code ql/termstructures/volatility/equityfx/fixedlocalvolsurface.hpp}.
  *
- * <p>Three constructors mirror C++:
- * <ul>
- *   <li>Date-vector ctor — converts dates to time-fractions internally</li>
- *   <li>Time-vector ctor with a single shared strike vector</li>
- *   <li>Time-vector ctor with per-time strike vectors (smile-fan layout)</li>
- * </ul>
- *
- * <p>Vol is interpolated linearly across strikes per time slice; across
- * time it is linearly interpolated between adjacent slices. Below the
- * first or above the last strike the behaviour is controlled by
- * {@link Extrapolation} (constant clamp or interpolator-default).
- *
- * @author Phase 5h.5-RND-b port
+ * <p>The volatility is interpolated between the strikes of a time slice and linearly between two slices. Between two
+ * slices, {@link Extrapolation} controls the values outside the strikes. The surface shares the matrix with its
+ * caller; call {@link #setLinearInterpolation()} after changing it.
  */
 public class FixedLocalVolSurface extends LocalVolTermStructure {
 
@@ -86,8 +75,6 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
         for ( final Date d : dates ) {
             this.times_.add(timeFromReference(d));
         }
-        // Same strike vector for every date — but we need an Array per date so
-        // that downstream interpolators can be indexed uniformly.
         final double[] sharedStrikes = strikes.clone();
         this.strikes_ = new ArrayList<>(dates.size());
         for ( int i = 0; i < dates.size(); ++i ) {
@@ -139,8 +126,8 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
     }
 
     /**
-     * Time-based constructor — per-time strike vectors (smile-fan layout). {@code strikes.get(j)} holds the strike
-     * vector for time {@code times[j]}.
+     * Time-based constructor with one strike vector per time. The surface shares the vectors with its caller, as it
+     * does the matrix: {@code HestonSLVMCModel} fills in both while the calibration proceeds.
      */
     public FixedLocalVolSurface(final Date referenceDate, final double[] times, final List< double[] > strikes,
             final Matrix localVolMatrix, final DayCounter dayCounter, final Extrapolation lowerExtrapolation,
@@ -157,10 +144,7 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
             this.times_.add(Double.valueOf(t));
         }
         this.localVolMatrix_ = localVolMatrix;
-        this.strikes_ = new ArrayList<>(times.length);
-        for ( final double[] s : strikes ) {
-            this.strikes_.add(s.clone());
-        }
+        this.strikes_ = new ArrayList<>(strikes);
         this.localVolInterpol_ = new ArrayList<>(times.length);
         for ( int i = 0; i < times.length; ++i ) {
             this.localVolInterpol_.add(null);
@@ -176,7 +160,7 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
      * Convert a year-fraction {@code t} (with respect to the supplied day counter and reference date) into a
      * {@link Date} approximation.
      *
-     * <p>Java port of v1.42.1 {@code ql/time/daycounters/yearfractiontodate.cpp}.
+     * <p>Port of C++ {@code ql/time/daycounters/yearfractiontodate.cpp}.
      * Two-step refinement: initial guess at {@code +round(t * 365.25) days}, then refine by year/month/day until the
      * year-fraction is within one day.
      */
@@ -239,8 +223,8 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
     }
 
     /**
-     * Reset the per-time-slice interpolation to {@link LinearInterpolation}. Mirrors C++
-     * {@code setInterpolation<Linear>()}; the template variant accepting other interpolators is not (yet) ported.
+     * Build the linear interpolation of every time slice from the present strikes and volatilities. Port of C++
+     * {@code setInterpolation<Linear>()}.
      */
     public final void setLinearInterpolation() {
         for ( int j = 0; j < times_.size(); ++j ) {
