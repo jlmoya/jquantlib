@@ -44,20 +44,7 @@ import org.jquantlib.time.Month;
 import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
-/**
- * Phase 5i.5 port of {@code test-suite/lookbackoptions.cpp} v1.42.1.
- *
- * <p>Phase 5i.5 lands the lookback production code (instruments + four
- * analytic engines). This file exercises the literature reference values
- * from the C++ test-suite directly (Haug 1998 / Haug 2006 tables).
- *
- * <p>Tolerance: 1e-4 absolute, per the C++ table values which are
- * literature-rounded to 4 decimal places.
- *
- * <p>The MC engine test remains deferred to Phase 5i.5b.
- *
- * <p>Source: {@code test-suite/lookbackoptions.cpp} v1.42.1 @ {@code 099987f0ca}.
- */
+/** Port of {@code test-suite/lookbackoptions.cpp}, with the data and tolerances of C++. */
 public class LookbackOptionTest {
 
     private static final double TOL = 1.0e-4;
@@ -118,17 +105,15 @@ public class LookbackOptionTest {
 
     @Test
     public void testAnalyticContinuousFloatingLookback() {
-        // Data from test-suite/lookbackoptions.cpp testAnalyticContinuousFloatingLookback
-        final Data[] values = new Data[] {
-            // Haug 1998 pg.61-62
-            new Data(Option.Type.Call, 0,  100, 120.0, 0.06, 0.10, 0.50, 0.30, 0, 0, 25.3533),
-            // Broadie-Glasserman-Kou 1999 pg.70-74
-            new Data(Option.Type.Call, 0,  100, 100.0, 0.00, 0.05, 1.00, 0.30, 0, 0, 23.7884),
-            new Data(Option.Type.Call, 0,  100, 100.0, 0.00, 0.05, 0.20, 0.30, 0, 0, 10.7190),
-            new Data(Option.Type.Call, 0,  100, 110.0, 0.00, 0.05, 0.20, 0.30, 0, 0, 14.4597),
-            new Data(Option.Type.Put,  0,  100, 100.0, 0.00, 0.10, 0.50, 0.30, 0, 0, 15.3526),
-            new Data(Option.Type.Put,  0,  110, 100.0, 0.00, 0.10, 0.50, 0.30, 0, 0, 16.8468),
-            new Data(Option.Type.Put,  0,  120, 100.0, 0.00, 0.10, 0.50, 0.30, 0, 0, 21.0645),
+        // data from "Option Pricing Formulas", Haug, 1998, pg.61-62
+        final Data[] values = {
+            new Data(Option.Type.Call, 0, 100, 120.0, 0.06, 0.10, 0.50, 0.30, 0, 0, 25.3533),
+            new Data(Option.Type.Call, 0, 100, 100.0, 0.00, 0.05, 1.00, 0.30, 0, 0, 23.7884),
+            new Data(Option.Type.Call, 0, 100, 100.0, 0.00, 0.05, 0.20, 0.30, 0, 0, 10.7190),
+            new Data(Option.Type.Call, 0, 100, 110.0, 0.00, 0.05, 0.20, 0.30, 0, 0, 14.4597),
+            new Data(Option.Type.Put, 0, 100, 100.0, 0.00, 0.10, 0.50, 0.30, 0, 0, 15.3526),
+            new Data(Option.Type.Put, 0, 110, 100.0, 0.00, 0.10, 0.50, 0.30, 0, 0, 16.8468),
+            new Data(Option.Type.Put, 0, 120, 100.0, 0.00, 0.10, 0.50, 0.30, 0, 0, 21.0645),
         };
 
         final DayCounter dc = new Actual360();
@@ -151,47 +136,44 @@ public class LookbackOptionTest {
 
     @Test
     public void testAnalyticContinuousFixedLookback() {
-        // Subset of test-suite/lookbackoptions.cpp testAnalyticContinuousFixedLookback
-        // (Haug 1998 pg.63-64 — first 18 rows of calls + first 18 rows of puts).
-        final Data[] values = new Data[] {
-            // Calls
-            new Data(Option.Type.Call,  95, 100, 100.0, 0.00, 0.10, 0.50, 0.10, 0, 0, 13.2687),
-            new Data(Option.Type.Call,  95, 100, 100.0, 0.00, 0.10, 0.50, 0.20, 0, 0, 18.9263),
-            new Data(Option.Type.Call,  95, 100, 100.0, 0.00, 0.10, 0.50, 0.30, 0, 0, 24.9857),
-            new Data(Option.Type.Call, 100, 100, 100.0, 0.00, 0.10, 0.50, 0.10, 0, 0,  8.5126),
+        // data from "Option Pricing Formulas", Haug, 1998, pg.63-64
+        final Data[] values = {
+            new Data(Option.Type.Call, 95, 100, 100.0, 0.00, 0.10, 0.50, 0.10, 0, 0, 13.2687),
+            new Data(Option.Type.Call, 95, 100, 100.0, 0.00, 0.10, 0.50, 0.20, 0, 0, 18.9263),
+            new Data(Option.Type.Call, 95, 100, 100.0, 0.00, 0.10, 0.50, 0.30, 0, 0, 24.9857),
+            new Data(Option.Type.Call, 100, 100, 100.0, 0.00, 0.10, 0.50, 0.10, 0, 0, 8.5126),
             new Data(Option.Type.Call, 100, 100, 100.0, 0.00, 0.10, 0.50, 0.20, 0, 0, 14.1702),
             new Data(Option.Type.Call, 100, 100, 100.0, 0.00, 0.10, 0.50, 0.30, 0, 0, 20.2296),
-            new Data(Option.Type.Call, 105, 100, 100.0, 0.00, 0.10, 0.50, 0.10, 0, 0,  4.3908),
-            new Data(Option.Type.Call, 105, 100, 100.0, 0.00, 0.10, 0.50, 0.20, 0, 0,  9.8905),
+            new Data(Option.Type.Call, 105, 100, 100.0, 0.00, 0.10, 0.50, 0.10, 0, 0, 4.3908),
+            new Data(Option.Type.Call, 105, 100, 100.0, 0.00, 0.10, 0.50, 0.20, 0, 0, 9.8905),
             new Data(Option.Type.Call, 105, 100, 100.0, 0.00, 0.10, 0.50, 0.30, 0, 0, 15.8512),
-            new Data(Option.Type.Call,  95, 100, 100.0, 0.00, 0.10, 1.00, 0.10, 0, 0, 18.3241),
-            new Data(Option.Type.Call,  95, 100, 100.0, 0.00, 0.10, 1.00, 0.20, 0, 0, 26.0731),
-            new Data(Option.Type.Call,  95, 100, 100.0, 0.00, 0.10, 1.00, 0.30, 0, 0, 34.7116),
+            new Data(Option.Type.Call, 95, 100, 100.0, 0.00, 0.10, 1.00, 0.10, 0, 0, 18.3241),
+            new Data(Option.Type.Call, 95, 100, 100.0, 0.00, 0.10, 1.00, 0.20, 0, 0, 26.0731),
+            new Data(Option.Type.Call, 95, 100, 100.0, 0.00, 0.10, 1.00, 0.30, 0, 0, 34.7116),
             new Data(Option.Type.Call, 100, 100, 100.0, 0.00, 0.10, 1.00, 0.10, 0, 0, 13.8000),
             new Data(Option.Type.Call, 100, 100, 100.0, 0.00, 0.10, 1.00, 0.20, 0, 0, 21.5489),
             new Data(Option.Type.Call, 100, 100, 100.0, 0.00, 0.10, 1.00, 0.30, 0, 0, 30.1874),
-            new Data(Option.Type.Call, 105, 100, 100.0, 0.00, 0.10, 1.00, 0.10, 0, 0,  9.5445),
+            new Data(Option.Type.Call, 105, 100, 100.0, 0.00, 0.10, 1.00, 0.10, 0, 0, 9.5445),
             new Data(Option.Type.Call, 105, 100, 100.0, 0.00, 0.10, 1.00, 0.20, 0, 0, 17.2965),
             new Data(Option.Type.Call, 105, 100, 100.0, 0.00, 0.10, 1.00, 0.30, 0, 0, 25.9002),
-            // Puts
-            new Data(Option.Type.Put,   95, 100, 100.0, 0.00, 0.10, 0.50, 0.10, 0, 0,  0.6899),
-            new Data(Option.Type.Put,   95, 100, 100.0, 0.00, 0.10, 0.50, 0.20, 0, 0,  4.4448),
-            new Data(Option.Type.Put,   95, 100, 100.0, 0.00, 0.10, 0.50, 0.30, 0, 0,  8.9213),
-            new Data(Option.Type.Put,  100, 100, 100.0, 0.00, 0.10, 0.50, 0.10, 0, 0,  3.3917),
-            new Data(Option.Type.Put,  100, 100, 100.0, 0.00, 0.10, 0.50, 0.20, 0, 0,  8.3177),
-            new Data(Option.Type.Put,  100, 100, 100.0, 0.00, 0.10, 0.50, 0.30, 0, 0, 13.1579),
-            new Data(Option.Type.Put,  105, 100, 100.0, 0.00, 0.10, 0.50, 0.10, 0, 0,  8.1478),
-            new Data(Option.Type.Put,  105, 100, 100.0, 0.00, 0.10, 0.50, 0.20, 0, 0, 13.0739),
-            new Data(Option.Type.Put,  105, 100, 100.0, 0.00, 0.10, 0.50, 0.30, 0, 0, 17.9140),
-            new Data(Option.Type.Put,   95, 100, 100.0, 0.00, 0.10, 1.00, 0.10, 0, 0,  1.0534),
-            new Data(Option.Type.Put,   95, 100, 100.0, 0.00, 0.10, 1.00, 0.20, 0, 0,  6.2813),
-            new Data(Option.Type.Put,   95, 100, 100.0, 0.00, 0.10, 1.00, 0.30, 0, 0, 12.2376),
-            new Data(Option.Type.Put,  100, 100, 100.0, 0.00, 0.10, 1.00, 0.10, 0, 0,  3.8079),
-            new Data(Option.Type.Put,  100, 100, 100.0, 0.00, 0.10, 1.00, 0.20, 0, 0, 10.1294),
-            new Data(Option.Type.Put,  100, 100, 100.0, 0.00, 0.10, 1.00, 0.30, 0, 0, 16.3889),
-            new Data(Option.Type.Put,  105, 100, 100.0, 0.00, 0.10, 1.00, 0.10, 0, 0,  8.3321),
-            new Data(Option.Type.Put,  105, 100, 100.0, 0.00, 0.10, 1.00, 0.20, 0, 0, 14.6536),
-            new Data(Option.Type.Put,  105, 100, 100.0, 0.00, 0.10, 1.00, 0.30, 0, 0, 20.9130),
+            new Data(Option.Type.Put, 95, 100, 100.0, 0.00, 0.10, 0.50, 0.10, 0, 0, 0.6899),
+            new Data(Option.Type.Put, 95, 100, 100.0, 0.00, 0.10, 0.50, 0.20, 0, 0, 4.4448),
+            new Data(Option.Type.Put, 95, 100, 100.0, 0.00, 0.10, 0.50, 0.30, 0, 0, 8.9213),
+            new Data(Option.Type.Put, 100, 100, 100.0, 0.00, 0.10, 0.50, 0.10, 0, 0, 3.3917),
+            new Data(Option.Type.Put, 100, 100, 100.0, 0.00, 0.10, 0.50, 0.20, 0, 0, 8.3177),
+            new Data(Option.Type.Put, 100, 100, 100.0, 0.00, 0.10, 0.50, 0.30, 0, 0, 13.1579),
+            new Data(Option.Type.Put, 105, 100, 100.0, 0.00, 0.10, 0.50, 0.10, 0, 0, 8.1478),
+            new Data(Option.Type.Put, 105, 100, 100.0, 0.00, 0.10, 0.50, 0.20, 0, 0, 13.0739),
+            new Data(Option.Type.Put, 105, 100, 100.0, 0.00, 0.10, 0.50, 0.30, 0, 0, 17.9140),
+            new Data(Option.Type.Put, 95, 100, 100.0, 0.00, 0.10, 1.00, 0.10, 0, 0, 1.0534),
+            new Data(Option.Type.Put, 95, 100, 100.0, 0.00, 0.10, 1.00, 0.20, 0, 0, 6.2813),
+            new Data(Option.Type.Put, 95, 100, 100.0, 0.00, 0.10, 1.00, 0.30, 0, 0, 12.2376),
+            new Data(Option.Type.Put, 100, 100, 100.0, 0.00, 0.10, 1.00, 0.10, 0, 0, 3.8079),
+            new Data(Option.Type.Put, 100, 100, 100.0, 0.00, 0.10, 1.00, 0.20, 0, 0, 10.1294),
+            new Data(Option.Type.Put, 100, 100, 100.0, 0.00, 0.10, 1.00, 0.30, 0, 0, 16.3889),
+            new Data(Option.Type.Put, 105, 100, 100.0, 0.00, 0.10, 1.00, 0.10, 0, 0, 8.3321),
+            new Data(Option.Type.Put, 105, 100, 100.0, 0.00, 0.10, 1.00, 0.20, 0, 0, 14.6536),
+            new Data(Option.Type.Put, 105, 100, 100.0, 0.00, 0.10, 1.00, 0.30, 0, 0, 20.9130),
         };
 
         final DayCounter dc = new Actual360();
@@ -214,15 +196,44 @@ public class LookbackOptionTest {
 
     @Test
     public void testAnalyticContinuousPartialFloatingLookback() {
-        // Data from test-suite/lookbackoptions.cpp testAnalyticContinuousPartialFloatingLookback
-        // Haug 2006 pg.146 (subset — 6 representative rows).
-        final Data[] values = new Data[] {
-            new Data(Option.Type.Call, 0,  90,  90, 0, 0.06, 1, 0.1, 1, 0.25,  8.6524),
-            new Data(Option.Type.Call, 0,  90,  90, 0, 0.06, 1, 0.1, 1, 0.50,  9.2128),
-            new Data(Option.Type.Call, 0,  90,  90, 0, 0.06, 1, 0.1, 1, 0.75,  9.5567),
-            new Data(Option.Type.Put,  0,  90,  90, 0, 0.06, 1, 0.1, 1, 0.25,  2.7189),
-            new Data(Option.Type.Put,  0,  90,  90, 0, 0.06, 1, 0.1, 1, 0.50,  3.4639),
-            new Data(Option.Type.Put,  0,  90,  90, 0, 0.06, 1, 0.1, 1, 0.75,  4.1912),
+        // data from "Option Pricing Formulas, Second Edition", Haug, 2006, pg.146
+        final Data[] values = {
+            new Data(Option.Type.Call, 0, 90, 90, 0, 0.06, 1, 0.1, 1, 0.25, 8.6524),
+            new Data(Option.Type.Call, 0, 90, 90, 0, 0.06, 1, 0.1, 1, 0.5, 9.2128),
+            new Data(Option.Type.Call, 0, 90, 90, 0, 0.06, 1, 0.1, 1, 0.75, 9.5567),
+            new Data(Option.Type.Call, 0, 110, 110, 0, 0.06, 1, 0.1, 1, 0.25, 10.5751),
+            new Data(Option.Type.Call, 0, 110, 110, 0, 0.06, 1, 0.1, 1, 0.5, 11.2601),
+            new Data(Option.Type.Call, 0, 110, 110, 0, 0.06, 1, 0.1, 1, 0.75, 11.6804),
+            new Data(Option.Type.Call, 0, 90, 90, 0, 0.06, 1, 0.2, 1, 0.25, 13.3402),
+            new Data(Option.Type.Call, 0, 90, 90, 0, 0.06, 1, 0.2, 1, 0.5, 14.5121),
+            new Data(Option.Type.Call, 0, 90, 90, 0, 0.06, 1, 0.2, 1, 0.75, 15.314),
+            new Data(Option.Type.Call, 0, 110, 110, 0, 0.06, 1, 0.2, 1, 0.25, 16.3047),
+            new Data(Option.Type.Call, 0, 110, 110, 0, 0.06, 1, 0.2, 1, 0.5, 17.737),
+            new Data(Option.Type.Call, 0, 110, 110, 0, 0.06, 1, 0.2, 1, 0.75, 18.7171),
+            new Data(Option.Type.Call, 0, 90, 90, 0, 0.06, 1, 0.3, 1, 0.25, 17.9831),
+            new Data(Option.Type.Call, 0, 90, 90, 0, 0.06, 1, 0.3, 1, 0.5, 19.6618),
+            new Data(Option.Type.Call, 0, 90, 90, 0, 0.06, 1, 0.3, 1, 0.75, 20.8493),
+            new Data(Option.Type.Call, 0, 110, 110, 0, 0.06, 1, 0.3, 1, 0.25, 21.9793),
+            new Data(Option.Type.Call, 0, 110, 110, 0, 0.06, 1, 0.3, 1, 0.5, 24.0311),
+            new Data(Option.Type.Call, 0, 110, 110, 0, 0.06, 1, 0.3, 1, 0.75, 25.4825),
+            new Data(Option.Type.Put, 0, 90, 90, 0, 0.06, 1, 0.1, 1, 0.25, 2.7189),
+            new Data(Option.Type.Put, 0, 90, 90, 0, 0.06, 1, 0.1, 1, 0.5, 3.4639),
+            new Data(Option.Type.Put, 0, 90, 90, 0, 0.06, 1, 0.1, 1, 0.75, 4.1912),
+            new Data(Option.Type.Put, 0, 110, 110, 0, 0.06, 1, 0.1, 1, 0.25, 3.3231),
+            new Data(Option.Type.Put, 0, 110, 110, 0, 0.06, 1, 0.1, 1, 0.5, 4.2336),
+            new Data(Option.Type.Put, 0, 110, 110, 0, 0.06, 1, 0.1, 1, 0.75, 5.1226),
+            new Data(Option.Type.Put, 0, 90, 90, 0, 0.06, 1, 0.2, 1, 0.25, 7.9153),
+            new Data(Option.Type.Put, 0, 90, 90, 0, 0.06, 1, 0.2, 1, 0.5, 9.5825),
+            new Data(Option.Type.Put, 0, 90, 90, 0, 0.06, 1, 0.2, 1, 0.75, 11.0362),
+            new Data(Option.Type.Put, 0, 110, 110, 0, 0.06, 1, 0.2, 1, 0.25, 9.6743),
+            new Data(Option.Type.Put, 0, 110, 110, 0, 0.06, 1, 0.2, 1, 0.5, 11.7119),
+            new Data(Option.Type.Put, 0, 110, 110, 0, 0.06, 1, 0.2, 1, 0.75, 13.4887),
+            new Data(Option.Type.Put, 0, 90, 90, 0, 0.06, 1, 0.3, 1, 0.25, 13.4719),
+            new Data(Option.Type.Put, 0, 90, 90, 0, 0.06, 1, 0.3, 1, 0.5, 16.1495),
+            new Data(Option.Type.Put, 0, 90, 90, 0, 0.06, 1, 0.3, 1, 0.75, 18.4071),
+            new Data(Option.Type.Put, 0, 110, 110, 0, 0.06, 1, 0.3, 1, 0.25, 16.4657),
+            new Data(Option.Type.Put, 0, 110, 110, 0, 0.06, 1, 0.3, 1, 0.5, 19.7383),
+            new Data(Option.Type.Put, 0, 110, 110, 0, 0.06, 1, 0.3, 1, 0.75, 22.4976),
         };
 
         final DayCounter dc = new Actual360();
@@ -247,16 +258,44 @@ public class LookbackOptionTest {
 
     @Test
     public void testAnalyticContinuousPartialFixedLookback() {
-        // Data from test-suite/lookbackoptions.cpp testAnalyticContinuousPartialFixedLookback
-        // Haug 2006 pg.148 (subset — 6 representative rows).
-        // Note: t1 is the lookback PERIOD START in C++ (not "end") for fixed-strike.
-        final Data[] values = new Data[] {
-            new Data(Option.Type.Call,  90, 0, 100, 0, 0.06, 1, 0.1, 0, 0.25, 20.2845),
-            new Data(Option.Type.Call,  90, 0, 100, 0, 0.06, 1, 0.1, 0, 0.50, 19.6239),
-            new Data(Option.Type.Call,  90, 0, 100, 0, 0.06, 1, 0.1, 0, 0.75, 18.6244),
-            new Data(Option.Type.Put,  110, 0, 100, 0, 0.06, 1, 0.1, 0, 0.25, 12.6978),
-            new Data(Option.Type.Put,  110, 0, 100, 0, 0.06, 1, 0.1, 0, 0.50, 10.9492),
-            new Data(Option.Type.Put,  110, 0, 100, 0, 0.06, 1, 0.1, 0, 0.75,  9.1555),
+        // data from "Option Pricing Formulas, Second Edition", Haug, 2006, pg.148
+        final Data[] values = {
+            new Data(Option.Type.Call, 90, 0, 100, 0, 0.06, 1, 0.1, 0, 0.25, 20.2845),
+            new Data(Option.Type.Call, 90, 0, 100, 0, 0.06, 1, 0.1, 0, 0.5, 19.6239),
+            new Data(Option.Type.Call, 90, 0, 100, 0, 0.06, 1, 0.1, 0, 0.75, 18.6244),
+            new Data(Option.Type.Call, 110, 0, 100, 0, 0.06, 1, 0.1, 0, 0.25, 4.0432),
+            new Data(Option.Type.Call, 110, 0, 100, 0, 0.06, 1, 0.1, 0, 0.5, 3.958),
+            new Data(Option.Type.Call, 110, 0, 100, 0, 0.06, 1, 0.1, 0, 0.75, 3.7015),
+            new Data(Option.Type.Call, 90, 0, 100, 0, 0.06, 1, 0.2, 0, 0.25, 27.5385),
+            new Data(Option.Type.Call, 90, 0, 100, 0, 0.06, 1, 0.2, 0, 0.5, 25.8126),
+            new Data(Option.Type.Call, 90, 0, 100, 0, 0.06, 1, 0.2, 0, 0.75, 23.4957),
+            new Data(Option.Type.Call, 110, 0, 100, 0, 0.06, 1, 0.2, 0, 0.25, 11.4895),
+            new Data(Option.Type.Call, 110, 0, 100, 0, 0.06, 1, 0.2, 0, 0.5, 10.8995),
+            new Data(Option.Type.Call, 110, 0, 100, 0, 0.06, 1, 0.2, 0, 0.75, 9.8244),
+            new Data(Option.Type.Call, 90, 0, 100, 0, 0.06, 1, 0.3, 0, 0.25, 35.4578),
+            new Data(Option.Type.Call, 90, 0, 100, 0, 0.06, 1, 0.3, 0, 0.5, 32.7172),
+            new Data(Option.Type.Call, 90, 0, 100, 0, 0.06, 1, 0.3, 0, 0.75, 29.1473),
+            new Data(Option.Type.Call, 110, 0, 100, 0, 0.06, 1, 0.3, 0, 0.25, 19.725),
+            new Data(Option.Type.Call, 110, 0, 100, 0, 0.06, 1, 0.3, 0, 0.5, 18.4025),
+            new Data(Option.Type.Call, 110, 0, 100, 0, 0.06, 1, 0.3, 0, 0.75, 16.2976),
+            new Data(Option.Type.Put, 90, 0, 100, 0, 0.06, 1, 0.1, 0, 0.25, 0.4973),
+            new Data(Option.Type.Put, 90, 0, 100, 0, 0.06, 1, 0.1, 0, 0.5, 0.4632),
+            new Data(Option.Type.Put, 90, 0, 100, 0, 0.06, 1, 0.1, 0, 0.75, 0.3863),
+            new Data(Option.Type.Put, 110, 0, 100, 0, 0.06, 1, 0.1, 0, 0.25, 12.6978),
+            new Data(Option.Type.Put, 110, 0, 100, 0, 0.06, 1, 0.1, 0, 0.5, 10.9492),
+            new Data(Option.Type.Put, 110, 0, 100, 0, 0.06, 1, 0.1, 0, 0.75, 9.1555),
+            new Data(Option.Type.Put, 90, 0, 100, 0, 0.06, 1, 0.2, 0, 0.25, 4.5863),
+            new Data(Option.Type.Put, 90, 0, 100, 0, 0.06, 1, 0.2, 0, 0.5, 4.1925),
+            new Data(Option.Type.Put, 90, 0, 100, 0, 0.06, 1, 0.2, 0, 0.75, 3.5831),
+            new Data(Option.Type.Put, 110, 0, 100, 0, 0.06, 1, 0.2, 0, 0.25, 19.0255),
+            new Data(Option.Type.Put, 110, 0, 100, 0, 0.06, 1, 0.2, 0, 0.5, 16.9433),
+            new Data(Option.Type.Put, 110, 0, 100, 0, 0.06, 1, 0.2, 0, 0.75, 14.6505),
+            new Data(Option.Type.Put, 90, 0, 100, 0, 0.06, 1, 0.3, 0, 0.25, 9.9348),
+            new Data(Option.Type.Put, 90, 0, 100, 0, 0.06, 1, 0.3, 0, 0.5, 9.1111),
+            new Data(Option.Type.Put, 90, 0, 100, 0, 0.06, 1, 0.3, 0, 0.75, 7.9267),
+            new Data(Option.Type.Put, 110, 0, 100, 0, 0.06, 1, 0.3, 0, 0.25, 25.2112),
+            new Data(Option.Type.Put, 110, 0, 100, 0, 0.06, 1, 0.3, 0, 0.5, 22.8217),
+            new Data(Option.Type.Put, 110, 0, 100, 0, 0.06, 1, 0.3, 0, 0.75, 20.0566),
         };
 
         final DayCounter dc = new Actual360();
@@ -279,15 +318,7 @@ public class LookbackOptionTest {
         }
     }
 
-    /**
-     * Phase 5e.5b-CFC-d-183 body-fill: port of C++ test-suite
-     * {@code testMonteCarloLookback} (lookbackoptions.cpp:488).
-     *
-     * <p>Cross-validates the four MC lookback engines against their
-     * analytic counterparts: with antithetic variates and a fixed
-     * seed=1, each MC NPV must converge to the analytic NPV within the
-     * C++ test's tolerance of {@code 0.1} (absolute).
-     */
+    /** The Monte Carlo engines against the analytic ones. */
     @Test
     public void testMonteCarloLookback() {
         final double tolerance = 0.1;
@@ -385,7 +416,5 @@ public class LookbackOptionTest {
                     + " analytical=" + flAnalytical + " mc=" + flMc,
                     Math.abs(flAnalytical - flMc) <= tolerance);
         }
-        // Silence unused-warning on the per-test pre-existing TOL constant.
-        assertEquals(1.0e-4, TOL, 0.0);
     }
 }

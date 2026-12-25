@@ -32,12 +32,14 @@ package org.jquantlib.testsuite.math.interpolations;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
 import org.jquantlib.experimental.math.LaplaceInterpolation;
 import org.jquantlib.experimental.volatility.NoArbSabrInterpolation;
 import org.jquantlib.experimental.volatility.NoArbSabrSmileSection;
 import org.jquantlib.math.BSpline;
+import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.GaussianKernel;
 import org.jquantlib.math.KernelFunction;
@@ -955,27 +957,14 @@ public class InterpolationsTest {
         }
     }
 
-    /**
-     * Faithful port of {@code testTransformations} (C++ interpolations.cpp
-     * lines 2080-2152). Round-trips SABR and no-arbitrage SABR parameter
-     * vectors {alpha,beta,nu,rho} through the {@code direct}/{@code inverse}
-     * unconstrained-space maps via the
-     * {@link XABRInterpolation.ParameterTransformation} hook
-     * (Phase 5e.5b-CFC-d-245).
-     *
-     * <p><b>Iteration count:</b> C++ runs 1e6 Halton samples; the Java
-     * test trims to 5000 to keep the suite snappy while still exercising a
-     * wide swath of [-25,25]^4 input space. The transformation contract is
-     * deterministic — any high-discrepancy sample produces the same
-     * round-trip identity, so a smaller sweep is sufficient for regression.
-     */
+    /** C++ {@code testTransformations}: a million points of a Halton sequence there and back. */
     @Test
     public void testTransformations() {
         QL.info("Testing Sabr and no-arbitrage Sabr transformation functions...");
 
         final double size = 25.0;   // test inputs from [-size,size]^4
-        final int sweeps = 5000;    // C++ uses 1e6; smaller keeps suite fast
-        final double tol = 1.0e-9;  // round-trip should be tight (no clamp losses)
+        final int sweeps = 1000000;
+        final int tolerance = 100000;  // times the machine precision
 
         final boolean[] fixed = { false, false, false, false };
         final double[] params = { 0.0, 0.0, 0.0, 0.0 };
@@ -1007,9 +996,9 @@ public class InterpolationsTest {
             final Array zSabrInv = sabrXf.inverse(ySabr, fixed, params, forward);
             final Array zSabr = sabrXf.direct(zSabrInv, fixed, params, forward);
             for (int j = 0; j < 4; ++j) {
-                assertEquals("SabrInterpolation: direct(inverse(y))[" + j
-                                + "] mismatch (y=" + ySabr.get(j) + ")",
-                        ySabr.get(j), zSabr.get(j), tol);
+                if (!Closeness.isClose(zSabr.get(j), ySabr.get(j), tolerance)) {
+                    fail("SabrInterpolation: direct(inverse(" + ySabr + ")) = " + zSabr);
+                }
             }
 
             // --- NoArbSabr round trip ---
@@ -1037,9 +1026,9 @@ public class InterpolationsTest {
             final Array zNoArbInv = noarbXf.inverse(yNoArb, fixed, params, forward);
             final Array zNoArb = noarbXf.direct(zNoArbInv, fixed, params, forward);
             for (int j = 0; j < 4; ++j) {
-                assertEquals("NoArbSabrInterpolation: direct(inverse(y))[" + j
-                                + "] mismatch (y=" + yNoArb.get(j) + ")",
-                        yNoArb.get(j), zNoArb.get(j), tol);
+                if (!Closeness.isClose(zNoArb.get(j), yNoArb.get(j), tolerance)) {
+                    fail("NoArbSabrInterpolation: direct(inverse(" + yNoArb + ")) = " + zNoArb);
+                }
             }
         }
     }
