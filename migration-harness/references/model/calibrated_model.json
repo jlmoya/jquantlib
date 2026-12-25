@@ -1,0 +1,616 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "endCriteria": 3,
+        "functionEvaluation": 19,
+        "notifications": 24,
+        "params": [
+          0.2,
+          0.04979490225206002,
+          0.08321898867661309,
+          0.01
+        ],
+        "problemValues": [
+          0.16905775769078257,
+          0.3978616602990481,
+          -0.29099193404382717,
+          0.03884985893329862
+        ],
+        "value": 0.5225514743918103
+      },
+      "inputs": {
+        "fixed": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "iterations": 12,
+        "method": "LevenbergMarquardt",
+        "weights": []
+      },
+      "name": "LevenbergMarquardt/4a/0"
+    },
+    {
+      "expected": {
+        "endCriteria": 3,
+        "functionEvaluation": 19,
+        "notifications": 24,
+        "params": [
+          0.2,
+          0.054555645192132345,
+          0.08666599584297263,
+          0.01
+        ],
+        "problemValues": [
+          0.13122411617170204,
+          0.2861521155909927,
+          -0.4114653458592105,
+          0.03135329998062516
+        ],
+        "value": 0.6304158150983954
+      },
+      "inputs": {
+        "fixed": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "iterations": 12,
+        "method": "LevenbergMarquardt",
+        "weights": [
+          1.0,
+          2.0,
+          0.5,
+          1.5
+        ]
+      },
+      "name": "LevenbergMarquardt/4a/4"
+    },
+    {
+      "expected": {
+        "endCriteria": 3,
+        "functionEvaluation": 7,
+        "notifications": 36,
+        "params": [
+          0.2,
+          0.049795020959306276,
+          0.08321908025885004,
+          0.01
+        ],
+        "problemValues": [
+          0.16905682074244144,
+          0.3978569484612171,
+          -0.2909985783097091,
+          0.0388524215283681
+        ],
+        "value": 0.5225514743212418
+      },
+      "inputs": {
+        "fixed": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "iterations": 12,
+        "method": "LevenbergMarquardtJacobian",
+        "weights": []
+      },
+      "name": "LevenbergMarquardtJacobian/4a/0"
+    },
+    {
+      "expected": {
+        "endCriteria": 3,
+        "functionEvaluation": 7,
+        "notifications": 36,
+        "params": [
+          0.2,
+          0.05455577234061643,
+          0.08666608838227115,
+          0.01
+        ],
+        "problemValues": [
+          0.1312231114524165,
+          0.28614490200131526,
+          -0.4114705392565404,
+          0.03135518306061252
+        ],
+        "value": 0.6304208106272379
+      },
+      "inputs": {
+        "fixed": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "iterations": 12,
+        "method": "LevenbergMarquardtJacobian",
+        "weights": [
+          1.0,
+          2.0,
+          0.5,
+          1.5
+        ]
+      },
+      "name": "LevenbergMarquardtJacobian/4a/4"
+    },
+    {
+      "expected": {
+        "endCriteria": 1,
+        "functionEvaluation": 26,
+        "notifications": 29,
+        "params": [
+          0.20412558615207654,
+          0.03529121875762937,
+          0.07082359850406648,
+          0.008800528645515447
+        ],
+        "problemValues": [
+          0.28815249629152717,
+          0.9922145311282549,
+          0.5127736016122597,
+          -0.6777650603177365
+        ],
+        "value": 1.3378429580481463
+      },
+      "inputs": {
+        "fixed": [],
+        "iterations": 12,
+        "method": "Simplex",
+        "weights": []
+      },
+      "name": "Simplex/0/0"
+    },
+    {
+      "expected": {
+        "endCriteria": 1,
+        "functionEvaluation": 26,
+        "notifications": 29,
+        "params": [
+          0.20412558615207654,
+          0.03529121875762937,
+          0.07082359850406648,
+          0.008800528645515447
+        ],
+        "problemValues": [
+          0.28815249629152717,
+          1.4032032467052395,
+          0.36258569091347803,
+          -0.8300892816325588
+        ],
+        "value": 1.3378429580481463
+      },
+      "inputs": {
+        "fixed": [],
+        "iterations": 12,
+        "method": "Simplex",
+        "weights": [
+          1.0,
+          2.0,
+          0.5,
+          1.5
+        ]
+      },
+      "name": "Simplex/0/4"
+    },
+    {
+      "expected": {
+        "endCriteria": 1,
+        "functionEvaluation": 26,
+        "notifications": 29,
+        "params": [
+          0.19377057613168713,
+          0.041147119341563794,
+          0.07578703703703703,
+          0.01
+        ],
+        "problemValues": [
+          0.2372831366297623,
+          0.7455460407510994,
+          0.24357757757107468,
+          0.415804376964668
+        ],
+        "value": 0.9188936293210803
+      },
+      "inputs": {
+        "fixed": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "iterations": 12,
+        "method": "Simplex",
+        "weights": []
+      },
+      "name": "Simplex/4/0"
+    },
+    {
+      "expected": {
+        "endCriteria": 1,
+        "functionEvaluation": 26,
+        "notifications": 29,
+        "params": [
+          0.20168531378600824,
+          0.036573431069958855,
+          0.07229745370370369,
+          0.01
+        ],
+        "problemValues": [
+          0.2739762491537734,
+          1.3059625927850944,
+          0.30703240476632937,
+          -0.5240897798201372
+        ],
+        "value": 1.1399488257542487
+      },
+      "inputs": {
+        "fixed": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "iterations": 12,
+        "method": "Simplex",
+        "weights": [
+          1.0,
+          2.0,
+          0.5,
+          1.5
+        ]
+      },
+      "name": "Simplex/4/4"
+    },
+    {
+      "expected": {
+        "endCriteria": 1,
+        "functionEvaluation": 25,
+        "notifications": 28,
+        "params": [
+          0.2,
+          0.039416503906250025,
+          0.074495849609375,
+          0.01
+        ],
+        "problemValues": [
+          0.2507217564614139,
+          0.8005686887697205,
+          0.25278768301180143,
+          -0.3693086111649757
+        ],
+        "value": 0.9508217959032305
+      },
+      "inputs": {
+        "fixed": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "iterations": 12,
+        "method": "Simplex",
+        "weights": []
+      },
+      "name": "Simplex/4a/0"
+    },
+    {
+      "expected": {
+        "endCriteria": 1,
+        "functionEvaluation": 24,
+        "notifications": 27,
+        "params": [
+          0.2,
+          0.040234374999999975,
+          0.07597656250000001,
+          0.01
+        ],
+        "problemValues": [
+          0.24556084728162286,
+          1.1309245930758702,
+          0.22839973197035068,
+          0.22573022570907603
+        ],
+        "value": 0.9154767313574658
+      },
+      "inputs": {
+        "fixed": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "iterations": 12,
+        "method": "Simplex",
+        "weights": [
+          1.0,
+          2.0,
+          0.5,
+          1.5
+        ]
+      },
+      "name": "Simplex/4a/4"
+    },
+    {
+      "expected": {
+        "endCriteria": 1,
+        "functionEvaluation": 25,
+        "notifications": 220,
+        "params": [
+          0.19647353073543813,
+          0.029042512332926065,
+          0.07942553115021958,
+          0.003712753699942492
+        ],
+        "problemValues": [
+          0.3787911253847698,
+          1.9801302787731512,
+          3.4771203464230016,
+          11.514365774216383
+        ],
+        "value": 12.195711694015195
+      },
+      "inputs": {
+        "fixed": [],
+        "iterations": 12,
+        "method": "ConjugateGradient",
+        "weights": []
+      },
+      "name": "ConjugateGradient/0/0"
+    },
+    {
+      "expected": {
+        "endCriteria": 1,
+        "functionEvaluation": 24,
+        "notifications": 211,
+        "params": [
+          0.1967156202274127,
+          0.030942090160643115,
+          0.07797290557074896,
+          0.004282627048281375
+        ],
+        "problemValues": [
+          0.3561664739202941,
+          2.4809116001712987,
+          2.0012002518917424,
+          10.967810270865892
+        ],
+        "value": 9.560813880761467
+      },
+      "inputs": {
+        "fixed": [],
+        "iterations": 12,
+        "method": "ConjugateGradient",
+        "weights": [
+          1.0,
+          2.0,
+          0.5,
+          1.5
+        ]
+      },
+      "name": "ConjugateGradient/0/4"
+    },
+    {
+      "expected": {
+        "endCriteria": 1,
+        "functionEvaluation": 25,
+        "notifications": 172,
+        "params": [
+          0.19647353073543813,
+          0.029042512332926065,
+          0.07942553115021958,
+          0.01
+        ],
+        "problemValues": [
+          0.35529475149498335,
+          1.7902436334981564,
+          3.0006135587325566,
+          9.931743540073267
+        ],
+        "value": 10.534439619759434
+      },
+      "inputs": {
+        "fixed": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "iterations": 12,
+        "method": "ConjugateGradient",
+        "weights": []
+      },
+      "name": "ConjugateGradient/4/0"
+    },
+    {
+      "expected": {
+        "endCriteria": 1,
+        "functionEvaluation": 24,
+        "notifications": 165,
+        "params": [
+          0.1967156202274127,
+          0.030942090160643115,
+          0.07797290557074896,
+          0.01
+        ],
+        "problemValues": [
+          0.3351966816208085,
+          2.2417373675243684,
+          1.702311908060835,
+          9.276819110616907
+        ],
+        "value": 8.111331388859865
+      },
+      "inputs": {
+        "fixed": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "iterations": 12,
+        "method": "ConjugateGradient",
+        "weights": [
+          1.0,
+          2.0,
+          0.5,
+          1.5
+        ]
+      },
+      "name": "ConjugateGradient/4/4"
+    },
+    {
+      "expected": {
+        "endCriteria": 1,
+        "functionEvaluation": 15,
+        "notifications": 74,
+        "params": [
+          0.2,
+          0.05,
+          0.06,
+          0.01
+        ],
+        "problemValues": [
+          0.13011805578213576,
+          -0.5078927354195129,
+          -3.544809681063754,
+          -14.140369380706286
+        ],
+        "value": 14.587344091263208
+      },
+      "inputs": {
+        "fixed": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "iterations": 12,
+        "method": "ConjugateGradient",
+        "weights": []
+      },
+      "name": "ConjugateGradient/4a/0"
+    },
+    {
+      "expected": {
+        "endCriteria": 1,
+        "functionEvaluation": 15,
+        "notifications": 74,
+        "params": [
+          0.2,
+          0.05,
+          0.06,
+          0.01
+        ],
+        "problemValues": [
+          0.13011805578213576,
+          -0.7182687946610451,
+          -2.5065589634959036,
+          -17.318344878602684
+        ],
+        "value": 14.587344091263208
+      },
+      "inputs": {
+        "fixed": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "iterations": 12,
+        "method": "ConjugateGradient",
+        "weights": [
+          1.0,
+          2.0,
+          0.5,
+          1.5
+        ]
+      },
+      "name": "ConjugateGradient/4a/4"
+    },
+    {
+      "expected": {
+        "allFixed": "error",
+        "fewerFixed": "error",
+        "fewerParams": "error",
+        "fewerWeights": "error",
+        "moreParams": "error",
+        "moreWeights": "error",
+        "noInstruments": "error",
+        "params": [
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      },
+      "inputs": {},
+      "name": "checks"
+    },
+    {
+      "expected": [
+        {
+          "feller": false,
+          "option": 0.027297703091839876,
+          "params": [
+            0.1,
+            0.1,
+            0.1,
+            0.05
+          ]
+        },
+        {
+          "feller": false,
+          "option": 0.027469273889745405,
+          "params": [
+            0.12,
+            0.1,
+            0.1,
+            0.05
+          ]
+        },
+        {
+          "feller": false,
+          "option": 0.024829091572258544,
+          "params": [
+            0.12,
+            0.2,
+            0.1,
+            0.05
+          ]
+        },
+        {
+          "feller": false,
+          "option": 0.032387524614471586,
+          "params": [
+            0.12,
+            0.2,
+            0.15,
+            0.05
+          ]
+        },
+        {
+          "feller": false,
+          "option": 0.030449281728024857,
+          "params": [
+            0.12,
+            0.2,
+            0.15,
+            0.04
+          ]
+        }
+      ],
+      "inputs": {},
+      "name": "extendedCoxIngersollRoss"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T08:53:21Z",
+  "generated_by": "calibrated_model_probe",
+  "test_group": "model/calibrated_model"
+}

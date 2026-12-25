@@ -55,6 +55,24 @@ public class ExtendedCoxIngersollRoss extends CoxIngersollRoss implements TermSt
     private final TermStructureConsistentModelClass termstructureConsistentModel;
     private Parameter phi_;
 
+    public ExtendedCoxIngersollRoss(final Handle< YieldTermStructure > termStructure) {
+        this(termStructure, 0.1);
+    }
+
+    public ExtendedCoxIngersollRoss(final Handle< YieldTermStructure > termStructure, final double theta) {
+        this(termStructure, theta, 0.1);
+    }
+
+    public ExtendedCoxIngersollRoss(final Handle< YieldTermStructure > termStructure, final double theta,
+            final double k) {
+        this(termStructure, theta, k, 0.1);
+    }
+
+    public ExtendedCoxIngersollRoss(final Handle< YieldTermStructure > termStructure, final double theta,
+            final double k, final double sigma) {
+        this(termStructure, theta, k, sigma, 0.05);
+    }
+
     public ExtendedCoxIngersollRoss(final Handle< YieldTermStructure > termStructure, final double theta,
             final double k, final double sigma, final double x0) {
         this(termStructure, theta, k, sigma, x0, true);

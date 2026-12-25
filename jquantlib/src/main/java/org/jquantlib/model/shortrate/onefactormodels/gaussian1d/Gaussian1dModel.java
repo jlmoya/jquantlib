@@ -698,6 +698,16 @@ public abstract class Gaussian1dModel extends LazyObject implements TermStructur
         return calibratedDelegate_.endCriteria();
     }
 
+    /** @see CalibratedModel#problemValues() */
+    public Array problemValues() {
+        return calibratedDelegate_.problemValues();
+    }
+
+    /** @see CalibratedModel#functionEvaluation() */
+    public int functionEvaluation() {
+        return calibratedDelegate_.functionEvaluation();
+    }
+
     /**
      * Default {@code setParams} implementation — writes the new values back to each registered parameter slot
      * in order, mirroring {@link CalibratedModel#setParams(Array)}. Concrete subclasses (e.g. {@code MarkovFunctional})
