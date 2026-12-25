@@ -1,0 +1,514 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "cap": 0.013310033795755224,
+        "capMarket": 0.017356354951329877,
+        "capModel": 0.017125341280356553,
+        "swaption": 0.08100471915428642,
+        "swaptionMarket": 0.0184458950929639,
+        "swaptionModel": 0.01695169054140893
+      },
+      "inputs": {},
+      "name": "lognormal, relative price"
+    },
+    {
+      "expected": {
+        "cap": 0.00023101367097332418,
+        "capMarket": 0.017356354951329877,
+        "capModel": 0.017125341280356553,
+        "swaption": 0.0014942045515549708,
+        "swaptionMarket": 0.0184458950929639,
+        "swaptionModel": 0.01695169054140893
+      },
+      "inputs": {},
+      "name": "lognormal, price"
+    },
+    {
+      "expected": {
+        "cap": -0.0031386298254217904,
+        "capMarket": 0.017356354951329877,
+        "capModel": 0.017125341280356553,
+        "swaption": -0.020438808777904743,
+        "swaptionMarket": 0.0184458950929639,
+        "swaptionModel": 0.01695169054140893
+      },
+      "inputs": {},
+      "name": "lognormal, implied volatility"
+    },
+    {
+      "expected": {
+        "cap": 0.016288899552231745,
+        "capMarket": 0.017408913320751788,
+        "capModel": 0.017125341280356553,
+        "swaption": 0.07836287932669055,
+        "swaptionMarket": 0.018393020594726844,
+        "swaptionModel": 0.01695169054140893
+      },
+      "inputs": {},
+      "name": "shifted lognormal, relative price"
+    },
+    {
+      "expected": {
+        "cap": 0.00028357204039523506,
+        "capMarket": 0.017408913320751788,
+        "capModel": 0.017125341280356553,
+        "swaption": 0.0014413300533179137,
+        "swaptionMarket": 0.018393020594726844,
+        "swaptionModel": 0.01695169054140893
+      },
+      "inputs": {},
+      "name": "shifted lognormal, price"
+    },
+    {
+      "expected": {
+        "cap": -0.0022838276587303363,
+        "capMarket": 0.017408913320751788,
+        "capModel": 0.017125341280356553,
+        "swaption": -0.011793690769756726,
+        "swaptionMarket": 0.018393020594726844,
+        "swaptionModel": 0.01695169054140893
+      },
+      "inputs": {},
+      "name": "shifted lognormal, implied volatility"
+    },
+    {
+      "expected": {
+        "cap": 0.01606735845439078,
+        "capMarket": 0.0174049935506309,
+        "capModel": 0.017125341280356553,
+        "swaption": 0.07142115157362229,
+        "swaptionMarket": 0.018255520864099182,
+        "swaptionModel": 0.01695169054140893
+      },
+      "inputs": {},
+      "name": "normal, relative price"
+    },
+    {
+      "expected": {
+        "cap": 0.00027965227027434633,
+        "capMarket": 0.0174049935506309,
+        "capModel": 0.017125341280356553,
+        "swaption": 0.0013038303226902519,
+        "swaptionMarket": 0.018255520864099182,
+        "swaptionModel": 0.01695169054140893
+      },
+      "inputs": {},
+      "name": "normal, price"
+    },
+    {
+      "expected": {
+        "cap": -0.00011205324763027911,
+        "capMarket": 0.0174049935506309,
+        "capModel": 0.017125341280356553,
+        "swaption": -0.0005356586368021679,
+        "swaptionMarket": 0.018255520864099182,
+        "swaptionModel": 0.01695169054140893
+      },
+      "inputs": {},
+      "name": "normal, implied volatility"
+    },
+    {
+      "expected": {
+        "cap": 0.9860079947826661,
+        "capMarket": 1.223937599675912,
+        "capModel": 0.017125341280356553,
+        "swaption": 0.9857870584424534,
+        "swaptionMarket": 1.1926940297878124,
+        "swaptionModel": 0.01695169054140893
+      },
+      "inputs": {},
+      "name": "normal, far away, relative price"
+    },
+    {
+      "expected": {
+        "cap": 1.2068122583955556,
+        "capMarket": 1.223937599675912,
+        "capModel": 0.017125341280356553,
+        "swaption": 1.1757423392464035,
+        "swaptionMarket": 1.1926940297878124,
+        "swaptionModel": 0.01695169054140893
+      },
+      "inputs": {},
+      "name": "normal, far away, price"
+    },
+    {
+      "expected": {
+        "cap": -0.48261205324767775,
+        "capMarket": 1.223937599675912,
+        "capModel": 0.017125341280356553,
+        "swaption": -0.48303565863680215,
+        "swaptionMarket": 1.1926940297878124,
+        "swaptionModel": 0.01695169054140893
+      },
+      "inputs": {},
+      "name": "normal, far away, implied volatility"
+    },
+    {
+      "expected": {
+        "date": [
+          42845,
+          43028,
+          43210,
+          43395,
+          43578,
+          43759,
+          43941,
+          44124,
+          44306,
+          44459
+        ],
+        "datePayer": false,
+        "dateValue": 0.5377803863049447,
+        "length": [
+          42845,
+          43210,
+          43578,
+          43941,
+          44306,
+          44671
+        ],
+        "lengthPayer": true,
+        "lengthValue": 0.9625040132150275
+      },
+      "inputs": {},
+      "name": "exercise 0, settlement days none"
+    },
+    {
+      "expected": {
+        "date": [
+          42844,
+          43027,
+          43209,
+          43392,
+          43578,
+          43759,
+          43941,
+          44123,
+          44305,
+          44459
+        ],
+        "datePayer": false,
+        "dateValue": 0.5381658567554723,
+        "length": [
+          42844,
+          43209,
+          43578,
+          43941,
+          44305,
+          44670
+        ],
+        "lengthPayer": true,
+        "lengthValue": 0.9625838812456808
+      },
+      "inputs": {},
+      "name": "exercise 0, settlement days 0"
+    },
+    {
+      "expected": {
+        "date": [
+          42844,
+          43027,
+          43209,
+          43392,
+          43578,
+          43759,
+          43941,
+          44123,
+          44305,
+          44459
+        ],
+        "datePayer": false,
+        "dateValue": 0.5381658567554723,
+        "length": [
+          42844,
+          43209,
+          43578,
+          43941,
+          44305,
+          44670
+        ],
+        "lengthPayer": true,
+        "lengthValue": 0.9625838812456808
+      },
+      "inputs": {},
+      "name": "exercise 0, settlement days 5"
+    },
+    {
+      "expected": {
+        "date": [
+          42998,
+          43179,
+          43363,
+          43544,
+          43728,
+          43910,
+          44095,
+          44277,
+          44459
+        ],
+        "datePayer": false,
+        "dateValue": 0.6092791335350917,
+        "length": [
+          42998,
+          43363,
+          43728,
+          44095,
+          44459,
+          44824
+        ],
+        "lengthPayer": true,
+        "lengthValue": 1.1521133667074137
+      },
+      "inputs": {},
+      "name": "exercise 1, settlement days none"
+    },
+    {
+      "expected": {
+        "date": [
+          42997,
+          43178,
+          43362,
+          43543,
+          43727,
+          43909,
+          44095,
+          44274,
+          44459
+        ],
+        "datePayer": false,
+        "dateValue": 0.6097203617273136,
+        "length": [
+          42997,
+          43362,
+          43727,
+          44095,
+          44459,
+          44823
+        ],
+        "lengthPayer": true,
+        "lengthValue": 1.152208613052222
+      },
+      "inputs": {},
+      "name": "exercise 1, settlement days 0"
+    },
+    {
+      "expected": {
+        "date": [
+          42997,
+          43178,
+          43362,
+          43543,
+          43727,
+          43909,
+          44095,
+          44274,
+          44459
+        ],
+        "datePayer": false,
+        "dateValue": 0.6097203617273136,
+        "length": [
+          42997,
+          43362,
+          43727,
+          44095,
+          44459,
+          44823
+        ],
+        "lengthPayer": true,
+        "lengthValue": 1.152208613052222
+      },
+      "inputs": {},
+      "name": "exercise 1, settlement days 5"
+    },
+    {
+      "expected": {
+        "date": [
+          42998,
+          43179,
+          43363,
+          43544,
+          43728,
+          43910,
+          44095,
+          44277,
+          44459
+        ],
+        "datePayer": false,
+        "dateValue": 0.6108463137023336,
+        "length": [
+          42998,
+          43363,
+          43728,
+          44095,
+          44459,
+          44824
+        ],
+        "lengthPayer": true,
+        "lengthValue": 1.1545872668473416
+      },
+      "inputs": {},
+      "name": "exercise 2, settlement days none"
+    },
+    {
+      "expected": {
+        "date": [
+          42998,
+          43179,
+          43363,
+          43544,
+          43728,
+          43910,
+          44095,
+          44277,
+          44459
+        ],
+        "datePayer": false,
+        "dateValue": 0.6108463137023336,
+        "length": [
+          42998,
+          43363,
+          43728,
+          44095,
+          44459,
+          44824
+        ],
+        "lengthPayer": true,
+        "lengthValue": 1.1545872668473416
+      },
+      "inputs": {},
+      "name": "exercise 2, settlement days 0"
+    },
+    {
+      "expected": {
+        "date": [
+          42998,
+          43179,
+          43363,
+          43544,
+          43728,
+          43910,
+          44095,
+          44277,
+          44459
+        ],
+        "datePayer": false,
+        "dateValue": 0.6108463137023336,
+        "length": [
+          42998,
+          43363,
+          43728,
+          44095,
+          44459,
+          44824
+        ],
+        "lengthPayer": true,
+        "lengthValue": 1.1545872668473416
+      },
+      "inputs": {},
+      "name": "exercise 2, settlement days 5"
+    },
+    {
+      "expected": {
+        "error": 0.19849758736861678,
+        "floatingCashFlows": 1281,
+        "lastOvernightDate": 44823,
+        "market": 0.01845682907262247,
+        "model": 0.014793193031231966,
+        "overnightDates": 1282,
+        "rate": 0.030035467812481835
+      },
+      "inputs": {},
+      "name": "overnight, simple"
+    },
+    {
+      "expected": {
+        "error": 0.1984975873686166,
+        "floatingCashFlows": 1281,
+        "lastOvernightDate": 44823,
+        "market": 0.01845829140710316,
+        "model": 0.014794365095846314,
+        "overnightDates": 1282,
+        "rate": 0.030037847522455665
+      },
+      "inputs": {},
+      "name": "overnight, compound"
+    },
+    {
+      "expected": [
+        0.5,
+        2.0082191780821916,
+        3.0136986301369864,
+        4.013698630136986,
+        5.019178082191781,
+        6.016438356164383,
+        3.0136986301369864,
+        4.013698630136986,
+        5.019178082191781,
+        6.016438356164383,
+        7.016438356164383,
+        2.0082191780821916,
+        2.5095890410958903,
+        3.0136986301369864,
+        3.5095890410958903,
+        4.013698630136986,
+        4.512328767123288,
+        5.019178082191781,
+        5.517808219178082,
+        6.016438356164383,
+        6.515068493150685,
+        2.5095890410958903,
+        3.0136986301369864,
+        3.5095890410958903,
+        4.013698630136986,
+        4.512328767123288,
+        5.019178082191781,
+        5.517808219178082,
+        6.016438356164383,
+        6.515068493150685,
+        7.016438356164383,
+        2.0082191780821916
+      ],
+      "inputs": {},
+      "name": "times of a swaption"
+    },
+    {
+      "expected": [
+        0.5,
+        0.0,
+        0.4986301369863014,
+        1.0027397260273974,
+        1.4986301369863013,
+        2.0082191780821916,
+        2.4986301369863013,
+        0.4986301369863014,
+        1.0027397260273974,
+        1.4986301369863013,
+        2.0082191780821916,
+        2.4986301369863013,
+        3.0054794520547947
+      ],
+      "inputs": {},
+      "name": "times of a cap"
+    },
+    {
+      "expected": {
+        "after": 0.01695169054140893,
+        "black": 0.02208445690047873,
+        "model": 0.01695169054140893
+      },
+      "inputs": {},
+      "name": "a price in between"
+    },
+    {
+      "expected": "null pricing engine",
+      "inputs": {},
+      "name": "no engine"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T19:14:14Z",
+  "generated_by": "calibration_helpers_probe",
+  "test_group": "model/shortrate/calibrationhelpers/calibration_helpers"
+}

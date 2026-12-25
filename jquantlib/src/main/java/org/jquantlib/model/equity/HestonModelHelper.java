@@ -15,13 +15,13 @@
  */
 package org.jquantlib.model.equity;
 
+import java.util.List;
 import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.EuropeanOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
-import org.jquantlib.lang.annotation.Time;
 import org.jquantlib.model.BlackCalibrationHelper;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.pricingengines.BlackFormula;
@@ -33,7 +33,6 @@ import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
 
-import java.util.ArrayList;
 
 /**
  * Heston-model calibration helper.
@@ -98,6 +97,13 @@ public class HestonModelHelper extends BlackCalibrationHelper {
                 CalibrationErrorType.RelativePriceError);
     }
 
+    public HestonModelHelper(final Period maturity, final Calendar calendar, final Handle< Quote > s0,
+            final double strikePrice, final Handle< Quote > volatility, final Handle< YieldTermStructure > riskFreeRate,
+            final Handle< YieldTermStructure > dividendYield) {
+        this(maturity, calendar, s0, strikePrice, volatility, riskFreeRate, dividendYield,
+                CalibrationErrorType.RelativePriceError);
+    }
+
     @Override
     protected void performCalculations() {
         exerciseDate_ = calendar_.advance(riskFreeRate_.currentLink().referenceDate(), maturity_);
@@ -135,7 +141,7 @@ public class HestonModelHelper extends BlackCalibrationHelper {
     }
 
     @Override
-    public void addTimesTo(final ArrayList< Time > times) {
+    public void addTimesTo(final List< Double > times) {
         // Mirror C++ HestonModelHelper::addTimesTo — empty body.
     }
 }
