@@ -285,12 +285,12 @@ public class LinearTsrPricer extends CmsCouponPricer implements MeanRevertingPri
             }
         };
 
-        double k = (a + b) / 2.0;
+        double k = optionType == Option.Type.Call ? max : min;
         try {
             final Brent solver = new Brent();
             k = solver.solve(h, 1.0e-5, (a + b) / 2.0, a, b);
         } catch ( final RuntimeException ignored ) {
-            // use default value
+            // no strike has this vega: use the bound
         }
         return Math.min(Math.max(k, min), max);
     }
@@ -322,12 +322,12 @@ public class LinearTsrPricer extends CmsCouponPricer implements MeanRevertingPri
             }
         };
 
-        double k = swapRateValue_;
+        double k = optionType == Option.Type.Call ? max : min;
         try {
             final Brent solver = new Brent();
             k = solver.solve(h, 1.0e-5, swapRateValue_, a, b);
         } catch ( final RuntimeException ignored ) {
-            // use default
+            // no strike has this price: use the bound
         }
         return Math.min(Math.max(k, min), max);
     }
