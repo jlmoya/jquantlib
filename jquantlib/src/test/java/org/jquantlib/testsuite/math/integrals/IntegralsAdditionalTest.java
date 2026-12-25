@@ -570,24 +570,7 @@ public class IntegralsAdditionalTest {
         }
     }
 
-    // -----------------------------------------------------------------
-    // BLOCKED — Java integrator missing. Each test below is an inert
-    // placeholder documenting the gap. Re-enable by porting the relevant
-    // C++ class.
-    // -----------------------------------------------------------------
-
-    /**
-     * BLOCKED port of {@code test-suite/integrals.cpp:186}
-     * {@code BOOST_AUTO_TEST_CASE(testTanhSinh)}.
-     *
-     * <p>{@link org.jquantlib.math.integrals.TanhSinhIntegral} was ported in
-     * Phase 1 closure A1-B-retry (commit {@code 73601967}) as a direct Takahasi-Mori 1974
-     * double-exponential quadrature implementation (since C++ wraps Boost.Math which has no
-     * Java equivalent). Verification with this test surfaced an accuracy defect on the
-     * simplest constant case: {@code integrate(f(x)=1, [0,1])} should yield 1.0 but the
-     * Java port diverges. Tracked as A3-style port defect (TODO Phase1-closure-A1-B-retry-fix);
-     * see TanhSinhIntegral.java for direct fix.
-     */
+    /** {@code test-suite/integrals.cpp}, {@code testTanhSinh}. */
     @Test
     public void testTanhSinh() {
         runIntegratorBattery(new org.jquantlib.math.integrals.TanhSinhIntegral());

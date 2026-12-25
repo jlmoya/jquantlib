@@ -1,0 +1,3705 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "error": 5.947228651524412e-14,
+        "evaluations": 58,
+        "success": true,
+        "value": 1.0
+      },
+      "inputs": {
+        "integrand": "constant",
+        "setup": "default"
+      },
+      "name": "default_constant"
+    },
+    {
+      "expected": {
+        "error": 0.0,
+        "evaluations": 42,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "zero",
+        "setup": "default"
+      },
+      "name": "default_zero"
+    },
+    {
+      "expected": {
+        "error": 1.637311206498399e-11,
+        "evaluations": 51,
+        "success": true,
+        "value": 0.33333333333333337
+      },
+      "inputs": {
+        "integrand": "square",
+        "setup": "default"
+      },
+      "name": "default_square"
+    },
+    {
+      "expected": {
+        "error": 2.974821779711202e-08,
+        "evaluations": 54,
+        "success": true,
+        "value": 2.0
+      },
+      "inputs": {
+        "integrand": "sine",
+        "setup": "default"
+      },
+      "name": "default_sine"
+    },
+    {
+      "expected": {
+        "error": 4.566985340522782e-14,
+        "evaluations": 51,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "odd",
+        "setup": "default"
+      },
+      "name": "default_odd"
+    },
+    {
+      "expected": {
+        "error": 5.551803886154943e-16,
+        "evaluations": 149,
+        "success": true,
+        "value": 2.5066282746310002
+      },
+      "inputs": {
+        "integrand": "gaussian",
+        "setup": "default"
+      },
+      "name": "default_gaussian"
+    },
+    {
+      "expected": {
+        "error": 1.1659554137598087e-15,
+        "evaluations": 101,
+        "success": true,
+        "value": 0.0008262504728034374
+      },
+      "inputs": {
+        "integrand": "decay",
+        "setup": "default"
+      },
+      "name": "default_decay"
+    },
+    {
+      "expected": {
+        "error": 5.186368015023645e-13,
+        "evaluations": 55,
+        "success": true,
+        "value": 1.8856180831641272
+      },
+      "inputs": {
+        "integrand": "root",
+        "setup": "default"
+      },
+      "name": "default_root"
+    },
+    {
+      "expected": {
+        "error": 1.7353855016011788e-14,
+        "evaluations": 62,
+        "success": true,
+        "value": 2.0
+      },
+      "inputs": {
+        "integrand": "inverse_root",
+        "setup": "default"
+      },
+      "name": "default_inverse_root"
+    },
+    {
+      "expected": {
+        "error": 6.309599146247417e-07,
+        "evaluations": 58,
+        "success": true,
+        "value": 1.9999999897466614
+      },
+      "inputs": {
+        "integrand": "inverse_root_right",
+        "setup": "default"
+      },
+      "name": "default_inverse_root_right"
+    },
+    {
+      "expected": {
+        "error": 1.513531434252678e-13,
+        "evaluations": 59,
+        "success": true,
+        "value": -1.0
+      },
+      "inputs": {
+        "integrand": "logarithm",
+        "setup": "default"
+      },
+      "name": "default_logarithm"
+    },
+    {
+      "expected": {
+        "error": 6.853418996073192e-10,
+        "evaluations": 50,
+        "success": true,
+        "value": -0.9999999999999498
+      },
+      "inputs": {
+        "integrand": "logarithm_right",
+        "setup": "default"
+      },
+      "name": "default_logarithm_right"
+    },
+    {
+      "expected": {
+        "error": 4.857855517192836e-12,
+        "evaluations": 53,
+        "success": true,
+        "value": 1.5707963267948963
+      },
+      "inputs": {
+        "integrand": "half_circle",
+        "setup": "default"
+      },
+      "name": "default_half_circle"
+    },
+    {
+      "expected": {
+        "error": 8.01801902079627e-07,
+        "evaluations": 6149,
+        "success": true,
+        "value": 312.15933202164564
+      },
+      "inputs": {
+        "integrand": "spike",
+        "setup": "default"
+      },
+      "name": "default_spike"
+    },
+    {
+      "expected": {
+        "error": 6.095908919573722e-08,
+        "evaluations": 6562,
+        "success": true,
+        "value": 0.29000014640171445
+      },
+      "inputs": {
+        "integrand": "kink",
+        "setup": "default"
+      },
+      "name": "default_kink"
+    },
+    {
+      "expected": {
+        "error": 2.0853467719073038e-05,
+        "evaluations": 68079,
+        "success": true,
+        "value": 0.6999821042753094
+      },
+      "inputs": {
+        "integrand": "step",
+        "setup": "default"
+      },
+      "name": "default_step"
+    },
+    {
+      "expected": {
+        "error": 1.3334661590202737e-14,
+        "evaluations": 69,
+        "success": true,
+        "value": 9.999983272593974e-11
+      },
+      "inputs": {
+        "integrand": "narrow_range",
+        "setup": "default"
+      },
+      "name": "default_narrow_range"
+    },
+    {
+      "expected": {
+        "error": 958737.9924268101,
+        "evaluations": 32801,
+        "success": true,
+        "value": 958737.992431957
+      },
+      "inputs": {
+        "integrand": "wide_range",
+        "setup": "default"
+      },
+      "name": "default_wide_range"
+    },
+    {
+      "expected": {
+        "error": 18826.648612278022,
+        "evaluations": 43,
+        "success": true,
+        "value": 1000000999848.5986
+      },
+      "inputs": {
+        "integrand": "far_from_zero",
+        "setup": "default"
+      },
+      "name": "default_far_from_zero"
+    },
+    {
+      "expected": {
+        "error": 1.5459454355661034e-11,
+        "evaluations": 58,
+        "success": true,
+        "value": -1.718281828459045
+      },
+      "inputs": {
+        "integrand": "reversed",
+        "setup": "default"
+      },
+      "name": "default_reversed"
+    },
+    {
+      "expected": {
+        "error": 1.5459454355661034e-11,
+        "evaluations": 0,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "empty_range",
+        "setup": "default"
+      },
+      "name": "default_empty_range"
+    },
+    {
+      "expected": {
+        "error": 1.3368253827797525e-13,
+        "evaluations": 134,
+        "success": true,
+        "value": 1.0
+      },
+      "inputs": {
+        "integrand": "right_unbounded",
+        "setup": "default"
+      },
+      "name": "default_right_unbounded"
+    },
+    {
+      "expected": {
+        "error": 1.7156063951419748e-13,
+        "evaluations": 157,
+        "success": true,
+        "value": 0.7357588823428847
+      },
+      "inputs": {
+        "integrand": "right_unbounded_from_2",
+        "setup": "default"
+      },
+      "name": "default_right_unbounded_from_2"
+    },
+    {
+      "expected": {
+        "error": 1.5187084248735215e-14,
+        "evaluations": 157,
+        "success": true,
+        "value": 2.7182818284590464
+      },
+      "inputs": {
+        "integrand": "left_unbounded",
+        "setup": "default"
+      },
+      "name": "default_left_unbounded"
+    },
+    {
+      "expected": {
+        "error": 2.847404090289274e-09,
+        "evaluations": 87,
+        "success": true,
+        "value": 2.506628274631007
+      },
+      "inputs": {
+        "integrand": "unbounded",
+        "setup": "default"
+      },
+      "name": "default_unbounded"
+    },
+    {
+      "expected": {
+        "error": 4.688938810043689e-10,
+        "evaluations": 119,
+        "success": true,
+        "value": 3.1415926535897936
+      },
+      "inputs": {
+        "integrand": "unbounded_slow",
+        "setup": "default"
+      },
+      "name": "default_unbounded_slow"
+    },
+    {
+      "expected": {
+        "error": 6.027596527527285e-15,
+        "evaluations": 157,
+        "success": true,
+        "value": 1.0000000000000002
+      },
+      "inputs": {
+        "integrand": "infinity",
+        "setup": "default"
+      },
+      "name": "default_infinity"
+    },
+    {
+      "expected": {
+        "error": 6.027596527527285e-15,
+        "evaluations": 157,
+        "success": true,
+        "value": -1.0000000000000002
+      },
+      "inputs": {
+        "integrand": "reversed_unbounded",
+        "setup": "default"
+      },
+      "name": "default_reversed_unbounded"
+    },
+    {
+      "expected": {
+        "error": 0.019339834580932802,
+        "evaluations": 148634,
+        "success": true,
+        "value": 633.7199127679992
+      },
+      "inputs": {
+        "integrand": "not_integrable",
+        "setup": "default"
+      },
+      "name": "default_not_integrable"
+    },
+    {
+      "expected": {
+        "error": 2.4791223189685812e+99,
+        "evaluations": 106528,
+        "success": true,
+        "value": 2.4791223189685812e+99
+      },
+      "inputs": {
+        "integrand": "not_integrable_twice",
+        "setup": "default"
+      },
+      "name": "default_not_integrable_twice"
+    },
+    {
+      "expected": {
+        "evaluations": 11,
+        "message": "Error in function tanh_sinh<double>::integrate: The tanh_sinh quadrature evaluated your function at a singular point and got inf. Please narrow the bounds of integration or check your function for singularities."
+      },
+      "inputs": {
+        "integrand": "pole_inside",
+        "setup": "default"
+      },
+      "name": "default_pole_inside"
+    },
+    {
+      "expected": {
+        "error": 3.509450779981549e-06,
+        "evaluations": 68066,
+        "success": true,
+        "value": 0.9756874917620879
+      },
+      "inputs": {
+        "integrand": "infinite_near_left",
+        "setup": "default"
+      },
+      "name": "default_infinite_near_left"
+    },
+    {
+      "expected": {
+        "error": 3.509450779981549e-06,
+        "evaluations": 69640,
+        "success": true,
+        "value": 0.9756874917620879
+      },
+      "inputs": {
+        "integrand": "nan_near_right",
+        "setup": "default"
+      },
+      "name": "default_nan_near_right"
+    },
+    {
+      "expected": {
+        "error": 1.210227860592994e-06,
+        "evaluations": 84449,
+        "success": true,
+        "value": 1.9932896073312092
+      },
+      "inputs": {
+        "integrand": "nan_near_left",
+        "setup": "default"
+      },
+      "name": "default_nan_near_left"
+    },
+    {
+      "expected": {
+        "evaluations": 11,
+        "message": "Boost assertion failed: position != b"
+      },
+      "inputs": {
+        "integrand": "nan",
+        "setup": "default"
+      },
+      "name": "default_nan"
+    },
+    {
+      "expected": {
+        "evaluations": 0,
+        "message": "Error in function tanh_sinh<double>::integrate: The domain of integration is not sensible; please check the bounds."
+      },
+      "inputs": {
+        "integrand": "nan_limit",
+        "setup": "default"
+      },
+      "name": "default_nan_limit"
+    },
+    {
+      "expected": {
+        "error": 1.8285286219695437e-06,
+        "evaluations": 50,
+        "success": true,
+        "value": 0.9999999975123552
+      },
+      "inputs": {
+        "integrand": "constant",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_constant"
+    },
+    {
+      "expected": {
+        "error": 0.0,
+        "evaluations": 42,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "zero",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_zero"
+    },
+    {
+      "expected": {
+        "error": 1.087390166585362e-06,
+        "evaluations": 43,
+        "success": true,
+        "value": 0.33333333197926196
+      },
+      "inputs": {
+        "integrand": "square",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_square"
+    },
+    {
+      "expected": {
+        "error": 4.510109987981758e-07,
+        "evaluations": 42,
+        "success": true,
+        "value": 1.9999999961150912
+      },
+      "inputs": {
+        "integrand": "sine",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_sine"
+    },
+    {
+      "expected": {
+        "error": 9.87570775527401e-11,
+        "evaluations": 53,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "odd",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_odd"
+    },
+    {
+      "expected": {
+        "error": 9.146076507265135e-08,
+        "evaluations": 83,
+        "success": true,
+        "value": 2.5066282746310007
+      },
+      "inputs": {
+        "integrand": "gaussian",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_gaussian"
+    },
+    {
+      "expected": {
+        "error": 1.7139420765021832e-09,
+        "evaluations": 41,
+        "success": true,
+        "value": 0.0008262504602147816
+      },
+      "inputs": {
+        "integrand": "decay",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_decay"
+    },
+    {
+      "expected": {
+        "error": 1.176473493813691e-05,
+        "evaluations": 46,
+        "success": true,
+        "value": 1.8856179034116574
+      },
+      "inputs": {
+        "integrand": "root",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_root"
+    },
+    {
+      "expected": {
+        "error": 1.5544123706841808e-06,
+        "evaluations": 56,
+        "success": true,
+        "value": 1.9999999981200298
+      },
+      "inputs": {
+        "integrand": "inverse_root",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_inverse_root"
+    },
+    {
+      "expected": {
+        "error": 1.543027694111745e-06,
+        "evaluations": 52,
+        "success": true,
+        "value": 1.999999988502839
+      },
+      "inputs": {
+        "integrand": "inverse_root_right",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_inverse_root_right"
+    },
+    {
+      "expected": {
+        "error": 2.014016096695855e-06,
+        "evaluations": 47,
+        "success": true,
+        "value": -0.9999999970247575
+      },
+      "inputs": {
+        "integrand": "logarithm",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_logarithm"
+    },
+    {
+      "expected": {
+        "error": 2.014016099515752e-06,
+        "evaluations": 44,
+        "success": true,
+        "value": -0.9999999970247576
+      },
+      "inputs": {
+        "integrand": "logarithm_right",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_logarithm_right"
+    },
+    {
+      "expected": {
+        "error": 3.8269744484126846e-07,
+        "evaluations": 45,
+        "success": true,
+        "value": 1.570796326583269
+      },
+      "inputs": {
+        "integrand": "half_circle",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_half_circle"
+    },
+    {
+      "expected": {
+        "error": 0.028354529207067897,
+        "evaluations": 1801,
+        "success": true,
+        "value": 312.1587148759497
+      },
+      "inputs": {
+        "integrand": "spike",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_spike"
+    },
+    {
+      "expected": {
+        "error": 8.047179720280054e-06,
+        "evaluations": 169,
+        "success": true,
+        "value": 0.29003771992576377
+      },
+      "inputs": {
+        "integrand": "kink",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_kink"
+    },
+    {
+      "expected": {
+        "error": 0.0006676073855421023,
+        "evaluations": 1780,
+        "success": true,
+        "value": 0.7000447566724599
+      },
+      "inputs": {
+        "integrand": "step",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_step"
+    },
+    {
+      "expected": {
+        "error": 6.377682812696366e-15,
+        "evaluations": 35,
+        "success": true,
+        "value": 9.999983272593974e-11
+      },
+      "inputs": {
+        "integrand": "narrow_range",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_narrow_range"
+    },
+    {
+      "expected": {
+        "error": 958737.9924268101,
+        "evaluations": 32801,
+        "success": true,
+        "value": 958737.992431957
+      },
+      "inputs": {
+        "integrand": "wide_range",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_wide_range"
+    },
+    {
+      "expected": {
+        "error": 1828530.450645445,
+        "evaluations": 45,
+        "success": true,
+        "value": 1000000997512.686
+      },
+      "inputs": {
+        "integrand": "far_from_zero",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_far_from_zero"
+    },
+    {
+      "expected": {
+        "error": 3.399507638846913e-06,
+        "evaluations": 50,
+        "success": true,
+        "value": -1.7182818238341628
+      },
+      "inputs": {
+        "integrand": "reversed",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_reversed"
+    },
+    {
+      "expected": {
+        "error": 3.399507638846913e-06,
+        "evaluations": 0,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "empty_range",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_empty_range"
+    },
+    {
+      "expected": {
+        "error": 0.0005654269867638125,
+        "evaluations": 39,
+        "success": true,
+        "value": 0.9999993072499956
+      },
+      "inputs": {
+        "integrand": "right_unbounded",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_right_unbounded"
+    },
+    {
+      "expected": {
+        "error": 9.035086224399705e-05,
+        "evaluations": 44,
+        "success": true,
+        "value": 0.7357587111309025
+      },
+      "inputs": {
+        "integrand": "right_unbounded_from_2",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_right_unbounded_from_2"
+    },
+    {
+      "expected": {
+        "error": 0.0007249842059099759,
+        "evaluations": 44,
+        "success": true,
+        "value": 2.71828174423651
+      },
+      "inputs": {
+        "integrand": "left_unbounded",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_left_unbounded"
+    },
+    {
+      "expected": {
+        "error": 8.45472041350881e-05,
+        "evaluations": 53,
+        "success": true,
+        "value": 2.506628277478411
+      },
+      "inputs": {
+        "integrand": "unbounded",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_unbounded"
+    },
+    {
+      "expected": {
+        "error": 4.588555956478815e-05,
+        "evaluations": 51,
+        "success": true,
+        "value": 3.1415926431703207
+      },
+      "inputs": {
+        "integrand": "unbounded_slow",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_unbounded_slow"
+    },
+    {
+      "expected": {
+        "error": 0.0002667067845281121,
+        "evaluations": 44,
+        "success": true,
+        "value": 0.9999999690162605
+      },
+      "inputs": {
+        "integrand": "infinity",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_infinity"
+    },
+    {
+      "expected": {
+        "error": 0.0002667067845281121,
+        "evaluations": 44,
+        "success": true,
+        "value": -0.9999999690162605
+      },
+      "inputs": {
+        "integrand": "reversed_unbounded",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_reversed_unbounded"
+    },
+    {
+      "expected": {
+        "error": 633.091463478927,
+        "evaluations": 4109,
+        "success": true,
+        "value": 634.3196208112943
+      },
+      "inputs": {
+        "integrand": "not_integrable",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_not_integrable"
+    },
+    {
+      "expected": {
+        "error": 2.4791223189685812e+99,
+        "evaluations": 98337,
+        "success": true,
+        "value": 2.4791223189685812e+99
+      },
+      "inputs": {
+        "integrand": "not_integrable_twice",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_not_integrable_twice"
+    },
+    {
+      "expected": {
+        "evaluations": 11,
+        "message": "Error in function tanh_sinh<double>::integrate: The tanh_sinh quadrature evaluated your function at a singular point and got inf. Please narrow the bounds of integration or check your function for singularities."
+      },
+      "inputs": {
+        "integrand": "pole_inside",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_pole_inside"
+    },
+    {
+      "expected": {
+        "error": 0.12295231311667001,
+        "evaluations": 233,
+        "success": true,
+        "value": 0.9765734837906679
+      },
+      "inputs": {
+        "integrand": "infinite_near_left",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_infinite_near_left"
+    },
+    {
+      "expected": {
+        "error": 0.12295231311667001,
+        "evaluations": 233,
+        "success": true,
+        "value": 0.9765734837906679
+      },
+      "inputs": {
+        "integrand": "nan_near_right",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_nan_near_right"
+    },
+    {
+      "expected": {
+        "error": 0.07228661277142354,
+        "evaluations": 47,
+        "success": true,
+        "value": 1.9955125016667092
+      },
+      "inputs": {
+        "integrand": "nan_near_left",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_nan_near_left"
+    },
+    {
+      "expected": {
+        "evaluations": 11,
+        "message": "Boost assertion failed: position != b"
+      },
+      "inputs": {
+        "integrand": "nan",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_nan"
+    },
+    {
+      "expected": {
+        "evaluations": 0,
+        "message": "Error in function tanh_sinh<double>::integrate: The domain of integration is not sensible; please check the bounds."
+      },
+      "inputs": {
+        "integrand": "nan_limit",
+        "setup": "tolerance_1e-3"
+      },
+      "name": "tolerance_1e-3_nan_limit"
+    },
+    {
+      "expected": {
+        "error": 5.947228651524412e-14,
+        "evaluations": 58,
+        "success": true,
+        "value": 1.0
+      },
+      "inputs": {
+        "integrand": "constant",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_constant"
+    },
+    {
+      "expected": {
+        "error": 0.0,
+        "evaluations": 42,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "zero",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_zero"
+    },
+    {
+      "expected": {
+        "error": 1.637311206498399e-11,
+        "evaluations": 51,
+        "success": true,
+        "value": 0.33333333333333337
+      },
+      "inputs": {
+        "integrand": "square",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_square"
+    },
+    {
+      "expected": {
+        "error": 1.3925732514288479e-15,
+        "evaluations": 96,
+        "success": true,
+        "value": 2.0000000000000004
+      },
+      "inputs": {
+        "integrand": "sine",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_sine"
+    },
+    {
+      "expected": {
+        "error": 4.566985340522782e-14,
+        "evaluations": 51,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "odd",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_odd"
+    },
+    {
+      "expected": {
+        "error": 5.551803886154943e-16,
+        "evaluations": 149,
+        "success": true,
+        "value": 2.5066282746310002
+      },
+      "inputs": {
+        "integrand": "gaussian",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_gaussian"
+    },
+    {
+      "expected": {
+        "error": 1.1659554137598087e-15,
+        "evaluations": 101,
+        "success": true,
+        "value": 0.0008262504728034374
+      },
+      "inputs": {
+        "integrand": "decay",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_decay"
+    },
+    {
+      "expected": {
+        "error": 5.186368015023645e-13,
+        "evaluations": 55,
+        "success": true,
+        "value": 1.8856180831641272
+      },
+      "inputs": {
+        "integrand": "root",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_root"
+    },
+    {
+      "expected": {
+        "error": 1.7353855016011788e-14,
+        "evaluations": 62,
+        "success": true,
+        "value": 2.0
+      },
+      "inputs": {
+        "integrand": "inverse_root",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_inverse_root"
+    },
+    {
+      "expected": {
+        "error": 6.309599146247417e-07,
+        "evaluations": 58,
+        "success": true,
+        "value": 1.9999999897466614
+      },
+      "inputs": {
+        "integrand": "inverse_root_right",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_inverse_root_right"
+    },
+    {
+      "expected": {
+        "error": 1.513531434252678e-13,
+        "evaluations": 59,
+        "success": true,
+        "value": -1.0
+      },
+      "inputs": {
+        "integrand": "logarithm",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_logarithm"
+    },
+    {
+      "expected": {
+        "error": 6.853418996073192e-10,
+        "evaluations": 50,
+        "success": true,
+        "value": -0.9999999999999498
+      },
+      "inputs": {
+        "integrand": "logarithm_right",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_logarithm_right"
+    },
+    {
+      "expected": {
+        "error": 4.857855517192836e-12,
+        "evaluations": 53,
+        "success": true,
+        "value": 1.5707963267948963
+      },
+      "inputs": {
+        "integrand": "half_circle",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_half_circle"
+    },
+    {
+      "expected": {
+        "error": 8.01801902079627e-07,
+        "evaluations": 6149,
+        "success": true,
+        "value": 312.15933202164564
+      },
+      "inputs": {
+        "integrand": "spike",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_spike"
+    },
+    {
+      "expected": {
+        "error": 6.095908919573722e-08,
+        "evaluations": 6562,
+        "success": true,
+        "value": 0.29000014640171445
+      },
+      "inputs": {
+        "integrand": "kink",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_kink"
+    },
+    {
+      "expected": {
+        "error": 2.0853467719073038e-05,
+        "evaluations": 68079,
+        "success": true,
+        "value": 0.6999821042753094
+      },
+      "inputs": {
+        "integrand": "step",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_step"
+    },
+    {
+      "expected": {
+        "error": 1.3334661590202737e-14,
+        "evaluations": 69,
+        "success": true,
+        "value": 9.999983272593974e-11
+      },
+      "inputs": {
+        "integrand": "narrow_range",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_narrow_range"
+    },
+    {
+      "expected": {
+        "error": 958737.9924268101,
+        "evaluations": 32801,
+        "success": true,
+        "value": 958737.992431957
+      },
+      "inputs": {
+        "integrand": "wide_range",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_wide_range"
+    },
+    {
+      "expected": {
+        "error": 18826.648612278022,
+        "evaluations": 43,
+        "success": true,
+        "value": 1000000999848.5986
+      },
+      "inputs": {
+        "integrand": "far_from_zero",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_far_from_zero"
+    },
+    {
+      "expected": {
+        "error": 1.5459454355661034e-11,
+        "evaluations": 58,
+        "success": true,
+        "value": -1.718281828459045
+      },
+      "inputs": {
+        "integrand": "reversed",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_reversed"
+    },
+    {
+      "expected": {
+        "error": 1.5459454355661034e-11,
+        "evaluations": 0,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "empty_range",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_empty_range"
+    },
+    {
+      "expected": {
+        "error": 1.3368253827797525e-13,
+        "evaluations": 134,
+        "success": true,
+        "value": 1.0
+      },
+      "inputs": {
+        "integrand": "right_unbounded",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_right_unbounded"
+    },
+    {
+      "expected": {
+        "error": 1.7156063951419748e-13,
+        "evaluations": 157,
+        "success": true,
+        "value": 0.7357588823428847
+      },
+      "inputs": {
+        "integrand": "right_unbounded_from_2",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_right_unbounded_from_2"
+    },
+    {
+      "expected": {
+        "error": 1.5187084248735215e-14,
+        "evaluations": 157,
+        "success": true,
+        "value": 2.7182818284590464
+      },
+      "inputs": {
+        "integrand": "left_unbounded",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_left_unbounded"
+    },
+    {
+      "expected": {
+        "error": 2.847404090289274e-09,
+        "evaluations": 87,
+        "success": true,
+        "value": 2.506628274631007
+      },
+      "inputs": {
+        "integrand": "unbounded",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_unbounded"
+    },
+    {
+      "expected": {
+        "error": 4.688938810043689e-10,
+        "evaluations": 119,
+        "success": true,
+        "value": 3.1415926535897936
+      },
+      "inputs": {
+        "integrand": "unbounded_slow",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_unbounded_slow"
+    },
+    {
+      "expected": {
+        "error": 6.027596527527285e-15,
+        "evaluations": 157,
+        "success": true,
+        "value": 1.0000000000000002
+      },
+      "inputs": {
+        "integrand": "infinity",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_infinity"
+    },
+    {
+      "expected": {
+        "error": 6.027596527527285e-15,
+        "evaluations": 157,
+        "success": true,
+        "value": -1.0000000000000002
+      },
+      "inputs": {
+        "integrand": "reversed_unbounded",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_reversed_unbounded"
+    },
+    {
+      "expected": {
+        "error": 0.019339834580932802,
+        "evaluations": 148634,
+        "success": true,
+        "value": 633.7199127679992
+      },
+      "inputs": {
+        "integrand": "not_integrable",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_not_integrable"
+    },
+    {
+      "expected": {
+        "error": 2.4791223189685812e+99,
+        "evaluations": 106528,
+        "success": true,
+        "value": 2.4791223189685812e+99
+      },
+      "inputs": {
+        "integrand": "not_integrable_twice",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_not_integrable_twice"
+    },
+    {
+      "expected": {
+        "evaluations": 11,
+        "message": "Error in function tanh_sinh<double>::integrate: The tanh_sinh quadrature evaluated your function at a singular point and got inf. Please narrow the bounds of integration or check your function for singularities."
+      },
+      "inputs": {
+        "integrand": "pole_inside",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_pole_inside"
+    },
+    {
+      "expected": {
+        "error": 3.509450779981549e-06,
+        "evaluations": 68066,
+        "success": true,
+        "value": 0.9756874917620879
+      },
+      "inputs": {
+        "integrand": "infinite_near_left",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_infinite_near_left"
+    },
+    {
+      "expected": {
+        "error": 3.509450779981549e-06,
+        "evaluations": 69640,
+        "success": true,
+        "value": 0.9756874917620879
+      },
+      "inputs": {
+        "integrand": "nan_near_right",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_nan_near_right"
+    },
+    {
+      "expected": {
+        "error": 1.210227860592994e-06,
+        "evaluations": 84449,
+        "success": true,
+        "value": 1.9932896073312092
+      },
+      "inputs": {
+        "integrand": "nan_near_left",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_nan_near_left"
+    },
+    {
+      "expected": {
+        "evaluations": 11,
+        "message": "Boost assertion failed: position != b"
+      },
+      "inputs": {
+        "integrand": "nan",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_nan"
+    },
+    {
+      "expected": {
+        "evaluations": 0,
+        "message": "Error in function tanh_sinh<double>::integrate: The domain of integration is not sensible; please check the bounds."
+      },
+      "inputs": {
+        "integrand": "nan_limit",
+        "setup": "tolerance_1e-8"
+      },
+      "name": "tolerance_1e-8_nan_limit"
+    },
+    {
+      "expected": {
+        "error": 5.947228651524412e-14,
+        "evaluations": 58,
+        "success": true,
+        "value": 1.0
+      },
+      "inputs": {
+        "integrand": "constant",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_constant"
+    },
+    {
+      "expected": {
+        "error": 0.0,
+        "evaluations": 42,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "zero",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_zero"
+    },
+    {
+      "expected": {
+        "error": 1.637311206498399e-11,
+        "evaluations": 51,
+        "success": true,
+        "value": 0.33333333333333337
+      },
+      "inputs": {
+        "integrand": "square",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_square"
+    },
+    {
+      "expected": {
+        "error": 1.3925732514288479e-15,
+        "evaluations": 96,
+        "success": true,
+        "value": 2.0000000000000004
+      },
+      "inputs": {
+        "integrand": "sine",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_sine"
+    },
+    {
+      "expected": {
+        "error": 4.566985340522782e-14,
+        "evaluations": 51,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "odd",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_odd"
+    },
+    {
+      "expected": {
+        "error": 5.551803886154943e-16,
+        "evaluations": 149,
+        "success": true,
+        "value": 2.5066282746310002
+      },
+      "inputs": {
+        "integrand": "gaussian",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_gaussian"
+    },
+    {
+      "expected": {
+        "error": 1.1659554137598087e-15,
+        "evaluations": 101,
+        "success": true,
+        "value": 0.0008262504728034374
+      },
+      "inputs": {
+        "integrand": "decay",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_decay"
+    },
+    {
+      "expected": {
+        "error": 5.186368015023645e-13,
+        "evaluations": 55,
+        "success": true,
+        "value": 1.8856180831641272
+      },
+      "inputs": {
+        "integrand": "root",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_root"
+    },
+    {
+      "expected": {
+        "error": 1.7353855016011788e-14,
+        "evaluations": 62,
+        "success": true,
+        "value": 2.0
+      },
+      "inputs": {
+        "integrand": "inverse_root",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_inverse_root"
+    },
+    {
+      "expected": {
+        "error": 1.7897840274797554e-06,
+        "evaluations": 107,
+        "success": true,
+        "value": 1.9999999897466614
+      },
+      "inputs": {
+        "integrand": "inverse_root_right",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_inverse_root_right"
+    },
+    {
+      "expected": {
+        "error": 1.513531434252678e-13,
+        "evaluations": 59,
+        "success": true,
+        "value": -1.0
+      },
+      "inputs": {
+        "integrand": "logarithm",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_logarithm"
+    },
+    {
+      "expected": {
+        "error": 6.853418996073192e-10,
+        "evaluations": 50,
+        "success": true,
+        "value": -0.9999999999999498
+      },
+      "inputs": {
+        "integrand": "logarithm_right",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_logarithm_right"
+    },
+    {
+      "expected": {
+        "error": 4.857855517192836e-12,
+        "evaluations": 53,
+        "success": true,
+        "value": 1.5707963267948963
+      },
+      "inputs": {
+        "integrand": "half_circle",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_half_circle"
+    },
+    {
+      "expected": {
+        "error": 3.7233448682020445e-12,
+        "evaluations": 12293,
+        "success": true,
+        "value": 312.1593320216466
+      },
+      "inputs": {
+        "integrand": "spike",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_spike"
+    },
+    {
+      "expected": {
+        "error": 6.095908919573722e-08,
+        "evaluations": 6562,
+        "success": true,
+        "value": 0.29000014640171445
+      },
+      "inputs": {
+        "integrand": "kink",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_kink"
+    },
+    {
+      "expected": {
+        "error": 2.0853467719073038e-05,
+        "evaluations": 68079,
+        "success": true,
+        "value": 0.6999821042753094
+      },
+      "inputs": {
+        "integrand": "step",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_step"
+    },
+    {
+      "expected": {
+        "error": 1.3334661590202737e-14,
+        "evaluations": 69,
+        "success": true,
+        "value": 9.999983272593974e-11
+      },
+      "inputs": {
+        "integrand": "narrow_range",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_narrow_range"
+    },
+    {
+      "expected": {
+        "error": 958737.9924268101,
+        "evaluations": 32801,
+        "success": true,
+        "value": 958737.992431957
+      },
+      "inputs": {
+        "integrand": "wide_range",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_wide_range"
+    },
+    {
+      "expected": {
+        "error": 6923.111528741934,
+        "evaluations": 343,
+        "success": true,
+        "value": 1000000999749.7737
+      },
+      "inputs": {
+        "integrand": "far_from_zero",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_far_from_zero"
+    },
+    {
+      "expected": {
+        "error": 1.5459454355661034e-11,
+        "evaluations": 58,
+        "success": true,
+        "value": -1.718281828459045
+      },
+      "inputs": {
+        "integrand": "reversed",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_reversed"
+    },
+    {
+      "expected": {
+        "error": 1.5459454355661034e-11,
+        "evaluations": 0,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "empty_range",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_empty_range"
+    },
+    {
+      "expected": {
+        "error": 1.3368253827797525e-13,
+        "evaluations": 134,
+        "success": true,
+        "value": 1.0
+      },
+      "inputs": {
+        "integrand": "right_unbounded",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_right_unbounded"
+    },
+    {
+      "expected": {
+        "error": 1.7156063951419748e-13,
+        "evaluations": 157,
+        "success": true,
+        "value": 0.7357588823428847
+      },
+      "inputs": {
+        "integrand": "right_unbounded_from_2",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_right_unbounded_from_2"
+    },
+    {
+      "expected": {
+        "error": 1.5187084248735215e-14,
+        "evaluations": 157,
+        "success": true,
+        "value": 2.7182818284590464
+      },
+      "inputs": {
+        "integrand": "left_unbounded",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_left_unbounded"
+    },
+    {
+      "expected": {
+        "error": 6.217248941933273e-15,
+        "evaluations": 153,
+        "success": true,
+        "value": 2.5066282746310007
+      },
+      "inputs": {
+        "integrand": "unbounded",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_unbounded"
+    },
+    {
+      "expected": {
+        "error": 6.942014036344808e-16,
+        "evaluations": 225,
+        "success": true,
+        "value": 3.141592653589793
+      },
+      "inputs": {
+        "integrand": "unbounded_slow",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_unbounded_slow"
+    },
+    {
+      "expected": {
+        "error": 6.027596527527285e-15,
+        "evaluations": 157,
+        "success": true,
+        "value": 1.0000000000000002
+      },
+      "inputs": {
+        "integrand": "infinity",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_infinity"
+    },
+    {
+      "expected": {
+        "error": 6.027596527527285e-15,
+        "evaluations": 157,
+        "success": true,
+        "value": -1.0000000000000002
+      },
+      "inputs": {
+        "integrand": "reversed_unbounded",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_reversed_unbounded"
+    },
+    {
+      "expected": {
+        "error": 0.019339834580932802,
+        "evaluations": 148634,
+        "success": true,
+        "value": 633.7199127679992
+      },
+      "inputs": {
+        "integrand": "not_integrable",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_not_integrable"
+    },
+    {
+      "expected": {
+        "error": 2.4791223189685812e+99,
+        "evaluations": 106528,
+        "success": true,
+        "value": 2.4791223189685812e+99
+      },
+      "inputs": {
+        "integrand": "not_integrable_twice",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_not_integrable_twice"
+    },
+    {
+      "expected": {
+        "evaluations": 11,
+        "message": "Error in function tanh_sinh<double>::integrate: The tanh_sinh quadrature evaluated your function at a singular point and got inf. Please narrow the bounds of integration or check your function for singularities."
+      },
+      "inputs": {
+        "integrand": "pole_inside",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_pole_inside"
+    },
+    {
+      "expected": {
+        "error": 3.509450779981549e-06,
+        "evaluations": 68066,
+        "success": true,
+        "value": 0.9756874917620879
+      },
+      "inputs": {
+        "integrand": "infinite_near_left",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_infinite_near_left"
+    },
+    {
+      "expected": {
+        "error": 3.509450779981549e-06,
+        "evaluations": 69640,
+        "success": true,
+        "value": 0.9756874917620879
+      },
+      "inputs": {
+        "integrand": "nan_near_right",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_nan_near_right"
+    },
+    {
+      "expected": {
+        "error": 1.210227860592994e-06,
+        "evaluations": 84449,
+        "success": true,
+        "value": 1.9932896073312092
+      },
+      "inputs": {
+        "integrand": "nan_near_left",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_nan_near_left"
+    },
+    {
+      "expected": {
+        "evaluations": 11,
+        "message": "Boost assertion failed: position != b"
+      },
+      "inputs": {
+        "integrand": "nan",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_nan"
+    },
+    {
+      "expected": {
+        "evaluations": 0,
+        "message": "Error in function tanh_sinh<double>::integrate: The domain of integration is not sensible; please check the bounds."
+      },
+      "inputs": {
+        "integrand": "nan_limit",
+        "setup": "tolerance_1e-10"
+      },
+      "name": "tolerance_1e-10_nan_limit"
+    },
+    {
+      "expected": {
+        "error": 5.947228651524412e-14,
+        "evaluations": 58,
+        "success": true,
+        "value": 1.0
+      },
+      "inputs": {
+        "integrand": "constant",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_constant"
+    },
+    {
+      "expected": {
+        "error": 0.0,
+        "evaluations": 42,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "zero",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_zero"
+    },
+    {
+      "expected": {
+        "error": 1.637311206498399e-11,
+        "evaluations": 51,
+        "success": true,
+        "value": 0.33333333333333337
+      },
+      "inputs": {
+        "integrand": "square",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_square"
+    },
+    {
+      "expected": {
+        "error": 1.3925732514288479e-15,
+        "evaluations": 96,
+        "success": true,
+        "value": 2.0000000000000004
+      },
+      "inputs": {
+        "integrand": "sine",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_sine"
+    },
+    {
+      "expected": {
+        "error": 4.566985340522782e-14,
+        "evaluations": 51,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "odd",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_odd"
+    },
+    {
+      "expected": {
+        "error": 5.551803886154943e-16,
+        "evaluations": 149,
+        "success": true,
+        "value": 2.5066282746310002
+      },
+      "inputs": {
+        "integrand": "gaussian",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_gaussian"
+    },
+    {
+      "expected": {
+        "error": 1.1659554137598087e-15,
+        "evaluations": 101,
+        "success": true,
+        "value": 0.0008262504728034374
+      },
+      "inputs": {
+        "integrand": "decay",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_decay"
+    },
+    {
+      "expected": {
+        "error": 5.186368015023645e-13,
+        "evaluations": 55,
+        "success": true,
+        "value": 1.8856180831641272
+      },
+      "inputs": {
+        "integrand": "root",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_root"
+    },
+    {
+      "expected": {
+        "error": 1.7353855016011788e-14,
+        "evaluations": 62,
+        "success": true,
+        "value": 2.0
+      },
+      "inputs": {
+        "integrand": "inverse_root",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_inverse_root"
+    },
+    {
+      "expected": {
+        "error": 1.7897840274797554e-06,
+        "evaluations": 107,
+        "success": true,
+        "value": 1.9999999897466614
+      },
+      "inputs": {
+        "integrand": "inverse_root_right",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_inverse_root_right"
+    },
+    {
+      "expected": {
+        "error": 1.513531434252678e-13,
+        "evaluations": 59,
+        "success": true,
+        "value": -1.0
+      },
+      "inputs": {
+        "integrand": "logarithm",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_logarithm"
+    },
+    {
+      "expected": {
+        "error": 6.853418996073192e-10,
+        "evaluations": 50,
+        "success": true,
+        "value": -0.9999999999999498
+      },
+      "inputs": {
+        "integrand": "logarithm_right",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_logarithm_right"
+    },
+    {
+      "expected": {
+        "error": 4.857855517192836e-12,
+        "evaluations": 53,
+        "success": true,
+        "value": 1.5707963267948963
+      },
+      "inputs": {
+        "integrand": "half_circle",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_half_circle"
+    },
+    {
+      "expected": {
+        "error": 189.33979038432108,
+        "evaluations": 385,
+        "success": true,
+        "value": 364.80464710526746
+      },
+      "inputs": {
+        "integrand": "spike",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_spike"
+    },
+    {
+      "expected": {
+        "error": 5.050991524824244e-05,
+        "evaluations": 414,
+        "success": true,
+        "value": 0.2899872158193324
+      },
+      "inputs": {
+        "integrand": "kink",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_kink"
+    },
+    {
+      "expected": {
+        "error": 0.005300074622449191,
+        "evaluations": 277,
+        "success": true,
+        "value": 0.7047060363166242
+      },
+      "inputs": {
+        "integrand": "step",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_step"
+    },
+    {
+      "expected": {
+        "error": 1.3334661590202737e-14,
+        "evaluations": 69,
+        "success": true,
+        "value": 9.999983272593974e-11
+      },
+      "inputs": {
+        "integrand": "narrow_range",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_narrow_range"
+    },
+    {
+      "expected": {
+        "error": 245436926.06170258,
+        "evaluations": 145,
+        "success": true,
+        "value": 245436926.06170258
+      },
+      "inputs": {
+        "integrand": "wide_range",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_wide_range"
+    },
+    {
+      "expected": {
+        "error": 6923.111528741934,
+        "evaluations": 343,
+        "success": true,
+        "value": 1000000999749.7737
+      },
+      "inputs": {
+        "integrand": "far_from_zero",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_far_from_zero"
+    },
+    {
+      "expected": {
+        "error": 1.5459454355661034e-11,
+        "evaluations": 58,
+        "success": true,
+        "value": -1.718281828459045
+      },
+      "inputs": {
+        "integrand": "reversed",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_reversed"
+    },
+    {
+      "expected": {
+        "error": 1.5459454355661034e-11,
+        "evaluations": 0,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "empty_range",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_empty_range"
+    },
+    {
+      "expected": {
+        "error": 1.3368253827797525e-13,
+        "evaluations": 134,
+        "success": true,
+        "value": 1.0
+      },
+      "inputs": {
+        "integrand": "right_unbounded",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_right_unbounded"
+    },
+    {
+      "expected": {
+        "error": 1.7156063951419748e-13,
+        "evaluations": 157,
+        "success": true,
+        "value": 0.7357588823428847
+      },
+      "inputs": {
+        "integrand": "right_unbounded_from_2",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_right_unbounded_from_2"
+    },
+    {
+      "expected": {
+        "error": 1.5187084248735215e-14,
+        "evaluations": 157,
+        "success": true,
+        "value": 2.7182818284590464
+      },
+      "inputs": {
+        "integrand": "left_unbounded",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_left_unbounded"
+    },
+    {
+      "expected": {
+        "error": 6.217248941933273e-15,
+        "evaluations": 153,
+        "success": true,
+        "value": 2.5066282746310007
+      },
+      "inputs": {
+        "integrand": "unbounded",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_unbounded"
+    },
+    {
+      "expected": {
+        "error": 6.942014036344808e-16,
+        "evaluations": 225,
+        "success": true,
+        "value": 3.141592653589793
+      },
+      "inputs": {
+        "integrand": "unbounded_slow",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_unbounded_slow"
+    },
+    {
+      "expected": {
+        "error": 6.027596527527285e-15,
+        "evaluations": 157,
+        "success": true,
+        "value": 1.0000000000000002
+      },
+      "inputs": {
+        "integrand": "infinity",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_infinity"
+    },
+    {
+      "expected": {
+        "error": 6.027596527527285e-15,
+        "evaluations": 157,
+        "success": true,
+        "value": -1.0000000000000002
+      },
+      "inputs": {
+        "integrand": "reversed_unbounded",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_reversed_unbounded"
+    },
+    {
+      "expected": {
+        "error": 4.989523793469402,
+        "evaluations": 584,
+        "success": true,
+        "value": 638.6643125124282
+      },
+      "inputs": {
+        "integrand": "not_integrable",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_not_integrable"
+    },
+    {
+      "expected": {
+        "error": 6.346553136559568e+101,
+        "evaluations": 432,
+        "success": true,
+        "value": 6.346553136559568e+101
+      },
+      "inputs": {
+        "integrand": "not_integrable_twice",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_not_integrable_twice"
+    },
+    {
+      "expected": {
+        "evaluations": 11,
+        "message": "Error in function tanh_sinh<double>::integrate: The tanh_sinh quadrature evaluated your function at a singular point and got inf. Please narrow the bounds of integration or check your function for singularities."
+      },
+      "inputs": {
+        "integrand": "pole_inside",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_pole_inside"
+    },
+    {
+      "expected": {
+        "error": 0.0008714979452478788,
+        "evaluations": 272,
+        "success": true,
+        "value": 0.9765734975792033
+      },
+      "inputs": {
+        "integrand": "infinite_near_left",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_infinite_near_left"
+    },
+    {
+      "expected": {
+        "error": 0.0008714979452479898,
+        "evaluations": 280,
+        "success": true,
+        "value": 0.9765734975792033
+      },
+      "inputs": {
+        "integrand": "nan_near_right",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_nan_near_right"
+    },
+    {
+      "expected": {
+        "error": 0.0002978952704364435,
+        "evaluations": 335,
+        "success": true,
+        "value": 1.9935942715646406
+      },
+      "inputs": {
+        "integrand": "nan_near_left",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_nan_near_left"
+    },
+    {
+      "expected": {
+        "evaluations": 11,
+        "message": "Boost assertion failed: position != b"
+      },
+      "inputs": {
+        "integrand": "nan",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_nan"
+    },
+    {
+      "expected": {
+        "evaluations": 0,
+        "message": "Error in function tanh_sinh<double>::integrate: The domain of integration is not sensible; please check the bounds."
+      },
+      "inputs": {
+        "integrand": "nan_limit",
+        "setup": "levels_3"
+      },
+      "name": "levels_3_nan_limit"
+    },
+    {
+      "expected": {
+        "error": 5.947228651524412e-14,
+        "evaluations": 58,
+        "success": true,
+        "value": 1.0
+      },
+      "inputs": {
+        "integrand": "constant",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_constant"
+    },
+    {
+      "expected": {
+        "error": 0.0,
+        "evaluations": 42,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "zero",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_zero"
+    },
+    {
+      "expected": {
+        "error": 1.637311206498399e-11,
+        "evaluations": 51,
+        "success": true,
+        "value": 0.33333333333333337
+      },
+      "inputs": {
+        "integrand": "square",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_square"
+    },
+    {
+      "expected": {
+        "error": 1.3925732514288479e-15,
+        "evaluations": 96,
+        "success": true,
+        "value": 2.0000000000000004
+      },
+      "inputs": {
+        "integrand": "sine",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_sine"
+    },
+    {
+      "expected": {
+        "error": 4.566985340522782e-14,
+        "evaluations": 51,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "odd",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_odd"
+    },
+    {
+      "expected": {
+        "error": 5.551803886154943e-16,
+        "evaluations": 149,
+        "success": true,
+        "value": 2.5066282746310002
+      },
+      "inputs": {
+        "integrand": "gaussian",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_gaussian"
+    },
+    {
+      "expected": {
+        "error": 1.1659554137598087e-15,
+        "evaluations": 101,
+        "success": true,
+        "value": 0.0008262504728034374
+      },
+      "inputs": {
+        "integrand": "decay",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_decay"
+    },
+    {
+      "expected": {
+        "error": 5.186368015023645e-13,
+        "evaluations": 55,
+        "success": true,
+        "value": 1.8856180831641272
+      },
+      "inputs": {
+        "integrand": "root",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_root"
+    },
+    {
+      "expected": {
+        "error": 1.7353855016011788e-14,
+        "evaluations": 62,
+        "success": true,
+        "value": 2.0
+      },
+      "inputs": {
+        "integrand": "inverse_root",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_inverse_root"
+    },
+    {
+      "expected": {
+        "error": 1.7897840274797554e-06,
+        "evaluations": 107,
+        "success": true,
+        "value": 1.9999999897466614
+      },
+      "inputs": {
+        "integrand": "inverse_root_right",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_inverse_root_right"
+    },
+    {
+      "expected": {
+        "error": 1.513531434252678e-13,
+        "evaluations": 59,
+        "success": true,
+        "value": -1.0
+      },
+      "inputs": {
+        "integrand": "logarithm",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_logarithm"
+    },
+    {
+      "expected": {
+        "error": 6.853418996073192e-10,
+        "evaluations": 50,
+        "success": true,
+        "value": -0.9999999999999498
+      },
+      "inputs": {
+        "integrand": "logarithm_right",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_logarithm_right"
+    },
+    {
+      "expected": {
+        "error": 4.857855517192836e-12,
+        "evaluations": 53,
+        "success": true,
+        "value": 1.5707963267948963
+      },
+      "inputs": {
+        "integrand": "half_circle",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_half_circle"
+    },
+    {
+      "expected": {
+        "error": 3.75549105598418,
+        "evaluations": 1537,
+        "success": true,
+        "value": 312.1817779763031
+      },
+      "inputs": {
+        "integrand": "spike",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_spike"
+    },
+    {
+      "expected": {
+        "error": 1.908131433803195e-06,
+        "evaluations": 1644,
+        "success": true,
+        "value": 0.29000008544262823
+      },
+      "inputs": {
+        "integrand": "kink",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_kink"
+    },
+    {
+      "expected": {
+        "error": 0.0013331428135902046,
+        "evaluations": 1077,
+        "success": true,
+        "value": 0.7007120229209493
+      },
+      "inputs": {
+        "integrand": "step",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_step"
+    },
+    {
+      "expected": {
+        "error": 1.3334661590202737e-14,
+        "evaluations": 69,
+        "success": true,
+        "value": 9.999983272593974e-11
+      },
+      "inputs": {
+        "integrand": "narrow_range",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_narrow_range"
+    },
+    {
+      "expected": {
+        "error": 61359231.515425615,
+        "evaluations": 533,
+        "success": true,
+        "value": 61359231.5154257
+      },
+      "inputs": {
+        "integrand": "wide_range",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_wide_range"
+    },
+    {
+      "expected": {
+        "error": 6923.111528741934,
+        "evaluations": 343,
+        "success": true,
+        "value": 1000000999749.7737
+      },
+      "inputs": {
+        "integrand": "far_from_zero",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_far_from_zero"
+    },
+    {
+      "expected": {
+        "error": 1.5459454355661034e-11,
+        "evaluations": 58,
+        "success": true,
+        "value": -1.718281828459045
+      },
+      "inputs": {
+        "integrand": "reversed",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_reversed"
+    },
+    {
+      "expected": {
+        "error": 1.5459454355661034e-11,
+        "evaluations": 0,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "empty_range",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_empty_range"
+    },
+    {
+      "expected": {
+        "error": 1.3368253827797525e-13,
+        "evaluations": 134,
+        "success": true,
+        "value": 1.0
+      },
+      "inputs": {
+        "integrand": "right_unbounded",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_right_unbounded"
+    },
+    {
+      "expected": {
+        "error": 1.7156063951419748e-13,
+        "evaluations": 157,
+        "success": true,
+        "value": 0.7357588823428847
+      },
+      "inputs": {
+        "integrand": "right_unbounded_from_2",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_right_unbounded_from_2"
+    },
+    {
+      "expected": {
+        "error": 1.5187084248735215e-14,
+        "evaluations": 157,
+        "success": true,
+        "value": 2.7182818284590464
+      },
+      "inputs": {
+        "integrand": "left_unbounded",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_left_unbounded"
+    },
+    {
+      "expected": {
+        "error": 6.217248941933273e-15,
+        "evaluations": 153,
+        "success": true,
+        "value": 2.5066282746310007
+      },
+      "inputs": {
+        "integrand": "unbounded",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_unbounded"
+    },
+    {
+      "expected": {
+        "error": 6.942014036344808e-16,
+        "evaluations": 225,
+        "success": true,
+        "value": 3.141592653589793
+      },
+      "inputs": {
+        "integrand": "unbounded_slow",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_unbounded_slow"
+    },
+    {
+      "expected": {
+        "error": 6.027596527527285e-15,
+        "evaluations": 157,
+        "success": true,
+        "value": 1.0000000000000002
+      },
+      "inputs": {
+        "integrand": "infinity",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_infinity"
+    },
+    {
+      "expected": {
+        "error": 6.027596527527285e-15,
+        "evaluations": 157,
+        "success": true,
+        "value": -1.0000000000000002
+      },
+      "inputs": {
+        "integrand": "reversed_unbounded",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_reversed_unbounded"
+    },
+    {
+      "expected": {
+        "error": 1.2401290144823633,
+        "evaluations": 2327,
+        "success": true,
+        "value": 634.939090760326
+      },
+      "inputs": {
+        "integrand": "not_integrable",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_not_integrable"
+    },
+    {
+      "expected": {
+        "error": 1.586638284139892e+101,
+        "evaluations": 1684,
+        "success": true,
+        "value": 1.586638284139892e+101
+      },
+      "inputs": {
+        "integrand": "not_integrable_twice",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_not_integrable_twice"
+    },
+    {
+      "expected": {
+        "evaluations": 11,
+        "message": "Error in function tanh_sinh<double>::integrate: The tanh_sinh quadrature evaluated your function at a singular point and got inf. Please narrow the bounds of integration or check your function for singularities."
+      },
+      "inputs": {
+        "integrand": "pole_inside",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_pole_inside"
+    },
+    {
+      "expected": {
+        "error": 0.00022294196176675385,
+        "evaluations": 1070,
+        "success": true,
+        "value": 0.9759080501850683
+      },
+      "inputs": {
+        "integrand": "infinite_near_left",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_infinite_near_left"
+    },
+    {
+      "expected": {
+        "error": 0.00022294196176675385,
+        "evaluations": 1096,
+        "success": true,
+        "value": 0.9759080501850683
+      },
+      "inputs": {
+        "integrand": "nan_near_right",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_nan_near_right"
+    },
+    {
+      "expected": {
+        "error": 7.671803442343972e-05,
+        "evaluations": 1325,
+        "success": true,
+        "value": 1.9933656138401639
+      },
+      "inputs": {
+        "integrand": "nan_near_left",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_nan_near_left"
+    },
+    {
+      "expected": {
+        "evaluations": 11,
+        "message": "Boost assertion failed: position != b"
+      },
+      "inputs": {
+        "integrand": "nan",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_nan"
+    },
+    {
+      "expected": {
+        "evaluations": 0,
+        "message": "Error in function tanh_sinh<double>::integrate: The domain of integration is not sensible; please check the bounds."
+      },
+      "inputs": {
+        "integrand": "nan_limit",
+        "setup": "levels_9"
+      },
+      "name": "levels_9_nan_limit"
+    },
+    {
+      "expected": {
+        "error": 1.8826629913270793e-08,
+        "evaluations": 43,
+        "success": true,
+        "value": 0.9999999998482655
+      },
+      "inputs": {
+        "integrand": "constant",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_constant"
+    },
+    {
+      "expected": {
+        "error": 0.0,
+        "evaluations": 37,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "zero",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_zero"
+    },
+    {
+      "expected": {
+        "error": 9.429694906395528e-09,
+        "evaluations": 43,
+        "success": true,
+        "value": 0.33333333325746606
+      },
+      "inputs": {
+        "integrand": "square",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_square"
+    },
+    {
+      "expected": {
+        "error": 1.3925732514288479e-15,
+        "evaluations": 89,
+        "success": true,
+        "value": 2.0000000000000004
+      },
+      "inputs": {
+        "integrand": "sine",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_sine"
+    },
+    {
+      "expected": {
+        "error": 3.737456444134975e-08,
+        "evaluations": 43,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "odd",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_odd"
+    },
+    {
+      "expected": {
+        "error": 5.551803886154943e-16,
+        "evaluations": 147,
+        "success": true,
+        "value": 2.5066282746310002
+      },
+      "inputs": {
+        "integrand": "gaussian",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_gaussian"
+    },
+    {
+      "expected": {
+        "error": 3.058507837584666e-11,
+        "evaluations": 87,
+        "success": true,
+        "value": 0.0008262504722321998
+      },
+      "inputs": {
+        "integrand": "decay",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_decay"
+    },
+    {
+      "expected": {
+        "error": 2.66249887770981e-08,
+        "evaluations": 43,
+        "success": true,
+        "value": 1.8856180829495408
+      },
+      "inputs": {
+        "integrand": "root",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_root"
+    },
+    {
+      "expected": {
+        "error": 1.5374048611960234e-07,
+        "evaluations": 2791,
+        "success": true,
+        "value": 1.9999869249331428
+      },
+      "inputs": {
+        "integrand": "inverse_root",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_inverse_root"
+    },
+    {
+      "expected": {
+        "error": 1.5374048700778076e-07,
+        "evaluations": 2791,
+        "success": true,
+        "value": 1.9999869249329745
+      },
+      "inputs": {
+        "integrand": "inverse_root_right",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_inverse_root_right"
+    },
+    {
+      "expected": {
+        "error": 2.0324197889656612e-07,
+        "evaluations": 43,
+        "success": true,
+        "value": -0.9999999981327103
+      },
+      "inputs": {
+        "integrand": "logarithm",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_logarithm"
+    },
+    {
+      "expected": {
+        "error": 2.032419809388767e-07,
+        "evaluations": 43,
+        "success": true,
+        "value": -0.9999999981327106
+      },
+      "inputs": {
+        "integrand": "logarithm_right",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_logarithm_right"
+    },
+    {
+      "expected": {
+        "error": 6.402152426193018e-12,
+        "evaluations": 43,
+        "success": true,
+        "value": 1.570796326794894
+      },
+      "inputs": {
+        "integrand": "half_circle",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_half_circle"
+    },
+    {
+      "expected": {
+        "error": 0.022445152854231765,
+        "evaluations": 2791,
+        "success": true,
+        "value": 312.15933282327404
+      },
+      "inputs": {
+        "integrand": "spike",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_spike"
+    },
+    {
+      "expected": {
+        "error": 6.096009119715973e-08,
+        "evaluations": 2791,
+        "success": true,
+        "value": 0.29000014635897753
+      },
+      "inputs": {
+        "integrand": "kink",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_kink"
+    },
+    {
+      "expected": {
+        "error": 0.0006672482367542365,
+        "evaluations": 1918,
+        "success": true,
+        "value": 0.7000447746404531
+      },
+      "inputs": {
+        "integrand": "step",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_step"
+    },
+    {
+      "expected": {
+        "error": 1.3334661590202737e-14,
+        "evaluations": 69,
+        "success": true,
+        "value": 9.999983272593974e-11
+      },
+      "inputs": {
+        "integrand": "narrow_range",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_narrow_range"
+    },
+    {
+      "expected": {
+        "error": 30679615.757712767,
+        "evaluations": 1045,
+        "success": true,
+        "value": 30679615.75771293
+      },
+      "inputs": {
+        "integrand": "wide_range",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_wide_range"
+    },
+    {
+      "expected": {
+        "error": 18826.648612278022,
+        "evaluations": 43,
+        "success": true,
+        "value": 1000000999848.5986
+      },
+      "inputs": {
+        "integrand": "far_from_zero",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_far_from_zero"
+    },
+    {
+      "expected": {
+        "error": 3.498600919144898e-08,
+        "evaluations": 43,
+        "success": true,
+        "value": -1.7182818281769494
+      },
+      "inputs": {
+        "integrand": "reversed",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_reversed"
+    },
+    {
+      "expected": {
+        "error": 3.498600919144898e-08,
+        "evaluations": 0,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "empty_range",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_empty_range"
+    },
+    {
+      "expected": {
+        "error": 1.3368253827797525e-13,
+        "evaluations": 126,
+        "success": true,
+        "value": 1.0
+      },
+      "inputs": {
+        "integrand": "right_unbounded",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_right_unbounded"
+    },
+    {
+      "expected": {
+        "error": 4.478473137905537e-10,
+        "evaluations": 131,
+        "success": true,
+        "value": 0.7357588823304613
+      },
+      "inputs": {
+        "integrand": "right_unbounded_from_2",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_right_unbounded_from_2"
+    },
+    {
+      "expected": {
+        "error": 3.307886920791794e-09,
+        "evaluations": 128,
+        "success": true,
+        "value": 2.7182818283672487
+      },
+      "inputs": {
+        "integrand": "left_unbounded",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_left_unbounded"
+    },
+    {
+      "expected": {
+        "error": 2.847404090289274e-09,
+        "evaluations": 81,
+        "success": true,
+        "value": 2.506628274631007
+      },
+      "inputs": {
+        "integrand": "unbounded",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_unbounded"
+    },
+    {
+      "expected": {
+        "error": 2.0211129434983956e-08,
+        "evaluations": 87,
+        "success": true,
+        "value": 3.1415926532210667
+      },
+      "inputs": {
+        "integrand": "unbounded_slow",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_unbounded_slow"
+    },
+    {
+      "expected": {
+        "error": 1.2169031467794717e-09,
+        "evaluations": 128,
+        "success": true,
+        "value": 0.9999999999662297
+      },
+      "inputs": {
+        "integrand": "infinity",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_infinity"
+    },
+    {
+      "expected": {
+        "error": 1.2169031467794717e-09,
+        "evaluations": 128,
+        "success": true,
+        "value": -0.9999999999662297
+      },
+      "inputs": {
+        "integrand": "reversed_unbounded",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_reversed_unbounded"
+    },
+    {
+      "expected": {
+        "error": 0.023517239101217058,
+        "evaluations": 2791,
+        "success": true,
+        "value": 23.875861679374246
+      },
+      "inputs": {
+        "integrand": "not_integrable",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_not_integrable"
+    },
+    {
+      "expected": {
+        "error": 550057450.0871658,
+        "evaluations": 2683,
+        "success": true,
+        "value": 23394563550.42588
+      },
+      "inputs": {
+        "integrand": "not_integrable_twice",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_not_integrable_twice"
+    },
+    {
+      "expected": {
+        "evaluations": 9,
+        "message": "Error in function tanh_sinh<double>::integrate: The tanh_sinh quadrature evaluated your function at a singular point and got inf. Please narrow the bounds of integration or check your function for singularities."
+      },
+      "inputs": {
+        "integrand": "pole_inside",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_pole_inside"
+    },
+    {
+      "expected": {
+        "error": 0.0001118932994331745,
+        "evaluations": 1910,
+        "success": true,
+        "value": 0.9757961568418931
+      },
+      "inputs": {
+        "integrand": "infinite_near_left",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_infinite_near_left"
+    },
+    {
+      "expected": {
+        "error": 0.0001118932994331745,
+        "evaluations": 1910,
+        "success": true,
+        "value": 0.9757961568418931
+      },
+      "inputs": {
+        "integrand": "nan_near_right",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_nan_near_right"
+    },
+    {
+      "expected": {
+        "error": 3.854607453535053e-05,
+        "evaluations": 2421,
+        "success": true,
+        "value": 1.9933270677218866
+      },
+      "inputs": {
+        "integrand": "nan_near_left",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_nan_near_left"
+    },
+    {
+      "expected": {
+        "evaluations": 6,
+        "message": "Boost assertion failed: position != b"
+      },
+      "inputs": {
+        "integrand": "nan",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_nan"
+    },
+    {
+      "expected": {
+        "evaluations": 0,
+        "message": "Error in function tanh_sinh<double>::integrate: The domain of integration is not sensible; please check the bounds."
+      },
+      "inputs": {
+        "integrand": "nan_limit",
+        "setup": "complement_1e-10"
+      },
+      "name": "complement_1e-10_nan_limit"
+    },
+    {
+      "expected": {
+        "error": 8.06341225478846e-06,
+        "evaluations": 1655,
+        "success": true,
+        "value": 0.9989949156028983
+      },
+      "inputs": {
+        "integrand": "constant",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_constant"
+    },
+    {
+      "expected": {
+        "error": 0.0,
+        "evaluations": 25,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "zero",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_zero"
+    },
+    {
+      "expected": {
+        "error": 4.027656267002744e-06,
+        "evaluations": 1655,
+        "success": true,
+        "value": 0.3328310435934202
+      },
+      "inputs": {
+        "integrand": "square",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_square"
+    },
+    {
+      "expected": {
+        "error": 3.9990598525643515e-08,
+        "evaluations": 1655,
+        "success": true,
+        "value": 1.999997507498615
+      },
+      "inputs": {
+        "integrand": "sine",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_sine"
+    },
+    {
+      "expected": {
+        "error": 0.07696104713007061,
+        "evaluations": 25,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "odd",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_odd"
+    },
+    {
+      "expected": {
+        "error": 5.551803886154943e-16,
+        "evaluations": 145,
+        "success": true,
+        "value": 2.5066282746310002
+      },
+      "inputs": {
+        "integrand": "gaussian",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_gaussian"
+    },
+    {
+      "expected": {
+        "error": 4.959279613584041e-08,
+        "evaluations": 1655,
+        "success": true,
+        "value": 0.000820045498880955
+      },
+      "inputs": {
+        "integrand": "decay",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_decay"
+    },
+    {
+      "expected": {
+        "error": 1.1656148704464186e-05,
+        "evaluations": 1655,
+        "success": true,
+        "value": 1.8841756151013023
+      },
+      "inputs": {
+        "integrand": "root",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_root"
+    },
+    {
+      "expected": {
+        "error": 0.00018388197667862372,
+        "evaluations": 1655,
+        "success": true,
+        "value": 1.9546623684299802
+      },
+      "inputs": {
+        "integrand": "inverse_root",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_inverse_root"
+    },
+    {
+      "expected": {
+        "error": 0.00018388197667862372,
+        "evaluations": 1655,
+        "success": true,
+        "value": 1.95466236842998
+      },
+      "inputs": {
+        "integrand": "inverse_root_right",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_inverse_root_right"
+    },
+    {
+      "expected": {
+        "error": 3.062636177308953e-05,
+        "evaluations": 1655,
+        "success": true,
+        "value": -0.9956801005351363
+      },
+      "inputs": {
+        "integrand": "logarithm",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_logarithm"
+    },
+    {
+      "expected": {
+        "error": 3.062636177331157e-05,
+        "evaluations": 1655,
+        "success": true,
+        "value": -0.9956801005351366
+      },
+      "inputs": {
+        "integrand": "logarithm_right",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_logarithm_right"
+    },
+    {
+      "expected": {
+        "error": 7.228412808313323e-07,
+        "evaluations": 1655,
+        "success": true,
+        "value": 1.5707362525178832
+      },
+      "inputs": {
+        "integrand": "half_circle",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_half_circle"
+    },
+    {
+      "expected": {
+        "error": 0.022428995188931822,
+        "evaluations": 1655,
+        "success": true,
+        "value": 312.1573208336735
+      },
+      "inputs": {
+        "integrand": "spike",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_spike"
+    },
+    {
+      "expected": {
+        "error": 0.004218656830648363,
+        "evaluations": 827,
+        "success": true,
+        "value": 0.28948374778519753
+      },
+      "inputs": {
+        "integrand": "kink",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_kink"
+    },
+    {
+      "expected": {
+        "error": 0.0006632165316315941,
+        "evaluations": 1349,
+        "success": true,
+        "value": 0.6995422324846392
+      },
+      "inputs": {
+        "integrand": "step",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_step"
+    },
+    {
+      "expected": {
+        "error": 8.063412922624315e-16,
+        "evaluations": 1655,
+        "success": true,
+        "value": 9.989949983100582e-11
+      },
+      "inputs": {
+        "integrand": "narrow_range",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_narrow_range"
+    },
+    {
+      "expected": {
+        "error": 30679615.757712767,
+        "evaluations": 1043,
+        "success": true,
+        "value": 30679615.75771293
+      },
+      "inputs": {
+        "integrand": "wide_range",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_wide_range"
+    },
+    {
+      "expected": {
+        "error": 8063420.318237305,
+        "evaluations": 1655,
+        "success": true,
+        "value": 998995914598.147
+      },
+      "inputs": {
+        "integrand": "far_from_zero",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_far_from_zero"
+    },
+    {
+      "expected": {
+        "error": 1.498754037454475e-05,
+        "evaluations": 1655,
+        "success": true,
+        "value": -1.7164134518257312
+      },
+      "inputs": {
+        "integrand": "reversed",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_reversed"
+    },
+    {
+      "expected": {
+        "error": 1.498754037454475e-05,
+        "evaluations": 0,
+        "success": true,
+        "value": 0.0
+      },
+      "inputs": {
+        "integrand": "empty_range",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_empty_range"
+    },
+    {
+      "expected": {
+        "error": 2.6109530701305213e-06,
+        "evaluations": 345,
+        "success": true,
+        "value": 0.9999998674992272
+      },
+      "inputs": {
+        "integrand": "right_unbounded",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_right_unbounded"
+    },
+    {
+      "expected": {
+        "error": 1.484300362286639e-06,
+        "evaluations": 1420,
+        "success": true,
+        "value": 0.7355739376953184
+      },
+      "inputs": {
+        "integrand": "right_unbounded_from_2",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_right_unbounded_from_2"
+    },
+    {
+      "expected": {
+        "error": 0.016661290913007294,
+        "evaluations": 46,
+        "success": true,
+        "value": 2.716252905090113
+      },
+      "inputs": {
+        "integrand": "left_unbounded",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_left_unbounded"
+    },
+    {
+      "expected": {
+        "error": 2.847404090289274e-09,
+        "evaluations": 79,
+        "success": true,
+        "value": 2.506628274631007
+      },
+      "inputs": {
+        "integrand": "unbounded",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_unbounded"
+    },
+    {
+      "expected": {
+        "error": 3.228598255677895e-05,
+        "evaluations": 1655,
+        "success": true,
+        "value": 3.137570299045781
+      },
+      "inputs": {
+        "integrand": "unbounded_slow",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_unbounded_slow"
+    },
+    {
+      "expected": {
+        "error": 0.006129346390272189,
+        "evaluations": 46,
+        "success": true,
+        "value": 0.9992536008048574
+      },
+      "inputs": {
+        "integrand": "infinity",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_infinity"
+    },
+    {
+      "expected": {
+        "error": 0.006129346390272189,
+        "evaluations": 46,
+        "success": true,
+        "value": -0.9992536008048574
+      },
+      "inputs": {
+        "integrand": "reversed_unbounded",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_reversed_unbounded"
+    },
+    {
+      "expected": {
+        "error": 0.008026750126157722,
+        "evaluations": 1655,
+        "success": true,
+        "value": 7.595317548477579
+      },
+      "inputs": {
+        "integrand": "not_integrable",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_not_integrable"
+    },
+    {
+      "expected": {
+        "error": 15.963428394996527,
+        "evaluations": 1655,
+        "success": true,
+        "value": 1988.8394519281455
+      },
+      "inputs": {
+        "integrand": "not_integrable_twice",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_not_integrable_twice"
+    },
+    {
+      "expected": {
+        "evaluations": 7,
+        "message": "Error in function tanh_sinh<double>::integrate: The tanh_sinh quadrature evaluated your function at a singular point and got inf. Please narrow the bounds of integration or check your function for singularities."
+      },
+      "inputs": {
+        "integrand": "pole_inside",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_pole_inside"
+    },
+    {
+      "expected": {
+        "error": 0.00010786159431031006,
+        "evaluations": 1341,
+        "success": true,
+        "value": 0.9752936146860793
+      },
+      "inputs": {
+        "integrand": "infinite_near_left",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_infinite_near_left"
+    },
+    {
+      "expected": {
+        "error": 0.00010786159431031006,
+        "evaluations": 1341,
+        "success": true,
+        "value": 0.9752936146860793
+      },
+      "inputs": {
+        "integrand": "nan_near_right",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_nan_near_right"
+    },
+    {
+      "expected": {
+        "error": 0.00018388197667862372,
+        "evaluations": 1655,
+        "success": true,
+        "value": 1.9546623684299802
+      },
+      "inputs": {
+        "integrand": "nan_near_left",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_nan_near_left"
+    },
+    {
+      "expected": {
+        "evaluations": 4,
+        "message": "Boost assertion failed: position != b"
+      },
+      "inputs": {
+        "integrand": "nan",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_nan"
+    },
+    {
+      "expected": {
+        "evaluations": 0,
+        "message": "Error in function tanh_sinh<double>::integrate: The domain of integration is not sensible; please check the bounds."
+      },
+      "inputs": {
+        "integrand": "nan_limit",
+        "setup": "complement_1e-3"
+      },
+      "name": "complement_1e-3_nan_limit"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T09:44:16Z",
+  "generated_by": "math/integrals/tanh_sinh_integral_probe.cpp",
+  "test_group": "math/integrals/tanh_sinh_integral"
+}
