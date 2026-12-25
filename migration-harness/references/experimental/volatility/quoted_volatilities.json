@@ -1,0 +1,149 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "maxStrike": 1.7976931348623157e+308,
+        "minStrike": -1.7976931348623157e+308,
+        "steps": [
+          {
+            "notified": 0,
+            "variances": [
+              0.01,
+              0.03420006253722453,
+              0.08664194895852881,
+              0.12496126402702196
+            ]
+          },
+          {
+            "notified": 1,
+            "variances": [
+              0.01,
+              0.03880013103037522,
+              0.09127982623381498,
+              0.1249865385625821
+            ]
+          },
+          {
+            "notified": 1,
+            "variances": [
+              0.01,
+              0.03880013103037522,
+              0.11866660611747043,
+              0.17991098967911426
+            ]
+          }
+        ]
+      },
+      "inputs": {},
+      "name": "variance curve"
+    },
+    {
+      "expected": {
+        "maxStrike": 1.7976931348623157e+308,
+        "minStrike": -1.7976931348623157e+308
+      },
+      "inputs": {},
+      "name": "abcd strikes"
+    },
+    {
+      "expected": {
+        "late": "time (11.1611) is past max curve time (10.1472)",
+        "late, extrapolated": "time (11.3139) is past max curve time (10.1472)",
+        "maxStrike": 1.7976931348623157e+308,
+        "minStrike": -1.7976931348623157e+308,
+        "steps": [
+          {
+            "notified": 0,
+            "smile": {
+              "atm": 0.029813915067248627,
+              "exerciseTime": 1.5178082191780822,
+              "volatilities": [
+                0.31281861807432326,
+                0.28754229556925803,
+                0.2866745783188848,
+                0.29788122613943935
+              ]
+            }
+          },
+          {
+            "notified": 2,
+            "smile": {
+              "atm": 0.029813915067248627,
+              "exerciseTime": 1.5178082191780822,
+              "volatilities": [
+                0.3136351288413914,
+                0.28669778316399924,
+                0.2863025853248447,
+                0.3005497594086588
+              ]
+            }
+          },
+          {
+            "notified": 2,
+            "smile": {
+              "atm": 0.029813915067248627,
+              "exerciseTime": 1.5178082191780822,
+              "volatilities": [
+                0.31471170390178516,
+                0.2856018275118162,
+                0.28583307992802165,
+                0.3040165096006654
+              ]
+            }
+          }
+        ]
+      },
+      "inputs": {
+        "late": 46281
+      },
+      "name": "sabr surface"
+    },
+    {
+      "expected": {
+        "abcd as abcd": "visited",
+        "abcd as atm curve": "not a AbcdAtmVolCurve visitor",
+        "sabr as atm curve": "not a BlackVolSurface term structure visitor",
+        "sabr as rate surface": "visited",
+        "sabr as sabr": "visited",
+        "sabr as surface": "visited"
+      },
+      "inputs": {},
+      "name": "visitors"
+    },
+    {
+      "expected": {
+        "atm curve as atm curve": "visited",
+        "atm curve as surface": "not a BlackAtmVolCurve visitor",
+        "equity as equity": "visited",
+        "equity as surface": "not a EquityFXVolSurface term structure visitor"
+      },
+      "inputs": {},
+      "name": "visitors of the bases"
+    },
+    {
+      "expected": {
+        "one strike": "too few strikes (1)",
+        "wrong number": "mismatch between number of strikes (3) and number of columns (5) in the 1st row",
+        "wrong order": "non increasing strike spreads: 2nd is 0, 3rd is -0.0025"
+      },
+      "inputs": {},
+      "name": "sabr input"
+    },
+    {
+      "expected": {
+        "no tenor": "empty option tenor vector",
+        "wrong flags": "mismatch between number of option tenors (6) and number of inclusion's flags (2)",
+        "wrong number": "mismatch between number of option tenors (2) and number of volatilities (6)",
+        "wrong order": "non increasing option tenor: 2nd is 2Y, 3rd is 18M",
+        "zero tenor": "negative first option tenor: 0D"
+      },
+      "inputs": {},
+      "name": "abcd input"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T17:13:38Z",
+  "generated_by": "quoted_volatilities_probe",
+  "test_group": "experimental/volatility/quoted_volatilities"
+}

@@ -35,7 +35,6 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.BlackVarianceTermStructure;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
-import org.jquantlib.util.Observer;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
@@ -105,16 +104,8 @@ public class ExtendedBlackVarianceSurface extends BlackVarianceTermStructure {
         setVariances();
         setInterpolation(new Bilinear());
 
-        // Register as observer of every quote.
-        for ( final Handle< Quote > h : volatilities_ ) {
-            if ( h != null && !h.empty() ) {
-                h.currentLink().addObserver(new Observer() {
-                    @Override
-                    public void update() {
-                        ExtendedBlackVarianceSurface.this.update();
-                    }
-                });
-            }
+        for ( final Handle< Quote > volatility : volatilities_ ) {
+            volatility.addObserver(this);
         }
     }
 
@@ -131,11 +122,9 @@ public class ExtendedBlackVarianceSurface extends BlackVarianceTermStructure {
         for ( int i = 0; i < strikes_.size(); ++i ) {
             variances_.set(i, 0, 0.0);
         }
-        // C++ iterates j in [1, times_.size()] but with times_.size() ==
-        // dates.size()+1, that's an off-by-one in the upper bound (j ==
-        // dates.size()+1 would index past the volatilities_ vector). We
-        // iterate the valid range [1, dates.size()] which is the same
-        // population the C++ code actually fills.
+        // C++ runs over times_.size() instead of the number of dates, which is one less, also as the stride in
+        // volatilities_, and so reads behind the end of its data. This is what its constructor asks for: the
+        // volatilities of all dates for the first strike, then those for the second...
         final int nDates = times_.size() - 1;
         for ( int j = 1; j <= nDates; ++j ) {
             for ( int i = 0; i < strikes_.size(); ++i ) {

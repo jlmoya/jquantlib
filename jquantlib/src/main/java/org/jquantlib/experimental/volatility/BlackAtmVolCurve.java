@@ -26,6 +26,7 @@
 package org.jquantlib.experimental.volatility;
 
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.termstructures.volatilities.VolatilityTermStructure;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
@@ -98,6 +99,30 @@ public abstract class BlackAtmVolCurve extends VolatilityTermStructure {
         return atmVarianceImpl(t);
     }
 
+    public double atmVol(final Period optionTenor) {
+        return atmVol(optionTenor, false);
+    }
+
+    public double atmVol(final Date d) {
+        return atmVol(d, false);
+    }
+
+    public double atmVol(final double t) {
+        return atmVol(t, false);
+    }
+
+    public double atmVariance(final Period optionTenor) {
+        return atmVariance(optionTenor, false);
+    }
+
+    public double atmVariance(final Date d) {
+        return atmVariance(d, false);
+    }
+
+    public double atmVariance(final double t) {
+        return atmVariance(t, false);
+    }
+
     // -------------------------------------------------------------------
     // Visitability
     // -------------------------------------------------------------------
@@ -106,9 +131,11 @@ public abstract class BlackAtmVolCurve extends VolatilityTermStructure {
      * Polymorphic visitor entry point. Mirrors C++ {@code accept(AcyclicVisitor&)}.
      */
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< BlackAtmVolCurve > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< BlackAtmVolCurve > v = (pv != null) ? pv.visitor(BlackAtmVolCurve.class) : null;
         if ( v != null ) {
             v.visit(this);
+        } else {
+            throw new LibraryException("not a BlackAtmVolCurve visitor");
         }
     }
 

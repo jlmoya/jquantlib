@@ -6,8 +6,11 @@
  */
 package org.jquantlib.testsuite.experimental.volatility;
 
+import java.util.List;
+
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.experimental.volatility.ExtendedBlackVarianceCurve;
+import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.time.Date;
@@ -37,10 +40,8 @@ public class ExtendedBlackVarianceCurveTest {
         dates[1] = refDate.add(new Period(1, TimeUnit.Years));
         dates[2] = refDate.add(new Period(2, TimeUnit.Years));
 
-        final Quote[] vols = new Quote[3];
-        vols[0] = new SimpleQuote(0.20);
-        vols[1] = new SimpleQuote(0.22);
-        vols[2] = new SimpleQuote(0.25);
+        final List<Handle<Quote>> vols = List.of(new Handle<>(new SimpleQuote(0.20)),
+                new Handle<>(new SimpleQuote(0.22)), new Handle<>(new SimpleQuote(0.25)));
 
         final ExtendedBlackVarianceCurve curve = new ExtendedBlackVarianceCurve(
                 refDate, dates, vols, new Actual365Fixed());
@@ -71,7 +72,7 @@ public class ExtendedBlackVarianceCurveTest {
 
         final SimpleQuote q1 = new SimpleQuote(0.20);
         final SimpleQuote q2 = new SimpleQuote(0.25);
-        final Quote[] vols = {q1, q2};
+        final List<Handle<Quote>> vols = List.of(new Handle<>(q1), new Handle<>(q2));
 
         final ExtendedBlackVarianceCurve curve = new ExtendedBlackVarianceCurve(
                 refDate, dates, vols, new Actual365Fixed());

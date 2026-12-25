@@ -27,6 +27,7 @@ package org.jquantlib.experimental.volatility;
 
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
@@ -92,13 +93,29 @@ public abstract class EquityFXVolSurface extends BlackVolSurface {
         return var2 - var1;
     }
 
+    public double atmForwardVol(final Date date1, final Date date2) {
+        return atmForwardVol(date1, date2, false);
+    }
+
+    public double atmForwardVol(final double time1, final double time2) {
+        return atmForwardVol(time1, time2, false);
+    }
+
+    public double atmForwardVariance(final Date date1, final Date date2) {
+        return atmForwardVariance(date1, date2, false);
+    }
+
+    public double atmForwardVariance(final double time1, final double time2) {
+        return atmForwardVariance(time1, time2, false);
+    }
+
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< EquityFXVolSurface > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< EquityFXVolSurface > v = (pv != null) ? pv.visitor(EquityFXVolSurface.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {
-            super.accept(pv);
+            throw new LibraryException("not a EquityFXVolSurface term structure visitor");
         }
     }
 }

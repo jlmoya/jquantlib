@@ -26,44 +26,48 @@ package org.jquantlib.experimental.volatility;
 
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.BlackVarianceTermStructure;
 import org.jquantlib.time.Date;
-import org.jquantlib.util.Observer;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Black volatility curve modelled as variance curve, with quoted vol inputs.
  *
  * <p>Faithful port of QuantLib v1.42.1
  * {@code ql/experimental/volatility/extendedblackvariancecurve.{hpp,cpp}}. Similar to
- * {@link org.jquantlib.termstructures.volatilities.BlackVarianceCurve} but extends it to use quoted volatilities
- * ({@link Quote} instances) rather than raw doubles.
+ * {@link org.jquantlib.termstructures.volatilities.BlackVarianceCurve} but extends it to use handles of quoted
+ * volatilities rather than raw doubles.
  */
 public class ExtendedBlackVarianceCurve extends BlackVarianceTermStructure {
 
     private final DayCounter dayCounter_;
     private final Date maxDate_;
-    private final Quote[] volatilities_;
+    private final List< Handle< Quote > > volatilities_;
     private final double[] times_;
     private final double[] variances_;
     private final Interpolation.Interpolator factory_;
     private final boolean forceMonotoneVariance_;
     private Interpolation varianceCurve_;
 
-    public ExtendedBlackVarianceCurve(final Date referenceDate, final Date[] dates, final Quote[] volatilities,
-            final DayCounter dayCounter, final boolean forceMonotoneVariance) {
+    public ExtendedBlackVarianceCurve(final Date referenceDate, final Date[] dates,
+            final List< Handle< Quote > > volatilities, final DayCounter dayCounter, final boolean forceMonotoneVariance) {
         super(referenceDate);
-        QL.require(dates.length == volatilities.length, "size mismatch between dates and volatilities");
+        QL.require(dates.length == volatilities.size(), "size mismatch between dates and volatilities");
         QL.require(dates[0].gt(referenceDate), "cannot have dates_[0] <= referenceDate");
 
         this.dayCounter_ = dayCounter;
         this.maxDate_ = dates[dates.length - 1];
-        this.volatilities_ = volatilities.clone();
+        this.volatilities_ = new ArrayList<>(volatilities);
         this.forceMonotoneVariance_ = forceMonotoneVariance;
 
         this.variances_ = new double[dates.length + 1];
@@ -78,28 +82,20 @@ public class ExtendedBlackVarianceCurve extends BlackVarianceTermStructure {
         this.factory_ = new Linear();
         setInterpolation(factory_);
 
-        // Register as observer of each quote — invalidates and recalculates on change.
-        for ( final Quote q : volatilities_ ) {
-            if ( q != null ) {
-                q.addObserver(new Observer() {
-                    @Override
-                    public void update() {
-                        ExtendedBlackVarianceCurve.this.update();
-                    }
-                });
-            }
+        for ( final Handle< Quote > volatility : volatilities_ ) {
+            volatility.addObserver(this);
         }
     }
 
-    public ExtendedBlackVarianceCurve(final Date referenceDate, final Date[] dates, final Quote[] volatilities,
-            final DayCounter dayCounter) {
+    public ExtendedBlackVarianceCurve(final Date referenceDate, final Date[] dates,
+            final List< Handle< Quote > > volatilities, final DayCounter dayCounter) {
         this(referenceDate, dates, volatilities, dayCounter, true);
     }
 
     private void setVariances() {
         variances_[0] = 0.0;
-        for ( int j = 1; j <= volatilities_.length; ++j ) {
-            final double sigma = volatilities_[j - 1].value();
+        for ( int j = 1; j <= volatilities_.size(); ++j ) {
+            final double sigma = volatilities_.get(j - 1).currentLink().value();
             variances_[j] = times_[j] * sigma * sigma;
             QL.require(variances_[j] >= variances_[j - 1] || !forceMonotoneVariance_,
                     "variance must be non-decreasing");
@@ -135,12 +131,12 @@ public class ExtendedBlackVarianceCurve extends BlackVarianceTermStructure {
 
     @Override
     public double minStrike() {
-        return Double.NEGATIVE_INFINITY;
+        return Constants.QL_MIN_REAL;
     }
 
     @Override
     public double maxStrike() {
-        return Double.POSITIVE_INFINITY;
+        return Constants.QL_MAX_REAL;
     }
 
     @Override

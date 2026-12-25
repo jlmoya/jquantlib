@@ -28,8 +28,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.jquantlib.QL;
+import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.InterestRateIndex;
+import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.LinearInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.quotes.Handle;
@@ -41,9 +44,11 @@ import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
-import org.jquantlib.util.Observer;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
+
+import static org.jquantlib.util.DataFormatters.number;
+import static org.jquantlib.util.DataFormatters.ordinal;
 
 /**
  * SABR volatility (smile) surface.
@@ -121,28 +126,23 @@ public class SabrVolSurface extends InterestRateVolSurface {
         final int nStrikes = atmRateSpreads_.size();
         QL.require(nStrikes > 1, "too few strikes (" + nStrikes + ")");
         for ( int i = 1; i < nStrikes; ++i ) {
-            QL.require(atmRateSpreads_.get(i - 1) < atmRateSpreads_.get(i),
-                    "non increasing strike spreads at index " + i);
+            if ( !(atmRateSpreads_.get(i - 1) < atmRateSpreads_.get(i)) ) {
+                throw new LibraryException("non increasing strike spreads: " + ordinal(i) + " is "
+                        + number(atmRateSpreads_.get(i - 1)) + ", " + ordinal(i + 1) + " is "
+                        + number(atmRateSpreads_.get(i)));
+            }
         }
         for ( int i = 0; i < volSpreads_.size(); ++i ) {
             QL.require(atmRateSpreads_.size() == volSpreads_.get(i).size(),
                     "mismatch between number of strikes (" + atmRateSpreads_.size() + ") and number of columns ("
-                            + volSpreads_.get(i).size() + ") in the row " + (i + 1));
+                            + volSpreads_.get(i).size() + ") in the " + ordinal(i + 1) + " row");
         }
     }
 
     private void registerWithMarketData() {
         for ( int i = 0; i < optionTenors_.size(); ++i ) {
             for ( int j = 0; j < atmRateSpreads_.size(); ++j ) {
-                final Handle< Quote > q = volSpreads_.get(i).get(j);
-                if ( q != null && !q.empty() ) {
-                    q.currentLink().addObserver(new Observer() {
-                        @Override
-                        public void update() {
-                            SabrVolSurface.this.notifyObservers();
-                        }
-                    });
-                }
+                volSpreads_.get(i).get(j).addObserver(this);
             }
         }
     }
@@ -201,12 +201,11 @@ public class SabrVolSurface extends InterestRateVolSurface {
 
     @Override
     public void update() {
-        // TermStructure side: refresh optionDates / optionTimes.
+        super.update();
         for ( int i = 0; i < optionTenors_.size(); ++i ) {
             optionDates_.set(i, optionDateFromTenor(optionTenors_.get(i)));
             optionTimes_.set(i, timeFromReference(optionDates_.get(i)));
         }
-        super.update();
         notifyObservers();
     }
 
@@ -219,11 +218,11 @@ public class SabrVolSurface extends InterestRateVolSurface {
 
         final double[] sabrParameters1 = sabrGuesses(d);
         final double forward = index_.fixing(d, true);
-        final double atmVol = atmCurve_.currentLink().atmVol(d, true);
+        final double atmVol = atmCurve_.currentLink().atmVol(d, false);
 
         return new SabrInterpolatedSmileSection(d, forward, atmRateSpreads_, true, atmVol, volSpreads,
                 sabrParameters1[0], sabrParameters1[1], sabrParameters1[2], sabrParameters1[3], isAlphaFixed_,
-                isBetaFixed_, isNuFixed_, isRhoFixed_, vegaWeighted_, null, null, dayCounter(), 0.0);
+                isBetaFixed_, isNuFixed_, isRhoFixed_, vegaWeighted_, null, null, new Actual365Fixed(), 0.0);
     }
 
     public Handle< BlackAtmVolCurve > atmCurve() {
@@ -262,17 +261,17 @@ public class SabrVolSurface extends InterestRateVolSurface {
 
     @Override
     public double minStrike() {
-        return Double.NEGATIVE_INFINITY;
+        return Constants.QL_MIN_REAL;
     }
 
     @Override
     public double maxStrike() {
-        return Double.POSITIVE_INFINITY;
+        return Constants.QL_MAX_REAL;
     }
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< SabrVolSurface > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< SabrVolSurface > v = (pv != null) ? pv.visitor(SabrVolSurface.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {
