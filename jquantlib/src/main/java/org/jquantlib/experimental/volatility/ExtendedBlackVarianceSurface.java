@@ -35,7 +35,6 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.BlackVarianceTermStructure;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
-import org.jquantlib.util.Observer;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
@@ -105,16 +104,8 @@ public class ExtendedBlackVarianceSurface extends BlackVarianceTermStructure {
         setVariances();
         setInterpolation(new Bilinear());
 
-        // Register as observer of every quote.
-        for ( final Handle< Quote > h : volatilities_ ) {
-            if ( h != null && !h.empty() ) {
-                h.currentLink().addObserver(new Observer() {
-                    @Override
-                    public void update() {
-                        ExtendedBlackVarianceSurface.this.update();
-                    }
-                });
-            }
+        for ( final Handle< Quote > volatility : volatilities_ ) {
+            volatility.addObserver(this);
         }
     }
 
