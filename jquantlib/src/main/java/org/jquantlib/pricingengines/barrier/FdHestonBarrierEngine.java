@@ -67,6 +67,11 @@ public class FdHestonBarrierEngine extends BarrierOption.EngineImpl {
         this(model, 100, 100, 50, 0, FdmSchemeDesc.Hundsdorfer());
     }
 
+    /** No damping and the Hundsdorfer scheme. */
+    public FdHestonBarrierEngine(final HestonModel model, final int tGrid, final int xGrid, final int vGrid) {
+        this(model, tGrid, xGrid, vGrid, 0, FdmSchemeDesc.Hundsdorfer());
+    }
+
     public FdHestonBarrierEngine(final HestonModel model, final int tGrid, final int xGrid, final int vGrid,
             final int dampingSteps, final FdmSchemeDesc schemeDesc) {
         this(model, tGrid, xGrid, vGrid, dampingSteps, schemeDesc, null, 1.0);

@@ -40,9 +40,9 @@ import org.jquantlib.methods.finitedifferences.stepconditions.FdmStepConditionCo
 import org.jquantlib.methods.finitedifferences.utilities.FdmDividendHandler;
 import org.jquantlib.methods.finitedifferences.utilities.BoundaryCondition;
 import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet;
+import org.jquantlib.methods.finitedifferences.utilities.FdmDirichletBoundary;
 import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator;
 import org.jquantlib.methods.finitedifferences.utilities.FdmLogInnerValue;
-import org.jquantlib.methods.finitedifferences.utilities.FdmTimeDepDirichletBoundary;
 import org.jquantlib.pricingengines.vanilla.FdBlackScholesVanillaEngine;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 
@@ -179,10 +179,10 @@ public class FdBlackScholesBarrierEngine extends BarrierOption.EngineImpl {
         // 4. Boundary conditions — constant Dirichlet at the barrier with the rebate value
         final FdmBoundaryConditionSet boundaries = new FdmBoundaryConditionSet();
         if ( a.barrierType == BarrierType.DownIn || a.barrierType == BarrierType.DownOut ) {
-            boundaries.add(new FdmTimeDepDirichletBoundary(mesher, t -> a.rebate, 0, BoundaryCondition.Side.Lower));
+            boundaries.add(new FdmDirichletBoundary(mesher, a.rebate, 0, BoundaryCondition.Side.Lower));
         }
         if ( a.barrierType == BarrierType.UpIn || a.barrierType == BarrierType.UpOut ) {
-            boundaries.add(new FdmTimeDepDirichletBoundary(mesher, t -> a.rebate, 0, BoundaryCondition.Side.Upper));
+            boundaries.add(new FdmDirichletBoundary(mesher, a.rebate, 0, BoundaryCondition.Side.Upper));
         }
 
         // 5. Solver

@@ -811,20 +811,8 @@ public class FdHestonTest {
      * {@code testMethodOfLinesAndCN} — verifies the
      * {@link FdmSchemeDesc#MethodOfLines() Method-of-Lines} and
      * {@link FdmSchemeDesc#CrankNicolson() Crank-Nicolson} scheme variants
-     * reproduce the default-scheme {@link FdHestonVanillaEngine} (Hundsdorfer)
-     * NPV for an American put. Mirrors the vanilla-option portion of C++
-     * test-suite/fdheston.cpp lines 754-826. C++ tolerance: 0.005.
-     * <p>
-     * <strong>Java port deviation:</strong> the C++ test additionally
-     * exercises {@link FdHestonBarrierEngine} with MoL and CrankNicolson
-     * (lines 828-867). Those two sub-asserts are commented out below; on
-     * the Java port the {@link FdHestonBarrierEngine} MoL path produces a
-     * grossly under-converged NPV (~1.07 vs ~4.10 reference at 11-point
-     * vGrid / 31-point xGrid / DownOut barrier=85, rebate=10). The MoL
-     * scheme on Java's barrier engine appears to mis-handle the boundary
-     * timing on the OUT condition; tracking as a Phase 5j.5b carry. The
-     * vanilla-option MoL/CN check, which exercises the same scheme code
-     * path, is faithful and passes.
+     * reproduce the default scheme (Hundsdorfer) for an American put and for a
+     * down-and-out put. Mirrors C++ test-suite/fdheston.cpp lines 754-867.
      */
     @Test
     public void testMethodOfLinesAndCN() {
@@ -897,10 +885,26 @@ public class FdHestonTest {
                     + "\n    tolerance:  " + tol);
         }
 
-        // Barrier portion (DownOut Call, barrier=85, rebate=10, European)
-        // is intentionally elided on the Java port — see method-level
-        // Javadoc. Kept as Phase 5j.5b carry until FdHestonBarrierEngine
-        // MoL boundary-timing is investigated.
+        final BarrierOption barrierOption = new BarrierOption(BarrierType.DownOut, 85.0, 10.0, payoff,
+                new EuropeanExercise(maturity));
+
+        barrierOption.setPricingEngine(new FdHestonBarrierEngine(model, 100, 31, 11));
+        final double expectedBarrier = barrierOption.NPV();
+
+        final double barrierTol = 0.01;
+        for (final FdmSchemeDesc scheme : new FdmSchemeDesc[] {
+                FdmSchemeDesc.MethodOfLines(), FdmSchemeDesc.CrankNicolson()}) {
+            barrierOption.setPricingEngine(new FdHestonBarrierEngine(model, 100, 31, 11, 0, scheme));
+            final double calculatedBarrier = barrierOption.NPV();
+            final double barrierDiff = Math.abs(expectedBarrier - calculatedBarrier);
+            if (barrierDiff > barrierTol) {
+                fail("Failed to reproduce barrier option values with " + scheme.type
+                        + "\n    calculated: " + calculatedBarrier
+                        + "\n    expected:   " + expectedBarrier
+                        + "\n    difference: " + barrierDiff
+                        + "\n    tolerance:  " + barrierTol);
+            }
+        }
     }
 
     /**

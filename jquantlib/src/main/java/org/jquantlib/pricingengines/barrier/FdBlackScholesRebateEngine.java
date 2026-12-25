@@ -40,9 +40,9 @@ import org.jquantlib.methods.finitedifferences.solvers.FdmSolverDesc;
 import org.jquantlib.methods.finitedifferences.stepconditions.FdmStepConditionComposite;
 import org.jquantlib.methods.finitedifferences.utilities.BoundaryCondition;
 import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet;
+import org.jquantlib.methods.finitedifferences.utilities.FdmDirichletBoundary;
 import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator;
 import org.jquantlib.methods.finitedifferences.utilities.FdmLogInnerValue;
-import org.jquantlib.methods.finitedifferences.utilities.FdmTimeDepDirichletBoundary;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.time.Date;
 
@@ -69,6 +69,16 @@ public class FdBlackScholesRebateEngine extends BarrierOption.EngineImpl {
     private final BarrierOption.ArgumentsImpl a;
     private final BarrierOption.ResultsImpl r;
     private final Option.GreeksImpl greeks;
+
+    /** Grids of 100 x 100 points, no damping and the Douglas scheme. */
+    public FdBlackScholesRebateEngine(final GeneralizedBlackScholesProcess process) {
+        this(process, 100, 100, 0, FdmSchemeDesc.Douglas());
+    }
+
+    public FdBlackScholesRebateEngine(final GeneralizedBlackScholesProcess process, final int tGrid, final int xGrid,
+            final int dampingSteps, final FdmSchemeDesc schemeDesc) {
+        this(process, null, tGrid, xGrid, dampingSteps, schemeDesc, false, Double.NaN);
+    }
 
     public FdBlackScholesRebateEngine(final GeneralizedBlackScholesProcess process, final int tGrid, final int xGrid,
             final int dampingSteps, final FdmSchemeDesc schemeDesc, final boolean localVol,
@@ -130,10 +140,10 @@ public class FdBlackScholesRebateEngine extends BarrierOption.EngineImpl {
         // 4. Boundary conditions — Dirichlet @ barrier with constant rebate value
         final FdmBoundaryConditionSet boundaries = new FdmBoundaryConditionSet();
         if ( a.barrierType == BarrierType.DownIn || a.barrierType == BarrierType.DownOut ) {
-            boundaries.add(new FdmTimeDepDirichletBoundary(mesher, t -> a.rebate, 0, BoundaryCondition.Side.Lower));
+            boundaries.add(new FdmDirichletBoundary(mesher, a.rebate, 0, BoundaryCondition.Side.Lower));
         }
         if ( a.barrierType == BarrierType.UpIn || a.barrierType == BarrierType.UpOut ) {
-            boundaries.add(new FdmTimeDepDirichletBoundary(mesher, t -> a.rebate, 0, BoundaryCondition.Side.Upper));
+            boundaries.add(new FdmDirichletBoundary(mesher, a.rebate, 0, BoundaryCondition.Side.Upper));
         }
 
         // 5. Solver
