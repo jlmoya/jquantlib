@@ -57,13 +57,6 @@ import java.util.List;
  * equity-tranche expected losses, each evaluated at the base correlation
  * interpolated off the surface at that loss level and date:
  * {@code ETL = EL([0,detach]; rho(d,detachRatio)) - EL([0,attach]; rho(d,attachRatio))}.
- *
- * <p>Java vs C++: the C++ {@code GaussianLHPLossModel} registers with its
- * correlation {@code Handle<Quote>} and recomputes its cache on notification.
- * The Java {@link GaussianLHPLossModel} caches on construction but does not
- * self-register, so {@link #setupModels()} explicitly adds each sub-model as an
- * observer of its local quote — making {@code localCorrelation*.setValue(...)}
- * trigger a cache recompute, mirroring the C++ reactive behaviour.
  */
 public class BaseCorrelationLossModel extends DefaultLossModel {
 
@@ -125,14 +118,10 @@ public class BaseCorrelationLossModel extends DefaultLossModel {
         if ( basketAttach_ == null || basketDetach_ == null ) {
             return; // not yet bound to a basket
         }
-        scalarCorrelModelAttach_ = new GaussianLHPLossModel(localCorrelationAttach_, recoveries_);
-        scalarCorrelModelDetach_ = new GaussianLHPLossModel(localCorrelationDetach_, recoveries_);
-
-        // C++ GaussianLHPLossModel registers with its correlation Handle<Quote>;
-        // the Java model does not self-register, so wire it here so that
-        // localCorrelation*.setValue(...) recomputes the cached beta/biphi.
-        localCorrelationAttach_.addObserver(scalarCorrelModelAttach_);
-        localCorrelationDetach_.addObserver(scalarCorrelModelDetach_);
+        scalarCorrelModelAttach_ = new GaussianLHPLossModel(new Handle< Quote >(localCorrelationAttach_),
+                recoveries_);
+        scalarCorrelModelDetach_ = new GaussianLHPLossModel(new Handle< Quote >(localCorrelationDetach_),
+                recoveries_);
 
         basketAttach_.setLossModel(scalarCorrelModelAttach_);
         basketDetach_.setLossModel(scalarCorrelModelDetach_);

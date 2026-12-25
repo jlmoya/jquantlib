@@ -25,12 +25,12 @@ import org.jquantlib.QL;
 import org.jquantlib.math.distributions.BivariateNormalDistribution;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
+import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.time.Date;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -51,9 +51,6 @@ import java.util.List;
  *       from the {@link DefaultLossModel} base.</li>
  *   <li>The {@link LatentModel}{@code <GaussianCopulaPolicy>} multiple
  *       inheritance in C++ becomes composition: the LM is a private field.</li>
- *   <li>The {@code Handle<Quote>} reactivity for correlation/recovery quotes
- *       is approximated by {@link Quote} references — Observer wiring is
- *       deferred to a follow-up phase per Phase 4m.7 scope.</li>
  *   <li>Static {@link #expectedTrancheLossKernel} / {@link #percentilePortfolioLossFractionKernel}
  *       / {@link #probOverLossKernel} expose the analytic core for testing
  *       without a {@link Basket}.</li>
@@ -65,8 +62,8 @@ public class GaussianLHPLossModel extends DefaultLossModel {
     private static final InverseCumulativeNormal INV_PHI = new InverseCumulativeNormal();
     /** {@code QL_EPSILON} as in the C++ qldefines.hpp (machine epsilon of double). */
     private static final double QL_EPSILON = Math.ulp(1.0);
-    private final Quote correl_;
-    private final List< Quote > rrQuotes_;
+    private final Handle< Quote > correl_;
+    private final List< Handle< RecoveryRateQuote > > rrQuotes_;
     /** sqrt(1 - rho); cached. */
     private double sqrt1minuscorrel_;
     /** sqrt(rho); cached. */
@@ -81,45 +78,40 @@ public class GaussianLHPLossModel extends DefaultLossModel {
      * @param recoveries  per-name constant recoveries
      */
     public GaussianLHPLossModel(final double correlation, final List< Double > recoveries) {
-        QL.require(correlation >= 0.0 && correlation <= 1.0, "correlation out of [0,1]: " + correlation);
-        QL.require(recoveries != null && !recoveries.isEmpty(), "recoveries must be non-empty");
-        this.correl_ = new SimpleQuote(correlation);
-        this.rrQuotes_ = new ArrayList<>(recoveries.size());
-        for ( final Double r : recoveries ) {
-            this.rrQuotes_.add(new RecoveryRateQuote(r));
-        }
-        recomputeCache();
+        this(new Handle< Quote >(new SimpleQuote(correlation)), recoveries);
     }
 
     /**
-     * Quote-driven constructor with constant recoveries.
-     *
-     * @param correlQuote correlation quote (read once at construction; full Observer reactivity deferred to Phase
-     *                    4m.7b)
+     * @param correlQuote correlation quote
      * @param recoveries  per-name constant recoveries
      */
-    public GaussianLHPLossModel(final Quote correlQuote, final List< Double > recoveries) {
-        QL.require(correlQuote != null, "correl quote null");
-        QL.require(recoveries != null && !recoveries.isEmpty(), "recoveries must be non-empty");
-        this.correl_ = correlQuote;
-        this.rrQuotes_ = new ArrayList<>(recoveries.size());
-        for ( final Double r : recoveries ) {
-            this.rrQuotes_.add(new RecoveryRateQuote(r));
-        }
-        recomputeCache();
+    public GaussianLHPLossModel(final Handle< Quote > correlQuote, final List< Double > recoveries) {
+        this(correlQuote, constantQuotes(recoveries), true);
     }
 
     /**
-     * Quote-driven constructor with quote-driven recoveries (typically {@link RecoveryRateQuote} instances).
+     * Constructor with recovery quotes.
+     *
+     * @param useQuotes only tells this constructor from the one with constant recoveries, which has the same erasure
      */
-    public GaussianLHPLossModel(final Quote correlQuote, final List< Quote > rrQuotes, final boolean useQuotes) {
-        // useQuotes is only there to disambiguate the erasure with the recoveries List<Double> ctor.
+    public GaussianLHPLossModel(final Handle< Quote > correlQuote, final List< Handle< RecoveryRateQuote > > quotes,
+            final boolean useQuotes) {
         QL.require(useQuotes, "use the Quote/Quote ctor only with recovery quotes");
-        QL.require(correlQuote != null, "correl quote null");
-        QL.require(rrQuotes != null && !rrQuotes.isEmpty(), "rrQuotes must be non-empty");
         this.correl_ = correlQuote;
-        this.rrQuotes_ = new ArrayList<>(rrQuotes);
+        this.rrQuotes_ = new ArrayList<>(quotes);
         recomputeCache();
+        correl_.addObserver(this);
+        for ( final Handle< RecoveryRateQuote > quote : rrQuotes_ ) {
+            quote.addObserver(this);
+        }
+    }
+
+    private static List< Handle< RecoveryRateQuote > > constantQuotes(final List< Double > recoveries) {
+        final List< Handle< RecoveryRateQuote > > quotes = new ArrayList<>(recoveries.size());
+        for ( final double recovery : recoveries ) {
+            quotes.add(new Handle< RecoveryRateQuote >(new RecoveryRateQuote(recovery)));
+        }
+        return quotes;
     }
 
     /**
@@ -186,10 +178,12 @@ public class GaussianLHPLossModel extends DefaultLossModel {
     }
 
     /** Recompute beta_/sqrt1minuscorrel_/biphi_ from {@link #correl_}. */
+    @Override
     public final void update() {
         recomputeCache();
+        // tell basket to notify instruments, etc, we are invalid
         if ( basket != null ) {
-            basket.update();
+            basket.notifyObservers();
         }
     }
 
@@ -198,7 +192,7 @@ public class GaussianLHPLossModel extends DefaultLossModel {
     // ------------------------------------------------------------------------
 
     private void recomputeCache() {
-        final double rho = correl_.value();
+        final double rho = correl_.currentLink().value();
         this.sqrt1minuscorrel_ = Math.sqrt(1.0 - rho);
         this.beta_ = Math.sqrt(rho);
         this.biphi_ = new BivariateNormalDistribution(-beta_);
@@ -209,19 +203,9 @@ public class GaussianLHPLossModel extends DefaultLossModel {
         // No internal state besides what's already cached.
     }
 
-    /** Read-only access to the per-name recovery quotes. */
-    public List< Quote > recoveryQuotes() {
-        return Collections.unmodifiableList(rrQuotes_);
-    }
-
     // ------------------------------------------------------------------------
     // Basket-attached overrides (mirror DefaultLossModel virtual surface)
     // ------------------------------------------------------------------------
-
-    /** Read-only access to the correlation quote. */
-    public Quote correlationQuote() {
-        return correl_;
-    }
 
     @Override
     public double expectedTrancheLoss(final Date d) {
@@ -334,7 +318,7 @@ public class GaussianLHPLossModel extends DefaultLossModel {
 
     @Override
     public double expectedRecovery(final Date d, final int iName, final DefaultProbKey ik) {
-        return rrQuotes_.get(iName).value();
+        return rrQuotes_.get(iName).currentLink().value();
     }
 
     /**
@@ -358,7 +342,7 @@ public class GaussianLHPLossModel extends DefaultLossModel {
         final int n = basket.remainingSize();
         final List< Double > recoveries = new ArrayList<>(n);
         for ( int i = 0; i < n; ++i ) {
-            recoveries.add(rrQuotes_.get(i).value());
+            recoveries.add(rrQuotes_.get(i).currentLink().value());
         }
         final List< Double > notionals = basket.remainingNotionals(d);
         double denom = 0.0;
@@ -371,7 +355,7 @@ public class GaussianLHPLossModel extends DefaultLossModel {
         // numerator: ∑ recoveries[i] * notionals[i] * probs[i]
         double num = 0.0;
         for ( int i = 0; i < notionals.size(); ++i ) {
-            num += recoveries.get(i) * notionals.get(i) * probs.get(i);
+            num += recoveries.get(i) * (notionals.get(i) * probs.get(i));
         }
         return num / denom;
     }
