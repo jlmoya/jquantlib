@@ -536,14 +536,14 @@ public class RiskNeutralDensityCalculatorTest {
         // C++ uses AndersenPiterbarg + discreteTrapezoid(128); Java port only
         // ships Gatheral + GaussLaguerre. See per-test exception in javadoc above.
         final Handle<BlackVolTermStructure> hestonSurface = new Handle<BlackVolTermStructure>(
-                new org.jquantlib.experimental.volatility.HestonBlackVolSurface(
+                new org.jquantlib.termstructures.volatilities.equityfx.HestonBlackVolSurface(
                         new Handle<org.jquantlib.model.equity.HestonModel>(
                                 new org.jquantlib.model.equity.HestonModel(hestonProcess))));
 
         final TimeGrid timeGrid = new TimeGrid(maturity, 51);
 
         final org.jquantlib.termstructures.LocalVolTermStructure localVol =
-                new org.jquantlib.experimental.volatility.NoExceptLocalVolSurface(
+                new org.jquantlib.termstructures.volatilities.equityfx.NoExceptLocalVolSurface(
                         hestonSurface, rTS, qTS, spot, Math.sqrt(theta));
 
         final LocalVolRNDCalculator localVolCalc = new LocalVolRNDCalculator(

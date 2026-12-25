@@ -8,7 +8,6 @@ package org.jquantlib.testsuite.experimental.volatility;
 
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
-import org.jquantlib.experimental.volatility.NoExceptLocalVolSurface;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -16,6 +15,7 @@ import org.jquantlib.termstructures.BlackVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.BlackConstantVol;
 import org.jquantlib.termstructures.volatilities.LocalVolSurface;
+import org.jquantlib.termstructures.volatilities.equityfx.NoExceptLocalVolSurface;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;

@@ -50,7 +50,8 @@ import org.jquantlib.time.calendars.NullCalendar;
  *
  * <p>At {@code t = 0} the formula reduces to the at-the-money level
  * {@code b1}. Negative blackVol is mathematically possible for pathological parameter sets — callers should pair this
- * with {@link NoExceptLocalVolSurface} when feeding into a Dupire derivation.
+ * with {@link org.jquantlib.termstructures.volatilities.equityfx.NoExceptLocalVolSurface} when feeding
+ * into a Dupire derivation.
  *
  * <p>Reference: Svetlana Borovkova, Ferry J. Permana,
  * <em>Implied volatility in oil markets</em>,
