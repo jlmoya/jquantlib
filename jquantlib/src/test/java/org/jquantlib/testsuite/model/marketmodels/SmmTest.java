@@ -15,6 +15,7 @@
  */
 package org.jquantlib.testsuite.model.marketmodels;
 
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
@@ -30,7 +31,6 @@ import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.statistics.SequenceStatistics;
 import org.jquantlib.model.marketmodels.AccountingEngine;
-import org.jquantlib.model.marketmodels.BrownianGeneratorFactory;
 import org.jquantlib.model.marketmodels.EvolutionDescription;
 import org.jquantlib.model.marketmodels.MarketModel;
 import org.jquantlib.model.marketmodels.MarketModelEvolver;
@@ -48,6 +48,7 @@ import org.jquantlib.model.marketmodels.products.MultiProductComposite;
 import org.jquantlib.model.marketmodels.products.multistep.MultiStepCoterminalSwaps;
 import org.jquantlib.model.marketmodels.products.multistep.MultiStepCoterminalSwaptions;
 import org.jquantlib.pricingengines.BlackCalculator;
+import org.jquantlib.testsuite.util.CppEvaluationDate;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
@@ -57,35 +58,22 @@ import org.jquantlib.time.Period;
 import org.jquantlib.time.Schedule;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.NullCalendar;
-import org.junit.Assume;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
 
-/**
- * Faithful Java port of v1.42.1 {@code test-suite/marketmodel_smm.cpp}
- * @ 099987f0ca2c11c505dc4348cdb9ce01a598e1e5.
- *
- * <p>Hosts the single C++ test
- * {@code testMultiStepCoterminalSwapsAndSwaptions} which exercises
- * coterminal swap and swaption pricing in a lognormal coterminal swap
- * rate market model using a {@link LogNormalCotSwapRatePc} evolver. The
- * C++ test is {@code *precondition(if_speed(Slow))}; we mirror that by
- * gating on the {@code ql.slowTests} system property so default
- * {@code mvn test} runs do not pay the Monte-Carlo cost.
- *
- * <p>Fixture is private to this class (10y horizon, {@code displacement
- * = 0.02}, distinct vol curve) and does not share {@link
- * MarketModelTestSetup}'s 5y/0.0-displacement fixture used by the
- * other 16 marketmodel.cpp tests.
- */
+/** Port of the C++ test suite {@code marketmodel_smm.cpp}. */
 public class SmmTest {
+
+    @Rule
+    public final CppEvaluationDate evaluationDate = new CppEvaluationDate();
 
     public SmmTest() {
         QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
     }
 
     // ------------------------------------------------------------------
-    // File-scope fixture (cpp:61-76)
+    // File-scope fixture
     // ------------------------------------------------------------------
     private Date todaysDate;
     private Date endDate;
@@ -105,9 +93,9 @@ public class SmmTest {
 
     @Before
     public void setup() {
-        // Times (cpp:80-93)
+        // Times
         calendar = new NullCalendar();
-        todaysDate = new Settings().evaluationDate();
+        todaysDate = new Settings().evaluationDate().clone();
         endDate = todaysDate.add(new Period(10, TimeUnit.Years));
         final Schedule dates = new Schedule(todaysDate, endDate,
                 new Period(Frequency.Semiannual),
@@ -124,7 +112,7 @@ public class SmmTest {
             accruals[i - 1] = rateTimes[i] - rateTimes[i - 1];
         }
 
-        // Rates & displacement (cpp:96-101)
+        // Rates & displacement
         todaysForwards = new double[accruals.length];
         displacement = 0.02;
         for (int i = 0; i < todaysForwards.length; ++i) {
@@ -134,7 +122,7 @@ public class SmmTest {
         cs.setOnForwardRates(todaysForwards);
         todaysSwaps = cs.coterminalSwapRates();
 
-        // Discounts (cpp:106-111)
+        // Discounts
         todaysDiscounts = new double[rateTimes.length];
         todaysDiscounts[0] = 0.95;
         for (int i = 1; i < rateTimes.length; ++i) {
@@ -142,7 +130,7 @@ public class SmmTest {
                     / (1.0 + todaysForwards[i - 1] * accruals[i - 1]);
         }
 
-        // Swaption vols (cpp:114-144)
+        // Swaption vols
         final double[] mktVols = {
                 0.15541283, 0.18719678, 0.20890740, 0.22318179,
                 0.23212717, 0.23731450, 0.23988649, 0.24066384,
@@ -155,17 +143,15 @@ public class SmmTest {
             volatilities[i] = todaysSwaps[i] * mktVols[i] / (todaysSwaps[i] + displacement);
         }
 
-        // Correlation / MC (cpp:147-160)
+        // Correlation / MC
         longTermCorrelation = 0.5;
         beta = 0.2;
         seed_ = 42L;
-        // Java tests use the C++ _DEBUG path-count (127) by default to keep
-        // wall-time manageable; full release-build count is 32767.
-        paths_ = 127;
+        paths_ = 32767;
     }
 
     /**
-     * Port of {@code makeMarketModel} (cpp:196-256). Returns {@link FlatVol}
+     * Port of {@code makeMarketModel}. Returns {@link FlatVol}
      * for {@code ExponentialCorrelationFlatVolatility} or {@link AbcdVol}
      * for {@code ExponentialCorrelationAbcdVolatility}.
      */
@@ -266,28 +252,18 @@ public class SmmTest {
         }
     }
 
-    /**
-     * Faithful port of v1.42.1 {@code test-suite/marketmodel_smm.cpp:423-503}
-     * {@code BOOST_AUTO_TEST_CASE(testMultiStepCoterminalSwapsAndSwaptions,
-     * *precondition(if_speed(Slow)))}.
-     *
-     * <p>Gated on {@code -Dql.slowTests=1} (or any non-null value) per the
-     * {@code if_speed(Slow)} C++ precondition. Default JUnit runs skip.
-     */
+    /** C++ leaves out the money market measure: its loop over the evolvers is empty then. It is tested here too. */
     @Test
     public void testMultiStepCoterminalSwapsAndSwaptions() {
-        Assume.assumeTrue("Slow test — set -Dql.slowTests=1 to enable",
-                System.getProperty("ql.slowTests") != null);
-
         final double fixedRate = 0.04;
 
-        // Swaps (cpp:434-437)
+        // Swaps
         final double[] swapPaymentTimes = new double[rateTimes.length - 1];
         System.arraycopy(rateTimes, 1, swapPaymentTimes, 0, swapPaymentTimes.length);
         final MultiStepCoterminalSwaps swaps = new MultiStepCoterminalSwaps(
                 rateTimes, accruals, accruals, swapPaymentTimes, fixedRate);
 
-        // Swaptions (cpp:439-452)
+        // Swaptions
         final double[] swaptionPaymentTimes = new double[rateTimes.length - 1];
         System.arraycopy(rateTimes, 0, swaptionPaymentTimes, 0, swaptionPaymentTimes.length);
         final StrikedTypePayoff[] displacedPayoff = new StrikedTypePayoff[todaysForwards.length];
@@ -305,7 +281,7 @@ public class SmmTest {
         product.finalizeComposite();
         final EvolutionDescription evolution = product.evolution();
 
-        // Loop over market models and measures (cpp:458-501)
+        // Loop over market models and measures
         final boolean[] abcdFlavors = {false, true};
         final int factors = todaysForwards.length; // full factors
 
@@ -315,7 +291,10 @@ public class SmmTest {
                     EvolutionDescription.terminalMeasure(evolution),
                     EvolutionDescription.moneyMarketMeasure(evolution)
             };
+            assertTrue(EvolutionDescription.isInTerminalMeasure(evolution, measures[0]));
+            assertTrue(EvolutionDescription.isInMoneyMarketMeasure(evolution, measures[1]));
             for (final int[] numeraires : measures) {
+                EvolutionDescription.checkCompatibility(evolution, numeraires);
                 final MarketModel marketModel = makeMarketModel(evolution, factors, abcd);
                 final SobolBrownianGeneratorFactory generatorFactory = new SobolBrownianGeneratorFactory(
                         SobolBrownianGenerator.Ordering.Diagonal, seed_);
