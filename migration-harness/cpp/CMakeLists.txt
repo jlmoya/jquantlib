@@ -10,6 +10,11 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # way differs from both ports in the last digits, and results that stop on a tolerance differ by much more. This covers
 # the library and the probes.
 add_compile_options(-ffp-contract=off)
+# On x86, Boost computes the special functions of a double in the 80 bits of a long double, and sums the gamma function in
+# another order with SSE2 (the second name is the include guard of that code). ARM and the ports have neither.
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
+    add_compile_definitions(BOOST_MATH_PROMOTE_DOUBLE_POLICY=false BOOST_MATH_SPECIAL_FUNCTIONS_LANCZOS_SSE2)
+endif()
 
 # --- QuantLib (as a subdirectory submodule) ---
 # Disable QL's own examples/tests/benchmarks to keep our build lean.
