@@ -27,6 +27,7 @@ package org.jquantlib.experimental.volatility;
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.jquantlib.time.Date;
 
@@ -105,6 +106,6 @@ public class SviSmileSection extends SmileSection {
         final double k = Math.log(Math.max(strike, 1.0e-6) / forward_);
         final double w = SviInterpolation.sviTotalVariance(params_[0], params_[1], params_[2], params_[3], params_[4],
                 k);
-        return Math.sqrt(Math.max(0.0, w / exerciseTime()));
+        return Math.sqrt(CppMath.max(0.0, w / exerciseTime()));
     }
 }

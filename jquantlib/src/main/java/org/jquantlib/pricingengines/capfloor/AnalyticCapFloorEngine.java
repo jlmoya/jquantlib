@@ -26,6 +26,7 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.CapFloor;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.model.AffineModel;
 import org.jquantlib.model.shortrate.onefactormodels.TermStructureConsistentModel;
 import org.jquantlib.quotes.Handle;
@@ -123,14 +124,14 @@ public class AnalyticCapFloorEngine extends CapFloor.Engine {
                 if ( type == CapFloor.Type.Cap || type == CapFloor.Type.Collar ) {
                     final double discount = model_.discount(paymentTime);
                     final double strike = arguments.capRates[i];
-                    value += discount * arguments.nominals[i] * tenor * arguments.gearings[i] * Math.max(0.0,
+                    value += discount * arguments.nominals[i] * tenor * arguments.gearings[i] * CppMath.max(0.0,
                             fixing - strike);
                 }
                 if ( type == CapFloor.Type.Floor || type == CapFloor.Type.Collar ) {
                     final double discount = model_.discount(paymentTime);
                     final double strike = arguments.floorRates[i];
                     final double mult = (type == CapFloor.Type.Floor) ? 1.0 : -1.0;
-                    value += discount * arguments.nominals[i] * tenor * mult * arguments.gearings[i] * Math.max(0.0,
+                    value += discount * arguments.nominals[i] * tenor * mult * arguments.gearings[i] * CppMath.max(0.0,
                             strike - fixing);
                 }
             } else {

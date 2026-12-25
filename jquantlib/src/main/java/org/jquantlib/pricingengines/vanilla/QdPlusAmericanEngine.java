@@ -120,7 +120,7 @@ public class QdPlusAmericanEngine extends QdPutCallParityEngine {
      */
     public static double xMax(final double K, final double r, final double q) {
         if (r > 0.0 && q > 0.0) {
-            return K * Math.min(1.0, r / q);
+            return K * CppMath.min(1.0, r / q);
         } else if (r > 0.0 && q <= 0.0) {
             return K;
         } else if (r == 0.0 && q < 0.0) {
@@ -391,7 +391,7 @@ public class QdPlusAmericanEngine extends QdPutCallParityEngine {
         }
 
         private void preCalculate(double S) {
-            S = Math.max(Constants.QL_EPSILON, S);
+            S = CppMath.max(Constants.QL_EPSILON, S);
             sc = S;
             dp = Math.log(S * dq / (K * dr)) / v + 0.5 * v;
             dm = dp - v;

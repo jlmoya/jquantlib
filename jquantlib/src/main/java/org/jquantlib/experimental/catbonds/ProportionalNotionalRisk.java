@@ -12,6 +12,7 @@
 package org.jquantlib.experimental.catbonds;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.CppMath;
 
 import java.util.List;
 
@@ -44,7 +45,7 @@ public class ProportionalNotionalRisk extends NotionalRisk {
         for ( final DateRealPair event : events ) {
             losses += event.value;
             if ( losses > attachement_ && previousNotional > 0.0 ) {
-                previousNotional = Math.max(0.0, (exhaustion_ - losses) / (exhaustion_ - attachement_));
+                previousNotional = CppMath.max(0.0, (exhaustion_ - losses) / (exhaustion_ - attachement_));
                 path.addReduction(paymentOffset_.paymentDate(event.date), previousNotional);
             }
         }

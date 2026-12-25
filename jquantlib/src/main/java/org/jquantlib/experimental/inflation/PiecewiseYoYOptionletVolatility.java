@@ -31,6 +31,7 @@ package org.jquantlib.experimental.inflation;
 
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.solvers1D.Brent;
 import org.jquantlib.math.solvers1D.FiniteDifferenceNewtonSafe;
@@ -312,7 +313,7 @@ public class PiecewiseYoYOptionletVolatility< I extends Interpolator >
                 double max;
                 if ( Double.isNaN(minValues[i]) ) {
                     // First attempt on this pillar in this iteration.
-                    min = Math.max(0.0, dataArr[i - 1] - 0.02);
+                    min = CppMath.max(0.0, dataArr[i - 1] - 0.02);
                     max = dataArr[i - 1] + 0.02;
                 } else {
                     // Retry: widen. Negative min enlarges; positive shrinks toward 0.

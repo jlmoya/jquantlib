@@ -40,6 +40,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.Derivative;
 import org.jquantlib.math.distributions.SecondDerivative;
@@ -270,7 +271,7 @@ public class SingleFactorBsmBasketEngine extends BasketOption.Engine {
             final double xInit;
             if ( Math.abs(denom) > 1000.0 * Constants.QL_EPSILON ) {
                 final double raw = (K_ - sumA) / denom;
-                xInit = Math.min(10.0, Math.max(-10.0, raw));
+                xInit = CppMath.min(10.0, CppMath.max(-10.0, raw));
             } else {
                 xInit = 0.0;
             }

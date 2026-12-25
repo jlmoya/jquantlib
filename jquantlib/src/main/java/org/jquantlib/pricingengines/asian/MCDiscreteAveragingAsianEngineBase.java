@@ -28,6 +28,7 @@ import org.jquantlib.QL;
 import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.instruments.DiscreteAveragingAsianOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.randomnumbers.LowDiscrepancy;
 import org.jquantlib.math.randomnumbers.PseudoRandom;
 import org.jquantlib.math.randomnumbers.RandomSequenceGeneratorIntf;
@@ -195,7 +196,7 @@ public abstract class MCDiscreteAveragingAsianEngineBase< PathType > extends Dis
         this.simulation_.calculate(requiredTolerance_, requiredSamples_, maxSamples_);
         r.value = this.simulation_.sampleAccumulator().mean();
         if ( controlVariate_ ) {
-            r.value = Math.max(0.0, r.value);
+            r.value = CppMath.max(0.0, r.value);
         }
         if ( !lowDiscrepancy_ ) {
             r.errorEstimate = this.simulation_.errorEstimate();

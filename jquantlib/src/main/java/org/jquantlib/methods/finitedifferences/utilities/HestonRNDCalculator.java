@@ -26,6 +26,7 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.GaussLobattoIntegral;
 import org.jquantlib.processes.BlackScholesMertonProcess;
@@ -161,7 +162,7 @@ public class HestonRNDCalculator extends RiskNeutralDensityCalculator {
             // c_inf = clip01[sqrt(1 - rho^2) / sigma] * (v0 + kappa*theta*t)
             final double rho2 = p.rho * p.rho;
             this.cInf_ =
-                    Math.min(10.0, Math.max(1.0e-4, Math.sqrt(1.0 - rho2) / p.sigma)) * (p.v0 + p.kappa * p.theta * t);
+                    CppMath.min(10.0, CppMath.max(1.0e-4, Math.sqrt(1.0 - rho2) / p.sigma)) * (p.v0 + p.kappa * p.theta * t);
         }
 
         private static Complex gamma(final HestonParams p, final double px) {
@@ -184,7 +185,7 @@ public class HestonRNDCalculator extends RiskNeutralDensityCalculator {
         double p0(final double px) {
             if ( px < Constants.QL_EPSILON )
                 return 0.0;
-            final double ux = Math.max(Constants.QL_EPSILON, -Math.log(px) / cInf_);
+            final double ux = CppMath.max(Constants.QL_EPSILON, -Math.log(px) / cInf_);
             // phi(ux) / (px * cInf * (i * ux))
             final Complex denom = new Complex(0.0, ux).mul(px * cInf_);
             return phi(ux).div(denom).real();

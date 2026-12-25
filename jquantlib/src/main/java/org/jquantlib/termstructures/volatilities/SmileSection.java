@@ -151,15 +151,11 @@ public abstract class SmileSection implements Observer, Observable {
 
     }
 
-    public double variance(double strike) {
-        if ( Double.isNaN(strike) )
-            strike = atmLevel();
+    public double variance(final double strike) {
         return varianceImpl(strike);
     }
 
-    public double volatility(double strike) {
-        if ( Double.isNaN(strike) )
-            strike = atmLevel();
+    public double volatility(final double strike) {
         return volatilityImpl(strike);
     }
 

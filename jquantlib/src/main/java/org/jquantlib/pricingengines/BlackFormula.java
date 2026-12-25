@@ -53,6 +53,7 @@ import org.jquantlib.lang.annotation.Real;
 import org.jquantlib.lang.annotation.StdDev;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.Derivative;
 import org.jquantlib.math.distributions.MaddockCumulativeNormal;
@@ -1379,7 +1380,7 @@ public class BlackFormula {
             final double signedD2 = d - temp;
             final double result = signedForward_ * N_.op(signedD1) - signedStrike_ * N_.op(signedD2);
             // numerical inaccuracies can yield a negative answer
-            return Math.max(0.0, result) - undiscountedBlackPrice_;
+            return CppMath.max(0.0, result) - undiscountedBlackPrice_;
         }
 
         public double derivative(@NonNegative final double stddev) {

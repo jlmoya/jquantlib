@@ -22,6 +22,7 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.pricingengines.GenericModelEngine;
 import org.jquantlib.processes.HestonProcess;
@@ -4363,7 +4364,7 @@ public class ExponentialFittingHestonEngine
         final double scalingFactor;
         if ( scaling_ == Constants.NULL_REAL ) {
             if ( analyticCV != AnalyticHestonEngine.ComplexLogFormula.AsymptoticChF ) {
-                scalingFactor = Math.max(0.25, Math.min(1000.0, 0.25 / Math.sqrt(0.5 * vAvg * t)));
+                scalingFactor = CppMath.max(0.25, CppMath.min(1000.0, 0.25 / Math.sqrt(0.5 * vAvg * t)));
             } else {
                 scalingFactor = 1.0;
             }

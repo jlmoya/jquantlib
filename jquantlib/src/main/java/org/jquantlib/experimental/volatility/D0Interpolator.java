@@ -25,6 +25,7 @@
 package org.jquantlib.experimental.volatility;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.distributions.BoostGamma;
 
 /**
@@ -230,6 +231,6 @@ public final class D0Interpolator {
      * {@code d0(phi) = gamma_q(gamma_, max(0, phi/expiryTime_))}.
      */
     private double d0(final double phiIn) {
-        return BoostGamma.gammaQ(gamma_, Math.max(0.0, phiIn / expiryTime_));
+        return BoostGamma.gammaQ(gamma_, CppMath.max(0.0, phiIn / expiryTime_));
     }
 }

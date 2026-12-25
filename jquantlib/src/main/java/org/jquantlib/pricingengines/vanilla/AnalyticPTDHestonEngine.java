@@ -24,6 +24,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.Ops;
 import org.jquantlib.model.equity.PiecewiseTimeDependentHestonModel;
 import org.jquantlib.pricingengines.BlackCalculator;
@@ -179,7 +180,7 @@ public class AnalyticPTDHestonEngine extends
         final TimeGrid timeGrid = model.timeGrid();
         QL.require(timeGrid.size() > 1, "at least two model points needed");
         // C++: QL_REQUIRE(term < timeGrid.back() || close_enough(...))
-        QL.require(term <= timeGrid.back() + 1e-14 * Math.max(1.0, timeGrid.back()),
+        QL.require(term <= timeGrid.back() + 1e-14 * CppMath.max(1.0, timeGrid.back()),
                 "maturity (" + term + ") is too large, time grid is bounded by " + timeGrid.back());
 
         final double riskFreeDiscount = model.riskFreeRate().currentLink().discount(args.exercise.lastDate());
@@ -207,7 +208,7 @@ public class AnalyticPTDHestonEngine extends
 
         switch ( cpxLog_ ) {
         case Gatheral: {
-            final double c_inf = Math.min(0.2, Math.max(0.0001, Math.sqrt(1.0 - rhoAvg * rhoAvg) / sigmaAvg)) * (v0
+            final double c_inf = CppMath.min(0.2, CppMath.max(0.0001, Math.sqrt(1.0 - rhoAvg * rhoAvg) / sigmaAvg)) * (v0
                     + kappaAvg * thetaAvg * term);
 
             final double p1 = integration_.calculate(c_inf, new FjHelper(model, term, strike, 1)) / Math.PI;
@@ -341,7 +342,7 @@ public class AnalyticPTDHestonEngine extends
         final TimeGrid timeGrid = model.timeGrid();
         final double lastModelTime = timeGrid.back();
 
-        QL.require(T <= lastModelTime + 1e-14 * Math.max(1.0, lastModelTime),
+        QL.require(T <= lastModelTime + 1e-14 * CppMath.max(1.0, lastModelTime),
                 "maturity (" + T + ") is too large, time grid is bounded by " + lastModelTime);
 
         // lastI = lower_bound(timeGrid, T) — index of first grid point >= T.

@@ -22,6 +22,7 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.ForwardVanillaOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.math.Complex;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.ModifiedBesselFunction;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.GaussLegendreIntegration;
@@ -141,8 +142,8 @@ public class AnalyticHestonForwardEuropeanEngine extends ForwardVanillaOption.En
         QL.require(expiryTime >= 0.0, "Expiry Date cannot be in the past");
 
         final double phiRightLimit = 100.0;
-        final double nuRightLimit = Math.max(2.0,
-                10.0 * (1.0 + Math.max(0.0, rho_)) * sigma_ * Math.sqrt(resetTime * Math.max(v0_, theta_)));
+        final double nuRightLimit = CppMath.max(2.0,
+                10.0 * (1.0 + CppMath.max(0.0, rho_)) * sigma_ * Math.sqrt(resetTime * Math.max(v0_, theta_)));
 
         // Short-reset fall-back: vanilla Heston P1/P2 at spot
         final double[] p1p2hat;

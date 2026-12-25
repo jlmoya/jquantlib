@@ -6,6 +6,7 @@
 */
 package org.jquantlib.testsuite.termstructures.volatilities;
 
+import org.jquantlib.math.Constants;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.termstructures.volatilities.AtmSmileSection;
@@ -176,15 +177,15 @@ public class AtmSmileSectionTest {
                 mismatches.add(fmt(name, expected, actual));
             }
         } else if (name.endsWith("_vol_atm")) {
-            // null strike → ATM query (NaN in Java mirrors Null<Real>() in C++)
+            // the strike is Null<Real>()
             final double expected = exp.getDouble("value");
-            final double actual   = sec.volatility(Double.NaN);
+            final double actual   = sec.volatility(Constants.NULL_REAL);
             if (!Tolerance.tight(actual, expected)) {
                 mismatches.add(fmt(name, expected, actual));
             }
         } else if (name.endsWith("_var_atm")) {
             final double expected = exp.getDouble("value");
-            final double actual   = sec.variance(Double.NaN);
+            final double actual   = sec.variance(Constants.NULL_REAL);
             if (!Tolerance.tight(actual, expected)) {
                 mismatches.add(fmt(name, expected, actual));
             }

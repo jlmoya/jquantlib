@@ -28,6 +28,7 @@ import org.jquantlib.instruments.OvernightIndexedSwap;
 import org.jquantlib.instruments.Swaption;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
@@ -130,7 +131,7 @@ public class FdmAffineModelSwapInnerValue< M extends AffineModel & TermStructure
         for ( final CashFlow flow : floatingLeg_ ) {
             npv += value(flow, exerciseDate);
         }
-        return Math.max(0.0, type_ == VanillaSwap.Type.Receiver ? -npv : npv);
+        return CppMath.max(0.0, type_ == VanillaSwap.Type.Receiver ? -npv : npv);
     }
 
     private double value(final CashFlow flow, final Date exerciseDate) {

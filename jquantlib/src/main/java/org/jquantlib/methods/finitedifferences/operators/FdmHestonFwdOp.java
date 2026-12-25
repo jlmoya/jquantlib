@@ -20,6 +20,7 @@
  */
 package org.jquantlib.methods.finitedifferences.operators;
 
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
@@ -272,7 +273,7 @@ public class FdmHestonFwdOp implements FdmLinearOpComposite {
             if ( iter.coordinates()[1] == 0 ) {
                 final double x = Math.exp(mesher.location(iter, 0));
                 final double spot = Math.min(leverageFct.maxStrike(), Math.max(leverageFct.minStrike(), x));
-                v.set(nx, Math.max(0.01, leverageFct.localVol(time, spot, true)));
+                v.set(nx, CppMath.max(0.01, leverageFct.localVol(time, spot, true)));
             } else {
                 v.set(iter.index(), v.get(nx));
             }

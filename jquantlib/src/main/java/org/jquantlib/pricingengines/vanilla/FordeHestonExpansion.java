@@ -25,6 +25,7 @@
  under the terms of the QuantLib license.
 */
 package org.jquantlib.pricingengines.vanilla;
+import org.jquantlib.math.CppMath;
 
 /**
  * Forde et al. small-time expansion of the Heston implied volatility.
@@ -89,7 +90,7 @@ public final class FordeHestonExpansion implements HestonExpansion {
     public double impliedVolatility(final double strike, final double forward) {
         final double x = Math.log(strike / forward);
         double var = coeffs[0] + x * (coeffs[1] + x * (coeffs[2] + x * (coeffs[3] + x * coeffs[4])));
-        var = Math.max(1e-8, var);
+        var = CppMath.max(1e-8, var);
         return Math.sqrt(var);
     }
 }

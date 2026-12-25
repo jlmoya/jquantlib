@@ -11,6 +11,7 @@
  Copyright (C) 2014 Fabien Le Floc'h
 */
 package org.jquantlib.pricingengines.vanilla;
+import org.jquantlib.math.CppMath;
 
 /**
  * Lorig-Pagliarani-Pascucci order-3 expansion of the Heston implied volatility.
@@ -69,7 +70,7 @@ public final class LPP3HestonExpansion implements HestonExpansion {
     public double impliedVolatility(final double strike, final double forward) {
         final double x = Math.log(strike / forward);
         final double vol = coeffs[0] + x * (coeffs[1] + x * (coeffs[2] + x * coeffs[3]));
-        return Math.max(1e-8, vol);
+        return CppMath.max(1e-8, vol);
     }
 
     /** Mathematica-emitted constant-term coefficient. Verbatim transliteration from C++. */

@@ -19,6 +19,7 @@ package org.jquantlib.processes;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.ModifiedBesselFunction;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
@@ -188,7 +189,7 @@ public final class HestonHelpers {
     public static double cdfNuDs(final HestonProcess process, final double x, final double nu_0, final double nu_t,
             final double dt, final HestonProcess.Discretization discretization) {
         final double eps = 1e-4;
-        final double u_eps = Math.min(100.0, Math.max(0.1, cornishFisherEps(process, nu_0, nu_t, dt, eps)));
+        final double u_eps = CppMath.min(100.0, CppMath.max(0.1, cornishFisherEps(process, nu_0, nu_t, dt, eps)));
 
         switch ( discretization ) {
         case BroadieKayaExactSchemeLaguerre: {
@@ -203,7 +204,7 @@ public final class HestonHelpers {
                         return ch(process, x, u, nu_0, nu_t, dt);
                     }
                 });
-                return Math.max(0.0, Math.min(1.0, v));
+                return CppMath.max(0.0, CppMath.min(1.0, v));
             } else {
                 return 1.0;
             }
@@ -221,7 +222,7 @@ public final class HestonHelpers {
                         return ch(process, x, xi, nu_0, nu_t, dt);
                     }
                 }, Constants.QL_EPSILON, upperFinal);
-                return Math.max(0.0, Math.min(1.0, v));
+                return CppMath.max(0.0, CppMath.min(1.0, v));
             } else {
                 return 1.0;
             }

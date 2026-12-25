@@ -25,6 +25,7 @@ package org.jquantlib.processes;
 import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.BoostNonCentralChiSquared;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
@@ -195,7 +196,7 @@ public class HestonProcess extends StochasticProcess {
                 4.0 * kappa_ * Math.exp(-kappa_ * dt) / (sigma_ * sigma_ * (1.0 - Math.exp(-kappa_ * dt))) * v;
 
         final double cn = new org.jquantlib.math.distributions.CumulativeNormalDistribution().op(dw);
-        final double p = Math.min(1.0 - Constants.QL_EPSILON, Math.max(0.0, cn));
+        final double p = CppMath.min(1.0 - Constants.QL_EPSILON, CppMath.max(0.0, cn));
 
         final double x = new org.jquantlib.math.distributions.InverseNonCentralCumulativeChiSquareDistribution(df, ncp,
                 100, 1.0e-8).op(p);
@@ -355,7 +356,7 @@ public class HestonProcess extends StochasticProcess {
 
             final double dw2 = dw.get(2);
             final double cnX = new CumulativeNormalDistribution().op(dw2);
-            final double xVal = Math.min(1.0 - Constants.QL_EPSILON, Math.max(0.0, cnX));
+            final double xVal = CppMath.min(1.0 - Constants.QL_EPSILON, CppMath.max(0.0, cnX));
 
             // Brent solve cdf_nu_ds_minus_x for vds. Mirrors
             // C++:  Brent().solve(lambda, 1e-5, theta_*dt, 0.1*theta_*dt)

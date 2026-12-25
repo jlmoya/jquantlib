@@ -26,6 +26,7 @@ package org.jquantlib.experimental.processes;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
@@ -119,12 +120,12 @@ public class ExtOUWithJumpsProcess extends StochasticProcess {
         retVal.set(0, ouProcess_.evolve(t0, x0.get(0), dt, dw.get(0)));
         retVal.set(1, x0.get(1) * Math.exp(-beta_ * dt));
 
-        final double u1 = Math.max(Constants.QL_EPSILON,
+        final double u1 = CppMath.max(Constants.QL_EPSILON,
                 Math.min(cumNormalDist_.op(dw.get(1)), 1.0 - Constants.QL_EPSILON));
 
         final double interarrival = -1.0 / jumpIntensity_ * Math.log(u1);
         if ( interarrival < dt ) {
-            final double u2 = Math.max(Constants.QL_EPSILON,
+            final double u2 = CppMath.max(Constants.QL_EPSILON,
                     Math.min(cumNormalDist_.op(dw.get(2)), 1.0 - Constants.QL_EPSILON));
             final double jumpSize = -1.0 / eta_ * Math.log(u2);
             retVal.set(1, retVal.get(1) + jumpSize);

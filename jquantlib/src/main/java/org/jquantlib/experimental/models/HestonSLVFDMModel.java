@@ -24,6 +24,7 @@ package org.jquantlib.experimental.models;
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.experimental.models.HestonSLVFokkerPlanckFdmParams.GreensFctAlgorithm;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.integrals.DiscreteSimpsonIntegral;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
@@ -535,7 +536,7 @@ public class HestonSLVFDMModel extends LazyObject {
                     final double scale = pInt / vpInt;
                     final double localVolValue = localVol.currentLink().localVol(t, x.get(j));
                     final double l = (scale >= 0.0) ? localVolValue * Math.sqrt(scale) : 1.0;
-                    L.set(j, i, Math.min(50.0, Math.max(0.001, l)));
+                    L.set(j, i, CppMath.min(50.0, CppMath.max(0.001, l)));
                 }
                 leverageFct.setLinearInterpolation();
 

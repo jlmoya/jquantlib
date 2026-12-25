@@ -27,6 +27,7 @@ import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.*;
 import org.jquantlib.math.solvers1D.Brent;
@@ -247,7 +248,7 @@ public class AnalyticHestonEngine
         switch ( cpxLog_ ) {
         case Gatheral:
         case BranchCorrection: {
-            final double c_inf = Math.min(0.2, Math.max(0.0001, Math.sqrt(1.0 - rho * rho) / sigma)) * (v0
+            final double c_inf = CppMath.min(0.2, CppMath.max(0.0001, Math.sqrt(1.0 - rho * rho) / sigma)) * (v0
                     + kappa * theta * maturity);
 
             final Fj_Helper f1 = new Fj_Helper(kappa, theta, sigma, v0, spot, rho, this, cpxLog_, maturity, strike, df,
@@ -295,8 +296,8 @@ public class AnalyticHestonEngine
             final double vAvg = (1.0 - Math.exp(-kappa * maturity)) * (v0 - theta) / (kappa * maturity) + theta;
 
             final double scalingFactor = (cpxLog_ != ComplexLogFormula.OptimalCV
-                    && cpxLog_ != ComplexLogFormula.AsymptoticChF) ? Math.max(0.25,
-                    Math.min(1000.0, 0.25 / Math.sqrt(0.5 * vAvg * maturity))) : 1.0;
+                    && cpxLog_ != ComplexLogFormula.AsymptoticChF) ? CppMath.max(0.25,
+                    CppMath.min(1000.0, 0.25 / Math.sqrt(0.5 * vAvg * maturity))) : 1.0;
 
             final double h_cv = fwd / Math.PI * integration_.calculate(c_inf, cvHelper, uM, scalingFactor);
             evaluations_ += integration_.numberOfEvaluations();

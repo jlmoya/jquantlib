@@ -33,6 +33,7 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.interpolations.CubicInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.model.VolatilityType;
@@ -263,7 +264,7 @@ public class ZabrSmileSection extends SmileSection {
         case ShortMaturityLognormal: {
             // Mirror C++ ZabrShortMaturityLognormal volatilityImpl
             // (zabrsmilesection.hpp lines 297-303): strike clamp at 1e-6.
-            final double strike = Math.max(1.0e-6, strikeIn);
+            final double strike = CppMath.max(1.0e-6, strikeIn);
             return model_.lognormalVolatility(strike);
         }
         case ShortMaturityNormal:
@@ -308,7 +309,7 @@ public class ZabrSmileSection extends SmileSection {
     public double optionPrice(final double strike, final Option.Type type, final double discount) {
         switch ( evaluation_ ) {
         case ShortMaturityNormal: {
-            final double k = Math.max(1.0e-6, strike);
+            final double k = CppMath.max(1.0e-6, strike);
             final double normalVol = model_.normalVolatility(k);
             return BlackFormula.bachelierBlackFormula(type, k, forward_, normalVol * Math.sqrt(exerciseTime()),
                     discount);

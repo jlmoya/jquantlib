@@ -20,6 +20,7 @@
  */
 package org.jquantlib.experimental.processes;
 
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
@@ -110,7 +111,7 @@ public class HestonStochasticLocalVolProcess extends StochasticProcess {
 
     @Override
     public Array drift(final double t, final Array x) {
-        final double vol = Math.max(1e-8, Math.sqrt(x.get(1)) * leverageFct.localVol(t, x.get(0), true));
+        final double vol = CppMath.max(1e-8, Math.sqrt(x.get(1)) * leverageFct.localVol(t, x.get(0), true));
 
         final double r = riskFreeRate().currentLink().forwardRate(t, t, Compounding.Continuous).rate();
         final double q = dividendYield().currentLink().forwardRate(t, t, Compounding.Continuous).rate();
@@ -123,7 +124,7 @@ public class HestonStochasticLocalVolProcess extends StochasticProcess {
 
     @Override
     public Matrix diffusion(final double t, final Array x) {
-        final double vol = Math.max(1e-8, Math.sqrt(x.get(1)) * leverageFct.localVol(t, x.get(0), true));
+        final double vol = CppMath.max(1e-8, Math.sqrt(x.get(1)) * leverageFct.localVol(t, x.get(0), true));
         final double sigma2 = mixedSigma * Math.sqrt(x.get(1));
         final double sqrhov = Math.sqrt(1.0 - rho * rho);
 

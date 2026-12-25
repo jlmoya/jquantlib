@@ -39,6 +39,7 @@ package org.jquantlib.termstructures.volatilities.equityfx;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.solvers1D.Brent;
 import org.jquantlib.model.equity.HestonModel;
@@ -227,7 +228,7 @@ public class HestonBlackVolSurface extends BlackVolTermStructure {
         final Ops.DoubleOp f = new Ops.DoubleOp() {
             @Override
             public double op(final double v) {
-                final double stddev = Math.max(0.0, v) * Math.sqrt(t);
+                final double stddev = CppMath.max(0.0, v) * Math.sqrt(t);
                 return BlackFormula.blackFormula(optType, strikeF, fwdF, stddev, dfF) - npv;
             }
         };

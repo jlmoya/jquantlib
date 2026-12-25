@@ -29,6 +29,7 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.instruments.Claim;
 import org.jquantlib.instruments.FaceValueClaim;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.time.Date;
 import org.jquantlib.util.LazyObject;
 
@@ -358,7 +359,7 @@ public class Basket extends LazyObject {
     public double remainingAttachmentAmount(final Date endDate) {
         QL.require(endDate.compareTo(refDate) >= 0, "Target date lies before basket inception");
         final double loss = settledLoss(endDate);
-        return Math.min(detachmentAmount, attachmentAmount + Math.max(0.0, loss - attachmentAmount));
+        return Math.min(detachmentAmount, attachmentAmount + CppMath.max(0.0, loss - attachmentAmount));
     }
 
     public double remainingDetachmentAmount() {

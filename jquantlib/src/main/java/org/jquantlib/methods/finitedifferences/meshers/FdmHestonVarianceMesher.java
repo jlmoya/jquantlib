@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.math.distributions.InverseNonCentralCumulativeChiSquareDistribution;
@@ -218,7 +219,7 @@ public class FdmHestonVarianceMesher extends Fdm1dMesher {
             final double upperBound =
                     Math.max(v0 + 4.0 * vol, mean + 4.0 * vol);
             final double lowerBound =
-                    Math.max(0.0, Math.min(v0 - 4.0 * vol, mean - 4.0 * vol));
+                    CppMath.max(0.0, Math.min(v0 - 4.0 * vol, mean - 4.0 * vol));
             for (int i = 0; i < size; ++i) {
                 pGrid[i] = i / (size - 1.0);
                 vGrid[i] = lowerBound + i * (upperBound - lowerBound) / (size - 1.0);
@@ -227,7 +228,7 @@ public class FdmHestonVarianceMesher extends Fdm1dMesher {
 
         // volaEstimate via GaussLobatto on interpolated sqrt(v) over pGrid
         final double skewHint = (kappa != 0.0)
-                ? Math.max(1.0, mixSigma / kappa) : 1.0;
+                ? CppMath.max(1.0, mixSigma / kappa) : 1.0;
 
         // Sort pGrid for use with LinearInterpolation. pGrid comes out of the
         // bucket-averaging step (sorted by v, then averaged) — for moderate /
@@ -260,13 +261,13 @@ public class FdmHestonVarianceMesher extends Fdm1dMesher {
                 new org.jquantlib.math.interpolations.LinearInterpolation(pArr, vArr);
             estimate = integrator.op(new Ops.DoubleOp() {
                 @Override public double op(final double p) {
-                    return Math.sqrt(Math.max(0.0, linterp.op(p)));
+                    return Math.sqrt(CppMath.max(0.0, linterp.op(p)));
                 }
             }, pFront, pBack) * JQuantMath.pow(skewHint, 1.5);
         } catch (final Exception e) {
             // fallback: simple average
             double sum = 0.0;
-            for (final double v : vGrid) sum += Math.sqrt(Math.max(0.0, v));
+            for (final double v : vGrid) sum += Math.sqrt(CppMath.max(0.0, v));
             estimate = (sum / size) * JQuantMath.pow(skewHint, 1.5);
         }
         this.volaEstimate = estimate;
