@@ -30,6 +30,7 @@ import org.jquantlib.math.distributions.InverseCumulativePoisson;
 import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.math.randomnumbers.PoissonPseudoRandom;
+import org.jquantlib.math.randomnumbers.PseudoRandom;
 import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
 import org.jquantlib.math.randomnumbers.RanluxUniformRng;
 import org.junit.After;
@@ -64,16 +65,9 @@ public class RngTraitsTest {
     public void testGaussian() {
         QL.info("Testing Gaussian pseudo-random number generation...");
 
-        // Mirror C++ PseudoRandom::make_sequence_generator(100, 1234) using
-        // the canonical MersenneTwister + InverseCumulativeNormal stack.
-        final MersenneTwisterUniformRng rng = new MersenneTwisterUniformRng(1234);
-        final RandomSequenceGenerator<MersenneTwisterUniformRng> rsg =
-                new RandomSequenceGenerator<MersenneTwisterUniformRng>(
-                        MersenneTwisterUniformRng.class, 100, rng);
         final InverseCumulativeRsg<RandomSequenceGenerator<MersenneTwisterUniformRng>,
                                    InverseCumulativeNormal> gaussian =
-                new InverseCumulativeRsg<RandomSequenceGenerator<MersenneTwisterUniformRng>,
-                                         InverseCumulativeNormal>(rsg, new InverseCumulativeNormal());
+                PseudoRandom.makeSequenceGenerator(100, 1234L);
 
         final double[] values = gaussian.nextSequence().value();
         double sum = 0.0;

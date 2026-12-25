@@ -35,6 +35,7 @@ import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
+import org.jquantlib.math.randomnumbers.PseudoRandom;
 import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
 import org.jquantlib.methods.montecarlo.MultiPath;
 import org.jquantlib.methods.montecarlo.MultiPathGenerator;
@@ -63,16 +64,7 @@ import org.junit.Test;
  * Java port of QuantLib v1.42.1 test-suite/pathgenerator.cpp (Phase 5e.5b-CFC-d-85).
  *
  * <p>2 BOOST_AUTO_TEST_CASE methods, both body-filled with the cached
- * MT-seed path values from the C++ source. The Java
- * {@code PseudoRandom.makeSequenceGenerator} factory is currently broken
- * (it builds a {@code null} {@code RandomSequenceGenerator} class via
- * reflection — see {@code GenericPseudoRandom.makeSequenceGenerator}),
- * so we compose the equivalent stack by hand:
- * {@code MersenneTwisterUniformRng -> RandomSequenceGenerator -> InverseCumulativeRsg<,InverseCumulativeNormal>}.
- * That mirrors {@code typedef GenericPseudoRandom<MersenneTwisterUniformRng,
- * InverseCumulativeNormal> PseudoRandom} from
- * {@code ql/math/randomnumbers/rngtraits.hpp}, the same construction used
- * by {@link org.jquantlib.testsuite.math.randomnumbers.RngTraitsTest}.
+ * MT-seed path values from the C++ source.
  *
  * <p>Tolerances: TIGHT bit-exact MT-seed tolerances from the C++ source
  * ({@code 2.0e-8} for forward sample, {@code 2.0e-7} for antithetic
@@ -198,19 +190,10 @@ public class PathGeneratorTest {
         }
     }
 
-    /**
-     * Mirrors C++ {@code PseudoRandom::make_sequence_generator(dimension, seed)}
-     * by composing the canonical MT + InverseCumulativeNormal stack.
-     */
     private static InverseCumulativeRsg<RandomSequenceGenerator<MersenneTwisterUniformRng>,
                                         InverseCumulativeNormal>
             makePseudoRandomRsg(final int dimension, final long seed) {
-        final MersenneTwisterUniformRng rng = new MersenneTwisterUniformRng(seed);
-        final RandomSequenceGenerator<MersenneTwisterUniformRng> rsg =
-                new RandomSequenceGenerator<MersenneTwisterUniformRng>(
-                        MersenneTwisterUniformRng.class, dimension, rng);
-        return new InverseCumulativeRsg<RandomSequenceGenerator<MersenneTwisterUniformRng>,
-                                        InverseCumulativeNormal>(rsg, new InverseCumulativeNormal());
+        return PseudoRandom.makeSequenceGenerator(dimension, seed);
     }
 
     @Test

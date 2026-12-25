@@ -25,21 +25,29 @@ package org.jquantlib.math.randomnumbers;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 
 /**
+ * Default traits for pseudo-random number generation: a Mersenne twister mapped through the inverse of the cumulative
+ * normal distribution.
+ *
  * @author Richard Gomes
  */
-public class PseudoRandom /* <RNG extends MersenneTwisterUniformRng, IC extends InverseCumulativeNormal> */
-        extends GenericPseudoRandom< MersenneTwisterUniformRng, InverseCumulativeNormal > {
+public final class PseudoRandom {
 
-    public PseudoRandom(final Class< ? extends UniformRandomSequenceGenerator > classRNG,
-            final Class< ? extends InverseCumulative > classIC) {
-        super(classRNG, classIC);
+    /** Whether the generated samples allow an error estimate. */
+    public static final boolean ALLOWS_ERROR_ESTIMATE = true;
+
+    /** The inverse cumulative function to use; if {@code null}, a default one is built for each generator. */
+    public static InverseCumulativeNormal icInstance = null;
+
+    private PseudoRandom() {
+        // only static members
     }
 
-    @Override
-    public InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > makeSequenceGenerator(
+    public static InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > makeSequenceGenerator(
             final /*@NonNegative*/ int dimension, final /*@NonNegative*/ long seed) {
-
-        return super.makeSequenceGenerator(dimension, seed);
+        final GenericPseudoRandom< MersenneTwisterUniformRng, InverseCumulativeNormal > traits = new GenericPseudoRandom<>(
+                MersenneTwisterUniformRng.class, InverseCumulativeNormal.class);
+        traits.icInstance = icInstance;
+        return traits.makeSequenceGenerator(dimension, seed);
     }
 
 }

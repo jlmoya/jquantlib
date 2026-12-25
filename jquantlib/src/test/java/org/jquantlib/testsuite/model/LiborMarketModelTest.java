@@ -45,6 +45,7 @@ import org.jquantlib.math.optimization.LevenbergMarquardt;
 import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
+import org.jquantlib.math.randomnumbers.PseudoRandom;
 import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
 import org.jquantlib.math.statistics.GeneralStatistics;
 import org.jquantlib.methods.montecarlo.MultiPath;
@@ -171,21 +172,10 @@ public class LiborMarketModelTest {
         return new CapletVarianceCurve(todaysDate, dates, capletVols, new Actual360());
     }
 
-    /** Mirror of C++ {@code PseudoRandom::make_sequence_generator(dimension,
-     *  seed)} composing the canonical MT + InverseCumulativeNormal stack.
-     *  The Java {@code PseudoRandom.makeSequenceGenerator} factory is broken
-     *  (see {@link
-     *  org.jquantlib.testsuite.methods.montecarlo.PathGeneratorTest} for the
-     *  same workaround). */
     private static InverseCumulativeRsg<RandomSequenceGenerator<MersenneTwisterUniformRng>,
                                         InverseCumulativeNormal>
             makePseudoRandomRsg(final int dimension, final long seed) {
-        final MersenneTwisterUniformRng rng = new MersenneTwisterUniformRng(seed);
-        final RandomSequenceGenerator<MersenneTwisterUniformRng> rsg =
-                new RandomSequenceGenerator<MersenneTwisterUniformRng>(
-                        MersenneTwisterUniformRng.class, dimension, rng);
-        return new InverseCumulativeRsg<RandomSequenceGenerator<MersenneTwisterUniformRng>,
-                                        InverseCumulativeNormal>(rsg, new InverseCumulativeNormal());
+        return PseudoRandom.makeSequenceGenerator(dimension, seed);
     }
 
     @Test

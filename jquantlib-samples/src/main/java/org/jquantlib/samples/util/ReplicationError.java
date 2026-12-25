@@ -113,7 +113,7 @@ public class ReplicationError {
         // at each step the log of the stock
         // will have drift and sigma^2 variance
         final InverseCumulativeRsg<RandomSequenceGenerator<MersenneTwisterUniformRng>, InverseCumulativeNormal> rsg = 
-        	new PseudoRandom(RandomSequenceGenerator.class, InverseCumulativeNormal.class).makeSequenceGenerator(nTimeSteps, 0L);
+        	PseudoRandom.makeSequenceGenerator(nTimeSteps, 0L);
 
         final boolean brownianBridge = false;
 

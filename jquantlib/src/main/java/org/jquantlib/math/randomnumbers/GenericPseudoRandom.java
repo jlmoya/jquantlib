@@ -43,84 +43,42 @@ package org.jquantlib.math.randomnumbers;
 
 import org.jquantlib.lang.exceptions.LibraryException;
 
-import java.lang.reflect.Constructor;
-
 /**
- * @param <RNG> represents the RandomNumberGenerator<T>
+ * Traits for pseudo-random number generation. C++ picks the types with template parameters, here the classes are given
+ * to the constructor. Both need the constructors that C++ uses: one taking the seed for {@code RNG}, and one without
+ * arguments for {@code IC}.
+ *
+ * @param <RNG> represents the RandomNumberGenerator
  * @param <IC>  represents the InverseCumulative
  * @author Richard Gomes
+ * @see PseudoRandom
+ * @see PoissonPseudoRandom
  */
-@SuppressWarnings("unchecked")
-public abstract class GenericPseudoRandom< RNG extends RandomNumberGenerator, IC extends InverseCumulative > {
+public class GenericPseudoRandom< RNG extends RandomNumberGenerator, IC extends InverseCumulative > {
 
-    //
-    // static private fields
-    //
+    /** Whether the generated samples allow an error estimate. */
+    public static final boolean ALLOWS_ERROR_ESTIMATE = true;
 
-    // Mirrors C++ QuantLib PseudoRandom trait flag:
-    //   enum { allowsErrorEstimate = 1 };
-    static private final boolean allowsErrorEstimate = true;
+    /** The inverse cumulative function to use; if {@code null}, a default one is built for each generator. */
+    public IC icInstance = null;
 
-    // The C++ template trait never assigns icInstance — it is treated as a
-    // null inverse-cumulative template parameter selector. We keep the same
-    // null sentinel here so the makeSequenceGenerator branching mirrors C++.
-    static final private GenericPseudoRandom icInstance = null;
+    private final Class< RNG > classRNG;
+    private final Class< IC > classIC;
 
-    private final Class< ? extends UniformRandomSequenceGenerator > classRNG;
-    private final Class< ? extends InverseCumulative > classIC;
-
-    protected GenericPseudoRandom(final Class< ? extends UniformRandomSequenceGenerator > classRNG,
-            final Class< ? extends InverseCumulative > classIC) {
+    public GenericPseudoRandom(final Class< RNG > classRNG, final Class< IC > classIC) {
         this.classRNG = classRNG;
         this.classIC = classIC;
     }
 
-    protected InverseCumulativeRsg< RandomSequenceGenerator< RNG >, IC > makeSequenceGenerator(
+    public InverseCumulativeRsg< RandomSequenceGenerator< RNG >, IC > makeSequenceGenerator(
             final /*@NonNegative*/ int dimension, final /*@NonNegative*/ long seed) {
-
-        // instantiate a RandomNumberGenerator given its generic type (first generic parameter)
-        final RNG rng;
         try {
-            // obtain RNG Class from first generic parameter
-            final Constructor< RNG > c = (Constructor< RNG >) classRNG.getConstructor(long.class);
-            rng = c.newInstance(seed);
-        } catch ( final Exception e ) {
-            throw new LibraryException(e); // QA:[RG]::verified
+            final RNG rng = classRNG.getConstructor(long.class).newInstance(seed);
+            final IC ic = icInstance != null ? icInstance : classIC.getConstructor().newInstance();
+            return new InverseCumulativeRsg<>(new RandomSequenceGenerator< RNG >(classRNG, dimension, rng), ic);
+        } catch ( final ReflectiveOperationException e ) {
+            throw new LibraryException(e);
         }
-
-        // instantiate a RandomSequenceGenerator given a RNG type
-        final RandomSequenceGenerator< RNG > rsg;
-        try {
-            // obtain Class from previously created RNG variable
-
-            // NOTE: in C++ the RSG type comes from a typedef on the RNG
-            // traits class. Java erasure cannot recover the parameterised
-            // class from RNG, so callers must pass it explicitly or this
-            // branch will throw NPE on the getConstructor below.
-            final Class< RandomSequenceGenerator< RNG > > rsgClass = null;
-
-            final Constructor< RandomSequenceGenerator< RNG > > c = rsgClass.getConstructor(int.class, rng.getClass());
-            rsg = c.newInstance(dimension, rng);
-        } catch ( final Exception e ) {
-            throw new LibraryException(e); // QA:[RG]::verified
-        }
-
-        // instantiate a InverseCumulative given its generic type (second generic parameter)
-        final IC ic;
-        try {
-            // obtain IC Class from second generic parameter
-            final Constructor< IC > c;
-            if ( icInstance != null ) {
-                c = (Constructor< IC >) classIC.getConstructor(rsg.getClass(), classIC.getClass());
-                ic = c.newInstance(rsg, icInstance);
-            } else {
-                c = (Constructor< IC >) classIC.getConstructor(rsg.getClass());
-                ic = c.newInstance(rsg);
-            }
-        } catch ( final Exception e ) {
-            throw new LibraryException(e); // QA:[RG]::verified
-        }
-        return (InverseCumulativeRsg< RandomSequenceGenerator< RNG >, IC >) ic;
     }
 
 }

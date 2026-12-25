@@ -41,68 +41,41 @@ package org.jquantlib.math.randomnumbers;
 
 import org.jquantlib.lang.exceptions.LibraryException;
 
-import java.lang.reflect.Constructor;
-
 /**
+ * Traits for low-discrepancy sequence generation. C++ picks the types with template parameters, here the classes are
+ * given to the constructor. Both need the constructors that C++ uses: one taking the dimension and the seed for
+ * {@code URSG}, and one without arguments for {@code IC}.
  *
- * @param <T>    represents the sample type
- * @param <URSG> represents the UniformRandomSequenceGenerator<T>
+ * @param <URSG> represents the UniformRandomSequenceGenerator
  * @param <IC>   represents the InverseCumulative
  * @author Richard Gomes
+ * @see LowDiscrepancy
  */
-@SuppressWarnings("unchecked")
-public class GenericLowDiscrepancy< RSG extends UniformRandomSequenceGenerator, IC extends InverseCumulative > {
+public class GenericLowDiscrepancy< URSG extends UniformRandomSequenceGenerator, IC extends InverseCumulative > {
 
-    //
-    // static private fields
-    //
+    /** Whether the generated samples allow an error estimate. */
+    public static final boolean ALLOWS_ERROR_ESTIMATE = false;
 
-    // Mirrors C++ QuantLib LowDiscrepancy trait flag:
-    //   enum { allowsErrorEstimate = 0 };
-    static private final boolean allowsErrorEstimate = false;
+    /** The inverse cumulative function to use; if {@code null}, a default one is built for each generator. */
+    public IC icInstance = null;
 
-    // The C++ template trait never assigns icInstance — it is treated as a
-    // null inverse-cumulative template parameter selector. We keep the same
-    // null sentinel here so the makeSequenceGenerator branching mirrors C++.
-    static final private GenericLowDiscrepancy icInstance = null;
+    private final Class< URSG > classURSG;
+    private final Class< IC > classIC;
 
-    private Class< ? extends UniformRandomSequenceGenerator > classRSG;
-    private Class< ? extends InverseCumulative > classIC;
-
-    protected InverseCumulativeRsg< RSG, IC > makeSequenceGenerator(
-            final Class< ? extends UniformRandomSequenceGenerator > classRSG,
-            final Class< ? extends InverseCumulative > classIC, final /*@NonNegative*/ int dimension,
-            final /*@NonNegative*/ long seed) {
-
-        this.classRSG = classRSG;
+    public GenericLowDiscrepancy(final Class< URSG > classURSG, final Class< IC > classIC) {
+        this.classURSG = classURSG;
         this.classIC = classIC;
+    }
 
-        // instantiate a RandomSequenceGenerator given its generic type (first generic parameter)
-        final RSG rsg;
+    public InverseCumulativeRsg< URSG, IC > makeSequenceGenerator(final /*@NonNegative*/ int dimension,
+            final /*@NonNegative*/ long seed) {
         try {
-            // obtain RSG Class from first generic parameter
-            final Constructor< RSG > c = (Constructor< RSG >) classRSG.getConstructor(int.class, long.class);
-            rsg = c.newInstance(dimension, seed);
-        } catch ( final Exception e ) {
-            throw new LibraryException(e); // QA:[RG]::verified
+            final URSG ursg = classURSG.getConstructor(int.class, long.class).newInstance(dimension, seed);
+            final IC ic = icInstance != null ? icInstance : classIC.getConstructor().newInstance();
+            return new InverseCumulativeRsg<>(ursg, ic);
+        } catch ( final ReflectiveOperationException e ) {
+            throw new LibraryException(e);
         }
-
-        // instantiate a InverseCumulative given its generic type (second generic parameter)
-        final IC ic;
-        try {
-            // obtain IC Class from second generic parameter
-            final Constructor< IC > c;
-            if ( icInstance != null ) {
-                c = (Constructor< IC >) classIC.getConstructor(rsg.getClass(), classIC.getClass());
-                ic = c.newInstance(rsg, icInstance);
-            } else {
-                c = (Constructor< IC >) classIC.getConstructor(rsg.getClass());
-                ic = c.newInstance(rsg);
-            }
-        } catch ( final Exception e ) {
-            throw new LibraryException(e); // QA:[RG]::verified
-        }
-        return (InverseCumulativeRsg< RSG, IC >) ic;
     }
 
 }

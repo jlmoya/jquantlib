@@ -45,10 +45,7 @@ import org.jquantlib.math.distributions.InverseCumulativePoisson;
  *       {@link InverseCumulativePoisson}.</li>
  * </ul>
  *
- * <p>This class mirrors that contract one-for-one. The legacy
- * {@link GenericPseudoRandom} reflection-based plumbing is bypassed because
- * it is incomplete (the {@code rsgClass} lookup is unfinished); the C++
- * typedef monomorphises the template at the call site, so we do the same.
+ * <p>This class mirrors that contract one-for-one.
  *
  * @author JQuantLib migration contributors
  */

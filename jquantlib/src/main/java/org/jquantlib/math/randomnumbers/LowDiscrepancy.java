@@ -46,10 +46,7 @@ import org.jquantlib.math.distributions.InverseCumulativeNormal;
  *       independent-sample error estimate.</li>
  * </ul>
  *
- * <p>This class mirrors that contract one-for-one, following the
- * {@link PoissonPseudoRandom} pattern (standalone final traits class rather
- * than going through the legacy reflection-based {@link GenericLowDiscrepancy}
- * plumbing, which is incomplete).
+ * <p>This class mirrors that contract one-for-one, like {@link PoissonPseudoRandom}.
  *
  * @author JQuantLib migration contributors
  */
