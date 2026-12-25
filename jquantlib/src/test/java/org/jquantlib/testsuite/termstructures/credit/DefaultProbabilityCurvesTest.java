@@ -33,6 +33,7 @@ import org.jquantlib.termstructures.credit.DefaultProbabilityHelper;
 import org.jquantlib.termstructures.credit.FlatHazardRate;
 import org.jquantlib.termstructures.credit.PiecewiseDefaultCurve;
 import org.jquantlib.termstructures.credit.SpreadCdsHelper;
+import org.jquantlib.termstructures.credit.UpfrontCdsHelper;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.termstructures.yieldcurves.InterpolatedDiscountCurve;
 import org.jquantlib.time.BusinessDayConvention;
@@ -54,25 +55,6 @@ import org.junit.Test;
  *
  * <p>Per binding rigor directive 2026-05-08: every {@code BOOST_AUTO_TEST_CASE}
  * is mapped to a faithful Java {@code @Test}.
- *
- * <h3>Active cases</h3>
- * <ul>
- *   <li>{@code testDefaultProbability} — Phase 3a, no CDS dependency</li>
- *   <li>{@code testFlatHazardRate} — Phase 3a, no CDS dependency</li>
- *   <li>{@code testFlatHazardConsistency} — Phase 3b, spread half only
- *       (upfront half ignored — needs DateGeneration.CDS)</li>
- *   <li>{@code testFlatDensityConsistency} — Phase 3b, spread half only</li>
- *   <li>{@code testLinearDensityConsistency} — Phase 3b, spread half only</li>
- *   <li>{@code testLogLinearSurvivalConsistency} — Phase 3b, spread half only</li>
- *   <li>{@code testSingleInstrumentBootstrap} — Phase 3b</li>
- * </ul>
- *
- * <h3>Deferred cases</h3>
- * <ul>
- *   <li>{@code testUpfrontBootstrap} — needs DateGeneration.CDS / cdsMaturity</li>
- *   <li>{@code testIterativeBootstrapRetries} — needs IterativeBootstrap retries
- *       + DateGeneration.CDS2015 + InterpolatedDiscountCurve constructor</li>
- * </ul>
  */
 public class DefaultProbabilityCurvesTest {
 
@@ -237,46 +219,110 @@ public class DefaultProbabilityCurvesTest {
         }
     }
 
+    /** Equivalent of C++ {@code testBootstrapFromUpfront<T,I>}: the same with upfront quotes and the CDS date rule. */
+    private static <I extends org.jquantlib.math.interpolations.Interpolation.Interpolator>
+    void testBootstrapFromUpfront(final PiecewiseDefaultCurve.Flavor flavor,
+                                  final Class<I> interpClass) {
+        final Calendar calendar = new Target();
+        final Date today = new Settings().evaluationDate();
+
+        final int settlementDays = 1;
+        final double[] quote = {0.01, 0.02, 0.04, 0.06};
+        final int[] n = {2, 3, 5, 7};
+
+        final double fixedRate = 0.05;
+        final Frequency frequency = Frequency.Quarterly;
+        final BusinessDayConvention convention = BusinessDayConvention.ModifiedFollowing;
+        final DateGeneration.Rule rule = DateGeneration.Rule.CDS;
+        final DayCounter dayCounter = new Actual360();
+        final double recoveryRate = 0.4;
+        final int upfrontSettlementDays = 3;
+
+        final Handle<YieldTermStructure> discountCurve =
+                new Handle<YieldTermStructure>(new FlatForward(today, 0.06, new Actual360()));
+
+        final List<DefaultProbabilityHelper> helpers = new ArrayList<>();
+        for (int i = 0; i < n.length; ++i) {
+            helpers.add(new UpfrontCdsHelper(
+                    quote[i], fixedRate, new Period(n[i], TimeUnit.Years),
+                    settlementDays, calendar, frequency, convention, rule,
+                    dayCounter, recoveryRate, discountCurve,
+                    upfrontSettlementDays, true, true, null,
+                    new Actual360(true), true,
+                    CreditDefaultSwap.PricingModel.Midpoint));
+        }
+
+        final Handle<DefaultProbabilityTermStructure> piecewiseCurve =
+                new Handle<DefaultProbabilityTermStructure>(new PiecewiseDefaultCurve<I>(
+                        flavor, interpClass, today, helpers,
+                        new Thirty360(Thirty360.Convention.BondBasis)));
+
+        final double notional = 1.0;
+        final double tolerance = 1.0e-6;
+
+        final Settings s = new Settings();
+        final Boolean prevIncludeTodaysCashFlows = s.includeTodaysCashFlows();
+        // ensure apple-to-apple comparison
+        s.setIncludeTodaysCashFlows(true);
+        try {
+            for (int i = 0; i < n.length; ++i) {
+                final Date protectionStart = today.add(settlementDays);
+                final Date startDate = protectionStart;
+                final Date endDate = CreditDefaultSwap.cdsMaturity(today, new Period(n[i], TimeUnit.Years), rule);
+                final Date upfrontDate = calendar.advance(today, upfrontSettlementDays, TimeUnit.Days, convention,
+                        false);
+
+                final Schedule schedule = new Schedule(
+                        startDate, endDate, new Period(frequency), calendar,
+                        convention, BusinessDayConvention.Unadjusted, rule, false);
+
+                final CreditDefaultSwap cds = new CreditDefaultSwap(
+                        Protection.Side.Buyer, notional, quote[i], fixedRate,
+                        schedule, convention, dayCounter, true, true,
+                        protectionStart, upfrontDate, null, new Actual360(true),
+                        true, today, 3);
+                cds.setPricingEngine(new MidPointCdsEngine(
+                        piecewiseCurve, recoveryRate, discountCurve, true));
+
+                final double inputUpfront = quote[i];
+                final double computedUpfront = cds.fairUpfront();
+                if (!(Math.abs(inputUpfront - computedUpfront) <= tolerance)) {
+                    fail("Failed to reproduce fair upfront for " + n[i]
+                            + "Y CDS on " + today + "\n  computed=" + computedUpfront
+                            + "\n  input=" + inputUpfront);
+                }
+            }
+        } finally {
+            s.setIncludeTodaysCashFlows(prevIncludeTodaysCashFlows);
+        }
+    }
+
     /** Java port of {@code BOOST_AUTO_TEST_CASE(testFlatHazardConsistency)}. */
     @Test
     public void testFlatHazardConsistency() {
-        // C++: testBootstrapFromSpread<HazardRate, BackwardFlat>();
-        //      testBootstrapFromUpfront<HazardRate, BackwardFlat>();
-        // Java: spread half only — upfront half needs DateGeneration.CDS.
-        testBootstrapFromSpread(
-                PiecewiseDefaultCurve.Flavor.HAZARD_RATE, BackwardFlat.class);
+        testBootstrapFromSpread(PiecewiseDefaultCurve.Flavor.HAZARD_RATE, BackwardFlat.class);
+        testBootstrapFromUpfront(PiecewiseDefaultCurve.Flavor.HAZARD_RATE, BackwardFlat.class);
     }
 
     /** Java port of {@code BOOST_AUTO_TEST_CASE(testFlatDensityConsistency)}. */
     @Test
     public void testFlatDensityConsistency() {
-        testBootstrapFromSpread(
-                PiecewiseDefaultCurve.Flavor.DEFAULT_DENSITY, BackwardFlat.class);
+        testBootstrapFromSpread(PiecewiseDefaultCurve.Flavor.DEFAULT_DENSITY, BackwardFlat.class);
+        testBootstrapFromUpfront(PiecewiseDefaultCurve.Flavor.DEFAULT_DENSITY, BackwardFlat.class);
     }
 
     /** Java port of {@code BOOST_AUTO_TEST_CASE(testLinearDensityConsistency)}. */
     @Test
     public void testLinearDensityConsistency() {
-        testBootstrapFromSpread(
-                PiecewiseDefaultCurve.Flavor.DEFAULT_DENSITY, Linear.class);
+        testBootstrapFromSpread(PiecewiseDefaultCurve.Flavor.DEFAULT_DENSITY, Linear.class);
+        testBootstrapFromUpfront(PiecewiseDefaultCurve.Flavor.DEFAULT_DENSITY, Linear.class);
     }
 
-    /** Java port of {@code BOOST_AUTO_TEST_CASE(testLogLinearSurvivalConsistency)}.
-     *
-     *  <p>Phase 3c: the C++ test relies on {@code IterativeBootstrap}'s
-     *  initial-guess refinement (multiple solver passes with progressively
-     *  expanded value bounds) to converge a log-linear interpolated survival
-     *  probability through the spread quotes. The Phase 3a Java
-     *  {@link PiecewiseDefaultCurve} runs a single Brent solve with
-     *  {@code traits.guess()}'s default initial guess, which rejects the
-     *  intermediate iterate as a "negative hazard rate". Porting the
-     *  retry/initial-guess machinery is deferred to Phase 3c.
-     */
+    /** Java port of {@code BOOST_AUTO_TEST_CASE(testLogLinearSurvivalConsistency)}. */
     @Test
     public void testLogLinearSurvivalConsistency() {
-        testBootstrapFromSpread(
-                PiecewiseDefaultCurve.Flavor.SURVIVAL_PROBABILITY,
-                LogLinear.class);
+        testBootstrapFromSpread(PiecewiseDefaultCurve.Flavor.SURVIVAL_PROBABILITY, LogLinear.class);
+        testBootstrapFromUpfront(PiecewiseDefaultCurve.Flavor.SURVIVAL_PROBABILITY, LogLinear.class);
     }
 
     /** Java port of {@code BOOST_AUTO_TEST_CASE(testSingleInstrumentBootstrap)}. */
@@ -321,94 +367,16 @@ public class DefaultProbabilityCurvesTest {
      */
     @Test
     public void testUpfrontBootstrap() {
-        // C++: includeTodaysCashFlows = false; testBootstrapFromUpfront<HR,BF>();
-        // assert flag is back to false.
         final Settings s = new Settings();
         final Boolean prevIncludeTodaysCashFlows = s.includeTodaysCashFlows();
         try {
             s.setIncludeTodaysCashFlows(false);
 
-            // C++ testBootstrapFromUpfront<HazardRate, BackwardFlat>().
-            final Calendar calendar = new Target();
-            final Date today = s.evaluationDate();
-            final int settlementDays = 1;
-            final double[] quote = {0.01, 0.02, 0.04, 0.06};
-            final int[] n = {2, 3, 5, 7};
-            final double fixedRate = 0.05;
-            final Frequency frequency = Frequency.Quarterly;
-            final BusinessDayConvention convention =
-                    BusinessDayConvention.ModifiedFollowing;
-            final DateGeneration.Rule rule = DateGeneration.Rule.CDS;
-            final DayCounter dayCounter = new Actual360();
-            final double recoveryRate = 0.4;
-            final int upfrontSettlementDays = 3;
-
-            final Handle<YieldTermStructure> discountCurve =
-                    new Handle<YieldTermStructure>(
-                            new FlatForward(today, 0.06, new Actual360()));
-
-            final List<DefaultProbabilityHelper> helpers = new ArrayList<>();
-            for (int i = 0; i < n.length; ++i) {
-                helpers.add(new org.jquantlib.termstructures.credit.UpfrontCdsHelper(
-                        quote[i], fixedRate, new Period(n[i], TimeUnit.Years),
-                        settlementDays, calendar, frequency, convention, rule,
-                        dayCounter, recoveryRate, discountCurve,
-                        upfrontSettlementDays, true, true, null,
-                        new Actual360(true), true,
-                        CreditDefaultSwap.PricingModel.Midpoint));
-            }
-
-            final PiecewiseDefaultCurve<BackwardFlat> piecewiseCurve =
-                    new PiecewiseDefaultCurve<BackwardFlat>(
-                            PiecewiseDefaultCurve.Flavor.HAZARD_RATE,
-                            BackwardFlat.class, today, helpers,
-                            new Thirty360(Thirty360.Convention.BondBasis));
-            final Handle<DefaultProbabilityTermStructure> probabilityHandle =
-                    new Handle<DefaultProbabilityTermStructure>(piecewiseCurve);
-
-            final double notional = 1.0;
-            final double tolerance = 1.0e-6;
-
-            // C++ uses an inner SavedSettings backup that flips to true; emulate
-            // explicitly so the bootstrap inside UpfrontCdsHelper sees true.
-            final Boolean innerPrev = s.includeTodaysCashFlows();
-            s.setIncludeTodaysCashFlows(true);
-            try {
-                for (int i = 0; i < n.length; ++i) {
-                    final Date protectionStart = today.add(settlementDays);
-                    final Date startDate = protectionStart;
-                    final Date endDate = CreditDefaultSwap.cdsMaturity(today,
-                            new Period(n[i], TimeUnit.Years), rule);
-                    final Date upfrontDate = calendar.advance(today,
-                            upfrontSettlementDays, TimeUnit.Days, convention, false);
-
-                    final Schedule schedule = new Schedule(
-                            startDate, endDate, new Period(frequency), calendar,
-                            convention, BusinessDayConvention.Unadjusted, rule, false);
-
-                    final CreditDefaultSwap cds = new CreditDefaultSwap(
-                            Protection.Side.Buyer, notional, quote[i], fixedRate,
-                            schedule, convention, dayCounter, true, true,
-                            protectionStart, upfrontDate, null, new Actual360(true),
-                            true, today, 3);
-                    cds.setPricingEngine(new MidPointCdsEngine(
-                            probabilityHandle, recoveryRate, discountCurve, true));
-
-                    final double inputUpfront = quote[i];
-                    final double computedUpfront = cds.fairUpfront();
-                    if (Math.abs(inputUpfront - computedUpfront) > tolerance) {
-                        fail("Failed to reproduce fair upfront for " + n[i]
-                                + "Y CDS\n  computed=" + computedUpfront
-                                + "\n  input=" + inputUpfront);
-                    }
-                }
-            } finally {
-                s.setIncludeTodaysCashFlows(innerPrev);
-            }
+            testBootstrapFromUpfront(PiecewiseDefaultCurve.Flavor.HAZARD_RATE, BackwardFlat.class);
 
             // Outer assertion: flag must be back to false (UpfrontCdsHelper
             // implied-quote must NOT have leaked the inner flip).
-            assertEquals("includeTodaysCashFlows leaked", false, s.includeTodaysCashFlows());
+            assertEquals("includeTodaysCashFlows leaked", Boolean.FALSE, s.includeTodaysCashFlows());
         } finally {
             s.setIncludeTodaysCashFlows(prevIncludeTodaysCashFlows);
         }
