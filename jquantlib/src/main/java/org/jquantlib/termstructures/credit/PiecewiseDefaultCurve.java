@@ -42,6 +42,7 @@ import org.jquantlib.math.solvers1D.Brent;
 import org.jquantlib.math.solvers1D.FiniteDifferenceNewtonSafe;
 import org.jquantlib.termstructures.DefaultProbabilityTermStructure;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.Pair;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -263,6 +264,15 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
     public double[] data() {
         ensureCalculated();
         return data;
+    }
+
+    public List<Pair<Date, Double>> nodes() {
+        ensureCalculated();
+        final List<Pair<Date, Double>> result = new ArrayList<>(dates.length);
+        for (int i = 0; i < dates.length; i++) {
+            result.add(new Pair<>(dates[i], data[i]));
+        }
+        return result;
     }
 
     @Override
