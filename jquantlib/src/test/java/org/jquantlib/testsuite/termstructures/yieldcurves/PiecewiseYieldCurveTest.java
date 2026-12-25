@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.termstructures.yieldcurves;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.fail;
 
@@ -1174,10 +1175,8 @@ public class PiecewiseYieldCurveTest {
 	            Discount.class, LogLinear.class, IterativeBootstrap.class,
 	            vars.settlement, immFutHelpers, new Actual360());
 
-	    // The original test uses BOOST_CHECK_NO_THROW(termStructure->nodes()).
-	    // Java's PiecewiseYieldCurve has discount() / dates() as the equivalent
-	    // accessors that force bootstrap; a successful call equals NO_THROW.
-	    termStructure.discount(1.0);
+	    // must not throw
+	    assertEquals(immFuts + 1, termStructure.nodes().size());
 	}
 
 	/**

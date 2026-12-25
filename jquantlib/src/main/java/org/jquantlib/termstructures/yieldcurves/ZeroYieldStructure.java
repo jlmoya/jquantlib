@@ -42,6 +42,8 @@ package org.jquantlib.termstructures.yieldcurves;
 
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.quotes.Handle;
+import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.AbstractYieldTermStructure;
 import org.jquantlib.termstructures.TermStructure;
 import org.jquantlib.time.Calendar;
@@ -143,6 +145,16 @@ public abstract class ZeroYieldStructure extends AbstractYieldTermStructure {
      */
     public ZeroYieldStructure(final int settlementDays, final Calendar cal, final DayCounter dc) {
         super(settlementDays, cal, dc);
+    }
+
+    public ZeroYieldStructure(final Date refDate, final Calendar cal, final DayCounter dc,
+            final Handle< Quote >[] jumps, final Date[] jumpDates) {
+        super(refDate, cal, dc, jumps, jumpDates);
+    }
+
+    public ZeroYieldStructure(final int settlementDays, final Calendar cal, final DayCounter dc,
+            final Handle< Quote >[] jumps, final Date[] jumpDates) {
+        super(settlementDays, cal, dc, jumps, jumpDates);
     }
 
     //

@@ -48,6 +48,8 @@ import org.jquantlib.math.Closeness;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.quotes.Handle;
+import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.AbstractYieldTermStructure;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
@@ -107,7 +109,18 @@ public class InterpolatedDiscountCurve< I extends Interpolator > extends Abstrac
 
     public InterpolatedDiscountCurve(final Class< I > classI, final Date[] dates, final double[] discounts,
             final DayCounter dc, final Calendar calendar, final Interpolator interpolator) {
-        super(dates[0], calendar == null ? new Calendar() : calendar, dc);
+        this(classI, dates, discounts, dc, calendar, null, null, interpolator);
+    }
+
+    public InterpolatedDiscountCurve(final Class< I > classI, final Date[] dates, final double[] discounts,
+            final DayCounter dc, final Calendar calendar, final Handle< Quote >[] jumps, final Date[] jumpDates) {
+        this(classI, dates, discounts, dc, calendar, jumps, jumpDates, null);
+    }
+
+    public InterpolatedDiscountCurve(final Class< I > classI, final Date[] dates, final double[] discounts,
+            final DayCounter dc, final Calendar calendar, final Handle< Quote >[] jumps, final Date[] jumpDates,
+            final Interpolator interpolator) {
+        super(dates[0], calendar == null ? new Calendar() : calendar, dc, jumps, jumpDates);
 
         QL.require(classI != null, "Generic type for Interpolation is null");
         this.classI = classI;
@@ -156,7 +169,12 @@ public class InterpolatedDiscountCurve< I extends Interpolator > extends Abstrac
 
     protected InterpolatedDiscountCurve(final Class< I > classI, final Date referenceDate, final DayCounter dc,
             final Interpolator interpolator) {
-        super(referenceDate, new Calendar(), dc);
+        this(classI, referenceDate, dc, null, null, interpolator);
+    }
+
+    protected InterpolatedDiscountCurve(final Class< I > classI, final Date referenceDate, final DayCounter dc,
+            final Handle< Quote >[] jumps, final Date[] jumpDates, final Interpolator interpolator) {
+        super(referenceDate, new Calendar(), dc, jumps, jumpDates);
 
         QL.require(classI != null, "Generic type for Interpolation is null");
         this.classI = classI;
@@ -170,12 +188,18 @@ public class InterpolatedDiscountCurve< I extends Interpolator > extends Abstrac
 
     protected InterpolatedDiscountCurve(final Class< I > classI, final /*@Natural*/ int settlementDays,
             final Calendar calendar, final DayCounter dc, final Interpolator interpolator) {
+        this(classI, settlementDays, calendar, dc, null, null, interpolator);
+    }
+
+    protected InterpolatedDiscountCurve(final Class< I > classI, final /*@Natural*/ int settlementDays,
+            final Calendar calendar, final DayCounter dc, final Handle< Quote >[] jumps, final Date[] jumpDates,
+            final Interpolator interpolator) {
         // Phase 3e: align to v1.42.1 — C++ passes the supplied Calendar to the
         // base curve so AbstractTermStructure.advance(...) works. Earlier
         // Java port passed `new Calendar()` (impl == null), causing NPE in
         // any callsite that uses settlementDays+calendar instead of an
         // explicit referenceDate.
-        super(settlementDays, calendar, dc);
+        super(settlementDays, calendar, dc, jumps, jumpDates);
 
         QL.require(classI != null, "Generic type for Interpolation is null");
         this.classI = classI;
@@ -271,11 +295,6 @@ public class InterpolatedDiscountCurve< I extends Interpolator > extends Abstrac
     @Override
     public void setData(final double[] data) {
         this.data = data;
-    }
-
-    @Override
-    public double discount(final double t) {
-        return discountImpl(t);
     }
 
     /**

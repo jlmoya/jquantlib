@@ -261,11 +261,6 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends A
         this.data = data;
     }
 
-    @Override
-    public double discount(final double t) {
-        return discountImpl(t);
-    }
-
     /**
      * Trait-interface accessor. Spread discount curves do not expose the
      * instantaneous forward as a primitive — use the parent's
