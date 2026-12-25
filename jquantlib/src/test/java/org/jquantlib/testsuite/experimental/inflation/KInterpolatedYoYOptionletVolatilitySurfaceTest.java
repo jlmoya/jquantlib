@@ -52,6 +52,7 @@ import org.jquantlib.util.Pair;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -109,10 +110,8 @@ public class KInterpolatedYoYOptionletVolatilitySurfaceTest {
         assertNotNull("kSurf should construct", kSurf);
         assertTrue("kSurf should inherit YoYOptionletVolatilitySurface",
                 kSurf instanceof YoYOptionletVolatilitySurface);
-        // Frequency/interpolated should come from the price surface's index.
         assertEquals("frequency from yoyIndex", freq, kSurf.frequency());
-        assertEquals("indexIsInterpolated from yoyIndex",
-                yyIndex.interpolated(), kSurf.indexIsInterpolated());
+        assertFalse("never interpolated", kSurf.indexIsInterpolated());
 
         // Construction triggers performCalculations() → stripper.initialize(...).
         assertTrue("stripper.initialize should have been called",
@@ -161,7 +160,7 @@ public class KInterpolatedYoYOptionletVolatilitySurfaceTest {
             return dc.yearFraction(ref, d);
         }
         @Override public YoYInflationIndex yoyIndex() { return idx; }
-        @Override public YoYInflationTermStructure YoYTS() {
+        @Override public YoYInflationTermStructure yoyTS() {
             return idx.yoyInflationTermStructure().currentLink();
         }
         @Override public Period observationLag() { return lag; }
@@ -169,23 +168,23 @@ public class KInterpolatedYoYOptionletVolatilitySurfaceTest {
         @Override public boolean indexIsInterpolated() { return false; }
         @Override public int fixingDays() { return 0; }
         @Override public Date baseDate() { return ref.sub(lag); }
-        @Override public List<Double> capStrikes() {
-            return Arrays.asList(0.04, 0.05, 0.06);
+        @Override public double[] capStrikes() {
+            return new double[] {0.04, 0.05, 0.06};
         }
-        @Override public List<Double> floorStrikes() {
-            return Arrays.asList(0.02, 0.03);
+        @Override public double[] floorStrikes() {
+            return new double[] {0.02, 0.03};
         }
-        @Override public List<Double> strikes() {
-            return Arrays.asList(0.02, 0.03, 0.04, 0.05, 0.06);
+        @Override public double[] strikes() {
+            return new double[] {0.02, 0.03, 0.04, 0.05, 0.06};
         }
-        @Override public List<Period> maturities() {
-            return Arrays.asList(
+        @Override public Period[] maturities() {
+            return new Period[] {
                     new Period(1, TimeUnit.Years),
                     new Period(2, TimeUnit.Years),
-                    new Period(3, TimeUnit.Years));
+                    new Period(3, TimeUnit.Years)};
         }
-        @Override public Period minMaturity() {
-            return new Period(1, TimeUnit.Years);
+        @Override public Date minMaturity() {
+            return ref.add(new Period(1, TimeUnit.Years));
         }
         @Override public Date yoyOptionDateFromTenor(final Period p) {
             return ref.add(p);

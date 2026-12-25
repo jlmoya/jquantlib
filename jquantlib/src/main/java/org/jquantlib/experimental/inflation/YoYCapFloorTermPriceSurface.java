@@ -55,7 +55,8 @@ import static org.jquantlib.util.DataFormatters.number;
  *
  * @author JQuantLib migration team (Phase 2s C.1)
  */
-public abstract class YoYCapFloorTermPriceSurface extends AbstractTermStructure {
+public abstract class YoYCapFloorTermPriceSurface extends AbstractTermStructure
+        implements YoYCapFloorTermPriceSurfaceLike {
 
     //
     // protected fields — mirror C++ protected members
@@ -185,24 +186,17 @@ public abstract class YoYCapFloorTermPriceSurface extends AbstractTermStructure 
         return t == CPI.InterpolationType.Linear;
     }
 
-    /**
-     * Mirrors C++ {@code YoYInflationIndex::interpolated()} accessor. Java's {@code YoYInflationIndex} exposes
-     * interpolated state via {@code interpolated()}; this is provided here to keep the isInterpolated logic
-     * centralised.
-     */
-    @SuppressWarnings( "unused" )
-    private static boolean indexInterpolated(final YoYInflationIndex idx) {
-        return idx != null && idx.interpolated();
-    }
-
+    @Override
     public boolean indexIsInterpolated() {
         return indexIsInterpolated_;
     }
 
+    @Override
     public Period observationLag() {
         return observationLag_;
     }
 
+    @Override
     public Frequency frequency() {
         return yoyIndex_.frequency();
     }
@@ -214,27 +208,34 @@ public abstract class YoYCapFloorTermPriceSurface extends AbstractTermStructure 
     public abstract Pair< Date[], double[] > atmYoYSwapDateRates();
 
     /** Derived YoY term structure (bootstrapped from the surface). */
+    @Override
     public abstract YoYInflationTermStructure yoyTS();
 
+    @Override
     public YoYInflationIndex yoyIndex() {
         return yoyIndex_;
     }
 
+    @Override
     public BusinessDayConvention businessDayConvention() {
         return bdc_;
     }
 
+    @Override
     public int fixingDays() {
         return fixingDays_;
     }
 
+    @Override
     public abstract Date baseDate();
 
     /** Date-indexed price (cap or floor by ATM) — abstract. */
     public abstract double price(final Date d, final double k);
 
+    @Override
     public abstract double capPrice(final Date d, final double k);
 
+    @Override
     public abstract double floorPrice(final Date d, final double k);
 
     public abstract double atmYoYSwapRate(final Date d, final boolean extrapolate);
@@ -259,10 +260,12 @@ public abstract class YoYCapFloorTermPriceSurface extends AbstractTermStructure 
         return price(yoyOptionDateFromTenor(d), k);
     }
 
+    @Override
     public double capPrice(final Period d, final double k) {
         return capPrice(yoyOptionDateFromTenor(d), k);
     }
 
+    @Override
     public double floorPrice(final Period d, final double k) {
         return floorPrice(yoyOptionDateFromTenor(d), k);
     }
@@ -283,18 +286,22 @@ public abstract class YoYCapFloorTermPriceSurface extends AbstractTermStructure 
         return atmYoYRate(yoyOptionDateFromTenor(d), new Period(-1, TimeUnit.Days), true);
     }
 
+    @Override
     public double[] strikes() {
         return cfStrikes_;
     }
 
+    @Override
     public double[] capStrikes() {
         return cStrikes_;
     }
 
+    @Override
     public double[] floorStrikes() {
         return fStrikes_;
     }
 
+    @Override
     public Period[] maturities() {
         return cfMaturities_;
     }
@@ -307,6 +314,7 @@ public abstract class YoYCapFloorTermPriceSurface extends AbstractTermStructure 
         return cfStrikes_[cfStrikes_.length - 1];
     }
 
+    @Override
     public Date minMaturity() {
         return referenceDate().add(cfMaturities_[0]);
     }
@@ -315,6 +323,7 @@ public abstract class YoYCapFloorTermPriceSurface extends AbstractTermStructure 
         return referenceDate().add(cfMaturities_[cfMaturities_.length - 1]);
     }
 
+    @Override
     public Date yoyOptionDateFromTenor(final Period p) {
         return referenceDate().add(p);
     }

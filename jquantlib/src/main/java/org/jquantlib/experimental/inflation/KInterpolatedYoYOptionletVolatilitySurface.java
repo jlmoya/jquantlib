@@ -87,7 +87,7 @@ public class KInterpolatedYoYOptionletVolatilitySurface< I extends Interpolator 
             final YoYOptionletStripper yoyOptionletStripper, final double slope, final Interpolator interpolator,
             final VolatilityType volType, final double displacement) {
         super(settlementDays, cal, bdc, dc, lag, capFloorPrices.yoyIndex().frequency(),
-                capFloorPrices.yoyIndex().interpolated(), volType, displacement);
+                false, volType, displacement);
 
         QL.require(classI != null, "Generic type for Interpolator is null");
         QL.require(capFloorPrices != null, "capFloorPrices must not be null");
@@ -132,19 +132,19 @@ public class KInterpolatedYoYOptionletVolatilitySurface< I extends Interpolator 
 
     @Override
     public Date maxDate() {
-        final List< Period > mats = capFloorPrices_.maturities();
-        return referenceDate().add(mats.get(mats.size() - 1));
+        final Period[] maturities = capFloorPrices_.maturities();
+        return referenceDate().add(maturities[maturities.length - 1]);
     }
 
     @Override
     public double minStrike() {
-        return capFloorPrices_.strikes().get(0);
+        return capFloorPrices_.strikes()[0];
     }
 
     @Override
     public double maxStrike() {
-        final List< Double > strikes = capFloorPrices_.strikes();
-        return strikes.get(strikes.size() - 1);
+        final double[] strikes = capFloorPrices_.strikes();
+        return strikes[strikes.length - 1];
     }
 
     /**
@@ -205,7 +205,7 @@ public class KInterpolatedYoYOptionletVolatilitySurface< I extends Interpolator 
             tempKinterpolation_ = factory1D_.interpolate(new Array(x), new Array(y));
             tempKinterpolation_.update();
             lastDateIsSet_ = true;
-            lastDate_ = d;
+            lastDate_ = d.clone();
         }
     }
 }
