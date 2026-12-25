@@ -767,7 +767,7 @@ public class Schedule {
      * throwing.
      */
     public boolean hasIsRegular() /* @ReadOnly */ {
-        return fullInterface_ && !isRegular_.isEmpty();
+        return !isRegular_.isEmpty();
     }
 
     /**
