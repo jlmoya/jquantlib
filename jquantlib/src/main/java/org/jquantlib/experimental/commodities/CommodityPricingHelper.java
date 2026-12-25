@@ -90,8 +90,7 @@ public final class CommodityPricingHelper {
      * dates via {@code paymentTerm}.
      * <p>
      * Mirrors C++ v1.42.1 {@code CommodityPricingHelper::createPricingPeriods} which currently supports {@code Daily}
-     * and {@code Monthly} delivery schedules. Other delivery schedules will throw a {@link LibraryException} (matching
-     * {@code QL_FAIL} in C++).
+     * and {@code Monthly} delivery schedules; any other schedule adds no period.
      * <p>
      * The resulting {@link PricingPeriod} instances are appended to {@code pricingPeriods}.
      */

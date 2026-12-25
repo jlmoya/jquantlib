@@ -1,0 +1,592 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "basis": "no payment dates",
+        "vanilla": "no pricing periods"
+      },
+      "inputs": null,
+      "name": "no periods"
+    },
+    {
+      "expected": {
+        "cashFlows": [
+          -2118.374322257487,
+          -2120.0,
+          -2121.272580414454,
+          -2120.0,
+          -6491.457672898231,
+          -6500.0,
+          -6495.727432231012,
+          -6500.0
+        ],
+        "costNames": [
+          "agency",
+          "broker",
+          "pipeline"
+        ],
+        "costs": [
+          1.625,
+          3.7,
+          30.0
+        ],
+        "dailyPositions": [
+          65.0,
+          68.0,
+          40.0,
+          120.0,
+          65.0,
+          68.0,
+          40.0,
+          120.0,
+          65.0,
+          68.0,
+          40.0,
+          120.0,
+          65.0,
+          68.0,
+          40.0,
+          120.0,
+          65.0,
+          0.0,
+          40.0,
+          -2600.0,
+          65.0,
+          0.0,
+          25.0,
+          -1625.0,
+          65.0,
+          0.0,
+          25.0,
+          -1625.0,
+          65.0,
+          0.0,
+          25.0,
+          -1625.0,
+          65.0,
+          0.0,
+          25.0,
+          -1625.0
+        ],
+        "npv": -8652.325012645466,
+        "pricingErrors": [
+          "warning: index [OLD] has last quote date of 2015-09-13",
+          "warning: pay quote value for curve [OLD] is 0 for date 2015-09-18",
+          "warning: pay quote value for curve [OLD] is 0 for date 2015-09-19",
+          "warning: pay quote value for curve [OLD] is 0 for date 2015-09-20",
+          "warning: pay quote value for curve [OLD] is 0 for date 2015-09-21",
+          "warning: pay quote value for curve [OLD] is 0 for date 2015-09-22"
+        ]
+      },
+      "inputs": null,
+      "name": "vanilla on old quotes"
+    },
+    {
+      "expected": {
+        "cashFlows": [
+          2118.374322257487,
+          2120.0,
+          1693.3560396902367,
+          1696.0,
+          6491.457672898231,
+          6500.0,
+          5194.873761300401,
+          5200.0
+        ],
+        "costNames": [
+          "agency",
+          "broker",
+          "pipeline"
+        ],
+        "costs": [
+          1.625,
+          3.7,
+          30.0
+        ],
+        "dailyPositions": [
+          68.0,
+          65.0,
+          40.0,
+          -120.0,
+          68.0,
+          65.0,
+          40.0,
+          -120.0,
+          68.0,
+          65.0,
+          40.0,
+          -120.0,
+          68.0,
+          65.0,
+          40.0,
+          -120.0,
+          0.0,
+          65.0,
+          40.0,
+          2600.0,
+          0.0,
+          65.0,
+          25.0,
+          1625.0,
+          0.0,
+          65.0,
+          25.0,
+          1625.0,
+          0.0,
+          65.0,
+          25.0,
+          1625.0,
+          0.0,
+          65.0,
+          25.0,
+          1625.0
+        ],
+        "npv": 8574.962251238296,
+        "pricingErrors": [
+          "warning: index [OLD] has last quote date of 2015-09-13",
+          "warning: pay quote value for curve [OLD] is 0 for date 2015-09-18",
+          "warning: pay quote value for curve [OLD] is 0 for date 2015-09-19",
+          "warning: pay quote value for curve [OLD] is 0 for date 2015-09-20",
+          "warning: pay quote value for curve [OLD] is 0 for date 2015-09-21",
+          "warning: pay quote value for curve [OLD] is 0 for date 2015-09-22"
+        ]
+      },
+      "inputs": null,
+      "name": "vanilla receiver on old quotes"
+    },
+    {
+      "expected": {
+        "cashFlows": [
+          -999.2331708761733,
+          -1000.0,
+          -1001.9167786410308,
+          -1000.0,
+          -386.9907458843176,
+          -387.5,
+          -389.253227240878,
+          -387.5
+        ],
+        "costNames": [
+          "agency",
+          "broker",
+          "pipeline"
+        ],
+        "costs": [
+          1.625,
+          3.7,
+          30.0
+        ],
+        "dailyPositions": [
+          65.0,
+          59.5,
+          40.0,
+          -220.0,
+          65.0,
+          59.75,
+          40.0,
+          -210.0,
+          65.0,
+          60.0,
+          40.0,
+          -200.0,
+          65.0,
+          60.25,
+          40.0,
+          -190.0,
+          65.0,
+          60.5,
+          40.0,
+          -180.0,
+          65.0,
+          60.75,
+          25.0,
+          -106.25,
+          65.0,
+          61.0,
+          25.0,
+          -100.0,
+          65.0,
+          61.25,
+          25.0,
+          -93.75,
+          65.0,
+          61.5,
+          25.0,
+          -87.5
+        ],
+        "npv": -1426.4950058819088,
+        "pricingErrors": []
+      },
+      "inputs": null,
+      "name": "vanilla on quotes"
+    },
+    {
+      "expected": {
+        "error": "curve [GAP] missing value for pricing date: September 15th, 2015",
+        "pricingErrors": [
+          "*** error: curve [GAP] missing value for pricing date: September 15th, 2015"
+        ]
+      },
+      "inputs": null,
+      "name": "vanilla with a missing quote"
+    },
+    {
+      "expected": {
+        "error": "empty timeseries",
+        "pricingErrors": [
+          "warning: index [NONE] does not have any quotes; using forward prices from [NONE-FWD]",
+          "*** error: empty timeseries"
+        ]
+      },
+      "inputs": null,
+      "name": "vanilla without quotes"
+    },
+    {
+      "expected": {
+        "error": "index [NOTHING] does not have any quotes",
+        "pricingErrors": [
+          "*** error: index [NOTHING] does not have any quotes"
+        ]
+      },
+      "inputs": null,
+      "name": "vanilla without quotes and prices"
+    },
+    {
+      "expected": {
+        "error": "September 19th, 2015 is not a valid fixing date",
+        "pricingErrors": [
+          "*** error: September 19th, 2015 is not a valid fixing date"
+        ]
+      },
+      "inputs": null,
+      "name": "vanilla on a holiday of the index"
+    },
+    {
+      "expected": {
+        "cashFlows": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "costNames": [
+          "agency",
+          "broker",
+          "pipeline"
+        ],
+        "costs": [
+          1.625,
+          3.7,
+          20.0
+        ],
+        "dailyPositions": [],
+        "npv": -25.325,
+        "pricingErrors": []
+      },
+      "inputs": null,
+      "name": "vanilla without days"
+    },
+    {
+      "expected": {
+        "error": "quantity is zero",
+        "pricingErrors": [
+          "*** error: quantity is zero"
+        ]
+      },
+      "inputs": null,
+      "name": "vanilla without quantity"
+    },
+    {
+      "expected": {
+        "cashFlows": [
+          -1638.7424002369241,
+          -1640.0,
+          -1641.4566546993192,
+          -1640.0,
+          -6291.720513732132,
+          -6300.0,
+          -6295.858895854673,
+          -6300.0
+        ],
+        "costNames": [
+          "agency",
+          "broker",
+          "pipeline"
+        ],
+        "costs": [
+          1.625,
+          3.7,
+          30.0
+        ],
+        "dailyPositions": [
+          62.5,
+          68.0,
+          40.0,
+          220.0,
+          62.5,
+          68.0,
+          40.0,
+          220.0,
+          62.5,
+          68.0,
+          40.0,
+          220.0,
+          62.5,
+          68.0,
+          40.0,
+          220.0,
+          63.0,
+          0.0,
+          40.0,
+          -2520.0,
+          63.0,
+          0.0,
+          25.0,
+          -1575.0,
+          63.0,
+          0.0,
+          25.0,
+          -1575.0,
+          63.0,
+          0.0,
+          25.0,
+          -1575.0,
+          63.0,
+          0.0,
+          25.0,
+          -1575.0
+        ],
+        "npv": -7972.640550553992,
+        "pricingErrors": [
+          "warning: index [OLD] has last quote date of 2015-09-13",
+          "warning: receive quote value for curve [OLD] is 0 for date 2015-09-18",
+          "warning: receive quote value for curve [OLD] is 0 for date 2015-09-19",
+          "warning: receive quote value for curve [OLD] is 0 for date 2015-09-20",
+          "warning: receive quote value for curve [OLD] is 0 for date 2015-09-21",
+          "warning: receive quote value for curve [OLD] is 0 for date 2015-09-22"
+        ]
+      },
+      "inputs": null,
+      "name": "basis on old quotes"
+    },
+    {
+      "expected": {
+        "cashFlows": [
+          -299.769951262852,
+          -300.0,
+          -302.1852203064609,
+          -300.0,
+          -149.80286937457456,
+          -150.0,
+          -151.90934029397522,
+          -150.0
+        ],
+        "costNames": [
+          "agency",
+          "broker",
+          "pipeline"
+        ],
+        "costs": [
+          1.625,
+          3.7,
+          30.0
+        ],
+        "dailyPositions": [
+          61.0,
+          59.5,
+          40.0,
+          -60.0,
+          61.25,
+          59.75,
+          40.0,
+          -60.0,
+          61.5,
+          60.0,
+          40.0,
+          -60.0,
+          61.75,
+          60.25,
+          40.0,
+          -60.0,
+          62.0,
+          60.5,
+          40.0,
+          -60.0,
+          62.25,
+          60.75,
+          25.0,
+          -37.5,
+          62.5,
+          61.0,
+          25.0,
+          -37.5,
+          62.75,
+          61.25,
+          25.0,
+          -37.5,
+          63.0,
+          61.5,
+          25.0,
+          -37.5
+        ],
+        "npv": -489.4195606004361,
+        "pricingErrors": []
+      },
+      "inputs": null,
+      "name": "basis on quotes"
+    },
+    {
+      "expected": {
+        "error": "curve [GAP] missing value for pricing date: September 15th, 2015",
+        "pricingErrors": [
+          "*** error: curve [GAP] missing value for pricing date: September 15th, 2015"
+        ]
+      },
+      "inputs": null,
+      "name": "basis with a missing pay quote"
+    },
+    {
+      "expected": {
+        "error": "curve [GAP] missing value for pricing date: September 15th, 2015",
+        "pricingErrors": [
+          "*** error: curve [GAP] missing value for pricing date: September 15th, 2015"
+        ]
+      },
+      "inputs": null,
+      "name": "basis with a missing receive quote"
+    },
+    {
+      "expected": {
+        "error": "empty timeseries",
+        "pricingErrors": [
+          "warning: index [NONE] does not have any quotes; using forward prices from [NONE-FWD]",
+          "*** error: empty timeseries"
+        ]
+      },
+      "inputs": null,
+      "name": "basis without pay quotes"
+    },
+    {
+      "expected": {
+        "error": "empty timeseries",
+        "pricingErrors": [
+          "warning: index [NONE] does not have any quotes; using forward prices from [NONE-FWD]",
+          "*** error: empty timeseries"
+        ]
+      },
+      "inputs": null,
+      "name": "basis without receive quotes"
+    },
+    {
+      "expected": {
+        "error": "index [NOTHING] does not have any quotes or forward prices",
+        "pricingErrors": [
+          "*** error: index [NOTHING] does not have any quotes or forward prices"
+        ]
+      },
+      "inputs": null,
+      "name": "basis without pay quotes and prices"
+    },
+    {
+      "expected": {
+        "costNames": [
+          "agency",
+          "broker",
+          "pipeline"
+        ],
+        "costs": [
+          1.625,
+          3.7,
+          10.0
+        ],
+        "npv": 29984.675,
+        "pricingErrors": [
+          "warning: curve [OLD] has last quote date of 2015-09-13 using forward price from [OLD-FWD]"
+        ]
+      },
+      "inputs": null,
+      "name": "future on old quotes"
+    },
+    {
+      "expected": {
+        "costNames": [
+          "agency",
+          "broker",
+          "pipeline"
+        ],
+        "costs": [
+          1.625,
+          3.7,
+          10.0
+        ],
+        "npv": -50015.325,
+        "pricingErrors": []
+      },
+      "inputs": null,
+      "name": "future on quotes"
+    },
+    {
+      "expected": {
+        "error": "missing quote for [GAP]",
+        "pricingErrors": []
+      },
+      "inputs": null,
+      "name": "future with a missing quote"
+    },
+    {
+      "expected": {
+        "error": "empty timeseries",
+        "pricingErrors": []
+      },
+      "inputs": null,
+      "name": "future without quotes"
+    },
+    {
+      "expected": {
+        "name": "WTI"
+      },
+      "inputs": null,
+      "name": "commodity type of a swap"
+    },
+    {
+      "expected": {
+        "after": [
+          -2926.1489423638022,
+          -327.515012528823,
+          29984.675
+        ],
+        "before": [
+          -3026.091424665002,
+          -327.515012528823,
+          9984.675
+        ],
+        "byDate": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "byFixing": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "inputs": {
+        "order": [
+          "index",
+          "vanilla",
+          "basis",
+          "future"
+        ]
+      },
+      "name": "notifications"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T19:23:00Z",
+  "generated_by": "commodities_probe",
+  "test_group": "experimental/commodities"
+}

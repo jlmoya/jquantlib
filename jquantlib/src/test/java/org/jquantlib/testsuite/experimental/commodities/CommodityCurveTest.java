@@ -9,6 +9,7 @@ package org.jquantlib.testsuite.experimental.commodities;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
@@ -23,6 +24,7 @@ import org.jquantlib.experimental.commodities.CommodityType;
 import org.jquantlib.experimental.commodities.ExchangeContract;
 import org.jquantlib.experimental.commodities.GallonUnitOfMeasure;
 import org.jquantlib.experimental.commodities.NullCommodityType;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.calendars.NullCalendar;
@@ -147,7 +149,7 @@ public class CommodityCurveTest {
     }
 
     @Test
-    public void commodityIndex_emptyTimeSeries_returnsNullDate() {
+    public void commodityIndex_emptyTimeSeries_hasNoLastQuoteDate() {
         final CommodityIndex idx = new CommodityIndex("EMPTY",
                 new CommodityType("X", "X"),
                 new America.USDCurrency(),
@@ -155,6 +157,7 @@ public class CommodityCurveTest {
                 new NullCalendar(),
                 1.0, null, new ArrayList<>(), 0);
         assertTrue(idx.empty());
-        assertEquals(new Date(), idx.lastQuoteDate());
+        final LibraryException refused = assertThrows(LibraryException.class, idx::lastQuoteDate);
+        assertEquals("empty timeseries", refused.getMessage());
     }
 }

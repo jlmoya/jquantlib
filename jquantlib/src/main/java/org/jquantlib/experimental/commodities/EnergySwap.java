@@ -19,6 +19,7 @@
 
 package org.jquantlib.experimental.commodities;
 
+import org.jquantlib.QL;
 import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.currencies.Currency;
 import org.jquantlib.lang.exceptions.LibraryException;
@@ -93,7 +94,13 @@ public class EnergySwap extends EnergyCommodity {
         return paymentCashFlows_;
     }
 
-    /** Returns the commodity type from the first pricing period. */
+    /** The commodity type of the first pricing period. */
+    @Override
+    public CommodityType commodityType() {
+        QL.require(!pricingPeriods_.isEmpty(), "no pricing periods");
+        return pricingPeriods_.get(0).quantity().commodityType();
+    }
+
     @Override
     public Quantity quantity() {
         if ( pricingPeriods_.isEmpty() ) {
@@ -105,15 +112,5 @@ public class EnergySwap extends EnergyCommodity {
         }
         return new Quantity(pricingPeriods_.get(0).quantity().commodityType(),
                 pricingPeriods_.get(0).quantity().unitOfMeasure(), totalQuantityAmount);
-    }
-
-    @Override
-    protected void performCalculations() {
-        // Pricing implementation deferred to Phase 4o.5 (TODO):
-        // mirrors C++ EnergyVanillaSwap/EnergyBasisSwap::performCalculations
-        // which iterate pricing periods, fetch the index forward price /
-        // basis, populate dailyPositions_ and paymentCashFlows_, and
-        // accumulate NPV via discount factors from the YieldTermStructure
-        // handles.
     }
 }

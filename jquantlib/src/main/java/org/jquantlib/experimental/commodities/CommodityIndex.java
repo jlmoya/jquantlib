@@ -19,24 +19,24 @@
 
 package org.jquantlib.experimental.commodities;
 
+import org.jquantlib.QL;
+import org.jquantlib.Settings;
 import org.jquantlib.currencies.Currency;
 import org.jquantlib.indexes.Index;
+import org.jquantlib.indexes.IndexManager;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.Observer;
 
 import java.util.List;
 
 /**
  * Base commodity-index class.
  * <p>
- * Java port of QuantLib v1.42.1 {@code commodityindex.{hpp,cpp}}.
- * <p>
- * The {@code registerWith(Settings::evaluationDate())} call from C++ is intentionally omitted here; the Java
- * {@link Index} base already exposes the {@link org.jquantlib.util.Observable} interface, and observer registration is
- * done by the consumer where needed.
+ * Java port of QuantLib {@code commodityindex.{hpp,cpp}}.
  */
-public class CommodityIndex extends Index {
+public class CommodityIndex extends Index implements Observer {
 
     private final String name_;
     private final CommodityType commodityType_;
@@ -63,6 +63,8 @@ public class CommodityIndex extends Index {
         this.exchangeContracts_ = exchangeContracts;
         this.nearbyOffset_ = nearbyOffset;
         this.forwardCurveUomConversionFactor_ = 1.0;
+        new Settings().evaluationDate().addObserver(this);
+        IndexManager.getInstance().notifier(name()).addObserver(this);
         if ( forwardCurve_ != null ) {
             this.forwardCurveUomConversionFactor_ = CommodityPricingHelper.calculateUomConversionFactor(commodityType_,
                     forwardCurve_.unitOfMeasure(), unitOfMeasure_);
@@ -84,23 +86,13 @@ public class CommodityIndex extends Index {
         return fixingCalendar().isBusinessDay(fixingDate);
     }
 
-    /**
-     * The C++ implementation returns {@code pastFixing(date)} unconditionally (no forecasting). We mirror that by
-     * reading the registered time series; if no fixing exists, return NaN.
-     */
+    /** The stored fixing; nothing is ever forecast, see {@link #forwardPrice(Date)}. */
     @Override
     public double fixing(final Date fixingDate, final boolean forecastTodaysFixing) {
-        final org.jquantlib.time.TimeSeries< Double > ts = timeSeries();
-        if ( ts == null )
-            return Double.NaN;
-        final Double f = ts.get(fixingDate);
-        return f == null ? Double.NaN : f.doubleValue();
+        return pastFixing(fixingDate);
     }
 
-    /**
-     * C++ {@code void update() override}; not on Java {@link Index} (which is Observable, not Observer), so we expose
-     * it as a plain helper.
-     */
+    @Override
     public void update() {
         notifyObservers();
     }
@@ -135,11 +127,8 @@ public class CommodityIndex extends Index {
     }
 
     public Date lastQuoteDate() {
-        final org.jquantlib.time.TimeSeries< Double > ts = timeSeries();
-        if ( ts == null || ts.size() == 0 ) {
-            return new Date();
-        }
-        return ts.lastKey();
+        QL.require(!empty(), "empty timeseries");
+        return timeSeries().lastKey();
     }
 
     public boolean empty() {

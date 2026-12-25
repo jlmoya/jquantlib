@@ -23,8 +23,8 @@ import org.jquantlib.currencies.Money;
 import org.jquantlib.instruments.Instrument;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
+import java.util.TreeMap;
 
 /**
  * Commodity base class.
@@ -64,12 +64,12 @@ public abstract class Commodity extends Instrument {
     }
 
     /** Map from cost name -> {@link CommodityUnitCost} or {@link Money}. */
-    public static final class SecondaryCosts extends HashMap< String, Object > {
+    public static final class SecondaryCosts extends TreeMap< String, Object > {
         private static final long serialVersionUID = 1L;
     }
 
     /** Map from cost name -> {@link Money} amount in the base currency. */
-    public static final class SecondaryCostAmounts extends HashMap< String, Money > {
+    public static final class SecondaryCostAmounts extends TreeMap< String, Money > {
         private static final long serialVersionUID = 1L;
     }
 }

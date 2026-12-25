@@ -92,7 +92,7 @@ public abstract class EnergyCommodity extends Commodity {
 
     public abstract Quantity quantity();
 
-    public final CommodityType commodityType() {
+    public CommodityType commodityType() {
         return commodityType_;
     }
 
