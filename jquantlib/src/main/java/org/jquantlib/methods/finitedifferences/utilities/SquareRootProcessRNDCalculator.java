@@ -32,7 +32,7 @@ import org.jquantlib.math.distributions.BoostNonCentralChiSquared;
  * <p>Java port of QuantLib {@code ql/methods/finitedifferences/utilities/squarerootprocessrndcalculator.{hpp,cpp}}. The
  * conditional distribution is non-central chi-squared and the stationary one a gamma distribution.
  */
-public class SquareRootProcessRNDCalculator extends RiskNeutralDensityCalculator {
+public class SquareRootProcessRNDCalculator implements RiskNeutralDensityCalculator {
 
     private final double v0_;
     private final double kappa_;

@@ -54,7 +54,7 @@ import static org.jquantlib.util.DataFormatters.number;
  *
  * @author Jose Moya
  */
-public class SmileSectionRNDCalculator extends RiskNeutralDensityCalculator {
+public class SmileSectionRNDCalculator implements RiskNeutralDensityCalculator {
 
     private static final double DEDUP_TOL = 1.0e-12;
 

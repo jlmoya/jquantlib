@@ -54,7 +54,7 @@ import org.jquantlib.time.calendars.NullCalendar;
  *
  * @author Phase 5h.5-RND port
  */
-public class HestonRNDCalculator extends RiskNeutralDensityCalculator {
+public class HestonRNDCalculator implements RiskNeutralDensityCalculator {
 
     private final HestonProcess hestonProcess_;
     private final double x0_;                          // ln(S0)
