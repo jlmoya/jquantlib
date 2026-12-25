@@ -7,7 +7,9 @@
 
 package org.jquantlib.testsuite.cashflows;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -57,31 +59,31 @@ public class CouponPricerCapFloorDesignIntentTest {
     @Test
     public void testCompoundingOvernightSwapletPriceThrows() {
         final var p = new CompoundingOvernightIndexedCouponPricer();
-        assertThrowsLibrary(p::swapletPrice, "CompoundingOvernightIndexedCouponPricer", "swapletPrice");
+        assertNotAvailable(p::swapletPrice, "swapletPrice");
     }
 
     @Test
     public void testCompoundingOvernightCapletPriceThrows() {
         final var p = new CompoundingOvernightIndexedCouponPricer();
-        assertThrowsLibrary(() -> p.capletPrice(0.01), "CompoundingOvernightIndexedCouponPricer", "capletPrice");
+        assertNotAvailable(() -> p.capletPrice(0.01), "capletPrice");
     }
 
     @Test
     public void testCompoundingOvernightCapletRateThrows() {
         final var p = new CompoundingOvernightIndexedCouponPricer();
-        assertThrowsLibrary(() -> p.capletRate(0.01), "CompoundingOvernightIndexedCouponPricer", "capletRate");
+        assertNotAvailable(() -> p.capletRate(0.01), "capletRate");
     }
 
     @Test
     public void testCompoundingOvernightFloorletPriceThrows() {
         final var p = new CompoundingOvernightIndexedCouponPricer();
-        assertThrowsLibrary(() -> p.floorletPrice(0.01), "CompoundingOvernightIndexedCouponPricer", "floorletPrice");
+        assertNotAvailable(() -> p.floorletPrice(0.01), "floorletPrice");
     }
 
     @Test
     public void testCompoundingOvernightFloorletRateThrows() {
         final var p = new CompoundingOvernightIndexedCouponPricer();
-        assertThrowsLibrary(() -> p.floorletRate(0.01), "CompoundingOvernightIndexedCouponPricer", "floorletRate");
+        assertNotAvailable(() -> p.floorletRate(0.01), "floorletRate");
     }
 
     @Test
@@ -101,34 +103,31 @@ public class CouponPricerCapFloorDesignIntentTest {
     @Test
     public void testArithmeticAveragedSwapletPriceThrows() {
         final var p = new ArithmeticAveragedOvernightIndexedCouponPricer();
-        assertThrowsLibrary(p::swapletPrice, "ArithmeticAveragedOvernightIndexedCouponPricer", "swapletPrice");
+        assertNotAvailable(p::swapletPrice, "swapletPrice");
     }
 
     @Test
     public void testArithmeticAveragedCapletPriceThrows() {
         final var p = new ArithmeticAveragedOvernightIndexedCouponPricer();
-        assertThrowsLibrary(() -> p.capletPrice(0.01), "ArithmeticAveragedOvernightIndexedCouponPricer",
-                "capletPrice");
+        assertNotAvailable(() -> p.capletPrice(0.01), "capletPrice");
     }
 
     @Test
     public void testArithmeticAveragedCapletRateThrows() {
         final var p = new ArithmeticAveragedOvernightIndexedCouponPricer();
-        assertThrowsLibrary(() -> p.capletRate(0.01), "ArithmeticAveragedOvernightIndexedCouponPricer", "capletRate");
+        assertNotAvailable(() -> p.capletRate(0.01), "capletRate");
     }
 
     @Test
     public void testArithmeticAveragedFloorletPriceThrows() {
         final var p = new ArithmeticAveragedOvernightIndexedCouponPricer();
-        assertThrowsLibrary(() -> p.floorletPrice(0.01), "ArithmeticAveragedOvernightIndexedCouponPricer",
-                "floorletPrice");
+        assertNotAvailable(() -> p.floorletPrice(0.01), "floorletPrice");
     }
 
     @Test
     public void testArithmeticAveragedFloorletRateThrows() {
         final var p = new ArithmeticAveragedOvernightIndexedCouponPricer();
-        assertThrowsLibrary(() -> p.floorletRate(0.01), "ArithmeticAveragedOvernightIndexedCouponPricer",
-                "floorletRate");
+        assertNotAvailable(() -> p.floorletRate(0.01), "floorletRate");
     }
 
     @Test
@@ -227,6 +226,11 @@ public class CouponPricerCapFloorDesignIntentTest {
         };
         assertNotNull(p);
         return p;
+    }
+
+    /** The overnight pricers name only the method, as in {@code overnightindexedcouponpricer.hpp}. */
+    private static void assertNotAvailable(final Runnable action, final String methodName) {
+        assertEquals(methodName + " not available", assertThrows(LibraryException.class, action::run).getMessage());
     }
 
     private static void assertThrowsLibrary(final Runnable action, final String className,
