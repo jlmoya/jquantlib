@@ -72,15 +72,6 @@ public class NelsonSiegelFitting extends FittingMethod {
     }
 
     @Override
-    public NelsonSiegelFitting clone() {
-        // Pure-parameter object → safe shallow clone is fine. Fields tracked
-        // by the optimizer (solution_/curve_) are intentionally not copied
-        // because the C++ equivalent uses std::make_unique<NelsonSiegelFitting>(*this)
-        // which copy-constructs the configuration only.
-        return new NelsonSiegelFitting(weights(), optimizationMethod(), l2(), 0.0, Double.MAX_VALUE, constraint());
-    }
-
-    @Override
     public int size() {
         return 4;
     }

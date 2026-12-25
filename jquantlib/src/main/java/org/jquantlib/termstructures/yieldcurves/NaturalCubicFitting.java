@@ -92,14 +92,6 @@ public class NaturalCubicFitting extends FittingMethod {
     }
 
     @Override
-    public NaturalCubicFitting clone() {
-        // The post-construction stored knotTimes_ already includes the prepended 0.0; passing it again would
-        // push another 0.0 then dedupe — same effective vector. Safe for the C++ semantic.
-        return new NaturalCubicFitting(knotTimes_, weights(), optimizationMethod(), l2(), 0.0, Double.MAX_VALUE,
-                constraint());
-    }
-
-    @Override
     public int size() {
         return size_;
     }

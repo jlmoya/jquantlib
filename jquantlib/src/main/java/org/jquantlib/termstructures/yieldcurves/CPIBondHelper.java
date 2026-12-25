@@ -28,6 +28,7 @@ package org.jquantlib.termstructures.yieldcurves;
 
 import org.jquantlib.indexes.CPI;
 import org.jquantlib.indexes.ZeroInflationIndex;
+import org.jquantlib.instruments.Bond;
 import org.jquantlib.instruments.bonds.CPIBond;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.quotes.Handle;
@@ -61,7 +62,7 @@ public class CPIBondHelper extends BondHelper {
             final CPI.InterpolationType observationInterpolation, final Schedule schedule, final double[] fixedRate,
             final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention, final Date issueDate,
             final Calendar paymentCalendar, final Period exCouponPeriod, final Calendar exCouponCalendar,
-            final BusinessDayConvention exCouponConvention, final boolean exCouponEndOfMonth, final PriceType priceType) {
+            final BusinessDayConvention exCouponConvention, final boolean exCouponEndOfMonth, final Bond.Price.Type priceType) {
         // C++ delegates to the deprecated growthOnly overload with growthOnly=false.
         this(price, settlementDays, faceAmount, /* growthOnly */ false, baseCPI, observationLag, cpiIndex,
                 observationInterpolation, schedule, fixedRate, accrualDayCounter, paymentConvention, issueDate,
@@ -81,7 +82,7 @@ public class CPIBondHelper extends BondHelper {
             final Schedule schedule, final double[] fixedRate, final DayCounter accrualDayCounter,
             final BusinessDayConvention paymentConvention, final Date issueDate, final Calendar paymentCalendar,
             final Period exCouponPeriod, final Calendar exCouponCalendar,
-            final BusinessDayConvention exCouponConvention, final boolean exCouponEndOfMonth, final PriceType priceType) {
+            final BusinessDayConvention exCouponConvention, final boolean exCouponEndOfMonth, final Bond.Price.Type priceType) {
         super(price, new CPIBond(settlementDays, faceAmount, growthOnly, baseCPI, observationLag, cpiIndex,
                 observationInterpolation, schedule, fixedRate, accrualDayCounter, paymentConvention, issueDate,
                 paymentCalendar, exCouponPeriod, exCouponCalendar, exCouponConvention, exCouponEndOfMonth), priceType);
@@ -96,6 +97,6 @@ public class CPIBondHelper extends BondHelper {
             final BusinessDayConvention exCouponConvention, final boolean exCouponEndOfMonth) {
         this(price, settlementDays, faceAmount, baseCPI, observationLag, cpiIndex, observationInterpolation, schedule,
                 fixedRate, accrualDayCounter, paymentConvention, issueDate, paymentCalendar, exCouponPeriod,
-                exCouponCalendar, exCouponConvention, exCouponEndOfMonth, PriceType.Clean);
+                exCouponCalendar, exCouponConvention, exCouponEndOfMonth, Bond.Price.Type.Clean);
     }
 }

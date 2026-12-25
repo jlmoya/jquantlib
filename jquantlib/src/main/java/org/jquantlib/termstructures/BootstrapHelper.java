@@ -108,6 +108,10 @@ public abstract class BootstrapHelper< TS extends TermStructure >
 
     public abstract double impliedQuote();
 
+    public Handle< Quote > quote() {
+        return quote;
+    }
+
     public double quoteError() {
         return quote.currentLink().value() - impliedQuote();
     }

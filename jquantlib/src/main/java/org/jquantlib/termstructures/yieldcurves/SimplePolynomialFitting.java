@@ -20,6 +20,7 @@
 
 package org.jquantlib.termstructures.yieldcurves;
 
+import org.jquantlib.math.BernsteinPolynomial;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.Constraint;
 import org.jquantlib.math.optimization.NoConstraint;
@@ -66,38 +67,22 @@ public class SimplePolynomialFitting extends FittingMethod {
     }
 
     @Override
-    public SimplePolynomialFitting clone() {
-        // degree to reconstruct: in unconstrained mode size_ = degree+1, so
-        // "stored degree" = constrainAtZero ? size_ : size_ - 1.
-        final int storedDegree = constrainAtZero_ ? size_ : size_ - 1;
-        return new SimplePolynomialFitting(storedDegree, constrainAtZero_, weights(), optimizationMethod(), l2(), 0.0,
-                Double.MAX_VALUE, constraint());
-    }
-
-    @Override
     public int size() {
         return size_;
     }
 
     @Override
     protected double discountFunction(final Array x, final double t) {
-        // Bernstein diagonal: B(i,i,t) = C(i,i) * t^i * (1-t)^0 = t^i.
         double d;
         if ( !constrainAtZero_ ) {
             d = 0.0;
-            // d = sum_{i=0..size_-1} x[i] * t^i
-            double tpow = 1.0;
             for ( int i = 0; i < size_; ++i ) {
-                d += x.get(i) * tpow;
-                tpow *= t;
+                d += x.get(i) * BernsteinPolynomial.get(i, i, t);
             }
         } else {
             d = 1.0;
-            // d = 1 + sum_{i=0..size_-1} x[i] * t^(i+1)
-            double tpow = t;
             for ( int i = 0; i < size_; ++i ) {
-                d += x.get(i) * tpow;
-                tpow *= t;
+                d += x.get(i) * BernsteinPolynomial.get(i + 1, i + 1, t);
             }
         }
         return d;

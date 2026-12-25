@@ -54,7 +54,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
  * {@code ql/termstructures/yield/bondhelpers.{hpp,cpp}} (Phase1-closure-A2-E-552-bondhelper).
  *
  * <p>Wraps any {@link Bond} as a rate-helper whose quote is the bond's clean
- * price (or dirty, depending on {@link PriceType}). The helper computes the
+ * price (or dirty, depending on the type of the price). The helper computes the
  * implied quote by re-pricing the bond off the term structure it has been
  * given via {@link #setTermStructure(YieldTermStructure)}.
  *
@@ -68,28 +68,23 @@ import org.jquantlib.termstructures.YieldTermStructure;
  */
 public class BondHelper extends RateHelper {
 
-    /** Bond price type passed to the helper (clean vs. dirty). */
-    public enum PriceType {
-        Clean, Dirty
-    }
-
     private final RelinkableHandle< YieldTermStructure > termStructureHandle = new RelinkableHandle< YieldTermStructure >(
             null);
 
     protected final Bond bond_;
-    protected final PriceType priceType_;
+    protected final Bond.Price.Type priceType_;
 
     /**
      * Default ctor (clean price).
      */
     public BondHelper(final Handle< Quote > price, final Bond bond) {
-        this(price, bond, PriceType.Clean);
+        this(price, bond, Bond.Price.Type.Clean);
     }
 
-    public BondHelper(final Handle< Quote > price, final Bond bond, final PriceType priceType) {
+    public BondHelper(final Handle< Quote > price, final Bond bond, final Bond.Price.Type priceType) {
         super(price);
         QL.require(bond != null, "null bond");
-        this.bond_ = bond;
+        this.bond_ = new Bond(bond);
         this.priceType_ = priceType;
 
         // Latest date == bond's last cashflow date (may be later than the
@@ -110,7 +105,7 @@ public class BondHelper extends RateHelper {
         return bond_;
     }
 
-    public PriceType priceType() {
+    public Bond.Price.Type priceType() {
         return priceType_;
     }
 

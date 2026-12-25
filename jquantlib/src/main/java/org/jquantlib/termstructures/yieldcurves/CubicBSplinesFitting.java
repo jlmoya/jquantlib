@@ -106,12 +106,6 @@ public class CubicBSplinesFitting extends FittingMethod {
     }
 
     @Override
-    public CubicBSplinesFitting clone() {
-        return new CubicBSplinesFitting(knots_, constrainAtZero_, weights(), optimizationMethod(), l2(), 0.0,
-                Double.MAX_VALUE, constraint());
-    }
-
-    @Override
     public int size() {
         return size_;
     }

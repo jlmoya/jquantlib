@@ -79,11 +79,6 @@ public class SpreadFittingMethod extends FittingMethod {
     }
 
     @Override
-    public SpreadFittingMethod clone() {
-        return new SpreadFittingMethod(method_.clone(), discountingCurve_);
-    }
-
-    @Override
     public int size() {
         return method_.size();
     }

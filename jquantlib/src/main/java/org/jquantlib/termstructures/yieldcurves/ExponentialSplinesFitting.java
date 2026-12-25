@@ -26,6 +26,7 @@
 package org.jquantlib.termstructures.yieldcurves;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.Constraint;
 import org.jquantlib.math.optimization.NoConstraint;
@@ -46,7 +47,6 @@ import org.jquantlib.math.optimization.OptimizationMethod;
  * <p>Faithful port of QuantLib v1.42.1 {@code ExponentialSplinesFitting}
  * (ql/termstructures/yield/nonlinearfittingmethods.{hpp,cpp}).
  *
- * <p>{@code Null<Real>} in C++ is represented here as {@link Double#NaN}.
  *
  * <p><b>Warning:</b> convergence may be slow.
  *
@@ -58,11 +58,16 @@ import org.jquantlib.math.optimization.OptimizationMethod;
 public class ExponentialSplinesFitting extends FittingMethod {
 
     private final int numCoeffs_;
-    /** {@link Double#NaN} when "no fixed kappa" (equivalent to C++ {@code Null<Real>()}). */
+    /** {@link Constants#NULL_REAL} when kappa is one of the parameters. */
     private final double fixedKappa_;
 
+    public ExponentialSplinesFitting() {
+        this(true);
+    }
+
     public ExponentialSplinesFitting(final boolean constrainAtZero) {
-        this(constrainAtZero, new Array(0), null, new Array(0), 0.0, Double.MAX_VALUE, 9, Double.NaN, new NoConstraint());
+        this(constrainAtZero, new Array(0), null, new Array(0), 0.0, Double.MAX_VALUE, 9, Constants.NULL_REAL,
+                new NoConstraint());
     }
 
     public ExponentialSplinesFitting(final boolean constrainAtZero, final Array weights,
@@ -83,12 +88,6 @@ public class ExponentialSplinesFitting extends FittingMethod {
     public ExponentialSplinesFitting(final boolean constrainAtZero, final int numCoeffs, final double fixedKappa,
             final Array weights, final Constraint constraint) {
         this(constrainAtZero, weights, null, new Array(0), 0.0, Double.MAX_VALUE, numCoeffs, fixedKappa, constraint);
-    }
-
-    @Override
-    public ExponentialSplinesFitting clone() {
-        return new ExponentialSplinesFitting(constrainAtZero_, weights(), optimizationMethod(), l2(), 0.0,
-                Double.MAX_VALUE, numCoeffs_, fixedKappa_, constraint());
     }
 
     @Override
@@ -125,8 +124,7 @@ public class ExponentialSplinesFitting extends FittingMethod {
         return d;
     }
 
-    /** {@code true} iff the {@code kappa} parameter is held fixed (i.e. not {@link Double#NaN}). */
     private boolean isFixedKappa() {
-        return !Double.isNaN(fixedKappa_);
+        return fixedKappa_ != Constants.NULL_REAL;
     }
 }

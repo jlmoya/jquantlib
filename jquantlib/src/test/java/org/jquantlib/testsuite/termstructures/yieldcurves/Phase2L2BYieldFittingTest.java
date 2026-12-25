@@ -19,10 +19,12 @@ import static org.junit.Assert.assertTrue;
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.termstructures.yieldcurves.CubicBSplinesFitting;
 import org.jquantlib.termstructures.yieldcurves.ExponentialSplinesFitting;
 import org.jquantlib.termstructures.yieldcurves.FittedBondDiscountCurve;
+import org.jquantlib.termstructures.yieldcurves.FittingMethod;
 import org.jquantlib.termstructures.yieldcurves.NaturalCubicFitting;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
@@ -98,11 +100,11 @@ public class Phase2L2BYieldFittingTest {
 
     @Test
     public void testExponentialSplinesUnconstrainedFreeKappa() {
-        // constrainAtZero=false, kappa free (NaN), numCoeffs=2 → size = 3 (= 2+1, no kappa fixed)
+        // constrainAtZero=false, kappa free, numCoeffs=2 → size = 3 (= 2+1, no kappa fixed)
         // Last x is kappa, first 2 are coefficients.
         // d(t) = x[0]*exp(-kappa*1*t) + x[1]*exp(-kappa*2*t)
         final ExponentialSplinesFitting fit = new ExponentialSplinesFitting(
-                false, new Array(0), null, new Array(0), 0.0, Double.MAX_VALUE, 2, Double.NaN,
+                false, new Array(0), null, new Array(0), 0.0, Double.MAX_VALUE, 2, Constants.NULL_REAL,
                 new org.jquantlib.math.optimization.NoConstraint());
         assertEquals("size unconstrained free kappa", 3, fit.size());
 
@@ -125,7 +127,7 @@ public class Phase2L2BYieldFittingTest {
     @Test
     public void testExponentialSplinesClone() {
         final ExponentialSplinesFitting fit = new ExponentialSplinesFitting(true);
-        final ExponentialSplinesFitting clone = fit.clone();
+        final FittingMethod clone = fit.clone();
         assertEquals("clone size matches", fit.size(), clone.size());
         assertEquals("clone constrainAtZero matches", fit.constrainAtZero(), clone.constrainAtZero());
     }
@@ -224,7 +226,7 @@ public class Phase2L2BYieldFittingTest {
     @Test
     public void testCubicBSplinesClone() {
         final CubicBSplinesFitting fit = new CubicBSplinesFitting(CPP_EXAMPLE_KNOTS, true);
-        final CubicBSplinesFitting clone = fit.clone();
+        final CubicBSplinesFitting clone = (CubicBSplinesFitting) fit.clone();
         assertEquals("clone size matches", fit.size(), clone.size());
         // basis-function agreement at a probe point
         for ( int i = 0; i < fit.size(); ++i ) {
@@ -237,7 +239,7 @@ public class Phase2L2BYieldFittingTest {
     public void testNaturalCubicClone() {
         final double[] knots = { 1.0, 5.0, 10.0 };
         final NaturalCubicFitting fit = new NaturalCubicFitting(knots);
-        final NaturalCubicFitting clone = fit.clone();
+        final FittingMethod clone = fit.clone();
         assertEquals("clone size matches", fit.size(), clone.size());
         assertEquals("clone constrainAtZero matches", fit.constrainAtZero(), clone.constrainAtZero());
     }

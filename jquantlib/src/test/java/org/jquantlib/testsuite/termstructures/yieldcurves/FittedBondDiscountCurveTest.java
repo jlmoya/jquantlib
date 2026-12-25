@@ -18,31 +18,48 @@
 package org.jquantlib.testsuite.termstructures.yieldcurves;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
+import org.jquantlib.daycounters.ActualActual;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.instruments.Bond;
+import org.jquantlib.instruments.Bond.Price;
+import org.jquantlib.instruments.bonds.FixedRateBond;
 import org.jquantlib.instruments.bonds.ZeroCouponBond;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.Constraint;
+import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.OptimizationMethod;
 import org.jquantlib.math.optimization.PositiveConstraint;
+import org.jquantlib.pricingengines.bond.BondFunctions;
+import org.jquantlib.pricingengines.bond.DiscountingBondEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
+import org.jquantlib.termstructures.Compounding;
+import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.yieldcurves.BondHelper;
+import org.jquantlib.termstructures.yieldcurves.ExponentialSplinesFitting;
 import org.jquantlib.termstructures.yieldcurves.FittedBondDiscountCurve;
 import org.jquantlib.termstructures.yieldcurves.FittingMethod;
 import org.jquantlib.termstructures.yieldcurves.NelsonSiegelFitting;
 import org.jquantlib.termstructures.yieldcurves.SimplePolynomialFitting;
 import org.jquantlib.termstructures.yieldcurves.SvenssonFitting;
+import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.DateGeneration;
+import org.jquantlib.time.Frequency;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
+import org.jquantlib.time.Schedule;
 import org.jquantlib.time.TimeUnit;
+import org.jquantlib.time.calendars.Canada;
 import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
 
@@ -253,28 +270,117 @@ public class FittedBondDiscountCurveTest {
                 0, curve.fitResults().numberOfIterations());
     }
 
-    // ------------------------------------------------------------------
-    // BLOCKED ports from test-suite/fittedbonddiscountcurve.cpp (Phase1-D5-B-R2)
-    // ------------------------------------------------------------------
-    // testEvaluation (cpp:40)
-    //   Uses ExponentialSplinesFitting (not ported to Java yet, ~80 LOC,
-    //   ql/termstructures/yield/nonlinearfittingmethods.hpp lines 92-128).
-    //   Java side covers the salient semantic ("curve works as evaluator
-    //   then rejects past max date") via testEvaluationBeyondMaxDate above
-    //   using NelsonSiegelFitting — i.e. an EXISTING_EQUIVALENT for the
-    //   curve-as-evaluator property; full ExponentialSplines port BLOCKED.
-
-    /**
-     * Name-alias for {@link #testEvaluationBeyondMaxDate()} so the audit
-     * script's @Test-name match against
-     * {@code test-suite/fittedbonddiscountcurve.cpp:40 testEvaluation}
-     * passes (Round A8-E). The semantic equivalence is documented above.
-     * The full ExponentialSplinesFitting path remains BLOCKED behind the
-     * ~80 LOC fitting-method port.
-     */
+    /** C++ {@code testEvaluation}: fitted bond curves work as evaluators. */
     @Test
     public void testEvaluation() {
-        testEvaluationBeyondMaxDate();
+        final Date today = new Settings().evaluationDate();
+        final Date maxDate = today.add(new Period(10, TimeUnit.Years));
+        final ExponentialSplinesFitting fittingMethod = new ExponentialSplinesFitting();
+        final Array parameters = new Array(new double[] { -51293.44, -212240.36, 168668.51, 88792.74, 120712.13,
+            -34332.83, -66479.66, 13605.17, 0.0 });
+        final FittedBondDiscountCurve[] curves = {
+            new FittedBondDiscountCurve(today, fittingMethod, parameters, maxDate, new Actual365Fixed()),
+            new FittedBondDiscountCurve(0, new Target(), fittingMethod, parameters, maxDate, new Actual365Fixed())
+        };
+        for ( final FittedBondDiscountCurve curve : curves ) {
+            // they work...
+            curve.discount(3.0);
+            // ...but not after the max date
+            final LibraryException e = assertThrows(LibraryException.class, () -> curve.discount(12.0));
+            assertTrue(e.getMessage(), e.getMessage().contains("past max curve time"));
+        }
+    }
+
+    /** C++ {@code testFlatExtrapolation}: fitted bond curve with flat extrapolation. */
+    @Test
+    public void testFlatExtrapolation() {
+        final Date asof = new Date(15, Month.July, 2019);
+        new Settings().setEvaluationDate(asof);
+        final DayCounter dc = new Actual365Fixed();
+        final double[] quotes = { 101.2100, 100.6270, 99.9210, 101.6700 };
+        final Bond[] bonds = {
+            canadianBond(new Date(1, Month.February, 2013), new Date(3, Month.February, 2020),
+                    new Date(3, Month.August, 2013), 0.046),
+            canadianBond(new Date(12, Month.June, 2015), new Date(12, Month.June, 2020),
+                    new Date(12, Month.December, 2015), 0.0295),
+            canadianBond(new Date(24, Month.November, 2017), new Date(24, Month.November, 2020),
+                    new Date(24, Month.May, 2018), 0.02689),
+            canadianBond(new Date(21, Month.February, 2017), new Date(21, Month.February, 2022),
+                    new Date(21, Month.August, 2017), 0.0338)
+        };
+        final BondHelper[] helpers = new BondHelper[bonds.length];
+        for ( int i = 0; i < bonds.length; i++ ) {
+            helpers[i] = new BondHelper(new Handle<Quote>(new SimpleQuote(quotes[i])), bonds[i]);
+        }
+
+        // method1 with the usual extrapolation; method2 is flat before the first and after the last bond maturity
+        final NelsonSiegelFitting method1 = new NelsonSiegelFitting();
+        final NelsonSiegelFitting method2 = new NelsonSiegelFitting(new Array(0), new Array(0),
+                dc.yearFraction(asof, helpers[0].bond().maturityDate()),
+                dc.yearFraction(asof, helpers[3].bond().maturityDate()), new NoConstraint());
+
+        // a guess that leads to a "bad" calibration of method1
+        final Array guess = new Array(new double[] { 0.0317, 5.0, -3.6796, 24.1703 });
+        final FittedBondDiscountCurve curve1 =
+                new FittedBondDiscountCurve(asof, helpers, dc, method1, 1E-10, 10000, guess);
+        final FittedBondDiscountCurve curve2 =
+                new FittedBondDiscountCurve(asof, helpers, dc, method2, 1E-10, 10000, guess);
+        curve1.enableExtrapolation();
+        curve2.enableExtrapolation();
+
+        final double[] modelPrices1 = cleanPrices(bonds, curve1);
+        final double[] modelPrices2 = cleanPrices(bonds, curve2);
+        assertEquals(EndCriteria.Type.MaxIterations, curve1.fitResults().errorCode());
+        assertEquals(EndCriteria.Type.MaxIterations, curve2.fitResults().errorCode());
+
+        // the yields of the bonds are close for both, while the yields of curve1 are far above 100%
+        for ( int i = 0; i < helpers.length; i++ ) {
+            final double t = curve1.timeFromReference(helpers[i].bond().maturityDate());
+            assertTrue("Expecting huge yield; the test premise might be outdated", zeroRate(curve1, t) >= 1.0);
+            // C++ allows 1 percent
+            assertClose(modelYield(bonds[i], modelPrices2[i]), zeroRate(curve2, t), 0.01);
+        }
+
+        // resetting the guess changes the calibration
+        curve1.resetGuess(new Array(new double[] { 0.02, 0.0, 0.0, 0.0 }));
+        assertEquals(EndCriteria.Type.StationaryPoint, curve1.fitResults().errorCode());
+        for ( int i = 0; i < helpers.length; i++ ) {
+            final double t = curve1.timeFromReference(helpers[i].bond().maturityDate());
+            // C++ allows 6 percent: somewhat better, within a dozen bps
+            assertClose(modelYield(bonds[i], modelPrices1[i]), zeroRate(curve1, t), 0.06);
+        }
+    }
+
+    private static Bond canadianBond(final Date start, final Date end, final Date first, final double coupon) {
+        final Schedule schedule = new Schedule(start, end, new Period(6, TimeUnit.Months), new Canada(),
+                BusinessDayConvention.Following, BusinessDayConvention.Following, DateGeneration.Rule.Forward, false,
+                first, new Date());
+        return new FixedRateBond(2, 100.0, schedule, new double[] { coupon },
+                new ActualActual(ActualActual.Convention.ISDA));
+    }
+
+    private static double[] cleanPrices(final Bond[] bonds, final YieldTermStructure curve) {
+        final DiscountingBondEngine engine = new DiscountingBondEngine(new Handle<>(curve));
+        final double[] prices = new double[bonds.length];
+        for ( int i = 0; i < bonds.length; i++ ) {
+            bonds[i].setPricingEngine(engine);
+            prices[i] = bonds[i].cleanPrice();
+        }
+        return prices;
+    }
+
+    private static double modelYield(final Bond bond, final double cleanPrice) {
+        return BondFunctions.yield(bond, new Price(cleanPrice, Price.Type.Clean), new Actual365Fixed(),
+                Compounding.Continuous, Frequency.NoFrequency);
+    }
+
+    private static double zeroRate(final YieldTermStructure curve, final double t) {
+        return curve.zeroRate(t, Compounding.Continuous, Frequency.Annual, false).rate();
+    }
+
+    /** As C++ {@code QL_CHECK_CLOSE}: relative to both values. */
+    private static void assertClose(final double x, final double y, final double tolerance) {
+        assertEquals(x, y, tolerance * Math.min(Math.abs(x), Math.abs(y)));
     }
 
     /**

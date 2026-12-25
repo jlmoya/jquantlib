@@ -67,11 +67,6 @@ public class SvenssonFitting extends FittingMethod {
     }
 
     @Override
-    public SvenssonFitting clone() {
-        return new SvenssonFitting(weights(), optimizationMethod(), l2(), 0.0, Double.MAX_VALUE, constraint());
-    }
-
-    @Override
     public int size() {
         return 6;
     }

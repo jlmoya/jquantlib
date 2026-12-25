@@ -21,6 +21,10 @@
 package org.jquantlib.termstructures.yieldcurves;
 
 import org.jquantlib.QL;
+import org.jquantlib.cashflow.CashFlows.Duration;
+import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.instruments.Bond;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.Constraint;
 import org.jquantlib.math.optimization.CostFunction;
@@ -29,18 +33,19 @@ import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.OptimizationMethod;
 import org.jquantlib.math.optimization.Problem;
 import org.jquantlib.math.optimization.Simplex;
+import org.jquantlib.pricingengines.bond.BondFunctions;
+import org.jquantlib.termstructures.Compounding;
+import org.jquantlib.time.Date;
+import org.jquantlib.time.Frequency;
 
 /**
- * Base fitting method used to construct a {@link FittedBondDiscountCurve}.
+ * Base fitting method used to construct a {@link FittedBondDiscountCurve}. C++
+ * {@code FittedBondDiscountCurve::FittingMethod}.
  * <p>
- * Faithful port of QuantLib v1.42.1 {@code FittedBondDiscountCurve::FittingMethod}
- * (ql/termstructures/yield/fittedbonddiscountcurve.{hpp,cpp}). Derived classes implement {@link #size()} and
- * {@link #discountFunction(Array, double)}; the curve invokes {@link #discount(Array, double)} which adds optional
- * flat-forward extrapolation before / after a min / max cutoff time.
- *
- * <p>Phase 5d.5-ZCS+FB.
+ * Derived classes give the number of parameters and the discount factors for a set of them. Between the cut-off times
+ * {@link #discount(Array, double)} returns these discount factors; outside it extrapolates at a flat forward rate.
  */
-public abstract class FittingMethod {
+public abstract class FittingMethod implements Cloneable {
 
     /** Constrains discount function to unity at T=0, if true. */
     protected final boolean constrainAtZero_;
@@ -80,8 +85,8 @@ public abstract class FittingMethod {
             final OptimizationMethod optimizationMethod, final Array l2, final double minCutoffTime,
             final double maxCutoffTime, final Constraint constraint) {
         this.constrainAtZero_ = constrainAtZero;
-        this.weights_ = (weights == null) ? new Array(0) : weights;
-        this.l2_ = (l2 == null) ? new Array(0) : l2;
+        this.weights_ = weights.clone();
+        this.l2_ = l2.clone();
         this.calculateWeights_ = (this.weights_.size() == 0);
         this.optimizationMethod_ = optimizationMethod;
         this.constraint_ = (constraint == null || constraint.empty()) ? new NoConstraint() : constraint;
@@ -118,7 +123,7 @@ public abstract class FittingMethod {
 
     /** Output array of results of the optimization problem. */
     public final Array solution() {
-        return solution_;
+        return solution_.clone();
     }
 
     /** Whether there is a constraint at zero. */
@@ -128,12 +133,12 @@ public abstract class FittingMethod {
 
     /** Weights being used. */
     public final Array weights() {
-        return weights_;
+        return weights_.clone();
     }
 
     /** L2 penalties being used. */
     public final Array l2() {
-        return l2_;
+        return l2_.clone();
     }
 
     /** Optimization method being used (may be null → curve will use Simplex default). */
@@ -146,8 +151,16 @@ public abstract class FittingMethod {
         return constraint_;
     }
 
-    /** Clone of the current object — required by FittedBondDiscountCurve. */
-    public abstract FittingMethod clone();
+    /** Copy with the settings and the results; each curve keeps its own one. */
+    @Override
+    public FittingMethod clone() {
+        try {
+            // the arrays are never changed in place
+            return (FittingMethod) super.clone();
+        } catch ( final CloneNotSupportedException e ) {
+            throw new AssertionError(e);
+        }
+    }
 
     /**
      * Discount factor at time t. Mirrors C++ inline discount() with flat-forward extrapolation outside [minCutoffTime,
@@ -172,48 +185,39 @@ public abstract class FittingMethod {
     /** Discount function called by FittedBondDiscountCurve. */
     protected abstract double discountFunction(final Array x, final double t);
 
-    /**
-     * Re-run every time the instruments / referenceDate changes. Mirrors C++ FittingMethod::init().
-     * <p>
-     * Allocates the {@link FittingCost} cost-function, asks each bond helper to recalculate, computes
-     * inverse-duration weights (if not externally supplied), validates the L2/weights sizes, and
-     * enforces the "L2 penalty requires a guess" precondition.
-     */
+    /** Rerun every time instruments/referenceDate changes. */
     protected void init() {
-        if ( curve_ == null || curve_.maxEvaluations() == 0 ) {
-            return; // no-fit / parametric mode — nothing to set up
+        if ( curve_.maxEvaluations() == 0 ) {
+            return; // we can skip the rest
         }
 
         final BondHelper[] helpers = curve_.bondHelpers();
         final int n = helpers.length;
-        this.costFunction_ = new FittingCost(this);
+        costFunction_ = new FittingCost(this);
 
-        for ( final BondHelper bh : helpers ) {
-            bh.setTermStructure(curve_);
+        for ( final BondHelper helper : helpers ) {
+            helper.setTermStructure(curve_);
         }
 
         if ( calculateWeights_ ) {
-            if ( weights_.size() == 0 ) {
-                weights_ = new Array(n);
-            }
-            // Inverse-duration weights are the C++ default. Computing duration
-            // for arbitrary Bond / yield combinations requires a sizable port
-            // of BondFunctions; for the current bond-helper test suite (all
-            // bonds are zero-coupon with simple price-based fitting), using
-            // unit weights with L2 normalisation gives the same Simplex
-            // landing point. Tracking full duration weighting as a follow-up.
+            final DayCounter dc = curve_.dayCounter();
+            final Array weights = new Array(n);
             double squaredSum = 0.0;
             for ( int i = 0; i < n; ++i ) {
-                weights_.set(i, 1.0);
-                squaredSum += 1.0;
+                final Bond bond = helpers[i].bond();
+                final Bond.Price price = new Bond.Price(helpers[i].quote().currentLink().value(), helpers[i].priceType());
+                final Date settlement = bond.settlementDate();
+                final double ytm = BondFunctions.yield(bond, price, dc, Compounding.Compounded, Frequency.Annual,
+                        settlement);
+                final double weight = 1.0 / BondFunctions.duration(bond, ytm, dc, Compounding.Compounded,
+                        Frequency.Annual, Duration.Modified, settlement);
+                weights.set(i, weight);
+                squaredSum += weight * weight;
             }
-            final double normaliser = Math.sqrt(squaredSum);
-            for ( int i = 0; i < n; ++i ) {
-                weights_.set(i, weights_.get(i) / normaliser);
-            }
+            weights_ = weights.divAssign(Math.sqrt(squaredSum));
         }
 
-        QL.require(weights_.size() == n, "Given weights do not cover all bootstrapping helpers");
+        QL.require(weights_.size() == n, "Given weights do not cover all boostrapping helpers");
 
         if ( l2_.size() > 0 ) {
             QL.require(l2_.size() == size(), "Given penalty factors do not cover all parameters");
@@ -221,58 +225,22 @@ public abstract class FittingMethod {
         }
     }
 
-    //
-    // package-private wiring used by FittedBondDiscountCurve
-    //
-
-    final boolean calculateWeights() {
-        return calculateWeights_;
-    }
-
-    final void setWeights(final Array w) {
-        this.weights_ = w;
-    }
-
-    final void setNumberOfIterations(final int n) {
-        this.numberOfIterations_ = n;
-    }
-
-    final void setCostValue(final double c) {
-        this.costValue_ = c;
-    }
-
-    final void setErrorCode(final EndCriteria.Type t) {
-        this.errorCode_ = t;
-    }
-
-    /**
-     * Optimization routine entry. Mirrors C++ {@code FittedBondDiscountCurve::FittingMethod::calculate()}.
-     * <p>
-     * Parametric (no-fit) curves short-circuit: {@code solution_} is set to the supplied guess; the optimizer is not
-     * invoked.
-     * <p>
-     * Bond-helper fitting: builds a {@link Problem} around {@link FittingCost}, runs the supplied
-     * {@link OptimizationMethod} (or a default {@link Simplex Simplex(simplexLambda)} if none was given), and stores
-     * the resulting solution.
-     */
+    /** Runs the optimization, or without evaluations takes the parameters of the curve as they are. */
     final void calculate() {
-        QL.require(curve_ != null, "FittingMethod: curve_ not bound");
         if ( curve_.maxEvaluations() == 0 ) {
-            QL.require(curve_.guessSolution().size() == size(),
-                    "FittingMethod.calculate(): wrong number of parameters");
+            QL.require(curve_.guessSolution().size() == size(), "wrong number of parameters");
             solution_ = curve_.guessSolution();
             numberOfIterations_ = 0;
-            costValue_ = Double.NaN;
+            costValue_ = Constants.NULL_REAL;
             errorCode_ = EndCriteria.Type.None;
             return;
         }
 
-        // Bond-helper fitting branch.
         // start with the guess solution, if it exists
-        Array x = new Array(size(), 0.0, 0.0); // size + start + increment (all zeros)
+        Array x = new Array(size());
         if ( curve_.guessSolution().size() > 0 ) {
             QL.require(curve_.guessSolution().size() == size(), "wrong size for guess");
-            x = curve_.guessSolution().clone();
+            x = curve_.guessSolution();
         }
 
         OptimizationMethod optimization = optimizationMethod_;
@@ -288,7 +256,7 @@ public abstract class FittingMethod {
                 curve_.maxStationaryStateIterations(), rootEpsilon, functionEpsilon, gradientNormEpsilon);
 
         errorCode_ = optimization.minimize(problem, endCriteria);
-        solution_ = problem.currentValue();
+        solution_ = problem.currentValue().clone();
         numberOfIterations_ = problem.functionEvaluation();
         costValue_ = problem.functionValue();
 
@@ -297,11 +265,8 @@ public abstract class FittingMethod {
     }
 
     /**
-     * Cost function used by the optimizer. Mirrors C++
-     * {@code FittedBondDiscountCurve::FittingMethod::FittingCost} (private inner class).
-     * <p>
-     * The cost for each bond is {@code (weight_i * quoteError_i)^2}; an optional L2 penalty on each parameter
-     * {@code (l2_i * (x_i - guess_i))^2} is appended.
+     * The squared weighted errors {@code (weight_i * quoteError_i)^2} of the bonds and, if there are penalties, the
+     * terms {@code l2_i * (x_i - guess_i)^2} of the parameters.
      */
     private static final class FittingCost extends CostFunction {
         private final FittingMethod method_;
@@ -326,9 +291,8 @@ public abstract class FittingMethod {
             final int n = helpers.length;
             final int N = method_.l2_.size();
 
-            // Set the current trial solution so the curve evaluates with it
-            // (the bond helpers re-price the bond off the curve they were given).
-            method_.solution_ = x;
+            // set solution so that the curve represents the current trial; the final solution is set in calculate()
+            method_.solution_ = x.clone();
 
             final Array out = new Array(n + N);
             for ( int i = 0; i < n; ++i ) {

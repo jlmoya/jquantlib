@@ -22,30 +22,22 @@ package org.jquantlib.termstructures.yieldcurves;
 
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.instruments.Bond;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.pricingengines.bond.BondFunctions;
 import org.jquantlib.termstructures.AbstractYieldTermStructure;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.DataFormatters;
 
 /**
- * Discount curve fitted to a set of fixed-coupon bonds (or evaluated from pre-computed parameters).
+ * Discount curve fitted to a set of bonds, or evaluated from parameters that are already known. C++
+ * {@code ql/termstructures/yield/fittedbonddiscountcurve.hpp}.
  * <p>
- * Faithful port of QuantLib v1.42.1 {@code FittedBondDiscountCurve}
- * (ql/termstructures/yield/fittedbonddiscountcurve.{hpp,cpp}).
- *
- * <p>Two operating modes:
- * <ul>
- *   <li><b>Parametric / no-fit:</b> caller provides {@link Array parameters} +
- *   maxDate; the curve simply uses them via the supplied {@link FittingMethod}.
- *   Useful e.g. to reuse a previously-fit solution in a different currency.</li>
- *   <li><b>Bond-helper / fitting:</b> caller provides a list of
- *   {@link BondHelper}s + accuracy + maxIterations; the curve minimises the
- *   weighted price-error of the bonds via {@link FittingMethod#calculate()}.
- *   Weights default to 1/duration (computed internally if not given).</li>
- * </ul>
- *
- * <p>See {@link FittingMethod} subclasses {@link NelsonSiegelFitting},
- * {@link SvenssonFitting}, {@link SimplePolynomialFitting}.
+ * The {@link FittingMethod} gives the discount factors for a set of parameters. The fit minimizes the weighted
+ * squared differences between the quoted and the implied prices of the bonds; by default the weights are the
+ * normalized inverse durations. When a quote, a bond or the evaluation date changes, the curve is fitted again
+ * from the last solution.
  */
 public class FittedBondDiscountCurve extends AbstractYieldTermStructure {
 
@@ -57,21 +49,16 @@ public class FittedBondDiscountCurve extends AbstractYieldTermStructure {
     private final int maxStationaryStateIterations_;
     // -- fitting method (clone, owned by the curve) ---------------------------
     private final FittingMethod fittingMethod_;
+    private final BondHelper[] bondHelpers_;
     private Array guessSolution_;
-    private Date maxDate_;
-    // -- bond helpers for fitting branch --------------------------------------
-    private BondHelper[] bondHelpers_;
-    // -- lazy-calculation flag (mirrors LazyObject in C++) --------------------
+    private Date maxDate_ = new Date();
     private boolean calculated_ = false;
 
     //
-    // public constructors — bond-helper variants (fitting branch)
+    // public constructors
     //
 
-    /**
-     * Bond-helper fit ctor #1 (settlement-days + calendar). Mirrors C++ ctor with helpers.
-     * Defaults: simplexLambda=1.0, maxStationaryStateIterations=100.
-     */
+    /** Reference date based on current evaluation date. */
     public FittedBondDiscountCurve(final int settlementDays, final Calendar calendar, final BondHelper[] bondHelpers,
             final DayCounter dayCounter, final FittingMethod fittingMethod, final double accuracy,
             final int maxEvaluations, final Array guess, final double simplexLambda,
@@ -81,14 +68,12 @@ public class FittedBondDiscountCurve extends AbstractYieldTermStructure {
         this.maxEvaluations_ = maxEvaluations;
         this.simplexLambda_ = simplexLambda;
         this.maxStationaryStateIterations_ = maxStationaryStateIterations;
-        this.guessSolution_ = (guess == null) ? new Array(0) : guess;
-        this.bondHelpers_ = (bondHelpers == null) ? new BondHelper[0] : bondHelpers.clone();
+        this.guessSolution_ = guess.clone();
+        this.bondHelpers_ = bondHelpers.clone();
         this.fittingMethod_ = fittingMethod.clone();
-        this.fittingMethod_.curve_ = this;
         setup();
     }
 
-    /** Convenience: matches C++ default {@code simplexLambda=1.0, maxStationaryStateIterations=100}. */
     public FittedBondDiscountCurve(final int settlementDays, final Calendar calendar, final BondHelper[] bondHelpers,
             final DayCounter dayCounter, final FittingMethod fittingMethod, final double accuracy,
             final int maxEvaluations, final Array guess) {
@@ -96,85 +81,70 @@ public class FittedBondDiscountCurve extends AbstractYieldTermStructure {
                 100);
     }
 
-    /** Convenience: matches C++ default with no guess. */
     public FittedBondDiscountCurve(final int settlementDays, final Calendar calendar, final BondHelper[] bondHelpers,
             final DayCounter dayCounter, final FittingMethod fittingMethod, final double accuracy,
             final int maxEvaluations) {
-        this(settlementDays, calendar, bondHelpers, dayCounter, fittingMethod, accuracy, maxEvaluations, null, 1.0,
-                100);
+        this(settlementDays, calendar, bondHelpers, dayCounter, fittingMethod, accuracy, maxEvaluations,
+                new Array(0));
     }
 
-    //
-    // public constructors — no-fit (parametric) variants (existing)
-    //
+    public FittedBondDiscountCurve(final int settlementDays, final Calendar calendar, final BondHelper[] bondHelpers,
+            final DayCounter dayCounter, final FittingMethod fittingMethod) {
+        this(settlementDays, calendar, bondHelpers, dayCounter, fittingMethod, 1.0e-10, 10000);
+    }
 
-    /**
-     * Reference date based on current evaluation date (no-fit / parametric variant). This signature is the historical
-     * one used before the bond-helper branch was wired; it remains supported to avoid breaking call sites.
-     */
-    public FittedBondDiscountCurve(final int settlementDays, final Calendar calendar, final DayCounter dayCounter,
-            final FittingMethod fittingMethod, final double accuracy, final int maxEvaluations, final Array guess,
-            final double simplexLambda, final int maxStationaryStateIterations) {
-        super(settlementDays, calendar, dayCounter);
+    /** Curve reference date fixed for life of curve. */
+    public FittedBondDiscountCurve(final Date referenceDate, final BondHelper[] bondHelpers,
+            final DayCounter dayCounter, final FittingMethod fittingMethod, final double accuracy,
+            final int maxEvaluations, final Array guess, final double simplexLambda,
+            final int maxStationaryStateIterations) {
+        super(referenceDate, new Calendar(), dayCounter);
         this.accuracy_ = accuracy;
         this.maxEvaluations_ = maxEvaluations;
         this.simplexLambda_ = simplexLambda;
         this.maxStationaryStateIterations_ = maxStationaryStateIterations;
-        this.guessSolution_ = (guess == null) ? new Array(0) : guess;
-        this.bondHelpers_ = new BondHelper[0];
+        this.guessSolution_ = guess.clone();
+        this.bondHelpers_ = bondHelpers.clone();
         this.fittingMethod_ = fittingMethod.clone();
-        this.fittingMethod_.curve_ = this;
+        setup();
     }
 
-    /**
-     * Curve reference date fixed for life of curve (no-fit / parametric variant).
-     */
-    public FittedBondDiscountCurve(final Date referenceDate, final DayCounter dayCounter,
-            final FittingMethod fittingMethod, final double accuracy, final int maxEvaluations, final Array guess,
-            final double simplexLambda, final int maxStationaryStateIterations) {
-        super(referenceDate, new org.jquantlib.time.calendars.NullCalendar(), dayCounter);
-        this.accuracy_ = accuracy;
-        this.maxEvaluations_ = maxEvaluations;
-        this.simplexLambda_ = simplexLambda;
-        this.maxStationaryStateIterations_ = maxStationaryStateIterations;
-        this.guessSolution_ = (guess == null) ? new Array(0) : guess;
-        this.bondHelpers_ = new BondHelper[0];
-        this.fittingMethod_ = fittingMethod.clone();
-        this.fittingMethod_.curve_ = this;
+    public FittedBondDiscountCurve(final Date referenceDate, final BondHelper[] bondHelpers,
+            final DayCounter dayCounter, final FittingMethod fittingMethod, final double accuracy,
+            final int maxEvaluations, final Array guess) {
+        this(referenceDate, bondHelpers, dayCounter, fittingMethod, accuracy, maxEvaluations, guess, 1.0, 100);
     }
 
-    /**
-     * Don't fit, use precalculated parameters (settlement-days / calendar variant). Mirrors C++ ctor #3.
-     */
+    public FittedBondDiscountCurve(final Date referenceDate, final BondHelper[] bondHelpers,
+            final DayCounter dayCounter, final FittingMethod fittingMethod, final double accuracy,
+            final int maxEvaluations) {
+        this(referenceDate, bondHelpers, dayCounter, fittingMethod, accuracy, maxEvaluations, new Array(0));
+    }
+
+    public FittedBondDiscountCurve(final Date referenceDate, final BondHelper[] bondHelpers,
+            final DayCounter dayCounter, final FittingMethod fittingMethod) {
+        this(referenceDate, bondHelpers, dayCounter, fittingMethod, 1.0e-10, 10000);
+    }
+
+    /** Don't fit, use precalculated parameters. */
     public FittedBondDiscountCurve(final int settlementDays, final Calendar calendar, final FittingMethod fittingMethod,
             final Array parameters, final Date maxDate, final DayCounter dayCounter) {
-        super(settlementDays, calendar, dayCounter);
-        this.accuracy_ = 1e-10;
-        this.maxEvaluations_ = 0;
-        this.simplexLambda_ = 1.0;
-        this.maxStationaryStateIterations_ = 100;
-        this.guessSolution_ = parameters.clone();
-        this.bondHelpers_ = new BondHelper[0];
-        this.maxDate_ = maxDate;
-        this.fittingMethod_ = fittingMethod.clone();
-        this.fittingMethod_.curve_ = this;
+        this(settlementDays, calendar, new BondHelper[0], dayCounter, fittingMethod, 1.0e-10, 0, parameters);
+        this.maxDate_ = maxDate.clone();
     }
 
-    /**
-     * Don't fit, use precalculated parameters (fixed reference date variant). Mirrors C++ ctor #4.
-     */
+    /** Don't fit, use precalculated parameters. */
     public FittedBondDiscountCurve(final Date referenceDate, final FittingMethod fittingMethod, final Array parameters,
             final Date maxDate, final DayCounter dayCounter) {
-        super(referenceDate, new org.jquantlib.time.calendars.NullCalendar(), dayCounter);
-        this.accuracy_ = 1e-10;
-        this.maxEvaluations_ = 0;
-        this.simplexLambda_ = 1.0;
-        this.maxStationaryStateIterations_ = 100;
-        this.guessSolution_ = parameters.clone();
-        this.bondHelpers_ = new BondHelper[0];
-        this.maxDate_ = maxDate;
-        this.fittingMethod_ = fittingMethod.clone();
-        this.fittingMethod_.curve_ = this;
+        this(referenceDate, new BondHelper[0], dayCounter, fittingMethod, 1.0e-10, 0, parameters);
+        this.maxDate_ = maxDate.clone();
+    }
+
+    private void setup() {
+        fittingMethod_.curve_ = this;
+        for ( final BondHelper helper : bondHelpers_ ) {
+            helper.addObserver(this);
+        }
     }
 
     //
@@ -197,7 +167,6 @@ public class FittedBondDiscountCurve extends AbstractYieldTermStructure {
     public void resetGuess(final Array guess) {
         QL.require(guess.size() == 0 || guess.size() == fittingMethod_.size(), "guess is of wrong size");
         guessSolution_ = guess.clone();
-        calculated_ = false;
         update();
     }
 
@@ -255,75 +224,48 @@ public class FittedBondDiscountCurve extends AbstractYieldTermStructure {
     @Override
     protected double discountImpl(final double t) {
         calculate();
-        return fittingMethod_.discount(fittingMethod_.solution(), t);
+        return fittingMethod_.discount(fittingMethod_.solution_, t);
     }
 
-    /**
-     * Lazy-calculate guard mirroring C++ {@code LazyObject::calculate()}.
-     * <p>
-     * We set {@code calculated_ = true} <em>before</em> entering
-     * {@link #performCalculations()} so that any re-entrant calls from inside
-     * the cost-function evaluation (the bond helper re-prices its bond off
-     * <em>this</em> curve, which back-calls {@link #discountImpl(double)})
-     * short-circuit and return the discount of the current trial solution
-     * stored in {@link FittingMethod#solution_}. This mirrors the C++
-     * "frozen_ during calculate" semantics of {@code LazyObject}.
-     */
+    /** As C++ {@code LazyObject::calculate}: during the fit the bonds are priced with the curve as it is. */
     private void calculate() {
         if ( calculated_ ) {
             return;
         }
-        calculated_ = true; // set first to break re-entrant recursion via bondhelper.quoteError
+        calculated_ = true;
         try {
             performCalculations();
         } catch ( final RuntimeException e ) {
-            calculated_ = false; // allow caller to retry / observe the error
+            calculated_ = false;
             throw e;
         }
     }
 
-    /**
-     * Mirrors C++ {@code FittedBondDiscountCurve::setup()}: register as
-     * observer of every helper.
-     * <p>
-     * <b>Note:</b> Java's Observable / Observer chain is more reentrant than
-     * the C++ Signals2-based implementation; in particular the FBdC ←
-     * BondHelper ← Bond ← cashflow chain can re-enter via the bond's
-     * pricing-engine notification on each Simplex evaluation, blowing the
-     * stack. We intentionally do NOT subscribe the curve to the helpers — the
-     * fitting is driven eagerly via {@link #performCalculations()} from
-     * {@link #discountImpl(double)}, which is sufficient for the unit tests
-     * exercised in Phase 1 (no re-pricing across evaluation-date changes is
-     * required by the BondHelper test cases).
-     */
-    private void setup() {
-        // Intentionally no-op for Phase 1 — see method JavaDoc.
-    }
-
-    /** Mirrors C++ FittedBondDiscountCurve::performCalculations(). */
     private void performCalculations() {
         if ( maxEvaluations_ != 0 ) {
-            // Fitting mode: helpers are required.
+            // we need to fit, so we require helpers
             QL.require(bondHelpers_.length > 0, "no bond helpers given");
-        }
-        if ( maxEvaluations_ == 0 ) {
-            // No-fit mode: need either explicit max date OR helpers.
-            QL.require(maxDate_ != null || bondHelpers_.length > 0, "no bond helpers or max date given");
+        } else {
+            // no fit, but we need either an explicit max date or helpers from which to deduce it
+            QL.require(!maxDate_.isNull() || bondHelpers_.length > 0, "no bond helpers or max date given");
         }
 
         if ( bondHelpers_.length > 0 ) {
             maxDate_ = Date.minDate();
             final Date refDate = referenceDate();
+
+            // double check bond quotes still valid and/or instruments not expired
             for ( int i = 0; i < bondHelpers_.length; ++i ) {
-                final org.jquantlib.instruments.Bond bond = bondHelpers_[i].bond();
-                QL.require(bondHelpers_[i].quoteIsValid(), (i + 1) + "-th bond has an invalid price quote");
+                final String nth = DataFormatters.ordinal(i + 1);
+                final Bond bond = bondHelpers_[i].bond();
+                QL.require(bondHelpers_[i].quoteIsValid(),
+                        nth + " bond (maturity: " + bond.maturityDate() + ") has an invalid price quote");
                 final Date bondSettlement = bond.settlementDate();
-                QL.require(bondSettlement.ge(refDate), (i + 1) + "-th bond settlement date (" + bondSettlement
+                QL.require(bondSettlement.ge(refDate), nth + " bond settlemente date (" + bondSettlement
                         + ") before curve reference date (" + refDate + ")");
-                final Date pillar = bondHelpers_[i].pillarDate();
-                if ( pillar.gt(maxDate_) ) {
-                    maxDate_ = pillar;
-                }
+                QL.require(BondFunctions.isTradable(bond, bondSettlement), nth + " bond non tradable at "
+                        + bondSettlement + " settlement date (maturity being " + bond.maturityDate() + ")");
+                maxDate_ = Date.max(maxDate_, bondHelpers_[i].pillarDate());
                 bondHelpers_[i].setTermStructure(this);
             }
         }

@@ -123,6 +123,20 @@ public class Bond extends Instrument {
         registerWithCashFlowsAndEvaluationDate();
     }
 
+    /** Copy; as with the copy constructor of C++, that of a derived class is a plain bond with the same cash flows. */
+    public Bond(final Bond bond) {
+        settlementDays_ = bond.settlementDays_;
+        calendar_ = bond.calendar_;
+        notionalSchedule_ = new ArrayList<>(bond.notionalSchedule_);
+        notionals_ = new ArrayList<>(bond.notionals_);
+        cashflows_ = (Leg) bond.cashflows_.clone();
+        redemptions_ = (Leg) bond.redemptions_.clone();
+        maturityDate_ = bond.maturityDate_.clone();
+        issueDate_ = bond.issueDate_.clone();
+        setPricingEngine(bond.engine);
+        registerWithCashFlowsAndEvaluationDate();
+    }
+
     private void checkIssueDate() {
         QL.require(issueDate_.isNull() || issueDate_.lt(cashflows_.first().date()),
                 "issue date (" + issueDate_ + ") must be earlier than first payment date ("
