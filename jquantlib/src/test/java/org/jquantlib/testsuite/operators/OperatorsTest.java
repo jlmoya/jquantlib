@@ -25,8 +25,13 @@ package org.jquantlib.testsuite.operators;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.distributions.NormalDistribution;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.methods.finitedifferences.DPlusMinus;
+import org.jquantlib.methods.finitedifferences.DZero;
 import org.jquantlib.methods.finitedifferences.TridiagonalOperator;
+import org.jquantlib.testsuite.util.Utilities;
 import org.junit.Test;
 
 /**
@@ -34,9 +39,8 @@ import org.junit.Test;
  *
  * <p>2 BOOST_AUTO_TEST_CASE methods. {@code testTridiagonal} exercises
  * applyTo + solveFor inverse property (and SOR alternate form, which is
- * commented out in JQuantLib). {@code testConsistency} (DZero/DPlusDMinus)
- * is covered by the existing {@link OperatorTest} class — we keep that
- * authoritative.
+ * commented out in JQuantLib). {@code testConsistency} checks DZero and
+ * DPlusDMinus on a Gaussian.
  */
 public class OperatorsTest {
 
@@ -162,15 +166,41 @@ public class OperatorsTest {
         }
     }
 
-    /**
-     * The DZero/DPlusDMinus differential-operator consistency test from
-     * C++ {@code testConsistency} is already covered by the existing
-     * {@link OperatorTest#testConsistency} class. Pointer kept here for
-     * traceability.
-     */
     @Test
-    public void testConsistencyCovered() {
-        QL.info("Testing differential operators (covered by existing OperatorTest.testConsistency)...");
-        // No-op marker; see OperatorTest for the actual assertions.
+    public void testConsistency() {
+        QL.info("Testing differential operators...");
+
+        final double average = 0.0;
+        final double sigma = 1.0;
+
+        final NormalDistribution normal = new NormalDistribution(average, sigma);
+        final CumulativeNormalDistribution cum = new CumulativeNormalDistribution(average, sigma);
+
+        final double xMin = average - 4 * sigma;
+        final double xMax = average + 4 * sigma;
+        final int n = 10001;
+        final double h = (xMax - xMin) / (n - 1);
+
+        final Array y = new Array(n);
+        final Array yi = new Array(n);
+        final Array yd = new Array(n);
+        for (int i = 0; i < n; ++i) {
+            final double x = xMin + h * i;
+            y.set(i, normal.op(x));
+            yi.set(i, cum.op(x));
+            yd.set(i, normal.derivative(x));
+        }
+
+        // the derivative of cum is Gaussian
+        double e = Utilities.norm(y.sub(new DZero(n, h).applyTo(yi)), h);
+        if (!(e <= 1.0e-6)) {
+            fail("norm of 1st derivative of cum minus Gaussian: " + e + "\ntolerance exceeded");
+        }
+
+        // the second derivative of cum is normal.derivative
+        e = Utilities.norm(yd.sub(new DPlusMinus(n, h).applyTo(yi)), h);
+        if (!(e <= 1.0e-4)) {
+            fail("norm of 2nd derivative of cum minus Gaussian derivative: " + e + "\ntolerance exceeded");
+        }
     }
 }

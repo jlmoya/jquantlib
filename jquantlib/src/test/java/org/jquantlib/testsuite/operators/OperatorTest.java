@@ -31,13 +31,9 @@ import static org.junit.Assert.fail;
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.DayCounter;
-import org.jquantlib.math.distributions.CumulativeNormalDistribution;
-import org.jquantlib.math.distributions.NormalDistribution;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.methods.finitedifferences.BSMOperator;
 import org.jquantlib.methods.finitedifferences.BSMTermOperator;
-import org.jquantlib.methods.finitedifferences.DPlusMinus;
-import org.jquantlib.methods.finitedifferences.DZero;
 import org.jquantlib.methods.finitedifferences.TridiagonalOperator;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.quotes.Handle;
@@ -58,71 +54,6 @@ public class OperatorTest {
         QL.info("::::: "+this.getClass().getSimpleName()+" :::::");
     }
 
-    @Test
-    public void testConsistency() {
-
-        QL.info("Testing differential operators...");
-
-        final double average = 0.0, sigma = 1.0;
-
-        final NormalDistribution normal = new NormalDistribution(average,sigma);
-        final CumulativeNormalDistribution cum = new CumulativeNormalDistribution(average,sigma);
-
-        final double xMin = average - 4*sigma,
-        xMax = average + 4*sigma;
-        final int N = 10001;
-        final double h = (xMax-xMin)/(N-1);
-
-        final Array x = new Array(N), y = new Array(N), yi = new Array(N), yd = new Array(N);
-        Array temp = new Array(N);
-        final Array diff = new Array(N);
-
-        int i;
-        for(i=0; i < x.size(); i++) {
-            x.set(i, xMin+h*i);
-        }
-
-        for(i = 0; i < x.size(); i++) {
-            y.set(i, normal.op(x.get(i)));
-        }
-
-        for(i = 0; i < x.size(); i++) {
-            yi.set(i, cum.op(x.get(i)));
-        }
-
-        for (i=0; i < x.size(); i++) {
-            yd.set(i, normal.derivative(x.get(i)));
-        }
-
-        // define the differential operators
-        final DZero D = new DZero(N,h);
-        final DPlusMinus D2 = new DPlusMinus(N,h);
-
-        // check that the derivative of cum is Gaussian
-        temp = D.applyTo(yi);
-        for (i=0; i < y.size(); i++) {
-            diff.set(i, y.get(i) - temp.get(i));
-        }
-
-        double e = Utilities.norm(diff, h);
-
-
-        if (e > 1.0e-6) {
-            fail("norm of 1st derivative of cum minus Gaussian: " + e + "\ntolerance exceeded");
-        }
-
-        // check that the second derivative of cum is normal.derivative
-        temp = D2.applyTo(yi);
-        for (i=0; i < yd.size(); i++) {
-            diff.set(i, yd.get(i) - temp.get(i));
-        }
-        e = Utilities.norm(diff, h);
-        if (e > 1.0e-4) {
-            fail("norm of 2nd derivative of cum minus Gaussian derivative: " + e + "\ntolerance exceeded");
-        }
-
-
-    }
     public void dumpArray(final Array arr) {
         for(int i = 0; i < arr.size(); i++) {
             QL.info("**** arr[" + i + "] = " + arr.get(i) );
