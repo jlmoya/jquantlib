@@ -26,7 +26,9 @@ import org.jquantlib.QL;
 import org.jquantlib.lang.annotation.Rate;
 import org.jquantlib.lang.annotation.Real;
 import org.jquantlib.lang.annotation.Time;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.CubicRoots;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.VolatilityType;
 
@@ -290,6 +292,89 @@ public class Sabr {
     public double sabrFlochKennedyVolatility(final double strike, final double forward, final double expiryTime,
             final double alpha, final double beta, final double nu, final double rho) {
         return new SabrFlochKennedyVolatilityImpl(forward, alpha, beta, nu, rho, expiryTime).evaluate(strike);
+    }
+
+    /**
+     * Initial guess for the calibration, from the volatilities at three strikes: {@code k_0} is the strike closest to
+     * the forward, {@code k_m} the one before and {@code k_p} the one after. It solves for the parameters that give
+     * the same at-the-money volatility, skew and curvature.
+     *
+     * <p>Reference: Fabien Le Floc'h and Gary Kennedy, "Explicit SABR Calibration through Simple Expansions",
+     * <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2467231">SSRN 2467231</a>. The equation numbers
+     * below are the ones of the paper.
+     *
+     * @return alpha, beta, nu and rho; beta is the one given
+     */
+    public double[] sabrGuess(final double k_m, final double vol_m, final double k_0, final double vol_0,
+            final double k_p, final double vol_p, final double forward, final double expiryTime, final double beta,
+            final double shift, final VolatilityType volatilityType) {
+
+        final double T = expiryTime;
+        final double fb = forward + shift;
+
+        // log-moneyness
+        final double z_m = Math.log((k_m + shift) / fb);
+        final double z_0 = Math.log((k_0 + shift) / fb);
+        final double z_p = Math.log((k_p + shift) / fb);
+
+        // at-the-money volatility, skew and curvature
+        final double w_m = 1 / ((z_m - z_0) * (z_m - z_p)); // (42)
+        final double w_0 = 1 / ((z_0 - z_m) * (z_0 - z_p)); // (43)
+        final double w_p = 1 / ((z_p - z_m) * (z_p - z_0)); // (44)
+
+        final double sigma_0 = z_0 * z_p * w_m * vol_m + z_m * z_p * w_0 * vol_0 + z_m * z_0 * w_p * vol_p; // (39)
+        final double sigma_1 = -(z_0 + z_p) * w_m * vol_m - (z_m + z_p) * w_0 * vol_0
+                - (z_m + z_0) * w_p * vol_p; // (40)
+        final double sigma_2 = 2 * w_m * vol_m + 2 * w_0 * vol_0 + 2 * w_p * vol_p; // (41)
+
+        final double alpha; // first approximation
+        final double nu2;
+        final double skew; // the product of nu and rho
+        final double c1;
+        switch (volatilityType) {
+            case ShiftedLognormal: // (32), (33)
+                alpha = sigma_0 * JQuantMath.pow(fb, 1.0 - beta);
+                skew = 2 * sigma_1 + (1 - beta) * sigma_0;
+                nu2 = 3 * sigma_0 * sigma_2 - 0.5 * squared(1 - beta) * sigma_0 * sigma_0 + 1.5 * squared(skew);
+                c1 = squared(1 - beta) * T / (24 * JQuantMath.pow(fb, 2 - 2 * beta));
+                break;
+            case Normal: // (37), (38)
+                alpha = sigma_0 * JQuantMath.pow(fb, -beta);
+                skew = (1 / fb) * (2 * sigma_1 - beta * sigma_0);
+                nu2 = squared(1 / fb) * (3 * sigma_0 * sigma_2 - 0.5 * (beta * beta + beta) * (sigma_0 * sigma_0)
+                        - 3 * sigma_0 * (sigma_1 - 0.5 * beta * sigma_0)
+                        + 1.5 * squared(2 * sigma_1 - beta * sigma_0));
+                c1 = (beta * beta - 2 * beta) * T / (24 * JQuantMath.pow(fb, 2 - 2 * beta));
+                break;
+            default:
+                throw new LibraryException("unknown volatility type: " + volatilityType);
+        }
+
+        final double nu;
+        final double rho;
+        if ( nu2 > 0.0 ) {
+            nu = Math.sqrt(nu2);
+            rho = (1 / nu) * skew;
+        } else {
+            rho = Math.signum(skew);
+            nu = (1 / rho) * skew;
+        }
+
+        final double c2 = rho * beta * nu * T / (4 * JQuantMath.pow(fb, 1 - beta));
+        final double c3 = 1 + ((2 - 3 * rho * rho) / 24) * nu * nu * T;
+        final double root = smallestPositiveRoot(CubicRoots.cubicRoots(c1, c2, c3, -alpha));
+        return new double[] { root > 0.0 ? root : alpha, beta, nu, rho };
+    }
+
+    /**
+     * The smallest positive root, or something not positive. If the third root is missing only the first one counts,
+     * as in C++. With beta = 1 the lognormal equation has just two roots, so a positive second one is not used.
+     */
+    private static double smallestPositiveRoot(final double[] roots) {
+        if ( Double.isNaN(roots[2]) || roots[0] > 0.0 ) {
+            return roots[0];
+        }
+        return roots[1] > 0.0 ? roots[1] : roots[2];
     }
 
     /**
