@@ -49,7 +49,7 @@ public class OneFactorStudentGaussianCopula extends OneFactorCopula {
 
     public OneFactorStudentGaussianCopula(final Handle< Quote > correlation, final int nm, final double maximum,
             final int integrationSteps) {
-        super(correlation, maximum, integrationSteps, -maximum);
+        super(correlation, maximum, integrationSteps);
         QL.require(nm > 2, "degrees of freedom must be > 2");
         this.density_ = new StudentDistribution(nm);
         this.cumulative_ = new CumulativeNormalDistribution();

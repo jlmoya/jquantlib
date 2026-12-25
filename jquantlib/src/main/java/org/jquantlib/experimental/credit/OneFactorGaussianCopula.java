@@ -50,7 +50,7 @@ public class OneFactorGaussianCopula extends OneFactorCopula {
 
     public OneFactorGaussianCopula(final Handle< Quote > correlation, final double maximum,
             final int integrationSteps) {
-        super(correlation, maximum, integrationSteps, -maximum);
+        super(correlation, maximum, integrationSteps);
         correlation.addObserver(this);
     }
 
