@@ -84,13 +84,13 @@ public class SviVolatilityTest {
         final SviSmileSection timeSection = new SviSmileSection(tte, forward, sviParameters);
         assertEquals("time-section atmLevel", forward, timeSection.atmLevel(), 0.0);
         assertEquals("time-section variance(strike)",
-                a + b * sigma, timeSection.variance(strike), 1.0e-10);
+                a + b * sigma, timeSection.variance(strike), 1.0e-12 * (a + b * sigma));
 
         // Date-based constructor.
         final Date date = today.add(new Period(11, TimeUnit.Days));
         final SviSmileSection dateSection = new SviSmileSection(date, forward, sviParameters);
         assertEquals("date-section atmLevel", forward, dateSection.atmLevel(), 0.0);
         assertEquals("date-section variance(strike)",
-                a + b * sigma, dateSection.variance(strike), 1.0e-10);
+                a + b * sigma, dateSection.variance(strike), 1.0e-12 * (a + b * sigma));
     }
 }

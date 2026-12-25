@@ -1357,11 +1357,7 @@ public class InflationTest {
         testIndex.addFixing(new Date(1, Month.February, 2021), 296.0, true);
         testIndex.addFixing(new Date(1, Month.March,    2021), 296.9, true);
 
-        // QL_CHECK_CLOSE uses 1e-8 relative tolerance — the values here are
-        // fixings (~ O(300)), so ~3e-6 absolute. JUnit assertEquals(double,
-        // double, delta) takes an absolute delta; 1e-6 is comfortably within
-        // the C++ 1e-8 relative tolerance for these values.
-        final double tol = 1e-6;
+        final double tol = 1e-12 * 293.5;
 
         double calculated = CPI.laggedFixing(testIndex,
                 new Date(10, Month.February, 2021),
@@ -1394,7 +1390,7 @@ public class InflationTest {
         testIndex.addFixing(new Date(1, Month.February, 2021), 296.0, true);
         testIndex.addFixing(new Date(1, Month.March,    2021), 296.9, true);
 
-        final double tol = 1e-6;
+        final double tol = 1e-12 * 293.5;
 
         double calculated = CPI.laggedFixing(testIndex,
                 new Date(10, Month.February, 2021),
@@ -1460,7 +1456,7 @@ public class InflationTest {
         testIndex.addFixing(new Date(1, Month.February, 2021), 296.0, true);
         testIndex.addFixing(new Date(1, Month.March,    2021), 296.9, true);
 
-        final double tol = 1e-6;
+        final double tol = 1e-12 * 293.5;
 
         double calculated = CPI.laggedFixing(testIndex,
                 new Date(10, Month.February, 2021),
@@ -1497,7 +1493,7 @@ public class InflationTest {
         testIndex1.addFixing(new Date(1, Month.February, 2021), 0.02960, true);
         testIndex1.addFixing(new Date(1, Month.March,    2021), 0.02969, true);
 
-        final double tol = 1e-10;
+        final double tol = 1e-14;
 
         double calculated = CPI.laggedYoYRate(testIndex1,
                 new Date(10, Month.February, 2021),
@@ -1541,7 +1537,7 @@ public class InflationTest {
         testIndex1.addFixing(new Date(1, Month.February, 2021), 0.02960, true);
         testIndex1.addFixing(new Date(1, Month.March,    2021), 0.02969, true);
 
-        final double tol = 1e-10;
+        final double tol = 1e-14;
 
         double calculated = CPI.laggedYoYRate(testIndex1,
                 new Date(10, Month.February, 2021),
@@ -1624,7 +1620,7 @@ public class InflationTest {
         underlying.addFixing(new Date(1, Month.February, 2021), 296.0, true);
         underlying.addFixing(new Date(1, Month.March,    2021), 296.9, true);
 
-        final double tol = 1e-8;
+        final double tol = 1e-14;
 
         // CPI::laggedYoYRate(testIndex1, 2021-02-10, 3M, Flat)
         //   fixingPeriod = inflationPeriod(2021-02-10 - 3M = 2020-11-10, Monthly)
@@ -1688,7 +1684,7 @@ public class InflationTest {
         underlying.addFixing(new Date(1, Month.February, 2021), 296.0, true);
         underlying.addFixing(new Date(1, Month.March,    2021), 296.9, true);
 
-        final double tol = 1e-8;
+        final double tol = 1e-14;
 
         // CPI::laggedYoYRate(testIndex1, 2021-02-10, 3M, Linear):
         //   ratio+Linear branch applies (not forecast).

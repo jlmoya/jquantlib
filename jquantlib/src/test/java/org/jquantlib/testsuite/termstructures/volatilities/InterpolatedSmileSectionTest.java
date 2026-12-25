@@ -88,9 +88,9 @@ public class InterpolatedSmileSectionTest {
         final double v100 = stdDevs[1] / sqrtT;
         final double expectedVol = linearInterp(strike, 90.0, v90, 100.0, v100);
 
-        assertEquals(expectedVol, section.volatility(strike), 1.0e-12);
+        assertEquals(expectedVol, section.volatility(strike), 1.0e-14 * expectedVol);
         assertEquals(expectedVol * expectedVol * expiry,
-                section.variance(strike), 1.0e-12);
+                section.variance(strike), 1.0e-14 * expectedVol * expectedVol * expiry);
     }
 
     /**
@@ -119,8 +119,8 @@ public class InterpolatedSmileSectionTest {
         final double expectedLow  = linearInterp(80.0, 90.0, v90, 100.0, v100);
         final double expectedHigh = linearInterp(120.0, 110.0, v110, 100.0, v100);
 
-        assertEquals(expectedLow,  section.volatility(80.0),  1.0e-12);
-        assertEquals(expectedHigh, section.volatility(120.0), 1.0e-12);
+        assertEquals(expectedLow,  section.volatility(80.0),  1.0e-14 * expectedLow);
+        assertEquals(expectedHigh, section.volatility(120.0), 1.0e-14 * expectedHigh);
     }
 
     /**
@@ -155,14 +155,14 @@ public class InterpolatedSmileSectionTest {
         final double v100Before = q2.value() / sqrtT;
         final double expectedBefore =
                 linearInterp(95.0, 90.0, v90Before, 100.0, v100Before);
-        assertEquals(expectedBefore, section.volatility(95.0), 1.0e-12);
+        assertEquals(expectedBefore, section.volatility(95.0), 1.0e-14 * expectedBefore);
 
         // Mutate q1
         q1.setValue(0.20 * sqrtT);
         final double v90After = q1.value() / sqrtT;
         final double expectedAfter =
                 linearInterp(95.0, 90.0, v90After, 100.0, v100Before);
-        assertEquals(expectedAfter, section.volatility(95.0), 1.0e-12);
+        assertEquals(expectedAfter, section.volatility(95.0), 1.0e-14 * expectedAfter);
     }
 
     /**
@@ -195,12 +195,12 @@ public class InterpolatedSmileSectionTest {
         final double v90  = q0.value() / sqrtT;
         final double v110 = q2.value() / sqrtT;
 
-        assertEquals(v90,  section.volatility(85.0),  1.0e-12);
-        assertEquals(v110, section.volatility(120.0), 1.0e-12);
+        assertEquals(v90,  section.volatility(85.0),  1.0e-14 * v90);
+        assertEquals(v110, section.volatility(120.0), 1.0e-14 * v110);
 
         q0.setValue(0.21 * sqrtT);
         final double v90After = q0.value() / sqrtT;
-        assertEquals(v90After, section.volatility(85.0), 1.0e-12);
+        assertEquals(v90After, section.volatility(85.0), 1.0e-14 * v90After);
     }
 
     /**

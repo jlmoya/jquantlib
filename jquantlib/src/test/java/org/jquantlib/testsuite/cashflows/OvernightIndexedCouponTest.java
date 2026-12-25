@@ -31,6 +31,7 @@ import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.OvernightIndex;
+import org.jquantlib.indexes.ibor.Estr;
 import org.jquantlib.indexes.ibor.Sofr;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
@@ -1402,11 +1403,11 @@ public class OvernightIndexedCouponTest {
                 fail("leg[" + i + "] is not an OvernightIndexedCoupon");
             }
             final OvernightIndexedCoupon ois = (OvernightIndexedCoupon) leg.get(i);
-            if (Math.abs(ois.gearing() - gearings.get(i)) > 1e-12) {
+            if (ois.gearing() != gearings.get(i)) {
                 fail("leg[" + i + "].gearing=" + ois.gearing()
                         + " expected " + gearings.get(i));
             }
-            if (Math.abs(ois.spread() - spreads.get(i)) > 1e-12) {
+            if (ois.spread() != spreads.get(i)) {
                 fail("leg[" + i + "].spread=" + ois.spread()
                         + " expected " + spreads.get(i));
             }
@@ -1482,10 +1483,10 @@ public class OvernightIndexedCouponTest {
             }
             final CappedFlooredOvernightIndexedCoupon cfc =
                     (CappedFlooredOvernightIndexedCoupon) cf;
-            if (Math.abs(cfc.cap() - caps.get(i)) > 1e-12) {
+            if (cfc.cap() != caps.get(i)) {
                 fail("leg[" + i + "].cap=" + cfc.cap() + " expected " + caps.get(i));
             }
-            if (Math.abs(cfc.floor() - floors.get(i)) > 1e-12) {
+            if (cfc.floor() != floors.get(i)) {
                 fail("leg[" + i + "].floor=" + cfc.floor() + " expected " + floors.get(i));
             }
             if (!cfc.isCapped()) {
@@ -1555,8 +1556,6 @@ public class OvernightIndexedCouponTest {
     /**
      * Mirror of C++ {@code testOvernightIndexedCouponPaymentBeforeAccrualEnd}
      * (cpp:1106-1126). Ctor must throw when paymentDate &lt; accrualEnd.
-     * <p>C++ uses Estr; Java port substitutes Sofr (Estr not yet ported) since
-     * the test only exercises the ctor's date-validation guard.
      */
     @Test
     public void testOvernightIndexedCouponPaymentBeforeAccrualEnd() {
@@ -1566,7 +1565,7 @@ public class OvernightIndexedCouponTest {
 
         final Handle<YieldTermStructure> h = new Handle<YieldTermStructure>(
                 Utilities.flatRate(accrualStart, 0.05, new Actual365Fixed()));
-        final OvernightIndex estr = new Sofr(h);
+        final OvernightIndex estr = new Estr(h);
 
         final Calendar cal = new WeekendsOnly();
         final Date accrualEnd = cal.advance(accrualStart, new Period(6, TimeUnit.Months));

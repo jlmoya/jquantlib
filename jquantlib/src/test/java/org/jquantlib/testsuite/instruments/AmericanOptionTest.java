@@ -1494,7 +1494,8 @@ public class AmericanOptionTest {
             final VanillaOption europeanOption = new VanillaOption(new PlainVanillaPayoff(type, K), europeanExercise);
             europeanOption.setPricingEngine(europeanEngine);
 
-            final double tol = 1000 * Math.ulp(1.0);
+            // 1000*QL_EPSILON percent
+            final double tol = 10 * Math.ulp(1.0);
 
             assertCloseRel("npv", europeanOption.NPV(), americanOption.NPV(), tol);
             assertCloseRel("delta", europeanOption.delta(), americanOption.delta(), tol);

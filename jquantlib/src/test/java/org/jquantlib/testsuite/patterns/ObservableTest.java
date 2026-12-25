@@ -502,11 +502,8 @@ public class ObservableTest {
             vol.deepUpdate();
             final double v4 = vol.volatility(queryDate, 0.01);
 
-            // QL_CHECK_CLOSE(v?, expected, 1E-10): boost relative-percent tolerance,
-            // so the absolute tolerance is 1E-10 * 0.01 = 1E-12. We use a slightly
-            // looser absolute tolerance — still tight tier — to absorb cubic
-            // smile-section interpolation slack.
-            final double tol = 1.0E-12;
+            // 1e-10 percent
+            final double tol = 1.0E-12 * 0.20;
             assertEquals("v1 (initial cached vol)", 0.20, v1, tol);
             assertEquals("v2 (deferred quote update; cache unchanged)", 0.20, v2, tol);
             assertEquals("v3 (adapter.update() does not cascade)", 0.20, v3, tol);

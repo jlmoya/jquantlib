@@ -228,7 +228,7 @@ public class CmsSpreadCouponTest {
      *
      * <p>Identity checks (first half of the C++ test) mirror exactly:
      * the spread-coupon rate must equal the difference of the two component
-     * coupon rates at {@code 100*QL_EPSILON} (the C++ {@code eqTol}).
+     * coupon rates at {@code 100*QL_EPSILON} percent (the C++ {@code eqTol}).
      */
     @Test
     public void testCouponPricing() {
@@ -239,8 +239,8 @@ public class CmsSpreadCouponTest {
         // TIGHT tier: 1e-12 rel, 1e-14 abs near zero.
         final double tightRel = 1.0e-12;
         final double tightAbsNearZero = 1.0e-14;
-        // Identity rate-vs-component-diff: C++ uses 100*QL_EPSILON ≈ 2.22e-14.
-        final double identityTol = 100.0 * Constants.QL_EPSILON;
+        // 100*QL_EPSILON percent
+        final double identityTol = Constants.QL_EPSILON;
 
         // ------------------------------------------------------------------
         // TestData fixture (mirrors C++ cmsspread.cpp:50-94 TestData struct).
