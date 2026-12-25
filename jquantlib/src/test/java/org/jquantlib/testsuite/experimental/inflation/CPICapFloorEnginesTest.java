@@ -121,7 +121,7 @@ public class CPICapFloorEnginesTest {
             final Quote q = new SimpleQuote(zciisRates[i] / 100.0);
             final var qh = new Handle<Quote>(q);
             helpers.add(new ZeroCouponInflationSwapHelper(qh, observationLag,
-                    zciisDates[i], cal, bdc, dcZCIIS, ii));
+                    zciisDates[i], cal, bdc, dcZCIIS, ii, CPI.InterpolationType.AsIndex));
         }
 
         final double baseZeroRate = zciisRates[0] / 100.0;

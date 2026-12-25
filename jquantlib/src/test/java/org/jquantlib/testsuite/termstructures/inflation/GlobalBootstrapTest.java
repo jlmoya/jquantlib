@@ -28,6 +28,7 @@ import java.util.List;
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.ActualActual;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.indexes.CPI;
 import org.jquantlib.indexes.inflation.UKRPI;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.quotes.Handle;
@@ -118,7 +119,8 @@ public class GlobalBootstrapTest {
             final var qh = new Handle<Quote>(new SimpleQuote(quoteRates[i]));
             final Date maturity = refDate.add(tenors[i]);
             helpersIter.add(new ZeroCouponInflationSwapHelper(
-                    qh, swapObsLag, maturity, cal, bdc, dc, ukRpi));
+                    qh, swapObsLag, maturity, cal, bdc, dc, ukRpi,
+                    CPI.InterpolationType.AsIndex));
         }
         final var curveIter = new PiecewiseZeroInflationCurve<Linear>(Linear.class, refDate, baseDate,
                         freq, dc, helpersIter);
@@ -131,7 +133,8 @@ public class GlobalBootstrapTest {
             final var qh = new Handle<Quote>(new SimpleQuote(quoteRates[i]));
             final Date maturity = refDate.add(tenors[i]);
             helpersGlobal.add(new ZeroCouponInflationSwapHelper(
-                    qh, swapObsLag, maturity, cal, bdc, dc, ukRpi));
+                    qh, swapObsLag, maturity, cal, bdc, dc, ukRpi,
+                    CPI.InterpolationType.AsIndex));
         }
         final var curveGlobal = new PiecewiseZeroInflationCurve<Linear>(Linear.class, refDate, baseDate,
                         freq, dc, helpersGlobal, 1.0e-12, new GlobalBootstrap());
@@ -179,10 +182,12 @@ public class GlobalBootstrapTest {
         final List<ZeroCouponInflationSwapHelper> helpers = new ArrayList<>();
         helpers.add(new ZeroCouponInflationSwapHelper(
                 new Handle<>(new SimpleQuote(0.025)), swapObsLag,
-                refDate.add(new Period(1, TimeUnit.Years)), cal, bdc, dc, ukRpi));
+                refDate.add(new Period(1, TimeUnit.Years)), cal, bdc, dc, ukRpi,
+                    CPI.InterpolationType.AsIndex));
         helpers.add(new ZeroCouponInflationSwapHelper(
                 new Handle<>(new SimpleQuote(0.029)), swapObsLag,
-                refDate.add(new Period(2, TimeUnit.Years)), cal, bdc, dc, ukRpi));
+                refDate.add(new Period(2, TimeUnit.Years)), cal, bdc, dc, ukRpi,
+                    CPI.InterpolationType.AsIndex));
 
         final var curve = new PiecewiseZeroInflationCurve<Linear>(Linear.class, refDate, baseDate,
                         freq, dc, helpers, 1.0e-12, new GlobalBootstrap());

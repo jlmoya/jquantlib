@@ -61,9 +61,9 @@ abstract class IterativeInflationBootstrap< TS extends InflationTermStructure, H
 
     private double[] times;
     private double[] data;
-    private final Interpolator target;
-    /** The interpolation in use: linear as long as the target cannot work on the few points solved so far. */
-    private Interpolator interpolator;
+    private final Interpolator interpolator;
+    /** The interpolation of the points solved so far; it reads them from {@code data}. */
+    private Interpolation interpolation;
 
     IterativeInflationBootstrap(final TS curve, final List< H > instruments,
             final InflationBootstrapTraits< TS > traits, final Interpolator interpolator, final double accuracy) {
@@ -71,7 +71,6 @@ abstract class IterativeInflationBootstrap< TS extends InflationTermStructure, H
         this.curve = curve;
         this.instruments = instruments;
         this.traits = traits;
-        this.target = interpolator;
         this.interpolator = interpolator;
         this.accuracy = accuracy;
         this.loopRequired = interpolator.global();
@@ -96,8 +95,8 @@ abstract class IterativeInflationBootstrap< TS extends InflationTermStructure, H
             ++firstAliveHelper;
         }
         alive = n - firstAliveHelper;
-        QL.require(alive + 1 >= target.requiredPoints(), "not enough alive instruments: " + alive + " provided, "
-                + (target.requiredPoints() - 1) + " required");
+        QL.require(alive + 1 >= interpolator.requiredPoints(), "not enough alive instruments: " + alive + " provided, "
+                + (interpolator.requiredPoints() - 1) + " required");
 
         final Date[] dates = new Date[alive + 1];
         times = new double[alive + 1];
@@ -208,10 +207,9 @@ abstract class IterativeInflationBootstrap< TS extends InflationTermStructure, H
         if ( !validData ) {
             extendInterpolation(i + 1);
         }
-        final int nodes = validData ? alive + 1 : i + 1;
         final Ops.DoubleOp error = x -> {
             traits.updateGuess(data, x, i);
-            interpolate(interpolator, nodes, true);
+            interpolation.update();
             return helper.quoteError();
         };
         try {
@@ -226,24 +224,16 @@ abstract class IterativeInflationBootstrap< TS extends InflationTermStructure, H
     }
 
     private void extendInterpolation(final int nodes) {
-        interpolator = target;
+        final Array x = new Array(times, nodes);
+        final Array y = new Array(data, nodes);
         try {
-            interpolate(interpolator, nodes, false);
+            interpolation = Interpolation.interpolateWithoutUpdate(interpolator, x, y);
         } catch ( final RuntimeException e ) {
-            if ( !target.global() ) {
+            if ( !interpolator.global() ) {
                 throw e;
             }
-            interpolator = new Linear();
-            interpolate(interpolator, nodes, false);
-        }
-    }
-
-    /** An interpolation here copies its points, so that it is built again whenever they change. */
-    private void interpolate(final Interpolator with, final int nodes, final boolean update) {
-        final Interpolation interpolation = Interpolation.interpolateWithoutUpdate(with, new Array(times, nodes),
-                new Array(data, nodes));
-        if ( update ) {
-            interpolation.update();
+            // the target cannot work on so few points yet
+            interpolation = Interpolation.interpolateWithoutUpdate(new Linear(), x, y);
         }
         setInterpolation(interpolation);
     }
