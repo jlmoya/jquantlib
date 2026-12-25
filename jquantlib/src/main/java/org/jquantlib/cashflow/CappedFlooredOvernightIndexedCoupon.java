@@ -167,11 +167,9 @@ public class CappedFlooredOvernightIndexedCoupon extends FloatingRateCoupon {
         }
         // global (period-rate) cap
         if ( underlying_.compoundSpreadDaily() ) {
-            // C++: (cap_ / gearing - underlying_->effectiveSpread())
-            return (cap_ / gearing()) - underlying_.spread();
+            return cap_ / gearing() - underlying_.effectiveSpread();
         }
-        // C++: (cap_ - effectiveSpread) / gearing
-        return (cap_ - underlying_.spread()) / gearing();
+        return (cap_ - underlying_.effectiveSpread()) / gearing();
     }
 
     public double effectiveFloor() {
@@ -185,9 +183,9 @@ public class CappedFlooredOvernightIndexedCoupon extends FloatingRateCoupon {
             return floor_;
         }
         if ( underlying_.compoundSpreadDaily() ) {
-            return floor_ - underlying_.spread();
+            return floor_ - underlying_.effectiveSpread();
         }
-        return (floor_ - underlying_.spread()) / gearing();
+        return (floor_ - underlying_.effectiveSpread()) / gearing();
     }
 
     public double effectiveCapletVolatility() {

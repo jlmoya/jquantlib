@@ -66,8 +66,12 @@ public class FlatSmileSection extends SmileSection {
 
     public FlatSmileSection(final Date d, final double vol, final DayCounter dc, final Date referenceDate,
             final /* @Real */ double atmLevel) {
+        this(d, vol, dc, referenceDate, atmLevel, VolatilityType.ShiftedLognormal, 0.0);
+    }
 
-        super(d, dc, referenceDate);
+    public FlatSmileSection(final Date d, final double vol, final DayCounter dc, final Date referenceDate,
+            final /* @Real */ double atmLevel, final VolatilityType type, final double shift) {
+        super(d, dc, referenceDate, type, shift);
         this.vol_ = vol;
         this.atmLevel_ = atmLevel;
     }

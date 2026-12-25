@@ -88,23 +88,14 @@ public class BlackOvernightIndexedCouponPricer extends CompoundingOvernightIndex
     public void initialize(final FloatingRateCoupon coupon) {
         super.initialize(coupon);
         gearing_ = coupon.gearing();
-        // Compute the swaplet rate (and effectiveIndexFixing/spread) up-front
-        // by delegating to CompoundingOvernightIndexedCouponPricer.
-        swapletRate_ = computeSwapletRate(coupon_.accrualEndDate());
-        effectiveIndexFixing_ = (swapletRate_ - coupon_.spread()) / coupon_.gearing();
+        final double[] rates = compute(coupon_.accrualEndDate());
+        swapletRate_ = rates[0];
+        // a spread that compounds daily is more than the difference to the swaplet rate
+        effectiveIndexFixing_ = rates[2];
         effectiveCapletVolatility_ = Constants.NULL_REAL;
         effectiveFloorletVolatility_ = Constants.NULL_REAL;
     }
 
-    /**
-     * Replicates C++ {@code CompoundingOvernightIndexedCouponPricer::compute} minus the spread split (we just need the
-     * swaplet rate). This duplicates a small slice of {@link CompoundingOvernightIndexedCouponPricer#computeRate}
-     * because the parent method is private.
-     */
-    private double computeSwapletRate(final Date date) {
-        // Delegate via averageRate which is the public entry point:
-        return averageRate(date);
-    }
 
     @Override
     public double swapletRate() {

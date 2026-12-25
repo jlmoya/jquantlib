@@ -170,7 +170,7 @@ public class CompoundingOvernightIndexedCouponPricer extends OvernightIndexedCou
      * Mirror of C++ {@code CompoundingOvernightIndexedCouponPricer::compute}
      * (v1.43 overnightindexedcouponpricer.cpp:100-215).
      */
-    private double[] compute(final Date date) {
+    protected double[] compute(final Date date) {
         final Date today = new Settings().evaluationDate();
         final OvernightIndex index = coupon_.overnightIndex();
 
