@@ -1,0 +1,2776 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42632
+        ],
+        "day counter": "30/360 (Bond Basis)",
+        "rate": 0.020256879928829827
+      },
+      "inputs": {
+        "currency": "EUR",
+        "length": 12,
+        "unit": 2
+      },
+      "name": "tenor/EUR/12M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42632
+        ],
+        "day counter": "30/360 (Bond Basis)",
+        "rate": 0.020256879928829827
+      },
+      "inputs": {
+        "currency": "EUR",
+        "length": 1,
+        "unit": 3
+      },
+      "name": "tenor/EUR/1Y"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42632
+        ],
+        "day counter": "30/360 (Bond Basis)",
+        "rate": 0.020256879928830095
+      },
+      "inputs": {
+        "currency": "EUR",
+        "length": 365,
+        "unit": 0
+      },
+      "name": "tenor/EUR/365D"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42629
+        ],
+        "day counter": "30/360 (Bond Basis)",
+        "rate": 0.020257984473169174
+      },
+      "inputs": {
+        "currency": "EUR",
+        "length": 52,
+        "unit": 1
+      },
+      "name": "tenor/EUR/52W"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42268,
+          42632
+        ],
+        "day counter": "30/360 (Bond Basis)",
+        "rate": 0.02025348921868438
+      },
+      "inputs": {
+        "currency": "EUR",
+        "length": 367,
+        "unit": 0
+      },
+      "name": "tenor/EUR/367D"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42447,
+          42814
+        ],
+        "day counter": "30/360 (Bond Basis)",
+        "rate": 0.02014843829606743
+      },
+      "inputs": {
+        "currency": "EUR",
+        "length": 18,
+        "unit": 2
+      },
+      "name": "tenor/EUR/18M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42600,
+          42965,
+          43332,
+          43696
+        ],
+        "day counter": "30/360 (Bond Basis)",
+        "rate": 0.020203333096682666
+      },
+      "inputs": {
+        "currency": "EUR",
+        "length": 47,
+        "unit": 2
+      },
+      "name": "tenor/EUR/47M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42632,
+          42996,
+          43361,
+          43726
+        ],
+        "day counter": "30/360 (Bond Basis)",
+        "rate": 0.020215737491154254
+      },
+      "inputs": {
+        "currency": "EUR",
+        "length": 48,
+        "unit": 2
+      },
+      "name": "tenor/EUR/48M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42632,
+          42996,
+          43361,
+          43726
+        ],
+        "day counter": "30/360 (Bond Basis)",
+        "rate": 0.020215737491154254
+      },
+      "inputs": {
+        "currency": "EUR",
+        "length": 4,
+        "unit": 3
+      },
+      "name": "tenor/EUR/4Y"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42632,
+          42996,
+          43361,
+          43726
+        ],
+        "day counter": "30/360 (Bond Basis)",
+        "rate": 0.020215737491154254
+      },
+      "inputs": {
+        "currency": "EUR",
+        "length": 1461,
+        "unit": 0
+      },
+      "name": "tenor/EUR/1461D"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42268,
+          42633,
+          42998,
+          43363,
+          43728
+        ],
+        "day counter": "30/360 (Bond Basis)",
+        "rate": 0.020214735417628447
+      },
+      "inputs": {
+        "currency": "EUR",
+        "length": 209,
+        "unit": 1
+      },
+      "name": "tenor/EUR/209W"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42275,
+          42640,
+          43005,
+          43370,
+          43735
+        ],
+        "day counter": "30/360 (Bond Basis)",
+        "rate": 0.020212290571872907
+      },
+      "inputs": {
+        "currency": "EUR",
+        "length": 210,
+        "unit": 1
+      },
+      "name": "tenor/EUR/210W"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42465
+        ],
+        "day counter": "30/360 (Bond Basis)",
+        "rate": 0.02013655953716186
+      },
+      "inputs": {
+        "currency": "EUR",
+        "days": 200
+      },
+      "name": "end/EUR/200"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42632
+        ],
+        "day counter": "30/360 (Bond Basis)",
+        "rate": 0.020256879928830095
+      },
+      "inputs": {
+        "currency": "EUR",
+        "days": 365
+      },
+      "name": "end/EUR/365"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42632
+        ],
+        "day counter": "30/360 (Bond Basis)",
+        "rate": 0.020256879928829827
+      },
+      "inputs": {
+        "currency": "EUR",
+        "days": 366
+      },
+      "name": "end/EUR/366"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42279,
+          42646
+        ],
+        "day counter": "30/360 (Bond Basis)",
+        "rate": 0.020236962244074827
+      },
+      "inputs": {
+        "currency": "EUR",
+        "days": 380
+      },
+      "name": "end/EUR/380"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42615,
+          42982,
+          43346,
+          43710
+        ],
+        "day counter": "30/360 (Bond Basis)",
+        "rate": 0.02021688249821734
+      },
+      "inputs": {
+        "currency": "EUR",
+        "days": 1445
+      },
+      "name": "end/EUR/1445"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42618,
+          42982,
+          43346,
+          43711
+        ],
+        "day counter": "30/360 (Bond Basis)",
+        "rate": 0.020216780095307297
+      },
+      "inputs": {
+        "currency": "EUR",
+        "days": 1446
+      },
+      "name": "end/EUR/1446"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42632,
+          42996,
+          43361,
+          43726
+        ],
+        "day counter": "30/360 (Bond Basis)",
+        "rate": 0.020215737491154254
+      },
+      "inputs": {
+        "currency": "EUR",
+        "days": 1461
+      },
+      "name": "end/EUR/1461"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42284,
+          42650,
+          43017,
+          43381,
+          43745
+        ],
+        "day counter": "30/360 (Bond Basis)",
+        "rate": 0.020209178918351698
+      },
+      "inputs": {
+        "currency": "EUR",
+        "days": 1480
+      },
+      "name": "end/EUR/1480"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42632
+        ],
+        "day counter": "Actual/360",
+        "rate": 0.01992570478012961
+      },
+      "inputs": {
+        "currency": "USD",
+        "length": 12,
+        "unit": 2
+      },
+      "name": "tenor/USD/12M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42632
+        ],
+        "day counter": "Actual/360",
+        "rate": 0.01992570478012961
+      },
+      "inputs": {
+        "currency": "USD",
+        "length": 1,
+        "unit": 3
+      },
+      "name": "tenor/USD/1Y"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42632
+        ],
+        "day counter": "Actual/360",
+        "rate": 0.019925704780129873
+      },
+      "inputs": {
+        "currency": "USD",
+        "length": 365,
+        "unit": 0
+      },
+      "name": "tenor/USD/365D"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42629
+        ],
+        "day counter": "Actual/360",
+        "rate": 0.019924061652182867
+      },
+      "inputs": {
+        "currency": "USD",
+        "length": 52,
+        "unit": 1
+      },
+      "name": "tenor/USD/52W"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42268,
+          42632
+        ],
+        "day counter": "Actual/360",
+        "rate": 0.019922424022635707
+      },
+      "inputs": {
+        "currency": "USD",
+        "length": 367,
+        "unit": 0
+      },
+      "name": "tenor/USD/367D"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42447,
+          42814
+        ],
+        "day counter": "Actual/360",
+        "rate": 0.019891773927892768
+      },
+      "inputs": {
+        "currency": "USD",
+        "length": 18,
+        "unit": 2
+      },
+      "name": "tenor/USD/18M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42600,
+          42965,
+          43332,
+          43696
+        ],
+        "day counter": "Actual/360",
+        "rate": 0.01992078917480152
+      },
+      "inputs": {
+        "currency": "USD",
+        "length": 47,
+        "unit": 2
+      },
+      "name": "tenor/USD/47M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42632,
+          42996,
+          43361,
+          43726
+        ],
+        "day counter": "Actual/360",
+        "rate": 0.019924755013434162
+      },
+      "inputs": {
+        "currency": "USD",
+        "length": 48,
+        "unit": 2
+      },
+      "name": "tenor/USD/48M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42632,
+          42996,
+          43361,
+          43726
+        ],
+        "day counter": "Actual/360",
+        "rate": 0.019924755013434162
+      },
+      "inputs": {
+        "currency": "USD",
+        "length": 4,
+        "unit": 3
+      },
+      "name": "tenor/USD/4Y"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42632,
+          42996,
+          43361,
+          43726
+        ],
+        "day counter": "Actual/360",
+        "rate": 0.019924755013434162
+      },
+      "inputs": {
+        "currency": "USD",
+        "length": 1461,
+        "unit": 0
+      },
+      "name": "tenor/USD/1461D"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42268,
+          42633,
+          42998,
+          43363,
+          43728
+        ],
+        "day counter": "Actual/360",
+        "rate": 0.01992418490089294
+      },
+      "inputs": {
+        "currency": "USD",
+        "length": 209,
+        "unit": 1
+      },
+      "name": "tenor/USD/209W"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42275,
+          42640,
+          43005,
+          43370,
+          43735
+        ],
+        "day counter": "Actual/360",
+        "rate": 0.01992322866286534
+      },
+      "inputs": {
+        "currency": "USD",
+        "length": 210,
+        "unit": 1
+      },
+      "name": "tenor/USD/210W"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42465
+        ],
+        "day counter": "Actual/360",
+        "rate": 0.019834511144104432
+      },
+      "inputs": {
+        "currency": "USD",
+        "days": 200
+      },
+      "name": "end/USD/200"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42632
+        ],
+        "day counter": "Actual/360",
+        "rate": 0.019925704780129873
+      },
+      "inputs": {
+        "currency": "USD",
+        "days": 365
+      },
+      "name": "end/USD/365"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42632
+        ],
+        "day counter": "Actual/360",
+        "rate": 0.01992570478012961
+      },
+      "inputs": {
+        "currency": "USD",
+        "days": 366
+      },
+      "name": "end/USD/366"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42279,
+          42646
+        ],
+        "day counter": "Actual/360",
+        "rate": 0.019918507624551558
+      },
+      "inputs": {
+        "currency": "USD",
+        "days": 380
+      },
+      "name": "end/USD/380"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42615,
+          42982,
+          43346,
+          43710
+        ],
+        "day counter": "Actual/360",
+        "rate": 0.01992256977316801
+      },
+      "inputs": {
+        "currency": "USD",
+        "days": 1445
+      },
+      "name": "end/USD/1445"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42618,
+          42982,
+          43346,
+          43711
+        ],
+        "day counter": "Actual/360",
+        "rate": 0.019922680733486912
+      },
+      "inputs": {
+        "currency": "USD",
+        "days": 1446
+      },
+      "name": "end/USD/1446"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42632,
+          42996,
+          43361,
+          43726
+        ],
+        "day counter": "Actual/360",
+        "rate": 0.019924755013434162
+      },
+      "inputs": {
+        "currency": "USD",
+        "days": 1461
+      },
+      "name": "end/USD/1461"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42284,
+          42650,
+          43017,
+          43381,
+          43745
+        ],
+        "day counter": "Actual/360",
+        "rate": 0.01992221980869162
+      },
+      "inputs": {
+        "currency": "USD",
+        "days": 1480
+      },
+      "name": "end/USD/1480"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42632
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020202450679853632
+      },
+      "inputs": {
+        "currency": "GBP",
+        "length": 12,
+        "unit": 2
+      },
+      "name": "tenor/GBP/12M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42632
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020202450679853632
+      },
+      "inputs": {
+        "currency": "GBP",
+        "length": 1,
+        "unit": 3
+      },
+      "name": "tenor/GBP/1Y"
+    },
+    {
+      "expected": "undecidable comparison between 1Y and 365D",
+      "inputs": {
+        "currency": "GBP",
+        "length": 365,
+        "unit": 0
+      },
+      "name": "tenor/GBP/365D"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42629
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020200784730685407
+      },
+      "inputs": {
+        "currency": "GBP",
+        "length": 52,
+        "unit": 1
+      },
+      "name": "tenor/GBP/52W"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42268,
+          42450,
+          42632
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020099241873292213
+      },
+      "inputs": {
+        "currency": "GBP",
+        "length": 367,
+        "unit": 0
+      },
+      "name": "tenor/GBP/367D"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42447,
+          42632,
+          42814
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020100615976666084
+      },
+      "inputs": {
+        "currency": "GBP",
+        "length": 18,
+        "unit": 2
+      },
+      "name": "tenor/GBP/18M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42418,
+          42600,
+          42786,
+          42965,
+          43150,
+          43332,
+          43514,
+          43696
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020098583280299672
+      },
+      "inputs": {
+        "currency": "GBP",
+        "length": 47,
+        "unit": 2
+      },
+      "name": "tenor/GBP/47M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42447,
+          42632,
+          42814,
+          42996,
+          43178,
+          43361,
+          43542,
+          43726
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020100408685369543
+      },
+      "inputs": {
+        "currency": "GBP",
+        "length": 48,
+        "unit": 2
+      },
+      "name": "tenor/GBP/48M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42447,
+          42632,
+          42814,
+          42996,
+          43178,
+          43361,
+          43542,
+          43726
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020100408685369543
+      },
+      "inputs": {
+        "currency": "GBP",
+        "length": 4,
+        "unit": 3
+      },
+      "name": "tenor/GBP/4Y"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42447,
+          42632,
+          42814,
+          42996,
+          43178,
+          43361,
+          43542,
+          43726
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020100408685369543
+      },
+      "inputs": {
+        "currency": "GBP",
+        "length": 1461,
+        "unit": 0
+      },
+      "name": "tenor/GBP/1461D"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42268,
+          42450,
+          42633,
+          42814,
+          42998,
+          43179,
+          43363,
+          43544,
+          43728
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020100124361171964
+      },
+      "inputs": {
+        "currency": "GBP",
+        "length": 209,
+        "unit": 1
+      },
+      "name": "tenor/GBP/209W"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42275,
+          42458,
+          42640,
+          42821,
+          43005,
+          43186,
+          43370,
+          43551,
+          43735
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020099662092731178
+      },
+      "inputs": {
+        "currency": "GBP",
+        "length": 210,
+        "unit": 1
+      },
+      "name": "tenor/GBP/210W"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42465
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020109990465550325
+      },
+      "inputs": {
+        "currency": "GBP",
+        "days": 200
+      },
+      "name": "end/GBP/200"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42632
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.0202024506798539
+      },
+      "inputs": {
+        "currency": "GBP",
+        "days": 365
+      },
+      "name": "end/GBP/365"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42632
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020202450679853632
+      },
+      "inputs": {
+        "currency": "GBP",
+        "days": 366
+      },
+      "name": "end/GBP/366"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42279,
+          42646
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020195153563781442
+      },
+      "inputs": {
+        "currency": "GBP",
+        "days": 380
+      },
+      "name": "end/GBP/380"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42431,
+          42615,
+          42796,
+          42982,
+          43161,
+          43346,
+          43528,
+          43710
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.02009937257198777
+      },
+      "inputs": {
+        "currency": "GBP",
+        "days": 1445
+      },
+      "name": "end/GBP/1445"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42432,
+          42618,
+          42797,
+          42982,
+          43164,
+          43346,
+          43528,
+          43711
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.02009943211151625
+      },
+      "inputs": {
+        "currency": "GBP",
+        "days": 1446
+      },
+      "name": "end/GBP/1446"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42447,
+          42632,
+          42814,
+          42996,
+          43178,
+          43361,
+          43542,
+          43726
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020100408685369543
+      },
+      "inputs": {
+        "currency": "GBP",
+        "days": 1461
+      },
+      "name": "end/GBP/1461"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42284,
+          42467,
+          42650,
+          42832,
+          43017,
+          43199,
+          43381,
+          43563,
+          43745
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020099203689796077
+      },
+      "inputs": {
+        "currency": "GBP",
+        "days": 1480
+      },
+      "name": "end/GBP/1480"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42447,
+          42632
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020100888383125435
+      },
+      "inputs": {
+        "currency": "JPY",
+        "length": 12,
+        "unit": 2
+      },
+      "name": "tenor/JPY/12M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42447,
+          42632
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020100888383125435
+      },
+      "inputs": {
+        "currency": "JPY",
+        "length": 1,
+        "unit": 3
+      },
+      "name": "tenor/JPY/1Y"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42446,
+          42632
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020100897615147342
+      },
+      "inputs": {
+        "currency": "JPY",
+        "length": 365,
+        "unit": 0
+      },
+      "name": "tenor/JPY/365D"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42445,
+          42629
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.02010006496740784
+      },
+      "inputs": {
+        "currency": "JPY",
+        "length": 52,
+        "unit": 1
+      },
+      "name": "tenor/JPY/52W"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42268,
+          42450,
+          42632
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020099241873292213
+      },
+      "inputs": {
+        "currency": "JPY",
+        "length": 367,
+        "unit": 0
+      },
+      "name": "tenor/JPY/367D"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42447,
+          42632,
+          42814
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020100615976666084
+      },
+      "inputs": {
+        "currency": "JPY",
+        "length": 18,
+        "unit": 2
+      },
+      "name": "tenor/JPY/18M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42418,
+          42600,
+          42786,
+          42965,
+          43150,
+          43332,
+          43514,
+          43696
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020098583280299672
+      },
+      "inputs": {
+        "currency": "JPY",
+        "length": 47,
+        "unit": 2
+      },
+      "name": "tenor/JPY/47M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42447,
+          42632,
+          42814,
+          42996,
+          43178,
+          43361,
+          43542,
+          43726
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020100408685369543
+      },
+      "inputs": {
+        "currency": "JPY",
+        "length": 48,
+        "unit": 2
+      },
+      "name": "tenor/JPY/48M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42447,
+          42632,
+          42814,
+          42996,
+          43178,
+          43361,
+          43542,
+          43726
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020100408685369543
+      },
+      "inputs": {
+        "currency": "JPY",
+        "length": 4,
+        "unit": 3
+      },
+      "name": "tenor/JPY/4Y"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42447,
+          42632,
+          42814,
+          42996,
+          43178,
+          43361,
+          43542,
+          43726
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020100408685369543
+      },
+      "inputs": {
+        "currency": "JPY",
+        "length": 1461,
+        "unit": 0
+      },
+      "name": "tenor/JPY/1461D"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42268,
+          42450,
+          42633,
+          42814,
+          42998,
+          43179,
+          43363,
+          43544,
+          43728
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020100124361171964
+      },
+      "inputs": {
+        "currency": "JPY",
+        "length": 209,
+        "unit": 1
+      },
+      "name": "tenor/JPY/209W"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42275,
+          42458,
+          42640,
+          42821,
+          43005,
+          43186,
+          43370,
+          43551,
+          43735
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020099662092731178
+      },
+      "inputs": {
+        "currency": "JPY",
+        "length": 210,
+        "unit": 1
+      },
+      "name": "tenor/JPY/210W"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42282,
+          42465
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.02009277866170662
+      },
+      "inputs": {
+        "currency": "JPY",
+        "days": 200
+      },
+      "name": "end/JPY/200"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42446,
+          42632
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020100897615147342
+      },
+      "inputs": {
+        "currency": "JPY",
+        "days": 365
+      },
+      "name": "end/JPY/365"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42447,
+          42632
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020100888383125435
+      },
+      "inputs": {
+        "currency": "JPY",
+        "days": 366
+      },
+      "name": "end/JPY/366"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42279,
+          42464,
+          42646
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.02009742109173571
+      },
+      "inputs": {
+        "currency": "JPY",
+        "days": 380
+      },
+      "name": "end/JPY/380"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42431,
+          42615,
+          42796,
+          42982,
+          43161,
+          43346,
+          43528,
+          43710
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.02009937257198777
+      },
+      "inputs": {
+        "currency": "JPY",
+        "days": 1445
+      },
+      "name": "end/JPY/1445"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42432,
+          42618,
+          42797,
+          42982,
+          43164,
+          43346,
+          43528,
+          43711
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.02009943211151625
+      },
+      "inputs": {
+        "currency": "JPY",
+        "days": 1446
+      },
+      "name": "end/JPY/1446"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42447,
+          42632,
+          42814,
+          42996,
+          43178,
+          43361,
+          43542,
+          43726
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020100408685369543
+      },
+      "inputs": {
+        "currency": "JPY",
+        "days": 1461
+      },
+      "name": "end/JPY/1461"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42284,
+          42467,
+          42650,
+          42832,
+          43017,
+          43199,
+          43381,
+          43563,
+          43745
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020099203689796077
+      },
+      "inputs": {
+        "currency": "JPY",
+        "days": 1480
+      },
+      "name": "end/JPY/1480"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42356,
+          42447,
+          42541,
+          42632
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020050367372364212
+      },
+      "inputs": {
+        "currency": "AUD",
+        "length": 12,
+        "unit": 2
+      },
+      "name": "tenor/AUD/12M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42356,
+          42447,
+          42541,
+          42632
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020050367372364212
+      },
+      "inputs": {
+        "currency": "AUD",
+        "length": 1,
+        "unit": 3
+      },
+      "name": "tenor/AUD/1Y"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42355,
+          42446,
+          42538,
+          42632
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020050366914845418
+      },
+      "inputs": {
+        "currency": "AUD",
+        "length": 365,
+        "unit": 0
+      },
+      "name": "tenor/AUD/365D"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42354,
+          42445,
+          42537,
+          42629
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020049951649617787
+      },
+      "inputs": {
+        "currency": "AUD",
+        "length": 52,
+        "unit": 1
+      },
+      "name": "tenor/AUD/52W"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42268,
+          42359,
+          42450,
+          42541,
+          42632
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020049546249021697
+      },
+      "inputs": {
+        "currency": "AUD",
+        "length": 367,
+        "unit": 0
+      },
+      "name": "tenor/AUD/367D"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42356,
+          42447,
+          42541,
+          42632,
+          42723,
+          42814
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020050229080820495
+      },
+      "inputs": {
+        "currency": "AUD",
+        "length": 18,
+        "unit": 2
+      },
+      "name": "tenor/AUD/18M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42326,
+          42418,
+          42508,
+          42600,
+          42692,
+          42786,
+          42873,
+          42965,
+          43059,
+          43150,
+          43238,
+          43332,
+          43423,
+          43514,
+          43605,
+          43696
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.02004941402403525
+      },
+      "inputs": {
+        "currency": "AUD",
+        "length": 47,
+        "unit": 2
+      },
+      "name": "tenor/AUD/47M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42447,
+          42632,
+          42814,
+          42996,
+          43178,
+          43361,
+          43542,
+          43726
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020100408685369543
+      },
+      "inputs": {
+        "currency": "AUD",
+        "length": 48,
+        "unit": 2
+      },
+      "name": "tenor/AUD/48M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42447,
+          42632,
+          42814,
+          42996,
+          43178,
+          43361,
+          43542,
+          43726
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020100408685369543
+      },
+      "inputs": {
+        "currency": "AUD",
+        "length": 4,
+        "unit": 3
+      },
+      "name": "tenor/AUD/4Y"
+    },
+    {
+      "expected": "undecidable comparison between 1461D and 4Y",
+      "inputs": {
+        "currency": "AUD",
+        "length": 1461,
+        "unit": 0
+      },
+      "name": "tenor/AUD/1461D"
+    },
+    {
+      "expected": "undecidable comparison between 209W and 4Y",
+      "inputs": {
+        "currency": "AUD",
+        "length": 209,
+        "unit": 1
+      },
+      "name": "tenor/AUD/209W"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42275,
+          42458,
+          42640,
+          42821,
+          43005,
+          43186,
+          43370,
+          43551,
+          43735
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020099662092731178
+      },
+      "inputs": {
+        "currency": "AUD",
+        "length": 210,
+        "unit": 1
+      },
+      "name": "tenor/AUD/210W"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42282,
+          42374,
+          42465
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020046722146660496
+      },
+      "inputs": {
+        "currency": "AUD",
+        "days": 200
+      },
+      "name": "end/AUD/200"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42355,
+          42446,
+          42538,
+          42632
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020050366914845418
+      },
+      "inputs": {
+        "currency": "AUD",
+        "days": 365
+      },
+      "name": "end/AUD/365"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42356,
+          42447,
+          42541,
+          42632
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020050367372364212
+      },
+      "inputs": {
+        "currency": "AUD",
+        "days": 366
+      },
+      "name": "end/AUD/366"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42279,
+          42373,
+          42464,
+          42555,
+          42646
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020048783542765628
+      },
+      "inputs": {
+        "currency": "AUD",
+        "days": 380
+      },
+      "name": "end/AUD/380"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42431,
+          42615,
+          42796,
+          42982,
+          43161,
+          43346,
+          43528,
+          43710
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.02009937257198777
+      },
+      "inputs": {
+        "currency": "AUD",
+        "days": 1445
+      },
+      "name": "end/AUD/1445"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42432,
+          42618,
+          42797,
+          42982,
+          43164,
+          43346,
+          43528,
+          43711
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.02009943211151625
+      },
+      "inputs": {
+        "currency": "AUD",
+        "days": 1446
+      },
+      "name": "end/AUD/1446"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42447,
+          42632,
+          42814,
+          42996,
+          43178,
+          43361,
+          43542,
+          43726
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020100408685369543
+      },
+      "inputs": {
+        "currency": "AUD",
+        "days": 1461
+      },
+      "name": "end/AUD/1461"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42284,
+          42467,
+          42650,
+          42832,
+          43017,
+          43199,
+          43381,
+          43563,
+          43745
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020099203689796077
+      },
+      "inputs": {
+        "currency": "AUD",
+        "days": 1480
+      },
+      "name": "end/AUD/1480"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42356,
+          42447,
+          42541,
+          42632
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020050367372364212
+      },
+      "inputs": {
+        "currency": "HKD",
+        "length": 12,
+        "unit": 2
+      },
+      "name": "tenor/HKD/12M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42356,
+          42447,
+          42541,
+          42632
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020050367372364212
+      },
+      "inputs": {
+        "currency": "HKD",
+        "length": 1,
+        "unit": 3
+      },
+      "name": "tenor/HKD/1Y"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42355,
+          42446,
+          42538,
+          42632
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020050366914845418
+      },
+      "inputs": {
+        "currency": "HKD",
+        "length": 365,
+        "unit": 0
+      },
+      "name": "tenor/HKD/365D"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42354,
+          42445,
+          42537,
+          42629
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020049951649617787
+      },
+      "inputs": {
+        "currency": "HKD",
+        "length": 52,
+        "unit": 1
+      },
+      "name": "tenor/HKD/52W"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42268,
+          42359,
+          42450,
+          42541,
+          42632
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020049546249021697
+      },
+      "inputs": {
+        "currency": "HKD",
+        "length": 367,
+        "unit": 0
+      },
+      "name": "tenor/HKD/367D"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42356,
+          42447,
+          42541,
+          42632,
+          42723,
+          42814
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020050229080820495
+      },
+      "inputs": {
+        "currency": "HKD",
+        "length": 18,
+        "unit": 2
+      },
+      "name": "tenor/HKD/18M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42326,
+          42418,
+          42508,
+          42600,
+          42692,
+          42786,
+          42873,
+          42965,
+          43059,
+          43150,
+          43238,
+          43332,
+          43423,
+          43514,
+          43605,
+          43696
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.02004941402403525
+      },
+      "inputs": {
+        "currency": "HKD",
+        "length": 47,
+        "unit": 2
+      },
+      "name": "tenor/HKD/47M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42356,
+          42447,
+          42541,
+          42632,
+          42723,
+          42814,
+          42905,
+          42996,
+          43087,
+          43178,
+          43269,
+          43361,
+          43452,
+          43542,
+          43634,
+          43726
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.02005012294508841
+      },
+      "inputs": {
+        "currency": "HKD",
+        "length": 48,
+        "unit": 2
+      },
+      "name": "tenor/HKD/48M"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42356,
+          42447,
+          42541,
+          42632,
+          42723,
+          42814,
+          42905,
+          42996,
+          43087,
+          43178,
+          43269,
+          43361,
+          43452,
+          43542,
+          43634,
+          43726
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.02005012294508841
+      },
+      "inputs": {
+        "currency": "HKD",
+        "length": 4,
+        "unit": 3
+      },
+      "name": "tenor/HKD/4Y"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42356,
+          42447,
+          42541,
+          42632,
+          42723,
+          42814,
+          42905,
+          42996,
+          43087,
+          43178,
+          43269,
+          43361,
+          43452,
+          43542,
+          43634,
+          43726
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.02005012294508841
+      },
+      "inputs": {
+        "currency": "HKD",
+        "length": 1461,
+        "unit": 0
+      },
+      "name": "tenor/HKD/1461D"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42268,
+          42359,
+          42450,
+          42541,
+          42633,
+          42724,
+          42814,
+          42906,
+          42998,
+          43089,
+          43179,
+          43271,
+          43363,
+          43454,
+          43544,
+          43636,
+          43728
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020049981650162748
+      },
+      "inputs": {
+        "currency": "HKD",
+        "length": 209,
+        "unit": 1
+      },
+      "name": "tenor/HKD/209W"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42275,
+          42366,
+          42458,
+          42548,
+          42640,
+          42731,
+          42821,
+          42913,
+          43005,
+          43096,
+          43186,
+          43278,
+          43370,
+          43461,
+          43551,
+          43643,
+          43735
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.02004976977241933
+      },
+      "inputs": {
+        "currency": "HKD",
+        "length": 210,
+        "unit": 1
+      },
+      "name": "tenor/HKD/210W"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42282,
+          42374,
+          42465
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020046722146660496
+      },
+      "inputs": {
+        "currency": "HKD",
+        "days": 200
+      },
+      "name": "end/HKD/200"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42355,
+          42446,
+          42538,
+          42632
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020050366914845418
+      },
+      "inputs": {
+        "currency": "HKD",
+        "days": 365
+      },
+      "name": "end/HKD/365"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42356,
+          42447,
+          42541,
+          42632
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020050367372364212
+      },
+      "inputs": {
+        "currency": "HKD",
+        "days": 366
+      },
+      "name": "end/HKD/366"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42279,
+          42373,
+          42464,
+          42555,
+          42646
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020048783542765628
+      },
+      "inputs": {
+        "currency": "HKD",
+        "days": 380
+      },
+      "name": "end/HKD/380"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42340,
+          42431,
+          42523,
+          42615,
+          42706,
+          42796,
+          42888,
+          42982,
+          43073,
+          43161,
+          43255,
+          43346,
+          43437,
+          43528,
+          43619,
+          43710
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020049658250305667
+      },
+      "inputs": {
+        "currency": "HKD",
+        "days": 1445
+      },
+      "name": "end/HKD/1445"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42341,
+          42432,
+          42524,
+          42618,
+          42709,
+          42797,
+          42891,
+          42982,
+          43073,
+          43164,
+          43255,
+          43346,
+          43437,
+          43528,
+          43619,
+          43711
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020049681750615448
+      },
+      "inputs": {
+        "currency": "HKD",
+        "days": 1446
+      },
+      "name": "end/HKD/1446"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42356,
+          42447,
+          42541,
+          42632,
+          42723,
+          42814,
+          42905,
+          42996,
+          43087,
+          43178,
+          43269,
+          43361,
+          43452,
+          43542,
+          43634,
+          43726
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.02005012294508841
+      },
+      "inputs": {
+        "currency": "HKD",
+        "days": 1461
+      },
+      "name": "end/HKD/1461"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42284,
+          42376,
+          42467,
+          42558,
+          42650,
+          42744,
+          42832,
+          42923,
+          43017,
+          43108,
+          43199,
+          43290,
+          43381,
+          43472,
+          43563,
+          43654,
+          43745
+        ],
+        "day counter": "Actual/365 (Fixed)",
+        "rate": 0.020049599466597883
+      },
+      "inputs": {
+        "currency": "HKD",
+        "days": 1480
+      },
+      "name": "end/HKD/1480"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for THB",
+      "inputs": {
+        "currency": "THB",
+        "length": 12,
+        "unit": 2
+      },
+      "name": "tenor/THB/12M"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for THB",
+      "inputs": {
+        "currency": "THB",
+        "length": 1,
+        "unit": 3
+      },
+      "name": "tenor/THB/1Y"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for THB",
+      "inputs": {
+        "currency": "THB",
+        "length": 365,
+        "unit": 0
+      },
+      "name": "tenor/THB/365D"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for THB",
+      "inputs": {
+        "currency": "THB",
+        "length": 52,
+        "unit": 1
+      },
+      "name": "tenor/THB/52W"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for THB",
+      "inputs": {
+        "currency": "THB",
+        "length": 367,
+        "unit": 0
+      },
+      "name": "tenor/THB/367D"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for THB",
+      "inputs": {
+        "currency": "THB",
+        "length": 18,
+        "unit": 2
+      },
+      "name": "tenor/THB/18M"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for THB",
+      "inputs": {
+        "currency": "THB",
+        "length": 47,
+        "unit": 2
+      },
+      "name": "tenor/THB/47M"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for THB",
+      "inputs": {
+        "currency": "THB",
+        "length": 48,
+        "unit": 2
+      },
+      "name": "tenor/THB/48M"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for THB",
+      "inputs": {
+        "currency": "THB",
+        "length": 4,
+        "unit": 3
+      },
+      "name": "tenor/THB/4Y"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for THB",
+      "inputs": {
+        "currency": "THB",
+        "length": 1461,
+        "unit": 0
+      },
+      "name": "tenor/THB/1461D"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for THB",
+      "inputs": {
+        "currency": "THB",
+        "length": 209,
+        "unit": 1
+      },
+      "name": "tenor/THB/209W"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for THB",
+      "inputs": {
+        "currency": "THB",
+        "length": 210,
+        "unit": 1
+      },
+      "name": "tenor/THB/210W"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for THB",
+      "inputs": {
+        "currency": "THB",
+        "days": 200
+      },
+      "name": "end/THB/200"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for THB",
+      "inputs": {
+        "currency": "THB",
+        "days": 365
+      },
+      "name": "end/THB/365"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for THB",
+      "inputs": {
+        "currency": "THB",
+        "days": 366
+      },
+      "name": "end/THB/366"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for THB",
+      "inputs": {
+        "currency": "THB",
+        "days": 380
+      },
+      "name": "end/THB/380"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for THB",
+      "inputs": {
+        "currency": "THB",
+        "days": 1445
+      },
+      "name": "end/THB/1445"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for THB",
+      "inputs": {
+        "currency": "THB",
+        "days": 1446
+      },
+      "name": "end/THB/1446"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for THB",
+      "inputs": {
+        "currency": "THB",
+        "days": 1461
+      },
+      "name": "end/THB/1461"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for THB",
+      "inputs": {
+        "currency": "THB",
+        "days": 1480
+      },
+      "name": "end/THB/1480"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for NOK",
+      "inputs": {
+        "currency": "NOK",
+        "length": 12,
+        "unit": 2
+      },
+      "name": "tenor/NOK/12M"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for NOK",
+      "inputs": {
+        "currency": "NOK",
+        "length": 1,
+        "unit": 3
+      },
+      "name": "tenor/NOK/1Y"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for NOK",
+      "inputs": {
+        "currency": "NOK",
+        "length": 365,
+        "unit": 0
+      },
+      "name": "tenor/NOK/365D"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for NOK",
+      "inputs": {
+        "currency": "NOK",
+        "length": 52,
+        "unit": 1
+      },
+      "name": "tenor/NOK/52W"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for NOK",
+      "inputs": {
+        "currency": "NOK",
+        "length": 367,
+        "unit": 0
+      },
+      "name": "tenor/NOK/367D"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for NOK",
+      "inputs": {
+        "currency": "NOK",
+        "length": 18,
+        "unit": 2
+      },
+      "name": "tenor/NOK/18M"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for NOK",
+      "inputs": {
+        "currency": "NOK",
+        "length": 47,
+        "unit": 2
+      },
+      "name": "tenor/NOK/47M"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for NOK",
+      "inputs": {
+        "currency": "NOK",
+        "length": 48,
+        "unit": 2
+      },
+      "name": "tenor/NOK/48M"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for NOK",
+      "inputs": {
+        "currency": "NOK",
+        "length": 4,
+        "unit": 3
+      },
+      "name": "tenor/NOK/4Y"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for NOK",
+      "inputs": {
+        "currency": "NOK",
+        "length": 1461,
+        "unit": 0
+      },
+      "name": "tenor/NOK/1461D"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for NOK",
+      "inputs": {
+        "currency": "NOK",
+        "length": 209,
+        "unit": 1
+      },
+      "name": "tenor/NOK/209W"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for NOK",
+      "inputs": {
+        "currency": "NOK",
+        "length": 210,
+        "unit": 1
+      },
+      "name": "tenor/NOK/210W"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for NOK",
+      "inputs": {
+        "currency": "NOK",
+        "days": 200
+      },
+      "name": "end/NOK/200"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for NOK",
+      "inputs": {
+        "currency": "NOK",
+        "days": 365
+      },
+      "name": "end/NOK/365"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for NOK",
+      "inputs": {
+        "currency": "NOK",
+        "days": 366
+      },
+      "name": "end/NOK/366"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for NOK",
+      "inputs": {
+        "currency": "NOK",
+        "days": 380
+      },
+      "name": "end/NOK/380"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for NOK",
+      "inputs": {
+        "currency": "NOK",
+        "days": 1445
+      },
+      "name": "end/NOK/1445"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for NOK",
+      "inputs": {
+        "currency": "NOK",
+        "days": 1446
+      },
+      "name": "end/NOK/1446"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for NOK",
+      "inputs": {
+        "currency": "NOK",
+        "days": 1461
+      },
+      "name": "end/NOK/1461"
+    },
+    {
+      "expected": "unknown fixed leg default tenor for NOK",
+      "inputs": {
+        "currency": "NOK",
+        "days": 1480
+      },
+      "name": "end/NOK/1480"
+    },
+    {
+      "expected": {
+        "dates": [
+          42265,
+          42632,
+          42996,
+          43361,
+          43726,
+          44092
+        ],
+        "day counter": "30/360 (Bond Basis)",
+        "rate": 0.02022370956002194
+      },
+      "inputs": {},
+      "name": "fixed tenor of no length"
+    },
+    {
+      "expected": "cannot set both an explicit effective date and settlement days; use one or the other",
+      "inputs": {},
+      "name": "both dates and days"
+    },
+    {
+      "expected": {
+        "dates": [
+          42429,
+          42460,
+          42825
+        ],
+        "day counter": "30/360 (Bond Basis)",
+        "rate": 0.02011191700279997
+      },
+      "inputs": {},
+      "name": "end of month"
+    },
+    {
+      "expected": {
+        "dates": [
+          42429,
+          42793
+        ],
+        "day counter": "30/360 (Bond Basis)",
+        "rate": 0.020257984473169503
+      },
+      "inputs": {},
+      "name": "end of month in weeks"
+    },
+    {
+      "expected": "null term structure set to this instance of Test6M Actual/360",
+      "inputs": {},
+      "name": "no curve"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T19:22:30Z",
+  "generated_by": "make_vanilla_swap_tenor_probe",
+  "test_group": "instruments/make_vanilla_swap_tenor"
+}

@@ -44,6 +44,18 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.Leg;
 import org.jquantlib.cashflow.OvernightLeg;
+import org.jquantlib.currencies.America.USDCurrency;
+import org.jquantlib.currencies.Asia.HKDCurrency;
+import org.jquantlib.currencies.Asia.JPYCurrency;
+import org.jquantlib.currencies.Asia.THBCurrency;
+import org.jquantlib.currencies.Currency;
+import org.jquantlib.currencies.Europe.CHFCurrency;
+import org.jquantlib.currencies.Europe.EURCurrency;
+import org.jquantlib.currencies.Europe.GBPCurrency;
+import org.jquantlib.currencies.Europe.SEKCurrency;
+import org.jquantlib.currencies.Oceania.AUDCurrency;
+import org.jquantlib.daycounters.Actual360;
+import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.daycounters.Thirty360;
 import org.jquantlib.indexes.IborIndex;
@@ -145,82 +157,36 @@ public class MakeVanillaSwap {
         this.engine = null;
     }
 
-    /**
-     * Mirrors C++ {@code allowsEndOfMonth(Period)} (schedule.cpp:656-658) — the EOM convention is meaningful only for
-     * tenors expressed in months or years, of length at least one month.
-     */
+    /** The end of the month matters only for tenors of whole months or years. */
     private static boolean allowsEndOfMonth(final Period tenor) {
-        if ( tenor == null ) {
-            return false;
-        }
-        final TimeUnit u = tenor.units();
-        if ( u != TimeUnit.Months && u != TimeUnit.Years ) {
-            return false;
-        }
-        return periodGe(tenor, new Period(1, TimeUnit.Months));
+        return (tenor.units() == TimeUnit.Months || tenor.units() == TimeUnit.Years)
+                && tenor.ge(new Period(1, TimeUnit.Months));
     }
 
-    private static boolean isEmptyPeriod(final Period p) {
+    /** Whether a period is C++'s {@code Period()}. */
+    private static boolean notSet(final Period p) {
         return p == null || p.length() == 0;
     }
 
-    private static boolean periodLe(final Period a, final Period b) {
-        try {
-            return a.le(b);
-        } catch ( final RuntimeException e ) {
-            return approxDays(a) <= approxDays(b);
+    private static boolean isOneOf(final Currency currency, final Currency... currencies) {
+        for ( final Currency c : currencies ) {
+            if ( currency.eq(c) ) {
+                return true;
+            }
         }
-    }
-
-    private static boolean periodLt(final Period a, final Period b) {
-        try {
-            return a.lt(b);
-        } catch ( final RuntimeException e ) {
-            return approxDays(a) < approxDays(b);
-        }
-    }
-
-    private static boolean periodGt(final Period a, final Period b) {
-        try {
-            return a.gt(b);
-        } catch ( final RuntimeException e ) {
-            return approxDays(a) > approxDays(b);
-        }
-    }
-
-    private static boolean periodGe(final Period a, final Period b) {
-        try {
-            return a.ge(b);
-        } catch ( final RuntimeException e ) {
-            return approxDays(a) >= approxDays(b);
-        }
-    }
-
-    private static long approxDays(final Period p) {
-        return switch (p.units()) {
-            case Days -> p.length();
-            case Weeks -> 7L * p.length();
-            case Months -> 30L * p.length();
-            case Years -> 365L * p.length();
-            default -> p.length();
-        };
+        return false;
     }
 
     public VanillaSwap value() /* @ReadOnly */ {
 
-        // C++ MakeVanillaSwap (makevanillaswap.cpp:59-61): cannot set both
-        // explicit effective date AND settlement days.
         QL.require(effectiveDate.isNull() || settlementDays == NULL_SETTLEMENT_DAYS,
-                "cannot set both an explicit effective date and settlement days; " + "use one or the other");
+                "cannot set both an explicit effective date and settlement days; use one or the other");
 
         Date startDate;
         if ( !effectiveDate.isNull() ) {
             startDate = effectiveDate;
         } else {
             Date refDate = new Settings().evaluationDate();
-            // v1.43: which calendar pre-adjusts the reference date depends on which one then defines the spot date.
-            // Mirrors C++ {@code MakeVanillaSwap::operator VanillaSwap() const}
-            // ({@code ql/instruments/makevanillaswap.cpp:65-83}).
             final Date spotDate;
             if ( settlementDays == NULL_SETTLEMENT_DAYS ) {
                 // The spot date comes from the index, so pre-adjust on the index's fixing calendar — otherwise the
@@ -253,40 +219,26 @@ public class MakeVanillaSwap {
             }
         }
 
-        // Currency-based fixed-tenor inference (C++ makevanillaswap.cpp:99-126).
-        final org.jquantlib.currencies.Currency curr = iborIndex.currency();
+        final Currency curr = iborIndex.currency();
         final Period usedFixedTenor;
-        if ( fixedTenor != null ) {
+        if ( !notSet(fixedTenor) ) {
             usedFixedTenor = fixedTenor;
         } else {
-            Period tenor = (swapTenor != null) ? swapTenor : new Period();
-            if ( isEmptyPeriod(tenor) && endDate.gt(startDate) ) {
-                final int months = (int) ((12L * endDate.sub(startDate) + 182L) / 365L);
-                // Express as years when cleanly divisible to keep Period
-                // unit-equality with the per-currency thresholds (4Y, 1Y);
-                // Java Period.eq compares units strictly so a 48M-vs-4Y
-                // boundary check would otherwise miss.
-                if ( months > 0 && months % 12 == 0 ) {
-                    tenor = new Period(months / 12, TimeUnit.Years);
-                } else {
-                    tenor = new Period(months, TimeUnit.Months);
-                }
+            Period tenor = swapTenor;
+            if ( notSet(tenor) && endDate.gt(startDate) ) {
+                // withTerminationDate() leaves no tenor: the months between the dates, rounded
+                tenor = new Period((int) ((12 * endDate.sub(startDate) + 182) / 365), TimeUnit.Months);
             }
-            if ( curr.eq(new org.jquantlib.currencies.Europe.EURCurrency()) || curr.eq(
-                    new org.jquantlib.currencies.America.USDCurrency()) || curr.eq(
-                    new org.jquantlib.currencies.Europe.CHFCurrency()) || curr.eq(
-                    new org.jquantlib.currencies.Europe.SEKCurrency()) || (
-                    curr.eq(new org.jquantlib.currencies.Europe.GBPCurrency()) && periodLe(tenor,
-                            new Period(1, TimeUnit.Years))) ) {
-                usedFixedTenor = new Period(1, TimeUnit.Years);
-            } else if ( (curr.eq(new org.jquantlib.currencies.Europe.GBPCurrency()) && periodGt(tenor,
-                    new Period(1, TimeUnit.Years))) || curr.eq(new org.jquantlib.currencies.Asia.JPYCurrency()) || (
-                    curr.eq(new org.jquantlib.currencies.Oceania.AUDCurrency()) && periodGe(tenor,
-                            new Period(4, TimeUnit.Years))) ) {
+            final Period oneYear = new Period(1, TimeUnit.Years);
+            final Period fourYears = new Period(4, TimeUnit.Years);
+            final boolean gbp = curr.eq(new GBPCurrency());
+            final boolean aud = curr.eq(new AUDCurrency());
+            if ( isOneOf(curr, new EURCurrency(), new USDCurrency(), new CHFCurrency(), new SEKCurrency())
+                    || (gbp && tenor.le(oneYear)) ) {
+                usedFixedTenor = oneYear;
+            } else if ( (gbp && tenor.gt(oneYear)) || curr.eq(new JPYCurrency()) || (aud && tenor.ge(fourYears)) ) {
                 usedFixedTenor = new Period(6, TimeUnit.Months);
-            } else if ( curr.eq(new org.jquantlib.currencies.Asia.HKDCurrency()) || (
-                    curr.eq(new org.jquantlib.currencies.Oceania.AUDCurrency()) && periodLt(tenor,
-                            new Period(4, TimeUnit.Years))) ) {
+            } else if ( curr.eq(new HKDCurrency()) || (aud && tenor.lt(fourYears)) ) {
                 usedFixedTenor = new Period(3, TimeUnit.Months);
             } else {
                 throw new LibraryException("unknown fixed leg default tenor for " + curr);
@@ -299,26 +251,18 @@ public class MakeVanillaSwap {
         final Schedule floatSchedule = new Schedule(startDate, endDate, floatTenor, floatCalendar, floatConvention,
                 floatTerminationDateConvention, floatRule, floatEndOfMonth, floatFirstDate, floatNextToLastDate);
 
-        // Currency-based fixed-day-count inference (C++ makevanillaswap.cpp:142-157).
         final DayCounter usedFixedDayCount;
         if ( fixedDayCount != null ) {
             usedFixedDayCount = fixedDayCount;
+        } else if ( curr.eq(new USDCurrency()) ) {
+            usedFixedDayCount = new Actual360();
+        } else if ( isOneOf(curr, new EURCurrency(), new CHFCurrency(), new SEKCurrency()) ) {
+            usedFixedDayCount = new Thirty360(Thirty360.Convention.BondBasis);
+        } else if ( isOneOf(curr, new GBPCurrency(), new JPYCurrency(), new AUDCurrency(), new HKDCurrency(),
+                new THBCurrency()) ) {
+            usedFixedDayCount = new Actual365Fixed();
         } else {
-            if ( curr.eq(new org.jquantlib.currencies.America.USDCurrency()) ) {
-                usedFixedDayCount = new org.jquantlib.daycounters.Actual360();
-            } else if ( curr.eq(new org.jquantlib.currencies.Europe.EURCurrency()) || curr.eq(
-                    new org.jquantlib.currencies.Europe.CHFCurrency()) || curr.eq(
-                    new org.jquantlib.currencies.Europe.SEKCurrency()) ) {
-                usedFixedDayCount = new Thirty360(Thirty360.Convention.BondBasis);
-            } else if ( curr.eq(new org.jquantlib.currencies.Europe.GBPCurrency()) || curr.eq(
-                    new org.jquantlib.currencies.Asia.JPYCurrency()) || curr.eq(
-                    new org.jquantlib.currencies.Oceania.AUDCurrency()) || curr.eq(
-                    new org.jquantlib.currencies.Asia.HKDCurrency()) || curr.eq(
-                    new org.jquantlib.currencies.Asia.THBCurrency()) ) {
-                usedFixedDayCount = new org.jquantlib.daycounters.Actual365Fixed();
-            } else {
-                throw new LibraryException("unknown fixed leg day counter for " + curr);
-            }
+            throw new LibraryException("unknown fixed leg day counter for " + curr);
         }
 
         double usedFixedRate = fixedRate;
@@ -327,11 +271,10 @@ public class MakeVanillaSwap {
                 : new DiscountingSwapEngine(iborIndex.termStructure(), false);
 
         if ( Double.isNaN(fixedRate) || fixedRate == Constants.NULL_REAL ) {
+            final VanillaSwap temp = new VanillaSwap(type, 100.0, fixedSchedule, 0.0, usedFixedDayCount,
+                    floatSchedule, iborIndex, floatSpread, floatDayCount, paymentConvention, useIndexedCoupons);
             QL.require(engine != null || !iborIndex.termStructure().empty(),
                     "null term structure set to this instance of " + iborIndex.name());
-
-            final VanillaSwap temp = new VanillaSwap(type, nominal, fixedSchedule, 0.0, usedFixedDayCount,
-                    floatSchedule, iborIndex, floatSpread, floatDayCount, paymentConvention, useIndexedCoupons);
             temp.setPricingEngine(usedEngine);
             usedFixedRate = temp.fairRate();
         }
@@ -399,24 +342,17 @@ public class MakeVanillaSwap {
     }
 
     public MakeVanillaSwap withSettlementDays(final int settlementDays) {
-        QL.require(effectiveDate.isNull(),
-                "cannot set both an explicit effective date and settlement days; " + "use one or the other");
         this.settlementDays = settlementDays;
         return this;
     }
 
     public MakeVanillaSwap withEffectiveDate(final Date effectiveDate) {
-        QL.require(settlementDays == NULL_SETTLEMENT_DAYS,
-                "cannot set both an explicit effective date and settlement days; " + "use one or the other");
         this.effectiveDate = effectiveDate;
         return this;
     }
 
     public MakeVanillaSwap withTerminationDate(final Date terminationDate) {
         this.terminationDate = terminationDate;
-        // Mirrors C++ makevanillaswap.cpp:225-229 — withTerminationDate
-        // clears the constructor swapTenor so the date-span drives the
-        // currency-based fixed-tenor inference.
         if ( terminationDate != null && !terminationDate.isNull() ) {
             this.swapTenor = new Period();
         }
