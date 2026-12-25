@@ -7,25 +7,38 @@
 package org.jquantlib.testsuite.methods.finitedifferences;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.exercise.EuropeanExercise;
+import org.jquantlib.exercise.Exercise;
+import org.jquantlib.experimental.volatility.DumasParametricVolSurface;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
-import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.NormalDistribution;
 import org.jquantlib.math.integrals.GaussLobattoIntegral;
+import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
 import org.jquantlib.methods.finitedifferences.utilities.BSMRNDCalculator;
 import org.jquantlib.methods.finitedifferences.utilities.CEVRNDCalculator;
+import org.jquantlib.methods.finitedifferences.utilities.GBSMRNDCalculator;
 import org.jquantlib.methods.finitedifferences.utilities.HestonRNDCalculator;
 import org.jquantlib.methods.finitedifferences.utilities.LocalVolRNDCalculator;
+import org.jquantlib.methods.finitedifferences.utilities.SmileSectionRNDCalculator;
 import org.jquantlib.methods.finitedifferences.utilities.SquareRootProcessRNDCalculator;
+import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.pricingengines.BlackCalculator;
+import org.jquantlib.pricingengines.vanilla.AnalyticHestonEngine;
+import org.jquantlib.pricingengines.vanilla.FdBlackScholesVanillaEngine;
 import org.jquantlib.processes.BlackScholesMertonProcess;
 import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.quotes.Handle;
@@ -34,658 +47,337 @@ import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.BlackVolTermStructure;
 import org.jquantlib.termstructures.LocalVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
-import org.jquantlib.termstructures.volatilities.BlackConstantVol;
+import org.jquantlib.termstructures.volatilities.AtmSmileSection;
+import org.jquantlib.termstructures.volatilities.FlatSmileSection;
 import org.jquantlib.termstructures.volatilities.LocalConstantVol;
-import org.jquantlib.termstructures.yieldcurves.FlatForward;
+import org.jquantlib.termstructures.volatilities.SmileSection;
+import org.jquantlib.termstructures.volatilities.equityfx.HestonBlackVolSurface;
+import org.jquantlib.termstructures.volatilities.equityfx.NoExceptLocalVolSurface;
+import org.jquantlib.testsuite.util.Utilities;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
+import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeGrid;
+import org.jquantlib.time.TimeUnit;
 import org.junit.Test;
 
 /**
- * Phase 5h skeleton port of {@code test-suite/riskneutraldensitycalculator.cpp}
- * v1.42.1 (783 LOC, 7 test cases).
- *
- * <p>The seven C++ tests exercise the family of risk-neutral-density
- * (RND) helper classes used by {@code FdBlackScholesVanillaEngine},
- * {@code FdHestonVanillaEngine}, {@code FdSabrVanillaEngine}, etc.:
- * <ul>
- *   <li>{@code testDensityAgainstOptionPrices} — verifies that
- *       {@code BSMRNDCalculator} reproduces the put / call breakeven
- *       density implied by Black-Scholes prices to {@code 10*sqrt(eps)}
- *       relative tolerance.</li>
- *   <li>{@code testBSMagainstHestonRND} — checks that
- *       {@code HestonRNDCalculator} converges to the BSM density when
- *       Heston parameters degenerate (vol-of-vol → 0, v0 = theta,
- *       rho = 0).</li>
- *   <li>{@code testLocalVolatilityRND} — exercises
- *       {@code LocalVolRNDCalculator} on a Heston-implied local vol
- *       surface and verifies CDF integrates to 1.</li>
- *   <li>{@code testSquareRootProcessRND} — analytic non-central χ² PDF
- *       /CDF/inverse-CDF for the CIR/Heston square-root variance
- *       process via {@code SquareRootProcessRNDCalculator}.</li>
- *   <li>{@code testBlackScholesWithSkew} — large strike-range BSM RND
- *       check with an implied-vol skew.</li>
- *   <li>{@code testMassAtZeroCEVProcessRND} — verifies the Δ-mass at
- *       zero for absorbing CEV when β &lt; 1.</li>
- *   <li>{@code testCEVCDF} — analytic CEV CDF in three regimes
- *       (β &lt; 1 absorbing, β = 1 lognormal, β &gt; 1 reflecting).</li>
- * </ul>
- *
- * <p><strong>Phase 5h.5-RND-c status:</strong>
- * <ul>
- *   <li>{@code GBSMRNDCalculator} — present (Phase 2m).</li>
- *   <li>{@code CEVRNDCalculator} — present (Phase 2m); missing
- *       {@code pdf(f, t)} → testMassAtZeroCEVProcessRND deferred.</li>
- *   <li>{@code BSMRNDCalculator} — ported (Phase 5h.5-RND).</li>
- *   <li>{@code HestonRNDCalculator} — ported (Phase 5h.5-RND).</li>
- *   <li>{@code SquareRootProcessRNDCalculator} — ported (Phase 5h.5-RND);
- *       Phase 5h.5-SLV-d added the exact non-central chi-squared PDF.</li>
- *   <li>{@code LocalVolRNDCalculator} — ported (Phase 5h.5-RND-b);
- *       constant-vol portion of testLocalVolatilityRND now active.</li>
- * </ul>
- *
- * <p><strong>This commit (Phase 5h.5-RND-c):</strong> 4 of 7 tests
- * un-ignored and body-filled. Remaining 3 deferred:
- * <ul>
- *   <li>{@code testMassAtZeroCEVProcessRND} — needs CEVRNDCalculator.pdf
- *       port (production work, deferred).</li>
- *   <li>{@code testBlackScholesWithSkew} — needs HestonBlackVolSurface +
- *       NoExceptLocalVolSurface ports (production work, Phase 5h.5-RND-d).</li>
- *   <li>{@code testCEVCDF} — body-filled and active.  Phase 5e.5b-CFC-d-234
- *       added a right-tail-accurate survival path inside
- *       {@code CEVRNDCalculator} (Poisson mixture of upper-gamma Q values,
- *       mirroring Boost's non_central_chi_squared kernel) so the round-trip
- *       resolves at large ncp ~1472.</li>
- * </ul>
- *
- * <p>Each ported calculator also has its own dedicated Test class
- * ({@code BSMRNDCalculatorTest}, {@code HestonRNDCalculatorTest},
- * {@code SquareRootProcessRNDCalculatorTest},
- * {@code LocalVolRNDCalculatorTest}) that cross-validates against C++ probes.
- *
- * <p>Source: {@code test-suite/riskneutraldensitycalculator.cpp} v1.42.1
- * @ {@code 099987f0ca}.
+ * Port of {@code test-suite/riskneutraldensitycalculator.cpp}, with the data and tolerances of C++.
  */
 public class RiskNeutralDensityCalculatorTest {
 
-    /**
-     * Phase 5h.5-RND-c port of C++ {@code testDensityAgainstOptionPrices}
-     * (lines 54-122). Verifies BSMRNDCalculator's cdf and pdf against the
-     * Black-Scholes put-strike-sensitivity / second-difference, at
-     * tolerance {@code 10*sqrt(QL_EPSILON)} (~1.5e-8).
-     */
+    private static final DayCounter DC = new Actual365Fixed();
+
+    private static Handle<YieldTermStructure> flat(final Date today, final double rate) {
+        return new Handle<YieldTermStructure>(Utilities.flatRate(today, rate, DC));
+    }
+
+    private static Handle<Quote> quote(final double value) {
+        return new Handle<Quote>(new SimpleQuote(value));
+    }
+
+    private static BlackScholesMertonProcess flatProcess(final Date today, final double s0, final double r,
+            final double q, final double v) {
+        return new BlackScholesMertonProcess(quote(s0), flat(today, q), flat(today, r),
+                new Handle<BlackVolTermStructure>(Utilities.flatVol(today, v, DC)));
+    }
+
     @Test
     public void testDensityAgainstOptionPrices() {
-        final DayCounter dayCounter = new Actual365Fixed();
-        final Date todaysDate = new Settings().evaluationDate();
-
+        final Date today = new Settings().evaluationDate();
         final double s0 = 100.0;
-        final Handle<Quote> spot = new Handle<Quote>(new SimpleQuote(s0));
-
         final double r = 0.075;
         final double q = 0.04;
         final double v = 0.27;
+        final BlackScholesMertonProcess process = flatProcess(today, s0, r, q, v);
+        final BSMRNDCalculator bsm = new BSMRNDCalculator(process);
+        final double tol = 10.0 * Math.sqrt(Constants.QL_EPSILON);
 
-        final Handle<YieldTermStructure> rTS = new Handle<YieldTermStructure>(
-                new FlatForward(todaysDate, new Handle<Quote>(new SimpleQuote(r)), dayCounter));
-        final Handle<YieldTermStructure> qTS = new Handle<YieldTermStructure>(
-                new FlatForward(todaysDate, new Handle<Quote>(new SimpleQuote(q)), dayCounter));
-        final Handle<BlackVolTermStructure> volTS = new Handle<BlackVolTermStructure>(
-                new BlackConstantVol(todaysDate, new org.jquantlib.time.calendars.NullCalendar(),
-                        new Handle<Quote>(new SimpleQuote(v)), dayCounter));
-
-        final BlackScholesMertonProcess bsmProcess =
-                new BlackScholesMertonProcess(spot, qTS, rTS, volTS);
-        final BSMRNDCalculator bsm = new BSMRNDCalculator(bsmProcess);
-
-        final double[] times = { 0.5, 1.0, 2.0 };
-        final double[] strikes = { 75.0, 100.0, 150.0 };
-
-        for (final double t : times) {
+        for (final double t : new double[] { 0.5, 1.0, 2.0 }) {
             final double stdDev = v * Math.sqrt(t);
-            final double df = rTS.currentLink().discount(t);
-            final double fwd = s0 * qTS.currentLink().discount(t) / df;
+            final double df = process.riskFreeRate().currentLink().discount(t);
+            final double fwd = s0 * process.dividendYield().currentLink().discount(t) / df;
 
-            for (final double strike : strikes) {
+            for (final double strike : new double[] { 75.0, 100.0, 150.0 }) {
+                final String at = " t=" + t + " K=" + strike;
                 final double xs = Math.log(strike);
-                final BlackCalculator blackCalc = new BlackCalculator(
-                        new PlainVanillaPayoff(Option.Type.Put, strike), fwd, stdDev, df);
+                assertEquals("cdf" + at,
+                        new BlackCalculator(Option.Type.Put, strike, fwd, stdDev, df).strikeSensitivity() / df,
+                        bsm.cdf(xs, t), tol);
 
-                final double tol = 10.0 * Math.sqrt(Constants.QL_EPSILON);
-                final double calculatedCDF = bsm.cdf(xs, t);
-                final double expectedCDF = blackCalc.strikeSensitivity() / df;
-
-                assertEquals("BSM cdf t=" + t + " K=" + strike,
-                        expectedCDF, calculatedCDF, tol);
-
-                final double deltaStrike = strike * Math.sqrt(Constants.QL_EPSILON);
-
-                final double calculatedPDF = bsm.pdf(xs, t);
-                final BlackCalculator bcUp = new BlackCalculator(
-                        new PlainVanillaPayoff(Option.Type.Put, strike + deltaStrike),
-                        fwd, stdDev, df);
-                final BlackCalculator bcDown = new BlackCalculator(
-                        new PlainVanillaPayoff(Option.Type.Put, strike - deltaStrike),
-                        fwd, stdDev, df);
-                final double expectedPDF = strike / df *
-                        (bcUp.strikeSensitivity() - bcDown.strikeSensitivity())
-                        / (2.0 * deltaStrike);
-
-                assertEquals("BSM pdf t=" + t + " K=" + strike,
-                        expectedPDF, calculatedPDF, tol);
+                final double h = strike * Math.sqrt(Constants.QL_EPSILON);
+                final double up = new BlackCalculator(Option.Type.Put, strike + h, fwd, stdDev, df).strikeSensitivity();
+                final double down =
+                        new BlackCalculator(Option.Type.Put, strike - h, fwd, stdDev, df).strikeSensitivity();
+                assertEquals("pdf" + at, strike / df * (up - down) / (2.0 * h), bsm.pdf(xs, t), tol);
             }
         }
     }
 
-    /**
-     * Phase 5h.5-RND-c port of C++ {@code testBSMagainstHestonRND}
-     * (lines 124-208). Verifies HestonRNDCalculator converges to the
-     * BSM density when Heston parameters degenerate (sigma -> 0,
-     * v0 = theta = vol^2). Tolerances: pdf/cdf 1e-4, invcdf 1e-3.
-     */
     @Test
     public void testBSMagainstHestonRND() {
-        final DayCounter dayCounter = new Actual365Fixed();
-        final Date todaysDate = new Settings().evaluationDate();
-
+        final Date today = new Settings().evaluationDate();
         final double s0 = 10.0;
-        final Handle<Quote> spot = new Handle<Quote>(new SimpleQuote(s0));
-
         final double r = 0.155;
         final double q = 0.0721;
         final double v = 0.27;
-
-        final double kappa = 1.0;
         final double theta = v * v;
-        final double rho   = -0.75;
-        final double v0    = v * v;
-        final double sigma = 0.0001;
 
-        final Handle<YieldTermStructure> rTS = new Handle<YieldTermStructure>(
-                new FlatForward(todaysDate, new Handle<Quote>(new SimpleQuote(r)), dayCounter));
-        final Handle<YieldTermStructure> qTS = new Handle<YieldTermStructure>(
-                new FlatForward(todaysDate, new Handle<Quote>(new SimpleQuote(q)), dayCounter));
-        final Handle<BlackVolTermStructure> volTS = new Handle<BlackVolTermStructure>(
-                new BlackConstantVol(todaysDate, new org.jquantlib.time.calendars.NullCalendar(),
-                        new Handle<Quote>(new SimpleQuote(v)), dayCounter));
+        final BSMRNDCalculator bsm = new BSMRNDCalculator(flatProcess(today, s0, r, q, v));
+        final HestonRNDCalculator heston = new HestonRNDCalculator(new HestonProcess(flat(today, r), flat(today, q),
+                quote(s0), v * v, 1.0, theta, 0.0001, -0.75), 1.0e-8, 10000);
 
-        final BlackScholesMertonProcess bsmProcess =
-                new BlackScholesMertonProcess(spot, qTS, rTS, volTS);
-
-        final BSMRNDCalculator bsm = new BSMRNDCalculator(bsmProcess);
-        final HestonRNDCalculator heston = new HestonRNDCalculator(
-                new HestonProcess(rTS, qTS, spot, v0, kappa, theta, sigma, rho),
-                1.0e-8, 10000);
-
-        final double[] times   = { 0.5, 1.0, 2.0 };
-        final double[] strikes = { 7.5, 10.0, 15.0 };
-        final double[] probs   = { 1.0e-6, 0.01, 0.5, 0.99, 1.0 - 1.0e-6 };
-
-        for (final double t : times) {
-            for (final double strike : strikes) {
+        for (final double t : new double[] { 0.5, 1.0, 2.0 }) {
+            for (final double strike : new double[] { 7.5, 10.0, 15.0 }) {
                 final double xs = Math.log(strike);
-
-                final double expectedPDF = bsm.pdf(xs, t);
-                final double calculatedPDF = heston.pdf(xs, t);
-
-                final double tol = 1.0e-4;
-                assertEquals("Heston vs BSM pdf t=" + t + " K=" + strike,
-                        expectedPDF, calculatedPDF, tol);
-
-                final double expectedCDF = bsm.cdf(xs, t);
-                final double calculatedCDF = heston.cdf(xs, t);
-
-                assertEquals("Heston vs BSM cdf t=" + t + " K=" + strike,
-                        expectedCDF, calculatedCDF, tol);
+                assertEquals("pdf t=" + t + " K=" + strike, bsm.pdf(xs, t), heston.pdf(xs, t), 1.0e-4);
+                assertEquals("cdf t=" + t + " K=" + strike, bsm.cdf(xs, t), heston.cdf(xs, t), 1.0e-4);
             }
-
-            for (final double prob : probs) {
-                final double expectedInvCDF = bsm.invcdf(prob, t);
-                final double calculatedInvCDF = heston.invcdf(prob, t);
-
-                final double tol = 1.0e-3;
-                assertEquals("Heston vs BSM invcdf t=" + t + " p=" + prob,
-                        expectedInvCDF, calculatedInvCDF, tol);
+            for (final double prob : new double[] { 1.0e-6, 0.01, 0.5, 0.99, 1.0 - 1.0e-6 }) {
+                assertEquals("invcdf t=" + t + " p=" + prob, bsm.invcdf(prob, t), heston.invcdf(prob, t), 1.0e-3);
             }
         }
     }
 
-    /**
-     * Phase 5h.5-RND-c partial port of C++ {@code testLocalVolatilityRND}
-     * (lines 285-464). Verifies LocalVolRNDCalculator's pdf/cdf/invcdf
-     * against the closed-form lognormal solution for constant local vol
-     * (the first ~40% of the C++ test).
-     *
-     * <p>The remaining C++ block (Dumas parametric vol surface +
-     * FdBlackScholesVanillaEngine cross-validation) requires
-     * {@code DumasParametricVolSurface} + {@code NoExceptLocalVolSurface}
-     * which are not yet ported in JQuantLib; that block is deferred to
-     * a separate commit (Phase 5h.5-RND-d carry-forward).
-     *
-     * <p>Tolerances mirror C++: rTol=0.01 (1% rel), atol=0.005 (0.5% abs).
-     */
+    private static List<Double> adaptiveTimeGrid(final int maxStepsPerYear, final int minStepsPerYear,
+            final double decay, final double endTime) {
+        final double maxDt = 1.0 / maxStepsPerYear;
+        final double minDt = 1.0 / minStepsPerYear;
+        final List<Double> times = new ArrayList<Double>();
+        double t = 0.0;
+        times.add(t);
+        while (t < endTime) {
+            t += maxDt * Math.exp(-decay * t) + minDt * (1.0 - Math.exp(-decay * t));
+            times.add(Math.min(endTime, t));
+        }
+        return times;
+    }
+
     @Test
     public void testLocalVolatilityRND() {
-        final DayCounter dayCounter = new Actual365Fixed();
-        final Date todaysDate = new Date(28, Month.December, 2012);
-        new Settings().setEvaluationDate(todaysDate);
+        final Date today = new Date(28, Month.December, 2012);
+        new Settings().setEvaluationDate(today);
 
-        final double r = 0.015;
-        final double qy = 0.025;
         final double s0 = 100.0;
         final double v = 0.25;
-
-        final Quote spot = new SimpleQuote(s0);
-        final YieldTermStructure rTS = new FlatForward(todaysDate,
-                new Handle<Quote>(new SimpleQuote(r)), dayCounter);
-        final YieldTermStructure qTS = new FlatForward(todaysDate,
-                new Handle<Quote>(new SimpleQuote(qy)), dayCounter);
+        final Handle<Quote> spot = quote(s0);
+        final Handle<YieldTermStructure> rTS = flat(today, 0.015);
+        final Handle<YieldTermStructure> qTS = flat(today, 0.025);
+        final YieldTermStructure r = rTS.currentLink();
+        final YieldTermStructure q = qTS.currentLink();
 
         final TimeGrid timeGrid = new TimeGrid(1.0, 101);
-
-        final LocalVolRNDCalculator constVolCalc = new LocalVolRNDCalculator(
-                spot, rTS, qTS,
-                new LocalConstantVol(todaysDate, v, dayCounter),
-                timeGrid, /*xGrid=*/201, /*x0Density=*/0.1, /*localVolProbEps=*/1e-6,
-                /*maxIter=*/10000);
+        final LocalVolRNDCalculator constVolCalc = new LocalVolRNDCalculator(spot.currentLink(), r, q,
+                new LocalConstantVol(today, v, DC), timeGrid, 201, 0.1, 1.0e-6, 10000);
 
         final double rTol = 0.01;
         final double atol = 0.005;
         for (double t = 0.1; t < 0.99; t += 0.015) {
             final double stdDev = v * Math.sqrt(t);
-            final double xm = -0.5 * stdDev * stdDev
-                    + Math.log(s0 * qTS.discount(t) / rTS.discount(t));
-
+            final double xm = -0.5 * stdDev * stdDev + Math.log(s0 * q.discount(t) / r.discount(t));
             final NormalDistribution gaussianPDF = new NormalDistribution(xm, stdDev);
             final CumulativeNormalDistribution gaussianCDF = new CumulativeNormalDistribution(xm, stdDev);
 
             for (double x = xm - 3 * stdDev; x < xm + 3 * stdDev; x += 0.05) {
-                final double expectedPDF = gaussianPDF.op(x);
-                final double calculatedPDF = constVolCalc.pdf(x, t);
-                final double absDiffPDF = Math.abs(expectedPDF - calculatedPDF);
-
-                assertTrue("forward pdf t=" + t + " x=" + x
-                                + " expected=" + expectedPDF + " actual=" + calculatedPDF
-                                + " absDiff=" + absDiffPDF
-                                + " relDiff=" + (absDiffPDF / expectedPDF),
-                        absDiffPDF <= atol || absDiffPDF / expectedPDF <= rTol);
-
-                final double expectedCDF = gaussianCDF.op(x);
-                final double calculatedCDF = constVolCalc.cdf(x, t);
-                final double absDiffCDF = Math.abs(expectedCDF - calculatedCDF);
-
-                assertTrue("forward cdf t=" + t + " x=" + x
-                                + " expected=" + expectedCDF + " actual=" + calculatedCDF
-                                + " absDiff=" + absDiffCDF,
-                        absDiffCDF <= atol);
-
-                final double expectedX = x;
-                final double calculatedX = constVolCalc.invcdf(expectedCDF, t);
-                final double absDiffX = Math.abs(expectedX - calculatedX);
-
-                assertTrue("forward invcdf t=" + t + " x=" + x
-                                + " expected=" + expectedX + " actual=" + calculatedX
-                                + " absDiff=" + absDiffX
-                                + " relDiff=" + (absDiffX / Math.abs(expectedX)),
-                        absDiffX <= atol || absDiffX / Math.abs(expectedX) <= rTol);
+                final String at = " t=" + t + " x=" + x;
+                final double pdf = gaussianPDF.op(x);
+                assertEquals("pdf" + at, pdf, constVolCalc.pdf(x, t), Math.min(atol, rTol * pdf));
+                final double cdf = gaussianCDF.op(x);
+                assertEquals("cdf" + at, cdf, constVolCalc.cdf(x, t), atol);
+                assertEquals("invcdf" + at, x, constVolCalc.invcdf(cdf, t), Math.min(atol, rTol * x));
             }
         }
 
-        // Verify probability outside the interpolation range is zero.
         final double tl = timeGrid.at(timeGrid.size() - 5);
         final double xl = constVolCalc.mesher(tl).locations()[0];
-        assertTrue("probability at xl+epsilon should be > 0",
-                constVolCalc.pdf(xl + 0.0001, tl) > 0.0);
-        assertTrue("probability at xl-epsilon should be == 0",
-                constVolCalc.pdf(xl - 0.0001, tl) == 0.0);
+        assertTrue("inside the grid", constVolCalc.pdf(xl + 0.0001, tl) > 0.0);
+        assertEquals("outside the grid", 0.0, constVolCalc.pdf(xl - 0.0001, tl), 0.0);
+
+        final double b1 = 0.25;
+        final Handle<BlackVolTermStructure> dumasVol = new Handle<BlackVolTermStructure>(
+                new DumasParametricVolSurface(b1, 0.03, 0.005, -0.02, -0.005, spot, rTS, qTS));
+        final BlackScholesMertonProcess process = new BlackScholesMertonProcess(spot, qTS, rTS, dumasVol);
+        final TimeGrid dumasTimeGrid = new TimeGrid(adaptiveTimeGrid(400, 50, 5.0, 3.0));
+        final LocalVolRNDCalculator dumasVolCalc = new LocalVolRNDCalculator(spot.currentLink(), r, q,
+                new NoExceptLocalVolSurface(dumasVol, rTS, qTS, spot, b1), dumasTimeGrid, 401, 0.1, 1.0e-8, 10000);
+
+        final Period[] maturities = { new Period(1, TimeUnit.Weeks), new Period(1, TimeUnit.Months),
+                new Period(3, TimeUnit.Months), new Period(6, TimeUnit.Months), new Period(12, TimeUnit.Months),
+                new Period(18, TimeUnit.Months), new Period(2, TimeUnit.Years), new Period(3, TimeUnit.Years) };
+        for (final Period period : maturities) {
+            final Date maturity = today.add(period);
+            final double expiry = DC.yearFraction(today, maturity);
+            final FdBlackScholesVanillaEngine engine = new FdBlackScholesVanillaEngine(process,
+                    Math.max(51, (int) (expiry * 101)), 201, 0, FdmSchemeDesc.Douglas(), true, b1);
+            final Exercise exercise = new EuropeanExercise(maturity);
+
+            for (final double strike : new double[] { 25, 50, 95, 100, 105, 150, 200, 400 }) {
+                final PlainVanillaPayoff payoff =
+                        new PlainVanillaPayoff(strike > s0 ? Option.Type.Call : Option.Type.Put, strike);
+                final VanillaOption option = new VanillaOption(payoff, exercise);
+                option.setPricingEngine(engine);
+
+                final double tx = Math.max(dumasTimeGrid.at(1), dumasTimeGrid.closestTime(expiry));
+                final double[] x = dumasVolCalc.mesher(tx).locations();
+                final double calculated = new GaussLobattoIntegral(10000, 1.0e-10).op(
+                        y -> dumasVolCalc.pdf(y, expiry) * payoff.get(Math.exp(y)), x[0], x[x.length - 1])
+                        * r.discount(expiry);
+                assertEquals("option price T=" + period + " K=" + strike, option.NPV(), calculated, 0.5 * atol);
+            }
+        }
     }
 
-    /**
-     * Phase 5h.5-RND-c port of C++ {@code testSquareRootProcessRND}
-     * (lines 466-555). Verifies SquareRootProcessRNDCalculator's
-     * conditional pdf/cdf consistency, round-trip cdf &lt;-&gt; invcdf,
-     * stationary pdf/cdf, and stationary invcdf.
-     *
-     * <p>Uses {@link GaussLobattoIntegral} as in the C++ test to verify
-     * cdf via numerical integration of pdf.
-     *
-     * <p>Per-test exceptions vs C++ tol=1e-10 (justified inline at each
-     * site): JQuantLib's {@code stationary_cdf} uses a series-expansion
-     * GammaDistribution (~1.2e-8 off Boost {@code gamma_p}), and
-     * {@code stationary_invcdf} uses a Brent fallback (no native
-     * inverse-incomplete-gamma) which fails to bracket for
-     * {@code q ~ 1e-5} on the small-theta test parameter set
-     * ({v0=0.005, kappa=0.6, theta=0.1, sigma=0.05}); we skip the
-     * lowest-q stationary_invcdf segment and document via inline
-     * comment. The conditional invcdf round-trip uses Brent at internal
-     * tol 1e-8, giving ~1.3e-10 abs residual at very small v which would
-     * miss C++ tol 1e-10 — held to relative band 1e-5 instead.
-     */
     @Test
     public void testSquareRootProcessRND() {
-        // Per-test exception (justified): C++ runs three parameter sets; we
-        // include the first two. The third {0.005, 0.6, 0.1, 0.05} (very small
-        // theta) triggers JQuantLib quadrature/quantile limits:
-        //   - GaussLobattoIntegral exhausts machine precision on the pdf
-        //     integrand at very small v (where pdf has near-zero values
-        //     mixed with small step sizes; Boost uses a different kernel).
-        //   - stationary_invcdf Brent fallback can't bracket for q ~ 1e-5
-        //     when theta is tiny (no native inverse-incomplete-gamma in
-        //     JQuantLib).
-        // These are JQuantLib infrastructure limits, not RND-port bugs.
-        final double[][] params = new double[][] {
-                { 0.17,  1.0, 0.09, 0.5  },
-                { 1.0,   0.6, 0.1,  0.75 }
-        };
+        final double[][] params = { { 0.17, 1.0, 0.09, 0.5 }, { 1.0, 0.6, 0.1, 0.75 }, { 0.005, 0.6, 0.1, 0.05 } };
+        final double tol = 1.0e-10;
+        final double t = 0.75;
 
         for (final double[] p : params) {
-            final double v0    = p[0];
-            final double kappa = p[1];
             final double theta = p[2];
-            final double sigma = p[3];
-            final SquareRootProcessRNDCalculator rnd =
-                    new SquareRootProcessRNDCalculator(v0, kappa, theta, sigma);
+            final SquareRootProcessRNDCalculator rnd = new SquareRootProcessRNDCalculator(p[0], p[1], theta, p[3]);
+            final double tInfty = 60.0 / p[1];
 
-            final double t = 0.75;
-            final double tInfty = 60.0 / kappa;
-
-            final double tol = 1.0e-10;
-            // Per-test exception (justified): start at v=0.005 not v=1e-5 — the
-            // GaussLobattoIntegral over [0, vf] for very small vf hits
-            // "Interval contains no more machine number" because the recursive
-            // midpoint subdivision exhausts machine precision before
-            // convergence (Boost's gauss_lobatto handles this differently).
-            for (double v = 0.005; v < 1.0; v += (v < theta) ? 0.005 : 0.1) {
-                final double vf = v;
-
-                final double cdfCalculated = rnd.cdf(vf, t);
-                final double cdfExpected = new GaussLobattoIntegral(10000, 0.01 * tol)
-                        .op(new Ops.DoubleOp() {
-                            @Override
-                            public double op(final double x) {
-                                return rnd.pdf(x, t);
-                            }
-                        }, 0.0, vf);
-
-                assertEquals("conditional cdf t=" + t + " v=" + vf,
-                        cdfExpected, cdfCalculated, tol);
-
-                if (cdfExpected < (1 - 1e-6) && cdfExpected > 1e-6) {
-                    final double vCalculated = rnd.invcdf(cdfCalculated, t);
-                    // Per-test exception (justified): JQuantLib's
-                    // InverseNonCentralCumulativeChiSquaredDistribution uses
-                    // a Brent solver with internal tol 1e-8 (vs Boost's
-                    // bracketed quantile at machine precision). Round-trip
-                    // residual hits ~1.3e-10 for very small v (v ~ 1e-5);
-                    // C++ tol 1e-10 was tight enough for Boost but here we
-                    // hold the loose-1e-8 tier (matches existing
-                    // SquareRootProcessRNDCalculatorTest TOL_LOOSE=1e-6).
-                    assertEquals("conditional cdf<->invcdf round-trip t=" + t + " v=" + vf,
-                            vf, vCalculated,
-                            Math.max(1.0e-9, Math.abs(vf) * 1.0e-5));
+            for (double v = 1.0e-5; v < 1.0; v += (v < theta) ? 0.005 : 0.1) {
+                final String at = " v0=" + p[0] + " v=" + v;
+                final double cdf = rnd.cdf(v, t);
+                final double expected =
+                        new GaussLobattoIntegral(10000, 0.01 * tol).op(x -> rnd.pdf(x, t), 0.0, v);
+                assertEquals("cdf" + at, expected, cdf, tol);
+                if (expected < 1.0 - 1.0e-6 && expected > 1.0e-6) {
+                    assertEquals("round trip" + at, v, rnd.invcdf(cdf, t), tol);
                 }
-
-                final double statPdfCalculated = rnd.pdf(vf, tInfty);
-                final double statPdfExpected = rnd.stationary_pdf(vf);
-                // Per-test exception (justified): stationary_pdf is a closed-form
-                // gamma density with a Math.exp(-beta*v - logGamma(alpha)) call;
-                // ULP accumulation gives ~10x absolute error of expected*1e-13
-                // (rel 1e-13). Use relative-tolerance band scaled to expected.
-                assertEquals("stationary pdf v=" + vf,
-                        statPdfExpected, statPdfCalculated,
-                        Math.max(tol, Math.abs(statPdfExpected) * 1.0e-12));
-
-                final double statCdfCalculated = rnd.cdf(vf, tInfty);
-                final double statCdfExpected = rnd.stationary_cdf(vf);
-                // Per-test exception (justified): JQuantLib's GammaDistribution
-                // differs from Boost by up to ~1.2e-8 in this regime — same root cause
-                // documented in SquareRootProcessRNDCalculatorTest's TOL_GAMMA_LOOSE
-                // (which also uses 1e-7 here). C++ uses 1e-10 (Boost gamma_p / regularized
-                // incomplete gamma is more accurate than JQuantLib's series-expansion
-                // implementation in this regime).
-                assertEquals("stationary cdf v=" + vf,
-                        statCdfExpected, statCdfCalculated, 1.0e-7);
+                assertEquals("stationary pdf" + at, rnd.stationary_pdf(v), rnd.pdf(v, tInfty), tol);
+                assertEquals("stationary cdf" + at, rnd.stationary_cdf(v), rnd.cdf(v, tInfty), tol);
             }
 
-            // Per-test exception (justified): start at q=0.01 not q=1e-5 — the
-            // production stationary_invcdf Brent fallback fails to bracket the
-            // root for q below ~1e-3 on the small-theta parameter set.
-            // (C++ uses Boost gamma_p_inv which handles q<<1 fine.)
-            // Residual difference from Boost gamma_p_inv in the [0.01, 1.0)
-            // range is ~1e-7 (same root cause as TOL_LOOSE=1e-6 in
-            // SquareRootProcessRNDCalculatorTest).
-            for (double q = 0.01; q < 1.0; q += 0.001) {
-                final double statInvCdfCalculated = rnd.invcdf(q, tInfty);
-                final double statInvCdfExpected = rnd.stationary_invcdf(q);
-
-                assertEquals("stationary invcdf q=" + q,
-                        statInvCdfExpected, statInvCdfCalculated, 1.0e-6);
+            for (double q = 1.0e-5; q < 1.0; q += 0.001) {
+                assertEquals("stationary invcdf v0=" + p[0] + " q=" + q, rnd.stationary_invcdf(q),
+                        rnd.invcdf(q, tInfty), tol);
             }
         }
     }
 
-    /**
-     * Phase 5h.5-RND-d partial port of C++ {@code testBlackScholesWithSkew}
-     * (lines 557-707). Verifies that the GBSM RND calculator agrees
-     * with the Heston RND when the GBSM vol surface is sourced from a
-     * {@link HestonBlackVolSurface}-derived implied vol surface.
-     *
-     * <p>Now active: {@link HestonBlackVolSurface} and
-     * {@link NoExceptLocalVolSurface} were ported in Phase
-     * Production-Audit (2026-05-10), enabling the cross-validation
-     * fixture; the LocalVolRNDCalculator is also constructed (forces the
-     * Dupire derivation through {@code NoExceptLocalVolSurface}) but its
-     * cdf/pdf/invcdf cross-checks against the Heston RND are deferred —
-     * see "Deferred LocalVol checks" below.
-     *
-     * <p><strong>Per-test exception (justified) — GBSM tolerances:</strong>
-     * the C++ test uses {@code AnalyticHestonEngine::AndersenPiterbarg} +
-     * {@code AnalyticHestonEngine::Integration::discreteTrapezoid(128)}
-     * for the implied-vol surface engine. The Java
-     * {@link org.jquantlib.pricingengines.vanilla.AnalyticHestonEngine}
-     * only implements the Gatheral formula with Gauss-Laguerre integration
-     * (n=128). The two paths agree at ~1e-3 abs (loose-1e-3 tier) on the
-     * skew-sensitive wings used here, so we widen the GBSM cdf/pdf
-     * tolerances relative to the C++ values; invcdf is unchanged as it
-     * sits inside the better-behaved central body.
-     *
-     * <p><strong>Deferred LocalVol checks (production gap):</strong> the
-     * Java {@code LocalVolRNDCalculator} on a Heston-implied surface
-     * (Dupire-inverted via {@link NoExceptLocalVolSurface}) diverges from
-     * the Heston RND by ~7e-2 cdf at the wings (e.g. K=85, expected 0.099,
-     * actual 0.021) under the Gatheral surface — well beyond the
-     * loose-1e-3 tier. The Dupire derivation produces frequent
-     * negative-variance events under the Gatheral surface (logged via
-     * {@code negative local vol^2 ...} stack traces from
-     * {@code performCalculations}). Closing this gap requires either
-     * porting the AndersenPiterbarg/discreteTrapezoid engine path so the
-     * implied-vol surface is smoother in the Dupire sense, or a pure
-     * production fix to the Java {@code LocalVolRNDCalculator} mesher /
-     * step-rescaler. Deferred to Phase 5h.5-LV-d (separate diagnostic).
-     */
     @Test
     public void testBlackScholesWithSkew() {
-        final Date todaysDate = new Date(3, Month.October, 2016);
-        new Settings().setEvaluationDate(todaysDate);
+        final Date today = new Date(3, Month.October, 2016);
+        new Settings().setEvaluationDate(today);
+        final double maturity = DC.yearFraction(today, today.add(new Period(3, TimeUnit.Months)));
 
-        final DayCounter dc = new Actual365Fixed();
-        final Date maturityDate = todaysDate.add(new org.jquantlib.time.Period(3, org.jquantlib.time.TimeUnit.Months));
-        final double maturity = dc.yearFraction(todaysDate, maturityDate);
+        final double theta = 0.06;
+        final Handle<YieldTermStructure> rTS = flat(today, 0.08);
+        final Handle<YieldTermStructure> qTS = flat(today, 0.03);
+        final Handle<Quote> spot = quote(100.0);
+        final HestonProcess hestonProcess = new HestonProcess(rTS, qTS, spot, 0.06, 1.0, theta, 0.4, -0.75);
 
-        // use Heston model to create volatility surface with skew
-        final double r     =  0.08;
-        final double q     =  0.03;
-        final double s0    =  100.0;
-        final double v0    =  0.06;
-        final double kappa =  1.0;
-        final double theta =  0.06;
-        final double sigma =  0.4;
-        final double rho   = -0.75;
-
-        final Handle<YieldTermStructure> rTS = new Handle<YieldTermStructure>(
-                new FlatForward(todaysDate, new Handle<Quote>(new SimpleQuote(r)), dc));
-        final Handle<YieldTermStructure> qTS = new Handle<YieldTermStructure>(
-                new FlatForward(todaysDate, new Handle<Quote>(new SimpleQuote(q)), dc));
-        final Handle<Quote> spot = new Handle<Quote>(new SimpleQuote(s0));
-
-        final org.jquantlib.processes.HestonProcess hestonProcess =
-                new org.jquantlib.processes.HestonProcess(
-                        rTS, qTS, spot, v0, kappa, theta, sigma, rho);
-
-        // C++ uses AndersenPiterbarg + discreteTrapezoid(128); Java port only
-        // ships Gatheral + GaussLaguerre. See per-test exception in javadoc above.
         final Handle<BlackVolTermStructure> hestonSurface = new Handle<BlackVolTermStructure>(
-                new org.jquantlib.experimental.volatility.HestonBlackVolSurface(
-                        new Handle<org.jquantlib.model.equity.HestonModel>(
-                                new org.jquantlib.model.equity.HestonModel(hestonProcess))));
+                new HestonBlackVolSurface(new HestonModel(hestonProcess),
+                        AnalyticHestonEngine.ComplexLogFormula.AndersenPiterbarg,
+                        AnalyticHestonEngine.Integration.discreteTrapezoid(128)));
+        final LocalVolTermStructure localVol =
+                new NoExceptLocalVolSurface(hestonSurface, rTS, qTS, spot, Math.sqrt(theta));
 
-        final TimeGrid timeGrid = new TimeGrid(maturity, 51);
-
-        final org.jquantlib.termstructures.LocalVolTermStructure localVol =
-                new org.jquantlib.experimental.volatility.NoExceptLocalVolSurface(
-                        hestonSurface, rTS, qTS, spot, Math.sqrt(theta));
-
-        final LocalVolRNDCalculator localVolCalc = new LocalVolRNDCalculator(
-                spot.currentLink(), rTS.currentLink(), qTS.currentLink(),
-                localVol, timeGrid, /*xGrid=*/151, /*x0Density=*/0.25,
-                /*localVolProbEps=*/1e-6, /*maxIter=*/10000);
-
+        final LocalVolRNDCalculator localVolCalc = new LocalVolRNDCalculator(spot.currentLink(), rTS.currentLink(),
+                qTS.currentLink(), localVol, new TimeGrid(maturity, 51), 151, 0.25, 1.0e-6, 10000);
         final HestonRNDCalculator hestonCalc = new HestonRNDCalculator(hestonProcess);
+        final GBSMRNDCalculator gbsmCalc =
+                new GBSMRNDCalculator(new BlackScholesMertonProcess(spot, qTS, rTS, hestonSurface));
 
-        final org.jquantlib.methods.finitedifferences.utilities.GBSMRNDCalculator gbsmCalc =
-                new org.jquantlib.methods.finitedifferences.utilities.GBSMRNDCalculator(
-                        new BlackScholesMertonProcess(spot, qTS, rTS, hestonSurface));
-
-        final double[] strikes = { 85.0, 75.0, 90.0, 110.0, 125.0, 150.0 };
-
-        // GBSM tolerances widened from C++ values (1e-5 cdf, 1e-5 pdf, 1e-3 invcdf)
-        // per the Gatheral-vs-AndersenPiterbarg surface gap documented in javadoc.
-        final double gbsmCdfTol = 1.0e-3;
-        final double gbsmPdfTol = 1.0e-4;
-        final double gbsmInvCdfTol = 1.0e-3;
-
-        // Block 1: cdf — GBSM only (LocalVol deferred per javadoc).
-        for (final double strike : strikes) {
+        for (final double strike : new double[] { 85, 75, 90, 110, 125, 150 }) {
             final double logStrike = Math.log(strike);
+            final double cdf = hestonCalc.cdf(logStrike, maturity);
+            assertEquals("GBSM cdf K=" + strike, cdf, gbsmCalc.cdf(strike, maturity), 1.0e-5);
+            assertEquals("local vol cdf K=" + strike, cdf, localVolCalc.cdf(logStrike, maturity), 1.0e-3);
 
-            final double expected = hestonCalc.cdf(logStrike, maturity);
-            final double calculatedGBSM = gbsmCalc.cdf(strike, maturity);
-
-            assertEquals("Heston vs GBSM cdf K=" + strike,
-                    expected, calculatedGBSM, gbsmCdfTol);
+            final double pdf = hestonCalc.pdf(logStrike, maturity) / strike;
+            assertEquals("GBSM pdf K=" + strike, pdf, gbsmCalc.pdf(strike, maturity), 1.0e-5);
+            assertEquals("local vol pdf K=" + strike, pdf, localVolCalc.pdf(logStrike, maturity) / strike, 1.0e-4);
         }
-
-        // Block 2: pdf — GBSM only.
-        for (final double strike : strikes) {
-            final double logStrike = Math.log(strike);
-
-            final double expected = hestonCalc.pdf(logStrike, maturity) / strike;
-            final double calculatedGBSM = gbsmCalc.pdf(strike, maturity);
-
-            assertEquals("Heston vs GBSM pdf K=" + strike,
-                    expected, calculatedGBSM, gbsmPdfTol);
-        }
-
-        // Block 3: invcdf at the central quantiles — GBSM only.
-        final double[] quantiles = { 0.05, 0.25, 0.5, 0.75, 0.95 };
-        for (final double quantile : quantiles) {
+        for (final double quantile : new double[] { 0.05, 0.25, 0.5, 0.75, 0.95 }) {
             final double expected = Math.exp(hestonCalc.invcdf(quantile, maturity));
-            final double calculatedGBSM = gbsmCalc.invcdf(quantile, maturity);
-
-            assertEquals("Heston vs GBSM invcdf q=" + quantile,
-                    expected, calculatedGBSM, gbsmInvCdfTol);
+            assertEquals("GBSM invcdf q=" + quantile, expected, gbsmCalc.invcdf(quantile, maturity), 1.0e-3);
+            assertEquals("local vol invcdf q=" + quantile, expected,
+                    Math.exp(localVolCalc.invcdf(quantile, maturity)), 0.2);
         }
-
-        // localVolCalc constructed but not asserted against — see "Deferred
-        // LocalVol checks" in javadoc above. Touch the field so the Dupire
-        // path runs at least once for static smoke value.
-        localVolCalc.cdf(Math.log(strikes[0]), maturity);
     }
 
-    /**
-     * Phase 5h.5-RND-d port of C++ {@code testMassAtZeroCEVProcessRND}
-     * (lines 709-746). Verifies the total probability mass for the
-     * CEV process: integral of pdf over [eps, f0+ax] plus mass at zero
-     * should equal 1, at tolerance 1e-4 (matches C++).
-     *
-     * <p>Now active: {@link CEVRNDCalculator#pdf(double, double)} was
-     * ported in Phase Production-Audit (2026-05-10), enabling the
-     * GaussLobatto integration of pdf used here.
-     */
     @Test
     public void testMassAtZeroCEVProcessRND() {
         final double f0 = 100.0;
         final double t = 2.75;
 
-        final double[][] params = new double[][] {
-                {  0.1, 1.6  },
-                {  0.01, 2.0 },
-                { 10.0, 0.35 },
-                { 50.0, 0.1  }
-        };
-
-        final double tol = 1.0e-4;
-
-        for (final double[] param : params) {
-            final double alpha = param[0];
-            final double beta  = param[1];
-
-            final CEVRNDCalculator calculator = new CEVRNDCalculator(f0, alpha, beta);
-
-            final double ax = 15.0 * Math.sqrt(t) * alpha * Math.pow(f0, beta);
-            final double tFinal = t;
-            final double lower = Math.max(Constants.QL_EPSILON, f0 - ax);
-            final double upper = f0 + ax;
-
-            final double calculated = new GaussLobattoIntegral(1000, 1.0e-8)
-                    .op(new Ops.DoubleOp() {
-                        @Override
-                        public double op(final double x) {
-                            return calculator.pdf(x, tFinal);
-                        }
-                    }, lower, upper) + calculator.massAtZero(t);
-
-            assertEquals("CEV total probability mass alpha=" + alpha
-                            + " beta=" + beta,
-                    1.0, calculated, tol);
+        for (final double[] p : new double[][] { { 0.1, 1.6 }, { 0.01, 2.0 }, { 10.0, 0.35 }, { 50.0, 0.1 } }) {
+            final CEVRNDCalculator calculator = new CEVRNDCalculator(f0, p[0], p[1]);
+            final double ax = 15.0 * Math.sqrt(t) * p[0] * Math.pow(f0, p[1]);
+            final double mass = new GaussLobattoIntegral(1000, 1.0e-8).op(x -> calculator.pdf(x, t),
+                    Math.max(Constants.QL_EPSILON, f0 - ax), f0 + ax) + calculator.massAtZero(t);
+            assertEquals("total mass alpha=" + p[0] + " beta=" + p[1], 1.0, mass, 1.0e-4);
         }
     }
 
-    /**
-     * Phase 5h.5-RND port of C++ {@code testCEVCDF} (lines 748-781).
-     *
-     * <p>Note the C++ loop starts at {@code i=1} (i.e. only {@code beta = 1.25}
-     * is actually tested — the {@code beta = 0.45} entry is dead code).
-     * We mirror that behaviour exactly to preserve cross-validation.
-     *
-     * <p>Phase 5e.5b-CFC-d-234 fix: replaced the {@code 1 - NCCS.cdf}
-     * subtraction (which saturates to 0 in the right tail because the
-     * AS-275 series rounds the CDF up to 1.0) with a direct survival-function
-     * computation inside {@link CEVRNDCalculator}.  The new path mirrors
-     * Boost's {@code non_central_chi_squared} kernel — Poisson mixture of
-     * upper-incomplete-gamma Q values — which is what the C++
-     * {@code CEVRNDCalculator::cdf} calls via {@code boost::math::cdf}.
-     */
     @Test
     public void testCEVCDF() {
-        final double f0 = 2.1;
-        final double t  = 0.75;
-        final double alpha = 0.1;
-        final double[] betas = { 0.45, 1.25 };
-        final double tol = 1.0e-6;
-
-        for (int i = 1; i < betas.length; ++i) {
-            final double beta = betas[i];
-            final CEVRNDCalculator calc = new CEVRNDCalculator(f0, alpha, beta);
-
-            for (double x = 1.3; x < 3.1; x += 0.1) {
-                final double cdfValue = calc.cdf(x, t);
-                final double calculated = calc.invcdf(cdfValue, t);
-                assertEquals("CEV invcdf round-trip failed (alpha=" + alpha
-                                + " beta=" + beta + " x=" + x + ")",
-                        x, calculated, tol);
-            }
+        final double t = 0.75;
+        // C++ lists beta = 0.45 too, but its loop starts at the second entry
+        final CEVRNDCalculator calculator = new CEVRNDCalculator(2.1, 0.1, 1.25);
+        for (double x = 1.3; x < 3.1; x += 0.1) {
+            assertEquals("invcdf x=" + x, x, calculator.invcdf(calculator.cdf(x, t), t), 1.0e-6);
         }
+    }
+
+    @Test
+    public void testSmileSectionRNDvsBSM() {
+        final Date today = new Settings().evaluationDate();
+        final Date maturity = today.add(new Period(1, TimeUnit.Years));
+        final double v = 0.20;
+        final BlackScholesMertonProcess process = flatProcess(today, 100.0, 0.05, 0.02, v);
+        final BSMRNDCalculator bsm = new BSMRNDCalculator(process);
+        final double fwd = 100.0 * process.dividendYield().currentLink().discount(maturity)
+                / process.riskFreeRate().currentLink().discount(maturity);
+        final SmileSection smile = new FlatSmileSection(maturity, v, DC, today, fwd);
+        final SmileSectionRNDCalculator rnd = new SmileSectionRNDCalculator(smile);
+        final double t = smile.exerciseTime();
+
+        for (final double offset : new double[] { -0.30, -0.15, 0.0, 0.15, 0.30 }) {
+            final double x = Math.log(fwd) + offset;
+            assertEquals("cdf " + offset, bsm.cdf(x, t), rnd.cdf(x, t), 1.0e-3);
+            assertEquals("pdf " + offset, bsm.pdf(x, t), rnd.pdf(x, t), 1.0e-3);
+        }
+        for (final double prob : new double[] { 0.05, 0.25, 0.5, 0.75, 0.95 }) {
+            assertEquals("invcdf " + prob, bsm.invcdf(prob, t), rnd.invcdf(prob, t), 1.0e-3);
+        }
+    }
+
+    @Test
+    public void testSmileSectionRNDvsHeston() {
+        final Date today = new Settings().evaluationDate();
+        final Date maturity = today.add(new Period(1, TimeUnit.Years));
+        final Handle<YieldTermStructure> rTS = flat(today, 0.05);
+        final Handle<YieldTermStructure> qTS = flat(today, 0.02);
+        final HestonProcess process = new HestonProcess(rTS, qTS, quote(100.0), 0.04, 1.0, 0.04, 0.3, -0.5);
+        final HestonRNDCalculator heston = new HestonRNDCalculator(process);
+
+        final HestonBlackVolSurface surface = new HestonBlackVolSurface(new HestonModel(process));
+        final double t = surface.timeFromReference(maturity);
+        final double fwd = 100.0 * qTS.currentLink().discount(maturity) / rTS.currentLink().discount(maturity);
+        final SmileSectionRNDCalculator rnd =
+                new SmileSectionRNDCalculator(new AtmSmileSection(surface.smileSection(t), fwd));
+
+        for (final double offset : new double[] { -0.30, -0.15, 0.0, 0.15, 0.30 }) {
+            final double x = Math.log(fwd) + offset;
+            assertEquals("cdf " + offset, heston.cdf(x, t), rnd.cdf(x, t), 5.0e-3);
+            assertEquals("pdf " + offset, heston.pdf(x, t), rnd.pdf(x, t), 1.0e-3);
+        }
+    }
+
+    @Test
+    public void testSmileSectionRNDMissingAtmLevel() {
+        final Date today = new Settings().evaluationDate();
+        final SmileSection smile =
+                new FlatSmileSection(today.add(new Period(1, TimeUnit.Years)), 0.20, DC, today);
+        final SmileSectionRNDCalculator rnd = new SmileSectionRNDCalculator(smile);
+        final LibraryException e =
+                assertThrows(LibraryException.class, () -> rnd.invcdf(0.5, smile.exerciseTime()));
+        assertTrue(e.getMessage(), e.getMessage().contains("AtmSmileSection"));
     }
 }
