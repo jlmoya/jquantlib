@@ -41,6 +41,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.credit.FlatHazardRate;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.testsuite.util.ReferenceReader;
+import org.jquantlib.testsuite.util.Tolerance;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.time.MakeSchedule;
 import org.jquantlib.time.Month;
@@ -62,18 +63,12 @@ import org.junit.Test;
  * probability-bucketing convolution over a one-factor Gaussian copula in both
  * C++ and Java. The numeric chain (FlatForward discounts, FlatHazardRate
  * default probabilities, OneFactorGaussianCopula Euler integration over the
- * systemic factor, LossDistBucketing) is shared in structure, so agreement is
- * expected to ~1e-9 relative. A handful of bivariate/normal evaluations carry
- * a few ULPs, hence rel 1e-9 rather than 1e-12.
+ * systemic factor, LossDistBucketing) is shared in structure.
  */
 public class CDOTest {
 
     private static final String REF_GROUP = "credit/cdo";
     private static final ReferenceReader REF = ReferenceReader.load(REF_GROUP);
-
-    /** TIGHT: abs floor 1e-9, rel 1e-9 (deterministic bucketing convolution). */
-    private static final double TIGHT_ABS = 1.0e-9;
-    private static final double TIGHT_REL = 1.0e-9;
 
     private static final Date AS_OF = new Date(31, Month.August, 2006);
 
@@ -115,10 +110,9 @@ public class CDOTest {
 
     private void assertTight(final List<String> failures, final String caseName, final double actual) {
         final double expected = REF.getCase(caseName).expectedDouble();
-        final double tol = Math.max(TIGHT_ABS, TIGHT_REL * Math.abs(expected));
-        if (Math.abs(actual - expected) > tol) {
+        if (!Tolerance.tight(actual, expected)) {
             failures.add(caseName + " expected=" + expected + " actual=" + actual
-                    + " diff=" + Math.abs(actual - expected) + " tol=" + tol);
+                    + " diff=" + Math.abs(actual - expected));
         }
     }
 
@@ -145,7 +139,7 @@ public class CDOTest {
         // directly instead of the C++ garbage.
         final double expectedLgd = 10 * 100.0 * (1.0 - 0.4); // 600
         assertEquals(prefix + "_lgd (analytic; C++ value is an uninit-member bug)",
-                expectedLgd, cdo.lgd(), 1.0e-9);
+                expectedLgd, cdo.lgd(), 1.0e-12 * expectedLgd);
     }
 
     @Test

@@ -25,6 +25,7 @@ import java.util.List;
 
 import org.jquantlib.experimental.credit.SaddlepointLossModel;
 import org.jquantlib.testsuite.util.ReferenceReader;
+import org.jquantlib.testsuite.util.Tolerance;
 import org.jquantlib.testsuite.util.ReferenceReader.Case;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -37,17 +38,13 @@ import static org.junit.Assert.assertTrue;
  * against C++ v1.42.1 references in
  * {@code migration-harness/references/credit-loss-models/saddlepoint_cgf.json}.
  *
- * <p>Tolerance tier: TIGHT (1e-12 abs / 1e-10 rel near zero) — exp() and
- * log() composition; the most expensive kernel multiplication chain is
- * cgf4Th which has up to 5-fold multiplications of fractional values.
+ * <p>Tolerance tier: TIGHT.
  */
 public class SaddlepointLossModelTest {
 
     private static final String TEST_GROUP = "credit-loss-models/saddlepoint_cgf";
     private static final ReferenceReader REF = ReferenceReader.load(TEST_GROUP);
 
-    private static final double TIGHT = 1.0e-12;
-    private static final double REL = 1.0e-10;
 
     @Test
     public void cgfKernels_5_homog_p05() {
@@ -137,7 +134,7 @@ public class SaddlepointLossModelTest {
     private static void checkClose(final List<String> failures, final String label,
                                    final double expected, final double actual) {
         final double diff = Math.abs(actual - expected);
-        if (diff > Math.max(TIGHT, REL * Math.abs(expected))) {
+        if (!Tolerance.tight(actual, expected)) {
             failures.add(label + " expected=" + expected + " actual=" + actual + " diff=" + diff);
         }
     }

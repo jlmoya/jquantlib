@@ -46,6 +46,7 @@ import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.DefaultProbabilityTermStructure;
 import org.jquantlib.termstructures.credit.FlatHazardRate;
 import org.jquantlib.testsuite.util.ReferenceReader;
+import org.jquantlib.testsuite.util.Tolerance;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
@@ -64,17 +65,12 @@ import org.junit.Test;
  * <p>Tolerance tier: TIGHT. The expected tranche loss is a deterministic
  * composition of (a) bilinear interpolation off the base-correlation surface
  * and (b) the analytic GaussianLHP expected-tranche-loss kernel on two equity
- * sub-baskets. Both are shared in structure with C++; agreement is expected to
- * ~1e-9 relative (a few ULPs from the bivariate normal / inverse normal in the
- * LHP kernel).
+ * sub-baskets.
  */
 public class BaseCorrelationLossModelTest {
 
     private static final String REF_GROUP = "credit/base_correlation_loss_model";
     private static final ReferenceReader REF = ReferenceReader.load(REF_GROUP);
-
-    private static final double TIGHT_ABS = 1.0e-9;
-    private static final double TIGHT_REL = 1.0e-9;
 
     private static final Date AS_OF = new Date(15, Month.June, 2010);
     private static final Calendar CAL = new NullCalendar();
@@ -167,10 +163,9 @@ public class BaseCorrelationLossModelTest {
             final double actual = basket.expectedTrancheLoss(d);
             final String caseName = prefix + "_etl_" + tag[0];
             final double expected = REF.getCase(caseName).expectedDouble();
-            final double tol = Math.max(TIGHT_ABS, TIGHT_REL * Math.abs(expected));
-            if (Math.abs(actual - expected) > tol) {
+            if (!Tolerance.tight(actual, expected)) {
                 failures.add(caseName + " expected=" + expected + " actual=" + actual
-                        + " diff=" + Math.abs(actual - expected) + " tol=" + tol);
+                        + " diff=" + Math.abs(actual - expected));
             }
         }
     }

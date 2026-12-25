@@ -24,6 +24,7 @@ import java.util.List;
 
 import org.jquantlib.experimental.credit.GaussianLHPLossModel;
 import org.jquantlib.testsuite.util.ReferenceReader;
+import org.jquantlib.testsuite.util.Tolerance;
 import org.jquantlib.testsuite.util.ReferenceReader.Case;
 import org.json.JSONObject;
 import org.junit.Test;
@@ -35,19 +36,12 @@ import static org.junit.Assert.assertTrue;
  * against C++ v1.42.1 references in
  * {@code migration-harness/references/credit-loss-models/gaussian_lhp_loss.json}.
  *
- * <p>Tolerance tier: TIGHT (1e-9 abs / 1e-12 rel near zero) — analytic
- * formulas with bivariate normal {@code BivariateCumulativeNormalDistribution}
- * (Drezner-style West 2004 algorithm); the bivariate normal in JQuantLib
- * uses a TabulatedGaussLegendre 20-pt rule and matches QuantLib to about
- * machine precision on these inputs. Bivariate-normal tail evaluations
- * may carry a few ULPs of accumulated error.
+ * <p>Tolerance tier: TIGHT.
  */
 public class GaussianLHPLossModelTest {
 
     private static final String TEST_GROUP = "credit-loss-models/gaussian_lhp_loss";
     private static final ReferenceReader REF = ReferenceReader.load(TEST_GROUP);
-
-    private static final double TIGHT = 1.0e-9;
 
     @Test
     public void expectedTrancheLossKernel_allCases() {
@@ -73,7 +67,7 @@ public class GaussianLHPLossModelTest {
             final double expected = c.expectedDouble();
             final double actual = GaussianLHPLossModel.expectedTrancheLossKernel(
                     remNot, prob, rr, attach, detach, rho);
-            if (Math.abs(actual - expected) > Math.max(TIGHT, TIGHT * Math.abs(expected))) {
+            if (!Tolerance.tight(actual, expected)) {
                 failures.add(name + " expected=" + expected + " actual=" + actual
                         + " diff=" + Math.abs(actual - expected));
             }
@@ -100,7 +94,7 @@ public class GaussianLHPLossModelTest {
             final double expected = c.expectedDouble();
             final double actual = GaussianLHPLossModel.percentilePortfolioLossFractionKernel(
                     rr, avgProb, q, rho);
-            if (Math.abs(actual - expected) > Math.max(TIGHT, TIGHT * Math.abs(expected))) {
+            if (!Tolerance.tight(actual, expected)) {
                 failures.add(name + " expected=" + expected + " actual=" + actual
                         + " diff=" + Math.abs(actual - expected));
             }
@@ -126,7 +120,7 @@ public class GaussianLHPLossModelTest {
             final double expected = c.expectedDouble();
             final double actual = GaussianLHPLossModel.probOverLossKernel(
                     rr, avgProb, pf, rho);
-            if (Math.abs(actual - expected) > Math.max(TIGHT, TIGHT * Math.abs(expected))) {
+            if (!Tolerance.tight(actual, expected)) {
                 failures.add(name + " expected=" + expected + " actual=" + actual
                         + " diff=" + Math.abs(actual - expected));
             }
@@ -148,6 +142,6 @@ public class GaussianLHPLossModelTest {
         final Case c = REF.getCase("etl_equity_5pct_prob_20pct_corr");
         final double expected = c.expectedDouble();
         assertTrue("instance ETL: " + etl + " vs ref " + expected,
-                Math.abs(etl - expected) < TIGHT);
+                Tolerance.tight(etl, expected));
     }
 }

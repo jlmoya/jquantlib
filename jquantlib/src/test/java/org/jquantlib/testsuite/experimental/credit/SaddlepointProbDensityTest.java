@@ -11,6 +11,7 @@ import static org.junit.Assert.assertTrue;
 
 import org.jquantlib.experimental.credit.SaddlepointLossModel;
 import org.jquantlib.testsuite.util.ReferenceReader;
+import org.jquantlib.testsuite.util.Tolerance;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
@@ -21,16 +22,12 @@ import org.junit.Test;
  * reference values in
  * {@code migration-harness/references/credit-loss-models/saddlepoint_prob_density.json}.
  *
- * <p>Tolerance tier: TIGHT-to-LOOSE: 1e-9 absolute on the high-order
- * saddle-point evaluators (the cumulative-normal × exp × polynomial chain
- * is well-conditioned at moderate s but the probability magnitude at the
- * heavy tails is small so absolute tolerance dominates).
+ * <p>Tolerance tier: TIGHT.
  */
 public class SaddlepointProbDensityTest {
 
     private static final String TEST_GROUP = "credit-loss-models/saddlepoint_prob_density";
     private static final ReferenceReader REF = ReferenceReader.load(TEST_GROUP);
-    private static final double ABS_TOL = 1.0e-9;
 
     @Test
     public void allCasesMatchCppReferences() {
@@ -50,8 +47,8 @@ public class SaddlepointProbDensityTest {
             } else {
                 throw new AssertionError("unknown prefix in case: " + name);
             }
-            assertEquals(name + " (expected=" + expected + ", actual=" + actual + ")",
-                    expected, actual, ABS_TOL);
+            assertTrue(name + " (expected=" + expected + ", actual=" + actual + ")",
+                    Tolerance.tight(actual, expected));
         }
     }
 
