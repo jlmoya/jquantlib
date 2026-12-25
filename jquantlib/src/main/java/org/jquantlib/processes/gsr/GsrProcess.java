@@ -12,8 +12,11 @@ package org.jquantlib.processes.gsr;
 
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.processes.ForwardMeasureProcess1D;
 import org.jquantlib.time.Date;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * GSR (Gaussian Short Rate) stochastic process.
@@ -51,6 +54,17 @@ public class GsrProcess extends ForwardMeasureProcess1D {
      */
     public GsrProcess(final double[] times, final double[] vols, final double[] reversions, final double T) {
         this(times, vols, reversions, T, null, null);
+    }
+
+    /** With a forward measure time of 60 years. */
+    public GsrProcess(final double[] times, final double[] vols, final double[] reversions) {
+        this(times, vols, reversions, 60.0);
+    }
+
+    /** Without a day counter. */
+    public GsrProcess(final double[] times, final double[] vols, final double[] reversions, final double T,
+            final Date referenceDate) {
+        this(times, vols, reversions, T, referenceDate, null);
     }
 
     /**
@@ -182,9 +196,14 @@ public class GsrProcess extends ForwardMeasureProcess1D {
      * @return G(t, w)
      */
     public double G(final double t, final double w, final double x) {
-        QL.require(w >= t, "G(t,w) should be called with w (%f) not lesser than t (%f)", w, t);
-        QL.require(t >= 0.0 && w <= getForwardMeasureTime(),
-                "G(t,w) should be called with (t,w)=(%f,%f) in Range [0,%f]", t, w, getForwardMeasureTime());
+        if ( !(w >= t) ) {
+            throw new LibraryException("G(t,w) should be called with w (" + number(w) + ") not lesser than t ("
+                    + number(t) + ")");
+        }
+        if ( !(t >= 0.0 && w <= getForwardMeasureTime()) ) {
+            throw new LibraryException("G(t,w) should be called with (t,w)=(" + number(t) + "," + number(w)
+                    + ") in Range [0," + number(getForwardMeasureTime()) + "].");
+        }
         return core_.G(t, w);
     }
 
@@ -219,8 +238,9 @@ public class GsrProcess extends ForwardMeasureProcess1D {
     // -----------------------------------------------------------------------
 
     private void checkT(final double t) {
-        QL.require(t <= getForwardMeasureTime() && t >= 0.0,
-                "t (%f) must not be greater than forward measure time (%f) and non-negative", t,
-                getForwardMeasureTime());
+        if ( !(t <= getForwardMeasureTime() && t >= 0.0) ) {
+            throw new LibraryException("t (" + number(t) + ") must not be greater than forward measure time ("
+                    + number(getForwardMeasureTime()) + ") and non-negative");
+        }
     }
 }

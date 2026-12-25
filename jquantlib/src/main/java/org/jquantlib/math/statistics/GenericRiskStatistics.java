@@ -44,6 +44,7 @@ import org.jquantlib.QL;
 import org.jquantlib.lang.annotation.QualityAssurance;
 import org.jquantlib.lang.annotation.QualityAssurance.Quality;
 import org.jquantlib.lang.annotation.QualityAssurance.Version;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.functions.Bind2ndPredicate;
 import org.jquantlib.math.functions.ComposedFunction;
@@ -51,6 +52,8 @@ import org.jquantlib.math.functions.Identity;
 import org.jquantlib.math.functions.LessThanPredicate;
 import org.jquantlib.math.functions.TruePredicate;
 import org.jquantlib.util.Pair;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * empirical-distribution risk measures
@@ -68,7 +71,7 @@ public class GenericRiskStatistics extends GaussianStatistics {
 
     private static final String NO_DATA_BELOW_THE_TARGET = "no data below the target";
     private static final String EMPTY_SAMPLE_SET = "empty sample set";
-    private static final String UNSUFFICIENT_SAMPLES_UNDER_TARGET = "samples under target <=1, unsufficient";
+    private static final String UNSUFFICIENT_SAMPLES_UNDER_TARGET = "samples under target <= 1, unsufficient";
 
     public GenericRiskStatistics() {
         super();
@@ -148,7 +151,9 @@ public class GenericRiskStatistics extends GaussianStatistics {
      * potential upside (the reciprocal of VaR) at a given percentile
      */
     public /*@Real*/ double potentialUpside(final /*@Real*/ double centile) /*@ReadOnly*/ {
-        QL.require(centile >= 0.9 && centile < 1.0, "percentile out of range [0.9, 1.0)");
+        if ( !(centile >= 0.9 && centile < 1.0) ) {
+            throw new LibraryException("percentile (" + number(centile) + ") out of range [0.9, 1.0)");
+        }
         // potential upside must be a gain, i.e., floored at 0.0
         return Math.max(percentile(centile), 0.0);
     }
@@ -157,7 +162,9 @@ public class GenericRiskStatistics extends GaussianStatistics {
      * value-at-risk at a given percentile
      */
     public /*@Real*/ double valueAtRisk(final /*@Real*/ double centile) /*@ReadOnly*/ {
-        QL.require(centile >= 0.9 && centile < 1.0, "percentile out of range [0.9, 1.0)");
+        if ( !(centile >= 0.9 && centile < 1.0) ) {
+            throw new LibraryException("percentile (" + number(centile) + ") out of range [0.9, 1.0)");
+        }
         return -Math.min(percentile(1.0 - centile), 0.0);
     }
 
@@ -174,7 +181,9 @@ public class GenericRiskStatistics extends GaussianStatistics {
      * @see Artzner, Delbaen, Eber and Heath, "Coherent measures of risk", Mathematical Finance 9 (1999)
      */
     public /*@Real*/ double expectedShortfall(final /*@Real*/ double centile) /*@ReadOnly*/ {
-        QL.require(centile >= 0.9 && centile < 1.0, "percentile out of range [0.9, 1.0)");
+        if ( !(centile >= 0.9 && centile < 1.0) ) {
+            throw new LibraryException("percentile (" + number(centile) + ") out of range [0.9, 1.0)");
+        }
         QL.ensure(samples() != 0, EMPTY_SAMPLE_SET);
 
         final double target = -valueAtRisk(centile);

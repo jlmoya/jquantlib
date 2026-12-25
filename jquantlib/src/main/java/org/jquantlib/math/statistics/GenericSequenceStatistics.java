@@ -44,6 +44,7 @@ import org.jquantlib.QL;
 import org.jquantlib.lang.annotation.QualityAssurance;
 import org.jquantlib.lang.annotation.QualityAssurance.Quality;
 import org.jquantlib.lang.annotation.QualityAssurance.Version;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 
@@ -62,8 +63,7 @@ public class GenericSequenceStatistics {
 
     private static final String UNSUFFICIENT_SAMPLE_WEIGHT = "sampleWeight=0, unsufficient";
     private static final String UNSUFFICIENT_SAMPLE_NUMBER = "sample number <=1, unsufficient";
-    private static final String NULL_DIMENSION = "sample error: null dimension";
-    private static final String SAMPLE_SIZE_MISMATCH = "sample size mismatch";
+    private static final String NO_DATA = "sample error: end<=begin";
 
     protected /*@Size*/ int dimension_;
     protected Statistics[] stats;
@@ -76,6 +76,8 @@ public class GenericSequenceStatistics {
 
     public GenericSequenceStatistics(final int dimension) {
         this.dimension_ = 0;
+        this.stats = new Statistics[0];
+        this.results = new double[0];
         reset(dimension);
     }
 
@@ -355,10 +357,13 @@ public class GenericSequenceStatistics {
         if ( dimension_ == 0 ) {
             // stat wasn't initialized yet
             final /*@Integer*/ int dimension = datum.length;
-            QL.require(dimension > 0, NULL_DIMENSION);
+            QL.require(dimension > 0, NO_DATA);
             reset(/* @Size */dimension);
         }
-        QL.require(datum.length == dimension_, SAMPLE_SIZE_MISMATCH);
+        if ( !(datum.length == dimension_) ) {
+            throw new LibraryException("sample size mismatch: " + dimension_ + " required, " + datum.length
+                    + " provided");
+        }
         final Array array = new Array(datum);
         quadraticSum.addAssign(array.outerProduct(array).mulAssign(weight));
         for (/* @Size */int i = 0; i < dimension_; i++ ) {
@@ -380,10 +385,13 @@ public class GenericSequenceStatistics {
         if ( dimension_ == 0 ) {
             // stat wasn't initialized yet
             final /*@Integer*/ int dimension = datum.size();
-            QL.require(dimension > 0, NULL_DIMENSION);
+            QL.require(dimension > 0, NO_DATA);
             reset(/* @Size */dimension);
         }
-        QL.require(datum.size() == dimension_, SAMPLE_SIZE_MISMATCH);
+        if ( !(datum.size() == dimension_) ) {
+            throw new LibraryException("sample size mismatch: " + dimension_ + " required, " + datum.size()
+                    + " provided");
+        }
         quadraticSum.addAssign(datum.outerProduct(datum).mulAssign(weight));
         for (/* @Size */int i = 0; i < dimension_; i++ ) {
             stats[i].add(datum.$[datum.cell(i)], weight);

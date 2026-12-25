@@ -52,10 +52,21 @@ public class CrankNicolsonScheme {
 
     public CrankNicolsonScheme(final double theta, final FdmLinearOpComposite map,
             final FdmBoundaryConditionSet bcSet) {
+        this(theta, map, bcSet, 1.0e-8);
+    }
+
+    public CrankNicolsonScheme(final double theta, final FdmLinearOpComposite map,
+            final FdmBoundaryConditionSet bcSet, final double relTol) {
+        this(theta, map, bcSet, relTol, ImplicitEulerScheme.SolverType.BiCGstab);
+    }
+
+    public CrankNicolsonScheme(final double theta, final FdmLinearOpComposite map,
+            final FdmBoundaryConditionSet bcSet, final double relTol,
+            final ImplicitEulerScheme.SolverType solverType) {
         this.dt = Double.NaN;
         this.theta = theta;
         this.explicit_ = new ExplicitEulerScheme(map, bcSet);
-        this.implicit_ = new ImplicitEulerScheme(map, bcSet);
+        this.implicit_ = new ImplicitEulerScheme(map, bcSet, relTol, solverType);
     }
 
     /** Set the rollback step size. */

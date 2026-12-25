@@ -15,20 +15,22 @@
  */
 package org.jquantlib.model.shortrate.calibrationhelpers;
 
+import org.jquantlib.cashflow.RateAveraging;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.indexes.OvernightIndex;
+import org.jquantlib.instruments.OvernightIndexedSwap;
 import org.jquantlib.instruments.Swaption;
 import org.jquantlib.instruments.VanillaSwap;
-import org.jquantlib.lang.annotation.Time;
-import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.model.BlackCalibrationHelper;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
+import org.jquantlib.pricingengines.swaption.BachelierSwaptionEngine;
 import org.jquantlib.pricingengines.swaption.BlackSwaptionEngine;
 import org.jquantlib.pricingengines.swaption.DiscretizedSwaption;
 import org.jquantlib.quotes.Handle;
@@ -40,33 +42,15 @@ import org.jquantlib.termstructures.volatilities.swaption.ConstantSwaptionVolati
 import org.jquantlib.time.*;
 import org.jquantlib.time.calendars.NullCalendar;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Swaption calibration helper.
  * <p>
  * Port of C++ v1.42.1 {@code ql/models/shortrate/calibrationhelpers/swaptionhelper.{hpp,cpp}}.
- *
- * <h3>Java port deviations from C++ v1.42.1</h3>
- * <ul>
- * <li>Only the {@link VanillaSwap} (ibor-index) underlying is supported. C++
- *     also dispatches on {@code OvernightIndex} for an
- *     {@code OvernightIndexedSwap}; the OIS path is deferred until
- *     {@code OvernightIndexedSwap} is ported. Passing an overnight index
- *     would produce a meaningless model price (mirrors C++ warning that
- *     using an OIS with a model-based engine is at best a decent proxy).
- * <li>{@code RateAveraging::Type} parameter is omitted (only meaningful for
- *     OIS).
- * <li>The C++ {@code blackPrice} dispatches on {@code volatilityType_}:
- *     ShiftedLognormal → BlackSwaptionEngine, Normal → BachelierSwaptionEngine.
- *     Java currently only ports BlackSwaptionEngine; Normal is rejected with
- *     an {@link UnsupportedOperationException} (mirrors CapHelper).
- * <li>{@code shift_} is captured on the helper but unused — the Java
- *     {@code BlackSwaptionEngine} doesn't yet take a displacement ctor
- *     argument. All current call-sites pass {@code shift = 0.0} so the
- *     value is preserved exactly.
- * </ul>
+ * <p>
+ * With an overnight index the underlying is an overnight-indexed swap; engines that are based on a model treat it as a
+ * vanilla swap, which is at best a decent proxy.
  */
 public class SwaptionHelper extends BlackCalibrationHelper {
 
@@ -81,21 +65,231 @@ public class SwaptionHelper extends BlackCalibrationHelper {
     private final double nominal_;
     private final Date exerciseDate_;
     private final Date endDate_;
-    /** Result of performCalculations(). Nullable until calculate() runs. */
+    private final int settlementDays_;
+    private final RateAveraging.Type averagingMethod_;
     private VanillaSwap swap_;
-    private Swaption swaption_;
-    private Exercise exercise_;
+    private OvernightIndexedSwap ois_;
+    private HelperSwaption swaption_;
     private double exerciseRate_;
 
-    /**
-     * Period-based ctor: maturity + length. Mirrors the first C++ ctor.
-     */
+    // from the maturity and the length
+
+    public SwaptionHelper(final Period maturity, final Period length, final Handle< Quote > volatility,
+            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
+            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure) {
+        this(maturity, length, volatility, index, fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter,
+                termStructure, CalibrationErrorType.RelativePriceError);
+    }
+
+    public SwaptionHelper(final Period maturity, final Period length, final Handle< Quote > volatility,
+            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
+            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure,
+            final CalibrationErrorType errorType) {
+        this(maturity, length, volatility, index, fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter,
+                termStructure, errorType, Constants.NULL_REAL);
+    }
+
+    public SwaptionHelper(final Period maturity, final Period length, final Handle< Quote > volatility,
+            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
+            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure,
+            final CalibrationErrorType errorType, final double strike) {
+        this(maturity, length, volatility, index, fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter,
+                termStructure, errorType, strike, 1.0);
+    }
+
+    public SwaptionHelper(final Period maturity, final Period length, final Handle< Quote > volatility,
+            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
+            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure,
+            final CalibrationErrorType errorType, final double strike, final double nominal) {
+        this(maturity, length, volatility, index, fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter,
+                termStructure, errorType, strike, nominal, VolatilityType.ShiftedLognormal);
+    }
+
     public SwaptionHelper(final Period maturity, final Period length, final Handle< Quote > volatility,
             final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
             final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure,
             final CalibrationErrorType errorType, final double strike, final double nominal,
-            final VolatilityType volType, final double shift) {
-        super(volatility, errorType, volType, shift);
+            final VolatilityType type) {
+        this(maturity, length, volatility, index, fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter,
+                termStructure, errorType, strike, nominal, type, 0.0);
+    }
+
+    public SwaptionHelper(final Period maturity, final Period length, final Handle< Quote > volatility,
+            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
+            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure,
+            final CalibrationErrorType errorType, final double strike, final double nominal, final VolatilityType type,
+            final double shift) {
+        this(maturity, length, volatility, index, fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter,
+                termStructure, errorType, strike, nominal, type, shift, Constants.NULL_NATURAL);
+    }
+
+    public SwaptionHelper(final Period maturity, final Period length, final Handle< Quote > volatility,
+            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
+            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure,
+            final CalibrationErrorType errorType, final double strike, final double nominal, final VolatilityType type,
+            final double shift, final int settlementDays) {
+        this(maturity, length, volatility, index, fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter,
+                termStructure, errorType, strike, nominal, type, shift, settlementDays, RateAveraging.Type.Compound);
+    }
+
+    public SwaptionHelper(final Period maturity, final Period length, final Handle< Quote > volatility,
+            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
+            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure,
+            final CalibrationErrorType errorType, final double strike, final double nominal, final VolatilityType type,
+            final double shift, final int settlementDays, final RateAveraging.Type averagingMethod) {
+        this(null, null, maturity, length, volatility, index, fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter,
+                termStructure, errorType, strike, nominal, type, shift, settlementDays, averagingMethod);
+    }
+
+    // from the exercise date and the length
+
+    public SwaptionHelper(final Date exerciseDate, final Period length, final Handle< Quote > volatility,
+            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
+            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure) {
+        this(exerciseDate, length, volatility, index, fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter,
+                termStructure, CalibrationErrorType.RelativePriceError);
+    }
+
+    public SwaptionHelper(final Date exerciseDate, final Period length, final Handle< Quote > volatility,
+            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
+            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure,
+            final CalibrationErrorType errorType) {
+        this(exerciseDate, length, volatility, index, fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter,
+                termStructure, errorType, Constants.NULL_REAL);
+    }
+
+    public SwaptionHelper(final Date exerciseDate, final Period length, final Handle< Quote > volatility,
+            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
+            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure,
+            final CalibrationErrorType errorType, final double strike) {
+        this(exerciseDate, length, volatility, index, fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter,
+                termStructure, errorType, strike, 1.0);
+    }
+
+    public SwaptionHelper(final Date exerciseDate, final Period length, final Handle< Quote > volatility,
+            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
+            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure,
+            final CalibrationErrorType errorType, final double strike, final double nominal) {
+        this(exerciseDate, length, volatility, index, fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter,
+                termStructure, errorType, strike, nominal, VolatilityType.ShiftedLognormal);
+    }
+
+    public SwaptionHelper(final Date exerciseDate, final Period length, final Handle< Quote > volatility,
+            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
+            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure,
+            final CalibrationErrorType errorType, final double strike, final double nominal,
+            final VolatilityType type) {
+        this(exerciseDate, length, volatility, index, fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter,
+                termStructure, errorType, strike, nominal, type, 0.0);
+    }
+
+    public SwaptionHelper(final Date exerciseDate, final Period length, final Handle< Quote > volatility,
+            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
+            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure,
+            final CalibrationErrorType errorType, final double strike, final double nominal, final VolatilityType type,
+            final double shift) {
+        this(exerciseDate, length, volatility, index, fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter,
+                termStructure, errorType, strike, nominal, type, shift, Constants.NULL_NATURAL);
+    }
+
+    public SwaptionHelper(final Date exerciseDate, final Period length, final Handle< Quote > volatility,
+            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
+            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure,
+            final CalibrationErrorType errorType, final double strike, final double nominal, final VolatilityType type,
+            final double shift, final int settlementDays) {
+        this(exerciseDate, length, volatility, index, fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter,
+                termStructure, errorType, strike, nominal, type, shift, settlementDays, RateAveraging.Type.Compound);
+    }
+
+    public SwaptionHelper(final Date exerciseDate, final Period length, final Handle< Quote > volatility,
+            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
+            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure,
+            final CalibrationErrorType errorType, final double strike, final double nominal, final VolatilityType type,
+            final double shift, final int settlementDays, final RateAveraging.Type averagingMethod) {
+        this(exerciseDate, null, new Period(0, TimeUnit.Days), length, volatility, index, fixedLegTenor,
+                fixedLegDayCounter, floatingLegDayCounter, termStructure, errorType, strike, nominal, type, shift,
+                settlementDays, averagingMethod);
+    }
+
+    // from the exercise date and the end date
+
+    public SwaptionHelper(final Date exerciseDate, final Date endDate, final Handle< Quote > volatility,
+            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
+            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure) {
+        this(exerciseDate, endDate, volatility, index, fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter,
+                termStructure, CalibrationErrorType.RelativePriceError);
+    }
+
+    public SwaptionHelper(final Date exerciseDate, final Date endDate, final Handle< Quote > volatility,
+            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
+            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure,
+            final CalibrationErrorType errorType) {
+        this(exerciseDate, endDate, volatility, index, fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter,
+                termStructure, errorType, Constants.NULL_REAL);
+    }
+
+    public SwaptionHelper(final Date exerciseDate, final Date endDate, final Handle< Quote > volatility,
+            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
+            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure,
+            final CalibrationErrorType errorType, final double strike) {
+        this(exerciseDate, endDate, volatility, index, fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter,
+                termStructure, errorType, strike, 1.0);
+    }
+
+    public SwaptionHelper(final Date exerciseDate, final Date endDate, final Handle< Quote > volatility,
+            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
+            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure,
+            final CalibrationErrorType errorType, final double strike, final double nominal) {
+        this(exerciseDate, endDate, volatility, index, fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter,
+                termStructure, errorType, strike, nominal, VolatilityType.ShiftedLognormal);
+    }
+
+    public SwaptionHelper(final Date exerciseDate, final Date endDate, final Handle< Quote > volatility,
+            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
+            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure,
+            final CalibrationErrorType errorType, final double strike, final double nominal,
+            final VolatilityType type) {
+        this(exerciseDate, endDate, volatility, index, fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter,
+                termStructure, errorType, strike, nominal, type, 0.0);
+    }
+
+    public SwaptionHelper(final Date exerciseDate, final Date endDate, final Handle< Quote > volatility,
+            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
+            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure,
+            final CalibrationErrorType errorType, final double strike, final double nominal, final VolatilityType type,
+            final double shift) {
+        this(exerciseDate, endDate, volatility, index, fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter,
+                termStructure, errorType, strike, nominal, type, shift, Constants.NULL_NATURAL);
+    }
+
+    public SwaptionHelper(final Date exerciseDate, final Date endDate, final Handle< Quote > volatility,
+            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
+            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure,
+            final CalibrationErrorType errorType, final double strike, final double nominal, final VolatilityType type,
+            final double shift, final int settlementDays) {
+        this(exerciseDate, endDate, volatility, index, fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter,
+                termStructure, errorType, strike, nominal, type, shift, settlementDays, RateAveraging.Type.Compound);
+    }
+
+    public SwaptionHelper(final Date exerciseDate, final Date endDate, final Handle< Quote > volatility,
+            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
+            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure,
+            final CalibrationErrorType errorType, final double strike, final double nominal, final VolatilityType type,
+            final double shift, final int settlementDays, final RateAveraging.Type averagingMethod) {
+        this(exerciseDate, endDate, new Period(0, TimeUnit.Days), new Period(0, TimeUnit.Days), volatility, index,
+                fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter, termStructure, errorType, strike, nominal,
+                type, shift, settlementDays, averagingMethod);
+    }
+
+    private SwaptionHelper(final Date exerciseDate, final Date endDate, final Period maturity, final Period length,
+            final Handle< Quote > volatility, final IborIndex index, final Period fixedLegTenor,
+            final DayCounter fixedLegDayCounter, final DayCounter floatingLegDayCounter,
+            final Handle< YieldTermStructure > termStructure, final CalibrationErrorType errorType, final double strike,
+            final double nominal, final VolatilityType type, final double shift, final int settlementDays,
+            final RateAveraging.Type averagingMethod) {
+        super(volatility, errorType, type, shift);
+        this.exerciseDate_ = exerciseDate;
+        this.endDate_ = endDate;
         this.maturity_ = maturity;
         this.length_ = length;
         this.fixedLegTenor_ = fixedLegTenor;
@@ -105,93 +299,26 @@ public class SwaptionHelper extends BlackCalibrationHelper {
         this.floatingLegDayCounter_ = floatingLegDayCounter;
         this.strike_ = strike;
         this.nominal_ = nominal;
-        this.exerciseDate_ = null;
-        this.endDate_ = null;
-
-        if ( this.index_ != null ) {
-            this.index_.addObserver(this);
-        }
-        if ( this.termStructure_ != null ) {
-            this.termStructure_.addObserver(this);
-        }
-    }
-
-    /**
-     * Convenience ctor with sensible defaults (RelativePriceError, ShiftedLognormal, no strike, nominal 1.0, shift 0).
-     */
-    public SwaptionHelper(final Period maturity, final Period length, final Handle< Quote > volatility,
-            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
-            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure) {
-        this(maturity, length, volatility, index, fixedLegTenor, fixedLegDayCounter, floatingLegDayCounter,
-                termStructure, CalibrationErrorType.RelativePriceError, Constants.NULL_REAL, 1.0,
-                VolatilityType.ShiftedLognormal, 0.0);
-    }
-
-    /**
-     * Date-based ctor (exerciseDate + length). Mirrors the second C++ ctor.
-     */
-    public SwaptionHelper(final Date exerciseDate, final Period length, final Handle< Quote > volatility,
-            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
-            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure,
-            final CalibrationErrorType errorType, final double strike, final double nominal,
-            final VolatilityType volType, final double shift) {
-        super(volatility, errorType, volType, shift);
-        this.maturity_ = new Period(0, TimeUnit.Days);
-        this.length_ = length;
-        this.fixedLegTenor_ = fixedLegTenor;
-        this.index_ = index;
-        this.termStructure_ = termStructure;
-        this.fixedLegDayCounter_ = fixedLegDayCounter;
-        this.floatingLegDayCounter_ = floatingLegDayCounter;
-        this.strike_ = strike;
-        this.nominal_ = nominal;
-        this.exerciseDate_ = exerciseDate;
-        this.endDate_ = null;
-
-        if ( this.index_ != null ) {
-            this.index_.addObserver(this);
-        }
-        if ( this.termStructure_ != null ) {
-            this.termStructure_.addObserver(this);
-        }
-    }
-
-    /**
-     * Date-based ctor (exerciseDate + endDate). Mirrors the third C++ ctor.
-     */
-    public SwaptionHelper(final Date exerciseDate, final Date endDate, final Handle< Quote > volatility,
-            final IborIndex index, final Period fixedLegTenor, final DayCounter fixedLegDayCounter,
-            final DayCounter floatingLegDayCounter, final Handle< YieldTermStructure > termStructure,
-            final CalibrationErrorType errorType, final double strike, final double nominal,
-            final VolatilityType volType, final double shift) {
-        super(volatility, errorType, volType, shift);
-        this.maturity_ = new Period(0, TimeUnit.Days);
-        this.length_ = new Period(0, TimeUnit.Days);
-        this.fixedLegTenor_ = fixedLegTenor;
-        this.index_ = index;
-        this.termStructure_ = termStructure;
-        this.fixedLegDayCounter_ = fixedLegDayCounter;
-        this.floatingLegDayCounter_ = floatingLegDayCounter;
-        this.strike_ = strike;
-        this.nominal_ = nominal;
-        this.exerciseDate_ = exerciseDate;
-        this.endDate_ = endDate;
-
-        if ( this.index_ != null ) {
-            this.index_.addObserver(this);
-        }
-        if ( this.termStructure_ != null ) {
-            this.termStructure_.addObserver(this);
-        }
+        this.settlementDays_ = settlementDays;
+        this.averagingMethod_ = averagingMethod;
+        this.index_.addObserver(this);
+        this.termStructure_.addObserver(this);
     }
 
     //
     // public inspectors
     //
 
+    /** The underlying swap; null for an overnight index. */
     public VanillaSwap underlying() {
         calculate();
         return swap_;
+    }
+
+    /** The underlying swap of an overnight index; null otherwise. */
+    public OvernightIndexedSwap underlyingOis() {
+        calculate();
+        return ois_;
     }
 
     public Swaption swaption() {
@@ -207,18 +334,19 @@ public class SwaptionHelper extends BlackCalibrationHelper {
     protected void performCalculations() {
         final Calendar calendar = index_.fixingCalendar();
         Date exerciseDate = exerciseDate_;
-        if ( exerciseDate == null ) {
+        if ( exerciseDate == null || exerciseDate.isNull() ) {
             exerciseDate = calendar.advance(termStructure_.currentLink().referenceDate(), maturity_,
                     index_.businessDayConvention());
         }
-        // C++ uses settlementDays_ (Null<Size>() default → fall through to
-        // index.valueDate(...)). Java doesn't expose a settlement-days override
-        // on the helper — always use the index value-date path.
-        final Date startDate = index_.valueDate(
-                index_.fixingCalendar().adjust(exerciseDate, BusinessDayConvention.Following));
-
+        final Date startDate;
+        if ( settlementDays_ == Constants.NULL_NATURAL ) {
+            startDate = index_.valueDate(calendar.adjust(exerciseDate, BusinessDayConvention.Following));
+        } else {
+            startDate = calendar.advance(exerciseDate, new Period(index_.fixingDays(), TimeUnit.Days),
+                    index_.businessDayConvention());
+        }
         Date endDate = endDate_;
-        if ( endDate == null ) {
+        if ( endDate == null || endDate.isNull() ) {
             endDate = calendar.advance(startDate, length_, index_.businessDayConvention());
         }
         final Schedule fixedSchedule = new Schedule(startDate, endDate, fixedLegTenor_, calendar,
@@ -227,48 +355,28 @@ public class SwaptionHelper extends BlackCalibrationHelper {
                 index_.businessDayConvention(), index_.businessDayConvention(), DateGeneration.Rule.Forward, false);
 
         final DiscountingSwapEngine swapEngine = new DiscountingSwapEngine(termStructure_, false);
-        // Default to Receiver (mirrors C++).
-        VanillaSwap.Type type = VanillaSwap.Type.Receiver;
         final Exercise exercise = new EuropeanExercise(exerciseDate);
-        final VanillaSwap temp = makeSwap(fixedSchedule, floatSchedule, 0.0, VanillaSwap.Type.Receiver);
-        temp.setPricingEngine(swapEngine);
-        final double forward = temp.fairRate();
+        makeSwap(fixedSchedule, floatSchedule, 0.0, VanillaSwap.Type.Receiver, swapEngine);
+        final double forward = ois_ != null ? ois_.fairRate() : swap_.fairRate();
+        VanillaSwap.Type type = VanillaSwap.Type.Receiver;
         if ( strike_ == Constants.NULL_REAL ) {
-            this.exerciseRate_ = forward;
+            exerciseRate_ = forward;
         } else {
-            this.exerciseRate_ = strike_;
-            type = (strike_ <= forward) ? VanillaSwap.Type.Receiver : VanillaSwap.Type.Payer;
+            exerciseRate_ = strike_;
+            type = strike_ <= forward ? VanillaSwap.Type.Receiver : VanillaSwap.Type.Payer;
         }
-
-        this.swap_ = makeSwap(fixedSchedule, floatSchedule, exerciseRate_, type);
-        this.swap_.setPricingEngine(swapEngine);
-        this.exercise_ = exercise;
-        this.swaption_ = new Swaption(this.swap_, exercise);
-
+        makeSwap(fixedSchedule, floatSchedule, exerciseRate_, type, swapEngine);
+        swaption_ = ois_ != null ? new HelperSwaption(ois_, exercise) : new HelperSwaption(swap_, exercise);
         super.performCalculations();
     }
 
+    /** Adds the times that a tree needs for the swaption. */
     @Override
-    public void addTimesTo(final ArrayList< Time > times) {
+    public void addTimesTo(final List< Double > times) {
         calculate();
-        // Compute mandatory times for parity with C++ (validates
-        // DiscretizedSwaption construction); we don't push the doubles into
-        // the caller's ArrayList<Time> because @Time is an annotation type,
-        // not a numeric wrapper — the abstract signature in
-        // BlackCalibrationHelper / CapHelper inherits this Java-port quirk.
-        // Consumers who need the raw mandatory times should call
-        // mandatoryTimes() via the helper directly (deferred follow-up).
-        final Swaption.ArgumentsImpl args = new Swaption.ArgumentsImpl();
-        // Populate manually (Swaption.setupArguments is protected; we are
-        // outside org.jquantlib.instruments). Fields are public on
-        // Swaption.ArgumentsImpl by design.
-        args.swap = swap_;
-        args.exercise = exercise_;
-        args.settlementType = swaption_.settlementType();
-        args.settlementMethod = swaption_.settlementMethod();
-        final List< Double > swTimes = new DiscretizedSwaption(args, termStructure_.currentLink().referenceDate(),
-                termStructure_.currentLink().dayCounter()).mandatoryTimes();
-        assert swTimes != null;
+        final YieldTermStructure curve = termStructure_.currentLink();
+        times.addAll(new DiscretizedSwaption(swaption_.arguments(), curve.referenceDate(),
+                curve.dayCounter()).mandatoryTimes());
     }
 
     @Override
@@ -282,39 +390,48 @@ public class SwaptionHelper extends BlackCalibrationHelper {
     public double blackPrice(final double sigma) {
         calculate();
         final Handle< Quote > vol = new Handle< Quote >(new SimpleQuote(sigma));
-        // Phase 2f WI-2: Java collapses Black76 and Bachelier into a single
-        // BlackSwaptionEngine that branches on vol.volatilityType(). The
-        // helper builds a ConstantSwaptionVolatility carrying the right
-        // type/shift so the engine takes the matching path. This mirrors C++
-        // {@code SwaptionHelper::blackPrice} which constructs either a
-        // BlackSwaptionEngine or a BachelierSwaptionEngine depending on the
-        // helper's volatilityType_.
-        final Handle< SwaptionVolatilityStructure > volSurface = switch (volatilityType_) {
-            case ShiftedLognormal -> new Handle< SwaptionVolatilityStructure >(
-                    new ConstantSwaptionVolatility(0, new NullCalendar(), BusinessDayConvention.Following, vol,
-                            new Actual365Fixed(), VolatilityType.ShiftedLognormal, shift_));
-            case Normal -> new Handle< SwaptionVolatilityStructure >(
-                    new ConstantSwaptionVolatility(0, new NullCalendar(), BusinessDayConvention.Following, vol,
-                            new Actual365Fixed(), VolatilityType.Normal, 0.0));
-            default -> throw new LibraryException("unknown volatility type");
+        final Handle< SwaptionVolatilityStructure > surface = new Handle< SwaptionVolatilityStructure >(
+                new ConstantSwaptionVolatility(0, new NullCalendar(), BusinessDayConvention.Following, vol,
+                        new Actual365Fixed(), volatilityType_,
+                        volatilityType_ == VolatilityType.ShiftedLognormal ? shift_ : 0.0));
+        final PricingEngine engine = switch (volatilityType_) {
+            case ShiftedLognormal -> new BlackSwaptionEngine(termStructure_, surface);
+            case Normal -> new BachelierSwaptionEngine(termStructure_, surface);
         };
-        final PricingEngine engine = new BlackSwaptionEngine(termStructure_, volSurface);
         swaption_.setPricingEngine(engine);
         final double value = swaption_.NPV();
-        // Restore the model-based engine.
-        if ( engine_ != null ) {
-            swaption_.setPricingEngine(engine_);
-        }
+        swaption_.setPricingEngine(engine_);
         return value;
     }
 
-    //
-    // private helpers
-    //
+    private void makeSwap(final Schedule fixedSchedule, final Schedule floatSchedule, final double exerciseRate,
+            final VanillaSwap.Type type, final PricingEngine engine) {
+        if ( index_ instanceof final OvernightIndex onIndex ) {
+            ois_ = new OvernightIndexedSwap(type, nominal_, fixedSchedule, exerciseRate, fixedLegDayCounter_,
+                    floatSchedule, onIndex, 0.0, 0, BusinessDayConvention.Following, null, true, averagingMethod_);
+            ois_.setPricingEngine(engine);
+        } else {
+            swap_ = new VanillaSwap(type, nominal_, fixedSchedule, exerciseRate, fixedLegDayCounter_, floatSchedule,
+                    index_, 0.0, floatingLegDayCounter_);
+            swap_.setPricingEngine(engine);
+        }
+    }
 
-    private VanillaSwap makeSwap(final Schedule fixedSchedule, final Schedule floatSchedule, final double exerciseRate,
-            final VanillaSwap.Type type) {
-        return new VanillaSwap(type, nominal_, fixedSchedule, exerciseRate, fixedLegDayCounter_, floatSchedule, index_,
-                0.0, floatingLegDayCounter_);
+    /** A swaption that gives its arguments to the helper. */
+    private static final class HelperSwaption extends Swaption {
+
+        private HelperSwaption(final VanillaSwap swap, final Exercise exercise) {
+            super(swap, exercise);
+        }
+
+        private HelperSwaption(final OvernightIndexedSwap swap, final Exercise exercise) {
+            super(swap, exercise);
+        }
+
+        private Swaption.ArgumentsImpl arguments() {
+            final Swaption.ArgumentsImpl arguments = new Swaption.ArgumentsImpl();
+            setupArguments(arguments);
+            return arguments;
+        }
     }
 }

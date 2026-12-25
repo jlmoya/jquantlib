@@ -113,6 +113,8 @@ public class ExerciseAdapter extends MultiProductMultiStep {
 
     @Override
     public MarketModelMultiProduct clone() {
-        return new ExerciseAdapter(exercise_, numberOfProducts_);
+        final ExerciseAdapter copy = new ExerciseAdapter(exercise_, numberOfProducts_);
+        copy.currentIndex_ = currentIndex_;
+        return copy;
     }
 }

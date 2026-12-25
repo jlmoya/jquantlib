@@ -54,6 +54,21 @@ public class FdmCIRSolver extends LazyObject {
         cirProcess.addObserver(this);
     }
 
+    public FdmCIRSolver(final CoxIngersollRossProcess cirProcess, final GeneralizedBlackScholesProcess bsProcess,
+            final FdmSolverDesc solverDesc) {
+        this(cirProcess, bsProcess, solverDesc, FdmSchemeDesc.Hundsdorfer(), 1.0, 1.0);
+    }
+
+    public FdmCIRSolver(final CoxIngersollRossProcess cirProcess, final GeneralizedBlackScholesProcess bsProcess,
+            final FdmSolverDesc solverDesc, final FdmSchemeDesc schemeDesc) {
+        this(cirProcess, bsProcess, solverDesc, schemeDesc, 1.0, 1.0);
+    }
+
+    public FdmCIRSolver(final CoxIngersollRossProcess cirProcess, final GeneralizedBlackScholesProcess bsProcess,
+            final FdmSolverDesc solverDesc, final FdmSchemeDesc schemeDesc, final double rho) {
+        this(cirProcess, bsProcess, solverDesc, schemeDesc, rho, 1.0);
+    }
+
     @Override
     protected void performCalculations() {
         solver = new Fdm2DimSolver(solverDesc, schemeDesc, new FdmCIROp(solverDesc.mesher, cirProcess, bsProcess, rho,

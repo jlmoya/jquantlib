@@ -198,6 +198,14 @@ public class TqrEigenDecomposition {
         }
     }
 
+    public TqrEigenDecomposition(final double[] diag, final double[] sub) {
+        this(diag, sub, EigenVectorCalculation.WithEigenVector, ShiftStrategy.CloseEigenValue);
+    }
+
+    public TqrEigenDecomposition(final double[] diag, final double[] sub, final EigenVectorCalculation calc) {
+        this(diag, sub, calc, ShiftStrategy.CloseEigenValue);
+    }
+
     private boolean offDiagIsZero(final int k, final double[] e) {
         // NR-style termination check: |d[k-1]|+|d[k]| == |d[k-1]|+|d[k]|+|e[k]|
         final double a = Math.abs(d[k - 1]) + Math.abs(d[k]);

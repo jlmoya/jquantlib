@@ -133,7 +133,7 @@ public class LagrangeInterpolationCrossValidationTest {
                         interp.value(yUpdated, q));
             }
             if (row.has("derivative") && !row.isNull("derivative")) {
-                assertTight(where + " derivative", row.getDouble("derivative"), interp.derivative(q));
+                assertTight(where + " derivative", row.getDouble("derivative"), interp.derivative(q, true));
             }
         }
         // Guard the guard: only the equidistant grid has a node at exactly 0,

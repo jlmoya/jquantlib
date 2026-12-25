@@ -1,0 +1,44 @@
+{
+  "cases": [
+    {
+      "expected": "null matrix given",
+      "inputs": {},
+      "name": "array, nothing"
+    },
+    {
+      "expected": "no processes given",
+      "inputs": {},
+      "name": "array, no processes"
+    },
+    {
+      "expected": "non square matrix: 2 rows, 3 columns",
+      "inputs": {},
+      "name": "array, correlation not square"
+    },
+    {
+      "expected": "mismatch between number of processes and size of correlation matrix",
+      "inputs": {},
+      "name": "array, size"
+    },
+    {
+      "expected": "null 1-D stochastic process",
+      "inputs": {},
+      "name": "array, null process"
+    },
+    {
+      "expected": "negative volatility given",
+      "inputs": {},
+      "name": "Ornstein-Uhlenbeck, volatility"
+    },
+    {
+      "expected": "different size for the volatility (3) and correlation (4) models",
+      "inputs": {},
+      "name": "covariance proxy, sizes"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T21:19:29Z",
+  "generated_by": "process_messages_probe",
+  "test_group": "processes/process_messages"
+}

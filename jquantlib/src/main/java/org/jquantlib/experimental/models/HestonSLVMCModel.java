@@ -110,6 +110,33 @@ public class HestonSLVMCModel extends LazyObject {
         this.timeGrid = new TimeGrid(gridTimes, nSteps);
     }
 
+    public HestonSLVMCModel(final Handle< LocalVolTermStructure > localVol, final Handle< HestonModel > hestonModel,
+            final BrownianGeneratorFactory brownianGeneratorFactory, final Date endDate, final int timeStepsPerYear) {
+        this(localVol, hestonModel, brownianGeneratorFactory, endDate, timeStepsPerYear, 201, 1 << 15,
+                new ArrayList<>(), 1.0);
+    }
+
+    public HestonSLVMCModel(final Handle< LocalVolTermStructure > localVol, final Handle< HestonModel > hestonModel,
+            final BrownianGeneratorFactory brownianGeneratorFactory, final Date endDate, final int timeStepsPerYear,
+            final int nBins) {
+        this(localVol, hestonModel, brownianGeneratorFactory, endDate, timeStepsPerYear, nBins, 1 << 15,
+                new ArrayList<>(), 1.0);
+    }
+
+    public HestonSLVMCModel(final Handle< LocalVolTermStructure > localVol, final Handle< HestonModel > hestonModel,
+            final BrownianGeneratorFactory brownianGeneratorFactory, final Date endDate, final int timeStepsPerYear,
+            final int nBins, final int calibrationPaths) {
+        this(localVol, hestonModel, brownianGeneratorFactory, endDate, timeStepsPerYear, nBins, calibrationPaths,
+                new ArrayList<>(), 1.0);
+    }
+
+    public HestonSLVMCModel(final Handle< LocalVolTermStructure > localVol, final Handle< HestonModel > hestonModel,
+            final BrownianGeneratorFactory brownianGeneratorFactory, final Date endDate, final int timeStepsPerYear,
+            final int nBins, final int calibrationPaths, final List< Date > mandatoryDates) {
+        this(localVol, hestonModel, brownianGeneratorFactory, endDate, timeStepsPerYear, nBins, calibrationPaths,
+                mandatoryDates, 1.0);
+    }
+
     public HestonProcess hestonProcess() {
         return hestonModel.empty() ? null : hestonModel.currentLink().process();
     }

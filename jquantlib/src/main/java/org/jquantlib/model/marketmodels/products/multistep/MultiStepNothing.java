@@ -51,6 +51,10 @@ public class MultiStepNothing extends MultiProductMultiStep {
         this.doneIndex_ = doneIndex;
     }
 
+    public MultiStepNothing(final EvolutionDescription evolution, final int numberOfProducts) {
+        this(evolution, numberOfProducts, 0);
+    }
+
     public MultiStepNothing(final EvolutionDescription evolution) {
         this(evolution, 1, 0);
     }
@@ -87,6 +91,8 @@ public class MultiStepNothing extends MultiProductMultiStep {
 
     @Override
     public MarketModelMultiProduct clone() {
-        return new MultiStepNothing(this.evolution_, numberOfProducts_, doneIndex_);
+        final MultiStepNothing copy = new MultiStepNothing(this.evolution_, numberOfProducts_, doneIndex_);
+        copy.currentIndex_ = currentIndex_;
+        return copy;
     }
 }

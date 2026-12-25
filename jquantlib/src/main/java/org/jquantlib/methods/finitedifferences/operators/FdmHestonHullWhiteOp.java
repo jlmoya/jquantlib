@@ -22,6 +22,7 @@
 package org.jquantlib.methods.finitedifferences.operators;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
@@ -160,7 +161,7 @@ public class FdmHestonHullWhiteOp implements FdmLinearOpComposite {
             return dyMap.apply(r);
         if ( direction == 2 )
             return hullWhiteOp.apply(r);
-        throw new IllegalArgumentException("direction too large");
+        throw new LibraryException("direction too large");
     }
 
     @Override
@@ -171,7 +172,7 @@ public class FdmHestonHullWhiteOp implements FdmLinearOpComposite {
             return dyMap.solveSplitting(r, s, 1.0);
         if ( direction == 2 )
             return hullWhiteOp.solveSplitting(2, r, s);
-        throw new IllegalArgumentException("direction too large");
+        throw new LibraryException("direction too large");
     }
 
     @Override

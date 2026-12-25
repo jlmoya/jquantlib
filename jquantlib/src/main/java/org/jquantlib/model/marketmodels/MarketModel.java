@@ -75,7 +75,7 @@ public abstract class MarketModel {
             }
         }
         QL.require(i < covariance_.length,
-                "i (" + i + ") must be less than covariance length (" + covariance_.length + ")");
+                "i (" + i + ") must be less than covariance_.size() (" + covariance_.length + ")");
         return covariance_[i];
     }
 
@@ -92,7 +92,7 @@ public abstract class MarketModel {
             }
         }
         QL.require(endIndex < covariance_.length,
-                "endIndex (" + endIndex + ") must be less than covariance length (" + covariance_.length + ")");
+                "endIndex (" + endIndex + ") must be less than covariance_.size() (" + covariance_.length + ")");
         return totalCovariance_[endIndex];
     }
 

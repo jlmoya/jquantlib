@@ -34,6 +34,9 @@
 package org.jquantlib.math;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Abcd functional form: {@code f(t) = (a + b*t) * exp(-c*t) + d}.
@@ -86,8 +89,20 @@ public class AbcdMathFunction {
         initialize();
     }
 
+    public AbcdMathFunction(final double a) {
+        this(a, 0.001, 0.16, 0.0005);
+    }
+
+    public AbcdMathFunction(final double a, final double b) {
+        this(a, b, 0.16, 0.0005);
+    }
+
+    public AbcdMathFunction(final double a, final double b, final double c) {
+        this(a, b, c, 0.0005);
+    }
+
     public AbcdMathFunction(final double[] abcd) {
-        QL_REQUIRE(abcd != null && abcd.length == 4, "abcd vector must have 4 elements");
+        QL.require(abcd != null && abcd.length == 4, "abcd vector must have 4 elements");
         this.a_ = abcd[0];
         this.b_ = abcd[1];
         this.c_ = abcd[2];
@@ -103,18 +118,25 @@ public class AbcdMathFunction {
      * Validates that the four coefficients describe a non-negative function on {@code [0, +inf)}.
      */
     public static void validate(final double a, final double b, final double c, final double d) {
-        QL_REQUIRE(c > 0.0, "c (" + c + ") must be positive");
-        QL_REQUIRE(d >= 0.0, "d (" + d + ") must be non negative");
-        QL_REQUIRE(a + d >= 0.0, "a+d (" + a + "+" + d + ") must be non negative");
+        if ( !(c > 0.0) ) {
+            throw new LibraryException("c (" + number(c) + ") must be positive");
+        }
+        if ( !(d >= 0.0) ) {
+            throw new LibraryException("d (" + number(d) + ") must be non negative");
+        }
+        if ( !(a + d >= 0.0) ) {
+            throw new LibraryException("a+d (" + number(a) + "+" + number(d) + ") must be non negative");
+        }
         if (b >= 0.0) {
             return;
         }
         final double zeroFirstDerivative = 1.0 / c - a / b;
         if (zeroFirstDerivative >= 0.0) {
             final double lowerBound = -(d * c) / Math.exp(c * a / b - 1.0);
-            QL_REQUIRE(b >= lowerBound,
-                    "b (" + b + ") less than " + lowerBound + ": negative function value at stationary point "
-                            + zeroFirstDerivative);
+            if ( !(b >= lowerBound) ) {
+                throw new LibraryException("b (" + number(b) + ") less than " + number(lowerBound)
+                        + ": negative function value at stationary point " + number(zeroFirstDerivative));
+            }
         }
     }
 
@@ -219,9 +241,5 @@ public class AbcdMathFunction {
         result[2] = c_;
         result[3] = d_ / dt;
         return result;
-    }
-
-    private static void QL_REQUIRE(final boolean condition, final String message) {
-        QL.require(condition, message);
     }
 }

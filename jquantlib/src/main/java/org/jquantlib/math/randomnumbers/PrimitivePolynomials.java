@@ -22,6 +22,8 @@
 
 package org.jquantlib.math.randomnumbers;
 
+import org.jquantlib.lang.exceptions.LibraryException;
+
 /**
  * PMT : Primitive Polynomials Modulo Two
  * <p>
@@ -242,7 +244,7 @@ public class PrimitivePolynomials {
             this.ppmtMaxDim = N_PRIMITIVES_UP_TO_DEGREE_27;
             this.nMaxDegree = 27;
         } else
-            throw new ArithmeticException("ppmtMaxDim cannot be greater than N_PRIMITIVES");
+            throw new LibraryException("ppmtMaxDim cannot be greater than N_PRIMITIVES");
 
         this.primitivePolynomials = new long[this.nMaxDegree][];
         applyPrimitivePolynomialDegree00();
@@ -1954,7 +1956,7 @@ public class PrimitivePolynomials {
 
     private void applyPrimitivePolynomialDegree18() throws ArithmeticException {
         if ( ppmtMaxDim > N_PRIMITIVES_UP_TO_DEGREE_18 )
-            throw new ArithmeticException("too many polynomials requested. not provided by this file");
+            throw new LibraryException("too many polynomials requested. not provided by this file");
     }
 
 }

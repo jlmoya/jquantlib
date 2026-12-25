@@ -19,6 +19,7 @@ package org.jquantlib.model.marketmodels.models;
 
 import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Closeness;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.model.marketmodels.CurveState;
 import org.jquantlib.model.marketmodels.EvolutionDescription;
@@ -30,6 +31,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.jquantlib.util.DataFormatters.number;
+import static org.jquantlib.util.DataFormatters.sequence;
 
 /**
  * Coterminal swap-rate market-model (CTSMM) caplet calibration abstract base.
@@ -96,49 +98,37 @@ public abstract class CTSMMCapletCalibration {
             final List< PiecewiseConstantVariance > displacedSwapVariances, final double[] mktCapletVols,
             final CurveState cs) {
         final double[] evolutionTimes = evolution.evolutionTimes();
-        final List< Double > corrTimes = corr.times();
-        QL.require(evolutionTimes.length == corrTimes.size(), "evolutionTimes vs correlation times length mismatch");
-        for ( int i = 0; i < evolutionTimes.length; ++i ) {
-            QL.require(evolutionTimes[i] == corrTimes.get(i),
-                    "evolutionTimes[" + i + "] != correlation.times[" + i + "]");
+        final double[] corrTimes = corr.times().stream().mapToDouble(Double::doubleValue).toArray();
+        if ( !Arrays.equals(evolutionTimes, corrTimes) ) {
+            throw new LibraryException("evolutionTimes " + sequence(evolutionTimes)
+                    + " not equal to correlation times " + sequence(corrTimes));
         }
 
         final double[] rateTimes = evolution.rateTimes();
-        final double[] csRateTimes = cs.rateTimes();
-        QL.require(rateTimes.length == csRateTimes.length, "rateTimes length mismatch");
-        for ( int i = 0; i < rateTimes.length; ++i ) {
-            QL.require(rateTimes[i] == csRateTimes[i],
-                    "rateTimes[" + i + "] EvolutionDescription vs CurveState mismatch");
-        }
+        QL.require(Arrays.equals(rateTimes, cs.rateTimes()),
+                "mismatch between EvolutionDescription and CurveState rate times");
 
         final int numberOfRates = evolution.numberOfRates();
+        final String mismatch = "mismatch between EvolutionDescription number of rates (" + numberOfRates + ") and ";
         QL.require(numberOfRates == displacedSwapVariances.size(),
-                "numberOfRates (" + numberOfRates + ") vs displacedSwapVariances size (" + displacedSwapVariances.size()
-                        + ") mismatch");
+                mismatch + "displacedSwapVariances size (" + displacedSwapVariances.size() + ")");
         QL.require(numberOfRates == corr.numberOfRates(),
-                "numberOfRates (" + numberOfRates + ") vs corr.numberOfRates (" + corr.numberOfRates() + ") mismatch");
+                mismatch + "corr number of rates (" + corr.numberOfRates() + ")");
         QL.require(numberOfRates == mktCapletVols.length,
-                "numberOfRates (" + numberOfRates + ") vs mktCapletVols length (" + mktCapletVols.length
-                        + ") mismatch");
+                mismatch + "mktCapletVols size (" + mktCapletVols.length + ")");
         QL.require(numberOfRates == cs.numberOfRates(),
-                "numberOfRates (" + numberOfRates + ") vs CurveState numberOfRates (" + cs.numberOfRates()
-                        + ") mismatch");
+                mismatch + "CurveState  number of rates (" + cs.numberOfRates() + ")");
 
-        // rateTimes minus last must equal evolutionTimes
-        QL.require(rateTimes.length - 1 == evolutionTimes.length,
-                "rateTimes.length-1 (" + (rateTimes.length - 1) + ") != evolutionTimes.length (" + evolutionTimes.length
-                        + ")");
-        for ( int i = 0; i < evolutionTimes.length; ++i ) {
-            QL.require(rateTimes[i] == evolutionTimes[i], "rateTimes[" + i + "] != evolutionTimes[" + i + "]");
-        }
+        QL.require(Arrays.equals(Arrays.copyOf(rateTimes, rateTimes.length - 1), evolutionTimes),
+                "mismatch between evolutionTimes and rateTimes");
 
-        // last caplet vol must equal last swaption vol
-        final double lastSwaptionVol = displacedSwapVariances.get(numberOfRates - 1).totalVolatility(numberOfRates - 1);
-        final double diff = Math.abs(lastSwaptionVol - mktCapletVols[numberOfRates - 1]);
-        if ( !(diff < 1e-12) ) {
-            throw new LibraryException("last caplet vol (" + number(mktCapletVols[numberOfRates - 1])
-                    + ") must be equal to last swaption vol (" + number(lastSwaptionVol) + "); discrepancy is "
-                    + number(lastSwaptionVol - mktCapletVols[numberOfRates - 1]));
+        final double lastSwaptionVol = displacedSwapVariances.get(displacedSwapVariances.size() - 1)
+                .totalVolatility(numberOfRates - 1);
+        final double lastCapletVol = mktCapletVols[numberOfRates - 1];
+        if ( !Closeness.isClose(lastSwaptionVol, lastCapletVol) ) {
+            throw new LibraryException("last caplet vol (" + number(lastCapletVol, 16)
+                    + ") must be equal to last swaption vol (" + number(lastSwaptionVol, 16) + "); discrepancy is "
+                    + number(lastSwaptionVol - lastCapletVol, 16));
         }
     }
 
@@ -279,7 +269,7 @@ public abstract class CTSMMCapletCalibration {
     public Matrix swapPseudoRoot(final int i) {
         QL.require(calibrated_, "not successfully calibrated yet");
         QL.require(i < swapCovariancePseudoRoots_.size(),
-                i + " is an invalid index, must be less than " + swapCovariancePseudoRoots_.size());
+                i + "is an invalid index, must be less than " + swapCovariancePseudoRoots_.size());
         return swapCovariancePseudoRoots_.get(i);
     }
 

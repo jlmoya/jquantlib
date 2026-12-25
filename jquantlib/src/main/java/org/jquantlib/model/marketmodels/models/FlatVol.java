@@ -30,6 +30,7 @@
 package org.jquantlib.model.marketmodels.models;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.matrixutilities.PseudoSqrt;
 import org.jquantlib.math.matrixutilities.PseudoSqrt.SalvagingAlgorithm;
@@ -157,8 +158,8 @@ public class FlatVol extends MarketModel {
      */
     public static double flatVolCovariance(final double t1, final double t2, final double T, final double S,
             final double v1, final double v2) {
-        if ( t1 > t2 ) {
-            throw new IllegalArgumentException("integrations bounds (" + number(t1) + "," + number(t2)
+        if ( !(t1 <= t2) ) {
+            throw new LibraryException("integrations bounds (" + number(t1) + "," + number(t2)
                     + ") are in reverse order");
         }
         double cutOff = Math.min(S, T);

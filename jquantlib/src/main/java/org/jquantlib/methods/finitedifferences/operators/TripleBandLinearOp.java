@@ -95,7 +95,6 @@ public class TripleBandLinearOp implements FdmLinearOp {
 
     /** Copy constructor — Java port of the C++ deep-copy ctor. */
     public TripleBandLinearOp(final TripleBandLinearOp m) {
-        final int len = m.mesher.layout().size();
         this.direction = m.direction;
         this.mesher = m.mesher;
         this.i0 = m.i0.clone();
@@ -104,10 +103,6 @@ public class TripleBandLinearOp implements FdmLinearOp {
         this.lower = m.lower.clone();
         this.diag = m.diag.clone();
         this.upper = m.upper.clone();
-        if ( this.i0.length != len ) {
-            // sanity — should not happen with a properly constructed source
-            throw new IllegalStateException("inconsistent source size");
-        }
     }
 
     /** Java helper — corresponds to C++ {@code TripleBandLinearOp::swap}. */

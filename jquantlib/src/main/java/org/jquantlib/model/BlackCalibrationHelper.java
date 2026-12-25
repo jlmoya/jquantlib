@@ -21,7 +21,7 @@ When applicable, the original copyright notice follows this notice.
  */
 package org.jquantlib.model;
 
-import org.jquantlib.lang.annotation.Time;
+import java.util.List;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.solvers1D.Brent;
@@ -30,7 +30,6 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.util.LazyObject;
 
-import java.util.ArrayList;
 
 /**
  * Liquid Black76 market instrument used during calibration. Port of C++ v1.42.1 ql/models/calibrationhelper.hpp lines
@@ -46,6 +45,15 @@ public abstract class BlackCalibrationHelper extends LazyObject implements Calib
     protected PricingEngine engine_;
     public BlackCalibrationHelper(final Handle< Quote > volatility) {
         this(volatility, CalibrationErrorType.RelativePriceError, VolatilityType.ShiftedLognormal, 0.0);
+    }
+
+    public BlackCalibrationHelper(final Handle< Quote > volatility, final CalibrationErrorType calibrationErrorType) {
+        this(volatility, calibrationErrorType, VolatilityType.ShiftedLognormal);
+    }
+
+    public BlackCalibrationHelper(final Handle< Quote > volatility, final CalibrationErrorType calibrationErrorType,
+            final VolatilityType type) {
+        this(volatility, calibrationErrorType, type, 0.0);
     }
 
     public BlackCalibrationHelper(final Handle< Quote > volatility, final CalibrationErrorType calibrationErrorType,
@@ -85,25 +93,27 @@ public abstract class BlackCalibrationHelper extends LazyObject implements Calib
         case PriceError:
             return marketValue() - modelValue();
         case ImpliedVolError: {
-            final double lowerPrice = blackPrice(0.001);
-            final double upperPrice = blackPrice(10.0);
+            final double minVol = volatilityType_ == VolatilityType.ShiftedLognormal ? 0.0010 : 0.00005;
+            final double maxVol = volatilityType_ == VolatilityType.ShiftedLognormal ? 10.0 : 0.50;
+            final double lowerPrice = blackPrice(minVol);
+            final double upperPrice = blackPrice(maxVol);
             final double modelPrice = modelValue();
             final double implied;
             if ( modelPrice <= lowerPrice ) {
-                implied = 0.001;
+                implied = minVol;
             } else if ( modelPrice >= upperPrice ) {
-                implied = 10.0;
+                implied = maxVol;
             } else {
-                implied = impliedVolatility(modelPrice, 1e-12, 5000, 0.001, 10.0);
+                implied = impliedVolatility(modelPrice, 1e-12, 5000, minVol, maxVol);
             }
             return implied - volatility_.currentLink().value();
         }
         default:
-            throw new LibraryException("unknown CalibrationErrorType");
+            throw new LibraryException("unknown Calibration Error Type");
         }
     }
 
-    public abstract void addTimesTo(ArrayList< Time > times);
+    public abstract void addTimesTo(List< Double > times);
 
     public abstract double blackPrice(double volatility);
 

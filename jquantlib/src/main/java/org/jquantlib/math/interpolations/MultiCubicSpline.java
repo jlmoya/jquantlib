@@ -14,6 +14,7 @@
 package org.jquantlib.math.interpolations;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 
 /**
  * N-dimensional cubic spline interpolation between discrete points.
@@ -66,12 +67,12 @@ public final class MultiCubicSpline {
         this.grid = new double[n][];
         for ( int i = 0; i < n; ++i ) {
             QL.require(grid[i] != null && grid[i].length >= 4,
-                    "dimension " + i + ": not enough points for interpolation");
+                    "Dimension " + i + " : not enough points for interpolation");
             this.grid[i] = grid[i].clone();
             // sanity: strictly increasing
             for ( int k = 1; k < grid[i].length; ++k ) {
                 QL.require(grid[i][k] > grid[i][k - 1],
-                        "dimension " + i + ": invalid data (knots not strictly increasing)");
+                        "Dimension " + i + " : invalid data");
             }
         }
 
@@ -100,6 +101,10 @@ public final class MultiCubicSpline {
 
         this.y2 = new double[total];
         buildSecondDerivatives();
+    }
+
+    public MultiCubicSpline(final double[][] grid, final double[] values) {
+        this(grid, values, new boolean[0]);
     }
 
     /**
@@ -192,20 +197,17 @@ public final class MultiCubicSpline {
         final double xq = x[axis];
         final int kk;
         final double a, b, a2, b2;
-        if ( xq < knots[0] || xq > knots[sz - 1] ) {
-            QL.require(allowExtrapolation[axis], "dimension " + axis + ": extrapolation is not allowed.");
-            // Clamp: linear in basis weighting on the boundary segment.
-            if ( xq < knots[0] ) {
-                kk = 0;
-            } else {
-                kk = sz - 2;
+        if ( xq < knots[0] || xq >= knots[sz - 1] ) {
+            // the value of the nearest knot
+            if ( !allowExtrapolation[axis] ) {
+                throw new LibraryException("Dimension " + axis + ": extrapolation is not allowed.");
             }
-            // Build basis at the boundary (using the segment polynomial).
-            final double h = knots[kk + 1] - knots[kk];
-            a = (knots[kk + 1] - xq) / h;
-            b = (xq - knots[kk]) / h;
-            a2 = (a * a * a - a) * h * h / 6.0;
-            b2 = (b * b * b - b) * h * h / 6.0;
+            final boolean below = xq < knots[0];
+            kk = below ? 0 : sz - 2;
+            a = below ? 1.0 : 0.0;
+            b = below ? 0.0 : 1.0;
+            a2 = 0.0;
+            b2 = 0.0;
         } else {
             int lo = 0, hi = sz - 1;
             while ( hi - lo > 1 ) {

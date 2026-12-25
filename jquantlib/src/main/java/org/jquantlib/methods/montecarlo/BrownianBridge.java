@@ -48,6 +48,7 @@
 // ===========================================================================
 package org.jquantlib.methods.montecarlo;
 
+import org.jquantlib.QL;
 import org.jquantlib.time.TimeGrid;
 
 import java.util.Arrays;
@@ -251,20 +252,11 @@ public class BrownianBridge {
     }
 
     /**
-     * Brownian-bridge constructor
+     * Transforms an input sequence of random variates into a sequence of variations in a Brownian bridge path.
      */
-    //
-    // This method in particular presents a very weak interface which is
-    // potentially risky for critical systems due to the possibility of failure.
-    // The point is that we have possibilities of NullPointerException and
-    // ArrayIndexOutOfBoundsException which can be easily avoided.
-    // -- Richard Gomes
-    //
     public void transform(final double[] input, final double[] output) /* @ReadOnly */ {
-        if ( input == null || input.length == 0 )
-            throw new IllegalArgumentException("invalid sequence");
-        if ( input.length != size_ )
-            throw new IllegalArgumentException("incompatible sequence size");
+        QL.require(input != null, "invalid sequence");
+        QL.require(input.length == size_, "incompatible sequence size");
         // We use output to store the path...
         output[size_ - 1] = stdDev_[0] * input[0];
         for ( int i = 1; i < size_; ++i ) {

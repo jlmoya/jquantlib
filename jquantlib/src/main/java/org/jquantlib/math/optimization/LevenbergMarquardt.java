@@ -67,6 +67,14 @@ public class LevenbergMarquardt extends OptimizationMethod {
         this.useCostFunctionsJacobian_ = useCostFunctionsJacobian;
     }
 
+    public LevenbergMarquardt(final double epsfcn) {
+        this(epsfcn, 1.0e-8, 1.0e-8, false);
+    }
+
+    public LevenbergMarquardt(final double epsfcn, final double xtol) {
+        this(epsfcn, xtol, 1.0e-8, false);
+    }
+
     /** Last {@code info} value returned by MINPACK::lmdif (1-8). */
     public int getInfo() {
         return info_ == null ? 0 : info_;
@@ -154,7 +162,7 @@ public class LevenbergMarquardt extends OptimizationMethod {
             ecType = Type.FunctionEpsilonTooSmall;
             break;
         default:
-            throw new LibraryException("unknown MINPACK info result: " + info[0]);
+            throw new LibraryException("unknown MINPACK result: " + info[0]);
         }
 
         final Array finalX = new Array(xx);

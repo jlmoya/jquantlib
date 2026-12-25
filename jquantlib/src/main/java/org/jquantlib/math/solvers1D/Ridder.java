@@ -99,7 +99,7 @@ public class Ridder extends AbstractSolver1D< Ops.DoubleOp > {
                 xMin = root;
                 fxMin = froot;
             } else
-                throw new LibraryException("internal error");
+                throw new LibraryException("never get here.");
 
             if ( Math.abs(xMax - xMin) <= xAccuracy_ ) {
                 f.op(root);

@@ -28,6 +28,7 @@ import static org.junit.Assert.assertNotNull;
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.randomnumbers.RandomSequenceGeneratorIntf;
 import org.jquantlib.methods.montecarlo.Path;
 import org.jquantlib.methods.montecarlo.PathGenerator;
@@ -62,7 +63,7 @@ import org.junit.Test;
  *         of {@code path.back()} and {@code antithetic.back()} equals
  *         the deterministic drift back-value (TIGHT 1e-10).</li>
  *     <li>Constructor-mismatch and dimension-mismatch raise
- *         {@code IllegalArgumentException}.</li>
+ *         {@code LibraryException}.</li>
  *   </ul>
  *
  * <p>Bit-exact MT-driven path values vs. C++ are deferred to the
@@ -232,7 +233,7 @@ public class PathGeneratorAdditionalTest {
         assertEquals(steps, gen.size());
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = LibraryException.class)
     public void testDimensionMismatchThrows() {
         final Date today = new Date(15, Month.January, 2026);
         new org.jquantlib.Settings().setEvaluationDate(today);

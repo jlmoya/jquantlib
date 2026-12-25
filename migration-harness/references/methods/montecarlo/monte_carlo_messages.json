@@ -1,0 +1,96 @@
+{
+  "cases": [
+    {
+      "expected": "different number of times and asset values",
+      "inputs": {},
+      "name": "path, values"
+    },
+    {
+      "expected": "index (7) must be less than 5: array access out of range",
+      "inputs": {},
+      "name": "path, at"
+    },
+    {
+      "expected": "number of asset must be positive",
+      "inputs": {},
+      "name": "multipath, no asset"
+    },
+    {
+      "expected": "sequence generator dimensionality (3) != timeSteps (4)",
+      "inputs": {},
+      "name": "path generator, length"
+    },
+    {
+      "expected": "sequence generator dimensionality (5) != timeSteps (4)",
+      "inputs": {},
+      "name": "path generator, grid"
+    },
+    {
+      "expected": "dimension (4) is not equal to (2 * 4) the number of factors times the number of time steps",
+      "inputs": {},
+      "name": "multipath generator, dimension"
+    },
+    {
+      "expected": "no times given",
+      "inputs": {},
+      "name": "multipath generator, no times"
+    },
+    {
+      "expected": "Brownian bridge not supported",
+      "inputs": {},
+      "name": "multipath generator, bridge"
+    },
+    {
+      "expected": "incompatible sequence size",
+      "inputs": {},
+      "name": "bridge, size"
+    },
+    {
+      "expected": "incompatible sequence size",
+      "inputs": {},
+      "name": "bridge, empty"
+    },
+    {
+      "expected": [
+        1.0,
+        7.0,
+        3.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "inputs": {},
+      "name": "path, copies"
+    },
+    {
+      "expected": "there is no zeronomial lattice!",
+      "inputs": {},
+      "name": "lattice, no branches"
+    },
+    {
+      "expected": "cannot roll the asset back to0.75 (it is already at t = 0.5)",
+      "inputs": {},
+      "name": "lattice, roll forward"
+    },
+    {
+      "expected": "probability (1.25) higher than one",
+      "inputs": {},
+      "name": "spread lattice, above one"
+    },
+    {
+      "expected": "negative (-0.25) probability",
+      "inputs": {},
+      "name": "spread lattice, negative"
+    },
+    {
+      "expected": "cannot roll the asset back to0.75 (it is already at t = 0.5)",
+      "inputs": {},
+      "name": "spread lattice, roll forward"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T19:48:02Z",
+  "generated_by": "monte_carlo_messages_probe",
+  "test_group": "methods/montecarlo/monte_carlo_messages"
+}

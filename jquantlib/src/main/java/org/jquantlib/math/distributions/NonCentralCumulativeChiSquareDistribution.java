@@ -17,7 +17,7 @@
  */
 package org.jquantlib.math.distributions;
 
-import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.ModifiedBesselFunction;
 import org.jquantlib.math.Ops;
@@ -130,7 +130,7 @@ public class NonCentralCumulativeChiSquareDistribution implements Ops.DoubleOp {
         }
 
         if ( bound > errmax ) {
-            throw new ArithmeticException(FAILED_TO_CONVERGE);
+            throw new LibraryException(FAILED_TO_CONVERGE);
         }
         return ans;
     }

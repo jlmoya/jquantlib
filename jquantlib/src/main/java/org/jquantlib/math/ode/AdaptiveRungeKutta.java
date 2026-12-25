@@ -19,7 +19,6 @@
  */
 package org.jquantlib.math.ode;
 
-import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.transcendental.JQuantMath;
@@ -170,7 +169,10 @@ public class AdaptiveRungeKutta {
                 h = (h >= 0.0) ? maxPositive : maxNegative;
 
                 final double xnew = x + h;
-                QL.require(xnew != x, "Stepsize underflow in AdaptiveRungeKutta::rkqs");
+                if ( !(xnew != x) ) {
+                    throw new LibraryException("Stepsize underflow (" + number(h) + " at x = " + number(x)
+                            + ") in AdaptiveRungeKutta::rkqs");
+                }
             } else {
                 hnext = (errmax > ERRCON) ? SAFETY * h * JQuantMath.pow(errmax, PGROW) : 5.0 * h;
                 hdid[0] = h;
@@ -302,7 +304,10 @@ public class AdaptiveRungeKutta {
                 h = (h >= 0.0) ? maxPositive : maxNegative;
 
                 final double xnew = x + h;
-                QL.require(xnew != x, "Stepsize underflow in AdaptiveRungeKutta::rkqs");
+                if ( !(xnew != x) ) {
+                    throw new LibraryException("Stepsize underflow (" + number(h) + " at x = " + number(x)
+                            + ") in AdaptiveRungeKutta::rkqs");
+                }
             } else {
                 hnext = (errmax > ERRCON) ? SAFETY * h * JQuantMath.pow(errmax, PGROW) : 5.0 * h;
                 hdid[0] = h;

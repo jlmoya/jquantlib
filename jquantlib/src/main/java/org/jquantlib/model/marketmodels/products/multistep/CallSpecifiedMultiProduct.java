@@ -197,7 +197,11 @@ public class CallSpecifiedMultiProduct extends MarketModelMultiProduct {
 
     @Override
     public MarketModelMultiProduct clone() {
-        return new CallSpecifiedMultiProduct(underlying_, strategy_, rebate_);
+        final CallSpecifiedMultiProduct copy = new CallSpecifiedMultiProduct(underlying_, strategy_, rebate_);
+        copy.currentIndex_ = currentIndex_;
+        copy.wasCalled_ = wasCalled_;
+        copy.callable_ = callable_;
+        return copy;
     }
 
     public MarketModelMultiProduct underlying() {

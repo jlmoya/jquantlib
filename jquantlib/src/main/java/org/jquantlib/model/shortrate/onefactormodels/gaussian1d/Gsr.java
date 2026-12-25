@@ -36,11 +36,15 @@
 package org.jquantlib.model.shortrate.onefactormodels.gaussian1d;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.optimization.Constraint;
+import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.NoConstraint;
+import org.jquantlib.math.optimization.OptimizationMethod;
 import org.jquantlib.math.transcendental.JQuantMath;
+import org.jquantlib.model.BlackCalibrationHelper;
 import org.jquantlib.model.ConstantParameter;
-import org.jquantlib.model.NullParameter;
 import org.jquantlib.model.Parameter;
 import org.jquantlib.model.PiecewiseConstantParameter;
 import org.jquantlib.processes.gsr.GsrProcess;
@@ -49,11 +53,13 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
-import org.jquantlib.util.Observable;
 import org.jquantlib.util.Observer;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * One-factor GSR (Gaussian Short Rate) model in the forward measure.
@@ -63,12 +69,8 @@ import java.util.List;
  * <p>
  * <b>Multiple-inheritance note.</b> The C++ {@code Gsr} inherits from both
  * {@code Gaussian1dModel} and {@code CalibratedModel}. Java cannot do this directly, and {@link Gaussian1dModel} (per
- * WI-1.1's design decision) extends {@link org.jquantlib.util.LazyObject} only. We replicate the
- * {@code CalibratedModel} parameter-storage surface (the {@code arguments_[0] = reversion},
- * {@code arguments_[1] = sigma} ref-binding pattern, plus {@code params()} / {@code setParams()}) directly on this
- * class via a private {@code arguments_} list. Full {@code calibrate()} integration (cost-function dispatch into
- * {@link org.jquantlib.model.CalibratedModel}) is deferred to a future work item — this WI ports the model surface used
- * by pricing engines, which only need parameter readback and the numeraire/zerobond pricing surface.
+ * WI-1.1's design decision) extends {@link org.jquantlib.util.LazyObject} only; it holds the parameters of the
+ * calibration, here the reversion and then the volatility.
  * <p>
  * <b>Friend pattern.</b> The C++ {@code GsrProcess} uses {@code friend class Gsr}
  * to expose package-private setVols/setReversions/setTimes mutators. Java has no friend mechanism and
@@ -80,17 +82,6 @@ import java.util.List;
  */
 public class Gsr extends Gaussian1dModel {
 
-    //
-    // ──────────────────────────────────────────────────────────────────────
-    //   CalibratedModel surrogate — argument storage
-    // ──────────────────────────────────────────────────────────────────────
-    //
-
-    /**
-     * Mirrors C++ {@code CalibratedModel::arguments_}. Slot 0 = reversion, slot 1 = sigma. The reference-binding
-     * members below (reversion_, sigma_) point into this list and are reassigned in {@link #initialize(double)}.
-     */
-    private final List< Parameter > arguments_;
     private final List< Handle< Quote > > volatilities_;
     private final List< Handle< Quote > > reversions_;
 
@@ -101,17 +92,12 @@ public class Gsr extends Gaussian1dModel {
     //
     private final List< Date > volstepdates_;
     /**
-     * Reversion parameter (slot {@code arguments_.get(0)}). May be a {@link ConstantParameter} (single reversion) or a
+     * Reversion parameter. May be a {@link ConstantParameter} (single reversion) or a
      * {@link PiecewiseConstantParameter} (one reversion per vol step).
      */
     private Parameter reversion_;
     /** Forwards Quote-update notifications to {@link #updateReversion()}. */
-    private final Observer reversionObserver_ = new Observer() {
-        @Override
-        public void update() {
-            updateReversion();
-        }
-    };
+    private final Observer reversionObserver_ = new ReversionObserver(this::updateReversion);
     /** Sigma (volatility) parameter — always a {@link PiecewiseConstantParameter}. */
     private Parameter sigma_;
 
@@ -121,12 +107,7 @@ public class Gsr extends Gaussian1dModel {
     // ──────────────────────────────────────────────────────────────────────
     //
     /** Forwards Quote-update notifications to {@link #updateVolatility()}. */
-    private final Observer volatilityObserver_ = new Observer() {
-        @Override
-        public void update() {
-            updateVolatility();
-        }
-    };
+    private final Observer volatilityObserver_ = new VolatilityObserver(this::updateVolatility);
     /** Cached step times (computed via termStructure().timeFromReference). */
     private double[] volsteptimes_;
 
@@ -148,7 +129,6 @@ public class Gsr extends Gaussian1dModel {
         super(termStructure);
         QL.require(termStructure != null && !termStructure.empty(), "yield term structure handle is empty");
 
-        this.arguments_ = newArgumentsSlots();
         this.volstepdates_ = new ArrayList<>(volstepdates);
         this.volatilities_ = new ArrayList<>(volatilities.length);
         for ( int i = 0; i < volatilities.length; i++ ) {
@@ -172,7 +152,6 @@ public class Gsr extends Gaussian1dModel {
         super(termStructure);
         QL.require(termStructure != null && !termStructure.empty(), "yield term structure handle is empty");
 
-        this.arguments_ = newArgumentsSlots();
         this.volstepdates_ = new ArrayList<>(volstepdates);
         this.volatilities_ = new ArrayList<>(volatilities.length);
         for ( int i = 0; i < volatilities.length; i++ ) {
@@ -198,7 +177,6 @@ public class Gsr extends Gaussian1dModel {
         super(termStructure);
         QL.require(termStructure != null && !termStructure.empty(), "yield term structure handle is empty");
 
-        this.arguments_ = newArgumentsSlots();
         this.volstepdates_ = new ArrayList<>(volstepdates);
         this.volatilities_ = new ArrayList<>(volatilities);
         this.reversions_ = new ArrayList<>(1);
@@ -219,20 +197,11 @@ public class Gsr extends Gaussian1dModel {
         super(termStructure);
         QL.require(termStructure != null && !termStructure.empty(), "yield term structure handle is empty");
 
-        this.arguments_ = newArgumentsSlots();
         this.volstepdates_ = new ArrayList<>(volstepdates);
         this.volatilities_ = new ArrayList<>(volatilities);
         this.reversions_ = new ArrayList<>(reversions);
 
         initialize(T);
-    }
-
-    private static List< Parameter > newArgumentsSlots() {
-        final List< Parameter > a = new ArrayList<>(2);
-        // Pre-fill slots so set(0,...) / set(1,...) work in initialize().
-        a.add(new NullParameter());
-        a.add(new NullParameter());
-        return a;
     }
 
     //
@@ -269,13 +238,13 @@ public class Gsr extends Gaussian1dModel {
                 reversion_.setParam(i, reversions_.get(i).currentLink().value());
             }
         }
-        arguments_.set(0, reversion_);
+        setArgument(0, reversion_);
 
         sigma_ = new PiecewiseConstantParameter(volsteptimes_);
         for ( int i = 0; i < sigma_.size(); i++ ) {
             sigma_.setParam(i, volatilities_.get(i).currentLink().value());
         }
-        arguments_.set(1, sigma_);
+        setArgument(1, sigma_);
 
         // Build the state process. Note: this assigns to the protected
         // stateProcess_ field defined in Gaussian1dModel.
@@ -312,11 +281,15 @@ public class Gsr extends Gaussian1dModel {
         for ( int j = 0; j < volstepdates_.size(); j++ ) {
             volsteptimes_[j] = ts.timeFromReference(volstepdates_.get(j));
             if ( j == 0 ) {
-                QL.require(volsteptimes_[0] > 0.0, "volsteptimes must be positive (%f)", volsteptimes_[0]);
+                if ( !(volsteptimes_[0] > 0.0) ) {
+                    throw new LibraryException("volsteptimes must be positive (" + number(volsteptimes_[0]) + ")");
+                }
             } else {
-                QL.require(volsteptimes_[j] > volsteptimes_[j - 1],
-                        "volsteptimes must be strictly increasing (%f@%d, %f@%d)", volsteptimes_[j - 1], j - 1,
-                        volsteptimes_[j], j);
+                if ( !(volsteptimes_[j] > volsteptimes_[j - 1]) ) {
+                    throw new LibraryException("volsteptimes must be strictly increasing ("
+                            + number(volsteptimes_[j - 1]) + "@" + (j - 1) + ", " + number(volsteptimes_[j]) + "@" + j
+                            + ")");
+                }
             }
         }
         if ( stateProcess_ != null ) {
@@ -351,11 +324,7 @@ public class Gsr extends Gaussian1dModel {
     public void update() {
         if ( stateProcess_ != null ) {
             ((GsrProcess) stateProcess_).flushCache();
-            // C++ also calls stateProcess_->notifyObservers(), but per
-            // initialize() we do not register as a stateProcess_ observer
-            // (would form an infinite loop). Anyone else who registered with
-            // the process directly will need to be notified another way; this
-            // path is unused by current Java callers.
+            stateProcess_.notifyObservers();
         }
         super.update();
     }
@@ -366,7 +335,7 @@ public class Gsr extends Gaussian1dModel {
         p.flushCache();
         p.setVols(arrayCopy(sigma_.params()));
         p.setReversions(arrayCopy(reversion_.params()));
-        super.notifyObservers();
+        notifyObservers();
     }
 
     @Override
@@ -464,28 +433,81 @@ public class Gsr extends Gaussian1dModel {
         ((GsrProcess) stateProcess_).setForwardMeasureTime(T);
     }
 
-    /**
-     * Read-only view of the calibration arguments slots (slot 0 = reversion, slot 1 = sigma).
-     * <p>
-     * Provided for parity with C++ {@code CalibratedModel::arguments_}; pricing engines that introspect calibration
-     * parameters can call this.
-     */
-    public List< Parameter > arguments() {
-        return java.util.Collections.unmodifiableList(arguments_);
+    /** The reversions are fixed, only the volatilities are free. */
+    public boolean[] FixedReversions() {
+        final boolean[] res = new boolean[reversions_.size() + volatilities_.size()];
+        Arrays.fill(res, 0, reversions_.size(), true);
+        return res;
     }
 
-    //
-    // ──────────────────────────────────────────────────────────────────────
-    //   Observer wiring — Quote handles
-    // ──────────────────────────────────────────────────────────────────────
-    //
-    // The two anonymous-Observer fields above (volatilityObserver_,
-    // reversionObserver_) replace the C++ inner-class
-    // VolatilityObserver/ReversionObserver structs, which exist in C++ only
-    // because Observer is a stateful interface that needs a back-pointer.
-    // Java's anonymous inner classes solve this directly.
+    /** The volatilities are fixed, only the reversions are free. */
+    public boolean[] FixedVolatilities() {
+        final boolean[] res = new boolean[reversions_.size() + volatilities_.size()];
+        Arrays.fill(res, reversions_.size(), res.length, true);
+        return res;
+    }
 
-    // Suppress an unused-import warning in some IDEs:
-    @SuppressWarnings( "unused" )
-    private void __unused_observable_ref(final Observable o) { /* no-op */ }
+    /** Everything is fixed but one volatility. */
+    public boolean[] MoveVolatility(final int i) {
+        QL.require(i >= 0 && i < volatilities_.size(),
+                "volatility with index " + i + " does not exist (0..." + (volatilities_.size() - 1) + ")");
+        final boolean[] res = new boolean[reversions_.size() + volatilities_.size()];
+        Arrays.fill(res, true);
+        res[reversions_.size() + i] = false;
+        return res;
+    }
+
+    /** Everything is fixed but one reversion. */
+    public boolean[] MoveReversion(final int i) {
+        QL.require(i >= 0 && i < reversions_.size(),
+                "reversion with index " + i + " does not exist (0..." + (reversions_.size() - 1) + ")");
+        final boolean[] res = new boolean[reversions_.size() + volatilities_.size()];
+        Arrays.fill(res, true);
+        res[i] = false;
+        return res;
+    }
+
+    public void calibrateVolatilitiesIterative(final List< ? extends BlackCalibrationHelper > helpers,
+            final OptimizationMethod method, final EndCriteria endCriteria) {
+        calibrateVolatilitiesIterative(helpers, method, endCriteria, new NoConstraint());
+    }
+
+    public void calibrateVolatilitiesIterative(final List< ? extends BlackCalibrationHelper > helpers,
+            final OptimizationMethod method, final EndCriteria endCriteria, final Constraint constraint) {
+        calibrateVolatilitiesIterative(helpers, method, endCriteria, constraint, null);
+    }
+
+    /**
+     * With fixed reversions, calibrates the volatilities one by one to the helpers. The volatility step dates should be
+     * the fixing dates of the helpers, without the last one. The end criteria are those of the last calibration.
+     */
+    public void calibrateVolatilitiesIterative(final List< ? extends BlackCalibrationHelper > helpers,
+            final OptimizationMethod method, final EndCriteria endCriteria, final Constraint constraint,
+            final double[] weights) {
+        for ( int i = 0; i < helpers.size(); i++ ) {
+            calibrate(List.of(helpers.get(i)), method, endCriteria, constraint, weights, MoveVolatility(i));
+        }
+    }
+
+    public void calibrateReversionsIterative(final List< ? extends BlackCalibrationHelper > helpers,
+            final OptimizationMethod method, final EndCriteria endCriteria) {
+        calibrateReversionsIterative(helpers, method, endCriteria, new NoConstraint());
+    }
+
+    public void calibrateReversionsIterative(final List< ? extends BlackCalibrationHelper > helpers,
+            final OptimizationMethod method, final EndCriteria endCriteria, final Constraint constraint) {
+        calibrateReversionsIterative(helpers, method, endCriteria, constraint, null);
+    }
+
+    /**
+     * With fixed volatilities, calibrates the reversions one by one to the helpers. The step dates must be chosen
+     * according to the maturities of the helpers.
+     */
+    public void calibrateReversionsIterative(final List< ? extends BlackCalibrationHelper > helpers,
+            final OptimizationMethod method, final EndCriteria endCriteria, final Constraint constraint,
+            final double[] weights) {
+        for ( int i = 0; i < helpers.size(); i++ ) {
+            calibrate(List.of(helpers.get(i)), method, endCriteria, constraint, weights, MoveReversion(i));
+        }
+    }
 }

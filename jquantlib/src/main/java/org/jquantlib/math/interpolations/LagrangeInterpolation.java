@@ -21,8 +21,11 @@
 
 package org.jquantlib.math.interpolations;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Barycentric Lagrange interpolation over a fixed set of x-nodes.
@@ -85,6 +88,9 @@ public class LagrangeInterpolation {
 
     private static double[] computeWeights(final double[] x) {
         final int n = x.length;
+        if ( !(n >= 2) ) {
+            throw new LibraryException("not enough points to interpolate: at least 2 required, " + n + " provided");
+        }
         final double cM1 = 4.0 / (x[n - 1] - x[0]);
         final double[] lambda = new double[n];
 
@@ -110,22 +116,42 @@ public class LagrangeInterpolation {
         System.arraycopy(y, 0, yValues_, 0, y.length);
     }
 
-    /**
-     * Evaluate the interpolation at {@code x} using the stored y-values.
-     *
-     * @param x           query point
-     * @param extrapolate if false (unused here, always extrapolates)
-     * @return interpolated value
-     */
+    private void checkRange(final double x, final boolean extrapolate) {
+        final double xMin = xNodes_[0];
+        final double xMax = xNodes_[xNodes_.length - 1];
+        if ( !(extrapolate || (x >= xMin && x <= xMax) || Closeness.isClose(x, xMin) || Closeness.isClose(x, xMax)) ) {
+            throw new LibraryException("interpolation range is [" + number(xMin) + ", " + number(xMax)
+                    + "]: extrapolation at " + number(x) + " not allowed");
+        }
+    }
+
+    /** The value at {@code x}, also outside of the nodes if {@code extrapolate}. */
     public double op(final double x, final boolean extrapolate) {
+        checkRange(x, extrapolate);
         return _value(yValues_, x);
     }
 
-    /**
-     * Evaluate the interpolation at {@code x} using the stored y-values.
-     */
+    /** The value at {@code x}, which must lie between the first and the last node. */
     public double op(final double x) {
-        return _value(yValues_, x);
+        return op(x, false);
+    }
+
+    public double primitive(final double x) {
+        return primitive(x, false);
+    }
+
+    public double primitive(final double x, final boolean extrapolate) {
+        checkRange(x, extrapolate);
+        throw new LibraryException("LagrangeInterpolation primitive is not implemented");
+    }
+
+    public double secondDerivative(final double x) {
+        return secondDerivative(x, false);
+    }
+
+    public double secondDerivative(final double x, final boolean extrapolate) {
+        checkRange(x, extrapolate);
+        throw new LibraryException("LagrangeInterpolation secondDerivative is not implemented");
     }
 
     /**
@@ -152,6 +178,12 @@ public class LagrangeInterpolation {
      * @return interpolated derivative
      */
     public double derivative(final double x) {
+        return derivative(x, false);
+    }
+
+    /** First derivative at {@code x}, also outside of the nodes if {@code extrapolate}. */
+    public double derivative(final double x, final boolean extrapolate) {
+        checkRange(x, extrapolate);
         final int n = xNodes_.length;
         double num = 0.0, den = 0.0, numD = 0.0, denD = 0.0;
         for ( int i = 0; i < n; ++i ) {

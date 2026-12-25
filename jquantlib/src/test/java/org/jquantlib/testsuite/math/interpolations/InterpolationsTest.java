@@ -1158,8 +1158,8 @@ public class InterpolationsTest {
         // 1 + (0.9 - (-1.0))/0.01 == 191 iterations.
         for (int k = 0; k < 191; ++k) {
             final double xx = -1.0 + k * 0.01;
-            final double calculated = interpl.derivative(xx);
-            final double expected = (interpl.op(xx + eps) - interpl.op(xx - eps))
+            final double calculated = interpl.derivative(xx, true);
+            final double expected = (interpl.op(xx + eps, true) - interpl.op(xx - eps, true))
                                   / (2.0 * eps);
 
             assertFalse("Lagrange derivative returned NaN at x=" + xx,
@@ -1214,7 +1214,7 @@ public class InterpolationsTest {
         for (int k = 0; k < 67; ++k) {
             final double xx = -1.0 + k * 0.03;
 
-            final double calculated = interpl.op(xx);
+            final double calculated = interpl.op(xx, true);
             final double expected   = Math.exp(xx) / Math.cos(xx);
 
             assertFalse("Lagrange (Chebyshev) NaN at x=" + xx,
@@ -1229,7 +1229,7 @@ public class InterpolationsTest {
                         + "\n    tolerance : " + tol);
             }
 
-            final double calculatedDeriv = interpl.derivative(xx);
+            final double calculatedDeriv = interpl.derivative(xx, true);
             final double expectedDeriv   = Math.exp(xx)
                     * (Math.cos(xx) + Math.sin(xx))
                     / (Math.cos(xx) * Math.cos(xx));

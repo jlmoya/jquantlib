@@ -43,7 +43,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * <p>The distribution is non-central chi-squared after a change of variable. Below {@code delta = 2} the quantile starts
  * from Sankaran's approximation and is refined by a solver.
  */
-public class CEVRNDCalculator extends RiskNeutralDensityCalculator {
+public class CEVRNDCalculator implements RiskNeutralDensityCalculator {
 
     private final double f0_;
     private final double alpha_;

@@ -22,6 +22,7 @@
  */
 package org.jquantlib.methods.finitedifferences.operators;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
@@ -108,7 +109,7 @@ public class FdmCIROp implements FdmLinearOpComposite {
             return dxMap.getMap().apply(r);
         if ( direction == 1 )
             return dyMap.getMap().apply(r);
-        throw new IllegalArgumentException("direction too large");
+        throw new LibraryException("direction too large");
     }
 
     @Override
@@ -117,7 +118,7 @@ public class FdmCIROp implements FdmLinearOpComposite {
             return dxMap.getMap().solveSplitting(r, a, 1.0);
         if ( direction == 1 )
             return dyMap.getMap().solveSplitting(r, a, 1.0);
-        throw new IllegalArgumentException("direction too large");
+        throw new LibraryException("direction too large");
     }
 
     @Override

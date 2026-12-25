@@ -48,7 +48,7 @@ public class GaussJacobiPolynomial extends GaussianOrthogonalPolynomial {
     public GaussJacobiPolynomial(final double alpha, final double beta) {
         QL.require(alpha + beta > -2.0, "alpha+beta must be bigger than -2");
         QL.require(alpha > -1.0, "alpha must be bigger than -1");
-        QL.require(beta > -1.0, "beta must be bigger than -1");
+        QL.require(beta > -1.0, "beta  must be bigger than -1");
         this.alpha_ = alpha;
         this.beta_ = beta;
     }
@@ -66,12 +66,12 @@ public class GaussJacobiPolynomial extends GaussianOrthogonalPolynomial {
         double num = beta_ * beta_ - alpha_ * alpha_;
         double denom = (2.0 * i + alpha_ + beta_) * (2.0 * i + alpha_ + beta_ + 2.0);
 
-        if ( Closeness.isClose(denom, 0.0) ) {
-            QL.require(Closeness.isClose(num, 0.0), "can't compute a_k for jacobi integration");
+        if ( Closeness.isCloseEnough(denom, 0.0) ) {
+            QL.require(Closeness.isCloseEnough(num, 0.0), "can't compute a_k for jacobi integration\n");
             // L'Hospital
             num = 2.0 * beta_;
             denom = 2.0 * (2.0 * i + alpha_ + beta_ + 1.0);
-            QL.ensure(!Closeness.isClose(denom, 0.0), "can't compute a_k for jacobi integration");
+            QL.ensure(!Closeness.isCloseEnough(denom, 0.0), "can't compute a_k for jacobi integration\n");
         }
         return num / denom;
     }
@@ -82,13 +82,13 @@ public class GaussJacobiPolynomial extends GaussianOrthogonalPolynomial {
         double denom = (2.0 * i + alpha_ + beta_) * (2.0 * i + alpha_ + beta_) * (
                 (2.0 * i + alpha_ + beta_) * (2.0 * i + alpha_ + beta_) - 1.0);
 
-        if ( Closeness.isClose(denom, 0.0) ) {
-            QL.require(Closeness.isClose(num, 0.0), "can't compute b_k for jacobi integration");
+        if ( Closeness.isCloseEnough(denom, 0.0) ) {
+            QL.require(Closeness.isCloseEnough(num, 0.0), "can't compute b_k for jacobi integration\n");
             // L'Hospital
             num = 4.0 * i * (i + beta_) * (2.0 * i + 2.0 * alpha_ + beta_);
             double d = 2.0 * (2.0 * i + alpha_ + beta_);
             denom = d * (d - 1.0);
-            QL.ensure(!Closeness.isClose(denom, 0.0), "can't compute b_k for jacobi integration");
+            QL.ensure(!Closeness.isCloseEnough(denom, 0.0), "can't compute b_k for jacobi integration\n");
         }
         return num / denom;
     }

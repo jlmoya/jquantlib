@@ -91,6 +91,8 @@ public class MultiStepForwards extends MultiProductMultiStep {
 
     @Override
     public MarketModelMultiProduct clone() {
-        return new MultiStepForwards(rateTimes_, accruals_, paymentTimes_, strikes_);
+        final MultiStepForwards copy = new MultiStepForwards(rateTimes_, accruals_, paymentTimes_, strikes_);
+        copy.currentIndex_ = currentIndex_;
+        return copy;
     }
 }

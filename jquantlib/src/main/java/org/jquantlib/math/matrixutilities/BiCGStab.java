@@ -184,10 +184,10 @@ public class BiCGStab {
         }
 
         if ( i >= maxIter_ ) {
-            throw new LibraryException("BiCGStab: max number of iterations exceeded");
+            throw new LibraryException("max number of iterations exceeded");
         }
-        if ( error >= relTol_ ) {
-            throw new LibraryException("BiCGStab: could not converge");
+        if ( !(error < relTol_) ) {
+            throw new LibraryException("could not converge");
         }
 
         return new Result(i, error, x);

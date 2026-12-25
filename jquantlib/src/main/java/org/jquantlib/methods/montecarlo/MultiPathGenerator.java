@@ -29,6 +29,8 @@
 
 package org.jquantlib.methods.montecarlo;
 
+import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.randomnumbers.RandomSequenceGeneratorIntf;
 import org.jquantlib.processes.StochasticProcess;
@@ -64,13 +66,11 @@ public class MultiPathGenerator< GSG extends RandomSequenceGeneratorIntf > {
         this.next_ = new Sample< MultiPath >(new MultiPath(process.size(), times), 1.0);
 
         if ( generator_.dimension() != process.factors() * (times.size() - 1) ) {
-            throw new IllegalArgumentException(
+            throw new LibraryException(
                     "dimension (" + generator_.dimension() + ") is not equal to (" + process.factors() + " * " + (
                             times.size() - 1) + ") the number of factors times the number of time steps");
         }
-        if ( times.size() <= 1 ) {
-            throw new IllegalArgumentException("no times given");
-        }
+        QL.require(times.size() > 1, "no times given");
     }
 
     public MultiPathGenerator(final StochasticProcess process, final TimeGrid times, final GSG generator) {
@@ -87,7 +87,7 @@ public class MultiPathGenerator< GSG extends RandomSequenceGeneratorIntf > {
 
     private Sample< MultiPath > next(final boolean antithetic) {
         if ( brownianBridge_ ) {
-            throw new UnsupportedOperationException("Brownian bridge not supported");
+            throw new LibraryException("Brownian bridge not supported");
         }
 
         final Sample< double[] > sequence = antithetic ? generator_.lastSequence() : generator_.nextSequence();

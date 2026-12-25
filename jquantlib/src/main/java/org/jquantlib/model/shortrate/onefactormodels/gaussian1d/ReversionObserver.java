@@ -29,6 +29,7 @@
 
 package org.jquantlib.model.shortrate.onefactormodels.gaussian1d;
 
+import org.jquantlib.QL;
 import org.jquantlib.util.Observer;
 
 /**
@@ -44,13 +45,6 @@ import org.jquantlib.util.Observer;
  *       Gsr *p_;
  *   };
  * </pre>
- *
- * <p>In C++ this is a named struct because Observer is a stateful interface that requires
- * a back-pointer to its parent model. In idiomatic Java the same wiring is often done with
- * an anonymous {@code Observer} or lambda — see the original wiring in {@code Gsr.java} for
- * the embedded variant. This class provides the explicit named form for symmetry with the
- * C++ structure (useful for reviewers diffing against v1.42.1) and any future model that
- * wants the reversion observer wired in a non-anonymous way.
  *
  * <p>The constructor accepts a {@link Runnable} callback rather than a hard reference to a
  * specific {@code Gsr} class so that any short-rate model (Gsr, GsrProcess, MarkovFunctional
@@ -68,9 +62,7 @@ public final class ReversionObserver implements Observer {
      *                                {@code gsr::updateReversion}.
      */
     public ReversionObserver(final Runnable updateReversionCallback) {
-        if ( updateReversionCallback == null ) {
-            throw new IllegalArgumentException("updateReversionCallback must not be null");
-        }
+        QL.require(updateReversionCallback != null, "null callback given");
         this.updateReversionCallback_ = updateReversionCallback;
     }
 

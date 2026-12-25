@@ -20,6 +20,7 @@
  */
 package org.jquantlib.methods.finitedifferences.operators;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
@@ -243,7 +244,7 @@ public class FdmHestonFwdOp implements FdmLinearOpComposite {
             return mapX.apply(u);
         if ( direction == 1 )
             return mapY.apply(u);
-        throw new IllegalArgumentException("direction too large");
+        throw new LibraryException("direction too large");
     }
 
     @Override
@@ -252,7 +253,7 @@ public class FdmHestonFwdOp implements FdmLinearOpComposite {
             return mapX.solveSplitting(u, s, 1.0);
         if ( direction == 1 )
             return mapY.solveSplitting(1, u, s);
-        throw new IllegalArgumentException("direction too large");
+        throw new LibraryException("direction too large");
     }
 
     @Override

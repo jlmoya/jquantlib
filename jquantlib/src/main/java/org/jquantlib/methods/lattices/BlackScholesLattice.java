@@ -51,6 +51,8 @@ import org.jquantlib.time.TimeGrid;
 public class BlackScholesLattice< T extends Tree > extends TreeLattice1D {
 
     private final T tree;
+    private final double riskFreeRate;
+    private final double dt;
     private final double discount;
     private final double pd;
     private final double pu;
@@ -58,9 +60,19 @@ public class BlackScholesLattice< T extends Tree > extends TreeLattice1D {
     public BlackScholesLattice(final T tree, final double riskFreeRate, final /*@Time*/ double end, final int steps) {
         super(new TimeGrid(end, steps), 2);
         this.tree = tree;
-        this.discount = Math.exp(-riskFreeRate * (end / steps));
+        this.riskFreeRate = riskFreeRate;
+        this.dt = end / steps;
+        this.discount = Math.exp(-riskFreeRate * dt);
         this.pd = tree.probability(0, 0, 0);
         this.pu = tree.probability(0, 0, 1);
+    }
+
+    public double riskFreeRate() {
+        return riskFreeRate;
+    }
+
+    public double dt() {
+        return dt;
     }
 
     @Override

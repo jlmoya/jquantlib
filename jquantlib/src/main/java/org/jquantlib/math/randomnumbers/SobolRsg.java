@@ -22,6 +22,7 @@ When applicable, the original copyright notice follows this notice.
 package org.jquantlib.math.randomnumbers;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.methods.montecarlo.Sample;
 
 /**
@@ -749,8 +750,10 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
         // defined via macros. In Java we allocate at runtime.
         final PrimitivePolynomials pp = new PrimitivePolynomials();
 
-        QL.require(dimensionality <= pp.getPpmtMaxDim(),
-                "dimensionality exceeds available primitive polynomials module two");
+        if ( !(dimensionality <= pp.getPpmtMaxDim()) ) {
+            throw new LibraryException("dimensionality " + dimensionality
+                    + " exceeds the number of available primitive polynomials modulo two (" + pp.getPpmtMaxDim() + ")");
+        }
 
         this.dimensionality = dimensionality;
         this.sequenceCounter = 0;

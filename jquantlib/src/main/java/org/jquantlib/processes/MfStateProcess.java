@@ -105,7 +105,7 @@ public class MfStateProcess extends StochasticProcess1D {
     private void checkTimesVols() {
         QL.require(times_.length == vols_.length - 1,
                 "number of volatilities (" + vols_.length + ") compared to number of times (" + times_.length
-                        + ") must be bigger by one");
+                        + " must be bigger by one");
         for ( int i = 0; i < times_.length - 1; i++ ) {
             if ( !(times_[i] < times_[i + 1]) ) {
                 throw new LibraryException("times must be increasing (" + number(times_[i]) + "@" + i + " , "

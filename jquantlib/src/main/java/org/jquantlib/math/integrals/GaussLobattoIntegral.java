@@ -69,6 +69,10 @@ public class GaussLobattoIntegral extends Integrator {
         this.useConvergenceEstimate_ = useConvergenceEstimate;
     }
 
+    public GaussLobattoIntegral(final int maxIterations, final double absAccuracy, final double relAccuracy) {
+        this(maxIterations, absAccuracy, relAccuracy, true);
+    }
+
     @Override
     protected double integrate(final Ops.DoubleOp f, final double a, final double b) {
         setNumberOfEvaluations(0);

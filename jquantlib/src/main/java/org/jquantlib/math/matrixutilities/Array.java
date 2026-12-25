@@ -43,6 +43,7 @@ import org.jquantlib.QL;
 import org.jquantlib.lang.annotation.QualityAssurance;
 import org.jquantlib.lang.annotation.QualityAssurance.Quality;
 import org.jquantlib.lang.annotation.QualityAssurance.Version;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.Ops.BinaryDoubleOp;
 import org.jquantlib.math.Ops.DoubleOp;
@@ -208,7 +209,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
      * @param $
      */
     public Array(final Array array) {
-        this(array, EnumSet.noneOf(Address.Flags.class));
+        this(array, array.flags());
     }
 
     /**
@@ -220,7 +221,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
      */
     public Array(final Array array, final Set< Address.Flags > flags) {
         super(1, array.size(), null);
-        this.addr = new DirectArrayRowAddress(this.$, 0, null, 0, array.size(), array.flags(), true, 1, array.size());
+        this.addr = new DirectArrayRowAddress(this.$, 0, null, 0, array.size(), flags, true, 1, array.size());
         array.copyTo(this.$);
     }
 
@@ -267,6 +268,13 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
      * <p>
      * <b>The use of this method is highly discouraged</b>
      */
+    private void sameSize(final Array another, final String operation) {
+        if ( this.size() != another.size() ) {
+            throw new LibraryException("arrays with different sizes (" + this.size() + ", " + another.size()
+                    + ") cannot be " + operation);
+        }
+    }
+
     @Deprecated
     public int cell(final int index) {
         return addr.op(index);
@@ -368,7 +376,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
      */
     @Override
     public Array subAssign(final Array another) {
-        QL.require(this.size() == another.size(), ARRAY_IS_INCOMPATIBLE); // QA:[RG]::verified
+        sameSize(another, "subtracted");
         final Address.ArrayAddress.ArrayOffset toff = this.addr.offset();
         final Address.ArrayAddress.ArrayOffset aoff = another.addr.offset();
         for ( int i = 0; i < size(); i++ ) {
@@ -401,7 +409,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
 
     @Override
     public Array addAssign(final Array another) {
-        QL.require(this.size() == another.size(), ARRAY_IS_INCOMPATIBLE); // QA:[RG]::verified
+        sameSize(another, "added");
         final Address.ArrayAddress.ArrayOffset toff = this.addr.offset();
         final Address.ArrayAddress.ArrayOffset aoff = another.addr.offset();
         for ( int i = 0; i < size(); i++ ) {
@@ -414,7 +422,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
 
     @Override
     public Array mulAssign(final Array another) {
-        QL.require(this.size() == another.size(), ARRAY_IS_INCOMPATIBLE); // QA:[RG]::verified
+        sameSize(another, "multiplied");
         final Address.ArrayAddress.ArrayOffset toff = this.addr.offset();
         final Address.ArrayAddress.ArrayOffset aoff = another.addr.offset();
         for ( int i = 0; i < size(); i++ ) {
@@ -427,7 +435,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
 
     @Override
     public Array divAssign(final Array another) {
-        QL.require(this.size() == another.size(), ARRAY_IS_INCOMPATIBLE); // QA:[RG]::verified
+        sameSize(another, "divided");
         final Address.ArrayAddress.ArrayOffset toff = this.addr.offset();
         final Address.ArrayAddress.ArrayOffset aoff = another.addr.offset();
         for ( int i = 0; i < size(); i++ ) {
@@ -507,7 +515,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
 
     @Override
     public Array add(final Array another) {
-        QL.require(this.size() == another.size(), MATRIX_IS_INCOMPATIBLE); // QA:[RG]::verified
+        sameSize(another, "added");
         final Array result = new Array(this.size());
         final Address.ArrayAddress.ArrayOffset toff = this.addr.offset();
         final Address.ArrayAddress.ArrayOffset aoff = another.addr.offset();
@@ -521,7 +529,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
 
     @Override
     public Array sub(final Array another) {
-        QL.require(this.size() == another.size(), MATRIX_IS_INCOMPATIBLE); // QA:[RG]::verified
+        sameSize(another, "subtracted");
         final Array result = new Array(this.size());
         final Address.ArrayAddress.ArrayOffset toff = this.addr.offset();
         final Address.ArrayAddress.ArrayOffset aoff = another.addr.offset();
@@ -535,7 +543,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
 
     @Override
     public Array mul(final Array another) {
-        QL.require(this.size() == another.size(), MATRIX_IS_INCOMPATIBLE); // QA:[RG]::verified
+        sameSize(another, "multiplied");
         final Array result = new Array(this.size());
         final Address.ArrayAddress.ArrayOffset toff = this.addr.offset();
         final Address.ArrayAddress.ArrayOffset aoff = another.addr.offset();
@@ -549,7 +557,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
 
     @Override
     public Array div(final Array another) {
-        QL.require(this.size() == another.size(), MATRIX_IS_INCOMPATIBLE); // QA:[RG]::verified
+        sameSize(another, "divided");
         final Array result = new Array(this.size());
         final Address.ArrayAddress.ArrayOffset toff = this.addr.offset();
         final Address.ArrayAddress.ArrayOffset aoff = another.addr.offset();
@@ -563,7 +571,10 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
 
     @Override
     public Array mul(final Matrix matrix) {
-        QL.require(this.size() == matrix.rows(), MATRIX_IS_INCOMPATIBLE); // QA:[RG]::verified
+        if ( !(this.size() == matrix.rows()) ) {
+            throw new LibraryException("vectors and matrices with different sizes (" + this.size() + ", "
+                    + matrix.rows() + "x" + matrix.cols() + ") cannot be multiplied");
+        }
         final Array result = new Array(matrix.cols());
         final Address.ArrayAddress.ArrayOffset toff = this.addr.offset();
         final Address.MatrixAddress.MatrixOffset moff = matrix.addr.offset();
@@ -708,6 +719,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
 
     @Override
     public double dotProduct(final Array another) {
+        sameSize(another, "multiplied");
         final int offset = another.addr.isFortran() ? 1 : 0;
         return dotProduct(another, offset, another.size() + offset);
     }
@@ -744,6 +756,8 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
 
     @Override
     public Matrix outerProduct(final Array another) {
+        QL.require(this.size() > 0, "null first vector");
+        QL.require(another.size() > 0, "null second vector");
         final int offset = another.addr.isFortran() ? 1 : 0;
         return outerProduct(another, offset, another.size() + offset);
     }

@@ -50,6 +50,11 @@ public class InverseNonCentralCumulativeChiSquareDistribution implements Ops.Dou
         this.accuracy_ = accuracy;
     }
 
+    public InverseNonCentralCumulativeChiSquareDistribution(final double df, final double ncp,
+            final int maxEvaluations) {
+        this(df, ncp, maxEvaluations, 1.0e-8);
+    }
+
     @Override
     public double op(final double x) {
         // First, find the right side of the interval. Mirrors C++:

@@ -47,7 +47,7 @@ public class MarketModelPathwiseMultiDeflatedCap extends MarketModelPathwiseMult
     private final double[] origAccruals_;
     private final double[] origPaymentTimes_;
     private final double origStrike_;
-    private final MarketModelPathwiseMultiDeflatedCaplet underlyingCaplets_;
+    private MarketModelPathwiseMultiDeflatedCaplet underlyingCaplets_;
     private final int numberRates_;
     private final StartAndEnd[] startsAndEnds_;
     // workspace
@@ -65,9 +65,10 @@ public class MarketModelPathwiseMultiDeflatedCap extends MarketModelPathwiseMult
         this.startsAndEnds_ = startsAndEnds.clone();
 
         for ( int j = 0; j < startsAndEnds_.length; ++j ) {
-            QL.require(startsAndEnds_[j].first < startsAndEnds_[j].second, "a cap must start before it ends: " + j);
+            final String values = "" + j + startsAndEnds_[j].first + startsAndEnds_[j].second;
+            QL.require(startsAndEnds_[j].first < startsAndEnds_[j].second, "a cap must start before it ends: " + values);
             QL.require(startsAndEnds_[j].second <= accruals.length,
-                    "a cap must end within the underlying caplets: " + j);
+                    "a cap must end when the underlying caplets: " + values);
         }
 
         this.innerCashFlowSizes_ = new int[accruals.length];
@@ -129,7 +130,9 @@ public class MarketModelPathwiseMultiDeflatedCap extends MarketModelPathwiseMult
                 for ( int k = 0; k < startsAndEnds_.length; ++k ) {
                     if ( startsAndEnds_[k].first <= j && j < startsAndEnds_[k].second ) {
                         for ( int l = 0; l < innerCashFlowSizes_[j]; ++l ) {
-                            cashFlowsGenerated[k][numberCashFlowsThisStep[k]++] = innerCashFlowsGenerated_[j][l];
+                            final CashFlow to = cashFlowsGenerated[k][numberCashFlowsThisStep[k]++];
+                            to.timeIndex = innerCashFlowsGenerated_[j][l].timeIndex;
+                            to.amount = innerCashFlowsGenerated_[j][l].amount.clone();
                         }
                     }
                 }
@@ -140,8 +143,10 @@ public class MarketModelPathwiseMultiDeflatedCap extends MarketModelPathwiseMult
 
     @Override
     public MarketModelPathwiseMultiProduct clone() {
-        return new MarketModelPathwiseMultiDeflatedCap(origRateTimes_, origAccruals_, origPaymentTimes_, origStrike_,
-                startsAndEnds_);
+        final MarketModelPathwiseMultiDeflatedCap copy = new MarketModelPathwiseMultiDeflatedCap(origRateTimes_,
+                origAccruals_, origPaymentTimes_, origStrike_, startsAndEnds_);
+        copy.underlyingCaplets_ = (MarketModelPathwiseMultiDeflatedCaplet) underlyingCaplets_.clone();
+        return copy;
     }
 
     /** Inclusive-exclusive range of underlying caplet indices [first, second). */

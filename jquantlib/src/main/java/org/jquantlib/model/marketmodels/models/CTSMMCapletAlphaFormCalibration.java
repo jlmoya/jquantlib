@@ -108,11 +108,11 @@ public final class CTSMMCapletAlphaFormCalibration extends CTSMMCapletCalibratio
 
         // ensure outputs sized
         if ( alpha.length < numberOfRates )
-            throw new IllegalArgumentException("alpha must be sized >= numberOfRates");
+            throw new LibraryException("alpha must be sized >= numberOfRates");
         if ( a.length < numberOfRates )
-            throw new IllegalArgumentException("a must be sized >= numberOfRates");
+            throw new LibraryException("a must be sized >= numberOfRates");
         if ( b.length < numberOfRates )
-            throw new IllegalArgumentException("b must be sized >= numberOfRates");
+            throw new LibraryException("b must be sized >= numberOfRates");
 
         // factor reduction
         final List< Matrix > corrPseudo = new ArrayList<>(corr.times().size());

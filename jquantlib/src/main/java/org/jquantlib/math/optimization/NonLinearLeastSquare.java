@@ -54,6 +54,10 @@ public class NonLinearLeastSquare {
         this.c_ = c;
     }
 
+    public NonLinearLeastSquare(final Constraint c, final double accuracy) {
+        this(c, accuracy, 100);
+    }
+
     public NonLinearLeastSquare(final Constraint c) {
         this(c, 1e-4, 100);
     }

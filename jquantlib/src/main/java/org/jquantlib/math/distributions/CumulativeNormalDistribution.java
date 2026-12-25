@@ -60,6 +60,10 @@ public class CumulativeNormalDistribution extends NormalDistribution implements 
         super(average, sigma);
     }
 
+    public CumulativeNormalDistribution(final double average) {
+        this(average, 1.0);
+    }
+
     //
     // Implements Ops.DoubleOp
     //

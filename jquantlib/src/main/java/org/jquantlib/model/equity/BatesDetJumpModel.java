@@ -44,6 +44,10 @@ public class BatesDetJumpModel extends BatesModel {
         arguments_.set(9, new ConstantParameter(thetaLambda, new PositiveConstraint()));
     }
 
+    public BatesDetJumpModel(final BatesProcess process, final double kappaLambda) {
+        this(process, kappaLambda, 0.1);
+    }
+
     public double kappaLambda() {
         return arguments_.get(8).get(0.0);
     }

@@ -40,6 +40,7 @@
 package org.jquantlib.methods.lattices;
 
 import org.jquantlib.instruments.DiscretizedAsset;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.pricingengines.hybrid.DiscretizedConvertible;
@@ -69,10 +70,16 @@ public class TsiveriotisFernandesLattice< T extends Tree > extends BlackScholesL
         this.riskFreeRate = riskFreeRate;
         this.creditSpread = creditSpread;
 
-        if ( pu > 1.0 )
-            throw new IllegalStateException("negative probability");
-        if ( pu < 0.0 )
-            throw new IllegalStateException("negative probability");
+        if ( !(pu <= 1.0) ) {
+            throw new LibraryException("probability (" + number(pu) + ") higher than one");
+        }
+        if ( !(pu >= 0.0) ) {
+            throw new LibraryException("negative (" + number(pu) + ") probability");
+        }
+    }
+
+    public double creditSpread() {
+        return creditSpread;
     }
 
     public void stepback(final int i, final Array values, final Array conversionProbability,
@@ -112,9 +119,10 @@ public class TsiveriotisFernandesLattice< T extends Tree > extends BlackScholesL
         if ( Closeness.isClose(from, to) )
             return;
 
-        if ( from <= to )
-            throw new IllegalStateException(
-                    "cannot roll the asset back to " + number(to) + " (it is already at t = " + number(from) + ")");
+        if ( !(from > to) ) {
+            throw new LibraryException(
+                    "cannot roll the asset back to" + number(to) + " (it is already at t = " + number(from) + ")");
+        }
 
         final DiscretizedConvertible convertible = (DiscretizedConvertible) (asset);
 

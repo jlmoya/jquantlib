@@ -23,6 +23,7 @@
 package org.jquantlib.math.distributions;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Factorial;
 import org.jquantlib.math.Ops;
@@ -43,8 +44,6 @@ import org.jquantlib.math.Ops;
  * @see <a href="http://en.wikipedia.org/wiki/Binomial_distribution">Binomial Distribution</a>
  */
 public class BinomialDistribution implements Ops.IntToDouble {
-
-    private static final String INVALID_PROBABILITY = "probability must be 0.0 <= p <= 1.0";
 
     //
     // private static final methods
@@ -72,7 +71,6 @@ public class BinomialDistribution implements Ops.IntToDouble {
      * @param n Sequence of independent yes/no experiments
      */
     public BinomialDistribution(final double p, final int n) {
-        QL.require(p >= 0 && p <= 1.0, INVALID_PROBABILITY); // QA:[RG]::verified
         this.nExp = n;
         if ( p == 0.0 ) {
             this.logP = -Constants.QL_MAX_REAL;
@@ -81,6 +79,8 @@ public class BinomialDistribution implements Ops.IntToDouble {
             this.logP = 0.0;
             this.logOneMinusP = -Constants.QL_MAX_REAL;
         } else {
+            QL.require(p > 0, "negative p not allowed");
+            QL.require(p < 1.0, "p>1.0 not allowed");
             this.logP = Math.log(p);
             this.logOneMinusP = Math.log(1.0 - p);
         }
@@ -99,7 +99,9 @@ public class BinomialDistribution implements Ops.IntToDouble {
      */
     static public /*@Real*/ double PeizerPrattMethod2Inversion(final double z, final long n) {
 
-        QL.require(n % 2 == 1, "n must be an odd number");
+        if ( !(n % 2 == 1) ) {
+            throw new LibraryException("n must be an odd number: " + n + " not allowed");
+        }
 
         /*@Real*/
         double result = (z / (n + 1.0 / 3.0 + 0.1 / (n + 1.0)));
@@ -143,9 +145,9 @@ public class BinomialDistribution implements Ops.IntToDouble {
      * @return Natural logarithm of the binomial coefficient
      */
     private double binomialCoefficientLn(final int n, final int k) {
-        QL.require(n >= 0, "n < 0 not allowed");
-        QL.require(k >= 0, "k < 0 not allowed");
-        QL.require(n >= k, "n < k not allowed");
+        QL.require(n >= 0, "n<0 not allowed");
+        QL.require(k >= 0, "k<0 not allowed");
+        QL.require(n >= k, "n<k not allowed");
         return factorial.ln(n) - factorial.ln(k) - factorial.ln(n - k);
     }
 

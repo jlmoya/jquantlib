@@ -29,6 +29,7 @@ import static org.junit.Assert.fail;
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.randomnumbers.RandomSequenceGeneratorIntf;
 import org.jquantlib.methods.montecarlo.MultiPath;
 import org.jquantlib.methods.montecarlo.MultiPathGenerator;
@@ -160,7 +161,7 @@ public class MultiPathGeneratorTest {
         try {
             gen.next();
             fail("Brownian bridge must throw for multi-asset paths");
-        } catch (final UnsupportedOperationException expected) {
+        } catch (final LibraryException expected) {
             // ok — matches QL_FAIL in C++ multipathgenerator.hpp.
         }
     }
@@ -174,8 +175,8 @@ public class MultiPathGeneratorTest {
         final DeterministicGsg gsg = new DeterministicGsg(new double[] {0, 0, 0});
         try {
             new MultiPathGenerator<DeterministicGsg>(process, grid, gsg, false);
-            fail("expected IllegalArgumentException for dim mismatch");
-        } catch (final IllegalArgumentException expected) {
+            fail("expected LibraryException for dim mismatch");
+        } catch (final LibraryException expected) {
             // ok
         }
     }

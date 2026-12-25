@@ -1,0 +1,422 @@
+{
+  "cases": [
+    {
+      "expected": "arrays with different sizes (2, 3) cannot be added",
+      "inputs": {},
+      "name": "array +="
+    },
+    {
+      "expected": "arrays with different sizes (2, 3) cannot be subtracted",
+      "inputs": {},
+      "name": "array -="
+    },
+    {
+      "expected": "arrays with different sizes (2, 3) cannot be multiplied",
+      "inputs": {},
+      "name": "array *="
+    },
+    {
+      "expected": "arrays with different sizes (2, 3) cannot be divided",
+      "inputs": {},
+      "name": "array /="
+    },
+    {
+      "expected": "arrays with different sizes (2, 3) cannot be added",
+      "inputs": {},
+      "name": "array +"
+    },
+    {
+      "expected": "arrays with different sizes (2, 3) cannot be subtracted",
+      "inputs": {},
+      "name": "array -"
+    },
+    {
+      "expected": "arrays with different sizes (2, 3) cannot be multiplied",
+      "inputs": {},
+      "name": "array *"
+    },
+    {
+      "expected": "arrays with different sizes (2, 3) cannot be divided",
+      "inputs": {},
+      "name": "array /"
+    },
+    {
+      "expected": "arrays with different sizes (2, 3) cannot be multiplied",
+      "inputs": {},
+      "name": "dot product, longer"
+    },
+    {
+      "expected": "arrays with different sizes (3, 2) cannot be multiplied",
+      "inputs": {},
+      "name": "dot product, shorter"
+    },
+    {
+      "expected": "matrices with different sizes (2x2, 2x3) cannot be added",
+      "inputs": {},
+      "name": "matrix +="
+    },
+    {
+      "expected": "matrices with different sizes (2x2, 2x3) cannot be subtracted",
+      "inputs": {},
+      "name": "matrix -="
+    },
+    {
+      "expected": "matrices with different sizes (2x3, 2x2) cannot be added",
+      "inputs": {},
+      "name": "matrix +"
+    },
+    {
+      "expected": "matrices with different sizes (2x3, 2x2) cannot be subtracted",
+      "inputs": {},
+      "name": "matrix -"
+    },
+    {
+      "expected": "matrices with different sizes (2x3, 2x2) cannot be multiplied",
+      "inputs": {},
+      "name": "matrix * matrix"
+    },
+    {
+      "expected": "vectors and matrices with different sizes (2, 2x3) cannot be multiplied",
+      "inputs": {},
+      "name": "matrix * array"
+    },
+    {
+      "expected": "vectors and matrices with different sizes (3, 2x3) cannot be multiplied",
+      "inputs": {},
+      "name": "array * matrix"
+    },
+    {
+      "expected": "matrix is not square",
+      "inputs": {},
+      "name": "inverse, not square"
+    },
+    {
+      "expected": "singular matrix given",
+      "inputs": {},
+      "name": "inverse, singular"
+    },
+    {
+      "expected": "matrix is not square",
+      "inputs": {},
+      "name": "determinant, not square"
+    },
+    {
+      "expected": "null matrix given",
+      "inputs": {},
+      "name": "Schur, null matrix"
+    },
+    {
+      "expected": "input matrix must be square",
+      "inputs": {},
+      "name": "Schur, not square"
+    },
+    {
+      "expected": "non square matrix: 2 rows, 3 columns",
+      "inputs": {},
+      "name": "pseudo root, not square"
+    },
+    {
+      "expected": "non square matrix: 2 rows, 3 columns",
+      "inputs": {},
+      "name": "reduced root, not square"
+    },
+    {
+      "expected": "non square matrix: 2 rows, 3 columns",
+      "inputs": {},
+      "name": "reduced root, not square and nothing retained"
+    },
+    {
+      "expected": "negative eigenvalue(s) (-1.000000e+00)",
+      "inputs": {},
+      "name": "pseudo root, negative"
+    },
+    {
+      "expected": "negative eigenvalue(s) (-1.000000e+00)",
+      "inputs": {},
+      "name": "principal root, negative"
+    },
+    {
+      "expected": "negative eigenvalue(s) (-1.000000e+00)",
+      "inputs": {},
+      "name": "reduced root, negative"
+    },
+    {
+      "expected": "input matrix is not a square matrix",
+      "inputs": {},
+      "name": "Cholesky, not square"
+    },
+    {
+      "expected": "invalid correlation matrix, diagonal element of the 2nd row is 1.01235 instead of 1.0",
+      "inputs": {},
+      "name": "covariance, diagonal"
+    },
+    {
+      "expected": "input covariance matrix must be square, it is [2x2]",
+      "inputs": {},
+      "name": "covariance, not square"
+    },
+    {
+      "expected": "missized vector passed to BasisIncompleteOrdered::addVector",
+      "inputs": {},
+      "name": "basis"
+    },
+    {
+      "expected": "max number of iterations exceeded",
+      "inputs": {},
+      "name": "BiCGStab, iterations"
+    },
+    {
+      "expected": "could not converge",
+      "inputs": {},
+      "name": "BiCGStab, convergence"
+    },
+    {
+      "expected": "could not converge",
+      "inputs": {},
+      "name": "BiCGStab, not a number"
+    },
+    {
+      "expected": "maxIter must be greater than zero",
+      "inputs": {},
+      "name": "GMRES, iterations"
+    },
+    {
+      "expected": "could not converge",
+      "inputs": {},
+      "name": "GMRES, convergence"
+    },
+    {
+      "expected": "could not converge",
+      "inputs": {},
+      "name": "GMRES, restart"
+    },
+    {
+      "expected": "sparse ILU preconditioner works only with square matrices",
+      "inputs": {},
+      "name": "incomplete LU"
+    },
+    {
+      "expected": "vectors and sparse matrices with different sizes (2, 2x3) cannot be multiplied",
+      "inputs": {},
+      "name": "sparse product"
+    },
+    {
+      "expected": [
+        0.6764983370267809,
+        0.72,
+        0.63
+      ],
+      "inputs": {},
+      "name": "one factor"
+    },
+    {
+      "expected": "convergence not reached after 1 iterations",
+      "inputs": {},
+      "name": "one factor, no convergence"
+    },
+    {
+      "expected": "Input matrix is not square",
+      "inputs": {},
+      "name": "one factor, not square"
+    },
+    {
+      "expected": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.955336489125606,
+          0.29552020666133955,
+          0.0
+        ],
+        [
+          0.7648421872844885,
+          0.2922146442847723,
+          0.5741315443479861
+        ]
+      ],
+      "inputs": {},
+      "name": "angles"
+    },
+    {
+      "expected": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.955336489125606,
+          0.29552020666133955,
+          0.0,
+          0.0
+        ],
+        [
+          0.7648421872844885,
+          0.644217687237691,
+          0.0,
+          0.0
+        ],
+        [
+          0.4535961214255773,
+          0.8912073600614354,
+          0.0,
+          0.0
+        ]
+      ],
+      "inputs": {},
+      "name": "angles, rank two"
+    },
+    {
+      "expected": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.29552020666133955,
+          0.955336489125606,
+          0.0,
+          0.0
+        ],
+        [
+          0.19037934406737264,
+          0.6154446635582734,
+          0.7648421872844885,
+          0.0
+        ],
+        [
+          0.16966747263651086,
+          0.5484888138736672,
+          0.681632986593423,
+          0.4535961214255773
+        ]
+      ],
+      "inputs": {},
+      "name": "market model angles"
+    },
+    {
+      "expected": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.2873478855663456,
+          0.9578262852211513,
+          0.0
+        ],
+        [
+          0.5734623443633283,
+          0.6061825273971588,
+          0.551075024906508
+        ]
+      ],
+      "inputs": {},
+      "name": "unconstrained"
+    },
+    {
+      "expected": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.9578262852211513,
+          0.2873478855663456,
+          0.0,
+          0.0
+        ],
+        [
+          0.784681867165342,
+          0.2354045601496028,
+          0.5734623443633283,
+          0.0
+        ],
+        [
+          0.5278341439843539,
+          0.1583502431953063,
+          0.3857525174345555,
+          0.7399400733959438
+        ]
+      ],
+      "inputs": {},
+      "name": "market model, unconstrained"
+    },
+    {
+      "expected": [
+        [
+          1.0,
+          0.0,
+          -0.0
+        ],
+        [
+          0.944739611415514,
+          0.30368699915229896,
+          -0.12345555138727107
+        ],
+        [
+          0.8375578191535756,
+          0.5036819088357102,
+          -0.2116634930410098
+        ],
+        [
+          0.7280216410398356,
+          0.6284394672196947,
+          -0.27394949574381633
+        ]
+      ],
+      "inputs": {},
+      "name": "rank three"
+    },
+    {
+      "expected": [
+        [
+          1.0,
+          0.0,
+          -0.0
+        ],
+        [
+          0.15400827696896094,
+          -0.9087360527269379,
+          0.38791782261107294
+        ],
+        [
+          0.4013548465928961,
+          0.315159838851022,
+          0.859993350609056
+        ],
+        [
+          0.15096967554882287,
+          0.09691782698932253,
+          0.9837759358087343
+        ]
+      ],
+      "inputs": {},
+      "name": "rank three from an array"
+    },
+    {
+      "expected": "rank-1) * (matrixSize - rank/2) == angles.size()",
+      "inputs": {},
+      "name": "angles, other number"
+    },
+    {
+      "expected": "the parameter array must contain exactly 3 values",
+      "inputs": {},
+      "name": "rank three, other number"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T17:44:36Z",
+  "generated_by": "matrix_messages_probe",
+  "test_group": "math/matrixutilities/matrix_messages"
+}

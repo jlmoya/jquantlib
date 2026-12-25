@@ -61,7 +61,7 @@ public final class ForwardForwardMappings {
      */
     public static Matrix forwardForwardJacobian(final CurveState cs, final int multiplier, final int offset) {
         final int n = cs.numberOfRates();
-        QL.require(offset < multiplier, "offset must be less than period in forward forward mappings");
+        QL.require(offset < multiplier, "offset  must be less than period in  forward forward mappings");
 
         final int k = (n - offset) / multiplier;
         final double[] tau = cs.rateTaus();
@@ -107,7 +107,7 @@ public final class ForwardForwardMappings {
     public static Matrix yMatrix(final CurveState cs, final double[] shortDisplacements,
             final double[] longDisplacements, final int multiplier, final int offset) {
         final int n = cs.numberOfRates();
-        QL.require(offset < multiplier, "offset must be less than period in forward forward mappings");
+        QL.require(offset < multiplier, "offset  must be less than period in  forward forward mappings");
 
         final int k = (n - offset) / multiplier;
 
@@ -147,7 +147,7 @@ public final class ForwardForwardMappings {
      */
     public static LMMCurveState restrictCurveState(final CurveState cs, final int multiplier, final int offset) {
         final int n = cs.numberOfRates();
-        QL.require(offset < multiplier, "offset must be less than period in forward forward mappings");
+        QL.require(offset < multiplier, "offset  must be less than period in  forward forward mappings");
 
         final int k = (n - offset) / multiplier;
 

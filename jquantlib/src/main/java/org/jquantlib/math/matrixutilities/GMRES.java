@@ -78,7 +78,7 @@ public class GMRES {
      */
     public GMRES(final MatrixMult A, final int maxIter, final double relTol, final MatrixMult preConditioner) {
         if ( maxIter <= 0 ) {
-            throw new LibraryException("GMRES: maxIter must be greater than zero");
+            throw new LibraryException("maxIter must be greater than zero");
         }
         this.A_ = A;
         this.maxIter_ = maxIter;
@@ -173,8 +173,8 @@ public class GMRES {
      */
     public Result solve(final Array b, final Array x0) {
         final Result result = solveImpl(b, x0);
-        if ( result.errors.get(result.errors.size() - 1) >= relTol_ ) {
-            throw new LibraryException("GMRES: could not converge");
+        if ( !(result.errors.get(result.errors.size() - 1) < relTol_) ) {
+            throw new LibraryException("could not converge");
         }
         return result;
     }
@@ -209,8 +209,8 @@ public class GMRES {
             errors.addAll(result.errors);
         }
 
-        if ( errors.get(errors.size() - 1) >= relTol_ ) {
-            throw new LibraryException("GMRES: could not converge");
+        if ( !(errors.get(errors.size() - 1) < relTol_) ) {
+            throw new LibraryException("could not converge");
         }
 
         return new Result(errors, result.x);

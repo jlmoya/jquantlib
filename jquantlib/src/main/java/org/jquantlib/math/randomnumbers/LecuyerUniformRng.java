@@ -67,7 +67,7 @@ public final class LecuyerUniformRng implements RandomNumberGenerator {
     }
 
     public LecuyerUniformRng(final long seed) {
-        temp2 = temp1 = (seed != 0L ? seed : System.currentTimeMillis());
+        temp2 = temp1 = (seed != 0L ? seed : SeedGenerator.getInstance().get());
         // Load the shuffle table (8 warm-up draws).
         for ( int j = BUFFER_SIZE + 7; j >= 0; --j ) {
             long k = temp1 / Q1;

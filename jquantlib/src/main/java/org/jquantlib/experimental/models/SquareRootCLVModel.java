@@ -21,12 +21,13 @@
 
 package org.jquantlib.experimental.models;
 
+import org.jquantlib.QL;
 import java.util.Arrays;
 import java.util.TreeMap;
 import java.util.function.BiFunction;
 
 import org.jquantlib.experimental.math.GaussNonCentralChiSquaredPolynomial;
-import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.BoostNonCentralChiSquared;
 import org.jquantlib.math.integrals.GaussianQuadrature;
@@ -37,7 +38,6 @@ import org.jquantlib.processes.SquareRootProcess;
 import org.jquantlib.time.Date;
 import org.jquantlib.util.LazyObject;
 
-import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * CLV (Collocation Local Volatility) model with a square-root (CIR-type) kernel process.
@@ -68,9 +68,9 @@ public class SquareRootCLVModel extends LazyObject {
      * @param sqrtProcess   CIR-type square root kernel process
      * @param maturityDates collocation dates (need not be pre-sorted)
      * @param lagrangeOrder number of non-central chi-squared quadrature points
-     * @param pMax          upper quantile for collocation node clipping (pass {@link Double#NaN} or
-     *                      {@link Constants#QL_NULL_REAL} for none)
-     * @param pMin          lower quantile (pass {@link Double#NaN} for none)
+     * @param pMax          upper quantile for collocation node clipping (pass
+     *                      {@link Constants#NULL_REAL} for none)
+     * @param pMin          lower quantile (pass {@link Constants#NULL_REAL} for none)
      */
     public SquareRootCLVModel(final GeneralizedBlackScholesProcess bsProcess, final SquareRootProcess sqrtProcess,
             final Date[] maturityDates, final int lagrangeOrder, final double pMax, final double pMin) {
@@ -78,22 +78,20 @@ public class SquareRootCLVModel extends LazyObject {
         this.pMin_ = pMin;
         this.bsProcess_ = bsProcess;
         this.sqrtProcess_ = sqrtProcess;
-        this.maturityDates_ = maturityDates.clone();
+        this.maturityDates_ = Arrays.stream(maturityDates).map(Date::clone).toArray(Date[]::new);
         this.lagrangeOrder_ = lagrangeOrder;
         this.rndCalculator_ = new GBSMRNDCalculator(bsProcess);
-
-        bsProcess_.addObserver(this);
-        sqrtProcess_.addObserver(this);
     }
 
     /** Construct with no quantile clipping. */
     public SquareRootCLVModel(final GeneralizedBlackScholesProcess bsProcess, final SquareRootProcess sqrtProcess,
             final Date[] maturityDates, final int lagrangeOrder) {
-        this(bsProcess, sqrtProcess, maturityDates, lagrangeOrder, Double.NaN, Double.NaN);
+        this(bsProcess, sqrtProcess, maturityDates, lagrangeOrder, Constants.NULL_REAL);
     }
 
-    private static boolean isNull(final double v) {
-        return Double.isNaN(v) || v == Constants.NULL_REAL;
+    public SquareRootCLVModel(final GeneralizedBlackScholesProcess bsProcess, final SquareRootProcess sqrtProcess,
+            final Date[] maturityDates, final int lagrangeOrder, final double pMax) {
+        this(bsProcess, sqrtProcess, maturityDates, lagrangeOrder, pMax, Constants.NULL_REAL);
     }
 
     /**
@@ -131,8 +129,9 @@ public class SquareRootCLVModel extends LazyObject {
         // Compute quantile bounds
         final BoostNonCentralChiSquared dist = new BoostNonCentralChiSquared(df, ncp);
 
-        final double xMin = Math.max(x[0], isNull(pMin_) ? 0.0 : dist.quantile(pMin_));
-        final double xMax = Math.min(x[lagrangeOrder_ - 1], isNull(pMax_) ? Double.MAX_VALUE : dist.quantile(pMax_));
+        final double xMin = Math.max(x[0], pMin_ == Constants.NULL_REAL ? 0.0 : dist.quantile(pMin_));
+        final double xMax = Math.min(x[lagrangeOrder_ - 1],
+                pMax_ == Constants.NULL_REAL ? Double.MAX_VALUE : dist.quantile(pMax_));
 
         // Affine map x_i -> [xMin, xMax]
         final double b = xMin - x[0];
@@ -229,24 +228,13 @@ public class SquareRootCLVModel extends LazyObject {
 
         @Override
         public Double apply(final Double t, final Double x) {
-            // Find ge = first entry with key >= t
             final java.util.Map.Entry< Double, LagrangeInterpolation > ge = interpl_.ceilingEntry(t);
-
-            if ( !(ge != null) ) {
-                throw new LibraryException("SquareRootCLVModel: extrapolation for t=" + number(t)
-                        + " beyond last maturity");
-            }
-
-            // Close to a node
-            if ( Math.abs(ge.getKey() - t) < 1e-14 ) {
+            if ( ge != null && Closeness.isCloseEnough(ge.getKey(), t) ) {
                 return ge.getValue().op(x, true);
             }
 
             final java.util.Map.Entry< Double, LagrangeInterpolation > lt = interpl_.lowerEntry(t);
-
-            if ( !(lt != null) ) {
-                throw new LibraryException("SquareRootCLVModel: extrapolation before first maturity t=" + number(t));
-            }
+            QL.require(ge != null && lt != null, "extrapolation to large or small t is not allowed");
 
             final double t1 = ge.getKey();
             final double y1 = ge.getValue().op(x, true);

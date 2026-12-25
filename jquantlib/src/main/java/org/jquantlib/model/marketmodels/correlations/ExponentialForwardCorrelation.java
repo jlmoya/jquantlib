@@ -34,12 +34,14 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.model.marketmodels.PiecewiseConstantCorrelation;
+import org.jquantlib.model.marketmodels.Utilities;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 import static org.jquantlib.util.DataFormatters.number;
+import static org.jquantlib.util.DataFormatters.sequence;
 
 /**
  * Exponential forward correlation:
@@ -97,7 +99,10 @@ public class ExponentialForwardCorrelation extends PiecewiseConstantCorrelation 
 
         if ( Closeness.isClose(gamma, 1.0) ) {
             final List< Double > temp = new ArrayList<>(rateTimes_.subList(0, rateTimes_.size() - 1));
-            QL.require(this.times_.equals(temp), "corr times must be equal to (all) rate times (but the last)");
+            if ( !this.times_.equals(temp) ) {
+                throw new LibraryException("corr times " + sequence(array(this.times_))
+                        + " must be equal to (all) rate times (but the last) " + sequence(array(temp)));
+            }
             final Matrix c = exponentialCorrelations(rateTimes_, longTermCorr_, beta_, 1.0, 0.0);
             this.correlations_ = TimeHomogeneousForwardCorrelation.evolvedMatrices(c);
         } else {
@@ -107,7 +112,7 @@ public class ExponentialForwardCorrelation extends PiecewiseConstantCorrelation 
             // We only check the back-most time, mirroring C++ behavior.
             if ( !(this.times_.get(this.times_.size() - 1) <= rateTimes_.get(numberOfRates_)) ) {
                 throw new LibraryException("last corr time " + number(this.times_.get(this.times_.size() - 1))
-                        + " is after next-to-last rate time " + number(rateTimes_.get(numberOfRates_)));
+                        + "is after next-to-last rate time " + number(rateTimes_.get(numberOfRates_)));
             }
             this.correlations_ = new ArrayList<>(this.times_.size());
             double time = this.times_.get(0) / 2.0;
@@ -117,6 +122,10 @@ public class ExponentialForwardCorrelation extends PiecewiseConstantCorrelation 
                 this.correlations_.add(exponentialCorrelations(rateTimes_, longTermCorr_, beta_, gamma_, time));
             }
         }
+    }
+
+    public ExponentialForwardCorrelation(final List< Double > rateTimes, final double longTermCorr) {
+        this(rateTimes, longTermCorr, 0.2, 1.0, new ArrayList<>());
     }
 
     /**
@@ -162,21 +171,12 @@ public class ExponentialForwardCorrelation extends PiecewiseConstantCorrelation 
         return correlations;
     }
 
-    /**
-     * Lightweight in-package replacement for {@code utilities::checkIncreasingTimes} (Phase 3h Track A.1). Will be
-     * replaced by a call to the proper utilities class once Track A lands; behavior matches QL's check exactly.
-     */
     static void checkIncreasingTimes(final List< Double > times) {
-        QL.require(!times.isEmpty(), "at least one time is required");
-        if ( !(times.get(0) >= 0.0) ) {
-            throw new LibraryException("first time (" + number(times.get(0)) + ") must be non-negative");
-        }
-        for ( int i = 1; i < times.size(); ++i ) {
-            if ( !(times.get(i) > times.get(i - 1)) ) {
-                throw new LibraryException("non-increasing times: time(" + (i - 1) + ")=" + number(times.get(i - 1))
-                        + " >= time(" + i + ")=" + number(times.get(i)));
-            }
-        }
+        Utilities.checkIncreasingTimes(array(times));
+    }
+
+    private static double[] array(final List< Double > times) {
+        return times.stream().mapToDouble(Double::doubleValue).toArray();
     }
 
     /**

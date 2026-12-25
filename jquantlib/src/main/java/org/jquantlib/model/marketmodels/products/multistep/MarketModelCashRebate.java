@@ -27,6 +27,7 @@
 package org.jquantlib.model.marketmodels.products.multistep;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.model.marketmodels.CurveState;
 import org.jquantlib.model.marketmodels.EvolutionDescription;
@@ -74,7 +75,7 @@ public class MarketModelCashRebate extends MarketModelMultiProduct {
 
     @Override
     public int[] suggestedNumeraires() {
-        throw new UnsupportedOperationException("not implemented (yet?)");
+        throw new LibraryException("not implemented (yet?)");
     }
 
     @Override
@@ -116,6 +117,8 @@ public class MarketModelCashRebate extends MarketModelMultiProduct {
 
     @Override
     public MarketModelMultiProduct clone() {
-        return new MarketModelCashRebate(evolution_, paymentTimes_, amounts_, numberOfProducts_);
+        final MarketModelCashRebate copy = new MarketModelCashRebate(evolution_, paymentTimes_, amounts_, numberOfProducts_);
+        copy.currentIndex_ = currentIndex_;
+        return copy;
     }
 }

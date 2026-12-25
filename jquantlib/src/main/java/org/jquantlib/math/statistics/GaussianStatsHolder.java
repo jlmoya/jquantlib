@@ -29,10 +29,12 @@
 */
 package org.jquantlib.math.statistics;
 
-import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.distributions.NormalDistribution;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Java analogue of the C++ {@code GenericGaussianStatistics<StatsHolder>}
@@ -92,8 +94,12 @@ public class GaussianStatsHolder extends StatsHolder {
     }
 
     public /*@Real*/ double gaussianPercentile(/*@Real*/ final double percentile) /* @ReadOnly */ {
-        QL.require(percentile > 0.0, "percentile must be > 0.0");
-        QL.require(percentile < 1.0, "percentile must be < 1.0");
+        if ( !(percentile > 0.0) ) {
+            throw new LibraryException("percentile (" + number(percentile) + ") must be > 0.0");
+        }
+        if ( !(percentile < 1.0) ) {
+            throw new LibraryException("percentile (" + number(percentile) + ") must be < 1.0");
+        }
         final InverseCumulativeNormal gInverse = new InverseCumulativeNormal(mean(), standardDeviation());
         return gInverse.op(percentile);
     }
@@ -103,19 +109,25 @@ public class GaussianStatsHolder extends StatsHolder {
     }
 
     public /*@Real*/ double gaussianPotentialUpside(/*@Real*/ final double percentile) /* @ReadOnly */ {
-        QL.require(percentile < 1.0 && percentile >= 0.9, "percentile is out of range [0.9, 1)");
+        if ( !(percentile < 1.0 && percentile >= 0.9) ) {
+            throw new LibraryException("percentile (" + number(percentile) + ") out of range [0.9, 1)");
+        }
         final double result = gaussianPercentile(percentile);
         return Math.max(result, 0.0);
     }
 
     public /*@Real*/ double gaussianValueAtRisk(/*@Real*/ final double percentile) /* @ReadOnly */ {
-        QL.require(percentile < 1.0 && percentile >= 0.9, "percentile is out of range [0.9, 1)");
+        if ( !(percentile < 1.0 && percentile >= 0.9) ) {
+            throw new LibraryException("percentile (" + number(percentile) + ") out of range [0.9, 1)");
+        }
         final double result = gaussianPercentile(1.0 - percentile);
         return -Math.min(result, 0.0);
     }
 
     public /*@Real*/ double gaussianExpectedShortfall(/*@Real*/ final double percentile) /* @ReadOnly */ {
-        QL.require(percentile < 1.0 && percentile >= 0.9, "percentile is out of range [0.9, 1)");
+        if ( !(percentile < 1.0 && percentile >= 0.9) ) {
+            throw new LibraryException("percentile (" + number(percentile) + ") out of range [0.9, 1)");
+        }
         final double m = this.mean();
         final double std = this.standardDeviation();
         final InverseCumulativeNormal gInverse = new InverseCumulativeNormal(m, std);

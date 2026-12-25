@@ -29,6 +29,7 @@
 
 package org.jquantlib.model.shortrate.onefactormodels.gaussian1d;
 
+import org.jquantlib.QL;
 import org.jquantlib.util.Observer;
 
 /**
@@ -47,10 +48,7 @@ import org.jquantlib.util.Observer;
  *
  * <p>Sibling of {@link ReversionObserver}. In C++ both are named structs because the
  * Observer interface needs a stateful back-pointer; this Java port abstracts the back-pointer
- * into a {@link Runnable} callback so any model holding a volatility parameter can wire it
- * in. The original Gsr.java implementation still uses inline anonymous Observers for
- * historical reasons; this named class is provided for parity with the C++ structure and
- * any future model that wants the volatility observer wired in a non-anonymous way.
+ * into a {@link Runnable} callback.
  *
  * @author Peter Caspers (C++ original)
  * @author JQuantLib contributors (Java port)
@@ -64,9 +62,7 @@ public final class VolatilityObserver implements Observer {
      *                                 {@code gsr::updateVolatility}.
      */
     public VolatilityObserver(final Runnable updateVolatilityCallback) {
-        if ( updateVolatilityCallback == null ) {
-            throw new IllegalArgumentException("updateVolatilityCallback must not be null");
-        }
+        QL.require(updateVolatilityCallback != null, "null callback given");
         this.updateVolatilityCallback_ = updateVolatilityCallback;
     }
 

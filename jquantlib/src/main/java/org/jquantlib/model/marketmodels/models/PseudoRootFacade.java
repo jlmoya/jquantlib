@@ -77,9 +77,6 @@ public class PseudoRootFacade extends MarketModel {
      */
     public PseudoRootFacade(final List< Matrix > covariancePseudoRoots, final double[] rateTimes,
             final double[] initialRates, final double[] displacements) {
-        Utilities.checkIncreasingTimes(rateTimes);
-        QL.require(rateTimes.length > 1, "Rate times must contain at least two values");
-
         this.covariancePseudoRoots_ = new ArrayList<>(covariancePseudoRoots);
         this.numberOfFactors_ = covariancePseudoRoots.get(0).columns();
         this.numberOfRates_ = covariancePseudoRoots.get(0).rows();
@@ -88,6 +85,8 @@ public class PseudoRootFacade extends MarketModel {
         this.displacements_ = displacements.clone();
         this.evolution_ = new EvolutionDescription(rateTimes);
 
+        Utilities.checkIncreasingTimes(rateTimes);
+        QL.require(rateTimes.length > 1, "Rate times must contain at least two values");
         QL.require(numberOfRates_ == rateTimes.length - 1,
                 "mismatch between number of rates (" + numberOfRates_ + ") and rate times");
         QL.require(numberOfRates_ == displacements.length,
@@ -97,7 +96,7 @@ public class PseudoRootFacade extends MarketModel {
                 "number of rates (" + numberOfRates_ + ") greater than number of factors (" + numberOfFactors_
                         + ") times number of steps (" + numberOfSteps_ + ")");
         QL.require(numberOfRates_ == covariancePseudoRoots.size(),
-                "number of rates (" + numberOfRates_ + ") must equal covariancePseudoRoots size ("
+                "number of rates (" + numberOfRates_ + ") must be equal to covariancePseudoRoots.size() ("
                         + covariancePseudoRoots.size() + ")");
 
         for ( int k = 0; k < numberOfSteps_; ++k ) {

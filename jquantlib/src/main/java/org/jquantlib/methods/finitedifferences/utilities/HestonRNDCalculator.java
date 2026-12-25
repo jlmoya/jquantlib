@@ -54,7 +54,7 @@ import org.jquantlib.time.calendars.NullCalendar;
  *
  * @author Phase 5h.5-RND port
  */
-public class HestonRNDCalculator extends RiskNeutralDensityCalculator {
+public class HestonRNDCalculator implements RiskNeutralDensityCalculator {
 
     private final HestonProcess hestonProcess_;
     private final double x0_;                          // ln(S0)
@@ -72,6 +72,10 @@ public class HestonRNDCalculator extends RiskNeutralDensityCalculator {
         this.x0_ = Math.log(hestonProcess.s0().currentLink().value());
         this.integrationEps_ = integrationEps;
         this.maxIntegrationIterations_ = maxIntegrationIterations;
+    }
+
+    public HestonRNDCalculator(final HestonProcess hestonProcess, final double integrationEps) {
+        this(hestonProcess, integrationEps, 10000);
     }
 
     /** Drift-corrected log-spot for time t (matches C++ {@code x_t}). */

@@ -90,21 +90,15 @@ public class MersenneTwisterUniformRng implements RandomNumberGenerator {
     private final int[] mt;
     private int mti;
 
-    /**
-     * Creates a new random number generator.
-     * <p>
-     * The instance is initialized using the current time as the seed.
-     * </p>
-     */
+    /** Creates a new random number generator with a random seed. */
     public MersenneTwisterUniformRng() {
-        mt = new int[N];
-        setSeed(System.currentTimeMillis());
+        this(0L);
     }
 
     /**
      * Creates a new random number generator using a single int seed.
      *
-     * @param seed the initial seed (32 bits integer)
+     * @param seed the initial seed (32 bits integer); with 0 it is a random one, taken from {@link SeedGenerator}
      */
     public MersenneTwisterUniformRng(final int seed) {
         mt = new int[N];
@@ -114,8 +108,7 @@ public class MersenneTwisterUniformRng implements RandomNumberGenerator {
     /**
      * Creates a new random number generator using an int array seed.
      *
-     * @param seed the initial seed (32 bits integers array), if null the seed of the generator will be related to the
-     *             current time
+     * @param seed the initial seed (32 bits integers array), if null a random one
      */
     public MersenneTwisterUniformRng(final int[] seed) {
         mt = new int[N];
@@ -125,7 +118,7 @@ public class MersenneTwisterUniformRng implements RandomNumberGenerator {
     /**
      * Creates a new random number generator using a single long seed.
      *
-     * @param seed the initial seed (64 bits integer)
+     * @param seed the initial seed (64 bits integer); with 0 it is a random one, taken from {@link SeedGenerator}
      */
     public MersenneTwisterUniformRng(final long seed) {
         mt = new int[N];
@@ -138,9 +131,13 @@ public class MersenneTwisterUniformRng implements RandomNumberGenerator {
      * The state of the generator is exactly the same as a new generator built with the same seed.
      * </p>
      *
-     * @param seed the initial seed (32 bits integer)
+     * @param seed the initial seed (32 bits integer); with 0 it is a random one, taken from {@link SeedGenerator}
      */
     public void setSeed(final int seed) {
+        initialize(seed != 0 ? seed : SeedGenerator.getInstance().get());
+    }
+
+    private void initialize(final long seed) {
         // a seed above 2^31 arrives as a negative int; without the mask its sign goes into the shift below
         long longMT = seed & 0xffffffffL;
         mt[0] = (int) longMT;
@@ -158,17 +155,16 @@ public class MersenneTwisterUniformRng implements RandomNumberGenerator {
      * The state of the generator is exactly the same as a new generator built with the same seed.
      * </p>
      *
-     * @param seed the initial seed (32 bits integers array), if null the seed of the generator will be related to the
-     *             current time
+     * @param seed the initial seed (32 bits integers array), if null a random one
      */
     public void setSeed(final int[] seed) {
 
         if ( seed == null ) {
-            setSeed(System.currentTimeMillis());
+            setSeed(0L);
             return;
         }
 
-        setSeed(19650218);
+        initialize(19650218L);
         int i = 1;
         int j = 0;
 
@@ -239,7 +235,8 @@ public class MersenneTwisterUniformRng implements RandomNumberGenerator {
      * {@code dim*DiscrMersenneTwis} table in {@code test-suite/lowdiscrepancysequences.cpp}.
      * </p>
      *
-     * @param seed the initial seed (low 32 bits used, matching C++ {@code unsigned long} semantics)
+     * @param seed the initial seed (low 32 bits used, matching C++ {@code unsigned long} semantics); with 0 it is a
+     *             random one, taken from {@link SeedGenerator}
      */
     public void setSeed(final long seed) {
         if ( mt == null ) {
@@ -248,10 +245,7 @@ public class MersenneTwisterUniformRng implements RandomNumberGenerator {
             // constructors after array allocation
             return;
         }
-        // C++ v1.42.1: mt[0] = s & 0xffffffffUL; init_genrand path.
-        // Narrow to the low 32 bits and dispatch to the int overload, which
-        // implements the same Knuth-multiplier recurrence as C++.
-        setSeed((int) (seed & 0xffffffffL));
+        initialize(seed != 0L ? seed : SeedGenerator.getInstance().get());
     }
 
     /**

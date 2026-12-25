@@ -141,6 +141,21 @@ public class FdmBlackScholesOp implements FdmLinearOpComposite {
         this.mapT = new TripleBandLinearOp(direction, mesher);
     }
 
+    public FdmBlackScholesOp(final FdmMesher mesher, final GeneralizedBlackScholesProcess process,
+            final double strike) {
+        this(mesher, process, strike, false, Double.NaN, 0, null);
+    }
+
+    public FdmBlackScholesOp(final FdmMesher mesher, final GeneralizedBlackScholesProcess process, final double strike,
+            final boolean localVol) {
+        this(mesher, process, strike, localVol, Double.NaN, 0, null);
+    }
+
+    public FdmBlackScholesOp(final FdmMesher mesher, final GeneralizedBlackScholesProcess process, final double strike,
+            final boolean localVol, final double illegalLocalVolOverwrite) {
+        this(mesher, process, strike, localVol, illegalLocalVolOverwrite, 0, null);
+    }
+
     @Override
     public int size() {
         return 1;

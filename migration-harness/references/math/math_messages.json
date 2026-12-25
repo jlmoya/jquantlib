@@ -1,0 +1,282 @@
+{
+  "cases": [
+    {
+      "expected": "negative p not allowed",
+      "inputs": {},
+      "name": "binomial, p below zero"
+    },
+    {
+      "expected": "p>1.0 not allowed",
+      "inputs": {},
+      "name": "binomial, p above one"
+    },
+    {
+      "expected": "negative p not allowed",
+      "inputs": {},
+      "name": "cumulative binomial, p below zero"
+    },
+    {
+      "expected": "p>1.0 not allowed",
+      "inputs": {},
+      "name": "cumulative binomial, p above one"
+    },
+    {
+      "expected": "n<k not allowed",
+      "inputs": {},
+      "name": "binomial coefficient"
+    },
+    {
+      "expected": "n must be an odd number: 100 not allowed",
+      "inputs": {},
+      "name": "Peizer-Pratt, even number"
+    },
+    {
+      "expected": "didn't converge",
+      "inputs": {},
+      "name": "non-central chi-square"
+    },
+    {
+      "expected": "too few iterations",
+      "inputs": {},
+      "name": "cumulative gamma"
+    },
+    {
+      "expected": "MoroInverseCumulativeNormal(1.25) undefined: must be 0<x<1",
+      "inputs": {},
+      "name": "Moro"
+    },
+    {
+      "expected": "sigma must be greater than 0.0 (-0.5 not allowed)",
+      "inputs": {},
+      "name": "normal, sigma"
+    },
+    {
+      "expected": "sigma must be greater than 0.0 (-0.5 not allowed)",
+      "inputs": {},
+      "name": "cumulative normal, sigma"
+    },
+    {
+      "expected": "sigma must be greater than 0.0 (-0.5 not allowed)",
+      "inputs": {},
+      "name": "inverse cumulative normal, sigma"
+    },
+    {
+      "expected": "sigma must be greater than 0.0 (-0.5 not allowed)",
+      "inputs": {},
+      "name": "Moro, sigma"
+    },
+    {
+      "expected": "mu must be non negative (-0.125 not allowed)",
+      "inputs": {},
+      "name": "Poisson"
+    },
+    {
+      "expected": "Inverse cumulative Poisson distribution is only defined on the interval [0,1]",
+      "inputs": {},
+      "name": "inverse Poisson"
+    },
+    {
+      "expected": "rho must be >= -1.0 (-1.5 not allowed)",
+      "inputs": {},
+      "name": "bivariate 78, rho below"
+    },
+    {
+      "expected": "rho must be <= 1.0 (1.5 not allowed)",
+      "inputs": {},
+      "name": "bivariate 78, rho above"
+    },
+    {
+      "expected": "rho must be >= -1.0 (-1.5 not allowed)",
+      "inputs": {},
+      "name": "bivariate 04, rho below"
+    },
+    {
+      "expected": "required tolerance (1.000000e-17) not allowed. It must be > 2.220446e-16",
+      "inputs": {},
+      "name": "integrator, accuracy"
+    },
+    {
+      "expected": "at least 1 interval needed, 0 given",
+      "inputs": {},
+      "name": "segments"
+    },
+    {
+      "expected": "required maxEvaluations (10) not allowed. It must be >= 15",
+      "inputs": {},
+      "name": "Kronrod adaptive, evaluations"
+    },
+    {
+      "expected": "order 8 not supported",
+      "inputs": {},
+      "name": "tabulated Gauss-Legendre, order"
+    },
+    {
+      "expected": "beta  must be bigger than -1",
+      "inputs": {},
+      "name": "Jacobi, beta"
+    },
+    {
+      "expected": "can't compute b_k for jacobi integration\n",
+      "inputs": {},
+      "name": "Jacobi, b_0"
+    },
+    {
+      "expected": "zero moment must by one.",
+      "inputs": {},
+      "name": "moments"
+    },
+    {
+      "expected": "zero moment must by one.",
+      "inputs": {},
+      "name": "moments, almost one"
+    },
+    {
+      "expected": [
+        0.0,
+        1.7763568394002505e-14
+      ],
+      "inputs": {},
+      "name": "segments, limits that are close"
+    },
+    {
+      "expected": "c (-0.0123457) must be positive",
+      "inputs": {},
+      "name": "abcd, c"
+    },
+    {
+      "expected": "d (-0.0123457) must be non negative",
+      "inputs": {},
+      "name": "abcd, d"
+    },
+    {
+      "expected": "a+d (-0.123457+0.0123457) must be non negative",
+      "inputs": {},
+      "name": "abcd, a+d"
+    },
+    {
+      "expected": "b (-0.3) less than -0.00195841: negative function value at stationary point 1.46972",
+      "inputs": {},
+      "name": "abcd, b"
+    },
+    {
+      "expected": "Stepsize underflow (1.25e-17 at x = 1) in AdaptiveRungeKutta::rkqs",
+      "inputs": {},
+      "name": "Runge-Kutta, step"
+    },
+    {
+      "expected": "Stepsize underflow (1.25e-17 at x = 1) in AdaptiveRungeKutta::rkqs",
+      "inputs": {},
+      "name": "Runge-Kutta, step of a complex function"
+    },
+    {
+      "expected": "dimensionality 100000 exceeds the number of available primitive polynomials modulo two (21200)",
+      "inputs": {},
+      "name": "Sobol, dimension"
+    },
+    {
+      "expected": "percentile (1.25) must be in (0.0, 1.0]",
+      "inputs": {},
+      "name": "percentile"
+    },
+    {
+      "expected": "percentile (0) must be in (0.0, 1.0]",
+      "inputs": {},
+      "name": "top percentile"
+    },
+    {
+      "expected": "percentile (-0.125) must be > 0.0",
+      "inputs": {},
+      "name": "Gaussian percentile, below"
+    },
+    {
+      "expected": "percentile (1.125) must be < 1.0",
+      "inputs": {},
+      "name": "Gaussian percentile, above"
+    },
+    {
+      "expected": "percentile (-0.125) must be > 0.0",
+      "inputs": {},
+      "name": "Gaussian top percentile"
+    },
+    {
+      "expected": "percentile (0.875) out of range [0.9, 1)",
+      "inputs": {},
+      "name": "Gaussian potential upside"
+    },
+    {
+      "expected": "percentile (0.875) out of range [0.9, 1)",
+      "inputs": {},
+      "name": "Gaussian value at risk"
+    },
+    {
+      "expected": "percentile (0.875) out of range [0.9, 1)",
+      "inputs": {},
+      "name": "Gaussian expected shortfall"
+    },
+    {
+      "expected": "samples under target <= 1, unsufficient",
+      "inputs": {},
+      "name": "regret"
+    },
+    {
+      "expected": "percentile (0.875) out of range [0.9, 1.0)",
+      "inputs": {},
+      "name": "potential upside"
+    },
+    {
+      "expected": "percentile (0.875) out of range [0.9, 1.0)",
+      "inputs": {},
+      "name": "value at risk"
+    },
+    {
+      "expected": "percentile (0.875) out of range [0.9, 1.0)",
+      "inputs": {},
+      "name": "expected shortfall"
+    },
+    {
+      "expected": "empty sample set",
+      "inputs": {},
+      "name": "empty sample, percentile"
+    },
+    {
+      "expected": "percentile (-0.125) must be > 0.0",
+      "inputs": {},
+      "name": "holder, percentile"
+    },
+    {
+      "expected": "percentile (0.875) out of range [0.9, 1)",
+      "inputs": {},
+      "name": "holder, value at risk"
+    },
+    {
+      "expected": {
+        "mean": [],
+        "samples": 0,
+        "size": 0,
+        "weight": 0.0
+      },
+      "inputs": {},
+      "name": "empty sequence"
+    },
+    {
+      "expected": "sampleWeight=0, unsufficient",
+      "inputs": {},
+      "name": "empty sequence, covariance"
+    },
+    {
+      "expected": "sample error: end<=begin",
+      "inputs": {},
+      "name": "sequence, no data"
+    },
+    {
+      "expected": "sample size mismatch: 3 required, 2 provided",
+      "inputs": {},
+      "name": "sequence, other size"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T17:31:43Z",
+  "generated_by": "math_messages_probe",
+  "test_group": "math/math_messages"
+}

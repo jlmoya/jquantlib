@@ -70,6 +70,10 @@ public class CoxIngersollRossProcess extends StochasticProcess1D {
         this.volatility_ = vol;
     }
 
+    public CoxIngersollRossProcess(final double speed, final double vol, final double x0) {
+        this(speed, vol, x0, 0.0);
+    }
+
     /** Convenience constructor: x0 = 0, level = 0. */
     public CoxIngersollRossProcess(final double speed, final double vol) {
         this(speed, vol, 0.0, 0.0);

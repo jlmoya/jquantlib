@@ -29,14 +29,13 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.instruments.CapFloor;
 import org.jquantlib.instruments.Swap;
-import org.jquantlib.lang.annotation.Time;
-import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.model.BlackCalibrationHelper;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.capfloor.BachelierCapFloorEngine;
 import org.jquantlib.pricingengines.capfloor.BlackCapFloorEngine;
+import org.jquantlib.pricingengines.capfloor.DiscretizedCapFloor;
 import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -44,9 +43,8 @@ import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.*;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
+import java.util.List;
 
 /**
  * Calibration helper for ATM caps. Port of C++ v1.42.1 ql/models/shortrate/calibrationhelpers/caphelper.{hpp,cpp}.
@@ -60,7 +58,7 @@ public class CapHelper extends BlackCalibrationHelper {
     private final DayCounter fixedLegDayCounter_;
     private final boolean includeFirstSwaplet_;
 
-    private CapFloor cap_;
+    private HelperCap cap_;
 
     public CapHelper(final Period length, final Handle< Quote > volatility, final IborIndex index,
             // data for ATM swap-rate calculation
@@ -68,6 +66,21 @@ public class CapHelper extends BlackCalibrationHelper {
             final Handle< YieldTermStructure > termStructure) {
         this(length, volatility, index, fixedLegFrequency, fixedLegDayCounter, includeFirstSwaplet, termStructure,
                 CalibrationErrorType.RelativePriceError, VolatilityType.ShiftedLognormal, 0.0);
+    }
+
+    public CapHelper(final Period length, final Handle< Quote > volatility, final IborIndex index,
+            final Frequency fixedLegFrequency, final DayCounter fixedLegDayCounter, final boolean includeFirstSwaplet,
+            final Handle< YieldTermStructure > termStructure, final CalibrationErrorType errorType) {
+        this(length, volatility, index, fixedLegFrequency, fixedLegDayCounter, includeFirstSwaplet, termStructure,
+                errorType, VolatilityType.ShiftedLognormal);
+    }
+
+    public CapHelper(final Period length, final Handle< Quote > volatility, final IborIndex index,
+            final Frequency fixedLegFrequency, final DayCounter fixedLegDayCounter, final boolean includeFirstSwaplet,
+            final Handle< YieldTermStructure > termStructure, final CalibrationErrorType errorType,
+            final VolatilityType type) {
+        this(length, volatility, index, fixedLegFrequency, fixedLegDayCounter, includeFirstSwaplet, termStructure,
+                errorType, type, 0.0);
     }
 
     public CapHelper(final Period length, final Handle< Quote > volatility, final IborIndex index,
@@ -122,18 +135,17 @@ public class CapHelper extends BlackCalibrationHelper {
         // Mirrors C++ Cap(floatingLeg, vector<Rate>(1, fairRate)) — the
         // termStructure parameter is Java-specific carryover and is not
         // used by the Cap constructor in C++ v1.42.1.
-        cap_ = new CapFloor(CapFloor.Type.Cap, floatingLeg,
-                new ArrayList<>(Collections.singletonList(Double.valueOf(fairRate))), termStructure_, null);
+        cap_ = new HelperCap(floatingLeg, fairRate);
 
         super.performCalculations(); // sets marketValue_ from blackPrice
     }
 
     @Override
-    public void addTimesTo(final ArrayList< Time > times) {
+    public void addTimesTo(final List< Double > times) {
         calculate();
-        // CapFloor::arguments + DiscretizedCapFloor.mandatoryTimes() are
-        // not yet ported in Java. Mirror C++ caphelper.cpp lines 51-61
-        // when those are available; deferred to Phase 2e.
+        final YieldTermStructure curve = termStructure_.currentLink();
+        times.addAll(new DiscretizedCapFloor(cap_.arguments(), curve.referenceDate(),
+                curve.dayCounter()).mandatoryTimes());
     }
 
     @Override
@@ -159,15 +171,26 @@ public class CapHelper extends BlackCalibrationHelper {
         // Normal arm: Phase 2f WI-1 — BachelierCapFloorEngine is now real;
         // mirror C++ caphelper.cpp lines 78-86.
         final PricingEngine engine = switch (volatilityType_) {
-            case ShiftedLognormal -> new BlackCapFloorEngine(termStructure_, vol, new Actual365Fixed());
+            case ShiftedLognormal -> new BlackCapFloorEngine(termStructure_, vol, new Actual365Fixed(), shift_);
             case Normal -> new BachelierCapFloorEngine(termStructure_, vol, new Actual365Fixed());
-            default -> throw new LibraryException("unknown volatility type");
         };
         cap_.setPricingEngine(engine);
         final double value = cap_.NPV();
-        if ( engine_ != null ) {
-            cap_.setPricingEngine(engine_);
-        }
+        cap_.setPricingEngine(engine_);
         return value;
+    }
+
+    /** A cap that gives its arguments to the helper. */
+    private static final class HelperCap extends CapFloor {
+
+        private HelperCap(final Leg floatingLeg, final double rate) {
+            super(CapFloor.Type.Cap, floatingLeg, List.of(rate));
+        }
+
+        private CapFloor.ArgumentsImpl arguments() {
+            final CapFloor.ArgumentsImpl arguments = new CapFloor.ArgumentsImpl();
+            setupArguments(arguments);
+            return arguments;
+        }
     }
 }

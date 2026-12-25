@@ -41,6 +41,7 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.LocalVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.TimeGrid;
+import org.jquantlib.util.LazyObject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -58,20 +59,9 @@ import static org.jquantlib.util.DataFormatters.number;
  * scheme on a concentrating 1D log-spot mesh. The mesh is rebuilt whenever probability mass leaks past the boundaries
  * (controlled by {@code localVolProbEps}).
  *
- * <p>Differences from the C++ port:
- * <ul>
- *   <li>Java cannot multiply-inherit; we extend
- *       {@link RiskNeutralDensityCalculator} only and embed a
- *       lazy-evaluation flag manually rather than extending {@code LazyObject}.
- *       Callers that need observer-style invalidation should construct a
- *       fresh instance.</li>
- *   <li>Cubic interpolation uses {@link NaturalCubicInterpolation}
- *       (Java equivalent of C++ {@code CubicNaturalSpline}).</li>
- * </ul>
- *
  * @author Phase 5h.5-RND-b port
  */
-public class LocalVolRNDCalculator extends RiskNeutralDensityCalculator {
+public class LocalVolRNDCalculator extends LazyObject implements RiskNeutralDensityCalculator {
 
     /**
      * Sentinel for the "no override" {@code gaussianStepSize} flag — mirrors C++ {@code -Null<Time>()}. Negative or
@@ -93,7 +83,6 @@ public class LocalVolRNDCalculator extends RiskNeutralDensityCalculator {
     private final Matrix pm;
     private final List< Integer > rescaleTimeSteps;
     private final List< NaturalCubicInterpolation > pFct;
-    private boolean calculated;
 
     /**
      * Primary constructor — derives the time grid internally.
@@ -134,7 +123,10 @@ public class LocalVolRNDCalculator extends RiskNeutralDensityCalculator {
         for ( int i = 0; i < tGrid; ++i ) {
             this.pFct.add(null);
         }
-        this.calculated = false;
+        spot.addObserver(this);
+        rTS.addObserver(this);
+        qTS.addObserver(this);
+        localVol.addObserver(this);
     }
 
     /**
@@ -160,7 +152,7 @@ public class LocalVolRNDCalculator extends RiskNeutralDensityCalculator {
         // Storage size = number of time steps (= timeGrid.size() - 1) to mirror
         // the size-derived constructor's convention where pm/xm/pFct are indexed 0..tGrid-1
         // and timeGrid has tGrid+1 points (0 inclusive).
-        this.tGrid = Math.max(1, timeGrid.size() - 1);
+        this.tGrid = timeGrid.size() - 1;
         this.x0Density = x0Density;
         this.localVolProbEps = localVolProbEps;
         this.maxIter = maxIter;
@@ -180,26 +172,67 @@ public class LocalVolRNDCalculator extends RiskNeutralDensityCalculator {
         for ( int i = 0; i < tGrid; ++i ) {
             this.pFct.add(null);
         }
-        this.calculated = false;
+        spot.addObserver(this);
+        rTS.addObserver(this);
+        qTS.addObserver(this);
+        localVol.addObserver(this);
     }
 
-    /** Convenience constructor matching the C++ default arguments. */
     public LocalVolRNDCalculator(final Quote spot, final YieldTermStructure rTS, final YieldTermStructure qTS,
             final LocalVolTermStructure localVol) {
-        this(spot, rTS, qTS, localVol, 101, 51, 0.1, 1e-6, 10000, NULL_TIME);
+        this(spot, rTS, qTS, localVol, 101);
     }
 
-    /** Convenience constructor with custom grid sizes; defaults for the rest. */
+    public LocalVolRNDCalculator(final Quote spot, final YieldTermStructure rTS, final YieldTermStructure qTS,
+            final LocalVolTermStructure localVol, final int xGrid) {
+        this(spot, rTS, qTS, localVol, xGrid, 51);
+    }
+
     public LocalVolRNDCalculator(final Quote spot, final YieldTermStructure rTS, final YieldTermStructure qTS,
             final LocalVolTermStructure localVol, final int xGrid, final int tGrid) {
-        this(spot, rTS, qTS, localVol, xGrid, tGrid, 0.1, 1e-6, 10000, NULL_TIME);
+        this(spot, rTS, qTS, localVol, xGrid, tGrid, 0.1);
+    }
+
+    public LocalVolRNDCalculator(final Quote spot, final YieldTermStructure rTS, final YieldTermStructure qTS,
+            final LocalVolTermStructure localVol, final int xGrid, final int tGrid, final double x0Density) {
+        this(spot, rTS, qTS, localVol, xGrid, tGrid, x0Density, 1e-6);
+    }
+
+    public LocalVolRNDCalculator(final Quote spot, final YieldTermStructure rTS, final YieldTermStructure qTS,
+            final LocalVolTermStructure localVol, final int xGrid, final int tGrid, final double x0Density,
+            final double localVolProbEps) {
+        this(spot, rTS, qTS, localVol, xGrid, tGrid, x0Density, localVolProbEps, 10000);
+    }
+
+    public LocalVolRNDCalculator(final Quote spot, final YieldTermStructure rTS, final YieldTermStructure qTS,
+            final LocalVolTermStructure localVol, final int xGrid, final int tGrid, final double x0Density,
+            final double localVolProbEps, final int maxIter) {
+        this(spot, rTS, qTS, localVol, xGrid, tGrid, x0Density, localVolProbEps, maxIter, NULL_TIME);
+    }
+
+    public LocalVolRNDCalculator(final Quote spot, final YieldTermStructure rTS, final YieldTermStructure qTS,
+            final LocalVolTermStructure localVol, final TimeGrid timeGrid) {
+        this(spot, rTS, qTS, localVol, timeGrid, 101);
+    }
+
+    public LocalVolRNDCalculator(final Quote spot, final YieldTermStructure rTS, final YieldTermStructure qTS,
+            final LocalVolTermStructure localVol, final TimeGrid timeGrid, final int xGrid) {
+        this(spot, rTS, qTS, localVol, timeGrid, xGrid, 0.1);
+    }
+
+    public LocalVolRNDCalculator(final Quote spot, final YieldTermStructure rTS, final YieldTermStructure qTS,
+            final LocalVolTermStructure localVol, final TimeGrid timeGrid, final int xGrid, final double x0Density) {
+        this(spot, rTS, qTS, localVol, timeGrid, xGrid, x0Density, 1e-6);
+    }
+
+    public LocalVolRNDCalculator(final Quote spot, final YieldTermStructure rTS, final YieldTermStructure qTS,
+            final LocalVolTermStructure localVol, final TimeGrid timeGrid, final int xGrid, final double x0Density,
+            final double localVolProbEps) {
+        this(spot, rTS, qTS, localVol, timeGrid, xGrid, x0Density, localVolProbEps, 10000);
     }
 
     private static Array rescalePDF(final Array x, final Array p) {
         final double mass = new DiscreteSimpsonIntegral().op(x, p);
-        if ( mass == 0.0 ) {
-            return p;
-        }
         final Array out = new Array(p.size());
         for ( int i = 0; i < p.size(); ++i ) {
             out.set(i, p.get(i) / mass);
@@ -358,19 +391,8 @@ public class LocalVolRNDCalculator extends RiskNeutralDensityCalculator {
         return new ArrayList<>(rescaleTimeSteps);
     }
 
-    /** Force re-evaluation on next access. */
-    public void invalidate() {
-        this.calculated = false;
-    }
-
-    private void calculate() {
-        if ( !calculated ) {
-            performCalculations();
-            calculated = true;
-        }
-    }
-
-    private void performCalculations() {
+    @Override
+    protected void performCalculations() {
         rescaleTimeSteps.clear();
 
         final double sT = timeGrid.at(1);

@@ -242,7 +242,7 @@ public class FdmBackwardSolver {
             break;
         }
         default:
-            throw new LibraryException("Unknown scheme type: " + schemeDesc.type);
+            throw new LibraryException("Unknown scheme type");
         }
     }
 

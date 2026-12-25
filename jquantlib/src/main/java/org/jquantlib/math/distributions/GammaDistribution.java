@@ -45,7 +45,7 @@ import org.jquantlib.math.Ops;
  */
 public class GammaDistribution implements Ops.DoubleOp {
 
-    private static final String ACCURACY_NOT_REACHED = "accuracy not reached";
+    private static final String TOO_FEW_ITERATIONS = "too few iterations";
 
     //
     // private field
@@ -64,7 +64,7 @@ public class GammaDistribution implements Ops.DoubleOp {
      * @throws LibraryException if <code>a_</code> is smaller than 0.00
      */
     public GammaDistribution(final double a) {
-        QL.require(a >= 0.0, "invalid parameter for gamma distribution");
+        QL.require(a > 0.0, "invalid parameter for gamma distribution");
         this.a = a;
     }
 
@@ -127,7 +127,7 @@ public class GammaDistribution implements Ops.DoubleOp {
             }
         }
 
-        throw new LibraryException(ACCURACY_NOT_REACHED);
+        throw new LibraryException(TOO_FEW_ITERATIONS);
     }
 
 }

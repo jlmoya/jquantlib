@@ -58,6 +58,15 @@ public class FdmBatesSolver extends LazyObject {
         }
     }
 
+    public FdmBatesSolver(final BatesProcess process, final FdmSolverDesc solverDesc) {
+        this(process, solverDesc, FdmSchemeDesc.Hundsdorfer(), 12, null);
+    }
+
+    public FdmBatesSolver(final BatesProcess process, final FdmSolverDesc solverDesc, final FdmSchemeDesc schemeDesc,
+            final int integroIntegrationOrder) {
+        this(process, solverDesc, schemeDesc, integroIntegrationOrder, null);
+    }
+
     @Override
     protected void performCalculations() {
         solver = new Fdm2DimSolver(solverDesc, schemeDesc, new FdmBatesOp(solverDesc.mesher, process, solverDesc.bcSet,

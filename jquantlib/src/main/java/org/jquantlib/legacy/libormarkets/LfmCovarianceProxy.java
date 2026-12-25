@@ -10,6 +10,7 @@
 package org.jquantlib.legacy.libormarkets;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.GaussKronrodAdaptive;
 import org.jquantlib.math.matrixutilities.Array;
@@ -30,7 +31,10 @@ public class LfmCovarianceProxy extends LfmCovarianceParameterization {
 
     public LfmCovarianceProxy(final LmVolatilityModel volaModel, final LmCorrelationModel corrModel) {
         super(corrModel.size(), corrModel.factors());
-        QL.require(volaModel.size() == corrModel.size(), "different size for the volatility and correlation models");
+        if ( !(volaModel.size() == corrModel.size()) ) {
+            throw new LibraryException("different size for the volatility (" + volaModel.size() + ") and correlation ("
+                    + corrModel.size() + ") models");
+        }
         this.volaModel_ = volaModel;
         this.corrModel_ = corrModel;
     }

@@ -53,6 +53,10 @@ public class Rounding {
         this.digit_ = (digit);
     }
 
+    public Rounding(final int precision, final Type type /* = Closest */) {
+        this(precision, type, 5);
+    }
+
     public int precision() {
         return precision_;
     }

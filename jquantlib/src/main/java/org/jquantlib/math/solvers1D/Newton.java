@@ -22,8 +22,10 @@
 
 package org.jquantlib.math.solvers1D;
 
+import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.AbstractSolver1D;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.Derivative;
 
 import java.awt.print.Book;
@@ -51,6 +53,7 @@ public class Newton extends AbstractSolver1D< Derivative > {
 
         froot = f.op(root);
         dfroot = f.derivative(root);
+        QL.require(dfroot != Constants.NULL_REAL, "Newton requires function's derivative");
         evaluationNumber++;
 
         while ( evaluationNumber <= getMaxEvaluations() ) {

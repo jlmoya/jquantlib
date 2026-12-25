@@ -67,7 +67,7 @@ public class FwdPeriodAdapter extends MarketModel {
      */
     public FwdPeriodAdapter(final MarketModel largeModel, final int period, final int offset,
             final double[] newDisplacements) {
-        QL.require(period > 0, "period must be greater than zero in fwdperiodadapter");
+        QL.require(period > 0, "period must  be greater than zero in fwdperiodadapter");
         QL.require(period > offset, "period must be greater than offset in fwdperiodadapter");
 
         this.numberOfFactors_ = largeModel.numberOfFactors();
@@ -80,8 +80,8 @@ public class FwdPeriodAdapter extends MarketModel {
         } else if ( newDisplacements == null || newDisplacements.length == 0 ) {
             this.displacements_ = new double[numberOfRates_];
             int m = 0;
+            double sum = 0.0; // as in C++, never set back to zero
             for ( int k = 0; k < numberOfRates_; ++k ) {
-                double sum = 0.0;
                 for ( int l = 0; l < period; ++l, ++m ) {
                     sum += largeDisplacements[m];
                 }
@@ -91,7 +91,7 @@ public class FwdPeriodAdapter extends MarketModel {
             this.displacements_ = newDisplacements.clone();
         }
         QL.require(this.displacements_.length == numberOfRates_,
-                "newDisplacements should be empty, 1, or number of new rates in fwdperiodadapter");
+                "newDisplacements should be empty,1, or number of new rates in fwdperiodadapter");
 
         final LMMCurveState largeCS = new LMMCurveState(largeModel.evolution().rateTimes());
         largeCS.setOnForwardRates(largeModel.initialRates());

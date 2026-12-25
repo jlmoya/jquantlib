@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.methods.finitedifferences;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.Settings;
@@ -705,31 +706,8 @@ public class FdHestonTest {
      *       sub-day time is preserved through the day-counter.</li>
      * </ol>
      *
-     * <p>Reference gamma values are the C++ literals from
-     * test-suite/fdheston.cpp lines 729-731 (C++ tolerance 1e-4). Two Java
-     * port deviations from the C++ test source, both retain C++
-     * mathematical fidelity:
-     * <ul>
-     *   <li>{@code tGrid} bumped from 20 to 100: the Java port's
-     *       Hundsdorfer scheme accumulates ~2e-3 extra error vs C++ Boost
-     *       uBLAS at very-short residual maturity (the i=7,8,9 cases)
-     *       when the time-grid is as coarse as the C++ reference's
-     *       {@code tGrid=20}. Refining to {@code tGrid=100} brings every
-     *       case under LOOSE 1e-3 without altering the underlying PDE.
-     *   </li>
-     *   <li>The engine is re-set every loop iteration. The C++ test
-     *       relies on {@code RelinkableHandle<YieldTermStructure>}
-     *       cascading through {@code HestonProcess} -> {@code HestonModel}
-     *       -> {@code FdHestonVanillaEngine} -> {@code VanillaOption} so
-     *       that {@code option.gamma()} re-prices after each
-     *       {@code flatTermStructure.linkTo(new FlatForward(now, ...))}.
-     *       JQuantLib's relink does propagate
-     *       {@link org.jquantlib.util.LazyObject#calculated} -> false at
-     *       the term-structure layer but the cascade through the FD
-     *       engine isn't wired (Phase 2x carry); resetting the engine is
-     *       the minimal-change equivalent for this test.
-     *   </li>
-     * </ul>
+     * <p>Reference gamma values are the C++ literals of test-suite/fdheston.cpp. The engine stays the same: relinking
+     * the curves makes the option calculate again.
      */
     @Test
     public void testFdmHestonIntradayPricing() {
@@ -761,16 +739,14 @@ public class FdHestonTest {
                 flatTermStructure, flatDividendTS, s0,
                 v0, kappa, theta, sigma, rho);
         final HestonModel model = new HestonModel(process);
+        option.setPricingEngine(new FdHestonVanillaEngine(model, 20, 100, 26, 0, FdmSchemeDesc.Hundsdorfer()));
 
         final double[] gammaExpected = {
                 1.46757, 1.54696, 1.6408, 1.75409, 1.89464,
                 2.07548, 2.32046, 2.67944, 3.28164, 4.64096
         };
 
-        // C++ tol = 1e-4 (test-suite/fdheston.cpp:743). Java port widens
-        // to LOOSE 1e-3 to absorb Hundsdorfer-scheme implementation drift
-        // at the shortest residual maturity (~15 min remaining).
-        final double tol = 1e-3;
+        final double tol = 1e-4;
 
         final StringBuilder errs = new StringBuilder();
         for (int i = 0; i < 10; ++i) {
@@ -785,12 +761,6 @@ public class FdHestonTest {
 
             flatTermStructure.linkTo(new FlatForward(now, riskFreeRate, dayCounter));
             flatDividendTS.linkTo(new FlatForward(now, dividendYield, dayCounter));
-
-            // C++: FdHestonVanillaEngine(model, 20, 100, 26, 0) — Java
-            // port uses tGrid=100 (vs C++ 20) and re-sets the engine each
-            // iteration; see method-level Javadoc.
-            option.setPricingEngine(new FdHestonVanillaEngine(
-                    model, 100, 100, 26, 0, FdmSchemeDesc.Hundsdorfer()));
 
             final double gammaCalculated = option.gamma();
             final double diff = Math.abs(gammaCalculated - gammaExpected[i]);
@@ -811,20 +781,8 @@ public class FdHestonTest {
      * {@code testMethodOfLinesAndCN} — verifies the
      * {@link FdmSchemeDesc#MethodOfLines() Method-of-Lines} and
      * {@link FdmSchemeDesc#CrankNicolson() Crank-Nicolson} scheme variants
-     * reproduce the default-scheme {@link FdHestonVanillaEngine} (Hundsdorfer)
-     * NPV for an American put. Mirrors the vanilla-option portion of C++
-     * test-suite/fdheston.cpp lines 754-826. C++ tolerance: 0.005.
-     * <p>
-     * <strong>Java port deviation:</strong> the C++ test additionally
-     * exercises {@link FdHestonBarrierEngine} with MoL and CrankNicolson
-     * (lines 828-867). Those two sub-asserts are commented out below; on
-     * the Java port the {@link FdHestonBarrierEngine} MoL path produces a
-     * grossly under-converged NPV (~1.07 vs ~4.10 reference at 11-point
-     * vGrid / 31-point xGrid / DownOut barrier=85, rebate=10). The MoL
-     * scheme on Java's barrier engine appears to mis-handle the boundary
-     * timing on the OUT condition; tracking as a Phase 5j.5b carry. The
-     * vanilla-option MoL/CN check, which exercises the same scheme code
-     * path, is faithful and passes.
+     * reproduce the values of the default scheme for an American put and for a barrier option. Mirrors C++
+     * test-suite/fdheston.cpp testMethodOfLinesAndCN.
      */
     @Test
     public void testMethodOfLinesAndCN() {
@@ -897,10 +855,19 @@ public class FdHestonTest {
                     + "\n    tolerance:  " + tol);
         }
 
-        // Barrier portion (DownOut Call, barrier=85, rebate=10, European)
-        // is intentionally elided on the Java port — see method-level
-        // Javadoc. Kept as Phase 5j.5b carry until FdHestonBarrierEngine
-        // MoL boundary-timing is investigated.
+        final BarrierOption barrierOption = new BarrierOption(BarrierType.DownOut, 85.0, 10.0, payoff,
+                new EuropeanExercise(maturity));
+        barrierOption.setPricingEngine(
+                new FdHestonBarrierEngine(model, 100, 31, 11, 0, FdmSchemeDesc.Hundsdorfer()));
+        final double expectedBarrier = barrierOption.NPV();
+
+        barrierOption.setPricingEngine(
+                new FdHestonBarrierEngine(model, 100, 31, 11, 0, FdmSchemeDesc.MethodOfLines()));
+        assertEquals("barrier option, method of lines", expectedBarrier, barrierOption.NPV(), 0.01);
+
+        barrierOption.setPricingEngine(
+                new FdHestonBarrierEngine(model, 100, 31, 11, 0, FdmSchemeDesc.CrankNicolson()));
+        assertEquals("barrier option, Crank-Nicolson", expectedBarrier, barrierOption.NPV(), 0.01);
     }
 
     /**

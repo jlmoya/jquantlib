@@ -147,6 +147,11 @@ public class FdmHestonLocalVolatilityVarianceMesher extends Fdm1dMesher {
         this.volaEstimate = vola;
     }
 
+    public FdmHestonLocalVolatilityVarianceMesher(final int size, final HestonProcess process,
+            final LocalVolTermStructure leverageFct, final double maturity, final int tAvgSteps) {
+        this(size, process, leverageFct, maturity, tAvgSteps, 0.0001, 1.0);
+    }
+
     /** Estimated average volatility (sqrt of variance), scaled by the averaged leverage. */
     public double volaEstimate() {
         return volaEstimate;

@@ -71,15 +71,18 @@ public class MultiStepInverseFloater extends MultiProductMultiStep {
         this.multiplier_ = payer ? -1.0 : 1.0;
         this.lastIndex_ = rateTimes.length - 1;
         Utilities.checkIncreasingTimes(this.paymentTimes_);
-        QL.require(fixedAccruals_.length == lastIndex_, "Incorrect number of fixedAccruals; expected " + lastIndex_);
-        QL.require(floatingAccruals_.length == lastIndex_,
-                "Incorrect number of floatingAccruals; expected " + lastIndex_);
-        QL.require(fixedStrikes_.length == lastIndex_, "Incorrect number of fixedStrikes; expected " + lastIndex_);
-        QL.require(fixedMultipliers_.length == lastIndex_,
-                "Incorrect number of fixedMultipliers; expected " + lastIndex_);
-        QL.require(floatingSpreads_.length == lastIndex_,
-                "Incorrect number of floatingSpreads; expected " + lastIndex_);
-        QL.require(paymentTimes_.length == lastIndex_, "Incorrect number of paymentTimes; expected " + lastIndex_);
+        QL.require(fixedAccruals_.length == lastIndex_, " Incorrect number of fixedAccruals given, should be " + lastIndex_
+                + " not " + fixedAccruals_.length);
+        QL.require(floatingAccruals_.length == lastIndex_, " Incorrect number of floatingAccruals given, should be " + lastIndex_
+                + " not " + floatingAccruals_.length);
+        QL.require(fixedStrikes_.length == lastIndex_, " Incorrect number of fixedStrikes given, should be " + lastIndex_
+                + " not " + fixedStrikes_.length);
+        QL.require(fixedMultipliers_.length == lastIndex_, " Incorrect number of fixedMultipliers given, should be " + lastIndex_
+                + " not " + fixedMultipliers_.length);
+        QL.require(floatingSpreads_.length == lastIndex_, " Incorrect number of floatingSpreads given, should be " + lastIndex_
+                + " not " + floatingSpreads_.length);
+        QL.require(paymentTimes_.length == lastIndex_, " Incorrect number of paymentTimes given, should be " + lastIndex_
+                + " not " + paymentTimes_.length);
     }
 
     public MultiStepInverseFloater(final double[] rateTimes, final double[] fixedAccruals,
@@ -128,7 +131,9 @@ public class MultiStepInverseFloater extends MultiProductMultiStep {
 
     @Override
     public MarketModelMultiProduct clone() {
-        return new MultiStepInverseFloater(rateTimes_, fixedAccruals_, floatingAccruals_, fixedStrikes_,
+        final MultiStepInverseFloater copy = new MultiStepInverseFloater(rateTimes_, fixedAccruals_, floatingAccruals_, fixedStrikes_,
                 fixedMultipliers_, floatingSpreads_, paymentTimes_, payer_);
+        copy.currentIndex_ = currentIndex_;
+        return copy;
     }
 }

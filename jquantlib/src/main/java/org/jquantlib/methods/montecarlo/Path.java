@@ -39,6 +39,8 @@
 
 package org.jquantlib.methods.montecarlo;
 
+import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.time.TimeGrid;
 
 /**
@@ -75,13 +77,9 @@ public class Path {
         if ( values == null || values.length == 0 ) {
             this.values_ = new double[timeGrid_.size()];
         } else {
-            this.values_ = values;
+            this.values_ = values.clone();
         }
-        if ( this.values_.length != timeGrid_.size() ) {
-            throw new IllegalArgumentException(
-                    "different number of times and asset values" + " (timeGrid.size=" + timeGrid_.size()
-                            + ", values.length=" + this.values_.length + ")");
-        }
+        QL.require(this.values_.length == timeGrid_.size(), "different number of times and asset values");
     }
 
     //
@@ -142,7 +140,8 @@ public class Path {
      */
     public /* @Real */ double at(final /* @NonNegative */ int i) /* @ReadOnly */ {
         if ( i < 0 || i >= values_.length ) {
-            throw new IndexOutOfBoundsException("Path.at: index " + i + " out of range [0," + values_.length + ")");
+            throw new LibraryException(
+                    "index (" + i + ") must be less than " + values_.length + ": array access out of range");
         }
         return values_[i];
     }

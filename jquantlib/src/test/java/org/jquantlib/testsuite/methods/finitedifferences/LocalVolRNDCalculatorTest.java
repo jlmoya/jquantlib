@@ -29,9 +29,14 @@ import org.jquantlib.termstructures.LocalVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.LocalConstantVol;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
+import org.jquantlib.testsuite.util.ReferenceCheck;
+import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.TimeGrid;
 import org.jquantlib.time.Month;
 import org.junit.Test;
+
+import java.util.stream.DoubleStream;
 
 import static org.junit.Assert.assertEquals;
 
@@ -131,5 +136,47 @@ public class LocalVolRNDCalculatorTest {
             final double actual = rnd.cdf(x, t);
             assertEquals("CDF at K=" + k, expected, actual, LOOSE);
         }
+    }
+
+    private static void results(final ReferenceCheck check, final String name, final LocalVolRNDCalculator calculator) {
+        final ReferenceReader cpp = ReferenceReader
+                .load("methods/finitedifferences/utilities/local_vol_rnd_calculator");
+        check.values(name + ", mesh", cpp.getCase(name + ", mesh").expectedRaw(), 1.0e-12, () -> {
+            final double[] x = calculator.mesher(1.0).locations();
+            return new double[] {x[0], x[x.length / 3], x[x.length - 1]};
+        });
+        check.same(name + ", steps", cpp.getCase(name + ", steps").expectedRaw().toString(),
+                () -> calculator.rescaleTimeSteps().toString().replace(" ", ""));
+        final double[] strikes = {90.0, 100.0, 115.0};
+        check.values(name + ", pdf", cpp.getCase(name + ", pdf").expectedRaw(), 1.0e-12,
+                () -> DoubleStream.of(0.001, 0.005, 0.5, 1.0)
+                        .flatMap(t -> DoubleStream.of(strikes).map(k -> calculator.pdf(Math.log(k), t))).toArray());
+        check.values(name + ", cdf", cpp.getCase(name + ", cdf").expectedRaw(), 1.0e-12,
+                () -> DoubleStream.of(0.5, 1.0)
+                        .flatMap(t -> DoubleStream.of(strikes).map(k -> calculator.cdf(Math.log(k), t))).toArray());
+        check.values(name + ", inverse", cpp.getCase(name + ", inverse").expectedRaw(), 1.0e-12,
+                () -> DoubleStream.of(0.01, 0.4, 0.9).map(p -> calculator.invcdf(p, 0.5)).toArray());
+    }
+
+    /** The densities follow the quotes. */
+    @Test
+    public void followsItsQuotes() {
+        final DayCounter dc = new Actual365Fixed();
+        final Date today = new Date(16, Month.September, 2015);
+        final SimpleQuote spot = new SimpleQuote(100.0);
+        final SimpleQuote vol = new SimpleQuote(0.25);
+        final SimpleQuote rate = new SimpleQuote(0.02);
+        final LocalVolRNDCalculator calculator = new LocalVolRNDCalculator(spot,
+                new FlatForward(today, new Handle<Quote>(rate), dc), new FlatForward(today, 0.01, dc),
+                new LocalConstantVol(today, new Handle<Quote>(vol), dc), new TimeGrid(1.0, 21), 61);
+        final ReferenceCheck check = new ReferenceCheck();
+        results(check, "start", calculator);
+        spot.setValue(110.0);
+        results(check, "spot", calculator);
+        vol.setValue(0.3);
+        results(check, "volatility", calculator);
+        rate.setValue(0.05);
+        results(check, "rate", calculator);
+        check.assertNoDifference();
     }
 }

@@ -35,28 +35,24 @@ import org.jquantlib.math.solvers1D.Brent;
  * {@link InvCDFHelper#inverseCDF(double, double)} method uses Brent root-finding to invert {@link #cdf(double, double)}
  * starting from a caller-supplied guess.
  *
- * <p>NOTE: We use a Java {@code abstract class} rather than an interface so we can
- * embed the protected nested {@code InvCDFHelper} (matching C++) without forcing it onto the public API. Subclasses
- * extend this class.
- *
  * @author Phase 5h.5-RND port
  */
-public abstract class RiskNeutralDensityCalculator {
+public interface RiskNeutralDensityCalculator {
 
     /** Probability density at log-spot/spot {@code x} and time {@code t}. */
-    public abstract double pdf(final double x, final double t);
+    double pdf(double x, double t);
 
     /** Cumulative distribution at {@code x} and time {@code t}. */
-    public abstract double cdf(final double x, final double t);
+    double cdf(double x, double t);
 
     /** Inverse CDF (quantile): returns {@code x} such that CDF(x, t) = q. */
-    public abstract double invcdf(final double q, final double t);
+    double invcdf(double q, double t);
 
     /**
      * Helper to invert the CDF via Brent root-finding around a starting guess. Mirrors C++
      * {@code RiskNeutralDensityCalculator::InvCDFHelper}.
      */
-    protected static class InvCDFHelper {
+    class InvCDFHelper {
         private final RiskNeutralDensityCalculator calculator_;
         private final double guess_;
         private final double accuracy_;

@@ -195,8 +195,8 @@ public class SparseMatrixTest {
         final SparseMatrix m = new SparseMatrix(3, 5);
         try {
             m.mul(new Array(new double[] {1.0, 2.0, 3.0}));
-            org.junit.Assert.fail("expected IllegalArgumentException for shape mismatch");
-        } catch (final IllegalArgumentException ok) {
+            org.junit.Assert.fail("expected an error for shape mismatch");
+        } catch (final org.jquantlib.lang.exceptions.LibraryException ok) {
             // expected
         }
     }

@@ -22,6 +22,7 @@
 
 package org.jquantlib.math.interpolations;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.*;
@@ -221,6 +222,18 @@ public class XABRInterpolationImpl< S extends XABRSpecs > extends XABRCoeffHolde
     /** Volatility of the model that was built last. Mirrors C++ {@code value(x)}. */
     public double value(final double x) {
         return modelInstance_.volatility(x, volatilityType_);
+    }
+
+    public double primitive(final double x) {
+        throw new LibraryException("XABR primitive not implemented");
+    }
+
+    public double derivative(final double x) {
+        throw new LibraryException("XABR derivative not implemented");
+    }
+
+    public double secondDerivative(final double x) {
+        throw new LibraryException("XABR secondDerivative not implemented");
     }
 
     /** Total weighted squared error (C++ {@code interpolationSquaredError()} lines 245-255). */

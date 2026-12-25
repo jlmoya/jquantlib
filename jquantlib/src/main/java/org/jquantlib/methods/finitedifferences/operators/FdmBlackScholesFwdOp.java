@@ -112,6 +112,11 @@ public class FdmBlackScholesFwdOp implements FdmLinearOpComposite {
         this.direction = direction;
     }
 
+    public FdmBlackScholesFwdOp(final FdmMesher mesher, final GeneralizedBlackScholesProcess process,
+            final double strike) {
+        this(mesher, process, strike, false, -1.0, 0);
+    }
+
     /** Default {@code direction=0}, mirrors C++ default. */
     public FdmBlackScholesFwdOp(final FdmMesher mesher, final GeneralizedBlackScholesProcess process,
             final double strike, final boolean localVol, final double illegalLocalVolOverwrite) {

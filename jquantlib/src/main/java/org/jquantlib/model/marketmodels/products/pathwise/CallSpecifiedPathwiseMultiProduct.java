@@ -108,7 +108,7 @@ public class CallSpecifiedPathwiseMultiProduct extends MarketModelPathwiseMultiP
                     "incompatible rate times");
             QL.require(underlying_.alreadyDeflated() == resolvedRebate.alreadyDeflated(), "incompatible deflations");
         }
-        this.rebate_ = resolvedRebate;
+        this.rebate_ = resolvedRebate.clone();
 
         // Merge all relevant time vectors
         final List< double[] > allEvolutionTimes = new ArrayList<>(4);
@@ -248,7 +248,11 @@ public class CallSpecifiedPathwiseMultiProduct extends MarketModelPathwiseMultiP
 
     @Override
     public MarketModelPathwiseMultiProduct clone() {
-        return new CallSpecifiedPathwiseMultiProduct(underlying_, strategy_, rebate_);
+        final CallSpecifiedPathwiseMultiProduct copy = new CallSpecifiedPathwiseMultiProduct(underlying_, strategy_, rebate_);
+        copy.currentIndex_ = currentIndex_;
+        copy.wasCalled_ = wasCalled_;
+        copy.callable_ = callable_;
+        return copy;
     }
 
     // ---- extra accessors (mirror C++) ----

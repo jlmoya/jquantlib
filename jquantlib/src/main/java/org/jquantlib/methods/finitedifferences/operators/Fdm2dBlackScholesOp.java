@@ -6,6 +6,7 @@
  */
 package org.jquantlib.methods.finitedifferences.operators;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -150,6 +151,12 @@ public class Fdm2dBlackScholesOp implements FdmLinearOpComposite {
         this.currentForwardRate = 0.0;
     }
 
+    public Fdm2dBlackScholesOp(final FdmMesher mesher, final GeneralizedBlackScholesProcess p1,
+            final GeneralizedBlackScholesProcess p2, final double correlation, final double maturity,
+            final boolean localVol) {
+        this(mesher, p1, p2, correlation, maturity, localVol, Double.NaN);
+    }
+
     // ------------------------------------------------------------------
     // FdmLinearOpComposite contract
     // ------------------------------------------------------------------
@@ -234,7 +241,7 @@ public class Fdm2dBlackScholesOp implements FdmLinearOpComposite {
         } else if (direction == 1) {
             return opY.apply(x);
         }
-        throw new IllegalArgumentException("direction is too large");
+        throw new LibraryException("direction is too large");
     }
 
     @Override
@@ -244,7 +251,7 @@ public class Fdm2dBlackScholesOp implements FdmLinearOpComposite {
         } else if (direction == 1) {
             return opY.solveSplitting(direction, x, s);
         }
-        throw new IllegalArgumentException("direction is too large");
+        throw new LibraryException("direction is too large");
     }
 
     @Override

@@ -30,11 +30,8 @@ import org.jquantlib.math.optimization.CostFunction;
  * <p>Given a target matrix and a parameterized matrix-building function
  * {@code f(x, matrixSize, rank)}, the cost is
  * {@code ||f(x)*f(x)^T - target||_F^2} (dot product of the strict lower
- * triangle of the difference). Used by tap-correlation calibration in C++.
- *
- * <p>The C++ companion {@code triangularAnglesParametrization} helpers (which
- * supply the typical {@code f} argument) are not yet ported. This class can
- * still be used with any caller-supplied matrix builder of the same shape.
+ * triangle of the difference). The functions of {@link TapCorrelations} are typical
+ * matrix builders.
  *
  * <p>Phase 2 L1-D port.
  */

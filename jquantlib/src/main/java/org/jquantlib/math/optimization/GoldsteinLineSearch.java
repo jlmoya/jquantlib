@@ -49,6 +49,18 @@ public class GoldsteinLineSearch extends LineSearch {
         this.extrapolation_ = extrapolation;
     }
 
+    public GoldsteinLineSearch(final double eps) {
+        this(eps, 0.05, 0.65, 1.5);
+    }
+
+    public GoldsteinLineSearch(final double eps, final double alpha) {
+        this(eps, alpha, 0.65, 1.5);
+    }
+
+    public GoldsteinLineSearch(final double eps, final double alpha, final double beta) {
+        this(eps, alpha, beta, 1.5);
+    }
+
     @Override
     public double evaluate(final Problem P, final Type[] ecType, final EndCriteria endCriteria, final double t_ini) {
         final Constraint constraint = P.constraint();

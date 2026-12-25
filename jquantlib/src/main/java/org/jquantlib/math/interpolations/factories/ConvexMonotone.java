@@ -60,6 +60,14 @@ public class ConvexMonotone implements Interpolation.Interpolator {
         this.forcePositive = forcePositive;
     }
 
+    public ConvexMonotone(final double quadraticity) {
+        this(quadraticity, 0.7, true);
+    }
+
+    public ConvexMonotone(final double quadraticity, final double monotonicity) {
+        this(quadraticity, monotonicity, true);
+    }
+
     @Override
     public boolean global() {
         return true;

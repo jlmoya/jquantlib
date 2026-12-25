@@ -70,6 +70,11 @@ public class ImplicitEulerScheme {
         this.iterations = 0;
     }
 
+    public ImplicitEulerScheme(final FdmLinearOpComposite map, final FdmBoundaryConditionSet bcSet,
+            final double relTol) {
+        this(map, bcSet, relTol, SolverType.BiCGstab);
+    }
+
     /** Set the rollback step size (called by the solver between steps). */
     public void setStep(final double dt) {
         this.dt = dt;
@@ -124,7 +129,7 @@ public class ImplicitEulerScheme {
             iterations += result.errors.size();
             a.fill(result.x);
         } else {
-            throw new LibraryException("ImplicitEulerScheme: unknown solver type " + solverType);
+            throw new LibraryException("unknown/illegal solver type");
         }
 
         bcSet.applyAfterSolving(a);

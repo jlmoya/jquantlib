@@ -46,7 +46,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  *
  * @author Phase 5h.5-RND port
  */
-public class BSMRNDCalculator extends RiskNeutralDensityCalculator {
+public class BSMRNDCalculator implements RiskNeutralDensityCalculator {
 
     private final GeneralizedBlackScholesProcess process_;
 

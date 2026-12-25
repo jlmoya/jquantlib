@@ -1,0 +1,416 @@
+{
+  "cases": [
+    {
+      "expected": [
+        0.007813292950546048,
+        0.0058282286803615965,
+        0.004833995732971273,
+        0.0049112635570805
+      ],
+      "inputs": {},
+      "name": "gsr, volatilities one by one"
+    },
+    {
+      "expected": [
+        0.02
+      ],
+      "inputs": {},
+      "name": "gsr, reversion stays"
+    },
+    {
+      "expected": [
+        0.013466371972895949,
+        0.013195022700403859,
+        0.010841758897528433,
+        0.007814965759407239
+      ],
+      "inputs": {},
+      "name": "gsr, prices after the calibration"
+    },
+    {
+      "expected": [
+        0.02,
+        0.007813292950546048,
+        0.0058282286803615965,
+        0.004833995732971273,
+        0.0049112635570805
+      ],
+      "inputs": {},
+      "name": "gsr, parameters"
+    },
+    {
+      "expected": [
+        0.007813286027363834,
+        0.005828237571798261,
+        0.004833995733155871,
+        0.004911263561313017
+      ],
+      "inputs": {},
+      "name": "gsr, volatilities together"
+    },
+    {
+      "expected": [
+        0.06780142303556455,
+        0.07316733125059842
+      ],
+      "inputs": {},
+      "name": "gsr, reversions one by one"
+    },
+    {
+      "expected": [
+        0.008,
+        0.008
+      ],
+      "inputs": {},
+      "name": "gsr, volatilities stay"
+    },
+    {
+      "expected": [
+        {
+          "model": false,
+          "process": false,
+          "what": "a price"
+        },
+        {
+          "model": true,
+          "process": true,
+          "what": "a volatility"
+        },
+        {
+          "model": true,
+          "process": true,
+          "what": "a reversion"
+        },
+        {
+          "model": true,
+          "process": true,
+          "what": "a curve"
+        },
+        {
+          "model": true,
+          "process": false,
+          "what": "parameters"
+        },
+        {
+          "model": false,
+          "process": true,
+          "what": "a forward measure time"
+        }
+      ],
+      "inputs": {},
+      "name": "gsr, who hears of"
+    },
+    {
+      "expected": [
+        1,
+        0,
+        0
+      ],
+      "inputs": {},
+      "name": "gsr, fixed reversions"
+    },
+    {
+      "expected": [
+        0,
+        1,
+        1
+      ],
+      "inputs": {},
+      "name": "gsr, fixed volatilities"
+    },
+    {
+      "expected": [
+        1,
+        1,
+        0
+      ],
+      "inputs": {},
+      "name": "gsr, move volatility"
+    },
+    {
+      "expected": [
+        0,
+        1,
+        1
+      ],
+      "inputs": {},
+      "name": "gsr, move reversion"
+    },
+    {
+      "expected": "volatility with index 2 does not exist (0...1)",
+      "inputs": {},
+      "name": "gsr, volatility that does not exist"
+    },
+    {
+      "expected": "reversion with index 1 does not exist (0...0)",
+      "inputs": {},
+      "name": "gsr, reversion that does not exist"
+    },
+    {
+      "expected": "yield term structure handle is empty",
+      "inputs": {},
+      "name": "gsr, no curve"
+    },
+    {
+      "expected": "volsteptimes must be positive (-0.273973)",
+      "inputs": {},
+      "name": "gsr, step before today"
+    },
+    {
+      "expected": "volsteptimes must be strictly increasing (1.36986@0, 1.09589@1)",
+      "inputs": {},
+      "name": "gsr, steps that decrease"
+    },
+    {
+      "expected": "there must be n+1 volatilities (3) for n volatility step times (1)",
+      "inputs": {},
+      "name": "gsr, too many volatilities"
+    },
+    {
+      "expected": "there must be 1 or n+1 reversions (3) for n volatility step times (1)",
+      "inputs": {},
+      "name": "gsr, too many reversions"
+    },
+    {
+      "expected": "time can not be computed without reference date and day counter",
+      "inputs": {},
+      "name": "gsr process, time"
+    },
+    {
+      "expected": "t (12.3457) must not be greater than forward measure time (10) and non-negative",
+      "inputs": {},
+      "name": "gsr process, after the measure"
+    },
+    {
+      "expected": "t (-1.23457) must not be greater than forward measure time (10) and non-negative",
+      "inputs": {},
+      "name": "gsr process, before today"
+    },
+    {
+      "expected": "G(t,w) should be called with w (1.12346) not lesser than t (2.12346)",
+      "inputs": {},
+      "name": "gsr process, G with w before t"
+    },
+    {
+      "expected": "G(t,w) should be called with (t,w)=(2.12346,11.1235) in Range [0,10].",
+      "inputs": {},
+      "name": "gsr process, G after the measure"
+    },
+    {
+      "expected": "number of volatilities (1) compared to number of times (1 must be bigger by one",
+      "inputs": {},
+      "name": "gsr process, volatilities"
+    },
+    {
+      "expected": "number of reversions (2) compared to number of times (1 must be bigger by one, or exactly 1 reversion must be given",
+      "inputs": {},
+      "name": "gsr process, reversions"
+    },
+    {
+      "expected": "times must be increasing (1.12346@0 , 1@1)",
+      "inputs": {},
+      "name": "gsr process, times"
+    },
+    {
+      "expected": "number of volatilities (1) compared to number of times (1 must be bigger by one",
+      "inputs": {},
+      "name": "mf process, volatilities"
+    },
+    {
+      "expected": "times must be increasing (1.12346@0 , 1@1)",
+      "inputs": {},
+      "name": "mf process, times"
+    },
+    {
+      "expected": "volatilities must be non negative (-0.0123457@1)",
+      "inputs": {},
+      "name": "mf process, negative volatility"
+    },
+    {
+      "expected": 60.0,
+      "inputs": {},
+      "name": "gsr process, forward measure time without one"
+    },
+    {
+      "expected": 0.2,
+      "inputs": {},
+      "name": "gsr process, time of a date"
+    },
+    {
+      "expected": "At least one grid point (0) for the state process discretization must be given",
+      "inputs": {},
+      "name": "markov, no grid point"
+    },
+    {
+      "expected": "Multiple of standard deviations covered by state process discretization (-1.23457) must be positive",
+      "inputs": {},
+      "name": "markov, standard deviations"
+    },
+    {
+      "expected": "Number of gauss hermite integration points (0) must be positive",
+      "inputs": {},
+      "name": "markov, no integration point"
+    },
+    {
+      "expected": "Digital gap (-1.23457e-05) must be positive",
+      "inputs": {},
+      "name": "markov, digital gap"
+    },
+    {
+      "expected": "Market rate accuracy (-1.23457e-07) must be positive",
+      "inputs": {},
+      "name": "markov, accuracy"
+    },
+    {
+      "expected": "If Kahale extrapolation is used, the lower rate bound (0.0123457) must be zero.",
+      "inputs": {},
+      "name": "markov, lower bound with Kahale"
+    },
+    {
+      "expected": "Lower rate bound (0) must be strictly less than upper rate bound (-0.0123457)",
+      "inputs": {},
+      "name": "markov, bounds"
+    },
+    {
+      "expected": "missing CustomSmileFactoy",
+      "inputs": {},
+      "name": "markov, no factory"
+    },
+    {
+      "expected": "Only one of KahaleSmile, SabrSmile and CustomSmilecan be specified at the same time",
+      "inputs": {},
+      "name": "markov, three smiles"
+    },
+    {
+      "expected": "number of swaption expiries (2) is differnt from number of swaption tenors (1)",
+      "inputs": {},
+      "name": "markov, sizes"
+    },
+    {
+      "expected": "need at least one swaption expiry to calibrate numeraire",
+      "inputs": {},
+      "name": "markov, no expiry"
+    },
+    {
+      "expected": "swaption expiry (September 16th, 2016) occurs more than once in calibration set",
+      "inputs": {},
+      "name": "markov, expiry twice"
+    },
+    {
+      "expected": "need at least one caplet expiry to calibrate numeraire",
+      "inputs": {},
+      "name": "markov, no caplet expiry"
+    },
+    {
+      "expected": "caplet expiry (September 16th, 2016) occurs more than once in calibration set",
+      "inputs": {},
+      "name": "markov, caplet expiry twice"
+    },
+    {
+      "expected": "volsteptimes must be positive (-0.273973)",
+      "inputs": {},
+      "name": "markov, step before today"
+    },
+    {
+      "expected": "volsteptimes must be strictly increasing (1.36986@0, 1.09589@1)",
+      "inputs": {},
+      "name": "markov, steps that decrease"
+    },
+    {
+      "expected": "there must be n+1 volatilities (3) for n volatility step times (1)",
+      "inputs": {},
+      "name": "markov, too many volatilities"
+    },
+    {
+      "expected": "yield term structure handle is empty",
+      "inputs": {},
+      "name": "markov, no curve"
+    },
+    {
+      "expected": "caplet volatility structure is empty",
+      "inputs": {},
+      "name": "markov, no caplet volatility"
+    },
+    {
+      "expected": "swaption volatility structure is empty",
+      "inputs": {},
+      "name": "markov, no swaption volatility"
+    },
+    {
+      "expected": "model outputs are dirty",
+      "inputs": {},
+      "name": "markov, outputs that nobody asked for"
+    },
+    {
+      "expected": [
+        "initializing",
+        "updating times",
+        "updating smiles",
+        "updating numeraire tabulation"
+      ],
+      "inputs": {},
+      "name": "markov, messages of a model"
+    },
+    {
+      "expected": [
+        0.20529940729256974,
+        0.20803105133608835,
+        0.19686179135444787
+      ],
+      "inputs": {},
+      "name": "markov, implied volatilities"
+    },
+    {
+      "expected": [
+        1.0,
+        1.010558616773876,
+        1.0852793493751867
+      ],
+      "inputs": {},
+      "name": "markov, the first volatility is fixed"
+    },
+    {
+      "expected": true,
+      "inputs": {},
+      "name": "markov, the first volatility moves when all are free"
+    },
+    {
+      "expected": [
+        1.0,
+        1.1,
+        1.2
+      ],
+      "inputs": {},
+      "name": "markov, parameters"
+    },
+    {
+      "expected": "parameter array too small",
+      "inputs": {},
+      "name": "markov, too few parameters"
+    },
+    {
+      "expected": "parameter array too big!",
+      "inputs": {},
+      "name": "markov, too many parameters"
+    },
+    {
+      "expected": {
+        "adjustments": 48,
+        "digitalGap": 1e-05,
+        "gaussHermitePoints": 32,
+        "lowerRateBound": 0.0,
+        "marketRateAccuracy": 1e-07,
+        "upperRateBound": 2.0,
+        "yGridPoints": 64,
+        "yStdDevs": 7.0
+      },
+      "inputs": {},
+      "name": "settings, defaults"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T19:03:41Z",
+  "generated_by": "gaussian1d_calibration_probe",
+  "test_group": "model/shortrate/gaussian1d_calibration"
+}

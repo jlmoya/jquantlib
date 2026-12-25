@@ -95,7 +95,7 @@ public class LogNormalFwdRateIpc extends MarketModelEvolver {
 
         EvolutionDescription.checkCompatibility(marketModel.evolution(), numeraires);
         QL.require(EvolutionDescription.isInTerminalMeasure(marketModel.evolution(), numeraires),
-                "terminal measure required for ipc");
+                "terminal measure required for ipc ");
 
         final int steps = marketModel.evolution().numberOfSteps();
 

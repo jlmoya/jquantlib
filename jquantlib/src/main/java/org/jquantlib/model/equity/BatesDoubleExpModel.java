@@ -54,6 +54,19 @@ public class BatesDoubleExpModel extends HestonModel {
 
     }
 
+    public BatesDoubleExpModel(final HestonProcess process, final double lambda) {
+        this(process, lambda, 0.1, 0.1, 0.5);
+    }
+
+    public BatesDoubleExpModel(final HestonProcess process, final double lambda, final double nuUp) {
+        this(process, lambda, nuUp, 0.1, 0.5);
+    }
+
+    public BatesDoubleExpModel(final HestonProcess process, final double lambda, final double nuUp,
+            final double nuDown) {
+        this(process, lambda, nuUp, nuDown, 0.5);
+    }
+
     public double p() {
         return arguments_.get(5).get(0.0);
     }
@@ -81,6 +94,29 @@ public class BatesDoubleExpModel extends HestonModel {
             arguments_.set(9, new ConstantParameter(kappaLambda, new PositiveConstraint()));
             arguments_.set(10, new ConstantParameter(thetaLambda, new PositiveConstraint()));
 
+        }
+
+        public BatesDoubleExpDetJumpModel(final HestonProcess process, final double lambda) {
+            this(process, lambda, 0.1, 0.1, 0.5, 1.0, 0.1);
+        }
+
+        public BatesDoubleExpDetJumpModel(final HestonProcess process, final double lambda, final double nuUp) {
+            this(process, lambda, nuUp, 0.1, 0.5, 1.0, 0.1);
+        }
+
+        public BatesDoubleExpDetJumpModel(final HestonProcess process, final double lambda, final double nuUp,
+                final double nuDown) {
+            this(process, lambda, nuUp, nuDown, 0.5, 1.0, 0.1);
+        }
+
+        public BatesDoubleExpDetJumpModel(final HestonProcess process, final double lambda, final double nuUp,
+                final double nuDown, final double p) {
+            this(process, lambda, nuUp, nuDown, p, 1.0, 0.1);
+        }
+
+        public BatesDoubleExpDetJumpModel(final HestonProcess process, final double lambda, final double nuUp,
+                final double nuDown, final double p, final double kappaLambda) {
+            this(process, lambda, nuUp, nuDown, p, kappaLambda, 0.1);
         }
 
         public BatesDoubleExpDetJumpModel(final HestonProcess process) {

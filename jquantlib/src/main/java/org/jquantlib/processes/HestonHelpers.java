@@ -244,7 +244,7 @@ public final class HestonHelpers {
             return s;
         }
         default:
-            throw new LibraryException("unknown integration method: " + discretization);
+            throw new LibraryException("unknown integration method");
         }
     }
 

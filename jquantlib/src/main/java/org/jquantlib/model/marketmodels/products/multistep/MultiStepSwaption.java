@@ -52,8 +52,8 @@ public class MultiStepSwaption extends MultiProductMultiStep {
     public MultiStepSwaption(final double[] rateTimes, final int startIndex, final int endIndex,
             final StrikedTypePayoff payoff) {
         super(rateTimes);
-        QL.require(startIndex < endIndex, "start index must be before end index");
-        QL.require(endIndex < rateTimes.length, "end index must be before the end of the rates.");
+        QL.require(startIndex < endIndex, " start index must be before end index");
+        QL.require(endIndex < rateTimes.length, "end index be before the end of the rates.");
         this.startIndex_ = startIndex;
         this.endIndex_ = endIndex;
         this.payoff_ = payoff;
@@ -98,6 +98,8 @@ public class MultiStepSwaption extends MultiProductMultiStep {
 
     @Override
     public MarketModelMultiProduct clone() {
-        return new MultiStepSwaption(rateTimes_, startIndex_, endIndex_, payoff_);
+        final MultiStepSwaption copy = new MultiStepSwaption(rateTimes_, startIndex_, endIndex_, payoff_);
+        copy.currentIndex_ = currentIndex_;
+        return copy;
     }
 }

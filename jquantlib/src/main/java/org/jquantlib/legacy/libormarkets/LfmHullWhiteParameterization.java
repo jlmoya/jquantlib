@@ -108,6 +108,11 @@ public class LfmHullWhiteParameterization extends LfmCovarianceParameterization 
     }
 
     public LfmHullWhiteParameterization(final LiborForwardModelProcess process,
+            final OptionletVolatilityStructure capletVol, final Matrix correlation) {
+        this(process, capletVol, correlation, 1);
+    }
+
+    public LfmHullWhiteParameterization(final LiborForwardModelProcess process,
             final OptionletVolatilityStructure capletVol) {
         this(process, capletVol, null, 1);
     }

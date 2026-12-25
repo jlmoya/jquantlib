@@ -39,7 +39,8 @@
 
 package org.jquantlib.math.integrals;
 
-import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Ops;
 
 /**
@@ -65,7 +66,9 @@ public class SegmentIntegral extends Integrator {
 
     public SegmentIntegral(final int intervals) {
         super(1, 1);
-        QL.require(intervals >= 1, "at least 1 interval needed");
+        if ( !(intervals >= 1) ) {
+            throw new LibraryException("at least 1 interval needed, " + intervals + " given");
+        }
         this.intervals = intervals;
     }
 
@@ -75,6 +78,9 @@ public class SegmentIntegral extends Integrator {
 
     @Override
     public final double integrate(final Ops.DoubleOp f, final double a, final double b) {
+        if ( Closeness.isCloseEnough(a, b) ) {
+            return 0.0;
+        }
         final double dx = (b - a) / numberOfEvaluations(); // getNumberOfEvaluations() returns intervals_
         double sum = 0.5 * (f.op(a) + f.op(b));
         final double end = b - 0.5 * dx;

@@ -208,10 +208,10 @@ public class NormalCLVModelTest {
                 8, yPts.length);
 
         for (int i = 1; i < xPts.length; ++i) {
-            assertTrue("OU collocation x points must be strictly increasing",
-                    xPts[i] > xPts[i - 1]);
-            assertTrue("BS collocation y points must be strictly increasing",
-                    yPts[i] > yPts[i - 1]);
+            assertTrue("OU collocation x points must be strictly decreasing",
+                    xPts[i] < xPts[i - 1]);
+            assertTrue("BS collocation y points must be strictly decreasing",
+                    yPts[i] < yPts[i - 1]);
         }
 
         // All y-values should be positive (stock prices)
@@ -467,10 +467,6 @@ public class NormalCLVModelTest {
         // C++ tests collocation points at maturityDates[0], [2], [4].
         final Date[] maturities = new Date[]{maturityDates[0], maturityDates[2], maturityDates[4]};
 
-        // C++ index 0..3 corresponds to Gauss-Hermite nodes in DESCENDING order
-        // (i.e. c[0]=2.3344 is the largest abscissa, c[3]=-2.3344 the smallest).
-        // Java NormalCLVModel sorts collocation arrays ASCENDING (see Arrays.sort
-        // in NormalCLVModel ctor), so Java index j corresponds to C++ index (n-1-j).
         final double[][] x = {
                 {1.070, 0.984, 0.903, 0.817},
                 {0.879, 0.668, 0.472, 0.261},
@@ -488,10 +484,7 @@ public class NormalCLVModelTest {
         for (int i = 0; i < maturities.length; i++) {
             final double t = dc.yearFraction(today, maturities[i]);
             for (int j = 0; j < n; j++) {
-                // Reverse Java index to match C++ descending-order convention.
-                final int jJava = n - 1 - j;
-
-                final double calculatedX = m.collocationPointsX(maturities[i])[jJava];
+                final double calculatedX = m.collocationPointsX(maturities[i])[j];
                 final double expectedX = x[i][j];
                 if (Math.abs(calculatedX - expectedX) > tol) {
                     fail("Failed to reproduce collocation x points for"
@@ -500,7 +493,7 @@ public class NormalCLVModelTest {
                             + "\n  expected:   " + expectedX);
                 }
 
-                final double calculatedS = m.collocationPointsY(maturities[i])[jJava];
+                final double calculatedS = m.collocationPointsY(maturities[i])[j];
                 final double expectedS = s[i][j];
                 if (Math.abs(calculatedS - expectedS) > tol) {
                     fail("Failed to reproduce collocation s points for"

@@ -119,13 +119,11 @@ public class GBSMRNDCalculator {
         }
 
         if ( !(guess / lower < 65535.0 && upper / guess < 65535.0) ) {
-            throw new LibraryException("GBSMRNDCalculator: could not find start interval for invcdf: (" + number(lower)
-                    + ", " + number(upper) + ")");
+            throw new LibraryException("Could not find an start interval with (" + number(lower) + ", "
+                    + number(upper) + ") -> (" + number(cdf(lower, t)) + ", " + number(cdf(upper, t)) + ")");
         }
 
         final double lo = lower, hi = upper;
-        final Brent brent = new Brent();
-        brent.setMaxEvaluations(200);
-        return brent.solve(k -> cdf(k, t) - q, 1e-10, 0.5 * (lo + hi), lo, hi);
+        return new Brent().solve(k -> cdf(k, t) - q, 1e-10, 0.5 * (lo + hi), lo, hi);
     }
 }

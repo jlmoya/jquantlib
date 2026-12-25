@@ -21,14 +21,13 @@
 
 package org.jquantlib.methods.finitedifferences.utilities;
 
+import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 import org.jquantlib.methods.finitedifferences.operators.FdmLinearOp;
-import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
-import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpLayout;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.function.DoubleFunction;
 import java.util.function.DoubleUnaryOperator;
 
 /**
@@ -36,9 +35,8 @@ import java.util.function.DoubleUnaryOperator;
  * <p>
  * Java port of v1.42.1 {@code ql/methods/finitedifferences/utilities/fdmtimedepdirichletboundary.{hpp,cpp}}.
  *
- * <p>Holds a function {@code t -> value} (or constant scalar) that is
- * evaluated at each time step and applied to all boundary-side cells in the chosen direction via
- * {@code applyAfterApplying} and {@code applyAfterSolving}.
+ * <p>A function of the time gives either one value for all the cells on the side of the boundary, or a value for each
+ * of them.
  *
  * @author Phase 2m Track C port
  */
@@ -46,45 +44,40 @@ public class FdmTimeDepDirichletBoundary implements BoundaryCondition< FdmLinear
 
     private final int[] indices_;
     private final DoubleUnaryOperator valueOnBoundary_;
-    private final double[] values_;
+    private final DoubleFunction< Array > valuesOnBoundary_;
+    private Array values_;
 
     /**
      * Scalar-valued boundary condition: all boundary cells get the same value at each time step.
      */
     public FdmTimeDepDirichletBoundary(final FdmMesher mesher, final DoubleUnaryOperator valueOnBoundary,
             final int direction, final Side side) {
-        this.valueOnBoundary_ = valueOnBoundary;
-        this.indices_ = indicesOnBoundary(mesher.layout(), direction, side);
-        this.values_ = new double[indices_.length];
+        this(new FdmIndicesOnBoundary(mesher.layout(), direction, side).getIndices(), valueOnBoundary, null);
     }
 
-    /**
-     * Collect flat indices of all cells on the given boundary ({@code Lower} = coordinate == 0; {@code Upper} =
-     * coordinate == dim-1) in the given direction.
-     */
-    public static int[] indicesOnBoundary(final FdmLinearOpLayout layout, final int direction, final Side side) {
+    private FdmTimeDepDirichletBoundary(final int[] indices, final DoubleUnaryOperator valueOnBoundary,
+            final DoubleFunction< Array > valuesOnBoundary) {
+        this.indices_ = indices;
+        this.valueOnBoundary_ = valueOnBoundary;
+        this.valuesOnBoundary_ = valuesOnBoundary;
+        this.values_ = new Array(indices.length);
+    }
 
-        final int bdryCoord = (side == Side.Lower) ? 0 : layout.dim()[direction] - 1;
-
-        final List< Integer > idxList = new ArrayList<>();
-        for ( final FdmLinearOpIterator iter : layout ) {
-            if ( iter.coordinates()[direction] == bdryCoord ) {
-                idxList.add(iter.index());
-            }
-        }
-
-        final int[] arr = new int[idxList.size()];
-        for ( int i = 0; i < arr.length; ++i ) {
-            arr[i] = idxList.get(i);
-        }
-        return arr;
+    /** A boundary where every cell has a value of its own: the function gives one for each of them. */
+    public static FdmTimeDepDirichletBoundary withValuesAlong(final FdmMesher mesher,
+            final DoubleFunction< Array > valuesOnBoundary, final int direction, final Side side) {
+        return new FdmTimeDepDirichletBoundary(
+                new FdmIndicesOnBoundary(mesher.layout(), direction, side).getIndices(), null, valuesOnBoundary);
     }
 
     @Override
     public void setTime(final double t) {
-        final double v = valueOnBoundary_.applyAsDouble(t);
-        for ( int i = 0; i < values_.length; ++i ) {
-            values_[i] = v;
+        if ( valueOnBoundary_ != null ) {
+            values_.fill(valueOnBoundary_.applyAsDouble(t));
+        } else if ( valuesOnBoundary_ != null ) {
+            values_ = valuesOnBoundary_.apply(t);
+        } else {
+            throw new LibraryException("no boundary values defined");
         }
     }
 
@@ -100,12 +93,12 @@ public class FdmTimeDepDirichletBoundary implements BoundaryCondition< FdmLinear
 
     @Override
     public void applyAfterApplying(final Array a) {
+        QL.require(indices_.length == values_.size(), "values on boundary size (" + values_.size()
+                + ") does not match hypersurface size (" + indices_.length + ")");
         for ( int i = 0; i < indices_.length; ++i ) {
-            a.set(indices_[i], values_[i]);
+            a.set(indices_[i], values_.get(i));
         }
     }
-
-    // --- static helper: compute boundary indices ---
 
     @Override
     public void applyAfterSolving(final Array a) {

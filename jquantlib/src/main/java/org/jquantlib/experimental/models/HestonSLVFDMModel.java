@@ -24,6 +24,7 @@ package org.jquantlib.experimental.models;
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.experimental.models.HestonSLVFokkerPlanckFdmParams.GreensFctAlgorithm;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.math.integrals.DiscreteSimpsonIntegral;
 import org.jquantlib.math.matrixutilities.Array;
@@ -108,13 +109,19 @@ public class HestonSLVFDMModel extends LazyObject {
             localVol.addObserver(this);
     }
 
+    public HestonSLVFDMModel(final Handle< LocalVolTermStructure > localVol, final Handle< HestonModel > hestonModel,
+            final Date endDate, final HestonSLVFokkerPlanckFdmParams params, final boolean logging,
+            final List< Date > mandatoryDates) {
+        this(localVol, hestonModel, endDate, params, logging, mandatoryDates, 1.0);
+    }
+
     /** Map params.greensAlgorithm enum to FdmHestonGreensFct.Algorithm. */
     private static FdmHestonGreensFct.Algorithm greensFctAlgorithm(final GreensFctAlgorithm a) {
         return switch (a) {
             case ZeroCorrelation -> FdmHestonGreensFct.Algorithm.ZeroCorrelation;
             case Gaussian -> FdmHestonGreensFct.Algorithm.Gaussian;
             case SemiAnalytical -> FdmHestonGreensFct.Algorithm.SemiAnalytical;
-            default -> throw new IllegalArgumentException("unknown algorithm: " + a);
+            default -> throw new LibraryException("Unknown algorithm");
         };
     }
 
@@ -204,7 +211,7 @@ public class HestonSLVFDMModel extends LazyObject {
     private static Array reshapePDF(final Array p, final FdmMesherComposite oldMesher,
             final FdmMesherComposite newMesher) {
         QL.require(oldMesher.layout().size() == newMesher.layout().size() && oldMesher.layout().size() == p.size(),
-                "inconsistent mesher or vector size");
+                "inconsistent mesher or vector size given");
 
         final List< Fdm1dMesher > oldMs = oldMesher.getFdm1dMeshers();
         final double[] xOld = oldMs.get(0).locations();
@@ -335,7 +342,7 @@ public class HestonSLVFDMModel extends LazyObject {
                     s.setStep(dt);
                 }
             };
-            default -> throw new IllegalArgumentException("Unknown scheme type: " + desc.type);
+            default -> throw new LibraryException("Unknown scheme type");
         };
     }
 

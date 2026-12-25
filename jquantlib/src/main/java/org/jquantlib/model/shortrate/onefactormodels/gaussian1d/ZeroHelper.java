@@ -78,15 +78,6 @@ public final class ZeroHelper implements Ops.DoubleOp {
 
     public ZeroHelper(final MarkovFunctional model, final Date expiry,
             final MarkovFunctional.CalibrationPoint p, final double marketPrice) {
-        if ( model == null ) {
-            throw new IllegalArgumentException("model must not be null");
-        }
-        if ( expiry == null ) {
-            throw new IllegalArgumentException("expiry must not be null");
-        }
-        if ( p == null ) {
-            throw new IllegalArgumentException("calibration point must not be null");
-        }
         this.model_ = model;
         this.expiry_ = expiry;
         this.p_ = p;

@@ -156,9 +156,9 @@ public abstract class Cells< T extends Address > implements Cloneable {
         // assigns a fresh addr immediately after super(), and uses rows*cols as
         // the implicit constraint.
         if ( addr != null && data.length < addr.rows() * addr.cols() )
-            throw new IllegalArgumentException("declared dimension do not match underlying storage size");
+            throw new LibraryException("declared dimension do not match underlying storage size");
         if ( addr == null && data.length < rows * cols )
-            throw new IllegalArgumentException("declared dimension do not match underlying storage size");
+            throw new LibraryException("declared dimension do not match underlying storage size");
     }
 
     //

@@ -52,6 +52,7 @@ import org.jquantlib.math.optimization.OptimizationMethod;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.CalibratedModel;
 import org.jquantlib.model.CalibrationHelper;
+import org.jquantlib.model.NullParameter;
 import org.jquantlib.model.Parameter;
 import org.jquantlib.model.shortrate.onefactormodels.TermStructureConsistentModel;
 import org.jquantlib.processes.StochasticProcess1D;
@@ -82,8 +83,8 @@ import java.util.Map;
  * {@code CalibratedModel::calibrate(helpers, method, endCriteria, ...)} on every {@code Gaussian1dModel} concrete
  * subclass. Java has no multiple class inheritance, so this port embeds a private {@link CalibratedModel} delegate and
  * forwards {@link #calibrate}, {@link #params}, {@link #constraint}, {@link #setParams} through it. Subclasses register
- * their {@link Parameter}s via {@link #addArgument(Parameter)} and override {@link #setParams(Array)} to apply the
- * optimizer-proposed values back to model state.
+ * their {@link Parameter}s via {@link #setArgument(int, Parameter)} and override {@link #generateArguments()} to hand
+ * new values to the state process.
  * <p>
  * The only methods that must be implemented by subclasses are {@link #numeraireImpl} and {@link #zerobondImpl}, both
  * consuming the standardized state variable {@code y} (zero mean, unit variance). All non-virtual public methods
@@ -126,9 +127,8 @@ public abstract class Gaussian1dModel extends LazyObject implements TermStructur
      * {@code MarkovFunctional : public Gaussian1dModel, public CalibratedModel} multiple-inheritance edge.
      * Java has no multiple class inheritance, so we embed an anonymous CalibratedModel that:
      * <ul>
-     *   <li>holds the {@code arguments_} list (subclasses register parameters via {@link #addArgument});</li>
-     *   <li>delegates {@code setParams(Array)} back to {@link Gaussian1dModel#setParams(Array)} so the optimizer
-     *       round-trip writes into the outer model's parameter slots correctly.</li>
+     *   <li>holds the {@code arguments_} list (subclasses register parameters via {@link #setArgument});</li>
+     *   <li>delegates {@code generateArguments()} and {@code notifyObservers()} to the outer model.</li>
      * </ul>
      */
     private final CalibratedModelDelegate calibratedDelegate_;
@@ -654,20 +654,7 @@ public abstract class Gaussian1dModel extends LazyObject implements TermStructur
     // ──────────────────────────────────────────────────────────────────────
     //
 
-    /**
-     * Registers a {@link Parameter} with the embedded {@link CalibratedModel} delegate. Subclasses (e.g. {@code
-     * MarkovFunctional}) call this in their {@code initialize()} step after constructing each calibratable parameter so
-     * that {@link #params()}, {@link #constraint()}, and {@link #calibrate} see the parameter via the delegate.
-     */
-    protected final void addArgument(final Parameter p) {
-        calibratedDelegate_.addArgumentInternal(p);
-    }
-
-    /**
-     * Replaces the parameter at slot {@code idx} on the delegate (subclasses regenerating their parameter list in
-     * {@code initialize()} should use this rather than {@link #addArgument} to preserve slot positions across
-     * recalibrations).
-     */
+    /** Sets a parameter of the calibration. */
     protected final void setArgument(final int idx, final Parameter p) {
         calibratedDelegate_.setArgumentInternal(idx, p);
     }
@@ -697,35 +684,28 @@ public abstract class Gaussian1dModel extends LazyObject implements TermStructur
         return calibratedDelegate_.functionEvaluation();
     }
 
-    /**
-     * Default {@code setParams} implementation — writes the new values back to each registered parameter slot
-     * in order, mirroring {@link CalibratedModel#setParams(Array)}. Concrete subclasses (e.g. {@code MarkovFunctional})
-     * override this when they need to trigger additional state updates (recalibration of numeraire tabulation etc.).
-     */
+    /** Writes the values to the parameters, then generates the arguments of the model. */
     public void setParams(final Array params) {
-        calibratedDelegate_.setParamsBase(params);
+        calibratedDelegate_.setParams(params);
     }
 
-    /**
-     * Calibrate to a set of market instruments. Mirrors C++ {@code CalibratedModel::calibrate(helpers, method, ec,
-     * constraint, weights)} (inherited by {@code MarkovFunctional} via multiple inheritance in v1.42.1).
-     */
-    public void calibrate(final List< CalibrationHelper > instruments, final OptimizationMethod method,
-            final EndCriteria endCriteria, final Constraint additionalConstraint, final double[] weights) {
-        calibratedDelegate_.calibrate(instruments, method, endCriteria, additionalConstraint, weights);
-    }
-
-    /** Convenience overload — uses an empty {@link NoConstraint} and all-ones weights. */
-    public void calibrate(final List< CalibrationHelper > instruments, final OptimizationMethod method,
+    public final void calibrate(final List< ? extends CalibrationHelper > instruments, final OptimizationMethod method,
             final EndCriteria endCriteria) {
-        calibrate(instruments, method, endCriteria, new NoConstraint(), null);
+        calibrate(instruments, method, endCriteria, new NoConstraint());
     }
 
-    /**
-     * Calibrate with a subset of parameters held fixed. Mirrors C++ {@code CalibratedModel::calibrate(..., const
-     * std::vector<bool>& fixParameters)}.
-     */
-    public void calibrate(final List< CalibrationHelper > instruments, final OptimizationMethod method,
+    public final void calibrate(final List< ? extends CalibrationHelper > instruments, final OptimizationMethod method,
+            final EndCriteria endCriteria, final Constraint additionalConstraint) {
+        calibrate(instruments, method, endCriteria, additionalConstraint, null);
+    }
+
+    public final void calibrate(final List< ? extends CalibrationHelper > instruments, final OptimizationMethod method,
+            final EndCriteria endCriteria, final Constraint additionalConstraint, final double[] weights) {
+        calibrate(instruments, method, endCriteria, additionalConstraint, weights, null);
+    }
+
+    /** Calibrates to the instruments; no weights or no fixed parameters may be {@code null} or empty. */
+    public void calibrate(final List< ? extends CalibrationHelper > instruments, final OptimizationMethod method,
             final EndCriteria endCriteria, final Constraint additionalConstraint, final double[] weights,
             final boolean[] fixParameters) {
         calibratedDelegate_.calibrate(instruments, method, endCriteria, additionalConstraint, weights, fixParameters);
@@ -737,47 +717,28 @@ public abstract class Gaussian1dModel extends LazyObject implements TermStructur
     // ──────────────────────────────────────────────────────────────────────
     //
 
-    /**
-     * Private {@link CalibratedModel} subclass whose {@code setParams(Array)} forwards back to the outer
-     * {@link Gaussian1dModel#setParams(Array)}. Subclasses register their parameters via {@link #addArgument} and
-     * override the outer's {@code setParams} to apply the optimizer-proposed values.
-     */
+    /** The second base class of the C++ models; the outer model generates the arguments and has the observers. */
     private final class CalibratedModelDelegate extends CalibratedModel {
 
         CalibratedModelDelegate() {
-            super(0); // start empty; subclasses grow via addArgumentInternal
+            super(0);
         }
 
-        /** Direct access to the protected arguments_ list — used by {@link Gaussian1dModel#addArgument}. */
-        void addArgumentInternal(final Parameter p) {
-            this.arguments_.add(p);
-        }
-
-        /** Replace a slot in-place (preserves index positions across reinitialization). */
         void setArgumentInternal(final int idx, final Parameter p) {
             while ( this.arguments_.size() <= idx ) {
-                this.arguments_.add(p);
+                this.arguments_.add(new NullParameter());
             }
             this.arguments_.set(idx, p);
         }
 
-        /**
-         * Forward to the outer {@link Gaussian1dModel#setParams(Array)}, which subclasses override to apply the
-         * optimizer's proposed values and trigger recalculation.
-         */
         @Override
-        public void setParams(final Array params) {
-            Gaussian1dModel.this.setParams(params);
+        protected void generateArguments() {
+            Gaussian1dModel.this.generateArguments();
         }
 
-        /**
-         * Default implementation that writes the parameter vector slot-by-slot. Exposed package-private for the
-         * outer's default {@link Gaussian1dModel#setParams(Array)} so subclasses that do <strong>not</strong>
-         * override can still get the C++ {@code CalibratedModel::setParams} round-trip.
-         */
-        void setParamsBase(final Array params) {
-            super.setParams(params);
+        @Override
+        public void notifyObservers() {
+            Gaussian1dModel.this.notifyObservers();
         }
     }
-
 }
