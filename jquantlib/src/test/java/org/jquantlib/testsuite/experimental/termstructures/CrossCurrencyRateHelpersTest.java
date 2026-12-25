@@ -16,6 +16,11 @@ import java.util.List;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
+import org.jquantlib.cashflow.CashFlows;
+import org.jquantlib.cashflow.FixedRateLeg;
+import org.jquantlib.cashflow.IborLeg;
+import org.jquantlib.cashflow.Leg;
+import org.jquantlib.cashflow.SimpleCashFlow;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.Thirty360;
@@ -27,7 +32,10 @@ import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.ibor.Eonia;
 import org.jquantlib.indexes.ibor.Sofr;
 import org.jquantlib.indexes.ibor.USDLibor;
+import org.jquantlib.instruments.Swap;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.interpolations.factories.LogLinear;
+import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.RelinkableHandle;
@@ -43,9 +51,11 @@ import org.jquantlib.termstructures.yieldcurves.PiecewiseYieldCurve;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.DateGeneration;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
+import org.jquantlib.time.Schedule;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
 import org.junit.After;
@@ -53,11 +63,9 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Phase 5e.5b-CFC-d-81 / activated Phase 5e.5b-CFC-d-87 port of
- * {@code test-suite/crosscurrencyratehelpers.cpp} v1.42.1 (755 LOC,
- * 16 test cases).
+ * Port of {@code test-suite/crosscurrencyratehelpers.cpp} v1.43 (19 test cases).
  *
- * <p>Cross-validated against C++ QuantLib v1.42.1
+ * <p>Cross-validated against C++ QuantLib
  * via the {@code crosscurrency_probe}.
  */
 public class CrossCurrencyRateHelpersTest {
@@ -71,7 +79,7 @@ public class CrossCurrencyRateHelpersTest {
 
     @Before
     public void setUp() {
-        savedEvalDate = new Settings().evaluationDate();
+        savedEvalDate = new Settings().evaluationDate().clone();
     }
 
     @After
@@ -182,7 +190,8 @@ public class CrossCurrencyRateHelpersTest {
                 final boolean isFxBaseCurrencyLegResettable,
                 final Frequency paymentFrequency,
                 final int paymentLag,
-                final boolean useOvernightIndex) {
+                final boolean useOvernightIndex,
+                final Frequency quoteCcyPaymentFrequency) {
             final Handle<Quote> qh =
                     new Handle<Quote>(new SimpleQuote(q.basis * BASIS_POINT));
             final Period tenor = new Period(q.n, q.units);
@@ -192,7 +201,7 @@ public class CrossCurrencyRateHelpersTest {
                     qh, tenor, instrumentSettlementDays, calendar, businessConvention,
                     endOfMonth, baseIndex, quoteIndex, collateralHandle,
                     isFxBaseCurrencyCollateralCurrency, isBasisOnFxBaseCurrencyLeg,
-                    isFxBaseCurrencyLegResettable, paymentFrequency, paymentLag);
+                    isFxBaseCurrencyLegResettable, paymentFrequency, paymentLag, quoteCcyPaymentFrequency);
         }
 
         List<RateHelper> buildResettingXccyRateHelpers(
@@ -203,13 +212,14 @@ public class CrossCurrencyRateHelpersTest {
                 final boolean isFxBaseCurrencyLegResettable,
                 final Frequency paymentFrequency,
                 final int paymentLag,
-                final boolean useOvernightIndex) {
+                final boolean useOvernightIndex,
+                final Frequency quoteCcyPaymentFrequency) {
             final List<RateHelper> out = new ArrayList<>(data.size());
             for (final XccyTestDatum d : data) {
                 out.add(resettingXccyRateHelper(
                         d, collateralHandle, isFxBaseCurrencyCollateralCurrency,
                         isBasisOnFxBaseCurrencyLeg, isFxBaseCurrencyLegResettable,
-                        paymentFrequency, paymentLag, useOvernightIndex));
+                        paymentFrequency, paymentLag, useOvernightIndex, quoteCcyPaymentFrequency));
             }
             return out;
         }
@@ -295,7 +305,7 @@ public class CrossCurrencyRateHelpersTest {
             final YieldTermStructure curve,
             final RateHelper helper,
             final org.jquantlib.daycounters.DayCounter dc) {
-        final Date mat = helper.latestDate();
+        final Date mat = helper.maturityDate();
         final InterestRate ir = curve.zeroRate(mat, dc, Compounding.Continuous);
         return ir.rate();
     }
@@ -329,6 +339,18 @@ public class CrossCurrencyRateHelpersTest {
             final Frequency paymentFrequency,
             final int paymentLag,
             final boolean useOvernightIndex) {
+        runResettingCase(isFxBaseCurrencyCollateralCurrency, isBasisOnFxBaseCurrencyLeg,
+                isFxBaseCurrencyLegResettable, paymentFrequency, paymentLag, useOvernightIndex, null);
+    }
+
+    private void runResettingCase(
+            final boolean isFxBaseCurrencyCollateralCurrency,
+            final boolean isBasisOnFxBaseCurrencyLeg,
+            final boolean isFxBaseCurrencyLegResettable,
+            final Frequency paymentFrequency,
+            final int paymentLag,
+            final boolean useOvernightIndex,
+            final Frequency quoteCcyPaymentFrequency) {
         final CommonVars vars = new CommonVars();
         final Handle<YieldTermStructure> collateralHandle =
                 isFxBaseCurrencyCollateralCurrency ? vars.baseCcyIdxHandle : vars.quoteCcyIdxHandle;
@@ -336,7 +358,7 @@ public class CrossCurrencyRateHelpersTest {
         final List<RateHelper> resettingInstruments = vars.buildResettingXccyRateHelpers(
                 vars.basisData, collateralHandle, isFxBaseCurrencyCollateralCurrency,
                 isBasisOnFxBaseCurrencyLeg, isFxBaseCurrencyLegResettable,
-                paymentFrequency, paymentLag, useOvernightIndex);
+                paymentFrequency, paymentLag, useOvernightIndex, quoteCcyPaymentFrequency);
 
         final List<RateHelper> constNotionalInstruments = vars.buildConstantNotionalXccyRateHelpers(
                 vars.basisData, collateralHandle, isFxBaseCurrencyCollateralCurrency,
@@ -347,16 +369,112 @@ public class CrossCurrencyRateHelpersTest {
 
         for (int i = 0; i < resettingInstruments.size(); i++) {
             final double zR = zeroAtMaturity(resettingCurve, resettingInstruments.get(i), vars.dayCount);
-            final double zC = zeroAtMaturity(constNotionalCurve, constNotionalInstruments.get(i), vars.dayCount);
+            final double zC = zeroAtMaturity(constNotionalCurve, resettingInstruments.get(i), vars.dayCount);
             assertTrue("too large difference between resetting and constant notional curve at i=" + i
                             + ": zR=" + zR + ", zC=" + zC,
                     Math.abs(zR - zC) <= LOOSE_TOL);
         }
     }
 
+    /** The curves bootstrapped on two sets of payment frequencies must agree. */
+    private static void checkSameCurve(
+            final Frequency firstFrequency, final Frequency firstQuoteFrequency,
+            final Frequency secondFrequency, final Frequency secondQuoteFrequency) {
+        final CommonVars vars = new CommonVars();
+        final Handle<YieldTermStructure> collateralHandle = vars.quoteCcyIdxHandle;
+        final List<RateHelper> first = vars.buildResettingXccyRateHelpers(vars.basisData, collateralHandle,
+                false, true, false, firstFrequency, 0, false, firstQuoteFrequency);
+        final List<RateHelper> second = vars.buildResettingXccyRateHelpers(vars.basisData, collateralHandle,
+                false, true, false, secondFrequency, 0, false, secondQuoteFrequency);
+        final YieldTermStructure firstCurve = buildBootstrap(vars, first);
+        final YieldTermStructure secondCurve = buildBootstrap(vars, second);
+        for (int i = 0; i < first.size(); i++) {
+            assertEquals("zero rate at helper #" + i,
+                    zeroAtMaturity(firstCurve, first.get(i), vars.dayCount),
+                    zeroAtMaturity(secondCurve, first.get(i), vars.dayCount), TIGHT_TOL);
+        }
+    }
+
+    /**
+     * Bootstraps a curve on five fixed-vs-floating helpers and prices the corresponding swaps on it: the legs are
+     * built here, one by one, and must net to zero.
+     */
+    private static void checkFixedVsFloatingSwapsPriceToPar(final boolean collateralOnFixedLeg, final int paymentLag) {
+        final Date today = new Date(20, Month.March, 2030);
+        new Settings().setEvaluationDate(today);
+
+        final Actual365Fixed a365f = new Actual365Fixed();
+        final Handle<YieldTermStructure> usdCollat =
+                new Handle<YieldTermStructure>(new FlatForward(today, 0.02, a365f));
+        final Handle<YieldTermStructure> eurFwd =
+                new Handle<YieldTermStructure>(new FlatForward(today, 0.017, a365f));
+        final IborIndex euribor3m = new Euribor3M(eurFwd);
+
+        final int fixingDays = 5;
+        final Calendar cal = new Target();
+        final BusinessDayConvention bdc = BusinessDayConvention.Following;
+        final boolean endOfMonth = true;
+        final Frequency fixedFreq = Frequency.Annual;
+        final Thirty360 fixedDC = new Thirty360(Thirty360.Convention.BondBasis);
+
+        final int[] years = { 5, 7, 10, 15, 20 };
+        final double[] quotes = { 0.018, 0.019, 0.022, 0.024, 0.028 };
+
+        final RateHelper[] helpers = new RateHelper[years.length];
+        for (int i = 0; i < years.length; i++) {
+            helpers[i] = new ConstNotionalCrossCurrencySwapRateHelper(
+                    new Handle<Quote>(new SimpleQuote(quotes[i])), new Period(years[i], TimeUnit.Years), fixingDays,
+                    cal, bdc, endOfMonth, fixedFreq, fixedDC, euribor3m, usdCollat, collateralOnFixedLeg, paymentLag);
+        }
+
+        final PiecewiseYieldCurve<Discount, LogLinear, IterativeBootstrap> curve =
+                new PiecewiseYieldCurve<Discount, LogLinear, IterativeBootstrap>(
+                        Discount.class, LogLinear.class, IterativeBootstrap.class, today, helpers, a365f);
+        curve.enableExtrapolation();
+        final Handle<YieldTermStructure> curveHandle = new Handle<YieldTermStructure>(curve);
+
+        final DiscountingSwapEngine fixedEngine =
+                new DiscountingSwapEngine(collateralOnFixedLeg ? usdCollat : curveHandle);
+        final DiscountingSwapEngine floatEngine =
+                new DiscountingSwapEngine(collateralOnFixedLeg ? curveHandle : usdCollat);
+
+        for (int i = 0; i < years.length; i++) {
+            final Date settlement = cal.advance(today, fixingDays, TimeUnit.Days);
+            final Date maturity = cal.advance(settlement, new Period(years[i], TimeUnit.Years), bdc, endOfMonth);
+
+            final Schedule fixedSched = new Schedule(settlement, maturity, new Period(fixedFreq), cal, bdc, bdc,
+                    DateGeneration.Rule.Forward, endOfMonth);
+            final Schedule floatSched = new Schedule(settlement, maturity, euribor3m.tenor(),
+                    euribor3m.fixingCalendar(), euribor3m.businessDayConvention(), euribor3m.businessDayConvention(),
+                    DateGeneration.Rule.Forward, false);
+
+            final Leg fixedLeg = new FixedRateLeg(fixedSched, fixedDC).withNotionals(1.0).withCouponRates(quotes[i])
+                    .withPaymentLag(paymentLag).withPaymentAdjustment(bdc).withPaymentCalendar(cal).Leg();
+            final Leg floatLeg = new IborLeg(floatSched, euribor3m).withNotionals(1.0).withSpreads(0.0)
+                    .withPaymentLag(paymentLag).withPaymentAdjustment(euribor3m.businessDayConvention())
+                    .withPaymentCalendar(cal).Leg();
+
+            final CashFlows cf = CashFlows.getInstance();
+            final Date initialPaymentDate = cal.advance(cf.startDate(fixedLeg), paymentLag, TimeUnit.Days, bdc, false);
+            final Date finalPaymentDate =
+                    cal.advance(cf.maturityDate(fixedLeg), paymentLag, TimeUnit.Days, bdc, false);
+            for (final Leg leg : List.of(fixedLeg, floatLeg)) {
+                leg.add(0, new SimpleCashFlow(-1.0, initialPaymentDate));
+                leg.add(new SimpleCashFlow(1.0, finalPaymentDate));
+            }
+
+            final Swap fixedProxy = new Swap(List.of(fixedLeg), new boolean[] { true });
+            final Swap floatProxy = new Swap(List.of(floatLeg), new boolean[] { false });
+            fixedProxy.setPricingEngine(fixedEngine);
+            floatProxy.setPricingEngine(floatEngine);
+
+            // C++ checks an NPV of zero with this tolerance, on unit notionals
+            assertEquals(years[i] + "Y swap", 0.0, fixedProxy.NPV() + floatProxy.NPV(), 1.0e-10);
+        }
+    }
+
     // -------------------------------------------------------------------------
-    // Tests (all 16 active in Phase 5e.5b-CFC-d-87 after fixing the production
-    // scale bug in CrossCurrencyBasisSwapRateHelperBase.npvbpsConstNotionalLeg).
+    // Tests
     // -------------------------------------------------------------------------
 
     @Test
@@ -423,6 +541,27 @@ public class CrossCurrencyRateHelpersTest {
     }
 
     @Test
+    public void testResettingBasisSwapsWithAsymmetricFrequencies() {
+        QL.info("::::: CrossCurrencyRateHelpersTest::"
+                + "testResettingBasisSwapsWithAsymmetricFrequencies :::::");
+        runResettingCase(false, true, false, Frequency.Semiannual, 0, false, Frequency.Quarterly);
+    }
+
+    @Test
+    public void testResettingBasisSwapsTreatNoFrequencyAsUnset() {
+        QL.info("::::: CrossCurrencyRateHelpersTest::"
+                + "testResettingBasisSwapsTreatNoFrequencyAsUnset :::::");
+        checkSameCurve(null, null, Frequency.NoFrequency, Frequency.NoFrequency);
+    }
+
+    @Test
+    public void testResettingBasisSwapsQuoteFrequencyDefaultsToBase() {
+        QL.info("::::: CrossCurrencyRateHelpersTest::"
+                + "testResettingBasisSwapsQuoteFrequencyDefaultsToBase :::::");
+        checkSameCurve(Frequency.Semiannual, null, Frequency.Semiannual, Frequency.Semiannual);
+    }
+
+    @Test
     public void testResettingBasisSwapsWithPaymentLag() {
         QL.info("::::: CrossCurrencyRateHelpersTest::"
                 + "testResettingBasisSwapsWithPaymentLag :::::");
@@ -443,7 +582,7 @@ public class CrossCurrencyRateHelpersTest {
         try {
             runResettingCase(false, true, false, Frequency.NoFrequency, 0, true);
             fail("expected an exception (overnight index requires payment frequency)");
-        } catch (RuntimeException expected) {
+        } catch (LibraryException expected) {
             // ok
         }
     }
@@ -460,7 +599,7 @@ public class CrossCurrencyRateHelpersTest {
         try {
             vars.buildConstantNotionalXccyRateHelpers(data, collateralHandle, true, true);
             fail("expected an exception (1M tenor < 3M Euribor frequency)");
-        } catch (RuntimeException expected) {
+        } catch (LibraryException expected) {
             // ok
         }
     }
@@ -519,118 +658,13 @@ public class CrossCurrencyRateHelpersTest {
     public void testConstNotionalHelperCollateralOnFixedLeg() {
         QL.info("::::: CrossCurrencyRateHelpersTest::"
                 + "testConstNotionalHelperCollateralOnFixedLeg :::::");
-
-        final Date savedToday = new Settings().evaluationDate();
-        try {
-            final Date today = new Date(20, Month.March, 2030);
-            new Settings().setEvaluationDate(today);
-
-            final Actual365Fixed a365f = new Actual365Fixed();
-            final Handle<YieldTermStructure> usdCollat =
-                    new Handle<YieldTermStructure>(new FlatForward(today, 0.02, a365f));
-            final Handle<YieldTermStructure> eurFwd =
-                    new Handle<YieldTermStructure>(new FlatForward(today, 0.017, a365f));
-
-            final IborIndex euribor3m = new Euribor3M(eurFwd);
-
-            final int fixingDays = 5;
-            final Calendar cal = new Target();
-            final BusinessDayConvention bdc = BusinessDayConvention.Following;
-            final boolean endOfMonth = true;
-            final Frequency fixedFreq = Frequency.Annual;
-            final Thirty360 fixedDC = new Thirty360(Thirty360.Convention.BondBasis);
-
-            final double[][] quotes = {
-                    {5,  0.018},
-                    {7,  0.019},
-                    {10, 0.022},
-                    {15, 0.024},
-                    {20, 0.028}
-            };
-
-            final List<RateHelper> helpers = new ArrayList<>(quotes.length);
-            for (final double[] q : quotes) {
-                final Period tenor = new Period((int) q[0], TimeUnit.Years);
-                final Handle<Quote> qh = new Handle<Quote>(new SimpleQuote(q[1]));
-                helpers.add(new ConstNotionalCrossCurrencySwapRateHelper(
-                        qh, tenor, fixingDays, cal, bdc, endOfMonth,
-                        fixedFreq, fixedDC, euribor3m, usdCollat, true));
-            }
-
-            Date prev = null;
-            for (int i = 0; i < helpers.size(); i++) {
-                final Date mat = helpers.get(i).latestDate();
-                assertTrue("helper #" + i + " latestDate must be after today",
-                        mat.gt(today));
-                if (prev != null) {
-                    assertTrue("helper #" + i + " latestDate must be after helper #"
-                                    + (i - 1) + " (tenors are monotone)",
-                            mat.gt(prev));
-                }
-                prev = mat;
-            }
-        } finally {
-            new Settings().setEvaluationDate(savedToday);
-        }
+        checkFixedVsFloatingSwapsPriceToPar(true, 0);
     }
 
     @Test
     public void testConstNotionalHelperCollateralOnFloatingLeg() {
         QL.info("::::: CrossCurrencyRateHelpersTest::"
                 + "testConstNotionalHelperCollateralOnFloatingLeg :::::");
-
-        final Date savedToday = new Settings().evaluationDate();
-        try {
-            final Date today = new Date(20, Month.March, 2030);
-            new Settings().setEvaluationDate(today);
-
-            final Actual365Fixed a365f = new Actual365Fixed();
-            final Handle<YieldTermStructure> usdCollat =
-                    new Handle<YieldTermStructure>(new FlatForward(today, 0.02, a365f));
-            final Handle<YieldTermStructure> eurFwd =
-                    new Handle<YieldTermStructure>(new FlatForward(today, 0.017, a365f));
-
-            final IborIndex euribor3m = new Euribor3M(eurFwd);
-
-            final int fixingDays = 5;
-            final Calendar cal = new Target();
-            final BusinessDayConvention bdc = BusinessDayConvention.Following;
-            final boolean endOfMonth = true;
-            final Frequency fixedFreq = Frequency.Annual;
-            final Thirty360 fixedDC = new Thirty360(Thirty360.Convention.BondBasis);
-            final int paymentLag = 5;
-
-            final double[][] quotes = {
-                    {5,  0.018},
-                    {7,  0.019},
-                    {10, 0.022},
-                    {15, 0.024},
-                    {20, 0.028}
-            };
-
-            final List<RateHelper> helpers = new ArrayList<>(quotes.length);
-            for (final double[] q : quotes) {
-                final Period tenor = new Period((int) q[0], TimeUnit.Years);
-                final Handle<Quote> qh = new Handle<Quote>(new SimpleQuote(q[1]));
-                helpers.add(new ConstNotionalCrossCurrencySwapRateHelper(
-                        qh, tenor, fixingDays, cal, bdc, endOfMonth,
-                        fixedFreq, fixedDC, euribor3m, usdCollat, false, paymentLag));
-            }
-
-            Date prev = null;
-            for (int i = 0; i < helpers.size(); i++) {
-                final Date mat = helpers.get(i).latestDate();
-                assertTrue("helper #" + i + " latestDate must be after today",
-                        mat.gt(today));
-                if (prev != null) {
-                    assertTrue("helper #" + i + " latestDate must be after helper #"
-                                    + (i - 1) + " (tenors are monotone)",
-                            mat.gt(prev));
-                }
-                prev = mat;
-            }
-        } finally {
-            new Settings().setEvaluationDate(savedToday);
-        }
+        checkFixedVsFloatingSwapsPriceToPar(false, 5);
     }
 }

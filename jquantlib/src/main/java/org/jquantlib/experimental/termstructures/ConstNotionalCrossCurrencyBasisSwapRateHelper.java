@@ -33,7 +33,7 @@ import org.jquantlib.util.Visitor;
 /**
  * Rate helper for bootstrapping over constant-notional cross-currency basis swaps.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/experimental/termstructures/crosscurrencyratehelpers.hpp}
+ * Port of C++ QuantLib v1.43 {@code ql/experimental/termstructures/crosscurrencyratehelpers.hpp}
  * {@code ConstNotionalCrossCurrencyBasisSwapRateHelper}.
  * <p>
  * Both notionals (base and quote currency) remain constant throughout the lifetime of the swap.
@@ -114,7 +114,7 @@ public class ConstNotionalCrossCurrencyBasisSwapRateHelper extends CrossCurrency
 
     @Override
     public double impliedQuote() {
-        QL.require(termStructure != null, "term structure not set");
+        QL.require(!termStructureHandle_.empty(), "term structure not set");
         QL.require(!collateralHandle_.empty(), "collateral term structure not set");
 
         final double[] baseResult = npvbpsConstNotionalLeg(baseCcyIborLeg_, initialNotionalExchangeDate_,

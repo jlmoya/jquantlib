@@ -30,9 +30,10 @@
 package org.jquantlib.experimental.termstructures;
 
 import org.jquantlib.QL;
-import org.jquantlib.Settings;
+import org.jquantlib.cashflow.CashFlows;
 import org.jquantlib.cashflow.IborLeg;
 import org.jquantlib.cashflow.Leg;
+import org.jquantlib.cashflow.OvernightLeg;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.OvernightIndex;
 import org.jquantlib.quotes.Handle;
@@ -43,12 +44,14 @@ import org.jquantlib.time.*;
 /**
  * Abstract intermediate base for cross-currency basis swap rate helpers.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/experimental/termstructures/crosscurrencyratehelpers.hpp}
+ * Port of C++ QuantLib v1.43 {@code ql/experimental/termstructures/crosscurrencyratehelpers.hpp}
  * {@code CrossCurrencyBasisSwapRateHelperBase}.
  * <p>
- * Holds base- and quote-currency ibor legs and exposes the discount handle selectors used by derived classes.
+ * Holds base- and quote-currency floating legs and exposes the discount handle selectors used by derived classes.
  */
 public abstract class CrossCurrencyBasisSwapRateHelperBase extends CrossCurrencySwapRateHelperBase {
+
+    private static final double BASIS_POINT = 1.0e-4;
 
     // -------------------------------------------------------------------------
     // Fields
@@ -68,9 +71,9 @@ public abstract class CrossCurrencyBasisSwapRateHelperBase extends CrossCurrency
     protected final Frequency quoteCcyPaymentFrequency_;
     protected IborIndex baseCcyIdx_;
     protected IborIndex quoteCcyIdx_;
-    /** Base-currency ibor leg (floating). */
+    /** Base-currency floating leg. */
     protected Leg baseCcyIborLeg_;
-    /** Quote-currency ibor leg (floating). */
+    /** Quote-currency floating leg. */
     protected Leg quoteCcyIborLeg_;
 
     // -------------------------------------------------------------------------
@@ -133,7 +136,8 @@ public abstract class CrossCurrencyBasisSwapRateHelperBase extends CrossCurrency
             final int fixingDays, final Calendar calendar, final BusinessDayConvention convention,
             final boolean endOfMonth) {
 
-        // tenor must be >= frequency
+        QL.require(tenor.ge(frequency), "XCCY instrument tenor should not be smaller than coupon frequency.");
+
         final Date referenceDate = calendar.adjust(evaluationDate);
         final Date earliestDate = calendar.advance(referenceDate, fixingDays, TimeUnit.Days, convention, false);
         final Date maturity = earliestDate.add(tenor);
@@ -146,24 +150,19 @@ public abstract class CrossCurrencyBasisSwapRateHelperBase extends CrossCurrency
     // -------------------------------------------------------------------------
 
     /**
-     * Builds a floating (ibor) leg for the given index, frequency, and payment lag.
+     * Builds a floating leg for the given index, frequency, and payment lag: compounded overnight coupons for an
+     * overnight index, Ibor coupons otherwise.
      * <p>
-     * Mirrors C++ {@code buildFloatingLeg} (crosscurrencyratehelpers.cpp:59-86): for overnight indices the caller must
-     * supply an explicit payment frequency, otherwise the leg would use the overnight tenor (1D) which is meaningless
-     * for a basis swap.
-     * <p>
-     * Java deviation: paymentLag is not applied to coupon dates (JQuantLib's {@link IborLeg} builder does not expose
-     * {@code withPaymentLag} in the legacy interface used here); payment dates are therefore coincident with accrual
-     * end dates.
+     * Mirrors C++ {@code buildFloatingLeg}: for overnight indices the caller must supply an explicit payment frequency,
+     * otherwise the leg would use the overnight tenor (1D) which is meaningless for a basis swap.
      */
     protected static Leg buildFloatingLeg(final Date evaluationDate, final Period tenor, final int fixingDays,
             final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
             final IborIndex idx, final Frequency paymentFrequency, final int paymentLag) {
 
-        final boolean isOvernight = idx instanceof OvernightIndex;
         final Period freqPeriod;
-        if ( paymentFrequency == null || paymentFrequency == Frequency.NoFrequency ) {
-            QL.require(!isOvernight, "Require payment frequency for overnight indices.");
+        if ( paymentFrequency == null ) {
+            QL.require(!(idx instanceof OvernightIndex), "Require payment frequency for overnight indices.");
             freqPeriod = idx.tenor();
         } else {
             freqPeriod = new Period(paymentFrequency);
@@ -172,20 +171,19 @@ public abstract class CrossCurrencyBasisSwapRateHelperBase extends CrossCurrency
         final Schedule sch = legSchedule(evaluationDate, tenor, freqPeriod, fixingDays, calendar, convention,
                 endOfMonth);
 
-        return new IborLeg(sch, idx).withNotionals(1.0).Leg();
+        if ( idx instanceof OvernightIndex overnightIndex ) {
+            return new OvernightLeg(sch, overnightIndex).withNotionals(1.0).withPaymentLag(paymentLag).leg();
+        }
+        return new IborLeg(sch, idx).withNotionals(1.0).withPaymentLag(paymentLag).Leg();
     }
 
     /**
      * Computes (NPV, BPS) for a constant-notional leg, including the initial (-1) and final (+1) notional exchange cash
      * flows.
      * <p>
-     * Mirrors C++ anonymous {@code npvbpsConstNotionalLeg} (ql/experimental/termstructures/crosscurrencyratehelpers.cpp
-     * v1.42.1 lines 108-123). The C++ implementation delegates to {@code CashFlows::npvbps(...)}, which returns
-     * {@code bps = basisPoint_ * sum(nominal*accrual*df) / d}, and then undoes the {@code basisPoint_} factor via
-     * {@code bps /= basisPoint;}. Because the caller pins {@code npvDate = settlementDate = referenceDate}, the divisor
-     * {@code d = discount(referenceDate) = 1.0}, so the net result is {@code bps = sum(nominal*accrual*df)} — i.e. the
-     * raw PV01-without-basisPoint-scaling, consistent with {@code npvbpsResettingLeg}. The {@code impliedQuote()}
-     * formula {@code -(npvQuote - npvBase) / bps} relies on these matched scales.
+     * Mirrors C++ anonymous {@code npvbpsConstNotionalLeg}. The BPS is not scaled by a basis point, as in
+     * {@link #npvbpsResettingLeg}: the {@code impliedQuote()} formula {@code -(npvQuote - npvBase) / bps} relies on
+     * these matched scales.
      */
     protected static double[] npvbpsConstNotionalLeg(final Leg leg, final Date initialNotionalExchangeDate,
             final Date finalNotionalExchangeDate, final Handle< YieldTermStructure > discountCurveHandle) {
@@ -193,25 +191,14 @@ public abstract class CrossCurrencyBasisSwapRateHelperBase extends CrossCurrency
         final YieldTermStructure disc = discountCurveHandle.currentLink();
         final Date refDt = disc.referenceDate();
 
-        double npv = 0.0;
-        double bps = 0.0;
-
-        for ( org.jquantlib.cashflow.CashFlow cf : leg ) {
-            if ( !cf.date().lt(refDt) ) {
-                final double df = disc.discount(cf.date());
-                npv += cf.amount() * df;
-                if (cf instanceof org.jquantlib.cashflow.Coupon c) {
-                    bps += c.nominal() * c.accrualPeriod() * df;
-                }
-            }
-        }
+        final double[] npvbps = CashFlows.npvbps(leg, disc, true, refDt, refDt);
 
         // Include notional exchange at start (pay) and maturity (receive)
+        double npv = npvbps[0];
         npv += (-1.0) * disc.discount(initialNotionalExchangeDate);
         npv += disc.discount(finalNotionalExchangeDate);
-        // bps is kept in raw {nominal*accrual*df} units; see contract above.
 
-        return new double[] { npv, bps };
+        return new double[] { npv, npvbps[1] / BASIS_POINT };
     }
 
     // -------------------------------------------------------------------------
@@ -271,8 +258,6 @@ public abstract class CrossCurrencyBasisSwapRateHelperBase extends CrossCurrency
 
     @Override
     protected void initializeDates() {
-        final Date evaluationDate = new Settings().evaluationDate();
-
         baseCcyIborLeg_ = buildFloatingLeg(evaluationDate, tenor_, fixingDays_, calendar_, convention_, endOfMonth_,
                 baseCcyIdx_, paymentFrequency_, paymentLag_);
 

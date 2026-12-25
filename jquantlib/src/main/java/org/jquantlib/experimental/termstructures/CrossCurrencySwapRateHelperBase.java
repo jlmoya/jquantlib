@@ -40,11 +40,12 @@ import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
+import org.jquantlib.time.TimeUnit;
 
 /**
  * Abstract base for cross-currency swap rate helpers.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/experimental/termstructures/crosscurrencyratehelpers.hpp}
+ * Port of C++ QuantLib v1.43 {@code ql/experimental/termstructures/crosscurrencyratehelpers.hpp}
  * {@code CrossCurrencySwapRateHelperBase}.
  * <p>
  * Provides the common fields (tenor, fixingDays, calendar, convention, endOfMonth, paymentLag, collateral handle,
@@ -88,7 +89,8 @@ public abstract class CrossCurrencySwapRateHelperBase extends RelativeDateRateHe
         paymentLag_ = paymentLag;
         collateralHandle_ = collateralCurve;
 
-        collateralHandle_.currentLink().addObserver(this);
+        // the handle, not its current link: the link may be empty now, or change later
+        collateralHandle_.addObserver(this);
     }
 
     // -------------------------------------------------------------------------
@@ -96,28 +98,28 @@ public abstract class CrossCurrencySwapRateHelperBase extends RelativeDateRateHe
     // -------------------------------------------------------------------------
 
     /**
-     * Sets {@code earliestDate}, {@code latestDate}, and the notional exchange dates from the two legs of the swap.
-     * Mirrors C++ {@code CrossCurrencySwapRateHelperBase::initializeDatesFromLegs}.
+     * Sets the helper's dates and the notional exchange dates from the two legs of the swap. Mirrors C++
+     * {@code CrossCurrencySwapRateHelperBase::initializeDatesFromLegs}.
      */
     protected void initializeDatesFromLegs(final Leg firstLeg, final Leg secondLeg) {
         final CashFlows cf = CashFlows.getInstance();
 
         earliestDate = Date.min(cf.startDate(firstLeg), cf.startDate(secondLeg));
-        latestDate = Date.max(cf.maturityDate(firstLeg), cf.maturityDate(secondLeg));
+        maturityDate = Date.max(cf.maturityDate(firstLeg), cf.maturityDate(secondLeg));
 
         if ( paymentLag_ == 0 ) {
             initialNotionalExchangeDate_ = earliestDate;
-            finalNotionalExchangeDate_ = latestDate;
+            finalNotionalExchangeDate_ = maturityDate;
         } else {
-            initialNotionalExchangeDate_ = calendar_.advance(earliestDate, paymentLag_,
-                    org.jquantlib.time.TimeUnit.Days, convention_, false);
-            finalNotionalExchangeDate_ = calendar_.advance(latestDate, paymentLag_, org.jquantlib.time.TimeUnit.Days,
-                    convention_, false);
+            initialNotionalExchangeDate_ = calendar_.advance(earliestDate, paymentLag_, TimeUnit.Days, convention_,
+                    false);
+            finalNotionalExchangeDate_ = calendar_.advance(maturityDate, paymentLag_, TimeUnit.Days, convention_,
+                    false);
         }
 
         final Date lastPaymentDate = Date.max(firstLeg.last().date(), secondLeg.last().date());
 
-        latestDate = Date.max(latestDate, lastPaymentDate);
+        latestRelevantDate = latestDate = Date.max(maturityDate, lastPaymentDate);
     }
 
     // -------------------------------------------------------------------------
