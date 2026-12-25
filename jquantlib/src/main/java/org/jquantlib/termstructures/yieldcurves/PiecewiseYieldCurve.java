@@ -112,6 +112,8 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
     private /*@Time*/ double[] jumpTimes;
     private Date[] jumpDates;
     private Date latestReference;
+    /** Whether the reference date follows the evaluation date, as {@code TermStructure::moving_} in C++. */
+    private final boolean moving;
 
     // *********************************************************
     // * Case 1 : initByReference with Formal Class Parameters *
@@ -186,6 +188,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
         // instantiate base class and call super constructor
         this.spreadBaseCurve = null;
         this.baseCurve = constructBaseClass(classT, classI, null, referenceDate, dayCounter, this.interpolator);
+        this.moving = false;
         this.instruments = instruments;
 
         this.jumps = jumps == null ? new Handle /*<Quote>*/ [0] : jumps;
@@ -236,6 +239,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
         // date are sourced from the base curve at query time (see InterpolatedSpreadDiscountCurve).
         this.spreadBaseCurve = spreadBaseCurve;
         this.baseCurve = constructBaseClass(classT, classI, spreadBaseCurve, null, null, this.interpolator);
+        this.moving = false;
         this.instruments = instruments;
 
         this.jumps = new Handle/*<Quote>*/[0];
@@ -327,6 +331,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
         // instantiate base class and call super constructor
         this.spreadBaseCurve = null;
         this.baseCurve = constructBaseClass(classT, classI, settlementDays, calendar, dayCounter, this.interpolator);
+        this.moving = true;
         this.instruments = instruments;
 
         this.jumps = jumps == null ? new Handle /*<Quote>*/ [0] : jumps;
@@ -460,6 +465,10 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
     @Override
     public double accuracy() {
         return accuracy;
+    }
+
+    boolean moving() /* @ReadOnly */ {
+        return moving;
     }
 
     @Override

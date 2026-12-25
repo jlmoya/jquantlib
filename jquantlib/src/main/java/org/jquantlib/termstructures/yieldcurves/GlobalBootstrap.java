@@ -34,7 +34,6 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.jquantlib.QL;
-import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.CostFunction;
@@ -59,14 +58,11 @@ import org.jquantlib.time.Date;
  *
  * <h3>Algorithm</h3>
  * <ol>
- *   <li>Collect alive instruments (those with {@code latestDate &gt; baseDate}).</li>
- *   <li>Build a sorted, deduplicated date grid from {@code [baseDate, helper[0].latestDate(), ...,
- *       helper[n-1].latestDate(), additionalDates...]}.</li>
- *   <li>Seed the curve's internal {@code data_} with {@link Traits#initialValue}.</li>
- *   <li>Wire each helper to the curve being built.</li>
- *   <li>Build a {@link LevenbergMarquardt} {@link Problem} whose residual vector is
- *       {@code [helper[i].quoteError() * weight[i]] ++ additionalPenalties}.</li>
- *   <li>Run the optimiser, then leave the curve in the converged state.</li>
+ *   <li>The first time, and each time if the reference date of the curve moves: collect the instruments whose pillar
+ *       is after the reference date and build the sorted dates from their pillars and the additional dates.</li>
+ *   <li>Start from the present curve if it holds a solution with the same number of nodes, otherwise from
+ *       {@link Traits#guess(int, PiecewiseCurve, boolean)}, pillar by pillar.</li>
+ *   <li>Minimize {@code [quoteError() * weight of each instrument] ++ additionalPenalties}.</li>
  * </ol>
  *
  * <h3>Differences from the C++ original</h3>
@@ -76,11 +72,9 @@ import org.jquantlib.time.Date;
  *       expected positivity invariants on discount-curve fits, this port detects {@link Discount}-typed traits and
  *       internally applies {@code exp(x)} when writing to the curve and {@code log(x)} when reading from it
  *       (identity for {@link ZeroYield}/{@link ForwardRate}).</li>
- *   <li>{@link MultiCurveBootstrap} parent-coordinator path is ported as of Phase 1.1-A2-MC: when a parent is
- *       wired via {@link #setParentBootstrapper(MultiCurveBootstrap)}, {@link #calculate()} short-circuits and
- *       delegates to {@link MultiCurveBootstrap#runMultiCurveBootstrap()}; the parent drives this instance through
- *       the {@link MultiCurveBootstrapContributor} 5-method protocol (setup / setArg / evaluate / setToValid).
- *       The single-curve {@code calculate()} code path is unchanged.</li>
+ *   <li>When a parent is wired via {@link #setParentBootstrapper(MultiCurveBootstrap)}, {@link #calculate()}
+ *       delegates to {@link MultiCurveBootstrap#runMultiCurveBootstrap()}, which drives this instance through the
+ *       {@link MultiCurveBootstrapContributor} protocol. A single curve goes through the same methods.</li>
  *   <li>{@link AdditionalBootstrapVariables} (model-parameter optimisation) is ported as of Phase 1.1-A-562-sqv;
  *       see {@link SimpleQuoteVariables} for the concrete implementation. When non-null, the variables-supplied
  *       guesses are appended to the curve-pillar guesses and {@link AdditionalBootstrapVariables#update(Array)}
@@ -109,22 +103,15 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
     private final double[] instrumentWeights;
 
     private Curve ts;
+    private boolean initialized = false;
     private boolean validCurve = false;
-
-    //
-    // MultiCurveBootstrapContributor state — populated by setupCostFunction(); consumed by
-    // setCostFunctionArgument / evaluateCostFunction when this contributor is being driven by a parent
-    // MultiCurveBootstrap. Untouched on the single-curve path (calculate() runs the same logic with local
-    // variables and never reads these). Mirrors the mutable state on the C++ template
-    // (ql/termstructures/globalbootstrap.hpp:148-156).
-    //
     private MultiCurveBootstrap parentBootstrapper = null;
-    private List< RateHelper > mcAlive = null;
-    private List< Double > mcAliveWeights = null;
-    private double[] mcTimes = null;
-    private boolean mcIsDiscountTraits = false;
-    private boolean mcIsSimpleZeroTraits = false;
-    private int mcCurvePillars = 0;
+
+    // set by initialize() and kept until the next one
+    private final List< RateHelper > aliveInstruments = new ArrayList<>();
+    private final List< Double > aliveInstrumentWeights = new ArrayList<>();
+    private final List< RateHelper > aliveAdditionalHelpers = new ArrayList<>();
+    private double[] times = null;
 
     //
     // SAM interfaces — Java stand-ins for the C++ std::function callbacks.
@@ -249,192 +236,18 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
         final EndCriteria ec = endCriteria != null ? endCriteria
                 : new EndCriteria(1000, 10, effectiveAccuracy, effectiveAccuracy, effectiveAccuracy);
 
-        final Traits traits = ts.traits();
-        final Interpolator interpolator = ts.interpolator();
-        final RateHelper[] instruments = ts.instruments();
-
-        // Step 1: alive instruments + weights
-        final Date firstDate = traits.initialDate(ts);
-        final List< RateHelper > alive = new ArrayList<>();
-        final List< Double > aliveWeights = new ArrayList<>();
-        final double[] weights = instrumentWeights != null ? instrumentWeights
-                : filledWith(instruments.length, 1.0);
-        for ( int i = 0; i < instruments.length; ++i ) {
-            // C++ v1.43 globalbootstrap.hpp:250 — alive iff pillarDate() > firstDate
-            if ( instruments[i].pillarDate().gt(firstDate) ) {
-                alive.add(instruments[i]);
-                aliveWeights.add(weights[i]);
-            }
-        }
-        // Align to v1.42.1 (ql/termstructures/globalbootstrap.hpp:246-254 + :290-294):
-        // C++ does NOT require aliveInstruments_ to be non-empty — when the caller passes
-        // an empty instrument list together with non-empty additionalHelpers /
-        // additionalDates (e.g. the second curve in
-        // testGlobalBootstrapInstrumentWeights@cpp:1742), the bootstrap proceeds and is
-        // anchored on additionalDates + additionalHelpers alone. The downstream
-        // dates.size() >= requiredPoints check below is the actual gate.
-
-        // Step 1b: alive additional helpers
-        final List< RateHelper > aliveAdditional = new ArrayList<>();
-        for ( final RateHelper rh : additionalHelpers ) {
-            // C++ v1.43 globalbootstrap.hpp:261
-            if ( rh.pillarDate().gt(firstDate) ) {
-                aliveAdditional.add(rh);
-            }
-        }
-
-        // Step 2: additional dates (filtered to > firstDate)
-        List< Date > addDates = additionalDatesProvider != null ? additionalDatesProvider.get() : new ArrayList<>();
-        if ( addDates == null ) {
-            addDates = new ArrayList<>();
-        }
-        final List< Date > filteredDates = new ArrayList<>();
-        for ( final Date d : addDates ) {
-            if ( d.gt(firstDate) ) {
-                filteredDates.add(d);
-            }
-        }
-
-        // Step 3: dates vector: firstDate + alive pillars + additional dates -> sort + unique
-        final List< Date > dateList = new ArrayList<>();
-        dateList.add(firstDate);
-        for ( final RateHelper rh : alive ) {
-            // C++ v1.43 globalbootstrap.hpp:283-285 — pillars go at pillarDate()
-            dateList.add(rh.pillarDate());
-        }
-        dateList.addAll(filteredDates);
-        dateList.sort(Date::compareTo);
-        // Deduplicate consecutive duplicates.
-        final List< Date > uniqueDates = new ArrayList<>();
-        Date prev = null;
-        for ( final Date d : dateList ) {
-            if ( prev == null || !d.eq(prev) ) {
-                uniqueDates.add(d);
-                prev = d;
-            }
-        }
-
-        QL.require(uniqueDates.size() >= interpolator.requiredPoints(),
-                "GlobalBootstrap: not enough curve points (" + uniqueDates.size()
-                        + ") for interpolation requiring at least " + interpolator.requiredPoints());
-
-        // Step 4: build times[]
-        final int nDates = uniqueDates.size();
-        final Date[] dates = uniqueDates.toArray(new Date[nDates]);
-        final double[] times = new double[nDates];
-        for ( int i = 0; i < nDates; ++i ) {
-            times[i] = ts.timeFromReference(dates[i]);
-        }
-
-        ts.setDates(dates);
-        ts.setTimes(times);
-
-        // Determine maxDate ensuring all instruments and additional helpers are covered.
-        // C++ v1.43 globalbootstrap.hpp:301-306:
-        //   ts_->maxDate_ = dates.back();
-        //   for (h : aliveInstruments_)       maxDate_ = max(maxDate_, h->latestRelevantDate());
-        //   for (h : aliveAdditionalHelpers_) maxDate_ = max(maxDate_, h->latestRelevantDate());
-        Date curveMaxDate = dates[nDates - 1];
-        for ( final RateHelper rh : alive ) {
-            curveMaxDate = Date.max(curveMaxDate, rh.latestRelevantDate());
-        }
-        for ( final RateHelper rh : aliveAdditional ) {
-            curveMaxDate = Date.max(curveMaxDate, rh.latestRelevantDate());
-        }
-        ts.setMaxDate(curveMaxDate);
-
-        // Step 5: install initial data — only if curve cannot be used as guess.
-        double[] data;
-        if ( !validCurve || ts.data().length != nDates ) {
-            data = new double[nDates];
-            Arrays.fill(data, traits.initialValue(ts));
-            ts.setData(data);
-            validCurve = false;
-        } else {
-            data = ts.data();
-        }
-
-        // Step 6: wire helpers
-        for ( final RateHelper rh : alive ) {
-            QL.require(rh.quoteIsValid(),
-                    "instrument has an invalid quote (pillar: " + rh.pillarDate() + ")");
-            rh.setTermStructure(ts);
-        }
-        for ( final RateHelper rh : aliveAdditional ) {
-            QL.require(rh.quoteIsValid(),
-                    "additional instrument has an invalid quote (pillar: " + rh.pillarDate() + ")");
-            rh.setTermStructure(ts);
-        }
-
-        // Step 7: install interpolation (if not yet valid)
-        if ( !validCurve ) {
-            ts.setInterpolation(interpolator.interpolate(new Array(times), new Array(data)));
-        }
-
-        // Step 8: initial guess for the optimiser — one variable per curve pillar i=1..n-1 (data[0] is the anchor,
-        // controlled by Traits::initialValue), followed by any AdditionalBootstrapVariables guesses. Apply
-        // transformInverse for Discount (log) and SimpleZeroYield (log(x - offset(t_i))); identity otherwise on the
-        // curve-pillar slice — the additional-variables slice handles its own transformInverse internally.
-        final boolean isDiscountTraits = traits instanceof Discount;
-        final boolean isSimpleZeroTraits = traits instanceof SimpleZeroYield;
-        final int nVars = nDates - 1;
-        final Array additionalGuesses = additionalVariables != null ? additionalVariables.initialize(validCurve)
-                : new Array(0);
-        final int nAdditional = additionalGuesses.size();
-        final Array guess = new Array(nVars + nAdditional);
-        for ( int i = 0; i < nVars; ++i ) {
-            // Mirror C++ behaviour: invoke Traits::guess for each i+1 and then call updateGuess so subsequent calls see
-            // a sane state. For now, leverage initialValue as the seed — the per-pillar guess() helpers depend on
-            // ts.discount(d), which itself depends on the in-progress interpolation; the LM is robust enough to start
-            // from a flat seed.
-            final double initVal = traits.initialValue(ts);
-            traits.updateGuess(data, initVal, i + 1);
-            final double xVar;
-            if ( isDiscountTraits ) {
-                xVar = Math.log(initVal);
-            } else if ( isSimpleZeroTraits ) {
-                // transformInverse: log(initVal - (-1/t + 1E-8))
-                xVar = Math.log(initVal - SimpleZeroYield.transformOffset(times[i + 1]));
-            } else {
-                xVar = initVal;
-            }
-            guess.set(i, xVar);
-        }
-        for ( int i = 0; i < nAdditional; ++i ) {
-            guess.set(nVars + i, additionalGuesses.get(i));
-        }
-
-        // Step 9: cost function — for each alive helper, residual = quoteError * weight; followed by additional
-        // penalties if a provider is supplied. The additional-variables suffix of x (if any) is pushed back into
-        // their backing state via AdditionalBootstrapVariables.update() before helpers are re-evaluated.
-        final CostFunction cost = new GlobalCostFunction(ts, alive, aliveWeights, isDiscountTraits, isSimpleZeroTraits,
-                times, additionalPenalties, additionalVariables, nVars);
-
-        final NoConstraint noConstraint = new NoConstraint();
-        final Problem problem = new Problem(cost, noConstraint, guess);
+        final Array guess = setupCostFunction();
+        final Problem problem = new Problem(new GlobalCostFunction(), new NoConstraint(), guess);
         final EndCriteria.Type endType = opt.minimize(problem, ec);
+        // As in C++, the residuals are not checked: with more instruments than pillars they need not vanish.
         QL.require(EndCriteria.succeeded(endType),
                 "global bootstrap failed to minimize to required accuracy: " + endType);
-
-        // Align to v1.42.1 (ql/termstructures/globalbootstrap.hpp:425-428): C++ does NOT
-        // perform a post-minimize residual check — the EndCriteria.succeeded(endType)
-        // guard above is the sole convergence gate. The previously inserted defensive
-        // residual check (maxResid > max(accuracy*1e3, 1e-6) → throw) was added during the
-        // initial port and is incorrect for the over-determined case (e.g. two helpers at
-        // the same pillar date with different quotes weighted by instrumentWeights, which
-        // is the explicit purpose of testGlobalBootstrapInstrumentWeights@cpp:1742): the
-        // optimal solution leaves a non-zero residual proportional to the quote spread,
-        // by design. Removed to match upstream.
 
         validCurve = true;
     }
 
     //
-    // MultiCurveBootstrapContributor — multi-curve path. Each protocol method is independent: setupCostFunction()
-    // runs steps 1-8 of calculate() (sets up alive lists, dates, times, interpolation, initial guess) and stashes
-    // the per-step state needed by setCostFunctionArgument / evaluateCostFunction in the mc* instance fields above.
-    // No code is shared with the single-curve calculate() path — that monolithic method is preserved verbatim, so
-    // any future regression risk is contained to the multi-curve path. Mirrors C++ globalbootstrap.hpp:319-403.
+    // MultiCurveBootstrapContributor
     //
 
     @Override
@@ -457,10 +270,85 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
         return ts;
     }
 
+    /** Finds the instruments in use, the dates and times of the curve, and whether its data can be the first guess. */
+    private void initialize() {
+        final Traits traits = ts.traits();
+        final Interpolator interpolator = ts.interpolator();
+        final RateHelper[] instruments = ts.instruments();
+        final Date firstDate = traits.initialDate(ts);
+
+        aliveInstruments.clear();
+        aliveInstrumentWeights.clear();
+        for ( int i = 0; i < instruments.length; ++i ) {
+            if ( instruments[i].pillarDate().gt(firstDate) ) {
+                aliveInstruments.add(instruments[i]);
+                aliveInstrumentWeights.add(instrumentWeights == null ? 1.0 : instrumentWeights[i]);
+            }
+        }
+        aliveAdditionalHelpers.clear();
+        for ( final RateHelper rh : additionalHelpers ) {
+            if ( rh.pillarDate().gt(firstDate) ) {
+                aliveAdditionalHelpers.add(rh);
+            }
+        }
+
+        // sorted and unique dates, without the additional ones that have expired
+        final List< Date > sorted = new ArrayList<>();
+        sorted.add(firstDate);
+        for ( final RateHelper rh : aliveInstruments ) {
+            sorted.add(rh.pillarDate());
+        }
+        final List< Date > additionalDates = additionalDatesProvider == null ? null : additionalDatesProvider.get();
+        if ( additionalDates != null ) {
+            for ( final Date d : additionalDates ) {
+                if ( d.gt(firstDate) ) {
+                    sorted.add(d);
+                }
+            }
+        }
+        sorted.sort(Date::compareTo);
+        final List< Date > unique = new ArrayList<>();
+        for ( final Date d : sorted ) {
+            if ( unique.isEmpty() || !d.eq(unique.get(unique.size() - 1)) ) {
+                unique.add(d);
+            }
+        }
+        final int nDates = unique.size();
+        QL.require(nDates >= interpolator.requiredPoints(),
+                "GlobalBootstrap: not enough curve points (" + nDates
+                        + ") for interpolation requiring at least " + interpolator.requiredPoints());
+
+        final Date[] dates = unique.toArray(new Date[nDates]);
+        times = new double[nDates];
+        for ( int i = 0; i < nDates; ++i ) {
+            times[i] = ts.timeFromReference(dates[i]);
+        }
+        ts.setDates(dates);
+        ts.setTimes(times);
+
+        // the curve must reach as far as its instruments need
+        Date maxDate = dates[nDates - 1];
+        for ( final RateHelper rh : aliveInstruments ) {
+            maxDate = Date.max(maxDate, rh.latestRelevantDate());
+        }
+        for ( final RateHelper rh : aliveAdditionalHelpers ) {
+            maxDate = Date.max(maxDate, rh.latestRelevantDate());
+        }
+        ts.setMaxDate(maxDate);
+
+        // the present data are the next guess, unless there is no solution yet or the nodes changed in number
+        if ( !validCurve || ts.data().length != nDates ) {
+            final double[] data = new double[nDates];
+            Arrays.fill(data, traits.initialValue(ts));
+            ts.setData(data);
+            validCurve = false;
+        }
+        initialized = true;
+    }
+
     /**
-     * Mirror of C++ {@code GlobalBootstrap<Curve>::setupCostFunction()} (globalbootstrap.hpp:319-376). Initialises
-     * the curve's pillar dates / times / data / interpolation, populates the {@code mc*} cached fields, and
-     * returns the optimiser's initial guess vector.
+     * Mirror of C++ {@code GlobalBootstrap<Curve>::setupCostFunction()}: prepares the curve and its instruments and
+     * returns the optimiser's initial guess, one value per pillar followed by those of the additional variables.
      */
     @Override
     public Array setupCostFunction() {
@@ -476,151 +364,41 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
         // broken. See cpp:globalbootstrap.hpp:319-324.
         ts.setCalculated(true);
 
-        final Traits traits = ts.traits();
-        final Interpolator interpolator = ts.interpolator();
-        final RateHelper[] instruments = ts.instruments();
-
-        // Step 1: alive instruments + weights
-        final Date firstDate = traits.initialDate(ts);
-        final List< RateHelper > alive = new ArrayList<>();
-        final List< Double > aliveWeights = new ArrayList<>();
-        final double[] weights = instrumentWeights != null ? instrumentWeights
-                : filledWith(instruments.length, 1.0);
-        for ( int i = 0; i < instruments.length; ++i ) {
-            // C++ v1.43 globalbootstrap.hpp:250 — alive iff pillarDate() > firstDate
-            if ( instruments[i].pillarDate().gt(firstDate) ) {
-                alive.add(instruments[i]);
-                aliveWeights.add(weights[i]);
-            }
+        // With a fixed reference date the dates stay, even if the instruments move with the evaluation date.
+        if ( !initialized || ts.moving() ) {
+            initialize();
         }
 
-        // Step 1b: alive additional helpers
-        final List< RateHelper > aliveAdditional = new ArrayList<>();
-        for ( final RateHelper rh : additionalHelpers ) {
-            // C++ v1.43 globalbootstrap.hpp:261
-            if ( rh.pillarDate().gt(firstDate) ) {
-                aliveAdditional.add(rh);
-            }
-        }
-
-        // Step 2: additional dates (filtered to > firstDate)
-        List< Date > addDates = additionalDatesProvider != null ? additionalDatesProvider.get() : new ArrayList<>();
-        if ( addDates == null ) {
-            addDates = new ArrayList<>();
-        }
-        final List< Date > filteredDates = new ArrayList<>();
-        for ( final Date d : addDates ) {
-            if ( d.gt(firstDate) ) {
-                filteredDates.add(d);
-            }
-        }
-
-        // Step 3: dates vector
-        final List< Date > dateList = new ArrayList<>();
-        dateList.add(firstDate);
-        for ( final RateHelper rh : alive ) {
-            // C++ v1.43 globalbootstrap.hpp:283-285 — pillars go at pillarDate()
-            dateList.add(rh.pillarDate());
-        }
-        dateList.addAll(filteredDates);
-        dateList.sort(Date::compareTo);
-        final List< Date > uniqueDates = new ArrayList<>();
-        Date prev = null;
-        for ( final Date d : dateList ) {
-            if ( prev == null || !d.eq(prev) ) {
-                uniqueDates.add(d);
-                prev = d;
-            }
-        }
-
-        QL.require(uniqueDates.size() >= interpolator.requiredPoints(),
-                "GlobalBootstrap: not enough curve points (" + uniqueDates.size()
-                        + ") for interpolation requiring at least " + interpolator.requiredPoints());
-
-        // Step 4: build times[]
-        final int nDates = uniqueDates.size();
-        final Date[] dates = uniqueDates.toArray(new Date[nDates]);
-        final double[] times = new double[nDates];
-        for ( int i = 0; i < nDates; ++i ) {
-            times[i] = ts.timeFromReference(dates[i]);
-        }
-        ts.setDates(dates);
-        ts.setTimes(times);
-
-        // Determine maxDate ensuring all instruments and additional helpers are covered.
-        // C++ v1.43 globalbootstrap.hpp:301-306:
-        //   ts_->maxDate_ = dates.back();
-        //   for (h : aliveInstruments_)       maxDate_ = max(maxDate_, h->latestRelevantDate());
-        //   for (h : aliveAdditionalHelpers_) maxDate_ = max(maxDate_, h->latestRelevantDate());
-        Date curveMaxDate = dates[nDates - 1];
-        for ( final RateHelper rh : alive ) {
-            curveMaxDate = Date.max(curveMaxDate, rh.latestRelevantDate());
-        }
-        for ( final RateHelper rh : aliveAdditional ) {
-            curveMaxDate = Date.max(curveMaxDate, rh.latestRelevantDate());
-        }
-        ts.setMaxDate(curveMaxDate);
-
-        // Step 5: initial data
-        double[] data;
-        if ( !validCurve || ts.data().length != nDates ) {
-            data = new double[nDates];
-            Arrays.fill(data, traits.initialValue(ts));
-            ts.setData(data);
-            validCurve = false;
-        } else {
-            data = ts.data();
-        }
-
-        // Step 6: wire helpers
-        for ( final RateHelper rh : alive ) {
+        for ( final RateHelper rh : aliveInstruments ) {
             QL.require(rh.quoteIsValid(),
                     "instrument has an invalid quote (pillar: " + rh.pillarDate() + ")");
             rh.setTermStructure(ts);
         }
-        for ( final RateHelper rh : aliveAdditional ) {
+        for ( final RateHelper rh : aliveAdditionalHelpers ) {
             QL.require(rh.quoteIsValid(),
                     "additional instrument has an invalid quote (pillar: " + rh.pillarDate() + ")");
             rh.setTermStructure(ts);
         }
+        // linking the instruments to the curve notifies the observers of the curve, and a MultiCurve passes it back
+        ts.setCalculated(true);
 
-        // Step 7: install interpolation
-        if ( !validCurve ) {
-            ts.setInterpolation(interpolator.interpolate(new Array(times), new Array(data)));
-        }
+        // C++ keeps the interpolation of a valid curve, whose iterators see the new times; here they are a new array.
+        final double[] data = ts.data();
+        ts.setInterpolation(ts.interpolator().interpolate(new Array(times), new Array(data)));
 
-        // Step 8: initial guess — same transform / additional-variables logic as single-curve calculate().
-        final boolean isDiscount = traits instanceof Discount;
-        final boolean isSimpleZero = traits instanceof SimpleZeroYield;
-        final int nVars = nDates - 1;
+        final Traits traits = ts.traits();
         final Array additionalGuesses = additionalVariables != null ? additionalVariables.initialize(validCurve)
                 : new Array(0);
-        final int nAdditional = additionalGuesses.size();
-        final Array guess = new Array(nVars + nAdditional);
-        for ( int i = 0; i < nVars; ++i ) {
-            final double initVal = traits.initialValue(ts);
-            traits.updateGuess(data, initVal, i + 1);
-            final double xVar;
-            if ( isDiscount ) {
-                xVar = Math.log(initVal);
-            } else if ( isSimpleZero ) {
-                xVar = Math.log(initVal - SimpleZeroYield.transformOffset(times[i + 1]));
-            } else {
-                xVar = initVal;
-            }
-            guess.set(i, xVar);
+        final int nPillars = times.length - 1;
+        final Array guess = new Array(nPillars + additionalGuesses.size());
+        for ( int i = 0; i < nPillars; ++i ) {
+            // the data are updated along the way since the next guess can depend on them
+            traits.updateGuess(data, traits.guess(i + 1, ts, validCurve), i + 1);
+            guess.set(i, transformInverse(data[i + 1], i + 1));
         }
-        for ( int i = 0; i < nAdditional; ++i ) {
-            guess.set(nVars + i, additionalGuesses.get(i));
+        for ( int i = 0; i < additionalGuesses.size(); ++i ) {
+            guess.set(nPillars + i, additionalGuesses.get(i));
         }
-
-        // Stash cached state for the per-step protocol methods.
-        this.mcAlive = alive;
-        this.mcAliveWeights = aliveWeights;
-        this.mcTimes = times;
-        this.mcIsDiscountTraits = isDiscount;
-        this.mcIsSimpleZeroTraits = isSimpleZero;
-        this.mcCurvePillars = nVars;
         return guess;
     }
 
@@ -628,26 +406,16 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
     @Override
     public void setCostFunctionArgument(final Array x) {
         final Traits traits = ts.traits();
-        final Interpolation interpolation = ts.interpolation();
         final double[] data = ts.data();
-        for ( int i = 0; i < mcCurvePillars; ++i ) {
-            final double v;
-            if ( mcIsDiscountTraits ) {
-                v = Math.exp(x.get(i));
-            } else if ( mcIsSimpleZeroTraits ) {
-                v = Math.exp(x.get(i)) + SimpleZeroYield.transformOffset(mcTimes[i + 1]);
-            } else {
-                v = x.get(i);
-            }
-            traits.updateGuess(data, v, i + 1);
+        final int nPillars = times.length - 1;
+        for ( int i = 0; i < nPillars; ++i ) {
+            traits.updateGuess(data, transformDirect(x.get(i), i + 1), i + 1);
         }
-        interpolation.update();
-        // Push the trailing additional-variables slice back into their backing state.
-        // Mirrors C++ globalbootstrap.hpp:386-389: Array(x.begin() + nCurvePillars, x.end()).
-        if ( additionalVariables != null && x.size() > mcCurvePillars ) {
-            final Array suffix = new Array(x.size() - mcCurvePillars);
+        ts.interpolation().update();
+        if ( additionalVariables != null ) {
+            final Array suffix = new Array(x.size() - nPillars);
             for ( int i = 0; i < suffix.size(); ++i ) {
-                suffix.set(i, x.get(mcCurvePillars + i));
+                suffix.set(i, x.get(nPillars + i));
             }
             additionalVariables.update(suffix);
         }
@@ -659,13 +427,13 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
         Array addErrors = null;
         int addSize = 0;
         if ( additionalPenalties != null ) {
-            addErrors = additionalPenalties.evaluate(mcTimes, ts.data());
+            addErrors = additionalPenalties.evaluate(times, ts.data());
             addSize = addErrors == null ? 0 : addErrors.size();
         }
-        final int n = mcAlive.size();
+        final int n = aliveInstruments.size();
         final Array result = new Array(n + addSize);
         for ( int i = 0; i < n; ++i ) {
-            result.set(i, mcAlive.get(i).quoteError() * mcAliveWeights.get(i));
+            result.set(i, aliveInstruments.get(i).quoteError() * aliveInstrumentWeights.get(i));
         }
         for ( int i = 0; i < addSize; ++i ) {
             result.set(n + i, addErrors.get(i));
@@ -677,51 +445,26 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
     // helpers
     //
 
-    private static double[] filledWith(final int n, final double v) {
-        final double[] a = new double[n];
-        Arrays.fill(a, v);
-        return a;
+    /** From the optimiser's unconstrained variable to the curve value of pillar {@code i}. */
+    private double transformDirect(final double x, final int i) {
+        final Traits traits = ts.traits();
+        if ( traits instanceof Discount ) {
+            return Math.exp(x);
+        }
+        return traits instanceof SimpleZeroYield ? Math.exp(x) + SimpleZeroYield.transformOffset(times[i]) : x;
     }
 
-    /**
-     * Inner cost function — one residual per alive helper plus optional additional penalties.
-     *
-     * <p>When {@code additionalVariables != null}, the optimiser-supplied {@code x} vector is wider than the
-     * curve-pillar count: the first {@code nCurvePillars} entries drive the curve data via
-     * {@link Traits#updateGuess}, while the remaining entries are handed to
-     * {@link AdditionalBootstrapVariables#update(Array)} so that any helpers referencing those quotes pick up
-     * the updated values on the next {@link RateHelper#quoteError()} call.
-     */
-    private static final class GlobalCostFunction extends CostFunction {
-
-        private final PiecewiseYieldCurve curve;
-        private final List< RateHelper > alive;
-        private final List< Double > aliveWeights;
-        private final boolean isDiscountTraits;
-        private final boolean isSimpleZeroTraits;
-        private final double[] times;
-        private final AdditionalPenalties additionalPenalties;
-        private final AdditionalBootstrapVariables additionalVariables;
-        private final int nCurvePillars;
-        private final Traits traits;
-        private final Interpolation interpolation;
-
-        GlobalCostFunction(final PiecewiseYieldCurve curve, final List< RateHelper > alive,
-                final List< Double > aliveWeights, final boolean isDiscountTraits, final boolean isSimpleZeroTraits,
-                final double[] times, final AdditionalPenalties additionalPenalties,
-                final AdditionalBootstrapVariables additionalVariables, final int nCurvePillars) {
-            this.curve = curve;
-            this.alive = alive;
-            this.aliveWeights = aliveWeights;
-            this.isDiscountTraits = isDiscountTraits;
-            this.isSimpleZeroTraits = isSimpleZeroTraits;
-            this.times = times;
-            this.additionalPenalties = additionalPenalties;
-            this.additionalVariables = additionalVariables;
-            this.nCurvePillars = nCurvePillars;
-            this.traits = curve.traits();
-            this.interpolation = curve.interpolation();
+    /** Inverse of {@link #transformDirect(double, int)}. */
+    private double transformInverse(final double x, final int i) {
+        final Traits traits = ts.traits();
+        if ( traits instanceof Discount ) {
+            return Math.log(x);
         }
+        return traits instanceof SimpleZeroYield ? Math.log(x - SimpleZeroYield.transformOffset(times[i])) : x;
+    }
+
+    /** One value per instrument in use, then the additional penalties. */
+    private final class GlobalCostFunction extends CostFunction {
 
         @Override
         public double value(final Array x) {
@@ -730,54 +473,13 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
             for ( int i = 0; i < v.size(); ++i ) {
                 sum += v.get(i) * v.get(i);
             }
-            return 0.5 * sum;
+            return Math.sqrt(sum / v.size());
         }
 
         @Override
         public Array values(final Array x) {
-            // Update curve data: for i=0..nCurvePillars-1, data[i+1] = transformDirect(x[i]).
-            // Discount: exp(x); SimpleZeroYield: exp(x) + (-1/t + 1E-8); identity otherwise.
-            final double[] data = curve.data();
-            for ( int i = 0; i < nCurvePillars; ++i ) {
-                final double v;
-                if ( isDiscountTraits ) {
-                    v = Math.exp(x.get(i));
-                } else if ( isSimpleZeroTraits ) {
-                    v = Math.exp(x.get(i)) + SimpleZeroYield.transformOffset(times[i + 1]);
-                } else {
-                    v = x.get(i);
-                }
-                traits.updateGuess(data, v, i + 1);
-            }
-            interpolation.update();
-
-            // Push the trailing additional-variables slice back into their backing state. Mirrors C++
-            // globalbootstrap.hpp:386-389 — {Array(x.begin() + nCurvePillars, x.end())}.
-            if ( additionalVariables != null && x.size() > nCurvePillars ) {
-                final Array suffix = new Array(x.size() - nCurvePillars);
-                for ( int i = 0; i < suffix.size(); ++i ) {
-                    suffix.set(i, x.get(nCurvePillars + i));
-                }
-                additionalVariables.update(suffix);
-            }
-
-            // Compute additional penalties first to size the result.
-            Array addErrors = null;
-            int addSize = 0;
-            if ( additionalPenalties != null ) {
-                addErrors = additionalPenalties.evaluate(times, data);
-                addSize = addErrors == null ? 0 : addErrors.size();
-            }
-
-            final int n = alive.size();
-            final Array result = new Array(n + addSize);
-            for ( int i = 0; i < n; ++i ) {
-                result.set(i, alive.get(i).quoteError() * aliveWeights.get(i));
-            }
-            for ( int i = 0; i < addSize; ++i ) {
-                result.set(n + i, addErrors.get(i));
-            }
-            return result;
+            setCostFunctionArgument(x);
+            return evaluateCostFunction();
         }
     }
 }

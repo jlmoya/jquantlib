@@ -84,6 +84,20 @@ public class Discount implements Traits {
     }
 
     @Override
+    public double guess(final int i, final PiecewiseCurve< ? > curve, final boolean validData) {
+        if ( validData ) {
+            return curve.data()[i];
+        }
+        final double[] times = curve.times();
+        if ( i == 1 ) {
+            return 1.0 / (1.0 + averageRate * times[1]);
+        }
+        // flat rate extrapolation
+        final double r = -Math.log(curve.data()[i - 1]) / times[i - 1];
+        return Math.exp(-r * times[i]);
+    }
+
+    @Override
     public double minValueAfter(final int i, final double[] data, final boolean validData, final double[] times) {
         // Phase Bug-Fix-Curve: pillar-aware bound matching C++ v1.42.1
         // Discount::minValueAfter (bootstraptraits.hpp lines 81-93).

@@ -53,6 +53,17 @@ public interface Traits {
     double guess(final YieldTermStructure curve, final Date d);
 
     /**
+     * Guess for pillar {@code i}, as {@code Traits::guess(i, c, validData, firstAliveHelper)} in C++: the present value
+     * if the curve holds a solution, otherwise one that depends on the pillars before it.
+     */
+    default double guess(final int i, final PiecewiseCurve< ? > curve, final boolean validData) {
+        if ( validData ) {
+            return curve.data()[i];
+        }
+        return i == 1 ? initialGuess() : guess(curve, curve.dates()[i]);
+    }
+
+    /**
      * possible constraints based on previous values.
      * <p>
      * Phase Bug-Fix-Curve: signature extended to take {@code times[]} and {@code validData} so that {@link Discount},

@@ -114,6 +114,8 @@ public class MultiCurveBootstrap {
             }
             guessSizes.add(guess.size());
         }
+        // setting up one curve can have invalidated those before it
+        setCurvesCalculated();
 
         final CostFunction cost = new CostFunction() {
             @Override
@@ -156,15 +158,7 @@ public class MultiCurveBootstrap {
                 // Mirrors the protective semantics of C++ globalbootstrap.hpp
                 // setupCostFunction's setCalculated(true), held across the
                 // entire LM iteration. Phase 1.3 closure (D5-A-MCSpread).
-                for ( final MultiCurveBootstrapContributor c2 : contributors ) {
-                    if ( c2 instanceof org.jquantlib.termstructures.yieldcurves.GlobalBootstrap ) {
-                        final org.jquantlib.util.LazyObject lo =
-                                ((org.jquantlib.termstructures.yieldcurves.GlobalBootstrap) c2).ts();
-                        if ( lo != null ) {
-                            lo.setCalculated(true);
-                        }
-                    }
-                }
+                setCurvesCalculated();
 
                 // collect residuals
                 final List< Array > results = new ArrayList<>(contributors.size());
@@ -201,6 +195,14 @@ public class MultiCurveBootstrap {
 
         for ( final MultiCurveBootstrapContributor c : contributors ) {
             c.setToValid();
+        }
+    }
+
+    private void setCurvesCalculated() {
+        for ( final MultiCurveBootstrapContributor c : contributors ) {
+            if ( c instanceof final GlobalBootstrap< ? > bootstrap && bootstrap.ts() != null ) {
+                bootstrap.ts().setCalculated(true);
+            }
         }
     }
 }
