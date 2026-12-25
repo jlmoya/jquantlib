@@ -100,6 +100,28 @@ json vecToJson(const std::vector<Real>& v) {
     return a;
 }
 
+// One factor, with a volatility that rises from rate to rate and is the same in every step.
+class RisingVolatilities : public MarketModel {
+  public:
+    RisingVolatilities()
+    : rates_(4, 0.05), displacements_(4, 0.0), evolution_({1.0, 2.0, 3.0, 4.0, 5.0}), root_(4, 1) {
+        for (Size i = 0; i < 4; ++i)
+            root_[i][0] = 0.1 + 0.02 * i;
+    }
+    const std::vector<Rate>& initialRates() const override { return rates_; }
+    const std::vector<Spread>& displacements() const override { return displacements_; }
+    const EvolutionDescription& evolution() const override { return evolution_; }
+    Size numberOfRates() const override { return 4; }
+    Size numberOfFactors() const override { return 1; }
+    Size numberOfSteps() const override { return evolution_.numberOfSteps(); }
+    const Matrix& pseudoRoot(Size) const override { return root_; }
+  private:
+    std::vector<Rate> rates_;
+    std::vector<Spread> displacements_;
+    EvolutionDescription evolution_;
+    Matrix root_;
+};
+
 } // namespace
 
 int main() {
@@ -184,6 +206,13 @@ int main() {
                              {"swapAnnuity", swapAnnuity}});
         }
     }
+
+    for (Size start = 0; start < 4; ++start)
+        for (Size end = start + 1; end <= 4; ++end)
+            out.addCase("risingVolatilities_" + std::to_string(start) + "_" + std::to_string(end),
+                        json{{"startIndex", start}, {"endIndex", end}},
+                        json{{"impliedVol", SwapForwardMappings::swaptionImpliedVolatility(RisingVolatilities(),
+                                                                                         start, end)}});
 
     out.write();
     return 0;

@@ -20,6 +20,10 @@ FOR A PARTICULAR PURPOSE.  See the license for more details.
 package org.jquantlib.testsuite.model.marketmodels.driftcomputation;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.matrixutilities.Matrix;
@@ -30,6 +34,10 @@ import org.jquantlib.model.marketmodels.driftcomputation.CMSMMDriftCalculator;
 import org.jquantlib.model.marketmodels.driftcomputation.LMMDriftCalculator;
 import org.jquantlib.model.marketmodels.driftcomputation.LMMNormalDriftCalculator;
 import org.jquantlib.model.marketmodels.driftcomputation.SMMDriftCalculator;
+import org.jquantlib.testsuite.util.ReferenceReader;
+import org.jquantlib.testsuite.util.Tolerance;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.Test;
 
 /**
@@ -285,40 +293,64 @@ public class DriftCalculatorTest {
     // -------- SMMDriftCalculator --------
 
     /**
-     * Construction smoke test + basic shape: drifts vector populated, drift at
-     * alive_-1 boundary handled. Use a flat 5%-CTSM curve and a non-trivial
-     * pseudo. We don't pin numerical values here (would require generating a C++
-     * probe); instead we verify the calculator produces finite values without
-     * exception.
+     * Drifts of coterminal and constant-maturity swap rates against C++. Reference:
+     * {@code migration-harness/cpp/probes/models/marketmodels/drift_calculators_probe.cpp}.
      */
     @Test
-    public void testSMMDriftCalculatorRunsOnCoterminalCurve() {
-        // Build a CoterminalSwapCurveState with cot rates = 5% flat
-        // (equivalent to LMM with flat 5% fwds).
-        final double[] cotRates = {0.05, 0.05, 0.05, 0.05, 0.05};
-        final CoterminalSwapCurveState cs = new CoterminalSwapCurveState(RATE_TIMES);
-        cs.setOnCoterminalSwapRates(cotRates);
-
-        final double[][] pdata = {
+    public void testSwapRateDriftsAgainstCpp() {
+        final Matrix pseudo = new Matrix(new double[][] {
                 {0.10, 0.05, 0.02, 0.01, 0.00},
                 {0.05, 0.12, 0.04, 0.01, 0.00},
                 {0.02, 0.04, 0.10, 0.03, 0.01},
                 {0.01, 0.01, 0.03, 0.08, 0.02},
                 {0.00, 0.00, 0.01, 0.02, 0.07}
-        };
-        final Matrix pseudo = new Matrix(pdata);
+        });
         final double[] taus = {1.0, 1.0, 1.0, 1.0, 1.0};
-        final double[] disp = {0.0, 0.0, 0.0, 0.0, 0.0};
+        final int spanning = 2;
 
-        final SMMDriftCalculator calc = new SMMDriftCalculator(pseudo, disp, taus, 5, 1);
-        final double[] drifts = new double[5];
-        calc.compute(cs, drifts);
-
-        for (int i = 1; i < 5; i++) {
-            // Drifts must be finite (not NaN/Inf)
-            assertEquals("drift[" + i + "] finite", drifts[i], drifts[i], 0.0);
-            assertEquals("drift[" + i + "] not Inf", true, !Double.isInfinite(drifts[i]));
+        final ReferenceReader ref = ReferenceReader.load("models/marketmodels/drift_calculators");
+        final List<String> failures = new ArrayList<>();
+        for (final String name : ref.caseNames()) {
+            final JSONObject in = ref.getCase(name).inputs();
+            final double[] rates = doubles(in.getJSONArray("rates"));
+            final double[] displacements = doubles(in.getJSONArray("displacements"));
+            final int alive = in.getInt("alive");
+            final int numeraire = in.getInt("numeraire");
+            final double[] drifts = new double[5];
+            if (name.startsWith("smm")) {
+                final CoterminalSwapCurveState cs = new CoterminalSwapCurveState(RATE_TIMES);
+                cs.setOnCoterminalSwapRates(rates);
+                new SMMDriftCalculator(pseudo, displacements, taus, numeraire, alive).compute(cs, drifts);
+            } else {
+                final LMMCurveState forwards = new LMMCurveState(RATE_TIMES);
+                forwards.setOnForwardRates(rates);
+                final double[] swapRates = new double[5];
+                for (int i = 0; i < 5; i++) {
+                    swapRates[i] = forwards.cmSwapRate(i, spanning);
+                }
+                final CMSwapCurveState cs = new CMSwapCurveState(RATE_TIMES, spanning);
+                cs.setOnCMSwapRates(swapRates);
+                new CMSMMDriftCalculator(pseudo, displacements, taus, numeraire, alive, spanning).compute(cs, drifts);
+            }
+            final double[] cpp = doubles(ref.getCase(name).expectedArray());
+            assertEquals(cpp.length, drifts.length);
+            for (int i = 0; i < drifts.length; i++) {
+                if (!Tolerance.tight(drifts[i], cpp[i])) {
+                    failures.add(name + " drift " + i + ": " + drifts[i] + ", C++ " + cpp[i]);
+                }
+            }
         }
+        if (!failures.isEmpty()) {
+            fail(failures.size() + " differences\n" + String.join("\n", failures));
+        }
+    }
+
+    private static double[] doubles(final JSONArray values) {
+        final double[] result = new double[values.length()];
+        for (int i = 0; i < result.length; i++) {
+            result[i] = values.getDouble(i);
+        }
+        return result;
     }
 
     /**
@@ -342,44 +374,6 @@ public class DriftCalculatorTest {
     }
 
     // -------- CMSMMDriftCalculator --------
-
-    /**
-     * Construction + smoke test: produce finite values without exceptions.
-     */
-    @Test
-    public void testCMSMMDriftCalculatorRuns() {
-        final int spanning = 2;
-        // Build a CMSwapCurveState seeded from LMM with flat 5% fwds
-        final LMMCurveState ref = new LMMCurveState(RATE_TIMES);
-        ref.setOnForwardRates(FLAT_FWDS);
-        final double[] cmsRates = new double[5];
-        for (int i = 0; i < 5; i++) {
-            cmsRates[i] = ref.cmSwapRate(i, spanning);
-        }
-        final CMSwapCurveState cs = new CMSwapCurveState(RATE_TIMES, spanning);
-        cs.setOnCMSwapRates(cmsRates);
-
-        final double[][] pdata = {
-                {0.10, 0.05, 0.02, 0.01, 0.00},
-                {0.05, 0.12, 0.04, 0.01, 0.00},
-                {0.02, 0.04, 0.10, 0.03, 0.01},
-                {0.01, 0.01, 0.03, 0.08, 0.02},
-                {0.00, 0.00, 0.01, 0.02, 0.07}
-        };
-        final Matrix pseudo = new Matrix(pdata);
-        final double[] taus = {1.0, 1.0, 1.0, 1.0, 1.0};
-        final double[] disp = {0.0, 0.0, 0.0, 0.0, 0.0};
-
-        final CMSMMDriftCalculator calc =
-                new CMSMMDriftCalculator(pseudo, disp, taus, 5, 1, spanning);
-        final double[] drifts = new double[5];
-        calc.compute(cs, drifts);
-
-        for (int i = 1; i < 5; i++) {
-            assertEquals(drifts[i], drifts[i], 0.0);  // not NaN
-            assertEquals(true, !Double.isInfinite(drifts[i]));
-        }
-    }
 
     /**
      * Zero-pseudo → zero drifts (CMSMM).

@@ -21,6 +21,7 @@ package org.jquantlib.testsuite.model.marketmodels;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.matrixutilities.Matrix;
@@ -29,6 +30,9 @@ import org.jquantlib.model.marketmodels.ForwardForwardMappings;
 import org.jquantlib.model.marketmodels.MarketModel;
 import org.jquantlib.model.marketmodels.SwapForwardMappings;
 import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
+import org.jquantlib.testsuite.util.ReferenceReader;
+import org.jquantlib.testsuite.util.Tolerance;
+import org.json.JSONObject;
 import org.junit.Test;
 
 /**
@@ -353,25 +357,19 @@ public class MappingsTest {
     }
 
     /**
-     * swaptionImpliedVolatility now active (Phase 3j L0.5): builds a hand-crafted
-     * trivial 1-factor MarketModel with constant unit pseudo-roots and verifies
-     * the Brace-Gatarek-Musiela freezing-coefficient formula returns a positive
-     * Black volatility consistent with the underlying variance accumulation.
+     * Swaption volatilities of a small one-factor model against C++. Reference:
+     * {@code migration-harness/cpp/probes/models/marketmodels/swapforwardmappings_probe.cpp}.
      */
     @Test
     public void testSwaptionImpliedVolatility() {
-        // 4-rate flat 5% setup matching flatCurve4()
         final double[] rateTimes = {1.0, 2.0, 3.0, 4.0, 5.0};
         final double[] initialRates = {0.05, 0.05, 0.05, 0.05};
         final double[] displacements = {0.0, 0.0, 0.0, 0.0};
         final EvolutionDescription evol = new EvolutionDescription(rateTimes);
 
-        // Trivial 1-factor MarketModel: pseudoRoot[k] is a 4x1 matrix
-        // with every entry = 0.1 — meaning 0.01 covariance per (i,j) pair per step.
         final int numFactors = 1;
         final int numRates = 4;
         final int numSteps = evol.numberOfSteps();
-        final double pseudoEntry = 0.1;
 
         final MarketModel mm = new MarketModel() {
             private final Matrix[] roots = build();
@@ -381,7 +379,7 @@ public class MappingsTest {
                 for (int k = 0; k < numSteps; ++k) {
                     final Matrix m = new Matrix(numRates, numFactors);
                     for (int i = 0; i < numRates; ++i) {
-                        m.set(i, 0, pseudoEntry);
+                        m.set(i, 0, 0.1 + 0.02 * i);
                     }
                     r[k] = m;
                 }
@@ -397,12 +395,19 @@ public class MappingsTest {
             @Override public Matrix pseudoRoot(final int i) { return roots[i]; }
         };
 
-        // CMS swap covering [1, 3) — endIndex - startIndex = 2 forwards
-        final double iv = SwapForwardMappings.swaptionImpliedVolatility(mm, 1, 3);
-
-        // Smoke check: must be a positive finite value, not NaN
-        assertEquals("non-NaN", iv, iv, 0.0);
-        org.junit.Assert.assertTrue("positive", iv > 0.0);
-        org.junit.Assert.assertTrue("finite", Double.isFinite(iv));
+        final ReferenceReader ref = ReferenceReader.load("models/marketmodels/swapforwardmappings");
+        int compared = 0;
+        for (final String name : ref.caseNames()) {
+            if (!name.startsWith("risingVolatilities")) {
+                continue;
+            }
+            final JSONObject in = ref.getCase(name).inputs();
+            final double java = SwapForwardMappings.swaptionImpliedVolatility(
+                    mm, in.getInt("startIndex"), in.getInt("endIndex"));
+            final double cpp = ((JSONObject) ref.getCase(name).expectedRaw()).getDouble("impliedVol");
+            assertTrue(name + ": " + java + ", C++ " + cpp, Tolerance.tight(java, cpp));
+            compared++;
+        }
+        assertEquals(10, compared);
     }
 }

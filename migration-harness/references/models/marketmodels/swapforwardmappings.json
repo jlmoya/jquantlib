@@ -5829,11 +5829,111 @@
         "strike": 0.03
       },
       "name": "swaptionImpliedVolatility_start11"
+    },
+    {
+      "expected": {
+        "impliedVol": 0.0999999999999999
+      },
+      "inputs": {
+        "endIndex": 1,
+        "startIndex": 0
+      },
+      "name": "risingVolatilities_0_1"
+    },
+    {
+      "expected": {
+        "impliedVol": 0.10975609756097554
+      },
+      "inputs": {
+        "endIndex": 2,
+        "startIndex": 0
+      },
+      "name": "risingVolatilities_0_2"
+    },
+    {
+      "expected": {
+        "impliedVol": 0.11934972244250591
+      },
+      "inputs": {
+        "endIndex": 3,
+        "startIndex": 0
+      },
+      "name": "risingVolatilities_0_3"
+    },
+    {
+      "expected": {
+        "impliedVol": 0.1287810678344595
+      },
+      "inputs": {
+        "endIndex": 4,
+        "startIndex": 0
+      },
+      "name": "risingVolatilities_0_4"
+    },
+    {
+      "expected": {
+        "impliedVol": 0.11999999999999998
+      },
+      "inputs": {
+        "endIndex": 2,
+        "startIndex": 1
+      },
+      "name": "risingVolatilities_1_2"
+    },
+    {
+      "expected": {
+        "impliedVol": 0.1297560975609756
+      },
+      "inputs": {
+        "endIndex": 3,
+        "startIndex": 1
+      },
+      "name": "risingVolatilities_1_3"
+    },
+    {
+      "expected": {
+        "impliedVol": 0.13934972244250587
+      },
+      "inputs": {
+        "endIndex": 4,
+        "startIndex": 1
+      },
+      "name": "risingVolatilities_1_4"
+    },
+    {
+      "expected": {
+        "impliedVol": 0.13999999999999999
+      },
+      "inputs": {
+        "endIndex": 3,
+        "startIndex": 2
+      },
+      "name": "risingVolatilities_2_3"
+    },
+    {
+      "expected": {
+        "impliedVol": 0.14975609756097552
+      },
+      "inputs": {
+        "endIndex": 4,
+        "startIndex": 2
+      },
+      "name": "risingVolatilities_2_4"
+    },
+    {
+      "expected": {
+        "impliedVol": 0.15999999999999975
+      },
+      "inputs": {
+        "endIndex": 4,
+        "startIndex": 3
+      },
+      "name": "risingVolatilities_3_4"
     }
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-25T02:07:09Z",
+  "generated_at": "2026-12-25T05:27:14Z",
   "generated_by": "swapforwardmappings_probe",
   "test_group": "models/marketmodels/swapforwardmappings"
 }
