@@ -222,7 +222,7 @@ public class AsianOptionTest {
             for (final double strike : strikes) {
                 for (final int length : lengths) {
 
-                    final Date exerciseDate = new Date(today.dayOfMonth(), today.month(), today.year() + length);
+                    final Date exerciseDate = today.add(new Period(length, TimeUnit.Years));
                     final EuropeanExercise maturity = new EuropeanExercise(exerciseDate);
 
                     final PlainVanillaPayoff payoff = new PlainVanillaPayoff(type, strike);
@@ -454,7 +454,7 @@ public class AsianOptionTest {
             for (final double strike : strikes) {
                 for (final int length : lengths) {
 
-                    final Date exerciseDate = new Date(today.dayOfMonth(), today.month(), today.year() + length);
+                    final Date exerciseDate = today.add(new Period(length, TimeUnit.Years));
                     final EuropeanExercise maturity = new EuropeanExercise(exerciseDate);
                     final PlainVanillaPayoff payoff = new PlainVanillaPayoff(type, strike);
 
