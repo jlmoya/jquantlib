@@ -51,9 +51,9 @@ public class TimeGrid {
     //
 
     public TimeGrid() {
-        this.times = null;
-        this.dt = null;
-        this.mandatoryTimes = null;
+        this.times = new Array(0);
+        this.dt = new Array(0);
+        this.mandatoryTimes = new Array(0);
     }
 
     /**

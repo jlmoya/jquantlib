@@ -78,11 +78,9 @@ public class DiscretizedVanillaOption extends DiscretizedAsset {
         final int size = a.exercise.size();
         this.stoppingTimes = new ArrayList<>();
         for ( int i = 0; i < size; ++i ) {
-            stoppingTimes.add(i, process.time(a.exercise.date(i)));
-            if ( !grid.empty() ) {
-                // adjust to the given grid
-                stoppingTimes.add(i, grid.closestTime(stoppingTimes.get(i)));
-            }
+            final double t = process.time(a.exercise.date(i));
+            // adjust to the given grid
+            stoppingTimes.add(grid.empty() ? t : grid.closestTime(t));
         }
     }
 
