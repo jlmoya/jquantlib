@@ -25,142 +25,54 @@ import java.util.Arrays;
 
 import org.jquantlib.experimental.math.PiecewiseFunction;
 import org.jquantlib.experimental.math.PiecewiseIntegral;
+import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.NormalDistribution;
-import org.jquantlib.math.functions.Constant;
-import org.jquantlib.math.functions.Cos;
-import org.jquantlib.math.functions.Identity;
-import org.jquantlib.math.functions.Sin;
-import org.jquantlib.math.functions.Square;
 import org.jquantlib.math.integrals.DiscreteSimpsonIntegral;
+import org.jquantlib.math.integrals.DiscreteSimpsonIntegrator;
+import org.jquantlib.math.integrals.DiscreteTrapezoidIntegral;
 import org.jquantlib.math.integrals.DiscreteTrapezoidIntegrator;
+import org.jquantlib.math.integrals.ExpSinhIntegral;
 import org.jquantlib.math.integrals.ExponentialIntegral;
-import org.jquantlib.math.integrals.GaussJacobiPolynomial;
-import org.jquantlib.math.integrals.GaussLegendreIntegration;
-import org.jquantlib.math.integrals.GaussianQuadrature;
+import org.jquantlib.math.integrals.FilonIntegral;
+import org.jquantlib.math.integrals.GaussChebyshev2ndIntegration;
+import org.jquantlib.math.integrals.GaussChebyshevIntegration;
+import org.jquantlib.math.integrals.GaussLegendreIntegrator;
+import org.jquantlib.math.integrals.GaussianQuadratureIntegrator;
 import org.jquantlib.math.integrals.Integrator;
 import org.jquantlib.math.integrals.SegmentIntegral;
+import org.jquantlib.math.integrals.TanhSinhIntegral;
 import org.jquantlib.math.integrals.TrapezoidIntegral;
 import org.jquantlib.math.integrals.TwoDimensionalIntegral;
 import org.jquantlib.math.matrixutilities.Array;
 import org.junit.Test;
 
-/**
- * Additional integrator coverage tests — Phase 1 certification D5-C audit
- * remediation. Faithful ports of the 13 v1.42.1 test cases from
- * {@code test-suite/integrals.cpp} that were missing from the Java suite:
- * the existing {@link IntegralsTest} only covers
- * {@code testSegment/Trapezoid/MidPointTrapezoid/Simpson/GaussKronrod*}.
- *
- * <p>Source of truth: C++ QuantLib v1.42.1 @
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}, file
- * {@code test-suite/integrals.cpp}.
- *
- * <p>Tests requiring Java integrators that are not yet ported
- * (TanhSinhIntegral, ExpSinhIntegral, FilonIntegral, TwoDimensionalIntegral,
- * DiscreteTrapezoidIntegral functor, DiscreteSimpsonIntegrator)
- * are kept as {@code @Ignore} placeholders documenting the gap.
- */
+/** Port of the cases of {@code test-suite/integrals.cpp} that are not in {@link IntegralsTest}. */
 public class IntegralsAdditionalTest {
 
-    // Matches C++ integrals.cpp:50  `Real tolerance = 1.0e-6;`
     private static final double TOLERANCE = 1.0e-6;
 
-    // -----------------------------------------------------------------
-    // testSeveral / testSingle helpers — mirror C++ integrals.cpp:52..82.
-    // -----------------------------------------------------------------
-
-    private static void testSingle(
-            final GaussLegendreIntegratorWrapper I, final String tag,
-            final Ops.DoubleOp f, final double xMin, final double xMax,
-            final double expected) {
-        final double calculated = I.invoke(f, xMin, xMax);
-        if (Math.abs(calculated - expected) > TOLERANCE) {
-            fail("integrating " + tag
-                    + "\n    calculated: " + calculated
-                    + "\n    expected:   " + expected);
-        }
-    }
-
-    private static void testSeveral(final GaussLegendreIntegratorWrapper I) {
-        // C++ integrals.cpp:66..82
-        testSingle(I, "f(x) = 0", new Constant(0.0), 0.0, 1.0, 0.0);
-        testSingle(I, "f(x) = 1", new Constant(1.0), 0.0, 1.0, 1.0);
-        testSingle(I, "f(x) = x", new Identity(), 0.0, 1.0, 0.5);
-        testSingle(I, "f(x) = x^2", new Square(), 0.0, 1.0, 1.0 / 3.0);
-        testSingle(I, "f(x) = sin(x)", new Sin(), 0.0, Constants.M_PI, 2.0);
-        testSingle(I, "f(x) = cos(x)", new Cos(), 0.0, Constants.M_PI, 0.0);
-        testSingle(I, "f(x) = Gaussian(x)",
-                new NormalDistribution(), -10.0, 10.0, 1.0);
-        // NB: C++ also exercises AbcdSquared(0.07, 0.07, 0.5, 0.1, 8.0, 10.0)
-        // against AbcdFunction.covariance; AbcdSquared is not ported to Java.
-        // Mirrors the analogous TODO in IntegralsTest.
-    }
-
-    private static void testDegeneratedDomain(final GaussLegendreIntegratorWrapper I) {
-        // C++ integrals.cpp:84..88
-        testSingle(I, "f(x) = 0 over [1, 1+macheps]",
-                new Constant(0.0), 1.0, 1.0 + Constants.QL_EPSILON, 0.0);
-    }
-
-    // -----------------------------------------------------------------
-    // Java-side analogue of C++ detail::GaussianQuadratureIntegrator —
-    // mirrors gaussianquadratures.cpp:
-    //   c1 = 0.5*(b-a); c2 = 0.5*(a+b);
-    //   return c1 * integration(lambda x: f(c1*x + c2));
-    // Reproduces the per-call affine remap from canonical [-1,1] to [a,b].
-    //
-    // Named with a "Wrapper" suffix so as not to suggest a production class
-    // — this is a test-only adapter pending a proper Java port.
-    // -----------------------------------------------------------------
-    private static final class GaussLegendreIntegratorWrapper {
-        private final GaussianQuadrature integration;
-        GaussLegendreIntegratorWrapper(final GaussianQuadrature integration) {
-            this.integration = integration;
-        }
-        double invoke(final Ops.DoubleOp f, final double a, final double b) {
-            final double c1 = 0.5 * (b - a);
-            final double c2 = 0.5 * (a + b);
-            return c1 * integration.op(x -> f.op(c1 * x + c2));
-        }
-    }
-
-    /** Faithful port of {@code test-suite/integrals.cpp:208} {@code BOOST_AUTO_TEST_CASE(testGaussLegendreIntegrator)}. */
     @Test
     public void testGaussLegendreIntegrator() {
-        // C++: const GaussLegendreIntegrator integrator(64);
-        final GaussLegendreIntegratorWrapper integrator =
-                new GaussLegendreIntegratorWrapper(new GaussLegendreIntegration(64));
-        testSeveral(integrator);
-        testDegeneratedDomain(integrator);
+        final Integrator integrator = new GaussLegendreIntegrator(64);
+        IntegralsTest.testSeveral(integrator);
+        IntegralsTest.testDegeneratedDomain(integrator);
     }
 
-    /** Faithful port of {@code test-suite/integrals.cpp:216} {@code BOOST_AUTO_TEST_CASE(testGaussChebyshevIntegrator)}. */
     @Test
     public void testGaussChebyshevIntegrator() {
-        // C++: const GaussChebyshevIntegrator integrator(64);
-        //   GaussChebyshevIntegration(n) := GaussianQuadrature(n,
-        //                                   GaussJacobiPolynomial(-0.5,-0.5))
-        final GaussLegendreIntegratorWrapper integrator = new GaussLegendreIntegratorWrapper(
-                new GaussianQuadrature(64, new GaussJacobiPolynomial(-0.5, -0.5)));
-        testSingle(integrator, "f(x) = Gaussian(x)",
-                new NormalDistribution(), -10.0, 10.0, 1.0);
-        testDegeneratedDomain(integrator);
+        final Integrator integrator = new GaussianQuadratureIntegrator<>(new GaussChebyshevIntegration(64));
+        IntegralsTest.testSingle(integrator, "f(x) = Gaussian(x)", new NormalDistribution(), -10.0, 10.0, 1.0);
+        IntegralsTest.testDegeneratedDomain(integrator);
     }
 
-    /** Faithful port of {@code test-suite/integrals.cpp:225} {@code BOOST_AUTO_TEST_CASE(testGaussChebyshev2ndIntegrator)}. */
     @Test
     public void testGaussChebyshev2ndIntegrator() {
-        // C++: const GaussChebyshev2ndIntegrator integrator(64);
-        //   GaussChebyshev2ndIntegration(n) := GaussianQuadrature(n,
-        //                                      GaussJacobiPolynomial(0.5, 0.5))
-        final GaussLegendreIntegratorWrapper integrator = new GaussLegendreIntegratorWrapper(
-                new GaussianQuadrature(64, new GaussJacobiPolynomial(0.5, 0.5)));
-        testSingle(integrator, "f(x) = Gaussian(x)",
-                new NormalDistribution(), -10.0, 10.0, 1.0);
-        testDegeneratedDomain(integrator);
+        final Integrator integrator = new GaussianQuadratureIntegrator<>(new GaussChebyshev2ndIntegration(64));
+        IntegralsTest.testSingle(integrator, "f(x) = Gaussian(x)", new NormalDistribution(), -10.0, 10.0, 1.0);
+        IntegralsTest.testDegeneratedDomain(integrator);
     }
 
     // -----------------------------------------------------------------
@@ -168,39 +80,22 @@ public class IntegralsAdditionalTest {
     // -----------------------------------------------------------------
 
     private static double f1(final double x) {
-        // C++ integrals.cpp:104..106
         return 1.2 * x * x + 3.2 * x + 3.1;
     }
 
     private static double f2(final double x) {
-        // C++ integrals.cpp:108..110
         return 4.3 * (x - 2.34) * (x - 2.34) - 6.2 * (x - 2.34) + f1(2.34);
     }
 
-    /** Faithful port of {@code test-suite/integrals.cpp:306} {@code BOOST_AUTO_TEST_CASE(testDiscreteIntegrals)}. */
     @Test
     public void testDiscreteIntegrals() {
-        // C++ uses both DiscreteSimpsonIntegral and DiscreteTrapezoidIntegral
-        // (the functor forms, not the Integrator forms). The Java port has
-        // only DiscreteSimpsonIntegral; DiscreteTrapezoidIntegral (functor)
-        // is missing. We exercise the Simpson side here and inline-compute
-        // the trapezoid reference on-the-fly so the assertion is still
-        // bit-faithful to C++ — i.e. the trapezoidal *formula* is mirrored
-        // even though no Java class exposes it.
-        final Array x = new Array(6);
+        final Array x = new Array(new double[] { 1.0, 2.02, 2.34, 3.3, 4.2, 4.6 });
         final Array f = new Array(6);
-        x.set(0, 1.0); x.set(1, 2.02); x.set(2, 2.34);
-        x.set(3, 3.3); x.set(4, 4.2);  x.set(5, 4.6);
+        for (int i = 0; i < 6; ++i) {
+            f.set(i, i < 3 ? f1(x.get(i)) : f2(x.get(i)));
+        }
 
-        // C++: std::transform(x.begin(), x.begin()+3, f.begin(),   f1);
-        //      std::transform(x.begin()+3, x.end(),   f.begin()+3, f2);
-        for (int i = 0; i < 3; ++i) f.set(i, f1(x.get(i)));
-        for (int i = 3; i < 6; ++i) f.set(i, f2(x.get(i)));
-
-        // C++ integrals.cpp:315
-        final double expectedSimpson =
-                16.0401216 + 30.4137528 + 0.2 * f2(4.2) + 0.2 * f2(4.6);
-        // C++ integrals.cpp:317
+        final double expectedSimpson = 16.0401216 + 30.4137528 + 0.2 * f2(4.2) + 0.2 * f2(4.6);
         final double expectedTrapezoid =
                   0.5 * (f1(1.0)  + f1(2.02)) * 1.02
                 + 0.5 * (f1(2.02) + f1(2.34)) * 0.32
@@ -208,53 +103,30 @@ public class IntegralsAdditionalTest {
                 + 0.5 * (f2(3.3)  + f2(4.2))  * 0.9
                 + 0.5 * (f2(4.2)  + f2(4.6))  * 0.4;
 
-        final double calculatedSimpson = new DiscreteSimpsonIntegral().op(x, f);
-
-        final double tol = 1e-12; // C++ integrals.cpp:327
-        assertEquals("discrete Simpson integration",
-                expectedSimpson, calculatedSimpson, tol);
-
-        // Trapezoid functor unported — inline the C++ implementation
-        // (composite trapezoid over consecutive intervals) so the test still
-        // pins the numeric expectation.
-        double calculatedTrapezoid = 0.0;
-        for (int i = 0; i + 1 < 6; ++i) {
-            calculatedTrapezoid += 0.5 * (x.get(i + 1) - x.get(i))
-                    * (f.get(i) + f.get(i + 1));
-        }
-        assertEquals("discrete Trapezoid integration",
-                expectedTrapezoid, calculatedTrapezoid, tol);
+        assertEquals("Simpson", expectedSimpson, new DiscreteSimpsonIntegral().op(x, f), 1e-12);
+        assertEquals("trapezoid", expectedTrapezoid, new DiscreteTrapezoidIntegral().evaluate(x, f), 1e-12);
     }
 
-    /** Faithful port of {@code test-suite/integrals.cpp:343} {@code BOOST_AUTO_TEST_CASE(testDiscreteIntegrator)}. */
+    @Test
+    public void testDiscreteIntegralsWithFewPoints() {
+        for (int n = 0; n < 2; ++n) {
+            final Array x = new Array(n);
+            final Array f = new Array(n);
+            for (int i = 0; i < n; ++i) {
+                x.set(i, i);
+                f.set(i, 1.0);
+            }
+            assertEquals(0.0, new DiscreteTrapezoidIntegral().evaluate(x, f), 0.0);
+            assertEquals(0.0, new DiscreteSimpsonIntegral().op(x, f), 0.0);
+        }
+    }
+
     @Test
     public void testDiscreteIntegrator() {
-        // C++:
-        //   testSeveral(DiscreteSimpsonIntegrator(300));
-        //   testSeveral(DiscreteTrapezoidIntegrator(3000));
-        // DiscreteSimpsonIntegrator is not yet ported to Java — we exercise
-        // the trapezoid integrator only. (Simpson coverage is provided by
-        // testDiscreteIntegrals above via the DiscreteSimpsonIntegral functor.)
-        final DiscreteTrapezoidIntegrator trapezoid = new DiscreteTrapezoidIntegrator(3000);
-
-        // testSeveral mirror — same 7 cases (excluding AbcdSquared).
-        assertEquals("f(x) = 0", 0.0,
-                trapezoid.op(new Constant(0.0), 0.0, 1.0), TOLERANCE);
-        assertEquals("f(x) = 1", 1.0,
-                trapezoid.op(new Constant(1.0), 0.0, 1.0), TOLERANCE);
-        assertEquals("f(x) = x", 0.5,
-                trapezoid.op(new Identity(), 0.0, 1.0), TOLERANCE);
-        assertEquals("f(x) = x^2", 1.0 / 3.0,
-                trapezoid.op(new Square(), 0.0, 1.0), TOLERANCE);
-        assertEquals("f(x) = sin(x)", 2.0,
-                trapezoid.op(new Sin(), 0.0, Constants.M_PI), TOLERANCE);
-        assertEquals("f(x) = cos(x)", 0.0,
-                trapezoid.op(new Cos(), 0.0, Constants.M_PI), TOLERANCE);
-        assertEquals("f(x) = Gaussian(x)", 1.0,
-                trapezoid.op(new NormalDistribution(), -10.0, 10.0), TOLERANCE);
+        IntegralsTest.testSeveral(new DiscreteSimpsonIntegrator(300));
+        IntegralsTest.testSeveral(new DiscreteTrapezoidIntegrator(3000));
     }
 
-    /** Faithful port of {@code test-suite/integrals.cpp:350} {@code BOOST_AUTO_TEST_CASE(testPiecewiseIntegral)}. */
     @Test
     public void testPiecewiseIntegral() {
         // C++ uses experimental PiecewiseIntegral with QL_PIECEWISE_FUNCTION
@@ -270,7 +142,6 @@ public class IntegralsAdditionalTest {
         final PiecewiseIntegral piecewise = new PiecewiseIntegral(
                 segment, Arrays.asList(1.0, 2.0, 3.0, 4.0, 5.0));
 
-        // Reference values from C++ integrals.cpp:359..371
         pwCheck(piecewise, pw, -1.0,  0.0,  1.0);
         pwCheck(piecewise, pw,  0.0,  1.0,  1.0);
         pwCheck(piecewise, pw,  0.0,  1.5,  2.0);
@@ -290,23 +161,19 @@ public class IntegralsAdditionalTest {
             final PiecewiseIntegral in, final Ops.DoubleOp f,
             final double a, final double b, final double expected) {
         final double calculated = in.op(f, a, b);
-        // C++ uses `close(...)` from QuantLib comparison.hpp — relative
-        // accuracy of ~42 ULP. Pin to TIGHT 1e-12 to match the implicit
-        // "exact" arithmetic of a step-function / SegmentIntegral(1).
-        assertEquals("piecewise integration over [" + a + "," + b + "]",
-                expected, calculated, 1e-12);
+        if (!Closeness.isClose(calculated, expected)) {
+            fail("piecewise integration over [" + a + "," + b + "]: calculated " + calculated + ", expected " + expected);
+        }
     }
 
     // -----------------------------------------------------------------
     // EXPONENTIAL INTEGRALS — Si, Ci, Ei, E1
     // -----------------------------------------------------------------
 
-    /** Faithful port of {@code test-suite/integrals.cpp:374} {@code BOOST_AUTO_TEST_CASE(testExponentialIntegral)}. */
     @Test
     public void testExponentialIntegral() {
         // Reference values calculated with Mathematica or Python/mpmath.
         // Each row: { x, y, Si_re, Si_im, Ci_re, Ci_im, Ei_re, Ei_im, E1_re, E1_im }.
-        // (mirrors C++ integrals.cpp:380..480 exactly.)
         final double[][] data = {
             {1e-10, 0.0, 1.0e-10, 0.0, -22.4486352650389, 0.0, -22.4486352649389, 0.0, 22.4486352651389, 0.0},
             {7.0710678118655e-11, 7.0710678118655e-11, 7.0710678118655e-11, 7.0710678118655e-11, -22.4486352650389, 0.785398163397448, -22.4486352649682, 0.785398163468159, 22.4486352651096, -0.785398163326738},
@@ -384,10 +251,32 @@ public class IntegralsAdditionalTest {
             {-20.22542485937375, -14.69463130731175, -19129.3494470458, -45406.0213041107, 45406.0213041213, -19130.9202433848, 5.85665949258649e-11, -3.14159265356458, -2432061.38760638, -25010638.0968068},
             {0.0, -25.0, 0.0, -1502975453.26277, 1502975453.26277, -1.5707963267949, -0.00684859717970259, -3.10227887779486, 0.00684859717970259, 0.0393137757949353},
             {7.72542485937375, -23.77641290737875, 395787595.545024, -194501516.12134, 194501516.12134, 395787593.974227, -80.7948153607822, 39.8888851700048, 1.72503667797818e-5, -2.36415887840135e-6},
-            {24.6922085148785, -3.91086162600575, 0.61973692887531, 0.318459426938049, -0.318931296543192, -0.950420524151913, -1816162045.63054, 1255955799.5082, -4.40593065675657e-13, -5.79490191675286e-13}
+            {24.6922085148785, -3.91086162600575, 0.61973692887531, 0.318459426938049, -0.318931296543192, -0.950420524151913, -1816162045.63054, 1255955799.5082, -4.40593065675657e-13, -5.79490191675286e-13},
+            {50.0, 0.0, 1.55161707248594, 0.0, -0.00562838632411631, 0.0, 1.05856368971317e+20, 0.0, 3.78326402955046e-24, 0.0},
+            {35.3553390593275, 35.3553390593275, 53807668130.5995, -22948660925283.2, -22948660925283.2, -53807668129.0287, -45897321850566.4, 107615336261.199, -9.9766761181828e-21, 8.71502630154959e-18},
+            {15.4508497187475, 47.5528258147575, 2.49903843573354e+18, -3.83240358282137e+18, -3.83240358282137e+18, -2.49903843573354e+18, -68343.3715391731, 77339.6040605891, 3.71621275609622e-10, 3.85406628982992e-9},
+            {0.0, 50.0, 0.0, 5.29281844856585e+19, 5.29281844856585e+19, 1.5707963267949, -0.00562838632411631, 3.12241339928083, 0.00562838632411631, -0.0191792543089607},
+            {0.0, 50.0, 0.0, 5.29281844856585e+19, 5.29281844856585e+19, 1.5707963267949, -0.00562838632411631, 3.12241339928083, 0.00562838632411631, -0.0191792543089607},
+            {-40.4508497187475, 29.3892626146235, -57258797567.9644, -12906669326.6389, -12906669326.6389, 57258797569.5352, -8.55226617604501e-21, 3.14159265358979, 6.68228261723918e+15, -3.43017053184612e+15},
+            {-50.0, 0.0, -1.55161707248594, 0.0, -0.00562838632411631, 3.14159265358979, -3.78326402955046e-24, 0.0, -1.05856368971317e+20, -3.14159265358979},
+            {-40.4508497187475, -29.3892626146235, -57258797567.9644, 12906669326.6389, -12906669326.6389, -57258797569.5352, -8.55226617604501e-21, -3.14159265358979, 6.68228261723918e+15, 3.43017053184612e+15},
+            {0.0, -50.0, 0.0, -5.29281844856585e+19, 5.29281844856585e+19, -1.5707963267949, -0.00562838632411631, -3.12241339928083, 0.00562838632411631, 0.0191792543089607},
+            {15.4508497187475, -47.5528258147575, 2.49903843573354e+18, 3.83240358282137e+18, -3.83240358282137e+18, 2.49903843573354e+18, -68343.3715391731, -77339.6040605891, 3.71621275609622e-10, -3.85406628982992e-9},
+            {49.384417029757, -7.8217232520115, -16.8292457944994, 16.9326906903424, -16.9326976506474, -18.4000381995002, 1.09489979806082e+19, -5.61228684199658e+19, -8.51344869310291e-25, 6.95142343223447e-24},
+            {700.0, 0.0, 1.57199393223749, 0.0, 0.000778810012739756, 0.0, 1.45097873605256e+301, 0.0, 1.40651876623403e-307, 0.0},
+            {494.974746830585, 494.974746830585, -5.39480977313549e+211, -3.7907051625115e+211, -3.7907051625115e+211, 5.39480977313549e+211, -7.58141032502299e+211, -1.0789619546271e+212, 1.26627531288803e-218, 8.89746644202181e-219},
+            {216.311896062465, 665.7395614066049, 6.68861022474796e+285, -6.86204916856497e+285, -6.86204916856497e+285, -6.68861022474796e+285, 4.35129688126332e+89, -1.25283433405018e+91, 9.10599247691995e-98, -1.3494793845188e-97},
+            {0.0, 700.0, 0.0, 7.2548936802628e+300, 7.2548936802628e+300, 1.5707963267949, 0.000778810012739756, 3.14279025903239, -0.000778810012739756, 0.00119760544259495},
+            {0.0, 700.0, 0.0, 7.2548936802628e+300, 7.2548936802628e+300, 1.5707963267949, 0.000778810012739756, 3.14279025903239, -0.000778810012739756, 0.00119760544259495},
+            {-566.311896062465, 411.449676604729, 4.13964135191794e+174, 3.47943069430311e+175, 3.47943069430311e+175, -4.13964135191794e+174, 1.39494929258574e-249, 3.14159265358979, 9.43022777090499e+242, 8.40743888884655e+242},
+            {-700.0, 0.0, -1.57199393223749, 0.0, 0.000778810012739756, 3.14159265358979, -1.40651876623403e-307, 0.0, -1.45097873605256e+301, -3.14159265358979},
+            {-566.311896062465, -411.449676604729, 4.13964135191794e+174, -3.47943069430311e+175, 3.47943069430311e+175, 4.13964135191794e+174, 1.39494929258574e-249, -3.14159265358979, 9.43022777090499e+242, -8.40743888884655e+242},
+            {0.0, -700.0, 0.0, -7.2548936802628e+300, 7.2548936802628e+300, -1.5707963267949, 0.000778810012739756, -3.14279025903239, -0.000778810012739756, -0.00119760544259495},
+            {216.311896062465, -665.7395614066049, 6.68861022474796e+285, 6.86204916856497e+285, -6.86204916856497e+285, 6.68861022474796e+285, 4.35129688126332e+89, 1.25283433405018e+91, 9.10599247691995e-98, 1.3494793845188e-97},
+            {691.381838416598, -109.50412552816101, -2.38570018769502e+44, -9.72638025849046e+43, 9.72638025849046e+43, -2.38570018769502e+44, -2.15172979114587e+297, -1.50043260461905e+297, -7.44435180959991e-304, 2.26013762375079e-304}
         };
 
-        final double tol = 100 * Constants.QL_EPSILON; // C++ integrals.cpp:482
+        final double tol = 100 * Constants.QL_EPSILON;
 
         for (final double[] row : data) {
             final double x = row[0];
@@ -404,7 +293,6 @@ public class IntegralsAdditionalTest {
             checkExpInt("Ei", z, ei, new Complex(row[6], row[7]), tol, 1.0);
 
             final Complex e1 = ExponentialIntegral.E1(z);
-            // C++ uses 10*tol for E1 (integrals.cpp:519).
             checkExpInt("E1", z, e1, new Complex(row[8], row[9]), tol, 10.0);
         }
     }
@@ -415,7 +303,6 @@ public class IntegralsAdditionalTest {
         final Complex diffC = calc.sub(ref);
         final double diff;
         if ("Ci".equals(name)) {
-            // C++ integrals.cpp:500: Ci uses min(|ci-ref|, |ci-ref|/|ref|)
             diff = Math.min(diffC.abs(), diffC.abs() / ref.abs());
         } else {
             diff = diffC.abs() / ref.abs();
@@ -433,7 +320,6 @@ public class IntegralsAdditionalTest {
         }
     }
 
-    /** Faithful port of {@code test-suite/integrals.cpp:527} {@code BOOST_AUTO_TEST_CASE(testRealSiCiIntegrals)}. */
     @Test
     public void testRealSiCiIntegrals() {
         // Reference values calculated with Mathematica or Python/mpmath.
@@ -458,7 +344,7 @@ public class IntegralsAdditionalTest {
             {4000.0,   1.5709788562309441985,  -0.00017083030544201591130}
         };
 
-        final double tol = 1e-12; // C++ integrals.cpp:554
+        final double tol = 1e-12;
 
         for (final double[] row : data) {
             double x = row[0];
@@ -475,7 +361,6 @@ public class IntegralsAdditionalTest {
         }
     }
 
-    /** Faithful port of {@code test-suite/integrals.cpp:580} {@code BOOST_AUTO_TEST_CASE(testExponentialIntegralLimits)}. */
     @Test
     public void testExponentialIntegralLimits() {
         final double largeValue = 0.75 * Math.log(0.1 * Constants.QL_MAX_REAL);
@@ -484,14 +369,13 @@ public class IntegralsAdditionalTest {
         final Complex largeValuePosImag = ExponentialIntegral.Ei(
                 new Complex(largeValue, Double.MIN_VALUE));
 
-        final double tol = 1000 * Constants.QL_EPSILON; // C++ integrals.cpp:590
+        // 1000 * QL_EPSILON percent
+        final double tol = 10 * Constants.QL_EPSILON;
 
-        // Imag arm: QL_CHECK_CLOSE is relative tolerance.
         assertRelClose("Ei(largeValue,+min) imag", largeValuePosImag.imag(),
                 Math.PI, tol);
-        // Real arm has its own tolerance 1e3/largeValue.
         assertRelClose("Ei(largeValue,+min) real", largeValuePosImag.real(),
-                Math.exp(largeValue) / largeValue, 1e3 / largeValue);
+                Math.exp(largeValue) / largeValue, 1e1 / largeValue);
 
         // C++: Ei(complex(largeValue, -min))
         final Complex largeValueNegImag = ExponentialIntegral.Ei(
@@ -499,7 +383,7 @@ public class IntegralsAdditionalTest {
         assertRelClose("Ei(largeValue,-min) imag", largeValueNegImag.imag(),
                 -Math.PI, tol);
         assertRelClose("Ei(largeValue,-min) real", largeValueNegImag.real(),
-                Math.exp(largeValue) / largeValue, 1e3 / largeValue);
+                Math.exp(largeValue) / largeValue, 1e1 / largeValue);
 
         // C++: Ei(complex(largeValue)) — pure real argument => imag exactly 0.
         final Complex largeValueZeroImag = ExponentialIntegral.Ei(
@@ -513,7 +397,6 @@ public class IntegralsAdditionalTest {
                 ei_0.real() == Double.NEGATIVE_INFINITY && ei_0.imag() == 0.0);
 
         // Small-radius polar sweep: Ei(z) ≈ γ + log(z) for |z| very small.
-        // C++ integrals.cpp:614..625
         final double smallR = Constants.QL_EPSILON * Constants.QL_EPSILON;
         for (int xi = -100; xi < 100; ++xi) {
             final double phi = xi / 100.0 * Math.PI;
@@ -542,10 +425,7 @@ public class IntegralsAdditionalTest {
 
                 final double sign = Math.signum(z.imag());
                 final double limit_ei_imag = sign * Math.PI;
-                // close_enough on real ~= 0
-                assertTrue("Ei large polar real ~= 0 phi=" + phi,
-                        Math.abs(ei.real()) < 100.0 * Constants.QL_EPSILON
-                                || Math.abs(ei.real()) < tol * Math.abs(ei.imag()));
+                assertTrue("Ei large polar real ~= 0 phi=" + phi, Closeness.isCloseEnough(ei.real(), 0.0));
                 assertRelClose("Ei large polar imag phi=" + phi,
                         ei.imag(), limit_ei_imag, tol);
             }
@@ -555,79 +435,27 @@ public class IntegralsAdditionalTest {
     private static void assertRelClose(
             final String tag, final double calc, final double ref,
             final double relTol) {
-        // Mirror QL_CHECK_CLOSE: |calc-ref|/|ref| < relTol (with a small
-        // additive guard for ref near zero).
-        if (ref == 0.0) {
-            if (Math.abs(calc) > relTol) {
-                fail(tag + ": |" + calc + "| > " + relTol);
-            }
-            return;
-        }
-        final double rel = Math.abs(calc - ref) / Math.abs(ref);
+        final double rel = calc == ref ? 0.0 : Math.abs(calc - ref) / Math.abs(ref);
         if (rel > relTol) {
             fail(tag + ": calc=" + calc + " ref=" + ref
                     + " rel=" + rel + " tol=" + relTol);
         }
     }
 
-    /** {@code test-suite/integrals.cpp}, {@code testTanhSinh}. */
     @Test
     public void testTanhSinh() {
-        runIntegratorBattery(new org.jquantlib.math.integrals.TanhSinhIntegral());
-    }
-
-    /**
-     * Helper analogous to C++ {@code testSeveral} for plain
-     * {@link org.jquantlib.math.integrals.Integrator}-style integrators
-     * (TanhSinh, ExpSinh, GaussKronrod, etc.).
-     */
-    private static void runIntegratorBattery(final org.jquantlib.math.integrals.Integrator I) {
-        runIntegratorSingle(I, "f(x) = 0", new Constant(0.0), 0.0, 1.0, 0.0);
-        runIntegratorSingle(I, "f(x) = 1", new Constant(1.0), 0.0, 1.0, 1.0);
-        runIntegratorSingle(I, "f(x) = x", new Identity(), 0.0, 1.0, 0.5);
-        runIntegratorSingle(I, "f(x) = x^2", new Square(), 0.0, 1.0, 1.0 / 3.0);
-        runIntegratorSingle(I, "f(x) = sin(x)", new Sin(), 0.0, Constants.M_PI, 2.0);
-        runIntegratorSingle(I, "f(x) = cos(x)", new Cos(), 0.0, Constants.M_PI, 0.0);
-        runIntegratorSingle(I, "f(x) = Gaussian(x)",
-                new NormalDistribution(), -10.0, 10.0, 1.0);
-    }
-
-    private static void runIntegratorSingle(
-            final org.jquantlib.math.integrals.Integrator I, final String tag,
-            final Ops.DoubleOp f, final double xMin, final double xMax,
-            final double expected) {
-        final double calculated = I.op(f, xMin, xMax);
-        if (Math.abs(calculated - expected) > TOLERANCE) {
-            fail("integrating " + tag
-                    + "\n    calculated: " + calculated
-                    + "\n    expected:   " + expected);
-        }
+        IntegralsTest.testSeveral(new TanhSinhIntegral());
     }
 
     @Test
     public void testExpSinh() {
-        final Integrator integrator = new org.jquantlib.math.integrals.ExpSinhIntegral();
-        runIntegratorSingle(integrator, "f(x) = Gaussian(x)", new NormalDistribution(), 0.0, Constants.QL_MAX_REAL, 0.5);
-        runIntegratorSingle(integrator, "f(x) = x*e^(-x)", x -> x * Math.exp(-x), 0.0, Constants.QL_MAX_REAL, 1.0);
+        final Integrator integrator = new ExpSinhIntegral();
+        IntegralsTest.testSingle(integrator, "f(x) = Gaussian(x)", new NormalDistribution(), 0.0,
+                Constants.QL_MAX_REAL, 0.5);
+        IntegralsTest.testSingle(integrator, "f(x) = x*e^(-x)", x -> x * Math.exp(-x), 0.0, Constants.QL_MAX_REAL,
+                1.0);
     }
 
-    /**
-     * Port of {@code test-suite/integrals.cpp:246}
-     * {@code BOOST_AUTO_TEST_CASE(testTwoDimensionalIntegration)}.
-     *
-     * <p>C++:
-     * <pre>
-     *   const Real calculated = TwoDimensionalIntegral(
-     *       ext::shared_ptr&lt;Integrator&gt;(new TrapezoidIntegral&lt;Default&gt;(tolerance, maxEvaluations)),
-     *       ext::shared_ptr&lt;Integrator&gt;(new TrapezoidIntegral&lt;Default&gt;(tolerance, maxEvaluations)))(
-     *       std::multiplies&lt;&gt;(),
-     *       std::make_pair(0.0, 0.0), std::make_pair(1.0, 2.0));
-     *   const Real expected = 1.0;
-     * </pre>
-     *
-     * <p>Integrand {@code f(x, y) = x*y}; integral over
-     * {@code [0,1] x [0,2]} is {@code (1/2)(1)(2) = 1.0}. Mirrors v1.42.1.
-     */
     @Test
     public void testTwoDimensionalIntegration() {
         final int maxEvaluations = 1000;
@@ -652,18 +480,6 @@ public class IntegralsAdditionalTest {
         }
     }
 
-    /**
-     * Faithful port of {@code test-suite/integrals.cpp:268}
-     * {@code BOOST_AUTO_TEST_CASE(testFolinIntegration)}.
-     *
-     * <p>{@link org.jquantlib.math.integrals.FilonIntegral} was ported in
-     * Phase 1 closure A4-B-v4. Both C++ and Java carry the "Folin"
-     * misspelling for the test name; the class itself is correctly named
-     * {@code FilonIntegral}.
-     *
-     * <p>Examples from
-     * http://www.tat.physik.uni-tuebingen.de/~kokkotas/Teaching/Num_Methods_files/Comp_Phys5.pdf
-     */
     @Test
     public void testFolinIntegration() {
         final int[] nr = { 4, 8, 16, 128, 256, 1024, 2048 };
@@ -695,11 +511,11 @@ public class IntegralsAdditionalTest {
 
         for (int i = 0; i < nr.length; ++i) {
             final int n = nr[i];
-            final double calculatedCosine = new org.jquantlib.math.integrals.FilonIntegral(
-                    org.jquantlib.math.integrals.FilonIntegral.Type.Cosine, t, n)
+            final double calculatedCosine = new FilonIntegral(
+                    FilonIntegral.Type.Cosine, t, n)
                     .op(cosineF, 0.0, 2.0 * Constants.M_PI);
-            final double calculatedSine = new org.jquantlib.math.integrals.FilonIntegral(
-                    org.jquantlib.math.integrals.FilonIntegral.Type.Sine, t, n)
+            final double calculatedSine = new FilonIntegral(
+                    FilonIntegral.Type.Sine, t, n)
                     .op(sineF, o, 2.0 * Constants.M_PI + o);
 
             if (Math.abs(calculatedCosine - expected[i]) > tol) {
