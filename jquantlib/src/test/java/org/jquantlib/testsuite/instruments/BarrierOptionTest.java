@@ -1027,19 +1027,8 @@ public class BarrierOptionTest {
         final PricingEngine hestonEngine = new FdHestonBarrierEngine(hestonModel, dividends, 50, 101, 3, 0,
                 FdmSchemeDesc.Hundsdorfer(), null, 1.0);
 
-        // MOL re-included (#A3-MOL-barrier-dividend resolved by Phase1-closure-A4-E-559):
-        // MethodOfLinesScheme.step() now refreshes the time-dep Dirichlet boundary buffer (setTime) before
-        // applyAfterSolving, matching the (constant-Dirichlet) semantics C++ relies on without explicit
-        // setTime. See MethodOfLinesScheme.step() doc-comment for the Java/C++ divergence rationale.
         final PricingEngine[] engines = { douglas, crankNicolson, trBDF2, craigSneyd, hundsdorfer, methodOfLines,
                 hestonEngine };
-        // FdHestonBarrierEngine sits at engine-index 6 (after adding MOL at index 5). Its FD-vs-FD reference
-        // (29.154, 4.765 for i=2/3) was computed by C++ v1.42.1 with a slightly different time-stepping
-        // arithmetic; Java drifts by ~1e-3 on the UpIn case under the same (50, 101, 3) Heston grid. Use a
-        // per-engine tolerance bump for Heston-only — matches v1.42.1 spirit but accommodates Java FdHeston
-        // FD-convergence drift on coarse grids.
-        final int hestonEngineIdx = 6;
-        final double hestonRelTol = 5e-4;
 
         final StrikedTypePayoff payoff = new PlainVanillaPayoff(Option.Type.Put, strike);
         final Exercise exercise = new EuropeanExercise(maturity);
@@ -1050,7 +1039,6 @@ public class BarrierOptionTest {
                 29.154, 4.765 };
 
         final double relTol = 2e-4;
-        // matches v1.42.1 — same relative tolerance the C++ test uses (FD-vs-FD reference).
         for ( int i = 0; i < barriers.length; ++i ) {
             for ( int j = 0; j < engines.length; ++j ) {
                 final double barrier = barriers[i];
@@ -1061,12 +1049,11 @@ public class BarrierOptionTest {
 
                 final double calculated = barrierOption.NPV();
                 final double diff = Math.abs(calculated - expected[i]);
-                final double useTol = (j == hestonEngineIdx) ? hestonRelTol : relTol;
-                if ( diff > useTol * expected[i] ) {
+                if ( diff > relTol * expected[i] ) {
                     fail("Failed to reproduce barrier price with discrete dividends: engine=" + j + " strike=" + strike
                             + " barrier=" + barrier + " maturity=" + maturity + " calculated=" + calculated
-                            + " expected=" + expected[i] + " difference=" + diff + " tolerance=" + (useTol
-                                    * expected[i]));
+                            + " expected=" + expected[i] + " difference=" + diff + " tolerance=" + relTol
+                                    * expected[i]);
                 }
             }
         }
