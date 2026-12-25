@@ -2,9 +2,9 @@
   "cases": [
     {
       "expected": {
-        "black_price_at_vol": 0.03007360493961577,
-        "market_value": 0.03007360493961577,
-        "model_value": 0.018937053542603364
+        "black_price_at_vol": 0.030073604939615948,
+        "market_value": 0.030073604939615948,
+        "model_value": 0.018937053542603412
       },
       "inputs": {
         "calibration_error_type": "RelativePriceError",
@@ -31,7 +31,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:30Z",
+  "generated_at": "2026-12-25T02:07:09Z",
   "generated_by": "swaptionhelper_probe",
   "test_group": "model/shortrate/calibrationhelpers/swaptionhelper"
 }

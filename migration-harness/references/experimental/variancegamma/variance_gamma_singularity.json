@@ -2,7 +2,7 @@
   "cases": [
     {
       "expected": {
-        "npv": 1.8057445397474439
+        "npv": 1.805744539747443
       },
       "inputs": {
         "kappa": 0.2,
@@ -20,7 +20,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:32Z",
+  "generated_at": "2026-12-25T02:07:11Z",
   "generated_by": "variance_gamma_singularity_probe",
   "test_group": "experimental/variancegamma/variance_gamma_singularity"
 }

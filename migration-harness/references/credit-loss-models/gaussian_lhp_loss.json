@@ -1,7 +1,7 @@
 {
   "cases": [
     {
-      "expected": 2.856452431826141,
+      "expected": 2.8564524318261735,
       "inputs": {
         "attach": 0.0,
         "correl": 0.2,
@@ -13,7 +13,7 @@
       "name": "etl_equity_5pct_prob_20pct_corr"
     },
     {
-      "expected": 0.14321189295822545,
+      "expected": 0.14321189295822978,
       "inputs": {
         "attach": 0.1,
         "correl": 0.2,
@@ -25,7 +25,7 @@
       "name": "etl_mezz_5pct_prob_20pct_corr"
     },
     {
-      "expected": 0.00033568646434098377,
+      "expected": 0.0003356864643409835,
       "inputs": {
         "attach": 0.3,
         "correl": 0.2,
@@ -37,7 +37,7 @@
       "name": "etl_senior_5pct_prob_20pct_corr"
     },
     {
-      "expected": 26.108329389025013,
+      "expected": 26.1083293890251,
       "inputs": {
         "attach": 0.05,
         "correl": 0.5,
@@ -73,7 +73,7 @@
       "name": "etl_prob_zero"
     },
     {
-      "expected": 4.919881804225025,
+      "expected": 4.919881804225028,
       "inputs": {
         "attach": 0.0,
         "correl": 0.01,
@@ -85,7 +85,7 @@
       "name": "etl_low_correl"
     },
     {
-      "expected": 0.09280663182422498,
+      "expected": 0.09280663182422681,
       "inputs": {
         "avgProb": 0.05,
         "correl": 0.2,
@@ -95,7 +95,7 @@
       "name": "pctl_5pct_prob_95th_q_20pct_corr"
     },
     {
-      "expected": 0.1497448951558496,
+      "expected": 0.14974489515585077,
       "inputs": {
         "avgProb": 0.05,
         "correl": 0.2,
@@ -105,7 +105,7 @@
       "name": "pctl_5pct_prob_99th_q_20pct_corr"
     },
     {
-      "expected": 0.020977898108155778,
+      "expected": 0.02097789810815588,
       "inputs": {
         "avgProb": 0.1,
         "correl": 0.5,
@@ -125,7 +125,7 @@
       "name": "pctl_perctl_zero"
     },
     {
-      "expected": 0.18088007803249034,
+      "expected": 0.18088007803248862,
       "inputs": {
         "avgProb": 0.05,
         "correl": 0.2,
@@ -135,7 +135,7 @@
       "name": "pol_avg5pct_pf5pct_20pct_corr"
     },
     {
-      "expected": 0.04065271420938388,
+      "expected": 0.04065271420938488,
       "inputs": {
         "avgProb": 0.05,
         "correl": 0.2,
@@ -145,7 +145,7 @@
       "name": "pol_avg5pct_pf10pct_20pct_corr"
     },
     {
-      "expected": 0.0835380142493401,
+      "expected": 0.08353801424934038,
       "inputs": {
         "avgProb": 0.1,
         "correl": 0.5,
@@ -157,7 +157,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:56Z",
+  "generated_at": "2026-12-25T02:06:49Z",
   "generated_by": "gaussian_lhp_loss_probe.cpp (Phase 4m.7)",
   "test_group": "credit-loss-models/gaussian_lhp_loss"
 }

@@ -51,7 +51,7 @@
     {
       "expected": {
         "annuity": 1.7977834500921972,
-        "atm": 0.030883979470934
+        "atm": 0.030883979470934003
       },
       "inputs": {
         "expiry_period_years": 2,
@@ -86,8 +86,8 @@
     },
     {
       "expected": {
-        "annuity": 1.7485507995296719,
-        "atm": 0.030884102543742006
+        "annuity": 1.748550799529672,
+        "atm": 0.030884102543742
       },
       "inputs": {
         "expiry_period_years": 3,
@@ -110,8 +110,8 @@
     },
     {
       "expected": {
-        "option_call": 0.026235132937846378,
-        "option_put": 0.0003497880342655089,
+        "option_call": 0.026235132937851117,
+        "option_put": 0.00034978803426546586,
         "vol": 0.0
       },
       "inputs": {
@@ -121,8 +121,8 @@
     },
     {
       "expected": {
-        "option_call": 0.02160073703506789,
-        "option_put": 0.0007154037944703657,
+        "option_call": 0.021600737035085138,
+        "option_put": 0.0007154037944704117,
         "vol": 0.0
       },
       "inputs": {
@@ -132,8 +132,8 @@
     },
     {
       "expected": {
-        "option_call": 0.017237299471082965,
-        "option_put": 0.0013519825987568918,
+        "option_call": 0.017237299471092867,
+        "option_put": 0.001351982598756718,
         "vol": 0.0
       },
       "inputs": {
@@ -143,8 +143,8 @@
     },
     {
       "expected": {
-        "option_call": 0.013262020063787882,
-        "option_put": 0.002376633130108493,
+        "option_call": 0.013262020063785837,
+        "option_put": 0.0023766331301083425,
         "vol": 0.0
       },
       "inputs": {
@@ -154,8 +154,8 @@
     },
     {
       "expected": {
-        "option_call": 0.009787095585693666,
-        "option_put": 0.0039016591881996937,
+        "option_call": 0.009787095585693194,
+        "option_put": 0.0039016591881996248,
         "vol": 0.0
       },
       "inputs": {
@@ -165,8 +165,8 @@
     },
     {
       "expected": {
-        "option_call": 0.006890478871244878,
-        "option_put": 0.006004993288797957,
+        "option_call": 0.006890478871240883,
+        "option_put": 0.006004993288797977,
         "vol": 0.0
       },
       "inputs": {
@@ -176,8 +176,8 @@
     },
     {
       "expected": {
-        "option_call": 0.0046047527371052025,
-        "option_put": 0.008719218516275534,
+        "option_call": 0.0046047527371214335,
+        "option_put": 0.008719218516275551,
         "vol": 0.0
       },
       "inputs": {
@@ -187,8 +187,8 @@
     },
     {
       "expected": {
-        "option_call": 0.0029069007477318734,
-        "option_put": 0.012021335578919217,
+        "option_call": 0.002906900747719849,
+        "option_put": 0.012021335578919165,
         "vol": 0.0
       },
       "inputs": {
@@ -198,8 +198,8 @@
     },
     {
       "expected": {
-        "option_call": 0.0009638696559169514,
-        "option_put": 0.020078236283672543,
+        "option_call": 0.000963869655880427,
+        "option_put": 0.020078236283675183,
         "vol": 0.0
       },
       "inputs": {
@@ -209,8 +209,8 @@
     },
     {
       "expected": {
-        "option_call": 0.00024696500622286264,
-        "option_put": 0.02936149215909413,
+        "option_call": 0.00024696500623017163,
+        "option_put": 0.02936149215909508,
         "vol": 0.0
       },
       "inputs": {
@@ -716,7 +716,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:04Z",
+  "generated_at": "2026-12-25T02:06:48Z",
   "generated_by": "gaussian1d_vol_probe",
   "test_group": "termstructures/volatility/gaussian1d_vol"
 }

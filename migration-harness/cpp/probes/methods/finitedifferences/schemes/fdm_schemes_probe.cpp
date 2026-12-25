@@ -314,11 +314,12 @@ int main() {
     addModifiedCraigSneyd(out, "mod_craig_sneyd_theta0.5_mu0.5_n50_T2_nSteps100",  50,100,2.0,0.5,0.5);
 
     // ---- C.5 MethodOfLinesScheme -------------------------------------------
-    // Uses adaptive RK; eps controls integration error. relInitStep is relative to dt.
-    addMethodOfLines(out, "mol_eps1e-6_relStep0.01_n50_T1_nSteps20",  50, 20, 1.0, 1e-6, 0.01);
-    addMethodOfLines(out, "mol_eps1e-6_relStep0.01_n50_T0.5_nSteps10",50, 10, 0.5, 1e-6, 0.01);
+    // The problem is stiff, so rounding grows until the error control stops it: with eps = 1e-6 these values move by 1e-7 when one
+    // input changes by its last bit, with eps = 1e-8 by 4e-10.
+    addMethodOfLines(out, "mol_eps1e-8_relStep0.01_n50_T1_nSteps20",  50, 20, 1.0, 1e-8, 0.01);
+    addMethodOfLines(out, "mol_eps1e-8_relStep0.01_n50_T0.5_nSteps10",50, 10, 0.5, 1e-8, 0.01);
     addMethodOfLines(out, "mol_eps1e-8_relStep0.01_n30_T1_nSteps10",  30, 10, 1.0, 1e-8, 0.01);
-    addMethodOfLines(out, "mol_eps1e-6_relStep0.01_n100_T1_nSteps20",100, 20, 1.0, 1e-6, 0.01);
+    addMethodOfLines(out, "mol_eps1e-8_relStep0.05_n100_T1_nSteps20",100, 20, 1.0, 1e-8, 0.05);
 
     // ---- C.6 TrBDF2Scheme --------------------------------------------------
     // alpha = 2 - sqrt(2) ~ 0.5858 is optimal; theta=0.5 for CN sub-step

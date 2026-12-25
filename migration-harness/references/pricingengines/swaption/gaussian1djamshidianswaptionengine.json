@@ -2,7 +2,7 @@
   "cases": [
     {
       "expected": {
-        "npv": 0.023042043040892534
+        "npv": 0.023042043040904073
       },
       "inputs": {
         "eval_date": "2026-01-15",
@@ -30,7 +30,7 @@
     },
     {
       "expected": {
-        "npv": 0.012861964306406877
+        "npv": 0.01286196430640706
       },
       "inputs": {
         "eval_date": "2026-01-15",
@@ -44,7 +44,7 @@
     },
     {
       "expected": {
-        "npv": 0.02832794722199394
+        "npv": 0.02832794722199484
       },
       "inputs": {
         "eval_date": "2026-01-15",
@@ -58,7 +58,7 @@
     },
     {
       "expected": {
-        "npv": 0.04427386627629816
+        "npv": 0.0442738662763001
       },
       "inputs": {
         "eval_date": "2026-01-15",
@@ -72,7 +72,7 @@
     },
     {
       "expected": {
-        "npv": 0.009782314621591426
+        "npv": 0.009782314621577073
       },
       "inputs": {
         "eval_date": "2026-01-15",
@@ -86,7 +86,7 @@
     },
     {
       "expected": {
-        "npv": 0.009979751839164802
+        "npv": 0.009979751839164783
       },
       "inputs": {
         "eval_date": "2026-01-15",
@@ -100,7 +100,7 @@
     },
     {
       "expected": {
-        "npv": 0.023450090592778965
+        "npv": 0.023450090592778465
       },
       "inputs": {
         "eval_date": "2026-01-15",
@@ -114,7 +114,7 @@
     },
     {
       "expected": {
-        "npv": 0.04100411238695175
+        "npv": 0.041004112386951695
       },
       "inputs": {
         "eval_date": "2026-01-15",
@@ -128,7 +128,7 @@
     },
     {
       "expected": {
-        "npv": 0.00833147464768561
+        "npv": 0.008331474647685404
       },
       "inputs": {
         "eval_date": "2026-01-15",
@@ -143,7 +143,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:05Z",
+  "generated_at": "2026-12-25T02:06:49Z",
   "generated_by": "gaussian1djamshidianswaptionengine_probe",
   "test_group": "pricingengines/swaption/gaussian1djamshidianswaptionengine"
 }

@@ -4,8 +4,8 @@
       "expected": {
         "T_final": 10.223148148148148,
         "T_initial": 10.13888888888889,
-        "blackPremium": 0.0033430235076554768,
-        "capletRate_manual": 0.0033430235076554768,
+        "blackPremium": 0.0033430235076554755,
+        "capletRate_manual": 0.0033430235076554755,
         "cappedCoupon_rate": 0.03686216815356033,
         "diff_vs_test_expected": 0.00025745115356032994,
         "effectiveTime": 10.391666666666667,
@@ -61,7 +61,7 @@
       "expected": {
         "T_final": 10.223148148148148,
         "T_initial": 10.13888888888889,
-        "blackPremium": 0.0032585462639025814,
+        "blackPremium": 0.003258546263902583,
         "cappedCoupon_rate": 0.03674580196837218,
         "diff_vs_test_expected": 0.0002575019683721813,
         "expected_capped_rate": 0.0364883,
@@ -103,7 +103,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:50Z",
+  "generated_at": "2026-12-25T02:06:38Z",
   "generated_by": "black_overnight_indexed_coupon_pricer_probe",
   "test_group": "cashflows/black_overnight_indexed_coupon_pricer"
 }

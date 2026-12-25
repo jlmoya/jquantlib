@@ -3,7 +3,7 @@
     {
       "expected": {
         "analytical": 3.141592653589793,
-        "value": 107.53254519061863
+        "value": 107.5325451908447
       },
       "inputs": {
         "dim": 2,
@@ -16,7 +16,7 @@
     {
       "expected": {
         "analytical": 0.0,
-        "value": 2.3908212318649324e-14
+        "value": 1.8261659995844502e-14
       },
       "inputs": {
         "dim": 2,
@@ -29,7 +29,7 @@
     {
       "expected": {
         "analytical": 0.7853981633974483,
-        "value": 8436.080916253854
+        "value": 8436.080916299024
       },
       "inputs": {
         "dim": 2,
@@ -100,7 +100,7 @@
     },
     {
       "expected": {
-        "y0": 1.069230484541326,
+        "y0": 1.0692304845413263,
         "y1": -0.4840919818541087
       },
       "inputs": {
@@ -162,7 +162,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:08Z",
+  "generated_at": "2026-12-25T02:07:00Z",
   "generated_by": "latent_model_probe",
   "test_group": "experimental/latent-model/latent_model"
 }

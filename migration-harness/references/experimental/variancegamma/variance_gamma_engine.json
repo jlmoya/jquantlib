@@ -2,7 +2,7 @@
   "cases": [
     {
       "expected": {
-        "npv": 955.1636762574369
+        "npv": 955.163676257437
       },
       "inputs": {
         "days_to_maturity": 360,
@@ -74,7 +74,7 @@
     },
     {
       "expected": {
-        "npv": 829.4197188831052
+        "npv": 829.419718883105
       },
       "inputs": {
         "days_to_maturity": 360,
@@ -110,7 +110,7 @@
     },
     {
       "expected": {
-        "npv": 770.5103890625495
+        "npv": 770.5103890625497
       },
       "inputs": {
         "days_to_maturity": 360,
@@ -200,7 +200,7 @@
     },
     {
       "expected": {
-        "npv": 635.0612924464507
+        "npv": 635.0612924464506
       },
       "inputs": {
         "days_to_maturity": 360,
@@ -218,7 +218,7 @@
     },
     {
       "expected": {
-        "npv": 610.0103460399315
+        "npv": 610.0103460399316
       },
       "inputs": {
         "days_to_maturity": 360,
@@ -236,7 +236,7 @@
     },
     {
       "expected": {
-        "npv": 585.6378609684391
+        "npv": 585.637860968439
       },
       "inputs": {
         "days_to_maturity": 360,
@@ -254,7 +254,7 @@
     },
     {
       "expected": {
-        "npv": 561.9416231375242
+        "npv": 561.9416231375243
       },
       "inputs": {
         "days_to_maturity": 360,
@@ -344,7 +344,7 @@
     },
     {
       "expected": {
-        "npv": 453.46999702783455
+        "npv": 453.4699970278345
       },
       "inputs": {
         "days_to_maturity": 360,
@@ -542,7 +542,7 @@
     },
     {
       "expected": {
-        "npv": 484.57694239433073
+        "npv": 484.5769423943308
       },
       "inputs": {
         "days_to_maturity": 360,
@@ -632,7 +632,7 @@
     },
     {
       "expected": {
-        "npv": 361.11043560948275
+        "npv": 361.1104356094827
       },
       "inputs": {
         "days_to_maturity": 360,
@@ -650,7 +650,7 @@
     },
     {
       "expected": {
-        "npv": 339.3560449421204
+        "npv": 339.35604494212043
       },
       "inputs": {
         "days_to_maturity": 360,
@@ -668,7 +668,7 @@
     },
     {
       "expected": {
-        "npv": 318.5601151211634
+        "npv": 318.56011512116345
       },
       "inputs": {
         "days_to_maturity": 360,
@@ -740,7 +740,7 @@
     },
     {
       "expected": {
-        "npv": 244.65535130997037
+        "npv": 244.65535130997043
       },
       "inputs": {
         "days_to_maturity": 360,
@@ -758,7 +758,7 @@
     },
     {
       "expected": {
-        "npv": 228.40582928493006
+        "npv": 228.40582928493004
       },
       "inputs": {
         "days_to_maturity": 360,
@@ -776,7 +776,7 @@
     },
     {
       "expected": {
-        "npv": 131.00241260301485
+        "npv": 131.00241260301488
       },
       "inputs": {
         "days_to_maturity": 360,
@@ -795,7 +795,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:31Z",
+  "generated_at": "2026-12-25T02:07:11Z",
   "generated_by": "variance_gamma_engine_probe",
   "test_group": "experimental/variancegamma/variance_gamma_engine"
 }

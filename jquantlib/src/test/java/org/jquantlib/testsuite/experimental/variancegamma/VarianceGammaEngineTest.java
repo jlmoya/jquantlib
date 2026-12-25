@@ -54,14 +54,6 @@ import static org.junit.Assert.assertTrue;
  * <p>Mirrors v1.42.1 {@code test-suite/variancegamma.cpp testVarianceGamma}:
  * 2 process configs x 22 European-option strikes/types with Actual360 day
  * counter, today = Date::todaysDate(), one-year maturity.
- *
- * <p>The C++ test-suite uses {@code tol = 0.01} (an absolute price
- * tolerance, not relative). Our reference comes from running the same
- * engine, so the agreement is much tighter (rel ~1e-12), but to be
- * tolerant of platform-libm divergences in {@code log/exp/pow} and
- * Gauss-Lobatto numerical-integration order-of-evaluation differences,
- * we adopt {@code 1e-3} relative — still ~10x tighter than the
- * upstream test-suite tolerance.
  */
 public class VarianceGammaEngineTest {
 
@@ -85,7 +77,7 @@ public class VarianceGammaEngineTest {
         // surfaces the failing case-name in the assertion message.
         int run = 0;
         for (final String name : REF.caseNames()) {
-            runCase(REF, name, /*relTol*/ 1e-3);
+            runCase(REF, name, 1e-12);
             run++;
         }
         assertEquals("expected 44 test scenarios", 44, run);
@@ -99,9 +91,7 @@ public class VarianceGammaEngineTest {
      */
     @Test
     public void testSingularityAtZero() {
-        // The singularity probe has a single case 'singularity_call_98'.
-        // Expected ~1.806; loose 1e-3 rel — same justification as above.
-        runSingularity("singularity_call_98", 1e-3);
+        runSingularity("singularity_call_98", 1e-12);
     }
 
     private void runCase(final ReferenceReader ref, final String name, final double relTol) {

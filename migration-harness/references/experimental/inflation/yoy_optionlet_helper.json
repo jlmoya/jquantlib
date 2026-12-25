@@ -2,7 +2,7 @@
   "cases": [
     {
       "expected": {
-        "impliedQuote": 8.93316658142702
+        "impliedQuote": 8.933166581427022
       },
       "inputs": {
         "capFloorType": "Cap",
@@ -32,7 +32,7 @@
     },
     {
       "expected": {
-        "impliedQuote": 69.89982461481121
+        "impliedQuote": 69.8998246148112
       },
       "inputs": {
         "capFloorType": "Cap",
@@ -47,7 +47,7 @@
     },
     {
       "expected": {
-        "impliedQuote": 143.55976102617132
+        "impliedQuote": 143.5597610261713
       },
       "inputs": {
         "capFloorType": "Cap",
@@ -62,7 +62,7 @@
     },
     {
       "expected": {
-        "impliedQuote": 5.209890240035875
+        "impliedQuote": 5.20989024003588
       },
       "inputs": {
         "capFloorType": "Cap",
@@ -108,7 +108,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:34Z",
+  "generated_at": "2026-12-25T02:07:12Z",
   "generated_by": "yoy_optionlet_helper_probe",
   "test_group": "experimental/inflation/yoy_optionlet_helper"
 }

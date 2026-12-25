@@ -62,12 +62,12 @@
       "expected": {
         "accrual_rebate_npv": 0.0,
         "coupon_leg_npv": -70902.47805755025,
-        "default_leg_npv": 170706.56710488733,
-        "fair_spread": 0.012038124179970687,
+        "default_leg_npv": 170706.5671048873,
+        "fair_spread": 0.012038124179970685,
         "fair_spread_valid": true,
         "fair_upfront": 0.0,
         "fair_upfront_valid": false,
-        "npv": 99804.08904733708,
+        "npv": 99804.08904733705,
         "upfront_npv": -0.0
       },
       "inputs": {
@@ -91,12 +91,12 @@
       "expected": {
         "accrual_rebate_npv": 277.70834201276494,
         "coupon_leg_npv": -446311.7113335782,
-        "default_leg_npv": 537616.7580649811,
-        "fair_spread": 0.012053268460681627,
+        "default_leg_npv": 537616.7580649812,
+        "fair_spread": 0.012053268460681632,
         "fair_spread_valid": true,
-        "fair_upfront": 0.00916056536243836,
+        "fair_upfront": 0.009160565362438372,
         "fair_upfront_valid": true,
-        "npv": -158354.75273843334,
+        "npv": -158354.75273843322,
         "upfront_npv": -249937.50781184898
       },
       "inputs": {
@@ -119,13 +119,13 @@
     {
       "expected": {
         "accrual_rebate_npv": -22.218518827066898,
-        "coupon_leg_npv": 15640.892047363863,
+        "coupon_leg_npv": 15640.892047363865,
         "default_leg_npv": -17640.730081427006,
         "fair_spread": 0.009035712308959257,
         "fair_spread_valid": true,
-        "fair_upfront": 0.0020223935904013705,
+        "fair_upfront": 0.002022393590401369,
         "fair_upfront_valid": true,
-        "npv": 7976.276919324297,
+        "npv": 7976.276919324298,
         "upfront_npv": 9998.333472214506
       },
       "inputs": {
@@ -178,8 +178,8 @@
       "expected": {
         "accrual_rebate_npv": 0.0,
         "coupon_leg_npv": -701357.1420339665,
-        "default_leg_npv": 28161.460723504144,
-        "fair_spread": 0.0006022921640571308,
+        "default_leg_npv": 28161.46072350415,
+        "fair_spread": 0.000602292164057131,
         "fair_spread_valid": true,
         "fair_upfront": 0.0,
         "fair_upfront_valid": false,
@@ -206,7 +206,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:51Z",
+  "generated_at": "2026-12-25T02:06:39Z",
   "generated_by": "cds_engine_probe",
   "test_group": "pricingengines/credit/cds_engine"
 }

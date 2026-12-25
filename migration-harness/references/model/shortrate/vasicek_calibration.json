@@ -5,23 +5,23 @@
         "samples": [
           {
             "bondMaturity": 1.0,
-            "call": 0.02469786696259448,
+            "call": 0.02469786696259446,
             "maturity": 0.5,
-            "put": 1.0366821564109131e-18,
+            "put": 1.0366821564107639e-18,
             "strike": 0.95
           },
           {
             "bondMaturity": 2.0,
-            "call": 2.611787494410471e-11,
+            "call": 2.611787494410622e-11,
             "maturity": 1.0,
-            "put": 0.04630259556120719,
+            "put": 0.046302595561207194,
             "strike": 1.0
           },
           {
             "bondMaturity": 5.0,
-            "call": 6.794018438937727e-12,
+            "call": 6.7940184389377725e-12,
             "maturity": 2.0,
-            "put": 0.17025301954261876,
+            "put": 0.17025301954261873,
             "strike": 1.05
           }
         ]
@@ -38,7 +38,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:32Z",
+  "generated_at": "2026-12-25T02:07:11Z",
   "generated_by": "vasicek_calibration_probe",
   "test_group": "model/shortrate/vasicek_calibration"
 }

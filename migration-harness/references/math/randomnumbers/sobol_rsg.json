@@ -559,22 +559,22 @@
         "grid": [
           {
             "dim": 2,
-            "discrepancy": 0.0008326481476648951,
+            "discrepancy": 0.0008326481476565616,
             "points": 1023
           },
           {
             "dim": 3,
-            "discrepancy": 0.0012096835996559623,
+            "discrepancy": 0.0012096835996588304,
             "points": 1023
           },
           {
             "dim": 5,
-            "discrepancy": 0.0015879333703066865,
+            "discrepancy": 0.0015879333703069597,
             "points": 1023
           },
           {
             "dim": 10,
-            "discrepancy": 0.0007083685865919336,
+            "discrepancy": 0.0007083685865919312,
             "points": 1023
           },
           {
@@ -610,22 +610,22 @@
         "grid": [
           {
             "dim": 2,
-            "discrepancy": 0.0008326481476648951,
+            "discrepancy": 0.0008326481476565616,
             "points": 1023
           },
           {
             "dim": 3,
-            "discrepancy": 0.0012096835996559623,
+            "discrepancy": 0.0012096835996588304,
             "points": 1023
           },
           {
             "dim": 5,
-            "discrepancy": 0.0015879333703066865,
+            "discrepancy": 0.0015879333703069597,
             "points": 1023
           },
           {
             "dim": 10,
-            "discrepancy": 0.0007008236847483914,
+            "discrepancy": 0.000700823684748389,
             "points": 1023
           },
           {
@@ -661,22 +661,22 @@
         "grid": [
           {
             "dim": 2,
-            "discrepancy": 0.0008326481476648951,
+            "discrepancy": 0.0008326481476565616,
             "points": 1023
           },
           {
             "dim": 3,
-            "discrepancy": 0.0012096835996559623,
+            "discrepancy": 0.0012096835996588304,
             "points": 1023
           },
           {
             "dim": 5,
-            "discrepancy": 0.0015879333703066865,
+            "discrepancy": 0.0015879333703069597,
             "points": 1023
           },
           {
             "dim": 10,
-            "discrepancy": 0.0007008236847483914,
+            "discrepancy": 0.000700823684748389,
             "points": 1023
           },
           {
@@ -712,12 +712,12 @@
         "grid": [
           {
             "dim": 2,
-            "discrepancy": 0.0008326481476648951,
+            "discrepancy": 0.0008326481476565616,
             "points": 1023
           },
           {
             "dim": 3,
-            "discrepancy": 0.0012096835996559623,
+            "discrepancy": 0.0012096835996588304,
             "points": 1023
           },
           {
@@ -732,7 +732,7 @@
           },
           {
             "dim": 15,
-            "discrepancy": 0.00022426867745110052,
+            "discrepancy": 0.00022426867745110055,
             "points": 1023
           },
           {
@@ -7017,22 +7017,22 @@
         "grid": [
           {
             "dim": 2,
-            "discrepancy": 0.0008326481476648951,
+            "discrepancy": 0.0008326481476565616,
             "points": 1023
           },
           {
             "dim": 3,
-            "discrepancy": 0.0012096835996616986,
+            "discrepancy": 0.0012096835996645665,
             "points": 1023
           },
           {
             "dim": 5,
-            "discrepancy": 0.0016140296636842964,
+            "discrepancy": 0.001614029663684565,
             "points": 1023
           },
           {
             "dim": 10,
-            "discrepancy": 0.000722221285144365,
+            "discrepancy": 0.0007222212851443627,
             "points": 1023
           },
           {
@@ -7066,7 +7066,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-30T11:01:28Z",
+  "generated_at": "2026-12-25T02:07:08Z",
   "generated_by": "sobol_rsg_probe",
   "test_group": "math/randomnumbers/sobol_rsg"
 }

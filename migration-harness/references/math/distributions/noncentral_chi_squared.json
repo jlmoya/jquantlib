@@ -20,7 +20,7 @@
           {
             "cdf": 0.1551378715445518,
             "degrees": 5.0,
-            "inv_cdf_at_cdf_x": 7.999999999999998,
+            "inv_cdf_at_cdf_x": 8.0,
             "ncp": 10.0,
             "x": 8.0
           },
@@ -39,23 +39,23 @@
             "x": 250.0
           },
           {
-            "cdf": 0.6533142151956396,
+            "cdf": 0.6533142151956366,
             "degrees": 10.0,
-            "inv_cdf_at_cdf_x": 65.00000000000018,
+            "inv_cdf_at_cdf_x": 65.0,
             "ncp": 50.0,
             "x": 65.0
           },
           {
-            "cdf": 0.5934051800830165,
+            "cdf": 0.5934051800830169,
             "degrees": 3.0,
             "inv_cdf_at_cdf_x": 5.0,
             "ncp": 2.0,
             "x": 5.0
           },
           {
-            "cdf": 0.45614019943877165,
+            "cdf": 0.45614019943877065,
             "degrees": 7.0,
-            "inv_cdf_at_cdf_x": 25.000000000000014,
+            "inv_cdf_at_cdf_x": 25.0,
             "ncp": 20.0,
             "x": 25.0
           },
@@ -67,7 +67,7 @@
             "x": 150.0
           },
           {
-            "cdf": 0.05231858466151756,
+            "cdf": 0.05231858466151755,
             "degrees": 1.0,
             "inv_cdf_at_cdf_x": 900.0000000000001,
             "ncp": 1000.0,
@@ -88,7 +88,7 @@
             "x": 2.5
           },
           {
-            "cdf": 1.7983965688874803e-05,
+            "cdf": 1.7983965688874813e-05,
             "degrees": 4.0,
             "inv_cdf_at_cdf_x": 1.999999999999998,
             "ncp": 25.0,
@@ -111,7 +111,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:15Z",
+  "generated_at": "2026-12-25T02:07:04Z",
   "generated_by": "noncentral_chi_squared_probe",
   "test_group": "math/distributions/noncentral_chi_squared"
 }

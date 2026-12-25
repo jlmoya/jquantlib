@@ -261,7 +261,7 @@
       "name": "cap_grid_s2_t5"
     },
     {
-      "expected": 296.195,
+      "expected": 296.19500000000005,
       "inputs": {
         "evaluation_date": "2007-11-23",
         "interpolation": "Linear",
@@ -443,7 +443,7 @@
       "name": "cap_grid_s4_t5"
     },
     {
-      "expected": 96.97000000000001,
+      "expected": 96.97,
       "inputs": {
         "evaluation_date": "2007-11-23",
         "interpolation": "Linear",
@@ -469,7 +469,7 @@
       "name": "cap_grid_s5_t0"
     },
     {
-      "expected": 0.6950000000000004,
+      "expected": 0.695000000000001,
       "inputs": {
         "evaluation_date": "2007-11-23",
         "interpolation": "Linear",
@@ -482,7 +482,7 @@
       "name": "cap_grid_s5_t1"
     },
     {
-      "expected": 1.4700000000000009,
+      "expected": 1.4700000000000006,
       "inputs": {
         "evaluation_date": "2007-11-23",
         "interpolation": "Linear",
@@ -508,7 +508,7 @@
       "name": "cap_grid_s5_t3"
     },
     {
-      "expected": 12.860000000000005,
+      "expected": 12.860000000000003,
       "inputs": {
         "evaluation_date": "2007-11-23",
         "interpolation": "Linear",
@@ -534,7 +534,7 @@
       "name": "cap_grid_s5_t5"
     },
     {
-      "expected": 46.70000000000001,
+      "expected": 46.700000000000024,
       "inputs": {
         "evaluation_date": "2007-11-23",
         "interpolation": "Linear",
@@ -625,7 +625,7 @@
       "name": "floor_grid_s0_t5"
     },
     {
-      "expected": 46.365,
+      "expected": 46.364999999999995,
       "inputs": {
         "evaluation_date": "2007-11-23",
         "interpolation": "Linear",
@@ -1002,7 +1002,7 @@
       "name": "floor_grid_s4_t6"
     },
     {
-      "expected": 23.52,
+      "expected": 23.519999999999996,
       "inputs": {
         "evaluation_date": "2007-11-23",
         "interpolation": "Linear",
@@ -1015,7 +1015,7 @@
       "name": "floor_grid_s5_t0"
     },
     {
-      "expected": 47.625,
+      "expected": 47.624999999999986,
       "inputs": {
         "evaluation_date": "2007-11-23",
         "interpolation": "Linear",
@@ -1054,7 +1054,7 @@
       "name": "floor_grid_s5_t3"
     },
     {
-      "expected": 175.72,
+      "expected": 175.71999999999997,
       "inputs": {
         "evaluation_date": "2007-11-23",
         "interpolation": "Linear",
@@ -1067,7 +1067,7 @@
       "name": "floor_grid_s5_t4"
     },
     {
-      "expected": 229.565,
+      "expected": 229.56499999999994,
       "inputs": {
         "evaluation_date": "2007-11-23",
         "interpolation": "Linear",
@@ -1105,7 +1105,7 @@
       "name": "atm_swap_rate_t0"
     },
     {
-      "expected": 0.024757520560674425,
+      "expected": 0.02475752056067443,
       "inputs": {
         "evaluation_date": "2007-11-23",
         "interpolation": "Linear",
@@ -1141,7 +1141,7 @@
       "name": "atm_swap_rate_t3"
     },
     {
-      "expected": 0.025849776705870575,
+      "expected": 0.02584977670587058,
       "inputs": {
         "evaluation_date": "2007-11-23",
         "interpolation": "Linear",
@@ -1153,7 +1153,7 @@
       "name": "atm_swap_rate_t4"
     },
     {
-      "expected": 0.02628826614582763,
+      "expected": 0.026288266145827632,
       "inputs": {
         "evaluation_date": "2007-11-23",
         "interpolation": "Linear",
@@ -1196,7 +1196,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:33Z",
+  "generated_at": "2026-12-25T02:07:11Z",
   "generated_by": "yoy_cap_floor_term_price_surface_probe",
   "test_group": "experimental/inflation/yoy_cap_floor_term_price_surface"
 }

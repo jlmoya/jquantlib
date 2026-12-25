@@ -5,11 +5,11 @@
         "fixedLegNPV": -8.308544192515425,
         "fixedNominal0": 100.0,
         "fixedRate0": 0.03,
-        "floatingLegNPV": 11.157746682229615,
+        "floatingLegNPV": 11.157746682229613,
         "gearingScalar": 1.0,
         "nFixedCoupons": 3,
         "nFloatCoupons": 12,
-        "npv": 2.849202489714189,
+        "npv": 2.8492024897141874,
         "spreadScalar": 0.0
       },
       "inputs": {
@@ -89,11 +89,11 @@
         "fixedLegNPV": -6.691195620475231,
         "fixedNominal0": 100.0,
         "fixedRate0": 0.03,
-        "floatingLegNPV": 11.157746682229615,
+        "floatingLegNPV": 11.157746682229613,
         "gearingScalar": 1.0,
         "nFixedCoupons": 3,
         "nFloatCoupons": 12,
-        "npv": 4.466551061754384,
+        "npv": 4.466551061754382,
         "spreadScalar": 0.0
       },
       "inputs": {
@@ -108,14 +108,14 @@
     },
     {
       "expected": {
-        "fixedLegNPV": 8.234610415077276,
+        "fixedLegNPV": 8.234610415077274,
         "fixedNominal0": 50.0,
         "fixedRate0": 0.04,
         "floatingLegNPV": -8.30267266463352,
         "gearingScalar": 1.0,
         "nFixedCoupons": 3,
         "nFloatCoupons": 12,
-        "npv": -0.06806224955624351,
+        "npv": -0.06806224955624529,
         "spreadScalar": 0.0
       },
       "inputs": {
@@ -174,13 +174,13 @@
     },
     {
       "expected": {
-        "fixedLegNPV": -8.624237876921649,
+        "fixedLegNPV": -8.62423787692165,
         "fixedNominal0": 100.0,
         "fixedRate0": 0.03,
         "floatingLegNPV": 9.924893500776436,
         "nFixedCoupons": 3,
         "nFloatCoupons": 12,
-        "npv": 1.3006556238547873
+        "npv": 1.3006556238547855
       },
       "inputs": {
         "fixedNom0": 100.0,
@@ -192,11 +192,11 @@
     },
     {
       "expected": {
-        "fixedLegNPV": 8.624237876921649,
+        "fixedLegNPV": 8.62423787692165,
         "floatingLegNPV": -9.924893500776436,
         "nFixedCoupons": 3,
         "nFloatCoupons": 12,
-        "npv": -1.3006556238547873
+        "npv": -1.3006556238547855
       },
       "inputs": {
         "fixedNom0": 100.0,
@@ -206,11 +206,11 @@
     },
     {
       "expected": {
-        "fixedLegNPV": -54.17990465751853,
-        "floatingLegNPV": 64.39700830087655,
+        "fixedLegNPV": -54.179904657518534,
+        "floatingLegNPV": 64.39700830087656,
         "nFixedCoupons": 5,
         "nFloatCoupons": 15,
-        "npv": 10.217103643358023
+        "npv": 10.21710364335803
       },
       "inputs": {
         "finalCapitalExchange": false,
@@ -234,11 +234,11 @@
     },
     {
       "expected": {
-        "fixedLegNPV": -98.50163395942592,
+        "fixedLegNPV": -98.50163395942593,
         "floatingLegNPV": 99.85439174240247,
         "nFixedCoupons": 6,
         "nFloatCoupons": 16,
-        "npv": 1.3527577829765534
+        "npv": 1.3527577829765391
       },
       "inputs": {
         "finalCapitalExchange": true,
@@ -249,10 +249,10 @@
     {
       "expected": {
         "fixedLegNPV": -3.766160289600653,
-        "floatingLegNPV": 7.5797219417045625,
+        "floatingLegNPV": 7.579721941704562,
         "nFixedCoupons": 2,
         "nFloatCoupons": 8,
-        "npv": 3.8135616521039095
+        "npv": 3.8135616521039086
       },
       "inputs": {
         "rate": 0.02,
@@ -264,10 +264,10 @@
     {
       "expected": {
         "fixedLegNPV": -8.308544192515425,
-        "floatingLegNPV": 11.157746682229615,
+        "floatingLegNPV": 11.157746682229613,
         "nFixedCoupons": 3,
         "nFloatCoupons": 12,
-        "npv": 2.849202489714189
+        "npv": 2.8492024897141874
       },
       "inputs": {
         "rate": 0.03,
@@ -279,10 +279,10 @@
     {
       "expected": {
         "fixedLegNPV": -17.76662160942126,
-        "floatingLegNPV": 17.888464442926615,
+        "floatingLegNPV": 17.88846444292661,
         "nFixedCoupons": 5,
         "nFloatCoupons": 20,
-        "npv": 0.12184283350535452
+        "npv": 0.12184283350535097
       },
       "inputs": {
         "rate": 0.04,
@@ -309,10 +309,10 @@
     {
       "expected": {
         "fixedLegNPV": -35.88573253930364,
-        "floatingLegNPV": 24.09285588072623,
+        "floatingLegNPV": 24.092855880726226,
         "nFixedCoupons": 7,
         "nFloatCoupons": 28,
-        "npv": -11.79287665857741
+        "npv": -11.792876658577413
       },
       "inputs": {
         "rate": 0.06,
@@ -323,11 +323,11 @@
     },
     {
       "expected": {
-        "fixedLegNPV": -28.27054384940471,
+        "fixedLegNPV": -28.270543849404707,
         "floatingLegNPV": 33.35154286033046,
         "nFixedCoupons": 10,
         "nFloatCoupons": 40,
-        "npv": 5.080999010925751
+        "npv": 5.080999010925755
       },
       "inputs": {
         "rate": 0.035,
@@ -339,7 +339,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:15Z",
+  "generated_at": "2026-12-25T02:07:04Z",
   "generated_by": "nonstandard_swap_probe",
   "test_group": "instruments/nonstandard_swap"
 }

@@ -1,7 +1,7 @@
 {
   "cases": [
     {
-      "expected": 0.01290271238629215,
+      "expected": 0.012902712386293284,
       "inputs": {
         "d": "baseDate+1Y",
         "evaluation_date": "2007-11-23",
@@ -13,7 +13,7 @@
       "name": "slice_year1_k0"
     },
     {
-      "expected": 0.00942407705487857,
+      "expected": 0.009424077054878237,
       "inputs": {
         "d": "baseDate+1Y",
         "evaluation_date": "2007-11-23",
@@ -25,7 +25,7 @@
       "name": "slice_year1_k1"
     },
     {
-      "expected": 0.008386222178403197,
+      "expected": 0.008386222178402694,
       "inputs": {
         "d": "baseDate+1Y",
         "evaluation_date": "2007-11-23",
@@ -37,7 +37,7 @@
       "name": "slice_year1_k2"
     },
     {
-      "expected": 0.007398219168706476,
+      "expected": 0.007398219168706427,
       "inputs": {
         "d": "baseDate+1Y",
         "evaluation_date": "2007-11-23",
@@ -49,7 +49,7 @@
       "name": "slice_year1_k3"
     },
     {
-      "expected": 0.0064515395737460264,
+      "expected": 0.006451539573745879,
       "inputs": {
         "d": "baseDate+1Y",
         "evaluation_date": "2007-11-23",
@@ -61,7 +61,7 @@
       "name": "slice_year1_k4"
     },
     {
-      "expected": 0.005769818469685314,
+      "expected": 0.005769818469685379,
       "inputs": {
         "d": "baseDate+1Y",
         "evaluation_date": "2007-11-23",
@@ -73,7 +73,7 @@
       "name": "slice_year1_k5"
     },
     {
-      "expected": 0.0041879009519794124,
+      "expected": 0.004187900951979333,
       "inputs": {
         "d": "baseDate+1Y",
         "evaluation_date": "2007-11-23",
@@ -85,7 +85,7 @@
       "name": "slice_year1_k6"
     },
     {
-      "expected": 0.004645414670820306,
+      "expected": 0.004645414670820229,
       "inputs": {
         "d": "baseDate+1Y",
         "evaluation_date": "2007-11-23",
@@ -97,7 +97,7 @@
       "name": "slice_year1_k7"
     },
     {
-      "expected": 0.005388458657496156,
+      "expected": 0.005388458657496377,
       "inputs": {
         "d": "baseDate+1Y",
         "evaluation_date": "2007-11-23",
@@ -109,7 +109,7 @@
       "name": "slice_year1_k8"
     },
     {
-      "expected": 0.006468551609470552,
+      "expected": 0.006468551609471408,
       "inputs": {
         "d": "baseDate+1Y",
         "evaluation_date": "2007-11-23",
@@ -121,7 +121,7 @@
       "name": "slice_year1_k9"
     },
     {
-      "expected": 0.009874344754173247,
+      "expected": 0.009874344754173236,
       "inputs": {
         "d": "baseDate+1Y",
         "evaluation_date": "2007-11-23",
@@ -133,7 +133,7 @@
       "name": "slice_year1_k10"
     },
     {
-      "expected": 0.008005775199363073,
+      "expected": 0.008005775199361447,
       "inputs": {
         "d": "baseDate+3Y",
         "evaluation_date": "2007-11-23",
@@ -145,7 +145,7 @@
       "name": "slice_year3_k0"
     },
     {
-      "expected": 0.005847645242166534,
+      "expected": 0.005847645242165864,
       "inputs": {
         "d": "baseDate+3Y",
         "evaluation_date": "2007-11-23",
@@ -157,7 +157,7 @@
       "name": "slice_year3_k1"
     },
     {
-      "expected": 0.005199917593863255,
+      "expected": 0.005199917593862861,
       "inputs": {
         "d": "baseDate+3Y",
         "evaluation_date": "2007-11-23",
@@ -169,7 +169,7 @@
       "name": "slice_year3_k2"
     },
     {
-      "expected": 0.004582704767551133,
+      "expected": 0.004582704767550743,
       "inputs": {
         "d": "baseDate+3Y",
         "evaluation_date": "2007-11-23",
@@ -181,7 +181,7 @@
       "name": "slice_year3_k3"
     },
     {
-      "expected": 0.0039908846536881116,
+      "expected": 0.003990884653688107,
       "inputs": {
         "d": "baseDate+3Y",
         "evaluation_date": "2007-11-23",
@@ -193,7 +193,7 @@
       "name": "slice_year3_k4"
     },
     {
-      "expected": 0.00356250291880979,
+      "expected": 0.003562502918809831,
       "inputs": {
         "d": "baseDate+3Y",
         "evaluation_date": "2007-11-23",
@@ -205,7 +205,7 @@
       "name": "slice_year3_k5"
     },
     {
-      "expected": 0.0025814462346902744,
+      "expected": 0.002581446234690266,
       "inputs": {
         "d": "baseDate+3Y",
         "evaluation_date": "2007-11-23",
@@ -217,7 +217,7 @@
       "name": "slice_year3_k6"
     },
     {
-      "expected": 0.002864897255580586,
+      "expected": 0.0028648972555806234,
       "inputs": {
         "d": "baseDate+3Y",
         "evaluation_date": "2007-11-23",
@@ -229,7 +229,7 @@
       "name": "slice_year3_k7"
     },
     {
-      "expected": 0.0033279198295646556,
+      "expected": 0.0033279198295650975,
       "inputs": {
         "d": "baseDate+3Y",
         "evaluation_date": "2007-11-23",
@@ -241,7 +241,7 @@
       "name": "slice_year3_k8"
     },
     {
-      "expected": 0.0040002511901961624,
+      "expected": 0.0040002511901968876,
       "inputs": {
         "d": "baseDate+3Y",
         "evaluation_date": "2007-11-23",
@@ -253,7 +253,7 @@
       "name": "slice_year3_k9"
     },
     {
-      "expected": 0.006112490857241398,
+      "expected": 0.006112490857241439,
       "inputs": {
         "d": "baseDate+3Y",
         "evaluation_date": "2007-11-23",
@@ -280,7 +280,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:07Z",
+  "generated_at": "2026-12-25T02:07:00Z",
   "generated_by": "k_interpolated_yoy_optionlet_vol_surface_probe",
   "test_group": "experimental/inflation/k_interpolated_yoy_optionlet_vol_surface"
 }

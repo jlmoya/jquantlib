@@ -2,7 +2,7 @@
   "cases": [
     {
       "expected": {
-        "npv": 15.975909766902866
+        "npv": 15.975909766902864
       },
       "inputs": {
         "S": 100.0,
@@ -17,7 +17,7 @@
     },
     {
       "expected": {
-        "npv": 17.98696654912108
+        "npv": 17.986966549121078
       },
       "inputs": {
         "S": 100.0,
@@ -62,7 +62,7 @@
     },
     {
       "expected": {
-        "npv": 15.010268140034805
+        "npv": 15.010268140034803
       },
       "inputs": {
         "S": 100.0,
@@ -77,7 +77,7 @@
     },
     {
       "expected": {
-        "npv": 16.7275015481915
+        "npv": 16.727501548191505
       },
       "inputs": {
         "S": 100.0,
@@ -107,7 +107,7 @@
     },
     {
       "expected": {
-        "npv": 28.354261918235547
+        "npv": 28.354261918235544
       },
       "inputs": {
         "S": 100.0,
@@ -137,7 +137,7 @@
     },
     {
       "expected": {
-        "npv": 13.078984886298722
+        "npv": 13.078984886298723
       },
       "inputs": {
         "S": 100.0,
@@ -153,7 +153,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:49Z",
+  "generated_at": "2026-12-25T02:06:36Z",
   "generated_by": "analytic_continuous_floating_lookback_probe",
   "test_group": "lookback/analytic_continuous_floating_lookback"
 }

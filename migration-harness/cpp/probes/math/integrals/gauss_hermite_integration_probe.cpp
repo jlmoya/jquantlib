@@ -13,14 +13,7 @@
 // where available.
 //
 // Coverage:
-//   1. nodes_weights_n{4,8,16,32} for mu=0 — orders relevant for MarkovFunctional
-//      (default 32). n=64 is intentionally omitted: the outermost weights of
-//      Gauss-Hermite at n=64 lie below double-precision noise floor (since
-//      w(x)=exp(-x^2) ≈ 1e-49 at |x|≈10.5, and the Golub-Welsch formula
-//      w_i = mu_0 * v[0,i]^2 / w(x_i) divides ≈1e-32 by ≈1e-49 — both factors
-//      at the IEEE-754 cliff). At that order Java vs C++ rounding paths
-//      legitimately produce different small-magnitude eigenvector
-//      components, so the cross-validation would be checking noise.
+//   1. nodes_weights_n{4,8,16,32,64} for mu=0
 //   2. nodes_weights_mu05_n16 for mu=0.5 (non-default mu path)
 //   3. reference_integrals at n=16 against:
 //        const_one  ∫ e^{-x^2} dx          = sqrt(pi)
@@ -82,6 +75,7 @@ int main() {
     emitNodesWeights(out, "nodes_weights_n8",  8,  0.0);
     emitNodesWeights(out, "nodes_weights_n16", 16, 0.0);
     emitNodesWeights(out, "nodes_weights_n32", 32, 0.0);
+    emitNodesWeights(out, "nodes_weights_n64", 64, 0.0);
 
     // --- node/weight tables, mu = 0.5 (exercises GaussHermitePolynomial::mu_) ---
     emitNodesWeights(out, "nodes_weights_mu05_n16", 16, 0.5);

@@ -685,7 +685,7 @@
       "name": "bilinear_grid_i3_j3"
     },
     {
-      "expected": 0.3600136798905609,
+      "expected": 0.3600136798905608,
       "inputs": {
         "asof": 40344,
         "correlsRowMajor": [
@@ -1601,7 +1601,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:49Z",
+  "generated_at": "2026-12-25T02:06:37Z",
   "generated_by": "base_correlation_term_structure_probe",
   "test_group": "experimental/credit-base-corr/base_correlation_term_structure"
 }

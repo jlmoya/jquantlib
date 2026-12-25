@@ -2,8 +2,8 @@
   "cases": [
     {
       "expected": {
-        "fairRate": 0.030036052868667597,
-        "fairSpread": -0.005036052868667594,
+        "fairRate": 0.03003605286866759,
+        "fairSpread": -0.00503605286866759,
         "fixedLegBPS": -431.48616472603436,
         "fixedLegNPV": -107871.54118150851,
         "fixedLegPaymentDates": [
@@ -14,12 +14,12 @@
           41134
         ],
         "maturityDate_actual_serial": 41134,
-        "npv": 21729.87137658923,
+        "npv": 21729.871376589217,
         "numFixedCoupons": 5,
         "numYoyCoupons": 5,
         "startDate_actual_serial": 39307,
         "yoyLegBPS": 431.48616472603436,
-        "yoyLegNPV": 129601.41255809774,
+        "yoyLegNPV": 129601.41255809773,
         "yoyLegPaymentDates": [
           39673,
           40038,
@@ -45,8 +45,8 @@
     },
     {
       "expected": {
-        "fairRate": 0.030036052868667597,
-        "fairSpread": -0.005036052868667594,
+        "fairRate": 0.03003605286866759,
+        "fairSpread": -0.00503605286866759,
         "fixedLegBPS": 431.48616472603436,
         "fixedLegNPV": 107871.54118150851,
         "fixedLegPaymentDates": [
@@ -57,12 +57,12 @@
           41134
         ],
         "maturityDate_actual_serial": 41134,
-        "npv": -21729.87137658923,
+        "npv": -21729.871376589217,
         "numFixedCoupons": 5,
         "numYoyCoupons": 5,
         "startDate_actual_serial": 39307,
         "yoyLegBPS": -431.48616472603436,
-        "yoyLegNPV": -129601.41255809774,
+        "yoyLegNPV": -129601.41255809773,
         "yoyLegPaymentDates": [
           39673,
           40038,
@@ -185,7 +185,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:33Z",
+  "generated_at": "2026-12-25T02:07:11Z",
   "generated_by": "year_on_year_inflation_swap_probe",
   "test_group": "instruments/year_on_year_inflation_swap"
 }

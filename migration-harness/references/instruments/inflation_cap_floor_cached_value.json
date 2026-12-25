@@ -18,7 +18,7 @@
           {
             "date_iso": "2009-06-01",
             "date_serial": 39965,
-            "rate": 0.029499999999999995
+            "rate": 0.029500000000000002
           },
           {
             "date_iso": "2010-06-01",
@@ -28,7 +28,7 @@
           {
             "date_iso": "2011-06-01",
             "date_serial": 40695,
-            "rate": 0.030279132879889762
+            "rate": 0.030279132879889745
           },
           {
             "date_iso": "2012-06-01",
@@ -43,7 +43,7 @@
           {
             "date_iso": "2014-06-01",
             "date_serial": 41791,
-            "rate": 0.031893278853894466
+            "rate": 0.0318932788538945
           },
           {
             "date_iso": "2015-06-01",
@@ -83,7 +83,7 @@
           {
             "date_iso": "2037-06-01",
             "date_serial": 50192,
-            "rate": 0.032844825378241314
+            "rate": 0.03284482537824139
           }
         ],
         "refDate_serial": 39307
@@ -117,7 +117,7 @@
             "accrualStart_serial": 39673,
             "fixingDate_iso": "2009-06-13",
             "fixingDate_serial": 39977,
-            "forward_rate_at_fixing": 0.029499999999999995,
+            "forward_rate_at_fixing": 0.029500000000000002,
             "i": 1,
             "nominal_discount_at_pay": 0.9048374180359595,
             "observationLag_months": 2,
@@ -131,19 +131,19 @@
     },
     {
       "expected": {
-        "cap_npv": 262.5380880174304,
+        "cap_npv": 262.53808801743276,
         "cap_optionletsPrice": [
-          111.94188839906745,
-          150.596199618363
+          111.94188839906779,
+          150.59619961836498
         ],
-        "floor_npv": 262.538088017432,
+        "floor_npv": 262.5380880174281,
         "floor_optionletsPrice": [
-          111.94188839906737,
-          150.59619961836464
+          111.94188839906779,
+          150.5961996183603
         ],
         "optionletsAtmForward": [
           0.0295,
-          0.029499999999999995
+          0.029500000000000002
         ],
         "optionletsStdDev": [
           0.01,
@@ -159,19 +159,19 @@
     },
     {
       "expected": {
-        "cap_npv": 9162.13429199816,
+        "cap_npv": 9162.13429199808,
         "cap_optionletsPrice": [
-          3906.5821731132214,
-          5255.552118884939
+          3906.582173113187,
+          5255.5521188848925
         ],
-        "floor_npv": 9162.134291998109,
+        "floor_npv": 9162.13429199808,
         "floor_optionletsPrice": [
-          3906.58217311317,
-          5255.552118884939
+          3906.582173113187,
+          5255.5521188848925
         ],
         "optionletsAtmForward": [
           0.0295,
-          0.029499999999999995
+          0.029500000000000002
         ],
         "optionletsStdDev": [
           0.01,
@@ -187,19 +187,19 @@
     },
     {
       "expected": {
-        "cap_npv": 8899.654556323268,
+        "cap_npv": 8899.654556323272,
         "cap_optionletsPrice": [
-          3794.656095721919,
-          5104.998460601349
-        ],
-        "floor_npv": 8899.654556323272,
-        "floor_optionletsPrice": [
           3794.656095721919,
           5104.998460601352
         ],
+        "floor_npv": 8899.654556323268,
+        "floor_optionletsPrice": [
+          3794.656095721919,
+          5104.998460601349
+        ],
         "optionletsAtmForward": [
           0.0295,
-          0.029499999999999995
+          0.029500000000000002
         ],
         "optionletsStdDev": [
           0.01,
@@ -216,7 +216,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:06Z",
+  "generated_at": "2026-12-25T02:06:57Z",
   "generated_by": "inflation_cap_floor_cached_value_probe",
   "test_group": "instruments/inflation_cap_floor_cached_value"
 }

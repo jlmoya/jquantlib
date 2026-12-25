@@ -86,7 +86,7 @@
     },
     {
       "expected": {
-        "value": 0.03395084561257814
+        "value": 0.033950845612578134
       },
       "inputs": {
         "date_serial": 41134,
@@ -463,7 +463,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:33Z",
+  "generated_at": "2026-12-25T02:07:11Z",
   "generated_by": "yoy_inflation_curve_probe",
   "test_group": "termstructures/inflation/yoy_inflation_curve"
 }

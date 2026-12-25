@@ -2,8 +2,8 @@
   "cases": [
     {
       "expected": {
-        "errorEstimate": 0.00042552027071075885,
-        "mean": 0.9378175807693316
+        "errorEstimate": 0.0004255202707107589,
+        "mean": 0.9378175807693319
       },
       "inputs": {
         "antithetic": true,
@@ -49,7 +49,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:06Z",
+  "generated_at": "2026-12-25T02:06:56Z",
   "generated_by": "hhw_callable_equity_probe",
   "test_group": "processes/hhw_callable_equity"
 }

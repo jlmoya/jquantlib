@@ -14,7 +14,7 @@
       "name": "eurodollar_call_side"
     },
     {
-      "expected": 0.2587721064112298,
+      "expected": 0.25877210641122983,
       "inputs": {
         "accuracy": 1e-08,
         "callPrice": 0.45,
@@ -89,7 +89,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:21Z",
+  "generated_at": "2026-12-25T02:07:05Z",
   "generated_by": "quotes_missing_probe",
   "test_group": "quotes/quotes_missing"
 }

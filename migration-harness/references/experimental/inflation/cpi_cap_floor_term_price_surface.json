@@ -785,7 +785,7 @@
       "name": "floor_grid_s3_t6"
     },
     {
-      "expected": 0.04853492105117733,
+      "expected": 0.048534921051177335,
       "inputs": {
         "baseRate": 0.03087,
         "evaluation_date": "2010-06-01",
@@ -888,7 +888,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:51Z",
+  "generated_at": "2026-12-25T02:06:40Z",
   "generated_by": "cpi_cap_floor_term_price_surface_probe",
   "test_group": "experimental/inflation/cpi_cap_floor_term_price_surface"
 }

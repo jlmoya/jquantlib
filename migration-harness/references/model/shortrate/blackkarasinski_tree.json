@@ -10,7 +10,7 @@
             "underlying": 0.0
           },
           {
-            "discount": 0.9901342749291839,
+            "discount": 0.990134274929184,
             "i": 1,
             "j": 0,
             "underlying": -0.008553120088536637
@@ -40,7 +40,7 @@
             "underlying": -0.008553120088536637
           },
           {
-            "discount": 0.9900500645712542,
+            "discount": 0.9900500645712543,
             "i": 2,
             "j": 2,
             "underlying": 0.0
@@ -52,7 +52,7 @@
             "underlying": 0.008553120088536637
           },
           {
-            "discount": 0.9898792660915544,
+            "discount": 0.9898792660915545,
             "i": 2,
             "j": 4,
             "underlying": 0.017106240177073274
@@ -70,7 +70,7 @@
             "underlying": -0.017106240177073274
           },
           {
-            "discount": 0.9901344879785857,
+            "discount": 0.9901344879785856,
             "i": 3,
             "j": 2,
             "underlying": -0.008553120088536637
@@ -94,7 +94,7 @@
             "underlying": 0.017106240177073274
           },
           {
-            "discount": 0.9897928824394963,
+            "discount": 0.9897928824394961,
             "i": 3,
             "j": 6,
             "underlying": 0.02565936026560991
@@ -113,7 +113,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:50Z",
+  "generated_at": "2026-12-25T02:06:38Z",
   "generated_by": "blackkarasinski_tree_probe",
   "test_group": "model/shortrate/blackkarasinski_tree"
 }

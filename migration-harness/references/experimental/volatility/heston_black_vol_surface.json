@@ -13,8 +13,8 @@
     },
     {
       "expected": {
-        "blackVariance": 0.011590896889626142,
-        "blackVol": 0.21532205543906682
+        "blackVariance": 0.011590896889626154,
+        "blackVol": 0.21532205543906693
       },
       "inputs": {
         "K": 90.0,
@@ -24,8 +24,8 @@
     },
     {
       "expected": {
-        "blackVariance": 0.008405288917754522,
-        "blackVol": 0.1833607255412622
+        "blackVariance": 0.00840528891775449,
+        "blackVol": 0.18336072554126187
       },
       "inputs": {
         "K": 110.0,
@@ -35,8 +35,8 @@
     },
     {
       "expected": {
-        "blackVariance": 0.026239528513502964,
-        "blackVol": 0.2290830788753415
+        "blackVariance": 0.026239528513502957,
+        "blackVol": 0.22908307887534146
       },
       "inputs": {
         "K": 80.0,
@@ -46,8 +46,8 @@
     },
     {
       "expected": {
-        "blackVariance": 0.01921607982583764,
-        "blackVol": 0.19604121926695742
+        "blackVariance": 0.01921607982583765,
+        "blackVol": 0.19604121926695747
       },
       "inputs": {
         "K": 100.0,
@@ -57,8 +57,8 @@
     },
     {
       "expected": {
-        "blackVariance": 0.015524345763548452,
-        "blackVol": 0.17620638900759786
+        "blackVariance": 0.01552434576354829,
+        "blackVol": 0.17620638900759694
       },
       "inputs": {
         "K": 120.0,
@@ -68,8 +68,8 @@
     },
     {
       "expected": {
-        "blackVariance": 0.0487998104286558,
-        "blackVol": 0.22090679126875162
+        "blackVariance": 0.04879981042865645,
+        "blackVol": 0.2209067912687531
       },
       "inputs": {
         "K": 80.0,
@@ -79,8 +79,8 @@
     },
     {
       "expected": {
-        "blackVariance": 0.04301491643655163,
-        "blackVol": 0.2074003771369561
+        "blackVariance": 0.043014916436551774,
+        "blackVol": 0.20740037713695647
       },
       "inputs": {
         "K": 90.0,
@@ -101,8 +101,8 @@
     },
     {
       "expected": {
-        "blackVariance": 0.0346026331215242,
-        "blackVol": 0.1860178301172342
+        "blackVariance": 0.0346026331215241,
+        "blackVol": 0.1860178301172339
       },
       "inputs": {
         "K": 110.0,
@@ -112,8 +112,8 @@
     },
     {
       "expected": {
-        "blackVariance": 0.03199232283361653,
-        "blackVol": 0.17886397858041883
+        "blackVariance": 0.03199232283361627,
+        "blackVol": 0.1788639785804181
       },
       "inputs": {
         "K": 120.0,
@@ -123,8 +123,8 @@
     },
     {
       "expected": {
-        "blackVariance": 0.07735316494670844,
-        "blackVol": 0.19666362773363613
+        "blackVariance": 0.07735316494670837,
+        "blackVol": 0.19666362773363605
       },
       "inputs": {
         "K": 100.0,
@@ -134,8 +134,8 @@
     },
     {
       "expected": {
-        "blackVariance": 0.09078677550069297,
-        "blackVol": 0.2130572405489813
+        "blackVariance": 0.09078677550069317,
+        "blackVol": 0.21305724054898154
       },
       "inputs": {
         "K": 80.0,
@@ -145,8 +145,8 @@
     },
     {
       "expected": {
-        "blackVariance": 0.06831124270345675,
-        "blackVol": 0.18481239501648253
+        "blackVariance": 0.06831124270345673,
+        "blackVol": 0.1848123950164825
       },
       "inputs": {
         "K": 120.0,
@@ -156,8 +156,8 @@
     },
     {
       "expected": {
-        "blackVariance": 0.11722770260041687,
-        "blackVol": 0.19767625266279615
+        "blackVariance": 0.11722770260041676,
+        "blackVol": 0.19767625266279606
       },
       "inputs": {
         "K": 100.0,
@@ -168,7 +168,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:05Z",
+  "generated_at": "2026-12-25T02:06:54Z",
   "generated_by": "heston_black_vol_surface_probe",
   "test_group": "experimental/volatility/heston_black_vol_surface"
 }

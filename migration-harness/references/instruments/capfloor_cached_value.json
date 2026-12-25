@@ -2,7 +2,7 @@
   "cases": [
     {
       "expected": {
-        "capNPV": 6.875700267315598,
+        "capNPV": 6.875700267315599,
         "floatingLeg": [
           {
             "accrualDays": 184,
@@ -605,7 +605,7 @@
             "spread": 0.0
           }
         ],
-        "floorNPV": 2.6581292795945015,
+        "floorNPV": 2.658129279594501,
         "hardcodedCapAtPar": 6.87570026732,
         "hardcodedCapIndexFix": 6.87630307745,
         "hardcodedFloorAtPar": 2.65812927959,
@@ -684,7 +684,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-08-04T18:05:45Z",
+  "generated_at": "2026-12-25T02:06:39Z",
   "generated_by": "capfloor_cached_value_probe.cpp",
   "test_group": "instruments/capfloor_cached_value"
 }

@@ -2,7 +2,7 @@
   "cases": [
     {
       "expected": {
-        "npv": 8.483586512655258
+        "npv": 8.483586512655261
       },
       "inputs": {
         "formula": "Forde",
@@ -14,7 +14,7 @@
     },
     {
       "expected": {
-        "npv": 5.586661632051109
+        "npv": 5.586661632051119
       },
       "inputs": {
         "formula": "Forde",
@@ -26,7 +26,7 @@
     },
     {
       "expected": {
-        "npv": 4.856728238075096
+        "npv": 4.856728238075107
       },
       "inputs": {
         "formula": "Forde",
@@ -38,7 +38,7 @@
     },
     {
       "expected": {
-        "npv": 11.472097602478087
+        "npv": 11.472097602478103
       },
       "inputs": {
         "formula": "Forde",
@@ -50,7 +50,7 @@
     },
     {
       "expected": {
-        "npv": 11.484647999263819
+        "npv": 11.484647999263823
       },
       "inputs": {
         "formula": "Forde",
@@ -98,7 +98,7 @@
     },
     {
       "expected": {
-        "npv": 12.90761482632536
+        "npv": 12.907614826325364
       },
       "inputs": {
         "formula": "LPP2",
@@ -122,7 +122,7 @@
     },
     {
       "expected": {
-        "npv": 5.1244780299595645
+        "npv": 5.124478029959558
       },
       "inputs": {
         "formula": "LPP3",
@@ -134,7 +134,7 @@
     },
     {
       "expected": {
-        "npv": 12.897820364956056
+        "npv": 12.89782036495606
       },
       "inputs": {
         "formula": "LPP3",
@@ -147,7 +147,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:06Z",
+  "generated_at": "2026-12-25T02:06:55Z",
   "generated_by": "heston_expansion_engine_probe",
   "test_group": "heston-engines/heston_expansion_engine"
 }

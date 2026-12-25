@@ -20,7 +20,7 @@
     },
     {
       "expected": {
-        "npv": 11.050927995938054
+        "npv": 11.05092799593806
       },
       "inputs": {
         "Q1": 1,
@@ -38,7 +38,7 @@
     },
     {
       "expected": {
-        "npv": 13.510547363981637
+        "npv": 13.510547363981622
       },
       "inputs": {
         "Q1": 1,
@@ -56,7 +56,7 @@
     },
     {
       "expected": {
-        "npv": 11.71615361165038
+        "npv": 11.71615361165037
       },
       "inputs": {
         "Q1": 1,
@@ -74,7 +74,7 @@
     },
     {
       "expected": {
-        "npv": 10.875694323599014
+        "npv": 10.875694323598992
       },
       "inputs": {
         "Q1": 1,
@@ -110,7 +110,7 @@
     },
     {
       "expected": {
-        "npv": 1.6108677186424738
+        "npv": 1.6108677186424671
       },
       "inputs": {
         "Q1": 1,
@@ -128,7 +128,7 @@
     },
     {
       "expected": {
-        "npv": 6.266249591381572
+        "npv": 6.26624959138158
       },
       "inputs": {
         "Q1": 1,
@@ -147,7 +147,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:49Z",
+  "generated_at": "2026-12-25T02:06:36Z",
   "generated_by": "analytic_american_margrabe_engine_probe",
   "test_group": "pricingengines/exchange/analytic_american_margrabe_engine"
 }

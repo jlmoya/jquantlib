@@ -196,7 +196,7 @@
         "fixedLegBPS": 424.1524368590857,
         "fixedLegNPV": 6.901425770032167e+16,
         "floatLegBPS": -429.5255634234646,
-        "floatLegNPV": -979729.2609027205,
+        "floatLegNPV": -979729.2609027206,
         "npv": 6.9014257699341944e+16,
         "numFixedFlows": 6,
         "numFloatFlows": 11
@@ -214,7 +214,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:06Z",
+  "generated_at": "2026-12-25T02:06:58Z",
   "generated_by": "inflation_cap_floor_probe",
   "test_group": "instruments/inflation_cap_floor"
 }

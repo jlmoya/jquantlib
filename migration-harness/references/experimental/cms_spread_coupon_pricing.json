@@ -38,7 +38,7 @@
     },
     {
       "expected": {
-        "rate": 0.000750878709963862
+        "rate": 0.0007508787099638551
       },
       "inputs": {
         "configuration": "plain",
@@ -48,7 +48,7 @@
     },
     {
       "expected": {
-        "rate": 0.0004274870535555494
+        "rate": 0.00042748705355554156
       },
       "inputs": {
         "configuration": "capped_at_0.03",
@@ -58,7 +58,7 @@
     },
     {
       "expected": {
-        "rate": 0.01177566933969961
+        "rate": 0.011775669339699623
       },
       "inputs": {
         "configuration": "floored_at_0.01",
@@ -68,7 +68,7 @@
     },
     {
       "expected": {
-        "rate": 0.011452277683291297
+        "rate": 0.01145227768329131
       },
       "inputs": {
         "configuration": "collared_0.01_0.03",
@@ -78,7 +78,7 @@
     },
     {
       "expected": {
-        "rate": 0.0003529500436387292
+        "rate": 0.0003529500436387223
       },
       "inputs": {
         "configuration": "plain",
@@ -88,7 +88,7 @@
     },
     {
       "expected": {
-        "rate": 0.00033960963736606807
+        "rate": 0.0003396096373660612
       },
       "inputs": {
         "configuration": "capped_at_0.03",
@@ -98,7 +98,7 @@
     },
     {
       "expected": {
-        "rate": 0.010662991642952318
+        "rate": 0.010662991642952334
       },
       "inputs": {
         "configuration": "floored_at_0.01",
@@ -108,7 +108,7 @@
     },
     {
       "expected": {
-        "rate": 0.010649651236679656
+        "rate": 0.010649651236679672
       },
       "inputs": {
         "configuration": "collared_0.01_0.03",
@@ -118,7 +118,7 @@
     },
     {
       "expected": {
-        "rate": 0.0021209155485561668
+        "rate": 0.0021209155485561564
       },
       "inputs": {
         "configuration": "plain",
@@ -128,7 +128,7 @@
     },
     {
       "expected": {
-        "rate": 0.0011839816985091513
+        "rate": 0.0011839816985091418
       },
       "inputs": {
         "configuration": "capped_at_0.03",
@@ -138,7 +138,7 @@
     },
     {
       "expected": {
-        "rate": 0.015100429935176664
+        "rate": 0.015100429935176662
       },
       "inputs": {
         "configuration": "floored_at_0.01",
@@ -159,7 +159,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:51Z",
+  "generated_at": "2026-12-25T02:06:39Z",
   "generated_by": "cms_spread_coupon_pricing_probe",
   "test_group": "experimental/cms_spread_coupon_pricing"
 }

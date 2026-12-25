@@ -1,7 +1,7 @@
 {
   "cases": [
     {
-      "expected": 0.20073402085670278,
+      "expected": 0.2007340208567045,
       "inputs": {
         "idio": 0.8944271909999159,
         "m": [
@@ -13,7 +13,7 @@
       "name": "cond_def_p5pc_rho20pc_mneg2"
     },
     {
-      "expected": 0.09028496868155611,
+      "expected": 0.09028496868155717,
       "inputs": {
         "idio": 0.8944271909999159,
         "m": [
@@ -25,7 +25,7 @@
       "name": "cond_def_p5pc_rho20pc_mneg1"
     },
     {
-      "expected": 0.032957426873503615,
+      "expected": 0.03295742687350406,
       "inputs": {
         "idio": 0.8944271909999159,
         "m": [
@@ -37,7 +37,7 @@
       "name": "cond_def_p5pc_rho20pc_mpos0"
     },
     {
-      "expected": 0.00966765827858379,
+      "expected": 0.009667658278583957,
       "inputs": {
         "idio": 0.8944271909999159,
         "m": [
@@ -49,7 +49,7 @@
       "name": "cond_def_p5pc_rho20pc_mpos1"
     },
     {
-      "expected": 0.0022627418237686214,
+      "expected": 0.002262741823768677,
       "inputs": {
         "idio": 0.8944271909999159,
         "m": [
@@ -61,7 +61,7 @@
       "name": "cond_def_p5pc_rho20pc_mpos2"
     },
     {
-      "expected": 0.05532500407245794,
+      "expected": 0.055325004072458106,
       "inputs": {
         "idio": 0.8660254037844386,
         "m": [
@@ -77,7 +77,7 @@
       "name": "cond_def_p10pc_2fact_w34_m1_neg05"
     },
     {
-      "expected": 0.0694622090361407,
+      "expected": 0.06946220903614092,
       "inputs": {
         "idio": 0.8660254037844386,
         "m": [
@@ -93,7 +93,7 @@
       "name": "cond_def_p10pc_2fact_w34_m_zero"
     },
     {
-      "expected": 0.08530468157343479,
+      "expected": 0.08530468157343496,
       "inputs": {
         "idio": 0.7071067811865475,
         "m": [
@@ -107,7 +107,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:51Z",
+  "generated_at": "2026-12-25T02:06:40Z",
   "generated_by": "default_prob_latent_probe.cpp (Phase 4m.7)",
   "test_group": "credit-loss-models/default_prob_latent"
 }

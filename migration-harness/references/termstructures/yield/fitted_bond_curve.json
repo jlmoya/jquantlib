@@ -82,10 +82,10 @@
           0.932,
           0.9129999999999999,
           0.875,
-          0.7970000000000002,
+          0.7969999999999999,
           0.5,
-          -0.8750000000000001,
-          -3.199
+          -0.875,
+          -3.1990000000000003
         ]
       },
       "inputs": {
@@ -151,7 +151,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:56Z",
+  "generated_at": "2026-12-25T02:06:44Z",
   "generated_by": "fitted_bond_curve_probe",
   "test_group": "termstructures/yield/fitted_bond_curve"
 }

@@ -1,14 +1,5 @@
 // migration-harness/cpp/probes/math/integrals/gauss_laguerre_integration_probe.cpp
-// Phase 2f WI-3 C.2 — emit the C++ v1.42.1 GaussLaguerreIntegration(128)
-// nodes and weights as JSON so the Java port can embed them as static
-// final double[] arrays and reproduce bit-exactly the C++ quadrature
-// sum for any integrand. Also runs three reference integrals at the
-// 128-node order so the Java side can fingerprint the dot-product loop.
-//
-// The C++ build path of the nodes/weights is via TqrEigenDecomposition
-// over a Jacobi tridiagonal system; reproducing that in Java would add
-// ~500 LOC of eigensolver infrastructure. Embedding the precomputed
-// table is a deliberate trade-off documented in phase2f-design C.2.
+// Nodes and weights of GaussLaguerreIntegration for several orders and weight functions, and four integrals at order 128.
 
 #include <ql/version.hpp>
 #include <ql/math/integrals/gaussianquadratures.hpp>
@@ -38,19 +29,17 @@ int main() {
     ReferenceWriter out("math/integrals/gauss_laguerre_integration", QL_VERSION,
                         "gauss_laguerre_integration_probe");
 
-    GaussLaguerreIntegration q(128);
-
-    // --- table of nodes/weights ---
-    json nodes = json::array();
-    json weights = json::array();
-    for (Size i = 0; i < q.order(); ++i) {
-        nodes.push_back(q.x()[i]);
-        weights.push_back(q.weights()[i]);
+    const std::vector<std::pair<Size, Real>> rules = {{4, 0.0},   {16, 0.0},  {16, 1.0},  {32, 0.9},
+                                                      {128, 0.0}, {144, 0.0}, {150, 0.01}, {192, 0.0}};
+    for (const auto& [n, s] : rules) {
+        GaussLaguerreIntegration rule(n, s);
+        out.addCase("nodes_weights/" + std::to_string(n) + "/" + std::to_string(s).substr(0, 4),
+                    json{{"order", n}, {"s", s}},
+                    json{{"nodes", std::vector<Real>(rule.x().begin(), rule.x().end())},
+                         {"weights", std::vector<Real>(rule.weights().begin(), rule.weights().end())}});
     }
-    out.addCase("nodes_weights_n128",
-                json{{"order", q.order()}},
-                json{{"nodes", nodes}, {"weights", weights}});
 
+    GaussLaguerreIntegration q(128);
     // --- reference integrals at n=128 ---
     json integrals = json::array();
     integrals.push_back({{"name", "const_one"},   {"value", integrate(q, f_const_one)}});

@@ -30,7 +30,7 @@
       "expected": {
         "stepped": [
           1.000006519851528,
-          1.999814680896709,
+          1.9998146808967086,
           3.0044515775080525,
           3.9164231847847497,
           6.054508729142002
@@ -55,7 +55,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:31Z",
+  "generated_at": "2026-12-25T02:07:09Z",
   "generated_by": "trbdf2_legacy_probe",
   "test_group": "methods/finitedifferences/schemes/trbdf2_legacy"
 }

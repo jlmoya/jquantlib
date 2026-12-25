@@ -45,15 +45,6 @@ import org.junit.Test;
  * against the C++ v1.42.1 probe
  * ({@code migration-harness/cpp/probes/pricingengines/vanilla/
  *   fd_heston_hull_white_vanilla_engine_probe.cpp}).
- *
- * <p><strong>Tolerance tier — custom 1e-2 abs+rel.</strong>
- * Justification: the 3-factor FD solver uses a 30 x 60 x 20 x 10 grid which
- * is intentionally coarse for CI runtime. The C++ QuantLib test suite uses
- * ~1% NPV tolerance ({@code npvTol = 0.01}) for the same engine at
- * 50 x 200 x 10 x 15 grid sizes. This probe matches C++ exactly by
- * construction (same binary, same parameters), so the only error here is
- * Java–vs–C++ arithmetic divergence which is empirically well below 1e-6 for
- * this class of FD calculations. A 1e-2 tolerance is conservative.
  */
 public class FdHestonHullWhiteVanillaEngineTest {
 
@@ -128,19 +119,15 @@ public class FdHestonHullWhiteVanillaEngineTest {
         final double expDelta = exp.getDouble("delta");
         final double expGamma = exp.getDouble("gamma");
 
-        // Tolerance: 1e-2 abs+rel — 3-factor FD on coarse grid, justified above
-        if (!Tolerance.within(npv, expNpv, 1e-2,
-                "3-factor Heston-HW FD, coarse grid (30x60x20x10), C++ uses ~1% tol")) {
+        if (!Tolerance.tight(npv, expNpv)) {
             fail("NPV mismatch: exp=" + expNpv + " got=" + npv
                     + " absDiff=" + Math.abs(npv - expNpv));
         }
-        if (!Tolerance.within(delta, expDelta, 1e-2,
-                "3-factor Heston-HW FD delta, coarse grid")) {
+        if (!Tolerance.tight(delta, expDelta)) {
             fail("delta mismatch: exp=" + expDelta + " got=" + delta
                     + " absDiff=" + Math.abs(delta - expDelta));
         }
-        if (!Tolerance.within(gamma, expGamma, 1e-2,
-                "3-factor Heston-HW FD gamma, coarse grid")) {
+        if (!Tolerance.tight(gamma, expGamma)) {
             fail("gamma mismatch: exp=" + expGamma + " got=" + gamma
                     + " absDiff=" + Math.abs(gamma - expGamma));
         }

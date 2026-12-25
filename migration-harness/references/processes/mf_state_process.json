@@ -1221,7 +1221,7 @@
     },
     {
       "expected": {
-        "value": 0.0006682277675941439
+        "value": 0.0006682277675941438
       },
       "inputs": {
         "dt": 3.0,
@@ -1261,7 +1261,7 @@
     },
     {
       "expected": {
-        "value": 0.0008188083012435784
+        "value": 0.0008188083012435783
       },
       "inputs": {
         "dt": 3.0,
@@ -1361,7 +1361,7 @@
     },
     {
       "expected": {
-        "value": 0.0003295744643843649
+        "value": 0.00032957446438436485
       },
       "inputs": {
         "dt": 1.0,
@@ -1381,7 +1381,7 @@
     },
     {
       "expected": {
-        "value": 0.001178940834322365
+        "value": 0.0011789408343223652
       },
       "inputs": {
         "dt": 3.0,
@@ -1802,7 +1802,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:13Z",
+  "generated_at": "2026-12-25T02:07:04Z",
   "generated_by": "mf_state_process_probe",
   "test_group": "processes/mf_state_process"
 }

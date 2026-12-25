@@ -602,11 +602,6 @@ public class FdHestonTest {
      * Heston model with correlation"). Reference NPV computed analytically
      * per case, then asserted within the C++ tolerance: rel-diff &gt; 0.02
      * AND abs-diff &gt; 0.002 fails.
-     * <p>
-     * Java port note: C++ uses {@code AnalyticHestonEngine} with Gauss-Laguerre
-     * order 144; Java port uses 128 (the only embedded quadrature table — see
-     * {@code GaussLaguerreIntegration.SUPPORTED_ORDER}). Convergence is well
-     * past 64 for Gatheral integration, so 128 is more than adequate.
      */
     @Test
     public void testFdmHestonConvergence() {
@@ -671,7 +666,7 @@ public class FdHestonTest {
                 final double calculated = option.NPV();
 
                 option.setPricingEngine(
-                        new AnalyticHestonEngine(hestonModel, hestonProcess, 128));
+                        new AnalyticHestonEngine(hestonModel, hestonProcess, 144));
                 final double expected = option.NPV();
 
                 final double absDiff = Math.abs(expected - calculated);

@@ -58,8 +58,8 @@
     },
     {
       "expected": {
-        "call": 0.20806312837097654,
-        "put": 1.967214305839917e-21
+        "call": 0.2080631283709765,
+        "put": 1.9672143058399415e-21
       },
       "inputs": {
         "a": 0.05,
@@ -72,7 +72,7 @@
     },
     {
       "expected": {
-        "call": 0.15287015592755646,
+        "call": 0.15287015592755648,
         "discount_bond": 0.8607079764253595
       },
       "inputs": {
@@ -105,7 +105,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:05Z",
+  "generated_at": "2026-12-25T02:06:49Z",
   "generated_by": "generalized_hull_white_probe",
   "test_group": "experimental/shortrate/generalized_hull_white"
 }

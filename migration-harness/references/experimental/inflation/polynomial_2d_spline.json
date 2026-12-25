@@ -233,7 +233,7 @@
       "name": "grid_x3_y1"
     },
     {
-      "expected": 4.3,
+      "expected": 4.299999999999999,
       "inputs": {
         "xs": [
           1.0,
@@ -436,7 +436,7 @@
       "name": "interior_x30_y250"
     },
     {
-      "expected": 3.8000000000000003,
+      "expected": 3.8000000000000007,
       "inputs": {
         "xs": [
           1.0,
@@ -496,7 +496,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:18Z",
+  "generated_at": "2026-12-25T02:07:05Z",
   "generated_by": "polynomial_2d_spline_probe",
   "test_group": "experimental/inflation/polynomial_2d_spline"
 }

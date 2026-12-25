@@ -50,18 +50,9 @@ import org.junit.Test;
  * leg directly; here we additionally smoke-test that the in-barrier path
  * returns finite, non-negative values.
  *
- * <p><strong>Tolerance tier — LOOSE 1e-2 abs/rel.</strong>
- * Justification: 2-factor FD on a 50t x 50x x 20v grid (intentionally coarse
- * for CI). Gamma at out-barriers can be near-zero / negative; we bias the
- * tolerance check to absolute when expected magnitude is small.
- *
  * @author Phase 4n.5 port; Phase 4n.5b in-barrier wiring
  */
 public class FdHestonBarrierEngineTest {
-
-    private static final double TOL = 1e-2;
-    private static final String TOL_NOTE =
-            "Phase 4n.5 LOOSE — coarse FD grid 50t x 50x x 20v, barrier";
 
     @Test
     public void downOutCallK100B80MatchesCpp() {
@@ -161,16 +152,15 @@ public class FdHestonBarrierEngineTest {
         final double expDelta = exp.getDouble("delta");
         final double expGamma = exp.getDouble("gamma");
 
-        if (!Tolerance.within(npv, expNpv, TOL, TOL_NOTE)) {
+        if (!Tolerance.tight(npv, expNpv)) {
             fail(caseName + " NPV mismatch: exp=" + expNpv + " got=" + npv
                     + " absDiff=" + Math.abs(npv - expNpv));
         }
-        if (!Tolerance.within(delta, expDelta, TOL, TOL_NOTE)) {
+        if (!Tolerance.tight(delta, expDelta)) {
             fail(caseName + " delta mismatch: exp=" + expDelta + " got=" + delta
                     + " absDiff=" + Math.abs(delta - expDelta));
         }
-        // Out-barrier gamma can be small/negative; we accept 1e-2 abs OR 1e-2 rel
-        if (!Tolerance.within(gamma, expGamma, TOL, TOL_NOTE)) {
+        if (!Tolerance.tight(gamma, expGamma)) {
             fail(caseName + " gamma mismatch: exp=" + expGamma + " got=" + gamma
                     + " absDiff=" + Math.abs(gamma - expGamma));
         }

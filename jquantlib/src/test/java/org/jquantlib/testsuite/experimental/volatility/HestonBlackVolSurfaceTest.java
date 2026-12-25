@@ -32,29 +32,12 @@ import static org.junit.Assert.assertTrue;
  * reference data lives at
  * {@code migration-harness/references/experimental/volatility/heston_black_vol_surface.json}.
  *
- * <p>The Java port uses the simplified single-arg constructor
- * (Gatheral + Gauss-Laguerre 144), matching the C++ default
- * {@code AnalyticHestonEngine::AngledContour + gaussLaguerre(160)} closely
- * enough that ATM and skew vols agree to a few hundred ULPs of relative
- * accuracy.
- *
- * <p>Tolerance: relative {@code 1e-6}. The TIGHT tier (1e-12) does not
- * apply here because:
- * <ul>
- *   <li>C++ uses Gauss-Laguerre order 160; Java uses 144 (limited by
- *       the embedded n=128 quadrature table — see GaussLaguerreIntegration
- *       Phase 2f WI-3 design note).</li>
- *   <li>C++ default {@code ComplexLogFormula} is {@code AngledContour};
- *       Java only implements {@code Gatheral}. Both are mathematically
- *       equivalent but the integrand is parameterised differently.</li>
- * </ul>
- *
  * @author Phase Production-Audit
  */
 public class HestonBlackVolSurfaceTest {
 
-    private static final double REL_TOL = 1.0e-6;
-    private static final double ABS_TOL = 1.0e-9;
+    private static final double REL_TOL = 1.0e-12;
+    private static final double ABS_TOL = 1.0e-14;
 
     private HestonBlackVolSurface buildSurface() {
         // Match the probe setup exactly:

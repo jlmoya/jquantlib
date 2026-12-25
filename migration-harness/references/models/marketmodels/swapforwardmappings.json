@@ -72,7 +72,7 @@
           0.038,
           0.039,
           0.04,
-          0.041,
+          0.040999999999999995,
           0.041999999999999996,
           0.043,
           0.044,
@@ -5784,7 +5784,7 @@
     },
     {
       "expected": {
-        "impliedVol": 0.20817395714111994,
+        "impliedVol": 0.20817395714111997,
         "swapAnnuity": 6.065168772824912,
         "swapRate": 0.03719547659973621
       },
@@ -5816,7 +5816,7 @@
     },
     {
       "expected": {
-        "impliedVol": 0.2250681036377698,
+        "impliedVol": 0.22506810363776975,
         "swapAnnuity": 1.5693353113529842,
         "swapRate": 0.04247341853335851
       },
@@ -5833,7 +5833,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:30Z",
+  "generated_at": "2026-12-25T02:07:09Z",
   "generated_by": "swapforwardmappings_probe",
   "test_group": "models/marketmodels/swapforwardmappings"
 }

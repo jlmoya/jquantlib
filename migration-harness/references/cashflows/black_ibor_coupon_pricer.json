@@ -2,7 +2,7 @@
   "cases": [
     {
       "expected": {
-        "rate": 0.0009969402919186236
+        "rate": 0.000996940291918623
       },
       "inputs": {
         "displacement": 0.0,
@@ -16,7 +16,7 @@
     },
     {
       "expected": {
-        "rate": 3.683306581424187e-05
+        "rate": 3.6833065814240455e-05
       },
       "inputs": {
         "displacement": 0.0,
@@ -30,7 +30,7 @@
     },
     {
       "expected": {
-        "rate": 0.0009969402919186236
+        "rate": 0.000996940291918623
       },
       "inputs": {
         "displacement": 0.0,
@@ -44,7 +44,7 @@
     },
     {
       "expected": {
-        "rate": 0.000608760180502971
+        "rate": 0.0006087601805029718
       },
       "inputs": {
         "displacement": 0.03,
@@ -58,7 +58,7 @@
     },
     {
       "expected": {
-        "rate": 0.0056087601805029684
+        "rate": 0.005608760180502971
       },
       "inputs": {
         "displacement": 0.03,
@@ -86,7 +86,7 @@
     },
     {
       "expected": {
-        "rate": 0.000416577352938432
+        "rate": 0.00041657735293843196
       },
       "inputs": {
         "displacement": 0.0,
@@ -335,7 +335,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:50Z",
+  "generated_at": "2026-12-25T02:06:38Z",
   "generated_by": "black_ibor_coupon_pricer_probe",
   "test_group": "cashflows/black_ibor_coupon_pricer"
 }

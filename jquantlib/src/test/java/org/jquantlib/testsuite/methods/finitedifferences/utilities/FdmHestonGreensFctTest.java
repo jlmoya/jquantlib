@@ -39,25 +39,11 @@ import org.junit.Test;
 /**
  * Cross-validation of {@link FdmHestonGreensFct} against C++ v1.42.1
  * via {@code migration-harness/references/heston-slv/fdm_heston_greens_fct.json}.
- *
- * <p>Tier-stratified tolerances:
- * <ul>
- *   <li>Gaussian — TIGHT (1e-10 abs / 1e-12 rel). Closed-form bivariate
- *       Gaussian, no underlying iteration.</li>
- *   <li>ZeroCorrelation — LOOSE (1e-4 abs/rel). The variance marginal
- *       depends on {@link org.jquantlib.methods.finitedifferences.utilities.SquareRootProcessRNDCalculator#pdf}
- *       which uses a CDF central-difference approximation pending the
- *       non-central chi-squared closed form (carry-forward documented at
- *       its source). The 1e-4 tier matches that carry-forward's stated
- *       tolerance.</li>
- * </ul>
  */
 public class FdmHestonGreensFctTest {
 
-    private static final double TOL_GAUSS_ABS = 1e-10;
-    private static final double TOL_GAUSS_REL = 1e-12;
-    private static final double TOL_ZC_ABS = 1e-4;
-    private static final double TOL_ZC_REL = 1e-4;
+    private static final double TOL_ABS = 1e-14;
+    private static final double TOL_REL = 1e-12;
 
     private static FdmMesher mesher2D(final double xMin, final double xMax, final int nx,
                                       final double vMin, final double vMax, final int nv) {
@@ -131,9 +117,9 @@ public class FdmHestonGreensFctTest {
         final FdmHestonGreensFct gf = new FdmHestonGreensFct(mesher, process, trafo, l0);
         final JSONObject exp = (JSONObject) c.expectedRaw();
         assertArrayClose("zero_correlation", exp.getJSONArray("zero_correlation"),
-                gf.get(t, Algorithm.ZeroCorrelation), TOL_ZC_ABS, TOL_ZC_REL);
+                gf.get(t, Algorithm.ZeroCorrelation), TOL_ABS, TOL_REL);
         assertArrayClose("gaussian", exp.getJSONArray("gaussian"),
-                gf.get(t, Algorithm.Gaussian), TOL_GAUSS_ABS, TOL_GAUSS_REL);
+                gf.get(t, Algorithm.Gaussian), TOL_ABS, TOL_REL);
     }
 
     @Test

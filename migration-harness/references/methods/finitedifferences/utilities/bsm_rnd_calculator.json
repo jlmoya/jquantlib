@@ -107,7 +107,7 @@
     {
       "expected": {
         "cdf": 0.9744119404783613,
-        "invcdf": 5.0051701864282965,
+        "invcdf": 5.005170186428268,
         "pdf": 0.2979735303440813
       },
       "inputs": {
@@ -146,7 +146,7 @@
     {
       "expected": {
         "cdf": 0.8236304162176782,
-        "invcdf": 4.888012898471607,
+        "invcdf": 4.888012898471606,
         "pdf": 0.9158858564528741
       },
       "inputs": {
@@ -209,7 +209,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:50Z",
+  "generated_at": "2026-12-25T02:06:38Z",
   "generated_by": "bsm_rnd_calculator_probe",
   "test_group": "methods/finitedifferences/utilities/bsm_rnd_calculator"
 }

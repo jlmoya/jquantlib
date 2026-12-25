@@ -5,12 +5,12 @@
         "grid": [
           {
             "dim": 2,
-            "discrepancy": 0.0010770619011062994,
+            "discrepancy": 0.0010770619010934145,
             "points": 1023
           },
           {
             "dim": 3,
-            "discrepancy": 0.0014759114916498455,
+            "discrepancy": 0.001475911491654547,
             "points": 1023
           },
           {
@@ -25,7 +25,7 @@
           },
           {
             "dim": 15,
-            "discrepancy": 0.00020948811602991018,
+            "discrepancy": 0.0002094881160299101,
             "points": 1023
           },
           {
@@ -57,12 +57,12 @@
         "grid": [
           {
             "dim": 2,
-            "discrepancy": 0.0013202031316405093,
+            "discrepancy": 0.0013202031316457653,
             "points": 1023
           },
           {
             "dim": 3,
-            "discrepancy": 0.001957856269912325,
+            "discrepancy": 0.001957856269910553,
             "points": 1023
           },
           {
@@ -114,7 +114,7 @@
           },
           {
             "dim": 3,
-            "discrepancy": 0.00216531972538882,
+            "discrepancy": 0.0021653197253904224,
             "points": 1023
           },
           {
@@ -129,7 +129,7 @@
           },
           {
             "dim": 15,
-            "discrepancy": 0.00016588138209481224,
+            "discrepancy": 0.00016588138209481214,
             "points": 1023
           },
           {
@@ -159,7 +159,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:05Z",
+  "generated_at": "2026-12-25T02:06:51Z",
   "generated_by": "halton_discrepancy_probe",
   "test_group": "math/randomnumbers/halton_discrepancy"
 }

@@ -64,10 +64,10 @@
             "zero_continuous": 0.004654232788838423
           },
           {
-            "discount": 0.8620112591360489,
+            "discount": 0.8620112591360487,
             "i": 10,
             "maturity_serial": 52484,
-            "zero_continuous": 0.004944597716245266
+            "zero_continuous": 0.004944597716245279
           }
         ]
       },
@@ -113,7 +113,7 @@
             "zero_continuous": 0.012418169910622995
           },
           {
-            "discount": 0.9401196708265952,
+            "discount": 0.9401196708265951,
             "i": 5,
             "maturity_serial": 43353,
             "zero_continuous": 0.012315878353772972
@@ -192,7 +192,7 @@
             "zero_continuous": 0.017641231033752404
           },
           {
-            "discount": 0.9147990683564877,
+            "discount": 0.9147990683564876,
             "i": 5,
             "maturity_serial": 43353,
             "zero_continuous": 0.017761505390648347
@@ -222,10 +222,10 @@
             "zero_continuous": 0.017587415145462238
           },
           {
-            "discount": 0.5938393406590778,
+            "discount": 0.593839340659078,
             "i": 10,
             "maturity_serial": 52484,
-            "zero_continuous": 0.01735411552440846
+            "zero_continuous": 0.01735411552440845
           }
         ]
       },
@@ -301,10 +301,10 @@
             "zero_continuous": 0.009208812301538341
           },
           {
-            "discount": 0.7662220364602547,
+            "discount": 0.7662220364602546,
             "i": 10,
             "maturity_serial": 52484,
-            "zero_continuous": 0.0088672018557587
+            "zero_continuous": 0.008867201855758705
           }
         ]
       },
@@ -400,11 +400,11 @@
             "zero_resetting": 0.004654232788838423
           },
           {
-            "diff": -3.8163916471489756e-17,
+            "diff": -5.117434254131581e-17,
             "i": 10,
             "maturity_constNotional_serial": 52484,
             "maturity_resetting_serial": 52484,
-            "zero_constNotional": 0.004944597716245266,
+            "zero_constNotional": 0.004944597716245279,
             "zero_resetting": 0.004944597716245227
           }
         ]
@@ -449,12 +449,12 @@
             "zero_resetting": 0.012928164296551737
           },
           {
-            "diff": -7.112366251504909e-17,
+            "diff": 0.0,
             "i": 3,
             "maturity_constNotional_serial": 42625,
             "maturity_resetting_serial": 42625,
             "zero_constNotional": 0.012597023075099129,
-            "zero_resetting": 0.012597023075099058
+            "zero_resetting": 0.012597023075099129
           },
           {
             "diff": -5.377642775528102e-17,
@@ -473,20 +473,20 @@
             "zero_resetting": 0.01231587835377293
           },
           {
-            "diff": -5.898059818321144e-17,
+            "diff": -8.847089727481716e-17,
             "i": 6,
             "maturity_constNotional_serial": 44084,
             "maturity_resetting_serial": 44084,
             "zero_constNotional": 0.012291719788299403,
-            "zero_resetting": 0.012291719788299344
+            "zero_resetting": 0.012291719788299314
           },
           {
-            "diff": -3.9898639947466563e-17,
+            "diff": -5.898059818321144e-17,
             "i": 7,
             "maturity_constNotional_serial": 45180,
             "maturity_resetting_serial": 45180,
             "zero_constNotional": 0.01234605311610331,
-            "zero_resetting": 0.01234605311610327
+            "zero_resetting": 0.012346053116103251
           },
           {
             "diff": -4.85722573273506e-17,
@@ -505,12 +505,12 @@
             "zero_resetting": 0.012672988610117748
           },
           {
-            "diff": 0.0,
+            "diff": 8.673617379884035e-18,
             "i": 10,
             "maturity_constNotional_serial": 52484,
             "maturity_resetting_serial": 52484,
             "zero_constNotional": 0.012984124121856925,
-            "zero_resetting": 0.012984124121856925
+            "zero_resetting": 0.012984124121856934
           }
         ]
       },
@@ -586,36 +586,36 @@
             "zero_resetting": 0.017717016437989886
           },
           {
-            "diff": -0.00014399486046149518,
+            "diff": -0.000143994860461516,
             "i": 7,
             "maturity_constNotional_serial": 45180,
             "maturity_resetting_serial": 45180,
             "zero_constNotional": 0.017804506035844037,
-            "zero_resetting": 0.017660511175382542
+            "zero_resetting": 0.01766051117538252
           },
           {
-            "diff": -0.00020845678721106986,
+            "diff": -0.00020845678721111843,
             "i": 8,
             "maturity_constNotional_serial": 47007,
             "maturity_resetting_serial": 47007,
             "zero_constNotional": 0.017701878115005117,
-            "zero_resetting": 0.017493421327794047
+            "zero_resetting": 0.017493421327794
           },
           {
-            "diff": -0.0002645535459622553,
+            "diff": -0.0002645535459622657,
             "i": 9,
             "maturity_constNotional_serial": 48834,
             "maturity_resetting_serial": 48834,
             "zero_constNotional": 0.017587415145462238,
-            "zero_resetting": 0.017322861599499983
+            "zero_resetting": 0.017322861599499972
           },
           {
-            "diff": -0.0003537912957812944,
+            "diff": -0.0003537912957813326,
             "i": 10,
             "maturity_constNotional_serial": 52484,
             "maturity_resetting_serial": 52484,
-            "zero_constNotional": 0.01735411552440846,
-            "zero_resetting": 0.017000324228627166
+            "zero_constNotional": 0.01735411552440845,
+            "zero_resetting": 0.017000324228627118
           }
         ]
       },
@@ -715,12 +715,12 @@
             "zero_resetting": 0.009333009295045679
           },
           {
-            "diff": 0.00016656158074218955,
+            "diff": 0.0001665615807421774,
             "i": 10,
             "maturity_constNotional_serial": 52484,
             "maturity_resetting_serial": 52484,
-            "zero_constNotional": 0.0088672018557587,
-            "zero_resetting": 0.00903376343650089
+            "zero_constNotional": 0.008867201855758705,
+            "zero_resetting": 0.009033763436500883
           }
         ]
       },
@@ -764,28 +764,28 @@
             "zero_resetting": 0.004923593451089835
           },
           {
-            "diff": -3.228021282521837e-06,
+            "diff": -3.2280212821592796e-06,
             "i": 3,
             "maturity_constNotional_serial": 42625,
             "maturity_resetting_serial": 42625,
             "zero_constNotional": 0.004596476529631574,
-            "zero_resetting": 0.004593248508349052
+            "zero_resetting": 0.004593248508349415
           },
           {
-            "diff": -3.408223740438386e-06,
+            "diff": -3.408223739949194e-06,
             "i": 4,
             "maturity_constNotional_serial": 42989,
             "maturity_resetting_serial": 42989,
             "zero_constNotional": 0.004418376552817699,
-            "zero_resetting": 0.00441496832907726
+            "zero_resetting": 0.0044149683290777494
           },
           {
-            "diff": -3.5071675349336584e-06,
+            "diff": -3.5071675345867137e-06,
             "i": 5,
             "maturity_constNotional_serial": 43353,
             "maturity_resetting_serial": 43353,
             "zero_constNotional": 0.004316472293678898,
-            "zero_resetting": 0.004312965126143964
+            "zero_resetting": 0.004312965126144311
           },
           {
             "diff": -3.533505623574268e-06,
@@ -796,36 +796,36 @@
             "zero_resetting": 0.004287548384851779
           },
           {
-            "diff": -3.4838210785266555e-06,
+            "diff": -3.4838210778483786e-06,
             "i": 7,
             "maturity_constNotional_serial": 45180,
             "maturity_resetting_serial": 45180,
             "zero_constNotional": 0.004342601979651568,
-            "zero_resetting": 0.004339118158573041
+            "zero_resetting": 0.00433911815857372
           },
           {
-            "diff": -3.328409148160155e-06,
+            "diff": -3.328409147703923e-06,
             "i": 8,
             "maturity_constNotional_serial": 47007,
             "maturity_resetting_serial": 47007,
             "zero_constNotional": 0.004497767089780301,
-            "zero_resetting": 0.004494438680632141
+            "zero_resetting": 0.004494438680632597
           },
           {
-            "diff": -3.1663347207274567e-06,
+            "diff": -3.1663347202825e-06,
             "i": 9,
             "maturity_constNotional_serial": 48834,
             "maturity_resetting_serial": 48834,
             "zero_constNotional": 0.004654232788838423,
-            "zero_resetting": 0.004651066454117695
+            "zero_resetting": 0.00465106645411814
           },
           {
-            "diff": -2.85041155983351e-06,
+            "diff": -2.8504115599861657e-06,
             "i": 10,
             "maturity_constNotional_serial": 52484,
             "maturity_resetting_serial": 52484,
-            "zero_constNotional": 0.004944597716245266,
-            "zero_resetting": 0.004941747304685432
+            "zero_constNotional": 0.004944597716245279,
+            "zero_resetting": 0.004941747304685292
           }
         ]
       },
@@ -925,12 +925,12 @@
             "zero_resetting": 0.004654377492368452
           },
           {
-            "diff": 1.7258597077738844e-06,
+            "diff": 1.7258597078059768e-06,
             "i": 10,
             "maturity_constNotional_serial": 52484,
             "maturity_resetting_serial": 52484,
-            "zero_constNotional": 0.004944597716245266,
-            "zero_resetting": 0.0049463235759530395
+            "zero_constNotional": 0.004944597716245279,
+            "zero_resetting": 0.004946323575953085
           }
         ]
       },
@@ -1030,11 +1030,11 @@
             "zero_resetting": 0.004654232788838423
           },
           {
-            "diff": -3.8163916471489756e-17,
+            "diff": -5.117434254131581e-17,
             "i": 10,
             "maturity_constNotional_serial": 52484,
             "maturity_resetting_serial": 52484,
-            "zero_constNotional": 0.004944597716245266,
+            "zero_constNotional": 0.004944597716245279,
             "zero_resetting": 0.004944597716245227
           }
         ]
@@ -1087,7 +1087,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:51Z",
+  "generated_at": "2026-12-25T02:06:40Z",
   "generated_by": "crosscurrency_probe",
   "test_group": "experimental/crosscurrency"
 }

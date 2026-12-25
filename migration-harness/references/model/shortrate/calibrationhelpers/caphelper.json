@@ -2,11 +2,11 @@
   "cases": [
     {
       "expected": {
-        "fair_rate": 0.051302774413477706,
+        "fair_rate": 0.05130277441347771,
         "leg_bps_1": 0.00043137217663295107,
         "n_fixed_periods": 5,
         "n_floating_periods": 20,
-        "swap_npv": -0.048757024007331035
+        "swap_npv": -0.04875702400733106
       },
       "inputs": {
         "eval_date": "2026-01-15",
@@ -21,8 +21,8 @@
     },
     {
       "expected": {
-        "black_price_at_vol": 0.02268074725673492,
-        "model_value": 0.02268074725673492
+        "black_price_at_vol": 0.02268074725673491,
+        "model_value": 0.02268074725673491
       },
       "inputs": {
         "helper_vol": 0.2
@@ -31,8 +31,8 @@
     },
     {
       "expected": {
-        "bachelier_price_at_vol": 0.022405244084893215,
-        "model_value_normal": 0.022405244084893215
+        "bachelier_price_at_vol": 0.02240524408489321,
+        "model_value_normal": 0.02240524408489321
       },
       "inputs": {
         "helper_normal_vol": 0.01
@@ -42,7 +42,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:50Z",
+  "generated_at": "2026-12-25T02:06:39Z",
   "generated_by": "caphelper_probe",
   "test_group": "model/shortrate/calibrationhelpers/caphelper"
 }

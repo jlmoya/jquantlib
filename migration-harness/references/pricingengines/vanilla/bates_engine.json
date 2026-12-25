@@ -2,7 +2,7 @@
   "cases": [
     {
       "expected": {
-        "npv": 0.8006699879460143
+        "npv": 0.8006699879460077
       },
       "inputs": {
         "days": 183,
@@ -31,7 +31,7 @@
     },
     {
       "expected": {
-        "npv": 10.681961176516676
+        "npv": 10.681961176516687
       },
       "inputs": {
         "days": 365,
@@ -60,7 +60,7 @@
     },
     {
       "expected": {
-        "npv": 3.8430744022977534
+        "npv": 3.8430744022978285
       },
       "inputs": {
         "days": 730,
@@ -118,7 +118,7 @@
     },
     {
       "expected": {
-        "npv": 9.847134726438094
+        "npv": 9.847134726438085
       },
       "inputs": {
         "days": 365,
@@ -147,7 +147,7 @@
     },
     {
       "expected": {
-        "npv": 3.693937240584283
+        "npv": 3.693937240584342
       },
       "inputs": {
         "days": 730,
@@ -176,7 +176,7 @@
     },
     {
       "expected": {
-        "npv": 9.620468995135306
+        "npv": 9.62046899513529
       },
       "inputs": {
         "days": 365,
@@ -206,7 +206,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:49Z",
+  "generated_at": "2026-12-25T02:06:37Z",
   "generated_by": "bates_engine_probe",
   "test_group": "pricingengines/vanilla/bates_engine"
 }

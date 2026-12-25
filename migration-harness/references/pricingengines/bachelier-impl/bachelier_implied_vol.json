@@ -50,15 +50,15 @@
     },
     {
       "expected": {
-        "implied_vol_choi": 0.009999999999996964,
-        "implied_vol_jaeckel": 0.010000000000000002
+        "implied_vol_choi": 0.009999999999996966,
+        "implied_vol_jaeckel": 0.01
       },
       "inputs": {
         "bachelier_vol": 0.01,
         "discount": 1.0,
         "forward": 0.05,
         "option_type": "Call",
-        "price": 0.000833154705876864,
+        "price": 0.0008331547058768639,
         "strike": 0.06,
         "tte": 1.0
       },
@@ -66,15 +66,15 @@
     },
     {
       "expected": {
-        "implied_vol_choi": 0.012000000000006313,
-        "implied_vol_jaeckel": 0.012000000000000002
+        "implied_vol_choi": 0.012000000000006304,
+        "implied_vol_jaeckel": 0.011999999999999999
       },
       "inputs": {
         "bachelier_vol": 0.012,
         "discount": 0.98,
         "forward": 0.05,
         "option_type": "Call",
-        "price": 0.0009749242259058901,
+        "price": 0.0009749242259058899,
         "strike": 0.07,
         "tte": 2.0
       },
@@ -83,14 +83,14 @@
     {
       "expected": {
         "implied_vol_choi": 0.009999999999996971,
-        "implied_vol_jaeckel": 0.01
+        "implied_vol_jaeckel": 0.010000000000000002
       },
       "inputs": {
         "bachelier_vol": 0.01,
         "discount": 1.0,
         "forward": 0.05,
         "option_type": "Put",
-        "price": 0.0008331547058768627,
+        "price": 0.0008331547058768628,
         "strike": 0.04,
         "tte": 1.0
       },
@@ -99,14 +99,14 @@
     {
       "expected": {
         "implied_vol_choi": 0.015000000000001555,
-        "implied_vol_jaeckel": 0.014999999999999994
+        "implied_vol_jaeckel": 0.014999999999999996
       },
       "inputs": {
         "bachelier_vol": 0.015,
         "discount": 0.97,
         "forward": 0.05,
         "option_type": "Put",
-        "price": 0.003193976230323353,
+        "price": 0.0031939762303233536,
         "strike": 0.03,
         "tte": 3.0
       },
@@ -115,7 +115,7 @@
     {
       "expected": {
         "implied_vol_choi": 0.009999999999996971,
-        "implied_vol_jaeckel": 0.01
+        "implied_vol_jaeckel": 0.010000000000000004
       },
       "inputs": {
         "bachelier_vol": 0.01,
@@ -130,15 +130,15 @@
     },
     {
       "expected": {
-        "implied_vol_choi": 0.012000000000000977,
-        "implied_vol_jaeckel": 0.012
+        "implied_vol_choi": 0.012000000000000986,
+        "implied_vol_jaeckel": 0.012000000000000004
       },
       "inputs": {
         "bachelier_vol": 0.012,
         "discount": 0.95,
         "forward": 0.05,
         "option_type": "Call",
-        "price": 0.022370510143113934,
+        "price": 0.022370510143113937,
         "strike": 0.03,
         "tte": 5.0
       },
@@ -146,8 +146,8 @@
     },
     {
       "expected": {
-        "implied_vol_choi": 0.009999999999996963,
-        "implied_vol_jaeckel": 0.009999999999999998
+        "implied_vol_choi": 0.009999999999996966,
+        "implied_vol_jaeckel": 0.009999999999999997
       },
       "inputs": {
         "bachelier_vol": 0.01,
@@ -162,7 +162,7 @@
     },
     {
       "expected": {
-        "implied_vol_choi": 0.04999999999999991,
+        "implied_vol_choi": 0.0499999999999999,
         "implied_vol_jaeckel": 0.05000000000000001
       },
       "inputs": {
@@ -178,15 +178,15 @@
     },
     {
       "expected": {
-        "implied_vol_choi": 0.0012986741331954212,
-        "implied_vol_jaeckel": 0.001000000000000006
+        "implied_vol_choi": 0.0012986741331954214,
+        "implied_vol_jaeckel": 0.0010000000000000063
       },
       "inputs": {
         "bachelier_vol": 0.001,
         "discount": 1.0,
         "forward": 0.05,
         "option_type": "Call",
-        "price": 7.474560254589688e-28,
+        "price": 7.474560254589716e-28,
         "strike": 0.06,
         "tte": 1.0
       },
@@ -194,8 +194,8 @@
     },
     {
       "expected": {
-        "implied_vol_choi": 0.00999999999999697,
-        "implied_vol_jaeckel": 0.010000000000000004
+        "implied_vol_choi": 0.009999999999996971,
+        "implied_vol_jaeckel": 0.010000000000000002
       },
       "inputs": {
         "bachelier_vol": 0.01,
@@ -210,7 +210,7 @@
     },
     {
       "expected": {
-        "implied_vol_choi": 0.01000000000000001,
+        "implied_vol_choi": 0.010000000000000007,
         "implied_vol_jaeckel": 0.01
       },
       "inputs": {
@@ -227,7 +227,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:49Z",
+  "generated_at": "2026-12-25T02:06:37Z",
   "generated_by": "bachelier_implied_vol_probe",
   "test_group": "pricingengines/bachelier-impl/bachelier_implied_vol"
 }

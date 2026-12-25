@@ -34,7 +34,7 @@
       "expected": {
         "y": [
           0.5000000000005738,
-          5.867037737359083e-07,
+          5.867066121879229e-07,
           0.8660254037839087
         ]
       },
@@ -83,7 +83,7 @@
     {
       "expected": [
         0.5000000000005738,
-        5.867037737359083e-07,
+        5.867066121879229e-07,
         0.8660254037839087
       ],
       "inputs": {
@@ -103,7 +103,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:27Z",
+  "generated_at": "2026-12-25T02:07:06Z",
   "generated_by": "spherecylinder_probe",
   "test_group": "math/optimization/spherecylinder"
 }

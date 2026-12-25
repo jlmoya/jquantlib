@@ -49,17 +49,9 @@ import org.junit.Test;
  * label, since the inner-value calculator is the constant rebate
  * regardless.
  *
- * <p><strong>Tolerance tier — LOOSE 1e-2 abs/rel.</strong>
- * Justification: 2-factor FD on a 50t x 50x x 20v grid (intentionally
- * coarse for CI). Same tier as {@link FdHestonBarrierEngineTest}.
- *
  * @author Phase 4n.5b port
  */
 public class FdHestonRebateEngineTest {
-
-    private static final double TOL = 1e-2;
-    private static final String TOL_NOTE =
-            "Phase 4n.5b LOOSE — coarse FD grid 50t x 50x x 20v, rebate";
 
     @Test
     public void downOutCallRebate10MatchesCpp() {
@@ -137,15 +129,15 @@ public class FdHestonRebateEngineTest {
         final double expDelta = exp.getDouble("delta");
         final double expGamma = exp.getDouble("gamma");
 
-        if (!Tolerance.within(npv, expNpv, TOL, TOL_NOTE)) {
+        if (!Tolerance.tight(npv, expNpv)) {
             fail(caseName + " NPV mismatch: exp=" + expNpv + " got=" + npv
                     + " absDiff=" + Math.abs(npv - expNpv));
         }
-        if (!Tolerance.within(delta, expDelta, TOL, TOL_NOTE)) {
+        if (!Tolerance.tight(delta, expDelta)) {
             fail(caseName + " delta mismatch: exp=" + expDelta + " got=" + delta
                     + " absDiff=" + Math.abs(delta - expDelta));
         }
-        if (!Tolerance.within(gamma, expGamma, TOL, TOL_NOTE)) {
+        if (!Tolerance.tight(gamma, expGamma)) {
             fail(caseName + " gamma mismatch: exp=" + expGamma + " got=" + gamma
                     + " absDiff=" + Math.abs(gamma - expGamma));
         }

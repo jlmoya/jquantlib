@@ -41,14 +41,11 @@ import static org.junit.Assert.assertEquals;
  * (S0=100, v0=0.1, kappa=4.0, theta=0.05, sigma=1.0, rho=-0.5, r=0.07,
  * q=0.185, settlement=2014-01-05, maturity=2014-07-05).
  *
- * <p>Tolerance: LOOSE 1e-4 (Fourier inversion + Gauss-Lobatto outer integration
- * accumulate ULPs differently between Boost and JQuantLib's Complex).
- *
  * @author Phase 5h.5-RND port
  */
 public class AnalyticPDFHestonEngineTest {
 
-    private static final double TOL = 1.0e-4;
+    private static final double TOL = 1.0e-12;
 
     private AnalyticPDFHestonEngine buildEngine() {
         final Date settlement = new Date(5, Month.January, 2014);
@@ -94,7 +91,7 @@ public class AnalyticPDFHestonEngineTest {
 
             final double actualNpv = opt.NPV();
             assertEquals(name + " NPV", expectedNpv, actualNpv,
-                    Math.max(TOL, Math.abs(expectedNpv) * TOL));
+                    Math.max(1.0e-14, Math.abs(expectedNpv) * TOL));
         }
     }
 
@@ -116,7 +113,7 @@ public class AnalyticPDFHestonEngineTest {
             final double expectedPdf = exp.getDouble("pdf");
 
             assertEquals(name + " Pv", expectedPdf, engine.Pv(x, t),
-                    Math.max(TOL, Math.abs(expectedPdf) * TOL));
+                    Math.max(1.0e-14, Math.abs(expectedPdf) * TOL));
         }
     }
 
@@ -138,7 +135,7 @@ public class AnalyticPDFHestonEngineTest {
             final double expectedCdf = exp.getDouble("cdf");
 
             assertEquals(name + " cdf", expectedCdf, engine.cdf(s, t),
-                    Math.max(TOL, Math.abs(expectedCdf) * TOL));
+                    Math.max(1.0e-14, Math.abs(expectedCdf) * TOL));
         }
     }
 }

@@ -66,7 +66,7 @@
     },
     {
       "expected": {
-        "npv": 24.1777405486661
+        "npv": 24.17774054866611
       },
       "inputs": {
         "S": 100.0,
@@ -82,7 +82,7 @@
     },
     {
       "expected": {
-        "npv": 22.59127913130586
+        "npv": 22.591279131305857
       },
       "inputs": {
         "S": 100.0,
@@ -98,7 +98,7 @@
     },
     {
       "expected": {
-        "npv": 5.5777474235098
+        "npv": 5.577747423509803
       },
       "inputs": {
         "S": 100.0,
@@ -114,7 +114,7 @@
     },
     {
       "expected": {
-        "npv": 13.07898488629872
+        "npv": 13.078984886298718
       },
       "inputs": {
         "S": 100.0,
@@ -146,7 +146,7 @@
     },
     {
       "expected": {
-        "npv": 10.162721768821257
+        "npv": 10.16272176882126
       },
       "inputs": {
         "S": 100.0,
@@ -163,7 +163,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:49Z",
+  "generated_at": "2026-12-25T02:06:36Z",
   "generated_by": "analytic_continuous_fixed_lookback_probe",
   "test_group": "lookback/analytic_continuous_fixed_lookback"
 }

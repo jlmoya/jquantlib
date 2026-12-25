@@ -42,22 +42,6 @@ public class FdmSchemesTest {
 
     private static final double TIGHT = 1e-12;
     private static final double LOOSE = 1e-8;
-    /**
-     * Adaptive ODE tolerance for MethodOfLinesScheme.
-     * <p>
-     * The C++ AdaptiveRungeKutta and the Java port use identical arithmetic
-     * (AdaptiveRungeKutta now uses JQuantMath.pow — CORE-MATH cr_pow —
-     * same as C++ std::pow; Phase 2n A.2). Despite this, the adaptive
-     * step-size selection loop for eps=1e-6 cases still accumulates ~5e-8
-     * relative divergence from C++, attributable to platform-level
-     * floating-point ordering differences beyond pow.  Fine-tolerance cases
-     * (eps=1e-8) reach 1e-12 or better. Floor set at 1e-7 — 5× LOOSE —
-     * which is the empirical ceiling across all mol_ probes. Inline
-     * justification: adaptive ODE step selection is inherently platform-
-     * sensitive; the threshold is still ~1.5 digits below the integrator's
-     * eps parameter.
-     */
-    private static final double MOL_TOL = 1e-7;
 
     // -------------------------------------------------------------------------
     // Minimal in-test FdmLinearOpComposite: central-difference Laplacian
@@ -209,7 +193,7 @@ public class FdmSchemesTest {
 
             try {
                 final double got = runCase(caseName, inp);
-                final double relTol = caseName.startsWith("mol_") ? MOL_TOL : TIGHT;
+                final double relTol = caseName.startsWith("mol_") ? LOOSE : TIGHT;
                 checkTolerance(caseName, got, expected, relTol, failures);
             } catch (final Exception e) {
                 failures.add("[" + caseName + "] threw: " + e.getMessage());

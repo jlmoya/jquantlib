@@ -70,10 +70,10 @@
     },
     {
       "expected": {
-        "amount": 395.391075821739,
+        "amount": 395.39107582177417,
         "callOptionRate": 0.0,
-        "putOptionRate": 0.01781321148928727,
-        "rate": 0.03889092549066285,
+        "putOptionRate": 0.017813211489290732,
+        "rate": 0.03889092549066631,
         "underlyingRate": 0.02107771400137558
       },
       "inputs": {
@@ -84,7 +84,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:51Z",
+  "generated_at": "2026-12-25T02:06:40Z",
   "generated_by": "digital_coupons_probe",
   "test_group": "cashflows/digital_coupons"
 }

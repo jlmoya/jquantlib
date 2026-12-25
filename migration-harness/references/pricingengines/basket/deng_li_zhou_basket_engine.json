@@ -2,7 +2,7 @@
   "cases": [
     {
       "expected": {
-        "npv": 27.606789961125873
+        "npv": 27.606789961125862
       },
       "inputs": {
         "day_counter": "Actual365Fixed",
@@ -40,7 +40,7 @@
     },
     {
       "expected": {
-        "npv": 3.3441183557464655
+        "npv": 3.3441183557464456
       },
       "inputs": {
         "day_counter": "Actual365Fixed",
@@ -79,7 +79,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:51Z",
+  "generated_at": "2026-12-25T02:06:40Z",
   "generated_by": "deng_li_zhou_basket_engine_probe.cpp (Phase 5e.5b-CFC-d-104)",
   "test_group": "pricingengines/basket/deng_li_zhou_basket_engine"
 }

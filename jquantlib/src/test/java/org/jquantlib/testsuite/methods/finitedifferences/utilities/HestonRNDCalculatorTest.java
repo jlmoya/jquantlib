@@ -30,15 +30,11 @@ import static org.junit.Assert.assertEquals;
  * reference data lives at
  * {@code migration-harness/references/methods/finitedifferences/utilities/heston_rnd_calculator.json}.
  *
- * <p>Tolerance: LOOSE 1e-5 (Fourier-inversion via GaussLobattoIntegral and
- * complex-number arithmetic accumulate ULPs differently between Boost and
- * JQuantLib's Complex; default integrationEps is 1e-6).
- *
  * @author Phase 5h.5-RND port
  */
 public class HestonRNDCalculatorTest {
 
-    private static final double TOL = 1.0e-5;
+    private static final double TOL = 1.0e-12;
 
     private HestonRNDCalculator buildCalc() {
         // Match the probe: S0=100, v0=0.04, kappa=2.0, theta=0.04, sigma=0.30, rho=-0.5
@@ -73,9 +69,9 @@ public class HestonRNDCalculatorTest {
             final JSONObject exp = (JSONObject) rc.expectedRaw();
 
             assertEquals(name + " pdf", exp.getDouble("pdf"), calc.pdf(x, t),
-                    Math.max(TOL, Math.abs(exp.getDouble("pdf")) * TOL));
+                    Math.max(1.0e-14, Math.abs(exp.getDouble("pdf")) * TOL));
             assertEquals(name + " cdf", exp.getDouble("cdf"), calc.cdf(x, t),
-                    Math.max(TOL, Math.abs(exp.getDouble("cdf")) * TOL));
+                    Math.max(1.0e-14, Math.abs(exp.getDouble("cdf")) * TOL));
         }
     }
 
@@ -96,7 +92,7 @@ public class HestonRNDCalculatorTest {
             final double invExp = exp.getDouble("invcdf");
 
             assertEquals(name + " invcdf", invExp, calc.invcdf(q, t),
-                    Math.max(TOL, Math.abs(invExp) * TOL));
+                    Math.max(1.0e-14, Math.abs(invExp) * TOL));
         }
     }
 }

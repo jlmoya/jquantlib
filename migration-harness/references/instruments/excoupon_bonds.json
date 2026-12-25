@@ -3,12 +3,12 @@
     {
       "expected": {
         "accruedAmount": 3.802197802197793,
-        "convexity": 42.15314859854549,
+        "convexity": 42.153148598545485,
         "duration": 5.67604445877713,
         "npv": 106.8021978021978,
         "npvFromYield": 106.80219780219767,
         "priceFromYield": 102.99999999999987,
-        "yield": 0.07495180587686197
+        "yield": 0.07495180587686195
       },
       "inputs": {
         "settlement_serial": 41423,
@@ -24,7 +24,7 @@
         "npv": 102.82417582417582,
         "npvFromYield": 102.82417582417587,
         "priceFromYield": 103.00000000000004,
-        "yield": 0.07496183543315701
+        "yield": 0.074961835433157
       },
       "inputs": {
         "settlement_serial": 41424,
@@ -40,7 +40,7 @@
         "npv": 102.84615384615385,
         "npvFromYield": 102.84615384615391,
         "priceFromYield": 103.00000000000006,
-        "yield": 0.07495987498912168
+        "yield": 0.07495987498912175
       },
       "inputs": {
         "settlement_serial": 41425,
@@ -56,7 +56,7 @@
         "npv": 105.86740331491713,
         "npvFromYield": 105.86740331491713,
         "priceFromYield": 103.0,
-        "yield": 0.04723646504999686
+        "yield": 0.047236465049996804
       },
       "inputs": {
         "settlement_serial": 41858,
@@ -67,11 +67,11 @@
     {
       "expected": {
         "accruedAmount": -0.1160220994475214,
-        "convexity": 6.725307115538078,
-        "duration": 2.3253599333725954,
+        "convexity": 6.725307115538079,
+        "duration": 2.325359933372596,
         "npv": 102.88397790055248,
-        "npvFromYield": 102.88397790055242,
-        "priceFromYield": 102.99999999999994,
+        "npvFromYield": 102.88397790055241,
+        "priceFromYield": 102.99999999999993,
         "yield": 0.04723557561101443
       },
       "inputs": {
@@ -83,8 +83,8 @@
     {
       "expected": {
         "accruedAmount": -0.06629834254143763,
-        "convexity": 6.68406503778461,
-        "duration": 2.317318449265765,
+        "convexity": 6.684065037784609,
+        "duration": 2.3173184492657644,
         "npv": 102.93370165745856,
         "npvFromYield": 102.93370165745853,
         "priceFromYield": 102.99999999999997,
@@ -99,7 +99,7 @@
     {
       "expected": {
         "accruedAmount": 0.24171270718231774,
-        "dirtyPrice": 95.75705760072937
+        "dirtyPrice": 95.75705760072938
       },
       "inputs": {
         "coupon": 0.0875,
@@ -112,7 +112,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:51Z",
+  "generated_at": "2026-12-25T02:06:40Z",
   "generated_by": "excoupon_bonds_probe",
   "test_group": "instruments/excoupon_bonds"
 }

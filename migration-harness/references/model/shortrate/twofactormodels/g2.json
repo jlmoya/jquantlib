@@ -40,23 +40,23 @@
         "samples": [
           {
             "bondMaturity": 10.0,
-            "call": 5.567240976491196e-06,
+            "call": 5.567240976491199e-06,
             "maturity": 5.0,
             "put": 0.13333565144617776,
             "strike": 0.95
           },
           {
             "bondMaturity": 10.0,
-            "call": 1.6826895476908157e-07,
+            "call": 1.682689547690809e-07,
             "maturity": 5.0,
-            "put": 0.17227029162772625,
+            "put": 0.17227029162772622,
             "strike": 1.0
           },
           {
             "bondMaturity": 10.0,
-            "call": 3.2725122848242614e-09,
+            "call": 3.2725122848242606e-09,
             "maturity": 5.0,
-            "put": 0.21121016578485405,
+            "put": 0.21121016578485408,
             "strike": 1.05
           }
         ]
@@ -756,7 +756,7 @@
     {
       "expected": {
         "atm_rate": 0.05059858531885231,
-        "swaption_integral": 1.8395851406409884
+        "swaption_integral": 1.8395851406409887
       },
       "inputs": {
         "a": 0.1,
@@ -783,7 +783,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:56Z",
+  "generated_at": "2026-12-25T02:06:44Z",
   "generated_by": "g2_probe",
   "test_group": "model/shortrate/twofactormodels/g2"
 }

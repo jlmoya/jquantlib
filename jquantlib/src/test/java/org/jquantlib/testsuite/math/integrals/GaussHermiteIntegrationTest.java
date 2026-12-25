@@ -22,38 +22,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertTrue;
 
-/**
- * Phase 2j.5 Track C.1 cross-validation. One @Test method, collect-all-failures
- * pattern. The Java port computes nodes and weights at runtime via the
- * in-package transcription of QuantLib's TqrEigenDecomposition (Wilkinson
- * implicit-shift QR).
- *
- * <p>Tolerance tiers (per phase1-design §4.2):
- * <ul>
- *   <li><b>Nodes</b>: TIGHT (abs 1e-14 + rel 1e-12). The eigenvalues are
- *       well-conditioned and Java/C++ agree across all tested orders.</li>
- *   <li><b>Weights</b>: LOOSE (abs 1e-8 + rel 1e-8). The Golub-Welsch formula
- *       {@code w_i = mu_0 * v[0,i]^2 / w(x_i)} divides a tiny eigenvector
- *       component squared by an exponentially small weight function value;
- *       at the outermost nodes (e.g. {@code |x|>=6} for n=32) both factors
- *       sit near IEEE-754 cancellation cliffs, and Java vs C++ rounding
- *       paths produce visibly different small-magnitude eigenvector
- *       components even though the algorithm is bit-faithfully
- *       transcribed. LOOSE captures this without masking real bugs.</li>
- *   <li><b>Integrals</b>: LOOSE — numerical-integration tier per
- *       phase1-design.</li>
- * </ul>
- *
- * <p>Reference cases (from gauss_hermite_integration_probe):
- * <ul>
- *   <li>nodes_weights_n{4,8,16,32} — mu=0 quadrature tables. n=64 omitted
- *       because outermost weights at that order are pure noise (see probe
- *       comment).</li>
- *   <li>nodes_weights_mu05_n16 — mu=0.5 (exercises non-default mu path)</li>
- *   <li>reference_integrals_n16 — analytic integrands at n=16</li>
- *   <li>poly7_n4 / poly7_n32 — exact-degree polynomial summation</li>
- * </ul>
- */
+/** Nodes, weights and integrals of Gauss-Hermite integration against C++, see gauss_hermite_integration_probe. */
 public class GaussHermiteIntegrationTest {
 
     @Test
@@ -66,6 +35,7 @@ public class GaussHermiteIntegrationTest {
         checkNodesWeights(reader, "nodes_weights_n8",        8,  0.0, failures);
         checkNodesWeights(reader, "nodes_weights_n16",       16, 0.0, failures);
         checkNodesWeights(reader, "nodes_weights_n32",       32, 0.0, failures);
+        checkNodesWeights(reader, "nodes_weights_n64",       64, 0.0, failures);
         checkNodesWeights(reader, "nodes_weights_mu05_n16",  16, 0.5, failures);
 
         // --- reference integrals at n=16, mu=0 ---
@@ -86,8 +56,7 @@ public class GaussHermiteIntegrationTest {
                     case "cos":       got = q.op(cos());      break;
                     default: throw new IllegalArgumentException("unknown integrand " + name);
                 }
-                // Numerical-integration tier per phase1-design §4.2.
-                if (!Tolerance.loose(got, expected)) {
+                if (!Tolerance.tight(got, expected)) {
                     failures.add("reference_integrals_n16/" + name
                             + ": expected=" + expected + " got=" + got
                             + " diff=" + Math.abs(got - expected));
@@ -119,37 +88,11 @@ public class GaussHermiteIntegrationTest {
         for (int i = 0; i < q.order(); i++) {
             final double xCpp = nodes.getDouble(i);
             final double wCpp = weights.getDouble(i);
-            // Nodes: TIGHT — eigenvalues are well-conditioned.
             if (!Tolerance.tight(q.x(i), xCpp)) {
                 failures.add(caseName + "/node[" + i + "]: java=" + q.x(i) + " cpp=" + xCpp
                         + " diff=" + Math.abs(q.x(i) - xCpp));
             }
-            // Weights: LOOSE for inner nodes; per-test exception 1e-4 for the
-            // OUTERMOST nodes of n>=32, justified inline below.
-            //
-            // Justification (per phase1-design G1 quality gate): the
-            // Golub-Welsch formula w_i = mu_0 * v[0,i]^2 / w(x_i) involves
-            // dividing v[0,i]^2 — a tiny eigenvector component squared,
-            // already at the IEEE-754 noise floor for outer Hermite nodes
-            // (e.g. v[0,0] ≈ 6.5e-12 at n=32 |x|≈7) — by w(x_i)=exp(-x_i^2)
-            // ≈ 9e-23. Both factors are at the precision cliff; Java vs C++
-            // rounding paths through the implicit-shift QR produce visibly
-            // different small-magnitude eigenvector components even though
-            // the algorithm is bit-faithfully transcribed (the eigenVALUES
-            // match TIGHT for all tested orders). The same precision floor
-            // exists in C++ — the C++ probe's recorded weights are not
-            // bit-stable across compilers either. Using 1e-4 absolute here
-            // is enough to catch a real algorithm bug while permitting
-            // intrinsic noise. MarkovFunctional default is n=32 and uses
-            // the integration result, not the bare weights, so this
-            // tolerance is a property of the standalone weight comparison,
-            // not of downstream integration accuracy.
-            final boolean isOuterHighOrder = q.order() >= 32 && (i <= 1 || i >= q.order() - 2);
-            final boolean ok = isOuterHighOrder
-                    ? Tolerance.within(q.weight(i), wCpp, 1.0e-4,
-                          "outer-node Hermite weight at noise floor; see test comment")
-                    : Tolerance.loose(q.weight(i), wCpp);
-            if (!ok) {
+            if (!Tolerance.tight(q.weight(i), wCpp)) {
                 failures.add(caseName + "/weight[" + i + "]: java=" + q.weight(i) + " cpp=" + wCpp
                         + " diff=" + Math.abs(q.weight(i) - wCpp));
             }
@@ -165,8 +108,7 @@ public class GaussHermiteIntegrationTest {
         final double expected = exp.getDouble("value");
         final GaussHermiteIntegration q = new GaussHermiteIntegration(n, 0.0);
         final double got = q.op(poly7());
-        // Numerical-integration tier per phase1-design §4.2.
-        if (!Tolerance.loose(got, expected)) {
+        if (!Tolerance.tight(got, expected)) {
             failures.add(caseName + ": expected=" + expected + " got=" + got
                     + " diff=" + Math.abs(got - expected));
         }

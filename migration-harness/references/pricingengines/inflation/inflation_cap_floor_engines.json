@@ -18,8 +18,8 @@
     {
       "expected": {
         "npv_bachelier": 545555.740913984,
-        "npv_black": 6843.3629441227795,
-        "npv_unitDisplacedBlack": 562390.1004818263
+        "npv_black": 6843.362944122778,
+        "npv_unitDisplacedBlack": 562390.1004818265
       },
       "inputs": {
         "nominal": 1000000.0,
@@ -33,7 +33,7 @@
     {
       "expected": {
         "npv_bachelier": 555915.6238174492,
-        "npv_black": 7207.952262068367,
+        "npv_black": 7207.952262068368,
         "npv_unitDisplacedBlack": 568533.8878585976
       },
       "inputs": {
@@ -48,7 +48,7 @@
     {
       "expected": {
         "npv_bachelier": 524558.9562130094,
-        "npv_black": 10.466465468793809,
+        "npv_black": 10.466465468793807,
         "npv_unitDisplacedBlack": 532917.2429416964
       },
       "inputs": {
@@ -63,7 +63,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:06Z",
+  "generated_at": "2026-12-25T02:06:58Z",
   "generated_by": "inflation_cap_floor_engines_probe",
   "test_group": "pricingengines/inflation/inflation_cap_floor_engines"
 }

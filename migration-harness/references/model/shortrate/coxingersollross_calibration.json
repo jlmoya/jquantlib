@@ -6,22 +6,22 @@
           {
             "T": 1.0,
             "discountBond": 0.9747496491496414,
-            "discountBondOptionCall": 0.02320177126663993,
-            "discountBondOptionPut": -9.389200416997822e-13,
+            "discountBondOptionCall": 0.023201771266639915,
+            "discountBondOptionPut": -9.389156119254949e-13,
             "t": 0.5
           },
           {
             "T": 2.0,
             "discountBond": 0.9236521117587566,
-            "discountBondOptionCall": 1.7250453624217236e-13,
-            "discountBondOptionPut": 0.02775721083005855,
+            "discountBondOptionCall": 1.7250453624238145e-13,
+            "discountBondOptionPut": 0.027757210830058554,
             "t": 0.5
           },
           {
             "T": 5.0,
             "discountBond": 0.800560640135354,
             "discountBondOptionCall": 0.0,
-            "discountBondOptionPut": 0.14690178630812986,
+            "discountBondOptionPut": 0.1469017863081299,
             "t": 1.0
           }
         ]
@@ -38,7 +38,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:51Z",
+  "generated_at": "2026-12-25T02:06:40Z",
   "generated_by": "coxingersollross_calibration_probe",
   "test_group": "model/shortrate/coxingersollross_calibration"
 }

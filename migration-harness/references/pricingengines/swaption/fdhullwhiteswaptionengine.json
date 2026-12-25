@@ -3,7 +3,7 @@
     {
       "expected": {
         "atm_rate": 0.05059858531885231,
-        "fd_hw_swaption_npv": 1.9624379649640038,
+        "fd_hw_swaption_npv": 1.9624379649639678,
         "swap0_npv": 3.559262722997847
       },
       "inputs": {
@@ -32,7 +32,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:55Z",
+  "generated_at": "2026-12-25T02:06:43Z",
   "generated_by": "fdhullwhiteswaptionengine_probe",
   "test_group": "pricingengines/swaption/fdhullwhiteswaptionengine"
 }

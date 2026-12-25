@@ -170,31 +170,11 @@ public class SabrInterpolatedSmileSectionTest {
                 continue;
             }
 
-            // Scenario E (30% ATM vol, wide moneyness): the Halton multi-restart loop
-            // can land in a different local minimum vs C++ due to JVM vs libstdc++ floating-
-            // point ordering in the Halton rng path. Observed max delta ~6e-7 on vol.
-            // Using within(1e-5) — inline justification: optimizer basin difference, not
-            // a formula error; confirmed by matching alpha/beta/nu/rho at loose tier.
-            if (caseName.startsWith("E_")) {
-                if (!Tolerance.within(javaVal, cppVal, 1e-5,
-                        "Scenario E: Halton multi-restart basin difference at wide-vol surface")) {
-                    failures.add(String.format(
-                            "%s: within(1e-5) fail: cpp=%.15e java=%.15e diff=%.3e",
-                            caseName, cppVal, javaVal, Math.abs(javaVal - cppVal)));
-                }
-                continue;
-            }
-
-            // Calibration-error diagnostics (rmsError/maxError): max/rms of |model-market|
-            // at the optimizer endpoint — not priced quantities. Cross-platform FP
-            // differences (linux-x64 vs macos-aarch64 libm/FMA paths) shift the LM/Halton
-            // endpoint at ~1e-8 scale: observed C_maxError diff 1.128e-8 on GitHub CI
-            // (ubuntu, Temurin 25) vs bit-equal locally. within(5e-8) — inline
-            // justification: endpoint diagnostic on a hardware-dependent FP path; the
-            // calibrated parameters and vols below remain at LOOSE.
-            if (caseName.endsWith("_rmsError") || caseName.endsWith("_maxError")) {
+            // The optimizer stops at 1e-8. In scenario C the C++ value itself moves by 1.1e-8 when one market volatility changes
+            // by its last bit, which is just over the usual limit.
+            if (caseName.equals("C_maxError")) {
                 if (!Tolerance.within(javaVal, cppVal, 5e-8,
-                        "calibration-error diagnostic: platform FP divergence at optimizer endpoint")) {
+                        "C++ moves by 1.1e-8 for a last-bit change of its input")) {
                     failures.add(String.format(
                             "%s: within(5e-8) fail: cpp=%.15e java=%.15e diff=%.3e",
                             caseName, cppVal, javaVal, Math.abs(javaVal - cppVal)));
@@ -203,8 +183,7 @@ public class SabrInterpolatedSmileSectionTest {
             }
 
             // All other calibrated outputs (alpha, beta, nu, rho, vol, variance):
-            // LOOSE tier (optimizer-path sensitive — Halton restart loop can land in
-            // different basins for the same RMS error level).
+            // the optimizer stops at 1e-8
             if (!Tolerance.loose(javaVal, cppVal)) {
                 failures.add(String.format(
                         "%s: LOOSE fail: cpp=%.15e java=%.15e diff=%.3e",

@@ -3,11 +3,11 @@
     {
       "expected": {
         "case1_expected_settlement": 89.44607586609752,
-        "case1_npv_settlement": 89.44607586609757,
-        "case2_npv_settlement": 89.44607586609757,
+        "case1_npv_settlement": 89.44607586609762,
+        "case2_npv_settlement": 89.44607586609762,
         "case3_expected_settlement": 89.44607586609752,
-        "case3_npv_settlement": 89.44607586609757,
-        "case4_npv_settlement": 89.44607586609757
+        "case3_npv_settlement": 89.44607586609762,
+        "case4_npv_settlement": 89.44607586609762
       },
       "inputs": {
         "flatRate": 0.03,
@@ -19,7 +19,7 @@
     {
       "expected": {
         "callable_cleanPrice": 110.6083494609341,
-        "plain_cleanPrice": 114.65941220897514,
+        "plain_cleanPrice": 114.65941220897513,
         "puttable_cleanPrice": 114.66271340118868
       },
       "inputs": {
@@ -31,8 +31,8 @@
     },
     {
       "expected": {
-        "npv_at_0.03": 88.08608544071241,
-        "npv_at_0.04": 87.45263926380356
+        "npv_at_0.03": 88.08608544071237,
+        "npv_at_0.04": 87.45263926380355
       },
       "inputs": {
         "timeSteps": 240,
@@ -42,11 +42,11 @@
     },
     {
       "expected": {
-        "cfb_empty_cleanPrice": 112.84875947714448,
-        "cfb_oom_cleanPrice": 112.84875947714448,
-        "czb_empty_cleanPrice": 71.85653457511174,
-        "czb_oom_cleanPrice": 71.85653457511174,
-        "fixed_cleanPrice": 112.84875947714458,
+        "cfb_empty_cleanPrice": 112.84875947714445,
+        "cfb_oom_cleanPrice": 112.84875947714445,
+        "czb_empty_cleanPrice": 71.85653457511181,
+        "czb_oom_cleanPrice": 71.8565345751118,
+        "fixed_cleanPrice": 112.84875947714457,
         "zero_cleanPrice": 71.85653457511171
       },
       "inputs": {
@@ -57,9 +57,9 @@
     },
     {
       "expected": {
-        "callable_cleanPrice": 110.60834946093415,
+        "callable_cleanPrice": 110.60834946093418,
         "mixed_cleanPrice": 110.97398403063768,
-        "puttable_cleanPrice": 115.1658492587932
+        "puttable_cleanPrice": 115.16584925879317
       },
       "inputs": {
         "flatRate": 0.032,
@@ -81,10 +81,10 @@
     },
     {
       "expected": {
-        "clean_after": 78.50000000001653,
-        "dirty_after": 78.5000000000062,
-        "vol_for_clean_target": 0.7648653276914783,
-        "vol_for_dirty_target": 0.7934012093215482
+        "clean_after": 78.50000000001656,
+        "dirty_after": 78.50000000000618,
+        "vol_for_clean_target": 0.7648653276914769,
+        "vol_for_dirty_target": 0.7934012093215488
       },
       "inputs": {
         "flatRate": 0.03,
@@ -110,7 +110,7 @@
     },
     {
       "expected": {
-        "cleanPrice": 104.23185995529222
+        "cleanPrice": 104.23185995529212
       },
       "inputs": {
         "timeSteps": 240,
@@ -123,52 +123,52 @@
         "npv_pairs": [
           {
             "callDate_serial": 44596,
-            "diff": 2.842170943040401e-14,
+            "diff": 1.4210854715202004e-14,
             "i": -10,
-            "npv_callable": 103.38979774384106,
+            "npv_callable": 103.3897977438411,
             "npv_fixed": 103.38979774384109
           },
           {
             "callDate_serial": 44599,
             "diff": 2.842170943040401e-14,
             "i": -7,
-            "npv_callable": 103.41427847639096,
-            "npv_fixed": 103.41427847639099
+            "npv_callable": 103.41427847639095,
+            "npv_fixed": 103.41427847639098
           },
           {
             "callDate_serial": 44600,
-            "diff": 1.4210854715202004e-14,
+            "diff": 0.0,
             "i": -6,
-            "npv_callable": 103.42243632622709,
+            "npv_callable": 103.4224363262271,
             "npv_fixed": 103.4224363262271
           },
           {
             "callDate_serial": 44601,
-            "diff": 2.842170943040401e-14,
+            "diff": 1.4210854715202004e-14,
             "i": -5,
-            "npv_callable": 103.43059297906738,
+            "npv_callable": 103.4305929790674,
             "npv_fixed": 103.43059297906741
           },
           {
             "callDate_serial": 44602,
-            "diff": 4.263256414560601e-14,
+            "diff": 2.842170943040401e-14,
             "i": -4,
             "npv_callable": 103.43874843501857,
-            "npv_fixed": 103.43874843501861
+            "npv_fixed": 103.4387484350186
           },
           {
             "callDate_serial": 44603,
-            "diff": 0.0,
+            "diff": 1.4210854715202004e-14,
             "i": -3,
             "npv_callable": 103.44690269418739,
-            "npv_fixed": 103.44690269418739
+            "npv_fixed": 103.44690269418737
           },
           {
             "callDate_serial": 44606,
-            "diff": 1.4210854715202004e-14,
+            "diff": 2.842170943040401e-14,
             "i": 0,
-            "npv_callable": 103.47135829206577,
-            "npv_fixed": 103.47135829206576
+            "npv_callable": 103.47135829206574,
+            "npv_fixed": 103.47135829206577
           },
           {
             "callDate_serial": 44607,
@@ -186,9 +186,9 @@
           },
           {
             "callDate_serial": 44609,
-            "diff": 2.842170943040401e-14,
+            "diff": 1.4210854715202004e-14,
             "i": 3,
-            "npv_callable": 103.49620796881113,
+            "npv_callable": 103.49620796881115,
             "npv_fixed": 103.49620796881116
           },
           {
@@ -200,9 +200,9 @@
           },
           {
             "callDate_serial": 44614,
-            "diff": 2.842170943040401e-14,
+            "diff": 1.4210854715202004e-14,
             "i": 8,
-            "npv_callable": 103.5376000295512,
+            "npv_callable": 103.53760002955121,
             "npv_fixed": 103.53760002955123
           },
           {
@@ -229,7 +229,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:50Z",
+  "generated_at": "2026-12-25T02:06:38Z",
   "generated_by": "callablebonds_probe",
   "test_group": "experimental/callablebonds"
 }

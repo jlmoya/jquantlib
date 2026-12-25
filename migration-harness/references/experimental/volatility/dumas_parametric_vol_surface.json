@@ -13,7 +13,7 @@
     },
     {
       "expected": {
-        "blackVol": 0.5244432295727083
+        "blackVol": 0.5244432295727084
       },
       "inputs": {
         "K": 50.0,
@@ -212,7 +212,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:51Z",
+  "generated_at": "2026-12-25T02:06:40Z",
   "generated_by": "dumas_parametric_vol_surface_probe",
   "test_group": "experimental/volatility/dumas_parametric_vol_surface"
 }

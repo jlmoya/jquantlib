@@ -1394,7 +1394,7 @@
     },
     {
       "expected": {
-        "numeraire": 0.27017086362310927,
+        "numeraire": 0.2701708636231092,
         "zerobond": 0.9944910908627197
       },
       "inputs": {
@@ -1406,7 +1406,7 @@
     },
     {
       "expected": {
-        "numeraire": 0.27017086362310927,
+        "numeraire": 0.2701708636231092,
         "zerobond": 0.9888547896649441
       },
       "inputs": {
@@ -1418,7 +1418,7 @@
     },
     {
       "expected": {
-        "numeraire": 0.27017086362310927,
+        "numeraire": 0.2701708636231092,
         "zerobond": 0.9772175704647037
       },
       "inputs": {
@@ -1430,7 +1430,7 @@
     },
     {
       "expected": {
-        "numeraire": 0.27017086362310927,
+        "numeraire": 0.2701708636231092,
         "zerobond": 0.9397006365933654
       },
       "inputs": {
@@ -1443,7 +1443,7 @@
     {
       "expected": {
         "swap_annuity": 0.9405880633643421,
-        "swap_rate": 0.030969890048780747
+        "swap_rate": 0.03096989004878075
       },
       "inputs": {
         "expiry_serial": 46524,
@@ -1494,8 +1494,8 @@
     },
     {
       "expected": {
-        "swap_annuity": 1.7485507995296719,
-        "swap_rate": 0.030884102543742006
+        "swap_annuity": 1.748550799529672,
+        "swap_rate": 0.030884102543742
       },
       "inputs": {
         "expiry_serial": 47253,
@@ -1560,7 +1560,7 @@
     {
       "expected": {
         "swap_annuity": 0.9405880633643421,
-        "swap_rate": 0.030969890048780747
+        "swap_rate": 0.03096989004878075
       },
       "inputs": {
         "expiry_serial": 46524,
@@ -1611,8 +1611,8 @@
     },
     {
       "expected": {
-        "swap_annuity": 1.7485507995296719,
-        "swap_rate": 0.030884102543742006
+        "swap_annuity": 1.748550799529672,
+        "swap_rate": 0.030884102543742
       },
       "inputs": {
         "expiry_serial": 47253,
@@ -1677,7 +1677,7 @@
     {
       "expected": {
         "swap_annuity": 0.9405880633643421,
-        "swap_rate": 0.030969890048780747
+        "swap_rate": 0.03096989004878075
       },
       "inputs": {
         "expiry_serial": 46524,
@@ -1728,8 +1728,8 @@
     },
     {
       "expected": {
-        "swap_annuity": 1.7485507995296719,
-        "swap_rate": 0.030884102543742006
+        "swap_annuity": 1.748550799529672,
+        "swap_rate": 0.030884102543742
       },
       "inputs": {
         "expiry_serial": 47253,
@@ -1863,7 +1863,7 @@
     },
     {
       "expected": {
-        "numeraire": 0.21255420418675247
+        "numeraire": 0.21255420418675253
       },
       "inputs": {
         "t": 1.75,
@@ -1883,7 +1883,7 @@
     },
     {
       "expected": {
-        "numeraire": 0.23409672156629655
+        "numeraire": 0.23409672156629652
       },
       "inputs": {
         "t": 2.25,
@@ -1893,7 +1893,7 @@
     },
     {
       "expected": {
-        "numeraire": 0.24806705979976434
+        "numeraire": 0.24806705979976437
       },
       "inputs": {
         "t": 2.5,
@@ -1903,7 +1903,7 @@
     },
     {
       "expected": {
-        "numeraire": 0.26262678751973295
+        "numeraire": 0.262626787519733
       },
       "inputs": {
         "t": 2.75,
@@ -1943,7 +1943,7 @@
     },
     {
       "expected": {
-        "numeraire": 0.32692009805327366
+        "numeraire": 0.3269200980532737
       },
       "inputs": {
         "t": 3.75,
@@ -1963,7 +1963,7 @@
     },
     {
       "expected": {
-        "numeraire": 0.3627850220682061
+        "numeraire": 0.36278502206820606
       },
       "inputs": {
         "t": 4.25,
@@ -1973,7 +1973,7 @@
     },
     {
       "expected": {
-        "numeraire": 0.3816611221256985
+        "numeraire": 0.3816611221256987
       },
       "inputs": {
         "t": 4.5,
@@ -1983,7 +1983,7 @@
     },
     {
       "expected": {
-        "numeraire": 0.40116864806066876
+        "numeraire": 0.4011686480606687
       },
       "inputs": {
         "t": 4.75,
@@ -2158,7 +2158,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:04Z",
+  "generated_at": "2026-12-25T02:06:47Z",
   "generated_by": "gaussian1d_model_probe",
   "test_group": "models/shortrate/onefactormodels/gaussian1d_model"
 }

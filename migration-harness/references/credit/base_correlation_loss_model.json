@@ -38,7 +38,7 @@
       "name": "equity_0_3_etl_1y"
     },
     {
-      "expected": 26.180767854792144,
+      "expected": 26.180767854794084,
       "inputs": {
         "asof": 40344,
         "attach": 0.0,
@@ -75,7 +75,7 @@
       "name": "equity_0_3_etl_3y"
     },
     {
-      "expected": 34.454055128319034,
+      "expected": 34.45405512831896,
       "inputs": {
         "asof": 40344,
         "attach": 0.0,
@@ -112,7 +112,7 @@
       "name": "equity_0_3_etl_5y"
     },
     {
-      "expected": 0.5080707686985875,
+      "expected": 0.5080707686985839,
       "inputs": {
         "asof": 40344,
         "attach": 0.03,
@@ -149,7 +149,7 @@
       "name": "mezz_3_10_etl_1y"
     },
     {
-      "expected": 5.654103729131876,
+      "expected": 5.654103729132949,
       "inputs": {
         "asof": 40344,
         "attach": 0.03,
@@ -186,7 +186,7 @@
       "name": "mezz_3_10_etl_3y"
     },
     {
-      "expected": 13.6332984024937,
+      "expected": 13.633298402493622,
       "inputs": {
         "asof": 40344,
         "attach": 0.03,
@@ -223,7 +223,7 @@
       "name": "mezz_3_10_etl_5y"
     },
     {
-      "expected": -0.09225905659240752,
+      "expected": -0.09225905659240574,
       "inputs": {
         "asof": 40344,
         "attach": 0.1,
@@ -260,7 +260,7 @@
       "name": "senior_10_20_etl_1y"
     },
     {
-      "expected": 0.49310040950005174,
+      "expected": 0.4931004095002507,
       "inputs": {
         "asof": 40344,
         "attach": 0.1,
@@ -297,7 +297,7 @@
       "name": "senior_10_20_etl_3y"
     },
     {
-      "expected": 2.3734736875264844,
+      "expected": 2.3734736875264986,
       "inputs": {
         "asof": 40344,
         "attach": 0.1,
@@ -336,7 +336,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:49Z",
+  "generated_at": "2026-12-25T02:06:37Z",
   "generated_by": "base_correlation_loss_model_probe.cpp",
   "test_group": "credit/base_correlation_loss_model"
 }

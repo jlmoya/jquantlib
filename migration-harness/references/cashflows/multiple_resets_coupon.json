@@ -49,7 +49,7 @@
         "average_cpn0_amount": 7098.186541140479,
         "average_cpn0_rate": 0.028080737964951346,
         "average_cpn1_amount": 7563.659509101461,
-        "average_cpn1_rate": 0.02959692851387528,
+        "average_cpn1_rate": 0.029596928513875284,
         "compound_cpn0_amount": 7114.932741059121,
         "compound_cpn0_fixings_count": 3,
         "compound_cpn0_rate": 0.028146986667926196,
@@ -81,7 +81,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:14Z",
+  "generated_at": "2026-12-25T02:07:04Z",
   "generated_by": "multiple_resets_coupon_probe",
   "test_group": "cashflows/multiple_resets_coupon"
 }

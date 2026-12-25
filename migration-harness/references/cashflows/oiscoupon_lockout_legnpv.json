@@ -50,8 +50,8 @@
               "date": "2025-10-01",
               "serial": 45931
             },
-            "amount": 9340.428695890247,
-            "contribution": 9332.064975326017,
+            "amount": 9340.428695890025,
+            "contribution": 9332.064975325795,
             "discount": 0.9991045678055537,
             "fixingDates_first": {
               "date": "2025-10-01",
@@ -67,7 +67,7 @@
               "date": "2026-01-02",
               "serial": 46024
             },
-            "rate": 0.036156498177639655,
+            "rate": 0.0361564981776388,
             "valueDate_first": {
               "date": "2025-10-01",
               "serial": 45931
@@ -152,9 +152,9 @@
             }
           }
         ],
-        "diff_vs_cpp": 2.255546860396862e-10,
+        "diff_vs_cpp": 0.0,
         "legSize": 4,
-        "npv": 34883.94966975648,
+        "npv": 34883.94966975626,
         "npv_cpp_hardcoded": 34883.94966975626
       },
       "inputs": {
@@ -175,7 +175,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:17Z",
+  "generated_at": "2026-12-25T02:07:04Z",
   "generated_by": "oiscoupon_lockout_legnpv_probe",
   "test_group": "cashflows/oiscoupon_lockout_legnpv"
 }

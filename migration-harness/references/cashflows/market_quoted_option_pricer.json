@@ -2,7 +2,7 @@
   "cases": [
     {
       "expected": {
-        "price": 0.0009969402919186236
+        "price": 0.000996940291918623
       },
       "inputs": {
         "deflator": 1.0,
@@ -16,7 +16,7 @@
     },
     {
       "expected": {
-        "price": 3.683306581424187e-05
+        "price": 3.6833065814240455e-05
       },
       "inputs": {
         "deflator": 1.0,
@@ -30,7 +30,7 @@
     },
     {
       "expected": {
-        "price": 0.0009969402919186236
+        "price": 0.000996940291918623
       },
       "inputs": {
         "deflator": 1.0,
@@ -44,7 +44,7 @@
     },
     {
       "expected": {
-        "price": 0.004486231313633806
+        "price": 0.004486231313633803
       },
       "inputs": {
         "deflator": 4.5,
@@ -86,7 +86,7 @@
     },
     {
       "expected": {
-        "price": 0.0018745980882229412
+        "price": 0.0018745980882229414
       },
       "inputs": {
         "deflator": 4.5,
@@ -129,7 +129,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:10Z",
+  "generated_at": "2026-12-25T02:07:00Z",
   "generated_by": "market_quoted_option_pricer_probe",
   "test_group": "cashflows/market_quoted_option_pricer"
 }

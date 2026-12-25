@@ -1,57 +1,40 @@
-// One-shot probe for StochasticCollocationInvCDF cross-validation.
-// Phase 5e.5b-CFC-d-193.
-#include <ql/quantlib.hpp>
-#include <boost/math/distributions/non_central_chi_squared.hpp>
-#include <iostream>
-#include <iomanip>
+// migration-harness/cpp/probes/math/distributions/stochastic_collocation_probe.cpp
+// StochasticCollocationInvCDF for a lognormal and an exponential distribution, with and without a tail probability.
 
-namespace {
-    using QuantLib::Real;
-    class InvNCC2 {
-        const boost::math::non_central_chi_squared_distribution<Real> dist_;
-      public:
-        InvNCC2(Real df, Real ncp) : dist_(df, ncp) {}
-        Real operator()(Real x) const { return boost::math::quantile(dist_, x); }
-    };
-}
+#include <ql/version.hpp>
+#include <ql/math/distributions/normaldistribution.hpp>
+#include <ql/math/randomnumbers/stochasticcollocationinvcdf.hpp>
+#include <cmath>
+#include <functional>
+#include "../../common.hpp"
+
+using namespace QuantLib;
+using namespace jqml_harness;
 
 int main() {
-    using namespace QuantLib;
-    std::cout << std::setprecision(17);
+    ReferenceWriter out("math/distributions/stochastic_collocation", QL_VERSION, "stochastic_collocation_probe");
 
-    // 1. abscissa ordering & sigma rescaling.
-    GaussHermiteIntegration gh(10);
-    Array x = gh.x();
-    Array x2 = M_SQRT2 * x;
-    std::cout << "x_front=" << x[0]
-              << " x_back=" << x[x.size() - 1] << "\n";
-    std::cout << "sqrt2_x_front=" << x2[0]
-              << " sqrt2_x_back=" << x2[x2.size() - 1] << "\n";
-    InverseCumulativeNormal invN;
-    std::cout << "invN(0.9999999)=" << invN(0.9999999) << "\n";
-    GaussHermiteIntegration gh30(30);
-    Array x30 = M_SQRT2 * gh30.x();
-    std::cout << "sqrt2*x30 front=" << x30[0]
-              << " back=" << x30[x30.size() - 1] << "\n";
-    std::cout << "sigma(pMax=0.9999999, n=30) ="
-              << (x30[x30.size() - 1] / invN(0.9999999)) << "\n";
+    const std::vector<std::pair<std::string, std::function<Real(Real)>>> targets = {
+        {"lognormal", [](Real u) { return std::exp(0.1 + 0.25 * InverseCumulativeNormal()(u)); }},
+        {"exponential", [](Real u) { return -std::log(1.0 - u); }}};
+    const std::vector<Real> us = {0.0005, 0.01, 0.2, 0.5, 0.77, 0.95, 0.999};
+    const std::vector<Real> xs = {-3.0, -1.5, -0.2, 0.0, 0.7, 2.0, 3.5};
 
-    // 2. C++ test reference
-    const Real k = 3.0, lambda = 1.0;
-    const InvNCC2 invCDF(k, lambda);
-    const CumulativeNormalDistribution normalCDF;
-    const StochasticCollocationInvCDF scInvCDF10(invCDF, 10);
-    const StochasticCollocationInvCDF scInvCDF30(invCDF, 30, 0.9999999);
-
-    std::cout << "# x, u, scInvCDF10(u), scInvCDF10.value(x), invCDF(u), scInvCDF30(u)\n";
-    for (Real xx = -3.0; xx < 3.0 + 1e-9; xx += 0.5) {
-        Real u = normalCDF(xx);
-        std::cout << xx << " " << u
-                  << " " << scInvCDF10(u)
-                  << " " << scInvCDF10.value(xx)
-                  << " " << invCDF(u)
-                  << " " << scInvCDF30(u)
-                  << "\n";
-    }
+    for (const auto& [name, invCDF] : targets)
+        for (const Size order : {5, 10, 20})
+            for (const std::string tail : {"none", "max", "min"}) {
+                const Real pMax = tail == "max" ? 0.99999 : Null<Real>();
+                const Real pMin = tail == "min" ? 0.0001 : Null<Real>();
+                const StochasticCollocationInvCDF f(invCDF, order, pMax, pMin);
+                std::vector<Real> byProbability, byValue;
+                for (const Real u : us)
+                    byProbability.push_back(f(u));
+                for (const Real x : xs)
+                    byValue.push_back(f.value(x));
+                out.addCase(name + "/" + std::to_string(order) + "/" + tail,
+                            json{{"target", name}, {"order", order}, {"tail", tail}, {"u", us}, {"x", xs}},
+                            json{{"by_probability", byProbability}, {"by_value", byValue}});
+            }
+    out.write();
     return 0;
 }

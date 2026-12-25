@@ -3,8 +3,8 @@
     {
       "expected": {
         "bachelier": 0.039894228040143274,
-        "black": 0.0009969402919186236,
-        "unitDisplacedBlack": 0.04087455196866361
+        "black": 0.000996940291918623,
+        "unitDisplacedBlack": 0.040874551968663575
       },
       "inputs": {
         "forward": 0.025,
@@ -17,8 +17,8 @@
     {
       "expected": {
         "bachelier": 0.03744408543866827,
-        "black": 3.683306581424187e-05,
-        "unitDisplacedBlack": 0.038522709002320125
+        "black": 3.6833065814240455e-05,
+        "unitDisplacedBlack": 0.03852270900232008
       },
       "inputs": {
         "forward": 0.025,
@@ -31,8 +31,8 @@
     {
       "expected": {
         "bachelier": 0.04244408543866827,
-        "black": 0.005009978585855461,
-        "unitDisplacedBlack": 0.043323557833360275
+        "black": 0.005009978585855463,
+        "unitDisplacedBlack": 0.04332355783336028
       },
       "inputs": {
         "forward": 0.025,
@@ -45,8 +45,8 @@
     {
       "expected": {
         "bachelier": 0.039894228040143274,
-        "black": 0.0009969402919186236,
-        "unitDisplacedBlack": 0.040874551968663554
+        "black": 0.000996940291918623,
+        "unitDisplacedBlack": 0.040874551968663575
       },
       "inputs": {
         "forward": 0.025,
@@ -58,9 +58,9 @@
     },
     {
       "expected": {
-        "bachelier": 0.03744408543866827,
-        "black": 9.97858585546127e-06,
-        "unitDisplacedBlack": 0.03832355783336032
+        "bachelier": 0.03744408543866826,
+        "black": 9.978585855461262e-06,
+        "unitDisplacedBlack": 0.03832355783336033
       },
       "inputs": {
         "forward": 0.025,
@@ -73,8 +73,8 @@
     {
       "expected": {
         "bachelier": 0.04244408543866827,
-        "black": 0.00503683306581424,
-        "unitDisplacedBlack": 0.043522709002320296
+        "black": 0.0050368330658142405,
+        "unitDisplacedBlack": 0.04352270900232025
       },
       "inputs": {
         "forward": 0.025,
@@ -88,7 +88,7 @@
       "expected": {
         "bachelier": 0.003989422804014327,
         "black": 9.973515453704125e-05,
-        "unitDisplacedBlack": 0.004089141336018648
+        "unitDisplacedBlack": 0.004089141336018676
       },
       "inputs": {
         "forward": 0.025,
@@ -101,8 +101,8 @@
     {
       "expected": {
         "bachelier": 0.19947114020071635,
-        "black": 0.004935316284146185,
-        "unitDisplacedBlack": 0.20234796764999355
+        "black": 0.004935316284146184,
+        "unitDisplacedBlack": 0.20234796764999352
       },
       "inputs": {
         "forward": 0.025,
@@ -115,8 +115,8 @@
     {
       "expected": {
         "bachelier": 0.053037698433248515,
-        "black": 0.024,
-        "unitDisplacedBlack": 0.05352358276228438
+        "black": 0.023999999999999997,
+        "unitDisplacedBlack": 0.053523582762284416
       },
       "inputs": {
         "forward": 0.025,
@@ -129,7 +129,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:34Z",
+  "generated_at": "2026-12-25T02:07:12Z",
   "generated_by": "yoy_optionlet_pricer_probe",
   "test_group": "cashflows/yoy_optionlet_pricer"
 }

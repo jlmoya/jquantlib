@@ -38,6 +38,7 @@ import org.jquantlib.math.integrals.GaussLobattoIntegral;
 public final class HestonHelpers {
 
     private static final double M_2_PI = 2.0 / Math.PI;
+    private static final GaussLaguerreIntegration GAUSS_LAGUERRE = new GaussLaguerreIntegration(128);
     private static final double[] SI_N4 = { -4.54393409816329991e-2, 1.15457225751016682e-3, -1.41018536821330254e-5,
             9.43280809438713025e-8, -3.53201978997168357e-10, 7.08240282274875911e-13, -6.05338212010422477e-16 };
     private static final double[] SI_D4 = { 1.01162145739225565e-2, 4.99175116169755106e-5, 1.55654986308745614e-7,
@@ -179,14 +180,13 @@ public final class HestonHelpers {
 
         switch ( discretization ) {
         case BroadieKayaExactSchemeLaguerre: {
-            final GaussLaguerreIntegration gaussLaguerre = new GaussLaguerreIntegration(128);
             double upper = u_eps / 2.0;
             while ( Math.abs(phi(process, Complex.real(upper), nu_0, nu_t, dt).abs() / upper) > eps ) {
                 upper *= 2.0;
             }
             if ( x < upper ) {
                 final double upperFinal = upper;
-                final double v = gaussLaguerre.op(new Ops.DoubleOp() {
+                final double v = GAUSS_LAGUERRE.op(new Ops.DoubleOp() {
                     public double op(double u) {
                         return ch(process, x, u, nu_0, nu_t, dt);
                     }

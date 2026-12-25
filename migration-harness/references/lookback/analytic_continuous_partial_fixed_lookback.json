@@ -2,7 +2,7 @@
   "cases": [
     {
       "expected": {
-        "npv": 25.22381413871354
+        "npv": 25.223814138713536
       },
       "inputs": {
         "S": 100.0,
@@ -34,7 +34,7 @@
     },
     {
       "expected": {
-        "npv": 13.035240138018704
+        "npv": 13.035240138018699
       },
       "inputs": {
         "S": 100.0,
@@ -50,7 +50,7 @@
     },
     {
       "expected": {
-        "npv": 40.35629090920901
+        "npv": 40.356290909209015
       },
       "inputs": {
         "S": 100.0,
@@ -66,7 +66,7 @@
     },
     {
       "expected": {
-        "npv": 9.22700550815405
+        "npv": 9.227005508154047
       },
       "inputs": {
         "S": 100.0,
@@ -82,7 +82,7 @@
     },
     {
       "expected": {
-        "npv": 20.266895930750596
+        "npv": 20.266895930750604
       },
       "inputs": {
         "S": 100.0,
@@ -114,7 +114,7 @@
     },
     {
       "expected": {
-        "npv": 7.661305115064889
+        "npv": 7.661305115064885
       },
       "inputs": {
         "S": 100.0,
@@ -130,7 +130,7 @@
     },
     {
       "expected": {
-        "npv": 28.60451908476996
+        "npv": 28.604519084769958
       },
       "inputs": {
         "S": 100.0,
@@ -146,7 +146,7 @@
     },
     {
       "expected": {
-        "npv": 6.3300806275499095
+        "npv": 6.330080627549908
       },
       "inputs": {
         "S": 100.0,
@@ -163,7 +163,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:49Z",
+  "generated_at": "2026-12-25T02:06:36Z",
   "generated_by": "analytic_continuous_partial_fixed_lookback_probe",
   "test_group": "lookback/analytic_continuous_partial_fixed_lookback"
 }

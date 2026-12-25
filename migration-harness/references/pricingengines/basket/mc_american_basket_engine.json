@@ -2,8 +2,8 @@
   "cases": [
     {
       "expected": {
-        "errorEstimate": 0.11800503725531503,
-        "npv": 7.929953563233473
+        "errorEstimate": 0.11800503725531512,
+        "npv": 7.9299535632334734
       },
       "inputs": {
         "K": 100.0,
@@ -26,8 +26,8 @@
     },
     {
       "expected": {
-        "errorEstimate": 0.13841270660503235,
-        "npv": 13.708949888451764
+        "errorEstimate": 0.1384127066050322,
+        "npv": 13.708949888451762
       },
       "inputs": {
         "K": 100.0,
@@ -50,8 +50,8 @@
     },
     {
       "expected": {
-        "errorEstimate": 0.1529599901196725,
-        "npv": 21.22199475000803
+        "errorEstimate": 0.15295999011967257,
+        "npv": 21.221994750008026
       },
       "inputs": {
         "K": 100.0,
@@ -74,8 +74,8 @@
     },
     {
       "expected": {
-        "errorEstimate": 0.10556043724312686,
-        "npv": 17.762951073368047,
+        "errorEstimate": 0.10556043724312668,
+        "npv": 17.762951073368068,
         "tavellaReference": 18.082
       },
       "inputs": {
@@ -104,7 +104,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:12Z",
+  "generated_at": "2026-12-25T02:07:02Z",
   "generated_by": "mc_american_basket_engine_probe",
   "test_group": "pricingengines/basket/mc_american_basket_engine"
 }

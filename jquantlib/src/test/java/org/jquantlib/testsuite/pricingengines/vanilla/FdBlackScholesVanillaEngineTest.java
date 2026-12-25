@@ -137,20 +137,17 @@ public class FdBlackScholesVanillaEngineTest {
                 final double jDelta = option.delta();
                 final double jGamma = option.gamma();
 
-                if (!Tolerance.loose(jNpv, cppNpv)) {
+                if (!Tolerance.tight(jNpv, cppNpv)) {
                     failures.append(String.format(
                             "[%s] NPV: java=%.10f cpp=%.10f diff=%.3e%n",
                             caseName, jNpv, cppNpv, Math.abs(jNpv - cppNpv)));
                 }
-                // Delta tolerance: greeks are differentiated — allow loose
-                if (!Tolerance.loose(jDelta, cppDelta)) {
+                if (!Tolerance.tight(jDelta, cppDelta)) {
                     failures.append(String.format(
                             "[%s] delta: java=%.10f cpp=%.10f diff=%.3e%n",
                             caseName, jDelta, cppDelta, Math.abs(jDelta - cppDelta)));
                 }
-                // Gamma tolerance: second derivative — allow 10x loose
-                if (!Tolerance.within(jGamma, cppGamma, 1e-7,
-                        "FD gamma: second derivative of interpolated 1D solution; 10x loose justified")) {
+                if (!Tolerance.tight(jGamma, cppGamma)) {
                     failures.append(String.format(
                             "[%s] gamma: java=%.10f cpp=%.10f diff=%.3e%n",
                             caseName, jGamma, cppGamma, Math.abs(jGamma - cppGamma)));

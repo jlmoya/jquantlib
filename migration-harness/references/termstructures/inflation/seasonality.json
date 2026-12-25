@@ -152,7 +152,7 @@
     },
     {
       "expected": {
-        "adjusted": 0.001893143079810967,
+        "adjusted": 0.0018931430798110327,
         "unadjusted": 0.025980005238802062
       },
       "inputs": {
@@ -162,7 +162,7 @@
     },
     {
       "expected": {
-        "adjusted": 0.013371428569549416,
+        "adjusted": 0.013371428569549426,
         "unadjusted": 0.027279577403300448
       },
       "inputs": {
@@ -172,7 +172,7 @@
     },
     {
       "expected": {
-        "adjusted": 0.03110944761069704,
+        "adjusted": 0.031109447610697005,
         "unadjusted": 0.02922451177275241
       },
       "inputs": {
@@ -182,8 +182,8 @@
     },
     {
       "expected": {
-        "adjusted": 0.03258372124849787,
-        "unadjusted": 0.03159957736663444
+        "adjusted": 0.03258372124849784,
+        "unadjusted": 0.03159957736663445
       },
       "inputs": {
         "date_serial": 39965
@@ -192,7 +192,7 @@
     },
     {
       "expected": {
-        "adjusted": 0.03199884337947235,
+        "adjusted": 0.03199884337947245,
         "unadjusted": 0.03430121090374494
       },
       "inputs": {
@@ -202,7 +202,7 @@
     },
     {
       "expected": {
-        "adjusted": 0.036205573592154754,
+        "adjusted": 0.036205573592154705,
         "unadjusted": 0.03580065165101133
       },
       "inputs": {
@@ -212,7 +212,7 @@
     },
     {
       "expected": {
-        "adjusted": 0.03701068003664734,
+        "adjusted": 0.037010680036647425,
         "unadjusted": 0.03671972974308522
       },
       "inputs": {
@@ -442,7 +442,7 @@
     },
     {
       "expected": {
-        "adjusted": 0.10606571479988074,
+        "adjusted": 0.1060657147998807,
         "unadjusted": 0.025980005238802062
       },
       "inputs": {
@@ -452,7 +452,7 @@
     },
     {
       "expected": {
-        "adjusted": 0.07554440044742046,
+        "adjusted": 0.07554440044742039,
         "unadjusted": 0.027279577403300448
       },
       "inputs": {
@@ -462,7 +462,7 @@
     },
     {
       "expected": {
-        "adjusted": 0.04925791938350807,
+        "adjusted": 0.0492579193835081,
         "unadjusted": 0.02922451177275241
       },
       "inputs": {
@@ -472,8 +472,8 @@
     },
     {
       "expected": {
-        "adjusted": 0.04201549905472093,
-        "unadjusted": 0.03159957736663444
+        "adjusted": 0.04201549905472102,
+        "unadjusted": 0.03159957736663445
       },
       "inputs": {
         "date_serial": 39965
@@ -482,7 +482,7 @@
     },
     {
       "expected": {
-        "adjusted": 0.042093878653676815,
+        "adjusted": 0.042093878653676864,
         "unadjusted": 0.03430121090374494
       },
       "inputs": {
@@ -493,7 +493,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:24Z",
+  "generated_at": "2026-12-25T02:07:06Z",
   "generated_by": "seasonality_probe",
   "test_group": "termstructures/inflation/seasonality"
 }

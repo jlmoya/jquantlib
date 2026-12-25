@@ -28,7 +28,7 @@
       "expected": {
         "diffusion": 0.060000000000000005,
         "drift": -0.00375,
-        "expectation": 0.03823745353876893,
+        "expectation": 0.03823745353876894,
         "speed_t": 0.25,
         "std_dev": 0.03990782331681202,
         "variance": 0.0015926343618858853,
@@ -138,7 +138,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:05Z",
+  "generated_at": "2026-12-25T02:06:49Z",
   "generated_by": "generalized_ou_process_probe",
   "test_group": "experimental/shortrate/generalized_ou_process"
 }

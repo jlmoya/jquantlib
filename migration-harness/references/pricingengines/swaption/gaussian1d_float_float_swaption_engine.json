@@ -2,8 +2,8 @@
   "cases": [
     {
       "expected": {
-        "npv": 1.3848052094659826,
-        "underlyingValue": 1.3848052094659826
+        "npv": 1.3848052094659817,
+        "underlyingValue": 1.3848052094659817
       },
       "inputs": {
         "cap_floor": "none",
@@ -25,8 +25,8 @@
     },
     {
       "expected": {
-        "npv": 0.5231515386348297,
-        "underlyingValue": 0.16917726616826298
+        "npv": 0.5231515386347882,
+        "underlyingValue": 0.16917726616825748
       },
       "inputs": {
         "cap_floor": "cap",
@@ -48,8 +48,8 @@
     },
     {
       "expected": {
-        "npv": 1.8870871178829947,
-        "underlyingValue": 1.8870871178829947
+        "npv": 1.8870871178830033,
+        "underlyingValue": 1.8870871178830033
       },
       "inputs": {
         "cap_floor": "floor",
@@ -71,8 +71,8 @@
     },
     {
       "expected": {
-        "npv": 0.999538230696531,
-        "underlyingValue": 0.6714606482878163
+        "npv": 0.9995382306965619,
+        "underlyingValue": 0.671460648287924
       },
       "inputs": {
         "cap_floor": "both",
@@ -95,7 +95,7 @@
     {
       "expected": {
         "npv": 0.0,
-        "underlyingValue": -1.38480520947483
+        "underlyingValue": -1.3848052094748222
       },
       "inputs": {
         "cap_floor": "none",
@@ -117,8 +117,8 @@
     },
     {
       "expected": {
-        "npv": 0.3539946869046349,
-        "underlyingValue": -0.16917726707055428
+        "npv": 0.35399468690457164,
+        "underlyingValue": -0.1691772670706197
       },
       "inputs": {
         "cap_floor": "cap",
@@ -141,7 +141,7 @@
     {
       "expected": {
         "npv": 0.0,
-        "underlyingValue": -1.8870871179002422
+        "underlyingValue": -1.8870871179002455
       },
       "inputs": {
         "cap_floor": "floor",
@@ -163,8 +163,8 @@
     },
     {
       "expected": {
-        "npv": 0.32809428163089094,
-        "underlyingValue": -0.671460649198506
+        "npv": 0.3280942816306572,
+        "underlyingValue": -0.6714606491987396
       },
       "inputs": {
         "cap_floor": "both",
@@ -186,8 +186,8 @@
     },
     {
       "expected": {
-        "npv": 0.00020999046555081772,
-        "underlyingValue": 0.00020999046555081772
+        "npv": 0.00020999046554955132,
+        "underlyingValue": 0.00020999046554955132
       },
       "inputs": {
         "cap_floor": "none",
@@ -210,7 +210,7 @@
     {
       "expected": {
         "npv": 0.0,
-        "underlyingValue": -1.9145720446052834
+        "underlyingValue": -1.9145720446049592
       },
       "inputs": {
         "cap_floor": "cap",
@@ -233,7 +233,7 @@
     {
       "expected": {
         "npv": 0.0,
-        "underlyingValue": -0.00020999064621103565
+        "underlyingValue": -0.0002099906462096449
       },
       "inputs": {
         "cap_floor": "none",
@@ -256,7 +256,7 @@
     {
       "expected": {
         "npv": 0.0,
-        "underlyingValue": -1.9475236445951345
+        "underlyingValue": -1.947523644595148
       },
       "inputs": {
         "cap_floor": "floor",
@@ -278,8 +278,8 @@
     },
     {
       "expected": {
-        "npv": 1.8031913947678344,
-        "underlyingValue": 1.8031913947678344
+        "npv": 1.8031913947678544,
+        "underlyingValue": 1.8031913947678544
       },
       "inputs": {
         "cap_floor": "none",
@@ -302,7 +302,7 @@
     {
       "expected": {
         "npv": 0.0,
-        "underlyingValue": -1.8031913947439855
+        "underlyingValue": -1.8031913947440048
       },
       "inputs": {
         "cap_floor": "none",
@@ -324,8 +324,8 @@
     },
     {
       "expected": {
-        "npv": 1.2798889101825508,
-        "underlyingValue": 0.7846050467898025
+        "npv": 1.2798889101825563,
+        "underlyingValue": 0.7846050467898578
       },
       "inputs": {
         "cap_floor": "both",
@@ -347,8 +347,8 @@
     },
     {
       "expected": {
-        "npv": 0.6714123906580504,
-        "underlyingValue": 0.6714123906580504
+        "npv": 0.6714123906581466,
+        "underlyingValue": 0.6714123906581466
       },
       "inputs": {
         "cap_floor": "none",
@@ -370,8 +370,8 @@
     },
     {
       "expected": {
-        "npv": 0.17671231664290166,
-        "underlyingValue": -0.7395806975823768
+        "npv": 0.17671231664292197,
+        "underlyingValue": -0.7395806975845076
       },
       "inputs": {
         "cap_floor": "cap",
@@ -393,8 +393,8 @@
     },
     {
       "expected": {
-        "npv": 1.679860015446448,
-        "underlyingValue": 1.679860015446448
+        "npv": 1.6798600154464651,
+        "underlyingValue": 1.6798600154464651
       },
       "inputs": {
         "cap_floor": "floor",
@@ -417,7 +417,7 @@
     {
       "expected": {
         "npv": 0.0,
-        "underlyingValue": -0.6714123906569519
+        "underlyingValue": -0.6714123906570494
       },
       "inputs": {
         "cap_floor": "none",
@@ -439,8 +439,8 @@
     },
     {
       "expected": {
-        "npv": 0.8337051226502639,
-        "underlyingValue": -0.2688672995711974
+        "npv": 0.8337051226515106,
+        "underlyingValue": -0.2688672995698694
       },
       "inputs": {
         "cap_floor": "both",
@@ -462,8 +462,8 @@
     },
     {
       "expected": {
-        "npv": 0.605731061880336,
-        "underlyingValue": 0.605731061880336
+        "npv": 0.6057310618803646,
+        "underlyingValue": 0.6057310618803646
       },
       "inputs": {
         "cap_floor": "none",
@@ -485,8 +485,8 @@
     },
     {
       "expected": {
-        "npv": 0.80628101364498,
-        "underlyingValue": 0.6379270186055117
+        "npv": 0.8062810136476919,
+        "underlyingValue": 0.6379270186082148
       },
       "inputs": {
         "cap_floor": "cap",
@@ -508,8 +508,8 @@
     },
     {
       "expected": {
-        "npv": 0.3412838944591207,
-        "underlyingValue": -0.4178973127052369
+        "npv": 0.3412838944591114,
+        "underlyingValue": -0.41789731270365077
       },
       "inputs": {
         "cap_floor": "none",
@@ -531,8 +531,8 @@
     },
     {
       "expected": {
-        "npv": 0.7591923613279898,
-        "underlyingValue": 0.4178973111486516
+        "npv": 0.7591923613262328,
+        "underlyingValue": 0.4178973111468901
       },
       "inputs": {
         "cap_floor": "none",
@@ -554,8 +554,8 @@
     },
     {
       "expected": {
-        "npv": 0.24021908428504393,
-        "underlyingValue": -2.0323336820648357
+        "npv": 0.24021908428504513,
+        "underlyingValue": -2.032333682067259
       },
       "inputs": {
         "cap_floor": "cap",
@@ -577,8 +577,8 @@
     },
     {
       "expected": {
-        "npv": 0.47877570182646745,
-        "underlyingValue": -1.477297436744558
+        "npv": 0.4787757018273676,
+        "underlyingValue": -1.477297436743813
       },
       "inputs": {
         "cap_floor": "floor",
@@ -600,8 +600,8 @@
     },
     {
       "expected": {
-        "npv": 1.7507140654513387,
-        "underlyingValue": 1.7507140654513387
+        "npv": 1.7507140654513482,
+        "underlyingValue": 1.7507140654513482
       },
       "inputs": {
         "cap_floor": "none",
@@ -624,7 +624,7 @@
     {
       "expected": {
         "npv": 0.0,
-        "underlyingValue": -1.7507140652886968
+        "underlyingValue": -1.7507140652887472
       },
       "inputs": {
         "cap_floor": "none",
@@ -646,8 +646,8 @@
     },
     {
       "expected": {
-        "npv": 0.00018878916913523438,
-        "underlyingValue": 0.00018878916913523438
+        "npv": 0.00018878916367793107,
+        "underlyingValue": 0.00018878916367793107
       },
       "inputs": {
         "cap_floor": "none",
@@ -670,7 +670,7 @@
     {
       "expected": {
         "npv": 0.0,
-        "underlyingValue": -0.0001887892519308769
+        "underlyingValue": -0.00018878924175854027
       },
       "inputs": {
         "cap_floor": "none",
@@ -692,8 +692,8 @@
     },
     {
       "expected": {
-        "npv": 9.102481155452215e-07,
-        "underlyingValue": -2.119171008082779
+        "npv": 9.102481156098535e-07,
+        "underlyingValue": -2.119171009298315
       },
       "inputs": {
         "cap_floor": "cap",
@@ -716,7 +716,7 @@
     {
       "expected": {
         "npv": 0.0,
-        "underlyingValue": -2.1394543652400353
+        "underlyingValue": -2.1394543652297675
       },
       "inputs": {
         "cap_floor": "floor",
@@ -738,8 +738,8 @@
     },
     {
       "expected": {
-        "npv": 1.9839128110763096,
-        "underlyingValue": 1.9839128110763096
+        "npv": 1.9839128110921755,
+        "underlyingValue": 1.9839128110921755
       },
       "inputs": {
         "cap_floor": "none",
@@ -762,7 +762,7 @@
     {
       "expected": {
         "npv": 0.0,
-        "underlyingValue": -1.9839128068890168
+        "underlyingValue": -1.9839128068882081
       },
       "inputs": {
         "cap_floor": "none",
@@ -784,8 +784,8 @@
     },
     {
       "expected": {
-        "npv": 3.481037820392092,
-        "underlyingValue": 0.4725889606926917
+        "npv": 3.4810378203920287,
+        "underlyingValue": 0.4725889606010146
       },
       "inputs": {
         "cap_floor": "both",
@@ -807,8 +807,8 @@
     },
     {
       "expected": {
-        "npv": 3.0085282910261895,
-        "underlyingValue": -0.47258909819241446
+        "npv": 3.008528291089717,
+        "underlyingValue": -0.4725890981298484
       },
       "inputs": {
         "cap_floor": "both",
@@ -830,8 +830,8 @@
     },
     {
       "expected": {
-        "npv": 1.3848040257429344,
-        "underlyingValue": 1.3848040257429344
+        "npv": 1.38480402574293,
+        "underlyingValue": 1.38480402574293
       },
       "inputs": {
         "cap_floor": "none",
@@ -853,8 +853,8 @@
     },
     {
       "expected": {
-        "npv": 0.5232198906005752,
-        "underlyingValue": 0.16895048481529412
+        "npv": 0.5232198906004218,
+        "underlyingValue": 0.1689504848153413
       },
       "inputs": {
         "cap_floor": "cap",
@@ -876,8 +876,8 @@
     },
     {
       "expected": {
-        "npv": 1.88718446804318,
-        "underlyingValue": 1.88718446804318
+        "npv": 1.887184468043168,
+        "underlyingValue": 1.887184468043168
       },
       "inputs": {
         "cap_floor": "floor",
@@ -899,8 +899,8 @@
     },
     {
       "expected": {
-        "npv": 0.9994950125816136,
-        "underlyingValue": 0.6713310412954535
+        "npv": 0.9994950125816048,
+        "underlyingValue": 0.6713310412954393
       },
       "inputs": {
         "cap_floor": "both",
@@ -923,7 +923,7 @@
     {
       "expected": {
         "npv": 0.0,
-        "underlyingValue": -1.3848040257517842
+        "underlyingValue": -1.3848040257517784
       },
       "inputs": {
         "cap_floor": "none",
@@ -945,8 +945,8 @@
     },
     {
       "expected": {
-        "npv": 0.354270727727091,
-        "underlyingValue": -0.1689504857177455
+        "npv": 0.35427072772732005,
+        "underlyingValue": -0.16895048571751545
       },
       "inputs": {
         "cap_floor": "cap",
@@ -991,8 +991,8 @@
     },
     {
       "expected": {
-        "npv": 0.3281659624570331,
-        "underlyingValue": -0.671331042206261
+        "npv": 0.32816596245692053,
+        "underlyingValue": -0.6713310422063341
       },
       "inputs": {
         "cap_floor": "both",
@@ -1014,8 +1014,8 @@
     },
     {
       "expected": {
-        "npv": 0.0002043779698279451,
-        "underlyingValue": 0.0002043779698279451
+        "npv": 0.0002043779698275158,
+        "underlyingValue": 0.0002043779698275158
       },
       "inputs": {
         "cap_floor": "none",
@@ -1038,7 +1038,7 @@
     {
       "expected": {
         "npv": 0.0,
-        "underlyingValue": -1.9144195674761948
+        "underlyingValue": -1.9144195674758528
       },
       "inputs": {
         "cap_floor": "cap",
@@ -1061,7 +1061,7 @@
     {
       "expected": {
         "npv": 0.0,
-        "underlyingValue": -0.00020437815049147075
+        "underlyingValue": -0.00020437815049179601
       },
       "inputs": {
         "cap_floor": "none",
@@ -1084,7 +1084,7 @@
     {
       "expected": {
         "npv": 0.0,
-        "underlyingValue": -1.947803739453044
+        "underlyingValue": -1.94780373945302
       },
       "inputs": {
         "cap_floor": "floor",
@@ -1106,8 +1106,8 @@
     },
     {
       "expected": {
-        "npv": 1.80318884685132,
-        "underlyingValue": 1.80318884685132
+        "npv": 1.803188846851341,
+        "underlyingValue": 1.803188846851341
       },
       "inputs": {
         "cap_floor": "none",
@@ -1130,7 +1130,7 @@
     {
       "expected": {
         "npv": 0.0,
-        "underlyingValue": -1.8031888468274737
+        "underlyingValue": -1.8031888468274921
       },
       "inputs": {
         "cap_floor": "none",
@@ -1152,8 +1152,8 @@
     },
     {
       "expected": {
-        "npv": 1.2800825576155423,
-        "underlyingValue": 0.7849047877017327
+        "npv": 1.2800825576154884,
+        "underlyingValue": 0.7849047877013228
       },
       "inputs": {
         "cap_floor": "both",
@@ -1175,8 +1175,8 @@
     },
     {
       "expected": {
-        "npv": 0.6714098285834923,
-        "underlyingValue": 0.6714098285834923
+        "npv": 0.6714098285834903,
+        "underlyingValue": 0.6714098285834903
       },
       "inputs": {
         "cap_floor": "none",
@@ -1198,8 +1198,8 @@
     },
     {
       "expected": {
-        "npv": 0.17684089175717513,
-        "underlyingValue": -0.7397052874143714
+        "npv": 0.17684089175716822,
+        "underlyingValue": -0.7397052874150964
       },
       "inputs": {
         "cap_floor": "cap",
@@ -1221,8 +1221,8 @@
     },
     {
       "expected": {
-        "npv": 1.6807291645460671,
-        "underlyingValue": 1.6807291645460671
+        "npv": 1.680729164545977,
+        "underlyingValue": 1.680729164545977
       },
       "inputs": {
         "cap_floor": "floor",
@@ -1245,7 +1245,7 @@
     {
       "expected": {
         "npv": 0.0,
-        "underlyingValue": -0.6714098285823954
+        "underlyingValue": -0.6714098285824135
       },
       "inputs": {
         "cap_floor": "none",
@@ -1267,8 +1267,8 @@
     },
     {
       "expected": {
-        "npv": 0.8341091215194844,
-        "underlyingValue": -0.26961404883691137
+        "npv": 0.8341091215179387,
+        "underlyingValue": -0.2696140488384438
       },
       "inputs": {
         "cap_floor": "both",
@@ -1290,8 +1290,8 @@
     },
     {
       "expected": {
-        "npv": 0.6057288444671044,
-        "underlyingValue": 0.6057288444671044
+        "npv": 0.6057288444670181,
+        "underlyingValue": 0.6057288444670181
       },
       "inputs": {
         "cap_floor": "none",
@@ -1313,8 +1313,8 @@
     },
     {
       "expected": {
-        "npv": 0.8061172382474967,
-        "underlyingValue": 0.6380571513528226
+        "npv": 0.806117238244095,
+        "underlyingValue": 0.6380571513494093
       },
       "inputs": {
         "cap_floor": "cap",
@@ -1336,8 +1336,8 @@
     },
     {
       "expected": {
-        "npv": 0.3416478250444681,
-        "underlyingValue": -0.41792175730158604
+        "npv": 0.34164782504451,
+        "underlyingValue": -0.4179217573026216
       },
       "inputs": {
         "cap_floor": "none",
@@ -1359,8 +1359,8 @@
     },
     {
       "expected": {
-        "npv": 0.759570954815073,
-        "underlyingValue": 0.4179217557446969
+        "npv": 0.7595709548166262,
+        "underlyingValue": 0.41792175574602214
       },
       "inputs": {
         "cap_floor": "none",
@@ -1382,8 +1382,8 @@
     },
     {
       "expected": {
-        "npv": 0.2398249653377058,
-        "underlyingValue": -2.032075294977013
+        "npv": 0.2398249653376283,
+        "underlyingValue": -2.0320752949550296
       },
       "inputs": {
         "cap_floor": "cap",
@@ -1405,8 +1405,8 @@
     },
     {
       "expected": {
-        "npv": 0.47936202540573813,
-        "underlyingValue": -1.4769423307811484
+        "npv": 0.47936202540473394,
+        "underlyingValue": -1.4769423307818481
       },
       "inputs": {
         "cap_floor": "floor",
@@ -1428,8 +1428,8 @@
     },
     {
       "expected": {
-        "npv": 1.7507100775623128,
-        "underlyingValue": 1.7507100775623128
+        "npv": 1.7507100775621618,
+        "underlyingValue": 1.7507100775621618
       },
       "inputs": {
         "cap_floor": "none",
@@ -1452,7 +1452,7 @@
     {
       "expected": {
         "npv": 0.0,
-        "underlyingValue": -1.7507100773996955
+        "underlyingValue": -1.7507100773993904
       },
       "inputs": {
         "cap_floor": "none",
@@ -1474,8 +1474,8 @@
     },
     {
       "expected": {
-        "npv": 0.00017773226905122254,
-        "underlyingValue": 0.00017773226905122254
+        "npv": 0.0001777322627329097,
+        "underlyingValue": 0.0001777322627329097
       },
       "inputs": {
         "cap_floor": "none",
@@ -1498,7 +1498,7 @@
     {
       "expected": {
         "npv": 0.0,
-        "underlyingValue": -0.0001777323614753474
+        "underlyingValue": -0.0001777323551681068
       },
       "inputs": {
         "cap_floor": "none",
@@ -1520,8 +1520,8 @@
     },
     {
       "expected": {
-        "npv": 8.995130099651298e-07,
-        "underlyingValue": -2.11925436479702
+        "npv": 8.995130099874558e-07,
+        "underlyingValue": -2.1192543638755623
       },
       "inputs": {
         "cap_floor": "cap",
@@ -1544,7 +1544,7 @@
     {
       "expected": {
         "npv": 0.0,
-        "underlyingValue": -2.138910282050011
+        "underlyingValue": -2.1389102820444745
       },
       "inputs": {
         "cap_floor": "floor",
@@ -1566,8 +1566,8 @@
     },
     {
       "expected": {
-        "npv": 1.9839003570926192,
-        "underlyingValue": 1.9839003570926192
+        "npv": 1.9839003570561742,
+        "underlyingValue": 1.9839003570561742
       },
       "inputs": {
         "cap_floor": "none",
@@ -1590,7 +1590,7 @@
     {
       "expected": {
         "npv": 0.0,
-        "underlyingValue": -1.9839003529062547
+        "underlyingValue": -1.9839003528695076
       },
       "inputs": {
         "cap_floor": "none",
@@ -1612,8 +1612,8 @@
     },
     {
       "expected": {
-        "npv": 3.480448325099681,
-        "underlyingValue": 0.47365636382917414
+        "npv": 3.480448325100927,
+        "underlyingValue": 0.4736563625151226
       },
       "inputs": {
         "cap_floor": "both",
@@ -1635,8 +1635,8 @@
     },
     {
       "expected": {
-        "npv": 3.00680825171885,
-        "underlyingValue": -0.47365650135608345
+        "npv": 3.0068082523802357,
+        "underlyingValue": -0.473656500695858
       },
       "inputs": {
         "cap_floor": "both",
@@ -1659,7 +1659,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:04:04Z",
+  "generated_at": "2026-12-25T02:06:56Z",
   "generated_by": "gaussian1d_float_float_swaption_engine_probe",
   "test_group": "pricingengines/swaption/gaussian1d_float_float_swaption_engine"
 }

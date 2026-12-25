@@ -86,9 +86,7 @@ public class GaussianRandomDefaultModelTest {
     private static final String REF_GROUP = "credit/random_default_model";
     private static final ReferenceReader REF = ReferenceReader.load(REF_GROUP);
 
-    private static final double TIGHT = 1.0e-9;
-    /** root accuracy in the probe is 1e-8 ⇒ allow 1e-7 here. */
-    private static final double INV_TIME_TOL = 1.0e-7;
+    private static final double TIGHT = 1.0e-12;
 
     private static final Date AS_OF = new Date(31, Month.August, 2006);
     private static final CumulativeNormalDistribution PHI = new CumulativeNormalDistribution();
@@ -143,7 +141,7 @@ public class GaussianRandomDefaultModelTest {
             final Ops.DoubleOp root = t -> dts.defaultProbability(t, true) - p;
             final double t = brent.solve(root, accuracy, tmax / 2.0, 1.0);
             final double expected = REF.getCase("invtime_" + tg[0]).expectedDouble();
-            if (Math.abs(t - expected) > INV_TIME_TOL) {
+            if (Math.abs(t - expected) > TIGHT) {
                 f.add("invtime_" + tg[0] + " expected=" + expected + " actual=" + t);
             }
         }

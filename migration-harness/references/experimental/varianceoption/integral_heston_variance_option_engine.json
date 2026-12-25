@@ -25,7 +25,7 @@
     },
     {
       "expected": {
-        "npv": 0.04667956357829118,
+        "npv": 0.04667956357829114,
         "throws": false
       },
       "inputs": {
@@ -117,7 +117,7 @@
     },
     {
       "expected": {
-        "npv": 0.0439954588027553,
+        "npv": 0.04399545880275529,
         "throws": false
       },
       "inputs": {
@@ -197,7 +197,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-08-04T18:09:53Z",
+  "generated_at": "2026-12-25T02:06:59Z",
   "generated_by": "integral_heston_variance_option_engine_probe",
   "test_group": "experimental/varianceoption/integral_heston_variance_option_engine"
 }

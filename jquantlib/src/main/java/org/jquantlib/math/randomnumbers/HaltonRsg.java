@@ -105,13 +105,7 @@ public class HaltonRsg {
             long k = sequenceCounter_ + randomStart_[i];
             while ( k != 0L ) {
                 f /= b;
-                // Use fused multiply-add to match the reference C++ build,
-                // which compiles `h += (k%b)*f` to a hardware FMA under the
-                // default -ffp-contract=on. Without Math.fma the Java result
-                // diverges from the C++ reference by 1 ULP on samples where
-                // the unfused two-step rounding picks the other neighbour
-                // (observed at sample 22, dim 4 / prime 7).
-                h = Math.fma((double) (k % b), f, h);
+                h += (k % b) * f;
                 k /= b;
             }
             double v = h + randomShift_[i];

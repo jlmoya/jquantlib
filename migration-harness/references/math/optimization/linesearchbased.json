@@ -59,7 +59,7 @@
         "gradientNormValue": 299.2786299960802,
         "x": [
           4.165746122084849,
-          2.0599692918884403e-08,
+          2.0599692917149667e-08,
           4.786290534746471
         ]
       },
@@ -218,7 +218,7 @@
         "gradientNormValue": 299.2786299960802,
         "x": [
           4.165746122084849,
-          2.0599692918884403e-08,
+          2.0599692917149667e-08,
           4.786290534746471
         ]
       },
@@ -962,7 +962,7 @@
         "gradientEvaluation": 5,
         "gradientNormValue": 0.0,
         "x": [
-          -0.5000032726595904
+          -0.5000032726595975
         ]
       },
       "inputs": {
@@ -1008,12 +1008,12 @@
       "expected": {
         "endCriteria": 3,
         "functionEvaluation": 15,
-        "functionValue": 27.220292345236356,
+        "functionValue": 27.22029234523635,
         "gradientEvaluation": 15,
-        "gradientNormValue": 297.75183351675804,
+        "gradientNormValue": 297.7518335167579,
         "x": [
           4.1073500595099715,
-          8.480174817807852e-09,
+          8.480174498953099e-09,
           4.768992913159696
         ]
       },
@@ -1121,7 +1121,7 @@
         "gradientEvaluation": 5,
         "gradientNormValue": 0.0,
         "x": [
-          -0.5000032726595904
+          -0.5000032726595975
         ]
       },
       "inputs": {
@@ -1167,12 +1167,12 @@
       "expected": {
         "endCriteria": 3,
         "functionEvaluation": 15,
-        "functionValue": 27.220292345236356,
+        "functionValue": 27.22029234523635,
         "gradientEvaluation": 15,
-        "gradientNormValue": 297.75183351675804,
+        "gradientNormValue": 297.7518335167579,
         "x": [
           4.1073500595099715,
-          8.480174817807852e-09,
+          8.480174498953099e-09,
           4.768992913159696
         ]
       },
@@ -1434,7 +1434,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-25T00:14:49Z",
+  "generated_at": "2026-12-25T02:07:00Z",
   "generated_by": "linesearchbased_probe",
   "test_group": "math/optimization/linesearchbased"
 }
