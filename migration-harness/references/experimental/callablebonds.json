@@ -57,9 +57,9 @@
     },
     {
       "expected": {
-        "callable_cleanPrice": 110.60834946093418,
-        "mixed_cleanPrice": 110.97398403063768,
-        "puttable_cleanPrice": 115.16584925879317
+        "callable_cleanPrice": 110.6097547672666,
+        "mixed_cleanPrice": 110.97509624498086,
+        "puttable_cleanPrice": 115.16559362371716
       },
       "inputs": {
         "flatRate": 0.032,
@@ -70,7 +70,7 @@
     },
     {
       "expected": {
-        "cleanPrice": 74.54494134472924
+        "cleanPrice": 74.54521577467179
       },
       "inputs": {
         "flatRate": 0.03,
@@ -95,9 +95,9 @@
     },
     {
       "expected": {
-        "calculated_cleanPrice": 44.70971553808225,
+        "calculated_cleanPrice": 44.7181370467534,
         "callDate_serial": 45642,
-        "expected": 44.7181370467534,
+        "expected": 44.718137046753405,
         "settlement_serial": 44827
       },
       "inputs": {
@@ -229,7 +229,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-25T02:06:38Z",
+  "generated_at": "2026-12-25T20:43:24Z",
   "generated_by": "callablebonds_probe",
   "test_group": "experimental/callablebonds"
 }

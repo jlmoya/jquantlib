@@ -43,6 +43,8 @@ import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
+import org.jquantlib.testsuite.util.ReferenceCheck;
+import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
@@ -56,6 +58,8 @@ import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.time.calendars.Target;
 import org.jquantlib.time.calendars.UnitedStates;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.Test;
 
 /**
@@ -152,6 +156,11 @@ public class CallableBondTest {
             result.add(c);
         }
         return result;
+    }
+
+    /** What C++ gives for a case of the probe. */
+    private static JSONObject expected(final String name) {
+        return (JSONObject) ReferenceReader.load("experimental/callablebonds").getCase(name).expectedRaw();
     }
 
     @Test
@@ -259,11 +268,16 @@ public class CallableBondTest {
 
         final double[] stored = { 110.60975477, 115.16559362, 110.97509625 };
         final List<CallabilitySchedule> schedules = List.of(callabilities, puttabilities, all);
+        final String[] names = { "callable_cleanPrice", "puttable_cleanPrice", "mixed_cleanPrice" };
+        final JSONObject cpp = expected("testCached");
+        final ReferenceCheck check = new ReferenceCheck();
         for (int i = 0; i < stored.length; ++i) {
             final CallableFixedRateBond bond = vars.fixedBond(10000.0, schedule, 0.05, schedules.get(i));
             bond.setPricingEngine(vars.treeEngine());
             assertEquals("bond " + (i + 1), stored[i], bond.cleanPrice(), 1.0e-8);
+            check.value(names[i], cpp.get(names[i]), bond::cleanPrice);
         }
+        check.assertNoDifference();
     }
 
     @Test
@@ -285,6 +299,9 @@ public class CallableBondTest {
         final double[] coupons = new double[schedule.size() - 1];
         Arrays.fill(coupons, 0.05);
 
+        final JSONArray cpp = expected("testSnappingExerciseDate2ClosestCouponDate").getJSONArray("npv_pairs");
+        final ReferenceCheck check = new ReferenceCheck();
+        int row = 0;
         double prevOAS = 0.0266;
         for (int i = -10; i < 11; ++i) {
             final Date callDate = new Date(14, Month.February, 2022).add(i);
@@ -301,6 +318,10 @@ public class CallableBondTest {
                     accrualDC, BusinessDayConvention.Following, 100.0, issueDate);
             fixedRateBond.setPricingEngine(new DiscountingBondEngine(termStructure));
             assertEquals("price, call on " + callDate, fixedRateBond.NPV(), callable.NPV(), 1.0e-10);
+            final JSONObject prices = cpp.getJSONObject(row++);
+            check.date("call date " + i, prices.get("callDate_serial"), () -> callDate);
+            check.value("callable bond, call on " + callDate, prices.get("npv_callable"), callable::NPV);
+            check.value("fixed-rate bond, call on " + callDate, prices.get("npv_fixed"), fixedRateBond::NPV);
 
             final double oas = callable.OAS(callable.cleanPrice() - 2.0, termStructure, accrualDC,
                     Compounding.Continuous, frequency);
@@ -308,6 +329,8 @@ public class CallableBondTest {
                     prevOAS - oas >= 0.00005);
             prevOAS = oas;
         }
+        assertEquals("number of call dates", cpp.length(), row);
+        check.assertNoDifference();
     }
 
     @Test
@@ -318,6 +341,9 @@ public class CallableBondTest {
         bond.setPricingEngine(new BlackCallableZeroCouponBondEngine(
                 new Handle<Quote>(new SimpleQuote(0.3)), vars.termStructure));
         assertEquals("price", 74.54521578, bond.cleanPrice(), 1.0e-4);
+        final ReferenceCheck check = new ReferenceCheck();
+        check.value("price", expected("testBlackEngine").get("cleanPrice"), bond::cleanPrice);
+        check.assertNoDifference();
     }
 
     @Test
@@ -350,6 +376,10 @@ public class CallableBondTest {
                 new Handle<Quote>(new SimpleQuote(1.0e-10)), vars.termStructure));
         assertEquals("price", strike * vars.discountFromSettlement(callabilityDate, bond.settlementDate()),
                 bond.cleanPrice(), 1.0e-8);
+        final ReferenceCheck check = new ReferenceCheck();
+        check.value("price", expected("testBlackEngineDeepInTheMoney").get("calculated_cleanPrice"),
+                bond::cleanPrice);
+        check.assertNoDifference();
     }
 
     @Test
@@ -361,8 +391,11 @@ public class CallableBondTest {
                 new Schedule(dates, CALENDAR, BusinessDayConvention.Unadjusted), new double[] { 0.06 }, DC, ROLLING,
                 100.0, vars.issueDate(), schedule(exercise(Callability.Type.Call, 100.0, dates.get(2))));
         bond.setPricingEngine(vars.treeEngine());
-        // the C++ test only asks for a price; this is the one C++ gives
-        assertEquals("price", 104.23185995529222, bond.cleanPrice(), 1.0e-10);
+        // the C++ test only asks for a price
+        final ReferenceCheck check = new ReferenceCheck();
+        check.value("price", expected("testCallableFixedRateBondWithArbitrarySchedule").get("cleanPrice"),
+                bond::cleanPrice);
+        check.assertNoDifference();
     }
 
     @Test

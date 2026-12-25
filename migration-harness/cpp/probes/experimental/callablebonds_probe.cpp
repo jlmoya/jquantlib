@@ -77,13 +77,13 @@ struct Globals {
                 new FlatForward(settlement, r, dayCounter));
     }
 
-    Globals(Date pinned_today) {
+    explicit Globals(Date pinned_today, Integer settlementDays = 2) {
         calendar = TARGET();
         dayCounter = Actual365Fixed();
         rollingConvention = ModifiedFollowing;
         today = pinned_today;
         Settings::instance().evaluationDate() = today;
-        settlement = calendar.advance(today, 2, Days);
+        settlement = calendar.advance(today, settlementDays, Days);
     }
 };
 
@@ -348,7 +348,7 @@ int main() {
 
     // --- testCached ---
     {
-        Globals vars(Date(3, June, 2004));
+        Globals vars(Date(3, June, 2004), 3);
         vars.termStructure.linkTo(vars.makeFlatCurve(0.032));
         vars.model.linkTo(ext::make_shared<HullWhite>(vars.termStructure));
 
@@ -403,7 +403,7 @@ int main() {
 
     // --- testBlackEngine ---
     {
-        Globals vars(Date(20, September, 2022));
+        Globals vars(Date(20, September, 2022), 3);
         vars.termStructure.linkTo(vars.makeFlatCurve(0.03));
         CallabilitySchedule cbs;
         cbs.push_back(ext::make_shared<Callability>(
@@ -472,7 +472,7 @@ int main() {
 
     // --- testBlackEngineDeepInTheMoney ---
     {
-        Globals vars(Date(20, September, 2022));
+        Globals vars(Date(20, September, 2022), 3);
         vars.termStructure.linkTo(vars.makeFlatCurve(0.05));
 
         Schedule schedule = MakeSchedule()
