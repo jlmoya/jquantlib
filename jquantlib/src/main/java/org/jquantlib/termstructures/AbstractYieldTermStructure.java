@@ -44,6 +44,9 @@ import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.time.*;
+import org.jquantlib.quotes.Handle;
+import org.jquantlib.quotes.Quote;
+import org.jquantlib.time.Month;
 import org.jquantlib.time.calendars.Target;
 
 /**
@@ -54,6 +57,13 @@ import org.jquantlib.time.calendars.Target;
  * @author Richard Gomes
  */
 abstract public class AbstractYieldTermStructure extends AbstractTermStructure implements YieldTermStructure {
+
+    private Handle< Quote >[] jumps = noJumps();
+    private Date[] jumpDates = new Date[0];
+    private /*@Time*/ double[] jumpTimes = new double[0];
+    private Date latestReference;
+    private boolean jumpTimesFixed;
+
 
     //
     // protected constructors
@@ -175,6 +185,89 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
         super(settlementDays, new Target(), new Actual365Fixed());
     }
 
+    /**
+     * @param jumps factors that multiply the discount factors after their dates
+     * @param jumpDates the dates of the jumps; if empty, the ends of the year of the reference date and of the years
+     * after it
+     */
+    protected AbstractYieldTermStructure(final Date referenceDate, final Calendar cal, final DayCounter dc,
+            final Handle< Quote >[] jumps, final Date[] jumpDates) {
+        super(referenceDate, cal, dc);
+        initializeJumps(jumps, jumpDates);
+    }
+
+    /** See {@link #AbstractYieldTermStructure(Date, Calendar, DayCounter, Handle[], Date[])}. */
+    protected AbstractYieldTermStructure(final int settlementDays, final Calendar cal, final DayCounter dc,
+            final Handle< Quote >[] jumps, final Date[] jumpDates) {
+        super(settlementDays, cal, dc);
+        initializeJumps(jumps, jumpDates);
+    }
+
+    @SuppressWarnings( "unchecked" )
+    private static Handle< Quote >[] noJumps() {
+        return new Handle[0];
+    }
+
+    private void initializeJumps(final Handle< Quote >[] jumps, final Date[] jumpDates) {
+        if ( jumps != null ) {
+            this.jumps = jumps.clone();
+        }
+        if ( jumpDates != null ) {
+            this.jumpDates = jumpDates.clone();
+        }
+        if ( this.jumps.length == 0 && this.jumpDates.length == 0 ) {
+            return;
+        }
+        setJumps(referenceDate());
+        for ( final Handle< Quote > jump : this.jumps ) {
+            jump.addObserver(this);
+        }
+    }
+
+    private void setJumps(final Date referenceDate) {
+        if ( jumpDates.length == 0 && jumps.length != 0 ) { // turn of year dates
+            jumpDates = new Date[jumps.length];
+            for ( int i = 0; i < jumps.length; ++i ) {
+                jumpDates[i] = new Date(31, Month.December, referenceDate.year() + i);
+            }
+        } else { // fixed dates
+            QL.require(jumpDates.length == jumps.length, "mismatch between number of jumps (" + jumps.length
+                    + ") and jump dates (" + jumpDates.length + ")");
+        }
+        jumpTimes = new double[jumps.length];
+        for ( int i = 0; i < jumps.length; ++i ) {
+            jumpTimes[i] = timeFromReference(jumpDates[i]);
+        }
+        latestReference = referenceDate.clone();
+    }
+
+    public Date[] jumpDates() {
+        return jumpDates.clone();
+    }
+
+    public /*@Time*/ double[] jumpTimes() {
+        return jumpTimes.clone();
+    }
+
+    /**
+     * Keeps the jump times as they are now, also when the reference date moves. This is what happens in C++ to a
+     * bootstrapped curve, whose update() does not call the one of the yield term structure.
+     */
+    public void fixJumpTimes() {
+        jumpTimesFixed = true;
+    }
+
+    @Override
+    public void update() {
+        super.update();
+        if ( jumps.length > 0 && !jumpTimesFixed ) {
+            final Date newReference = referenceDate();
+            if ( !newReference.equals(latestReference) ) {
+                setJumps(newReference);
+            }
+        }
+    }
+
     //
     // abstract methods
     //
@@ -284,6 +377,7 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
     public InterestRate forwardRate(final Date d1, final Date d2, final DayCounter dayCounter, final Compounding comp,
             final Frequency freq, final boolean extrapolate) {
         if ( d1.equals(d2) ) {
+            checkRange(d1, extrapolate);
             // Align to C++ v1.42.1: instantaneous forward rate uses a centered
             // finite difference over [t - dt/2, t + dt/2] with dt = 1e-4.
             /*@Time*/
@@ -345,6 +439,7 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
         /*@CompoundFactor*/
         final double compound;
         if ( t1 == t2 ) {
+            checkRange(t1, extrapolate);
             final double dt = 1.0e-4;
             t1 = Math.max(t1 - dt / 2.0, 0.0);
             t2 = t1 + dt;
@@ -391,8 +486,7 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
      */
     @Override
     public /*@DiscountFactor*/ double discount(final Date d, final boolean extrapolate) {
-        checkRange(d, extrapolate);
-        return discountImpl(timeFromReference(d));
+        return discount(timeFromReference(d), extrapolate);
     }
 
     /* (non-Javadoc)
@@ -409,7 +503,18 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
     @Override
     public /*@DiscountFactor*/ double discount(final /*@Time*/ double t, final boolean extrapolate) {
         checkRange(t, extrapolate);
-        return discountImpl(t);
+
+        /*@DiscountFactor*/
+        double jumpEffect = 1.0;
+        for ( int i = 0; i < jumps.length; ++i ) {
+            if ( jumpTimes[i] > 0 && jumpTimes[i] < t ) {
+                final Quote jump = jumps[i].currentLink();
+                QL.require(jump.isValid(), "invalid jump quote #" + (i + 1));
+                QL.require(jump.value() > 0.0, "invalid jump value #" + (i + 1) + ": " + jump.value());
+                jumpEffect *= jump.value();
+            }
+        }
+        return jumpEffect * discountImpl(t);
     }
 
     // ----- public methods ::: par rates -----
@@ -454,10 +559,10 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
         /*@DiscountFactor*/
         double sum = 0.0;
         for ( int i = 1; i < times.length; i++ ) {
-            sum += discountImpl(times[i]);
+            sum += discount(times[i], extrapolate);
         }
         /*@Rate*/
-        double result = discountImpl(times[0]) - discountImpl(last);
+        double result = discount(times[0], extrapolate) - discount(last, extrapolate);
         final int freq = frequency.toInteger();
         result *= freq / sum;
         return result;

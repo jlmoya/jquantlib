@@ -46,6 +46,7 @@ import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
+import org.jquantlib.termstructures.AbstractYieldTermStructure;
 import org.jquantlib.termstructures.*;
 import org.jquantlib.time.*;
 import org.jquantlib.util.LazyObject;
@@ -101,7 +102,6 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
     private final Handle< YieldTermStructure > spreadBaseCurve;
 
     private final RateHelper[] instruments;
-    private final Handle< Quote >[] jumps;
     private final double accuracy;
     //
     // package private fields
@@ -109,9 +109,6 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
     private final Traits traits;
     private final Interpolator interpolator;
     private final Bootstrap bootstrap;
-    private /*@Time*/ double[] jumpTimes;
-    private Date[] jumpDates;
-    private Date latestReference;
     /** Whether the reference date follows the evaluation date, as {@code TermStructure::moving_} in C++. */
     private final boolean moving;
 
@@ -187,19 +184,18 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
 
         // instantiate base class and call super constructor
         this.spreadBaseCurve = null;
-        this.baseCurve = constructBaseClass(classT, classI, null, referenceDate, dayCounter, this.interpolator);
+        this.baseCurve = constructBaseClass(classT, classI, null, referenceDate, dayCounter, jumps, jumpDates,
+                this.interpolator);
         this.moving = false;
         this.instruments = instruments;
 
-        this.jumps = jumps == null ? new Handle /*<Quote>*/ [0] : jumps;
-        this.jumpDates = jumpDates == null ? new Date[0] : jumpDates;
         this.accuracy = Double.isNaN(accuracy) ? 1.0e-12 : accuracy;
         this.traits = constructTraits(classT);
 
-        this.jumpTimes = new double[jumpDates.length];
-        setJumps();
-        for ( final Handle< Quote > jump : jumps ) {
-            jump.addObserver(this);
+        if ( jumps != null ) {
+            for ( final Handle< Quote > jump : jumps ) {
+                jump.addObserver(this);
+            }
         }
         bootstrap.setup(this);
     }
@@ -238,17 +234,14 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
         // Build the (spread) base curve using the supplied baseCurve handle. The day counter and reference
         // date are sourced from the base curve at query time (see InterpolatedSpreadDiscountCurve).
         this.spreadBaseCurve = spreadBaseCurve;
-        this.baseCurve = constructBaseClass(classT, classI, spreadBaseCurve, null, null, this.interpolator);
+        this.baseCurve = constructBaseClass(classT, classI, spreadBaseCurve, null, null, null, null,
+                this.interpolator);
         this.moving = false;
         this.instruments = instruments;
 
-        this.jumps = new Handle/*<Quote>*/[0];
-        this.jumpDates = new Date[0];
         this.accuracy = Double.isNaN(accuracy) ? 1.0e-12 : accuracy;
         this.traits = constructTraits(classT);
 
-        this.jumpTimes = new double[0];
-        setJumps();
         bootstrap.setup(this);
     }
 
@@ -330,37 +323,38 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
 
         // instantiate base class and call super constructor
         this.spreadBaseCurve = null;
-        this.baseCurve = constructBaseClass(classT, classI, settlementDays, calendar, dayCounter, this.interpolator);
+        this.baseCurve = constructBaseClass(classT, classI, settlementDays, calendar, dayCounter, jumps, jumpDates,
+                this.interpolator);
+        ((AbstractYieldTermStructure) this.baseCurve).fixJumpTimes();
         this.moving = true;
         this.instruments = instruments;
 
-        this.jumps = jumps == null ? new Handle /*<Quote>*/ [0] : jumps;
-        this.jumpDates = jumpDates == null ? new Date[0] : jumpDates;
         this.accuracy = Double.isNaN(accuracy) ? 1.0e-12 : accuracy;
         this.traits = constructTraits(classT);
 
-        this.jumpTimes = new double[jumpDates.length];
-        setJumps();
-        for ( final Handle< Quote > jump : jumps ) {
-            jump.addObserver(this);
+        if ( jumps != null ) {
+            for ( final Handle< Quote > jump : jumps ) {
+                jump.addObserver(this);
+            }
         }
         bootstrap.setup(this);
     }
 
     static private Traits.Curve constructBaseClass(final Class< ? > classT, final Class< ? > classI,
             final Handle< YieldTermStructure > spreadBaseCurve,
-            final Date referenceDate, final DayCounter dayCounter, final Interpolator interpolator) {
+            final Date referenceDate, final DayCounter dayCounter, final Handle< Quote >[] jumps, final Date[] jumpDates,
+            final Interpolator interpolator) {
         if ( classT == SpreadBootstrapTraits.class ) {
             QL.require(spreadBaseCurve != null, "SpreadBootstrapTraits requires a base-curve handle");
             return new InterpolatedSpreadDiscountCurve(classI, spreadBaseCurve, interpolator);
         } else if ( classT == Discount.class )
-            return new InterpolatedDiscountCurve(classI, referenceDate, dayCounter, interpolator);
+            return new InterpolatedDiscountCurve(classI, referenceDate, dayCounter, jumps, jumpDates, interpolator);
         else if ( classT == ForwardRate.class )
-            return new InterpolatedForwardCurve(classI, referenceDate, dayCounter, interpolator);
+            return new InterpolatedForwardCurve(classI, referenceDate, dayCounter, jumps, jumpDates, interpolator);
         else if ( classT == ZeroYield.class )
-            return new InterpolatedZeroCurve(classI, referenceDate, dayCounter, interpolator);
+            return new InterpolatedZeroCurve(classI, referenceDate, dayCounter, jumps, jumpDates, interpolator);
         else if ( classT == SimpleZeroYield.class )
-            return new InterpolatedSimpleZeroCurve(classI, referenceDate, dayCounter, interpolator);
+            return new InterpolatedSimpleZeroCurve(classI, referenceDate, dayCounter, jumps, jumpDates, interpolator);
         else
             throw new LibraryException(
                     "only Discount, ForwardRate, ZeroYield, SimpleZeroYield and SpreadBootstrapTraits are supported");
@@ -368,15 +362,19 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
 
     static private Traits.Curve constructBaseClass(final Class< ? > classT, final Class< ? > classI,
             final /*@Natural*/ int settlementDays, final Calendar calendar, final DayCounter dayCounter,
-            final Interpolator interpolator) {
+            final Handle< Quote >[] jumps, final Date[] jumpDates, final Interpolator interpolator) {
         if ( classT == Discount.class )
-            return new InterpolatedDiscountCurve(classI, settlementDays, calendar, dayCounter, interpolator);
+            return new InterpolatedDiscountCurve(classI, settlementDays, calendar, dayCounter, jumps, jumpDates,
+                    interpolator);
         else if ( classT == ForwardRate.class )
-            return new InterpolatedForwardCurve(classI, settlementDays, calendar, dayCounter, interpolator);
+            return new InterpolatedForwardCurve(classI, settlementDays, calendar, dayCounter, jumps, jumpDates,
+                    interpolator);
         else if ( classT == ZeroYield.class )
-            return new InterpolatedZeroCurve(classI, settlementDays, calendar, dayCounter, interpolator);
+            return new InterpolatedZeroCurve(classI, settlementDays, calendar, dayCounter, jumps, jumpDates,
+                    interpolator);
         else if ( classT == SimpleZeroYield.class )
-            return new InterpolatedSimpleZeroCurve(classI, settlementDays, calendar, dayCounter, interpolator);
+            return new InterpolatedSimpleZeroCurve(classI, settlementDays, calendar, dayCounter, jumps, jumpDates,
+                    interpolator);
         else if ( classT == SpreadBootstrapTraits.class )
             throw new LibraryException(
                     "SpreadBootstrapTraits cannot be constructed with settlementDays — use the Handle<YieldTermStructure> base-curve constructor");
@@ -503,14 +501,12 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
 
     @Override
     public Date[] jumpDates() /* @ReadOnly */ {
-        calculate();
-        return baseCurve.dates();
+        return ((AbstractYieldTermStructure) baseCurve).jumpDates();
     }
 
     @Override
     public double[] jumpTimes() /* @ReadOnly */ {
-        calculate();
-        return baseCurve.times();
+        return ((AbstractYieldTermStructure) baseCurve).jumpTimes();
     }
 
     @Override
@@ -551,50 +547,6 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
     public void update() {
         baseCurve.update();
         super.update();
-        if ( baseCurve.referenceDate() != latestReference ) {
-            setJumps();
-        }
-    }
-
-    //
-    // private methods
-    //
-
-    public /*@DiscountFactor*/ double discountImpl(final /*@Time*/ double t) /* @ReadOnly */ {
-        calculate();
-
-        if ( jumps.length > 0 ) {
-            /*@DiscountFactor*/
-            double jumpEffect = 1.0;
-            for ( int i = 0; i < jumps.length && jumpTimes[i] < t; ++i ) {
-                QL.require(jumps[i].currentLink().isValid(), "invalid jump quote");
-                /*@DiscountFactor*/
-                final double thisJump = jumps[i].currentLink().value();
-                QL.require(thisJump > 0.0 && thisJump <= 1.0, "invalid  jump value");
-                jumpEffect *= thisJump;
-            }
-            return jumpEffect * baseCurve.discount(t);
-        }
-
-        return baseCurve.discount(t);
-    }
-
-    public void setJumps() {
-        final int nJumps = jumps.length;
-        final Date referenceDate = baseCurve.referenceDate();
-        if ( this.jumpDates.length == 0 && jumps.length != 0 ) { // turn of year dates
-            this.jumpDates = new Date[nJumps];
-            this.jumpTimes = new double[nJumps];
-            for ( int i = 0; i < jumps.length; ++i ) {
-                jumpDates[i] = new Date(31, Month.December, referenceDate.year() + i);
-            }
-        } else { // fixed dates
-            QL.require(jumpDates.length == nJumps, "mismatch between number of jumps and jump dates");
-        }
-        for ( int i = 0; i < nJumps; ++i ) {
-            jumpTimes[i] = baseCurve.timeFromReference(jumpDates[i]);
-        }
-        this.latestReference = referenceDate;
     }
 
     // template definitions

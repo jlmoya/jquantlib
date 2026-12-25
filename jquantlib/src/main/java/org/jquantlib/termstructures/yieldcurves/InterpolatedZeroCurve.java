@@ -48,6 +48,8 @@ import org.jquantlib.math.Closeness;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.quotes.Handle;
+import org.jquantlib.quotes.Quote;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.util.Pair;
@@ -104,7 +106,18 @@ public class InterpolatedZeroCurve< I extends Interpolator > extends ZeroYieldSt
 
     public InterpolatedZeroCurve(final Class< I > classI, final Date[] dates, final double[] yields,
             final DayCounter dc, final Calendar calendar, final Interpolator interpolator) {
-        super(dates[0], calendar == null ? new Calendar() : calendar, dc);
+        this(classI, dates, yields, dc, calendar, null, null, interpolator);
+    }
+
+    public InterpolatedZeroCurve(final Class< I > classI, final Date[] dates, final double[] yields,
+            final DayCounter dc, final Calendar calendar, final Handle< Quote >[] jumps, final Date[] jumpDates) {
+        this(classI, dates, yields, dc, calendar, jumps, jumpDates, null);
+    }
+
+    public InterpolatedZeroCurve(final Class< I > classI, final Date[] dates, final double[] yields,
+            final DayCounter dc, final Calendar calendar, final Handle< Quote >[] jumps, final Date[] jumpDates,
+            final Interpolator interpolator) {
+        super(dates[0], calendar == null ? new Calendar() : calendar, dc, jumps, jumpDates);
 
         QL.require(classI != null, "Generic type for Interpolation is null");
         this.classI = classI;
@@ -145,7 +158,12 @@ public class InterpolatedZeroCurve< I extends Interpolator > extends ZeroYieldSt
 
     protected InterpolatedZeroCurve(final Class< I > classI, final Date referenceDate, final DayCounter dc,
             final Interpolator interpolator) {
-        super(referenceDate, new Calendar(), dc);
+        this(classI, referenceDate, dc, null, null, interpolator);
+    }
+
+    protected InterpolatedZeroCurve(final Class< I > classI, final Date referenceDate, final DayCounter dc,
+            final Handle< Quote >[] jumps, final Date[] jumpDates, final Interpolator interpolator) {
+        super(referenceDate, new Calendar(), dc, jumps, jumpDates);
         this.classI = classI;
         this.interpolator = interpolator == null ? constructInterpolator(classI) : interpolator;
     }
@@ -168,9 +186,15 @@ public class InterpolatedZeroCurve< I extends Interpolator > extends ZeroYieldSt
 
     protected InterpolatedZeroCurve(final Class< I > classI, final /*@Natural*/ int settlementDays,
             final Calendar calendar, final DayCounter dc, final Interpolator interpolator) {
+        this(classI, settlementDays, calendar, dc, null, null, interpolator);
+    }
+
+    protected InterpolatedZeroCurve(final Class< I > classI, final /*@Natural*/ int settlementDays,
+            final Calendar calendar, final DayCounter dc, final Handle< Quote >[] jumps, final Date[] jumpDates,
+            final Interpolator interpolator) {
         // Phase 3e: align to v1.42.1 — pass the supplied calendar (was
         // `new Calendar()`, which left impl==null and broke advance/adjust).
-        super(settlementDays, calendar, dc);
+        super(settlementDays, calendar, dc, jumps, jumpDates);
 
         QL.require(classI != null, "Generic type for Interpolation is null");
         this.classI = classI;
@@ -266,11 +290,6 @@ public class InterpolatedZeroCurve< I extends Interpolator > extends ZeroYieldSt
     @Override
     public void setData(final double[] data) {
         this.data = data;
-    }
-
-    @Override
-    public double discount(final double t) {
-        return discountImpl(t);
     }
 
     /**

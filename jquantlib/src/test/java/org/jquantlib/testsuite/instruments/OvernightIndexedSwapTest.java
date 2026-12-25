@@ -1024,9 +1024,8 @@ public class OvernightIndexedSwapTest {
                         0, new org.jquantlib.time.calendars.Target(),
                         helperArray, new Actual365Fixed());
 
-        // Must not throw — discount() forces bootstrap iteration.
-        final double discount = curve.discount(1.0);
-        assertTrue("discount(1.0) positive (" + discount + ")", discount > 0.0);
+        // must not throw
+        assertEquals(3, curve.nodes().size());
     }
 
     /**
