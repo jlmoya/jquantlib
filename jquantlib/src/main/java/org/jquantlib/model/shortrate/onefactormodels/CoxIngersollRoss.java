@@ -35,7 +35,7 @@ import org.jquantlib.methods.lattices.Lattice;
 import org.jquantlib.methods.lattices.TrinomialTree;
 import org.jquantlib.model.ConstantParameter;
 import org.jquantlib.model.Parameter;
-import org.jquantlib.processes.StochasticProcess1D;
+import org.jquantlib.processes.CoxIngersollRossProcess;
 import org.jquantlib.time.TimeGrid;
 
 /**
@@ -200,26 +200,24 @@ public class CoxIngersollRoss extends OneFactorAffineModel {
     /**
      * Dynamics of the short-rate under the Cox-Ingersoll-Ross model
      * <p>
-     * The state variable {@latex$ y_t } will here be the square-root of the short-rate. It satisfies the following
-     * stochastic equation
-     * {@latex[dy_t = \left[ (\frac{k\theta }{2}+\frac{\sigma^2}{8})\frac{1}{y_t}-\frac{k}{2}y_t
-     * \right]d_t+\frac{\sigma}{2}dW_{t}}.
+     * The state variable is the short-rate itself, simulated with the Quadratic Exponential discretization scheme of
+     * Leif Andersen, "Efficient Simulation of the Heston Stochastic Volatility Model".
      */
     protected class Dynamics extends ShortRateDynamics {
 
         public Dynamics(final double /* @Real */theta, final double /* @Real */k, final double /* @Real */sigma,
                 final double /* @Real */x0) {
-            super(new HelperProcess(theta, k, sigma, Math.sqrt(x0)));
+            super(new CoxIngersollRossProcess(k, sigma, x0, theta));
         }
 
         @Override
         public double /* @Real */variable(final double /* @Time */t, final double /* @Real */r) {
-            return Math.sqrt(r);
+            return r;
         }
 
         @Override
         public double /* @Real */shortRate(final double /* @Time */t, final double /* @Real */y) {
-            return y * y;
+            return y;
         }
     }
 
@@ -237,34 +235,6 @@ public class CoxIngersollRoss extends OneFactorAffineModel {
                     return sigma > 0.0 && sigma * sigma < 2.0 * k * theta;
                 }
             };
-        }
-    }
-
-    private class HelperProcess extends StochasticProcess1D {
-
-        private final double /* @Real */y0_, theta_, k_, sigma_;
-
-        public HelperProcess(final double /* @Real */theta, final double /* @Real */k, final double /* @Real */sigma,
-                final double /* @Real */y0) {
-            this.y0_ = y0;
-            this.theta_ = theta;
-            this.k_ = k;
-            this.sigma_ = sigma;
-        }
-
-        @Override
-        public double /* @Real */x0() {
-            return y0_;
-        }
-
-        @Override
-        public double /* @Real */drift(final double /* @Time */t, final double /* @Real */y) {
-            return (0.5 * theta_ * k_ - 0.125 * sigma_ * sigma_) / y - 0.5 * k_ * y;
-        }
-
-        @Override
-        public double /* @Real */diffusion(final double /* @Time */t, final double /* @Real */y) {
-            return 0.5 * sigma_;
         }
     }
 

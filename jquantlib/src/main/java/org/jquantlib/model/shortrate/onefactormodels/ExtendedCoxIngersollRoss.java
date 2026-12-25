@@ -206,9 +206,9 @@ public class ExtendedCoxIngersollRoss extends CoxIngersollRoss implements TermSt
      * Short-rate dynamics in the extended Cox-Ingersoll-Ross model
      * <p>
      * The short-rate is here
-     * <p>{@latex[ r_t = \varphi(t) + y_t^2 }
-     * where \f$ \varphi(t) \f$ is the deterministic time-dependent parameter used for term-structure fitting and
-     * {@latex$ y_t } is the state variable, the square-root of a standard CIR process.
+     * <p>{@latex[ r_t = \varphi(t) + y_t }
+     * where {@latex$ \varphi(t) } is the deterministic time-dependent parameter used for term-structure fitting and
+     * {@latex$ y_t } is the state variable, a standard CIR process.
      *
      * @author Praneet Tiwari
      */
@@ -223,12 +223,12 @@ public class ExtendedCoxIngersollRoss extends CoxIngersollRoss implements TermSt
 
         @Override
         public double variable(final double t, final double r) {
-            return Math.sqrt(r - phi.get(t));
+            return r - phi.get(t);
         }
 
         @Override
         public double shortRate(final double t, final double y) {
-            return y * y + phi.get(t);
+            return y + phi.get(t);
         }
     }
 
