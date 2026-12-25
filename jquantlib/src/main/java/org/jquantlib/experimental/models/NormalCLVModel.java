@@ -83,8 +83,6 @@ public class NormalCLVModel extends LazyObject {
         for ( int i = 0; i < n; ++i ) {
             x_[i] = sqrt2 * ghInt.x(i);
         }
-        // Sort x_ ascending (GH nodes may not be sorted)
-        java.util.Arrays.sort(x_);
 
         // Determine sigma scaling
         final InverseCumulativeNormal icn = new InverseCumulativeNormal();
@@ -105,7 +103,7 @@ public class NormalCLVModel extends LazyObject {
         for ( int i = 0; i < maturityTimes_.length; ++i ) {
             maturityTimes_[i] = bsProcess_.time(maturityDates[i]);
             QL.require(i == 0 || maturityTimes_[i - 1] < maturityTimes_[i],
-                    "NormalCLVModel: maturity dates must be strictly ascending");
+                    "dates must be sorted");
         }
 
         bsProcess_.addObserver(this);

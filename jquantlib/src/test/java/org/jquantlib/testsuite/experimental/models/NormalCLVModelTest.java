@@ -21,6 +21,7 @@ import org.jquantlib.experimental.barrieroption.DoubleBarrierType;
 import org.jquantlib.experimental.models.NormalCLVModel;
 import org.jquantlib.experimental.volatility.SABRVolTermStructure;
 import org.jquantlib.instruments.CashOrNothingPayoff;
+import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.VanillaOption;
@@ -30,7 +31,18 @@ import org.jquantlib.math.randomnumbers.LowDiscrepancy;
 import org.jquantlib.math.randomnumbers.SobolBrownianBridgeRsg;
 import org.jquantlib.math.randomnumbers.SobolRsg;
 import org.jquantlib.math.statistics.GeneralStatistics;
+import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
+import org.jquantlib.methods.finitedifferences.meshers.FdmMesherComposite;
+import org.jquantlib.methods.finitedifferences.meshers.FdmSimpleProcess1dMesher;
+import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
+import org.jquantlib.methods.finitedifferences.operators.FdmOrnsteinUhlenbeckOp;
+import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
+import org.jquantlib.methods.finitedifferences.solvers.Fdm1DimSolver;
+import org.jquantlib.methods.finitedifferences.solvers.FdmSolverDesc;
+import org.jquantlib.methods.finitedifferences.stepconditions.FdmStepConditionComposite;
 import org.jquantlib.methods.finitedifferences.utilities.BSMRNDCalculator;
+import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet;
+import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator;
 import org.jquantlib.methods.finitedifferences.utilities.HestonRNDCalculator;
 import org.jquantlib.methods.montecarlo.Path;
 import org.jquantlib.methods.montecarlo.PathGenerator;
@@ -167,9 +179,7 @@ public class NormalCLVModelTest {
     }
 
     /**
-     * Test collocation points are ordered and plausible.
-     * The x-points (OU space) should be monotone increasing;
-     * the y-points (BS space) should also be monotone increasing.
+     * The collocation points of both processes come from the largest to the smallest, as the Gauss-Hermite nodes.
      */
     @Test
     public void testCollocationPointsMonotonicity() {
@@ -208,10 +218,10 @@ public class NormalCLVModelTest {
                 8, yPts.length);
 
         for (int i = 1; i < xPts.length; ++i) {
-            assertTrue("OU collocation x points must be strictly increasing",
-                    xPts[i] > xPts[i - 1]);
-            assertTrue("BS collocation y points must be strictly increasing",
-                    yPts[i] > yPts[i - 1]);
+            assertTrue("OU collocation x points must be strictly decreasing",
+                    xPts[i] < xPts[i - 1]);
+            assertTrue("BS collocation y points must be strictly decreasing",
+                    yPts[i] < yPts[i - 1]);
         }
 
         // All y-values should be positive (stock prices)
@@ -467,10 +477,6 @@ public class NormalCLVModelTest {
         // C++ tests collocation points at maturityDates[0], [2], [4].
         final Date[] maturities = new Date[]{maturityDates[0], maturityDates[2], maturityDates[4]};
 
-        // C++ index 0..3 corresponds to Gauss-Hermite nodes in DESCENDING order
-        // (i.e. c[0]=2.3344 is the largest abscissa, c[3]=-2.3344 the smallest).
-        // Java NormalCLVModel sorts collocation arrays ASCENDING (see Arrays.sort
-        // in NormalCLVModel ctor), so Java index j corresponds to C++ index (n-1-j).
         final double[][] x = {
                 {1.070, 0.984, 0.903, 0.817},
                 {0.879, 0.668, 0.472, 0.261},
@@ -488,10 +494,7 @@ public class NormalCLVModelTest {
         for (int i = 0; i < maturities.length; i++) {
             final double t = dc.yearFraction(today, maturities[i]);
             for (int j = 0; j < n; j++) {
-                // Reverse Java index to match C++ descending-order convention.
-                final int jJava = n - 1 - j;
-
-                final double calculatedX = m.collocationPointsX(maturities[i])[jJava];
+                final double calculatedX = m.collocationPointsX(maturities[i])[j];
                 final double expectedX = x[i][j];
                 if (Math.abs(calculatedX - expectedX) > tol) {
                     fail("Failed to reproduce collocation x points for"
@@ -500,7 +503,7 @@ public class NormalCLVModelTest {
                             + "\n  expected:   " + expectedX);
                 }
 
-                final double calculatedS = m.collocationPointsY(maturities[i])[jJava];
+                final double calculatedS = m.collocationPointsY(maturities[i])[j];
                 final double expectedS = s[i][j];
                 if (Math.abs(calculatedS - expectedS) > tol) {
                     fail("Failed to reproduce collocation s points for"
@@ -530,14 +533,8 @@ public class NormalCLVModelTest {
      * and prices a vanilla call via Monte Carlo. The expected price is the
      * analytic Black-Scholes value via {@link AnalyticEuropeanEngine}.
      *
-     * <p>Tolerance {@code 0.01} matches the C++ test (Monte-Carlo standard
-     * error with 32767 Sobol points on this fixture).
-     *
-     * <p>The C++ test additionally cross-checks an FDM engine
-     * {@code FdOrnsteinUhlenbeckVanillaEngine}; that engine is not yet
-     * ported to Java (Phase 2 work item), so we test only the MC half here.
-     * The analytic vs. MC cross-validation is the meaningful portion for
-     * the {@link NormalCLVModel} test, since the FDM engine is independent.
+     * <p>The same option is then priced with finite differences on the Ornstein-Uhlenbeck process. The tolerance of both
+     * is that of C++.
      */
     @Test
     public void testMonteCarloBSOptionPricing() {
@@ -611,6 +608,28 @@ public class NormalCLVModelTest {
                     + "\n  calculated: " + calculated
                     + "\n  expected:   " + expected);
         }
+
+        // C++ gives FdOrnsteinUhlenbeckVanillaEngine a payoff derived from PlainVanillaPayoff. That class is final here,
+        // so these are the steps of the engine with the mapped payoff.
+        final FdmMesher mesher = new FdmMesherComposite(
+                new FdmSimpleProcess1dMesher(800, ouProcess, t, 1, 0.0001, Double.NaN));
+        final FdmInnerValueCalculator mappedPayoff = new FdmInnerValueCalculator() {
+            @Override
+            public double innerValue(final FdmLinearOpIterator iter, final double time) {
+                return payoff.get(g.apply(t, mesher.location(iter, 0)));
+            }
+
+            @Override
+            public double avgInnerValue(final FdmLinearOpIterator iter, final double time) {
+                return innerValue(iter, time);
+            }
+        };
+        final FdmSolverDesc solverDesc = new FdmSolverDesc(mesher, new FdmBoundaryConditionSet(),
+                FdmStepConditionComposite.vanillaComposite(new DividendSchedule(), exercise, mesher, mappedPayoff,
+                        today, dc), mappedPayoff, t, 50, 0);
+        final Fdm1DimSolver solver = new Fdm1DimSolver(solverDesc, FdmSchemeDesc.Douglas(),
+                new FdmOrnsteinUhlenbeckOp(mesher, ouProcess, rTS.currentLink(), 0));
+        assertEquals("FDM vanilla option price", expected, solver.interpolateAt(x0), tol);
     }
 
     /**

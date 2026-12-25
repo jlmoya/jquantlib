@@ -25,8 +25,9 @@ import java.util.Arrays;
 import java.util.TreeMap;
 import java.util.function.BiFunction;
 
+import org.jquantlib.QL;
 import org.jquantlib.experimental.math.GaussNonCentralChiSquaredPolynomial;
-import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.BoostNonCentralChiSquared;
 import org.jquantlib.math.integrals.GaussianQuadrature;
@@ -37,7 +38,6 @@ import org.jquantlib.processes.SquareRootProcess;
 import org.jquantlib.time.Date;
 import org.jquantlib.util.LazyObject;
 
-import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * CLV (Collocation Local Volatility) model with a square-root (CIR-type) kernel process.
@@ -232,21 +232,12 @@ public class SquareRootCLVModel extends LazyObject {
             // Find ge = first entry with key >= t
             final java.util.Map.Entry< Double, LagrangeInterpolation > ge = interpl_.ceilingEntry(t);
 
-            if ( !(ge != null) ) {
-                throw new LibraryException("SquareRootCLVModel: extrapolation for t=" + number(t)
-                        + " beyond last maturity");
-            }
-
-            // Close to a node
-            if ( Math.abs(ge.getKey() - t) < 1e-14 ) {
+            if ( ge != null && Closeness.isCloseEnough(ge.getKey(), t) ) {
                 return ge.getValue().op(x, true);
             }
 
             final java.util.Map.Entry< Double, LagrangeInterpolation > lt = interpl_.lowerEntry(t);
-
-            if ( !(lt != null) ) {
-                throw new LibraryException("SquareRootCLVModel: extrapolation before first maturity t=" + number(t));
-            }
+            QL.require(ge != null && lt != null, "extrapolation to large or small t is not allowed");
 
             final double t1 = ge.getKey();
             final double y1 = ge.getValue().op(x, true);
