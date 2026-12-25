@@ -312,10 +312,7 @@ public class IborLeg {
         // No-op for the default — preserves the bit-identical behaviour
         // of every existing call-site.
         //
-        // NOTE: must run AFTER setCouponPricer above — PricerSetter's
-        // type-dispatch is exact-class (klass == IborCoupon.class), and
-        // would not match the wrapper subclass. The wrapper's ctor
-        // explicitly copies the pricer set by setCouponPricer.
+        // Must run after setCouponPricer: the new coupons copy the pricer.
         applyFixingConvention(cashflows);
         return cashflows;
     }

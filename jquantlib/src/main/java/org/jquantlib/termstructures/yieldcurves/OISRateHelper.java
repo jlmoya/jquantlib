@@ -265,21 +265,8 @@ public class OISRateHelper extends RelativeDateRateHelper {
         }
         swap_ = make.value();
 
-        // Apply the custom coupon pricer (e.g.
-        // ArithmeticAveragedOvernightIndexedCouponPricer) to every coupon
-        // of the overnight leg. Mirror of C++
-        // `setCouponPricer(swap_->overnightLeg(), pricer_)` in
-        // oisratehelper.cpp:165-166. We call FloatingRateCoupon.setPricer
-        // directly to avoid a hard dependency on CashFlows.setCouponPricer
-        // / PricerSetter dispatch logic (which is keyed off coupon subtype).
         if ( pricer_ != null ) {
-            final Leg overnightLeg = swap_.overnightLeg();
-            for ( int i = 0; i < overnightLeg.size(); ++i ) {
-                final CashFlow cf = overnightLeg.get(i);
-                if ( cf instanceof FloatingRateCoupon ) {
-                    ((FloatingRateCoupon) cf).setPricer(pricer_);
-                }
-            }
+            PricerSetter.setCouponPricer(swap_.overnightLeg(), pricer_);
         }
 
         // Discounting: exogenous if provided, otherwise use the bootstrap

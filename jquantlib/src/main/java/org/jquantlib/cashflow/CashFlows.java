@@ -126,16 +126,16 @@ public class CashFlows {
      * ql/cashflows/couponpricer.cpp lines 468-484.
      */
     public static void setCouponPricers(final Leg leg, final java.util.List< FloatingRateCouponPricer > pricers) {
-        final int nCashFlows = leg.size();
-        QL.require(nCashFlows > 0, "no cashflows");
-        final int nPricers = pricers.size();
-        QL.require(nCashFlows >= nPricers,
-                "mismatch between leg size (" + nCashFlows + ") and number of pricers (" + nPricers + ")");
-        for ( int i = 0; i < nCashFlows; i++ ) {
-            final FloatingRateCouponPricer p = i < nPricers ? pricers.get(i) : pricers.get(nPricers - 1);
-            final PricerSetter setter = new PricerSetter(p);
-            leg.get(i).accept(setter);
-        }
+        PricerSetter.setCouponPricers(leg, pricers);
+    }
+
+    /**
+     * Give each coupon of {@code leg} the first of the pricers that fits it; a coupon that none of them fits keeps the
+     * pricer it has. Mirrors the C++ overloads with two to four pricers.
+     */
+    public static void setCouponPricers(final Leg leg, final FloatingRateCouponPricer p1,
+            final FloatingRateCouponPricer p2, final FloatingRateCouponPricer... others) {
+        PricerSetter.setCouponPricers(leg, p1, p2, others);
     }
 
     //
