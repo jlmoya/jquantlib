@@ -42,6 +42,7 @@ import org.jquantlib.lang.annotation.QualityAssurance;
 import org.jquantlib.lang.annotation.QualityAssurance.Quality;
 import org.jquantlib.lang.annotation.QualityAssurance.Version;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.matrixutilities.Matrix;
 
 /**
  * Cost function abstract class for optimization problem.
@@ -82,6 +83,33 @@ public abstract class CostFunction {
     public double valueAndGradient(final Array grad, final Array x) /* @ReadOnly */ {
         gradient(grad, x);
         return value(x);
+    }
+
+    /**
+     * Computes the derivatives of the cost function values with respect to {@code x}: {@code jac[j][i]} is the derivative of
+     * value {@code j} by variable {@code i}. Central differences, unless overridden.
+     */
+    public void jacobian(final Matrix jac, final Array x) /* @ReadOnly */ {
+        final double eps = finiteDifferenceEpsilon();
+        final Array xx = x.clone();
+        for ( int i = 0; i < x.size(); i++ ) {
+            xx.set(i, xx.get(i) + eps);
+            final Array fp = values(xx);
+            xx.set(i, xx.get(i) - 2.0 * eps);
+            final Array fm = values(xx);
+            for ( int j = 0; j < fp.size(); j++ ) {
+                jac.set(j, i, 0.5 * (fp.get(j) - fm.get(j)) / eps);
+            }
+            xx.set(i, x.get(i));
+        }
+    }
+
+    /**
+     * Computes the derivatives of the cost function values, and returns the values too.
+     */
+    public Array valuesAndJacobian(final Matrix jac, final Array x) /* @ReadOnly */ {
+        jacobian(jac, x);
+        return values(x);
     }
 
     /**

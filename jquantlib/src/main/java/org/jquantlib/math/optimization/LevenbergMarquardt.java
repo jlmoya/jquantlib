@@ -24,6 +24,7 @@ package org.jquantlib.math.optimization;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.optimization.EndCriteria.Type;
 
 /**
@@ -42,19 +43,30 @@ public class LevenbergMarquardt extends OptimizationMethod {
     private final double epsfcn_;
     private final double xtol_;
     private final double gtol_;
+    private final boolean useCostFunctionsJacobian_;
     private Integer info_;
 
     private Problem currentProblem_;
     private Array initCostValues_;
+    private Matrix initJacobian_;
 
     public LevenbergMarquardt() {
         this(1.0e-8, 1.0e-8, 1.0e-8);
     }
 
     public LevenbergMarquardt(final double epsfcn, final double xtol, final double gtol) {
+        this(epsfcn, xtol, gtol, false);
+    }
+
+    /**
+     * @param useCostFunctionsJacobian whether to use {@link CostFunction#jacobian} rather than forward differences
+     */
+    public LevenbergMarquardt(final double epsfcn, final double xtol, final double gtol,
+            final boolean useCostFunctionsJacobian) {
         this.epsfcn_ = epsfcn;
         this.xtol_ = xtol;
         this.gtol_ = gtol;
+        this.useCostFunctionsJacobian_ = useCostFunctionsJacobian;
     }
 
     /** Last {@code info} value returned by MINPACK::lmdif (1-8). */
@@ -71,6 +83,10 @@ public class LevenbergMarquardt extends OptimizationMethod {
 
         final int m = initCostValues_.size();
         final int n = initX.size();
+        if ( useCostFunctionsJacobian_ ) {
+            initJacobian_ = new Matrix(m, n);
+            P.costFunction().jacobian(initJacobian_, initX);
+        }
 
         final double[] xx = new double[n];
         for ( int i = 0; i < n; i++ ) {
@@ -106,9 +122,12 @@ public class LevenbergMarquardt extends OptimizationMethod {
         QL.require(maxfev > 0, "null number of evaluations");
 
         final Minpack.LmdifCostFunction lmdifCostFunction = (mm, nn, x, fv, iflag) -> this.fcn(mm, nn, x, fv);
+        final Minpack.LmdifCostFunction lmdifJacFunction = useCostFunctionsJacobian_
+                ? (mm, nn, x, fj, iflag) -> this.jacFcn(mm, nn, x, fj)
+                : null;
 
         Minpack.lmdif(m, n, xx, fvec, endCriteria.functionEpsilon_, xtol_, gtol_, maxfev, epsfcn_, diag, mode, factor,
-                nprint, info, nfev, fjac, ldfjac, ipvt, qtf, wa1, wa2, wa3, wa4, lmdifCostFunction, null);
+                nprint, info, nfev, fjac, ldfjac, ipvt, qtf, wa1, wa2, wa3, wa4, lmdifCostFunction, lmdifJacFunction);
 
         info_ = info[0];
 
@@ -178,5 +197,37 @@ public class LevenbergMarquardt extends OptimizationMethod {
         for ( int i = 0; i < len; i++ ) {
             fvec[i] = 1.0e10;
         }
+    }
+
+    /**
+     * Jacobian callback invoked by MINPACK::lmdif, which stores it by column. Falls back to the initial Jacobian when the
+     * constraint is violated or a derivative is not finite. Mirrors {@code LevenbergMarquardt::jacFcn}.
+     */
+    private void jacFcn(final int m, final int n, final double[] x, final double[] fjac) {
+        final Array xt = new Array(n);
+        for ( int i = 0; i < n; i++ ) {
+            xt.set(i, x[i]);
+        }
+        if ( currentProblem_.constraint().test(xt) ) {
+            final Matrix jacobian = new Matrix(m, n);
+            currentProblem_.costFunction().jacobian(jacobian, xt);
+            if ( copyByColumn(jacobian, fjac) ) {
+                return;
+            }
+        }
+        copyByColumn(initJacobian_, fjac);
+    }
+
+    /** Copies a matrix by column, and tells whether all its elements are finite. */
+    private static boolean copyByColumn(final Matrix from, final double[] to) {
+        boolean finite = true;
+        for ( int j = 0; j < from.cols(); j++ ) {
+            for ( int i = 0; i < from.rows(); i++ ) {
+                final double v = from.get(i, j);
+                finite &= Double.isFinite(v);
+                to[j * from.rows() + i] = v;
+            }
+        }
+        return finite;
     }
 }
