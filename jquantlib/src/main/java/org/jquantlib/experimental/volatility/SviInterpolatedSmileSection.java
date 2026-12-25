@@ -83,6 +83,44 @@ public class SviInterpolatedSmileSection extends SmileSection {
     /** The calibrated SVI interpolation (recreated each calculate()). */
     private SviInterpolation sviInterpolation_;
 
+    public SviInterpolatedSmileSection(final Date optionDate, final Handle< Quote > forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final Handle< Quote > atmVolatility, final List< Handle< Quote > > vols,
+            final double a, final double b, final double sigma, final double rho, final double m,
+            final boolean isAFixed, final boolean isBFixed, final boolean isSigmaFixed, final boolean isRhoFixed,
+            final boolean isMFixed) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, a, b, sigma, rho, m, isAFixed,
+                isBFixed, isSigmaFixed, isRhoFixed, isMFixed, true);
+    }
+
+    public SviInterpolatedSmileSection(final Date optionDate, final Handle< Quote > forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final Handle< Quote > atmVolatility, final List< Handle< Quote > > vols,
+            final double a, final double b, final double sigma, final double rho, final double m,
+            final boolean isAFixed, final boolean isBFixed, final boolean isSigmaFixed, final boolean isRhoFixed,
+            final boolean isMFixed, final boolean vegaWeighted) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, a, b, sigma, rho, m, isAFixed,
+                isBFixed, isSigmaFixed, isRhoFixed, isMFixed, vegaWeighted, null);
+    }
+
+    public SviInterpolatedSmileSection(final Date optionDate, final Handle< Quote > forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final Handle< Quote > atmVolatility, final List< Handle< Quote > > vols,
+            final double a, final double b, final double sigma, final double rho, final double m,
+            final boolean isAFixed, final boolean isBFixed, final boolean isSigmaFixed, final boolean isRhoFixed,
+            final boolean isMFixed, final boolean vegaWeighted, final EndCriteria endCriteria) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, a, b, sigma, rho, m, isAFixed,
+                isBFixed, isSigmaFixed, isRhoFixed, isMFixed, vegaWeighted, endCriteria, null);
+    }
+
+    public SviInterpolatedSmileSection(final Date optionDate, final Handle< Quote > forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final Handle< Quote > atmVolatility, final List< Handle< Quote > > vols,
+            final double a, final double b, final double sigma, final double rho, final double m,
+            final boolean isAFixed, final boolean isBFixed, final boolean isSigmaFixed, final boolean isRhoFixed,
+            final boolean isMFixed, final boolean vegaWeighted, final EndCriteria endCriteria,
+            final OptimizationMethod method) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, a, b, sigma, rho, m, isAFixed,
+                isBFixed, isSigmaFixed, isRhoFixed, isMFixed, vegaWeighted, endCriteria, method,
+                new Actual365Fixed());
+    }
+
     /** All market data are quotes. */
     public SviInterpolatedSmileSection(final Date optionDate, final Handle< Quote > forward, final double[] strikes,
             final boolean hasFloatingStrikes, final Handle< Quote > atmVolatility,
@@ -121,6 +159,42 @@ public class SviInterpolatedSmileSection extends SmileSection {
         atmVolatility_.addObserver(this);
         for ( final Handle< Quote > vol : volHandles_ )
             vol.addObserver(this);
+    }
+
+    public SviInterpolatedSmileSection(final Date optionDate, final double forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final double atmVolatility, final double[] vols, final double a,
+            final double b, final double sigma, final double rho, final double m, final boolean isAFixed,
+            final boolean isBFixed, final boolean isSigmaFixed, final boolean isRhoFixed, final boolean isMFixed) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, a, b, sigma, rho, m, isAFixed,
+                isBFixed, isSigmaFixed, isRhoFixed, isMFixed, true);
+    }
+
+    public SviInterpolatedSmileSection(final Date optionDate, final double forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final double atmVolatility, final double[] vols, final double a,
+            final double b, final double sigma, final double rho, final double m, final boolean isAFixed,
+            final boolean isBFixed, final boolean isSigmaFixed, final boolean isRhoFixed, final boolean isMFixed,
+            final boolean vegaWeighted) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, a, b, sigma, rho, m, isAFixed,
+                isBFixed, isSigmaFixed, isRhoFixed, isMFixed, vegaWeighted, null);
+    }
+
+    public SviInterpolatedSmileSection(final Date optionDate, final double forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final double atmVolatility, final double[] vols, final double a,
+            final double b, final double sigma, final double rho, final double m, final boolean isAFixed,
+            final boolean isBFixed, final boolean isSigmaFixed, final boolean isRhoFixed, final boolean isMFixed,
+            final boolean vegaWeighted, final EndCriteria endCriteria) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, a, b, sigma, rho, m, isAFixed,
+                isBFixed, isSigmaFixed, isRhoFixed, isMFixed, vegaWeighted, endCriteria, null);
+    }
+
+    public SviInterpolatedSmileSection(final Date optionDate, final double forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final double atmVolatility, final double[] vols, final double a,
+            final double b, final double sigma, final double rho, final double m, final boolean isAFixed,
+            final boolean isBFixed, final boolean isSigmaFixed, final boolean isRhoFixed, final boolean isMFixed,
+            final boolean vegaWeighted, final EndCriteria endCriteria, final OptimizationMethod method) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, a, b, sigma, rho, m, isAFixed,
+                isBFixed, isSigmaFixed, isRhoFixed, isMFixed, vegaWeighted, endCriteria, method,
+                new Actual365Fixed());
     }
 
     /** No quotes. */

@@ -80,6 +80,11 @@ public class Basket extends LazyObject {
     private DefaultLossModel lossModel;
 
     public Basket(final Date refDate, final List< String > names, final List< Double > notionals, final Pool pool,
+            final double attachmentRatio) {
+        this(refDate, names, notionals, pool, attachmentRatio, 1.0);
+    }
+
+    public Basket(final Date refDate, final List< String > names, final List< Double > notionals, final Pool pool,
             final double attachmentRatio, final double detachmentRatio, final Claim claim) {
         this.notionals = new ArrayList<>(notionals);
         this.pool = pool;

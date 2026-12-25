@@ -73,6 +73,75 @@ public class NoArbSabrInterpolatedSmileSection extends SmileSection {
     private boolean dirty_ = true;
     private NoArbSabrInterpolation interpolation_;
 
+    public NoArbSabrInterpolatedSmileSection(final Date optionDate, final Handle< Quote > forward,
+            final double[] strikes, final boolean hasFloatingStrikes, final Handle< Quote > atmVolatility,
+            final List< Handle< Quote > > vols, final double alpha, final double beta, final double nu,
+            final double rho) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, alpha, beta, nu, rho, false);
+    }
+
+    public NoArbSabrInterpolatedSmileSection(final Date optionDate, final Handle< Quote > forward,
+            final double[] strikes, final boolean hasFloatingStrikes, final Handle< Quote > atmVolatility,
+            final List< Handle< Quote > > vols, final double alpha, final double beta, final double nu,
+            final double rho, final boolean isAlphaFixed) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, alpha, beta, nu, rho,
+                isAlphaFixed, false);
+    }
+
+    public NoArbSabrInterpolatedSmileSection(final Date optionDate, final Handle< Quote > forward,
+            final double[] strikes, final boolean hasFloatingStrikes, final Handle< Quote > atmVolatility,
+            final List< Handle< Quote > > vols, final double alpha, final double beta, final double nu,
+            final double rho, final boolean isAlphaFixed, final boolean isBetaFixed) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, alpha, beta, nu, rho,
+                isAlphaFixed, isBetaFixed, false);
+    }
+
+    public NoArbSabrInterpolatedSmileSection(final Date optionDate, final Handle< Quote > forward,
+            final double[] strikes, final boolean hasFloatingStrikes, final Handle< Quote > atmVolatility,
+            final List< Handle< Quote > > vols, final double alpha, final double beta, final double nu,
+            final double rho, final boolean isAlphaFixed, final boolean isBetaFixed, final boolean isNuFixed) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, alpha, beta, nu, rho,
+                isAlphaFixed, isBetaFixed, isNuFixed, false);
+    }
+
+    public NoArbSabrInterpolatedSmileSection(final Date optionDate, final Handle< Quote > forward,
+            final double[] strikes, final boolean hasFloatingStrikes, final Handle< Quote > atmVolatility,
+            final List< Handle< Quote > > vols, final double alpha, final double beta, final double nu,
+            final double rho, final boolean isAlphaFixed, final boolean isBetaFixed, final boolean isNuFixed,
+            final boolean isRhoFixed) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, alpha, beta, nu, rho,
+                isAlphaFixed, isBetaFixed, isNuFixed, isRhoFixed, true);
+    }
+
+    public NoArbSabrInterpolatedSmileSection(final Date optionDate, final Handle< Quote > forward,
+            final double[] strikes, final boolean hasFloatingStrikes, final Handle< Quote > atmVolatility,
+            final List< Handle< Quote > > vols, final double alpha, final double beta, final double nu,
+            final double rho, final boolean isAlphaFixed, final boolean isBetaFixed, final boolean isNuFixed,
+            final boolean isRhoFixed, final boolean vegaWeighted) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, alpha, beta, nu, rho,
+                isAlphaFixed, isBetaFixed, isNuFixed, isRhoFixed, vegaWeighted, null);
+    }
+
+    public NoArbSabrInterpolatedSmileSection(final Date optionDate, final Handle< Quote > forward,
+            final double[] strikes, final boolean hasFloatingStrikes, final Handle< Quote > atmVolatility,
+            final List< Handle< Quote > > vols, final double alpha, final double beta, final double nu,
+            final double rho, final boolean isAlphaFixed, final boolean isBetaFixed, final boolean isNuFixed,
+            final boolean isRhoFixed, final boolean vegaWeighted, final EndCriteria endCriteria) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, alpha, beta, nu, rho,
+                isAlphaFixed, isBetaFixed, isNuFixed, isRhoFixed, vegaWeighted, endCriteria, null);
+    }
+
+    public NoArbSabrInterpolatedSmileSection(final Date optionDate, final Handle< Quote > forward,
+            final double[] strikes, final boolean hasFloatingStrikes, final Handle< Quote > atmVolatility,
+            final List< Handle< Quote > > vols, final double alpha, final double beta, final double nu,
+            final double rho, final boolean isAlphaFixed, final boolean isBetaFixed, final boolean isNuFixed,
+            final boolean isRhoFixed, final boolean vegaWeighted, final EndCriteria endCriteria,
+            final OptimizationMethod method) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, alpha, beta, nu, rho,
+                isAlphaFixed, isBetaFixed, isNuFixed, isRhoFixed, vegaWeighted, endCriteria, method,
+                new Actual365Fixed());
+    }
+
     /** All market data are quotes. */
     public NoArbSabrInterpolatedSmileSection(final Date optionDate, final Handle< Quote > forward,
             final double[] strikes, final boolean hasFloatingStrikes, final Handle< Quote > atmVolatility,
@@ -108,6 +177,71 @@ public class NoArbSabrInterpolatedSmileSection extends SmileSection {
         atmVolatility_.addObserver(this);
         for ( final Handle< Quote > vol : volHandles_ )
             vol.addObserver(this);
+    }
+
+    public NoArbSabrInterpolatedSmileSection(final Date optionDate, final double forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final double atmVolatility, final double[] vols, final double alpha,
+            final double beta, final double nu, final double rho) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, alpha, beta, nu, rho, false);
+    }
+
+    public NoArbSabrInterpolatedSmileSection(final Date optionDate, final double forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final double atmVolatility, final double[] vols, final double alpha,
+            final double beta, final double nu, final double rho, final boolean isAlphaFixed) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, alpha, beta, nu, rho,
+                isAlphaFixed, false);
+    }
+
+    public NoArbSabrInterpolatedSmileSection(final Date optionDate, final double forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final double atmVolatility, final double[] vols, final double alpha,
+            final double beta, final double nu, final double rho, final boolean isAlphaFixed,
+            final boolean isBetaFixed) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, alpha, beta, nu, rho,
+                isAlphaFixed, isBetaFixed, false);
+    }
+
+    public NoArbSabrInterpolatedSmileSection(final Date optionDate, final double forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final double atmVolatility, final double[] vols, final double alpha,
+            final double beta, final double nu, final double rho, final boolean isAlphaFixed,
+            final boolean isBetaFixed, final boolean isNuFixed) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, alpha, beta, nu, rho,
+                isAlphaFixed, isBetaFixed, isNuFixed, false);
+    }
+
+    public NoArbSabrInterpolatedSmileSection(final Date optionDate, final double forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final double atmVolatility, final double[] vols, final double alpha,
+            final double beta, final double nu, final double rho, final boolean isAlphaFixed,
+            final boolean isBetaFixed, final boolean isNuFixed, final boolean isRhoFixed) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, alpha, beta, nu, rho,
+                isAlphaFixed, isBetaFixed, isNuFixed, isRhoFixed, true);
+    }
+
+    public NoArbSabrInterpolatedSmileSection(final Date optionDate, final double forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final double atmVolatility, final double[] vols, final double alpha,
+            final double beta, final double nu, final double rho, final boolean isAlphaFixed,
+            final boolean isBetaFixed, final boolean isNuFixed, final boolean isRhoFixed,
+            final boolean vegaWeighted) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, alpha, beta, nu, rho,
+                isAlphaFixed, isBetaFixed, isNuFixed, isRhoFixed, vegaWeighted, null);
+    }
+
+    public NoArbSabrInterpolatedSmileSection(final Date optionDate, final double forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final double atmVolatility, final double[] vols, final double alpha,
+            final double beta, final double nu, final double rho, final boolean isAlphaFixed,
+            final boolean isBetaFixed, final boolean isNuFixed, final boolean isRhoFixed, final boolean vegaWeighted,
+            final EndCriteria endCriteria) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, alpha, beta, nu, rho,
+                isAlphaFixed, isBetaFixed, isNuFixed, isRhoFixed, vegaWeighted, endCriteria, null);
+    }
+
+    public NoArbSabrInterpolatedSmileSection(final Date optionDate, final double forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final double atmVolatility, final double[] vols, final double alpha,
+            final double beta, final double nu, final double rho, final boolean isAlphaFixed,
+            final boolean isBetaFixed, final boolean isNuFixed, final boolean isRhoFixed, final boolean vegaWeighted,
+            final EndCriteria endCriteria, final OptimizationMethod method) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, alpha, beta, nu, rho,
+                isAlphaFixed, isBetaFixed, isNuFixed, isRhoFixed, vegaWeighted, endCriteria, method,
+                new Actual365Fixed());
     }
 
     /** No quotes. */

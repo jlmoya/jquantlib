@@ -78,6 +78,13 @@ public class ExtendedBlackVarianceSurface extends BlackVarianceTermStructure {
 
     public ExtendedBlackVarianceSurface(final Date referenceDate, final Calendar calendar, final Date[] dates,
             final double[] strikes, final List< Handle< Quote > > volatilities, final DayCounter dayCounter,
+            final Extrapolation lowerExtrapolation) {
+        this(referenceDate, calendar, dates, strikes, volatilities, dayCounter, lowerExtrapolation,
+                Extrapolation.InterpolatorDefaultExtrapolation);
+    }
+
+    public ExtendedBlackVarianceSurface(final Date referenceDate, final Calendar calendar, final Date[] dates,
+            final double[] strikes, final List< Handle< Quote > > volatilities, final DayCounter dayCounter,
             final Extrapolation lowerExtrapolation, final Extrapolation upperExtrapolation) {
         super(referenceDate, calendar);
 

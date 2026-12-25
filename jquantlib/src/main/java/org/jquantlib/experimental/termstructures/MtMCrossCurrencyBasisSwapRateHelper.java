@@ -81,6 +81,17 @@ public class MtMCrossCurrencyBasisSwapRateHelper extends CrossCurrencyBasisSwapR
                 isFxBaseCurrencyLegResettable, paymentFrequency, paymentLag, null);
     }
 
+    public MtMCrossCurrencyBasisSwapRateHelper(final Handle< org.jquantlib.quotes.Quote > basis, final Period tenor,
+            final int fixingDays, final Calendar calendar, final BusinessDayConvention convention,
+            final boolean endOfMonth, final IborIndex baseCurrencyIndex, final IborIndex quoteCurrencyIndex,
+            final Handle< YieldTermStructure > collateralCurve, final boolean isFxBaseCurrencyCollateralCurrency,
+            final boolean isBasisOnFxBaseCurrencyLeg, final boolean isFxBaseCurrencyLegResettable,
+            final Frequency paymentFrequency) {
+        this(basis, tenor, fixingDays, calendar, convention, endOfMonth, baseCurrencyIndex, quoteCurrencyIndex,
+                collateralCurve, isFxBaseCurrencyCollateralCurrency, isBasisOnFxBaseCurrencyLeg,
+                isFxBaseCurrencyLegResettable, paymentFrequency, 0);
+    }
+
     /**
      * Full constructor including the quote-currency payment frequency (new in C++ v1.43).
      *

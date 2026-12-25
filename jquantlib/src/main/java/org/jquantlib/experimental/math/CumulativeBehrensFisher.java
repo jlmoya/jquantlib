@@ -57,6 +57,14 @@ public class CumulativeBehrensFisher {
     private double a_;
     private final double a2_;
 
+    public CumulativeBehrensFisher() {
+        this(new ArrayList<>());
+    }
+
+    public CumulativeBehrensFisher(final List< Integer > degreesFreedom) {
+        this(degreesFreedom, new ArrayList<>());
+    }
+
     public CumulativeBehrensFisher(final List< Integer > degreesFreedom, final List< Double > factors) {
         QL.require(degreesFreedom.size() == factors.size(), "Incompatible sizes in convolution.");
         for ( final Integer i : degreesFreedom ) {

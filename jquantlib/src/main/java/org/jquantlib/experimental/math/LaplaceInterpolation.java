@@ -68,6 +68,10 @@ public class LaplaceInterpolation {
         this(y, x, 1e-6, 10);
     }
 
+    public LaplaceInterpolation(final YFunction y, final double[][] x, final double relTol) {
+        this(y, x, relTol, 10);
+    }
+
     /**
      * Build the interpolation.
      *

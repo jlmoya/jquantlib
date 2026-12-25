@@ -69,6 +69,10 @@ public class FdmZabrOp implements FdmLinearOpComposite {
     private final FdmZabrVolatilityPart dyMap_;
     private final NinePointLinearOp dxyMap_;
 
+    public FdmZabrOp(final FdmMesher mesher, final double beta, final double nu, final double rho) {
+        this(mesher, beta, nu, rho, 1.0);
+    }
+
     public FdmZabrOp(final FdmMesher mesher, final double beta, final double nu, final double rho, final double gamma) {
 
         // Locations along directions 0 (forward) and 1 (vol).

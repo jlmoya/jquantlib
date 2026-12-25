@@ -30,9 +30,17 @@ import org.jquantlib.time.TimeGrid;
  */
 public class TreeCallableZeroCouponBondEngine extends TreeCallableFixedRateBondEngine {
 
+    public TreeCallableZeroCouponBondEngine(final ShortRateModel model, final int timeSteps) {
+        this(model, timeSteps, new Handle<YieldTermStructure>());
+    }
+
     public TreeCallableZeroCouponBondEngine(final ShortRateModel model, final int timeSteps,
             final Handle< YieldTermStructure > termStructure) {
         super(model, timeSteps, termStructure);
+    }
+
+    public TreeCallableZeroCouponBondEngine(final ShortRateModel model, final TimeGrid timeGrid) {
+        this(model, timeGrid, new Handle<YieldTermStructure>());
     }
 
     public TreeCallableZeroCouponBondEngine(final ShortRateModel model, final TimeGrid timeGrid,

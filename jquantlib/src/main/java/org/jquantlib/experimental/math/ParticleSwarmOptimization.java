@@ -73,6 +73,10 @@ public class ParticleSwarmOptimization extends OptimizationMethod {
         this(M, topology, inertia, c1, c2, SeedGenerator.getInstance().get());
     }
 
+    public ParticleSwarmOptimization(final int M, final Topology topology, final Inertia inertia, final double c1) {
+        this(M, topology, inertia, c1, 2.05);
+    }
+
     /**
      * PSO with constriction factor (PSO-Co). The factor follows from {@code phi = c1 + c2}, and
      * {@code phi * phi - 4 * phi} must not be zero.

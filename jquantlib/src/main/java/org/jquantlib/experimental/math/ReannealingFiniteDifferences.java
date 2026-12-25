@@ -43,6 +43,25 @@ public final class ReannealingFiniteDifferences implements Reannealing {
     private final boolean bound_;
     private Problem problem_;
 
+    public ReannealingFiniteDifferences(final double initialTemp, final int dimension, final Array lower) {
+        this(initialTemp, dimension, lower, new Array(0));
+    }
+
+    public ReannealingFiniteDifferences(final double initialTemp, final int dimension, final Array lower,
+            final Array upper) {
+        this(initialTemp, dimension, lower, upper, 1e-7);
+    }
+
+    public ReannealingFiniteDifferences(final double initialTemp, final int dimension, final Array lower,
+            final Array upper, final double stepSize) {
+        this(initialTemp, dimension, lower, upper, stepSize, 1e-10);
+    }
+
+    public ReannealingFiniteDifferences(final double initialTemp, final int dimension, final Array lower,
+            final Array upper, final double stepSize, final double minSize) {
+        this(initialTemp, dimension, lower, upper, stepSize, minSize, 1e-10);
+    }
+
     public ReannealingFiniteDifferences(final double initialTemp, final int dimension, final Array lower,
             final Array upper, final double stepSize, final double minSize, final double functionTol) {
         this.stepSize_ = stepSize;

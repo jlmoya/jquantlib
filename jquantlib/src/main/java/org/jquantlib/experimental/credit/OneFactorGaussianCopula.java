@@ -48,6 +48,10 @@ public class OneFactorGaussianCopula extends OneFactorCopula {
     private final CumulativeNormalDistribution cumulative = new CumulativeNormalDistribution();
     private final InverseCumulativeNormal inverseCumulative = new InverseCumulativeNormal();
 
+    public OneFactorGaussianCopula(final Handle< Quote > correlation, final double maximum) {
+        this(correlation, maximum, 50);
+    }
+
     public OneFactorGaussianCopula(final Handle< Quote > correlation, final double maximum,
             final int integrationSteps) {
         super(correlation, maximum, integrationSteps);

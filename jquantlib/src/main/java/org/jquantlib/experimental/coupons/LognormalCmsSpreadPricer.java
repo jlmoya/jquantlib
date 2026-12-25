@@ -131,6 +131,23 @@ public class LognormalCmsSpreadPricer extends CmsSpreadCouponPricer {
                 Constants.NULL_REAL);
     }
 
+    public LognormalCmsSpreadPricer(final CmsCouponPricer cmsPricer, final Handle< ? extends Quote > correlation) {
+        this(cmsPricer, correlation, new Handle<YieldTermStructure>());
+    }
+
+    public LognormalCmsSpreadPricer(final CmsCouponPricer cmsPricer, final Handle< ? extends Quote > correlation,
+            final Handle< YieldTermStructure > couponDiscountCurve, final int integrationPoints,
+            final VolatilityType volatilityType) {
+        this(cmsPricer, correlation, couponDiscountCurve, integrationPoints, volatilityType, Constants.NULL_REAL);
+    }
+
+    public LognormalCmsSpreadPricer(final CmsCouponPricer cmsPricer, final Handle< ? extends Quote > correlation,
+            final Handle< YieldTermStructure > couponDiscountCurve, final int integrationPoints,
+            final VolatilityType volatilityType, final double shift1) {
+        this(cmsPricer, correlation, couponDiscountCurve, integrationPoints, volatilityType, shift1,
+                Constants.NULL_REAL);
+    }
+
     /**
      * Full constructor. Mirrors C++ {@code LognormalCmsSpreadPricer} ctor.
      *

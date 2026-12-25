@@ -54,6 +54,11 @@ public class NoArbSabrSmileSection extends SmileSection {
     private final double[] params_;
     private final double shift_;
 
+    public NoArbSabrSmileSection(final double timeToExpiry, final double forward, final double[] sabrParameters,
+            final double shift) {
+        this(timeToExpiry, forward, sabrParameters, shift, VolatilityType.ShiftedLognormal);
+    }
+
     /**
      * Time-to-expiry constructor (noarbsabrsmilesection.cpp lines 28-36).
      *
@@ -72,6 +77,16 @@ public class NoArbSabrSmileSection extends SmileSection {
 
     public NoArbSabrSmileSection(final double timeToExpiry, final double forward, final double[] sabrParameters) {
         this(timeToExpiry, forward, sabrParameters, 0.0, VolatilityType.ShiftedLognormal);
+    }
+
+    public NoArbSabrSmileSection(final Date d, final double forward, final double[] sabrParameters,
+            final DayCounter dc) {
+        this(d, forward, sabrParameters, dc, 0.0);
+    }
+
+    public NoArbSabrSmileSection(final Date d, final double forward, final double[] sabrParameters,
+            final DayCounter dc, final double shift) {
+        this(d, forward, sabrParameters, dc, shift, VolatilityType.ShiftedLognormal);
     }
 
     /**

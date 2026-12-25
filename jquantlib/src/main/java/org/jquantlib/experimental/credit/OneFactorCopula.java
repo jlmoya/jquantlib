@@ -65,6 +65,10 @@ public abstract class OneFactorCopula extends LazyObject {
     protected int steps;
     protected double min;
 
+    public OneFactorCopula(final Handle< Quote > correlation, final double maximum) {
+        this(correlation, maximum, 50);
+    }
+
     public OneFactorCopula(final Handle< Quote > correlation, final double maximum, final int integrationSteps,
             final double minimum) {
         this.correlation = correlation;

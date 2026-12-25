@@ -104,6 +104,10 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
         this(process, 1, false);
     }
 
+    public PerturbativeBarrierOptionEngine(final GeneralizedBlackScholesProcess process, final int order) {
+        this(process, order, false);
+    }
+
     public PerturbativeBarrierOptionEngine(final GeneralizedBlackScholesProcess process,
                                            final int order, final boolean zeroGamma) {
         this.a = (BarrierOption.ArgumentsImpl) arguments_;

@@ -73,6 +73,11 @@ public class SwapSpreadIndex extends InterestRateIndex {
     }
 
     public SwapSpreadIndex(final String familyName, final SwapIndex swapIndex1, final SwapIndex swapIndex2,
+            final double gearing1) {
+        this(familyName, swapIndex1, swapIndex2, gearing1, -1.0);
+    }
+
+    public SwapSpreadIndex(final String familyName, final SwapIndex swapIndex1, final SwapIndex swapIndex2,
             final double gearing1, final double gearing2) {
         super(familyName, swapIndex1.tenor(), swapIndex1.fixingDays(), swapIndex1.currency(),
                 swapIndex1.fixingCalendar(), swapIndex1.dayCounter());

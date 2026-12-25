@@ -89,6 +89,10 @@ public class SwaptionCashFlows {
     // Constructors
     // -------------------------------------------------------------------------
 
+    public SwaptionCashFlows(final Swaption swaption, final Handle< YieldTermStructure > discountCurve) {
+        this(swaption, discountCurve, true);
+    }
+
     /**
      * Full swaption cash-flow constructor.
      *

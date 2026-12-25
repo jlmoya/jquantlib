@@ -61,6 +61,11 @@ public class DiscretizedDoubleBarrierOption extends DiscretizedAsset {
     //
 
     public DiscretizedDoubleBarrierOption(final DoubleBarrierOption.Arguments arguments,
+            final StochasticProcess process) {
+        this(arguments, process, new TimeGrid());
+    }
+
+    public DiscretizedDoubleBarrierOption(final DoubleBarrierOption.Arguments arguments,
             final StochasticProcess process, final TimeGrid grid) {
         this.arguments_ = (DoubleBarrierOption.ArgumentsImpl) arguments;
         // Reuse a vanilla option discretization so KnockIn-family contracts can

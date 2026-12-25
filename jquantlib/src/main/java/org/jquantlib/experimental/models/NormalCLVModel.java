@@ -22,6 +22,7 @@
 package org.jquantlib.experimental.models;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.integrals.GaussHermiteIntegration;
@@ -64,6 +65,11 @@ public class NormalCLVModel extends LazyObject {
 
     // populated in performCalculations
     private volatile BiFunction< Double, Double, Double > g_;
+
+    public NormalCLVModel(final GeneralizedBlackScholesProcess bsProcess, final OrnsteinUhlenbeckProcess ouProcess,
+            final Date[] maturityDates, final int lagrangeOrder, final double pMax) {
+        this(bsProcess, ouProcess, maturityDates, lagrangeOrder, pMax, Constants.NULL_REAL);
+    }
 
     /**
      * @param bsProcess     Generalized Black-Scholes process

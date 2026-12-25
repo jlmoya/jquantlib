@@ -76,6 +76,46 @@ public class SviInterpolation extends AbstractInterpolation {
                 50 /* maxGuesses */);
     }
 
+    public SviInterpolation(final Array vx, final Array vy, final double t, final double forward, final double a,
+            final double b, final double sigma, final double rho, final double m, final boolean aIsFixed,
+            final boolean bIsFixed, final boolean sigmaIsFixed, final boolean rhoIsFixed, final boolean mIsFixed) {
+        this(vx, vy, t, forward, a, b, sigma, rho, m, aIsFixed, bIsFixed, sigmaIsFixed, rhoIsFixed, mIsFixed, true);
+    }
+
+    public SviInterpolation(final Array vx, final Array vy, final double t, final double forward, final double a,
+            final double b, final double sigma, final double rho, final double m, final boolean aIsFixed,
+            final boolean bIsFixed, final boolean sigmaIsFixed, final boolean rhoIsFixed, final boolean mIsFixed,
+            final boolean vegaWeighted) {
+        this(vx, vy, t, forward, a, b, sigma, rho, m, aIsFixed, bIsFixed, sigmaIsFixed, rhoIsFixed, mIsFixed,
+                vegaWeighted, null);
+    }
+
+    public SviInterpolation(final Array vx, final Array vy, final double t, final double forward, final double a,
+            final double b, final double sigma, final double rho, final double m, final boolean aIsFixed,
+            final boolean bIsFixed, final boolean sigmaIsFixed, final boolean rhoIsFixed, final boolean mIsFixed,
+            final boolean vegaWeighted, final EndCriteria endCriteria) {
+        this(vx, vy, t, forward, a, b, sigma, rho, m, aIsFixed, bIsFixed, sigmaIsFixed, rhoIsFixed, mIsFixed,
+                vegaWeighted, endCriteria, null);
+    }
+
+    public SviInterpolation(final Array vx, final Array vy, final double t, final double forward, final double a,
+            final double b, final double sigma, final double rho, final double m, final boolean aIsFixed,
+            final boolean bIsFixed, final boolean sigmaIsFixed, final boolean rhoIsFixed, final boolean mIsFixed,
+            final boolean vegaWeighted, final EndCriteria endCriteria, final OptimizationMethod optMethod,
+            final double errorAccept) {
+        this(vx, vy, t, forward, a, b, sigma, rho, m, aIsFixed, bIsFixed, sigmaIsFixed, rhoIsFixed, mIsFixed,
+                vegaWeighted, endCriteria, optMethod, errorAccept, false);
+    }
+
+    public SviInterpolation(final Array vx, final Array vy, final double t, final double forward, final double a,
+            final double b, final double sigma, final double rho, final double m, final boolean aIsFixed,
+            final boolean bIsFixed, final boolean sigmaIsFixed, final boolean rhoIsFixed, final boolean mIsFixed,
+            final boolean vegaWeighted, final EndCriteria endCriteria, final OptimizationMethod optMethod,
+            final double errorAccept, final boolean useMaxError) {
+        this(vx, vy, t, forward, a, b, sigma, rho, m, aIsFixed, bIsFixed, sigmaIsFixed, rhoIsFixed, mIsFixed,
+                vegaWeighted, endCriteria, optMethod, errorAccept, useMaxError, 50);
+    }
+
     /**
      * Full-arity constructor mirroring C++ {@code SviInterpolation} (sviinterpolation.hpp lines 147-169).
      */

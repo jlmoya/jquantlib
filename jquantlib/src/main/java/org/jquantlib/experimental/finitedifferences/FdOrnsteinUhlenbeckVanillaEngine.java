@@ -82,11 +82,57 @@ public class FdOrnsteinUhlenbeckVanillaEngine extends VanillaOption.EngineImpl {
         this(process, rTS, null, 100, 100, 0, 0.0001, FdmSchemeDesc.Douglas());
     }
 
+    public FdOrnsteinUhlenbeckVanillaEngine(final OrnsteinUhlenbeckProcess process, final YieldTermStructure rTS,
+            final int tGrid) {
+        this(process, rTS, tGrid, 100);
+    }
+
+    public FdOrnsteinUhlenbeckVanillaEngine(final OrnsteinUhlenbeckProcess process, final YieldTermStructure rTS,
+            final int tGrid, final int xGrid) {
+        this(process, rTS, tGrid, xGrid, 0);
+    }
+
+    public FdOrnsteinUhlenbeckVanillaEngine(final OrnsteinUhlenbeckProcess process, final YieldTermStructure rTS,
+            final int tGrid, final int xGrid, final int dampingSteps) {
+        this(process, rTS, tGrid, xGrid, dampingSteps, 0.0001);
+    }
+
+    public FdOrnsteinUhlenbeckVanillaEngine(final OrnsteinUhlenbeckProcess process, final YieldTermStructure rTS,
+            final int tGrid, final int xGrid, final int dampingSteps, final double epsilon) {
+        this(process, rTS, tGrid, xGrid, dampingSteps, epsilon, FdmSchemeDesc.Douglas());
+    }
+
     /** Grid-parameters constructor (no dividends). */
     public FdOrnsteinUhlenbeckVanillaEngine(final OrnsteinUhlenbeckProcess process, final YieldTermStructure rTS,
             final int tGrid, final int xGrid, final int dampingSteps, final double epsilon,
             final FdmSchemeDesc schemeDesc) {
         this(process, rTS, null, tGrid, xGrid, dampingSteps, epsilon, schemeDesc);
+    }
+
+    public FdOrnsteinUhlenbeckVanillaEngine(final OrnsteinUhlenbeckProcess process, final YieldTermStructure rTS,
+            final DividendSchedule dividends) {
+        this(process, rTS, dividends, 100);
+    }
+
+    public FdOrnsteinUhlenbeckVanillaEngine(final OrnsteinUhlenbeckProcess process, final YieldTermStructure rTS,
+            final DividendSchedule dividends, final int tGrid) {
+        this(process, rTS, dividends, tGrid, 100);
+    }
+
+    public FdOrnsteinUhlenbeckVanillaEngine(final OrnsteinUhlenbeckProcess process, final YieldTermStructure rTS,
+            final DividendSchedule dividends, final int tGrid, final int xGrid) {
+        this(process, rTS, dividends, tGrid, xGrid, 0);
+    }
+
+    public FdOrnsteinUhlenbeckVanillaEngine(final OrnsteinUhlenbeckProcess process, final YieldTermStructure rTS,
+            final DividendSchedule dividends, final int tGrid, final int xGrid, final int dampingSteps) {
+        this(process, rTS, dividends, tGrid, xGrid, dampingSteps, 0.0001);
+    }
+
+    public FdOrnsteinUhlenbeckVanillaEngine(final OrnsteinUhlenbeckProcess process, final YieldTermStructure rTS,
+            final DividendSchedule dividends, final int tGrid, final int xGrid, final int dampingSteps,
+            final double epsilon) {
+        this(process, rTS, dividends, tGrid, xGrid, dampingSteps, epsilon, FdmSchemeDesc.Douglas());
     }
 
     /**

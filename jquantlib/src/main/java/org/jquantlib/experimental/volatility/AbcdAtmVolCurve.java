@@ -97,6 +97,17 @@ public class AbcdAtmVolCurve extends BlackAtmVolCurve {
     }
 
     public AbcdAtmVolCurve(final int settlementDays, final Calendar cal, final List< Period > optionTenors,
+            final List< Handle< Quote > > volsHandles, final List< Boolean > inclusionFlag) {
+        this(settlementDays, cal, optionTenors, volsHandles, inclusionFlag, BusinessDayConvention.Following);
+    }
+
+    public AbcdAtmVolCurve(final int settlementDays, final Calendar cal, final List< Period > optionTenors,
+            final List< Handle< Quote > > volsHandles, final List< Boolean > inclusionFlag,
+            final BusinessDayConvention bdc) {
+        this(settlementDays, cal, optionTenors, volsHandles, inclusionFlag, bdc, new Actual365Fixed());
+    }
+
+    public AbcdAtmVolCurve(final int settlementDays, final Calendar cal, final List< Period > optionTenors,
             final List< Handle< Quote > > volsHandles, final List< Boolean > inclusionFlag,
             final BusinessDayConvention bdc, final DayCounter dc) {
         super(settlementDays, cal, bdc, dc);

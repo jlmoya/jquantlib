@@ -90,6 +90,16 @@ public class FdExtOUJumpVanillaEngine extends GenericEngine< OneAssetOption.Argu
         this(process, rTS, tGrid, xGrid, yGrid, shape, FdmSchemeDesc.Hundsdorfer());
     }
 
+    public FdExtOUJumpVanillaEngine(final ExtOUWithJumpsProcess process, final YieldTermStructure rTS,
+            final int tGrid) {
+        this(process, rTS, tGrid, 200);
+    }
+
+    public FdExtOUJumpVanillaEngine(final ExtOUWithJumpsProcess process, final YieldTermStructure rTS,
+            final int tGrid, final int xGrid) {
+        this(process, rTS, tGrid, xGrid, 50);
+    }
+
     /** Full constructor mirroring C++ v1.42.1. */
     public FdExtOUJumpVanillaEngine(final ExtOUWithJumpsProcess process, final YieldTermStructure rTS, final int tGrid,
             final int xGrid, final int yGrid, final List< ShapePoint > shape, final FdmSchemeDesc schemeDesc) {

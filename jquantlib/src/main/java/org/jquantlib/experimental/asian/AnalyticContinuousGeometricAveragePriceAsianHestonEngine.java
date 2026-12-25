@@ -78,6 +78,11 @@ public class AnalyticContinuousGeometricAveragePriceAsianHestonEngine
     }
 
     public AnalyticContinuousGeometricAveragePriceAsianHestonEngine(final HestonProcess process,
+            final int summationCutoff) {
+        this(process, summationCutoff, 100.0);
+    }
+
+    public AnalyticContinuousGeometricAveragePriceAsianHestonEngine(final HestonProcess process,
             final int summationCutoff, final double xiRightLimit) {
         super();
         this.process_ = process;

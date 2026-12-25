@@ -55,6 +55,10 @@ public class TreeCallableFixedRateBondEngine extends CallableBondEngineImpl {
     private final Lattice lattice_;
     private final Handle< YieldTermStructure > termStructure_;
 
+    public TreeCallableFixedRateBondEngine(final ShortRateModel model, final int timeSteps) {
+        this(model, timeSteps, new Handle<YieldTermStructure>());
+    }
+
     public TreeCallableFixedRateBondEngine(final ShortRateModel model, final int timeSteps,
             final Handle< YieldTermStructure > termStructure) {
         super();
@@ -69,6 +73,10 @@ public class TreeCallableFixedRateBondEngine extends CallableBondEngineImpl {
         if ( this.termStructure_ != null ) {
             this.termStructure_.addObserver(this);
         }
+    }
+
+    public TreeCallableFixedRateBondEngine(final ShortRateModel model, final TimeGrid grid) {
+        this(model, grid, new Handle<YieldTermStructure>());
     }
 
     public TreeCallableFixedRateBondEngine(final ShortRateModel model, final TimeGrid grid,

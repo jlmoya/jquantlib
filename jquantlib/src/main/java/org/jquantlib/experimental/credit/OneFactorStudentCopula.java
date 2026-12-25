@@ -49,6 +49,11 @@ public class OneFactorStudentCopula extends OneFactorCopula {
     private final double scaleM_;
     private final double scaleZ_;
 
+    public OneFactorStudentCopula(final Handle< Quote > correlation, final int nz, final int nm,
+            final double maximum) {
+        this(correlation, nz, nm, maximum, 200);
+    }
+
     public OneFactorStudentCopula(final Handle< Quote > correlation, final int nz, final int nm, final double maximum,
             final int integrationSteps) {
         super(correlation, maximum, integrationSteps);

@@ -59,6 +59,54 @@ public class NoArbSabrInterpolation extends AbstractInterpolation {
 
     public NoArbSabrInterpolation(final Array vx, final Array vy, final double t, final double forward,
             final double alpha, final double beta, final double nu, final double rho, final boolean alphaIsFixed,
+            final boolean betaIsFixed, final boolean nuIsFixed, final boolean rhoIsFixed) {
+        this(vx, vy, t, forward, alpha, beta, nu, rho, alphaIsFixed, betaIsFixed, nuIsFixed, rhoIsFixed, true);
+    }
+
+    public NoArbSabrInterpolation(final Array vx, final Array vy, final double t, final double forward,
+            final double alpha, final double beta, final double nu, final double rho, final boolean alphaIsFixed,
+            final boolean betaIsFixed, final boolean nuIsFixed, final boolean rhoIsFixed,
+            final boolean vegaWeighted) {
+        this(vx, vy, t, forward, alpha, beta, nu, rho, alphaIsFixed, betaIsFixed, nuIsFixed, rhoIsFixed, vegaWeighted,
+                null);
+    }
+
+    public NoArbSabrInterpolation(final Array vx, final Array vy, final double t, final double forward,
+            final double alpha, final double beta, final double nu, final double rho, final boolean alphaIsFixed,
+            final boolean betaIsFixed, final boolean nuIsFixed, final boolean rhoIsFixed, final boolean vegaWeighted,
+            final EndCriteria endCriteria) {
+        this(vx, vy, t, forward, alpha, beta, nu, rho, alphaIsFixed, betaIsFixed, nuIsFixed, rhoIsFixed, vegaWeighted,
+                endCriteria, null);
+    }
+
+    public NoArbSabrInterpolation(final Array vx, final Array vy, final double t, final double forward,
+            final double alpha, final double beta, final double nu, final double rho, final boolean alphaIsFixed,
+            final boolean betaIsFixed, final boolean nuIsFixed, final boolean rhoIsFixed, final boolean vegaWeighted,
+            final EndCriteria endCriteria, final OptimizationMethod optMethod, final double errorAccept) {
+        this(vx, vy, t, forward, alpha, beta, nu, rho, alphaIsFixed, betaIsFixed, nuIsFixed, rhoIsFixed, vegaWeighted,
+                endCriteria, optMethod, errorAccept, false);
+    }
+
+    public NoArbSabrInterpolation(final Array vx, final Array vy, final double t, final double forward,
+            final double alpha, final double beta, final double nu, final double rho, final boolean alphaIsFixed,
+            final boolean betaIsFixed, final boolean nuIsFixed, final boolean rhoIsFixed, final boolean vegaWeighted,
+            final EndCriteria endCriteria, final OptimizationMethod optMethod, final double errorAccept,
+            final boolean useMaxError) {
+        this(vx, vy, t, forward, alpha, beta, nu, rho, alphaIsFixed, betaIsFixed, nuIsFixed, rhoIsFixed, vegaWeighted,
+                endCriteria, optMethod, errorAccept, useMaxError, 50);
+    }
+
+    public NoArbSabrInterpolation(final Array vx, final Array vy, final double t, final double forward,
+            final double alpha, final double beta, final double nu, final double rho, final boolean alphaIsFixed,
+            final boolean betaIsFixed, final boolean nuIsFixed, final boolean rhoIsFixed, final boolean vegaWeighted,
+            final EndCriteria endCriteria, final OptimizationMethod optMethod, final double errorAccept,
+            final boolean useMaxError, final int maxGuesses) {
+        this(vx, vy, t, forward, alpha, beta, nu, rho, alphaIsFixed, betaIsFixed, nuIsFixed, rhoIsFixed, vegaWeighted,
+                endCriteria, optMethod, errorAccept, useMaxError, maxGuesses, 0.0);
+    }
+
+    public NoArbSabrInterpolation(final Array vx, final Array vy, final double t, final double forward,
+            final double alpha, final double beta, final double nu, final double rho, final boolean alphaIsFixed,
             final boolean betaIsFixed, final boolean nuIsFixed, final boolean rhoIsFixed, final boolean vegaWeighted,
             final EndCriteria endCriteria, final OptimizationMethod optMethod, final double errorAccept,
             final boolean useMaxError, final int maxGuesses, final double shift) {

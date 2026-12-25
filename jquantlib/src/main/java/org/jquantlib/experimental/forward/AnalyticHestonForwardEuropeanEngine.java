@@ -86,9 +86,7 @@ public class AnalyticHestonForwardEuropeanEngine extends ForwardVanillaOption.En
     private final GaussLegendreIntegration outerIntegrator_;
 
     public AnalyticHestonForwardEuropeanEngine(final HestonProcess process) {
-        // C++ default is 144, but Java GaussLaguerreIntegration supports
-        // only n=128 (see Phase 2f WI-3 C.2 design note); use n=128 here.
-        this(process, 128);
+        this(process, 144);
     }
 
     public AnalyticHestonForwardEuropeanEngine(final HestonProcess process, final int integrationOrder) {

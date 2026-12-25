@@ -63,6 +63,11 @@ public class SquareRootCLVModel extends LazyObject {
     // populated in performCalculations
     private volatile BiFunction< Double, Double, Double > g_;
 
+    public SquareRootCLVModel(final GeneralizedBlackScholesProcess bsProcess, final SquareRootProcess sqrtProcess,
+            final Date[] maturityDates, final int lagrangeOrder, final double pMax) {
+        this(bsProcess, sqrtProcess, maturityDates, lagrangeOrder, pMax, Constants.NULL_REAL);
+    }
+
     /**
      * @param bsProcess     Generalized Black-Scholes process
      * @param sqrtProcess   CIR-type square root kernel process

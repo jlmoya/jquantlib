@@ -34,6 +34,7 @@ import org.jquantlib.termstructures.credit.HazardRateStructure;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -53,6 +54,15 @@ public class OneFactorAffineSurvivalStructure extends HazardRateStructure {
 
     protected final OneFactorAffineModel model;
 
+    public OneFactorAffineSurvivalStructure(final OneFactorAffineModel model) {
+        this(model, new DayCounter());
+    }
+
+    public OneFactorAffineSurvivalStructure(final OneFactorAffineModel model, final DayCounter dayCounter,
+            final List< Handle< Quote > > jumps) {
+        this(model, dayCounter, jumps, new ArrayList<>());
+    }
+
     public OneFactorAffineSurvivalStructure(final OneFactorAffineModel model, final DayCounter dayCounter,
             final List< Handle< Quote > > jumps, final List< Date > jumpDates) {
         super(dayCounter, jumps, jumpDates);
@@ -63,11 +73,45 @@ public class OneFactorAffineSurvivalStructure extends HazardRateStructure {
         this(model, dayCounter, Collections.emptyList(), Collections.emptyList());
     }
 
+    public OneFactorAffineSurvivalStructure(final OneFactorAffineModel model, final Date referenceDate) {
+        this(model, referenceDate, new Calendar());
+    }
+
+    public OneFactorAffineSurvivalStructure(final OneFactorAffineModel model, final Date referenceDate,
+            final Calendar cal) {
+        this(model, referenceDate, cal, new DayCounter());
+    }
+
+    public OneFactorAffineSurvivalStructure(final OneFactorAffineModel model, final Date referenceDate,
+            final Calendar cal, final DayCounter dayCounter) {
+        this(model, referenceDate, cal, dayCounter, new ArrayList<>());
+    }
+
+    public OneFactorAffineSurvivalStructure(final OneFactorAffineModel model, final Date referenceDate,
+            final Calendar cal, final DayCounter dayCounter, final List< Handle< Quote > > jumps) {
+        this(model, referenceDate, cal, dayCounter, jumps, new ArrayList<>());
+    }
+
     public OneFactorAffineSurvivalStructure(final OneFactorAffineModel model, final Date referenceDate,
             final Calendar cal, final DayCounter dayCounter, final List< Handle< Quote > > jumps,
             final List< Date > jumpDates) {
         super(referenceDate, cal, dayCounter, jumps, jumpDates);
         this.model = model;
+    }
+
+    public OneFactorAffineSurvivalStructure(final OneFactorAffineModel model, final int settlementDays,
+            final Calendar calendar) {
+        this(model, settlementDays, calendar, new DayCounter());
+    }
+
+    public OneFactorAffineSurvivalStructure(final OneFactorAffineModel model, final int settlementDays,
+            final Calendar calendar, final DayCounter dayCounter) {
+        this(model, settlementDays, calendar, dayCounter, new ArrayList<>());
+    }
+
+    public OneFactorAffineSurvivalStructure(final OneFactorAffineModel model, final int settlementDays,
+            final Calendar calendar, final DayCounter dayCounter, final List< Handle< Quote > > jumps) {
+        this(model, settlementDays, calendar, dayCounter, jumps, new ArrayList<>());
     }
 
     public OneFactorAffineSurvivalStructure(final OneFactorAffineModel model, final int settlementDays,

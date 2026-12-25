@@ -45,6 +45,10 @@ public class LossDistMonteCarlo extends LossDist {
         this(nBuckets, maximum, simulations, 42L, 1.0e-6);
     }
 
+    public LossDistMonteCarlo(final int nBuckets, final double maximum, final int simulations, final long seed) {
+        this(nBuckets, maximum, simulations, seed, 1e-6);
+    }
+
     public LossDistMonteCarlo(final int nBuckets, final double maximum, final int simulations, final long seed,
             final double epsilon) {
         this.nBuckets_ = nBuckets;

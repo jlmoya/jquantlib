@@ -48,6 +48,10 @@ public class DefaultType {
         this(AtomicDefault.Type.Bankruptcy, Restructuring.XR);
     }
 
+    public DefaultType(final AtomicDefault.Type defType) {
+        this(defType, Restructuring.XR);
+    }
+
     public DefaultType(final AtomicDefault.Type defType, final Restructuring.Type restType) {
         this.defTypes = defType;
         this.restrType = restType;

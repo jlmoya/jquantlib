@@ -87,6 +87,13 @@ public class VannaVolgaBarrierEngine extends BarrierOption.EngineImpl {
     public VannaVolgaBarrierEngine(final Handle< DeltaVolQuote > atmVol, final Handle< DeltaVolQuote > vol25Put,
             final Handle< DeltaVolQuote > vol25Call, final Handle< ? extends Quote > spotFX,
             final Handle< YieldTermStructure > domesticTS, final Handle< YieldTermStructure > foreignTS,
+            final boolean adaptVanDelta) {
+        this(atmVol, vol25Put, vol25Call, spotFX, domesticTS, foreignTS, adaptVanDelta, 0.0);
+    }
+
+    public VannaVolgaBarrierEngine(final Handle< DeltaVolQuote > atmVol, final Handle< DeltaVolQuote > vol25Put,
+            final Handle< DeltaVolQuote > vol25Call, final Handle< ? extends Quote > spotFX,
+            final Handle< YieldTermStructure > domesticTS, final Handle< YieldTermStructure > foreignTS,
             final boolean adaptVanDelta, final double bsPriceWithSmile) {
         this.atmVol_ = atmVol;
         this.vol25Put_ = vol25Put;

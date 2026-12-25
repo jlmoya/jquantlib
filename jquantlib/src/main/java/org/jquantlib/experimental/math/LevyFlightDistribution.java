@@ -47,6 +47,10 @@ public class LevyFlightDistribution {
         this(1.0, 1.0);
     }
 
+    public LevyFlightDistribution(final double xm) {
+        this(xm, 1.0);
+    }
+
     public LevyFlightDistribution(final double xm, final double alpha) {
         QL.require(alpha > 0.0, "alpha must be larger than 0");
         this.xm_ = xm;

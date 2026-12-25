@@ -52,6 +52,11 @@ public class DiscretizedDermanKaniDoubleBarrierOption extends DiscretizedAsset {
     private final DiscretizedDoubleBarrierOption unenhanced_;
 
     public DiscretizedDermanKaniDoubleBarrierOption(final DoubleBarrierOption.Arguments arguments,
+            final StochasticProcess process) {
+        this(arguments, process, new TimeGrid());
+    }
+
+    public DiscretizedDermanKaniDoubleBarrierOption(final DoubleBarrierOption.Arguments arguments,
             final StochasticProcess process, final TimeGrid grid) {
         this.unenhanced_ = new DiscretizedDoubleBarrierOption(arguments, process, grid);
     }

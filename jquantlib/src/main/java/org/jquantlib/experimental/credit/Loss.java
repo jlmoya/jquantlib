@@ -43,6 +43,10 @@ public final class Loss implements Comparable< Loss > {
         this(0.0, 0.0);
     }
 
+    public Loss(final double time) {
+        this(time, 0.0);
+    }
+
     public Loss(final double time, final double amount) {
         this.time = time;
         this.amount = amount;
