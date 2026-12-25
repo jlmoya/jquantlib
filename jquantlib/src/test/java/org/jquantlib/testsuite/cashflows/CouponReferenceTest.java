@@ -74,7 +74,7 @@ public class CouponReferenceTest {
                 new Date(), new Date(), isma, false, RateAveraging.Type.Compound, Constants.NULL_NATURAL, 0, false,
                 false));
         coupons.put("yoy", new YoYInflationCoupon(100.0, payment, start, end, 0,
-                new YoYInflationIndex(new EUHICP(Frequency.Monthly, false, false)), new Period(3, TimeUnit.Months),
+                new YoYInflationIndex(new EUHICP()), new Period(3, TimeUnit.Months),
                 CPI.InterpolationType.Flat, isma));
 
         final ReferenceReader reference = ReferenceReader.load("cashflows/coupon_defaults");

@@ -64,7 +64,7 @@ public class LegsReferenceTest {
     private final Handle<YieldTermStructure> curve;
     private final IborIndex euribor;
     private final SwapIndex swap;
-    private final ZeroInflationIndex rpi = new UKRPI(Frequency.Monthly, false, false);
+    private final ZeroInflationIndex rpi = new UKRPI();
 
     public LegsReferenceTest() {
         final Date today = new Date(16, Month.September, 2015);

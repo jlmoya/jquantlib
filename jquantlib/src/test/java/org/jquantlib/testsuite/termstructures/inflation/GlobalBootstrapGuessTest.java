@@ -129,7 +129,7 @@ public class GlobalBootstrapGuessTest {
         final DayCounter dayCounter = new Thirty360(Thirty360.Convention.BondBasis);
         new Settings().setEvaluationDate(today.clone());
 
-        final ZeroInflationIndex index = new EUHICPXT(false);
+        final ZeroInflationIndex index = new EUHICPXT();
         for (int month = 1; month <= 12; ++month) {
             index.addFixing(new Date(1, Month.valueOf(month), 2025), 126.0 + 0.2 * month, true);
         }

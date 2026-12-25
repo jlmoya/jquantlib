@@ -40,16 +40,15 @@ import org.jquantlib.time.TimeUnit;
 
 public class YYEUHICP extends YoYInflationIndex {
 
-    public YYEUHICP(final Frequency frequency, final boolean revised, final boolean interpolated) {
+    public YYEUHICP() {
 
-        this(frequency, revised, interpolated, new Handle< YoYInflationTermStructure >());
+        this(new Handle< YoYInflationTermStructure >());
 
     }
 
-    public YYEUHICP(final Frequency frequency, final boolean revised, final boolean interpolated,
-            final Handle< YoYInflationTermStructure > termStructure) {
+    public YYEUHICP(final Handle< YoYInflationTermStructure > termStructure) {
 
-        super("YY_HICP", new EURegion(), revised, interpolated, false, frequency, new Period(1, TimeUnit.Months),
+        super("YY_HICP", new EURegion(), false, Frequency.Monthly, new Period(1, TimeUnit.Months),
                 new EURCurrency(), termStructure);
 
     }

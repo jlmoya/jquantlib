@@ -100,7 +100,7 @@ public class GlobalBootstrapTest {
         final Date baseDate = InflationTermStructure
                 .inflationPeriod(refDate.sub(swapObsLag), freq).first();
 
-        final UKRPI ukRpi = new UKRPI(freq, false, false);
+        final UKRPI ukRpi = new UKRPI();
         InflationCommonVars.addCanonicalUkRpiFixings(ukRpi, 31);
 
         // 4 synthetic ZCIIS quotes (1Y/2Y/5Y/10Y) — same as the Phase 2p
@@ -176,7 +176,7 @@ public class GlobalBootstrapTest {
         final Date baseDate = InflationTermStructure
                 .inflationPeriod(refDate.sub(swapObsLag), freq).first();
 
-        final UKRPI ukRpi = new UKRPI(freq, false, false);
+        final UKRPI ukRpi = new UKRPI();
         InflationCommonVars.addCanonicalUkRpiFixings(ukRpi, 31);
 
         final List<ZeroCouponInflationSwapHelper> helpers = new ArrayList<>();

@@ -42,12 +42,12 @@ import org.jquantlib.time.TimeUnit;
  */
 public class EUHICPXT extends ZeroInflationIndex {
 
-    public EUHICPXT(final boolean interpolated) {
-        this(interpolated, new Handle< ZeroInflationTermStructure >());
+    public EUHICPXT() {
+        this(new Handle< ZeroInflationTermStructure >());
     }
 
-    public EUHICPXT(final boolean interpolated, final Handle< ZeroInflationTermStructure > termStructure) {
-        super("HICPXT", new EURegion(), false, interpolated, Frequency.Monthly, new Period(1, TimeUnit.Months),
+    public EUHICPXT(final Handle< ZeroInflationTermStructure > termStructure) {
+        super("HICPXT", new EURegion(), false, Frequency.Monthly, new Period(1, TimeUnit.Months),
                 new EURCurrency(), termStructure);
     }
 }

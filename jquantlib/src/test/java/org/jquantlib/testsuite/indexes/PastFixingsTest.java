@@ -66,7 +66,7 @@ public class PastFixingsTest {
 
     @Test
     public void testFixingOfAnInflationPeriod() {
-        final EUHICP hicp = new EUHICP(Frequency.Monthly, false, false);
+        final EUHICP hicp = new EUHICP();
         assertEquals(Constants.NULL_REAL, hicp.pastFixing(new Date(20, 5, 2015)), 0.0);
         hicp.addFixing(new Date(1, 5, 2015), 105.5);
         assertEquals(105.5, hicp.pastFixing(new Date(20, 5, 2015)), 0.0);

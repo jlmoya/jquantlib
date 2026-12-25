@@ -61,7 +61,7 @@ public class InflationIndexNewClassesTest {
     // -----------------------------------------------------------------
     @Test
     public void aucpi_quarterlyHasCanonicalNameAndLag() {
-        final AUCPI idx = new AUCPI(Frequency.Quarterly, false, false);
+        final AUCPI idx = new AUCPI(Frequency.Quarterly, false);
         assertNotNull(idx);
         assertEquals("Australia CPI", idx.name());
         assertEquals("CPI", idx.familyName());
@@ -71,7 +71,7 @@ public class InflationIndexNewClassesTest {
 
     @Test
     public void yyaucpi_annualHasCanonicalNameAndLag() {
-        final YYAUCPI idx = new YYAUCPI(Frequency.Annual, false, false);
+        final YYAUCPI idx = new YYAUCPI(Frequency.Annual, false);
         assertNotNull(idx);
         assertEquals("Australia YY_CPI", idx.name());
         assertEquals("YY_CPI", idx.familyName());
@@ -84,7 +84,7 @@ public class InflationIndexNewClassesTest {
     // -----------------------------------------------------------------
     @Test
     public void ukhicp_hasCanonicalNameAndLag() {
-        final UKHICP idx = new UKHICP(false);
+        final UKHICP idx = new UKHICP();
         assertNotNull(idx);
         assertEquals("UK HICP", idx.name());
         assertEquals("HICP", idx.familyName());
@@ -94,7 +94,7 @@ public class InflationIndexNewClassesTest {
 
     @Test
     public void yyukhicp_hasCanonicalNameAndLag() {
-        final YYUKHICP idx = new YYUKHICP(false);
+        final YYUKHICP idx = new YYUKHICP();
         assertNotNull(idx);
         assertEquals("UK YY_HICP", idx.name());
         assertEquals("YY_HICP", idx.familyName());
@@ -107,7 +107,7 @@ public class InflationIndexNewClassesTest {
     // -----------------------------------------------------------------
     @Test
     public void uscpi_hasCanonicalNameAndLag() {
-        final USCPI idx = new USCPI(false);
+        final USCPI idx = new USCPI();
         assertNotNull(idx);
         assertEquals("USA CPI", idx.name());
         assertEquals("CPI", idx.familyName());
@@ -117,7 +117,7 @@ public class InflationIndexNewClassesTest {
 
     @Test
     public void yyuscpi_hasCanonicalNameAndLag() {
-        final YYUSCPI idx = new YYUSCPI(false);
+        final YYUSCPI idx = new YYUSCPI();
         assertNotNull(idx);
         assertEquals("USA YY_CPI", idx.name());
         assertEquals("YY_CPI", idx.familyName());
@@ -130,7 +130,7 @@ public class InflationIndexNewClassesTest {
     // -----------------------------------------------------------------
     @Test
     public void frhicp_hasCanonicalNameAndLag() {
-        final FRHICP idx = new FRHICP(false);
+        final FRHICP idx = new FRHICP();
         assertNotNull(idx);
         assertEquals("France HICP", idx.name());
         assertEquals("HICP", idx.familyName());
@@ -140,7 +140,7 @@ public class InflationIndexNewClassesTest {
 
     @Test
     public void yyfrhicp_hasCanonicalNameAndLag() {
-        final YYFRHICP idx = new YYFRHICP(false);
+        final YYFRHICP idx = new YYFRHICP();
         assertNotNull(idx);
         assertEquals("France YY_HICP", idx.name());
         assertEquals("YY_HICP", idx.familyName());
@@ -153,7 +153,7 @@ public class InflationIndexNewClassesTest {
     // -----------------------------------------------------------------
     @Test
     public void zacpi_hasCanonicalNameAndLag() {
-        final ZACPI idx = new ZACPI(false);
+        final ZACPI idx = new ZACPI();
         assertNotNull(idx);
         assertEquals("South Africa CPI", idx.name());
         assertEquals("CPI", idx.familyName());
@@ -163,7 +163,7 @@ public class InflationIndexNewClassesTest {
 
     @Test
     public void yyzacpi_hasCanonicalNameAndLag() {
-        final YYZACPI idx = new YYZACPI(false);
+        final YYZACPI idx = new YYZACPI();
         assertNotNull(idx);
         assertEquals("South Africa YY_CPI", idx.name());
         assertEquals("YY_CPI", idx.familyName());
@@ -176,7 +176,7 @@ public class InflationIndexNewClassesTest {
     // -----------------------------------------------------------------
     @Test
     public void euhicpxt_hasCanonicalNameAndLag() {
-        final EUHICPXT idx = new EUHICPXT(false);
+        final EUHICPXT idx = new EUHICPXT();
         assertNotNull(idx);
         assertEquals("EU HICPXT", idx.name());
         assertEquals("HICPXT", idx.familyName());
@@ -186,7 +186,7 @@ public class InflationIndexNewClassesTest {
 
     @Test
     public void yyeuhicpxt_hasCanonicalNameAndLag() {
-        final YYEUHICPXT idx = new YYEUHICPXT(false);
+        final YYEUHICPXT idx = new YYEUHICPXT();
         assertNotNull(idx);
         assertEquals("EU YY_HICPXT", idx.name());
         assertEquals("YY_HICPXT", idx.familyName());

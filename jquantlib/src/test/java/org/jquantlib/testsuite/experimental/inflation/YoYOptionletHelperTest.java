@@ -87,7 +87,7 @@ public class YoYOptionletHelperTest {
                         nodeDates, nodeRates, freq, dc);
         yoyCurve.enableExtrapolation();
         final var ts = new Handle<YoYInflationTermStructure>(yoyCurve);
-        final YYUKRPI yyIndex = new YYUKRPI(freq, false, false, ts);
+        final YYUKRPI yyIndex = new YYUKRPI(ts);
 
         // Seed historic fixings (mirrors probe + InflationCapFloorEnginesTest)
         final Date[] fixDates = {
@@ -202,7 +202,7 @@ public class YoYOptionletHelperTest {
                         nodeDates, nodeRates, freq, dc);
         yoyCurve.enableExtrapolation();
         final var ts = new Handle<YoYInflationTermStructure>(yoyCurve);
-        final YYUKRPI yyIndex = new YYUKRPI(freq, false, false, ts);
+        final YYUKRPI yyIndex = new YYUKRPI(ts);
 
         final FlatForward nominalCurve = new FlatForward(refDate, 0.05, dc,
                 Compounding.Compounded, Frequency.Annual);

@@ -175,7 +175,7 @@ public class CPICapFloorTest {
             startDate = settlement;
 
             // UK RPI index (no curve handle) for helper bootstrap.
-            ii = new UKRPI(Frequency.Monthly, false, false);
+            ii = new UKRPI();
 
             // C++ MakeSchedule().from(1-Jul-2007).to(1-Apr-2010).withFrequency(Monthly)
             final Schedule rpiSchedule = new MakeSchedule(
@@ -248,7 +248,7 @@ public class CPICapFloorTest {
             // Surface-consumer index — observes the bootstrapped curve.
             // UKRPI shares fixings via IndexManager so ii2 inherits ii's
             // historical UK RPI series.
-            ii2 = new UKRPI(Frequency.Monthly, false, false, new Handle<>(pCPIts));
+            ii2 = new UKRPI(new Handle<>(pCPIts));
 
             // CPI cap/floor price surface input data
             cfMaturitiesUK = new Period[] {

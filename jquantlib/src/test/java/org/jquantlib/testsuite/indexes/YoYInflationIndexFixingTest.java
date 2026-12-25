@@ -76,7 +76,7 @@ public class YoYInflationIndexFixingTest {
     @After
     public void tearDown() {
         // Clear the YYUKRPI fixing history to avoid polluting other tests.
-        final YYUKRPI idx = new YYUKRPI(Frequency.Monthly, false, false);
+        final YYUKRPI idx = new YYUKRPI();
         IndexManager.getInstance().clearHistory(idx.name());
     }
 
@@ -86,7 +86,7 @@ public class YoYInflationIndexFixingTest {
      */
     @Test
     public void ratioFalse_pastFixing_returnsStoredYoYRate() {
-        final YYUKRPI idx = new YYUKRPI(Frequency.Monthly, false, false);
+        final YYUKRPI idx = new YYUKRPI();
 
         // Seed January 2007 YoY rate. addFixing floods the whole period.
         final Date janFixing = new Date(15, Month.January, 2007);
@@ -109,7 +109,7 @@ public class YoYInflationIndexFixingTest {
      */
     @Test
     public void ratioFalse_pastFixing_periodStartDate() {
-        final YYUKRPI idx = new YYUKRPI(Frequency.Monthly, false, false);
+        final YYUKRPI idx = new YYUKRPI();
         idx.addFixing(new Date(1, Month.January, 2007), STORED_YOY_RATE, true);
 
         final double actual = idx.fixing(new Date(1, Month.January, 2007));
@@ -123,7 +123,7 @@ public class YoYInflationIndexFixingTest {
      */
     @Test
     public void ratioFalse_pastFixing_differentMonths() {
-        final YYUKRPI idx = new YYUKRPI(Frequency.Monthly, false, false);
+        final YYUKRPI idx = new YYUKRPI();
 
         final double rate_jan = 0.0250;
         final double rate_feb = 0.0270;
@@ -144,7 +144,7 @@ public class YoYInflationIndexFixingTest {
      */
     @Test
     public void ratioFalse_missingFixing_throws() {
-        final YYUKRPI idx = new YYUKRPI(Frequency.Monthly, false, false);
+        final YYUKRPI idx = new YYUKRPI();
         // No fixing seeded for March 2007.
         try {
             idx.fixing(new Date(15, Month.March, 2007));

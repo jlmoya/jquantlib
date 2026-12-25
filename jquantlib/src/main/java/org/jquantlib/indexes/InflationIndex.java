@@ -47,21 +47,21 @@ public abstract class InflationIndex extends Index implements Observer {
     protected String familyName;
     protected Region region;
     protected boolean revised;
-    protected boolean interpolated;
     protected Frequency frequency;
     protected Period availabilityLag;
     protected Currency currency;
 
+    private final String name;
+
     public InflationIndex(final String familyName, final Region region, final boolean revised,
-            final boolean interpolated, final Frequency frequency, final Period availabilityLag,
-            final Currency currency) {
+            final Frequency frequency, final Period availabilityLag, final Currency currency) {
         this.familyName = familyName;
         this.region = region;
         this.revised = revised;
-        this.interpolated = interpolated;
         this.frequency = frequency;
         this.availabilityLag = availabilityLag;
         this.currency = currency;
+        this.name = region.name() + " " + familyName;
 
         new Settings().evaluationDate().addObserver(this);
         IndexManager.getInstance().notifier(name()).addObserver(this);
@@ -69,8 +69,7 @@ public abstract class InflationIndex extends Index implements Observer {
 
     @Override
     public String name() {
-        final String builder = region.name() + " " + familyName;
-        return builder;
+        return name;
     }
 
     @Override
@@ -95,15 +94,6 @@ public abstract class InflationIndex extends Index implements Observer {
 
     public boolean revised() {
         return revised;
-    }
-
-    /**
-     * @deprecated Indexes no longer interpolate; the coupons using them do. Deprecated in C++ QuantLib v1.43
-     *             ({@code ql/indexes/inflationindex.hpp:238}).
-     */
-    @Deprecated
-    public boolean interpolated() {
-        return interpolated;
     }
 
     public Frequency frequency() {

@@ -41,12 +41,12 @@ import org.jquantlib.time.TimeUnit;
  */
 public class YYZACPI extends YoYInflationIndex {
 
-    public YYZACPI(final boolean interpolated) {
-        this(interpolated, new Handle< YoYInflationTermStructure >());
+    public YYZACPI() {
+        this(new Handle< YoYInflationTermStructure >());
     }
 
-    public YYZACPI(final boolean interpolated, final Handle< YoYInflationTermStructure > termStructure) {
-        super("YY_CPI", new ZARegion(), false, interpolated, false, Frequency.Monthly, new Period(1, TimeUnit.Months),
+    public YYZACPI(final Handle< YoYInflationTermStructure > termStructure) {
+        super("YY_CPI", new ZARegion(), false, Frequency.Monthly, new Period(1, TimeUnit.Months),
                 new ZARCurrency(), termStructure);
     }
 }

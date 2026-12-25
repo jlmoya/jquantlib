@@ -222,7 +222,7 @@ public class InflationCapFloorTest {
                     207.3, -999.0, -999.0
             };
             // Build RPI with no curve — fixings only.
-            this.rpi = new UKRPI(Frequency.Monthly, false, false);
+            this.rpi = new UKRPI();
             for (int i = 0; i < rpiSchedule.size() && i < fixData.length; i++) {
                 if (fixData[i] > 0.0) {
                     this.rpi.addFixing(rpiSchedule.date(i), fixData[i], true);

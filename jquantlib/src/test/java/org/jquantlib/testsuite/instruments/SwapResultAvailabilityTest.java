@@ -148,7 +148,7 @@ public class SwapResultAvailabilityTest {
     }
 
     private static UKRPI ukrpi() {
-        return new UKRPI(Frequency.Monthly, false, false);
+        return new UKRPI();
     }
 
     /** The results every swap has, and those of its own class. */

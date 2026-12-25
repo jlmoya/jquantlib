@@ -86,7 +86,7 @@ public class ZeroInflationCashFlowTest {
         // (frequency, revised, interpolated, ts) — match probe (Monthly, false, false).
         final Handle<ZeroInflationTermStructure> ts =
                 new Handle<ZeroInflationTermStructure>(zeroCurve);
-        final UKRPI ukRpi = new UKRPI(Frequency.Monthly, false, false, ts);
+        final UKRPI ukRpi = new UKRPI(ts);
 
         // Seed the same monthly fixings 2005-01..2007-07.
         final Date[] fixDates = new Date[] {

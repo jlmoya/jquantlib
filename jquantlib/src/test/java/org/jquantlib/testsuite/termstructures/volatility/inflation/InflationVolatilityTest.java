@@ -173,9 +173,9 @@ public class InflationVolatilityTest {
         yoyEU = new Handle<>();
         yoyUK = new Handle<>();
         yoyIndexUK = new YoYInflationIndex(
-                new UKRPI(Frequency.Monthly, false, false), yoyUK);
+                new UKRPI(), yoyUK);
         yoyIndexEU = new YoYInflationIndex(
-                new EUHICP(Frequency.Monthly, false, false), yoyEU);
+                new EUHICP(), yoyEU);
 
         // Nominal yield curves — mirror C++ inflationvolatility.cpp:101-155
         // InterpolatedZeroCurve<Cubic> construction. The Phase 2x A.1 fix
@@ -278,7 +278,7 @@ public class InflationVolatilityTest {
         // (Java has no RelinkableHandle equivalent of yoyEU.linkTo here.)
         yoyEU = new Handle<>(pYTSEU);
         yoyIndexEU = new YoYInflationIndex(
-                new EUHICP(Frequency.Monthly, false, false), yoyEU);
+                new EUHICP(), yoyEU);
 
         // ----- Cap/floor price data -----
         final double[] capStrikesEU = {0.02, 0.025, 0.03, 0.035, 0.04, 0.05};

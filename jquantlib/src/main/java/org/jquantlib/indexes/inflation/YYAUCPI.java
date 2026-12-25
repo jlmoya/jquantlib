@@ -41,13 +41,13 @@ import org.jquantlib.time.TimeUnit;
  */
 public class YYAUCPI extends YoYInflationIndex {
 
-    public YYAUCPI(final Frequency frequency, final boolean revised, final boolean interpolated) {
-        this(frequency, revised, interpolated, new Handle< YoYInflationTermStructure >());
+    public YYAUCPI(final Frequency frequency, final boolean revised) {
+        this(frequency, revised, new Handle< YoYInflationTermStructure >());
     }
 
-    public YYAUCPI(final Frequency frequency, final boolean revised, final boolean interpolated,
+    public YYAUCPI(final Frequency frequency, final boolean revised,
             final Handle< YoYInflationTermStructure > termStructure) {
-        super("YY_CPI", new AustraliaRegion(), revised, interpolated, false, frequency, new Period(2, TimeUnit.Months),
+        super("YY_CPI", new AustraliaRegion(), revised, frequency, new Period(2, TimeUnit.Months),
                 new AUDCurrency(), termStructure);
     }
 }
