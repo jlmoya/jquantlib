@@ -230,6 +230,12 @@ public class Swaption extends Option {
     }
 
     @Override
+    public void deepUpdate() {
+        swap_.deepUpdate();
+        update();
+    }
+
+    @Override
     public boolean isExpired() /* @ReadOnly */ {
         final Date today = new Settings().evaluationDate();
         // Mirror C++: the swaption is expired when its last exercise date has occurred.

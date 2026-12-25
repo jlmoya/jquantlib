@@ -50,9 +50,11 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.Observer;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -97,8 +99,8 @@ public class Swap extends Instrument {
         this.legBPS = new double[2];
         this.startDiscounts = new double[2];
         this.endDiscounts = new double[2];
-        legs.add(firstLeg);
-        legs.add(secondLeg);
+        legs.add(copy(firstLeg));
+        legs.add(copy(secondLeg));
         payer[0] = -1.0;
         payer[1] = +1.0;
 
@@ -111,7 +113,12 @@ public class Swap extends Instrument {
 
     public Swap(final List< Leg > legs, final boolean[] payer) {
 
-        this.legs = legs;
+        QL.require(payer.length == legs.size(),
+                "size mismatch between payer (" + payer.length + ") and legs (" + legs.size() + ")");
+        this.legs = new ArrayList<>();
+        for ( final Leg leg : legs ) {
+            this.legs.add(copy(leg));
+        }
         this.payer = new double[legs.size()];
         Arrays.fill(this.payer, 1.0);
         this.legNPV = new double[legs.size()];
@@ -123,12 +130,16 @@ public class Swap extends Instrument {
             if ( payer[j] ) {
                 this.payer[j] = -1.0;
             }
-            for ( int i = 0; i < legs.size(); i++ ) {
-                for ( final CashFlow item : legs.get(i) ) {
-                    item.addObserver(this);
-                }
+            for ( final CashFlow item : this.legs.get(j) ) {
+                item.addObserver(this);
             }
         }
+    }
+
+    private static Leg copy(final Leg leg) {
+        final Leg result = new Leg(leg.size());
+        result.addAll(leg);
+        return result;
     }
 
     //
@@ -228,9 +239,35 @@ public class Swap extends Instrument {
         return legs.get(j);
     }
 
+    public int numberOfLegs() {
+        return legs.size();
+    }
+
+    public List< Leg > legs() {
+        return Collections.unmodifiableList(legs);
+    }
+
+    /** whether leg {@code j} is paid */
+    public boolean payer(final int j) {
+        QL.require(j < legs.size(), "leg #" + j + " doesn't exist!");
+        return payer[j] < 0.0;
+    }
+
     //
     // overrides Instrument
     //
+
+    @Override
+    public void deepUpdate() {
+        for ( final Leg leg : legs ) {
+            for ( final CashFlow cf : leg ) {
+                if ( cf instanceof final Observer o ) {
+                    o.deepUpdate();
+                }
+            }
+        }
+        update();
+    }
 
     @Override
     public boolean isExpired() /* @ReadOnly */ {

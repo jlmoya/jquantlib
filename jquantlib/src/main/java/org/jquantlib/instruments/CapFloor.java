@@ -64,6 +64,7 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.Observer;
 
 import java.util.List;
 
@@ -200,6 +201,16 @@ public class CapFloor extends Instrument {
 
     public /*@Rate*/double atmRate(final YieldTermStructure discountCurve) {
         return CashFlows.atmRate(floatingLeg_, discountCurve, false, discountCurve.referenceDate(), null, null);
+    }
+
+    @Override
+    public void deepUpdate() {
+        for ( final CashFlow cf : floatingLeg_ ) {
+            if ( cf instanceof final Observer o ) {
+                o.deepUpdate();
+            }
+        }
+        update();
     }
 
     @Override
