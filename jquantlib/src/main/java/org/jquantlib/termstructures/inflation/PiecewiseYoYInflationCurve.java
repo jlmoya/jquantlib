@@ -77,7 +77,19 @@ public class PiecewiseYoYInflationCurve< I extends Interpolator > extends Interp
             final double baseYoYRate, final Frequency frequency, final DayCounter dayCounter,
             final List< YearOnYearInflationSwapHelper > instruments, final Seasonality seasonality,
             final double accuracy) {
-        super(classI, referenceDate, baseDate, baseYoYRate, frequency, dayCounter);
+        this(classI, referenceDate, baseDate, baseYoYRate, frequency, dayCounter, instruments, seasonality, accuracy,
+                null);
+    }
+
+    /**
+     * @param seasonality  null if there is none
+     * @param interpolator null for the default one of the class
+     */
+    public PiecewiseYoYInflationCurve(final Class< I > classI, final Date referenceDate, final Date baseDate,
+            final double baseYoYRate, final Frequency frequency, final DayCounter dayCounter,
+            final List< YearOnYearInflationSwapHelper > instruments, final Seasonality seasonality,
+            final double accuracy, final Interpolator interpolator) {
+        super(classI, referenceDate, baseDate, baseYoYRate, frequency, dayCounter, seasonality, interpolator);
         QL.require(instruments != null, "no bootstrap helpers given");
         bootstrap.setup(new InflationNodes<>(this, new ArrayList<>(instruments), new YoYInflationTraits(),
                 interpolator(), accuracy) {
@@ -94,9 +106,6 @@ public class PiecewiseYoYInflationCurve< I extends Interpolator > extends Interp
                 PiecewiseYoYInflationCurve.this.setInterpolation(interpolation);
             }
         });
-        if ( seasonality != null ) {
-            setSeasonality(seasonality);
-        }
     }
 
     //

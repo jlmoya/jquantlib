@@ -60,8 +60,6 @@ public class PiecewiseZeroInflationCurve< I extends Interpolator > extends Inter
     private final IterativeBootstrap bootstrap;
     private final GlobalBootstrap globalBootstrap;
     private final Supplier< Date > baseDateFunction;
-    /** What the function gave at the last calculation. */
-    private Date suppliedBaseDate;
     private boolean calculated = false;
     private boolean calculating = false;
 
@@ -85,7 +83,19 @@ public class PiecewiseZeroInflationCurve< I extends Interpolator > extends Inter
             final Frequency frequency, final DayCounter dayCounter,
             final List< ZeroCouponInflationSwapHelper > instruments, final Seasonality seasonality,
             final double accuracy) {
-        this(classI, referenceDate, baseDate, null, frequency, dayCounter, instruments, seasonality, accuracy, null);
+        this(classI, referenceDate, baseDate, frequency, dayCounter, instruments, seasonality, accuracy, null);
+    }
+
+    /**
+     * @param seasonality  null if there is none
+     * @param interpolator null for the default one of the class
+     */
+    public PiecewiseZeroInflationCurve(final Class< I > classI, final Date referenceDate, final Date baseDate,
+            final Frequency frequency, final DayCounter dayCounter,
+            final List< ZeroCouponInflationSwapHelper > instruments, final Seasonality seasonality,
+            final double accuracy, final Interpolator interpolator) {
+        this(classI, referenceDate, baseDate, null, frequency, dayCounter, instruments, seasonality, accuracy,
+                interpolator, null);
     }
 
     /**
@@ -96,7 +106,7 @@ public class PiecewiseZeroInflationCurve< I extends Interpolator > extends Inter
             final List< ZeroCouponInflationSwapHelper > instruments, final double accuracy,
             final GlobalBootstrap globalBootstrap) {
         this(classI, referenceDate, baseDate, null, frequency, dayCounter, instruments, null, accuracy,
-                globalBootstrap);
+                null, globalBootstrap);
     }
 
     public PiecewiseZeroInflationCurve(final Class< I > classI, final Date referenceDate,
@@ -119,9 +129,16 @@ public class PiecewiseZeroInflationCurve< I extends Interpolator > extends Inter
             final Supplier< Date > baseDateFunction, final Frequency frequency, final DayCounter dayCounter,
             final List< ZeroCouponInflationSwapHelper > instruments, final Seasonality seasonality,
             final double accuracy) {
-        // the reference date only stands in for the base date until the first calculation
-        this(classI, referenceDate, referenceDate, baseDateFunction, frequency, dayCounter, instruments, seasonality,
-                accuracy, null);
+        this(classI, referenceDate, baseDateFunction, frequency, dayCounter, instruments, seasonality, accuracy,
+                null);
+    }
+
+    public PiecewiseZeroInflationCurve(final Class< I > classI, final Date referenceDate,
+            final Supplier< Date > baseDateFunction, final Frequency frequency, final DayCounter dayCounter,
+            final List< ZeroCouponInflationSwapHelper > instruments, final Seasonality seasonality,
+            final double accuracy, final Interpolator interpolator) {
+        this(classI, referenceDate, new Date(), baseDateFunction, frequency, dayCounter, instruments, seasonality,
+                accuracy, interpolator, null);
         QL.require(baseDateFunction != null, "null base date function");
     }
 
@@ -132,8 +149,8 @@ public class PiecewiseZeroInflationCurve< I extends Interpolator > extends Inter
     private PiecewiseZeroInflationCurve(final Class< I > classI, final Date referenceDate, final Date baseDate,
             final Supplier< Date > baseDateFunction, final Frequency frequency, final DayCounter dayCounter,
             final List< ZeroCouponInflationSwapHelper > instruments, final Seasonality seasonality,
-            final double accuracy, final GlobalBootstrap globalBootstrap) {
-        super(classI, referenceDate, baseDate, frequency, dayCounter);
+            final double accuracy, final Interpolator interpolator, final GlobalBootstrap globalBootstrap) {
+        super(classI, referenceDate, baseDate, frequency, dayCounter, seasonality, interpolator);
         QL.require(instruments != null, "no bootstrap helpers given");
         this.instruments = new ArrayList<>(instruments);
         this.baseDateFunction = baseDateFunction;
@@ -162,9 +179,6 @@ public class PiecewiseZeroInflationCurve< I extends Interpolator > extends Inter
                 helper.addObserver(this);
             }
         }
-        if ( seasonality != null ) {
-            setSeasonality(seasonality);
-        }
     }
 
     //
@@ -177,8 +191,9 @@ public class PiecewiseZeroInflationCurve< I extends Interpolator > extends Inter
         calculating = true;
         try {
             if ( baseDateFunction != null ) {
-                suppliedBaseDate = baseDateFunction.get();
-                QL.require(suppliedBaseDate != null, "the base date function gave no date");
+                final Date supplied = baseDateFunction.get();
+                QL.require(supplied != null, "the base date function gave no date");
+                baseDate_ = supplied.clone();
             }
             if ( globalBootstrap != null ) {
                 globalBootstrap.calculate(this, instruments);
@@ -202,11 +217,10 @@ public class PiecewiseZeroInflationCurve< I extends Interpolator > extends Inter
 
     @Override
     public Date baseDate() {
-        if ( baseDateFunction == null ) {
-            return super.baseDate();
+        if ( baseDateFunction != null ) {
+            calculate();
         }
-        calculate();
-        return suppliedBaseDate;
+        return super.baseDate();
     }
 
     @Override

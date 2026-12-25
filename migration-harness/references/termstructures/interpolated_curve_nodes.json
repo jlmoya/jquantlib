@@ -1,0 +1,291 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "low start": "no error",
+        "negative": "no error",
+        "one date": "not enough input dates given",
+        "rising": "no error",
+        "same time": "two passed dates (October 30th, 2015 and October 31st, 2015) correspond to the same time under this curve's day count convention (30E/360 (Eurobond Basis))",
+        "two values": "dates/data count mismatch",
+        "very negative": "no error",
+        "wrong order": "dates not sorted: March 14th, 2016 passed after September 10th, 2016"
+      },
+      "inputs": {},
+      "name": "refused by zero"
+    },
+    {
+      "expected": {
+        "low start": "no error",
+        "negative": "no error",
+        "one date": "not enough input dates given",
+        "rising": "no error",
+        "same time": "two passed dates (October 30th, 2015 and October 31st, 2015) correspond to the same time under this curve's day count convention (30E/360 (Eurobond Basis))",
+        "two values": "dates/data count mismatch",
+        "very negative": "no error",
+        "wrong order": "dates not sorted: March 14th, 2016 passed after September 10th, 2016"
+      },
+      "inputs": {},
+      "name": "refused by simple zero"
+    },
+    {
+      "expected": {
+        "low start": "no error",
+        "negative": "no error",
+        "one date": "not enough input dates given",
+        "rising": "no error",
+        "same time": "two passed dates (October 30th, 2015 and October 31st, 2015) correspond to the same time under this curve's day count convention (30E/360 (Eurobond Basis))",
+        "two values": "dates/data count mismatch",
+        "very negative": "no error",
+        "wrong order": "dates not sorted: March 14th, 2016 passed after September 10th, 2016"
+      },
+      "inputs": {},
+      "name": "refused by forward"
+    },
+    {
+      "expected": {
+        "low start": "the first discount must be == 1.0 to flag the corresponding date as reference date",
+        "negative": "negative discount",
+        "one date": "not enough input dates given",
+        "rising": "no error",
+        "same time": "two passed dates (October 30th, 2015 and October 31st, 2015) correspond to the same time under this curve's day count convention (30E/360 (Eurobond Basis))",
+        "two values": "dates/data count mismatch",
+        "very negative": "negative discount",
+        "wrong order": "dates not sorted: March 14th, 2016 passed after September 10th, 2016"
+      },
+      "inputs": {},
+      "name": "refused by discount"
+    },
+    {
+      "expected": {
+        "low start": "the first discount must be == 1.0 to flag the corresponding date as reference date",
+        "negative": "negative discount",
+        "one date": "not enough input dates given",
+        "rising": "no error",
+        "same time": "two passed dates (October 30th, 2015 and October 31st, 2015) correspond to the same time under this curve's day count convention (30E/360 (Eurobond Basis))",
+        "two values": "dates/data count mismatch",
+        "very negative": "negative discount",
+        "wrong order": "dates not sorted: March 14th, 2016 passed after September 10th, 2016"
+      },
+      "inputs": {},
+      "name": "refused by spread"
+    },
+    {
+      "expected": {
+        "low start": "no error",
+        "negative": "negative hazard rate",
+        "one date": "not enough input dates given",
+        "rising": "no error",
+        "same time": "two passed dates (October 30th, 2015 and October 31st, 2015) correspond to the same time under this curve's day count convention (30E/360 (Eurobond Basis))",
+        "two values": "dates/data count mismatch",
+        "very negative": "negative hazard rate",
+        "wrong order": "dates not sorted: March 14th, 2016 passed after September 10th, 2016"
+      },
+      "inputs": {},
+      "name": "refused by hazard rate"
+    },
+    {
+      "expected": {
+        "low start": "no error",
+        "negative": "negative default density",
+        "one date": "not enough input dates given",
+        "rising": "no error",
+        "same time": "two passed dates (October 30th, 2015 and October 31st, 2015) correspond to the same time under this curve's day count convention (30E/360 (Eurobond Basis))",
+        "two values": "dates/data count mismatch",
+        "very negative": "negative default density",
+        "wrong order": "dates not sorted: March 14th, 2016 passed after September 10th, 2016"
+      },
+      "inputs": {},
+      "name": "refused by default density"
+    },
+    {
+      "expected": {
+        "low start": "the first probability must be == 1.0 to flag the corresponding date as reference date",
+        "negative": "negative probability",
+        "one date": "not enough input dates given",
+        "rising": "negative hazard rate implied by the survival probability 0.8125 at September 10th, 2016 (t=0.986301) after the survival probability 0.8 at March 14th, 2016 (t=0.493151)",
+        "same time": "two passed dates (October 30th, 2015 and October 31st, 2015) correspond to the same time under this curve's day count convention (30E/360 (Eurobond Basis))",
+        "two values": "dates/data count mismatch",
+        "very negative": "negative probability",
+        "wrong order": "dates not sorted: March 14th, 2016 passed after September 10th, 2016"
+      },
+      "inputs": {},
+      "name": "refused by survival probability"
+    },
+    {
+      "expected": {
+        "low start": "no error",
+        "negative": "no error",
+        "one date": "too few dates: 1",
+        "rising": "no error",
+        "same time": "two passed dates (October 30th, 2015 and October 31st, 2015) correspond to the same time under this curve's day count convention (30E/360 (Eurobond Basis))",
+        "two values": "indices/dates count mismatch: 2 vs 3",
+        "very negative": "zero inflation data < -100 %",
+        "wrong order": "dates not sorted: March 14th, 2016 passed after September 10th, 2016"
+      },
+      "inputs": {},
+      "name": "refused by zero inflation"
+    },
+    {
+      "expected": {
+        "low start": "no error",
+        "negative": "no error",
+        "one date": "too few dates: 1",
+        "rising": "no error",
+        "same time": "two passed dates (October 30th, 2015 and October 31st, 2015) correspond to the same time under this curve's day count convention (30E/360 (Eurobond Basis))",
+        "two values": "indices/dates count mismatch: 2 vs 3",
+        "very negative": "year-on-year inflation data < -100 %",
+        "wrong order": "dates not sorted: March 14th, 2016 passed after September 10th, 2016"
+      },
+      "inputs": {},
+      "name": "refused by yoy inflation"
+    },
+    {
+      "expected": {
+        "data": [
+          0.01,
+          0.015,
+          0.02,
+          0.025
+        ],
+        "discount": [
+          0.9987979452694962,
+          0.9807521674809885,
+          0.93503272528606
+        ]
+      },
+      "inputs": {},
+      "name": "zero curve, continuous"
+    },
+    {
+      "expected": {
+        "data": [
+          0.009999863016213943,
+          0.014972328484119078,
+          0.019783972780958104,
+          0.024181025722538243
+        ],
+        "discount": [
+          0.9987990742879843,
+          0.9809431986037005,
+          0.9370657187970367
+        ]
+      },
+      "inputs": {},
+      "name": "zero curve, simple"
+    },
+    {
+      "expected": {
+        "data": [
+          0.009950330853148023,
+          0.014888612493750538,
+          0.01980262729617964,
+          0.02469261259037142
+        ],
+        "discount": [
+          0.998805406255128,
+          0.9809362373111258,
+          0.9358023564376382
+        ]
+      },
+      "inputs": {},
+      "name": "zero curve, annual"
+    },
+    {
+      "expected": {
+        "data": [
+          0.009987520794325255,
+          0.01497194511533681,
+          0.019950166044155938,
+          0.02492219900254463
+        ],
+        "discount": [
+          0.9987998226127593,
+          0.9807986317434421,
+          0.9352274547588482
+        ]
+      },
+      "inputs": {},
+      "name": "zero curve, quarterly"
+    },
+    {
+      "expected": {
+        "data": [
+          0.009999863016213943,
+          0.014972328484119078,
+          0.01990066170633622,
+          0.02484503999711422
+        ],
+        "discount": [
+          0.9987990742879843,
+          0.9808416621425227,
+          0.9354206224126876
+        ]
+      },
+      "inputs": {},
+      "name": "zero curve, simple then semiannual"
+    },
+    {
+      "expected": {
+        "beyond the base": "time (2.5) is past max curve time (2)",
+        "discount": [
+          0.9838565570353247,
+          0.9427131319588778
+        ],
+        "extrapolated": [
+          0.8930353797999379,
+          0.8218414186782776
+        ],
+        "max date": 42993,
+        "notified": 1,
+        "without base": "empty Handle cannot be dereferenced"
+      },
+      "inputs": {},
+      "name": "spread curve on a later base"
+    },
+    {
+      "expected": {
+        "24 kerkhof factors": "12 monthly seasonal factors needed for Kerkhof Seasonality: got 24",
+        "annual factors": "bad frequency specified: Annual, only semi-annual through daily permitted.",
+        "base date": 42156,
+        "base rate": "base rate not available",
+        "calendar": true,
+        "factors missing": "no seasonality factors given",
+        "piecewise yoy inconsistent": "seasonality is inconsistent with inflation term structure, factors 1.02 and later factor 1.007, 1 years later from inflation curve  with base date at June 30th, 2015",
+        "piecewise zero inconsistent": "seasonality is inconsistent with inflation term structure, factors 1.02 and later factor 1.007, 1 years later from inflation curve  with base date at June 30th, 2015",
+        "seven factors": "For frequency Monthly require multiple of 12 factors 7 were given.",
+        "yoy": [
+          0.02100436681222706,
+          0.022674672489082948,
+          0.02957534246575344
+        ],
+        "yoy base rate": 0.02,
+        "yoy inconsistent": "seasonality is inconsistent with inflation term structure, factors 1.02 and later factor 1.007, 1 years later from inflation curve  with base date at June 30th, 2015",
+        "yoy kerkhof": "Seasonal Kerkhof model is not defined on YoY rates",
+        "zero": [
+          0.012982911282644283,
+          0.01361001827387498,
+          0.026916805836173285
+        ],
+        "zero inconsistent": "seasonality is inconsistent with inflation term structure, factors 1.02 and later factor 1.007, 1 years later from inflation curve  with base date at June 30th, 2015",
+        "zero kerkhof": [
+          0.12269877175699784,
+          0.024198622099331102,
+          0.03625348708668019
+        ],
+        "zero without": [
+          0.021004366812227074,
+          0.022674672489082972,
+          0.029575342465753423
+        ]
+      },
+      "inputs": {},
+      "name": "inflation curves with a seasonality"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T17:17:24Z",
+  "generated_by": "interpolated_curve_nodes_probe",
+  "test_group": "termstructures/interpolated_curve_nodes"
+}

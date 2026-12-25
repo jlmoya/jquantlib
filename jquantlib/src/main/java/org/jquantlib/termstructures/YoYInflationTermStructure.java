@@ -39,14 +39,12 @@
 package org.jquantlib.termstructures;
 
 import org.jquantlib.daycounters.DayCounter;
-import org.jquantlib.lang.annotation.Natural;
 import org.jquantlib.lang.annotation.Rate;
 import org.jquantlib.lang.annotation.Time;
-import org.jquantlib.quotes.Handle;
+import org.jquantlib.termstructures.inflation.Seasonality;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
-import org.jquantlib.time.Period;
 
 /**
  *
@@ -58,24 +56,35 @@ import org.jquantlib.time.Period;
 
 public abstract class YoYInflationTermStructure extends InflationTermStructure {
 
-    public YoYInflationTermStructure(final DayCounter dayCounter, final Period lag, final Frequency frequency,
-            final @Rate double baseYoYRate, final Handle< YieldTermStructure > yTS) {
-        super(lag, frequency, baseYoYRate, yTS, dayCounter);
-
+    protected YoYInflationTermStructure(final Date baseDate, final double baseYoYRate, final Frequency frequency,
+            final DayCounter dayCounter) {
+        this(baseDate, baseYoYRate, frequency, dayCounter, null);
     }
 
-    public YoYInflationTermStructure(final Date referenceDate, final Calendar calendar, final DayCounter dayCounter,
-            final Period lag, final Frequency frequency, final @Rate double baseYoYRate,
-            final Handle< YieldTermStructure > yTS) {
-
-        super(referenceDate, lag, frequency, baseYoYRate, yTS, calendar, dayCounter);
+    protected YoYInflationTermStructure(final Date baseDate, final double baseYoYRate, final Frequency frequency,
+            final DayCounter dayCounter, final Seasonality seasonality) {
+        super(baseDate, frequency, dayCounter, seasonality, baseYoYRate);
     }
 
-    public YoYInflationTermStructure(final @Natural int settlementDays, final Calendar calendar,
-            final DayCounter dayCounter, final Period lag, final Frequency frequency, final @Rate double baseYoYRate,
-            final Handle< YieldTermStructure > yTS) {
+    protected YoYInflationTermStructure(final Date referenceDate, final Date baseDate, final double baseYoYRate,
+            final Frequency frequency, final DayCounter dayCounter) {
+        this(referenceDate, baseDate, baseYoYRate, frequency, dayCounter, null);
+    }
 
-        super(settlementDays, calendar, lag, frequency, baseYoYRate, yTS, dayCounter);
+    protected YoYInflationTermStructure(final Date referenceDate, final Date baseDate, final double baseYoYRate,
+            final Frequency frequency, final DayCounter dayCounter, final Seasonality seasonality) {
+        super(referenceDate, baseDate, frequency, dayCounter, seasonality, baseYoYRate);
+    }
+
+    protected YoYInflationTermStructure(final int settlementDays, final Calendar calendar, final Date baseDate,
+            final double baseYoYRate, final Frequency frequency, final DayCounter dayCounter) {
+        this(settlementDays, calendar, baseDate, baseYoYRate, frequency, dayCounter, null);
+    }
+
+    protected YoYInflationTermStructure(final int settlementDays, final Calendar calendar, final Date baseDate,
+            final double baseYoYRate, final Frequency frequency, final DayCounter dayCounter,
+            final Seasonality seasonality) {
+        super(settlementDays, calendar, baseDate, frequency, dayCounter, seasonality, baseYoYRate);
     }
 
     public /*@Rate*/ double yoyRate(final Date date) {

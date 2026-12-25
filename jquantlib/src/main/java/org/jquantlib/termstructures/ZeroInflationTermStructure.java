@@ -39,14 +39,13 @@
 package org.jquantlib.termstructures;
 
 import org.jquantlib.daycounters.DayCounter;
-import org.jquantlib.lang.annotation.Natural;
 import org.jquantlib.lang.annotation.Rate;
 import org.jquantlib.lang.annotation.Time;
-import org.jquantlib.quotes.Handle;
+import org.jquantlib.math.Constants;
+import org.jquantlib.termstructures.inflation.Seasonality;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
-import org.jquantlib.time.Period;
 
 /**
  *
@@ -59,24 +58,33 @@ import org.jquantlib.time.Period;
 
 public abstract class ZeroInflationTermStructure extends InflationTermStructure {
 
-    public ZeroInflationTermStructure(final DayCounter dayCounter, final Period lag, final Frequency frequency,
-            final @Rate double baseZeroRate, final Handle< YieldTermStructure > yTS) {
-        super(lag, frequency, baseZeroRate, yTS, dayCounter);
-
+    protected ZeroInflationTermStructure(final Date baseDate, final Frequency frequency, final DayCounter dayCounter) {
+        this(baseDate, frequency, dayCounter, null);
     }
 
-    public ZeroInflationTermStructure(final Date referenceDate, final Calendar calendar, final DayCounter dayCounter,
-            final Period lag, final Frequency frequency, final @Rate double baseZeroRate,
-            final Handle< YieldTermStructure > yTS) {
-
-        super(referenceDate, lag, frequency, baseZeroRate, yTS, calendar, dayCounter);
+    protected ZeroInflationTermStructure(final Date baseDate, final Frequency frequency, final DayCounter dayCounter,
+            final Seasonality seasonality) {
+        super(baseDate, frequency, dayCounter, seasonality, Constants.NULL_REAL);
     }
 
-    public ZeroInflationTermStructure(final @Natural int settlementDays, final Calendar calendar,
-            final DayCounter dayCounter, final Period lag, final Frequency frequency, final @Rate double baseZeroRate,
-            final Handle< YieldTermStructure > yTS) {
+    protected ZeroInflationTermStructure(final Date referenceDate, final Date baseDate, final Frequency frequency,
+            final DayCounter dayCounter) {
+        this(referenceDate, baseDate, frequency, dayCounter, null);
+    }
 
-        super(settlementDays, calendar, lag, frequency, baseZeroRate, yTS, dayCounter);
+    protected ZeroInflationTermStructure(final Date referenceDate, final Date baseDate, final Frequency frequency,
+            final DayCounter dayCounter, final Seasonality seasonality) {
+        super(referenceDate, baseDate, frequency, dayCounter, seasonality, Constants.NULL_REAL);
+    }
+
+    protected ZeroInflationTermStructure(final int settlementDays, final Calendar calendar, final Date baseDate,
+            final Frequency frequency, final DayCounter dayCounter) {
+        this(settlementDays, calendar, baseDate, frequency, dayCounter, null);
+    }
+
+    protected ZeroInflationTermStructure(final int settlementDays, final Calendar calendar, final Date baseDate,
+            final Frequency frequency, final DayCounter dayCounter, final Seasonality seasonality) {
+        super(settlementDays, calendar, baseDate, frequency, dayCounter, seasonality, Constants.NULL_REAL);
     }
 
     public /*@Rate*/ double zeroRate(final Date date) {

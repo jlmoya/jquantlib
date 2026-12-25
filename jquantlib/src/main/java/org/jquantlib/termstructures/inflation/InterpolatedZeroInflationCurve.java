@@ -33,19 +33,14 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.lang.reflect.ReflectConstants;
-import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Array;
-import org.jquantlib.quotes.Handle;
-import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.termstructures.InterpolatedCurve;
 import org.jquantlib.termstructures.ZeroInflationTermStructure;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
-import org.jquantlib.time.Period;
-import org.jquantlib.time.TimeUnit;
-import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.util.Pair;
 
 import java.util.ArrayList;
@@ -54,29 +49,7 @@ import java.util.List;
 /**
  * Inflation term structure based on the interpolation of zero rates.
  *
- * <p>Java port of QuantLib v1.42.1 {@code InterpolatedZeroInflationCurve<Interpolator>}.
- * The C++ class is a template parameterized on {@code Interpolator}; the Java port uses the JQuantLib idiom of passing
- * {@code Class<I>} for runtime factory access — same pattern as
- * {@link org.jquantlib.termstructures.yieldcurves.InterpolatedZeroCurve}.
- *
- * <p>Bootstrap-derived classes use the second (protected) constructor that
- * does not require dates/rates upfront and may extend the data later via {@link #setupTimes}.
- *
- * <h3>Divergence note</h3>
- * <p>The Java {@link ZeroInflationTermStructure} base class still uses the
- * pre-v1.39 signature with {@code Period lag} and {@code baseRate} — Phase 2p does not modify the base classes per task
- * contract. We bridge by:
- * <ul>
- *   <li>Computing {@code lag = referenceDate - dates[0]} (the "implicit"
- *       observation lag) and storing it in the base.</li>
- *   <li>Passing {@code baseRate = rates[0]} to seed the base class.</li>
- *   <li>Overriding {@link #baseDate()} to return our explicit {@code dates_[0]}
- *       rather than the base class's default {@code Date(0)}.</li>
- * </ul>
- *
- * @param <I> Interpolator type (e.g. {@link Linear}).
- * @see PiecewiseZeroInflationCurve
- * @see InflationTraits
+ * @param <I> interpolator type, e.g. {@link Linear}
  */
 @SuppressWarnings("deprecation")
 public class InterpolatedZeroInflationCurve< I extends Interpolator > extends ZeroInflationTermStructure {
@@ -101,83 +74,80 @@ public class InterpolatedZeroInflationCurve< I extends Interpolator > extends Ze
     // public constructors
     //
 
-    /**
-     * Primary constructor — equivalent to the C++ first-form template constructor. The first date in {@code dates} is
-     * the curve's base date.
-     *
-     * @param classI        interpolator class (factory)
-     * @param referenceDate reference date for the curve (today's quote anchor)
-     * @param dates         node dates; must have size >= 2 with {@code dates[0] = baseDate}
-     * @param rates         zero-coupon inflation rates at the node dates
-     * @param frequency     inflation frequency (Monthly, Quarterly, etc.)
-     * @param dayCounter    day counter for time computations
-     */
     public InterpolatedZeroInflationCurve(final Class< I > classI, final Date referenceDate, final Date[] dates,
             final double[] rates, final Frequency frequency, final DayCounter dayCounter) {
-        this(classI, referenceDate, dates, rates, frequency, dayCounter, constructInterpolator(classI));
+        this(classI, referenceDate, dates, rates, frequency, dayCounter, null, null);
     }
 
     public InterpolatedZeroInflationCurve(final Class< I > classI, final Date referenceDate, final Date[] dates,
             final double[] rates, final Frequency frequency, final DayCounter dayCounter,
             final Interpolator interpolator) {
-        super(referenceDate, new NullCalendar(), dayCounter,
-                new Period((int) referenceDate.sub(dates[0]), TimeUnit.Days), frequency, Constants.NULL_REAL,
-                new Handle< YieldTermStructure >());
+        this(classI, referenceDate, dates, rates, frequency, dayCounter, null, interpolator);
+    }
+
+    public InterpolatedZeroInflationCurve(final Class< I > classI, final Date referenceDate, final Date[] dates,
+            final double[] rates, final Frequency frequency, final DayCounter dayCounter,
+            final Seasonality seasonality) {
+        this(classI, referenceDate, dates, rates, frequency, dayCounter, seasonality, null);
+    }
+
+    /**
+     * @param dates        the nodes; the first one is the base date of the curve
+     * @param seasonality  null if there is none
+     * @param interpolator null for the default one of the class
+     */
+    public InterpolatedZeroInflationCurve(final Class< I > classI, final Date referenceDate, final Date[] dates,
+            final double[] rates, final Frequency frequency, final DayCounter dayCounter,
+            final Seasonality seasonality, final Interpolator interpolator) {
+        super(referenceDate, firstOf(dates), frequency, dayCounter, seasonality);
         QL.require(classI != null, "Generic type for Interpolation is null");
-        QL.require(dates != null && dates.length > 1, "too few dates: " + (dates == null ? 0 : dates.length));
-        QL.require(rates != null && rates.length == dates.length,
-                "indices/dates count mismatch: " + (rates == null ? 0 : rates.length) + " vs " + dates.length);
+        if ( !(dates.length > 1) ) {
+            throw new LibraryException("too few dates: " + dates.length);
+        }
+        if ( !(rates.length == dates.length) ) {
+            throw new LibraryException("indices/dates count mismatch: " + rates.length + " vs " + dates.length);
+        }
         for ( int i = 1; i < dates.length; ++i ) {
             QL.require(rates[i] > -1.0, "zero inflation data < -100 %");
         }
-
         this.classI = classI;
         this.interpolator = interpolator == null ? constructInterpolator(classI) : interpolator;
-
         this.dates = dates.clone();
         this.data = rates.clone();
-        setupTimes(this.dates, referenceDate, dayCounter);
+        this.times = InterpolatedCurve.times(dates, referenceDate, dayCounter);
         setupInterpolation();
         this.interpolation.update();
     }
 
     //
-    // protected constructors (used by descendants — e.g. PiecewiseZeroInflationCurve)
+    // protected constructors, for descendants that get their nodes later
     //
 
-    /**
-     * Protected constructor for bootstrap descendants who don't have dates/rates yet. Equivalent to C++ second-form
-     * template constructor.
-     *
-     * @param classI        interpolator class
-     * @param referenceDate reference date
-     * @param baseDate      curve base date (anchor)
-     * @param frequency     inflation frequency
-     * @param dayCounter    day counter
-     */
     protected InterpolatedZeroInflationCurve(final Class< I > classI, final Date referenceDate, final Date baseDate,
             final Frequency frequency, final DayCounter dayCounter) {
-        this(classI, referenceDate, baseDate, frequency, dayCounter, constructInterpolator(classI));
+        this(classI, referenceDate, baseDate, frequency, dayCounter, null, null);
     }
 
     protected InterpolatedZeroInflationCurve(final Class< I > classI, final Date referenceDate, final Date baseDate,
-            final Frequency frequency, final DayCounter dayCounter, final Interpolator interpolator) {
-        super(referenceDate, new NullCalendar(), dayCounter,
-                new Period((int) referenceDate.sub(baseDate), TimeUnit.Days), frequency, Constants.NULL_REAL,
-                new Handle< YieldTermStructure >());
+            final Frequency frequency, final DayCounter dayCounter,
+            final Seasonality seasonality, final Interpolator interpolator) {
+        super(referenceDate, baseDate, frequency, dayCounter, seasonality);
         QL.require(classI != null, "Generic type for Interpolation is null");
         this.classI = classI;
         this.interpolator = interpolator == null ? constructInterpolator(classI) : interpolator;
-
-        // Store baseDate as the first node — bootstrap will append more nodes later.
-        this.dates = new Date[] { baseDate };
-        this.data = new double[] { InflationTraits.AVG_INFLATION };
-        this.times = new double[] { dayCounter.yearFraction(referenceDate, baseDate) };
+        this.dates = new Date[0];
+        this.times = new double[0];
+        this.data = new double[0];
     }
 
     //
     // factories
     //
+
+    private static Date firstOf(final Date[] dates) {
+        QL.require(dates.length > 0, "too few dates: 0");
+        return dates[0];
+    }
 
     static private Interpolator constructInterpolator(final Class< ? > klass) {
         if ( klass == null ) {
@@ -196,15 +166,6 @@ public class InterpolatedZeroInflationCurve< I extends Interpolator > extends Ze
     //
     // ZeroInflationTermStructure overrides
     //
-
-    /**
-     * The base class default returns {@code Date(0)} (null). We override to return the explicit base date (first node),
-     * matching C++ semantics.
-     */
-    @Override
-    public Date baseDate() {
-        return dates[0];
-    }
 
     @Override
     public Date maxDate() {
@@ -262,20 +223,6 @@ public class InterpolatedZeroInflationCurve< I extends Interpolator > extends Ze
     //
     // Protected setup helpers (for piecewise bootstrap path)
     //
-
-    /**
-     * Mirrors C++ {@code InterpolatedCurve::setupTimes}: builds {@code times_} from the supplied dates against the
-     * given reference date and day counter.
-     */
-    protected void setupTimes(final Date[] ds, final Date referenceDate, final DayCounter dc) {
-        this.times = new double[ds.length];
-        this.times[0] = dc.yearFraction(referenceDate, ds[0]);
-        for ( int i = 1; i < ds.length; ++i ) {
-            QL.require(ds[i].gt(ds[i - 1]), "dates not sorted: " + ds[i] + " passed after " + ds[i - 1]);
-            this.times[i] = dc.yearFraction(referenceDate, ds[i]);
-            QL.require(this.times[i] != this.times[i - 1], "two passed dates correspond to the same time");
-        }
-    }
 
     /** Mirrors C++ {@code InterpolatedCurve::setupInterpolation}. */
     protected void setupInterpolation() {
