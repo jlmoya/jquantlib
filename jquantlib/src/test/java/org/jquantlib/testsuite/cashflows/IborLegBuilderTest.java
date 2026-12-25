@@ -12,6 +12,7 @@ import static org.junit.Assert.assertTrue;
 
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.CashFlow;
+import org.jquantlib.cashflow.FloatingRateCoupon;
 import org.jquantlib.cashflow.IborLeg;
 import org.jquantlib.cashflow.Leg;
 import org.jquantlib.daycounters.Actual360;
@@ -87,14 +88,17 @@ public class IborLegBuilderTest {
     public void inArrearsNoArgDefaultsToTrue() {
         final IborIndex idx = makeEuribor3M();
         final Schedule sched = semiAnnualSchedule(new Target());
-        // After inArrears(), the leg should compile without errors
-        // (the boolean is consumed by FloatingLeg). Smoke-test only.
-        final Leg leg = new IborLeg(sched, idx)
-                .withNotionals(new Array(new double[] { 1000.0 }))
-                .inArrears()
-                .Leg();
-        assertNotNull(leg);
+        assertFixedInArrears(false, new IborLeg(sched, idx));
+        assertFixedInArrears(true, new IborLeg(sched, idx).inArrears());
+        assertFixedInArrears(false, new IborLeg(sched, idx).inArrears(false));
+    }
+
+    private static void assertFixedInArrears(final boolean expected, final IborLeg builder) {
+        final Leg leg = builder.withNotionals(new Array(new double[] { 1000.0 })).Leg();
         assertTrue("at least 1 coupon", leg.size() > 0);
+        for (final CashFlow cf : leg) {
+            assertEquals(expected, ((FloatingRateCoupon) cf).isInArrears());
+        }
     }
 
     @Test
