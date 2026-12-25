@@ -102,7 +102,7 @@ public class BinomialVanillaEngine< T extends Tree > extends VanillaOption.Engin
     public BinomialVanillaEngine(final Class< ? extends Tree > classT, final GeneralizedBlackScholesProcess process,
             final int timeSteps) {
         this.classT = classT;
-        QL.require(timeSteps > 0, "timeSteps must be positive");
+        QL.require(timeSteps >= 2, "at least 2 time steps required, " + timeSteps + " provided");
         this.timeSteps_ = timeSteps;
         this.a = (VanillaOption.ArgumentsImpl) arguments_;
         this.r = (VanillaOption.ResultsImpl) results_;
@@ -158,8 +158,8 @@ public class BinomialVanillaEngine< T extends Tree > extends VanillaOption.Engin
                 new FlatForward(referenceDate, qRate, divdc));
         final Handle< BlackVolTermStructure > flatVol = new Handle< BlackVolTermStructure >(
                 new BlackConstantVol(referenceDate, volcal, v, voldc));
+        QL.require(a.payoff instanceof PlainVanillaPayoff, "non-plain payoff given");
         final PlainVanillaPayoff payoff = (PlainVanillaPayoff) a.payoff;
-        QL.require(payoff != null, "non-plain payoff given");
 
         final double maturity = rfdc.yearFraction(referenceDate, maturityDate);
 
@@ -173,34 +173,44 @@ public class BinomialVanillaEngine< T extends Tree > extends VanillaOption.Engin
 
         option.initialize(lattice, maturity);
 
-        // Partial derivatives calculated from various points in the binomial tree (Odegaard)
+        // Partial derivatives calculated from various points in the binomial tree
+        // (see J.C.Hull, "Options, Futures and other derivatives", 6th edition, pp 397/398)
 
-        // Rollback to third-last step, and get underlying price (s2) & option values (p2) at this point
+        // Rollback to third-last step, and get underlying prices (s2) & option values (p2) at this point
         option.rollback(grid.at(2));
         final Array va2 = option.values();
         QL.require(va2.size() == 3, "expect 3 nodes in grid at second step");
-        final double p2h = va2.get(2); // high-price
-        final double s2 = lattice.underlying(2, 2); // high price
+        final double p2u = va2.get(2); // up
+        final double p2m = va2.get(1); // mid
+        final double p2d = va2.get(0); // down (low)
+        final double s2u = lattice.underlying(2, 2); // up price
+        final double s2m = lattice.underlying(2, 1); // middle price
+        final double s2d = lattice.underlying(2, 0); // down (low) price
 
-        // Rollback to second-last step, and get option value (p1) at this point
+        // calculate gamma by taking the first derivate of the two deltas
+        final double delta2u = (p2u - p2m) / (s2u - s2m);
+        final double delta2d = (p2m - p2d) / (s2m - s2d);
+        final double gamma = (delta2u - delta2d) / ((s2u - s2d) / 2);
+
+        // Rollback to second-last step, and get option values (p1) at this point
         option.rollback(grid.at(1));
         final Array va = option.values();
         QL.require(va.size() == 2, "expect 2 nodes in grid at first step");
-        final double p1 = va.get(1);
+        final double p1u = va.get(1);
+        final double p1d = va.get(0);
+        final double s1u = lattice.underlying(1, 1); // up (high) price
+        final double s1d = lattice.underlying(1, 0); // down (low) price
+
+        final double delta = (p1u - p1d) / (s1u - s1d);
 
         // Finally, rollback to t=0
         option.rollback(0.0);
         final double p0 = option.presentValue();
-        final double s1 = lattice.underlying(1, 1);
-
-        // Calculate partial derivatives
-        final double delta0 = (p1 - p0) / (s1 - s0); // dp/ds
-        final double delta1 = (p2h - p1) / (s2 - s1); // dp/ds
 
         // Store results
         r.value = p0;
-        greeks.delta = delta0;
-        greeks.gamma = 2.0 * (delta1 - delta0) / (s2 - s0); // d(delta)/ds
+        greeks.delta = delta;
+        greeks.gamma = gamma;
         greeks.theta = greeks.blackScholesTheta(process, r.value, greeks.delta, greeks.gamma);
     }
 

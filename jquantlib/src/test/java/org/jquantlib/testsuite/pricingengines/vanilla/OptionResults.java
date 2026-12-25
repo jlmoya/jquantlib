@@ -23,16 +23,16 @@ import org.json.JSONObject;
  */
 final class OptionResults {
 
-    /** How close a result must be. */
+    /** Whether a result, named as in the reference, is close enough. */
     interface Closeness {
-        boolean test(double java, double cpp);
+        boolean test(String result, double java, double cpp);
     }
 
     private OptionResults() {
     }
 
     static void check(final JSONObject cpp, final VanillaOption option) {
-        check(cpp, option, Tolerance::tight);
+        check(cpp, option, (result, java, expected) -> Tolerance.tight(java, expected));
     }
 
     static void check(final JSONObject cpp, final VanillaOption option, final Closeness closeness) {
@@ -74,7 +74,7 @@ final class OptionResults {
         }
         final boolean same;
         if (expected instanceof Number && actual instanceof Double)
-            same = closeness.test((Double) actual, ((Number) expected).doubleValue());
+            same = closeness.test(result, (Double) actual, ((Number) expected).doubleValue());
         else
             same = expected.toString().equals(actual.toString());
         if (!same)
