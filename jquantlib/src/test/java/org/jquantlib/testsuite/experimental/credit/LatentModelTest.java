@@ -10,15 +10,18 @@ package org.jquantlib.testsuite.experimental.credit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Function;
 
 import org.jquantlib.experimental.credit.GaussianQuadLMIntegration;
 import org.jquantlib.experimental.credit.LMIntegration;
 import org.jquantlib.experimental.credit.LatentModel;
 import org.jquantlib.experimental.credit.MultidimIntegralLMIntegration;
 import org.jquantlib.experimental.math.GaussianCopulaPolicy;
+import org.jquantlib.math.integrals.GaussianQuadMultidimIntegrator;
 import org.jquantlib.math.integrals.Integrator;
 import org.jquantlib.math.integrals.MultidimIntegral;
 import org.jquantlib.math.integrals.TrapezoidIntegral;
+import org.jquantlib.testsuite.util.CppComparison;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.testsuite.util.ReferenceReader.Case;
 import org.jquantlib.testsuite.util.Tolerance;
@@ -114,52 +117,34 @@ public class LatentModelTest {
         }
     }
 
-    /**
-     * Cross-consistency: integrateV must agree component-wise with integrate
-     * called separately on each component. Phase 4m.7b WI-2 (integrateV port).
-     *
-     * <p>Validates the GaussianQuadMultidimIntegrator vector overload against
-     * its own scalar overload across three integrand components defined over
-     * R^2 with Gauss-Hermite weight {@code e^{-x²-y²}}: the constant function,
-     * a polynomial {@code x²·y²}, and {@code x·y}. Tier: TIGHT — the vector
-     * path is a deterministic re-summation of the same node/weight tables,
-     * so component-wise differences should be at the floating-point noise
-     * floor.
-     */
+    /** The vector version gives its first node the weight one, so it differs from the integrals of its components. */
     @Test
-    public void integrateVMatchesScalarComponentwise() {
-        final org.jquantlib.math.integrals.GaussianQuadMultidimIntegrator integ =
-                new org.jquantlib.math.integrals.GaussianQuadMultidimIntegrator(2, 16, 0.0);
-        final double s0 = integ.integrate((x) -> 1.0);
-        final double s1 = integ.integrate((x) -> x[0] * x[0] * x[1] * x[1]);
-        final double s2 = integ.integrate((x) -> x[0] * x[1]);
-        final double[] v = integ.integrateV((x) -> new double[] {
-                1.0,
-                x[0] * x[0] * x[1] * x[1],
-                x[0] * x[1]
-        });
-        assertTrue("integrateV[0] (const 1): vec=" + v[0] + " scalar=" + s0,
-                Tolerance.tight(v[0], s0));
-        assertTrue("integrateV[1] (x²y²): vec=" + v[1] + " scalar=" + s1,
-                Tolerance.tight(v[1], s1));
-        assertTrue("integrateV[2] (xy): vec=" + v[2] + " scalar=" + s2,
-                Tolerance.tight(v[2], s2));
-    }
-
-    /** Same cross-consistency test for the LMIntegration adapter. */
-    @Test
-    public void integrateVOnLMIntegrationMatchesScalarComponentwise() {
-        final LMIntegration lmi = new GaussianQuadLMIntegration(2, 16);
-        final double s0 = lmi.integrate((x) -> 1.0);
-        final double s1 = lmi.integrate((x) -> x[0] * x[0] * x[1] * x[1]);
-        final double[] v = lmi.integrateV((x) -> new double[] {
-                1.0,
-                x[0] * x[0] * x[1] * x[1]
-        });
-        assertTrue("LMI integrateV[0] (const 1): vec=" + v[0] + " scalar=" + s0,
-                Tolerance.tight(v[0], s0));
-        assertTrue("LMI integrateV[1] (x²y²): vec=" + v[1] + " scalar=" + s1,
-                Tolerance.tight(v[1], s1));
+    public void vectorIntegration() {
+        final List<Function<double[], Double>> functions = List.of(
+                x -> 1.0,
+                x -> x[0] * x[0] * x[x.length - 1] * x[x.length - 1],
+                x -> (1.0 + x[0]) * (2.0 + x[x.length - 1]),
+                x -> Arrays.stream(x).reduce(1.0, (product, v) -> product * Math.pow(1.0 + v * v / 3.0, -3.0)));
+        final Function<double[], double[]> all = x -> functions.stream().mapToDouble(f -> f.apply(x)).toArray();
+        final ReferenceReader reader = ReferenceReader.load("math/integrals/gaussian_quad_multidim_vector");
+        final CppComparison comparison = new CppComparison();
+        for (final String name : reader.caseNames()) {
+            final Case c = reader.getCase(name);
+            final int dimension = c.inputs().getInt("dimension");
+            final int order = c.inputs().getInt("order");
+            final JSONObject cpp = (JSONObject) c.expectedRaw();
+            final double[] scalar = CppComparison.numbers(cpp.getJSONArray("scalar"));
+            final double[] vector = CppComparison.numbers(cpp.getJSONArray("vector"));
+            final GaussianQuadMultidimIntegrator integrator = new GaussianQuadMultidimIntegrator(dimension, order);
+            final LMIntegration integration = new GaussianQuadLMIntegration(dimension, order);
+            for (int i = 0; i < scalar.length; i++) {
+                comparison.tight(name + ": function " + i, integrator.integrate(functions.get(i)), scalar[i]);
+                comparison.tight(name + ": model function " + i, integration.integrate(functions.get(i)), scalar[i]);
+            }
+            comparison.tight(name + ": vector", integrator.integrateV(all), vector);
+            comparison.tight(name + ": model vector", integration.integrateV(all), vector);
+        }
+        comparison.verify();
     }
 
     @Test

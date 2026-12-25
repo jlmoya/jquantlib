@@ -142,51 +142,21 @@ public final class GaussianQuadMultidimIntegrator {
     }
 
     /**
-     * Recursive vector-valued helper, mirroring {@code vectorIntegratorVR<intgDepth>}. Component-wise tensor-product
-     * quadrature: at each level we accumulate {@code Σᵢ wᵢ · g(xᵢ)} over the 1D Gauss-Hermite rule, summed in reverse
-     * abscissa order to match the C++ VectorIntegrator (highest index first).
+     * Sums {@code w_i g(x_i)} over the nodes of one dimension, from the last to the first. As in C++ the value at the
+     * last node has the weight one: the C++ loop that should multiply it by {@code w_i} drops the products.
      */
     private double[] vectorIntegrator(final int level, final Function< double[], double[] > f) {
-        final int n = integral_.order();
-        if ( level == 1 ) {
-            // Terminal: evaluate f over varBuffer_[0] = x_[i] for each abscissa.
-            // Match C++ VectorIntegrator: walk indices high → low; first iter
-            // sets the result-vector size from the first f-call.
-            int i = n - 1;
-            varBuffer_[0] = integral_.x(i);
-            final double[] term0 = f.apply(varBuffer_);
-            final int k = term0.length;
-            final double[] sum = new double[k];
-            final double w0 = integral_.weight(i);
-            for ( int j = 0; j < k; ++j ) {
-                sum[j] = w0 * term0[j];
-            }
-            for ( i--; i >= 0; --i ) {
-                varBuffer_[0] = integral_.x(i);
-                final double[] term = f.apply(varBuffer_);
-                final double w = integral_.weight(i);
-                for ( int j = 0; j < k; ++j ) {
-                    sum[j] += w * term[j];
-                }
-            }
-            return sum;
-        }
-        // Generic level: integrate dimension (level-1), recursing into (level-1).
         final int idx = level - 1;
-        int i = n - 1;
-        varBuffer_[idx] = integral_.x(i);
-        final double[] term0 = vectorIntegrator(idx, f);
-        final int k = term0.length;
-        final double[] sum = new double[k];
-        final double w0 = integral_.weight(i);
-        for ( int j = 0; j < k; ++j ) {
-            sum[j] = w0 * term0[j];
-        }
-        for ( i--; i >= 0; --i ) {
+        double[] sum = null;
+        for ( int i = integral_.order() - 1; i >= 0; --i ) {
             varBuffer_[idx] = integral_.x(i);
-            final double[] term = vectorIntegrator(idx, f);
+            final double[] term = level == 1 ? f.apply(varBuffer_) : vectorIntegrator(idx, f);
+            if ( sum == null ) {
+                sum = term.clone();
+                continue;
+            }
             final double w = integral_.weight(i);
-            for ( int j = 0; j < k; ++j ) {
+            for ( int j = 0; j < sum.length; ++j ) {
                 sum[j] += w * term[j];
             }
         }
