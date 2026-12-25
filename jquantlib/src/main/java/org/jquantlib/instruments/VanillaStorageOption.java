@@ -25,7 +25,7 @@
 package org.jquantlib.instruments;
 
 import org.jquantlib.QL;
-import org.jquantlib.Settings;
+import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.exercise.BermudanExercise;
 import org.jquantlib.pricingengines.PricingEngine;
 
@@ -61,10 +61,7 @@ public class VanillaStorageOption extends OneAssetOption {
 
     @Override
     public boolean isExpired() /* @ReadOnly */ {
-        // C++ uses detail::simple_event(exercise_->lastDate()).hasOccurred();
-        // jquantlib OneAssetOption.isExpired uses lastDate < evaluationDate.
-        // Match C++ semantics: expired iff lastDate <= evaluationDate.
-        return !exercise.lastDate().gt(new Settings().evaluationDate());
+        return new SimpleEvent(exercise.lastDate()).hasOccurred(null, null);
     }
 
     @Override

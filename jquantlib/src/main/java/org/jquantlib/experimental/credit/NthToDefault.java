@@ -25,9 +25,9 @@
 package org.jquantlib.experimental.credit;
 
 import org.jquantlib.QL;
-import org.jquantlib.Settings;
 import org.jquantlib.cashflow.FixedRateLeg;
 import org.jquantlib.cashflow.Leg;
+import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Instrument;
 import org.jquantlib.instruments.Protection;
@@ -129,7 +129,7 @@ public class NthToDefault extends Instrument {
 
     @Override
     public boolean isExpired() {
-        return premiumLeg.last().date().compareTo(new Settings().evaluationDate()) <= 0;
+        return new SimpleEvent(premiumLeg.last().date()).hasOccurred(null, null);
     }
 
     public double fairPremium() {

@@ -27,7 +27,7 @@
 package org.jquantlib.instruments;
 
 import org.jquantlib.QL;
-import org.jquantlib.Settings;
+import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
@@ -79,7 +79,7 @@ public class VarianceSwap extends Instrument {
 
     @Override
     public boolean isExpired() {
-        return maturityDate_.lt(new Settings().evaluationDate());
+        return new SimpleEvent(maturityDate_).hasOccurred(null, null);
     }
 
     //

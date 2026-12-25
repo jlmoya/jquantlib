@@ -24,7 +24,6 @@ import org.jquantlib.experimental.commodities.CommodityIndex;
 import org.jquantlib.experimental.commodities.CommoditySettings;
 import org.jquantlib.experimental.commodities.CommodityType;
 import org.jquantlib.experimental.commodities.EnergyVanillaSwap;
-import org.jquantlib.experimental.commodities.ExchangeContract;
 import org.jquantlib.experimental.commodities.PricingPeriod;
 import org.jquantlib.experimental.commodities.Quantity;
 import org.jquantlib.indexes.IndexManager;
@@ -202,13 +201,14 @@ public class EnergyVanillaSwapPerformCalculationsTest {
 
         final CommodityIndex idx = makeIndex("WTI-VAN-C");
         seedHistory(idx);
-        // Single-day period to keep the math trivial.
+        // A period that ends on the evaluation date is over, so it goes on until the next day.
         idx.addFixing(new Date(15, Month.January, 2026), 70.0, true);
+        idx.addFixing(new Date(16, Month.January, 2026), 70.0, true);
 
         final List<PricingPeriod> periods = new ArrayList<>();
         periods.add(new PricingPeriod(
                 new Date(15, Month.January, 2026),
-                new Date(15, Month.January, 2026),
+                new Date(16, Month.January, 2026),
                 new Date(16, Month.January, 2026),
                 new Quantity(new CommodityType("WTI", "WTI"),
                              new BarrelUnitOfMeasure(), 100.0)));

@@ -41,6 +41,7 @@ package org.jquantlib.instruments;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
+import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.Compounding;
@@ -190,7 +191,7 @@ public abstract class Forward extends Instrument {
 
     @Override
     public boolean isExpired() {
-        return valueDate.gt(maturityDate);
+        return new SimpleEvent(maturityDate).hasOccurred(settlementDate(), null);
     }
 
 }

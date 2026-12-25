@@ -30,7 +30,7 @@
 package org.jquantlib.experimental.swaptions;
 
 import org.jquantlib.QL;
-import org.jquantlib.Settings;
+import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.Instrument;
 import org.jquantlib.instruments.Option;
@@ -41,7 +41,6 @@ import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
-import org.jquantlib.time.Date;
 
 /**
  * Irregular Swaption: a European/Bermudan/American option to enter into an {@link IrregularSwap}.
@@ -103,8 +102,7 @@ public class IrregularSwaption extends Option {
 
     @Override
     public boolean isExpired() /* @ReadOnly */ {
-        final Date today = new Settings().evaluationDate();
-        return exercise.lastDate().lt(today) || exercise.lastDate().eq(today);
+        return new SimpleEvent(exercise.lastDate()).hasOccurred(null, null);
     }
 
     @Override

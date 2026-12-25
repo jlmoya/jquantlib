@@ -25,6 +25,7 @@
 package org.jquantlib.experimental.credit;
 
 import org.jquantlib.Settings;
+import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.instruments.Instrument;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
@@ -59,7 +60,7 @@ public class RiskyAssetSwapOption extends Instrument {
 
     @Override
     public boolean isExpired() {
-        return expiry.compareTo(new Settings().evaluationDate()) <= 0;
+        return new SimpleEvent(expiry).hasOccurred(null, null);
     }
 
     @Override

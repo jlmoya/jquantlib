@@ -26,7 +26,7 @@
 package org.jquantlib.experimental.credit;
 
 import org.jquantlib.QL;
-import org.jquantlib.Settings;
+import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.*;
 import org.jquantlib.lang.reflect.ReflectConstants;
@@ -79,8 +79,7 @@ public class CdsOption extends Option {
 
     @Override
     public boolean isExpired() {
-        // detail::simple_event(exercise.dates().back()).hasOccurred()
-        return exercise.lastDate().compareTo(new Settings().evaluationDate()) <= 0;
+        return new SimpleEvent(exercise.lastDate()).hasOccurred(null, null);
     }
 
     @Override

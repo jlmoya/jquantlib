@@ -25,7 +25,7 @@
 package org.jquantlib.instruments;
 
 import org.jquantlib.QL;
-import org.jquantlib.Settings;
+import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.pricingengines.PricingEngine;
 
@@ -60,7 +60,7 @@ public class VanillaSwingOption extends OneAssetOption {
 
     @Override
     public boolean isExpired() /* @ReadOnly */ {
-        return exercise.lastDate().lt(new Settings().evaluationDate());
+        return new SimpleEvent(exercise.lastDate()).hasOccurred(null, null);
     }
 
     @Override

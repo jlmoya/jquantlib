@@ -42,7 +42,7 @@
 package org.jquantlib.instruments;
 
 import org.jquantlib.QL;
-import org.jquantlib.Settings;
+import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.Constants;
@@ -76,7 +76,7 @@ public class OneAssetOption extends Option {
 
     @Override
     public boolean isExpired() /* @ReadOnly */ {
-        return exercise.lastDate().lt(new Settings().evaluationDate());
+        return new SimpleEvent(exercise.lastDate()).hasOccurred(null, null);
     }
 
     public double delta() {

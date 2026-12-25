@@ -26,7 +26,7 @@
 package org.jquantlib.experimental.mcbasket;
 
 import org.jquantlib.QL;
-import org.jquantlib.Settings;
+import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.instruments.Instrument;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
@@ -75,12 +75,7 @@ public abstract class PathMultiAssetOption extends Instrument {
     public boolean isExpired() /* @ReadOnly */ {
         final List< Date > dates = fixingDates();
         QL.require(!dates.isEmpty(), "no fixing dates given");
-        final Date last = dates.get(dates.size() - 1);
-        // Mirrors C++ detail::simple_event(...).hasOccurred(): event is in
-        // the past or today (with includeRefDate semantics handled by
-        // Settings).
-        final Date today = new Settings().evaluationDate();
-        return last.lt(today);
+        return new SimpleEvent(dates.get(dates.size() - 1)).hasOccurred(null, null);
     }
 
     @Override

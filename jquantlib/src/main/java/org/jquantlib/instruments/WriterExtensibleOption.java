@@ -40,7 +40,7 @@
 package org.jquantlib.instruments;
 
 import org.jquantlib.QL;
-import org.jquantlib.Settings;
+import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.pricingengines.PricingEngine;
 
@@ -75,7 +75,7 @@ public class WriterExtensibleOption extends OneAssetOption {
 
     @Override
     public boolean isExpired() {
-        return exercise2.lastDate().lt(new Settings().evaluationDate());
+        return new SimpleEvent(exercise2.lastDate()).hasOccurred(null, null);
     }
 
     @Override
