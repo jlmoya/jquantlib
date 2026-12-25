@@ -1,7 +1,7 @@
 /*
- Copyright (C) 2011 Chris Kenyon (C++)
+ Copyright (C) 2026 JQuantLib migration contributors.
 
- This source code is release under the BSD License.
+ This source code is released under the BSD License.
 
  This file is part of JQuantLib, a free-software/open-source library
  for financial quantitative analysts and developers - http://jquantlib.org/
@@ -18,6 +18,13 @@
 
  JQuantLib is based on QuantLib. http://quantlib.org/
  When applicable, the original copyright notice follows this notice.
+ */
+
+/*
+ Copyright (C) 2011 Chris Kenyon
+
+ This file is part of QuantLib, a free-software/open-source library
+ for financial quantitative analysts and developers - http://quantlib.org/
 */
 
 package org.jquantlib.experimental.inflation;
@@ -36,22 +43,21 @@ import org.jquantlib.util.Pair;
 /**
  * Engine for CPI cap/floors based on a price surface.
  *
- * <p>Port of {@code ql/experimental/inflation/cpicapfloorengines.{hpp,cpp}}
- * from C++ QuantLib v1.42.1.
+ * <p>Mirrors C++ {@code QuantLib::InterpolatingCPICapFloorEngine}
+ * ({@code ql/experimental/inflation/cpicapfloorengines.{hpp,cpp}}).
  *
- * <p>This engine only adds timing functionality (e.g. different lag) on top of
- * an existing interpolated price surface.
+ * <p>This engine only adds timing functionality (e.g. different lag) w.r.t. an
+ * existing interpolated price surface.
  *
- * @author Jose Moya
+ * @author JQuantLib migration team (Phase 2s C.2)
  */
 public class InterpolatingCPICapFloorEngine extends CPICapFloor.Engine {
 
-    protected final Handle<CPICapFloorTermPriceSurface> priceSurf_;
+    protected Handle< CPICapFloorTermPriceSurface > priceSurf_;
 
-    public InterpolatingCPICapFloorEngine(final Handle<CPICapFloorTermPriceSurface> priceSurf) {
-        super();
+    public InterpolatingCPICapFloorEngine(final Handle< CPICapFloorTermPriceSurface > priceSurf) {
         this.priceSurf_ = priceSurf;
-        if (priceSurf_ != null) {
+        if ( priceSurf_ != null ) {
             priceSurf_.addObserver(this);
         }
     }
@@ -62,55 +68,52 @@ public class InterpolatingCPICapFloorEngine extends CPICapFloor.Engine {
 
     @Override
     public void calculate() {
-        double npv;
+        final CPICapFloor.ArgumentsImpl arguments = (CPICapFloor.ArgumentsImpl) arguments_;
+        final CPICapFloor.ResultsImpl results = (CPICapFloor.ResultsImpl) results_;
 
-        final CPICapFloor.ArgumentsImpl args = (CPICapFloor.ArgumentsImpl) arguments_;
+        double npv = 0.0;
 
-        // What is the difference between the observationLag of the surface and
-        // the observationLag of the cap/floor? Will fail if units are different.
-        final Period lagDiff = args.observationLag.sub(priceSurf_.currentLink().observationLag());
+        // Lag-difference between surface and arguments
+        final Period lagDiff = arguments.observationLag.sub(priceSurf_.currentLink().observationLag());
         QL.require(lagDiff.ge(new Period(0, TimeUnit.Months)),
-                "InterpolatingCPICapFloorEngine: lag difference must be non-negative");
+                "InterpolatingCPICapFloorEngine: lag difference must be non-negative: " + lagDiff);
 
-        // Effective maturity to look up in the price surface.
-        final Date effectiveMaturity = args.payDate.sub(lagDiff);
+        // Effective maturity
+        final Date effectiveMaturity = arguments.payDate.sub(lagDiff);
 
-        if (args.observationInterpolation == CPI.InterpolationType.AsIndex) {
-            // Same as index — read price surface directly.
-            if (args.type == Option.Type.Call) {
-                npv = priceSurf_.currentLink().capPrice(effectiveMaturity, args.strike);
+        if ( arguments.observationInterpolation == CPI.InterpolationType.AsIndex ) {
+            if ( arguments.type == Option.Type.Call ) {
+                npv = priceSurf_.currentLink().capPrice(effectiveMaturity, arguments.strike);
             } else {
-                npv = priceSurf_.currentLink().floorPrice(effectiveMaturity, args.strike);
+                npv = priceSurf_.currentLink().floorPrice(effectiveMaturity, arguments.strike);
             }
         } else {
-            final Pair<Date, Date> dd = InflationTermStructure.inflationPeriod(
-                    effectiveMaturity, args.index.frequency());
-
+            final Pair< Date, Date > dd = InflationTermStructure.inflationPeriod(effectiveMaturity,
+                    arguments.index.frequency());
             double priceStart;
-            if (args.type == Option.Type.Call) {
-                priceStart = priceSurf_.currentLink().capPrice(dd.first(), args.strike);
+            if ( arguments.type == Option.Type.Call ) {
+                priceStart = priceSurf_.currentLink().capPrice(dd.first(), arguments.strike);
             } else {
-                priceStart = priceSurf_.currentLink().floorPrice(dd.first(), args.strike);
+                priceStart = priceSurf_.currentLink().floorPrice(dd.first(), arguments.strike);
             }
 
-            if (args.observationInterpolation == CPI.InterpolationType.Flat) {
-                // Flat: price for the first day in the period.
+            if ( arguments.observationInterpolation == CPI.InterpolationType.Flat ) {
                 npv = priceStart;
             } else {
-                // Linear interpolation across the period.
+                // Linear interpolation
+                final Date oneDayAfterEnd = dd.second().add(new Period(1, TimeUnit.Days));
                 double priceEnd;
-                final Date endPlusOne = dd.second().add(new Period(1, TimeUnit.Days));
-                if (args.type == Option.Type.Call) {
-                    priceEnd = priceSurf_.currentLink().capPrice(endPlusOne, args.strike);
+                if ( arguments.type == Option.Type.Call ) {
+                    priceEnd = priceSurf_.currentLink().capPrice(oneDayAfterEnd, arguments.strike);
                 } else {
-                    priceEnd = priceSurf_.currentLink().floorPrice(endPlusOne, args.strike);
+                    priceEnd = priceSurf_.currentLink().floorPrice(oneDayAfterEnd, arguments.strike);
                 }
                 final long num = effectiveMaturity.sub(dd.first());
-                final long den = endPlusOne.sub(dd.first());
-                npv = priceStart + (priceEnd - priceStart) * ((double) num) / ((double) den);
+                final long den = oneDayAfterEnd.sub(dd.first());
+                npv = priceStart + (priceEnd - priceStart) * (double) num / (double) den;
             }
         }
 
-        ((CPICapFloor.ResultsImpl) results_).value = npv;
+        results.value = npv;
     }
 }

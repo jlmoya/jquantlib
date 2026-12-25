@@ -34,6 +34,7 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.indexes.CPI;
 import org.jquantlib.indexes.ZeroInflationIndex;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.BusinessDayConvention;
@@ -124,13 +125,19 @@ public class CPICapFloor extends Instrument {
         QL.require(payCalendar_ != null, "no payment calendar passed");
 
         if ( !isInterpolated(observationInterpolation_) ) {
-            QL.require(observationLag_.ge(index_.availabilityLag()),
-                    "CPI capfloor's observationLag must be at least availabilityLag of inflation index "
-                            + "when the observation is effectively flat");
+            if ( !(observationLag_.ge(index_.availabilityLag())) ) {
+                throw new LibraryException(
+                        "CPIcapfloor's observationLag must be at least availabilityLag of inflation index: "
+                                + "when the observation is effectively flat" + observationLag_ + " vs "
+                                + index_.availabilityLag());
+            }
         } else {
-            QL.require(observationLag_.gt(index_.availabilityLag()),
-                    "CPI capfloor's observationLag must be greater than availabilityLag of inflation index "
-                            + "when the observation is effectively linear");
+            if ( !(observationLag_.gt(index_.availabilityLag())) ) {
+                throw new LibraryException(
+                        "CPIcapfloor's observationLag must be greater than availabilityLag of inflation index: "
+                                + "when the observation is effectively linear" + observationLag_ + " vs "
+                                + index_.availabilityLag());
+            }
         }
     }
 
