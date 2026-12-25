@@ -35,6 +35,8 @@ import org.jquantlib.instruments.BasketOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.SpreadBasketPayoff;
+import org.jquantlib.pricingengines.PricingEngine;
+import org.jquantlib.pricingengines.basket.BjerksundStenslandSpreadEngine;
 import org.jquantlib.pricingengines.basket.GaussianCopulaSpreadEngine;
 import org.jquantlib.pricingengines.basket.PearsonSpreadEngine;
 import org.jquantlib.processes.BlackProcess;
@@ -49,6 +51,7 @@ import org.jquantlib.termstructures.volatilities.BlackConstantVol;
 import org.jquantlib.termstructures.volatilities.equityfx.PiecewiseBlackVarianceSurface;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.testsuite.util.ReferenceReader;
+import org.jquantlib.testsuite.util.Utilities;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.calendars.NullCalendar;
@@ -381,5 +384,40 @@ public class SpreadEnginesV143Test {
         assertClose("copula_no_extra_results: NPV", copulaExpected.getDouble("npv"), copula.NPV());
         assertEquals("the copula engine must expose delta exactly as C++ does",
                 copulaExpected.getBoolean("delta_throws_not_provided"), throwsFor(copula::delta));
+    }
+
+    /** Port of C++ {@code basketoption.cpp}, {@code testPearsonSpreadEngine}; the test of that name here compares with C++ values. */
+    @Test
+    public void testPearsonSpreadEngineParityAndExchangeOption() {
+        QL.info("Testing Pearson spread engine...");
+
+        final DayCounter dc = new Actual365Fixed();
+        final double rho = 0.75;
+        final double f1 = 100;
+        final double f2 = 110;
+        final BlackProcess p1 = new BlackProcess(new Handle<Quote>(new SimpleQuote(f1)), riskFree,
+                new Handle<BlackVolTermStructure>(Utilities.flatVol(TODAY, 0.25, dc)));
+        final BlackProcess p2 = new BlackProcess(new Handle<Quote>(new SimpleQuote(f2)), riskFree,
+                new Handle<BlackVolTermStructure>(Utilities.flatVol(TODAY, 0.35, dc)));
+        final PricingEngine engine = new PearsonSpreadEngine(p1, p2, rho);
+
+        // 1. Put-call parity: (C - P) / df = F1 - F2 - K
+        final double strike = 5;
+        final double call = spreadValue(Option.Type.Call, strike, engine);
+        final double put = spreadValue(Option.Type.Put, strike, engine);
+        assertEquals("forward from call-put parity", f1 - f2 - strike,
+                (call - put) / riskFree.currentLink().discount(MATURITY), 1e-10);
+
+        // 2. Exchange option (K=0): should match Bjerksund-Stensland
+        assertEquals("exchange option",
+                spreadValue(Option.Type.Call, 0.0, new BjerksundStenslandSpreadEngine(p1, p2, rho)),
+                spreadValue(Option.Type.Call, 0.0, engine), 1e-6);
+    }
+
+    private static double spreadValue(final Option.Type type, final double strike, final PricingEngine engine) {
+        final BasketOption option = new BasketOption(new SpreadBasketPayoff(new PlainVanillaPayoff(type, strike)),
+                new EuropeanExercise(MATURITY));
+        option.setPricingEngine(engine);
+        return option.NPV();
     }
 }

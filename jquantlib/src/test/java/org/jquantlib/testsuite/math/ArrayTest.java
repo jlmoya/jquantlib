@@ -31,6 +31,7 @@ import java.util.Set;
 
 import junit.framework.Assert;
 
+import static org.junit.Assert.assertEquals;
 import org.jquantlib.QL;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Ops;
@@ -1383,4 +1384,56 @@ public class ArrayTest {
         }
     }
 
+    /** Port of C++ {@code array.cpp}, {@code testConstruction}. */
+    @Test
+    public void testConstruction() {
+        QL.info("Testing array construction...");
+
+        final int size = 5;
+
+        // empty array
+        final Array a1 = new Array();
+        assertTrue("default-initialized array is not empty", a1.empty());
+
+        // sized array
+        assertEquals("size", size, new Array(size).size());
+
+        // sized array, constant values (C++ has a constructor for it, Java an increment of zero)
+        final double value = 42.0;
+        final Array a3 = new Array(size, value, 0.0);
+        assertEquals("size", size, a3.size());
+        for (int i = 0; i < size; ++i) {
+            assertEquals("element " + i, value, a3.get(i), 0.0);
+        }
+
+        // sized array, incremental values
+        final double increment = 3.0;
+        final Array a4 = new Array(size, value, increment);
+        assertEquals("size", size, a4.size());
+        for (int i = 0; i < size; ++i) {
+            assertEquals("element " + i, value + i * increment, a4.get(i), 0.0);
+        }
+
+        // copy constructor
+        assertEquals("size of the copy", a1.size(), new Array(a1).size());
+        final Array a6 = new Array(a3);
+        assertEquals("size of the copy", a3.size(), a6.size());
+        for (int i = 0; i < size; ++i) {
+            assertEquals("element " + i + " of the copy", a3.get(i), a6.get(i), 0.0);
+        }
+
+        // transform
+        final Array a10 = new Array(new double[] { 0, 1, 2, 3, 4 });
+        a10.transform(x -> x * x);
+        for (int i = 0; i < a10.size(); ++i) {
+            assertEquals("transformed element " + i, (double) i * i, a10.get(i), 1e-5);
+        }
+
+        // from a list of values
+        final Array a11 = new Array(new double[] { 1, 2, 3, 4, 5 });
+        assertEquals("size", size, a11.size());
+        for (int i = 0; i < size; ++i) {
+            assertEquals("element " + i, i + 1, a11.get(i), 0.0);
+        }
+    }
 }

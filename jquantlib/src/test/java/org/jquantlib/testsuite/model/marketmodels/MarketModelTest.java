@@ -14,6 +14,7 @@ import static org.jquantlib.testsuite.model.marketmodels.MarketModelTestSetup.Ma
 import static org.jquantlib.testsuite.model.marketmodels.MarketModelTestSetup.MarketModelType.ExponentialCorrelationFlatVolatility;
 import static org.jquantlib.testsuite.model.marketmodels.MarketModelTestSetup.MeasureType.MoneyMarket;
 import static org.jquantlib.testsuite.model.marketmodels.MarketModelTestSetup.MeasureType.Terminal;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -84,7 +85,13 @@ import org.jquantlib.instruments.CashOrNothingPayoff;
 
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.daycounters.SimpleDayCounter;
+import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.model.equity.HestonModel;
+import org.jquantlib.model.marketmodels.PiecewiseConstantCorrelation;
+import org.jquantlib.model.marketmodels.correlations.ExponentialForwardCorrelation;
+import org.jquantlib.model.marketmodels.correlations.TimeHomogeneousForwardCorrelation;
+import org.jquantlib.model.marketmodels.models.AbcdVol;
+import org.jquantlib.model.marketmodels.models.FlatVol;
 import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.pricingengines.vanilla.AnalyticHestonEngine;
 import org.jquantlib.quotes.Handle;
@@ -3133,5 +3140,58 @@ public class MarketModelTest {
         final double[] a = new double[n];
         Arrays.fill(a, v);
         return a;
+    }
+
+    /** Port of C++ {@code marketmodel.cpp}, {@code testCovariance}. */
+    @Test
+    public void testCovariance() {
+        QL.info("Testing market models covariance...");
+
+        final int n = 10;
+        final double[] rateTimes = new double[n];
+        final double[] fixings = new double[n - 1];
+        final double[] halves = new double[2 * n - 2];
+        final List<Double> rateTimeList = new ArrayList<>();
+        for (int i = 0; i < n; ++i) {
+            rateTimes[i] = i + 1;
+            rateTimeList.add(rateTimes[i]);
+        }
+        for (int i = 0; i < fixings.length; ++i) {
+            fixings[i] = i + 1;
+        }
+        for (int i = 0; i < halves.length; ++i) {
+            halves[i] = 0.5 * (i + 1);
+        }
+        // one evolution time, on the fixings, on the fixings and midway between them, irregular
+        final double[][] evolutionTimes = { { n - 1 }, fixings, halves, { 0.3, 1.3, 2.0, 4.5, 8.2 } };
+
+        final double[] ones = new double[n - 1];
+        Arrays.fill(ones, 1.0);
+        final double[] zeros = new double[n - 1];
+
+        final Matrix c = ExponentialForwardCorrelation.exponentialCorrelations(rateTimes, 0.5, 0.2, 1.0, 0.0);
+        final PiecewiseConstantCorrelation corr = new TimeHomogeneousForwardCorrelation(c, rateTimeList);
+
+        for (final double[] times : evolutionTimes) {
+            final EvolutionDescription evolution = new EvolutionDescription(rateTimes, times);
+            final MarketModel[] models = {
+                new FlatVol(ones, corr, evolution, n - 1, zeros, zeros),
+                new AbcdVol(1.0, 0.0, 1.0E-50, 0.0, ones, corr, evolution, n - 1, zeros, zeros) };
+            for (final MarketModel model : models) {
+                for (int i = 0; i < times.length; ++i) {
+                    final Matrix cov = model.covariance(i);
+                    final double dt = times[i] - (i > 0 ? times[i - 1] : 0.0);
+                    for (int x = 0; x < n - 1; ++x) {
+                        for (int y = 0; y < n - 1; ++y) {
+                            if (Math.min(rateTimes[x], rateTimes[y]) >= times[i]) {
+                                assertEquals(model.getClass().getSimpleName() + ", times " + Arrays.toString(times)
+                                        + ", step " + i + " (" + x + "," + y + ")", c.get(x, y) * dt, cov.get(x, y),
+                                        1.0E-14);
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

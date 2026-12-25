@@ -60,6 +60,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import static org.junit.Assert.assertEquals;
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.FixedDividend;
@@ -2279,4 +2280,48 @@ public class AmericanOptionTest {
         }
     }
 
+    /** Port of C++ {@code americanoption.cpp}, {@code testCallPutParity}. */
+    @Test
+    public void testCallPutParity() {
+        QL.info("Testing call/put parity for American options...");
+
+        // R.L. McDonald, M.D. Schroder: A parity result for American option
+
+        final DayCounter dc = new Actual365Fixed();
+        final Date today = new Date(8, Month.April, 2022);
+        new Settings().setEvaluationDate(today);
+
+        // spot, strike, maturity in days, volatility, r, q
+        final double[][] specs = {
+            { 100.0, 100.0, 365, 0.5, 0.15, 0.02 },
+            { 100.0, 90.0, 365, 0.5, 0.15, 0.02 },
+            { 100.0, 125.0, 730, 0.4, 0.15, 0.05 },
+            { 100.0, 125.0, 730, 0.4, 0.06, 0.05 } };
+
+        final int xGrid = 400;
+        final int timeStepsPerYear = 50;
+
+        for (final double[] s : specs) {
+            final Date maturity = today.add(new Period((int) s[2], TimeUnit.Days));
+            final int tGrid = (int) (dc.yearFraction(today, maturity) * timeStepsPerYear);
+            final Exercise exercise = new AmericanExercise(today, maturity);
+
+            final double put = fdValue(Option.Type.Put, s[0], s[1], s[3], s[4], s[5], exercise, dc, tGrid, xGrid);
+            final double call = fdValue(Option.Type.Call, s[1], s[0], s[3], s[5], s[4], exercise, dc, tGrid, xGrid);
+            assertEquals("American call/put parity", put, call, 0.001);
+        }
+    }
+
+    private static double fdValue(final Option.Type type, final double spot, final double strike, final double vol,
+            final double r, final double q, final Exercise exercise, final DayCounter dc, final int tGrid,
+            final int xGrid) {
+        final VanillaOption option = new VanillaOption(new PlainVanillaPayoff(type, strike), exercise);
+        option.setPricingEngine(new FdBlackScholesVanillaEngine(
+                new BlackScholesMertonProcess(new Handle<Quote>(new SimpleQuote(spot)),
+                        new Handle<YieldTermStructure>(Utilities.flatRate(q, dc)),
+                        new Handle<YieldTermStructure>(Utilities.flatRate(r, dc)),
+                        new Handle<BlackVolTermStructure>(Utilities.flatVol(vol, dc))),
+                tGrid, xGrid, 0, FdmSchemeDesc.Douglas()));
+        return option.NPV();
+    }
 }

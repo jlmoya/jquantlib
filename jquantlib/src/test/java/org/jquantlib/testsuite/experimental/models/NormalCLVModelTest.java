@@ -7,25 +7,38 @@
  */
 package org.jquantlib.testsuite.experimental.models;
 
+import java.util.ArrayList;
+import java.util.List;
+import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
+import org.jquantlib.daycounters.ActualActual;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.EuropeanExercise;
+import org.jquantlib.experimental.barrieroption.DoubleBarrierOption;
+import org.jquantlib.experimental.barrieroption.DoubleBarrierType;
 import org.jquantlib.experimental.models.NormalCLVModel;
 import org.jquantlib.experimental.volatility.SABRVolTermStructure;
+import org.jquantlib.instruments.CashOrNothingPayoff;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
 import org.jquantlib.math.randomnumbers.LowDiscrepancy;
+import org.jquantlib.math.randomnumbers.SobolBrownianBridgeRsg;
 import org.jquantlib.math.randomnumbers.SobolRsg;
 import org.jquantlib.math.statistics.GeneralStatistics;
 import org.jquantlib.methods.finitedifferences.utilities.BSMRNDCalculator;
 import org.jquantlib.methods.finitedifferences.utilities.HestonRNDCalculator;
+import org.jquantlib.methods.montecarlo.Path;
+import org.jquantlib.methods.montecarlo.PathGenerator;
 import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
+import org.jquantlib.pricingengines.PricingEngine;
+import org.jquantlib.pricingengines.barrier.AnalyticDoubleBarrierBinaryEngine;
+import org.jquantlib.pricingengines.vanilla.AnalyticHestonEngine;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.processes.OrnsteinUhlenbeckProcess;
@@ -37,9 +50,11 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.BlackConstantVol;
 import org.jquantlib.termstructures.volatilities.equityfx.HestonBlackVolSurface;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
+import org.jquantlib.testsuite.util.Utilities;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
+import org.jquantlib.time.TimeGrid;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
@@ -595,6 +610,107 @@ public class NormalCLVModelTest {
                     + "\n  strike:     " + strike
                     + "\n  calculated: " + calculated
                     + "\n  expected:   " + expected);
+        }
+    }
+
+    /**
+     * Port of C++ {@code normalclvmodel.cpp}, {@code testMoustacheGraph}: the comparison of Black-Scholes and normal
+     * CLV prices of double no-touch options, after figure 8.8 in Iain J. Clark, Foreign Exchange Option Pricing: A
+     * Practitioner's Guide.
+     */
+    @Test
+    public void testMoustacheGraph() {
+        QL.info("Testing double no-touch pricing with normal CLV model...");
+
+        final DayCounter dc = new ActualActual(ActualActual.Convention.ISDA);
+        final Date today = new Date(5, Month.August, 2016);
+        final Date maturity = today.add(new Period(1, TimeUnit.Years));
+        final double maturityTime = dc.yearFraction(today, maturity);
+        new Settings().setEvaluationDate(today);
+
+        final double s0 = 100;
+        final Handle<Quote> spot = new Handle<Quote>(new SimpleQuote(s0));
+        final Handle<YieldTermStructure> rTS = new Handle<YieldTermStructure>(Utilities.flatRate(0.02, dc));
+        final Handle<YieldTermStructure> qTS = new Handle<YieldTermStructure>(Utilities.flatRate(0.01, dc));
+
+        // parameters of the "calibrated" Heston model
+        final double kappa = 1.0;
+        final double theta = 0.06;
+        final double rho = -0.8;
+        final double sigma = 0.8;
+        final double v0 = 0.09;
+        final HestonModel hestonModel =
+                new HestonModel(new HestonProcess(rTS, qTS, spot, v0, kappa, theta, sigma, rho));
+        final GeneralizedBlackScholesProcess bsProcess = new GeneralizedBlackScholesProcess(spot, qTS, rTS,
+                new Handle<BlackVolTermStructure>(new HestonBlackVolSurface(hestonModel)));
+
+        // speed, volatility, x0, level
+        final OrnsteinUhlenbeckProcess ouProcess = new OrnsteinUhlenbeckProcess(-0.80, 0.15, 100, 100);
+
+        final EuropeanExercise exercise = new EuropeanExercise(maturity);
+        final VanillaOption vanilla = new VanillaOption(new PlainVanillaPayoff(Option.Type.Call, s0), exercise);
+        vanilla.setPricingEngine(new AnalyticHestonEngine(hestonModel));
+        final double atmVol = vanilla.impliedVolatility(vanilla.NPV(), new GeneralizedBlackScholesProcess(spot, qTS,
+                rTS, new Handle<BlackVolTermStructure>(Utilities.flatVol(Math.sqrt(theta), dc))));
+        final PricingEngine analyticEngine = new AnalyticDoubleBarrierBinaryEngine(new GeneralizedBlackScholesProcess(
+                spot, qTS, rTS, new Handle<BlackVolTermStructure>(Utilities.flatVol(atmVol, dc))));
+
+        final List<Date> maturities = new ArrayList<>();
+        maturities.add(today.add(new Period(2, TimeUnit.Weeks)));
+        while (maturities.get(maturities.size() - 1).lt(maturity)) {
+            maturities.add(maturities.get(maturities.size() - 1).add(new Period(2, TimeUnit.Weeks)));
+        }
+        final BiFunction<Double, Double, Double> g =
+                new NormalCLVModel(bsProcess, ouProcess, maturities.toArray(new Date[0]), 8).g();
+
+        final int n = 18;
+        final double[] low = new double[n];
+        final double[] high = new double[n];
+        final double[] bsNpv = new double[n];
+        final CashOrNothingPayoff payoff = new CashOrNothingPayoff(Option.Type.Call, 0.0, 1.0);
+        for (int i = 0; i < n; ++i) {
+            final double dist = 10.0 + 5.0 * i;
+            low[i] = Math.max(s0 - dist, 1e-2);
+            high[i] = s0 + dist;
+            final DoubleBarrierOption doubleBarrier =
+                    new DoubleBarrierOption(DoubleBarrierType.KnockOut, low[i], high[i], 0.0, payoff, exercise);
+            doubleBarrier.setPricingEngine(analyticEngine);
+            bsNpv[i] = doubleBarrier.NPV();
+        }
+
+        final int steps = 200;
+        final TimeGrid grid = new TimeGrid(maturityTime, steps);
+        final PathGenerator<SobolBrownianBridgeRsg> paths = new PathGenerator<SobolBrownianBridgeRsg>(ouProcess, grid,
+                new SobolBrownianBridgeRsg(1, steps), false);
+
+        final int nSims = 100000;
+        final GeneralStatistics[] stats = new GeneralStatistics[n];
+        for (int u = 0; u < n; ++u) {
+            stats[u] = new GeneralStatistics();
+        }
+        final double df = rTS.currentLink().discount(maturity);
+        for (int i = 0; i < nSims; ++i) {
+            final Path path = paths.next().value();
+            // the barriers widen with the index: an option is touched when the extremes of the path reach its barriers
+            double min = Double.MAX_VALUE;
+            double max = -Double.MAX_VALUE;
+            double s = 0.0;
+            for (int j = 1; j <= steps; ++j) {
+                s = g.apply(grid.at(j), path.value(j));
+                min = Math.min(min, s);
+                max = Math.max(max, s);
+            }
+            for (int u = 0; u < n; ++u) {
+                stats[u].add(min <= low[u] || max >= high[u] ? 0.0 : df * payoff.get(s));
+            }
+        }
+
+        final double[] expected = { 0.0093023407, 0.090099067, 0.13903052, 0.11206888, 0.059511722, 0.016627484,
+            -0.0091168814, -0.020725808, -0.022513829, -0.020280851, -0.015967361, -0.011476705, -0.0071604902,
+            -0.003219595, -0.00014875974, 0.0049910036, 0.0034770584, 0.0023821554 };
+        for (int u = 0; u < n; ++u) {
+            assertEquals("double no-touch, barriers " + low[u] + " and " + high[u], expected[u],
+                    stats[u].mean() - bsNpv[u], 1e-5);
         }
     }
 }
