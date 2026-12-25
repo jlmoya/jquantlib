@@ -99,11 +99,6 @@ public abstract class LazyObject implements Observer, Observable {
         this.calculated = false;
         this.frozen = false;
         this.failed = false;
-        // Mirror C++ LazyObject ctor: pick up the per-session default
-        // from LazyObject.Defaults. Note JQuantLib's Defaults default-default
-        // is 'forward first only' (false), matching JQuantLib's historical
-        // behaviour; this differs from C++ which defaults to
-        // 'always forward' (true) when QL_FASTER_LAZY_OBJECTS is undefined.
         this.alwaysForwardNotifications_ = Defaults.instance().forwardsAllNotifications();
     }
 
@@ -331,15 +326,12 @@ public abstract class LazyObject implements Observer, Observable {
      * the setters pick up the new default in their constructor; lazy objects created before are unaffected (so toggling
      * the default mid-test should be paired with a {@code TearDown}-style restore).
      *
-     * <p><b>Java-vs-C++ default note:</b> JQuantLib defaults to
-     * {@code forwardsAllNotifications() == false} (i.e., forward only the first notification after recalculation). C++
-     * defaults to {@code true} unless {@code QL_FASTER_LAZY_OBJECTS} is defined. The Java default is preserved for
-     * backwards compatibility with the existing JQuantLib test suite.
+     * <p>By default only the first notification after a calculation is passed on, as in C++, whose {@code userconfig.hpp}
+     * defines {@code QL_FASTER_LAZY_OBJECTS}.
      */
     public static final class Defaults {
 
         private static final Defaults INSTANCE = new Defaults();
-        // JQuantLib historical default: 'forward first only' (false).
         private boolean forwardsAllNotifications_ = false;
 
         private Defaults() {

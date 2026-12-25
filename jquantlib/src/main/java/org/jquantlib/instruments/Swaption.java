@@ -128,6 +128,9 @@ public class Swaption extends Option {
         this.settlementType_ = delivery;
         this.settlementMethod_ = settlementMethod;
         this.swap_.addObserver(this);
+        // An expired swaption does not calculate its swap, which then would not pass on later notifications; a change
+        // of the evaluation date can bring the swaption back.
+        this.swap_.alwaysForwardNotifications();
     }
 
     //
@@ -166,6 +169,9 @@ public class Swaption extends Option {
         this.settlementType_ = delivery;
         this.settlementMethod_ = settlementMethod;
         this.swap_.addObserver(this);
+        // An expired swaption does not calculate its swap, which then would not pass on later notifications; a change
+        // of the evaluation date can bring the swaption back.
+        this.swap_.alwaysForwardNotifications();
     }
 
     //
