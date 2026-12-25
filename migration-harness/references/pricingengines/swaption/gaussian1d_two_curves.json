@@ -1,0 +1,937 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "section": [
+          0.030532361905764957,
+          0.012485292669024609,
+          0.0017570783740081268,
+          0.33874426594937596,
+          0.0038254447854971004,
+          0.0074630338089290435,
+          0.25800792638765774,
+          0.0006240470529889175,
+          0.018081816878582773,
+          0.21516642073836906,
+          0.030532361905764957,
+          0.012479208274105567,
+          0.0017518789076373163,
+          0.33828614459838596,
+          0.00383023377285099,
+          0.0074673123758958355,
+          0.2582355738045221,
+          0.0006248224347846711,
+          0.01808236503583467,
+          0.21523647243419522
+        ],
+        "surface_volatility": 0.2865990678905244,
+        "swap_annuities": [
+          3.9841399617909268,
+          3.9841399617909268,
+          3.9841399617909268,
+          4.597993027861352,
+          4.317390669444009,
+          4.140987523895724,
+          1.2796878459077459,
+          1.2796878459077459,
+          1.2796878459077459,
+          1.4343936376945887,
+          1.384474551556517,
+          1.352207194639332
+        ],
+        "swap_rates": [
+          0.030532361905764957,
+          0.030532361905764957,
+          0.030532361905764957,
+          0.01366355075576026,
+          0.029561872720671612,
+          0.04030990356332704,
+          0.030502494787037242,
+          0.030502494787037242,
+          0.030502494787037242,
+          0.012905856478824376,
+          0.029314505594681507,
+          0.040376115723396847
+        ]
+      },
+      "inputs": {},
+      "name": "one"
+    },
+    {
+      "expected": {
+        "section": [
+          0.030586288352685377,
+          0.01253562545139029,
+          0.0017538462552814582,
+          0.3391219223367781,
+          0.0038582174925980164,
+          0.007444014406405019,
+          0.25836498955221987,
+          0.0006335419330053167,
+          0.018041829754831543,
+          0.21539698004267743,
+          0.030586288352685377,
+          0.013008280077744296,
+          0.0018261520276191012,
+          0.3454674685663335,
+          0.003992621373574442,
+          0.007783898519845916,
+          0.2647374628368761,
+          0.0006513125714395272,
+          0.018848989750594358,
+          0.21697876357677204
+        ],
+        "surface_volatility": 0.28691899041392166,
+        "swap_annuities": [
+          3.8220973164192116,
+          3.8220973164192116,
+          3.8220973164192116,
+          4.472155734387405,
+          4.200135942264848,
+          4.029100692420643,
+          1.24282852490268,
+          1.24282852490268,
+          1.24282852490268,
+          1.4126805462158027,
+          1.3635513607964564,
+          1.3317940487472848
+        ],
+        "swap_rates": [
+          0.030586288352685377,
+          0.030586288352685377,
+          0.030586288352685377,
+          0.013681181623569596,
+          0.0296121994062398,
+          0.04038248341456983,
+          0.030537893018455393,
+          0.030537893018455393,
+          0.030537893018455393,
+          0.012920376278448654,
+          0.029348372896940953,
+          0.04042290822238951
+        ]
+      },
+      "inputs": {},
+      "name": "two"
+    },
+    {
+      "expected": {
+        "section": [
+          0.038820475960404596,
+          0.01947656860235169,
+          0.0005896669445906495,
+          0.29718208331353296,
+          0.007922470633363515,
+          0.003690929834597052,
+          0.22950696692289096,
+          0.001885937659107974,
+          0.011757856161045573,
+          0.1926010874320203,
+          0.038820475960404596,
+          0.020235027193373892,
+          0.0006184640970704392,
+          0.3010768163923506,
+          0.008198740175354581,
+          0.0038580442117309836,
+          0.2371922535954846,
+          0.0019457372457581186,
+          0.01230233612777586,
+          0.1952453868602833
+        ],
+        "surface_volatility": 0.2539624820402237,
+        "swap_annuities": [
+          3.8220973164192116,
+          3.8220973164192116,
+          3.8220973164192116,
+          4.472155734387405,
+          4.200135942264848,
+          4.029100692420643,
+          1.24282852490268,
+          1.24282852490268,
+          1.24282852490268,
+          1.4126805462158027,
+          1.3635513607964564,
+          1.3317940487472848
+        ],
+        "swap_rates": [
+          0.038820475960404596,
+          0.038820475960404596,
+          0.038820475960404596,
+          0.021814210725278983,
+          0.03784061724531891,
+          0.04867525194261572,
+          0.038759209190258145,
+          0.038759209190258145,
+          0.038759209190258145,
+          0.02104808389035331,
+          0.03756345332103725,
+          0.048696694676244656
+        ]
+      },
+      "inputs": {},
+      "name": "no_forward"
+    },
+    {
+      "expected": {
+        "section": [
+          0.038752030590666946,
+          0.019409831115514073,
+          0.0005912011911154938,
+          0.29687584735601963,
+          0.007869205138537323,
+          0.003704588439827062,
+          0.22921760555475118,
+          0.001862961839426891,
+          0.01179881580990498,
+          0.1924195742437786,
+          0.038752030590666946,
+          0.019412029666422314,
+          0.000593309971131632,
+          0.2971631110965316,
+          0.007865281622324074,
+          0.0037011301233642437,
+          0.22905836415749065,
+          0.0018666003646433315,
+          0.011801976424172295,
+          0.19258190571125633
+        ],
+        "surface_volatility": 0.2536936901810119,
+        "swap_annuities": [
+          3.9841399617909268,
+          3.9841399617909268,
+          3.9841399617909268,
+          4.597993027861352,
+          4.317390669444009,
+          4.140987523895724,
+          1.2796878459077459,
+          1.2796878459077459,
+          1.2796878459077459,
+          1.4343936376945887,
+          1.384474551556517,
+          1.352207194639332
+        ],
+        "swap_rates": [
+          0.038752030590666946,
+          0.038752030590666946,
+          0.038752030590666946,
+          0.02178233483476016,
+          0.0377757960932296,
+          0.04858800888751427,
+          0.03871428114514314,
+          0.03871428114514314,
+          0.03871428114514314,
+          0.021024089539609006,
+          0.03752006039700553,
+          0.0486403431731202
+        ]
+      },
+      "inputs": {},
+      "name": "empty"
+    },
+    {
+      "expected": {
+        "section": [
+          0.0300375990489043,
+          0.011544646329272178,
+          0.0017581799869128049,
+          0.3326720584936927,
+          0.0031803798188443813,
+          0.0077302254786022736,
+          0.23770239701978946,
+          0.0004117491641390162,
+          0.018738450900390464,
+          0.19946884515681115,
+          0.0300375990489043,
+          0.011544352564172515,
+          0.0017580293904801594,
+          0.3326590104154847,
+          0.003180634644000993,
+          0.007730344143158647,
+          0.23771483749432276,
+          0.0004119106762092277,
+          0.01873847185144136,
+          0.19948698425568104
+        ],
+        "surface_volatility": 0.2851938781662791,
+        "swap_annuities": [
+          4.041601586844709,
+          4.041601586844709,
+          4.041601586844709,
+          4.664351781127561,
+          4.379660942356592,
+          4.200688477492403,
+          1.3011065917724258,
+          1.3011065917724258,
+          1.3011065917724258,
+          1.4583559117178915,
+          1.4076442580680422,
+          1.374863937018214
+        ],
+        "swap_rates": [
+          0.0300375990489043,
+          0.0300375990489043,
+          0.0300375990489043,
+          0.013442337131373217,
+          0.02908289687960773,
+          0.039656690277033835,
+          0.029960560150426644,
+          0.029960560150426644,
+          0.029960560150426644,
+          0.012676952363458005,
+          0.028793734580713753,
+          0.039658063696043695
+        ]
+      },
+      "inputs": {},
+      "name": "overnight"
+    },
+    {
+      "expected": {
+        "section": [
+          0.03820107211442287,
+          0.018136243756185038,
+          0.0005880938568230748,
+          0.2922586283733434,
+          0.006794126989724266,
+          0.0038801330461407154,
+          0.22974085132139999,
+          0.001342631222232188,
+          0.012473694728369112,
+          0.17453143009517713,
+          0.03820107211442287,
+          0.01813749090452135,
+          0.0005893409127054336,
+          0.292427999469717,
+          0.006796773399021067,
+          0.0038825332874578575,
+          0.22985073521078214,
+          0.0013444336895768203,
+          0.012475160315592508,
+          0.17462107952435005
+        ],
+        "surface_volatility": 0.25222886625641194,
+        "swap_annuities": [
+          4.041601586844709,
+          4.041601586844709,
+          4.041601586844709,
+          4.664351781127561,
+          4.379660942356592,
+          4.200688477492403,
+          1.3011065917724258,
+          1.3011065917724258,
+          1.3011065917724258,
+          1.4583559117178915,
+          1.4076442580680422,
+          1.374863937018214
+        ],
+        "swap_rates": [
+          0.03820107211442287,
+          0.03820107211442287,
+          0.03820107211442287,
+          0.021472442131403133,
+          0.037238697636710776,
+          0.04789746721095555,
+          0.03807696875703818,
+          0.03807696875703818,
+          0.03807696875703818,
+          0.02067864232018153,
+          0.036902483347469976,
+          0.047838786237323426
+        ]
+      },
+      "inputs": {},
+      "name": "overnight_empty"
+    },
+    {
+      "expected": {
+        "fitted_empty": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "fitted_no_forward": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "fitted_one": [
+          {
+            "expiry": 46449,
+            "maturity": 48065,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 46815,
+            "maturity": 48159,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 47182,
+            "market_value": 0.0074863510889237265,
+            "maturity": 48220,
+            "nominal": 0.7415430210794803,
+            "strike": 0.03195534918822853,
+            "volatility": 0.2
+          }
+        ],
+        "fitted_two": [
+          {
+            "expiry": 46449,
+            "maturity": 48065,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 46815,
+            "maturity": 48159,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 47182,
+            "market_value": 0.00696889208699627,
+            "maturity": 48220,
+            "nominal": 0.7475453191567596,
+            "strike": 0.03201158274470084,
+            "volatility": 0.2
+          }
+        ],
+        "float_float": 0.009650175588890088,
+        "naive_empty": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "naive_no_discount": {
+          "error": "standard swap base discounting term structure must not be empty."
+        },
+        "naive_no_forward": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "naive_one": [
+          {
+            "expiry": 46449,
+            "market_value": 0.014765474352106643,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.030488445068373934,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 46815,
+            "market_value": 0.014202633057307009,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.030474746237417912,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 47182,
+            "market_value": 0.01209748464158245,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.03048191082131515,
+            "volatility": 0.2
+          }
+        ],
+        "naive_two": [
+          {
+            "expiry": 46449,
+            "market_value": 0.013764262866654333,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.030604221720666437,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 46815,
+            "market_value": 0.013134345045465528,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.03058973821451932,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 47182,
+            "market_value": 0.01110031745015781,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.030596941531358203,
+            "volatility": 0.2
+          }
+        ],
+        "nonstandard": 0.01595641548170707
+      },
+      "inputs": {},
+      "name": "plain"
+    },
+    {
+      "expected": {
+        "fitted_empty": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "fitted_no_forward": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "fitted_one": [
+          {
+            "expiry": 46449,
+            "maturity": 48065,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 46815,
+            "maturity": 48128,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 47182,
+            "market_value": 0.0074754619724939075,
+            "maturity": 48220,
+            "nominal": 0.7382344040843424,
+            "strike": 0.031921165512586204,
+            "volatility": 0.2
+          }
+        ],
+        "fitted_two": [
+          {
+            "expiry": 46449,
+            "maturity": 48065,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 46815,
+            "maturity": 48159,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 47182,
+            "market_value": 0.006958808529539528,
+            "maturity": 48220,
+            "nominal": 0.744209811386766,
+            "strike": 0.03197717081375103,
+            "volatility": 0.2
+          }
+        ],
+        "float_float": 0.009535153430076776,
+        "naive_empty": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "naive_no_discount": {
+          "error": "standard swap base discounting term structure must not be empty."
+        },
+        "naive_no_forward": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "naive_one": [
+          {
+            "expiry": 46449,
+            "market_value": 0.014765474352106643,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.030488445068373934,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 46815,
+            "market_value": 0.014202633057307009,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.030474746237417912,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 47182,
+            "market_value": 0.01209748464158245,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.03048191082131515,
+            "volatility": 0.2
+          }
+        ],
+        "naive_two": [
+          {
+            "expiry": 46449,
+            "market_value": 0.013764262866654333,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.030604221720666437,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 46815,
+            "market_value": 0.013134345045465528,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.03058973821451932,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 47182,
+            "market_value": 0.01110031745015781,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.030596941531358203,
+            "volatility": 0.2
+          }
+        ],
+        "nonstandard": 0.015705083675518566
+      },
+      "inputs": {},
+      "name": "plain_spread"
+    },
+    {
+      "expected": {
+        "fitted_empty": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "fitted_no_forward": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "fitted_one": [
+          {
+            "expiry": 47182,
+            "market_value": 0.005234140992332352,
+            "maturity": 48220,
+            "nominal": 0.7496148451842354,
+            "strike": 0.026820925390865745,
+            "volatility": 0.2
+          }
+        ],
+        "fitted_two": [
+          {
+            "expiry": 47182,
+            "market_value": 0.004811742647030787,
+            "maturity": 48220,
+            "nominal": 0.7556832083057741,
+            "strike": 0.026867843402592663,
+            "volatility": 0.2
+          }
+        ],
+        "float_float": 0.016801520023680683,
+        "naive_empty": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "naive_no_discount": {
+          "error": "standard swap base discounting term structure must not be empty."
+        },
+        "naive_no_forward": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "naive_one": [
+          {
+            "expiry": 47182,
+            "market_value": 0.01209748464158245,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.03048191082131515,
+            "volatility": 0.2
+          }
+        ],
+        "naive_two": [
+          {
+            "expiry": 47182,
+            "market_value": 0.01110031745015781,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.030596941531358203,
+            "volatility": 0.2
+          }
+        ],
+        "nonstandard": 0.014716394903122095
+      },
+      "inputs": {},
+      "name": "one_rebate"
+    },
+    {
+      "expected": {
+        "fitted_empty": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "fitted_no_forward": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "fitted_one": [
+          {
+            "expiry": 47182,
+            "market_value": 0.00503153614890815,
+            "maturity": 48190,
+            "nominal": 0.7462988887097238,
+            "strike": 0.026754728866457612,
+            "volatility": 0.2
+          }
+        ],
+        "fitted_two": [
+          {
+            "expiry": 47182,
+            "market_value": 0.004741627305501915,
+            "maturity": 48220,
+            "nominal": 0.7523386652405741,
+            "strike": 0.026801394912354806,
+            "volatility": 0.2
+          }
+        ],
+        "float_float": 0.01653433385888173,
+        "naive_empty": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "naive_no_discount": {
+          "error": "standard swap base discounting term structure must not be empty."
+        },
+        "naive_no_forward": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "naive_one": [
+          {
+            "expiry": 47182,
+            "market_value": 0.01209748464158245,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.03048191082131515,
+            "volatility": 0.2
+          }
+        ],
+        "naive_two": [
+          {
+            "expiry": 47182,
+            "market_value": 0.01110031745015781,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.030596941531358203,
+            "volatility": 0.2
+          }
+        ],
+        "nonstandard": 0.014449498445315097
+      },
+      "inputs": {},
+      "name": "one_rebate_spread"
+    },
+    {
+      "expected": {
+        "fitted_empty": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "fitted_no_forward": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "fitted_one": [
+          {
+            "expiry": 46449,
+            "maturity": 48065,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 46815,
+            "maturity": 48159,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 47182,
+            "market_value": 0.0005096418981106284,
+            "maturity": 48220,
+            "nominal": 0.7609353648615559,
+            "strike": 0.016931705970697746,
+            "volatility": 0.2
+          }
+        ],
+        "fitted_two": [
+          {
+            "expiry": 46449,
+            "maturity": 48065,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 46815,
+            "maturity": 48159,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 47182,
+            "market_value": 0.0004667784865205514,
+            "maturity": 48220,
+            "nominal": 0.7670974533138447,
+            "strike": 0.016961131040054037,
+            "volatility": 0.2
+          }
+        ],
+        "float_float": 0.03329814374409411,
+        "naive_empty": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "naive_no_discount": {
+          "error": "standard swap base discounting term structure must not be empty."
+        },
+        "naive_no_forward": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "naive_one": [
+          {
+            "expiry": 46449,
+            "market_value": 0.014765474352106643,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.030488445068373934,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 46815,
+            "market_value": 0.014202633057307009,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.030474746237417912,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 47182,
+            "market_value": 0.01209748464158245,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.03048191082131515,
+            "volatility": 0.2
+          }
+        ],
+        "naive_two": [
+          {
+            "expiry": 46449,
+            "market_value": 0.013764262866654333,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.030604221720666437,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 46815,
+            "market_value": 0.013134345045465528,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.03058973821451932,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 47182,
+            "market_value": 0.01110031745015781,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.030596941531358203,
+            "volatility": 0.2
+          }
+        ],
+        "nonstandard": 0.027773061818485247
+      },
+      "inputs": {},
+      "name": "rebates"
+    },
+    {
+      "expected": {
+        "fitted_empty": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "fitted_no_forward": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "fitted_one": [
+          {
+            "expiry": 46449,
+            "maturity": 48065,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 46815,
+            "maturity": 48128,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 47182,
+            "market_value": 0.0004755398991039708,
+            "maturity": 48190,
+            "nominal": 0.7575865972654898,
+            "strike": 0.016817542818190933,
+            "volatility": 0.2
+          }
+        ],
+        "fitted_two": [
+          {
+            "expiry": 46449,
+            "maturity": 48065,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 46815,
+            "maturity": 48159,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 47182,
+            "market_value": 0.000445725117008882,
+            "maturity": 48220,
+            "nominal": 0.7637193947841077,
+            "strike": 0.01684668845270275,
+            "volatility": 0.2
+          }
+        ],
+        "float_float": 0.03274591211453524,
+        "naive_empty": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "naive_no_discount": {
+          "error": "standard swap base discounting term structure must not be empty."
+        },
+        "naive_no_forward": {
+          "error": "standard swap base forwarding term structure must not be empty."
+        },
+        "naive_one": [
+          {
+            "expiry": 46449,
+            "market_value": 0.014765474352106643,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.030488445068373934,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 46815,
+            "market_value": 0.014202633057307009,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.030474746237417912,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 47182,
+            "market_value": 0.01209748464158245,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.03048191082131515,
+            "volatility": 0.2
+          }
+        ],
+        "naive_two": [
+          {
+            "expiry": 46449,
+            "market_value": 0.013764262866654333,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.030604221720666437,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 46815,
+            "market_value": 0.013134345045465528,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.03058973821451932,
+            "volatility": 0.2
+          },
+          {
+            "expiry": 47182,
+            "market_value": 0.01110031745015781,
+            "maturity": 48278,
+            "nominal": 1.0,
+            "strike": 0.030596941531358203,
+            "volatility": 0.2
+          }
+        ],
+        "nonstandard": 0.027347894790973524
+      },
+      "inputs": {},
+      "name": "rebates_spread"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T09:39:35Z",
+  "generated_by": "gaussian1d_two_curves_probe",
+  "test_group": "pricingengines/swaption/gaussian1d_two_curves"
+}

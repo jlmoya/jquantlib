@@ -37,6 +37,7 @@ package org.jquantlib.pricingengines.swaption.gaussian1d;
 
 import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
+import org.jquantlib.exercise.RebatedExercise;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.InterestRateIndex;
 import org.jquantlib.indexes.SwapIndex;
@@ -71,17 +72,14 @@ import java.util.*;
  *
  * <h3>Java port deviations from C++ v1.42.1</h3>
  * <ul>
- * <li>The C++ engine extends {@code BasketGeneratingEngine}. In Java that
- *     class is not yet ported. The four BasketGeneratingEngine virtuals
- *     ({@code underlyingNpv}, {@code underlyingType}, {@code underlyingLastDate},
- *     {@code initialGuess}) are implemented as private helpers but are not
- *     wired to a public interface.
+ * <li>The C++ engine extends {@code BasketGeneratingEngine}. Java has no
+ *     multiple inheritance, so {@code calibrationBasket} asks an inner
+ *     {@link BasketGeneratingEngine} that calls the four hooks of this class.
  * <li>{@code SwapSpreadIndex} (CMS-spread index) is not present in this
  *     codebase; FloatFloatSwap restricts indices to IborIndex and SwapIndex,
  *     so the engine only handles those two cases. Throws
  *     {@code UnsupportedOperationException} if a CMS-spread index is somehow
  *     encountered.
- * <li>{@code RebatedExercise} is not yet ported; rebate is treated as zero.
  * <li>The probability-distribution branches ({@code Naive}, {@code Digital})
  *     are not implemented — same precedent as
  *     {@link Gaussian1dNonstandardSwaptionEngine}. Requesting any mode other
@@ -445,12 +443,17 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
                     }
 
                     if ( isExercise ) {
-                        // Rebate not yet ported — treat as zero (see class deviation note)
-                        final double rebate = 0.0;
-                        final double zSpreadDf = 1.0;
-                        // exerciseValue = (Call?+1:-1) * npv0a[k] + rebate * df / numeraire
-                        final double exerciseValue = (type == Option.Type.Call ? 1.0 : -1.0) * npv0a[k]
-                                + rebate * zSpreadDf / model_.numeraire(event0Time, zk, discountCurve_);
+                        double exerciseValue = (type == Option.Type.Call ? 1.0 : -1.0) * npv0a[k];
+                        if ( exercise instanceof RebatedExercise rebated ) {
+                            final int j = exDates.indexOf(expiry0);
+                            final Date rebateDate = rebated.rebatePaymentDate(j);
+                            final double zSpreadDf = oas_.empty() ? 1.0
+                                    : JQuantMath.exp(-oas_.currentLink().value() * model_.termStructure().currentLink()
+                                            .dayCounter().yearFraction(expiry0, rebateDate));
+                            // C++ discounts the rebate at the initial state, on the model's own curve
+                            exerciseValue += rebated.rebate(j) * model_.zerobond(rebateDate, expiry0, 0.0) * zSpreadDf
+                                    / model_.numeraire(event0Time, zk, discountCurve_);
+                        }
 
                         npv0[k] = Math.max(npv0[k], exerciseValue);
                     }

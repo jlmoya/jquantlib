@@ -37,6 +37,7 @@ package org.jquantlib.pricingengines.swaption.gaussian1d;
 
 import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
+import org.jquantlib.exercise.RebatedExercise;
 import org.jquantlib.instruments.*;
 import org.jquantlib.math.interpolations.CubicInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
@@ -65,16 +66,9 @@ import java.util.List;
  *
  * <h3>Java port deviations from C++ v1.42.1</h3>
  * <ul>
- * <li>The C++ engine also extends {@code BasketGeneratingEngine}. In Java that
- *     class has not yet been ported (Phase 2j.5 deferred). The four virtual
- *     methods required by {@code BasketGeneratingEngine}
- *     ({@code underlyingNpv}, {@code underlyingType}, {@code underlyingLastDate},
- *     {@code initialGuess}) are implemented as private helpers for completeness
- *     but are not wired to any public interface — the basket-generation path is
- *     not exercised in Phase 2j.5 scope.
- * <li>{@code RebatedExercise} is not yet ported; the Java engine performs the
- *     same null-check the C++ does and omits the rebate when unavailable
- *     (i.e., rebate = 0). No in-scope caller in Phase 2j.5 uses rebated exercise.
+ * <li>The C++ engine also extends {@code BasketGeneratingEngine}. Java has no
+ *     multiple inheritance, so {@code calibrationBasket} asks an inner
+ *     {@link BasketGeneratingEngine} that calls the four hooks of this class.
  * <li>OAS spread handling ({@code oas_}) is fully ported. Since the probe uses
  *     an empty {@code Handle<Quote>} (no OAS), the {@code JQuantMath.exp()} call
  *     only triggers when a non-empty OAS handle is supplied.
@@ -414,8 +408,15 @@ public class Gaussian1dNonstandardSwaptionEngine extends NonstandardSwaption.Eng
                                 discountCurve_) * zSpreadDf;
                     }
 
-                    // Rebate (RebatedExercise not yet ported → rebate = 0)
-                    final double rebate = 0.0;
+                    double rebate = 0.0;
+                    if ( exercise instanceof RebatedExercise rebated ) {
+                        final Date rebateDate = rebated.rebatePaymentDate(idx);
+                        final double zSpreadDf = oas_.empty() ? 1.0
+                                : JQuantMath.exp(-oas_.currentLink().value() * model_.termStructure().currentLink()
+                                        .dayCounter().yearFraction(expiry0, rebateDate));
+                        rebate = rebated.rebate(idx) * model_.zerobond(rebateDate, expiry0, zArr[k], discountCurve_)
+                                * zSpreadDf;
+                    }
 
                     final double exerciseValue =
                             ((type == Option.Type.Call ? 1.0 : -1.0) * (floatingLegNpv - fixedLegNpv) + rebate)

@@ -42,10 +42,12 @@ import org.jquantlib.cashflow.FixedRateCoupon;
 import org.jquantlib.cashflow.IborCoupon;
 import org.jquantlib.cashflow.Leg;
 import org.jquantlib.exercise.Exercise;
+import org.jquantlib.exercise.RebatedExercise;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.InterestRateIndex;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.instruments.VanillaSwap;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.*;
 import org.jquantlib.math.transcendental.JQuantMath;
@@ -85,12 +87,6 @@ import java.util.List;
  *
  * <h3>Java port deviations from C++ v1.42.1</h3>
  * <ul>
- * <li>{@code RebatedExercise} is not yet ported; rebate is treated as zero.
- * <li>C++ {@code SwapIndex} exposes {@code forwardingTermStructure()},
- *     {@code discountingTermStructure()} and {@code exogenousDiscount()}.
- *     Java {@link SwapIndex} does not; the forwarding curve is always
- *     {@code standardSwapBase.iborIndex().termStructure()}, and there is
- *     no separate discount curve (equivalent to {@code exogenousDiscount=false}).
  * <li>C++ obtains a {@code shared_ptr<Gaussian1dModel>} from the handle
  *     via {@code *onefactormodel_}. Java passes the model directly.
  * </ul>
@@ -157,43 +153,29 @@ public abstract class BasketGeneratingEngine {
     public List< BlackCalibrationHelper > calibrationBasket(final Exercise exercise, final SwapIndex standardSwapBase,
             final SwaptionVolatilityStructure swaptionVolatility, final CalibrationBasketType basketType) {
 
-        QL.require(!standardSwapBase.iborIndex().termStructure().empty(),
+        QL.require(!standardSwapBase.forwardingTermStructure().empty(),
                 "standard swap base forwarding term structure must not be empty.");
-        // Java SwapIndex has no exogenousDiscount — always treat as false
-        // (no separate discounting curve check needed)
+        QL.require(!standardSwapBase.exogenousDiscount() || !standardSwapBase.discountingTermStructure().empty(),
+                "standard swap base discounting term structure must not be empty.");
+        final Handle< YieldTermStructure > discTs = standardSwapBase.exogenousDiscount()
+                ? standardSwapBase.discountingTermStructure() : standardSwapBase.forwardingTermStructure();
 
         final List< BlackCalibrationHelper > result = new ArrayList<>();
 
         final Date today = new Settings().evaluationDate();
 
         final List< Date > exDates = exercise.dates();
-        // C++ upper_bound(dates, today) — find first date strictly > today
         int minIdxAlive = 0;
-        for ( int i = 0; i < exDates.size(); i++ ) {
-            if ( exDates.get(i).gt(today) ) {
-                minIdxAlive = i;
-                break;
-            }
-            minIdxAlive = exDates.size(); // all expired
-        }
-        if ( exDates.isEmpty() || !exDates.get(exDates.size() - 1).gt(today) ) {
-            return result; // all exercise dates expired
-        }
-        // Correctly compute minIdxAlive as first index > today
-        minIdxAlive = exDates.size();
-        for ( int i = 0; i < exDates.size(); i++ ) {
-            if ( exDates.get(i).gt(today) ) {
-                minIdxAlive = i;
-                break;
-            }
+        while ( minIdxAlive < exDates.size() && exDates.get(minIdxAlive).le(today) ) {
+            minIdxAlive++;
         }
 
         for ( int i = minIdxAlive; i < exDates.size(); i++ ) {
 
             final Date expiry = exDates.get(i);
-            // RebatedExercise not ported — treat rebate as zero
-            final double rebate = 0.0;
-            final Date rebateDate = expiry;
+            final RebatedExercise rebated = exercise instanceof RebatedExercise r ? r : null;
+            final double rebate = rebated != null ? rebated.rebate(i) : 0.0;
+            final Date rebateDate = rebated != null ? rebated.rebatePaymentDate(i) : expiry;
 
             final SwaptionHelper helper;
 
@@ -217,9 +199,6 @@ public abstract class BasketGeneratingEngine {
                     atmVol = sec.volatility(atmStrike);
                 }
                 final double shift = sec.shift();
-
-                // Use forwarding term structure (no exogenous discount in Java SwapIndex)
-                final Handle< YieldTermStructure > discTs = standardSwapBase.iborIndex().termStructure();
 
                 helper = new SwaptionHelper(expiry, underlyingLastDate(), new Handle< Quote >(new SimpleQuote(atmVol)),
                         standardSwapBase.iborIndex(), standardSwapBase.fixedLegTenor(), standardSwapBase.dayCounter(),
@@ -310,9 +289,6 @@ public abstract class BasketGeneratingEngine {
 
                 final double vol = sec.volatility(strike);
 
-                // Use forwarding term structure (no exogenous discount in Java SwapIndex)
-                final Handle< YieldTermStructure > discTs = standardSwapBase.iborIndex().termStructure();
-
                 helper = new SwaptionHelper(expiry, matPeriod, new Handle< Quote >(new SimpleQuote(vol)),
                         standardSwapBase.iborIndex(), standardSwapBase.fixedLegTenor(), standardSwapBase.dayCounter(),
                         standardSwapBase.iborIndex().dayCounter(), discTs,
@@ -322,7 +298,7 @@ public abstract class BasketGeneratingEngine {
             }
 
             default:
-                throw new IllegalArgumentException("Calibration basket type not known (" + basketType + ")");
+                throw new LibraryException("Calibration basket type not known (" + basketType + ")");
             }
 
             result.add(helper);
@@ -388,13 +364,15 @@ public abstract class BasketGeneratingEngine {
         private double swapNpv(final VanillaSwap swap, final double fixedRate, final double nominal, final double y,
                 final int signType) {
             double swapNpvResult = 0.0;
+            // may be empty, then the model's curve discounts
+            final Handle< YieldTermStructure > discountTs = indexBase_.discountingTermStructure();
 
             // Fixed leg: subtract fixed cashflows
             final Leg fixed = swap.fixedLeg();
             for ( final CashFlow cf : fixed ) {
                 if (cf instanceof FixedRateCoupon c) {
-                    swapNpvResult -= fixedRate * c.accrualPeriod() * nominal * mdl_.zerobond(c.date(), expiry_, y,
-                            indexBase_.iborIndex().termStructure());
+                    swapNpvResult -= fixedRate * c.accrualPeriod() * nominal
+                            * mdl_.zerobond(c.date(), expiry_, y, discountTs);
                 }
             }
 
@@ -407,7 +385,7 @@ public abstract class BasketGeneratingEngine {
                         continue; // safety guard
                     swapNpvResult +=
                             mdl_.forwardRate(c.fixingDate(), expiry_, y, (IborIndex) idx) * c.accrualPeriod() * nominal
-                                    * mdl_.zerobond(c.date(), expiry_, y, indexBase_.iborIndex().termStructure());
+                                    * mdl_.zerobond(c.date(), expiry_, y, discountTs);
                 }
             }
 
