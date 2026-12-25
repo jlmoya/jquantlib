@@ -106,6 +106,8 @@ public class SyntheticCdo extends Instrument {
                     .addObserver(this);
         }
         basket.addObserver(this);
+        // the basket forwards only one notification until it is used again, which an expired contract does not do
+        new Settings().evaluationDate().addObserver(this);
     }
 
     public SyntheticCdo(final Basket basket, final Protection.Side side, final Schedule schedule,
@@ -120,7 +122,9 @@ public class SyntheticCdo extends Instrument {
 
     @Override
     public boolean isExpired() {
-        return normalizedLeg.last().date().compareTo(new Settings().evaluationDate()) <= 0;
+        final Date last = normalizedLeg.last().date();
+        final Date today = new Settings().evaluationDate();
+        return new Settings().includeReferenceDateEvents() ? last.lt(today) : last.le(today);
     }
 
     public double premiumValue() {
@@ -156,7 +160,7 @@ public class SyntheticCdo extends Instrument {
 
     public List< Double > expectedTrancheLoss() {
         calculate();
-        return expectedTrancheLoss;
+        return new ArrayList<>(expectedTrancheLoss);
     }
 
     public int error() {
@@ -254,7 +258,7 @@ public class SyntheticCdo extends Instrument {
         upfrontPremiumValue = res.upfrontPremiumValue;
         remainingNotional = res.remainingNotional;
         error = res.error;
-        expectedTrancheLoss = res.expectedTrancheLoss;
+        expectedTrancheLoss = new ArrayList<>(res.expectedTrancheLoss);
     }
 
     public static class ArgumentsImpl implements Instrument.Arguments {
