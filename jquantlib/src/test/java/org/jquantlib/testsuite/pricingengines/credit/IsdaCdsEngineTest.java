@@ -193,7 +193,6 @@ public class IsdaCdsEngineTest {
         final Date eval = new Date(15, Month.May, 2026);
         final Settings s = new Settings();
         final Date prevEval = s.evaluationDate();
-        final boolean prevTodaysPayments = s.isTodaysPayments();
         try {
             s.setEvaluationDate(eval);
 
@@ -248,7 +247,6 @@ public class IsdaCdsEngineTest {
                     Math.abs(npv1 - npv2) > 1.0);
         } finally {
             s.setEvaluationDate(prevEval);
-            s.setTodaysPayments(prevTodaysPayments);
         }
     }
 

@@ -40,7 +40,7 @@
 package org.jquantlib.experimental.varianceoption;
 
 import org.jquantlib.QL;
-import org.jquantlib.Settings;
+import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.instruments.Instrument;
 import org.jquantlib.instruments.Payoff;
 import org.jquantlib.lang.reflect.ReflectConstants;
@@ -77,15 +77,7 @@ public class VarianceOption extends Instrument {
 
     @Override
     public boolean isExpired() {
-        // Mirror of C++ detail::simple_event(maturityDate_).hasOccurred()
-        // — default form, which defers to Settings::includeTodaysCashFlows();
-        // Java mirror: Event::hasOccurred(d) defers to Settings::isTodaysPayments().
-        final Settings s = new Settings();
-        final Date eval = s.evaluationDate();
-        if ( s.isTodaysPayments() ) {
-            return maturityDate_.lt(eval);
-        }
-        return maturityDate_.le(eval);
+        return new SimpleEvent(maturityDate_).hasOccurred();
     }
 
     public Date startDate() {

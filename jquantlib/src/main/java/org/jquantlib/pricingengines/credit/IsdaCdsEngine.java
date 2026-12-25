@@ -516,16 +516,8 @@ public class IsdaCdsEngine extends CreditDefaultSwap.Engine {
     // helpers
     //
 
-    /**
-     * Mirror of C++ {@code CashFlow::hasOccurred(d, includeSettlementDateFlows_)}. When
-     * {@code includeSettlementDateFlows_ == null} the override is unset and we defer to the no-arg
-     * {@code Event::hasOccurred(date)} which consults {@code Settings::isTodaysPayments()}.
-     */
     private boolean hasOccurred(final org.jquantlib.cashflow.Event event, final Date refDate) {
-        if ( includeSettlementDateFlows_ == null ) {
-            return event.hasOccurred(refDate);
-        }
-        return event.hasOccurred(refDate, includeSettlementDateFlows_.booleanValue());
+        return event.hasOccurred(refDate, includeSettlementDateFlows_);
     }
 
     /**

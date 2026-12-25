@@ -59,12 +59,6 @@ import java.util.List;
  * Plain-vanilla swap
  *
  * @author Richard Gomes
- * @note if you define TodaysPayments like this
- * <pre>
- * new Settings().setTodaysPayments(true);
- * </pre>
- * payments occurring at the settlement date of the swap are included in the NPV, and therefore affect the fair-rate and
- * fair-spread calculation. This might not be what you want.
  * @category instruments
  */
 public class VanillaSwap extends Swap {

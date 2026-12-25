@@ -250,15 +250,7 @@ public class MidPointCdsEngine extends CreditDefaultSwap.Engine {
         }
     }
 
-    /**
-     * Mirrors C++ {@code CashFlow::hasOccurred(d, includeSettlementDateFlows_)}. The C++ default for
-     * {@code includeSettlementDateFlows_ == ext::nullopt} is {@code Settings::includeTodaysCashFlows()}; in Java the
-     * corresponding setting is {@link Settings#isTodaysPayments()}.
-     */
     private boolean hasOccurred(final CashFlow cf, final Date refDate) {
-        if ( includeSettlementDateFlows_ == null ) {
-            return cf.hasOccurred(refDate);
-        }
-        return cf.hasOccurred(refDate, includeSettlementDateFlows_.booleanValue());
+        return cf.hasOccurred(refDate, includeSettlementDateFlows_);
     }
 }

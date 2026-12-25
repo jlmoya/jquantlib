@@ -67,12 +67,9 @@ public class MonteCarloCatBondEngine extends CatBond.EngineImpl {
 
         final Date valuationDate = discountCurve_.currentLink().referenceDate();
 
-        // C++: bool includeRefDateFlows = includeSettlementDateFlows_ ?
-        //     *includeSettlementDateFlows_ : Settings::instance().includeReferenceDateEvents();
-        // Java: fall back to isTodaysPayments() as the closest equivalent.
         final boolean includeRefDateFlows = (includeSettlementDateFlows_ != null)
                 ? includeSettlementDateFlows_
-                : new Settings().isTodaysPayments();
+                : new Settings().includeReferenceDateEvents();
 
         final double[] outLP = { 0.0 };
         final double[] outEP = { 0.0 };

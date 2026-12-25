@@ -65,61 +65,26 @@ public abstract class Event implements Observable, PolymorphicVisitable {
     //
 
     /**
-     * Returns true if an event has already occurred before a date where the
-     * current date may or may not be considered accordingly to defaults taken
-     * from {@link Settings}
-     *
-     * @param d is a Date
-     * @return true if an event has already occurred before a date
-     *
-     * @see Settings.todaysPayments
-     * @see todaysPayments
-     */
-
-    /**
      * Keeps the date at which the event occurs
      */
     public abstract Date date() /* @ReadOnly */;
 
-    /**
-     * Returns true if an event has already occurred before a date
-     * <p>
-     * If {@link Settings#isTodaysPayments()} is true, then a payment event has not occurred if the input date is the
-     * same as the event date, and so includeToday should be defaulted to true.
-     * <p>
-     * This should be the only place in the code that is affected directly by {@link Settings#isTodaysPayments()}
-     */
-    public boolean hasOccurred(final Date d) /* @ReadOnly */ {
-        return hasOccurred(d, new Settings().isTodaysPayments());
+    /** Whether the event has occurred at the evaluation date, see {@link #hasOccurred(Date, Boolean)}. */
+    public boolean hasOccurred() /* @ReadOnly */ {
+        return hasOccurred(new Date(), null);
+    }
+
+    /** Whether the event has occurred at the given date, see {@link #hasOccurred(Date, Boolean)}. */
+    public boolean hasOccurred(final Date refDate) /* @ReadOnly */ {
+        return hasOccurred(refDate, null);
     }
 
     /**
-     * Returns true if an event has already occurred before a date where it is explicitly defined whether the current
-     * date must considered.
+     * Returns true if the event has already occurred at the given date.
      *
-     * @param d is a Date
-     * @return true if an event has already occurred before a date
-     */
-    public boolean hasOccurred(final Date d, final boolean includeToday) /* @ReadOnly */ {
-        if ( includeToday ) {
-            return date().compareTo(d) < 0;
-        } else {
-            return date().compareTo(d) <= 0;
-        }
-    }
-
-    //
-    // implements Observable
-    //
-
-    /**
-     * C++-aligned overload mirroring {@code Event::hasOccurred(refDate, ext::optional<bool> includeRefDate)} (event.cpp
-     * v1.42.1 lines 28-39). Java's nullable {@link Boolean} corresponds to {@code ext::optional<bool>}: when
-     * {@code null}, the {@link Settings#includeReferenceDateEvents()} flag is consulted; when non-null, the parameter
-     * wins.
-     *
-     * <p>If {@code refDate} is {@code null} or the null-date sentinel, the
-     * current evaluation date is used (matching C++ {@code d != Date() ? d : Settings::instance().evaluationDate()}).
+     * @param refDate the date; the evaluation date if it is null or the null date
+     * @param includeRefDate whether an event of that very date has not occurred yet; if null, the setting
+     * {@link Settings#includeReferenceDateEvents()} decides
      */
     public boolean hasOccurred(final Date refDate, final Boolean includeRefDate) /* @ReadOnly */ {
         final Settings settings = new Settings();
@@ -132,6 +97,10 @@ public abstract class Event implements Observable, PolymorphicVisitable {
             return date().compareTo(d) <= 0;
         }
     }
+
+    //
+    // implements Observable
+    //
 
     @Override
     public void addObserver(final Observer observer) {

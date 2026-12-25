@@ -552,9 +552,8 @@ public class PiecewiseYieldCurveTest {
                                              euribor3m.businessDayConvention(),
                                              euribor3m.endOfMonth());
 
-            final ForwardRateAgreement fra = new ForwardRateAgreement(start, end, Position.Long,
-            													fraData[i].rate()/100, 100.0,
-            													euribor3m, curveHandle);
+            final ForwardRateAgreement fra = new ForwardRateAgreement(euribor3m, start, end, Position.Long,
+            													fraData[i].rate()/100, 100.0, curveHandle);
             /*@Rate*/ final double expectedRate  = fraData[i].rate()/100;
             /*@Rate*/ final double estimatedRate = fra.forwardRate().rate();
             if (Math.abs(expectedRate-estimatedRate) > tolerance) {

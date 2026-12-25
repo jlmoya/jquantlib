@@ -208,7 +208,7 @@ public class DiscountingConstNotionalCrossCurrencySwapEngine extends ConstNotion
         r.npvDateDiscounts = new double[numLegs];
 
         final boolean includeReferenceDateFlows = includeSettlementDateFlows != null ? includeSettlementDateFlows
-                : new Settings().isTodaysPayments();
+                : new Settings().includeReferenceDateEvents();
 
         final CashFlows cf = CashFlows.getInstance();
 
