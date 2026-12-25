@@ -54,6 +54,7 @@ import org.jquantlib.lang.annotation.StdDev;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.Derivative;
+import org.jquantlib.math.distributions.MaddockCumulativeNormal;
 import org.jquantlib.math.distributions.MaddockInverseCumulativeNormal;
 import org.jquantlib.math.distributions.NormalDistribution;
 import org.jquantlib.math.solvers1D.NewtonSafe;
@@ -890,9 +891,8 @@ public class BlackFormula {
     /**
      * Bachelier (normal) implied vol from a Bachelier-formula price.
      *
-     * <p>Port of C++ QuantLib v1.42.1
-     * {@code QuantLib::bachelierBlackFormulaImpliedVol} (Jäckel inverse-PhiTilde closed-form approximation;
-     * <em>not</em> the Choi rational h(eta) form). Inputs/outputs follow C++ exactly:
+     * <p>Port of C++ {@code QuantLib::bachelierBlackFormulaImpliedVol} (Jäckel inverse-PhiTilde closed-form
+     * approximation; <em>not</em> the Choi rational h(eta) form). Inputs/outputs follow C++ exactly:
      * <pre>
      *   bachelierPrice = discount * E[max(theta*(F_T - K), 0)]
      *   sigma          = bachelierBlackFormulaImpliedVol(...)  // absolute vol
@@ -919,9 +919,6 @@ public class BlackFormula {
     public static /*@Real*/ double bachelierBlackFormulaImpliedVol(final Option.Type optionType,
             @Real final double strike, @Real final double forward, @Real final double tte,
             @Real final double bachelierPrice, @Real final double discount) {
-
-        QL.require(tte > 0.0, "tte must be positive");
-        QL.require(discount > 0.0, "discount must be positive");
 
         final double theta = (optionType == Option.Type.Call) ? 1.0 : -1.0;
 
@@ -954,9 +951,9 @@ public class BlackFormula {
         return Math.exp(-0.5 * x * x) * BACHELIER_PHI_AT_ZERO;
     }
 
-    /** Standard normal cdf {@code Phi(x)}. */
+    /** Standard normal cdf {@code Phi(x)}, accurate in the tail too. */
     private static double Phi(final double x) {
-        return new CumulativeNormalDistribution().op(x);
+        return new MaddockCumulativeNormal().op(x);
     }
 
     /** {@code PhiTilde(x) = Phi(x) + phi(x)/x}. */
