@@ -24,7 +24,8 @@ public final class CppCase {
     private final JSONObject cpp;
     private final CppComparison comparison;
 
-    private CppCase(final String name, final JSONObject cpp, final CppComparison comparison) {
+    /** One case, for a reference that nests them deeper. */
+    public CppCase(final String name, final JSONObject cpp, final CppComparison comparison) {
         this.name = name;
         this.cpp = cpp;
         this.comparison = comparison;
