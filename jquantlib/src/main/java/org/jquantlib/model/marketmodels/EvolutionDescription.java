@@ -36,6 +36,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import java.util.Arrays;
 
 import static org.jquantlib.util.DataFormatters.number;
+import static org.jquantlib.util.DataFormatters.ordinal;
 
 /**
  * Market-model evolution description.
@@ -92,9 +93,7 @@ public class EvolutionDescription {
 
         // rateTaus: computed from rateTimes
         this.rateTaus_ = new double[numberOfRates_];
-        if ( numberOfRates_ > 0 ) {
-            this.rateTaus_ = Utilities.checkIncreasingTimesAndCalculateTaus(this.rateTimes_, this.rateTaus_);
-        }
+        this.rateTaus_ = Utilities.checkIncreasingTimesAndCalculateTaus(this.rateTimes_, this.rateTaus_);
 
         // evolutionTimes must be strictly increasing
         Utilities.checkIncreasingTimes(this.evolutionTimes_);
@@ -102,7 +101,7 @@ public class EvolutionDescription {
 
         if ( !(this.evolutionTimes_[numberOfSteps - 1] <= this.rateTimes_[this.rateTimes_.length - 2]) ) {
             throw new LibraryException("The last evolution time (" + number(this.evolutionTimes_[numberOfSteps - 1])
-                    + ") is past the last fixing time (" + number(this.rateTimes_[this.rateTimes_.length - 2]) + ")");
+                    + ") is past the last fixing time (" + number(this.rateTimes_[Math.max(numberOfRates_ - 2, 0)]) + ")");
         }
 
         if ( relevanceRates == null || relevanceRates.length == 0 ) {
@@ -135,7 +134,7 @@ public class EvolutionDescription {
         final double[] rateTimes = evolution.rateTimes();
         for ( int i = 0; i < n - 1; i++ ) {
             if ( !(rateTimes[numeraires[i]] >= evolutionTimes[i]) ) {
-                throw new LibraryException((i + 1) + "-th step, evolution time " + number(evolutionTimes[i])
+                throw new LibraryException(ordinal(i + 1) + " step, evolution time " + number(evolutionTimes[i])
                         + ": the numeraire (" + numeraires[i] + "), corresponding to rate time "
                         + number(rateTimes[numeraires[i]]) + ", is expired");
             }

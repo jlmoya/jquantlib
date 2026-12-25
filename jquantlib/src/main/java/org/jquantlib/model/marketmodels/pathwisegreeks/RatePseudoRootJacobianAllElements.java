@@ -81,7 +81,9 @@ public class RatePseudoRootJacobianAllElements {
                 "we need B.size() which is " + B.size() + " to equal numberRates which is " + numberRates);
         for ( final Matrix bj : B ) {
             QL.require(bj.columns() == factors_ && bj.rows() == numberRates,
-                    "we need B[j].rows() to equal numberRates and B[j].columns() to equal factors");
+                    "we need B[j].rows() which is " + bj.rows() + " to equal numberRates which is " + numberRates
+                            + " and B[j].columns() which is " + bj.columns() + " to be equal to factors which is "
+                            + factors_);
         }
 
         for ( int j = aliveIndex_; j < numberRates; ++j ) {

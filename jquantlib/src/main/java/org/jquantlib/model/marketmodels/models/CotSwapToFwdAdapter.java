@@ -27,6 +27,7 @@ import org.jquantlib.model.marketmodels.SwapForwardMappings;
 import org.jquantlib.model.marketmodels.curvestates.CoterminalSwapCurveState;
 
 import static org.jquantlib.util.DataFormatters.number;
+import static org.jquantlib.util.DataFormatters.ordinal;
 
 /**
  * Adapter that maps a coterminal-measure {@link MarketModel} to a forward-measure model.
@@ -57,7 +58,7 @@ public final class CotSwapToFwdAdapter extends MarketModel {
         final double[] displacements = coterminalModel.displacements();
         for ( int i = 1; i < displacements.length; ++i ) {
             if ( !(displacements[i] == displacements[0]) ) {
-                throw new LibraryException((i + 1) + "-th displacement (" + number(displacements[i])
+                throw new LibraryException(ordinal(i + 1) + " displacement (" + number(displacements[i])
                         + ") not equal to the previous ones (" + number(displacements[0]) + ")");
             }
         }
@@ -73,7 +74,7 @@ public final class CotSwapToFwdAdapter extends MarketModel {
                     break;
                 }
             }
-            QL.require(found, "skipping " + (i + 1) + "-th rate time");
+            QL.require(found, "skipping " + ordinal(i + 1) + " rate time");
         }
 
         final CoterminalSwapCurveState cs = new CoterminalSwapCurveState(rateTimes);

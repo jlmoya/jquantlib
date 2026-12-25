@@ -92,7 +92,7 @@ public class LogNormalFwdRateiBalland extends MarketModelEvolver {
 
         EvolutionDescription.checkCompatibility(marketModel.evolution(), numeraires);
         QL.require(EvolutionDescription.isInTerminalMeasure(marketModel.evolution(), numeraires),
-                "terminal measure required for iBalland");
+                "terminal measure required for iBalland ");
 
         final int steps = marketModel.evolution().numberOfSteps();
 

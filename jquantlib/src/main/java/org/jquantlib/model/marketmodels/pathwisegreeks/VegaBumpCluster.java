@@ -52,9 +52,9 @@ public class VegaBumpCluster {
 
     public VegaBumpCluster(final int factorBegin, final int factorEnd, final int rateBegin, final int rateEnd,
             final int stepBegin, final int stepEnd) {
-        QL.require(factorBegin < factorEnd, "must have factorBegin_ < factorEnd_ in VegaBumpCluster");
-        QL.require(rateBegin < rateEnd, "must have rateBegin_ < rateEnd_ in VegaBumpCluster");
-        QL.require(stepBegin < stepEnd, "must have stepBegin_ < stepEnd_ in VegaBumpCluster");
+        QL.require(factorBegin < factorEnd, "must have factorBegin_ < factorEnd_ in VegaBumpCluster ");
+        QL.require(rateBegin < rateEnd, "must have rateBegin_ < rateEnd_ in VegaBumpCluster ");
+        QL.require(stepBegin < stepEnd, "must have stepBegin_ < stepEnd_ in VegaBumpCluster ");
         this.factorBegin_ = factorBegin;
         this.factorEnd_ = factorEnd;
         this.rateBegin_ = rateBegin;

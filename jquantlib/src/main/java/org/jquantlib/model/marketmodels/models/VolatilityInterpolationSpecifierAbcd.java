@@ -63,12 +63,13 @@ public final class VolatilityInterpolationSpecifierAbcd implements VolatilityInt
         Arrays.fill(this.scalingFactors_, 1.0);
 
         QL.require((noSmallRates_ - offset) / period == noBigRates_,
-                "size mismatch in VolatilityInterpolationSpecifierAbcd");
+                "size mismatch in VolatilityInterpolationSpecifierabcd");
 
         for ( int i = 0; i < noBigRates_; ++i ) {
             for ( int j = 0; j < originalVariances.get(i).rateTimes().length; ++j ) {
                 QL.require(originalVariances.get(i).rateTimes()[j] == timesForSmallRates[offset + j * period],
-                        "rate times in variances passed in don't match small times");
+                        "rate times in variances passed in don't match small times in "
+                                + "VolatilityInterpolationSpecifierabcd");
             }
         }
 
@@ -97,7 +98,8 @@ public final class VolatilityInterpolationSpecifierAbcd implements VolatilityInt
     @Override
     public void setScalingFactors(final double[] scales) {
         QL.require(scalingFactors_.length == scales.length,
-                "inappropriate number of scales passed in to setScalingFactors");
+                "inappropriate number of scales passed in to "
+                        + "VolatilityInterpolationSpecifierabcd::setScalingFactors ");
         scalingFactors_ = scales.clone();
         recompute();
     }

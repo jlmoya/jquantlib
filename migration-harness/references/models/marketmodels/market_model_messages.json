@@ -1,0 +1,554 @@
+{
+  "cases": [
+    {
+      "expected": "The last evolution time (2.25) is past the last fixing time (1.5)",
+      "inputs": {},
+      "name": "evolution, last time"
+    },
+    {
+      "expected": "at least two times are required, 0 provided",
+      "inputs": {},
+      "name": "evolution, no rate times"
+    },
+    {
+      "expected": "at least two times are required, 1 provided",
+      "inputs": {},
+      "name": "evolution, one rate time"
+    },
+    {
+      "expected": "2nd step, evolution time 1: the numeraire (0), corresponding to rate time 0.5, is expired",
+      "inputs": {},
+      "name": "evolution, expired numeraire"
+    },
+    {
+      "expected": "corr times ( 0.5 1 ) must be equal to (all) rate times (but the last) ( 0.5 1 1.5 2 )",
+      "inputs": {},
+      "name": "correlation, times"
+    },
+    {
+      "expected": "last corr time 3is after next-to-last rate time 2.5",
+      "inputs": {},
+      "name": "correlation, last time"
+    },
+    {
+      "expected": "first time (0) must be greater than zero",
+      "inputs": {},
+      "name": "correlation, starts at zero"
+    },
+    {
+      "expected": "non increasing rate times: times[1]=1, times[2]=1",
+      "inputs": {},
+      "name": "correlation, not increasing"
+    },
+    {
+      "expected": "first time (0) must be greater than zero",
+      "inputs": {},
+      "name": "homogeneous correlation, starts at zero"
+    },
+    {
+      "expected": "swapTriggers/exerciseTimes mismatch",
+      "inputs": {},
+      "name": "trigger, sizes"
+    },
+    {
+      "expected": "offset  must be less than period in  forward forward mappings",
+      "inputs": {},
+      "name": "forward mappings, jacobian"
+    },
+    {
+      "expected": "offset  must be less than period in  forward forward mappings",
+      "inputs": {},
+      "name": "forward mappings, y matrix"
+    },
+    {
+      "expected": "offset  must be less than period in  forward forward mappings",
+      "inputs": {},
+      "name": "forward mappings, curve"
+    },
+    {
+      "expected": "start index must be before end index in swaptionImpliedVolatility",
+      "inputs": {},
+      "name": "swaption volatility"
+    },
+    {
+      "expected": "i (4) must be less than covariance_.size() (4)",
+      "inputs": {},
+      "name": "market model, covariance"
+    },
+    {
+      "expected": "endIndex (5) must be less than covariance_.size() (4)",
+      "inputs": {},
+      "name": "market model, total covariance"
+    },
+    {
+      "expected": "3rd displacement (0.02) not equal to the previous ones (0.01)",
+      "inputs": {},
+      "name": "from swaps, displacement"
+    },
+    {
+      "expected": "skipping 2nd rate time",
+      "inputs": {},
+      "name": "from swaps, skipped time"
+    },
+    {
+      "expected": "3rd displacement (0.02) not equal to the previous ones (0.01)",
+      "inputs": {},
+      "name": "to swaps, displacement"
+    },
+    {
+      "expected": "skipping 2nd rate time",
+      "inputs": {},
+      "name": "to swaps, skipped time"
+    },
+    {
+      "expected": "integrations bounds (2,1) are in reverse order",
+      "inputs": {},
+      "name": "flat volatility, bounds"
+    },
+    {
+      "expected": "period must  be greater than zero in fwdperiodadapter",
+      "inputs": {},
+      "name": "period adapter, period"
+    },
+    {
+      "expected": "period must be greater than offset in fwdperiodadapter",
+      "inputs": {},
+      "name": "period adapter, offset"
+    },
+    {
+      "expected": "newDisplacements should be empty,1, or number of new rates in fwdperiodadapter",
+      "inputs": {},
+      "name": "period adapter, displacements"
+    },
+    {
+      "expected": "at least two times are required, 1 provided",
+      "inputs": {},
+      "name": "facade, one rate time"
+    },
+    {
+      "expected": "number of rates (4) must be equal to covariancePseudoRoots.size() (3)",
+      "inputs": {},
+      "name": "facade, steps"
+    },
+    {
+      "expected": "size mismatch in VolatilityInterpolationSpecifierabcd",
+      "inputs": {},
+      "name": "interpolated volatility, sizes"
+    },
+    {
+      "expected": "rate times in variances passed in don't match small times in VolatilityInterpolationSpecifierabcd",
+      "inputs": {},
+      "name": "interpolated volatility, times"
+    },
+    {
+      "expected": "inappropriate number of scales passed in to VolatilityInterpolationSpecifierabcd::setScalingFactors ",
+      "inputs": {},
+      "name": "interpolated volatility, scales"
+    },
+    {
+      "expected": "we need B[j].rows() which is 4 to equal numberRates which is 4 and B[j].columns() which is 3 to be equal to factors which is 2",
+      "inputs": {},
+      "name": "jacobian, columns"
+    },
+    {
+      "expected": "must have factorBegin_ < factorEnd_ in VegaBumpCluster ",
+      "inputs": {},
+      "name": "vega cluster, factors"
+    },
+    {
+      "expected": "must have rateBegin_ < rateEnd_ in VegaBumpCluster ",
+      "inputs": {},
+      "name": "vega cluster, rates"
+    },
+    {
+      "expected": "must have stepBegin_ < stepEnd_ in VegaBumpCluster ",
+      "inputs": {},
+      "name": "vega cluster, steps"
+    },
+    {
+      "expected": "terminal measure required for iBalland ",
+      "inputs": {},
+      "name": "balland evolver"
+    },
+    {
+      "expected": "terminal measure required for ipc ",
+      "inputs": {},
+      "name": "predictor-corrector evolver"
+    },
+    {
+      "expected": "evolutionTimes ( 0.5 1 1.5 2 ) not equal to correlation times ( 0.5 1 1.5 )",
+      "inputs": {},
+      "name": "caplets, correlation times"
+    },
+    {
+      "expected": "mismatch between EvolutionDescription and CurveState rate times",
+      "inputs": {},
+      "name": "caplets, curve times"
+    },
+    {
+      "expected": "mismatch between EvolutionDescription number of rates (4) and displacedSwapVariances size (3)",
+      "inputs": {},
+      "name": "caplets, swap variances"
+    },
+    {
+      "expected": "mismatch between EvolutionDescription number of rates (4) and corr number of rates (3)",
+      "inputs": {},
+      "name": "caplets, correlation rates"
+    },
+    {
+      "expected": "mismatch between EvolutionDescription number of rates (4) and mktCapletVols size (3)",
+      "inputs": {},
+      "name": "caplets, volatilities"
+    },
+    {
+      "expected": "mismatch between evolutionTimes and rateTimes",
+      "inputs": {},
+      "name": "caplets, evolution times"
+    },
+    {
+      "expected": "last caplet vol (0.17) must be equal to last swaption vol (0.2); discrepancy is 0.03",
+      "inputs": {},
+      "name": "caplets, last volatility"
+    },
+    {
+      "expected": "last caplet vol (0.2000000000001) must be equal to last swaption vol (0.2); discrepancy is -1.00003338943111e-13",
+      "inputs": {},
+      "name": "caplets, last volatility 1e-13"
+    },
+    {
+      "expected": "no error",
+      "inputs": {},
+      "name": "caplets, last volatility 1e-15"
+    },
+    {
+      "expected": "not successfully calibrated yet",
+      "inputs": {},
+      "name": "caplets, not calibrated"
+    },
+    {
+      "expected": "4is an invalid index, must be less than 4",
+      "inputs": {},
+      "name": "caplets, pseudo root"
+    },
+    {
+      "expected": [
+        0.09418031091889421,
+        0.14821231257315448,
+        0.046289170747859244,
+        0.060748624671302986
+      ],
+      "inputs": {},
+      "name": "caplets, errors"
+    },
+    {
+      "expected": " Incorrect number of fixedAccruals given, should be 4 not 3",
+      "inputs": {},
+      "name": "inverse floater 0"
+    },
+    {
+      "expected": " Incorrect number of floatingAccruals given, should be 4 not 3",
+      "inputs": {},
+      "name": "inverse floater 1"
+    },
+    {
+      "expected": " Incorrect number of fixedStrikes given, should be 4 not 3",
+      "inputs": {},
+      "name": "inverse floater 2"
+    },
+    {
+      "expected": " Incorrect number of fixedMultipliers given, should be 4 not 3",
+      "inputs": {},
+      "name": "inverse floater 3"
+    },
+    {
+      "expected": " Incorrect number of floatingSpreads given, should be 4 not 3",
+      "inputs": {},
+      "name": "inverse floater 4"
+    },
+    {
+      "expected": " Incorrect number of paymentTimes given, should be 4 not 3",
+      "inputs": {},
+      "name": "inverse floater 5"
+    },
+    {
+      "expected": " Incorrect number of fixedAccruals given, should be 4 not 3",
+      "inputs": {},
+      "name": "pathwise inverse floater 0"
+    },
+    {
+      "expected": " Incorrect number of floatingAccruals given, should be 4 not 3",
+      "inputs": {},
+      "name": "pathwise inverse floater 1"
+    },
+    {
+      "expected": " Incorrect number of fixedStrikes given, should be 4 not 3",
+      "inputs": {},
+      "name": "pathwise inverse floater 2"
+    },
+    {
+      "expected": " Incorrect number of fixedMultipliers given, should be 4 not 3",
+      "inputs": {},
+      "name": "pathwise inverse floater 3"
+    },
+    {
+      "expected": " Incorrect number of floatingSpreads given, should be 4 not 3",
+      "inputs": {},
+      "name": "pathwise inverse floater 4"
+    },
+    {
+      "expected": " Incorrect number of paymentTimes given, should be 4 not 3",
+      "inputs": {},
+      "name": "pathwise inverse floater 5"
+    },
+    {
+      "expected": "the offset must be less then the period in MultiStepPeriodCapletSwaptions ",
+      "inputs": {},
+      "name": "period swaptions, offset"
+    },
+    {
+      "expected": "we must have at least one FRA after the periodizing in  MultiStepPeriodCapletSwaptions ",
+      "inputs": {},
+      "name": "period swaptions, no rates"
+    },
+    {
+      "expected": "we must have precisely one payment time for each forward option  MultiStepPeriodCapletSwaptions ",
+      "inputs": {},
+      "name": "period swaptions, option times"
+    },
+    {
+      "expected": "we must have precisely one payoff  for each forward option  MultiStepPeriodCapletSwaptions ",
+      "inputs": {},
+      "name": "period swaptions, option payoffs"
+    },
+    {
+      "expected": "we must have precisely one payment time for each swaption in MultiStepPeriodCapletSwaptions ",
+      "inputs": {},
+      "name": "period swaptions, swaption times"
+    },
+    {
+      "expected": "we must have precisely one payoff  for each swaption in  MultiStepPeriodCapletSwaptions ",
+      "inputs": {},
+      "name": "period swaptions, swaption payoffs"
+    },
+    {
+      "expected": " start index must be before end index",
+      "inputs": {},
+      "name": "swaption, start"
+    },
+    {
+      "expected": "end index be before the end of the rates.",
+      "inputs": {},
+      "name": "swaption, end"
+    },
+    {
+      "expected": "a cap must start before it ends: 132",
+      "inputs": {},
+      "name": "pathwise cap, start"
+    },
+    {
+      "expected": "a cap must end when the underlying caplets: 115",
+      "inputs": {},
+      "name": "pathwise cap, end"
+    },
+    {
+      "expected": "not implemented (yet?)",
+      "inputs": {},
+      "name": "cash rebate, numeraires"
+    },
+    {
+      "expected": [
+        0.2236067977499789,
+        0.22360679774997894,
+        0.22360679774997894,
+        0.22360679774997894
+      ],
+      "inputs": {},
+      "name": "differences, total"
+    },
+    {
+      "expected": [
+        0.22360679774997896,
+        0.22360679774997894,
+        0.22360679774997894,
+        0.0
+      ],
+      "inputs": {},
+      "name": "differences, instantaneous"
+    },
+    {
+      "expected": "initialRates do not match",
+      "inputs": {},
+      "name": "differences, total, rates"
+    },
+    {
+      "expected": "Evolution times do not match",
+      "inputs": {},
+      "name": "differences, total, times"
+    },
+    {
+      "expected": "initialRates do not match",
+      "inputs": {},
+      "name": "differences, instantaneous, rates"
+    },
+    {
+      "expected": "Evolution times do not match",
+      "inputs": {},
+      "name": "differences, instantaneous, times"
+    },
+    {
+      "expected": "the index given is greater than the number of steps",
+      "inputs": {},
+      "name": "differences, instantaneous, index"
+    },
+    {
+      "expected": {
+        "displacements": [
+          0.015,
+          0.055
+        ],
+        "rates": [
+          0.03276250000000003,
+          0.042950000000000044
+        ],
+        "root": [
+          -0.3845445360974835,
+          -0.06610421717533799,
+          0.006491030268278197,
+          0.01751050012418654,
+          0.801400833811401,
+          -0.15665600899002666,
+          0.015008281466291934,
+          0.016192087160229306
+        ]
+      },
+      "inputs": {},
+      "name": "period adapter"
+    },
+    {
+      "expected": [
+        [
+          [
+            1,
+            1,
+            0.005000000000000001
+          ]
+        ],
+        [
+          [
+            2,
+            2,
+            0.005000000000000001
+          ]
+        ],
+        [
+          [
+            3,
+            3,
+            0.005000000000000001
+          ]
+        ]
+      ],
+      "inputs": {
+        "callable": false,
+        "trigger": 1.0
+      },
+      "name": "copy, not called, not callable"
+    },
+    {
+      "expected": [
+        [
+          [
+            1,
+            1,
+            0.005000000000000001
+          ]
+        ],
+        [
+          [
+            2,
+            2,
+            0.005000000000000001
+          ]
+        ],
+        [
+          [
+            3,
+            3,
+            0.005000000000000001
+          ]
+        ]
+      ],
+      "inputs": {
+        "callable": true,
+        "trigger": 1.0
+      },
+      "name": "copy, not called"
+    },
+    {
+      "expected": [
+        [
+          [
+            1,
+            1,
+            0.005000000000000001
+          ]
+        ],
+        [
+          [
+            2,
+            2,
+            0.005000000000000001
+          ]
+        ],
+        [
+          [
+            3,
+            3,
+            0.005000000000000001
+          ]
+        ]
+      ],
+      "inputs": {
+        "callable": false,
+        "trigger": 0.0
+      },
+      "name": "copy, called, not callable"
+    },
+    {
+      "expected": [
+        [
+          [
+            0,
+            5,
+            0.0
+          ],
+          [
+            1,
+            5,
+            0.0
+          ],
+          [
+            2,
+            5,
+            0.0
+          ],
+          [
+            3,
+            5,
+            0.0
+          ]
+        ]
+      ],
+      "inputs": {
+        "callable": true,
+        "trigger": 0.0
+      },
+      "name": "copy, called"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T20:17:57Z",
+  "generated_by": "market_model_messages_probe",
+  "test_group": "models/marketmodels/market_model_messages"
+}

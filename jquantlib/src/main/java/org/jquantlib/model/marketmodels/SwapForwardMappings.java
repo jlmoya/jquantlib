@@ -29,6 +29,7 @@ When applicable, the original copyright notice follows this notice.
 
 package org.jquantlib.model.marketmodels;
 
+import org.jquantlib.QL;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
 
@@ -287,9 +288,7 @@ public final class SwapForwardMappings {
      */
     public static double swaptionImpliedVolatility(final MarketModel volStructure, final int startIndex,
             final int endIndex) {
-        if ( startIndex >= endIndex ) {
-            throw new IllegalArgumentException("start index must be before end index in swaptionImpliedVolatility");
-        }
+        QL.require(startIndex < endIndex, "start index must be before end index in swaptionImpliedVolatility");
 
         final LMMCurveState cs = new LMMCurveState(volStructure.evolution().rateTimes());
         cs.setOnForwardRates(volStructure.initialRates());

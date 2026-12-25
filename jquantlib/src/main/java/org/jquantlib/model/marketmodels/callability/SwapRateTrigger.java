@@ -57,8 +57,7 @@ public class SwapRateTrigger implements ExerciseStrategy {
         Utilities.checkIncreasingTimes(rateTimes);
         QL.require(rateTimes.length > 1, "Rate times must contain at least two values");
         Utilities.checkIncreasingTimes(exerciseTimes);
-        QL.require(swapTriggers.length == exerciseTimes.length,
-                "swapTriggers/exerciseTimes mismatch: " + swapTriggers.length + " != " + exerciseTimes.length);
+        QL.require(swapTriggers.length == exerciseTimes.length, "swapTriggers/exerciseTimes mismatch");
 
         this.rateTimes_ = rateTimes.clone();
         this.swapTriggers_ = swapTriggers.clone();
