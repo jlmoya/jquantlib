@@ -91,6 +91,8 @@ public class AnalyticContinuousGeometricAveragePriceAsianEngine extends Continuo
     public void calculate() /*@ReadOnly*/ {
         QL.require(a.averageType == AverageType.Geometric, "not a geometric average option");
         QL.require(a.exercise.type() == Exercise.Type.European, "not an European Option");
+        QL.require(a.startDate == null || a.startDate.isNull(),
+                "seasoned continuous geometric Asian options not yet supported");
         final Date exercise = a.exercise.lastDate();
 
         QL.require(a.payoff instanceof PlainVanillaPayoff, "non-plain payoff given");
@@ -119,7 +121,7 @@ public class AnalyticContinuousGeometricAveragePriceAsianEngine extends Continuo
         final double dividendDiscount = Math.exp(-dividendYield * t_q);
         /*@Real*/
         final double spot = process.stateVariable().currentLink().value();
-        QL.require(spot > 0.0, "negative or null underlying given");
+        QL.require(spot > 0.0, "negative or null underlying");
         /*@Real*/
         final double forward = spot * dividendDiscount / riskFreeDiscount;
 
