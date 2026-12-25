@@ -42,6 +42,7 @@ import org.jquantlib.QL;
 import org.jquantlib.cashflow.CashFlow;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.Exercise;
+import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.DividendVanillaOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.StrikedTypePayoff;
@@ -53,6 +54,8 @@ import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
+
+import java.util.List;
 
 /**
  * Analytic pricing engine for European options with discrete dividends
@@ -67,6 +70,7 @@ public class AnalyticDividendEuropeanEngine extends DividendVanillaOption.Engine
     //
 
     private final GeneralizedBlackScholesProcess process;
+    private final DividendSchedule dividends;
     private final DividendVanillaOption.ArgumentsImpl a;
     private final DividendVanillaOption.ResultsImpl r;
     private final Option.GreeksImpl greeks;
@@ -76,7 +80,14 @@ public class AnalyticDividendEuropeanEngine extends DividendVanillaOption.Engine
     // public constructors
     //
 
+    /** The dividends come from the option, which must be a {@link DividendVanillaOption}. */
     public AnalyticDividendEuropeanEngine(final GeneralizedBlackScholesProcess process) {
+        this(process, null);
+    }
+
+    public AnalyticDividendEuropeanEngine(final GeneralizedBlackScholesProcess process,
+            final DividendSchedule dividends) {
+        this.dividends = dividends;
         this.a = (DividendVanillaOption.ArgumentsImpl) arguments_;
         this.r = (DividendVanillaOption.ResultsImpl) results_;
         this.greeks = r.greeks();
@@ -91,6 +102,7 @@ public class AnalyticDividendEuropeanEngine extends DividendVanillaOption.Engine
     @Override
     public void calculate() /* @ReadOnly */ {
 
+        final List< ? extends CashFlow > dividends = this.dividends != null ? this.dividends : a.cashFlow;
         QL.require(a.exercise.type() == Exercise.Type.European, "not an European option");
 
         final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
@@ -98,8 +110,8 @@ public class AnalyticDividendEuropeanEngine extends DividendVanillaOption.Engine
 
         final Date settlementDate = process.riskFreeRate().currentLink().referenceDate();
         double riskless = 0.0;
-        for ( int i = 0; i < a.cashFlow.size(); i++ ) {
-            final CashFlow cashflow = a.cashFlow.get(i);
+        for ( int i = 0; i < dividends.size(); i++ ) {
+            final CashFlow cashflow = dividends.get(i);
             if ( cashflow.date().ge(settlementDate) && cashflow.date().le(a.exercise.lastDate()) ) {
                 // v1.42.1 align: divide rTS.discount by qTS.discount so that the dividend
                 // PV is in spot units net of the dividend yield (matches C++
@@ -134,8 +146,8 @@ public class AnalyticDividendEuropeanEngine extends DividendVanillaOption.Engine
         greeks.vega = black.vega(t);
 
         double delta_theta = 0.0, delta_rho = 0.0;
-        for ( int i = 0; i < a.cashFlow.size(); i++ ) {
-            final CashFlow cashflow = a.cashFlow.get(i);
+        for ( int i = 0; i < dividends.size(); i++ ) {
+            final CashFlow cashflow = dividends.get(i);
             final Date d = cashflow.date();
             if ( d.ge(settlementDate) && d.le(a.exercise.lastDate()) ) {
                 final YieldTermStructure riskFree = process.riskFreeRate().currentLink();

@@ -45,7 +45,7 @@ import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.math.Ops;
-import org.jquantlib.math.distributions.BivariateNormalDistribution;
+import org.jquantlib.math.distributions.BivariateCumulativeNormalDistributionDr78;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.NormalDistribution;
 import org.jquantlib.math.solvers1D.Brent;
@@ -117,7 +117,7 @@ public class AnalyticCompoundOptionEngine extends OneAssetOption.EngineImpl {
         final double w = typeMother();     // -1 or 1
 
         final double rho = Math.sqrt(residualTimeMother() / residualTimeDaughter());
-        final BivariateNormalDistribution N2 = new BivariateNormalDistribution(w * rho);
+        final BivariateCumulativeNormalDistributionDr78 N2 = new BivariateCumulativeNormalDistributionDr78(w * rho);
 
         final double ddD = dividendDiscountDaughter();
         final double rdD = riskFreeDiscountDaughter();

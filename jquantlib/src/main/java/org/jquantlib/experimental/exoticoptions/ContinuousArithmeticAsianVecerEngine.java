@@ -103,7 +103,7 @@ public class ContinuousArithmeticAsianVecerEngine extends ContinuousAveragingAsi
         QL.require(arguments_.exercise.type() == Exercise.Type.European, NOT_AN_EUROPEAN_OPTION);
 
         final DayCounter rfdc = process_.riskFreeRate().currentLink().dayCounter();
-        // divdc / voldc kept as in C++ (computed but not used downstream after refactor)
+        final DayCounter divdc = process_.dividendYield().currentLink().dayCounter();
         final double S_0 = process_.stateVariable().currentLink().value();
 
         // payoff
@@ -120,7 +120,7 @@ public class ContinuousArithmeticAsianVecerEngine extends ContinuousAveragingAsi
         final double r = process_.riskFreeRate().currentLink()
                 .zeroRate(maturity, rfdc, Compounding.Continuous, Frequency.NoFrequency).rate();
         final double q = process_.dividendYield().currentLink()
-                .zeroRate(maturity, rfdc, Compounding.Continuous, Frequency.NoFrequency).rate();
+                .zeroRate(maturity, divdc, Compounding.Continuous, Frequency.NoFrequency).rate();
 
         final Date today = new Settings().evaluationDate();
 

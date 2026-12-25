@@ -949,7 +949,8 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
                     for (int is = -1; is <= 1; is += 2) {
                         final double xs = aa * (is * xl[i][ng] + 1.0);
                         final double xs2 = xs * xs;
-                        final double rs = Math.sqrt(1.0 - xs2) * Math.sqrt(1.0 - xs2);
+                        // C++ squares here; Genz's own code has the square root
+                        final double rs = (1.0 - xs2) * (1.0 - xs2);
                         asr = -(bs / xs2 + hk) / 2.0;
                         if (asr > -100.0) {
                             bvn = bvn + aa * wl[i][ng] * Math.exp(asr)

@@ -33,7 +33,7 @@ import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.math.distributions.BivariateNormalDistribution;
+import org.jquantlib.math.distributions.BivariateCumulativeNormalDistributionDr78;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.quotes.Handle;
@@ -344,7 +344,7 @@ public class AnalyticPartialTimeBarrierOptionEngine extends PartialTimeBarrierOp
     }
 
     private double M(final double a, final double b, final double rho) {
-        final BivariateNormalDistribution cmlNormDist = new BivariateNormalDistribution(rho);
+        final BivariateCumulativeNormalDistributionDr78 cmlNormDist = new BivariateCumulativeNormalDistributionDr78(rho);
         return cmlNormDist.op(a, b);
     }
 

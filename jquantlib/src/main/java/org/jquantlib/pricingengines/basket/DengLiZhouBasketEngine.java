@@ -114,9 +114,8 @@ public class DengLiZhouBasketEngine extends BasketOption.Engine {
         final double J_1 = psi * sqrtPsi * (psi * u * u - 1.0) * vFv * n_uSqrtPsi;
 
         final double psiU = psi * u;
-        final double psiU2 = psiU * u; // psi * u^2
-        final double sq = psiU2 * psiU2; // (psi*u^2)^2
-        final double sqsq = sq * sq;     // ((psi*u^2)^2)^2  -- C++ squared(squared(psi*u))
+        final double sq = psiU * psiU;
+        final double sqsq = sq * sq; // (psi*u)^4
         final double J_2 =
                 u * psi * sqrtPsi * n_uSqrtPsi * (2.0 * tF2 + vFv * vFv * (sqsq - 10.0 * psi * psi * psi * u * u
                         + 15.0 * psi * psi) + vFFv * (4.0 * psi * psi * u * u - 12.0 * psi));
@@ -337,7 +336,8 @@ public class DengLiZhouBasketEngine extends BasketOption.Engine {
         p.sort(new Comparator< Tuple >() {
             @Override
             public int compare(final Tuple a, final Tuple b) {
-                return Double.compare(b.w, a.w);
+                final int byWeight = Double.compare(b.w, a.w);
+                return byWeight != 0 ? byWeight : Integer.compare(b.idx, a.idx);
             }
         });
 

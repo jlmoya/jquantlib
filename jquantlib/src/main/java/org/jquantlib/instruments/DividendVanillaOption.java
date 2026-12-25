@@ -156,7 +156,8 @@ public class DividendVanillaOption extends VanillaOption {
         // public fields
         //
 
-        public List< ? extends Dividend > cashFlow;
+        /** Empty when a plain {@link VanillaOption} is priced; the engine then has its own dividends. */
+        public List< ? extends Dividend > cashFlow = List.of();
 
         //
         // public methods

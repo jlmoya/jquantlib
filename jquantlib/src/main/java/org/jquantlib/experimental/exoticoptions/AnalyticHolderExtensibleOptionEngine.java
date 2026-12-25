@@ -302,14 +302,12 @@ public class AnalyticHolderExtensibleOptionEngine extends OneAssetOption.EngineI
 
     private double riskFreeRate() {
         return process.riskFreeRate().currentLink()
-                .zeroRate(a.exercise.lastDate(), process.riskFreeRate().currentLink().dayCounter(),
-                        Compounding.Continuous, Frequency.NoFrequency).rate();
+                .zeroRate(firstExpiryTime(), Compounding.Continuous, Frequency.NoFrequency, false).rate();
     }
 
     private double dividendYield() {
         return process.dividendYield().currentLink()
-                .zeroRate(a.exercise.lastDate(), process.dividendYield().currentLink().dayCounter(),
-                        Compounding.Continuous, Frequency.NoFrequency).rate();
+                .zeroRate(firstExpiryTime(), Compounding.Continuous, Frequency.NoFrequency, false).rate();
     }
 
     private double dividendDiscount(final double t) {

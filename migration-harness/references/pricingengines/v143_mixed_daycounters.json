@@ -1,0 +1,874 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "delta": 0.49196446733698657,
+        "dividendRho": -41.10935959939201,
+        "gamma": 0.015439734680428757,
+        "npv": 8.575749250002927,
+        "rho": 34.414757590353304,
+        "theta": -6.46323927257408,
+        "vega": 36.18857999725013
+      },
+      "inputs": {},
+      "name": "european_call"
+    },
+    {
+      "expected": {
+        "delta": 0.4375611693930974,
+        "gamma": 0.015846017454471884,
+        "npv": 6.961370243199684,
+        "rho": 30.51104332778148,
+        "theta": -6.204063843805346,
+        "vega": 34.60607853151224
+      },
+      "inputs": {},
+      "name": "dividend_european_call"
+    },
+    {
+      "expected": {
+        "npv": 7.140280907930665
+      },
+      "inputs": {},
+      "name": "cash_dividend_european_call"
+    },
+    {
+      "expected": {
+        "npv": 8.575746339926834
+      },
+      "inputs": {},
+      "name": "integral_call"
+    },
+    {
+      "expected": {
+        "delta": 0.49119262345710274,
+        "gamma": 0.01553214981937228,
+        "npv": 8.55225119493967,
+        "theta": -4.078998192374068
+      },
+      "inputs": {},
+      "name": "binomial_call"
+    },
+    {
+      "expected": {
+        "delta": 0.49096679822624617,
+        "gamma": 0.015517633640104032,
+        "npv": 8.512267425626263,
+        "theta": -4.0790992767922525
+      },
+      "inputs": {},
+      "name": "fd_european_call"
+    },
+    {
+      "expected": {
+        "delta": 0.45043343481009424,
+        "gamma": 0.01643267593677554,
+        "npv": 7.191209670207704,
+        "theta": -4.286068738765923
+      },
+      "inputs": {},
+      "name": "fd_dividend_call"
+    },
+    {
+      "expected": {
+        "delta": 0.49104988140106554,
+        "gamma": 0.015527470284840394,
+        "npv": 8.512865218337422,
+        "theta": -4.081543384508809
+      },
+      "inputs": {},
+      "name": "fd_american_call"
+    },
+    {
+      "expected": {
+        "delta": 0.6412024187368225,
+        "gamma": 0.020282682337477844,
+        "npv": 11.091822997358532,
+        "theta": -5.331915935769871
+      },
+      "inputs": {},
+      "name": "fd_shout_call"
+    },
+    {
+      "expected": {
+        "npv": 8.579672586621447
+      },
+      "inputs": {},
+      "name": "barone_adesi_whaley_call"
+    },
+    {
+      "expected": {
+        "delta": 0.491964969534038,
+        "dividendRho": -41.10709193749628,
+        "gamma": 0.015439822644417215,
+        "npv": 8.57575186051325,
+        "rho": 34.41370215432039,
+        "theta": -9.089274113553444,
+        "vega": 36.18871743189334
+      },
+      "inputs": {},
+      "name": "bjerksund_stensland_call"
+    },
+    {
+      "expected": {
+        "delta": 0.49202616197866833,
+        "gamma": 0.015443798855439124,
+        "npv": 8.57657627987209
+      },
+      "inputs": {},
+      "name": "ju_quadratic_call"
+    },
+    {
+      "expected": {
+        "npv": 8.529498315880758
+      },
+      "inputs": {},
+      "name": "qd_plus_call"
+    },
+    {
+      "expected": {
+        "npv": 8.529497964430906
+      },
+      "inputs": {},
+      "name": "qd_fp_call"
+    },
+    {
+      "expected": {
+        "refused": "Constant volatility required"
+      },
+      "inputs": {},
+      "name": "fft_call"
+    },
+    {
+      "expected": {
+        "delta": -0.38491695832746536,
+        "dividendRho": 32.16429377804848,
+        "gamma": 0.014869893059039881,
+        "npv": 8.035697316756256,
+        "rho": -39.41904141832876,
+        "theta": -4.503188303081604,
+        "vega": 34.85295088650292
+      },
+      "inputs": {},
+      "name": "european_put"
+    },
+    {
+      "expected": {
+        "delta": -0.43831553739774065,
+        "gamma": 0.015850204248292234,
+        "npv": 9.464119975760864,
+        "rho": -44.48985358975424,
+        "theta": -4.3332476576221035,
+        "vega": 34.61522206023537
+      },
+      "inputs": {},
+      "name": "dividend_european_put"
+    },
+    {
+      "expected": {
+        "npv": 9.645997858301708
+      },
+      "inputs": {},
+      "name": "cash_dividend_european_put"
+    },
+    {
+      "expected": {
+        "npv": 8.035692978931
+      },
+      "inputs": {},
+      "name": "integral_put"
+    },
+    {
+      "expected": {
+        "delta": -0.3967040069522945,
+        "gamma": 0.01577686183576633,
+        "npv": 8.17367583389569,
+        "theta": -3.2577219756661444
+      },
+      "inputs": {},
+      "name": "binomial_put"
+    },
+    {
+      "expected": {
+        "delta": -0.3855271803150604,
+        "gamma": 0.014944172278059943,
+        "npv": 8.01060767553687,
+        "theta": -3.0696427601907486
+      },
+      "inputs": {},
+      "name": "fd_european_put"
+    },
+    {
+      "expected": {
+        "delta": -0.4485236246825805,
+        "gamma": 0.016133460323196222,
+        "npv": 9.738882479123943,
+        "theta": -3.2589277958940506
+      },
+      "inputs": {},
+      "name": "fd_dividend_put"
+    },
+    {
+      "expected": {
+        "delta": -0.3957753470926047,
+        "gamma": 0.015690540462212688,
+        "npv": 8.148016932125065,
+        "theta": -3.237131296281225
+      },
+      "inputs": {},
+      "name": "fd_american_put"
+    },
+    {
+      "expected": {
+        "delta": -0.5005723602324607,
+        "gamma": 0.01952622081486229,
+        "npv": 10.357278176195685,
+        "theta": -4.016227169924507
+      },
+      "inputs": {},
+      "name": "fd_shout_put"
+    },
+    {
+      "expected": {
+        "npv": 8.210606013301684
+      },
+      "inputs": {},
+      "name": "barone_adesi_whaley_put"
+    },
+    {
+      "expected": {
+        "delta": -0.3947129970339412,
+        "dividendRho": 28.642407006310027,
+        "gamma": 0.015699016779116094,
+        "npv": 8.14505100462953,
+        "rho": -34.00923633898205,
+        "theta": -7.2264452841000795,
+        "vega": 35.075773611692796
+      },
+      "inputs": {},
+      "name": "bjerksund_stensland_put"
+    },
+    {
+      "expected": {
+        "delta": -0.39514140210555126,
+        "gamma": 0.01564524247781567,
+        "npv": 8.180231648596559
+      },
+      "inputs": {},
+      "name": "ju_quadratic_put"
+    },
+    {
+      "expected": {
+        "npv": 8.159342887441158
+      },
+      "inputs": {},
+      "name": "qd_plus_put"
+    },
+    {
+      "expected": {
+        "npv": 8.155174174552887
+      },
+      "inputs": {},
+      "name": "qd_fp_put"
+    },
+    {
+      "expected": {
+        "refused": "Constant volatility required"
+      },
+      "inputs": {},
+      "name": "fft_put"
+    },
+    {
+      "expected": {
+        "delta": 0.2750890994452392,
+        "gamma": 0.004610216303111486,
+        "npv": 5.5600981890261725,
+        "rho": 8.98366903300439
+      },
+      "inputs": {},
+      "name": "digital_american_at_hit"
+    },
+    {
+      "expected": {
+        "npv": 5.432971286390545
+      },
+      "inputs": {},
+      "name": "digital_american_at_expiry"
+    },
+    {
+      "expected": {
+        "npv": 4.220327344326272
+      },
+      "inputs": {},
+      "name": "digital_american_ko"
+    },
+    {
+      "expected": {
+        "npv": 1.9977681244041303
+      },
+      "inputs": {},
+      "name": "barrier_down_in_call"
+    },
+    {
+      "expected": {
+        "npv": 8.88891326347996
+      },
+      "inputs": {},
+      "name": "barrier_down_in_put"
+    },
+    {
+      "expected": {
+        "delta": -0.3364139153476046,
+        "gamma": 0.015586640204454027,
+        "npv": 8.808308274981036,
+        "theta": -3.2589699008215884
+      },
+      "inputs": {},
+      "name": "fd_barrier_down_in"
+    },
+    {
+      "expected": {
+        "delta": -0.3361361270804381,
+        "gamma": 0.015501162292729841,
+        "npv": 8.86387010664013,
+        "theta": -4.8096469389243195
+      },
+      "inputs": {},
+      "name": "binomial_barrier_down_in"
+    },
+    {
+      "expected": {
+        "npv": 0.09561701671178666
+      },
+      "inputs": {},
+      "name": "binary_barrier_down_in"
+    },
+    {
+      "expected": {
+        "npv": 9.79308078466602
+      },
+      "inputs": {},
+      "name": "barrier_up_in_call"
+    },
+    {
+      "expected": {
+        "npv": 2.1524772995544463
+      },
+      "inputs": {},
+      "name": "barrier_up_in_put"
+    },
+    {
+      "expected": {
+        "delta": -0.031318939841166515,
+        "gamma": 0.0006619586740204443,
+        "npv": 2.1643288967532257,
+        "theta": -0.08463883720072829
+      },
+      "inputs": {},
+      "name": "fd_barrier_up_in"
+    },
+    {
+      "expected": {
+        "delta": -0.031466854055226055,
+        "gamma": 0.0006580096994255639,
+        "npv": 2.150627868594106,
+        "theta": -0.09583506126721665
+      },
+      "inputs": {},
+      "name": "binomial_barrier_up_in"
+    },
+    {
+      "expected": {
+        "npv": 2.3819828210075746
+      },
+      "inputs": {},
+      "name": "binary_barrier_up_in"
+    },
+    {
+      "expected": {
+        "npv": 9.4951366249474
+      },
+      "inputs": {},
+      "name": "barrier_down_out_call"
+    },
+    {
+      "expected": {
+        "npv": 2.0639396022940453
+      },
+      "inputs": {},
+      "name": "barrier_down_out_put"
+    },
+    {
+      "expected": {
+        "delta": -0.05086965380738885,
+        "gamma": -0.000504560862586252,
+        "npv": 2.1200277294834002,
+        "theta": 0.21627682046072752
+      },
+      "inputs": {},
+      "name": "fd_barrier_down_out"
+    },
+    {
+      "expected": {
+        "delta": -0.05093958105561566,
+        "gamma": -0.00039807314918621225,
+        "npv": 2.0862757159339,
+        "theta": 0.3390903275960968
+      },
+      "inputs": {},
+      "name": "binomial_barrier_down_out"
+    },
+    {
+      "expected": {
+        "npv": 2.5201141209412645
+      },
+      "inputs": {},
+      "name": "binary_barrier_down_out"
+    },
+    {
+      "expected": {
+        "npv": 1.6977164253301567
+      },
+      "inputs": {},
+      "name": "barrier_up_out_call"
+    },
+    {
+      "expected": {
+        "npv": 8.798268026864204
+      },
+      "inputs": {},
+      "name": "barrier_up_out_put"
+    },
+    {
+      "expected": {
+        "delta": -0.3525253981937119,
+        "gamma": 0.01438862288134153,
+        "npv": 8.762041203809154,
+        "theta": -2.953916262832237
+      },
+      "inputs": {},
+      "name": "fd_barrier_up_out"
+    },
+    {
+      "expected": {
+        "delta": -0.3522381744044933,
+        "gamma": 0.014414408398493984,
+        "npv": 8.79741887019703,
+        "theta": -4.369974416656969
+      },
+      "inputs": {},
+      "name": "binomial_barrier_up_out"
+    },
+    {
+      "expected": {
+        "npv": 0.23374831664547635
+      },
+      "inputs": {},
+      "name": "binary_barrier_up_out"
+    },
+    {
+      "expected": {
+        "delta": -0.001756713721644204,
+        "gamma": 0.00013805133620505128,
+        "npv": 2.9176702016481606,
+        "theta": 0.026957195285889326
+      },
+      "inputs": {},
+      "name": "fd_rebate"
+    },
+    {
+      "expected": {
+        "npv": 8.195481840266385
+      },
+      "inputs": {},
+      "name": "soft_barrier_out"
+    },
+    {
+      "expected": {
+        "npv": 0.3119336460008171
+      },
+      "inputs": {},
+      "name": "soft_barrier_in"
+    },
+    {
+      "expected": {
+        "npv": 7.956870720412454
+      },
+      "inputs": {},
+      "name": "partial_time_barrier_start"
+    },
+    {
+      "expected": {
+        "npv": 8.028361170600682
+      },
+      "inputs": {},
+      "name": "partial_time_barrier_end_b1"
+    },
+    {
+      "expected": {
+        "refused": "case of strike>barrier is not implemented for OutEnd B2 type"
+      },
+      "inputs": {},
+      "name": "partial_time_barrier_end_b2"
+    },
+    {
+      "expected": {
+        "npv": 5.602714491237865
+      },
+      "inputs": {},
+      "name": "two_asset_barrier"
+    },
+    {
+      "expected": {
+        "npv": 2.564717083978419
+      },
+      "inputs": {},
+      "name": "double_barrier"
+    },
+    {
+      "expected": {
+        "npv": 2.5647170839784184
+      },
+      "inputs": {},
+      "name": "suo_wang_double_barrier"
+    },
+    {
+      "expected": {
+        "delta": 0.069501700625024,
+        "gamma": -0.00603723101737464,
+        "npv": 2.890574651456278,
+        "theta": 2.260354694096675
+      },
+      "inputs": {},
+      "name": "binomial_double_barrier"
+    },
+    {
+      "expected": {
+        "npv": 5.35912587748526
+      },
+      "inputs": {},
+      "name": "double_barrier_binary_out"
+    },
+    {
+      "expected": {
+        "npv": 2.6939865434812145
+      },
+      "inputs": {},
+      "name": "double_barrier_binary_kiko"
+    },
+    {
+      "expected": {
+        "npv": 7.714255421899907
+      },
+      "inputs": {},
+      "name": "perturbative_barrier"
+    },
+    {
+      "expected": {
+        "delta": 0.3942839043275974,
+        "dividendRho": -16.473505591769467,
+        "gamma": 0.025660578406061275,
+        "npv": 3.8208746320325093,
+        "rho": 13.693973072735528,
+        "theta": -3.235380181235466,
+        "vega": 18.53972367114741
+      },
+      "inputs": {},
+      "name": "continuous_geometric_asian"
+    },
+    {
+      "expected": {
+        "delta": 0.40730871387852324,
+        "dividendRho": -19.33100086502833,
+        "gamma": 0.023864038551692383,
+        "npv": 4.309356539579072,
+        "rho": 15.680018241218287,
+        "theta": -6.096285402999546,
+        "vega": 20.333420914419836
+      },
+      "inputs": {},
+      "name": "discrete_geometric_asian"
+    },
+    {
+      "expected": {
+        "npv": 5.866530815840413
+      },
+      "inputs": {},
+      "name": "discrete_geometric_strike_asian"
+    },
+    {
+      "expected": {
+        "npv": 3.962067242168936
+      },
+      "inputs": {},
+      "name": "choi_asian"
+    },
+    {
+      "expected": {
+        "delta": 0.4085078514351712,
+        "gamma": 0.026356660907945122,
+        "npv": 3.9584512926442863
+      },
+      "inputs": {},
+      "name": "turnbull_wakeman_asian"
+    },
+    {
+      "expected": {
+        "delta": 0.40495510385007494,
+        "gamma": 0.025575653519489094,
+        "npv": 4.138249756885836
+      },
+      "inputs": {},
+      "name": "fd_asian"
+    },
+    {
+      "expected": {
+        "npv": 3.540178586254868
+      },
+      "inputs": {},
+      "name": "levy_asian"
+    },
+    {
+      "expected": {
+        "npv": 3.9778643697669898
+      },
+      "inputs": {},
+      "name": "vecer_asian"
+    },
+    {
+      "expected": {
+        "delta": 0.11439736443810167,
+        "dividendRho": -33.20075404545361,
+        "gamma": 0.0,
+        "npv": 11.43973644381012,
+        "rho": 25.75581199632115,
+        "theta": 0.283605406121748,
+        "vega": 42.74443026980948
+      },
+      "inputs": {},
+      "name": "cliquet"
+    },
+    {
+      "expected": {
+        "delta": 0.0,
+        "dividendRho": -0.2855673607280857,
+        "gamma": 0.0,
+        "npv": 0.11356233985992881,
+        "rho": 0.2111112808058367,
+        "theta": 0.005387751512196904,
+        "vega": 0.424350289572774
+      },
+      "inputs": {},
+      "name": "performance"
+    },
+    {
+      "expected": {
+        "delta": 0.0664581174862691,
+        "dividendRho": -25.342186746483236,
+        "gamma": 0.0,
+        "npv": 6.64581174862691,
+        "rho": 20.03214532610538,
+        "theta": 0.08867102088521318,
+        "vega": 27.74069767415393
+      },
+      "inputs": {},
+      "name": "forward"
+    },
+    {
+      "expected": {
+        "delta": 0.0,
+        "dividendRho": -0.22938953673745013,
+        "gamma": 0.0,
+        "npv": 0.06607621547379817,
+        "rho": 0.1765942644157246,
+        "theta": 0.0019840820135474855,
+        "vega": 0.27581285571165975
+      },
+      "inputs": {},
+      "name": "forward_performance"
+    },
+    {
+      "expected": {
+        "delta": 0.40056562340412455,
+        "dividendRho": -33.471921955687144,
+        "gamma": 0.014487290196844861,
+        "npv": 6.4828197358787145,
+        "rho": -5.027501137957145,
+        "theta": -3.800654398903143,
+        "vega": 30.097542859870885
+      },
+      "inputs": {},
+      "name": "quanto"
+    },
+    {
+      "expected": {
+        "npv": 13.257549530869733
+      },
+      "inputs": {},
+      "name": "margrabe_european"
+    },
+    {
+      "expected": {
+        "npv": 13.313488269446943
+      },
+      "inputs": {},
+      "name": "margrabe_american"
+    },
+    {
+      "expected": {
+        "refused": "Risk-free rate and dividend yield musthave the same day counter"
+      },
+      "inputs": {},
+      "name": "simple_chooser"
+    },
+    {
+      "expected": {
+        "npv": 11.783427429900286
+      },
+      "inputs": {},
+      "name": "complex_chooser"
+    },
+    {
+      "expected": {
+        "delta": 0.39106449057539633,
+        "gamma": 0.01985468940924121,
+        "npv": 4.500868319007665,
+        "theta": -8.077968364261297,
+        "vega": 31.925976367601965
+      },
+      "inputs": {},
+      "name": "compound"
+    },
+    {
+      "expected": {
+        "npv": 6.251988735635575
+      },
+      "inputs": {},
+      "name": "holder_extensible"
+    },
+    {
+      "expected": {
+        "npv": 7.695533104001112
+      },
+      "inputs": {},
+      "name": "writer_extensible"
+    },
+    {
+      "expected": {
+        "npv": 7.18310793468012
+      },
+      "inputs": {},
+      "name": "two_asset_correlation"
+    },
+    {
+      "expected": {
+        "npv": 17.62458704617844
+      },
+      "inputs": {},
+      "name": "fixed_lookback"
+    },
+    {
+      "expected": {
+        "npv": 19.176766718333976
+      },
+      "inputs": {},
+      "name": "floating_lookback"
+    },
+    {
+      "expected": {
+        "npv": 16.03297018730315
+      },
+      "inputs": {},
+      "name": "partial_fixed_lookback"
+    },
+    {
+      "expected": {
+        "npv": 11.072042854885822
+      },
+      "inputs": {},
+      "name": "partial_floating_lookback"
+    },
+    {
+      "expected": {
+        "npv": 11.172391782246079
+      },
+      "inputs": {},
+      "name": "kirk"
+    },
+    {
+      "expected": {
+        "npv": 11.171286763248446
+      },
+      "inputs": {},
+      "name": "bjerksund_stensland_spread"
+    },
+    {
+      "expected": {
+        "npv": 11.170759765717598
+      },
+      "inputs": {},
+      "name": "operator_splitting_first"
+    },
+    {
+      "expected": {
+        "npv": 11.17124802631843
+      },
+      "inputs": {},
+      "name": "operator_splitting_second"
+    },
+    {
+      "expected": {
+        "npv": 11.17142255647114
+      },
+      "inputs": {},
+      "name": "pearson"
+    },
+    {
+      "expected": {
+        "npv": 14.01499176085937
+      },
+      "inputs": {},
+      "name": "stulz_min"
+    },
+    {
+      "expected": {
+        "npv": 14.21168476665854
+      },
+      "inputs": {},
+      "name": "fd_2d"
+    },
+    {
+      "expected": {
+        "npv": 7.868660724303492
+      },
+      "inputs": {},
+      "name": "single_factor_basket"
+    },
+    {
+      "expected": {
+        "npv": 6.341262228721378
+      },
+      "inputs": {},
+      "name": "choi_basket"
+    },
+    {
+      "expected": {
+        "npv": 11.171417878928267
+      },
+      "inputs": {},
+      "name": "deng_li_zhou_basket"
+    },
+    {
+      "expected": {
+        "npv": 1594.6151843734517
+      },
+      "inputs": {},
+      "name": "variance_swap"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T09:39:17Z",
+  "generated_by": "v143_mixed_daycounters_probe",
+  "test_group": "pricingengines/v143_mixed_daycounters"
+}
