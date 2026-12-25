@@ -39,42 +39,25 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.OptimizationMethod;
-import org.jquantlib.model.VolatilityType;
+import org.jquantlib.quotes.Handle;
+import org.jquantlib.quotes.Quote;
+import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.LazyObject;
+import org.jquantlib.util.Observer;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * ZABR-interpolated smile section — calibrates a ZABR model to a set of
  * market strike/volatility pairs via the existing {@link ZabrInterpolation}
  * optimizer and exposes the calibrated surface as a {@link SmileSection}.
  *
- * <p>Port of QuantLib v1.42.1
- * {@code ql/termstructures/volatility/zabrinterpolatedsmilesection.hpp} —
- * a {@code class ZabrInterpolatedSmileSection<Evaluation>}.
- *
- * <h2>Java port deviations</h2>
- * <ul>
- *   <li><b>Template parameter</b> — the C++ class is templated over an
- *       evaluation tag (one of {@code ZabrShortMaturityLognormal},
- *       {@code ZabrShortMaturityNormal}, {@code ZabrLocalVolatility},
- *       {@code ZabrFullFd}). The Java port carries the evaluation tag as a
- *       constructor argument of type
- *       {@link ZabrSmileSection.Evaluation} and passes it on to the
- *       {@link ZabrInterpolation}.</li>
- *   <li><b>LazyObject</b> — C++ inherits {@code SmileSection} and
- *       {@code LazyObject}; Java single inheritance forces a dirty-flag
- *       pattern (same approach as {@link SabrInterpolatedSmileSection}).
- *       {@link #update()} marks dirty; any accessor runs
- *       {@link #performCalculations()} via {@link #ensureCalculated()}.</li>
- *   <li><b>Quote handles</b> — C++ has two ctors, one taking
- *       {@code Handle<Quote>} for live quotes, one taking plain
- *       {@code Volatility} values. The Java port keeps only the plain-values
- *       variant (matches {@link SabrInterpolatedSmileSection} which made
- *       the same choice; the live-quote variant is added later if a
- *       caller needs it).</li>
- * </ul>
- *
- * <p>L2-C Phase 2 forward closure (audit ID
- * {@code ZabrInterpolatedSmileSection}).
+ * <p>The C++ class is a template over the evaluation, which is an argument of the constructor here. With quotes, the
+ * section follows them: the fit is made again when it is needed after one of them has changed, and quotes without a
+ * value are left out.
  */
 public class ZabrInterpolatedSmileSection extends SmileSection {
 
@@ -85,23 +68,18 @@ public class ZabrInterpolatedSmileSection extends SmileSection {
     /** Evaluation flavor — propagated through to consumer code. */
     private final ZabrSmileSection.Evaluation evaluation_;
 
-    /** Raw market strikes supplied at construction. */
+    private final Handle< Quote > forward_;
+    private final Handle< Quote > atmVolatility_;
+    private final List< Handle< Quote > > volHandles_;
+
+    /** Relative to the forward if {@link #hasFloatingStrikes_}. */
     private final double[] strikes_;
-
-    /** Strikes actually used in calibration (forward+strikes_ if floating). */
-    private final double[] actualStrikes_;
-
-    /** Whether supplied strikes are floating (relative to forward). */
     private final boolean hasFloatingStrikes_;
 
-    /** Market forward rate. */
-    private final double forwardValue_;
-
-    /** ATM volatility (used when hasFloatingStrikes_ to recenter vols). */
-    private final double atmVolatility_;
-
-    /** Market vols (after recenter when hasFloatingStrikes_). */
-    private final double[] vols_;
+    // the market of the last calculation, with the strikes of the valid quotes only
+    private double forwardValue_;
+    private double[] actualStrikes_;
+    private double[] vols_;
 
     // ZABR initial / fixed parameters (5 = {alpha, beta, nu, rho, gamma}).
     private final double alpha0_;
@@ -124,8 +102,9 @@ public class ZabrInterpolatedSmileSection extends SmileSection {
     // Lazy state
     // ------------------------------------------------------------------
 
-    /** Dirty flag — true until {@link #performCalculations()} has run. */
-    private boolean dirty_ = true;
+    private final Calculation calculation_ = new Calculation();
+    /** A field, as the observers are held weakly. */
+    private final Observer forwarder_ = this::notifyObservers;
 
     /** Calibrated ZABR interpolation; recreated each calculate(). */
     private ZabrInterpolation zabrInterpolation_;
@@ -134,10 +113,20 @@ public class ZabrInterpolatedSmileSection extends SmileSection {
     // Constructors
     // ------------------------------------------------------------------
 
+    /** All market data are quotes; short-maturity lognormal evaluation. */
+    public ZabrInterpolatedSmileSection(final Date optionDate, final Handle< Quote > forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final Handle< Quote > atmVolatility, final List< Handle< Quote > > vols,
+            final double alpha, final double beta, final double nu, final double rho, final double gamma,
+            final boolean isAlphaFixed, final boolean isBetaFixed, final boolean isNuFixed, final boolean isRhoFixed,
+            final boolean isGammaFixed, final boolean vegaWeighted, final EndCriteria endCriteria,
+            final OptimizationMethod method, final DayCounter dc) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, alpha, beta,
+                nu, rho, gamma, isAlphaFixed, isBetaFixed, isNuFixed, isRhoFixed, isGammaFixed, vegaWeighted,
+                endCriteria, method, dc, ZabrSmileSection.Evaluation.ShortMaturityLognormal);
+    }
+
     /**
-     * Full-arity constructor — mirrors C++ second ctor of
-     * {@code ZabrInterpolatedSmileSection} (the one without
-     * {@code Handle<Quote>}).
+     * All market data are quotes.
      *
      * @param optionDate         expiry date of this smile slice
      * @param forward            current forward rate
@@ -159,43 +148,23 @@ public class ZabrInterpolatedSmileSection extends SmileSection {
      * @param endCriteria        calibration stopping criterion (null = default)
      * @param method             optimization method (null = default)
      * @param dc                 day counter for time conversion
+     * @param evaluation         how the model gives the volatilities
      */
-    public ZabrInterpolatedSmileSection(final Date optionDate, final double forward, final double[] strikes,
-            final boolean hasFloatingStrikes, final double atmVolatility, final double[] vols, final double alpha,
-            final double beta, final double nu, final double rho, final double gamma, final boolean isAlphaFixed,
-            final boolean isBetaFixed, final boolean isNuFixed, final boolean isRhoFixed, final boolean isGammaFixed,
-            final boolean vegaWeighted, final EndCriteria endCriteria, final OptimizationMethod method,
-            final DayCounter dc) {
-        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, alpha, beta, nu, rho, gamma,
-                isAlphaFixed, isBetaFixed, isNuFixed, isRhoFixed, isGammaFixed, vegaWeighted, endCriteria, method, dc,
-                ZabrSmileSection.Evaluation.ShortMaturityLognormal);
-    }
+    public ZabrInterpolatedSmileSection(final Date optionDate, final Handle< Quote > forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final Handle< Quote > atmVolatility, final List< Handle< Quote > > vols,
+            final double alpha, final double beta, final double nu, final double rho, final double gamma,
+            final boolean isAlphaFixed, final boolean isBetaFixed, final boolean isNuFixed, final boolean isRhoFixed,
+            final boolean isGammaFixed, final boolean vegaWeighted, final EndCriteria endCriteria,
+            final OptimizationMethod method, final DayCounter dc, final ZabrSmileSection.Evaluation evaluation) {
 
-    /**
-     * Full-arity constructor with explicit ZABR evaluation flavor.
-     *
-     * @param evaluation evaluation flavor of the calibrated model
-     */
-    public ZabrInterpolatedSmileSection(final Date optionDate, final double forward, final double[] strikes,
-            final boolean hasFloatingStrikes, final double atmVolatility, final double[] vols, final double alpha,
-            final double beta, final double nu, final double rho, final double gamma, final boolean isAlphaFixed,
-            final boolean isBetaFixed, final boolean isNuFixed, final boolean isRhoFixed, final boolean isGammaFixed,
-            final boolean vegaWeighted, final EndCriteria endCriteria, final OptimizationMethod method,
-            final DayCounter dc, final ZabrSmileSection.Evaluation evaluation) {
-
-        super(optionDate, dc == null ? new Actual365Fixed() : dc,
-                new Date() /* null date → isFloating_ = true, mirrors C++ Date() */,
-                VolatilityType.ShiftedLognormal, 0.0);
-
-        QL.require(strikes != null && vols != null, "strikes and vols must not be null");
-        QL.require(strikes.length == vols.length, "strikes (%d) and vols (%d) must have the same length", strikes.length,
-                vols.length);
-        QL.require(strikes.length >= 1, "at least one strike/vol pair is required");
+        super(optionDate, dc == null ? new Actual365Fixed() : dc, new Date());
+        QL.require(strikes.length >= vols.size(), "%d strikes for %d volatilities", strikes.length, vols.size());
         QL.require(evaluation != null, "evaluation must not be null");
 
         this.evaluation_ = evaluation;
-        this.forwardValue_ = forward;
+        this.forward_ = forward;
         this.atmVolatility_ = atmVolatility;
+        this.volHandles_ = List.copyOf(vols);
         this.hasFloatingStrikes_ = hasFloatingStrikes;
         this.strikes_ = strikes.clone();
         this.alpha0_ = alpha;
@@ -212,21 +181,36 @@ public class ZabrInterpolatedSmileSection extends SmileSection {
         this.endCriteria_ = endCriteria;
         this.method_ = method;
 
-        // Mirror C++ performCalculations(): build actualStrikes_/vols_ filtered by valid quotes.
-        // Plain-values variant has all entries valid by construction.
-        if (hasFloatingStrikes) {
-            final double[] aStrikes = new double[vols.length];
-            final double[] aVols = new double[vols.length];
-            for (int i = 0; i < vols.length; i++) {
-                aStrikes[i] = forward + strikes[i];
-                aVols[i] = atmVolatility + vols[i];
-            }
-            this.actualStrikes_ = aStrikes;
-            this.vols_ = aVols;
-        } else {
-            this.actualStrikes_ = strikes.clone();
-            this.vols_ = vols.clone();
+        calculation_.addObserver(forwarder_);
+        forward_.addObserver(this);
+        atmVolatility_.addObserver(this);
+        for ( final Handle< Quote > vol : volHandles_ ) {
+            vol.addObserver(this);
         }
+    }
+
+    /** No quotes; short-maturity lognormal evaluation. */
+    public ZabrInterpolatedSmileSection(final Date optionDate, final double forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final double atmVolatility, final double[] vols, final double alpha,
+            final double beta, final double nu, final double rho, final double gamma, final boolean isAlphaFixed,
+            final boolean isBetaFixed, final boolean isNuFixed, final boolean isRhoFixed, final boolean isGammaFixed,
+            final boolean vegaWeighted, final EndCriteria endCriteria, final OptimizationMethod method,
+            final DayCounter dc) {
+        this(optionDate, forward, strikes, hasFloatingStrikes, atmVolatility, vols, alpha, beta,
+                nu, rho, gamma, isAlphaFixed, isBetaFixed, isNuFixed, isRhoFixed, isGammaFixed, vegaWeighted,
+                endCriteria, method, dc, ZabrSmileSection.Evaluation.ShortMaturityLognormal);
+    }
+
+    /** No quotes. */
+    public ZabrInterpolatedSmileSection(final Date optionDate, final double forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final double atmVolatility, final double[] vols, final double alpha,
+            final double beta, final double nu, final double rho, final double gamma, final boolean isAlphaFixed,
+            final boolean isBetaFixed, final boolean isNuFixed, final boolean isRhoFixed, final boolean isGammaFixed,
+            final boolean vegaWeighted, final EndCriteria endCriteria, final OptimizationMethod method,
+            final DayCounter dc, final ZabrSmileSection.Evaluation evaluation) {
+        this(optionDate, quote(forward), strikes, hasFloatingStrikes, quote(atmVolatility), quotes(vols), alpha,
+                beta, nu, rho, gamma, isAlphaFixed, isBetaFixed, isNuFixed, isRhoFixed, isGammaFixed, vegaWeighted,
+                endCriteria, method, dc, evaluation);
     }
 
     /**
@@ -241,19 +225,82 @@ public class ZabrInterpolatedSmileSection extends SmileSection {
                 null, null, new Actual365Fixed(), ZabrSmileSection.Evaluation.ShortMaturityLognormal);
     }
 
+    private static Handle< Quote > quote(final double value) {
+        return new Handle<>(new SimpleQuote(value));
+    }
+
+    private static List< Handle< Quote > > quotes(final double[] values) {
+        final List< Handle< Quote > > quotes = new ArrayList<>();
+        for ( final double value : values ) {
+            quotes.add(quote(value));
+        }
+        return quotes;
+    }
+
     // ------------------------------------------------------------------
-    // Lazy-calculation machinery
+    // LazyObject interface
     // ------------------------------------------------------------------
 
-    private void ensureCalculated() {
-        if (dirty_) {
-            performCalculations();
-            dirty_ = false;
+    /** C++ derives the section from LazyObject too. */
+    private final class Calculation extends LazyObject {
+
+        @Override
+        protected void performCalculations() {
+            ZabrInterpolatedSmileSection.this.performCalculations();
+        }
+
+        void run() {
+            calculate();
         }
     }
 
-    /** Mirrors C++ {@code performCalculations()}. */
+    @Override
+    public void update() {
+        calculation_.update();
+        super.update();
+    }
+
+    public boolean isCalculated() {
+        return calculation_.isCalculated();
+    }
+
+    public void recalculate() {
+        calculation_.recalculate();
+    }
+
+    public void freeze() {
+        calculation_.freeze();
+    }
+
+    public void unfreeze() {
+        calculation_.unfreeze();
+    }
+
+    public void alwaysForwardNotifications() {
+        calculation_.alwaysForwardNotifications();
+    }
+
+    public void forwardFirstNotificationOnly() {
+        calculation_.forwardFirstNotificationOnly();
+    }
+
     private void performCalculations() {
+        forwardValue_ = forward_.currentLink().value();
+        final int n = volHandles_.size();
+        actualStrikes_ = new double[n];
+        vols_ = new double[n];
+        int valid = 0;
+        for ( int i = 0; i < n; ++i ) {
+            final Quote vol = volHandles_.get(i).currentLink();
+            if ( !vol.isValid() ) {
+                continue;
+            }
+            actualStrikes_[valid] = hasFloatingStrikes_ ? forwardValue_ + strikes_[i] : strikes_[i];
+            vols_[valid] = hasFloatingStrikes_ ? atmVolatility_.currentLink().value() + vol.value() : vol.value();
+            ++valid;
+        }
+        actualStrikes_ = Arrays.copyOf(actualStrikes_, valid);
+        vols_ = Arrays.copyOf(vols_, valid);
         createInterpolation();
         zabrInterpolation_.update();
     }
@@ -276,30 +323,31 @@ public class ZabrInterpolatedSmileSection extends SmileSection {
 
     @Override
     public double minStrike() {
-        ensureCalculated();
+        calculation_.run();
         return actualStrikes_[0];
     }
 
     @Override
     public double maxStrike() {
-        ensureCalculated();
+        calculation_.run();
         return actualStrikes_[actualStrikes_.length - 1];
     }
 
     @Override
     public double atmLevel() {
+        calculation_.run();
         return forwardValue_;
     }
 
     @Override
     protected double volatilityImpl(final double strike) {
-        ensureCalculated();
+        calculation_.run();
         return zabrInterpolation_.op(strike, true);
     }
 
     @Override
     protected double varianceImpl(final double strike) {
-        ensureCalculated();
+        calculation_.run();
         final double v = zabrInterpolation_.op(strike, true);
         return v * v * exerciseTime();
     }
@@ -310,68 +358,54 @@ public class ZabrInterpolatedSmileSection extends SmileSection {
 
     /** Calibrated ZABR alpha. */
     public double alpha() {
-        ensureCalculated();
+        calculation_.run();
         return zabrInterpolation_.alpha();
     }
 
     /** Calibrated ZABR beta. */
     public double beta() {
-        ensureCalculated();
+        calculation_.run();
         return zabrInterpolation_.beta();
     }
 
     /** Calibrated ZABR nu. */
     public double nu() {
-        ensureCalculated();
+        calculation_.run();
         return zabrInterpolation_.nu();
     }
 
     /** Calibrated ZABR rho. */
     public double rho() {
-        ensureCalculated();
+        calculation_.run();
         return zabrInterpolation_.rho();
     }
 
     /** Calibrated ZABR gamma. */
     public double gamma() {
-        ensureCalculated();
+        calculation_.run();
         return zabrInterpolation_.gamma();
     }
 
     /** RMS error of the calibration. */
     public double rmsError() {
-        ensureCalculated();
+        calculation_.run();
         return zabrInterpolation_.rmsError();
     }
 
     /** Max point-wise error of the calibration. */
     public double maxError() {
-        ensureCalculated();
+        calculation_.run();
         return zabrInterpolation_.maxError();
     }
 
     /** End-criteria outcome of the calibration optimizer. */
     public EndCriteria.Type endCriteria() {
-        ensureCalculated();
+        calculation_.run();
         return zabrInterpolation_.endCriteria();
     }
 
     /** Evaluation flavor (matches the C++ template parameter). */
     public ZabrSmileSection.Evaluation evaluation() {
         return evaluation_;
-    }
-
-    // ------------------------------------------------------------------
-    // SmileSection.update()
-    // ------------------------------------------------------------------
-
-    /**
-     * Marks the section as dirty so the next accessor call will re-calibrate.
-     * Mirrors C++ {@code ZabrInterpolatedSmileSection::update()}.
-     */
-    @Override
-    public void update() {
-        dirty_ = true;
-        super.update();
     }
 }
