@@ -25,8 +25,6 @@ package org.jquantlib.indexes;
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.currencies.Currency;
-import org.jquantlib.lang.annotation.Rate;
-import org.jquantlib.lang.annotation.Real;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.InflationTermStructure;
 import org.jquantlib.termstructures.YoYInflationTermStructure;
@@ -168,7 +166,8 @@ public class YoYInflationIndex extends InflationIndex {
      *
      * <p>For ratio-style indices built via
      * {@link #YoYInflationIndex(ZeroInflationIndex)}, delegates to the ZII-based constructor (mirrors the C++
-     * {@code ratio_=true} branch). For quoted YoY indices, copies all metadata and the ratio flag.
+     * {@code ratio_=true} branch). For quoted YoY indices, copies all metadata and the ratio flag. As in C++, the copy
+     * is never interpolated.
      *
      * @param h the new year-on-year term-structure handle
      * @return a new {@code YoYInflationIndex} linked to the supplied handle
@@ -177,8 +176,8 @@ public class YoYInflationIndex extends InflationIndex {
         if ( ratio && underlyingIndex != null ) {
             return new YoYInflationIndex(underlyingIndex, h);
         }
-        return new YoYInflationIndex(familyName, region, revised, interpolated, ratio, frequency, availabilityLag,
-                currency, h);
+        return new YoYInflationIndex(familyName, region, revised, false, ratio, frequency, availabilityLag, currency,
+                h);
     }
 
     /**
@@ -291,41 +290,27 @@ public class YoYInflationIndex extends InflationIndex {
                 // Legacy path: ratio==true but no underlying stored (old-style
                 // construction with ratio=true flag directly).  Read from this
                 // index's own time series (pre-Phase-2u behavior).
-                @Real
-                double pastFixing = IndexManager.getInstance().getHistory(name()).get(fixingDate);
-                QL.require(!(Double.isNaN(pastFixing)), "Missing " + name() + " fixing for " + fixingDate);
-
-                Date previousDate = fixingDate.sub(new Period(1, TimeUnit.Years));
-                @Rate
-                double previousFixing = IndexManager.getInstance().getHistory(name()).get(previousDate);
-                QL.require(!(Double.isNaN(previousFixing)), "Missing " + name() + " fixing for " + previousDate);
-
-                return pastFixing / previousFixing - 1.0;
+                return storedFixing(fixingDate) / storedFixing(fixingDate.sub(new Period(1, TimeUnit.Years))) - 1.0;
             }
         } else {
             // ratio==false: genuine YoY index — the stored time series
             // holds the YoY rate directly.
-            Pair< Date, Date > period = InflationTermStructure.inflationPeriod(fixingDate, frequency);
-            Date periodStart = period.first();
-            Date periodEnd = period.second();
-
-            @Rate
-            double YY0 = IndexManager.getInstance().getHistory(name()).get(periodStart);
-            QL.require(!(Double.isNaN(YY0)), "Missing " + name() + " fixing for " + periodStart);
-
+            final Pair< Date, Date > period = InflationTermStructure.inflationPeriod(fixingDate, frequency);
+            final Date periodStart = period.first();
+            final double YY0 = storedFixing(periodStart);
             if ( !interpolated || fixingDate.eq(periodStart) ) {
                 return YY0;
-            } else {
-                Date periodEndP1 = periodEnd.inc();
-                @Rate
-                double YY1 = IndexManager.getInstance().getHistory(name()).get(periodEndP1);
-                QL.require(!(Double.isNaN(YY1)), "Missing " + name() + " fixing for " + periodEndP1);
-
-                double dp = periodEnd.inc().serialNumber() - periodStart.serialNumber();
-                double dl = fixingDate.serialNumber() - periodStart.serialNumber();
-                return YY0 + (YY1 - YY0) * dl / dp;
             }
+            final Date nextStart = period.second().add(1);
+            final double YY1 = storedFixing(nextStart);
+            return YY0 + (YY1 - YY0) * fixingDate.sub(periodStart) / nextStart.sub(periodStart);
         }
+    }
+
+    private double storedFixing(final Date date) {
+        final Double fixing = timeSeries().get(date);
+        QL.require(fixing != null && !Double.isNaN(fixing), "Missing " + name() + " fixing for " + date);
+        return fixing;
     }
 
     /**
@@ -359,17 +344,11 @@ public class YoYInflationIndex extends InflationIndex {
     }
 
     private /* @Rate */ double forecastFixing(final Date fixingDate) {
-        // if the value is not interpolated get the value for
-        // half way along the period.
-        Date d = fixingDate;
-
-        if ( !interpolated() ) {
-            Pair< Date, Date > lim = InflationTermStructure.inflationPeriod(fixingDate, frequency);
-            int n = (int) (lim.second().sub(lim.first())) / 2;
-            d = lim.first().add(n);
-        }
-
-        return yoyInflation.currentLink().yoyRate(d);
+        QL.require(!yoyInflation.empty(), "empty Handle cannot be dereferenced");
+        // without interpolation the rate of the start of the period holds for all of it
+        return yoyInflation.currentLink().yoyRate(interpolated
+                ? fixingDate
+                : InflationTermStructure.inflationPeriod(fixingDate, frequency).first());
     }
 
 }
