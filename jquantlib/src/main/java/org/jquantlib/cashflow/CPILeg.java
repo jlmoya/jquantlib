@@ -109,7 +109,7 @@ public class CPILeg {
     // builder setters
     //
 
-    private static double get(final double[] v, final int i, final double defaultValue) {
+    static double get(final double[] v, final int i, final double defaultValue) {
         if ( v == null || v.length == 0 ) {
             return defaultValue;
         } else if ( i < v.length ) {
@@ -119,11 +119,11 @@ public class CPILeg {
         }
     }
 
-    private static boolean noOption(final double[] caps, final double[] floors, final int i) {
+    static boolean noOption(final double[] caps, final double[] floors, final int i) {
         return isNullRate(get(caps, i, Constants.NULL_REAL)) && isNullRate(get(floors, i, Constants.NULL_REAL));
     }
 
-    private static double effectiveFixedRate(final double[] spreads, final double[] caps, final double[] floors,
+    static double effectiveFixedRate(final double[] spreads, final double[] caps, final double[] floors,
             final int i) {
         double result = get(spreads, i, 0.0);
         final double floor = get(floors, i, Constants.NULL_REAL);

@@ -1,0 +1,145 @@
+{
+  "cases": [
+    {
+      "expected": [
+        {
+          "fixing": 39581,
+          "gearing": 1.5,
+          "has_pricer": true,
+          "nominal": 100.0,
+          "payment": 39673,
+          "spread": 0.01
+        },
+        {
+          "fixed_rate": 0.03,
+          "nominal": 90.0,
+          "payment": 40038
+        },
+        {
+          "fixing": 40309,
+          "gearing": 2.0,
+          "has_pricer": true,
+          "nominal": 90.0,
+          "payment": 40403,
+          "spread": 0.02
+        }
+      ],
+      "inputs": {},
+      "name": "vectors"
+    },
+    {
+      "expected": [
+        {
+          "cap": 0.05,
+          "capped": true,
+          "fixing": 39581,
+          "floor": 0.01,
+          "floored": true,
+          "gearing": 1.5,
+          "has_pricer": false,
+          "nominal": 100.0,
+          "payment": 39673,
+          "spread": 0.03
+        },
+        {
+          "cap": 0.04,
+          "capped": true,
+          "fixing": 39946,
+          "floor": 0.01,
+          "floored": true,
+          "gearing": -1.0,
+          "has_pricer": false,
+          "nominal": 100.0,
+          "payment": 40038,
+          "spread": 0.03
+        },
+        {
+          "fixed_rate": 0.02,
+          "nominal": 100.0,
+          "payment": 40403
+        }
+      ],
+      "inputs": {},
+      "name": "options"
+    },
+    {
+      "expected": [
+        {
+          "capped": false,
+          "fixing": 39581,
+          "floor": 0.01,
+          "floored": true,
+          "gearing": 1.0,
+          "has_pricer": false,
+          "nominal": 100.0,
+          "payment": 39673,
+          "spread": 0.0
+        },
+        {
+          "capped": false,
+          "fixing": 39946,
+          "floor": 0.01,
+          "floored": true,
+          "gearing": 1.0,
+          "has_pricer": false,
+          "nominal": 100.0,
+          "payment": 40038,
+          "spread": 0.0
+        },
+        {
+          "capped": false,
+          "fixing": 40311,
+          "floor": 0.01,
+          "floored": true,
+          "gearing": 1.0,
+          "has_pricer": false,
+          "nominal": 100.0,
+          "payment": 40403,
+          "spread": 0.0
+        }
+      ],
+      "inputs": {},
+      "name": "floor"
+    },
+    {
+      "expected": "no payment daycounter given",
+      "inputs": {},
+      "name": "error_day_counter"
+    },
+    {
+      "expected": "no notional given",
+      "inputs": {},
+      "name": "error_notional"
+    },
+    {
+      "expected": "too many nominals (4), only 3 required",
+      "inputs": {},
+      "name": "error_notionals"
+    },
+    {
+      "expected": "too many gearings (4), only 3 required",
+      "inputs": {},
+      "name": "error_gearings"
+    },
+    {
+      "expected": "too many spreads (4), only 3 required",
+      "inputs": {},
+      "name": "error_spreads"
+    },
+    {
+      "expected": "too many caps (4), only 3 required",
+      "inputs": {},
+      "name": "error_caps"
+    },
+    {
+      "expected": "too many floors (4), only 3 required",
+      "inputs": {},
+      "name": "error_floors"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T07:33:35Z",
+  "generated_by": "yoy_inflation_leg_probe",
+  "test_group": "cashflows/yoy_inflation_leg"
+}

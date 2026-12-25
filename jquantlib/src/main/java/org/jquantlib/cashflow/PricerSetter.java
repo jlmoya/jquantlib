@@ -38,6 +38,17 @@ public class PricerSetter implements PolymorphicVisitor {
     }
 
     /**
+     * Gives the pricer to the inflation coupons of the leg.
+     */
+    static public void setCouponPricer(final Leg leg, final InflationCouponPricer pricer) {
+        for ( final CashFlow flow : leg ) {
+            if ( flow instanceof final InflationCoupon coupon ) {
+                coupon.setPricer(pricer);
+            }
+        }
+    }
+
+    /**
      * One pricer for each cash flow; the last one serves the remaining cash flows.
      */
     static public void setCouponPricers(final Leg leg, final List< FloatingRateCouponPricer > pricers) {
