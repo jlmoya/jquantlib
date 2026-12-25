@@ -167,7 +167,7 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
     /**
      * Default constructor
      * <p>
-     * Builds a Matrix with dimensions 1x1
+     * Builds a null matrix, without rows and columns
      */
     public Matrix() {
         this(EnumSet.noneOf(Address.Flags.class));
@@ -176,14 +176,13 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
     /**
      * Default constructor
      * <p>
-     * Builds a Matrix with dimensions 1x1
+     * Builds a null matrix, without rows and columns
      *
      * @param flags is a <code>Set&lt;Address.Flags&gt;</code>
      * @see Address.Flags
      */
     public Matrix(final Set< Address.Flags > flags) {
-        super(1, 1, null);
-        super.addr = new DirectMatrixAddress(this.$, 0, 1, null, 0, 1, flags, true, 1, 1);
+        this(0, 0, flags);
     }
 
     /**

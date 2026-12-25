@@ -97,6 +97,7 @@ public class MatrixMessagesTest {
         refused("inverse, singular", square::inverse);
         refused("determinant, not square", wide::determinant);
         refused("Schur, null matrix", () -> new SymmetricSchurDecomposition(new Matrix(0, 0)));
+        refused("Schur, null matrix", () -> new SymmetricSchurDecomposition(new Matrix()));
         refused("Schur, not square", () -> new SymmetricSchurDecomposition(wide));
         refused("pseudo root, not square", () -> PseudoSqrt.pseudoSqrt(wide, PseudoSqrt.SalvagingAlgorithm.Spectral));
         refused("reduced root, not square",
