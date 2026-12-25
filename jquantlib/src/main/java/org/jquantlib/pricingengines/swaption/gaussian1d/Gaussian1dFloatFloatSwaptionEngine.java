@@ -38,11 +38,11 @@ package org.jquantlib.pricingengines.swaption.gaussian1d;
 import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.exercise.RebatedExercise;
+import org.jquantlib.experimental.coupons.SwapSpreadIndex;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.InterestRateIndex;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.instruments.*;
-import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.CubicInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.transcendental.JQuantMath;
@@ -56,51 +56,18 @@ import org.jquantlib.time.Date;
 import java.util.*;
 
 /**
- * One-factor Gaussian1d-model pricing engine for {@link FloatFloatSwaption}.
+ * One-factor Gaussian1d-model pricing engine for {@link FloatFloatSwaption}. Mirrors C++
+ * {@code ql/pricingengines/swaption/gaussian1dfloatfloatswaptionengine.{hpp,cpp}}.
  *
- * <p>Java port of C++ QuantLib v1.42.1
- * {@code ql/pricingengines/swaption/gaussian1dfloatfloatswaptionengine.{hpp,cpp}} (commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}). Phase 2j.5 Track B.3.
+ * <p>The values of the option and of the underlying swap are carried back together on a {@link Gaussian1dGrid}, over
+ * the exercise dates and the fixing dates of both legs. The C++ engine is also a {@code BasketGeneratingEngine};
+ * without multiple inheritance {@code calibrationBasket} asks an inner {@link BasketGeneratingEngine} that calls the
+ * four hooks of this class.
  *
- * <p>Backward-induction integration on a Gaussian1d state grid that tracks both
- * the option value and the underlying swap value simultaneously. Event dates include the union of exercise dates and
- * per-leg fixing dates; coupon estimations and capped/floored payoffs are computed at each event using
- * {@link Gaussian1dModel#forwardRate} (Ibor) and {@link Gaussian1dModel#swapRate} (CMS). The continuation value is
- * interpolated with a natural cubic spline (Lagrange end conditions) and convolved through the Gaussian transition
- * density via {@link Gaussian1dModel#gaussianShiftedPolynomialIntegral}. The exercise rule compares the running
- * underlying NPV to the option NPV at each grid node.
- *
- * <h3>Java port deviations from C++ v1.42.1</h3>
- * <ul>
- * <li>The C++ engine extends {@code BasketGeneratingEngine}. Java has no
- *     multiple inheritance, so {@code calibrationBasket} asks an inner
- *     {@link BasketGeneratingEngine} that calls the four hooks of this class.
- * <li>{@code SwapSpreadIndex} (CMS-spread index) is not present in this
- *     codebase; FloatFloatSwap restricts indices to IborIndex and SwapIndex,
- *     so the engine only handles those two cases. Throws
- *     {@code UnsupportedOperationException} if a CMS-spread index is somehow
- *     encountered.
- * <li>The probability-distribution branches ({@code Naive}, {@code Digital})
- *     are not implemented — same precedent as
- *     {@link Gaussian1dNonstandardSwaptionEngine}. Requesting any mode other
- *     than {@link Probabilities#None} throws {@code UnsupportedOperationException}.
- * <li>OAS spread handling is fully ported (uses {@link JQuantMath#exp}).
- * <li>OpenMP parallelism is omitted.
- * </ul>
- *
- * @see Gaussian1dModel
- * @see FloatFloatSwaption
  * @see Gaussian1dNonstandardSwaptionEngine
  */
 public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.EngineImpl {
 
-    // Suppress unused-import warning in some toolchains
-    @SuppressWarnings( "unused" )
-    private static final double NULL_REAL = Constants.NULL_REAL;
-
-    // ── fields ────────────────────────────────────────────────────────────────
-    @SuppressWarnings( "unused" )
-    private static final List< ? > UNUSED_COLLECTIONS = Collections.emptyList();
     private final Gaussian1dModel model_;
     private final int integrationPoints_;
     private final double stddevs_;
@@ -164,29 +131,6 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
         }
     }
 
-    /**
-     * Natural cubic spline with Lagrange end conditions — same as the rest of the Gaussian1d engine family.
-     */
-    private static CubicInterpolation newCubicSpline(final Array x, final Array y) {
-        return new CubicInterpolation(x, y, CubicInterpolation.DerivativeApprox.Spline, true,
-                CubicInterpolation.BoundaryCondition.Lagrange, 0.0, CubicInterpolation.BoundaryCondition.Lagrange, 0.0);
-    }
-
-    private static double[] arrayToDoubles(final Array a) {
-        final int n = a.size();
-        final double[] r = new double[n];
-        for ( int i = 0; i < n; i++ )
-            r[i] = a.get(i);
-        return r;
-    }
-
-    private static Array doublesArray(final double[] data, final int size) {
-        final Array a = new Array(size);
-        for ( int i = 0; i < size; i++ )
-            a.set(i, data[i]);
-        return a;
-    }
-
     public Gaussian1dModel model() {
         return model_;
     }
@@ -240,12 +184,6 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
         QL.require(args.settlementMethod != Settlement.Method.ParYieldCurve,
                 "cash settled (ParYieldCurve) swaptions not priced with " + "Gaussian1dFloatFloatSwaptionEngine");
 
-        if ( probabilities_ != Probabilities.None ) {
-            throw new UnsupportedOperationException(
-                    "Gaussian1dFloatFloatSwaptionEngine: Probabilities." + probabilities_ + " mode is not yet ported "
-                            + "(only None is implemented)");
-        }
-
         final Date settlement = model_.termStructure().currentLink().referenceDate();
 
         final List< Date > exerciseDates = args.exercise.dates();
@@ -254,19 +192,18 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
             return;
         }
 
-        final double[] res = npvs(settlement, 0.0, includeTodaysExercise_);
+        final double[] res = npvs(settlement, 0.0, includeTodaysExercise_, true);
 
         results.value = res[0];
         results.additionalResults().put("underlyingValue", Double.valueOf(res[1]));
     }
 
     /**
-     * Mirrors C++ {@code npvs(expiry, y, includeExerciseOnExpiry, considerProbabilities)}. Returns
-     * {@code [optionNpv, underlyingNpv]}.
-     *
-     * <p>The probability path is omitted (deferred — see class deviation note).
+     * The values of the option and of the underlying swap at {@code expiry} in the state {@code y}. Mirrors C++
+     * {@code npvs}.
      */
-    private double[] npvs(final Date expiry, final double y, final boolean includeExerciseOnExpiry) {
+    private double[] npvs(final Date expiry, final double y, final boolean includeExerciseOnExpiry,
+            final boolean considerProbabilities) {
         final FloatFloatSwaption.ArgumentsImpl args = (FloatFloatSwaption.ArgumentsImpl) arguments_;
         final Exercise exercise = args.exercise;
 
@@ -297,27 +234,32 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
 
         final Option.Type type = (args.type == VanillaSwap.Type.Payer) ? Option.Type.Call : Option.Type.Put;
 
-        final int gridSize = 2 * integrationPoints_ + 1;
+        final Gaussian1dGrid grid = new Gaussian1dGrid(model_, stddevs_, integrationPoints_, extrapolatePayoff_,
+                flatPayoffExtrapolation_, type);
+        final int gridSize = grid.size();
         final double[] npv0 = new double[gridSize];
         final double[] npv1 = new double[gridSize];
         final double[] npv0a = new double[gridSize];
         final double[] npv1a = new double[gridSize];
-        final Array z = model_.yGrid(stddevs_, integrationPoints_);
-        final double[] zArr = arrayToDoubles(z);
-        final double[] p = new double[gridSize];
-        final double[] pa = new double[gridSize];
 
-        // ── Index-type discrimination (per-leg) ──────────────────────────────
-        final InterestRateIndex idx1 = args.index1;
-        final InterestRateIndex idx2 = args.index2;
-        final IborIndex ibor1 = (idx1 instanceof IborIndex) ? (IborIndex) idx1 : null;
-        final SwapIndex cms1 = (ibor1 == null && idx1 instanceof SwapIndex) ? (SwapIndex) idx1 : null;
-        final IborIndex ibor2 = (idx2 instanceof IborIndex) ? (IborIndex) idx2 : null;
-        final SwapIndex cms2 = (ibor2 == null && idx2 instanceof SwapIndex) ? (SwapIndex) idx2 : null;
-        QL.require(ibor1 != null || cms1 != null,
-                "index1 must be IborIndex or SwapIndex (SwapSpreadIndex not supported in JQuantLib)");
-        QL.require(ibor2 != null || cms2 != null,
-                "index2 must be IborIndex or SwapIndex (SwapSpreadIndex not supported in JQuantLib)");
+        int alive = 0;
+        for ( final Date d : exDates ) {
+            if ( d.gt(threshold) ) {
+                alive++;
+            }
+        }
+        // one grid for each exercise date that is alive, the last one for no exercise at all
+        final boolean withProbabilities = considerProbabilities && probabilities_ != Probabilities.None;
+        final double[][] npvp0 = new double[withProbabilities ? alive + 1 : 0][gridSize];
+        final double[][] npvp1 = new double[npvp0.length][gridSize];
+        int exIdx = alive;
+
+        final InterestRateIndex index1 = args.index1;
+        final InterestRateIndex index2 = args.index2;
+        QL.require(index1 instanceof IborIndex || index1 instanceof SwapIndex || index1 instanceof SwapSpreadIndex,
+                "index1 must be ibor or swap or swap spread index");
+        QL.require(index2 instanceof IborIndex || index2 instanceof SwapIndex || index2 instanceof SwapSpreadIndex,
+                "index2 must be ibor or swap or swap spread index");
 
         // Pre-build hash sets for membership tests (mirrors std::find usage)
         final Set< Date > exSet = new HashSet<>(exDates);
@@ -351,78 +293,29 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
             final boolean afterExpiry = expiry0.gt(expiry);
             final int kMax = afterExpiry ? gridSize : 1;
 
-            for ( int k = 0; k < kMax; k++ ) {
+            final CubicInterpolation later = grid.spline(npv1);
+            final CubicInterpolation latera = grid.spline(npv1a);
+            final CubicInterpolation[] laterp = new CubicInterpolation[npvp1.length];
+            for ( int m = 0; m < laterp.length; m++ ) {
+                laterp[m] = grid.spline(npvp1[m]);
+            }
 
+            for ( int k = 0; k < kMax; k++ ) {
                 double price = 0.0;
                 double pricea = 0.0;
 
-                // ── Continuation-value rollback ────────────────────────────
                 if ( !Double.isNaN(event1Time) ) {
                     final double zSpreadDf = oas_.empty()
                             ? 1.0
                             : JQuantMath.exp(-oas_.currentLink().value() * (event1Time - event0Time));
-
-                    final Array yg = model_.yGrid(stddevs_, integrationPoints_, event1Time, event0Time,
-                            afterExpiry ? zArr[k] : y);
-
-                    // Spline through option NPV
-                    final CubicInterpolation payoff0 = newCubicSpline(z, doublesArray(npv1, gridSize));
-                    payoff0.enableExtrapolation();
-                    // Spline through underlying NPV
-                    final CubicInterpolation payoff0a = newCubicSpline(z, doublesArray(npv1a, gridSize));
-                    payoff0a.enableExtrapolation();
-
-                    for ( int i = 0; i < yg.size(); i++ ) {
-                        p[i] = payoff0.op(yg.get(i), true);
-                        pa[i] = payoff0a.op(yg.get(i), true);
-                    }
-
-                    final CubicInterpolation payoff1 = newCubicSpline(z, new Array(p));
-                    payoff1.enableExtrapolation();
-                    final CubicInterpolation payoff1a = newCubicSpline(z, new Array(pa));
-                    payoff1a.enableExtrapolation();
-
-                    final Array aCoef = payoff1.aCoefficients();
-                    final Array bCoef = payoff1.bCoefficients();
-                    final Array cCoef = payoff1.cCoefficients();
-                    final Array aCoefA = payoff1a.aCoefficients();
-                    final Array bCoefA = payoff1a.bCoefficients();
-                    final Array cCoefA = payoff1a.cCoefficients();
-
-                    for ( int i = 0; i < gridSize - 1; i++ ) {
-                        price += Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, cCoef.get(i), bCoef.get(i),
-                                aCoef.get(i), p[i], zArr[i], zArr[i], zArr[i + 1]) * zSpreadDf;
-                        pricea += Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, cCoefA.get(i), bCoefA.get(i),
-                                aCoefA.get(i), pa[i], zArr[i], zArr[i], zArr[i + 1]) * zSpreadDf;
-                    }
-
-                    if ( extrapolatePayoff_ ) {
-                        if ( flatPayoffExtrapolation_ ) {
-                            price += Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, 0.0, 0.0, 0.0,
-                                    p[gridSize - 2], zArr[gridSize - 2], zArr[gridSize - 1], 100.0) * zSpreadDf;
-                            price +=
-                                    Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, 0.0, 0.0, 0.0, p[0], zArr[0],
-                                            -100.0, zArr[0]) * zSpreadDf;
-                            pricea += Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, 0.0, 0.0, 0.0,
-                                    pa[gridSize - 2], zArr[gridSize - 2], zArr[gridSize - 1], 100.0) * zSpreadDf;
-                            pricea += Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, 0.0, 0.0, 0.0, pa[0],
-                                    zArr[0], -100.0, zArr[0]) * zSpreadDf;
-                        } else {
-                            if ( type == Option.Type.Call ) {
-                                price += Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, cCoef.get(gridSize - 2),
-                                        bCoef.get(gridSize - 2), aCoef.get(gridSize - 2), p[gridSize - 2],
-                                        zArr[gridSize - 2], zArr[gridSize - 1], 100.0) * zSpreadDf;
-                                pricea +=
-                                        Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, cCoefA.get(gridSize - 2),
-                                                bCoefA.get(gridSize - 2), aCoefA.get(gridSize - 2), pa[gridSize - 2],
-                                                zArr[gridSize - 2], zArr[gridSize - 1], 100.0) * zSpreadDf;
-                            }
-                            if ( type == Option.Type.Put ) {
-                                price += Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, cCoef.get(0),
-                                        bCoef.get(0), aCoef.get(0), p[0], zArr[0], -100.0, zArr[0]) * zSpreadDf;
-                                pricea += Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, cCoefA.get(0),
-                                        bCoefA.get(0), aCoefA.get(0), pa[0], zArr[0], -100.0, zArr[0]) * zSpreadDf;
-                            }
+                    final Array states = grid.statesFrom(afterExpiry ? grid.state(k) : y, event0Time, event1Time);
+                    price = grid.expectation(later, states, zSpreadDf);
+                    pricea = grid.expectation(latera, states, zSpreadDf);
+                    if ( withProbabilities ) {
+                        // C++ takes the state 0 here at the expiry, not y
+                        final Array from = afterExpiry ? states : grid.statesFrom(0.0, event0Time, event1Time);
+                        for ( int m = 0; m < npvp0.length; m++ ) {
+                            npvp0[m][k] = grid.expectation(laterp[m], from, zSpreadDf);
                         }
                     }
                 }
@@ -432,14 +325,14 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
 
                 // ── Event date processing ──────────────────────────────────
                 if ( isEventDate ) {
-                    final double zk = afterExpiry ? zArr[k] : y;
+                    final double zk = afterExpiry ? grid.state(k) : y;
 
                     if ( isLeg1Fixing ) {
-                        applyLegFixing(args, true, expiry0, event0Time, zk, ibor1, cms1, k, npv0a, /*signFromLeg=*/-1);
+                        applyLegFixing(args, true, expiry0, event0Time, zk, k, npv0a);
                     }
 
                     if ( isLeg2Fixing ) {
-                        applyLegFixing(args, false, expiry0, event0Time, zk, ibor2, cms2, k, npv0a, /*signFromLeg=*/+1);
+                        applyLegFixing(args, false, expiry0, event0Time, zk, k, npv0a);
                     }
 
                     if ( isExercise ) {
@@ -455,18 +348,48 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
                                     / model_.numeraire(event0Time, zk, discountCurve_);
                         }
 
+                        if ( withProbabilities ) {
+                            final double exercised = probabilities_ == Probabilities.Naive ? 1.0
+                                    : 1.0 / (model_.zerobond(event0Time, 0.0, 0.0, discountCurve_) * model_.numeraire(
+                                            event0Time, grid.state(k), discountCurve_));
+                            if ( exIdx == alive ) {
+                                npvp0[alive][k] = exercised;
+                            }
+                            if ( exerciseValue >= npv0[k] ) {
+                                npvp0[exIdx - 1][k] = exercised;
+                                for ( int m = exIdx; m < npvp0.length; m++ ) {
+                                    npvp0[m][k] = 0.0;
+                                }
+                            }
+                        }
+
                         npv0[k] = Math.max(npv0[k], exerciseValue);
                     }
                 }
             }
 
-            // ── Swap arrays (npv0 → npv1) ──────────────────────────────────
+            if ( isExercise ) {
+                exIdx--;
+            }
+
             System.arraycopy(npv0, 0, npv1, 0, gridSize);
             System.arraycopy(npv0a, 0, npv1a, 0, gridSize);
+            for ( int m = 0; m < npvp0.length; m++ ) {
+                System.arraycopy(npvp0[m], 0, npvp1[m], 0, gridSize);
+            }
 
             event1Time = event0Time;
 
         } while ( --idx >= -1 );
+
+        if ( withProbabilities ) {
+            final double[] prob = new double[npvp1.length];
+            for ( int m = 0; m < prob.length; m++ ) {
+                prob[m] = npvp1[m][0] * (probabilities_ == Probabilities.Naive ? 1.0
+                        : model_.numeraire(0.0, 0.0, discountCurve_));
+            }
+            ((Instrument.ResultsImpl) results_).additionalResults().put("probabilities", prob);
+        }
 
         // Final scale by initial numeraire
         final double num = model_.numeraire(event1Time, y, discountCurve_);
@@ -474,26 +397,29 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
         return new double[] { npv1[0] * num, npv1a[0] * num * sign };
     }
 
+    /** The rate that {@code index} fixes at {@code fixing}, seen from the state {@code y} at {@code date}. */
+    private double fixingFrom(final InterestRateIndex index, final Date fixing, final Date date, final double y) {
+        if ( index instanceof SwapIndex cms ) {
+            return model_.swapRate(fixing, cms.tenor(), date, y, cms);
+        }
+        if ( index instanceof SwapSpreadIndex spread ) {
+            return spread.gearing1() * fixingFrom(spread.swapIndex1(), fixing, date, y)
+                    + spread.gearing2() * fixingFrom(spread.swapIndex2(), fixing, date, y);
+        }
+        return model_.forwardRate(fixing, date, y, (IborIndex) index);
+    }
+
     /**
-     * Apply a leg-fixing event at {@code expiry0} (state {@code zk}, grid index {@code k}) to {@code npv0a} (the
-     * underlying NPV array).
+     * Takes the coupons of one leg that fix at {@code expiry0} into the value of the underlying swap: the first leg is
+     * paid, the second one received.
      *
-     * @param args        FloatFloatSwaption arguments
-     * @param isLeg1      true if this is a leg-1 fixing (subtract: pays leg1), false if leg-2 (add: receives leg2 in
-     *                    C++ convention)
-     * @param expiry0     event date
-     * @param event0Time  year-fraction from reference to event date
-     * @param zk          state value
-     * @param ibor        IborIndex if leg uses Ibor (else null)
-     * @param cms         SwapIndex if leg uses CMS (else null)
-     * @param k           grid index
-     * @param npv0a       underlying NPV array (modified in place)
-     * @param signFromLeg −1 for leg1 (subtract), +1 for leg2 (add)
+     * @param zk the state at {@code expiry0}, and {@code k} its place in {@code npv0a}
      */
     private void applyLegFixing(final FloatFloatSwaption.ArgumentsImpl args, final boolean isLeg1, final Date expiry0,
-            final double event0Time, final double zk, final IborIndex ibor, final SwapIndex cms, final int k,
-            final double[] npv0a, final double signFromLeg) {
+            final double event0Time, final double zk, final int k, final double[] npv0a) {
 
+        final InterestRateIndex index = isLeg1 ? args.index1 : args.index2;
+        final double sign = isLeg1 ? -1.0 : 1.0;
         final List< Date > fixDates = isLeg1 ? args.leg1FixingDates : args.leg2FixingDates;
         final List< Date > payDates = isLeg1 ? args.leg1PayDates : args.leg2PayDates;
         final List< Double > spreads = isLeg1 ? args.leg1Spreads : args.leg2Spreads;
@@ -529,14 +455,7 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
             if ( isRedemp[j] ) {
                 amount = coupons.get(j);
             } else {
-                double estFixing = 0.0;
-                if ( ibor != null ) {
-                    estFixing = model_.forwardRate(fixDates.get(j), expiry0, zk, ibor);
-                }
-                if ( cms != null ) {
-                    estFixing = model_.swapRate(fixDates.get(j), cms.tenor(), expiry0, zk, cms);
-                }
-
+                final double estFixing = fixingFrom(index, fixDates.get(j), expiry0, zk);
                 double rate = spreads.get(j) + gearings.get(j) * estFixing;
                 final double cap = capped.get(j);
                 final double floor = floored.get(j);
@@ -548,8 +467,7 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
                 amount = rate * nominal[j] * accrTimes.get(j);
             }
 
-            // signFromLeg = -1 for leg1 (subtract), +1 for leg2 (add)
-            npv0a[k] += signFromLeg * amount * model_.zerobond(payDates.get(j), expiry0, zk, discountCurve_)
+            npv0a[k] += sign * amount * model_.zerobond(payDates.get(j), expiry0, zk, discountCurve_)
                     / model_.numeraire(event0Time, zk, discountCurve_) * zSpreadDf;
 
             if ( j < fixDates.size() - 1 ) {
@@ -609,7 +527,7 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
 
     /** Mirrors C++ {@code underlyingNpv(expiry, y)}. */
     double underlyingNpv(final Date expiry, final double y) {
-        return npvs(expiry, y, true)[1];
+        return npvs(expiry, y, true, false)[1];
     }
 
     /** Mirrors C++ {@code underlyingType()}. */
@@ -652,13 +570,16 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
 
         return new double[] { nominalAvg1, weightedMaturity1, 0.03 };
     }
-    /** Probability-table mode (mirrors C++ {@code enum Probabilities}). */
+
+    /**
+     * Whether the engine also gives, as the additional result "probabilities", the probability of an exercise at each
+     * date that is alive and, last, of no exercise at all. Mirrors C++ {@code enum Probabilities}.
+     */
     public enum Probabilities {
-        /** No probability table emitted (default). */
         None,
-        /** "Naive" exercise indicator probabilities. */
+        /** in the measure of the model */
         Naive,
-        /** "Digital" exercise indicator probabilities. */
+        /** in the forward measure of the exercise date, so as the undiscounted price of a digital */
         Digital
     }
 }

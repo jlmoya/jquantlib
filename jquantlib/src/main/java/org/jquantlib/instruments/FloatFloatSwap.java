@@ -39,15 +39,10 @@
 
 /*!
  * \file floatfloatswap.hpp (Java port)
- * \brief Swap exchanging two floating legs (IborIndex or SwapIndex based).
+ * \brief Swap exchanging two floating legs (Ibor, CMS or CMS spread).
  *        Generalisation of VanillaSwap with per-coupon gearings, spreads,
  *        caps, and floors on both legs.  The engine-facing types are included
  *        as inner interfaces / classes mirroring the C++ nested-class pattern.
- *
- * \note SwapSpreadIndex (CmsSpreadLeg) is not present in this Java codebase;
- *       only IborIndex and SwapIndex legs are supported.
- *
- * Phase 2j.5 Track B.1.
  */
 
 package org.jquantlib.instruments;
@@ -55,10 +50,13 @@ package org.jquantlib.instruments;
 import org.jquantlib.QL;
 import org.jquantlib.cashflow.*;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.experimental.coupons.CmsSpreadLeg;
+import org.jquantlib.experimental.coupons.SwapSpreadIndex;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.InterestRateIndex;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.pricingengines.GenericEngine;
@@ -75,26 +73,15 @@ import java.util.List;
 import static org.jquantlib.util.DataFormatters.number;
 
 /**
- * Swap exchanging two floating legs (each either Ibor or CMS-based) with per-coupon gearings, spreads, caps, and
- * floors.
+ * Swap exchanging two floating legs (each on an {@link IborIndex}, a {@link SwapIndex} or a {@link SwapSpreadIndex})
+ * with per-coupon gearings, spreads, caps, and floors.
  *
- * <p>Mirrors C++ v1.42.1 {@code ql/instruments/floatfloatswap.hpp} /
- * {@code .cpp} (author Peter Caspers, 2013).
- *
- * <p>The C++ class supports three index types: IborIndex, SwapIndex (CMS),
- * and SwapSpreadIndex (CMS spread). This Java port supports IborIndex and SwapIndex only — SwapSpreadIndex
- * infrastructure does not exist in this codebase.
- *
- * <p>Phase 2j.5 Track B.1.
+ * <p>Mirrors C++ {@code ql/instruments/floatfloatswap.hpp} / {@code .cpp} (author Peter Caspers, 2013).
  */
 public class FloatFloatSwap extends Swap {
 
     /** Sentinel for "not set" rate (cap/floor absent). */
     public static final double NULL_REAL = Constants.NULL_REAL;
-
-    // ── NULL_REAL sentinel (mirrors C++ Null<Real>()) ────────────────────────
-    // ── machine epsilon (same value as C++ QL_EPSILON) ───────────────────────
-    private static final double QL_EPSILON = 2.220446049250313e-16;
 
     // ── private fields ────────────────────────────────────────────────────────
     private final VanillaSwap.Type type_;       // Payer or Receiver
@@ -133,10 +120,10 @@ public class FloatFloatSwap extends Swap {
      * @param nominal1                    scalar notional for leg 1
      * @param nominal2                    scalar notional for leg 2
      * @param schedule1                   schedule for leg 1
-     * @param index1                      floating index for leg 1 (IborIndex or SwapIndex)
+     * @param index1                      floating index for leg 1 (IborIndex, SwapIndex or SwapSpreadIndex)
      * @param dayCount1                   day counter for leg 1
      * @param schedule2                   schedule for leg 2
-     * @param index2                      floating index for leg 2 (IborIndex or SwapIndex)
+     * @param index2                      floating index for leg 2 (IborIndex, SwapIndex or SwapSpreadIndex)
      * @param dayCount2                   day counter for leg 2
      * @param intermediateCapitalExchange insert intermediate redemption flows
      * @param finalCapitalExchange        append final redemption flows
@@ -273,34 +260,42 @@ public class FloatFloatSwap extends Swap {
 
     // ── Inspectors ────────────────────────────────────────────────────────────
 
-    private static Leg buildIborLeg(final Schedule schedule, final IborIndex index, final double[] nominals,
+    private static Leg leg(final Schedule schedule, final InterestRateIndex index, final double[] nominals,
             final DayCounter dc, final BusinessDayConvention conv, final double[] gearings, final double[] spreads,
             final double[] caps, final double[] floors) {
-
-        IborLeg leg = new IborLeg(schedule, index).withNotionals(new Array(nominals)).withPaymentDayCounter(dc)
-                .withPaymentAdjustment(conv).withGearings(new Array(gearings)).withSpreads(new Array(spreads));
-
-        if ( !isNullVector(caps) ) {
-            leg = leg.withCaps(new Array(caps));
+        final boolean capped = caps[0] != NULL_REAL;
+        final boolean floored = floors[0] != NULL_REAL;
+        if ( index instanceof IborIndex ibor ) {
+            final IborLeg leg = new IborLeg(schedule, ibor).withNotionals(new Array(nominals))
+                    .withPaymentDayCounter(dc).withPaymentAdjustment(conv).withSpreads(new Array(spreads))
+                    .withGearings(new Array(gearings));
+            if ( capped ) {
+                leg.withCaps(new Array(caps));
+            }
+            if ( floored ) {
+                leg.withFloors(new Array(floors));
+            }
+            return leg.Leg();
         }
-        if ( !isNullVector(floors) ) {
-            leg = leg.withFloors(new Array(floors));
+        if ( index instanceof SwapIndex cms ) {
+            final CmsLeg leg = new CmsLeg(schedule, cms).withNotionals(new Array(nominals)).withPaymentDayCounter(dc)
+                    .withPaymentAdjustment(conv).withSpreads(new Array(spreads)).withGearings(new Array(gearings));
+            if ( capped ) {
+                leg.withCaps(new Array(caps));
+            }
+            if ( floored ) {
+                leg.withFloors(new Array(floors));
+            }
+            return leg.Leg();
         }
-        return leg.Leg();
-    }
-
-    private static Leg buildCmsLeg(final Schedule schedule, final SwapIndex index, final double[] nominals,
-            final DayCounter dc, final BusinessDayConvention conv, final double[] gearings, final double[] spreads,
-            final double[] caps, final double[] floors) {
-
-        CmsLeg leg = new CmsLeg(schedule, index).withNotionals(new Array(nominals)).withPaymentDayCounter(dc)
-                .withPaymentAdjustment(conv).withGearings(new Array(gearings)).withSpreads(new Array(spreads));
-
-        if ( !isNullVector(caps) ) {
-            leg = leg.withCaps(new Array(caps));
+        final CmsSpreadLeg leg = new CmsSpreadLeg(schedule, (SwapSpreadIndex) index)
+                .withNotionals(new Array(nominals)).withPaymentDayCounter(dc).withPaymentAdjustment(conv)
+                .withSpreads(new Array(spreads)).withGearings(new Array(gearings));
+        if ( capped ) {
+            leg.withCaps(new Array(caps));
         }
-        if ( !isNullVector(floors) ) {
-            leg = leg.withFloors(new Array(floors));
+        if ( floored ) {
+            leg.withFloors(new Array(floors));
         }
         return leg.Leg();
     }
@@ -341,41 +336,26 @@ public class FloatFloatSwap extends Swap {
     }
 
     /**
-     * Test whether all entries of {@code vec} are {@link #NULL_REAL}. Used to decide whether to apply caps/floors.
+     * @param later the name of the rates in the message about an entry that is missing, which in C++ is not always
+     *              {@code name}
      */
-    private static boolean isNullVector(final double[] vec) {
-        for ( final double v : vec ) {
-            if ( v != NULL_REAL )
-                return false;
-        }
-        return true;
-    }
-
-    /**
-     * Validate that a cap/floor rate vector is either all-null or all-non-null. Mirrors C++ {@code QL_REQUIRE} checks
-     * in {@code FloatFloatSwap::init()}.
-     */
-    private static void validateAllOrNone(final double[] rates, final String name) {
-        if ( rates.length == 0 )
-            return;
-        final boolean firstIsNull = (rates[0] == NULL_REAL);
-        for ( int i = 1; i < rates.length; i++ ) {
-            final boolean isNull = (rates[i] == NULL_REAL);
-            if ( !(isNull == firstIsNull) ) {
+    private static void requireAllOrNone(final double[] rates, final String name, final String later) {
+        for ( int i = 0; i < rates.length; i++ ) {
+            if ( rates[0] == NULL_REAL && rates[i] != NULL_REAL ) {
                 throw new LibraryException(name + " must be null for all or none entry (" + (i + 1) + "th is "
                         + number(rates[i]) + ")");
+            }
+            if ( rates[0] != NULL_REAL && rates[i] == NULL_REAL ) {
+                throw new LibraryException(later + " must be null for all or none entry (1st is " + number(rates[0])
+                        + ")");
             }
         }
     }
 
-    /**
-     * Mirrors C++ {@code QuantLib::close(Real, Real)} (42-epsilon multiples).
-     */
-    private static boolean close(final double x, final double y) {
-        final double diff = Math.abs(x - y);
-        if ( diff == 0.0 )
-            return true;
-        return diff <= 42.0 * QL_EPSILON * Math.abs(x) || diff <= 42.0 * QL_EPSILON * Math.abs(y);
+    private static void requireSize(final String nominalName, final double[] nominal, final String name,
+            final int size) {
+        QL.require(nominal.length == size,
+                nominalName + " size (" + nominal.length + ") does not match " + name + " size (" + size + ")");
     }
 
     /**
@@ -690,62 +670,41 @@ public class FloatFloatSwap extends Swap {
         QL.require(nominal1_.length == schedule1_.size() - 1,
                 "nominal1 size (" + nominal1_.length + ") does not match schedule1 size (" + schedule1_.size() + ")");
         QL.require(nominal2_.length == schedule2_.size() - 1,
-                "nominal2 size (" + nominal2_.length + ") does not match schedule2 size (" + schedule2_.size() + ")");
-        QL.require(gearing1_.length == nominal1_.length,
-                "gearing1 size (" + gearing1_.length + ") does not match nominal1 size (" + nominal1_.length + ")");
-        QL.require(gearing2_.length == nominal2_.length,
-                "gearing2 size (" + gearing2_.length + ") does not match nominal2 size (" + nominal2_.length + ")");
-        QL.require(cappedRate1_.length == nominal1_.length, "cappedRate1 size does not match nominal1 size");
-        QL.require(cappedRate2_.length == nominal2_.length, "cappedRate2 size does not match nominal2 size");
-        QL.require(flooredRate1_.length == nominal1_.length, "flooredRate1 size does not match nominal1 size");
-        QL.require(flooredRate2_.length == nominal2_.length, "flooredRate2 size does not match nominal2 size");
+                // C++ gives the size of the nominals twice
+                "nominal2 size (" + nominal2_.length + ") does not match schedule2 size (" + nominal2_.length + ")");
+        requireSize("nominal1", nominal1_, "gearing1", gearing1_.length);
+        requireSize("nominal2", nominal2_, "gearing2", gearing2_.length);
+        requireSize("nominal1", nominal1_, "cappedRate1", cappedRate1_.length);
+        requireSize("nominal2", nominal2_, "cappedRate2", cappedRate2_.length);
+        requireSize("nominal1", nominal1_, "flooredRate1", flooredRate1_.length);
+        requireSize("nominal2", nominal2_, "flooredRate2", flooredRate2_.length);
 
-        // Validate all-or-none for each cap/floor vector
-        validateAllOrNone(cappedRate1_, "cappedRate1");
-        validateAllOrNone(cappedRate2_, "cappedRate2");
-        validateAllOrNone(flooredRate1_, "flooredRate1");
-        validateAllOrNone(flooredRate2_, "flooredRate2");
+        requireAllOrNone(cappedRate1_, "cappedRate1", "cappedRate 1");
+        requireAllOrNone(cappedRate2_, "cappedRate2", "cappedRate2");
+        requireAllOrNone(flooredRate1_, "flooredRate1", "flooredRate 1");
+        requireAllOrNone(flooredRate2_, "flooredRate2", "flooredRate2");
 
         // ── Zero-gearing dirty trick ──────────────────────────────────────────
         // If gearing is zero the leg builder creates fixed coupons, which
         // confuse Gaussian1d engines. Replace near-zero gearings with QL_EPSILON.
         for ( int i = 0; i < gearing1_.length; i++ ) {
-            if ( close(gearing1_[i], 0.0) )
-                gearing1_[i] = QL_EPSILON;
+            if ( Closeness.isClose(gearing1_[i], 0.0) )
+                gearing1_[i] = Constants.QL_EPSILON;
         }
         for ( int i = 0; i < gearing2_.length; i++ ) {
-            if ( close(gearing2_[i], 0.0) )
-                gearing2_[i] = QL_EPSILON;
+            if ( Closeness.isClose(gearing2_[i], 0.0) )
+                gearing2_[i] = Constants.QL_EPSILON;
         }
 
-        // ── Determine index types and build legs ──────────────────────────────
-        final boolean ibor1 = (index1_ instanceof IborIndex);
-        final boolean ibor2 = (index2_ instanceof IborIndex);
-        final boolean cms1 = (!ibor1 && index1_ instanceof SwapIndex);
-        final boolean cms2 = (!ibor2 && index2_ instanceof SwapIndex);
+        QL.require(index1_ instanceof IborIndex || index1_ instanceof SwapIndex || index1_ instanceof SwapSpreadIndex,
+                "index1 must be ibor or cms or cms spread");
+        QL.require(index2_ instanceof IborIndex || index2_ instanceof SwapIndex || index2_ instanceof SwapSpreadIndex,
+                "index2 must be ibor or cms");
 
-        QL.require(ibor1 || cms1, "index1 must be IborIndex or SwapIndex");
-        QL.require(ibor2 || cms2, "index2 must be IborIndex or SwapIndex");
-
-        // Leg 1
-        final Leg leg1;
-        if ( ibor1 ) {
-            leg1 = buildIborLeg(schedule1_, (IborIndex) index1_, nominal1_, dayCount1_, paymentConvention1_, gearing1_,
-                    spread1_, cappedRate1_, flooredRate1_);
-        } else {
-            leg1 = buildCmsLeg(schedule1_, (SwapIndex) index1_, nominal1_, dayCount1_, paymentConvention1_, gearing1_,
-                    spread1_, cappedRate1_, flooredRate1_);
-        }
-
-        // Leg 2
-        final Leg leg2;
-        if ( ibor2 ) {
-            leg2 = buildIborLeg(schedule2_, (IborIndex) index2_, nominal2_, dayCount2_, paymentConvention2_, gearing2_,
-                    spread2_, cappedRate2_, flooredRate2_);
-        } else {
-            leg2 = buildCmsLeg(schedule2_, (SwapIndex) index2_, nominal2_, dayCount2_, paymentConvention2_, gearing2_,
-                    spread2_, cappedRate2_, flooredRate2_);
-        }
+        final Leg leg1 = leg(schedule1_, index1_, nominal1_, dayCount1_, paymentConvention1_, gearing1_, spread1_,
+                cappedRate1_, flooredRate1_);
+        final Leg leg2 = leg(schedule2_, index2_, nominal2_, dayCount2_, paymentConvention2_, gearing2_, spread2_,
+                cappedRate2_, flooredRate2_);
 
         // ── intermediateCapitalExchange ────────────────────────────────────────
         if ( intermediateCapitalExchange_ ) {
@@ -756,11 +715,11 @@ public class FloatFloatSwap extends Swap {
         // ── finalCapitalExchange ───────────────────────────────────────────────
         if ( finalCapitalExchange_ ) {
             final double nom1Last = nominal1_[nominal1_.length - 1];
-            leg1.add(new SimpleCashFlow(nom1Last, leg1.get(leg1.size() - 1).date()));
+            leg1.add(new Redemption(nom1Last, leg1.get(leg1.size() - 1).date()));
             nominal1_ = appendDouble(nominal1_, nom1Last);
 
             final double nom2Last = nominal2_[nominal2_.length - 1];
-            leg2.add(new SimpleCashFlow(nom2Last, leg2.get(leg2.size() - 1).date()));
+            leg2.add(new Redemption(nom2Last, leg2.get(leg2.size() - 1).date()));
             nominal2_ = appendDouble(nominal2_, nom2Last);
         }
 
@@ -807,9 +766,9 @@ public class FloatFloatSwap extends Swap {
             if ( i + 1 >= nomRef.length )
                 break;
             final double diff = nomRef[i] - nomRef[i + 1];
-            if ( !close(diff, 0.0) ) {
+            if ( !Closeness.isClose(diff, 0.0) ) {
                 final Date payDate = leg.get(i).date();
-                leg.add(i + 1, new SimpleCashFlow(diff, payDate));
+                leg.add(i + 1, new Redemption(diff, payDate));
                 // Insert nomRef[i] at position i+1 (duplicate, matching C++)
                 nomRef = insertDouble(nomRef, i + 1, nomRef[i]);
                 if ( isLeg1 )
