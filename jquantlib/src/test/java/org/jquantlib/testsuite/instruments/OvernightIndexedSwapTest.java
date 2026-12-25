@@ -576,8 +576,7 @@ public class OvernightIndexedSwapTest {
      *
      * <p>Java uses Eonia in place of Estr (both EUR overnight, TARGET /
      * Act360 / 0 settlement days). C++ ctor positional argument order
-     * for the pricer is {@code (meanReversion=0.02, vol=0.15, byApprox=true)}
-     * — Java's matching ctor takes {@code (byApprox, meanReversion, vol)}.
+     * for the pricer is {@code (meanReversion=0.02, vol=0.15, byApprox=true)}.
      */
     @Test
     public void testBootstrapWithCustomPricer() {
@@ -588,7 +587,7 @@ public class OvernightIndexedSwapTest {
         final RateAveraging.Type averagingMethod = RateAveraging.Type.Simple;
         final org.jquantlib.cashflow.ArithmeticAveragedOvernightIndexedCouponPricer pricer =
                 new org.jquantlib.cashflow.ArithmeticAveragedOvernightIndexedCouponPricer(
-                        true, 0.02, 0.15);
+                        0.02, 0.15, true);
 
         final IborIndex euribor3m = new Euribor3M();
         final Eonia estr = new Eonia();
