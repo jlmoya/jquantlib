@@ -9,6 +9,7 @@ import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual360;
@@ -956,12 +957,16 @@ public class MarkovFunctionalTest {
 
         final ReferenceReader ref = ReferenceReader.load(
                 "models/shortrate/onefactormodels/markov_functional_calibration");
+        // The model solves its swap rates to a given accuracy. When each input changes by its last bit, C++'s own prices
+        // move by up to 7.3e-10 with flat data, and by up to 8.9e-9 and 1.3e-8 with market data. (With an interpolated
+        // cube instead of the SABR cube 8e-8; a finer market rate accuracy does not help.)
         for (int k = 0; k < 2; k++) {
             final ReferenceReader.Case expected = ref.getCase(name + "_given_" + k);
             model.setParams(toArray(expected.inputs().getJSONArray("volatilities")));
             for (int i = 0; i < 4; i++) {
                 assertClose(failures, name + " given volatilities " + k + ", price " + i,
-                        ((SwaptionHelper) helpers.get(i)).modelValue(), expected.expectedArray().getDouble(i));
+                        ((SwaptionHelper) helpers.get(i)).modelValue(), expected.expectedArray().getDouble(i),
+                        "flat".equals(name) ? 7.5e-10 : k == 0 ? 9e-9 : 1.3e-8, 0.0);
             }
         }
 
@@ -988,32 +993,40 @@ public class MarkovFunctionalTest {
             }
         }
         // Where the optimizer stops depends on the last digits of the swap rates. With the market data, that is on
-        // the fifth digit of the volatilities, so only the flat case is compared.
+        // the fifth digit of the volatilities, so only the flat case is compared. There C++'s move by up to 8.4e-10.
         if ("flat".equals(name)) {
             final Array expected = toArray(values.getJSONArray("volatilities"));
             for (int i = 0; i < expected.size(); i++) {
-                assertClose(failures, name + " calibrated volatility " + i, model.params().get(i), expected.get(i));
+                assertClose(failures, name + " calibrated volatility " + i, model.params().get(i), expected.get(i),
+                        8.5e-10, 0.0);
             }
         }
     }
 
-    /** The premiums in the model outputs, which the two tests above compare only with each other. */
+    /**
+     * The premiums in the model outputs, which the two tests above compare only with each other. The limits of the model's
+     * values are what C++'s own values move by when each input changes by its last bit.
+     */
     @Test
     public void testModelOutputs() {
-        checkModelOutputs("markov_functional_outputs", new double[]{0.8, 1.0, 1.2}, 0.0);
+        checkModelOutputs("markov_functional_outputs", new double[]{0.8, 1.0, 1.2},
+                Map.of("modelCall", 6.5e-12, "modelPut", 1e-13, "modelZerorate", 6e-14));
     }
 
     /**
-     * 1e-8 absolute: a fit to a flat smile does not determine all SABR parameters. When the volatility changes by its
-     * last bit, the premiums of C++ move by up to 2e-9.
+     * A fit to a flat smile does not determine all SABR parameters. When each input changes by its last bit, C++'s own
+     * market premiums move by up to 3.4e-11, its vegas by 5.0e-12, its model premiums by 1.0e-8 and its model zero rates
+     * by 1.3e-8.
      */
     @Test
     public void testModelOutputsWithSabrSmile() {
-        checkModelOutputs("markov_functional_sabr", new double[]{0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0}, 1.0e-8);
+        checkModelOutputs("markov_functional_sabr", new double[]{0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0},
+                Map.of("marketCall", 3.4e-11, "marketPut", 3.4e-11, "vega", 5e-12,
+                        "modelCall", 1e-8, "modelPut", 1e-8, "modelZerorate", 1e-8));
     }
 
     private static void checkModelOutputs(final String reference, final double[] checkpoints,
-                                          final double absolute) {
+                                          final Map<String, Double> limits) {
         new Settings().setEvaluationDate(REFERENCE_DATE);
         final Target target = new Target();
         final List<Date> expiries = List.of(target.advance(REFERENCE_DATE, new Period(1, TimeUnit.Years)),
@@ -1041,47 +1054,41 @@ public class MarkovFunctionalTest {
             final int i = inputs.getInt("expiry");
             final JSONObject expected = (JSONObject) ref.getCase(name).expectedRaw();
             assertEquals(name, expected.getInt("count"), outputs.expiries_.size());
-            assertClose(failures, name + " atm", outputs.atm_.get(i), expected.getDouble("atm"), absolute);
-            assertClose(failures, name + " annuity", outputs.annuity_.get(i), expected.getDouble("annuity"), absolute);
-            assertClose(failures, name + " market zero rate",
-                    outputs.marketZerorate_.get(i), expected.getDouble("marketZerorate"), absolute);
-            assertClose(failures, name + " model zero rate",
-                    outputs.modelZerorate_.get(i), expected.getDouble("modelZerorate"), absolute);
-            assertClose(failures, name, "strikes", outputs.smileStrikes_.get(i), expected, absolute);
-            assertClose(failures, name, "marketRawCall", outputs.marketRawCallPremium_.get(i), expected, absolute);
-            assertClose(failures, name, "marketRawPut", outputs.marketRawPutPremium_.get(i), expected, absolute);
-            assertClose(failures, name, "marketCall", outputs.marketCallPremium_.get(i), expected, absolute);
-            assertClose(failures, name, "marketPut", outputs.marketPutPremium_.get(i), expected, absolute);
-            assertClose(failures, name, "modelCall", outputs.modelCallPremium_.get(i), expected, absolute);
-            assertClose(failures, name, "modelPut", outputs.modelPutPremium_.get(i), expected, absolute);
-            assertClose(failures, name, "vega", outputs.marketVega_.get(i), expected, absolute);
+            check(failures, name, "atm", List.of(outputs.atm_.get(i)), expected, limits);
+            check(failures, name, "annuity", List.of(outputs.annuity_.get(i)), expected, limits);
+            check(failures, name, "marketZerorate", List.of(outputs.marketZerorate_.get(i)), expected, limits);
+            check(failures, name, "modelZerorate", List.of(outputs.modelZerorate_.get(i)), expected, limits);
+            check(failures, name, "strikes", outputs.smileStrikes_.get(i), expected, limits);
+            check(failures, name, "marketRawCall", outputs.marketRawCallPremium_.get(i), expected, limits);
+            check(failures, name, "marketRawPut", outputs.marketRawPutPremium_.get(i), expected, limits);
+            check(failures, name, "marketCall", outputs.marketCallPremium_.get(i), expected, limits);
+            check(failures, name, "marketPut", outputs.marketPutPremium_.get(i), expected, limits);
+            check(failures, name, "modelCall", outputs.modelCallPremium_.get(i), expected, limits);
+            check(failures, name, "modelPut", outputs.modelPutPremium_.get(i), expected, limits);
+            check(failures, name, "vega", outputs.marketVega_.get(i), expected, limits);
         }
         if (!failures.isEmpty()) {
             fail(failures.size() + " differences\n" + String.join("\n", failures));
         }
     }
 
-    private static void assertClose(final List<String> failures, final String name, final String what,
-                                    final List<Double> java, final JSONObject expected,
-                                    final double absolute) {
-        final JSONArray cpp = expected.getJSONArray(what);
+    private static void check(final List<String> failures, final String name, final String what,
+                              final List<Double> java, final JSONObject expected, final Map<String, Double> limits) {
+        final JSONArray cpp = expected.optJSONArray(what, new JSONArray().put(expected.get(what)));
         assertEquals(name + " " + what, cpp.length(), java.size());
         for (int j = 0; j < java.size(); j++) {
-            assertClose(failures, name + " " + what + " " + j, java.get(j), cpp.getDouble(j), absolute);
+            assertClose(failures, name + " " + what + " " + j, java.get(j), cpp.getDouble(j),
+                    1e-12, limits.getOrDefault(what, 1e-14));
         }
     }
 
-    /** 1e-8 relative instead of 1e-12: the model solves its swap rates to a given accuracy, 1e-7 or 1e-10 here. */
     private static void assertClose(final List<String> failures, final String name,
                                     final double java, final double cpp) {
-        assertClose(failures, name, java, cpp, 0.0);
+        assertClose(failures, name, java, cpp, 1e-12, 1e-14);
     }
 
-    private static void assertClose(final List<String> failures, final String name,
-                                    final double java, final double cpp, final double absolute) {
-        // The model on real market data: C++'s own prices move by up to 1.2e-8 when each quote changes by its last bit
-        // (8e-8 with an interpolated cube instead of the SABR cube; a finer market rate accuracy does not help).
-        final double relative = name.startsWith("real given volatilities") ? 3e-8 : 1e-8;
+    private static void assertClose(final List<String> failures, final String name, final double java,
+                                    final double cpp, final double relative, final double absolute) {
         if (!(Math.abs(java - cpp) <= Math.max(absolute, relative * Math.abs(cpp)))) {
             failures.add(name + ": " + java + ", C++ " + cpp);
         }
