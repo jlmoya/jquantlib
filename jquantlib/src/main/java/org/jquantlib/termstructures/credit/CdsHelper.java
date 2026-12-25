@@ -41,29 +41,26 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.RelinkableHandle;
 import org.jquantlib.termstructures.DefaultProbabilityTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
-import org.jquantlib.time.*;
+import org.jquantlib.time.BusinessDayConvention;
+import org.jquantlib.time.Calendar;
+import org.jquantlib.time.Date;
+import org.jquantlib.time.DateGeneration;
+import org.jquantlib.time.Frequency;
+import org.jquantlib.time.MakeSchedule;
+import org.jquantlib.time.Period;
+import org.jquantlib.time.Schedule;
 
 /**
- * Base class for CDS helpers — Java port of QuantLib v1.42.1 {@code QuantLib::CdsHelper}
- * ({@code ql/termstructures/credit/defaultprobabilityhelpers.hpp:48-128},
- * {@code defaultprobabilityhelpers.cpp:32-108}).
+ * Base class for CDS helpers — Java port of {@code QuantLib::CdsHelper}
+ * ({@code ql/termstructures/credit/defaultprobabilityhelpers.hpp}).
  *
  * <p>Subclasses ({@link SpreadCdsHelper}, {@link UpfrontCdsHelper}) build a
  * transient {@link CreditDefaultSwap} on every bootstrap iteration and use the engine-derived fair spread / fair
  * upfront as the implied quote.
  *
- * <p><b>DateGeneration limitation.</b> The C++ class branches on the
- * {@code DateGeneration::CDS} / {@code CDS2015} / {@code OldCDS} rules and the {@code cdsMaturity} helper to compute a
- * Big-Bang-aware end date. The Java {@link DateGeneration} enum only ships the pre-Big-Bang rules ({@code TwentiethIMM}
- * is the closest analog); the post-Big-Bang branch is therefore not exercised, and the helper falls through to the C++
- * "old logic" branch — {@code endDate = startDate + tenor} — for every supported Java rule. This matches the behaviour
- * required by all Phase 3a / 3b CDS tests; full post-Big-Bang support is deferred to Phase 3c when the
- * {@code IsdaCdsEngine} arrives. See class-level Javadoc on {@link CreditDefaultSwap} for the symmetric note.
- *
- * <p><b>Pricing-model selector.</b> Only
- * {@link PricingModel#Midpoint} is wired in this phase ({@link org.jquantlib.pricingengines.credit.MidPointCdsEngine});
- * {@link PricingModel#ISDA} routes to subclasses' {@code resetEngine} and therefore throws
- * {@link UnsupportedOperationException} until the {@code IsdaCdsEngine} ports in Phase 3c.
+ * <p>With the rules {@code CDS2015}, {@code CDS} and {@code OldCDS} the maturity is the standard one,
+ * {@link CreditDefaultSwap#cdsMaturity}, counted from the evaluation date or from the given start date. With any other
+ * rule it is the start of the protection plus the tenor.
  *
  * @category termstructures.credit
  */
@@ -169,20 +166,6 @@ public abstract class CdsHelper extends RelativeDateDefaultProbabilityHelper {
     // BootstrapHelper overrides
     //
 
-    /**
-     * Helper period from {@link Frequency} (mirrors C++ {@code Period(frequency_)} ctor).
-     */
-    @SuppressWarnings( "unused" )
-    private static Period periodOf(final Frequency f) {
-        return new Period(f);
-    }
-
-    /** Helper period from {@link TimeUnit} (kept for completeness). */
-    @SuppressWarnings( "unused" )
-    private static Period yearsPeriod(final int n) {
-        return new Period(n, TimeUnit.Years);
-    }
-
     @Override
     public void setTermStructure(final DefaultProbabilityTermStructure ts) {
         super.setTermStructure(ts);
@@ -221,37 +204,28 @@ public abstract class CdsHelper extends RelativeDateDefaultProbabilityHelper {
     protected void initializeDates() {
         protectionStart_ = evaluationDate_.add(settlementDays_);
 
-        Date startDate = (startDate_ == null || startDate_.isNull()) ? protectionStart_ : startDate_;
-        // C++: only adjust start date if rule is not CDS / CDS2015. Since the
-        // Java DateGeneration enum doesn't ship CDS / CDS2015 (see
-        // class-level Javadoc), every supported rule reaches the adjust path.
-        startDate = calendar_.adjust(startDate, paymentConvention_);
+        final boolean noStartDate = startDate_ == null || startDate_.isNull();
+        Date startDate = noStartDate ? protectionStart_ : startDate_;
+        if ( rule_ != DateGeneration.Rule.CDS && rule_ != DateGeneration.Rule.CDS2015 ) {
+            startDate = calendar_.adjust(startDate, paymentConvention_);
+        }
 
-        // C++: branches on rule == CDS{,2015,Old} → cdsMaturity helper.
-        // Java only takes the "old logic" path: endDate = refDate + tenor.
-        final Date refDate = (startDate_ == null || startDate_.isNull())
-                ? protectionStart_
-                : startDate_.add(settlementDays_);
-        final Date endDate = refDate.add(tenor_);
+        final Date endDate;
+        if ( rule_ == DateGeneration.Rule.CDS2015 || rule_ == DateGeneration.Rule.CDS
+                || rule_ == DateGeneration.Rule.OldCDS ) {
+            endDate = CreditDefaultSwap.cdsMaturity(noStartDate ? evaluationDate_ : startDate_, tenor_, rule_);
+        } else {
+            endDate = (noStartDate ? protectionStart_ : startDate_.add(settlementDays_)).add(tenor_);
+        }
 
-        schedule_ = new Schedule(startDate, endDate, new Period(frequency_), calendar_, paymentConvention_,
-                BusinessDayConvention.Unadjusted, rule_, false);
+        schedule_ = new MakeSchedule().from(startDate).to(endDate).withFrequency(frequency_).withCalendar(calendar_)
+                .withConvention(paymentConvention_).withTerminationDateConvention(BusinessDayConvention.Unadjusted)
+                .withRule(rule_).schedule();
 
         earliestDate = schedule_.dates().get(0);
         latestDate = calendar_.adjust(schedule_.dates().get(schedule_.dates().size() - 1), paymentConvention_);
-        // C++ adds one day to latestDate_ when model_ == ISDA; that branch
-        // routes to IsdaCdsEngine which is Phase 3c. We omit the bump for
-        // the Midpoint engine.
-
-        // Suppress unused-warning for fields kept for API parity.
-        if ( paysAtDefaultTime_ && !settlesAccrual_ ) {
-            // intentionally empty
-        }
-
-        // Touch lastPeriodDC_ + rebatesAccrual_ + recoveryRate_ to keep them
-        // visible to the bytecode (subclasses use them via resetEngine()).
-        if ( lastPeriodDC_ == null && !rebatesAccrual_ && recoveryRate_ < 0.0 ) {
-            // intentionally empty
+        if ( model_ == PricingModel.ISDA ) {
+            latestDate = latestDate.add(1);
         }
     }
 }

@@ -204,8 +204,8 @@ public class DefaultProbabilityCurvesTest {
         final double tolerance = 1.0e-6;
 
         final Settings s = new Settings();
-        final boolean prevTodaysPayments = s.isTodaysPayments();
-        s.setTodaysPayments(true);
+        final Boolean prevIncludeTodaysCashFlows = s.includeTodaysCashFlows();
+        s.setIncludeTodaysCashFlows(true);
         try {
             for (int i = 0; i < n.length; ++i) {
                 final Date protectionStart = today.add(settlementDays);
@@ -233,7 +233,7 @@ public class DefaultProbabilityCurvesTest {
                 }
             }
         } finally {
-            s.setTodaysPayments(prevTodaysPayments);
+            s.setIncludeTodaysCashFlows(prevIncludeTodaysCashFlows);
         }
     }
 
@@ -324,9 +324,9 @@ public class DefaultProbabilityCurvesTest {
         // C++: includeTodaysCashFlows = false; testBootstrapFromUpfront<HR,BF>();
         // assert flag is back to false.
         final Settings s = new Settings();
-        final boolean prevTodaysPayments = s.isTodaysPayments();
+        final Boolean prevIncludeTodaysCashFlows = s.includeTodaysCashFlows();
         try {
-            s.setTodaysPayments(false);
+            s.setIncludeTodaysCashFlows(false);
 
             // C++ testBootstrapFromUpfront<HazardRate, BackwardFlat>().
             final Calendar calendar = new Target();
@@ -371,8 +371,8 @@ public class DefaultProbabilityCurvesTest {
 
             // C++ uses an inner SavedSettings backup that flips to true; emulate
             // explicitly so the bootstrap inside UpfrontCdsHelper sees true.
-            final boolean innerPrev = s.isTodaysPayments();
-            s.setTodaysPayments(true);
+            final Boolean innerPrev = s.includeTodaysCashFlows();
+            s.setIncludeTodaysCashFlows(true);
             try {
                 for (int i = 0; i < n.length; ++i) {
                     final Date protectionStart = today.add(settlementDays);
@@ -403,14 +403,14 @@ public class DefaultProbabilityCurvesTest {
                     }
                 }
             } finally {
-                s.setTodaysPayments(innerPrev);
+                s.setIncludeTodaysCashFlows(innerPrev);
             }
 
             // Outer assertion: flag must be back to false (UpfrontCdsHelper
             // implied-quote must NOT have leaked the inner flip).
-            assertEquals("includeTodaysCashFlows leaked", false, s.isTodaysPayments());
+            assertEquals("includeTodaysCashFlows leaked", false, s.includeTodaysCashFlows());
         } finally {
-            s.setTodaysPayments(prevTodaysPayments);
+            s.setIncludeTodaysCashFlows(prevIncludeTodaysCashFlows);
         }
     }
 

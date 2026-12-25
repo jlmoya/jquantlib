@@ -37,6 +37,8 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.CreditDefaultSwap;
 import org.jquantlib.instruments.CreditDefaultSwap.PricingModel;
 import org.jquantlib.instruments.Protection;
+import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.pricingengines.credit.IsdaCdsEngine;
 import org.jquantlib.pricingengines.credit.MidPointCdsEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -46,14 +48,12 @@ import org.jquantlib.time.*;
 /**
  * Upfront-quoted CDS hazard-rate bootstrap helper.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::UpfrontCdsHelper}
- * ({@code ql/termstructures/credit/defaultprobabilityhelpers.hpp:157-188},
- * {@code defaultprobabilityhelpers.cpp:159-224}).
+ * <p>Java port of {@code QuantLib::UpfrontCdsHelper}
+ * ({@code ql/termstructures/credit/defaultprobabilityhelpers.hpp}).
  *
  * <p>The implied quote is the CDS's fair (par) upfront fraction under the
- * currently-bound default-probability term structure. The C++ class temporarily sets
- * {@code Settings::includeTodaysCashFlows() = true} during {@code impliedQuote} so the upfront cash flow is always seen
- * by the engine; the Java port mirrors that with try/finally on {@link Settings#setTodaysPayments(boolean)}.
+ * currently-bound default-probability term structure. {@link Settings#includeTodaysCashFlows()} is true while it is
+ * calculated, so that an upfront paid on the evaluation date counts, and gets its old value back afterwards.
  *
  * @category termstructures.credit
  */
@@ -113,33 +113,21 @@ public class UpfrontCdsHelper extends CdsHelper {
     @Override
     protected void initializeDates() {
         super.initializeDates();
-        // C++ recomputes upfrontDate_ here too; the field is initialised
-        // during the constructor after super(...) finishes (see ctor body).
-        // initializeDates() runs from the super-ctor before our subclass
-        // fields are set; guard for that.
-        if ( upfrontSettlementDays_ != 0 || calendar_ != null ) {
-            try {
-                this.upfrontDate_ = computeUpfrontDate();
-            } catch ( final NullPointerException npe ) {
-                // first call from super-ctor: subclass-only fields aren't
-                // initialised yet; ignore — ctor body fills upfrontDate_.
-            }
-        }
+        // the base constructor gets here before upfrontSettlementDays_ is set; ours sets the date again
+        upfrontDate_ = computeUpfrontDate();
     }
 
     @Override
     public double impliedQuote() {
-        // C++: SavedSettings backup; Settings::instance().includeTodaysCashFlows() = true;
-        // recalculate; return swap_->fairUpfront(); destructor restores.
-        final Settings s = new Settings();
-        final boolean previous = s.isTodaysPayments();
-        s.setTodaysPayments(true);
+        final Settings settings = new Settings();
+        final Boolean previous = settings.includeTodaysCashFlows();
+        settings.setIncludeTodaysCashFlows(Boolean.TRUE);
         try {
             swap_.update();
             swap_.recalculate();
             return swap_.fairUpfront();
         } finally {
-            s.setTodaysPayments(previous);
+            settings.setIncludeTodaysCashFlows(previous);
         }
     }
 
@@ -154,21 +142,15 @@ public class UpfrontCdsHelper extends CdsHelper {
 
         switch ( model_ ) {
         case Midpoint:
-            // C++ passes includeSettlementDateFlows=true here so the upfront
-            // cash flow on settlement date counts in the engine NPV.
-            swap_.setPricingEngine(new MidPointCdsEngine(probability_, recoveryRate_, discountCurve_, Boolean.TRUE));
+            swap_.setPricingEngine(new MidPointCdsEngine(probability_, recoveryRate_, discountCurve_));
             break;
         case ISDA:
-            // Phase 3d L1: wire IsdaCdsEngine with C++ defaults (Taylor / HalfDayBias /
-            // Piecewise, includeSettlementDateFlows=false).
-            swap_.setPricingEngine(
-                    new org.jquantlib.pricingengines.credit.IsdaCdsEngine(probability_, recoveryRate_, discountCurve_,
-                            Boolean.FALSE, org.jquantlib.pricingengines.credit.IsdaCdsEngine.NumericalFix.Taylor,
-                            org.jquantlib.pricingengines.credit.IsdaCdsEngine.AccrualBias.HalfDayBias,
-                            org.jquantlib.pricingengines.credit.IsdaCdsEngine.ForwardsInCouponPeriod.Piecewise));
+            swap_.setPricingEngine(new IsdaCdsEngine(probability_, recoveryRate_, discountCurve_, Boolean.FALSE,
+                    IsdaCdsEngine.NumericalFix.Taylor, IsdaCdsEngine.AccrualBias.HalfDayBias,
+                    IsdaCdsEngine.ForwardsInCouponPeriod.Piecewise));
             break;
         default:
-            throw new IllegalArgumentException("unknown CDS pricing model: " + model_);
+            throw new LibraryException("unknown CDS pricing model: " + model_);
         }
     }
 

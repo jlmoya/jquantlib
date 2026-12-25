@@ -52,7 +52,7 @@ import org.junit.Test;
  *   <li>the implied quote is consistent with a hand-rolled CDS pricing on the
  *       same fixture (spread case),</li>
  *   <li>the upfront helper preserves
- *       {@link Settings#isTodaysPayments()} after {@code impliedQuote()}.</li>
+ *       {@link Settings#includeTodaysCashFlows()} after {@code impliedQuote()}.</li>
  * </ul>
  */
 public class CdsHelperTest {
@@ -139,9 +139,9 @@ public class CdsHelperTest {
     @Test
     public void upfrontCdsHelperImpliedQuoteFiniteAndPreservesSettings() {
         new Settings().setEvaluationDate(EVAL);
-        final boolean priorTodaysPayments = new Settings().isTodaysPayments();
+        final Boolean priorIncludeTodaysCashFlows = new Settings().includeTodaysCashFlows();
         try {
-            new Settings().setTodaysPayments(false);
+            new Settings().setIncludeTodaysCashFlows(false);
 
             final UpfrontCdsHelper h = new UpfrontCdsHelper(
                     0.020, 0.0100, new Period(5, TimeUnit.Years), 1, CAL,
@@ -154,9 +154,9 @@ public class CdsHelperTest {
             // Most importantly: settings are restored after impliedQuote (mirrors
             // C++ SavedSettings RAII pattern).
             assertEquals("includeTodaysCashFlows must be restored to false",
-                    false, new Settings().isTodaysPayments());
+                    false, new Settings().includeTodaysCashFlows());
         } finally {
-            new Settings().setTodaysPayments(priorTodaysPayments);
+            new Settings().setIncludeTodaysCashFlows(priorIncludeTodaysCashFlows);
         }
     }
 

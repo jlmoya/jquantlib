@@ -36,6 +36,8 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.CreditDefaultSwap;
 import org.jquantlib.instruments.CreditDefaultSwap.PricingModel;
 import org.jquantlib.instruments.Protection;
+import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.pricingengines.credit.IsdaCdsEngine;
 import org.jquantlib.pricingengines.credit.MidPointCdsEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -45,9 +47,8 @@ import org.jquantlib.time.*;
 /**
  * Spread-quoted CDS hazard-rate bootstrap helper.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::SpreadCdsHelper}
- * ({@code ql/termstructures/credit/defaultprobabilityhelpers.hpp:131-154},
- * {@code defaultprobabilityhelpers.cpp:110-157}).
+ * <p>Java port of {@code QuantLib::SpreadCdsHelper}
+ * ({@code ql/termstructures/credit/defaultprobabilityhelpers.hpp}).
  *
  * <p>The implied quote is the CDS's fair (par) running spread under the
  * currently-bound default-probability term structure.
@@ -114,16 +115,12 @@ public class SpreadCdsHelper extends CdsHelper {
             swap_.setPricingEngine(new MidPointCdsEngine(probability_, recoveryRate_, discountCurve_));
             break;
         case ISDA:
-            // Phase 3d L1: wire IsdaCdsEngine with the C++ default settings
-            // (Taylor / HalfDayBias / Piecewise, includeSettlementDateFlows=false).
-            swap_.setPricingEngine(
-                    new org.jquantlib.pricingengines.credit.IsdaCdsEngine(probability_, recoveryRate_, discountCurve_,
-                            Boolean.FALSE, org.jquantlib.pricingengines.credit.IsdaCdsEngine.NumericalFix.Taylor,
-                            org.jquantlib.pricingengines.credit.IsdaCdsEngine.AccrualBias.HalfDayBias,
-                            org.jquantlib.pricingengines.credit.IsdaCdsEngine.ForwardsInCouponPeriod.Piecewise));
+            swap_.setPricingEngine(new IsdaCdsEngine(probability_, recoveryRate_, discountCurve_, Boolean.FALSE,
+                    IsdaCdsEngine.NumericalFix.Taylor, IsdaCdsEngine.AccrualBias.HalfDayBias,
+                    IsdaCdsEngine.ForwardsInCouponPeriod.Piecewise));
             break;
         default:
-            throw new IllegalArgumentException("unknown CDS pricing model: " + model_);
+            throw new LibraryException("unknown CDS pricing model: " + model_);
         }
     }
 }

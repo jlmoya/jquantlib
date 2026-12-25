@@ -41,18 +41,21 @@ import org.jquantlib.time.Date;
  */
 public abstract class RelativeDateDefaultProbabilityHelper extends DefaultProbabilityHelper {
 
+    /** A copy: the date returned by {@link Settings} changes with the setting, which would hide the change. */
     protected Date evaluationDate_;
 
     public RelativeDateDefaultProbabilityHelper(final Handle< Quote > quote) {
         super(quote);
-        this.evaluationDate_ = new Settings().evaluationDate();
-        this.evaluationDate_.addObserver(this);
+        final Date live = new Settings().evaluationDate();
+        live.addObserver(this);
+        this.evaluationDate_ = live.clone();
     }
 
     public RelativeDateDefaultProbabilityHelper(final double quote) {
         super(quote);
-        this.evaluationDate_ = new Settings().evaluationDate();
-        this.evaluationDate_.addObserver(this);
+        final Date live = new Settings().evaluationDate();
+        live.addObserver(this);
+        this.evaluationDate_ = live.clone();
     }
 
     /**
@@ -65,7 +68,7 @@ public abstract class RelativeDateDefaultProbabilityHelper extends DefaultProbab
     public void update() {
         final Date newEval = new Settings().evaluationDate();
         if ( !evaluationDate_.equals(newEval) ) {
-            evaluationDate_ = newEval;
+            evaluationDate_ = newEval.clone();
             initializeDates();
         }
         super.update();
