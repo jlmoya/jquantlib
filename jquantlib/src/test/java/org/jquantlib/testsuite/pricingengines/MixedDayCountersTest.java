@@ -133,16 +133,17 @@ public class MixedDayCountersTest {
     /** The options expire in 10 months; the short curves end after 8. */
     private void setMarket(final String name) {
         market = name;
-                final Date[] rateDates = name.equals("short_rates/") ? new Date[] { TODAY, in(2), in(5), in(8) }
+        final Date[] rateDates = name.equals("short_rates/") ? new Date[] { TODAY, in(2), in(5), in(8) }
                 : new Date[] { TODAY, in(6), in(12), in(36) };
         final Date[] volDates = name.equals("short_vols/") ? new Date[] { in(2), in(5), in(8) }
                 : new Date[] { in(3), in(9), in(24) };
         r = zero(rateDates, new Actual360(), 0.02, 0.035, 0.045, 0.04);
         final Handle<YieldTermStructure> q1 = zero(rateDates, new Actual365Fixed(), 0.01, 0.015, 0.025, 0.03);
         q2 = zero(rateDates, new Thirty360(Thirty360.Convention.European), 0.03, 0.02, 0.015, 0.01);
+        final double c = name.equals("tiny_vols/") ? 1.0e-6 : name.equals("zero_vols/") ? 0.0 : 1.0;
         final Handle<BlackVolTermStructure> vol1 = vol(volDates, new Business252(new Target()),
-                0.22, 0.27, 0.30);
-        vol2 = vol(volDates, new Actual360(), 0.30, 0.28, 0.33);
+                0.22 * c, 0.27 * c, 0.30 * c);
+        vol2 = vol(volDates, new Actual360(), 0.30 * c, 0.28 * c, 0.33 * c);
         p1 = new GeneralizedBlackScholesProcess(quote(100.0), q1, r, vol1);
         p2 = new GeneralizedBlackScholesProcess(quote(95.0), q2, r, vol2);
     }
@@ -212,7 +213,9 @@ public class MixedDayCountersTest {
             prepare.run();
             npv = values.get("npv").getAsDouble();
         } catch (final RuntimeException e) {
-            if (!expected.has("refused")) {
+            // C++ gives NaN, which means "no value" in an Instrument of this port
+            final boolean notANumber = expected.isNull("npv") && "NPV not provided".equals(e.getMessage());
+            if (!expected.has("refused") && !notANumber) {
                 failures.add(name + ": " + e);
             }
             return;
@@ -223,13 +226,15 @@ public class MixedDayCountersTest {
         }
         for (final Map.Entry<String, DoubleSupplier> v : values.entrySet()) {
             if (expected.has(v.getKey())) {
-                final double e = expected.getDouble(v.getKey());
+                // null where C++ gives NaN or an infinity
+                final double e = expected.isNull(v.getKey()) ? Double.NaN : expected.getDouble(v.getKey());
                 final boolean isDifference = v.getKey().equals("gamma") || v.getKey().equals("theta");
                 final double tolerance = id.startsWith("fd_") && isDifference ? FD_DIFFERENCE : TIGHT;
                 try {
                     final double c = v.getValue().getAsDouble();
                     final double difference = Math.abs(c - e);
-                    if (!(difference <= Math.max(1.0e-14, tolerance * Math.abs(e)))) {
+                    if (Double.isNaN(e) ? Double.isFinite(c)
+                            : !(difference <= Math.max(1.0e-14, tolerance * Math.abs(e)))) {
                         failures.add(String.format("%s %s: expected %.17g but was %.17g, relative %.1e", name,
                                 v.getKey(), e, c, difference / Math.abs(e)));
                     }
@@ -244,7 +249,8 @@ public class MixedDayCountersTest {
 
     @Test
     public void testEngines() {
-        for (final String name : List.of("", "smile/", "narrow_smile/", "short_rates/", "short_vols/")) {
+        for (final String name : List.of("", "smile/", "narrow_smile/", "short_rates/", "short_vols/", "tiny_vols/",
+                "zero_vols/")) {
             setMarket(name);
             priceAll();
         }
@@ -434,6 +440,8 @@ public class MixedDayCountersTest {
         final BasketPayoff mean = new AverageBasketPayoff(call, new double[] { 0.6, 0.4 });
         price("single_factor_basket", new BasketOption(mean, eu), () -> new SingleFactorBsmBasketEngine(both));
         price("choi_basket", new BasketOption(mean, eu), () -> new ChoiBasketEngine(both, correlation, 10.0));
+        price("choi_zero_weight", new BasketOption(new AverageBasketPayoff(call, new double[] { 1.0, 0.0 }), eu),
+                () -> new ChoiBasketEngine(both, correlation, 10.0));
         price("deng_li_zhou_basket",
                 new BasketOption(new AverageBasketPayoff(new PlainVanillaPayoff(Option.Type.Call, 4.0),
                         new double[] { 1.0, -1.0 }), eu),

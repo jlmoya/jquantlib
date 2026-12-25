@@ -21,6 +21,7 @@ package org.jquantlib.methods.finitedifferences.utilities;
 
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
@@ -97,7 +98,7 @@ public final class FdmShoutLogInnerValueCalculator implements FdmInnerValueCalcu
         final double intrinsic = (payoff.optionType() == Option.Type.Call) ? spot - payoff.strike()
                 : payoff.strike() - spot;
 
-        return Math.max(0.0, npv + intrinsic * df);
+        return CppMath.max(0.0, npv + intrinsic * df);
     }
 
     @Override

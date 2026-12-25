@@ -26,6 +26,7 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.EuropeanOption;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Payoff;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
@@ -279,7 +280,7 @@ public class MCHestonHullWhiteEngine extends OneAssetOption.EngineImpl {
         if ( controlVariate_ ) {
             // control variate might lead to small negative option values
             // for deep OTM options
-            value = Math.max(0.0, value);
+            value = CppMath.max(0.0, value);
         }
         r.value = value;
         r.errorEstimate = this.simulation_.errorEstimate();

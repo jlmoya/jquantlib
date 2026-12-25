@@ -32,6 +32,7 @@ import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
@@ -238,14 +239,14 @@ public class AnalyticDoubleBarrierEngine extends DoubleBarrierOption.EngineImpl 
 
         final double rend = Math.exp(-dividendYield() * residualTime());
         final double kov = S * rend * acc1 - K * riskFreeDiscount() * acc2;
-        return Math.max(0.0, kov);
+        return CppMath.max(0.0, kov);
     }
 
     /**
      * Knock-in call — equates to vanilla - KO. Mirrors {@code AnalyticDoubleBarrierEngine::callKI()} (C++).
      */
     private double callKI() {
-        return Math.max(0.0, vanillaEquivalent() - callKO());
+        return CppMath.max(0.0, vanillaEquivalent() - callKO());
     }
 
     /**
@@ -283,13 +284,13 @@ public class AnalyticDoubleBarrierEngine extends DoubleBarrierOption.EngineImpl 
 
         final double rend = Math.exp(-dividendYield() * residualTime());
         final double kov = K * riskFreeDiscount() * acc1 - S * rend * acc2;
-        return Math.max(0.0, kov);
+        return CppMath.max(0.0, kov);
     }
 
     /**
      * Knock-in put — equates to vanilla - KO. Mirrors {@code AnalyticDoubleBarrierEngine::putKI()} (C++).
      */
     private double putKI() {
-        return Math.max(0.0, vanillaEquivalent() - putKO());
+        return CppMath.max(0.0, vanillaEquivalent() - putKO());
     }
 }

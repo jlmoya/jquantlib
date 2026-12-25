@@ -51,6 +51,7 @@ import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.ErrorFunction;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.pricingengines.BlackCalculator;
@@ -357,7 +358,7 @@ public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineI
 
     private Results immediateExercise(final double S, final double X) {
         final Results results = new Results();
-        results.value = Math.max(0.0, S - X);
+        results.value = CppMath.max(0.0, S - X);
         results.delta = (S >= X) ? 1.0 : 0.0;
         results.gamma = 0.0;
         results.rho = 0.0;

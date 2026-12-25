@@ -26,6 +26,7 @@ package org.jquantlib.experimental.barrieroption;
 
 import org.jquantlib.instruments.DiscretizedAsset;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.processes.StochasticProcess;
 import org.jquantlib.time.TimeGrid;
@@ -93,7 +94,7 @@ public class DiscretizedDermanKaniDoubleBarrierOption extends DiscretizedAsset {
                     final double htol = grid.get(j + 1) - grid.get(j);
                     final double u1 = unenhanced_.values().get(j + 1);
                     final double t1 = unenhanced_.vanilla().get(j + 1);
-                    optvalues.set(j + 1, Math.max(0.0, (ltob * t1 + htob * u1) / htol)); // derman std
+                    optvalues.set(j + 1, CppMath.max(0.0, (ltob * t1 + htob * u1) / htol)); // derman std
                 } else if ( grid.get(j) < barrier_hi && grid.get(j + 1) >= barrier_hi ) {
                     // grid[j+1] above barrier_hi (in), grid[j] under,
                     // interpolate optvalues[j]
@@ -102,7 +103,7 @@ public class DiscretizedDermanKaniDoubleBarrierOption extends DiscretizedAsset {
                     final double htol = grid.get(j + 1) - grid.get(j);
                     final double u = unenhanced_.values().get(j);
                     final double t = unenhanced_.vanilla().get(j);
-                    optvalues.set(j, Math.max(0.0, (ltob * u + htob * t) / htol)); // derman std
+                    optvalues.set(j, CppMath.max(0.0, (ltob * u + htob * t) / htol)); // derman std
                 }
             }
             break;
@@ -114,14 +115,14 @@ public class DiscretizedDermanKaniDoubleBarrierOption extends DiscretizedAsset {
                     final double a = (barrier_lo - grid.get(j)) * rebate;
                     final double b = (grid.get(j + 1) - barrier_lo) * unenhanced_.values().get(j + 1);
                     final double c = grid.get(j + 1) - grid.get(j);
-                    optvalues.set(j + 1, Math.max(0.0, (a + b) / c));
+                    optvalues.set(j + 1, CppMath.max(0.0, (a + b) / c));
                 } else if ( grid.get(j) < barrier_hi && grid.get(j + 1) >= barrier_hi ) {
                     // grid[j+1] above barrier_hi (out), grid[j] under,
                     // interpolate optvalues[j]
                     final double a = (barrier_hi - grid.get(j)) * unenhanced_.values().get(j);
                     final double b = (grid.get(j + 1) - barrier_hi) * rebate;
                     final double c = grid.get(j + 1) - grid.get(j);
-                    optvalues.set(j, Math.max(0.0, (a + b) / c));
+                    optvalues.set(j, CppMath.max(0.0, (a + b) / c));
                 }
             }
             break;

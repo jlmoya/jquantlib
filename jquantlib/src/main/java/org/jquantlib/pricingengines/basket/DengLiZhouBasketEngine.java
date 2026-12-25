@@ -35,6 +35,7 @@ package org.jquantlib.pricingengines.basket;
 import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.*;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.NormalDistribution;
 import org.jquantlib.math.matrixutilities.Array;
@@ -330,7 +331,7 @@ public class DengLiZhouBasketEngine extends BasketOption.Engine {
             rhoEff = rho;
         }
 
-        final double strike = Math.max(0.0, payoff.strike());
+        final double strike = CppMath.max(0.0, payoff.strike());
 
         // Sort by descending weight: positive weights first.
         p.sort(new Comparator< Tuple >() {
@@ -395,7 +396,7 @@ public class DengLiZhouBasketEngine extends BasketOption.Engine {
                 for ( int j = 0; j < M; ++j ) {
                     rhoHat += rhoEff.get(p.get(M + i).idx, p.get(j).idx) * vol[j] * F[j];
                 }
-                final double v0 = Math.min(1.0, Math.max(-1.0, rhoHat / (Math.sqrt(v_s) * F0)));
+                final double v0 = CppMath.min(1.0, CppMath.max(-1.0, rhoHat / (Math.sqrt(v_s) * F0)));
                 nRho.set(i + 1, 0, v0);
                 nRho.set(0, i + 1, v0);
             }
@@ -433,7 +434,7 @@ public class DengLiZhouBasketEngine extends BasketOption.Engine {
         final double callValue = calculateVanillaCall(logS, dr0, dqA, vA, nRho, strike);
 
         if ( payoff.optionType() == Option.Type.Call ) {
-            results_.value = Math.max(0.0, callValue);
+            results_.value = CppMath.max(0.0, callValue);
         } else {
             // Put-call parity: put = call - forward.
             // forward = S0*dq0 - dr0*K - sum_{i>=1} S_i*dq_i
@@ -441,7 +442,7 @@ public class DengLiZhouBasketEngine extends BasketOption.Engine {
             for ( int i = 1; i < N + 1; ++i ) {
                 fwd -= _s[i] * _dq[i];
             }
-            results_.value = Math.max(0.0, callValue - fwd);
+            results_.value = CppMath.max(0.0, callValue - fwd);
         }
     }
 

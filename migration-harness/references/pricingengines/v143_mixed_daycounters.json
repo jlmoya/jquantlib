@@ -853,6 +853,13 @@
     },
     {
       "expected": {
+        "npv": 8.575749250003277
+      },
+      "inputs": {},
+      "name": "choi_zero_weight"
+    },
+    {
+      "expected": {
         "npv": 11.171417878928267
       },
       "inputs": {},
@@ -1786,6 +1793,13 @@
     },
     {
       "expected": {
+        "npv": 8.575749250003284
+      },
+      "inputs": {},
+      "name": "smile/choi_zero_weight"
+    },
+    {
+      "expected": {
         "npv": 11.390267034303172
       },
       "inputs": {},
@@ -2561,6 +2575,13 @@
         "refused": "strike (95) is outside the curve domain [99,101]"
       },
       "inputs": {},
+      "name": "narrow_smile/choi_zero_weight"
+    },
+    {
+      "expected": {
+        "refused": "strike (95) is outside the curve domain [99,101]"
+      },
+      "inputs": {},
       "name": "narrow_smile/deng_li_zhou_basket"
     },
     {
@@ -3318,6 +3339,13 @@
       },
       "inputs": {},
       "name": "short_rates/choi_basket"
+    },
+    {
+      "expected": {
+        "refused": "time (0.835616) is past max curve time (0.671233)"
+      },
+      "inputs": {},
+      "name": "short_rates/choi_zero_weight"
     },
     {
       "expected": {
@@ -4094,6 +4122,13 @@
         "refused": "date (March 17th, 2024) is past max curve date (January 17th, 2024)"
       },
       "inputs": {},
+      "name": "short_vols/choi_zero_weight"
+    },
+    {
+      "expected": {
+        "refused": "date (March 17th, 2024) is past max curve date (January 17th, 2024)"
+      },
+      "inputs": {},
       "name": "short_vols/deng_li_zhou_basket"
     },
     {
@@ -4158,11 +4193,1565 @@
       },
       "inputs": {},
       "name": "short_vols/variance_swap"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/european_call"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/dividend_european_call"
+    },
+    {
+      "expected": {
+        "npv": -7.557527898641378e-25
+      },
+      "inputs": {},
+      "name": "tiny_vols/cash_dividend_european_call"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/integral_call"
+    },
+    {
+      "expected": {
+        "refused": "negative probability"
+      },
+      "inputs": {},
+      "name": "tiny_vols/binomial_call"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/fd_european_call"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/fd_dividend_call"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/fd_american_call"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/fd_shout_call"
+    },
+    {
+      "expected": {
+        "npv": 1.4144278957157407e-20
+      },
+      "inputs": {},
+      "name": "tiny_vols/barone_adesi_whaley_call"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/bjerksund_stensland_call"
+    },
+    {
+      "expected": {
+        "npv": 1.550973019620402e-23
+      },
+      "inputs": {},
+      "name": "tiny_vols/ju_quadratic_call"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/qd_plus_call"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/qd_fp_call"
+    },
+    {
+      "expected": {
+        "refused": "Constant volatility required"
+      },
+      "inputs": {},
+      "name": "tiny_vols/fft_call"
+    },
+    {
+      "expected": {
+        "npv": -4.002315421924381e-16
+      },
+      "inputs": {},
+      "name": "tiny_vols/european_put"
+    },
+    {
+      "expected": {
+        "npv": -2.159894852930863e-17
+      },
+      "inputs": {},
+      "name": "tiny_vols/dividend_european_put"
+    },
+    {
+      "expected": {
+        "npv": 8.317624367037979e-12
+      },
+      "inputs": {},
+      "name": "tiny_vols/cash_dividend_european_put"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/integral_put"
+    },
+    {
+      "expected": {
+        "refused": "negative probability"
+      },
+      "inputs": {},
+      "name": "tiny_vols/binomial_put"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/fd_european_put"
+    },
+    {
+      "expected": {
+        "npv": 0.2968110709396472
+      },
+      "inputs": {},
+      "name": "tiny_vols/fd_dividend_put"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/fd_american_put"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/fd_shout_put"
+    },
+    {
+      "expected": {
+        "refused": "negative value (nan) for 2.53754e-07 stdDev, Put option, 98 strike , inf forward"
+      },
+      "inputs": {},
+      "name": "tiny_vols/barone_adesi_whaley_put"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/bjerksund_stensland_put"
+    },
+    {
+      "expected": {
+        "refused": "negative value (nan) for 2.53754e-07 stdDev, Put option, 98 strike , inf forward"
+      },
+      "inputs": {},
+      "name": "tiny_vols/ju_quadratic_put"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/qd_plus_put"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/qd_fp_put"
+    },
+    {
+      "expected": {
+        "refused": "Constant volatility required"
+      },
+      "inputs": {},
+      "name": "tiny_vols/fft_put"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "tiny_vols/digital_american_at_hit"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/digital_american_at_expiry"
+    },
+    {
+      "expected": {
+        "npv": 9.653298630716815
+      },
+      "inputs": {},
+      "name": "tiny_vols/digital_american_ko"
+    },
+    {
+      "expected": {
+        "npv": 2.8959895892150445
+      },
+      "inputs": {},
+      "name": "tiny_vols/barrier_down_in_call"
+    },
+    {
+      "expected": {
+        "npv": 2.8959895892150445
+      },
+      "inputs": {},
+      "name": "tiny_vols/barrier_down_in_put"
+    },
+    {
+      "expected": {
+        "npv": 2.899535222208816
+      },
+      "inputs": {},
+      "name": "tiny_vols/fd_barrier_down_in"
+    },
+    {
+      "expected": {
+        "refused": "negative probability"
+      },
+      "inputs": {},
+      "name": "tiny_vols/binomial_barrier_down_in"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/binary_barrier_down_in"
+    },
+    {
+      "expected": {
+        "npv": 2.8959895892150445
+      },
+      "inputs": {},
+      "name": "tiny_vols/barrier_up_in_call"
+    },
+    {
+      "expected": {
+        "npv": 2.8959895892150445
+      },
+      "inputs": {},
+      "name": "tiny_vols/barrier_up_in_put"
+    },
+    {
+      "expected": {
+        "npv": 2.8959895841401977
+      },
+      "inputs": {},
+      "name": "tiny_vols/fd_barrier_up_in"
+    },
+    {
+      "expected": {
+        "refused": "negative probability"
+      },
+      "inputs": {},
+      "name": "tiny_vols/binomial_barrier_up_in"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "tiny_vols/binary_barrier_up_in"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/barrier_down_out_call"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/barrier_down_out_put"
+    },
+    {
+      "expected": {
+        "npv": -0.003545638068620503
+      },
+      "inputs": {},
+      "name": "tiny_vols/fd_barrier_down_out"
+    },
+    {
+      "expected": {
+        "refused": "negative probability"
+      },
+      "inputs": {},
+      "name": "tiny_vols/binomial_barrier_down_out"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/binary_barrier_down_out"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/barrier_up_out_call"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/barrier_up_out_put"
+    },
+    {
+      "expected": {
+        "npv": 2.782790610933304e-90
+      },
+      "inputs": {},
+      "name": "tiny_vols/fd_barrier_up_out"
+    },
+    {
+      "expected": {
+        "refused": "negative probability"
+      },
+      "inputs": {},
+      "name": "tiny_vols/binomial_barrier_up_out"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "tiny_vols/binary_barrier_up_out"
+    },
+    {
+      "expected": {
+        "npv": 2.8959895841401924
+      },
+      "inputs": {},
+      "name": "tiny_vols/fd_rebate"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "tiny_vols/soft_barrier_out"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "tiny_vols/soft_barrier_in"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/partial_time_barrier_start"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/partial_time_barrier_end_b1"
+    },
+    {
+      "expected": {
+        "refused": "case of strike>barrier is not implemented for OutEnd B2 type"
+      },
+      "inputs": {},
+      "name": "tiny_vols/partial_time_barrier_end_b2"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/two_asset_barrier"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/double_barrier"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "tiny_vols/suo_wang_double_barrier"
+    },
+    {
+      "expected": {
+        "refused": "negative probability"
+      },
+      "inputs": {},
+      "name": "tiny_vols/binomial_double_barrier"
+    },
+    {
+      "expected": {
+        "refused": "serie did not converge sufficiently fast"
+      },
+      "inputs": {},
+      "name": "tiny_vols/double_barrier_binary_out"
+    },
+    {
+      "expected": {
+        "refused": "serie did not converge sufficiently fast"
+      },
+      "inputs": {},
+      "name": "tiny_vols/double_barrier_binary_kiko"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "tiny_vols/perturbative_barrier"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/continuous_geometric_asian"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/discrete_geometric_asian"
+    },
+    {
+      "expected": {
+        "npv": 0.7404077986553119
+      },
+      "inputs": {},
+      "name": "tiny_vols/discrete_geometric_strike_asian"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/choi_asian"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/turnbull_wakeman_asian"
+    },
+    {
+      "expected": {
+        "refused": "interpolation range is [4.60517, 4.62192] x [4.60517, 4.60517]: extrapolation at (4.59512, 4.60517) not allowed"
+      },
+      "inputs": {},
+      "name": "tiny_vols/fd_asian"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/levy_asian"
+    },
+    {
+      "expected": {
+        "npv": 8.85284195547112e-23
+      },
+      "inputs": {},
+      "name": "tiny_vols/vecer_asian"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/cliquet"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/performance"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/forward"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/forward_performance"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/quanto"
+    },
+    {
+      "expected": {
+        "npv": 4.517615738912326
+      },
+      "inputs": {},
+      "name": "tiny_vols/margrabe_european"
+    },
+    {
+      "expected": {
+        "npv": 5.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/margrabe_american"
+    },
+    {
+      "expected": {
+        "refused": "Risk-free rate and dividend yield musthave the same day counter"
+      },
+      "inputs": {},
+      "name": "tiny_vols/simple_chooser"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/complex_chooser"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/compound"
+    },
+    {
+      "expected": {
+        "refused": "forward (nan) must be positive"
+      },
+      "inputs": {},
+      "name": "tiny_vols/holder_extensible"
+    },
+    {
+      "expected": {
+        "npv": 2.545442523486175
+      },
+      "inputs": {},
+      "name": "tiny_vols/writer_extensible"
+    },
+    {
+      "expected": {
+        "npv": 1.0073468585852652
+      },
+      "inputs": {},
+      "name": "tiny_vols/two_asset_correlation"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "tiny_vols/fixed_lookback"
+    },
+    {
+      "expected": {
+        "npv": 5.491594779047659
+      },
+      "inputs": {},
+      "name": "tiny_vols/floating_lookback"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "tiny_vols/partial_fixed_lookback"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "tiny_vols/partial_floating_lookback"
+    },
+    {
+      "expected": {
+        "npv": 0.6562962866255856
+      },
+      "inputs": {},
+      "name": "tiny_vols/kirk"
+    },
+    {
+      "expected": {
+        "npv": 0.6562962866255866
+      },
+      "inputs": {},
+      "name": "tiny_vols/bjerksund_stensland_spread"
+    },
+    {
+      "expected": {
+        "npv": 0.6562962866255861
+      },
+      "inputs": {},
+      "name": "tiny_vols/operator_splitting_first"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "tiny_vols/operator_splitting_second"
+    },
+    {
+      "expected": {
+        "npv": 0.656296286625588
+      },
+      "inputs": {},
+      "name": "tiny_vols/pearson"
+    },
+    {
+      "expected": {
+        "npv": 0.9126504903527746
+      },
+      "inputs": {},
+      "name": "tiny_vols/stulz_min"
+    },
+    {
+      "expected": {
+        "npv": 3.0410268824092213
+      },
+      "inputs": {},
+      "name": "tiny_vols/fd_2d"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/single_factor_basket"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/choi_basket"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/choi_zero_weight"
+    },
+    {
+      "expected": {
+        "npv": 0.6562962866256754
+      },
+      "inputs": {},
+      "name": "tiny_vols/deng_li_zhou_basket"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/fd_cir"
+    },
+    {
+      "expected": {
+        "npv": 4.711294792722678
+      },
+      "inputs": {},
+      "name": "tiny_vols/fd_cev"
+    },
+    {
+      "expected": {
+        "npv": 4.661207967893598
+      },
+      "inputs": {},
+      "name": "tiny_vols/fd_sabr"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/fd_quanto"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "tiny_vols/fd_local_vol"
+    },
+    {
+      "expected": {
+        "npv": 3.4293731638956455
+      },
+      "inputs": {},
+      "name": "tiny_vols/multi_strike_mesher"
+    },
+    {
+      "expected": {
+        "refused": "Fixing date February 17th, 2024 is not valid"
+      },
+      "inputs": {},
+      "name": "tiny_vols/equity_quanto_growth"
+    },
+    {
+      "expected": {
+        "refused": "Fixing date February 17th, 2024 is not valid"
+      },
+      "inputs": {},
+      "name": "tiny_vols/equity_quanto_total"
+    },
+    {
+      "expected": {
+        "npv": -1954.614585677013
+      },
+      "inputs": {},
+      "name": "tiny_vols/variance_swap"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/european_call"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/dividend_european_call"
+    },
+    {
+      "expected": {
+        "refused": "map::at:  key not found"
+      },
+      "inputs": {},
+      "name": "zero_vols/cash_dividend_european_call"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/integral_call"
+    },
+    {
+      "expected": {
+        "refused": "negative probability"
+      },
+      "inputs": {},
+      "name": "zero_vols/binomial_call"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/fd_european_call"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/fd_dividend_call"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/fd_american_call"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/fd_shout_call"
+    },
+    {
+      "expected": {
+        "refused": "forward + displacement (nan + 0) must be positive"
+      },
+      "inputs": {},
+      "name": "zero_vols/barone_adesi_whaley_call"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/bjerksund_stensland_call"
+    },
+    {
+      "expected": {
+        "refused": "forward + displacement (nan + 0) must be positive"
+      },
+      "inputs": {},
+      "name": "zero_vols/ju_quadratic_call"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/qd_plus_call"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/qd_fp_call"
+    },
+    {
+      "expected": {
+        "refused": "Constant volatility required"
+      },
+      "inputs": {},
+      "name": "zero_vols/fft_call"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/european_put"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/dividend_european_put"
+    },
+    {
+      "expected": {
+        "refused": "map::at:  key not found"
+      },
+      "inputs": {},
+      "name": "zero_vols/cash_dividend_european_put"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/integral_put"
+    },
+    {
+      "expected": {
+        "refused": "negative probability"
+      },
+      "inputs": {},
+      "name": "zero_vols/binomial_put"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/fd_european_put"
+    },
+    {
+      "expected": {
+        "npv": 0.29674154547103704
+      },
+      "inputs": {},
+      "name": "zero_vols/fd_dividend_put"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/fd_american_put"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/fd_shout_put"
+    },
+    {
+      "expected": {
+        "refused": "forward + displacement (nan + 0) must be positive"
+      },
+      "inputs": {},
+      "name": "zero_vols/barone_adesi_whaley_put"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/bjerksund_stensland_put"
+    },
+    {
+      "expected": {
+        "refused": "forward + displacement (nan + 0) must be positive"
+      },
+      "inputs": {},
+      "name": "zero_vols/ju_quadratic_put"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/qd_plus_put"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/qd_fp_put"
+    },
+    {
+      "expected": {
+        "refused": "Constant volatility required"
+      },
+      "inputs": {},
+      "name": "zero_vols/fft_put"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/digital_american_at_hit"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/digital_american_at_expiry"
+    },
+    {
+      "expected": {
+        "npv": 9.653298630716817
+      },
+      "inputs": {},
+      "name": "zero_vols/digital_american_ko"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/barrier_down_in_call"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/barrier_down_in_put"
+    },
+    {
+      "expected": {
+        "npv": 2.899537982560333
+      },
+      "inputs": {},
+      "name": "zero_vols/fd_barrier_down_in"
+    },
+    {
+      "expected": {
+        "refused": "negative probability"
+      },
+      "inputs": {},
+      "name": "zero_vols/binomial_barrier_down_in"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/binary_barrier_down_in"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/barrier_up_in_call"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/barrier_up_in_put"
+    },
+    {
+      "expected": {
+        "npv": 2.8959895841401964
+      },
+      "inputs": {},
+      "name": "zero_vols/fd_barrier_up_in"
+    },
+    {
+      "expected": {
+        "refused": "negative probability"
+      },
+      "inputs": {},
+      "name": "zero_vols/binomial_barrier_up_in"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/binary_barrier_up_in"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/barrier_down_out_call"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/barrier_down_out_put"
+    },
+    {
+      "expected": {
+        "npv": -0.0035483984201350326
+      },
+      "inputs": {},
+      "name": "zero_vols/fd_barrier_down_out"
+    },
+    {
+      "expected": {
+        "refused": "negative probability"
+      },
+      "inputs": {},
+      "name": "zero_vols/binomial_barrier_down_out"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/binary_barrier_down_out"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/barrier_up_out_call"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/barrier_up_out_put"
+    },
+    {
+      "expected": {
+        "npv": 2.7845149708859035e-90
+      },
+      "inputs": {},
+      "name": "zero_vols/fd_barrier_up_out"
+    },
+    {
+      "expected": {
+        "refused": "negative probability"
+      },
+      "inputs": {},
+      "name": "zero_vols/binomial_barrier_up_out"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/binary_barrier_up_out"
+    },
+    {
+      "expected": {
+        "npv": 2.8959895841401964
+      },
+      "inputs": {},
+      "name": "zero_vols/fd_rebate"
+    },
+    {
+      "expected": {
+        "refused": "Volatility must be > 0"
+      },
+      "inputs": {},
+      "name": "zero_vols/soft_barrier_out"
+    },
+    {
+      "expected": {
+        "refused": "Volatility must be > 0"
+      },
+      "inputs": {},
+      "name": "zero_vols/soft_barrier_in"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/partial_time_barrier_start"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/partial_time_barrier_end_b1"
+    },
+    {
+      "expected": {
+        "refused": "case of strike>barrier is not implemented for OutEnd B2 type"
+      },
+      "inputs": {},
+      "name": "zero_vols/partial_time_barrier_end_b2"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/two_asset_barrier"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/double_barrier"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/suo_wang_double_barrier"
+    },
+    {
+      "expected": {
+        "refused": "negative probability"
+      },
+      "inputs": {},
+      "name": "zero_vols/binomial_double_barrier"
+    },
+    {
+      "expected": {
+        "refused": "serie did not converge sufficiently fast"
+      },
+      "inputs": {},
+      "name": "zero_vols/double_barrier_binary_out"
+    },
+    {
+      "expected": {
+        "refused": "serie did not converge sufficiently fast"
+      },
+      "inputs": {},
+      "name": "zero_vols/double_barrier_binary_kiko"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/perturbative_barrier"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/continuous_geometric_asian"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/discrete_geometric_asian"
+    },
+    {
+      "expected": {
+        "npv": 0.7404077986547151
+      },
+      "inputs": {},
+      "name": "zero_vols/discrete_geometric_strike_asian"
+    },
+    {
+      "expected": {
+        "refused": "invalid correlation matrix, diagonal element of the 1st row is nan instead of 1.0"
+      },
+      "inputs": {},
+      "name": "zero_vols/choi_asian"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/turnbull_wakeman_asian"
+    },
+    {
+      "expected": {
+        "refused": "end must be larger than start"
+      },
+      "inputs": {},
+      "name": "zero_vols/fd_asian"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/levy_asian"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/vecer_asian"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/cliquet"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/performance"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/forward"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/forward_performance"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/quanto"
+    },
+    {
+      "expected": {
+        "npv": 4.517615738912326
+      },
+      "inputs": {},
+      "name": "zero_vols/margrabe_european"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/margrabe_american"
+    },
+    {
+      "expected": {
+        "refused": "Risk-free rate and dividend yield musthave the same day counter"
+      },
+      "inputs": {},
+      "name": "zero_vols/simple_chooser"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/complex_chooser"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/compound"
+    },
+    {
+      "expected": {
+        "refused": "forward (nan) must be positive"
+      },
+      "inputs": {},
+      "name": "zero_vols/holder_extensible"
+    },
+    {
+      "expected": {
+        "npv": 2.545442523486175
+      },
+      "inputs": {},
+      "name": "zero_vols/writer_extensible"
+    },
+    {
+      "expected": {
+        "npv": 1.0073468585852652
+      },
+      "inputs": {},
+      "name": "zero_vols/two_asset_correlation"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/fixed_lookback"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/floating_lookback"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/partial_fixed_lookback"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/partial_floating_lookback"
+    },
+    {
+      "expected": {
+        "npv": 0.6562962866255964
+      },
+      "inputs": {},
+      "name": "zero_vols/kirk"
+    },
+    {
+      "expected": {
+        "npv": 0.6562962866255861
+      },
+      "inputs": {},
+      "name": "zero_vols/bjerksund_stensland_spread"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/operator_splitting_first"
+    },
+    {
+      "expected": {
+        "npv": null
+      },
+      "inputs": {},
+      "name": "zero_vols/operator_splitting_second"
+    },
+    {
+      "expected": {
+        "npv": 0.6562962866255878
+      },
+      "inputs": {},
+      "name": "zero_vols/pearson"
+    },
+    {
+      "expected": {
+        "refused": "rho must be >= -1.0 (nan not allowed)"
+      },
+      "inputs": {},
+      "name": "zero_vols/stulz_min"
+    },
+    {
+      "expected": {
+        "npv": 3.04102689357721
+      },
+      "inputs": {},
+      "name": "zero_vols/fd_2d"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/single_factor_basket"
+    },
+    {
+      "expected": {
+        "refused": "map::at:  key not found"
+      },
+      "inputs": {},
+      "name": "zero_vols/choi_basket"
+    },
+    {
+      "expected": {
+        "refused": "std::bad_alloc"
+      },
+      "inputs": {},
+      "name": "zero_vols/choi_zero_weight"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/deng_li_zhou_basket"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/fd_cir"
+    },
+    {
+      "expected": {
+        "npv": 4.711294792722678
+      },
+      "inputs": {},
+      "name": "zero_vols/fd_cev"
+    },
+    {
+      "expected": {
+        "npv": 4.661207967893598
+      },
+      "inputs": {},
+      "name": "zero_vols/fd_sabr"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/fd_quanto"
+    },
+    {
+      "expected": {
+        "npv": 0.0
+      },
+      "inputs": {},
+      "name": "zero_vols/fd_local_vol"
+    },
+    {
+      "expected": {
+        "npv": 3.4293731638956455
+      },
+      "inputs": {},
+      "name": "zero_vols/multi_strike_mesher"
+    },
+    {
+      "expected": {
+        "refused": "Fixing date February 17th, 2024 is not valid"
+      },
+      "inputs": {},
+      "name": "zero_vols/equity_quanto_growth"
+    },
+    {
+      "expected": {
+        "refused": "Fixing date February 17th, 2024 is not valid"
+      },
+      "inputs": {},
+      "name": "zero_vols/equity_quanto_total"
+    },
+    {
+      "expected": {
+        "npv": -1954.6145856770104
+      },
+      "inputs": {},
+      "name": "zero_vols/variance_swap"
     }
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-25T10:59:24Z",
+  "generated_at": "2026-12-25T11:38:38Z",
   "generated_by": "v143_mixed_daycounters_probe",
   "test_group": "pricingengines/v143_mixed_daycounters"
 }

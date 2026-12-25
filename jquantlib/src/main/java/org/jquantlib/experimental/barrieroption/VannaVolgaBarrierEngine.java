@@ -32,6 +32,7 @@ import org.jquantlib.instruments.BarrierOption;
 import org.jquantlib.instruments.BarrierType;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.StrikedTypePayoff;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.NormalDistribution;
 import org.jquantlib.math.matrixutilities.Array;
@@ -316,10 +317,10 @@ public class VannaVolgaBarrierEngine extends BarrierOption.EngineImpl {
 
         if ( adaptVanDelta_ ) {
             outPrice += lambda * (bsPriceWithSmile_ - vanillaOption);
-            outPrice = Math.max(0.0, Math.min(bsPriceWithSmile_, outPrice));
+            outPrice = CppMath.max(0.0, CppMath.min(bsPriceWithSmile_, outPrice));
             inPrice = bsPriceWithSmile_ - outPrice;
         } else {
-            outPrice = Math.max(0.0, Math.min(vanillaOption, outPrice));
+            outPrice = CppMath.max(0.0, CppMath.min(vanillaOption, outPrice));
             inPrice = vanillaOption - outPrice;
         }
 

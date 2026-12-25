@@ -40,6 +40,7 @@ package org.jquantlib.math.distributions;
 
 import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.Ops;
 
 /**
@@ -79,8 +80,8 @@ public class BivariateCumulativeNormalDistributionDr78 implements Ops.BinaryDoub
         final CumulativeNormalDistribution cumNormalDist = new CumulativeNormalDistribution();
         final double cumNormDistA = cumNormalDist.op(a);
         final double cumNormDistB = cumNormalDist.op(b);
-        final double maxCumNormDistAB = Math.max(cumNormDistA, cumNormDistB);
-        final double minCumNormDistAB = Math.min(cumNormDistA, cumNormDistB);
+        final double maxCumNormDistAB = CppMath.max(cumNormDistA, cumNormDistB);
+        final double minCumNormDistAB = CppMath.min(cumNormDistA, cumNormDistB);
 
         if ( 1.0 - maxCumNormDistAB < 1e-15 ) {
             return minCumNormDistAB;

@@ -26,6 +26,7 @@ import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.NormalDistribution;
@@ -225,11 +226,11 @@ public class QdPlusAmericanEngine extends QdPutCallParityEngine {
 
         QL.require(addOn > -10.0 * eps_, "negative early exercise value " + addOn);
 
-        final double europeanValue = Math.max(0.0,
+        final double europeanValue = CppMath.max(0.0,
                 new BlackCalculator(Option.Type.Put, K, S * Math.exp((r - q) * T),
                         vol * Math.sqrt(T), Math.exp(-r * T)).value());
 
-        return europeanValue + Math.max(0.0, addOn);
+        return europeanValue + CppMath.max(0.0, addOn);
     }
 
     private double buildInSolver(final QdPlusBoundaryEvaluator eval,
@@ -434,8 +435,8 @@ public class QdPlusAmericanEngine extends QdPutCallParityEngine {
         @Override
         public double op(final double z) {
             final double t = z * z;
-            final double q = q_z_.op(2.0 * Math.sqrt(Math.max(0.0, T_ - t) / T_) - 1.0, true);
-            final double b_t = xmax_ * Math.exp(-Math.sqrt(Math.max(0.0, q)));
+            final double q = q_z_.op(2.0 * Math.sqrt(CppMath.max(0.0, T_ - t) / T_) - 1.0, true);
+            final double b_t = xmax_ * Math.exp(-Math.sqrt(CppMath.max(0.0, q)));
 
             final double dr = Math.exp(-r_ * t);
             final double dq = Math.exp(-q_ * t);

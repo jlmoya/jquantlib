@@ -22,6 +22,7 @@ import org.jquantlib.QL;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.NormalDistribution;
@@ -121,7 +122,7 @@ public class QdFpAmericanEngine extends QdPutCallParityEngine {
             @Override
             public double op(final double tau) {
                 final double zz = 2.0 * Math.sqrt(Math.abs(tau) / T) - 1.0;
-                return xmax * Math.exp(-Math.sqrt(Math.max(0.0, interp.op(zz, true))));
+                return xmax * Math.exp(-Math.sqrt(CppMath.max(0.0, interp.op(zz, true))));
             }
         };
 
@@ -184,7 +185,7 @@ public class QdFpAmericanEngine extends QdPutCallParityEngine {
         final double europeanValue = new BlackCalculator(Option.Type.Put, K,
                 S * Math.exp((r - q) * T), vol * Math.sqrt(T), Math.exp(-r * T)).value();
 
-        return Math.max(europeanValue, 0.0) + Math.max(0.0, addOn);
+        return Math.max(europeanValue, 0.0) + CppMath.max(0.0, addOn);
     }
 
     /** Boundary function {@code B(tau)} closure used by the DqFp equations. */

@@ -35,6 +35,7 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.methods.montecarlo.LongstaffSchwartzPathPricer;
 import org.jquantlib.methods.montecarlo.LsmBasisSystem;
 import org.jquantlib.methods.montecarlo.Path;
@@ -95,7 +96,7 @@ public class MCAmericanEngine extends MCLongstaffSchwartzEngine {
         if ( controlVariate_ ) {
             final OneAssetOption.ResultsImpl r = (OneAssetOption.ResultsImpl) results_;
             // control variate may yield small negative values for deep OTM.
-            r.value = Math.max(0.0, r.value);
+            r.value = CppMath.max(0.0, r.value);
         }
     }
 

@@ -25,6 +25,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.math.Closeness;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 
@@ -116,21 +117,21 @@ abstract class QdPutCallParityEngine extends VanillaOption.EngineImpl {
             // test-suite/americanoption.cpp::testQdAmericanEngines
             // at-maturity spec which assumes the engine returns the
             // intrinsic value rather than throwing in xMax.
-            return Math.max(0.0, K - S);
+            return CppMath.max(0.0, K - S);
         }
         if (r <= 0.0 && r <= q) {
-            return Math.max(0.0,
+            return CppMath.max(0.0,
                     new BlackCalculator(Option.Type.Put, K, S * Math.exp((r - q) * T),
                             vol * Math.sqrt(T), Math.exp(-r * T)).value());
         }
         if (Closeness.isClose(vol, 0.0)) {
-            final double npv0 = Math.max(0.0, K - S);
-            final double npvT = Math.max(0.0, K * Math.exp(-r * T) - S * Math.exp(-q * T));
+            final double npv0 = CppMath.max(0.0, K - S);
+            final double npvT = CppMath.max(0.0, K * Math.exp(-r * T) - S * Math.exp(-q * T));
             final double extremT = Closeness.isCloseEnough(r, q)
                     ? Double.MAX_VALUE
                     : Math.log(r * K / (q * S)) / (r - q);
             if (extremT > 0.0 && extremT < T) {
-                final double npvExtr = Math.max(0.0,
+                final double npvExtr = CppMath.max(0.0,
                         K * Math.exp(-r * extremT) - S * Math.exp(-q * extremT));
                 return Math.max(Math.max(npv0, npvT), npvExtr);
             } else {

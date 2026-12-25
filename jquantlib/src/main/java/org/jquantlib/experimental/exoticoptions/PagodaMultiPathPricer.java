@@ -22,6 +22,7 @@
 
 package org.jquantlib.experimental.exoticoptions;
 
+import org.jquantlib.math.CppMath;
 import org.jquantlib.methods.montecarlo.MultiPath;
 import org.jquantlib.methods.montecarlo.PathPricer;
 
@@ -63,6 +64,6 @@ public class PagodaMultiPathPricer extends PathPricer< MultiPath > {
         }
         averagePerformance /= numAssets;
 
-        return discount_ * fraction_ * Math.max(0.0, Math.min(roof_, averagePerformance));
+        return discount_ * fraction_ * CppMath.max(0.0, CppMath.min(roof_, averagePerformance));
     }
 }

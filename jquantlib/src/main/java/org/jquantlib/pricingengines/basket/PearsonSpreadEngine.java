@@ -24,6 +24,7 @@ package org.jquantlib.pricingengines.basket;
 
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.NormalDistribution;
 import org.jquantlib.math.integrals.GaussLobattoIntegral;
@@ -87,7 +88,7 @@ public class PearsonSpreadEngine extends SpreadBlackScholesVanillaEngine {
                  * non-zero value here where zero would be correct, and put-call parity breaks. This is upstream
                  * behaviour, not a porting slip; deviating from it would make the two libraries disagree.
                  */
-                return phi.op(z) * Math.max(0.0,
+                return phi.op(z) * CppMath.max(0.0,
                         f1 * Math.exp(rho * sigma1 * z - 0.5 * rho * rho * variance1) - effectiveStrike);
             }
 
