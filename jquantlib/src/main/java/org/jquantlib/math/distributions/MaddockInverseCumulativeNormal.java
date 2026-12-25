@@ -41,6 +41,10 @@ public class MaddockInverseCumulativeNormal implements Ops.DoubleOp {
         sigma_ = sigma;
     }
 
+    public MaddockInverseCumulativeNormal(final double average) {
+        this(average, 1.0);
+    }
+
     @Override
     public double op(final double x) {
         return -BoostErf.erfcInv(2.0 * x) * (sigma_ * Constants.M_SQRT2) + average_;

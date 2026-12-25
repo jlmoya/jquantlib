@@ -74,6 +74,10 @@ public class HestonRNDCalculator extends RiskNeutralDensityCalculator {
         this.maxIntegrationIterations_ = maxIntegrationIterations;
     }
 
+    public HestonRNDCalculator(final HestonProcess hestonProcess, final double integrationEps) {
+        this(hestonProcess, integrationEps, 10000);
+    }
+
     /** Drift-corrected log-spot for time t (matches C++ {@code x_t}). */
     private double xt(final double x, final double t) {
         final double dr = hestonProcess_.riskFreeRate().currentLink().discount(t);

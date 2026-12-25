@@ -112,6 +112,56 @@ public class AbcdInterpolation extends AbstractInterpolation {
         this(vx, vy, a, b, c, d, aIsFixed, bIsFixed, cIsFixed, dIsFixed, vegaWeighted, endCriteria, optMethod, true);
     }
 
+    public AbcdInterpolation(final Array vx, final Array vy, final double a) {
+        this(vx, vy, a, 0.17, 0.54, 0.17, false, false, false, false, false, null, null);
+    }
+
+    public AbcdInterpolation(final Array vx, final Array vy, final double a, final double b) {
+        this(vx, vy, a, b, 0.54, 0.17, false, false, false, false, false, null, null);
+    }
+
+    public AbcdInterpolation(final Array vx, final Array vy, final double a, final double b, final double c) {
+        this(vx, vy, a, b, c, 0.17, false, false, false, false, false, null, null);
+    }
+
+    public AbcdInterpolation(final Array vx, final Array vy, final double a, final double b, final double c,
+            final double d) {
+        this(vx, vy, a, b, c, d, false, false, false, false, false, null, null);
+    }
+
+    public AbcdInterpolation(final Array vx, final Array vy, final double a, final double b, final double c,
+            final double d, final boolean aIsFixed) {
+        this(vx, vy, a, b, c, d, aIsFixed, false, false, false, false, null, null);
+    }
+
+    public AbcdInterpolation(final Array vx, final Array vy, final double a, final double b, final double c,
+            final double d, final boolean aIsFixed, final boolean bIsFixed) {
+        this(vx, vy, a, b, c, d, aIsFixed, bIsFixed, false, false, false, null, null);
+    }
+
+    public AbcdInterpolation(final Array vx, final Array vy, final double a, final double b, final double c,
+            final double d, final boolean aIsFixed, final boolean bIsFixed, final boolean cIsFixed) {
+        this(vx, vy, a, b, c, d, aIsFixed, bIsFixed, cIsFixed, false, false, null, null);
+    }
+
+    public AbcdInterpolation(final Array vx, final Array vy, final double a, final double b, final double c,
+            final double d, final boolean aIsFixed, final boolean bIsFixed, final boolean cIsFixed,
+            final boolean dIsFixed) {
+        this(vx, vy, a, b, c, d, aIsFixed, bIsFixed, cIsFixed, dIsFixed, false, null, null);
+    }
+
+    public AbcdInterpolation(final Array vx, final Array vy, final double a, final double b, final double c,
+            final double d, final boolean aIsFixed, final boolean bIsFixed, final boolean cIsFixed,
+            final boolean dIsFixed, final boolean vegaWeighted) {
+        this(vx, vy, a, b, c, d, aIsFixed, bIsFixed, cIsFixed, dIsFixed, vegaWeighted, null, null);
+    }
+
+    public AbcdInterpolation(final Array vx, final Array vy, final double a, final double b, final double c,
+            final double d, final boolean aIsFixed, final boolean bIsFixed, final boolean cIsFixed,
+            final boolean dIsFixed, final boolean vegaWeighted, final EndCriteria endCriteria) {
+        this(vx, vy, a, b, c, d, aIsFixed, bIsFixed, cIsFixed, dIsFixed, vegaWeighted, endCriteria, null);
+    }
+
     /** Without {@code update} the interpolation is not usable until {@link #update()} is called. */
     public AbcdInterpolation(final Array vx, final Array vy,
             final double a, final double b, final double c, final double d,

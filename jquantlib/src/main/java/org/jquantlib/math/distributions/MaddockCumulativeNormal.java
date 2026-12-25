@@ -41,6 +41,10 @@ public class MaddockCumulativeNormal implements Ops.DoubleOp {
         sigma_ = sigma;
     }
 
+    public MaddockCumulativeNormal(final double average) {
+        this(average, 1.0);
+    }
+
     @Override
     public double op(final double x) {
         if (Double.isInfinite(x)) {

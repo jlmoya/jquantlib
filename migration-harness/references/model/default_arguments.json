@@ -1,0 +1,172 @@
+{
+  "cases": [
+    {
+      "expected": [
+        0.11406470617714215,
+        0.1389976721513111,
+        0.1327209057426414,
+        0.11868441729190604,
+        0.12115351275542496
+      ],
+      "inputs": {},
+      "name": "vasicek"
+    },
+    {
+      "expected": [
+        0.08185463437156515,
+        0.10316033287494852,
+        0.08827015816090122,
+        0.04632544001532313
+      ],
+      "inputs": {},
+      "name": "cox-ingersoll-ross"
+    },
+    {
+      "expected": [
+        0.18195919791379003
+      ],
+      "inputs": {},
+      "name": "cir process"
+    },
+    {
+      "expected": [
+        0.07456720178151648,
+        0.36357451853684547,
+        0.2749058180470132
+      ],
+      "inputs": {},
+      "name": "abcd function"
+    },
+    {
+      "expected": [
+        1.23,
+        1.24
+      ],
+      "inputs": {},
+      "name": "rounding"
+    },
+    {
+      "expected": [
+        0.6914624612740131,
+        0.6914624612740131,
+        -0.02440051270804089,
+        -0.02440051190665271
+      ],
+      "inputs": {},
+      "name": "normal"
+    },
+    {
+      "expected": [
+        0.9195437799828887
+      ],
+      "inputs": {},
+      "name": "student"
+    },
+    {
+      "expected": [
+        3.4827266547671814
+      ],
+      "inputs": {},
+      "name": "chi square"
+    },
+    {
+      "expected": [
+        0.882081390762419,
+        0.8820813907625373
+      ],
+      "inputs": {},
+      "name": "integrals"
+    },
+    {
+      "expected": [
+        1.0025766888258751,
+        1.4046825431500831,
+        2.0436822731133453,
+        2.0561843070823036,
+        3.5531328720553916
+      ],
+      "inputs": {},
+      "name": "log cubic"
+    },
+    {
+      "expected": [
+        0.9818753110980679,
+        1.3916120263001568,
+        2.175705785986156,
+        1.9210013700538862,
+        3.6369069673781493
+      ],
+      "inputs": {},
+      "name": "log cubic, not monotonic"
+    },
+    {
+      "expected": [
+        1.029005759421095,
+        1.3971647157747427,
+        2.175705785986156,
+        1.9210013700538862,
+        3.6369069673781493
+      ],
+      "inputs": {},
+      "name": "log mixed"
+    },
+    {
+      "expected": [
+        1.03,
+        1.46,
+        2.164144736842105,
+        1.8427332535885166,
+        3.9270133971291874
+      ],
+      "inputs": {},
+      "name": "mixed"
+    },
+    {
+      "expected": [
+        0.16260876289012666,
+        0.18983927427824276,
+        -0.02,
+        0.1,
+        0.6,
+        0.15
+      ],
+      "inputs": {},
+      "name": "abcd, fixed"
+    },
+    {
+      "expected": "negative futures price (-1) not allowed",
+      "inputs": {},
+      "name": "convexity, price"
+    },
+    {
+      "expected": "negative t (-1) not allowed",
+      "inputs": {},
+      "name": "convexity, t"
+    },
+    {
+      "expected": "T (1.25) must not be less than t (1.5)",
+      "inputs": {},
+      "name": "convexity, T"
+    },
+    {
+      "expected": "negative sigma (-0.01) not allowed",
+      "inputs": {},
+      "name": "convexity, sigma"
+    },
+    {
+      "expected": "negative a (-0.1) not allowed",
+      "inputs": {},
+      "name": "convexity, a"
+    },
+    {
+      "expected": "Unknown scheme type",
+      "inputs": {},
+      "name": "slv, scheme"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T20:35:25Z",
+  "generated_by": "default_arguments_probe",
+  "test_group": "model/default_arguments"
+}

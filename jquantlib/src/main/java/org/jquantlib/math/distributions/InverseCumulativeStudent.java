@@ -53,6 +53,10 @@ public class InverseCumulativeStudent implements Ops.DoubleOp {
         this.maxIterations_ = maxIterations;
     }
 
+    public InverseCumulativeStudent(final int n, final double accuracy) {
+        this(n, accuracy, 50);
+    }
+
     @Override
     public double op(final double y) {
         QL.require(y >= 0 && y <= 1, "argument out of range [0, 1]");

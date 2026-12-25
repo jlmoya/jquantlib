@@ -130,6 +130,54 @@ public class SABRInterpolation extends AbstractInterpolation {
         impl = new SABRInterpolationImpl(vx, vy);
     }
 
+    public SABRInterpolation(final Array vx, final Array vy, @Time final double t, final double forward,
+            final double alpha, final double beta, final double nu, final double rho, final boolean alphaIsFixed,
+            final boolean betaIsFixed, final boolean nuIsFixed, final boolean rhoIsFixed) {
+        this(vx, vy, t, forward, alpha, beta, nu, rho, alphaIsFixed, betaIsFixed, nuIsFixed, rhoIsFixed, true, null,
+                null, 0.0020, false, 50, 0.0, VolatilityType.ShiftedLognormal);
+    }
+
+    public SABRInterpolation(final Array vx, final Array vy, @Time final double t, final double forward,
+            final double alpha, final double beta, final double nu, final double rho, final boolean alphaIsFixed,
+            final boolean betaIsFixed, final boolean nuIsFixed, final boolean rhoIsFixed, final boolean vegaWeighted) {
+        this(vx, vy, t, forward, alpha, beta, nu, rho, alphaIsFixed, betaIsFixed, nuIsFixed, rhoIsFixed, vegaWeighted,
+                null, null, 0.0020, false, 50, 0.0, VolatilityType.ShiftedLognormal);
+    }
+
+    public SABRInterpolation(final Array vx, final Array vy, @Time final double t, final double forward,
+            final double alpha, final double beta, final double nu, final double rho, final boolean alphaIsFixed,
+            final boolean betaIsFixed, final boolean nuIsFixed, final boolean rhoIsFixed, final boolean vegaWeighted,
+            final EndCriteria endCriteria) {
+        this(vx, vy, t, forward, alpha, beta, nu, rho, alphaIsFixed, betaIsFixed, nuIsFixed, rhoIsFixed, vegaWeighted,
+                endCriteria, null, 0.0020, false, 50, 0.0, VolatilityType.ShiftedLognormal);
+    }
+
+    public SABRInterpolation(final Array vx, final Array vy, @Time final double t, final double forward,
+            final double alpha, final double beta, final double nu, final double rho, final boolean alphaIsFixed,
+            final boolean betaIsFixed, final boolean nuIsFixed, final boolean rhoIsFixed, final boolean vegaWeighted,
+            final EndCriteria endCriteria, final OptimizationMethod optMethod, final double errorAccept) {
+        this(vx, vy, t, forward, alpha, beta, nu, rho, alphaIsFixed, betaIsFixed, nuIsFixed, rhoIsFixed, vegaWeighted,
+                endCriteria, optMethod, errorAccept, false, 50, 0.0, VolatilityType.ShiftedLognormal);
+    }
+
+    public SABRInterpolation(final Array vx, final Array vy, @Time final double t, final double forward,
+            final double alpha, final double beta, final double nu, final double rho, final boolean alphaIsFixed,
+            final boolean betaIsFixed, final boolean nuIsFixed, final boolean rhoIsFixed, final boolean vegaWeighted,
+            final EndCriteria endCriteria, final OptimizationMethod optMethod, final double errorAccept,
+            final boolean useMaxError) {
+        this(vx, vy, t, forward, alpha, beta, nu, rho, alphaIsFixed, betaIsFixed, nuIsFixed, rhoIsFixed, vegaWeighted,
+                endCriteria, optMethod, errorAccept, useMaxError, 50, 0.0, VolatilityType.ShiftedLognormal);
+    }
+
+    public SABRInterpolation(final Array vx, final Array vy, @Time final double t, final double forward,
+            final double alpha, final double beta, final double nu, final double rho, final boolean alphaIsFixed,
+            final boolean betaIsFixed, final boolean nuIsFixed, final boolean rhoIsFixed, final boolean vegaWeighted,
+            final EndCriteria endCriteria, final OptimizationMethod optMethod, final double errorAccept,
+            final boolean useMaxError, final int maxGuesses) {
+        this(vx, vy, t, forward, alpha, beta, nu, rho, alphaIsFixed, betaIsFixed, nuIsFixed, rhoIsFixed, vegaWeighted,
+                endCriteria, optMethod, errorAccept, useMaxError, maxGuesses, 0.0, VolatilityType.ShiftedLognormal);
+    }
+
     public double expiry() {
         return xabrImpl_.t_;
     }

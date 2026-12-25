@@ -83,6 +83,16 @@ public class FdmCEV1dMesher extends Fdm1dMesher {
         System.arraycopy(helper.dminus, 0, dminus, 0, size);
     }
 
+    public FdmCEV1dMesher(final int size, final double f0, final double alpha, final double beta, final double maturity,
+            final double eps) {
+        this(size, f0, alpha, beta, maturity, eps, 1.5, Double.NaN, Double.NaN);
+    }
+
+    public FdmCEV1dMesher(final int size, final double f0, final double alpha, final double beta, final double maturity,
+            final double eps, final double scaleFactor) {
+        this(size, f0, alpha, beta, maturity, eps, scaleFactor, Double.NaN, Double.NaN);
+    }
+
     /**
      * Convenience constructor with default eps=1e-4, scaleFactor=1.5.
      */

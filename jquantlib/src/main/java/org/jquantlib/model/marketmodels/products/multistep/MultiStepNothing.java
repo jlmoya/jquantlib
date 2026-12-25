@@ -51,6 +51,10 @@ public class MultiStepNothing extends MultiProductMultiStep {
         this.doneIndex_ = doneIndex;
     }
 
+    public MultiStepNothing(final EvolutionDescription evolution, final int numberOfProducts) {
+        this(evolution, numberOfProducts, 0);
+    }
+
     public MultiStepNothing(final EvolutionDescription evolution) {
         this(evolution, 1, 0);
     }

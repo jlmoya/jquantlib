@@ -87,6 +87,16 @@ public class FdmHestonSolver extends LazyObject {
         }
     }
 
+    public FdmHestonSolver(final HestonProcess process, final FdmSolverDesc solverDesc, final FdmSchemeDesc schemeDesc,
+            final FdmQuantoHelper quantoHelper) {
+        this(process, solverDesc, schemeDesc, quantoHelper, null, 1.0);
+    }
+
+    public FdmHestonSolver(final HestonProcess process, final FdmSolverDesc solverDesc, final FdmSchemeDesc schemeDesc,
+            final FdmQuantoHelper quantoHelper, final LocalVolTermStructure leverageFct) {
+        this(process, solverDesc, schemeDesc, quantoHelper, leverageFct, 1.0);
+    }
+
     @Override
     protected void performCalculations() {
         final FdmHestonOp op = new FdmHestonOp(solverDesc.mesher, process, quantoHelper, leverageFct, mixingFactor);

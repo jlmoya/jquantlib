@@ -161,6 +161,11 @@ public class FdmHestonVarianceMesher extends Fdm1dMesher {
         dminus[0]       = Double.NaN;
     }
 
+    public FdmHestonVarianceMesher(final int size, final HestonProcess process, final double maturity,
+            final int tAvgSteps) {
+        this(size, process, maturity, tAvgSteps, 0.0001, 1.0);
+    }
+
     /** Estimated average volatility (sqrt of variance) over the grid. */
     public double volaEstimate() {
         return volaEstimate;

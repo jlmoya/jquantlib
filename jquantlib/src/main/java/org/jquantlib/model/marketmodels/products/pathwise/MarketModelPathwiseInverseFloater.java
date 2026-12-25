@@ -101,6 +101,13 @@ public class MarketModelPathwiseInverseFloater extends MarketModelPathwiseMultiP
         this.currentIndex_ = 0;
     }
 
+    public MarketModelPathwiseInverseFloater(final double[] rateTimes, final double[] fixedAccruals,
+            final double[] floatingAccruals, final double[] fixedStrikes, final double[] fixedMultipliers,
+            final double[] floatingSpreads, final double[] paymentTimes) {
+        this(rateTimes, fixedAccruals, floatingAccruals, fixedStrikes, fixedMultipliers, floatingSpreads, paymentTimes,
+                true);
+    }
+
     @Override
     public boolean alreadyDeflated() {
         return false;

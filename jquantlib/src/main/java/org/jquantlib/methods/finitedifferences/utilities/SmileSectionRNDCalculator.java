@@ -92,6 +92,10 @@ public class SmileSectionRNDCalculator extends RiskNeutralDensityCalculator {
         this.nStd = nStd;
     }
 
+    public SmileSectionRNDCalculator(final SmileSection smile, final int nStrikes) {
+        this(smile, nStrikes, 5.0);
+    }
+
     //
     // private methods
     //

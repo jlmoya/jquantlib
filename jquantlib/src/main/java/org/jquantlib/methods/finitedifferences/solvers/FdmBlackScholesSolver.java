@@ -94,6 +94,11 @@ public class FdmBlackScholesSolver extends LazyObject {
         }
     }
 
+    public FdmBlackScholesSolver(final GeneralizedBlackScholesProcess process, final double strike,
+            final FdmSolverDesc solverDesc, final FdmSchemeDesc schemeDesc, final boolean localVol) {
+        this(process, strike, solverDesc, schemeDesc, localVol, Double.NaN, null);
+    }
+
     @Override
     protected void performCalculations() {
         final FdmBlackScholesOp op = new FdmBlackScholesOp(solverDesc.mesher, process, strike, localVol,

@@ -71,6 +71,10 @@ public class MoroInverseCumulativeNormal extends NormalDistribution implements O
         super(average, sigma);
     }
 
+    public MoroInverseCumulativeNormal(double average) {
+        this(average, 1.0);
+    }
+
     //
     // implements Ops.DoubleOp
     //

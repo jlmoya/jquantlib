@@ -42,6 +42,7 @@ package org.jquantlib.math.integrals;
 
 import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 
 /**
@@ -77,6 +78,10 @@ public class GaussKronrodAdaptive extends KronrodIntegral {
             throw new LibraryException("required maxEvaluations (" + maxEvaluations
                     + ") not allowed. It must be >= 15");
         }
+    }
+
+    public GaussKronrodAdaptive(final double absoluteAccuracy) {
+        this(absoluteAccuracy, Constants.NULL_INTEGER);
     }
 
     @Override

@@ -70,9 +70,16 @@ public class Merton76Process extends StochasticProcess1D {
             final Handle< YieldTermStructure > riskFreeTS, final Handle< BlackVolTermStructure > blackVolTS,
             final Handle< ? extends Quote > jumpInt, final Handle< ? extends Quote > logJMean,
             final Handle< ? extends Quote > logJVol) {
+        this(stateVariable, dividendTS, riskFreeTS, blackVolTS, jumpInt, logJMean, logJVol, new EulerDiscretization());
+    }
 
+    public Merton76Process(final Handle< ? extends Quote > stateVariable, final Handle< YieldTermStructure > dividendTS,
+            final Handle< YieldTermStructure > riskFreeTS, final Handle< BlackVolTermStructure > blackVolTS,
+            final Handle< ? extends Quote > jumpInt, final Handle< ? extends Quote > logJMean,
+            final Handle< ? extends Quote > logJVol, final Discretization1D discretization) {
+        super(discretization);
         this.blackProcess = new BlackScholesMertonProcess(stateVariable, dividendTS, riskFreeTS, blackVolTS,
-                new EulerDiscretization());
+                discretization);
         this.jumpIntensity = jumpInt;
         this.logJumpVolatility = logJVol;
         this.logMeanJump = logJMean;

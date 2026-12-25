@@ -78,6 +78,10 @@ public class HaltonRsg implements UniformRandomSequenceGenerator {
         }
     }
 
+    public HaltonRsg(final int dimensionality, final long seed, final boolean randomStart) {
+        this(dimensionality, seed, randomStart, false);
+    }
+
     /**
      * Generate the next Halton sample. Mirrors C++ haltonrsg.cpp lines 56-72: van der Corput radical inverse in base
      * {@code p_i = primes(i)} of the scalar counter (offset by the per-dimension {@code randomStart}), with an optional

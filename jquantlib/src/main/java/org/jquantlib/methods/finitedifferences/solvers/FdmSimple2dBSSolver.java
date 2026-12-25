@@ -66,6 +66,11 @@ public class FdmSimple2dBSSolver extends LazyObject {
         // the process — no additional registration needed here.
     }
 
+    public FdmSimple2dBSSolver(final GeneralizedBlackScholesProcess process, final double strike,
+            final FdmSolverDesc solverDesc) {
+        this(process, strike, solverDesc, FdmSchemeDesc.Douglas());
+    }
+
     @Override
     protected void performCalculations() {
         // FdmBlackScholesOp(mesher, process, strike, direction=0)

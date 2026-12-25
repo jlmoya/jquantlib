@@ -85,6 +85,14 @@ public class LBFGSB extends OptimizationMethod {
         this.upperBound = new Array(0);
     }
 
+    public LBFGSB(final int memory) {
+        this(memory, 1.0e-8, 1.0e7 * Constants.QL_EPSILON);
+    }
+
+    public LBFGSB(final int memory, final double pgTol) {
+        this(memory, pgTol, 1.0e7 * Constants.QL_EPSILON);
+    }
+
     /**
      * Convenience constructor taking explicit box bounds. These override the bounds of the problem's constraint — they
      * are not intersected with them. Use &plusmn;{@code Double.MAX_VALUE} for unbounded coordinates.
@@ -102,6 +110,14 @@ public class LBFGSB extends OptimizationMethod {
         this.factr = fTol / Constants.QL_EPSILON;
         this.lowerBound = lowerBound.clone();
         this.upperBound = upperBound.clone();
+    }
+
+    public LBFGSB(final Array lowerBound, final Array upperBound, final int memory) {
+        this(lowerBound, upperBound, memory, 1.0e-8, 1.0e7 * Constants.QL_EPSILON);
+    }
+
+    public LBFGSB(final Array lowerBound, final Array upperBound, final int memory, final double pgTol) {
+        this(lowerBound, upperBound, memory, pgTol, 1.0e7 * Constants.QL_EPSILON);
     }
 
     //

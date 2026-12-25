@@ -124,6 +124,10 @@ public class ExponentialForwardCorrelation extends PiecewiseConstantCorrelation 
         }
     }
 
+    public ExponentialForwardCorrelation(final List< Double > rateTimes, final double longTermCorr) {
+        this(rateTimes, longTermCorr, 0.2, 1.0, new ArrayList<>());
+    }
+
     /**
      * Stand-alone exponential correlation matrix evaluated at a fixed time. Mirrors C++ free function
      * {@code exponentialCorrelations}.

@@ -120,6 +120,11 @@ public class FdmBlackScholesMultiStrikeMesher extends Fdm1dMesher {
         System.arraycopy(helper.dminus, 0, dminus, 0, size);
     }
 
+    public FdmBlackScholesMultiStrikeMesher(final int size, final GeneralizedBlackScholesProcess process,
+            final double maturity, final double[] strikes, final double eps) {
+        this(size, process, maturity, strikes, eps, 1.5, Double.NaN, Double.NaN);
+    }
+
     /**
      * Convenience constructor without concentration point.
      */

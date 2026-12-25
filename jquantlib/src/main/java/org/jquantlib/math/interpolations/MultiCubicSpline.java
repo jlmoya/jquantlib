@@ -103,6 +103,10 @@ public final class MultiCubicSpline {
         buildSecondDerivatives();
     }
 
+    public MultiCubicSpline(final double[][] grid, final double[] values) {
+        this(grid, values, new boolean[0]);
+    }
+
     /**
      * Standard natural cubic spline second-derivative computation (Numerical Recipes section 3.3). Operates on a 1-d
      * slice of {@code yArr} starting at {@code yStart}, stride {@code yStride}, length {@code sz}, with knot abscissae

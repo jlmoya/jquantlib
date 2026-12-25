@@ -89,6 +89,18 @@ public class AbcdMathFunction {
         initialize();
     }
 
+    public AbcdMathFunction(final double a) {
+        this(a, 0.001, 0.16, 0.0005);
+    }
+
+    public AbcdMathFunction(final double a, final double b) {
+        this(a, b, 0.16, 0.0005);
+    }
+
+    public AbcdMathFunction(final double a, final double b, final double c) {
+        this(a, b, c, 0.0005);
+    }
+
     public AbcdMathFunction(final double[] abcd) {
         QL.require(abcd != null && abcd.length == 4, "abcd vector must have 4 elements");
         this.a_ = abcd[0];

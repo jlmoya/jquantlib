@@ -72,6 +72,17 @@ public class Abcd implements Interpolation.Interpolator {
         this.optMethod_ = optMethod;
     }
 
+    public Abcd(final double a, final double b, final double c, final double d, final boolean aIsFixed,
+            final boolean bIsFixed, final boolean cIsFixed, final boolean dIsFixed, final boolean vegaWeighted) {
+        this(a, b, c, d, aIsFixed, bIsFixed, cIsFixed, dIsFixed, vegaWeighted, null, null);
+    }
+
+    public Abcd(final double a, final double b, final double c, final double d, final boolean aIsFixed,
+            final boolean bIsFixed, final boolean cIsFixed, final boolean dIsFixed, final boolean vegaWeighted,
+            final EndCriteria endCriteria) {
+        this(a, b, c, d, aIsFixed, bIsFixed, cIsFixed, dIsFixed, vegaWeighted, endCriteria, null);
+    }
+
     /**
      * Convenience constructor: no vega weighting, no end-criteria / method overrides.
      */

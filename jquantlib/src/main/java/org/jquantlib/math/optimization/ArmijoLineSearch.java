@@ -55,6 +55,14 @@ public class ArmijoLineSearch extends LineSearch {
         beta_ = beta;
     }
 
+    public ArmijoLineSearch(final double eps) {
+        this(eps, 0.05, 0.65);
+    }
+
+    public ArmijoLineSearch(final double eps, final double alpha) {
+        this(eps, alpha, 0.65);
+    }
+
     @Override
     public double evaluate(final Problem P, final Type[] ecType, final EndCriteria endCriteria, final double t_ini) {
         final Constraint constraint = P.constraint();

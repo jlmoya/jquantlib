@@ -74,6 +74,10 @@ public class BlackKarasinski extends OneFactorModel implements TermStructureCons
         termStructure.addObserver(this);
     }
 
+    public BlackKarasinski(final Handle< YieldTermStructure > termStructure, final double a) {
+        this(termStructure, a, 0.1);
+    }
+
     // Internal Parameter accessors (Phase 2b WI-3 indirection — replaces
     // the C++ Parameter& reference binding in the init list). Visibility
     // is protected for consistency with the Vasicek pattern.

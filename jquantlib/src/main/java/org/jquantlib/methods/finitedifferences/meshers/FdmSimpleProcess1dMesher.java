@@ -97,4 +97,14 @@ public class FdmSimpleProcess1dMesher extends Fdm1dMesher {
         dplus[size - 1] = Double.NaN;
         dminus[0] = Double.NaN;
     }
+
+    public FdmSimpleProcess1dMesher(final int size, final StochasticProcess1D process, final double maturity,
+            final int tAvgSteps) {
+        this(size, process, maturity, tAvgSteps, 0.0001, Double.NaN);
+    }
+
+    public FdmSimpleProcess1dMesher(final int size, final StochasticProcess1D process, final double maturity,
+            final int tAvgSteps, final double eps) {
+        this(size, process, maturity, tAvgSteps, eps, Double.NaN);
+    }
 }

@@ -67,6 +67,33 @@ public class LogMixedLinearCubic implements Interpolation.Interpolator {
         this.rightValue = rightConditionValue;
     }
 
+    public LogMixedLinearCubic(final int n, final MixedLinearCubicInterpolation.Behavior behavior,
+            final CubicInterpolation.DerivativeApprox da, final boolean monotonic) {
+        this(n, behavior, da, monotonic, CubicInterpolation.BoundaryCondition.SecondDerivative, 0.0,
+                CubicInterpolation.BoundaryCondition.SecondDerivative, 0.0);
+    }
+
+    public LogMixedLinearCubic(final int n, final MixedLinearCubicInterpolation.Behavior behavior,
+            final CubicInterpolation.DerivativeApprox da, final boolean monotonic,
+            final CubicInterpolation.BoundaryCondition leftCondition) {
+        this(n, behavior, da, monotonic, leftCondition, 0.0, CubicInterpolation.BoundaryCondition.SecondDerivative,
+                0.0);
+    }
+
+    public LogMixedLinearCubic(final int n, final MixedLinearCubicInterpolation.Behavior behavior,
+            final CubicInterpolation.DerivativeApprox da, final boolean monotonic,
+            final CubicInterpolation.BoundaryCondition leftCondition, final double leftConditionValue) {
+        this(n, behavior, da, monotonic, leftCondition, leftConditionValue,
+                CubicInterpolation.BoundaryCondition.SecondDerivative, 0.0);
+    }
+
+    public LogMixedLinearCubic(final int n, final MixedLinearCubicInterpolation.Behavior behavior,
+            final CubicInterpolation.DerivativeApprox da, final boolean monotonic,
+            final CubicInterpolation.BoundaryCondition leftCondition, final double leftConditionValue,
+            final CubicInterpolation.BoundaryCondition rightCondition) {
+        this(n, behavior, da, monotonic, leftCondition, leftConditionValue, rightCondition, 0.0);
+    }
+
     @Override
     public final boolean global() {
         return true;

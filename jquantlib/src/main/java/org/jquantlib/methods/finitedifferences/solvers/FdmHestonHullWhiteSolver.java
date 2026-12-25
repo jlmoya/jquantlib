@@ -55,6 +55,11 @@ public class FdmHestonHullWhiteSolver extends LazyObject {
         this.schemeDesc = schemeDesc;
     }
 
+    public FdmHestonHullWhiteSolver(final HestonProcess hestonProcess, final HullWhiteProcess hwProcess,
+            final double corrEquityShortRate, final FdmSolverDesc solverDesc) {
+        this(hestonProcess, hwProcess, corrEquityShortRate, solverDesc, FdmSchemeDesc.Hundsdorfer());
+    }
+
     @Override
     protected void performCalculations() {
         final FdmHestonHullWhiteOp op = new FdmHestonHullWhiteOp(solverDesc.mesher, hestonProcess, hwProcess,

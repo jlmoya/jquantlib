@@ -169,6 +169,46 @@ public class FdmBlackScholesMesher extends Fdm1dMesher {
         System.arraycopy(helper.dminus, 0, dminus, 0, size);
     }
 
+    public FdmBlackScholesMesher(final int size, final GeneralizedBlackScholesProcess process, final double maturity,
+            final double strike, final double xMinConstraint) {
+        this(size, process, maturity, strike, xMinConstraint, Double.NaN, 0.0001, 1.5, Double.NaN, Double.NaN,
+                new DividendSchedule(), null, 0.0);
+    }
+
+    public FdmBlackScholesMesher(final int size, final GeneralizedBlackScholesProcess process, final double maturity,
+            final double strike, final double xMinConstraint, final double xMaxConstraint) {
+        this(size, process, maturity, strike, xMinConstraint, xMaxConstraint, 0.0001, 1.5, Double.NaN, Double.NaN,
+                new DividendSchedule(), null, 0.0);
+    }
+
+    public FdmBlackScholesMesher(final int size, final GeneralizedBlackScholesProcess process, final double maturity,
+            final double strike, final double xMinConstraint, final double xMaxConstraint, final double eps) {
+        this(size, process, maturity, strike, xMinConstraint, xMaxConstraint, eps, 1.5, Double.NaN, Double.NaN,
+                new DividendSchedule(), null, 0.0);
+    }
+
+    public FdmBlackScholesMesher(final int size, final GeneralizedBlackScholesProcess process, final double maturity,
+            final double strike, final double xMinConstraint, final double xMaxConstraint, final double eps,
+            final double scaleFactor) {
+        this(size, process, maturity, strike, xMinConstraint, xMaxConstraint, eps, scaleFactor, Double.NaN, Double.NaN,
+                new DividendSchedule(), null, 0.0);
+    }
+
+    public FdmBlackScholesMesher(final int size, final GeneralizedBlackScholesProcess process, final double maturity,
+            final double strike, final double xMinConstraint, final double xMaxConstraint, final double eps,
+            final double scaleFactor, final double cPointValue, final double cPointDensity) {
+        this(size, process, maturity, strike, xMinConstraint, xMaxConstraint, eps, scaleFactor, cPointValue,
+                cPointDensity, new DividendSchedule(), null, 0.0);
+    }
+
+    public FdmBlackScholesMesher(final int size, final GeneralizedBlackScholesProcess process, final double maturity,
+            final double strike, final double xMinConstraint, final double xMaxConstraint, final double eps,
+            final double scaleFactor, final double cPointValue, final double cPointDensity,
+            final DividendSchedule dividendSchedule, final FdmQuantoHelper quantoHelper) {
+        this(size, process, maturity, strike, xMinConstraint, xMaxConstraint, eps, scaleFactor, cPointValue,
+                cPointDensity, dividendSchedule, quantoHelper, 0.0);
+    }
+
     /** Without quanto adjustment and spot adjustment. */
     public FdmBlackScholesMesher(final int size, final GeneralizedBlackScholesProcess process, final double maturity,
             final double strike, final double xMinConstraint, final double xMaxConstraint, final double eps,

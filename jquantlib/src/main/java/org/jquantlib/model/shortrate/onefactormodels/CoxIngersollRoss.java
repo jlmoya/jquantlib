@@ -78,6 +78,18 @@ public class CoxIngersollRoss extends OneFactorAffineModel {
         arguments_.set(3, new ConstantParameter(r0, new PositiveConstraint()));
     }
 
+    public CoxIngersollRoss(final double /* @Rate */r0) {
+        this(r0, 0.1, 0.1, 0.1, true);
+    }
+
+    public CoxIngersollRoss(final double /* @Rate */r0, final double /* @Real */theta) {
+        this(r0, theta, 0.1, 0.1, true);
+    }
+
+    public CoxIngersollRoss(final double /* @Rate */r0, final double /* @Real */theta, final double /* @Real */k) {
+        this(r0, theta, k, 0.1, true);
+    }
+
     // Internal Parameter accessors (Phase 2b WI-3 indirection — replaces
     // the C++ Parameter& reference binding `theta_(arguments_[0]), ...`
     // in coxingersollross.cpp).

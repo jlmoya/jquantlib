@@ -67,6 +67,26 @@ public class Vasicek extends OneFactorAffineModel {
         arguments_.set(3, new ConstantParameter(lambda, new NoConstraint()));
     }
 
+    public Vasicek() {
+        this(0.05, 0.1, 0.05, 0.01, 0.0);
+    }
+
+    public Vasicek(/* @Rate */ final double r0) {
+        this(r0, 0.1, 0.05, 0.01, 0.0);
+    }
+
+    public Vasicek(/* @Rate */ final double r0, final double a) {
+        this(r0, a, 0.05, 0.01, 0.0);
+    }
+
+    public Vasicek(/* @Rate */ final double r0, final double a, final double b) {
+        this(r0, a, b, 0.01, 0.0);
+    }
+
+    public Vasicek(/* @Rate */ final double r0, final double a, final double b, final double sigma) {
+        this(r0, a, b, sigma, 0.0);
+    }
+
     //
     // protected methods
     //

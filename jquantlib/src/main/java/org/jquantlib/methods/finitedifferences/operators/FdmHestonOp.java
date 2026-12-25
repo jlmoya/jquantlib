@@ -116,6 +116,15 @@ public class FdmHestonOp implements FdmLinearOpComposite {
                 hestonProcess.dividendYield().currentLink(), quantoHelper, leverageFct);
     }
 
+    public FdmHestonOp(final FdmMesher mesher, final HestonProcess hestonProcess, final FdmQuantoHelper quantoHelper) {
+        this(mesher, hestonProcess, quantoHelper, null, 1.0);
+    }
+
+    public FdmHestonOp(final FdmMesher mesher, final HestonProcess hestonProcess, final FdmQuantoHelper quantoHelper,
+            final LocalVolTermStructure leverageFct) {
+        this(mesher, hestonProcess, quantoHelper, leverageFct, 1.0);
+    }
+
     @Override
     public int size() {
         return 2;

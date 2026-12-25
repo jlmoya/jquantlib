@@ -49,7 +49,12 @@ public class SquareRootProcess extends StochasticProcess1D {
      * @param x0    initial value
      */
     public SquareRootProcess(final double b, final double a, final double sigma, final double x0) {
-        super(new EulerDiscretization());
+        this(b, a, sigma, x0, new EulerDiscretization());
+    }
+
+    public SquareRootProcess(final double b, final double a, final double sigma, final double x0,
+            final Discretization1D discretization) {
+        super(discretization);
         this.x0_ = x0;
         this.mean_ = b;
         this.speed_ = a;

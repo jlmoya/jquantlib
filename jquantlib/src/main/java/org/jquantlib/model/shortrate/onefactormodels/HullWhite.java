@@ -24,8 +24,8 @@ When applicable, the original copyright notice follows this notice.
 
 package org.jquantlib.model.shortrate.onefactormodels;
 
-import org.jquantlib.QL;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.transcendental.JQuantMath;
@@ -42,6 +42,7 @@ import org.jquantlib.time.Frequency;
 import org.jquantlib.time.TimeGrid;
 
 import static org.jquantlib.pricingengines.BlackFormula.blackFormula;
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Single-factor Hull-White (extended Vasicek) model class.
@@ -125,11 +126,21 @@ public class HullWhite extends Vasicek implements TermStructureConsistentModel {
     public static /* @Rate */ double convexityBias(final double futurePrice, final /* @Time */ double t,
             final /* @Time */ double T, final double sigma, final double a) {
 
-        QL.require(futurePrice >= 0.0, "negative futures price not allowed");
-        QL.require(t >= 0.0, "negative t not allowed");
-        QL.require(T >= t, "T must not be less than t");
-        QL.require(sigma >= 0.0, "negative sigma not allowed");
-        QL.require(a >= 0.0, "negative a not allowed");
+        if ( !(futurePrice >= 0.0) ) {
+            throw new LibraryException("negative futures price (" + number(futurePrice) + ") not allowed");
+        }
+        if ( !(t >= 0.0) ) {
+            throw new LibraryException("negative t (" + number(t) + ") not allowed");
+        }
+        if ( !(T >= t) ) {
+            throw new LibraryException("T (" + number(T) + ") must not be less than t (" + number(t) + ")");
+        }
+        if ( !(sigma >= 0.0) ) {
+            throw new LibraryException("negative sigma (" + number(sigma) + ") not allowed");
+        }
+        if ( !(a >= 0.0) ) {
+            throw new LibraryException("negative a (" + number(a) + ") not allowed");
+        }
 
         // temp(x) = (1 - exp(-a*x)) / a, with a small-a Taylor fallback to x.
         // Aligned to v1.42.1 hullwhite.cpp convexityBias.

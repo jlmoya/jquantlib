@@ -62,6 +62,17 @@ public class Fdm2dBlackScholesSolver extends LazyObject {
         p2.addObserver(this);
     }
 
+    public Fdm2dBlackScholesSolver(final GeneralizedBlackScholesProcess p1, final GeneralizedBlackScholesProcess p2,
+            final double correlation, final FdmSolverDesc solverDesc) {
+        this(p1, p2, correlation, solverDesc, FdmSchemeDesc.Hundsdorfer(), false, Double.NaN);
+    }
+
+    public Fdm2dBlackScholesSolver(final GeneralizedBlackScholesProcess p1, final GeneralizedBlackScholesProcess p2,
+            final double correlation, final FdmSolverDesc solverDesc, final FdmSchemeDesc schemeDesc,
+            final boolean localVol) {
+        this(p1, p2, correlation, solverDesc, schemeDesc, localVol, Double.NaN);
+    }
+
     @Override
     protected void performCalculations() {
         final Fdm2dBlackScholesOp op = new Fdm2dBlackScholesOp(solverDesc.mesher, p1, p2, correlation,

@@ -61,7 +61,7 @@ public class LogCubic implements Interpolation.Interpolator {
     private final boolean monotonic;
 
     public LogCubic(final DerivativeApprox da) {
-        this(da, false, BoundaryCondition.SecondDerivative, 0.0, BoundaryCondition.SecondDerivative, 0.0);
+        this(da, true, BoundaryCondition.SecondDerivative, 0.0, BoundaryCondition.SecondDerivative, 0.0);
     }
 
     public LogCubic(final DerivativeApprox da, final boolean monotonic, final BoundaryCondition leftCondition,
@@ -72,6 +72,24 @@ public class LogCubic implements Interpolation.Interpolator {
         this.rightType = rightCondition;
         this.leftValue = leftConditionValue;
         this.rightValue = rightConditionValue;
+    }
+
+    public LogCubic(final DerivativeApprox da, final boolean monotonic) {
+        this(da, monotonic, BoundaryCondition.SecondDerivative, 0.0, BoundaryCondition.SecondDerivative, 0.0);
+    }
+
+    public LogCubic(final DerivativeApprox da, final boolean monotonic, final BoundaryCondition leftCondition) {
+        this(da, monotonic, leftCondition, 0.0, BoundaryCondition.SecondDerivative, 0.0);
+    }
+
+    public LogCubic(final DerivativeApprox da, final boolean monotonic, final BoundaryCondition leftCondition,
+            final double leftConditionValue) {
+        this(da, monotonic, leftCondition, leftConditionValue, BoundaryCondition.SecondDerivative, 0.0);
+    }
+
+    public LogCubic(final DerivativeApprox da, final boolean monotonic, final BoundaryCondition leftCondition,
+            final double leftConditionValue, final BoundaryCondition rightCondition) {
+        this(da, monotonic, leftCondition, leftConditionValue, rightCondition, 0.0);
     }
 
     @Override

@@ -151,6 +151,12 @@ public class Fdm2dBlackScholesOp implements FdmLinearOpComposite {
         this.currentForwardRate = 0.0;
     }
 
+    public Fdm2dBlackScholesOp(final FdmMesher mesher, final GeneralizedBlackScholesProcess p1,
+            final GeneralizedBlackScholesProcess p2, final double correlation, final double maturity,
+            final boolean localVol) {
+        this(mesher, p1, p2, correlation, maturity, localVol, Double.NaN);
+    }
+
     // ------------------------------------------------------------------
     // FdmLinearOpComposite contract
     // ------------------------------------------------------------------

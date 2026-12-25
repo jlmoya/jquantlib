@@ -76,6 +76,28 @@ public class Cubic implements Interpolation.Interpolator {
         this.rightValue = rightConditionValue;
     }
 
+    public Cubic(final DerivativeApprox da) {
+        this(da, false, BoundaryCondition.SecondDerivative, 0.0, BoundaryCondition.SecondDerivative, 0.0);
+    }
+
+    public Cubic(final DerivativeApprox da, final boolean monotonic) {
+        this(da, monotonic, BoundaryCondition.SecondDerivative, 0.0, BoundaryCondition.SecondDerivative, 0.0);
+    }
+
+    public Cubic(final DerivativeApprox da, final boolean monotonic, final BoundaryCondition leftCondition) {
+        this(da, monotonic, leftCondition, 0.0, BoundaryCondition.SecondDerivative, 0.0);
+    }
+
+    public Cubic(final DerivativeApprox da, final boolean monotonic, final BoundaryCondition leftCondition,
+            final double leftConditionValue) {
+        this(da, monotonic, leftCondition, leftConditionValue, BoundaryCondition.SecondDerivative, 0.0);
+    }
+
+    public Cubic(final DerivativeApprox da, final boolean monotonic, final BoundaryCondition leftCondition,
+            final double leftConditionValue, final BoundaryCondition rightCondition) {
+        this(da, monotonic, leftCondition, leftConditionValue, rightCondition, 0.0);
+    }
+
     @Override
     public final boolean global() {
         return true;
