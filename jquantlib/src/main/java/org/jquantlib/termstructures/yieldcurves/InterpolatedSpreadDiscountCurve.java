@@ -24,12 +24,12 @@ package org.jquantlib.termstructures.yieldcurves;
 
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
-import org.jquantlib.math.Closeness;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.AbstractYieldTermStructure;
+import org.jquantlib.termstructures.InterpolatedCurve;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
@@ -98,8 +98,8 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends A
 
         QL.require(classI != null, "Generic type for Interpolation is null");
         QL.require(baseCurve != null, "base curve handle must not be null");
-        QL.require(dates != null && dates.length > 0, "no input dates given");
-        QL.require(dfs != null && dfs.length == dates.length, "dates/data count mismatch");
+        QL.require(dates.length >= interpolator.requiredPoints(), "not enough input dates given");
+        QL.require(dfs.length == dates.length, "dates/data count mismatch");
         QL.require(dfs[0] == 1.0,
                 "the first discount must be == 1.0 to flag the corresponding date as reference date");
         for ( int i = 1; i < dates.length; ++i ) {
@@ -114,9 +114,8 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends A
         this.data = dfs.clone();
         this.times = new double[dates.length];
 
-        // observer wiring: any change in the base curve invalidates the spread curve
+        baseCurve.addObserver(this);
         if ( !baseCurve.empty() ) {
-            baseCurve.addObserver(this);
             updateInterpolation();
         }
     }
@@ -141,9 +140,7 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends A
         this.baseCurve = baseCurve;
         this.interpolator = interpolator;
 
-        if ( !baseCurve.empty() ) {
-            baseCurve.addObserver(this);
-        }
+        baseCurve.addObserver(this);
     }
 
     //
@@ -292,8 +289,7 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends A
 
     @Override
     protected double discountImpl(final double t) {
-        // C++ v1.42.1: baseCurve_->discount(t) * calcSpread(t)
-        return baseCurve.currentLink().discount(t, true) * calcSpread(t);
+        return baseCurve.currentLink().discount(t) * calcSpread(t);
     }
 
     /**
@@ -334,19 +330,11 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends A
      * ({@code spreaddiscountcurve.hpp:213}).
      */
     private void updateInterpolation() {
-        QL.require(dates != null && dates.length > 0, "no dates to interpolate");
         QL.require(dates[0].equals(referenceDate()),
                 "the first date should be the same as in the original curve");
         final DayCounter dc = dayCounter();
         if ( prevDayCount == null || !prevDayCount.equals(dc) ) {
-            // Recompute the times via the (possibly new) day counter.
-            times = new double[dates.length];
-            times[0] = 0.0;
-            for ( int i = 1; i < dates.length; ++i ) {
-                times[i] = dc.yearFraction(dates[0], dates[i]);
-                QL.require(!Closeness.isClose(times[i], times[i - 1]),
-                        "two dates correspond to the same time under this curve's day count convention");
-            }
+            times = InterpolatedCurve.times(dates, dates[0], dc);
             this.interpolation = Interpolation.interpolateWithoutUpdate(interpolator, new Array(times),
                     new Array(data));
             this.interpolation.update();
