@@ -89,23 +89,18 @@ public class HestonBlackVolSurface extends BlackVolTermStructure {
     private final Integration integration_;
 
     /**
-     * Convenience constructor — Gauss-Laguerre order 160 with {@link ComplexLogFormula#Gatheral} (the only complex-log
-     * formula implemented in the Java port; the C++ default is {@link ComplexLogFormula#AngledContour}).
-     *
-     * <p>The Java {@link AnalyticHestonEngine} currently drives only the
-     * Gatheral integrand from {@code calculate()} / {@code priceVanillaPayoff()}; passing other enum values is accepted
-     * by the engine constructor but silently falls back to Gatheral pricing.
+     * Surface with the default arguments of C++: {@link ComplexLogFormula#AngledContour} and a Gauss-Laguerre
+     * integration of order 160.
      */
     public HestonBlackVolSurface(final HestonModel hestonModel) {
-        this(hestonModel, ComplexLogFormula.Gatheral, Integration.gaussLaguerre(160));
+        this(hestonModel, ComplexLogFormula.AngledContour, Integration.gaussLaguerre(160));
     }
 
     /**
      * Full constructor mirroring C++ v1.42.1.
      *
      * @param hestonModel   Heston model providing process, calibrated parameters and the underlying yield curves.
-     * @param cpxLogFormula complex-log formula (only {@link ComplexLogFormula#Gatheral} is implemented by the Java
-     *                      engine).
+     * @param cpxLogFormula complex-log formula or control variate of the {@link AnalyticHestonEngine}.
      * @param integration   Fourier-integration configurator passed to {@link AnalyticHestonEngine}.
      */
     public HestonBlackVolSurface(final HestonModel hestonModel, final ComplexLogFormula cpxLogFormula,
