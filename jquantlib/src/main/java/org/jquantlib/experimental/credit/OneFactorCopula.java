@@ -74,7 +74,12 @@ public abstract class OneFactorCopula extends LazyObject {
     }
 
     public OneFactorCopula(final Handle< Quote > correlation) {
-        this(correlation, 5.0, 50, -5.0);
+        this(correlation, 5.0, 50);
+    }
+
+    /** The minimum is -5 whatever the maximum is, as in C++. */
+    public OneFactorCopula(final Handle< Quote > correlation, final double maximum, final int integrationSteps) {
+        this(correlation, maximum, integrationSteps, -5.0);
     }
 
     /**
@@ -132,7 +137,7 @@ public abstract class OneFactorCopula extends LazyObject {
         }
         final double c = correlation.currentLink().value();
         final double res = cumulativeZ((inverseCumulativeY(p) - Math.sqrt(c) * m) / Math.sqrt(1.0 - c));
-        QL.require(res >= 0 && res <= 1, "conditional probability " + res + " out of range");
+        QL.require(res >= 0 && res <= 1, "conditional probability " + res + "out of range");
         return res;
     }
 

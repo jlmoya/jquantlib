@@ -14,7 +14,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Boost's non-central chi-squared distribution. C++ QuantLib takes it from Boost where it needs more accuracy than its own
- * {@link NonCentralCumulativeChiSquaredDistribution} has.
+ * {@link NonCentralCumulativeChiSquareDistribution} has.
  */
 public final class BoostNonCentralChiSquared {
 

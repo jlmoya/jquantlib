@@ -51,46 +51,14 @@ import org.jquantlib.time.Date;
 import org.jquantlib.time.DateGeneration;
 import org.jquantlib.time.Schedule;
 import org.jquantlib.time.TimeUnit;
-import org.jquantlib.time.calendars.NullCalendar;
+import org.jquantlib.time.calendars.WeekendsOnly;
 
 /**
  * Credit default swap.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::CreditDefaultSwap}
- * ({@code ql/instruments/creditdefaultswap.{hpp,cpp}}, 874 LOC). Mirrors the C++ class structure verbatim:
- * <ul>
- *   <li>extends {@link Instrument};</li>
- *   <li>two constructor overloads (running-spread only, upfront + running);</li>
- *   <li>inner DTOs {@link Arguments} / {@link Results} and base
- *       {@link Engine} {@code GenericEngine<Arguments,Results>};</li>
- *   <li>structural inspectors mirroring the C++ getter set.</li>
- * </ul>
- *
- * <p>Phase 3b L0 scope. The {@link MidPointCdsEngine} concrete engine and
- * the {@link #impliedHazardRate} / {@link #conventionalSpread} helpers
- * (which build a transient {@code MidPointCdsEngine} internally in C++) are
- * delivered by Phase 3b Track B; until then those two methods throw
- * {@link UnsupportedOperationException}. The {@code IsdaCdsEngine} branch is
- * Phase 3c. Result accessors ({@link #fairUpfront} etc.) require an external
- * engine to be set via {@link #setPricingEngine} just like the C++ code path.
- *
- * <p><b>Schedule rule note.</b> The C++ {@code postBigBang} branch keys off
- * {@code DateGeneration::CDS}/{@code CDS2015}; those rules are not yet
- * present in the Java {@link org.jquantlib.time.DateGeneration} enum. The
- * Java port treats every schedule as pre-Big-Bang for now (the
- * {@code protectionStart_ <= schedule[0]} invariant is enforced
- * unconditionally and the trade date defaults to
- * {@code protectionStart_ - 1}). Adding the CDS/CDS2015 rules and the
- * post-Big-Bang trade-date inference is left to a future Phase 3b/3c align
- * once a CDS-rule schedule is actually constructed in tests.
- *
- * <p><b>Last-period day counter.</b> The Java {@link FixedRateLeg} builder
- * does not yet expose {@code withLastPeriodDayCounter(...)}; the parameter
- * is accepted on the constructor for signature parity with C++ but is not
- * forwarded to the leg builder. This is consistent with the existing JQ
- * behaviour for other fixed-rate instruments and is sufficient for the
- * Phase 3b smoke tests; a follow-up align in Phase 3b Track B / Track C may
- * extend the leg builder if the test port requires it.
+ * <p>Protection may start in the middle of a coupon, and an empty trade date is the protection start, for schedules
+ * with the rules {@code CDS} and {@code CDS2015} only. For all others protection starts with the schedule at the latest
+ * and the trade date is the day before.
  *
  * @category instruments
  */
@@ -473,7 +441,7 @@ public class CreditDefaultSwap extends Instrument {
 
     public double accrualRebateNPV() {
         calculate();
-        QL.require(accrualRebateNPV_ != Constants.NULL_REAL, "accrual rebate NPV not available");
+        QL.require(accrualRebateNPV_ != Constants.NULL_REAL, "accrual Rebate NPV not available");
         return accrualRebateNPV_;
     }
 
@@ -483,12 +451,7 @@ public class CreditDefaultSwap extends Instrument {
     //
 
     /**
-     * Implied hazard rate. Mirrors C++ {@code CreditDefaultSwap::impliedHazardRate}
-     * ({@code creditdefaultswap.cpp:340-381}).
-     *
-     * <p>Builds a transient flat-hazard-rate term structure backed by a
-     * {@link SimpleQuote}, attaches a {@link MidPointCdsEngine} to it, and uses {@link Brent} to solve for the hazard
-     * rate that makes the engine's NPV equal {@code targetNPV}. The {@link PricingModel#ISDA} branch is Phase 3c.
+     * The flat hazard rate, quoted from the next weekday on, at which the swap is worth {@code targetNPV}.
      */
     public double impliedHazardRate(final double targetNPV, final Handle< YieldTermStructure > discountCurve,
             final DayCounter dayCounter, final double recoveryRate, final double accuracy, final PricingModel model) {
@@ -496,13 +459,13 @@ public class CreditDefaultSwap extends Instrument {
         final SimpleQuote flatRate = new SimpleQuote(0.0);
 
         final Handle< DefaultProbabilityTermStructure > probability = new Handle< DefaultProbabilityTermStructure >(
-                new FlatHazardRate(0, new NullCalendar(), new Handle< Quote >(flatRate), dayCounter));
+                new FlatHazardRate(0, new WeekendsOnly(), new Handle< Quote >(flatRate), dayCounter));
         // Phase 3d L1: ISDA arm wires IsdaCdsEngine with C++ defaults (Taylor /
         // HalfDayBias / Piecewise, includeSettlementDateFlows=false).
         final PricingEngine engine = switch (model) {
             case Midpoint -> new MidPointCdsEngine(probability, recoveryRate, discountCurve);
             case ISDA -> new org.jquantlib.pricingengines.credit.IsdaCdsEngine(probability, recoveryRate, discountCurve,
-                    Boolean.FALSE, org.jquantlib.pricingengines.credit.IsdaCdsEngine.NumericalFix.Taylor,
+                    null, org.jquantlib.pricingengines.credit.IsdaCdsEngine.NumericalFix.Taylor,
                     org.jquantlib.pricingengines.credit.IsdaCdsEngine.AccrualBias.HalfDayBias,
                     org.jquantlib.pricingengines.credit.IsdaCdsEngine.ForwardsInCouponPeriod.Piecewise);
             default -> throw new IllegalArgumentException("unknown CDS pricing model: " + model);
@@ -536,8 +499,7 @@ public class CreditDefaultSwap extends Instrument {
     }
 
     /**
-     * Conventional / standard upfront-to-spread conversion. Mirrors C++ {@code CreditDefaultSwap::conventionalSpread}
-     * ({@code creditdefaultswap.cpp:383-423}). The {@link PricingModel#ISDA} branch is Phase 3c.
+     * Conventional / standard upfront-to-spread conversion.
      */
     public double conventionalSpread(final double conventionalRecovery,
             final Handle< YieldTermStructure > discountCurve, final DayCounter dayCounter, final PricingModel model) {
@@ -545,12 +507,12 @@ public class CreditDefaultSwap extends Instrument {
         final SimpleQuote flatRate = new SimpleQuote(0.0);
 
         final Handle< DefaultProbabilityTermStructure > probability = new Handle< DefaultProbabilityTermStructure >(
-                new FlatHazardRate(0, new NullCalendar(), new Handle< Quote >(flatRate), dayCounter));
+                new FlatHazardRate(0, new WeekendsOnly(), new Handle< Quote >(flatRate), dayCounter));
         // Phase 3d L1: ISDA arm wires IsdaCdsEngine with C++ defaults.
         final PricingEngine engine = switch (model) {
             case Midpoint -> new MidPointCdsEngine(probability, conventionalRecovery, discountCurve);
             case ISDA -> new org.jquantlib.pricingengines.credit.IsdaCdsEngine(probability, conventionalRecovery,
-                    discountCurve, Boolean.FALSE, org.jquantlib.pricingengines.credit.IsdaCdsEngine.NumericalFix.Taylor,
+                    discountCurve, null, org.jquantlib.pricingengines.credit.IsdaCdsEngine.NumericalFix.Taylor,
                     org.jquantlib.pricingengines.credit.IsdaCdsEngine.AccrualBias.HalfDayBias,
                     org.jquantlib.pricingengines.credit.IsdaCdsEngine.ForwardsInCouponPeriod.Piecewise);
             default -> throw new IllegalArgumentException("unknown CDS pricing model: " + model);

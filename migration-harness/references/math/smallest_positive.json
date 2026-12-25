@@ -1,0 +1,65 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "DBL_MAX": 1.7976931348623157e+308,
+        "DBL_MIN": 2.2250738585072014e-308,
+        "QL_EPSILON": 2.220446049250313e-16,
+        "QL_MAX_REAL": 1.7976931348623157e+308,
+        "QL_MIN_POSITIVE_REAL": 2.2250738585072014e-308,
+        "QL_MIN_REAL": -1.7976931348623157e+308
+      },
+      "inputs": {},
+      "name": "limits"
+    },
+    {
+      "expected": {
+        "error": 3.1057766896836905e-14,
+        "evaluations": 87,
+        "value": 2.797434948471088
+      },
+      "inputs": {
+        "scale": 1.0
+      },
+      "name": "kronrod_1.0"
+    },
+    {
+      "expected": {
+        "error": 3.1057766896836902e-304,
+        "evaluations": 21,
+        "value": 2.797434948471088e-290
+      },
+      "inputs": {
+        "scale": 1e-290
+      },
+      "name": "kronrod_1e-290"
+    },
+    {
+      "expected": {
+        "error": 4.39628950446e-312,
+        "evaluations": 21,
+        "value": 2.797434948471088e-295
+      },
+      "inputs": {
+        "scale": 1e-295
+      },
+      "name": "kronrod_1e-295"
+    },
+    {
+      "expected": {
+        "error": 4.51055e-317,
+        "evaluations": 21,
+        "value": 2.7974349484710878e-300
+      },
+      "inputs": {
+        "scale": 1e-300
+      },
+      "name": "kronrod_1e-300"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T06:45:19Z",
+  "generated_by": "math/smallest_positive_probe.cpp",
+  "test_group": "math/smallest_positive"
+}

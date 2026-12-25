@@ -298,7 +298,7 @@ public class Basket extends LazyObject {
         QL.require(endDate.compareTo(refDate) >= 0, "Target date lies before basket inception");
         final List< Integer > alive = liveList(endDate);
         final List< Double > result = new ArrayList<>(alive.size());
-        for ( final int i : alive ) {
+        for ( int i = 0; i < alive.size(); i++ ) { // the first names, as in C++, whichever have defaulted
             result.add(exposure(pool.names().get(i), endDate));
         }
         return result;
@@ -344,7 +344,7 @@ public class Basket extends LazyObject {
         QL.require(d.compareTo(refDate) >= 0, "Target date lies before basket inception");
         final List< Integer > alive = liveList();
         final List< Double > prob = new ArrayList<>(alive.size());
-        for ( final int i : alive ) {
+        for ( int i = 0; i < alive.size(); i++ ) { // the first names, as in C++, whichever have defaulted
             prob.add(pool.get(pool.names().get(i)).defaultProbability(pool.defaultKeys().get(i)).currentLink()
                     .defaultProbability(d, true));
         }

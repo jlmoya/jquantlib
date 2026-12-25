@@ -162,12 +162,6 @@ public class BinomialLossModel< P extends CopulaPolicy > extends DefaultLossMode
     // Static analytic kernel (testable without a Basket)
     // ------------------------------------------------------------------------
 
-    /** Suppressed-warning helper — keeps ArrayList import live for derived classes. */
-    @SuppressWarnings( "unused" )
-    private static < T > List< T > keepArrayList() {
-        return new ArrayList<>();
-    }
-
     // ------------------------------------------------------------------------
     // Basket-attached overrides
     // ------------------------------------------------------------------------
@@ -189,7 +183,7 @@ public class BinomialLossModel< P extends CopulaPolicy > extends DefaultLossMode
     /**
      * Per-name conditional LGD = 1 - conditional recovery (constant-recovery model returns the constant LGD).
      */
-    private double[] expConditionalLgd(final Date d, final double[] mktFactors) {
+    protected double[] expConditionalLgd(final Date d, final double[] mktFactors) {
         final List< Integer > live = basket.liveList();
         final double[] out = new double[live.size()];
         for ( int i = 0; i < live.size(); ++i ) {
@@ -199,7 +193,7 @@ public class BinomialLossModel< P extends CopulaPolicy > extends DefaultLossMode
     }
 
     /** Average loss per credit at the given date and conditional on m. */
-    private double averageLoss(final Date d, final List< Double > remNots, final double[] mktFactors) {
+    protected double averageLoss(final Date d, final List< Double > remNots, final double[] mktFactors) {
         final int bsktSize = basket.remainingSize();
         final double[] fractionalEL = expConditionalLgd(d, mktFactors);
         double notBskt = 0.0;
@@ -214,7 +208,7 @@ public class BinomialLossModel< P extends CopulaPolicy > extends DefaultLossMode
     }
 
     /** Conditional version of {@link #lossProbabilityKernel}: applies live LGDs first. */
-    private double[] lossProbability(final Date date, final List< Double > bsktNots, final double[] uncondDefProbInv,
+    protected double[] lossProbability(final Date date, final List< Double > bsktNots, final double[] uncondDefProbInv,
             final double[] mktFactors) {
         final double[] fractionalEL = expConditionalLgd(date, mktFactors);
         final double[] lgdsLeft = new double[fractionalEL.length];
@@ -230,7 +224,7 @@ public class BinomialLossModel< P extends CopulaPolicy > extends DefaultLossMode
     }
 
     /** Loss points the model provides — N+1 evenly-spaced loss values. */
-    private double[] lossPoints(final Date d) {
+    protected double[] lossPoints(final Date d) {
         final List< Double > notionals = basket.remainingNotionals(d);
         final double aveLossFrct = copula_.integratedExpectedValue((double[] v1) -> averageLoss(d, notionals, v1));
         final int dataSize = basket.remainingSize() + 1;
@@ -243,7 +237,7 @@ public class BinomialLossModel< P extends CopulaPolicy > extends DefaultLossMode
     }
 
     /** Expected (integrated over m) loss-distribution density. */
-    private double[] expectedDistribution(final Date date) {
+    protected double[] expectedDistribution(final Date date) {
         final List< Double > notionals = basket.remainingNotionals(date);
         final List< Double > probsList = basket.remainingProbabilities(date);
         final double[] invProbs = new double[probsList.size()];
@@ -263,15 +257,19 @@ public class BinomialLossModel< P extends CopulaPolicy > extends DefaultLossMode
         for ( int i = 0; i < probsList.size(); ++i ) {
             invProbs[i] = copula_.inverseCumulativeY(probsList.get(i), i);
         }
-        return copula_.integratedExpectedValue((double[] v1) -> {
-            final double[] condLProb = lossProbability(d, notionals, invProbs, v1);
-            double suma = 0.0;
-            for ( int i = 0; i < lossVals.length; ++i ) {
-                suma += condLProb[i] * Math.min(Math.max(lossVals[i] - attachAmount_, 0.0),
-                        detachAmount_ - attachAmount_);
-            }
-            return suma;
-        });
+        return copula_.integratedExpectedValue(
+                (double[] v1) -> condTrancheLoss(d, lossVals, notionals, invProbs, v1));
+    }
+
+    /** Expected loss of the tranche conditional on the market factors. */
+    protected double condTrancheLoss(final Date d, final double[] lossVals, final List< Double > bsktNots,
+            final double[] uncondDefProbsInv, final double[] mktFactors) {
+        final double[] condLProb = lossProbability(d, bsktNots, uncondDefProbsInv, mktFactors);
+        double suma = 0.0;
+        for ( int i = 0; i < lossVals.length; ++i ) {
+            suma += condLProb[i] * Math.min(Math.max(lossVals[i] - attachAmount_, 0.0), detachAmount_ - attachAmount_);
+        }
+        return suma;
     }
 
     @Override
@@ -281,7 +279,8 @@ public class BinomialLossModel< P extends CopulaPolicy > extends DefaultLossMode
         final double[] values = expectedDistribution(d);
         double sum = 0.0;
         for ( int i = 0; i < lossPts.length; ++i ) {
-            dist.put(lossPts[i], Math.min(sum + values[i], 1.0));
+            // of several equal points C++ keeps the first
+            dist.putIfAbsent(lossPts[i], Math.min(sum + values[i], 1.0));
             sum += values[i];
         }
         return dist;
@@ -334,29 +333,22 @@ public class BinomialLossModel< P extends CopulaPolicy > extends DefaultLossMode
                 break;
             }
         }
-        if ( cur == null || cur.getValue() < perctl ) {
-            QL.require(false, "Binomial model fails to calculate ESF.");
+        QL.require(cur != null && cur.getValue() >= perctl, "Binomial model fails to calculate ESF.");
+        QL.require(prev != null && it.hasNext(), // C++ reads outside of the distribution
+                "expected shortfall undefined: percentile at an end of the loss distribution");
+        Map.Entry< Double, Double > here = prev;
+        double lossNxt = Math.min(Math.max(cur.getKey() - attachAmount_, 0.0), detachAmount_ - attachAmount_);
+        double lossHere = Math.min(Math.max(here.getKey() - attachAmount_, 0.0), detachAmount_ - attachAmount_);
+        final double val =
+                lossNxt - (cur.getValue() - perctl) * (lossNxt - lossHere) / (cur.getValue() - here.getValue());
+        double suma = (cur.getValue() - perctl) * (lossNxt + val) * 0.5;
+        while ( it.hasNext() ) {
+            here = cur;
+            cur = it.next();
+            lossNxt = Math.min(Math.max(cur.getKey() - attachAmount_, 0.0), detachAmount_ - attachAmount_);
+            lossHere = Math.min(Math.max(here.getKey() - attachAmount_, 0.0), detachAmount_ - attachAmount_);
+            suma += 0.5 * (lossHere + lossNxt) * (cur.getValue() - here.getValue());
         }
-        if ( it.hasNext() ) {
-            Map.Entry< Double, Double > nxt = cur;
-            Map.Entry< Double, Double > here = prev;
-            double lossNxt = Math.min(Math.max(nxt.getKey() - attachAmount_, 0.0), detachAmount_ - attachAmount_);
-            double lossHere = Math.min(Math.max(here.getKey() - attachAmount_, 0.0), detachAmount_ - attachAmount_);
-            final double val =
-                    lossNxt - (nxt.getValue() - perctl) * (lossNxt - lossHere) / (nxt.getValue() - here.getValue());
-            double suma = (nxt.getValue() - perctl) * (lossNxt + val) * 0.5;
-            here = nxt;
-            nxt = it.hasNext() ? it.next() : null;
-            while ( nxt != null ) {
-                lossNxt = Math.min(Math.max(nxt.getKey() - attachAmount_, 0.0), detachAmount_ - attachAmount_);
-                lossHere = Math.min(Math.max(here.getKey() - attachAmount_, 0.0), detachAmount_ - attachAmount_);
-                suma += 0.5 * (lossHere + lossNxt) * (nxt.getValue() - here.getValue());
-                here = nxt;
-                nxt = it.hasNext() ? it.next() : null;
-            }
-            return suma / (1.0 - perctl);
-        }
-        QL.require(false, "Binomial model fails to calculate ESF.");
-        return Double.NaN; // unreachable
+        return suma / (1.0 - perctl);
     }
 }

@@ -67,6 +67,8 @@ public abstract class XABRCoeffHolder< S extends XABRSpecs > {
     public double maxError_;
     /** Optimizer end criteria. */
     public EndCriteria.Type XABREndCriteria_ = EndCriteria.Type.None;
+    /** The model that was built last, not always the one with the parameters above. */
+    protected XABRSpecs.Model modelInstance_;
 
     protected XABRCoeffHolder(final double t, final double forward, final double[] params, final boolean[] paramIsFixed,
             final double[] addParams, final S specs) {
@@ -93,6 +95,11 @@ public abstract class XABRCoeffHolder< S extends XABRSpecs > {
         this.error_ = Constants.NULL_REAL;
         this.maxError_ = Constants.NULL_REAL;
         specs_.defaultValues(this.params_, this.paramIsFixed_, this.forward_, this.t_, this.addParams_);
+        updateModelInstance();
+    }
+
+    protected final void updateModelInstance() {
+        modelInstance_ = specs_.instance(t_, forward_, params_, addParams_);
     }
 
     /** Specs accessor (the Java analogue of C++ {@code Model()}). */

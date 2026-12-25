@@ -25,7 +25,7 @@ package org.jquantlib.testsuite.math.distributions;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
-import org.jquantlib.math.distributions.NonCentralChiSquaredDistribution;
+import org.jquantlib.math.distributions.NonCentralCumulativeChiSquareDistribution;
 import org.junit.Test;
 
 /**
@@ -55,7 +55,7 @@ public class NonCentralChiSquaredDistributionTest {
 			final double ncp = value[1];
 			final double x = value[2];
 			final double expected = value[3];
-			final NonCentralChiSquaredDistribution nccsd = new NonCentralChiSquaredDistribution(df, ncp);
+			final NonCentralCumulativeChiSquareDistribution nccsd = new NonCentralCumulativeChiSquareDistribution(df, ncp);
 			final double realised = nccsd.op(x);
 			if (Math.abs(expected-realised)>1.0e-6)
 				fail("Noncentral chi squared failed: df " + df

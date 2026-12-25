@@ -58,12 +58,8 @@ import org.jquantlib.time.Date;
  *       {@code ZabrShortMaturityNormal}, {@code ZabrLocalVolatility},
  *       {@code ZabrFullFd}). The Java port carries the evaluation tag as a
  *       constructor argument of type
- *       {@link ZabrSmileSection.Evaluation}; the {@link ZabrInterpolation}
- *       calibration is always done in the lognormal flavor (matches C++
- *       template specialisation for the calibration kernel) and the
- *       evaluation tag is propagated through the inspectors that surface
- *       it (e.g. when callers re-use the calibrated parameters to build a
- *       {@link ZabrSmileSection} for evaluation).</li>
+ *       {@link ZabrSmileSection.Evaluation} and passes it on to the
+ *       {@link ZabrInterpolation}.</li>
  *   <li><b>LazyObject</b> — C++ inherits {@code SmileSection} and
  *       {@code LazyObject}; Java single inheritance forces a dirty-flag
  *       pattern (same approach as {@link SabrInterpolatedSmileSection}).
@@ -178,9 +174,7 @@ public class ZabrInterpolatedSmileSection extends SmileSection {
     /**
      * Full-arity constructor with explicit ZABR evaluation flavor.
      *
-     * @param evaluation evaluation flavor; carried through to inspectors
-     *                   so callers can build a {@link ZabrSmileSection} with
-     *                   the matching tag after calibration completes
+     * @param evaluation evaluation flavor of the calibrated model
      */
     public ZabrInterpolatedSmileSection(final Date optionDate, final double forward, final double[] strikes,
             final boolean hasFloatingStrikes, final double atmVolatility, final double[] vols, final double alpha,
@@ -273,7 +267,7 @@ public class ZabrInterpolatedSmileSection extends SmileSection {
         final Array vy = new Array(vols_);
         zabrInterpolation_ = new ZabrInterpolation(vx, vy, exerciseTime(), forwardValue_, alpha0_, beta0_, nu0_, rho0_,
                 gamma0_, isAlphaFixed_, isBetaFixed_, isNuFixed_, isRhoFixed_, isGammaFixed_, vegaWeighted_,
-                endCriteria_, method_);
+                endCriteria_, method_, 0.0020, false, 50, evaluation_);
     }
 
     // ------------------------------------------------------------------

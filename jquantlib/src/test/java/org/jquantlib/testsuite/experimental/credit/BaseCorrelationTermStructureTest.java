@@ -43,7 +43,7 @@ import org.junit.Test;
  * <ul>
  *   <li>Grid-point evaluation: TIGHT (1e-12 abs) — interpolator returns
  *       the input matrix value at knot intersections.</li>
- *   <li>Interior interpolation: TIGHT (1e-9 abs) — bilinear/bicubic eval
+ *   <li>Interior interpolation: TIGHT (1e-12 abs) — bilinear/bicubic eval
  *       on snapshotted matrix; output shouldn't drift from C++.</li>
  *   <li>correlationSize / settlement-day metadata: EXACT.</li>
  * </ul>
@@ -53,7 +53,7 @@ public class BaseCorrelationTermStructureTest {
     private static final String REF_GROUP =
             "experimental/credit-base-corr/base_correlation_term_structure";
     private static final double TIGHT_GRID = 1.0e-12;
-    private static final double TIGHT_INTERIOR = 1.0e-9;
+    private static final double TIGHT_INTERIOR = 1.0e-12;
 
     private static final Date AS_OF = new Date(15, Month.June, 2010);
     private static final Calendar CAL = new NullCalendar();

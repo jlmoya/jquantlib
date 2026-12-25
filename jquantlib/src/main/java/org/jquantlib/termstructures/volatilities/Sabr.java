@@ -207,10 +207,10 @@ public class Sabr {
      * @param rho
      */
     public void validateSabrParameters(final double alpha, final double beta, final double nu, final double rho) {
-        QL.require(alpha > 0.0, "alpha must be positive");
-        QL.require(beta >= 0.0 && beta <= 1.0, "beta must be in (0.0, 1.0)");
-        QL.require(nu >= 0.0, "nu must be non negative");
-        QL.require(rho * rho < 1.0, "rho square must be less than one");
+        QL.require(alpha > 0.0, "alpha must be positive: " + alpha + " not allowed");
+        QL.require(beta >= 0.0 && beta <= 1.0, "beta must be in (0.0, 1.0): " + beta + " not allowed");
+        QL.require(nu >= 0.0, "nu must be non negative: " + nu + " not allowed");
+        QL.require(rho * rho < 1.0, "rho square must be less than one: " + rho + " not allowed");
     }
 
     /**

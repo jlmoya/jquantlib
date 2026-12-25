@@ -24,6 +24,7 @@
 
 package org.jquantlib.experimental.credit;
 
+import org.jquantlib.Settings;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -31,28 +32,22 @@ import org.jquantlib.time.Date;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiFunction;
 
 /**
  * Base Correlation loss model; interpolation is performed by portfolio (live)
  * amount percentage.
  *
- * <p>Java port of QuantLib v1.42.1 templated
- * {@code QuantLib::BaseCorrelationLossModel<BaseModel_T, Corr2DInt_T>}
- * ({@code ql/experimental/credit/basecorrelationlossmodel.hpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
- *
- * <p>The C++ class is a template parameterised on the base loss model and the
- * 2D interpolator, with explicit specialisations. Java has no template
- * specialisation, so this class ports the registered vanilla typedef
- * {@code GaussianLHPFlatBCLM = BaseCorrelationLossModel<GaussianLHPLossModel,
- * BilinearInterpolation>}: it uses {@link GaussianLHPLossModel} as the base
- * model and a {@link BaseCorrelationTermStructure} (bilinear or bicubic) as the
- * correlation surface.
+ * <p>Port of {@code BaseCorrelationLossModel<BaseModel_T, Corr2DInt_T>} in
+ * {@code ql/experimental/credit/basecorrelationlossmodel.hpp}. The base model is a template argument in C++, with a
+ * specialisation for each; here it is a function that makes the model from a correlation quote and the recoveries. The
+ * default is {@link GaussianLHPLossModel}, the C++ typedef {@code GaussianLHPFlatBCLM}. The interpolation is that of
+ * the {@link BaseCorrelationTermStructure}.
  *
  * <p>Mechanics (identical to C++): given a basket, the model computes the
  * remaining attachment/detachment ratios, builds two equity sub-baskets
  * {@code [0, attachRatio]} and {@code [0, detachRatio]}, each driven by a
- * {@link GaussianLHPLossModel} reading a local correlation
+ * base model reading a local correlation
  * {@link SimpleQuote}. The expected tranche loss is the difference of the two
  * equity-tranche expected losses, each evaluated at the base correlation
  * interpolated off the surface at that loss level and date:
@@ -73,16 +68,28 @@ public class BaseCorrelationLossModel extends DefaultLossModel {
     /** Models of equity baskets. */
     private Basket basketAttach_;
     private Basket basketDetach_;
-    private GaussianLHPLossModel scalarCorrelModelAttach_;
-    private GaussianLHPLossModel scalarCorrelModelDetach_;
+    private final BiFunction< Handle< Quote >, List< Double >, ? extends DefaultLossModel > baseModel_;
 
     public BaseCorrelationLossModel(final Handle< BaseCorrelationTermStructure > correlTS,
             final List< Double > recoveries) {
+        this(correlTS, recoveries, GaussianLHPLossModel::new);
+    }
+
+    /**
+     * @param correlTS   base correlation surface
+     * @param recoveries recovery rate of each name
+     * @param baseModel  makes the loss model of an equity tranche from its correlation and the recoveries
+     */
+    public BaseCorrelationLossModel(final Handle< BaseCorrelationTermStructure > correlTS,
+            final List< Double > recoveries,
+            final BiFunction< Handle< Quote >, List< Double >, ? extends DefaultLossModel > baseModel) {
+        this.baseModel_ = baseModel;
         this.localCorrelationAttach_ = new SimpleQuote(0.0);
         this.localCorrelationDetach_ = new SimpleQuote(0.0);
         this.recoveries_ = new ArrayList<>(recoveries);
         this.correlTS_ = correlTS;
         correlTS.addObserver(this);
+        new Settings().evaluationDate().addObserver(this);
     }
 
     /** React to base-correl surface notifications (quotes or reference date). */
@@ -109,22 +116,13 @@ public class BaseCorrelationLossModel extends DefaultLossModel {
         setupModels();
     }
 
-    /**
-     * Sets up attach/detach models. Gets called on basket update. This is the
-     * Java equivalent of the C++ {@code setupModels()} specialisation for
-     * {@code BaseCorrelationLossModel<GaussianLHPLossModel, BilinearInterpolation>}.
-     */
+    /** Sets up attach/detach models. Gets called on basket update. */
     protected void setupModels() {
         if ( basketAttach_ == null || basketDetach_ == null ) {
             return; // not yet bound to a basket
         }
-        scalarCorrelModelAttach_ = new GaussianLHPLossModel(new Handle< Quote >(localCorrelationAttach_),
-                recoveries_);
-        scalarCorrelModelDetach_ = new GaussianLHPLossModel(new Handle< Quote >(localCorrelationDetach_),
-                recoveries_);
-
-        basketAttach_.setLossModel(scalarCorrelModelAttach_);
-        basketDetach_.setLossModel(scalarCorrelModelDetach_);
+        basketAttach_.setLossModel(baseModel_.apply(new Handle< Quote >(localCorrelationAttach_), recoveries_));
+        basketDetach_.setLossModel(baseModel_.apply(new Handle< Quote >(localCorrelationDetach_), recoveries_));
     }
 
     /**

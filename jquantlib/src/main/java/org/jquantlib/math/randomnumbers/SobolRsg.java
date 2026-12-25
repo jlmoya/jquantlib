@@ -765,16 +765,12 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
         final long[] degree = new long[this.dimensionality];
         final long[] ppmt = new long[this.dimensionality];
 
-        // Phase 5e.5b-CFC-d-177 align: C++ sobolrsg.cpp:78499-78541 picks
-        // the {@code AltPrimitivePolynomials} table for the first
-        // {@code maxAltDegree==52} dimensions whenever the direction-
-        // integer scheme is Kuo*, SobolLevitan, or SobolLevitanLemieux,
-        // then continues with the full {@code PrimitivePolynomials} table.
-        // {@code currentDegree} and {@code index} are persistent across the
-        // hand-off — when the Alt loop ends at {@code k==52}, the full
-        // loop resumes with whatever (degree,index) were left over.
-        final boolean useAltPolynomials =
-                (direction == DirectionIntegers.SobolLevitan) || (direction == DirectionIntegers.SobolLevitanLemieux);
+        // The Kuo and the Sobol-Levitan direction integers belong to another order of the first polynomials; after
+        // those, degree and index go on with the full table.
+        final boolean useAltPolynomials = switch ( direction ) {
+        case Kuo, Kuo2, Kuo3, SobolLevitan, SobolLevitanLemieux -> true;
+        default -> false;
+        };
         final int altDegree = useAltPolynomials ? (int) PrimitivePolynomials.ALT_MAX_DIM : 0;
 
         // degree 0 is not used
@@ -886,30 +882,23 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
                 }
             }
             break;
+        case JoeKuoD5:
+            maxTabulated = initialize(JoeKuoD5Initializers.INITIALIZERS);
+            break;
+        case JoeKuoD6:
+            maxTabulated = initialize(JoeKuoD6Initializers.INITIALIZERS);
+            break;
         case JoeKuoD7:
-            // Phase 5e.5b-CFC-d-268: C++ sobolrsg.cpp:78637 — maxTabulated
-            // is the count of dim pointers in JoeKuoD7initializers (1899)
-            // + 1 = 1900. Per the C++ comment "// maxTabulated=1898" the
-            // count is off-by-one in the comment, not the code; the
-            // sizeof/sizeof formula evaluates to 1899+1=1900 and the
-            // loop iterates k=1..min(dim,1900)-1, i.e. up through dim
-            // 1899. Java mirrors that exactly via INITIALIZERS.length+1.
-            //
-            // JoeKuoD7 does NOT use alt polynomials (C++ useAltPolynomials
-            // is only set for Kuo*, SobolLevitan, SobolLevitanLemieux —
-            // see sobolrsg.cpp:78500-78502), so the primitive-polynomial
-            // initialization above flows through the full-table branch
-            // for every dimension (matching C++ behavior).
-            maxTabulated = JoeKuoD7Initializers.INITIALIZERS.length + 1;
-            for ( int k = 1; k < Math.min(this.dimensionality, maxTabulated); k++ ) {
-                final int[] row = JoeKuoD7Initializers.INITIALIZERS[k - 1];
-                // Trailing-zero sentinel from C++ is dropped in the Java
-                // encoding: iterate over the explicit row length.
-                for ( int j = 0; j < row.length; j++ ) {
-                    directionIntegers[k][j] = row[j];
-                    directionIntegers[k][j] <<= (BITS - j - 1);
-                }
-            }
+            maxTabulated = initialize(JoeKuoD7Initializers.INITIALIZERS);
+            break;
+        case Kuo:
+            maxTabulated = initialize(KuoInitializers.INITIALIZERS);
+            break;
+        case Kuo2:
+            maxTabulated = initialize(Kuo2Initializers.INITIALIZERS);
+            break;
+        case Kuo3:
+            maxTabulated = initialize(Kuo3Initializers.INITIALIZERS);
             break;
         default:
             break;
@@ -1035,6 +1024,20 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
     }
 
     /**
+     * Sets the free direction integers of all dimensions but the first one from a table.
+     *
+     * @return the number of dimensions that need no random direction integers
+     */
+    private int initialize(final int[][] table) {
+        for ( int k = 1; k < Math.min(this.dimensionality, table.length + 1); k++ ) {
+            for ( int j = 0; j < table[k - 1].length; j++ ) {
+                directionIntegers[k][j] = (long) table[k - 1][j] << (BITS - j - 1);
+            }
+        }
+        return table.length + 1;
+    }
+
+    /**
      * Skip to the n-th sample in the low-discrepancy sequence.
      *
      * @param skip number of samples to skip, an unsigned 32-bit value
@@ -1139,12 +1142,7 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
     // public enums
     //
     public enum DirectionIntegers {
-        Unit, Jaeckel, SobolLevitan, SobolLevitanLemieux,
-        /**
-         * Joe-Kuo D7 free direction integers (1899 dimensions). See {@link JoeKuoD7Initializers} for the table. Phase
-         * 5e.5b-CFC-d-268.
-         */
-        JoeKuoD7
+        Unit, Jaeckel, SobolLevitan, SobolLevitanLemieux, JoeKuoD5, JoeKuoD6, JoeKuoD7, Kuo, Kuo2, Kuo3
     }
 
 }

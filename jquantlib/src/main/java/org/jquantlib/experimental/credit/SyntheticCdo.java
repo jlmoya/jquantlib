@@ -25,6 +25,7 @@
 package org.jquantlib.experimental.credit;
 
 import org.jquantlib.QL;
+import org.jquantlib.Settings;
 import org.jquantlib.cashflow.FixedRateCoupon;
 import org.jquantlib.cashflow.FixedRateLeg;
 import org.jquantlib.cashflow.Leg;
@@ -106,6 +107,8 @@ public class SyntheticCdo extends Instrument {
                     .addObserver(this);
         }
         basket.addObserver(this);
+        // the basket forwards only one notification until it is used again, which an expired contract does not do
+        new Settings().evaluationDate().addObserver(this);
     }
 
     public SyntheticCdo(final Basket basket, final Protection.Side side, final Schedule schedule,
@@ -156,7 +159,7 @@ public class SyntheticCdo extends Instrument {
 
     public List< Double > expectedTrancheLoss() {
         calculate();
-        return expectedTrancheLoss;
+        return new ArrayList<>(expectedTrancheLoss);
     }
 
     public int error() {
@@ -254,7 +257,7 @@ public class SyntheticCdo extends Instrument {
         upfrontPremiumValue = res.upfrontPremiumValue;
         remainingNotional = res.remainingNotional;
         error = res.error;
-        expectedTrancheLoss = res.expectedTrancheLoss;
+        expectedTrancheLoss = new ArrayList<>(res.expectedTrancheLoss);
     }
 
     public static class ArgumentsImpl implements Instrument.Arguments {

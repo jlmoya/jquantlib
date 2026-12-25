@@ -993,7 +993,7 @@ public class InterpolationsTest {
         final Sabr sabr = new Sabr();
 
         for (int i = 0; i < sweeps; ++i) {
-            final double[] s = h.nextSequence().value;
+            final double[] s = h.nextSequence().value();
             final Array x = new Array(4);
             for (int j = 0; j < 4; ++j) {
                 x.set(j, 2.0 * size * s[j] - size);

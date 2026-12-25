@@ -28,7 +28,11 @@ import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
+import org.jquantlib.testsuite.util.CppComparison;
+import org.jquantlib.testsuite.util.ReferenceReader;
+import org.json.JSONObject;
 import org.junit.Test;
 
 /**
@@ -113,6 +117,30 @@ public class InverseCumulativeNormalTest {
 
         //FIXME: back to original value :: this is a thread safety problem :(
         settings.setRefineHighPrecisionUsingHalleysMethod(oldHighPrecision);
+    }
+
+    /** The largest numbers stand for the infinite results at the probabilities 0 and 1. */
+    @Test
+    public void ends() {
+        final ReferenceReader reader = ReferenceReader.load("math/distributions/inverse_cumulative_normal_ends");
+        final CppComparison comparison = new CppComparison();
+        for (final String name : reader.caseNames()) {
+            final double x = reader.getCase(name).inputs().getDouble("x");
+            final JSONObject cpp = (JSONObject) reader.getCase(name).expectedRaw();
+            boolean fails = false;
+            try {
+                final double standard = new InverseCumulativeNormal().op(x);
+                final double shifted = new InverseCumulativeNormal(0.3, 0.5).op(x);
+                if (!cpp.has("fails")) {
+                    comparison.tight(x + ": standard", standard, cpp.getDouble("standard"));
+                    comparison.tight(x + ": average and sigma", shifted, cpp.getDouble("average_and_sigma"));
+                }
+            } catch (final LibraryException e) {
+                fails = true;
+            }
+            comparison.same(x + ": fails", fails, cpp.has("fails"));
+        }
+        comparison.verify();
     }
 
 }

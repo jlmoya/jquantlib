@@ -75,7 +75,7 @@ public final class ProbabilityTraits {
     public interface Traits {
         double initialValue();
 
-        double guess(int i, double[] data, boolean validData, double[] times);
+        double guess(int i, PiecewiseDefaultCurve< ? > c, boolean validData);
 
         double minValueAfter(int i, double[] data, boolean validData, double[] times);
 
@@ -98,13 +98,12 @@ public final class ProbabilityTraits {
         }
 
         @Override
-        public double guess(final int i, final double[] data, final boolean validData, final double[] times) {
+        public double guess(final int i, final PiecewiseDefaultCurve< ? > c, final boolean validData) {
             if ( validData )
-                return data[i];
+                return c.data()[i];
             if ( i == 1 )
                 return 1.0 / (1.0 + AVG_HAZARD_RATE * 0.25);
-            // Best fallback: use previous node's value (curve must monotone-decrease).
-            return data[i - 1];
+            return c.survivalProbability(c.dates()[i], true);
         }
 
         @Override
@@ -144,12 +143,12 @@ public final class ProbabilityTraits {
         }
 
         @Override
-        public double guess(final int i, final double[] data, final boolean validData, final double[] times) {
+        public double guess(final int i, final PiecewiseDefaultCurve< ? > c, final boolean validData) {
             if ( validData )
-                return data[i];
+                return c.data()[i];
             if ( i == 1 )
                 return AVG_HAZARD_RATE;
-            return data[i - 1];
+            return c.hazardRate(c.dates()[i], true);
         }
 
         @Override
@@ -199,12 +198,12 @@ public final class ProbabilityTraits {
         }
 
         @Override
-        public double guess(final int i, final double[] data, final boolean validData, final double[] times) {
+        public double guess(final int i, final PiecewiseDefaultCurve< ? > c, final boolean validData) {
             if ( validData )
-                return data[i];
+                return c.data()[i];
             if ( i == 1 )
                 return AVG_HAZARD_RATE;
-            return data[i - 1];
+            return c.defaultDensity(c.dates()[i], true);
         }
 
         @Override

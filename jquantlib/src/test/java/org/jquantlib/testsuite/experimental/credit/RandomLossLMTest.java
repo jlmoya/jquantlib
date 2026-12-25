@@ -22,7 +22,6 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.experimental.credit.Basket;
 import org.jquantlib.experimental.credit.DefaultEvent;
 import org.jquantlib.experimental.credit.DefaultSimEvent;
-import org.jquantlib.experimental.credit.FactorSampler;
 import org.jquantlib.experimental.credit.Issuer;
 import org.jquantlib.experimental.credit.Issuer.KeyCurvePair;
 import org.jquantlib.experimental.credit.LatentModel;
@@ -32,7 +31,6 @@ import org.jquantlib.experimental.credit.RandomLossLM;
 import org.jquantlib.experimental.credit.Seniority;
 import org.jquantlib.experimental.credit.SpotRecoveryLatentModel;
 import org.jquantlib.experimental.math.GaussianCopulaPolicy;
-import org.jquantlib.math.randomnumbers.SobolRsg;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.DefaultProbabilityTermStructure;
 import org.jquantlib.termstructures.credit.FlatHazardRate;
@@ -52,6 +50,8 @@ import org.junit.Test;
  * <p>Tolerance tier: LOOSE (5e-2 / 5%) — Monte-Carlo at N=500.
  */
 public class RandomLossLMTest {
+
+    private static final long SEED = 42;
 
     private Date savedEvalDate;
     private Date today;
@@ -103,17 +103,20 @@ public class RandomLossLMTest {
                 LatentModel.IntegrationType.GaussianQuadrature);
     }
 
+    /** The basket hands itself to the model at the first question. */
+    private static void attach(final RandomLossLM<?> mc, final Basket basket) {
+        basket.setLossModel(mc);
+        basket.recalculate();
+    }
+
     @Test
     public void mcSimulationProducesEvents() {
         final Basket basket = buildBasket(0.50);
         final SpotRecoveryLatentModel<GaussianCopulaPolicy> spot =
                 buildSpotModel(Math.sqrt(0.20), Math.sqrt(0.20));
-        final var sampler = new FactorSampler<GaussianCopulaPolicy>(
-                new SobolRsg(spot.copula().numFactors(), 42), spot.copula());
         final var mc = new RandomLossLM<GaussianCopulaPolicy>(
-                spot, sampler, /*nSims=*/300, /*accuracy=*/1.0e-4);
-        mc.setBasket(basket);
-        mc.calculate();
+                spot, /*nSims=*/300, /*accuracy=*/1.0e-4, SEED);
+        attach(mc, basket);
 
         int total = 0;
         for (int iSim = 0; iSim < mc.nSims(); ++iSim) {
@@ -131,17 +134,14 @@ public class RandomLossLMTest {
         final Basket basket = buildBasket(0.50);
         final SpotRecoveryLatentModel<GaussianCopulaPolicy> spot =
                 buildSpotModel(Math.sqrt(0.20), Math.sqrt(0.20));
-        final var sampler = new FactorSampler<GaussianCopulaPolicy>(
-                new SobolRsg(spot.copula().numFactors(), 42), spot.copula());
         final var mc = new RandomLossLM<GaussianCopulaPolicy>(
-                spot, sampler, /*nSims=*/300, /*accuracy=*/1.0e-4);
-        mc.setBasket(basket);
-        mc.calculate();
+                spot, /*nSims=*/300, /*accuracy=*/1.0e-4, SEED);
+        attach(mc, basket);
 
         int totalEvents = 0;
         for (int iSim = 0; iSim < mc.nSims(); ++iSim) {
             for (int iEvt = 0; iEvt < mc.getSim(iSim).size(); ++iEvt) {
-                final double rr = mc.getRealisedRecovery(iSim, iEvt);
+                final double rr = mc.getEventRecovery(mc.getSim(iSim).get(iEvt));
                 assertTrue("rr in [0,1]: " + rr, rr >= 0.0 && rr <= 1.0);
                 totalEvents++;
             }
@@ -156,14 +156,21 @@ public class RandomLossLMTest {
         final Basket basket = buildBasket(1.0);  // very high default rate
         final SpotRecoveryLatentModel<GaussianCopulaPolicy> spot =
                 buildSpotModel(Math.sqrt(0.20), Math.sqrt(0.20));
-        final var sampler = new FactorSampler<GaussianCopulaPolicy>(
-                new SobolRsg(spot.copula().numFactors(), 42), spot.copula());
         final var mc = new RandomLossLM<GaussianCopulaPolicy>(
-                spot, sampler, /*nSims=*/500, /*accuracy=*/1.0e-4);
-        mc.setBasket(basket);
-        mc.calculate();
+                spot, /*nSims=*/500, /*accuracy=*/1.0e-4, SEED);
+        attach(mc, basket);
 
-        final double[] avg = mc.averageRecoveriesByName();
+        final double[] avg = new double[3];
+        final int[] events = new int[3];
+        for (int iSim = 0; iSim < mc.nSims(); ++iSim) {
+            for (final DefaultSimEvent e : mc.getSim(iSim)) {
+                avg[e.nameIdx] += mc.getEventRecovery(e);
+                events[e.nameIdx]++;
+            }
+        }
+        for (int i = 0; i < avg.length; ++i) {
+            avg[i] /= events[i];
+        }
         for (int i = 0; i < avg.length; ++i) {
             // Allow generous slack — conditional RR is biased relative to
             // unconditional; checking it lies in (0, 1) and within 0.4 ± 0.30.
@@ -178,11 +185,9 @@ public class RandomLossLMTest {
         final Basket basket = buildBasket(0.30);
         final SpotRecoveryLatentModel<GaussianCopulaPolicy> spot =
                 buildSpotModel(Math.sqrt(0.20), Math.sqrt(0.20));
-        final var sampler = new FactorSampler<GaussianCopulaPolicy>(
-                new SobolRsg(spot.copula().numFactors(), 42), spot.copula());
         final var mc = new RandomLossLM<GaussianCopulaPolicy>(
-                spot, sampler, /*nSims=*/300, /*accuracy=*/1.0e-4);
-        mc.setBasket(basket);
+                spot, /*nSims=*/300, /*accuracy=*/1.0e-4, SEED);
+        attach(mc, basket);
         final Date oneYear = today.add(new Period(1, TimeUnit.Years));
         final double etl = mc.expectedTrancheLoss(oneYear);
         assertTrue("ETL >= 0", etl >= 0.0);

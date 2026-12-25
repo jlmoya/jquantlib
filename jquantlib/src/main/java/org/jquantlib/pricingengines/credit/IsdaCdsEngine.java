@@ -41,18 +41,27 @@ import org.jquantlib.instruments.CreditDefaultSwap;
 import org.jquantlib.instruments.FaceValueClaim;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.interpolations.Interpolation.Interpolator;
+import org.jquantlib.math.interpolations.factories.BackwardFlat;
+import org.jquantlib.math.interpolations.factories.ForwardFlat;
+import org.jquantlib.math.interpolations.factories.LogLinear;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.DefaultProbabilityTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.credit.FlatHazardRate;
 import org.jquantlib.termstructures.credit.InterpolatedHazardRateCurve;
 import org.jquantlib.termstructures.credit.InterpolatedSurvivalProbabilityCurve;
+import org.jquantlib.termstructures.credit.PiecewiseDefaultCurve;
+import org.jquantlib.termstructures.yieldcurves.Discount;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
+import org.jquantlib.termstructures.yieldcurves.ForwardRate;
 import org.jquantlib.termstructures.yieldcurves.InterpolatedDiscountCurve;
 import org.jquantlib.termstructures.yieldcurves.InterpolatedForwardCurve;
+import org.jquantlib.termstructures.yieldcurves.PiecewiseYieldCurve;
 import org.jquantlib.time.Date;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.TreeSet;
@@ -181,61 +190,43 @@ public class IsdaCdsEngine extends CreditDefaultSwap.Engine {
     // public constructors
     //
 
-    /**
-     * Extract node dates from the discount curve. C++ tries {@code InterpolatedDiscountCurve<LogLinear>},
-     * {@code InterpolatedForwardCurve<BackwardFlat>}, {@code InterpolatedForwardCurve<ForwardFlat>}, and
-     * {@code FlatForward} in turn (with FlatForward returning empty since it has no nodes). Anything else is rejected
-     * as ISDA-incompatible.
-     *
-     * <p>Java port also accepts a {@link
-     * org.jquantlib.termstructures.yieldcurves.PiecewiseYieldCurve} which delegates to an internal
-     * {@code InterpolatedDiscountCurve} (or {@code InterpolatedForwardCurve}) baseCurve.
-     */
-    @SuppressWarnings( "rawtypes" )
-    private static List< Date > extractYieldDates(final YieldTermStructure ts) {
-        if (ts instanceof InterpolatedDiscountCurve idc) {
-            final Date[] arr = idc.dates();
-            return arr == null ? Collections.emptyList() : new ArrayList<>(java.util.Arrays.asList(arr));
+    /** The nodes of a discount curve whose forward rates are flat between them, the only kind the engine takes. */
+    private static List< Date > yieldDates(final YieldTermStructure ts) {
+        if ( ts instanceof InterpolatedDiscountCurve< ? > c && c.interpolator() instanceof LogLinear ) {
+            return Arrays.asList(c.dates());
         }
-        if (ts instanceof InterpolatedForwardCurve ifc) {
-            final Date[] arr = ifc.dates();
-            return arr == null ? Collections.emptyList() : new ArrayList<>(java.util.Arrays.asList(arr));
+        if ( ts instanceof InterpolatedForwardCurve< ? > c && isFlat(c.interpolator()) ) {
+            return Arrays.asList(c.dates());
         }
-        if (ts instanceof org.jquantlib.termstructures.yieldcurves.PiecewiseYieldCurve pyc) {
-            final Date[] arr = pyc.dates();
-            return arr == null ? Collections.emptyList() : new ArrayList<>(java.util.Arrays.asList(arr));
+        if ( ts instanceof PiecewiseYieldCurve< ?, ?, ? > c
+                && (c.traits() instanceof Discount && c.interpolator() instanceof LogLinear
+                        || c.traits() instanceof ForwardRate && isFlat(c.interpolator())) ) {
+            return Arrays.asList(c.dates());
         }
-        if ( ts instanceof FlatForward ) {
-            return Collections.emptyList();
-        }
-        QL.require(false, "Yield curve must be flat forward interpolated");
+        QL.require(ts instanceof FlatForward, "Yield curve must be flat forward interpolated");
         return Collections.emptyList();
     }
 
-    /**
-     * Extract node dates from the credit curve. C++ accepts {@code InterpolatedSurvivalProbabilityCurve<LogLinear>},
-     * {@code InterpolatedHazardRateCurve<BackwardFlat>}, {@code FlatHazardRate}. Java port also accepts
-     * {@link org.jquantlib.termstructures.credit.PiecewiseDefaultCurve} which delegates to an internal
-     * interpolated-curve baseCurve.
-     */
-    @SuppressWarnings( "rawtypes" )
-    private static List< Date > extractCreditDates(final DefaultProbabilityTermStructure ts) {
-        if (ts instanceof InterpolatedSurvivalProbabilityCurve ispc) {
-            final Date[] arr = ispc.dates();
-            return arr == null ? Collections.emptyList() : new ArrayList<>(java.util.Arrays.asList(arr));
+    private static boolean isFlat(final Interpolator interpolator) {
+        return interpolator instanceof BackwardFlat || interpolator instanceof ForwardFlat;
+    }
+
+    /** The nodes of a credit curve whose hazard rates are flat between them. */
+    private static List< Date > creditDates(final DefaultProbabilityTermStructure ts) {
+        if ( ts instanceof InterpolatedSurvivalProbabilityCurve< ? > c && c.interpolator() instanceof LogLinear ) {
+            return Arrays.asList(c.dates());
         }
-        if (ts instanceof InterpolatedHazardRateCurve ihrc) {
-            final Date[] arr = ihrc.dates();
-            return arr == null ? Collections.emptyList() : new ArrayList<>(java.util.Arrays.asList(arr));
+        if ( ts instanceof InterpolatedHazardRateCurve< ? > c && c.interpolator() instanceof BackwardFlat ) {
+            return Arrays.asList(c.dates());
         }
-        if (ts instanceof org.jquantlib.termstructures.credit.PiecewiseDefaultCurve pdc) {
-            final Date[] arr = pdc.dates();
-            return arr == null ? Collections.emptyList() : new ArrayList<>(java.util.Arrays.asList(arr));
+        if ( ts instanceof PiecewiseDefaultCurve< ? > c
+                && (c.flavor() == PiecewiseDefaultCurve.Flavor.SURVIVAL_PROBABILITY
+                        && c.interpolator() instanceof LogLinear
+                        || c.flavor() == PiecewiseDefaultCurve.Flavor.HAZARD_RATE
+                        && c.interpolator() instanceof BackwardFlat) ) {
+            return Arrays.asList(c.dates());
         }
-        if ( ts instanceof FlatHazardRate ) {
-            return Collections.emptyList();
-        }
-        QL.require(false, "Credit curve must be flat forward interpolated");
+        QL.require(ts instanceof FlatHazardRate, "Credit curve must be flat forward interpolated");
         return Collections.emptyList();
     }
 
@@ -278,10 +269,10 @@ public class IsdaCdsEngine extends CreditDefaultSwap.Engine {
         QL.require(prob.dayCounter().equals(dc365),
                 "probability term structure day counter (" + prob.dayCounter().name() + ") should be Act/365(Fixed)");
         QL.require(disc.referenceDate().eq(evalDate),
-                "yield term structure reference date (" + disc.referenceDate() + ") should be evaluation date ("
+                "yield term structure reference date (" + disc.referenceDate() + " should be evaluation date ("
                         + evalDate + ")");
         QL.require(prob.referenceDate().eq(evalDate),
-                "probability term structure reference date (" + prob.referenceDate() + ") should be evaluation date ("
+                "probability term structure reference date (" + prob.referenceDate() + " should be evaluation date ("
                         + evalDate + ")");
 
         final CreditDefaultSwap.ArgumentsImpl args = (CreditDefaultSwap.ArgumentsImpl) arguments_;
@@ -303,8 +294,8 @@ public class IsdaCdsEngine extends CreditDefaultSwap.Engine {
         prob.defaultProbability(0.0);
 
         // Collect node dates from both curves, union, sort.
-        final List< Date > yDates = extractYieldDates(disc);
-        final List< Date > cDates = extractCreditDates(prob);
+        final List< Date > yDates = yieldDates(disc);
+        final List< Date > cDates = creditDates(prob);
 
         final var nodeSet = new TreeSet< Date >();
         nodeSet.addAll(yDates);

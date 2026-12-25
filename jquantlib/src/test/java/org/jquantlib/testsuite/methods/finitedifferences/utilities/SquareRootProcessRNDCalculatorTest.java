@@ -23,7 +23,7 @@ import static org.junit.Assert.assertEquals;
  * <p>Tolerances:
  * <ul>
  *   <li>conditional cdf: TIGHT 1e-9 abs/rel (delegates to JQuantLib's
- *       {@code NonCentralCumulativeChiSquaredDistribution}).</li>
+ *       {@code NonCentralCumulativeChiSquareDistribution}).</li>
  *   <li>conditional pdf: LOOSE 1e-4 (CDF central-difference; JQuantLib has no
  *       native non-central chi-squared PDF / modified Bessel functions).</li>
  *   <li>conditional invcdf: LOOSE 1e-6 abs (Brent-based inverse).</li>
@@ -40,7 +40,7 @@ public class SquareRootProcessRNDCalculatorTest {
     private static final double TOL_TIGHT      = 1.0e-9;
     private static final double TOL_LOOSE      = 1.0e-6;
     // Phase 5h.5-SLV-d: pdf() now uses the exact non-central chi-squared PDF
-    // (Boost-equivalent Bessel form via NonCentralCumulativeChiSquaredDistribution.pdf),
+    // (Boost-equivalent Bessel form via NonCentralCumulativeChiSquareDistribution.pdf),
     // replacing the CDF central-difference (~1e-4 slack). Now matches the
     // C++ reference at the same TIGHT 1e-9 tier as the CDF.
     private static final double TOL_PDF_FD     = 1.0e-9;

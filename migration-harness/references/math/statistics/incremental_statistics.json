@@ -1,0 +1,959 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "downsideDeviation": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "downsideSamples": 0,
+        "downsideVariance": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "downsideWeightSum": 0.0,
+        "errorEstimate": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "kurtosis": {
+          "error": "sample number <= 3, unsufficient"
+        },
+        "max": {
+          "error": "empty sample set"
+        },
+        "mean": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "min": {
+          "error": "empty sample set"
+        },
+        "samples": 0,
+        "skewness": {
+          "error": "sample number <= 2, unsufficient"
+        },
+        "standardDeviation": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "variance": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "weightSum": 0.0
+      },
+      "inputs": {
+        "w": [],
+        "x": []
+      },
+      "name": "none"
+    },
+    {
+      "expected": {
+        "downsideDeviation": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "downsideSamples": 0,
+        "downsideVariance": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "downsideWeightSum": 0.0,
+        "errorEstimate": {
+          "error": "sample number <= 1, unsufficient"
+        },
+        "kurtosis": {
+          "error": "sample number <= 3, unsufficient"
+        },
+        "max": 1.5,
+        "mean": 1.5,
+        "min": 1.5,
+        "samples": 1,
+        "skewness": {
+          "error": "sample number <= 2, unsufficient"
+        },
+        "standardDeviation": {
+          "error": "sample number <= 1, unsufficient"
+        },
+        "variance": {
+          "error": "sample number <= 1, unsufficient"
+        },
+        "weightSum": 1.0
+      },
+      "inputs": {
+        "w": [
+          1.0
+        ],
+        "x": [
+          1.5
+        ]
+      },
+      "name": "one"
+    },
+    {
+      "expected": {
+        "downsideDeviation": {
+          "error": "sample number <= 1, unsufficient"
+        },
+        "downsideSamples": 1,
+        "downsideVariance": {
+          "error": "sample number <= 1, unsufficient"
+        },
+        "downsideWeightSum": 0.5,
+        "errorEstimate": {
+          "error": "sample number <= 1, unsufficient"
+        },
+        "kurtosis": {
+          "error": "sample number <= 3, unsufficient"
+        },
+        "max": -1.5,
+        "mean": -1.5,
+        "min": -1.5,
+        "samples": 1,
+        "skewness": {
+          "error": "sample number <= 2, unsufficient"
+        },
+        "standardDeviation": {
+          "error": "sample number <= 1, unsufficient"
+        },
+        "variance": {
+          "error": "sample number <= 1, unsufficient"
+        },
+        "weightSum": 0.5
+      },
+      "inputs": {
+        "w": [
+          0.5
+        ],
+        "x": [
+          -1.5
+        ]
+      },
+      "name": "one negative"
+    },
+    {
+      "expected": {
+        "downsideDeviation": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "downsideSamples": 0,
+        "downsideVariance": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "downsideWeightSum": 0.0,
+        "errorEstimate": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "kurtosis": {
+          "error": "sample number <= 3, unsufficient"
+        },
+        "max": 1.5,
+        "mean": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "min": 1.5,
+        "samples": 1,
+        "skewness": {
+          "error": "sample number <= 2, unsufficient"
+        },
+        "standardDeviation": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "variance": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "weightSum": 0.0
+      },
+      "inputs": {
+        "w": [
+          0.0
+        ],
+        "x": [
+          1.5
+        ]
+      },
+      "name": "one without weight"
+    },
+    {
+      "expected": {
+        "downsideDeviation": {
+          "error": "sample number <= 1, unsufficient"
+        },
+        "downsideSamples": 1,
+        "downsideVariance": {
+          "error": "sample number <= 1, unsufficient"
+        },
+        "downsideWeightSum": 1.0,
+        "errorEstimate": 1.875,
+        "kurtosis": {
+          "error": "sample number <= 3, unsufficient"
+        },
+        "max": 1.5,
+        "mean": -0.375,
+        "min": -2.25,
+        "samples": 2,
+        "skewness": {
+          "error": "sample number <= 2, unsufficient"
+        },
+        "standardDeviation": 2.6516504294495533,
+        "variance": 7.03125,
+        "weightSum": 2.0
+      },
+      "inputs": {
+        "w": [
+          1.0,
+          1.0
+        ],
+        "x": [
+          1.5,
+          -2.25
+        ]
+      },
+      "name": "two"
+    },
+    {
+      "expected": {
+        "downsideDeviation": 2.952752952754429,
+        "downsideSamples": 2,
+        "downsideVariance": 8.71875,
+        "downsideWeightSum": 1.2,
+        "errorEstimate": 0.3247595264191645,
+        "kurtosis": {
+          "error": "sample number <= 3, unsufficient"
+        },
+        "max": -1.5,
+        "mean": -2.0625,
+        "min": -2.25,
+        "samples": 2,
+        "skewness": {
+          "error": "sample number <= 2, unsufficient"
+        },
+        "standardDeviation": 0.4592793267718459,
+        "variance": 0.21093750000000003,
+        "weightSum": 1.2
+      },
+      "inputs": {
+        "w": [
+          0.3,
+          0.9
+        ],
+        "x": [
+          -1.5,
+          -2.25
+        ]
+      },
+      "name": "two negative"
+    },
+    {
+      "expected": {
+        "downsideDeviation": {
+          "error": "sample number <= 1, unsufficient"
+        },
+        "downsideSamples": 1,
+        "downsideVariance": {
+          "error": "sample number <= 1, unsufficient"
+        },
+        "downsideWeightSum": 1.0,
+        "errorEstimate": 1.1402972322064884,
+        "kurtosis": {
+          "error": "sample number <= 3, unsufficient"
+        },
+        "max": 1.5,
+        "mean": -0.01666666666666668,
+        "min": -2.25,
+        "samples": 3,
+        "skewness": -1.4178729470436249,
+        "standardDeviation": 1.9750527419118036,
+        "variance": 3.900833333333334,
+        "weightSum": 3.0
+      },
+      "inputs": {
+        "w": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "x": [
+          1.5,
+          -2.25,
+          0.7
+        ]
+      },
+      "name": "three"
+    },
+    {
+      "expected": {
+        "downsideDeviation": 2.633416738940161,
+        "downsideSamples": 2,
+        "downsideVariance": 6.934883720930232,
+        "downsideWeightSum": 2.15,
+        "errorEstimate": 0.806611711791314,
+        "kurtosis": {
+          "error": "sample number <= 3, unsufficient"
+        },
+        "max": 1.5,
+        "mean": -1.4361702127659575,
+        "min": -2.25,
+        "samples": 3,
+        "skewness": 3.2352407848456037,
+        "standardDeviation": 1.3970924668026599,
+        "variance": 1.951867360796741,
+        "weightSum": 2.3499999999999996
+      },
+      "inputs": {
+        "w": [
+          0.2,
+          1.4,
+          0.75
+        ],
+        "x": [
+          1.5,
+          -2.25,
+          -0.7
+        ]
+      },
+      "name": "three weighted"
+    },
+    {
+      "expected": {
+        "downsideDeviation": {
+          "error": "sample number <= 1, unsufficient"
+        },
+        "downsideSamples": 1,
+        "downsideVariance": {
+          "error": "sample number <= 1, unsufficient"
+        },
+        "downsideWeightSum": 1.0,
+        "errorEstimate": 2.869768791499877,
+        "kurtosis": 2.776639644228763,
+        "max": 11.0,
+        "mean": 2.7375,
+        "min": -2.25,
+        "samples": 4,
+        "skewness": 1.5149429285350915,
+        "standardDeviation": 5.739537582999754,
+        "variance": 32.942291666666655,
+        "weightSum": 4.0
+      },
+      "inputs": {
+        "w": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "x": [
+          1.5,
+          -2.25,
+          0.7,
+          11.0
+        ]
+      },
+      "name": "four"
+    },
+    {
+      "expected": {
+        "downsideDeviation": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "downsideSamples": 0,
+        "downsideVariance": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "downsideWeightSum": 0.0,
+        "errorEstimate": 2.4001193546710686,
+        "kurtosis": 3.6594124124035297,
+        "max": 11.0,
+        "mean": 3.8625,
+        "min": 0.7,
+        "samples": 4,
+        "skewness": 1.8962006127197915,
+        "standardDeviation": 4.800238709342137,
+        "variance": 23.04229166666667,
+        "weightSum": 4.0
+      },
+      "inputs": {
+        "w": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "x": [
+          1.5,
+          2.25,
+          0.7,
+          11.0
+        ]
+      },
+      "name": "positive"
+    },
+    {
+      "expected": {
+        "downsideDeviation": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "downsideSamples": 0,
+        "downsideVariance": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "downsideWeightSum": 0.0,
+        "errorEstimate": 0.0,
+        "kurtosis": "NaN",
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0,
+        "samples": 5,
+        "skewness": "NaN",
+        "standardDeviation": 0.0,
+        "variance": 0.0,
+        "weightSum": 5.0
+      },
+      "inputs": {
+        "w": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "x": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "name": "zeros"
+    },
+    {
+      "expected": {
+        "downsideDeviation": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "downsideSamples": 0,
+        "downsideVariance": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "downsideWeightSum": 0.0,
+        "errorEstimate": 0.0,
+        "kurtosis": "NaN",
+        "max": 2.0,
+        "mean": 2.0,
+        "min": 2.0,
+        "samples": 5,
+        "skewness": "NaN",
+        "standardDeviation": 0.0,
+        "variance": 0.0,
+        "weightSum": 5.0
+      },
+      "inputs": {
+        "w": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "x": [
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "name": "constant"
+    },
+    {
+      "expected": {
+        "downsideDeviation": {
+          "error": "sample number <= 1, unsufficient"
+        },
+        "downsideSamples": 1,
+        "downsideVariance": {
+          "error": "sample number <= 1, unsufficient"
+        },
+        "downsideWeightSum": 0.5,
+        "errorEstimate": "NaN",
+        "kurtosis": 2.586583757231015,
+        "max": 11.0,
+        "mean": 2.838888888888889,
+        "min": -2.25,
+        "samples": 5,
+        "skewness": 1.6739539969635295,
+        "standardDeviation": "NaN",
+        "variance": "NaN",
+        "weightSum": 4.5
+      },
+      "inputs": {
+        "w": [
+          0.0,
+          1.0,
+          0.5,
+          2.0,
+          1.0
+        ],
+        "x": [
+          5.0,
+          1.5,
+          -2.25,
+          0.7,
+          11.0
+        ]
+      },
+      "name": "starts without weight"
+    },
+    {
+      "expected": {
+        "downsideDeviation": 3.181980515339464,
+        "downsideSamples": 2,
+        "downsideVariance": 10.125,
+        "downsideWeightSum": 0.5,
+        "errorEstimate": 2.242201849923969,
+        "kurtosis": 2.586583757231015,
+        "max": 11.0,
+        "mean": 2.838888888888889,
+        "min": -5.0,
+        "samples": 5,
+        "skewness": 1.6739539969635295,
+        "standardDeviation": 5.0137157557057765,
+        "variance": 25.13734567901235,
+        "weightSum": 4.5
+      },
+      "inputs": {
+        "w": [
+          1.0,
+          0.5,
+          2.0,
+          1.0,
+          0.0
+        ],
+        "x": [
+          1.5,
+          -2.25,
+          0.7,
+          11.0,
+          -5.0
+        ]
+      },
+      "name": "stops without weight"
+    },
+    {
+      "expected": {
+        "downsideDeviation": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "downsideSamples": 2,
+        "downsideVariance": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "downsideWeightSum": 0.0,
+        "errorEstimate": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "kurtosis": "NaN",
+        "max": 11.0,
+        "mean": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "min": -2.25,
+        "samples": 4,
+        "skewness": "NaN",
+        "standardDeviation": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "variance": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "weightSum": 0.0
+      },
+      "inputs": {
+        "w": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "x": [
+          1.5,
+          -2.25,
+          -0.7,
+          11.0
+        ]
+      },
+      "name": "no weight at all"
+    },
+    {
+      "expected": {
+        "downsideDeviation": 4.229092460786499,
+        "downsideSamples": 14,
+        "downsideVariance": 17.88522304188121,
+        "downsideWeightSum": 16.5,
+        "errorEstimate": 5.678131133159994,
+        "kurtosis": -0.3434714968601896,
+        "max": 110.857421875,
+        "mean": 27.22134088010204,
+        "min": -5.0,
+        "samples": 40,
+        "skewness": 0.9599696375534239,
+        "standardDeviation": 35.91165446779683,
+        "variance": 1289.646926614432,
+        "weightSum": 49.0
+      },
+      "inputs": {
+        "w": [
+          0.25,
+          1.25,
+          2.25,
+          0.25,
+          1.25,
+          2.25,
+          0.25,
+          1.25,
+          2.25,
+          0.25,
+          1.25,
+          2.25,
+          0.25,
+          1.25,
+          2.25,
+          0.25,
+          1.25,
+          2.25,
+          0.25,
+          1.25,
+          2.25,
+          0.25,
+          1.25,
+          2.25,
+          0.25,
+          1.25,
+          2.25,
+          0.25,
+          1.25,
+          2.25,
+          0.25,
+          1.25,
+          2.25,
+          0.25,
+          1.25,
+          2.25,
+          0.25,
+          1.25,
+          2.25,
+          0.25
+        ],
+        "x": [
+          -5.0,
+          4.595703125,
+          71.765625,
+          -2.400390625,
+          37.875,
+          -4.755859375,
+          15.796875,
+          110.857421875,
+          3.0,
+          65.189453125,
+          -3.046875,
+          33.443359375,
+          -4.875,
+          13.087890625,
+          102.171875,
+          1.591796875,
+          59.0,
+          -3.576171875,
+          29.328125,
+          -4.947265625,
+          10.625,
+          93.931640625,
+          0.359375,
+          53.185546875,
+          -4.0,
+          25.517578125,
+          -4.984375,
+          8.396484375,
+          86.125,
+          -0.708984375,
+          47.734375,
+          -4.330078125,
+          22.0,
+          -4.998046875,
+          6.390625,
+          78.740234375,
+          -1.625,
+          42.634765625,
+          -4.578125,
+          18.763671875
+        ]
+      },
+      "name": "skewed"
+    },
+    {
+      "expected": {
+        "downsideDeviation": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "downsideSamples": 0,
+        "downsideVariance": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "downsideWeightSum": 0.0,
+        "errorEstimate": 0.23105284388353006,
+        "kurtosis": -1.1998310644010257,
+        "max": 1004.875,
+        "mean": 1002.4375,
+        "min": 1000.0,
+        "samples": 40,
+        "skewness": 0.0,
+        "standardDeviation": 1.4613064930625186,
+        "variance": 2.1354166666666767,
+        "weightSum": 40.0
+      },
+      "inputs": {
+        "w": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "x": [
+          1000.0,
+          1002.125,
+          1004.25,
+          1001.375,
+          1003.5,
+          1000.625,
+          1002.75,
+          1004.875,
+          1002.0,
+          1004.125,
+          1001.25,
+          1003.375,
+          1000.5,
+          1002.625,
+          1004.75,
+          1001.875,
+          1004.0,
+          1001.125,
+          1003.25,
+          1000.375,
+          1002.5,
+          1004.625,
+          1001.75,
+          1003.875,
+          1001.0,
+          1003.125,
+          1000.25,
+          1002.375,
+          1004.5,
+          1001.625,
+          1003.75,
+          1000.875,
+          1003.0,
+          1000.125,
+          1002.25,
+          1004.375,
+          1001.5,
+          1003.625,
+          1000.75,
+          1002.875
+        ]
+      },
+      "name": "far from zero"
+    },
+    {
+      "expected": {
+        "downsideDeviation": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "downsideSamples": 0,
+        "downsideVariance": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "downsideWeightSum": 0.0,
+        "errorEstimate": 0.0023105284310768275,
+        "kurtosis": -9.105428549600666e+15,
+        "max": 100000000.04875,
+        "mean": 100000000.024375,
+        "min": 100000000.0,
+        "samples": 40,
+        "skewness": "NaN",
+        "standardDeviation": 0.014613064881556292,
+        "variance": 0.00021354166523257381,
+        "weightSum": 40.0
+      },
+      "inputs": {
+        "w": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "x": [
+          100000000.0,
+          100000000.02125,
+          100000000.0425,
+          100000000.01375,
+          100000000.035,
+          100000000.00625,
+          100000000.0275,
+          100000000.04875,
+          100000000.02,
+          100000000.04125,
+          100000000.0125,
+          100000000.03375,
+          100000000.005,
+          100000000.02625,
+          100000000.0475,
+          100000000.01875,
+          100000000.04,
+          100000000.01125,
+          100000000.0325,
+          100000000.00375,
+          100000000.025,
+          100000000.04625,
+          100000000.0175,
+          100000000.03875,
+          100000000.01,
+          100000000.03125,
+          100000000.0025,
+          100000000.02375,
+          100000000.045,
+          100000000.01625,
+          100000000.0375,
+          100000000.00875,
+          100000000.03,
+          100000000.00125,
+          100000000.0225,
+          100000000.04375,
+          100000000.015,
+          100000000.03625,
+          100000000.0075,
+          100000000.02875
+        ]
+      },
+      "name": "very far from zero"
+    },
+    {
+      "expected": {
+        "downsideDeviation": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "downsideSamples": 0,
+        "downsideVariance": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "downsideWeightSum": 0.0,
+        "errorEstimate": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "kurtosis": {
+          "error": "sample number <= 3, unsufficient"
+        },
+        "max": {
+          "error": "empty sample set"
+        },
+        "mean": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "min": {
+          "error": "empty sample set"
+        },
+        "samples": 0,
+        "skewness": {
+          "error": "sample number <= 2, unsufficient"
+        },
+        "standardDeviation": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "variance": {
+          "error": "sampleWeight_= 0, unsufficient"
+        },
+        "weightSum": 0.0
+      },
+      "inputs": {
+        "w": [],
+        "x": []
+      },
+      "name": "reset"
+    },
+    {
+      "expected": "negative weight (-0.5) not allowed",
+      "inputs": {},
+      "name": "negative weight"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T06:52:37Z",
+  "generated_by": "math/statistics/incremental_statistics_probe.cpp",
+  "test_group": "math/statistics/incremental_statistics"
+}

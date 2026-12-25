@@ -44,16 +44,16 @@ public class HaltonRsgTest {
         assertEquals("reference sequence length", n, sequence.length());
 
         for (int i = 0; i < n; ++i) {
-            final HaltonRsg.Sample s = gen.nextSequence();
+            final double[] s = gen.nextSequence().value();
             assertNotNull("sample[" + i + "] must not be null", s);
-            assertEquals("sample[" + i + "].value.length", dim, s.value.length);
+            assertEquals("sample[" + i + "].value.length", dim, s.length);
             final JSONArray row = sequence.getJSONArray(i);
             for (int j = 0; j < dim; ++j) {
                 final double expected = row.getDouble(j);
                 // Exact tier — van der Corput inversion is rational and fully
                 // deterministic with randomStart/randomShift disabled.
                 assertEquals("sample[" + i + "][" + j + "]",
-                        expected, s.value[j], 0.0);
+                        expected, s[j], 0.0);
             }
         }
     }

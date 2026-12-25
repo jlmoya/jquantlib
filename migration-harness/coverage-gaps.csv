@@ -22,7 +22,6 @@ experimental,LinearFlatInterpolationImpl,allowlisted
 experimental,MidPointCDOEngine,allowlisted
 experimental,NoArbSabr,allowlisted
 experimental,PiecewiseYoYOptionletVolatilityCurve,allowlisted
-experimental,RandomLM,allowlisted
 experimental,SwapCashFlows,allowlisted
 experimental,SwaptionVolCubeNoArbSabrModel,allowlisted
 experimental,SyntheticCDO,allowlisted
@@ -60,7 +59,6 @@ math,MonotonicParabolic,allowlisted
 math,Parabolic,allowlisted
 math,Point,allowlisted
 math,SABR,allowlisted
-math,SABRWrapper,allowlisted
 math,Solver1D,allowlisted
 math,UpdatedYInterpolation,allowlisted
 methods,EarlyExerciseTraits,allowlisted

@@ -1,0 +1,621 @@
+{
+  "cases": [
+    {
+      "expected": [
+        {
+          "loss": 9.380185984856253
+        },
+        {
+          "loss": 18.95719410234135
+        },
+        {
+          "notified": 0
+        },
+        {
+          "notified": 1
+        },
+        {
+          "loss": 9.179108393969312
+        },
+        {
+          "loss": 18.516680065383184
+        },
+        {
+          "notified": 3
+        },
+        {
+          "notified": 2
+        },
+        {
+          "loss": 9.525620204333576
+        },
+        {
+          "loss": 18.411972499234356
+        },
+        {
+          "notified": 1
+        },
+        {
+          "notified": 1
+        },
+        {
+          "loss": 9.479440770318652
+        },
+        {
+          "loss": 19.25715579038595
+        }
+      ],
+      "inputs": {
+        "attachment": 0.0,
+        "detachment": 0.07
+      },
+      "name": "lhp_0.00"
+    },
+    {
+      "expected": [
+        {
+          "loss": 0.7633923497268427
+        },
+        {
+          "loss": 4.257797851815582
+        },
+        {
+          "notified": 0
+        },
+        {
+          "notified": 1
+        },
+        {
+          "loss": 0.7885495937502203
+        },
+        {
+          "loss": 4.17109451307703
+        },
+        {
+          "notified": 3
+        },
+        {
+          "notified": 2
+        },
+        {
+          "loss": 0.7096790142523677
+        },
+        {
+          "loss": 4.06964079876456
+        },
+        {
+          "notified": 1
+        },
+        {
+          "notified": 1
+        },
+        {
+          "loss": 0.7558584482672916
+        },
+        {
+          "loss": 3.142699879189088
+        }
+      ],
+      "inputs": {
+        "attachment": 0.07,
+        "detachment": 0.15
+      },
+      "name": "lhp_0.07"
+    },
+    {
+      "expected": [
+        {
+          "loss": 0.5389759462568104
+        },
+        {
+          "loss": 3.5361114278577688
+        },
+        {
+          "notified": 0
+        },
+        {
+          "notified": 1
+        },
+        {
+          "loss": 0.7148962931203737
+        },
+        {
+          "loss": 4.063328803554487
+        },
+        {
+          "notified": 3
+        },
+        {
+          "notified": 2
+        },
+        {
+          "loss": 0.460668902092646
+        },
+        {
+          "loss": 4.322202391188785
+        },
+        {
+          "notified": 1
+        },
+        {
+          "notified": 1
+        },
+        {
+          "loss": 0.460668902092646
+        },
+        {
+          "loss": 4.245017675274362
+        }
+      ],
+      "inputs": {
+        "attachment": 0.15,
+        "detachment": 0.4
+      },
+      "name": "lhp_0.15"
+    },
+    {
+      "expected": [
+        {
+          "loss": 5.729639979761005
+        },
+        {
+          "loss": 12.326459846585234
+        },
+        {
+          "notified": 0
+        },
+        {
+          "notified": 1
+        },
+        {
+          "loss": 5.640961783416256
+        },
+        {
+          "loss": 12.149955662820116
+        },
+        {
+          "notified": 3
+        },
+        {
+          "notified": 2
+        },
+        {
+          "loss": 5.793847888656744
+        },
+        {
+          "loss": 12.107487385319251
+        },
+        {
+          "notified": 1
+        },
+        {
+          "notified": 1
+        },
+        {
+          "loss": 5.7734404113045406
+        },
+        {
+          "loss": 12.4446178525275
+        }
+      ],
+      "inputs": {
+        "attachment": 0.0,
+        "detachment": 0.07
+      },
+      "name": "gaussian_binomial_0.00"
+    },
+    {
+      "expected": [
+        {
+          "loss": 3.164511987451414
+        },
+        {
+          "loss": 7.699553509313329
+        },
+        {
+          "notified": 0
+        },
+        {
+          "notified": 1
+        },
+        {
+          "loss": 3.080956367376399
+        },
+        {
+          "loss": 7.512434867248281
+        },
+        {
+          "notified": 3
+        },
+        {
+          "notified": 2
+        },
+        {
+          "loss": 3.1960300182169874
+        },
+        {
+          "loss": 7.413211793666305
+        },
+        {
+          "notified": 1
+        },
+        {
+          "notified": 1
+        },
+        {
+          "loss": 3.216437495569191
+        },
+        {
+          "loss": 7.0200897920387355
+        }
+      ],
+      "inputs": {
+        "attachment": 0.07,
+        "detachment": 0.15
+      },
+      "name": "gaussian_binomial_0.07"
+    },
+    {
+      "expected": [
+        {
+          "loss": 1.6700021567334318
+        },
+        {
+          "loss": 6.333419250862477
+        },
+        {
+          "notified": 0
+        },
+        {
+          "notified": 1
+        },
+        {
+          "loss": 1.8422359731531959
+        },
+        {
+          "loss": 6.697042076692643
+        },
+        {
+          "notified": 3
+        },
+        {
+          "notified": 2
+        },
+        {
+          "loss": 1.591057621545584
+        },
+        {
+          "loss": 6.886662663240379
+        },
+        {
+          "notified": 1
+        },
+        {
+          "notified": 1
+        },
+        {
+          "loss": 1.591057621545584
+        },
+        {
+          "loss": 6.800395290666344
+        }
+      ],
+      "inputs": {
+        "attachment": 0.15,
+        "detachment": 0.4
+      },
+      "name": "gaussian_binomial_0.15"
+    },
+    {
+      "expected": [
+        {
+          "loss": 5.6624780273706365
+        },
+        {
+          "loss": 12.3799517615045
+        },
+        {
+          "notified": 0
+        },
+        {
+          "notified": 1
+        },
+        {
+          "loss": 5.561787570412649
+        },
+        {
+          "loss": 12.203474605980244
+        },
+        {
+          "notified": 3
+        },
+        {
+          "notified": 2
+        },
+        {
+          "loss": 5.735577366027208
+        },
+        {
+          "loss": 12.160985388562523
+        },
+        {
+          "notified": 1
+        },
+        {
+          "notified": 1
+        },
+        {
+          "loss": 5.712321213865873
+        },
+        {
+          "loss": 12.498001127034762
+        }
+      ],
+      "inputs": {
+        "attachment": 0.0,
+        "detachment": 0.07
+      },
+      "name": "student_binomial_0.00"
+    },
+    {
+      "expected": [
+        {
+          "loss": 2.924379846182691
+        },
+        {
+          "loss": 7.442822116903997
+        },
+        {
+          "notified": 0
+        },
+        {
+          "notified": 1
+        },
+        {
+          "loss": 2.8173228882635115
+        },
+        {
+          "loss": 7.2452958157546234
+        },
+        {
+          "notified": 3
+        },
+        {
+          "notified": 2
+        },
+        {
+          "loss": 2.967528035448936
+        },
+        {
+          "loss": 7.142569660869466
+        },
+        {
+          "notified": 1
+        },
+        {
+          "notified": 1
+        },
+        {
+          "loss": 2.990784187610271
+        },
+        {
+          "loss": 6.748119367133167
+        }
+      ],
+      "inputs": {
+        "attachment": 0.07,
+        "detachment": 0.15
+      },
+      "name": "student_binomial_0.07"
+    },
+    {
+      "expected": [
+        {
+          "loss": 1.530755129626396
+        },
+        {
+          "loss": 5.843413677746785
+        },
+        {
+          "notified": 0
+        },
+        {
+          "notified": 1
+        },
+        {
+          "loss": 1.7385025445035627
+        },
+        {
+          "loss": 6.217417134420415
+        },
+        {
+          "notified": 3
+        },
+        {
+          "notified": 2
+        },
+        {
+          "loss": 1.4430312822781541
+        },
+        {
+          "loss": 6.415033059935968
+        },
+        {
+          "notified": 1
+        },
+        {
+          "notified": 1
+        },
+        {
+          "loss": 1.4430312822781541
+        },
+        {
+          "loss": 6.313292452693766
+        }
+      ],
+      "inputs": {
+        "attachment": 0.15,
+        "detachment": 0.4
+      },
+      "name": "student_binomial_0.15"
+    },
+    {
+      "expected": [
+        {
+          "message": "a out of range at k=499, contract 0"
+        },
+        {
+          "message": "a out of range at k=499, contract 0"
+        },
+        {
+          "notified": 0
+        },
+        {
+          "notified": 1
+        },
+        {
+          "message": "a out of range at k=499, contract 0"
+        },
+        {
+          "message": "a out of range at k=499, contract 0"
+        },
+        {
+          "notified": 3
+        },
+        {
+          "notified": 2
+        },
+        {
+          "message": "a out of range at k=499, contract 0"
+        },
+        {
+          "message": "a out of range at k=499, contract 0"
+        },
+        {
+          "notified": 1
+        },
+        {
+          "notified": 1
+        },
+        {
+          "message": "a out of range at k=499, contract 0"
+        },
+        {
+          "message": "a out of range at k=499, contract 0"
+        }
+      ],
+      "inputs": {
+        "attachment": 0.0,
+        "detachment": 0.07
+      },
+      "name": "inhomogeneous_pool_0.00"
+    },
+    {
+      "expected": [
+        {
+          "loss": 2.8337563380816535
+        },
+        {
+          "loss": 6.96432694532125
+        },
+        {
+          "notified": 0
+        },
+        {
+          "notified": 1
+        },
+        {
+          "loss": 2.7678648412446742
+        },
+        {
+          "loss": 6.801982258606939
+        },
+        {
+          "notified": 3
+        },
+        {
+          "notified": 2
+        },
+        {
+          "loss": 2.8556325022302405
+        },
+        {
+          "loss": 6.712629902287992
+        },
+        {
+          "notified": 1
+        },
+        {
+          "notified": 1
+        },
+        {
+          "loss": 2.8746525365037767
+        },
+        {
+          "loss": 6.326478763677297
+        }
+      ],
+      "inputs": {
+        "attachment": 0.07,
+        "detachment": 0.15
+      },
+      "name": "inhomogeneous_pool_0.07"
+    },
+    {
+      "expected": [
+        {
+          "loss": 2.2535754642120818
+        },
+        {
+          "loss": 7.134287384565592
+        },
+        {
+          "notified": 0
+        },
+        {
+          "notified": 1
+        },
+        {
+          "loss": 2.4019548755444653
+        },
+        {
+          "loss": 7.471559243020003
+        },
+        {
+          "notified": 3
+        },
+        {
+          "notified": 2
+        },
+        {
+          "loss": 2.1882609319758224
+        },
+        {
+          "loss": 7.6488794092035945
+        },
+        {
+          "notified": 1
+        },
+        {
+          "notified": 1
+        },
+        {
+          "loss": 2.1882609319758224
+        },
+        {
+          "loss": 7.5649656975951025
+        }
+      ],
+      "inputs": {
+        "attachment": 0.15,
+        "detachment": 0.4
+      },
+      "name": "inhomogeneous_pool_0.15"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T10:43:22Z",
+  "generated_by": "experimental/credit/base_correlation_changes_probe.cpp",
+  "test_group": "experimental/credit/base_correlation_changes"
+}

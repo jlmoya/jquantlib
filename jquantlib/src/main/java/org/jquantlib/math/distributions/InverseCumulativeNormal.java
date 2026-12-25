@@ -129,9 +129,9 @@ public class InverseCumulativeNormal implements InverseCumulative {
         if ( x <= 0.0 || x >= 1.0 ) {
             // try to recover if due to numerical error
             if ( Closeness.isCloseEnough(x, 1.0) ) {
-                z = Constants.QL_MAX_REAL;
+                return average + Constants.QL_MAX_REAL * sigma; // largest value available
             } else if ( Math.abs(x) < Constants.QL_EPSILON ) {
-                z = Constants.QL_MIN_REAL;
+                return average + Constants.QL_MIN_REAL * sigma; // largest negative value available
             } else {
                 throw new LibraryException("InverseCumulativeNormal(" + x + ") undefined: must be 0 < x < 1");
             }

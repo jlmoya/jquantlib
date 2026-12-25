@@ -118,18 +118,11 @@ public class SABRInterpolation extends AbstractInterpolation {
             final EndCriteria endCriteria, final OptimizationMethod optMethod, final double errorAccept,
             final boolean useMaxError, final int maxGuesses, final double shift, final VolatilityType volatilityType) {
 
-        final double[] xArr = new double[vx.size()];
-        final double[] yArr = new double[vy.size()];
-        for ( int i = 0; i < vx.size(); ++i )
-            xArr[i] = vx.get(i);
-        for ( int i = 0; i < vy.size(); ++i )
-            yArr[i] = vy.get(i);
-
         final double[] params = { alpha, beta, nu, rho };
         final boolean[] paramIsFixed = { alphaIsFixed, betaIsFixed, nuIsFixed, rhoIsFixed };
         final double[] addParams = { shift };
 
-        this.xabrImpl_ = new XABRInterpolationImpl< SABRSpecs >(xArr, yArr, t, forward, params, paramIsFixed,
+        this.xabrImpl_ = new XABRInterpolationImpl< SABRSpecs >(vx, vy, t, forward, params, paramIsFixed,
                 vegaWeighted, endCriteria, optMethod, errorAccept, useMaxError, maxGuesses, addParams, new SABRSpecs(),
                 volatilityType);
 
@@ -279,34 +272,8 @@ public class SABRInterpolation extends AbstractInterpolation {
         }
 
         @Override
-        public double volatility(final double strike, final double forward, final double t, final double[] params) {
-            // The C++ template routes this through SABRWrapper, which calls
-            // shiftedSabrVolatility with the addParams[0] shift. The Java
-            // Sabr port is the unshifted formula; the standard SABR shift is
-            // not used by any current Java caller (always passed as 0.0), so
-            // we route directly to sabrVolatility.
-            return new Sabr().sabrVolatility(strike, forward, t, params[0], params[1], params[2], params[3]);
-        }
-
-        /**
-         * Vol-type-aware volatility dispatch. Mirrors C++ {@code SABRWrapper::volatility(x, volatilityType)}
-         * (sabrinterpolation.hpp lines 53-56), which calls
-         * {@code shiftedSabrVolatility(x, forward_, t_, alpha, beta, nu, rho, shift_, volatilityType)}.
-         *
-         * <p>The caller ({@link XABRInterpolationImpl#value(double)}) has already
-         * pre-shifted {@code strike} and {@code forward} by {@code addParams[0]}, so here we route to the appropriate
-         * unshifted formula based on the volatility type — {@link Sabr#unsafeSabrLogNormalVolatility} for
-         * {@link VolatilityType#ShiftedLognormal}, {@link Sabr#unsafeSabrNormalVolatility} for
-         * {@link VolatilityType#Normal}.
-         */
-        @Override
-        public double volatility(final double strike, final double forward, final double t, final double[] params,
-                final double[] addParams, final VolatilityType vt) {
-            final Sabr sabr = new Sabr();
-            if ( vt == VolatilityType.Normal ) {
-                return sabr.unsafeSabrNormalVolatility(strike, forward, t, params[0], params[1], params[2], params[3]);
-            }
-            return sabr.unsafeSabrLogNormalVolatility(strike, forward, t, params[0], params[1], params[2], params[3]);
+        public Model instance(final double t, final double forward, final double[] params, final double[] addParams) {
+            return new SABRWrapper(t, forward, params, addParams);
         }
 
         @Override
@@ -327,6 +294,32 @@ public class SABRInterpolation extends AbstractInterpolation {
         }
     }
 
+    /** Mirrors C++ {@code detail::SABRWrapper}: it reads the parameters of the interpolation, not a copy. */
+    private static final class SABRWrapper implements XABRSpecs.Model {
+
+        private final double t_;
+        private final double forward_;
+        private final double[] params_;
+        private final double shift_;
+        private final Sabr sabr_ = new Sabr();
+
+        SABRWrapper(final double t, final double forward, final double[] params, final double[] addParams) {
+            this.t_ = t;
+            this.forward_ = forward;
+            this.params_ = params;
+            this.shift_ = addParams.length == 0 ? 0.0 : addParams[0];
+            QL.require(forward_ + shift_ > 0.0,
+                    "forward+shift must be positive: " + forward_ + " with shift " + shift_ + " not allowed");
+            sabr_.validateSabrParameters(params[0], params[1], params[2], params[3]);
+        }
+
+        @Override
+        public double volatility(final double strike, final VolatilityType volatilityType) {
+            return sabr_.shiftedSabrVolatility(strike, forward_, t_, params_[0], params_[1], params_[2], params_[3],
+                    shift_, volatilityType);
+        }
+    }
+
     /**
      * Inner impl bridging {@link AbstractInterpolation.Impl} (which the Java {@link Interpolation} contract requires)
      * to the standalone {@link XABRInterpolationImpl} that holds the calibration state. Java single inheritance
@@ -335,25 +328,16 @@ public class SABRInterpolation extends AbstractInterpolation {
     private final class SABRInterpolationImpl extends AbstractInterpolation.Impl {
 
         SABRInterpolationImpl(final Array vx, final Array vy) {
-            super(vx, vy);
+            super(vx, vy, 1);
         }
 
         @Override
         public void update() {
-            QL.require(xabrImpl_.forward_ > 0.0,
-                    "at the money forward rate must be positive: " + xabrImpl_.forward_ + " not allowed");
             xabrImpl_.calculate();
         }
 
         @Override
         public double op(final double x) {
-            // For shifted SABR (addParams_[0] > 0), raw strike may be negative as long as
-            // strike + shift > 0. Mirrors C++ xabrinterpolation.hpp (no explicit positivity
-            // guard; the shifted formula requires strike+shift > 0 for log-normal SABR).
-            // Phase 2o A.2: relax from x > 0 to x + shift > 0 to support negative raw strikes.
-            final double shift = (xabrImpl_.addParams_.length > 0) ? xabrImpl_.addParams_[0] : 0.0;
-            QL.require(x + shift > 0.0,
-                    "shifted strike (strike+shift) must be positive: " + x + " + " + shift + " not allowed");
             return xabrImpl_.value(x);
         }
 

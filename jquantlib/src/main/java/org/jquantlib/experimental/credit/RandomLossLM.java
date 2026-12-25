@@ -1,5 +1,6 @@
 /*
- Copyright (C) 2014 Jose Aparicio
+ Copyright (C) 2008 Roland Lichters
+ Copyright (C) 2009, 2014 Jose Aparicio
  Copyright (C) 2026 JQuantLib migration contributors.
 
  This file is part of JQuantLib, a free-software/open-source library
@@ -20,254 +21,86 @@
  */
 package org.jquantlib.experimental.credit;
 
+import java.util.function.BiFunction;
+
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.experimental.math.CopulaPolicy;
-import org.jquantlib.math.Ops;
-import org.jquantlib.math.solvers1D.Brent;
-import org.jquantlib.quotes.Handle;
+import org.jquantlib.math.randomnumbers.UniformRandomSequenceGenerator;
 import org.jquantlib.termstructures.DefaultProbabilityTermStructure;
 import org.jquantlib.time.Date;
-import org.jquantlib.time.Period;
-import org.jquantlib.time.TimeUnit;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
- * Random spot-recovery latent variable Monte-Carlo simulation for an arbitrary copula.
+ * Simulation of defaults and of their recoveries by a spot recovery model.
  *
- * <p>Java port of QuantLib v1.42.1
- * {@code template<class copulaPolicy, class USNG = SobolRsg> class RandomLossLM} (declared in
- * {@code ql/experimental/credit/randomlosslatentmodel.hpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Port of {@code RandomLossLM} in {@code ql/experimental/credit/randomlosslatentmodel.hpp}.
  *
- * <p>Extends {@link RandomDefaultLM} by sampling a stochastic recovery
- * value per default event from a {@link SpotRecoveryLatentModel}. The realised recovery is drawn from the spot-recovery
- * copula at the simulated default time.
- *
- * <p>Java vs C++:
- * <ul>
- *   <li>The C++ template uses CRTP for static dispatch on
- *       {@code nextSample}, {@code initDates}, {@code getEventRecovery}.
- *       Java uses composition: this class extends {@code RandomDefaultLM}
- *       to inherit all loss-distribution / VaR statistics, then
- *       overrides {@link #calculate()} to wire its own simulation
- *       producer (spot-recovery aware) and tracks recoveries via a
- *       per-event side map keyed on identity. The base
- *       {@link #getEventRecovery(int)} hook returns the per-name
- *       average from the side map at lookup time, so existing
- *       statistics that index by {@code nameIdx} get the realised
- *       average across paths within a single basket.</li>
- *   <li>The C++ {@code simEvent<RandomLossLM>} uses an 8-bit
- *       {@code compactRR} field with quantisation step
- *       {@code rrGranular = 1/256}. The Java port stores recovery as
- *       full {@code double} (no quantisation; gains ~7 decimal digits
- *       of precision at a cost of 8 bytes per event vs 1 in C++).</li>
- *   <li>The basket / model size relationship: {@code 2 * basket.size()
- *       == copula.size()} (default + recovery rows).</li>
- * </ul>
- *
- * <p>Phase 4m.7c WI-5 foundation.
- *
- * @param <P> the {@link CopulaPolicy} subtype controlling distributions
+ * @param <P> the copula of the latent model
  */
-public class RandomLossLM< P extends CopulaPolicy > extends RandomDefaultLM< P > {
+public class RandomLossLM< P extends CopulaPolicy > extends RandomLM< P > {
 
-    private final SpotRecoveryLatentModel< P > spotCopula_;
-    private final FactorSampler< P > sampler2_;
-    private final double accuracy2_;
+    private final SpotRecoveryLatentModel< P > copula_;
 
-    /**
-     * Side map: simEvent identity-hash -> sampled recovery in [0,1]. Populated during {@link #calculate()}; read by
-     * {@link #getEventRecovery(int)} at statistic time.
-     *
-     * <p>Implemented as a parallel {@code List<List<Double>>} aligned with the
-     * base {@code simsBuffer_} so each event {@code simsBuffer_[iSim].get(iEvt)} has its recovery at
-     * {@code recoveriesBuffer_[iSim].get(iEvt)}.
-     */
-    private final List< List< Double > > recoveriesBuffer_ = new ArrayList<>();
+    /** A default with its recovery rate, which C++ keeps in eight bits. */
+    private static final class LossSimEvent extends DefaultSimEvent {
 
-    /**
-     * Most-recent per-name realised recovery (running average over paths). Updated as each path's events are stored.
-     * Used by {@link #getEventRecovery(int)} as the per-name proxy when the base statistics need a single recovery per
-     * name.
-     */
-    private double[] avgRecoveryByName_;
-    private int[] recoveryCountByName_;
+        private static final double RR_GRANULAR = 1.0 / 256.0;
 
-    private boolean calculated2_ = false;
+        private final int compactRR;
 
-    /**
-     * @param spotCopula spot-recovery latent model (provides default + RR inversions; size = 2 * basket.size())
-     * @param sampler    factor sampler whose dimension matches {@code spotCopula.numFactors()}
-     * @param nSims      number of Monte-Carlo paths
-     * @param accuracy   accuracy for the inverse-time Brent solver
-     */
-    public RandomLossLM(final SpotRecoveryLatentModel< P > spotCopula, final FactorSampler< P > sampler,
-            final int nSims, final double accuracy) {
-        super(buildShadowDefaultModel(spotCopula), sampler, defaultRecoveries(spotCopula), nSims, accuracy);
-        this.spotCopula_ = spotCopula;
-        this.sampler2_ = sampler;
-        this.accuracy2_ = accuracy;
-    }
-
-    private static < P extends CopulaPolicy > DefaultLatentModel< P > buildShadowDefaultModel(
-            final SpotRecoveryLatentModel< P > spotCopula) {
-        QL.require(spotCopula != null, "spotCopula must not be null");
-        QL.require(spotCopula.size() % 2 == 0, "spot copula size must be even (default+RR rows)");
-        final int n = spotCopula.numNames();
-        final List< List< Double > > defWeights = new ArrayList<>(n);
-        final List< List< Double > > all = spotCopula.factorWeights();
-        for ( int i = 0; i < n; ++i ) {
-            defWeights.add(new ArrayList<>(all.get(i)));
-        }
-        return new DefaultLatentModel< P >(defWeights, spotCopula.copula(),
-                LatentModel.IntegrationType.GaussianQuadrature);
-    }
-
-    private static List< Double > defaultRecoveries(final SpotRecoveryLatentModel< ? > spotCopula) {
-        // Placeholder; overridden by getEventRecovery below.
-        final int n = spotCopula.numNames();
-        final List< Double > z = new ArrayList<>(n);
-        for ( int i = 0; i < n; ++i )
-            z.add(0.0);
-        return z;
-    }
-
-    /** Underlying spot-recovery latent model. */
-    public SpotRecoveryLatentModel< P > spotCopula() {
-        return spotCopula_;
-    }
-
-    /**
-     * Bind the basket. Mirrors C++ {@code resetModel()} dispatched via {@code setBasket}. Validates
-     * {@code 2 * basket.size() == spotCopula.size()}.
-     */
-    @Override
-    public void setBasket(final Basket basket) {
-        QL.require(basket != null, "basket must not be null");
-        QL.require(2 * basket.size() == spotCopula_.size(), "Incompatible basket and model sizes.");
-        super.basket_ = basket;
-        spotCopula_.resetBasket(basket);
-        super.simsBuffer_.clear();
-        this.recoveriesBuffer_.clear();
-        this.calculated2_ = false;
-        this.avgRecoveryByName_ = new double[basket.size()];
-        this.recoveryCountByName_ = new int[basket.size()];
-    }
-
-    /** Run the Monte-Carlo simulation. Idempotent. */
-    @Override
-    public void calculate() {
-        if ( calculated2_ )
-            return;
-        QL.require(super.basket_ != null, "setBasket() must be called before calculate()");
-        // Pre-compute per-name horizon default probabilities.
-        final Date today = new Settings().evaluationDate();
-        final Date maxHorizonDate = today.add(new Period(MAX_HORIZON_DAYS, TimeUnit.Days));
-        final Pool pool = super.basket_.pool();
-        final List< DefaultProbKey > dks = super.basket_.defaultKeys();
-        final List< String > names = super.basket_.names();
-        final double[] horizonDPs = new double[super.basket_.size()];
-        for ( int iName = 0; iName < super.basket_.size(); ++iName ) {
-            final Handle< DefaultProbabilityTermStructure > dts = pool.get(names.get(iName))
-                    .defaultProbability(dks.get(iName));
-            horizonDPs[iName] = dts.currentLink().defaultProbability(maxHorizonDate, true);
+        LossSimEvent(final int nameIdx, final int dayFromRef, final double recovery) {
+            super(nameIdx, dayFromRef);
+            this.compactRR = (int) Math.round(recovery / RR_GRANULAR) & 0xFF;
         }
 
-        for ( int i = 0; i < super.nSims_; ++i ) {
-            final double[] sample = sampler2_.nextSequence().value();
-            nextSample(sample, horizonDPs);
+        double recovery() {
+            return RR_GRANULAR * compactRR;
         }
-        calculated2_ = true;
+    }
+
+    /**
+     * @param copula    model of defaults and recoveries
+     * @param nSims     number of paths
+     * @param accuracy  accuracy of the time of a default, in days
+     * @param seed      seed of the generator
+     * @param generator makes a generator from a dimension and a seed
+     */
+    public RandomLossLM(final SpotRecoveryLatentModel< P > copula, final int nSims, final double accuracy,
+            final long seed, final BiFunction< Integer, Long, UniformRandomSequenceGenerator > generator) {
+        super(copula, nSims, accuracy, seed, generator);
+        this.copula_ = copula;
+    }
+
+    public RandomLossLM(final SpotRecoveryLatentModel< P > copula, final int nSims, final double accuracy,
+            final long seed) {
+        this(copula, nSims, accuracy, seed, RandomLM::sobol);
+    }
+
+    public RandomLossLM(final SpotRecoveryLatentModel< P > copula, final int nSims) {
+        this(copula, nSims, DEFAULT_ACCURACY, DEFAULT_SEED);
     }
 
     @Override
-    public void invalidate() {
-        super.invalidate();
-        recoveriesBuffer_.clear();
-        calculated2_ = false;
-        if ( avgRecoveryByName_ != null ) {
-            java.util.Arrays.fill(avgRecoveryByName_, 0.0);
-            java.util.Arrays.fill(recoveryCountByName_, 0);
-        }
+    protected void resetModel() {
+        copula_.resetBasket(basket);
+        QL.require(2 * basket.size() == copula_.size(), "Incompatible basket and model sizes.");
+        basketChanged();
     }
 
-    /**
-     * Process one Monte-Carlo path. Mirrors C++ {@code RandomLossLM::nextSample}: for each defaulting name within the
-     * horizon, additionally invert the spot-recovery latent variable to derive the realised recovery rate.
-     */
-    private void nextSample(final double[] sample, final double[] horizonDPs) {
-        final List< DefaultSimEvent > path = new ArrayList<>();
-        final List< Double > rrs = new ArrayList<>();
-        final Pool pool = super.basket_.pool();
-        final List< DefaultProbKey > dks = super.basket_.defaultKeys();
-        final List< String > names = super.basket_.names();
-        final Date today = new Settings().evaluationDate();
-        final int n = spotCopula_.numNames();
-
-        for ( int iName = 0; iName < n; ++iName ) {
-            final double y = spotCopula_.latentVarValue(sample, iName);
-            final double simDefaultProb = spotCopula_.cumulativeY(y, iName);
-            if ( horizonDPs[iName] >= simDefaultProb ) {
-                final Handle< DefaultProbabilityTermStructure > dts = pool.get(names.get(iName))
-                        .defaultProbability(dks.get(iName));
-                final DefaultProbabilityTermStructure curve = dts.currentLink();
-                final Date curveRef = curve.referenceDate();
-
-                final Ops.DoubleOp root = (final double t) -> {
-                    QL.require(t >= 0.0, "t < 0 in default-time inversion");
-                    return curve.defaultProbability(curveRef.add(new Period((int) t, TimeUnit.Days)), true)
-                            - simDefaultProb;
-                };
-                final double dayStride = new Brent().solve(root, accuracy2_, 0.0, 1.0);
-
-                Date eventDate = today.add(new Period((int) dayStride, TimeUnit.Days));
-                if ( eventDate.lt(curveRef) )
-                    eventDate = curveRef;
-
-                final double latentRRSample = spotCopula_.latentRRVarValue(sample, iName);
-                final double recovery = spotCopula_.conditionalRecovery(latentRRSample, iName, eventDate);
-                path.add(new DefaultSimEvent(iName, (int) dayStride));
-                rrs.add(recovery);
-                // Update the per-name running average.
-                avgRecoveryByName_[iName] = (avgRecoveryByName_[iName] * recoveryCountByName_[iName] + recovery) / (
-                        recoveryCountByName_[iName] + 1);
-                recoveryCountByName_[iName]++;
-            }
-        }
-        super.simsBuffer_.add(path);
-        recoveriesBuffer_.add(rrs);
-    }
-
-    /**
-     * Recovery for name {@code nameIdx}. Returns the running per-name average across all simulated paths (i.e.,
-     * per-name expected recovery realised in this run).
-     *
-     * <p>This is the "per-name" approximation the base statistics use; the
-     * true per-event recovery is stored in {@link #recoveriesBuffer_} and accessed via
-     * {@link #getRealisedRecovery(int, int)}.
-     */
     @Override
-    protected double getEventRecovery(final int nameIdx) {
-        if ( recoveryCountByName_ == null || recoveryCountByName_[nameIdx] == 0 ) {
-            return 0.0;
+    protected DefaultSimEvent event(final double[] sample, final int iName, final int dayFromRef,
+            final DefaultProbabilityTermStructure curve) {
+        // the curve may start some days after today
+        Date eventDate = new Settings().evaluationDate().add(dayFromRef);
+        if ( eventDate.lt(curve.referenceDate()) ) {
+            eventDate = curve.referenceDate();
         }
-        return avgRecoveryByName_[nameIdx];
+        final double latentRRVarSample = copula_.latentRRVarValue(sample, iName);
+        return new LossSimEvent(iName, dayFromRef, copula_.conditionalRecovery(latentRRVarSample, iName, eventDate));
     }
 
-    /**
-     * Per-event realised recovery for path {@code iSim}, event index {@code iEvt}.
-     */
-    public double getRealisedRecovery(final int iSim, final int iEvt) {
-        return recoveriesBuffer_.get(iSim).get(iEvt);
-    }
-
-    /**
-     * Per-name realised average recovery across all paths. Read-only view.
-     */
-    public double[] averageRecoveriesByName() {
-        return avgRecoveryByName_ == null ? null : avgRecoveryByName_.clone();
+    @Override
+    public double getEventRecovery(final DefaultSimEvent event) {
+        return ((LossSimEvent) event).recovery();
     }
 }

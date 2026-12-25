@@ -65,17 +65,10 @@ public class NoArbSabrInterpolation extends AbstractInterpolation {
 
         QL.require(shift == 0.0, "NoArbSabrInterpolation for non zero shift not implemented");
 
-        final double[] xArr = new double[vx.size()];
-        final double[] yArr = new double[vy.size()];
-        for ( int i = 0; i < vx.size(); ++i )
-            xArr[i] = vx.get(i);
-        for ( int i = 0; i < vy.size(); ++i )
-            yArr[i] = vy.get(i);
-
         final double[] params = { alpha, beta, nu, rho };
         final boolean[] paramIsFixed = { alphaIsFixed, betaIsFixed, nuIsFixed, rhoIsFixed };
 
-        this.xabrImpl_ = new XABRInterpolationImpl< NoArbSabrSpecs >(xArr, yArr, t, forward, params, paramIsFixed,
+        this.xabrImpl_ = new XABRInterpolationImpl< NoArbSabrSpecs >(vx, vy, t, forward, params, paramIsFixed,
                 vegaWeighted, endCriteria, optMethod, errorAccept, useMaxError, maxGuesses, new double[0],
                 new NoArbSabrSpecs());
 
@@ -120,6 +113,10 @@ public class NoArbSabrInterpolation extends AbstractInterpolation {
 
     public double maxError() {
         return xabrImpl_.maxError_;
+    }
+
+    public Array interpolationWeights() {
+        return new Array(xabrImpl_.weights_.clone());
     }
 
     public EndCriteria.Type endCriteria() {
@@ -263,25 +260,10 @@ public class NoArbSabrInterpolation extends AbstractInterpolation {
          * stateless, so the equivalent is a one-entry memo keyed on the parameter vector. Rebuilding the model
          * per strike would be identical numerically but ~31x slower for this test's grid.
          */
-        private NoArbSabrSmileSection instance_;
-        private double instanceT_ = Double.NaN;
-        private double instanceForward_ = Double.NaN;
-        private double[] instanceParams_;
-
         @Override
-        public double volatility(final double strike, final double forward, final double t, final double[] params) {
-            // C++ detail::NoArbSabrWrapper is a typedef for NoArbSabrSmileSection, and
-            // XABRInterpolationImpl::value(x) is `modelInstance_->volatility(x)` — i.e. the
-            // no-arbitrage smile, not the Hagan expansion. NoArbSabrSmileSection::volatilityImpl
-            // itself falls back to Hagan only when the Black inversion of the model price fails.
-            if ( instance_ == null || instanceT_ != t || instanceForward_ != forward
-                    || !java.util.Arrays.equals(instanceParams_, params) ) {
-                instance_ = new NoArbSabrSmileSection(t, forward, params);
-                instanceT_ = t;
-                instanceForward_ = forward;
-                instanceParams_ = params.clone();
-            }
-            return instance_.volatility(strike);
+        public Model instance(final double t, final double forward, final double[] params, final double[] addParams) {
+            final NoArbSabrSmileSection section = new NoArbSabrSmileSection(t, forward, params);
+            return (strike, volatilityType) -> section.volatility(strike);
         }
 
         @Override
@@ -301,13 +283,11 @@ public class NoArbSabrInterpolation extends AbstractInterpolation {
     private final class NoArbSabrInterpolationImpl extends AbstractInterpolation.Impl {
 
         NoArbSabrInterpolationImpl(final Array vx, final Array vy) {
-            super(vx, vy);
+            super(vx, vy, 1);
         }
 
         @Override
         public void update() {
-            QL.require(xabrImpl_.forward_ > 0.0,
-                    "at the money forward rate must be positive: " + xabrImpl_.forward_ + " not allowed");
             xabrImpl_.calculate();
         }
 

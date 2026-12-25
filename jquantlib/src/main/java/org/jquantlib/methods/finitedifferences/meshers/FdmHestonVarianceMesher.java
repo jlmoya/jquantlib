@@ -27,8 +27,8 @@ import java.util.List;
 
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.transcendental.JQuantMath;
-import org.jquantlib.math.distributions.InverseNonCentralCumulativeChiSquaredDistribution;
-import org.jquantlib.math.distributions.NonCentralCumulativeChiSquaredDistribution;
+import org.jquantlib.math.distributions.InverseNonCentralCumulativeChiSquareDistribution;
+import org.jquantlib.math.distributions.NonCentralCumulativeChiSquareDistribution;
 import org.jquantlib.math.integrals.GaussLobattoIntegral;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.processes.HestonProcess;
@@ -148,7 +148,7 @@ public class FdmHestonVarianceMesher extends Fdm1dMesher {
                     final double ncp = 4.0 * kappa * ekt / (mixSigma * mixSigma * (1.0 - ekt)) * v0;
 
                     final double qMax = Math.max(v0,
-                        k * new InverseNonCentralCumulativeChiSquaredDistribution(
+                        k * new InverseNonCentralCumulativeChiSquareDistribution(
                                     df, ncp, 100, 1e-8).op(1.0 - epsilon));
                     final double minVStep = (qMax - 0.0) / (50.0 * size);
 
@@ -159,10 +159,10 @@ public class FdmHestonVarianceMesher extends Fdm1dMesher {
                     for (int i = 1; i < size; ++i) {
                         ps = (1.0 - epsilon - p) / (size - i);
                         p += ps;
-                        final double tmp = k * new InverseNonCentralCumulativeChiSquaredDistribution(
+                        final double tmp = k * new InverseNonCentralCumulativeChiSquareDistribution(
                                 df, ncp, 100, 1e-8).op(p);
                         final double vx = Math.max(vTmp + minVStep, tmp);
-                        p = new NonCentralCumulativeChiSquaredDistribution(df, ncp).op(vx / k);
+                        p = new NonCentralCumulativeChiSquareDistribution(df, ncp).op(vx / k);
                         vTmp = vx;
                         grid.add(new double[]{ vx, p });
                     }

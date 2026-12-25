@@ -19,8 +19,8 @@ package org.jquantlib.testsuite.math.distributions;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.math.distributions.BoostNonCentralChiSquared;
-import org.jquantlib.math.distributions.InverseNonCentralCumulativeChiSquaredDistribution;
-import org.jquantlib.math.distributions.NonCentralCumulativeChiSquaredDistribution;
+import org.jquantlib.math.distributions.InverseNonCentralCumulativeChiSquareDistribution;
+import org.jquantlib.math.distributions.NonCentralCumulativeChiSquareDistribution;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.testsuite.util.ReferenceReader.Case;
 import org.jquantlib.testsuite.util.Tolerance;
@@ -28,7 +28,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
 
-public class NonCentralCumulativeChiSquaredDistributionTest {
+public class NonCentralCumulativeChiSquareDistributionTest {
 
     @Test
     public void cdfMatchesCpp() {
@@ -84,17 +84,17 @@ public class NonCentralCumulativeChiSquaredDistributionTest {
             final double got;
             switch (key) {
                 case "cdf":
-                    got = new NonCentralCumulativeChiSquaredDistribution(degrees, ncp).op(x);
+                    got = new NonCentralCumulativeChiSquareDistribution(degrees, ncp).op(x);
                     break;
                 case "inv_cdf_at_cdf_x":
-                    final double cdfX = new NonCentralCumulativeChiSquaredDistribution(degrees, ncp).op(x);
+                    final double cdfX = new NonCentralCumulativeChiSquareDistribution(degrees, ncp).op(x);
                     // Match C++ probe: maxEvaluations=100, accuracy=1e-13.
                     // The probe uses a Brent accuracy tighter than the
                     // v1.42.1 default 1e-8 so the Java/C++ solvers
                     // converge to bit-near values and the round-trip
                     // passes at tight tier rather than the looser
                     // Brent-floor of ~1e-9.
-                    got = new InverseNonCentralCumulativeChiSquaredDistribution(degrees, ncp, 100, 1.0e-13).op(cdfX);
+                    got = new InverseNonCentralCumulativeChiSquareDistribution(degrees, ncp, 100, 1.0e-13).op(cdfX);
                     break;
                 default:
                     throw new IllegalArgumentException(key);

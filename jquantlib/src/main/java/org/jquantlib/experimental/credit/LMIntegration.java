@@ -20,6 +20,8 @@
  */
 package org.jquantlib.experimental.credit;
 
+import org.jquantlib.lang.exceptions.LibraryException;
+
 import java.util.function.Function;
 
 /**
@@ -45,6 +47,6 @@ public interface LMIntegration {
      * supporting vector integration override this method.
      */
     default double[] integrateV(Function< double[], double[] > f) {
-        throw new UnsupportedOperationException("No vector integration provided");
+        throw new LibraryException("No vector integration provided");
     }
 }

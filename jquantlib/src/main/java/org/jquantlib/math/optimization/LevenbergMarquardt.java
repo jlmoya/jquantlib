@@ -29,13 +29,10 @@ import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.optimization.EndCriteria.Type;
 
 /**
- * Levenberg-Marquardt optimization method. Port of QuantLib v1.42.1 {@code QuantLib::LevenbergMarquardt}
- * (ql/math/optimization/levenbergmarquardt.{hpp,cpp}); delegates the inner loop to {@link Minpack#lmdif}.
+ * Levenberg-Marquardt optimization method, based on MINPACK.
  * <p>
- * The analytic-Jacobian branch of the C++ original is not ported: the Java {@link CostFunction#jacobian} uses a
- * central-difference scheme which is incompatible with the forward-difference contract MINPACK expects, and the known
- * callers of this class (Interpolation-LM, SABR, OptimizerTest) all rely on the internal forward-difference Jacobian.
- * The flag can be revisited in a future pass if analytic Jacobians become useful.
+ * By default a forward difference gives the Jacobian. With {@code useCostFunctionsJacobian} the cost function gives it
+ * instead; {@link CostFunction#jacobian} itself is a central difference, which needs more evaluations.
  *
  * @see Minpack#lmdif
  */

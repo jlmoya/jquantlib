@@ -141,8 +141,8 @@ public class MersenneTwisterUniformRng implements RandomNumberGenerator {
      * @param seed the initial seed (32 bits integer)
      */
     public void setSeed(final int seed) {
-        // we use a long masked by 0xffffffffL as a poor man unsigned int
-        long longMT = seed;
+        // a seed above 2^31 arrives as a negative int; without the mask its sign goes into the shift below
+        long longMT = seed & 0xffffffffL;
         mt[0] = (int) longMT;
         for ( mti = 1; mti < N; ++mti ) {
             // See Knuth TAOCP Vol2. 3rd Ed. P.106 for multiplier.

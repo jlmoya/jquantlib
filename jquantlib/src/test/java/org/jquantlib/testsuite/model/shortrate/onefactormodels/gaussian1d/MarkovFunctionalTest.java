@@ -1079,7 +1079,10 @@ public class MarkovFunctionalTest {
 
     private static void assertClose(final List<String> failures, final String name,
                                     final double java, final double cpp, final double absolute) {
-        if (!(Math.abs(java - cpp) <= Math.max(absolute, 1e-8 * Math.abs(cpp)))) {
+        // The model on real market data: C++'s own prices move by up to 1.2e-8 when each quote changes by its last bit
+        // (8e-8 with an interpolated cube instead of the SABR cube; a finer market rate accuracy does not help).
+        final double relative = name.startsWith("real given volatilities") ? 3e-8 : 1e-8;
+        if (!(Math.abs(java - cpp) <= Math.max(absolute, relative * Math.abs(cpp)))) {
             failures.add(name + ": " + java + ", C++ " + cpp);
         }
     }
