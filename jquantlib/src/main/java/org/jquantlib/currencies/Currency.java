@@ -39,6 +39,7 @@
 */
 package org.jquantlib.currencies;
 
+import org.jquantlib.QL;
 import org.jquantlib.math.Rounding;
 
 public class Currency implements Cloneable {
@@ -69,35 +70,40 @@ public class Currency implements Cloneable {
     }
 
     public final String name() {
-        return data.name;
+        return data().name;
     }
 
     public final String code() {
-        return data.code;
+        return data().code;
     }
 
     public final int numericCode() {
-        return data.numeric;
+        return data().numeric;
     }
 
     public final String symbol() {
-        return data.symbol;
+        return data().symbol;
     }
 
     public final String fractionSymbol() {
-        return data.fractionSymbol;
+        return data().fractionSymbol;
     }
 
     public final int fractionsPerUnit() {
-        return data.fractionsPerUnit;
+        return data().fractionsPerUnit;
     }
 
     public final Rounding rounding() {
-        return data.rounding;
+        return data().rounding;
     }
 
     public final String format() {
-        return data.formatString;
+        return data().formatString;
+    }
+
+    private Data data() {
+        QL.require(data != null, "no currency data provided");
+        return data;
     }
 
     //is this a usable instance?
@@ -106,7 +112,7 @@ public class Currency implements Cloneable {
     }
 
     public final Currency triangulationCurrency() {
-        return data.triangulated;
+        return data().triangulated;
     }
 
     //
@@ -131,7 +137,7 @@ public class Currency implements Cloneable {
         if ( !empty() )
             return code();
         else
-            return "(null currency)";
+            return "null currency";
     }
 
     @Override
@@ -147,11 +153,7 @@ public class Currency implements Cloneable {
 
     @Override
     public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + ((data == null) ? 0 : data.hashCode());
-        result = prime * result + ((data == null) ? 0 : name().hashCode());
-        return result;
+        return empty() ? 0 : name().hashCode();
     }
 
     //

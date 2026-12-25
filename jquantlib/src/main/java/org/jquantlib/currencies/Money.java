@@ -30,8 +30,8 @@ import org.jquantlib.math.Closeness;
  */
 public class Money implements Cloneable {
 
-    public static ConversionType conversionType;
-    public static Currency baseCurrency;
+    public static ConversionType conversionType = ConversionType.NoConversion;
+    public static Currency baseCurrency = new Currency();
 
     // class fields
     private/* @Decimal */ double value_;
@@ -39,7 +39,7 @@ public class Money implements Cloneable {
 
     // constructors
     public Money() {
-        this.value_ = (0.0);
+        this(0.0, new Currency());
     }
 
     public Money(final Currency currency, /* @Decimal */final double value) {

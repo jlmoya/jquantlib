@@ -48,6 +48,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.daycounters.Thirty360;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.OvernightIndex;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
 import org.jquantlib.quotes.Handle;
@@ -285,7 +286,7 @@ public class MakeVanillaSwap {
                             new Period(4, TimeUnit.Years))) ) {
                 usedFixedTenor = new Period(3, TimeUnit.Months);
             } else {
-                throw new IllegalStateException("unknown fixed leg default tenor for " + curr);
+                throw new LibraryException("unknown fixed leg default tenor for " + curr);
             }
         }
 
@@ -313,7 +314,7 @@ public class MakeVanillaSwap {
                     new org.jquantlib.currencies.Asia.THBCurrency()) ) {
                 usedFixedDayCount = new org.jquantlib.daycounters.Actual365Fixed();
             } else {
-                throw new IllegalStateException("unknown fixed leg day counter for " + curr);
+                throw new LibraryException("unknown fixed leg day counter for " + curr);
             }
         }
 

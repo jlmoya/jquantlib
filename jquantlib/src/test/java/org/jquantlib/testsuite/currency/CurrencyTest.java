@@ -33,6 +33,7 @@ import org.jquantlib.currencies.Currency;
 import org.jquantlib.currencies.Europe.CHFCurrency;
 import org.jquantlib.currencies.Europe.EURCurrency;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Rounding;
 import org.junit.Test;
 
@@ -84,8 +85,7 @@ public class CurrencyTest {
     }
 
 
-    //Note: the initialization of the triangulated currency is a little bit suspicious...data_ not initialized!!
-    @Test(expected = NullPointerException.class)
+    @Test(expected = LibraryException.class)
     public void testLeakyCurrencyInitialization(){
         final CHFCurrency chf = new CHFCurrency();
         chf.triangulationCurrency().code();
