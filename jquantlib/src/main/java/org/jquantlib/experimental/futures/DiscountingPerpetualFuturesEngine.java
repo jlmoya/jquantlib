@@ -31,6 +31,7 @@ package org.jquantlib.experimental.futures;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
+import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.TrapezoidIntegral;
@@ -45,6 +46,7 @@ import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
+import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 
 import java.util.ArrayList;
@@ -184,6 +186,7 @@ public class DiscountingPerpetualFuturesEngine extends PerpetualFutures.EngineIm
 
         final Period fundingFreq = arguments_.fundingFrequency;
         final Date refDate = new Settings().evaluationDate();
+        final DayCounter dc = arguments_.dc;
 
         final Interpolation fundingRateInterp = selectInterpolation(fundingTimes, fundingRates);
         fundingRateInterp.enableExtrapolation();
@@ -200,27 +203,20 @@ public class DiscountingPerpetualFuturesEngine extends PerpetualFutures.EngineIm
             double tGrid = 0.0;
             while ( tGrid < maxT ) {
                 timeGrid.add(tGrid);
-                final double tUnit;
-                switch ( fundingFreq.units() ) {
-                case Years:
-                    tGrid += fundingFreq.length();
-                    break;
-                case Months:
-                    tUnit = 1.0 / 12.0;
-                    tGrid += tUnit * fundingFreq.length();
-                    break;
-                case Weeks:
-                    tUnit = 7.0 / 365.0;
-                    tGrid += tUnit * fundingFreq.length();
-                    break;
-                case Days:
-                    tUnit = 1.0 / 365.0;
-                    tGrid += tUnit * fundingFreq.length();
-                    break;
-                default:
-                    throw new LibraryException(
-                            "Unknown or unsupported unit in fundingFrequency: " + fundingFreq.units());
-                }
+                final Date date = DayCounter.yearFractionToDate(dc, refDate, tGrid);
+                final double daysInYear = dc.dayCount(new Date(1, Month.January, date.year()),
+                        new Date(1, Month.January, date.year() + 1));
+                final int length = fundingFreq.length();
+                tGrid = switch ( fundingFreq.units() ) {
+                    case Years -> tGrid + length;
+                    case Months -> tGrid + 1.0 / 12.0 * length;
+                    case Weeks, Days -> dc.yearFraction(refDate, arguments_.cal.advance(date, fundingFreq));
+                    case Hours -> tGrid + 1.0 / daysInYear / 24.0 * length;
+                    case Minutes -> tGrid + 1.0 / daysInYear / 24.0 / 60.0 * length;
+                    case Seconds -> tGrid + 1.0 / daysInYear / 24.0 / 60.0 / 60.0 * length;
+                    case Milliseconds -> tGrid + 1.0 / daysInYear / 24.0 / 60.0 / 60.0 / 1000.0 * length;
+                    case Microseconds -> tGrid + 1.0 / daysInYear / 24.0 / 60.0 / 60.0 / 1000.0 / 1000.0 * length;
+                };
             }
             final int n = timeGrid.size();
             final double[] fundingRateGrid = new double[n];

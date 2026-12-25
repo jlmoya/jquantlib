@@ -68,14 +68,6 @@ import org.jquantlib.time.calendars.NullCalendar;
  * <p>
  * Reference: Ackerer, Hugonnier, Jermann, "Perpetual Futures Pricing" (2024).
  *
- * <p><b>Note on time units</b>: the C++ implementation accepts
- * {@code Hours/Minutes/Seconds/Milliseconds/Microseconds} for
- * {@code fundingFrequency}; the JQuantLib {@link TimeUnit} enum currently
- * exposes only {@code Days/Weeks/Months/Years} so this port restricts
- * the allowed units accordingly. The Java default {@code fundingFrequency}
- * is therefore {@code Period(2, Months)} rather than the C++ default
- * {@code Period(8, Hours)}.
- *
  * @author Jose Moya
  */
 public class PerpetualFutures extends Instrument {
@@ -94,11 +86,11 @@ public class PerpetualFutures extends Instrument {
     private final Calendar cal;
     private final DayCounter dc;
     /**
-     * Constructs a perpetual futures with default Java-supported parameters (FundingWithCurrentSpot, Period(2, Months),
+     * Constructs a perpetual futures with default parameters (FundingWithCurrentSpot, Period(8, Hours),
      * NullCalendar, ActualActual(ISDA)).
      */
     public PerpetualFutures(final PayoffType payoffType) {
-        this(payoffType, FundingType.FundingWithCurrentSpot, new Period(2, TimeUnit.Months), new NullCalendar(),
+        this(payoffType, FundingType.FundingWithCurrentSpot, new Period(8, TimeUnit.Hours), new NullCalendar(),
                 new ActualActual(ActualActual.Convention.ISDA));
     }
     public PerpetualFutures(final PayoffType payoffType, final FundingType fundingType, final Period fundingFrequency,
@@ -157,7 +149,7 @@ public class PerpetualFutures extends Instrument {
         public ArgumentsImpl() {
             this.payoffType = null;
             this.fundingType = null;
-            this.fundingFrequency = new Period(2, TimeUnit.Months);
+            this.fundingFrequency = new Period(8, TimeUnit.Hours);
             this.cal = new NullCalendar();
             this.dc = new ActualActual(ActualActual.Convention.ISDA);
         }
