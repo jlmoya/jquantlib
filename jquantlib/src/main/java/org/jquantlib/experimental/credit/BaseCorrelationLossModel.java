@@ -24,6 +24,7 @@
 
 package org.jquantlib.experimental.credit;
 
+import org.jquantlib.Settings;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -83,6 +84,7 @@ public class BaseCorrelationLossModel extends DefaultLossModel {
         this.recoveries_ = new ArrayList<>(recoveries);
         this.correlTS_ = correlTS;
         correlTS.addObserver(this);
+        new Settings().evaluationDate().addObserver(this);
     }
 
     /** React to base-correl surface notifications (quotes or reference date). */
