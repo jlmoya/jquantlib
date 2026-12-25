@@ -22,7 +22,6 @@
 
 package org.jquantlib.termstructures.volatilities;
 
-import org.jquantlib.QL;
 import org.jquantlib.lang.annotation.Rate;
 import org.jquantlib.lang.annotation.Real;
 import org.jquantlib.lang.annotation.Time;
@@ -33,6 +32,8 @@ import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.VolatilityType;
 
 import static org.jquantlib.math.Closeness.isClose;
+import static org.jquantlib.util.DataFormatters.number;
+import static org.jquantlib.util.DataFormatters.rate;
 
 /**
  * Implements the Black equivalent volatility for the S.A.B.R. model.
@@ -207,10 +208,18 @@ public class Sabr {
      * @param rho
      */
     public void validateSabrParameters(final double alpha, final double beta, final double nu, final double rho) {
-        QL.require(alpha > 0.0, "alpha must be positive: " + alpha + " not allowed");
-        QL.require(beta >= 0.0 && beta <= 1.0, "beta must be in (0.0, 1.0): " + beta + " not allowed");
-        QL.require(nu >= 0.0, "nu must be non negative: " + nu + " not allowed");
-        QL.require(rho * rho < 1.0, "rho square must be less than one: " + rho + " not allowed");
+        if ( !(alpha > 0.0) ) {
+            throw new LibraryException("alpha must be positive: " + number(alpha) + " not allowed");
+        }
+        if ( !(beta >= 0.0 && beta <= 1.0) ) {
+            throw new LibraryException("beta must be in (0.0, 1.0): " + number(beta) + " not allowed");
+        }
+        if ( !(nu >= 0.0) ) {
+            throw new LibraryException("nu must be non negative: " + number(nu) + " not allowed");
+        }
+        if ( !(rho * rho < 1.0) ) {
+            throw new LibraryException("rho square must be less than one: " + number(rho) + " not allowed");
+        }
     }
 
     /**
@@ -248,9 +257,15 @@ public class Sabr {
      */
     public double sabrVolatility(final double strike, final double forward, final double expiryTime, final double alpha,
             final double beta, final double nu, final double rho, final VolatilityType volatilityType) {
-        QL.require(strike > 0.0, "strike must be positive: " + strike + " not allowed");
-        QL.require(forward > 0.0, "at the money forward rate must be positive: " + forward + " not allowed");
-        QL.require(expiryTime >= 0.0, "expiry time must be non-negative: " + expiryTime + " not allowed");
+        if ( !(strike > 0.0) ) {
+            throw new LibraryException("strike must be positive: " + rate(strike) + " not allowed");
+        }
+        if ( !(forward > 0.0) ) {
+            throw new LibraryException("at the money forward rate must be positive: " + rate(forward) + " not allowed");
+        }
+        if ( !(expiryTime >= 0.0) ) {
+            throw new LibraryException("expiry time must be non-negative: " + number(expiryTime) + " not allowed");
+        }
         validateSabrParameters(alpha, beta, nu, rho);
         return unsafeSabrVolatility(strike, forward, expiryTime, alpha, beta, nu, rho, volatilityType);
     }
@@ -262,10 +277,17 @@ public class Sabr {
     public double shiftedSabrVolatility(final double strike, final double forward, final double expiryTime,
             final double alpha, final double beta, final double nu, final double rho, final double shift,
             final VolatilityType volatilityType) {
-        QL.require(strike + shift > 0.0, "strike+shift must be positive: " + strike + "+" + shift + " not allowed");
-        QL.require(forward + shift > 0.0,
-                "at the money forward rate + shift must be positive: " + forward + " " + shift + " not allowed");
-        QL.require(expiryTime >= 0.0, "expiry time must be non-negative: " + expiryTime + " not allowed");
+        if ( !(strike + shift > 0.0) ) {
+            throw new LibraryException("strike+shift must be positive: " + rate(strike) + "+" + rate(shift)
+                    + " not allowed");
+        }
+        if ( !(forward + shift > 0.0) ) {
+            throw new LibraryException("at the money forward rate + shift must be positive: " + rate(forward) + " "
+                    + rate(shift) + " not allowed");
+        }
+        if ( !(expiryTime >= 0.0) ) {
+            throw new LibraryException("expiry time must be non-negative: " + number(expiryTime) + " not allowed");
+        }
         validateSabrParameters(alpha, beta, nu, rho);
         return unsafeShiftedSabrVolatility(strike, forward, expiryTime, alpha, beta, nu, rho, shift, volatilityType);
     }

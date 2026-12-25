@@ -44,6 +44,8 @@ import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.util.Pair;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Multiplicative seasonality in the price index (CPI/RPI/HICP/etc).
  *
@@ -210,10 +212,11 @@ public class MultiplicativePriceSeasonality extends Seasonality {
         final double eps = 0.00001;
         for ( int i = 1; i < nTest; ++i ) {
             final double factorAt = seasonalityFactor(curveBaseDate.add(new Period(i, TimeUnit.Years)));
-            QL.require(Math.abs(factorAt - factorBase) < eps,
-                    "seasonality is inconsistent with inflation term structure, factors " + factorBase
-                            + " and later factor " + factorAt + ", " + i
-                            + " years later from inflation curve with base date at " + curveBaseDate);
+            if ( !(Math.abs(factorAt - factorBase) < eps) ) {
+                throw new LibraryException("seasonality is inconsistent with inflation term structure, factors "
+                        + number(factorBase) + " and later factor " + number(factorAt) + ", " + i
+                        + " years later from inflation curve with base date at " + curveBaseDate);
+            }
         }
         return true;
     }

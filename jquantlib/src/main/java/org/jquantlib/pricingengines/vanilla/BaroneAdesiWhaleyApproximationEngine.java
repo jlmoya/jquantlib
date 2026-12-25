@@ -56,6 +56,8 @@ import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Barone-Adesi and Whaley pricing engine for American options
  *
@@ -103,9 +105,11 @@ public class BaroneAdesiWhaleyApproximationEngine extends VanillaOption.EngineIm
 
         // Mirror C++ v1.42.1 baroneadesiwhaleyengine.cpp:45-48 — fail clearly for negative interest rates,
         // which manifest as riskFreeDiscount > 1.0 (issue #1291).
-        QL.require(riskFreeDiscount <= 1.0,
-                "the Barone-Adesi-Whaley approximation is not applicable with negative interest rates "
-                + "(risk-free discount factor: " + riskFreeDiscount + ")");
+        if ( !(riskFreeDiscount <= 1.0) ) {
+            throw new LibraryException(
+                    "the Barone-Adesi-Whaley approximation is not applicable with negative interest rates "
+                            + "(risk-free discount factor: " + number(riskFreeDiscount) + ")");
+        }
 
         // Calculation of seed value, Si
         final double /*@Real*/ n = 2.0 * Math.log(dividendDiscount / riskFreeDiscount) / (variance);

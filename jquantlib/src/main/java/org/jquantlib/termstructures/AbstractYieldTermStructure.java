@@ -49,6 +49,8 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.calendars.Target;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * This abstract class defines the interface of concrete rate structures which will be derived from this one.
  * <p>
@@ -510,7 +512,9 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
             if ( jumpTimes[i] > 0 && jumpTimes[i] < t ) {
                 final Quote jump = jumps[i].currentLink();
                 QL.require(jump.isValid(), "invalid jump quote #" + (i + 1));
-                QL.require(jump.value() > 0.0, "invalid jump value #" + (i + 1) + ": " + jump.value());
+                if ( !(jump.value() > 0.0) ) {
+                    throw new LibraryException("invalid jump value #" + (i + 1) + ": " + number(jump.value()));
+                }
                 jumpEffect *= jump.value();
             }
         }

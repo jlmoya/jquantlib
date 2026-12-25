@@ -99,9 +99,7 @@ public class XabrFitsReferenceTest {
         try {
             fit = fits.get();
         } catch ( final LibraryException e ) {
-            // C++ prints whole numbers without a decimal point
-            comparison.same(c.name() + ": message", e.getMessage().replaceAll("\\.0(?!\\d)", "").replace("NaN", "nan"),
-                    c.cpp().opt("error"));
+            comparison.same(c.name() + ": message", e.getMessage(), c.cpp().opt("error"));
             return;
         }
         comparison.same(c.name() + ": message", null, c.cpp().opt("error"));

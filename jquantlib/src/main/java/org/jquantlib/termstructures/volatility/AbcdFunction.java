@@ -29,6 +29,9 @@
 package org.jquantlib.termstructures.volatility;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Abcd functional form for instantaneous volatility (Rebonato's form).
@@ -75,14 +78,22 @@ public class AbcdFunction {
 
     /** Validation per C++ {@code AbcdMathFunction::validate}. */
     public static void validate(final double a, final double b, final double c, final double d) {
-        QL.require(c >= 0, "c (" + c + ") must be non negative");
-        QL.require(d >= 0, "d (" + d + ") must be non negative");
-        QL.require(a + d >= 0, "a+d (" + (a + d) + ") must be non negative");
+        if ( !(c >= 0) ) {
+            throw new LibraryException("c (" + number(c) + ") must be non negative");
+        }
+        if ( !(d >= 0) ) {
+            throw new LibraryException("d (" + number(d) + ") must be non negative");
+        }
+        if ( !(a + d >= 0) ) {
+            throw new LibraryException("a+d (" + number(a + d) + ") must be non negative");
+        }
         if ( b >= 0.0 ) {
             return;
         }
         // the condition a+d >= -b/c, equivalently a+d+b/c >= 0
-        QL.require(a + d + b / c >= 0, "a+d+b/c (" + (a + d + b / c) + ") must be non negative");
+        if ( !(a + d + b / c >= 0) ) {
+            throw new LibraryException("a+d+b/c (" + number(a + d + b / c) + ") must be non negative");
+        }
     }
 
     public double a() {
@@ -134,7 +145,10 @@ public class AbcdFunction {
      * <p>C++ uses an analytic primitive; Java mirrors that derivation.
      */
     public double covariance(final double t1, final double t2, final double T, final double S) {
-        QL.require(t1 <= t2, "integration bounds (" + t1 + "," + t2 + ") are in reverse order");
+        if ( !(t1 <= t2) ) {
+            throw new LibraryException("integration bounds (" + number(t1) + "," + number(t2)
+                    + ") are in reverse order");
+        }
         double cutOff = Math.min(S, T);
         if ( t1 >= cutOff ) {
             return 0.0;

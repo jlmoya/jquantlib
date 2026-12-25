@@ -56,6 +56,8 @@ import org.jquantlib.util.Pair;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Interpolated YoY cap/floor term-price surface — concrete subclass.
  *
@@ -328,15 +330,15 @@ public class InterpolatedYoYCapFloorTermPriceSurface< I2D extends Interpolation2
                 try {
                     kI = solver.solve(new ObjectiveFunction(t, capPrice_, floorPrice_), solverTolerance, guess, lo, hi);
                 } catch ( final Exception e ) {
-                    throw new LibraryException(
-                            "cap/floor intersection finding failed at t = " + t + ", error msg: " + e.getMessage());
+                    throw new LibraryException("cap/floor intersection finding failed at t = " + number(t)
+                            + ", error msg: " + e.getMessage());
                 }
                 // Sanity check
                 if ( kI <= minSwapRateIntersection[i] ) {
                     if ( t > maxExtrapolationMaturity ) {
-                        throw new LibraryException("cap/floor intersection finding failed at t = " + t
-                                + ", error msg: intersection value is below the arbitrage" + " free lower bound "
-                                + minSwapRateIntersection[i]);
+                        throw new LibraryException("cap/floor intersection finding failed at t = " + number(t)
+                                + ", error msg: intersection value is below the arbitrage free lower bound "
+                                + number(minSwapRateIntersection[i]));
                     }
                 } else {
                     tmpSwapMaturities.add(t);
@@ -345,7 +347,7 @@ public class InterpolatedYoYCapFloorTermPriceSurface< I2D extends Interpolation2
                 }
             } else {
                 if ( t > maxExtrapolationMaturity ) {
-                    throw new LibraryException("cap/floor intersection finding failed at t = " + t
+                    throw new LibraryException("cap/floor intersection finding failed at t = " + number(t)
                             + ", error msg: no intersection found inside the admissible range");
                 }
             }

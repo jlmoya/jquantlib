@@ -29,6 +29,7 @@ import org.jquantlib.instruments.AverageType;
 import org.jquantlib.instruments.DiscreteAveragingAsianOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.Compounding;
@@ -37,6 +38,8 @@ import org.jquantlib.time.Frequency;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Pricing engine for European discrete geometric average-strike Asian options.
@@ -70,8 +73,10 @@ public class AnalyticDiscreteGeometricAverageStrikeAsianEngine extends DiscreteA
 
         QL.require(a.exercise.type() == Exercise.Type.European, "not an European option");
 
-        QL.require(a.runningAccumulator > 0.0,
-                "positive running product required: " + a.runningAccumulator + " not allowed");
+        if ( !(a.runningAccumulator > 0.0) ) {
+            throw new LibraryException("positive running product required: " + number(a.runningAccumulator)
+                    + " not allowed");
+        }
         final double runningLog = Math.log(a.runningAccumulator);
         final int pastFixings = a.pastFixings;
         QL.require(pastFixings == 0, "past fixings currently not managed");

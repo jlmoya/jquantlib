@@ -30,9 +30,11 @@
 
 package org.jquantlib.instruments;
 
-import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Binary superfund payoff.
@@ -55,9 +57,13 @@ public final class SuperFundPayoff extends StrikedTypePayoff {
 
     public SuperFundPayoff(final double strike, final double secondStrike) {
         super(Option.Type.Call, strike);
-        QL.require(strike > 0.0, "strike (" + strike + ") must be positive");
-        QL.require(secondStrike > strike,
-                "second strike (" + secondStrike + ") must be higher than first strike (" + strike + ")");
+        if ( !(strike > 0.0) ) {
+            throw new LibraryException("strike (" + number(strike) + ") must be positive");
+        }
+        if ( !(secondStrike > strike) ) {
+            throw new LibraryException("second strike (" + number(secondStrike) + ") must be higher than first strike ("
+                    + number(strike) + ")");
+        }
         this.secondStrike = secondStrike;
     }
 

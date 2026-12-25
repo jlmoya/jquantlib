@@ -44,6 +44,7 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.model.VolatilityType;
@@ -54,6 +55,8 @@ import org.jquantlib.util.Observable;
 import org.jquantlib.util.Observer;
 
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Smile section base class
@@ -121,7 +124,9 @@ public abstract class SmileSection implements Observer, Observable {
         volatilityType_ = type;
         shift_ = shift;
         exerciseTime_ = exerciseTime;
-        QL.require(exerciseTime_ >= 0.0, "expiry time must be positive: " + exerciseTime_ + " not allowed");
+        if ( !(exerciseTime_ >= 0.0) ) {
+            throw new LibraryException("expiry time must be positive: " + number(exerciseTime_) + " not allowed");
+        }
     }
 
     public abstract double minStrike();

@@ -12,6 +12,8 @@ import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Swaption-volatility structure.
  * <p>
@@ -391,10 +393,11 @@ public abstract class SwaptionVolatilityStructure extends VolatilityTermStructur
 
     protected void checkSwapTenor(final double swapLength, final boolean extrapolate) {
         if (!(swapLength > 0.0)) {
-            throw new LibraryException("non-positive swap length (" + swapLength + ") given");
+            throw new LibraryException("non-positive swap length (" + number(swapLength) + ") given");
         }
         if (!(extrapolate || allowsExtrapolation() || swapLength <= maxSwapLength())) {
-            throw new LibraryException("swap tenor (" + swapLength + ") is past max tenor (" + maxSwapLength() + ")");
+            throw new LibraryException("swap tenor (" + number(swapLength) + ") is past max tenor ("
+                    + number(maxSwapLength()) + ")");
         }
     }
 }

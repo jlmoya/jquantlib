@@ -47,6 +47,7 @@ import org.jquantlib.instruments.AverageType;
 import org.jquantlib.instruments.DiscreteAveragingAsianOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.NormalDistribution;
@@ -58,6 +59,8 @@ import org.jquantlib.time.Frequency;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Pricing engine for European discrete geometric average price Asian
@@ -117,8 +120,10 @@ public class AnalyticDiscreteGeometricAveragePriceAsianEngine extends DiscreteAv
         double runningLog;
         int pastFixings;
         if ( a.averageType == AverageType.Geometric ) {
-            QL.require(a.runningAccumulator > 0.0,
-                    "positive running product required: " + a.runningAccumulator + " not allowed");
+            if ( !(a.runningAccumulator > 0.0) ) {
+                throw new LibraryException("positive running product required: " + number(a.runningAccumulator)
+                        + " not allowed");
+            }
             runningLog = Math.log(a.runningAccumulator);
             pastFixings = a.pastFixings;
         } else {  // it is being used as control variate

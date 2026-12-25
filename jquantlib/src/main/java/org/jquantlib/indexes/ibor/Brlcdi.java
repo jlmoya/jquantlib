@@ -25,10 +25,13 @@ import org.jquantlib.currencies.America.BRLCurrency;
 import org.jquantlib.daycounters.Business252;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.OvernightIndex;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.calendars.Brazil;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * BRL-CDI overnight index.
@@ -69,7 +72,9 @@ public class Brlcdi extends OvernightIndex {
         final Date endDate = maturityDate(startDate);
         final double yf = dayCounter().yearFraction(startDate, endDate);
 
-        QL.require(yf > 0.0, "year fraction (" + yf + ") must be positive");
+        if (!(yf > 0.0)) {
+            throw new LibraryException("year fraction (" + number(yf) + ") must be positive");
+        }
 
         final Handle< YieldTermStructure > ts = termStructure();
         QL.require(!ts.empty(), "null term structure set to this instance of " + name());

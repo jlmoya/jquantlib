@@ -24,6 +24,8 @@ package org.jquantlib.methods.finitedifferences;
 
 import org.jquantlib.math.matrixutilities.Array;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * @author Srinivas Hasti
  * @author Tim Swetonic
@@ -236,8 +238,8 @@ public class TridiagonalOperator implements Operator {
         for ( int sorIteration = 0; err > tol; ++sorIteration ) {
             if ( sorIteration >= 100000 ) {
                 throw new IllegalStateException(
-                        "tolerance (" + tol + ") not reached in " + sorIteration + " iterations. "
-                                + "The error still is " + err);
+                        "tolerance (" + number(tol) + ") not reached in " + sorIteration + " iterations. "
+                                + "The error still is " + number(err));
             }
 
             temp = omega * (rhs.first() - upperDiagonal.first() * result.get(1) - diagonal.first() * result.first())
@@ -281,7 +283,7 @@ public class TridiagonalOperator implements Operator {
 
         double bet = diagonal.first();
         if ( bet == 0.0 ) {
-            throw new IllegalStateException("diagonal's first element (" + bet + ") cannot be close to zero");
+            throw new IllegalStateException("diagonal's first element (" + number(bet) + ") cannot be close to zero");
         }
         result.set(0, rhs.first() / bet);
         int j;

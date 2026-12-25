@@ -38,6 +38,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.Settlement;
 import org.jquantlib.instruments.Swaption;
 import org.jquantlib.instruments.VanillaSwap;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.solvers1D.Brent;
@@ -47,6 +48,8 @@ import org.jquantlib.model.shortrate.onefactormodels.TermStructureConsistentMode
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Jamshidian decomposition swaption engine for one-factor affine short-rate models.
@@ -144,7 +147,9 @@ public class JamshidianSwaptionEngine extends Swaption.EngineImpl {
                 "cannot use the Jamshidian decomposition on exotic swaptions");
 
         final VanillaSwap swap = args.swap;
-        QL.require(swap.spread() == 0.0, "non zero spread (" + swap.spread() + ") not allowed");
+        if (!(swap.spread() == 0.0)) {
+            throw new LibraryException("non zero spread (" + number(swap.spread()) + ") not allowed");
+        }
 
         final double nominal = swap.nominal();
         QL.require(!Double.isNaN(nominal) && nominal != Constants.NULL_REAL,

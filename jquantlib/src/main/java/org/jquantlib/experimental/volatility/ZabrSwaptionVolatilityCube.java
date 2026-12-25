@@ -31,6 +31,7 @@ package org.jquantlib.experimental.volatility;
 
 import org.jquantlib.QL;
 import org.jquantlib.indexes.SwapIndex;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.BilinearInterpolation;
 import org.jquantlib.math.interpolations.FlatExtrapolator2D;
@@ -52,6 +53,8 @@ import org.jquantlib.time.Period;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * ZABR-fitted swaption volatility cube ("fit-early-interpolate-later").
@@ -304,8 +307,10 @@ public class ZabrSwaptionVolatilityCube extends SwaptionVolatilityCube {
         for ( int j = 0; j < nOptionTenors_; ++j ) {
             for ( int k = 0; k < nSwapTenors_; ++k ) {
                 final double s = atmVolShift(optionTimes_[j], swapLengths_[k]);
-                QL.require(Math.abs(s) < 1e-14,
-                        "ZABR model does not support shifted volatilities; " + "shift = " + s + " was provided");
+                if ( !(Math.abs(s) < 1e-14) ) {
+                    throw new LibraryException("ZABR model does not support shifted volatilities; shift = " + number(s)
+                            + " was provided");
+                }
             }
         }
 
@@ -430,16 +435,19 @@ public class ZabrSwaptionVolatilityCube extends SwaptionVolatilityCube {
                 maxErrors.set(j, k, maxError);
                 endCriteriaM.set(j, k, zabr.endCriteria().ordinal());
 
-                QL.require(zabr.endCriteria() != EndCriteria.Type.MaxIterations,
-                        "global swaptions calibration failed: MaxIterations reached" + " for option=" + optionDates.get(
-                                j) + " swap=" + swapTenorsLocal.get(k) + " alpha=" + zabr.alpha() + " beta="
-                                + zabr.beta() + " nu=" + zabr.nu() + " rho=" + zabr.rho() + " gamma=" + zabr.gamma()
-                                + " rms=" + rmsError);
+                if ( !(zabr.endCriteria() != EndCriteria.Type.MaxIterations) ) {
+                    throw new LibraryException("global swaptions calibration failed: MaxIterations reached for option="
+                            + optionDates.get(j) + " swap=" + swapTenorsLocal.get(k) + " alpha=" + number(zabr.alpha())
+                            + " beta=" + number(zabr.beta()) + " nu=" + number(zabr.nu()) + " rho=" + number(zabr.rho())
+                            + " gamma=" + number(zabr.gamma()) + " rms=" + number(rmsError));
+                }
 
                 final double effErr = useMaxError_ ? maxError : rmsError;
-                QL.require(effErr < maxErrorTolerance_,
-                        "global swaptions calibration failed: tolerance " + maxErrorTolerance_ + " exceeded by "
-                                + effErr + " at option=" + optionDates.get(j) + " swap=" + swapTenorsLocal.get(k));
+                if ( !(effErr < maxErrorTolerance_) ) {
+                    throw new LibraryException("global swaptions calibration failed: tolerance "
+                            + number(maxErrorTolerance_) + " exceeded by " + number(effErr) + " at option="
+                            + optionDates.get(j) + " swap=" + swapTenorsLocal.get(k));
+                }
             }
         }
 

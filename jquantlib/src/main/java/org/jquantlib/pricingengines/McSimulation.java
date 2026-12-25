@@ -28,11 +28,13 @@
 
 package org.jquantlib.pricingengines;
 
-import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.statistics.Statistics;
 import org.jquantlib.methods.montecarlo.MonteCarloModel;
 import org.jquantlib.methods.montecarlo.PathPricer;
 import org.jquantlib.time.TimeGrid;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Base class for Monte Carlo engines.
@@ -122,9 +124,10 @@ public abstract class McSimulation< PathType > {
 
         double error = mcModel_.sampleAccumulator().errorEstimate();
         while ( error > tolerance ) {
-            QL.require(sampleNumber < maxSamples,
-                    "max number of samples (" + maxSamples + ") reached, while error (" + error
-                            + ") is still above tolerance (" + tolerance + ")");
+            if ( !(sampleNumber < maxSamples) ) {
+                throw new LibraryException("max number of samples (" + maxSamples + ") reached, while error ("
+                        + number(error) + ") is still above tolerance (" + number(tolerance) + ")");
+            }
 
             // Conservative estimate of how many additional samples are needed.
             final double order = error * error / tolerance / tolerance;

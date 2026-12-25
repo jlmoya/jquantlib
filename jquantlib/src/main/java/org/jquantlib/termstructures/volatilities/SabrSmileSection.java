@@ -32,8 +32,12 @@ package org.jquantlib.termstructures.volatilities;
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.time.Date;
+
+import static org.jquantlib.util.DataFormatters.number;
+import static org.jquantlib.util.DataFormatters.rate;
 
 /**
  * SABR smile section — Java port of C++ QuantLib v1.42.1
@@ -97,15 +101,19 @@ public class SabrSmileSection extends SmileSection {
         this.nu_ = sabrParameters[2];
         this.rho_ = sabrParameters[3];
 
-        QL.require(forward + shift > 0.0,
-                "at the money forward rate + shift must be positive: forward=" + forward + " shift=" + shift
-                        + " not allowed");
+        if ( !(forward + shift > 0.0) ) {
+            throw new LibraryException("at the money forward rate + shift must be positive: " + rate(forward)
+                    + " with shift " + rate(shift) + " not allowed");
+        }
         sabr_.validateSabrParameters(alpha_, beta_, nu_, rho_);
         if ( this.approximation_ == Approximation.FlochKennedy ) {
             // Floc'h-Kennedy uses log(F/k) and pow(k, beta); the C++ formula
             // is undefined for non-positive forward / strike (no shift handling).
-            QL.require(shift == 0.0,
-                    "FlochKennedy approximation does not support shifted SABR (shift must be 0): shift=" + shift);
+            if ( !(shift == 0.0) ) {
+                throw new LibraryException(
+                        "FlochKennedy approximation does not support shifted SABR (shift must be 0): shift="
+                        + number(shift));
+            }
             QL.require(volatilityType != VolatilityType.Normal,
                     "FlochKennedy approximation only supports lognormal volatility");
         }
@@ -161,13 +169,17 @@ public class SabrSmileSection extends SmileSection {
         this.nu_ = sabrParameters[2];
         this.rho_ = sabrParameters[3];
 
-        QL.require(forward + shift > 0.0,
-                "at the money forward rate + shift must be positive: forward=" + forward + " shift=" + shift
-                        + " not allowed");
+        if ( !(forward + shift > 0.0) ) {
+            throw new LibraryException("at the money forward rate + shift must be positive: " + rate(forward)
+                    + " with shift " + rate(shift) + " not allowed");
+        }
         sabr_.validateSabrParameters(alpha_, beta_, nu_, rho_);
         if ( this.approximation_ == Approximation.FlochKennedy ) {
-            QL.require(shift == 0.0,
-                    "FlochKennedy approximation does not support shifted SABR (shift must be 0): shift=" + shift);
+            if ( !(shift == 0.0) ) {
+                throw new LibraryException(
+                        "FlochKennedy approximation does not support shifted SABR (shift must be 0): shift="
+                        + number(shift));
+            }
             QL.require(volatilityType != VolatilityType.Normal,
                     "FlochKennedy approximation only supports lognormal volatility");
         }

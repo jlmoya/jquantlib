@@ -45,12 +45,15 @@ import org.jquantlib.QL;
 // with the nested IborCoupon.Settings class (Phase 2x A.3).
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  *
@@ -195,8 +198,10 @@ public class IborCoupon extends FloatingRateCoupon {
 
     private /*@Time*/ double spanningTime(final Date valueDate, final Date endDate) {
         final double t = index_.dayCounter().yearFraction(valueDate, endDate);
-        QL.require(t > 0.0, "cannot calculate forward rate between " + valueDate + " and " + endDate
-                + ": non positive time (" + t + ") using " + index_.dayCounter().name() + " daycounter");
+        if ( !(t > 0.0) ) {
+            throw new LibraryException("cannot calculate forward rate between " + valueDate + " and " + endDate
+                    + ": non positive time (" + number(t) + ") using " + index_.dayCounter().name() + " daycounter");
+        }
         return t;
     }
 

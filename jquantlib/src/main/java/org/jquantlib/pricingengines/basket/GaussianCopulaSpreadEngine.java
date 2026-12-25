@@ -28,6 +28,7 @@ import org.jquantlib.instruments.BasketOption;
 import org.jquantlib.instruments.MultiAssetOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.SpreadBasketPayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.integrals.GaussHermiteIntegration;
@@ -36,6 +37,8 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.volatilities.AtmSmileSection;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.jquantlib.time.Date;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Spread-option engine using nested Gauss-Hermite quadrature over a Gaussian copula with smile-implied marginals.
@@ -71,7 +74,9 @@ public class GaussianCopulaSpreadEngine extends BasketOption.Engine {
      */
     public GaussianCopulaSpreadEngine(final GeneralizedBlackScholesProcess process1,
             final GeneralizedBlackScholesProcess process2, final double correlation, final int nPoints) {
-        QL.require(correlation >= -1.0 && correlation <= 1.0, "correlation must be in [-1, 1], got " + correlation);
+        if (!(correlation >= -1.0 && correlation <= 1.0)) {
+            throw new LibraryException("correlation must be in [-1, 1], got " + number(correlation));
+        }
         // Identity, not equality: C++ compares the two handles' current links by pointer, so two curves that merely
         // hold the same numbers are rejected. The payoff is discounted on process1's curve, so sharing it is the
         // only way the result is well defined.

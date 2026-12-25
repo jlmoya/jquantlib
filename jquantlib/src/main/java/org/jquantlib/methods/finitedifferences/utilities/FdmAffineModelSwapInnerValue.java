@@ -19,7 +19,6 @@
  */
 package org.jquantlib.methods.finitedifferences.utilities;
 
-import org.jquantlib.QL;
 import org.jquantlib.cashflow.CashFlow;
 import org.jquantlib.cashflow.Coupon;
 import org.jquantlib.cashflow.Leg;
@@ -41,6 +40,8 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
 
 import java.util.Map;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Value of a swap at an exercise date on the grid of an affine short-rate model, zero if negative. The discount and the
@@ -112,7 +113,9 @@ public class FdmAffineModelSwapInnerValue< M extends AffineModel & TermStructure
     @Override
     public double innerValue(final FdmLinearOpIterator iter, final double t) {
         final Date exerciseDate = exerciseDates_.get(t);
-        QL.require(exerciseDate != null, "no exercise date at time " + t);
+        if ( !(exerciseDate != null) ) {
+            throw new LibraryException("no exercise date at time " + number(t));
+        }
 
         final Array disRate = getState(disModel_, t, iter);
         final Array fwdRate = getState(fwdModel_, t, iter);

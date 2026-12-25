@@ -1,9 +1,10 @@
 // migration-harness/cpp/probes/utilities/number_text_probe.cpp
 // How C++ streams print a number, which is what the messages of QuantLib's errors contain: by default and with
-// std::scientific. A case is a number; its two texts are expected.
+// std::scientific, and as a rate. A case is a number; its three texts are expected.
 
 #include <ql/version.hpp>
 #include <ql/qldefines.hpp>
+#include <ql/utilities/dataformatters.hpp>
 #include <iomanip>
 #include <limits>
 #include <sstream>
@@ -21,11 +22,12 @@ int main() {
         0.00001, 1.0e-12, 2.220446049250313e-16, -0.0136986301369863, 1.5e10, 1.0e100, 1.234567e-100, 1.0e-300,
         4.9e-324, 1.7976931348623157e308, 0.99999949, 0.9999995, 0.00795508112, 2.5, 1.0000005, 1.0000015, 262144.5};
     for (const double x : numbers) {
-        std::ostringstream name, plain, scientific;
+        std::ostringstream name, plain, scientific, rate;
         name << std::setprecision(17) << x;
         plain << x;
         scientific << std::scientific << x;
-        out.addCase(name.str(), {{"number", x}}, {{"plain", plain.str()}, {"scientific", scientific.str()}});
+        rate << io::rate(x);
+        out.addCase(name.str(), {{"number", x}}, {{"plain", plain.str()}, {"scientific", scientific.str()}, {"rate", rate.str()}});
     }
     const double infinity = std::numeric_limits<double>::infinity();
     std::ostringstream a, b, c;

@@ -16,6 +16,7 @@ package org.jquantlib.termstructures.volatilities.inflation;
 
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.termstructures.InflationTermStructure;
 import org.jquantlib.termstructures.volatilities.VolatilityTermStructure;
 import org.jquantlib.time.BusinessDayConvention;
@@ -25,6 +26,8 @@ import org.jquantlib.time.Frequency;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.util.Pair;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Zero-inflation (i.e. CPI/RPI/HICP/etc.) volatility surface (abstract).
@@ -236,18 +239,23 @@ public abstract class CPIVolatilitySurface extends VolatilityTermStructure {
         QL.require(d.ge(baseDate()), "date (" + d + ") is before base date");
         QL.require(extrapolate || allowsExtrapolation() || d.le(maxDate()),
                 "date (" + d + ") is past max curve date (" + maxDate() + ")");
-        QL.require(extrapolate || allowsExtrapolation() || (strike >= minStrike() && strike <= maxStrike()),
-                "strike (" + strike + ") is outside the curve domain [" + minStrike() + "," + maxStrike()
-                        + "]] at date = " + d);
+        if ( !(extrapolate || allowsExtrapolation() || (strike >= minStrike() && strike <= maxStrike())) ) {
+            throw new LibraryException("strike (" + number(strike) + ") is outside the curve domain ["
+                    + number(minStrike()) + "," + number(maxStrike()) + "]] at date = " + d);
+        }
     }
 
     protected void checkRange(final double t, final double strike, final boolean extrapolate) {
-        QL.require(t >= timeFromReference(baseDate()), "time (" + t + ") is before base date");
-        QL.require(extrapolate || allowsExtrapolation() || t <= maxTime(),
-                "time (" + t + ") is past max curve time (" + maxTime() + ")");
-        QL.require(extrapolate || allowsExtrapolation() || (strike >= minStrike() && strike <= maxStrike()),
-                "strike (" + strike + ") is outside the curve domain [" + minStrike() + "," + maxStrike()
-                        + "] at time = " + t);
+        if ( !(t >= timeFromReference(baseDate())) ) {
+            throw new LibraryException("time (" + number(t) + ") is before base date");
+        }
+        if ( !(extrapolate || allowsExtrapolation() || t <= maxTime()) ) {
+            throw new LibraryException("time (" + number(t) + ") is past max curve time (" + number(maxTime()) + ")");
+        }
+        if ( !(extrapolate || allowsExtrapolation() || (strike >= minStrike() && strike <= maxStrike())) ) {
+            throw new LibraryException("strike (" + number(strike) + ") is outside the curve domain ["
+                    + number(minStrike()) + "," + number(maxStrike()) + "] at time = " + number(t));
+        }
     }
 
     /**

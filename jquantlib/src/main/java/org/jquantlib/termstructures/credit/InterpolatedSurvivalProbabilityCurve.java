@@ -44,6 +44,8 @@ import org.jquantlib.util.Pair;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Default-probability term structure based on interpolation of survival probabilities — Java port of QuantLib v1.42.1
  * {@code InterpolatedSurvivalProbabilityCurve<Interpolator>}
@@ -132,10 +134,11 @@ public class InterpolatedSurvivalProbabilityCurve< I extends Interpolator > exte
         setupTimes(dates, dates[0], dayCounter());
         for ( int i = 1; i < dates.length; ++i ) {
             QL.require(data[i] > 0.0, "negative probability");
-            QL.require(data[i] <= data[i - 1],
-                    "negative hazard rate implied by survival probability " + data[i] + " at " + dates[i] + " (t="
-                            + times[i] + ") after " + data[i - 1] + " at " + dates[i - 1] + " (t=" + times[i - 1]
-                            + ")");
+            if ( !(data[i] <= data[i - 1]) ) {
+                throw new LibraryException("negative hazard rate implied by survival probability " + number(data[i])
+                        + " at " + dates[i] + " (t=" + number(times[i]) + ") after " + number(data[i - 1]) + " at "
+                        + dates[i - 1] + " (t=" + number(times[i - 1]) + ")");
+            }
         }
         setupInterpolation();
         interpolation.update();

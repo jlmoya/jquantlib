@@ -18,6 +18,7 @@
 package org.jquantlib.model.marketmodels.models;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.model.marketmodels.CurveState;
 import org.jquantlib.model.marketmodels.EvolutionDescription;
@@ -27,6 +28,8 @@ import org.jquantlib.model.marketmodels.PiecewiseConstantCorrelation;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Coterminal swap-rate market-model (CTSMM) caplet calibration abstract base.
@@ -132,10 +135,11 @@ public abstract class CTSMMCapletCalibration {
         // last caplet vol must equal last swaption vol
         final double lastSwaptionVol = displacedSwapVariances.get(numberOfRates - 1).totalVolatility(numberOfRates - 1);
         final double diff = Math.abs(lastSwaptionVol - mktCapletVols[numberOfRates - 1]);
-        QL.require(diff < 1e-12,
-                "last caplet vol (" + mktCapletVols[numberOfRates - 1] + ") must be equal to last swaption vol ("
-                        + lastSwaptionVol + "); discrepancy is " + (lastSwaptionVol - mktCapletVols[numberOfRates
-                        - 1]));
+        if ( !(diff < 1e-12) ) {
+            throw new LibraryException("last caplet vol (" + number(mktCapletVols[numberOfRates - 1])
+                    + ") must be equal to last swaption vol (" + number(lastSwaptionVol) + "); discrepancy is "
+                    + number(lastSwaptionVol - mktCapletVols[numberOfRates - 1]));
+        }
     }
 
     /**

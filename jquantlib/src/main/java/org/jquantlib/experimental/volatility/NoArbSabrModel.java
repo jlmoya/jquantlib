@@ -25,10 +25,13 @@
 package org.jquantlib.experimental.volatility;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.ModifiedBesselFunction;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.GaussLobattoIntegral;
 import org.jquantlib.math.solvers1D.Brent;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * No-arbitrage SABR model (Doust 2012).
@@ -70,16 +73,27 @@ public class NoArbSabrModel {
      */
     public NoArbSabrModel(final double expiryTime, final double forward, final double alpha, final double beta,
             final double nu, final double rho) {
-        QL.require(expiryTime > 0.0 && expiryTime <= Constants.EXPIRY_TIME_MAX,
-                "expiryTime (" + expiryTime + ") out of bounds");
-        QL.require(forward > 0.0, "forward (" + forward + ") must be positive");
-        QL.require(beta >= Constants.BETA_MIN && beta <= Constants.BETA_MAX, "beta (" + beta + ") out of bounds");
+        if ( !(expiryTime > 0.0 && expiryTime <= Constants.EXPIRY_TIME_MAX) ) {
+            throw new LibraryException("expiryTime (" + number(expiryTime) + ") out of bounds");
+        }
+        if ( !(forward > 0.0) ) {
+            throw new LibraryException("forward (" + number(forward) + ") must be positive");
+        }
+        if ( !(beta >= Constants.BETA_MIN && beta <= Constants.BETA_MAX) ) {
+            throw new LibraryException("beta (" + number(beta) + ") out of bounds");
+        }
         final double sigmaI = alpha * Math.pow(forward, beta - 1.0);
-        QL.require(sigmaI >= Constants.SIGMA_I_MIN && sigmaI <= Constants.SIGMA_I_MAX,
-                "sigmaI = alpha*forward^(beta-1.0) (" + sigmaI + ") out of bounds, alpha=" + alpha + " beta=" + beta
-                        + " forward=" + forward);
-        QL.require(nu >= Constants.NU_MIN && nu <= Constants.NU_MAX, "nu (" + nu + ") out of bounds");
-        QL.require(rho >= Constants.RHO_MIN && rho <= Constants.RHO_MAX, "rho (" + rho + ") out of bounds");
+        if ( !(sigmaI >= Constants.SIGMA_I_MIN && sigmaI <= Constants.SIGMA_I_MAX) ) {
+            throw new LibraryException("sigmaI = alpha*forward^(beta-1.0) (" + number(sigmaI)
+                    + ") out of bounds, alpha=" + number(alpha) + " beta=" + number(beta) + " forward="
+                    + number(forward));
+        }
+        if ( !(nu >= Constants.NU_MIN && nu <= Constants.NU_MAX) ) {
+            throw new LibraryException("nu (" + number(nu) + ") out of bounds");
+        }
+        if ( !(rho >= Constants.RHO_MIN && rho <= Constants.RHO_MAX) ) {
+            throw new LibraryException("rho (" + number(rho) + ") out of bounds");
+        }
 
         this.expiryTime_ = expiryTime;
         this.externalForward_ = forward;

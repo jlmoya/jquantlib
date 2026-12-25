@@ -27,11 +27,14 @@ import java.util.List;
 
 import org.jquantlib.QL;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.MonotonicNaturalCubicInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.termstructures.volatilities.SmileSection;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Risk-neutral terminal density implied by a {@link SmileSection} through the Breeden-Litzenberger identity.
@@ -81,7 +84,9 @@ public class SmileSectionRNDCalculator extends RiskNeutralDensityCalculator {
     public SmileSectionRNDCalculator(final SmileSection smile, final int nStrikes, final double nStd) {
         QL.require(smile != null, "null SmileSection");
         QL.require(nStrikes >= 4, "at least 4 strikes required, got " + nStrikes);
-        QL.require(nStd > 0.0, "nStd must be positive, got " + nStd);
+        if ( !(nStd > 0.0) ) {
+            throw new LibraryException("nStd must be positive, got " + number(nStd));
+        }
         this.smile = smile;
         this.nStrikes = nStrikes;
         this.nStd = nStd;
@@ -93,8 +98,10 @@ public class SmileSectionRNDCalculator extends RiskNeutralDensityCalculator {
 
     private void checkTime(final double t) {
         final double tRef = smile.exerciseTime();
-        QL.require(Closeness.isCloseEnough(t, tRef),
-                "SmileSectionRNDCalculator: requested t=" + t + " does not match smile exercise time " + tRef);
+        if ( !(Closeness.isCloseEnough(t, tRef)) ) {
+            throw new LibraryException("SmileSectionRNDCalculator: requested t=" + number(t)
+                    + " does not match smile exercise time " + number(tRef));
+        }
     }
 
     /**
@@ -182,7 +189,9 @@ public class SmileSectionRNDCalculator extends RiskNeutralDensityCalculator {
     public double invcdf(final double p, final double t) {
         checkTime(t);
         initialize();
-        QL.require(p > 0.0 && p < 1.0, "p must be in (0, 1), got " + p);
+        if ( !(p > 0.0 && p < 1.0) ) {
+            throw new LibraryException("p must be in (0, 1), got " + number(p));
+        }
         final double pClamped = Math.min(Math.max(p, cdfValues[0]), cdfValues[cdfValues.length - 1]);
         return Math.log(quantileFn.op(pClamped));
     }

@@ -30,12 +30,15 @@ package org.jquantlib.termstructures.volatility.inflation;
 
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.termstructures.InflationTermStructure;
 import org.jquantlib.termstructures.volatilities.VolatilityTermStructure;
 import org.jquantlib.time.*;
 import org.jquantlib.util.Pair;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * YoY-inflation optionlet volatility surface (abstract).
@@ -94,8 +97,10 @@ public abstract class YoYOptionletVolatilitySurface extends VolatilityTermStruct
             final DayCounter dc, final Period observationLag, final Frequency frequency,
             final boolean indexIsInterpolated, final VolatilityType volType, final double displacement) {
         super(settlementDays, cal, bdc, dc);
-        QL.require(Closeness.isCloseEnough(displacement, 0.0) || Closeness.isCloseEnough(displacement, 1.0),
-                "YoYOptionletVolatilitySurface: displacement (" + displacement + ") must be 0 or 1");
+        if ( !(Closeness.isCloseEnough(displacement, 0.0) || Closeness.isCloseEnough(displacement, 1.0)) ) {
+            throw new LibraryException("YoYOptionletVolatilitySurface: displacement (" + number(displacement)
+                    + ") must be 0 or 1");
+        }
         this.observationLag_ = observationLag;
         this.frequency_ = frequency;
         this.indexIsInterpolated_ = indexIsInterpolated;
@@ -277,18 +282,23 @@ public abstract class YoYOptionletVolatilitySurface extends VolatilityTermStruct
         QL.require(d.ge(baseDate()), "date (" + d + ") is before base date " + baseDate());
         QL.require(extrapolate || allowsExtrapolation() || d.le(maxDate()),
                 "date (" + d + ") is past max curve date (" + maxDate() + ")");
-        QL.require(extrapolate || allowsExtrapolation() || (strike >= minStrike() && strike <= maxStrike()),
-                "strike (" + strike + ") is outside the curve domain [" + minStrike() + "," + maxStrike()
-                        + "] at date = " + d);
+        if ( !(extrapolate || allowsExtrapolation() || (strike >= minStrike() && strike <= maxStrike())) ) {
+            throw new LibraryException("strike (" + number(strike) + ") is outside the curve domain ["
+                    + number(minStrike()) + "," + number(maxStrike()) + "] at date = " + d);
+        }
     }
 
     protected void checkRange(final double t, final double strike, final boolean extrapolate) {
-        QL.require(t >= timeFromReference(baseDate()), "time (" + t + ") is before base date");
-        QL.require(extrapolate || allowsExtrapolation() || t <= maxTime(),
-                "time (" + t + ") is past max curve time (" + maxTime() + ")");
-        QL.require(extrapolate || allowsExtrapolation() || (strike >= minStrike() && strike <= maxStrike()),
-                "strike (" + strike + ") is outside the curve domain [" + minStrike() + "," + maxStrike()
-                        + "] at time = " + t);
+        if ( !(t >= timeFromReference(baseDate())) ) {
+            throw new LibraryException("time (" + number(t) + ") is before base date");
+        }
+        if ( !(extrapolate || allowsExtrapolation() || t <= maxTime()) ) {
+            throw new LibraryException("time (" + number(t) + ") is past max curve time (" + number(maxTime()) + ")");
+        }
+        if ( !(extrapolate || allowsExtrapolation() || (strike >= minStrike() && strike <= maxStrike())) ) {
+            throw new LibraryException("strike (" + number(strike) + ") is outside the curve domain ["
+                    + number(minStrike()) + "," + number(maxStrike()) + "] at time = " + number(t));
+        }
     }
 
     //

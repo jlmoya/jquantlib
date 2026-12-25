@@ -29,11 +29,14 @@
 package org.jquantlib.cashflow;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.time.Date;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Capped/floored overnight-indexed coupon. Wraps an {@link OvernightIndexedCoupon} and applies a cap and/or floor to
@@ -103,7 +106,10 @@ public class CappedFlooredOvernightIndexedCoupon extends FloatingRateCoupon {
         // and for negative gearing the check is floor >= floor i.e. trivially true.
         // See ql/cashflows/overnightindexedcoupon.cpp v1.42.1 line 300.
         if ( cap_ != Constants.NULL_REAL && floor_ != Constants.NULL_REAL ) {
-            QL.require(cap_ >= floor, "cap level (" + cap_ + ") less than floor level (" + floor_ + ")");
+            if ( !(cap_ >= floor) ) {
+                throw new LibraryException("cap level (" + number(cap_) + ") less than floor level (" + number(floor_)
+                        + ")");
+            }
         }
         this.underlying_.addObserver(this);
     }

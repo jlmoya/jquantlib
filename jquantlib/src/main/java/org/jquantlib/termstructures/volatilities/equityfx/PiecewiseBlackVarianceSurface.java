@@ -30,6 +30,7 @@ package org.jquantlib.termstructures.volatilities.equityfx;
 
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.factories.Linear;
@@ -41,6 +42,8 @@ import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.jquantlib.time.Date;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Black volatility surface built from smile sections.
@@ -103,9 +106,11 @@ public class PiecewiseBlackVarianceSurface extends BlackVarianceTermStructure {
 
         for ( int i = 1; i < dates.length; ++i ) {
             this.times_[i] = timeFromReference(dates[i]);
-            QL.require(this.times_[i] > this.times_[i - 1],
-                    "dates must be sorted and unique, but date " + dates[i] + " (t=" + this.times_[i]
-                            + ") is not after date " + dates[i - 1] + " (t=" + this.times_[i - 1] + ")");
+            if ( !(this.times_[i] > this.times_[i - 1]) ) {
+                throw new LibraryException("dates must be sorted and unique, but date " + dates[i] + " (t="
+                        + number(this.times_[i]) + ") is not after date " + dates[i - 1] + " (t="
+                        + number(this.times_[i - 1]) + ")");
+            }
         }
 
         for ( int i = 0; i < this.smileSections_.length; ++i ) {
@@ -249,9 +254,10 @@ public class PiecewiseBlackVarianceSurface extends BlackVarianceTermStructure {
      */
     private double sectionVariance(final int i, final double strike) {
         final SmileSection s = smileSections_[i];
-        QL.require(allowsExtrapolation() || (strike >= s.minStrike() && strike <= s.maxStrike()),
-                "strike (" + strike + ") is outside the range of smile section " + i + " [" + s.minStrike() + ", "
-                        + s.maxStrike() + "]");
+        if ( !(allowsExtrapolation() || (strike >= s.minStrike() && strike <= s.maxStrike())) ) {
+            throw new LibraryException("strike (" + number(strike) + ") is outside the range of smile section " + i
+                    + " [" + number(s.minStrike()) + ", " + number(s.maxStrike()) + "]");
+        }
         return s.variance(strike);
     }
 

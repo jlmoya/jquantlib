@@ -24,6 +24,8 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.transcendental.JQuantMath;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Runge-Kutta ODE integration with adaptive stepsize.
  * <p>
@@ -121,8 +123,10 @@ public class AdaptiveRungeKutta {
                 return y;
             }
 
-            QL.require(Math.abs(hnext) > hmin,
-                    "Step size (" + hnext + ") too small (" + hmin + " min) in AdaptiveRungeKutta");
+            if ( !(Math.abs(hnext) > hmin) ) {
+                throw new LibraryException("Step size (" + number(hnext) + ") too small (" + number(hmin)
+                        + " min) in AdaptiveRungeKutta");
+            }
             h = hnext;
         }
         throw new LibraryException("Too many steps (" + MAX_STEPS + ") in AdaptiveRungeKutta");
@@ -249,8 +253,10 @@ public class AdaptiveRungeKutta {
                 return y;
             }
 
-            QL.require(Math.abs(hnext) > hmin,
-                    "Step size (" + hnext + ") too small (" + hmin + " min) in AdaptiveRungeKutta");
+            if ( !(Math.abs(hnext) > hmin) ) {
+                throw new LibraryException("Step size (" + number(hnext) + ") too small (" + number(hmin)
+                        + " min) in AdaptiveRungeKutta");
+            }
             h = hnext;
         }
         throw new LibraryException("Too many steps (" + MAX_STEPS + ") in AdaptiveRungeKutta");

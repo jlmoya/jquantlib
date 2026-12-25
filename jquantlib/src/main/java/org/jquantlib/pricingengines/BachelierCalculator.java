@@ -49,6 +49,8 @@ import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Bachelier calculator class.
  *
@@ -122,8 +124,12 @@ public class BachelierCalculator {
     //
 
     private void initialize(final StrikedTypePayoff payoff) {
-        QL.require(stdDev >= 0.0, "stdDev (" + stdDev + ") must be non-negative");
-        QL.require(discount > 0.0, "discount (" + discount + ") must be positive");
+        if ( !(stdDev >= 0.0) ) {
+            throw new LibraryException("stdDev (" + number(stdDev) + ") must be non-negative");
+        }
+        if ( !(discount > 0.0) ) {
+            throw new LibraryException("discount (" + number(discount) + ") must be positive");
+        }
 
         // For the Bachelier model: d = (F - K) / sigma. No log; strikes and
         // forwards may be of either sign.
@@ -287,7 +293,9 @@ public class BachelierCalculator {
      * <p>Theta = -(ln(discount) * V + ln(F/S) * S * delta + 0.5 * variance * gamma) / maturity.
      */
     public double theta(final double spot, /* @Time */ final double maturity) /* @ReadOnly */ {
-        QL.require(maturity >= 0.0, "maturity (" + maturity + ") must be non-negative");
+        if ( !(maturity >= 0.0) ) {
+            throw new LibraryException("maturity (" + number(maturity) + ") must be non-negative");
+        }
         if ( Closeness.isClose(maturity, 0.0) ) {
             return 0.0;
         }

@@ -21,6 +21,7 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -31,6 +32,9 @@ import org.jquantlib.time.TimeUnit;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.ordinal;
+import static org.jquantlib.util.DataFormatters.rate;
 
 /**
  * Helper class to wrap in a {@link StrippedOptionletBase} object a matrix of exogenously calculated optionlet (i.e.
@@ -260,9 +264,11 @@ public class StrippedOptionlet extends StrippedOptionletBase {
                             + ") and number of vol columns at date " + i + " (" + optionletVolQuotes_.get(i).size()
                             + ")");
             for ( int j = 1; j < optionletStrikes_.get(i).size(); ++j ) {
-                QL.require(optionletStrikes_.get(i).get(j - 1) < optionletStrikes_.get(i).get(j),
-                        "non increasing strikes at date " + i + ": position " + j + " is " + optionletStrikes_.get(0)
-                                .get(j - 1) + ", position " + (j + 1) + " is " + optionletStrikes_.get(0).get(j));
+                if (!(optionletStrikes_.get(i).get(j - 1) < optionletStrikes_.get(i).get(j))) {
+                    throw new LibraryException("non increasing strikes at date " + i + ": " + ordinal(j) + " is "
+                            + rate(optionletStrikes_.get(0).get(j - 1)) + ", " + ordinal(j + 1) + " is "
+                            + rate(optionletStrikes_.get(0).get(j)));
+                }
             }
         }
     }

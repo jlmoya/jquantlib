@@ -23,6 +23,8 @@ import org.jquantlib.math.matrixutilities.Array;
 
 import java.util.*;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * @author Srinivas Hasti
  *
@@ -72,7 +74,7 @@ public class StandardSystemFiniteDifferenceModel {
     private List< Array > rollbackImpl(List< Array > a, final/* @Time */double from, final/* @Time */double to,
             final int steps, final StepConditionSet< Array > condition) {
         if ( from <= to )
-            throw new IllegalStateException("trying to roll back from " + from + " to " + to);
+            throw new IllegalStateException("trying to roll back from " + number(from) + " to " + number(to));
 
         /* @Time */
         final double dt = (from - to) / steps;

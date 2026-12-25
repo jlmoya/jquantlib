@@ -22,9 +22,11 @@
 
 package org.jquantlib.experimental.math;
 
-import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.randomnumbers.RandomNumberGenerator;
 import org.jquantlib.methods.montecarlo.Sample;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Clayton copula random-number generator.
@@ -46,8 +48,12 @@ public final class ClaytonCopulaRng {
     private final double theta_;
 
     public ClaytonCopulaRng(final RandomNumberGenerator uniformGenerator, final double theta) {
-        QL.require(theta >= -1.0, "theta (" + theta + ") must be greater or equal to -1");
-        QL.require(theta != 0.0, "theta (" + theta + ") must be different from 0");
+        if (!(theta >= -1.0)) {
+            throw new LibraryException("theta (" + number(theta) + ") must be greater or equal to -1");
+        }
+        if (!(theta != 0.0)) {
+            throw new LibraryException("theta (" + number(theta) + ") must be different from 0");
+        }
         this.uniformGenerator_ = uniformGenerator;
         this.theta_ = theta;
     }

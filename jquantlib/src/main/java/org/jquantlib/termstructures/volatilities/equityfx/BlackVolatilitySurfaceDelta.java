@@ -59,6 +59,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.TreeMap;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Black volatility surface parameterized by market deltas.
  * <p>
@@ -319,7 +321,7 @@ public class BlackVolatilitySurfaceDelta extends BlackVolatilityTermStructure {
                 insertIfNotClose(smileMap, strike, vol);
             } catch ( final RuntimeException e ) {
                 throw new LibraryException("BlackVolatilitySurfaceDelta: Error during calculating put strike at delta "
-                        + delta + ": " + e.getMessage(), e);
+                        + number(delta) + ": " + e.getMessage(), e);
             }
             ++i;
         }
@@ -346,13 +348,15 @@ public class BlackVolatilitySurfaceDelta extends BlackVolatilityTermStructure {
                 insertIfNotClose(smileMap, strike, vol);
             } catch ( final RuntimeException e ) {
                 throw new LibraryException("BlackVolatilitySurfaceDelta: Error during calculating call strike at delta "
-                        + delta + ": " + e.getMessage(), e);
+                        + number(delta) + ": " + e.getMessage(), e);
             }
             ++i;
         }
 
-        QL.require(!smileMap.isEmpty(),
-                "BlackVolatilitySurfaceDelta::blackVolSmile(" + t + "): no strikes given, this is unexpected.");
+        if ( !(!smileMap.isEmpty()) ) {
+            throw new LibraryException("BlackVolatilitySurfaceDelta::blackVolSmile(" + number(t)
+                    + "): no strikes given, this is unexpected.");
+        }
 
         final List< Double > strikesList = new ArrayList<>(smileMap.keySet());
         final double[] strikes = new double[strikesList.size()];

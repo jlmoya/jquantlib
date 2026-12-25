@@ -38,12 +38,15 @@ import org.jquantlib.QL;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.InterestRateIndex;
 import org.jquantlib.instruments.CapFloor;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.interpolations.CubicInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.model.shortrate.onefactormodels.gaussian1d.Gaussian1dModel;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * One-factor Gaussian1d-model cap/floor engine.
@@ -212,7 +215,9 @@ public class Gaussian1dCapFloorEngine extends CapFloor.Engine {
 
         // C++: QL_REQUIRE spread == 0.0 for all spreads
         for ( final double spread : args.spreads ) {
-            QL.require(spread == 0.0, "Non zero spreads (" + spread + ") are not allowed.");
+            if ( !(spread == 0.0) ) {
+                throw new LibraryException("Non zero spreads (" + number(spread) + ") are not allowed.");
+            }
         }
 
         final int optionlets = args.startDates.length;

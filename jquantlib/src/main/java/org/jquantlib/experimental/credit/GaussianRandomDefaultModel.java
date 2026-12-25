@@ -25,7 +25,7 @@
 
 package org.jquantlib.experimental.credit;
 
-import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
@@ -38,6 +38,8 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.DefaultProbabilityTermStructure;
 
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Random default times using a one-factor Gaussian copula.
@@ -150,8 +152,10 @@ public class GaussianRandomDefaultModel extends RandomDefaultModel {
 
         @Override
         public double op(final double t) {
-            QL.require(t >= 0.0,
-                    "GaussianRandomDefaultModel: internal error, t < 0 (" + t + ") during root searching.");
+            if ( !(t >= 0.0) ) {
+                throw new LibraryException("GaussianRandomDefaultModel: internal error, t < 0 (" + number(t)
+                        + ") during root searching.");
+            }
             return dts_.defaultProbability(t, true) - pd_;
         }
     }

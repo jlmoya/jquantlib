@@ -29,6 +29,8 @@ import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.randomnumbers.InverseCumulative;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * The inverse normal cumulative distribution is a non-linear function for which no closed-form solution exists. The
  * function is continuous, monotonically increasing, infinitely differentiable, and maps the open interval (0,1) to the
@@ -133,7 +135,7 @@ public class InverseCumulativeNormal implements InverseCumulative {
             } else if ( Math.abs(x) < Constants.QL_EPSILON ) {
                 return average + Constants.QL_MIN_REAL * sigma; // largest negative value available
             } else {
-                throw new LibraryException("InverseCumulativeNormal(" + x + ") undefined: must be 0 < x < 1");
+                throw new LibraryException("InverseCumulativeNormal(" + number(x) + ") undefined: must be 0 < x < 1");
             }
         } else if ( x < xlow ) {
             // Rational approximation for the lower region 0<x<u_low

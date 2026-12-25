@@ -29,6 +29,8 @@ package org.jquantlib.math.copulas;
 
 import org.jquantlib.lang.exceptions.LibraryException;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Plackett copula.
  *
@@ -46,12 +48,10 @@ public final class PlackettCopula implements Copula {
 
     public PlackettCopula(final double theta) {
         if (theta < 0.0) {
-            throw new LibraryException(
-                    "theta (" + theta + ") must be greater or equal to 0");
+            throw new LibraryException("theta (" + number(theta) + ") must be greater or equal to 0");
         }
         if (theta == 1.0) {
-            throw new LibraryException(
-                    "theta (" + theta + ") must be different from 1");
+            throw new LibraryException("theta (" + number(theta) + ") must be different from 1");
         }
         this.theta = theta;
     }
@@ -59,12 +59,10 @@ public final class PlackettCopula implements Copula {
     @Override
     public double apply(final double u, final double v) {
         if (u < 0.0 || u > 1.0) {
-            throw new LibraryException(
-                    "1st argument (" + u + ") must be in [0,1]");
+            throw new LibraryException("1st argument (" + number(u) + ") must be in [0,1]");
         }
         if (v < 0.0 || v > 1.0) {
-            throw new LibraryException(
-                    "2nd argument (" + v + ") must be in [0,1]");
+            throw new LibraryException("2nd argument (" + number(v) + ") must be in [0,1]");
         }
         final double t1 = 1.0 + (theta - 1.0) * (u + v);
         return (t1 - Math.sqrt(t1 * t1 - 4.0 * u * v * theta * (theta - 1.0)))

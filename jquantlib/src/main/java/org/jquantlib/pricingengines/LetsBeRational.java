@@ -10,6 +10,8 @@ package org.jquantlib.pricingengines;
 
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Closed-form implied volatility solver following Peter Jäckel's
  * "Let's Be Rational" (Wilmott Magazine, 2015).
@@ -115,17 +117,17 @@ public final class LetsBeRational {
                                                      final double T,
                                                      final double q) {
         if (F <= 0.0) {
-            throw new IllegalArgumentException("forward must be positive: " + F);
+            throw new IllegalArgumentException("forward must be positive: " + number(F));
         }
         if (K <= 0.0) {
-            throw new IllegalArgumentException("strike must be positive: " + K);
+            throw new IllegalArgumentException("strike must be positive: " + number(K));
         }
         if (T <= 0.0) {
-            throw new IllegalArgumentException("time-to-maturity must be positive: " + T);
+            throw new IllegalArgumentException("time-to-maturity must be positive: " + number(T));
         }
         final double intrinsic = Math.abs(Math.max(q < 0.0 ? K - F : F - K, 0.0));
         if (price < intrinsic) {
-            throw new IllegalArgumentException("price below intrinsic: " + price + " < " + intrinsic);
+            throw new IllegalArgumentException("price below intrinsic: " + number(price) + " < " + number(intrinsic));
         }
         final double maxPrice = q < 0.0 ? K : F;
         if (price >= maxPrice) {

@@ -22,9 +22,12 @@
 package org.jquantlib.experimental.credit;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Loss distribution with Hull-White bucketing for varying volumes and probabilities of default; independence assumed.
@@ -121,7 +124,9 @@ public class LossDistBucketing extends LossDist {
     }
 
     private int locateTargetBucket(final double loss, final int i0) {
-        QL.require(loss >= 0, "loss " + loss + " must be >= 0");
+        if ( !(loss >= 0) ) {
+            throw new LibraryException("loss " + number(loss) + " must be >= 0");
+        }
         final double dx = maximum_ / nBuckets_;
         for ( int i = i0; i < nBuckets_; ++i ) {
             if ( dx * i > loss + epsilon_ ) {

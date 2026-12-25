@@ -23,8 +23,11 @@
 package org.jquantlib.math.interpolations;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.optimization.EndCriteria;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Holder of XABR-family calibration coefficients and per-instance state.
@@ -72,7 +75,9 @@ public abstract class XABRCoeffHolder< S extends XABRSpecs > {
 
     protected XABRCoeffHolder(final double t, final double forward, final double[] params, final boolean[] paramIsFixed,
             final double[] addParams, final S specs) {
-        QL.require(t > 0.0, "expiry time must be positive: " + t + " not allowed");
+        if ( !(t > 0.0) ) {
+            throw new LibraryException("expiry time must be positive: " + number(t) + " not allowed");
+        }
         QL.require(params.length == specs.dimension(),
                 "wrong number of parameters (" + params.length + "), should be " + specs.dimension());
         QL.require(paramIsFixed.length == specs.dimension(),

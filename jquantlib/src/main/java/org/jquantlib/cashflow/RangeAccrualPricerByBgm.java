@@ -33,8 +33,8 @@
 
 package org.jquantlib.cashflow;
 
-import org.jquantlib.QL;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.NormalDistribution;
 import org.jquantlib.pricingengines.BlackFormula;
@@ -42,6 +42,8 @@ import org.jquantlib.termstructures.volatilities.SmileSection;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * BGM-based pricer for {@link RangeAccrualFloatersCoupon}.
@@ -201,9 +203,11 @@ public class RangeAccrualPricerByBgm extends RangeAccrualPricer {
         final double lowerPrice = digitalPrice(lowerTrigger, initialValue, expiry, deflator);
         final double upperPrice = digitalPrice(upperTrigger, initialValue, expiry, deflator);
         final double result = lowerPrice - upperPrice;
-        QL.require(result >= 0.0,
-                "RangeAccrualPricerByBgm::digitalRangePrice: digitalPrice(" + upperTrigger + "): " + upperPrice
-                        + " >  digitalPrice(" + lowerTrigger + "): " + lowerPrice);
+        if ( !(result >= 0.0) ) {
+            throw new LibraryException("RangeAccrualPricerByBgm::digitalRangePrice: digitalPrice("
+                    + number(upperTrigger) + "): " + number(upperPrice) + " >  digitalPrice(" + number(lowerTrigger)
+                    + "): " + number(lowerPrice));
+        }
         return result;
     }
 
@@ -240,10 +244,14 @@ public class RangeAccrualPricerByBgm extends RangeAccrualPricer {
         final CumulativeNormalDistribution phi = new CumulativeNormalDistribution();
         final double result = deflator * phi.op(d2);
 
-        QL.require(result > 0.0, "RangeAccrualPricerByBgm::digitalPriceWithoutSmile: result< 0. Result:" + result);
-        QL.require(result / deflator <= 1.0,
-                "RangeAccrualPricerByBgm::digitalPriceWithoutSmile: result/deflator > 1. Ratio: " + (result / deflator)
-                        + " result: " + result + " deflator: " + deflator);
+        if ( !(result > 0.0) ) {
+            throw new LibraryException("RangeAccrualPricerByBgm::digitalPriceWithoutSmile: result< 0. Result:"
+                    + number(result));
+        }
+        if ( !(result / deflator <= 1.0) ) {
+            throw new LibraryException("RangeAccrualPricerByBgm::digitalPriceWithoutSmile: result/deflator > 1. Ratio: "
+                    + number(result / deflator) + " result: " + number(result) + " deflator: " + number(deflator));
+        }
         return result;
     }
 
@@ -289,11 +297,14 @@ public class RangeAccrualPricerByBgm extends RangeAccrualPricer {
                     initialValue, expiry, deflator);
         }
 
-        QL.require(result > -Math.pow(eps_, 0.5),
-                "RangeAccrualPricerByBgm::digitalPriceWithSmile: result< 0 Result:" + result);
-        QL.require(result / deflator <= 1.0 + Math.pow(eps_, 0.2),
-                "RangeAccrualPricerByBgm::digitalPriceWithSmile: result/deflator > 1. Ratio: " + (result / deflator)
-                        + " result: " + result + " deflator: " + deflator);
+        if ( !(result > -Math.pow(eps_, 0.5)) ) {
+            throw new LibraryException("RangeAccrualPricerByBgm::digitalPriceWithSmile: result< 0 Result:"
+                    + number(result));
+        }
+        if ( !(result / deflator <= 1.0 + Math.pow(eps_, 0.2)) ) {
+            throw new LibraryException("RangeAccrualPricerByBgm::digitalPriceWithSmile: result/deflator > 1. Ratio: "
+                    + number(result / deflator) + " result: " + number(result) + " deflator: " + number(deflator));
+        }
         return result;
     }
 
@@ -335,9 +346,10 @@ public class RangeAccrualPricerByBgm extends RangeAccrualPricer {
 
         result *= deflator;
 
-        QL.require(Math.abs(result / deflator) <= 1.0 + Math.pow(eps_, 0.2),
-                "RangeAccrualPricerByBgm::smileCorrection: abs(result/deflator) > 1. Ratio: " + (result / deflator)
-                        + " result: " + result + " deflator: " + deflator);
+        if ( !(Math.abs(result / deflator) <= 1.0 + Math.pow(eps_, 0.2)) ) {
+            throw new LibraryException("RangeAccrualPricerByBgm::smileCorrection: abs(result/deflator) > 1. Ratio: "
+                    + number(result / deflator) + " result: " + number(result) + " deflator: " + number(deflator));
+        }
         return result;
     }
 
@@ -349,11 +361,13 @@ public class RangeAccrualPricerByBgm extends RangeAccrualPricer {
         final double previousCall = BlackFormula.blackFormula(Option.Type.Call, previousStrike, previousForward,
                 Math.sqrt(previousVariance), deflator);
 
-        QL.ensure(nextCall < previousCall,
-                "RangeAccrualPricerByBgm::callSpreadPrice: nextCall > previousCall" + "\n nextCall: strike :"
-                        + nextStrike + "; variance: " + nextVariance + " adjusted initial value " + nextForward
-                        + "\n previousCall: strike :" + previousStrike + "; variance: " + previousVariance
-                        + " adjusted initial value " + previousForward);
+        if ( !(nextCall < previousCall) ) {
+            throw new LibraryException("RangeAccrualPricerByBgm::callSpreadPrice: nextCall > previousCall"
+                    + "\n nextCall: strike :" + number(nextStrike) + "; variance: " + number(nextVariance)
+                    + " adjusted initial value " + number(nextForward) + "\n previousCall: strike :"
+                    + number(previousStrike) + "; variance: " + number(previousVariance) + " adjusted initial value "
+                    + number(previousForward));
+        }
 
         return (previousCall - nextCall) / (nextStrike - previousStrike);
     }

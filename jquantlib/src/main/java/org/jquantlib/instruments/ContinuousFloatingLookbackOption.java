@@ -31,10 +31,13 @@ package org.jquantlib.instruments;
 
 import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Continuous-floating lookback option.
@@ -81,7 +84,9 @@ public class ContinuousFloatingLookbackOption extends OneAssetOption {
         public void validate() {
             super.validate();
             QL.require(minmax != Constants.NULL_REAL, "null prior extremum");
-            QL.require(minmax >= 0.0, "nonnegative prior extremum required: " + minmax + " not allowed");
+            if (!(minmax >= 0.0)) {
+                throw new LibraryException("nonnegative prior extremum required: " + number(minmax) + " not allowed");
+            }
         }
     }
 

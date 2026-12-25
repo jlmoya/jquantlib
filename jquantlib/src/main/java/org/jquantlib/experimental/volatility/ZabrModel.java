@@ -24,10 +24,10 @@
 
 package org.jquantlib.experimental.volatility;
 
-import org.jquantlib.QL;
 import org.jquantlib.experimental.finitedifferences.FdmDupire1dOp;
 import org.jquantlib.experimental.finitedifferences.FdmZabrOp;
 import org.jquantlib.experimental.finitedifferences.Glued1dMesher;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.interpolations.BicubicSplineInterpolation;
@@ -47,6 +47,8 @@ import org.jquantlib.termstructures.volatilities.Sabr;
 
 import java.util.Arrays;
 import java.util.Collections;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * ZABR model (Andreasen-Huge ZABR — Expansions for the Masses, 2011).
@@ -97,9 +99,15 @@ public class ZabrModel {
     public ZabrModel(final double expiryTime, final double forward, final double alpha, final double beta,
             final double nu, final double rho, final double gamma) {
         new Sabr().validateSabrParameters(alpha, beta, nu, rho);
-        QL.require(gamma >= 0.0, "gamma must be non negative: " + gamma + " not allowed");
-        QL.require(forward >= 0.0, "forward must be non negative: " + forward + " not allowed");
-        QL.require(expiryTime > 0.0, "expiry time must be positive: " + expiryTime + " not allowed");
+        if ( !(gamma >= 0.0) ) {
+            throw new LibraryException("gamma must be non negative: " + number(gamma) + " not allowed");
+        }
+        if ( !(forward >= 0.0) ) {
+            throw new LibraryException("forward must be non negative: " + number(forward) + " not allowed");
+        }
+        if ( !(expiryTime > 0.0) ) {
+            throw new LibraryException("expiry time must be positive: " + number(expiryTime) + " not allowed");
+        }
 
         this.expiryTime_ = expiryTime;
         this.forward_ = forward;
@@ -220,8 +228,10 @@ public class ZabrModel {
                 true, CubicInterpolation.BoundaryCondition.SecondDerivative, 0.0,
                 CubicInterpolation.BoundaryCondition.SecondDerivative, 0.0);
         // C++: interpolation->disableExtrapolation(); — strike must be inside grid.
-        QL.require(strike >= kArr.get(0) && strike <= kArr.get(n - 1),
-                "strike (" + strike + ") outside FD grid [" + kArr.get(0) + "," + kArr.get(n - 1) + "]");
+        if ( !(strike >= kArr.get(0) && strike <= kArr.get(n - 1)) ) {
+            throw new LibraryException("strike (" + number(strike) + ") outside FD grid [" + number(kArr.get(0)) + ","
+                    + number(kArr.get(n - 1)) + "]");
+        }
         return interp.op(strike);
     }
 
@@ -259,8 +269,10 @@ public class ZabrModel {
         final double densityf = 0.1;
         final double densityv = 0.1;
 
-        QL.require(strike >= f0 && strike <= f1,
-                "strike (" + strike + ") must be inside pde grid [" + f0 + ";" + f1 + "]");
+        if ( !(strike >= f0 && strike <= f1) ) {
+            throw new LibraryException("strike (" + number(strike) + ") must be inside pde grid [" + number(f0) + ";"
+                    + number(f1) + "]");
+        }
 
         // Forward mesher — two concentrating pieces glued at midpoint
         // x0 = min(forward, strike), x1 = max(forward, strike).
@@ -324,10 +336,14 @@ public class ZabrModel {
         }
         final BicubicSplineInterpolation interp = new BicubicSplineInterpolation(new Array(f_), new Array(v_), mz);
         // C++: interpolation->disableExtrapolation(); — read at (forward_, alpha_).
-        QL.require(forward_ >= f_[0] && forward_ <= f_[sizeF - 1],
-                "forward " + forward_ + " outside f-grid [" + f_[0] + "," + f_[sizeF - 1] + "]");
-        QL.require(alpha_ >= v_[0] && alpha_ <= v_[sizeV - 1],
-                "alpha " + alpha_ + " outside v-grid [" + v_[0] + "," + v_[sizeV - 1] + "]");
+        if ( !(forward_ >= f_[0] && forward_ <= f_[sizeF - 1]) ) {
+            throw new LibraryException("forward " + number(forward_) + " outside f-grid [" + number(f_[0]) + ","
+                    + number(f_[sizeF - 1]) + "]");
+        }
+        if ( !(alpha_ >= v_[0] && alpha_ <= v_[sizeV - 1]) ) {
+            throw new LibraryException("alpha " + number(alpha_) + " outside v-grid [" + number(v_[0]) + ","
+                    + number(v_[sizeV - 1]) + "]");
+        }
         return interp.op(forward_, alpha_);
     }
 
@@ -369,7 +385,9 @@ public class ZabrModel {
      */
     private double x(final double strike) {
         if ( beta_ >= 1.0 ) {
-            QL.require(strike > 0.0, "strike must be positive (" + strike + ") if beta = 1");
+            if ( !(strike > 0.0) ) {
+                throw new LibraryException("strike must be positive (" + number(strike) + ") if beta = 1");
+            }
         }
         final double yy = y(strike);
         if ( Closeness.isClose(gamma_, 1.0) ) {

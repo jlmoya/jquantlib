@@ -14,6 +14,8 @@
 
 package org.jquantlib.util;
 
+import org.jquantlib.math.Constants;
+
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
@@ -50,6 +52,20 @@ public final class DataFormatters {
         final int exponent = rounded.precision() - rounded.scale() - 1;
         return rounded.scaleByPowerOfTen(-exponent).setScale(6, RoundingMode.UNNECESSARY).toPlainString()
                 + exponent(exponent);
+    }
+
+    /** A rate as a percentage: 4.250000 %. */
+    public static String rate(final double x) {
+        if ( x == Constants.NULL_REAL ) {
+            return "null";
+        }
+        final double percent = x * 100.0;
+        if ( Double.isNaN(percent) || Double.isInfinite(percent) ) {
+            return withoutDigits(percent) + " %";
+        }
+        final BigDecimal rounded = new BigDecimal(percent).setScale(6, RoundingMode.HALF_EVEN);
+        final String sign = rounded.signum() == 0 && Math.copySign(1.0, percent) < 0.0 ? "-" : "";
+        return sign + rounded.toPlainString() + " %";
     }
 
     private static String withoutDigits(final double x) {

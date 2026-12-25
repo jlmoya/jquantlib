@@ -49,6 +49,8 @@ import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Black 1976 calculator class
  *
@@ -115,7 +117,9 @@ public class BlackCalculator {
         this.discount = discount;
         this.variance = stdDev * stdDev;
 
-        QL.require(strike >= 0.0, "strike (" + strike + ") must be non-negative");
+        if ( !(strike >= 0.0) ) {
+            throw new LibraryException("strike (" + number(strike) + ") must be non-negative");
+        }
         QL.require(forward > 0.0, "positive forward value required");
         QL.require(stdDev >= 0.0, "non-negative standard deviation required");
         QL.require(discount > 0.0, "positive discount required");

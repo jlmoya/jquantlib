@@ -31,7 +31,6 @@ package org.jquantlib.math.interpolations;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
@@ -39,6 +38,8 @@ import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.OptimizationMethod;
 import org.jquantlib.termstructures.volatility.AbcdCalibration;
 import org.jquantlib.termstructures.volatility.AbcdFunction;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Abcd interpolation between discrete points.
@@ -280,7 +281,9 @@ public class AbcdInterpolation extends AbstractInterpolation {
 
         @Override
         public double op(final double x) {
-            QL.require(x >= 0.0, "time must be non negative: " + x + " not allowed");
+            if ( !(x >= 0.0) ) {
+                throw new LibraryException("time must be non negative: " + number(x) + " not allowed");
+            }
             return abcdCalibrator_.value(x);
         }
 

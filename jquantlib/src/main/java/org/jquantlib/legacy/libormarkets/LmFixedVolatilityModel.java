@@ -24,7 +24,10 @@
 package org.jquantlib.legacy.libormarkets;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 public class LmFixedVolatilityModel extends LmVolatilityModel {
 
@@ -42,8 +45,10 @@ public class LmFixedVolatilityModel extends LmVolatilityModel {
                 "volatility array and fixing time array have to have the same size");
 
         for ( int i = 1; i < startTimes_.size(); i++ ) {
-            QL.require(startTimes_.get(i) > startTimes_.get(i - 1),
-                    "invalid time (" + startTimes_.get(i) + ", vs " + startTimes_.get(i - 1) + ")");
+            if (!(startTimes_.get(i) > startTimes_.get(i - 1))) {
+                throw new LibraryException("invalid time (" + number(startTimes_.get(i)) + ", vs "
+                        + number(startTimes_.get(i - 1)) + ")");
+            }
         }
     }
 

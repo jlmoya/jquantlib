@@ -51,6 +51,8 @@ import org.jquantlib.time.*;
 import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.util.Pair;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  *
  * Base Class for inflation term structures
@@ -245,8 +247,11 @@ public abstract class InflationTermStructure extends AbstractTermStructure {
 
     @Override
     protected void checkRange(final /*@Time*/ double t, final boolean extrapolate) {
-        QL.require(t >= timeFromReference(baseDate()), "time (" + t + ") is before base date");
-        QL.require(extrapolate || allowsExtrapolation() || t <= maxTime(),
-                "time (" + t + ") is past max curve time (" + maxTime() + ")");
+        if ( !(t >= timeFromReference(baseDate())) ) {
+            throw new LibraryException("time (" + number(t) + ") is before base date");
+        }
+        if ( !(extrapolate || allowsExtrapolation() || t <= maxTime()) ) {
+            throw new LibraryException("time (" + number(t) + ") is past max curve time (" + number(maxTime()) + ")");
+        }
     }
 }

@@ -42,6 +42,9 @@ import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 
+import static org.jquantlib.util.DataFormatters.number;
+import static org.jquantlib.util.DataFormatters.rate;
+
 /**
  * Helper class to strip optionlet (i.e. caplet/floorlet) volatilities (a.k.a. forward-forward volatilities) from the
  * (cap/floor) term volatilities of a {@link CapFloorTermVolSurface}.
@@ -226,10 +229,10 @@ public class OptionletStripper1 extends OptionletStripper {
                         optionletStDevs_.set(i, j, 0.0);
                     } else {
                         throw new LibraryException("could not bootstrap optionlet:" + "\n type:    " + optionletType
-                                + "\n strike:  " + strikes[j]
-                                + "\n atm:     " + atmOptionletRate_.get(i) + "\n price:   "
-                                + optionletPrices_.get(i, j) + "\n annuity: " + optionletAnnuity + "\n expiry:  "
-                                + optionletDates_.get(i) + "\n error:   " + e.getMessage(), e);
+                                + "\n strike:  " + rate(strikes[j]) + "\n atm:     " + rate(atmOptionletRate_.get(i))
+                                + "\n price:   " + number(optionletPrices_.get(i, j)) + "\n annuity: "
+                                + number(optionletAnnuity) + "\n expiry:  " + optionletDates_.get(i) + "\n error:   "
+                                + e.getMessage(), e);
                     }
                 }
                 optionletVolatilities_.get(i).set(j, optionletStDevs_.get(i, j) / Math.sqrt(optionletTimes_.get(i)));

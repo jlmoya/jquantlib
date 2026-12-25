@@ -37,6 +37,8 @@ import org.jquantlib.model.marketmodels.EvolutionDescription;
 import org.jquantlib.model.marketmodels.MarketModel;
 import org.jquantlib.model.marketmodels.PiecewiseConstantCorrelation;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Flat-volatility market model with arbitrary correlation structure.
  *
@@ -156,7 +158,8 @@ public class FlatVol extends MarketModel {
     public static double flatVolCovariance(final double t1, final double t2, final double T, final double S,
             final double v1, final double v2) {
         if ( t1 > t2 ) {
-            throw new IllegalArgumentException("integrations bounds (" + t1 + "," + t2 + ") are in reverse order");
+            throw new IllegalArgumentException("integrations bounds (" + number(t1) + "," + number(t2)
+                    + ") are in reverse order");
         }
         double cutOff = Math.min(S, T);
         if ( t1 >= cutOff ) {

@@ -17,9 +17,11 @@
  */
 package org.jquantlib.math.distributions;
 
-import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /** Inverse of the cumulative normal distribution as Boost computes it. */
 public class MaddockInverseCumulativeNormal implements Ops.DoubleOp {
@@ -32,7 +34,9 @@ public class MaddockInverseCumulativeNormal implements Ops.DoubleOp {
     }
 
     public MaddockInverseCumulativeNormal(final double average, final double sigma) {
-        QL.require(sigma > 0.0, "sigma must be greater than 0.0 (" + sigma + " not allowed)");
+        if (!(sigma > 0.0)) {
+            throw new LibraryException("sigma must be greater than 0.0 (" + number(sigma) + " not allowed)");
+        }
         average_ = average;
         sigma_ = sigma;
     }

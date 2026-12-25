@@ -58,6 +58,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.InterestRateIndex;
 import org.jquantlib.indexes.SwapIndex;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.pricingengines.GenericEngine;
@@ -70,6 +71,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Swap exchanging two floating legs (each either Ibor or CMS-based) with per-coupon gearings, spreads, caps, and
@@ -358,8 +361,10 @@ public class FloatFloatSwap extends Swap {
         final boolean firstIsNull = (rates[0] == NULL_REAL);
         for ( int i = 1; i < rates.length; i++ ) {
             final boolean isNull = (rates[i] == NULL_REAL);
-            QL.require(isNull == firstIsNull,
-                    name + " must be null for all or none entry (" + (i + 1) + "th is " + rates[i] + ")");
+            if ( !(isNull == firstIsNull) ) {
+                throw new LibraryException(name + " must be null for all or none entry (" + (i + 1) + "th is "
+                        + number(rates[i]) + ")");
+            }
         }
     }
 

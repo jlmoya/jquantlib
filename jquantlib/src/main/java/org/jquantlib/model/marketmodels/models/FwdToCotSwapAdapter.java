@@ -29,11 +29,14 @@
 package org.jquantlib.model.marketmodels.models;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.model.marketmodels.EvolutionDescription;
 import org.jquantlib.model.marketmodels.MarketModel;
 import org.jquantlib.model.marketmodels.SwapForwardMappings;
 import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Adapter that maps a forward-measure {@link MarketModel} to a coterminal-swap measure model. Inverse of
@@ -63,9 +66,10 @@ public final class FwdToCotSwapAdapter extends MarketModel {
         // require all displacements equal
         final double[] displacements = fwdModel.displacements();
         for ( int i = 1; i < displacements.length; ++i ) {
-            QL.require(displacements[i] == displacements[0],
-                    (i + 1) + "-th displacement (" + displacements[i] + ") not equal to the previous ones ("
-                            + displacements[0] + ")");
+            if ( !(displacements[i] == displacements[0]) ) {
+                throw new LibraryException((i + 1) + "-th displacement (" + number(displacements[i])
+                        + ") not equal to the previous ones (" + number(displacements[0]) + ")");
+            }
         }
 
         final double[] rateTimes = fwdModel.evolution().rateTimes();

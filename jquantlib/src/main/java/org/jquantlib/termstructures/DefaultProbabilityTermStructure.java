@@ -36,6 +36,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.annotation.Natural;
 import org.jquantlib.lang.annotation.Rate;
 import org.jquantlib.lang.annotation.Time;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.credit.HazardRateStructure;
@@ -47,6 +48,8 @@ import org.jquantlib.util.DataFormatters;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Default probability term structure — Java port of QuantLib v1.42.1 {@code DefaultProbabilityTermStructure}
@@ -183,8 +186,10 @@ public abstract class DefaultProbabilityTermStructure extends AbstractTermStruct
                 final Handle< Quote > q = jumps.get(i);
                 QL.require(!q.empty() && q.currentLink().isValid(), "invalid " + DataFormatters.ordinal(i + 1) + " jump quote");
                 final double thisJump = q.currentLink().value();
-                QL.require(thisJump > 0.0 && thisJump <= 1.0,
-                        "invalid " + DataFormatters.ordinal(i + 1) + " jump value: " + thisJump);
+                if ( !(thisJump > 0.0 && thisJump <= 1.0) ) {
+                    throw new LibraryException("invalid " + DataFormatters.ordinal(i + 1) + " jump value: "
+                            + number(thisJump));
+                }
                 jumpEffect *= thisJump;
             }
             return jumpEffect * survivalProbabilityImpl(t);
@@ -228,7 +233,9 @@ public abstract class DefaultProbabilityTermStructure extends AbstractTermStruct
     }
 
     public double defaultProbability(final @Time double t1, final @Time double t2, final boolean extrapolate) {
-        QL.require(t1 <= t2, "initial time (" + t1 + ") later than final time (" + t2 + ")");
+        if ( !(t1 <= t2) ) {
+            throw new LibraryException("initial time (" + number(t1) + ") later than final time (" + number(t2) + ")");
+        }
         final double p1 = (t1 < 0.0) ? 0.0 : defaultProbability(t1, extrapolate);
         final double p2 = defaultProbability(t2, extrapolate);
         return p2 - p1;

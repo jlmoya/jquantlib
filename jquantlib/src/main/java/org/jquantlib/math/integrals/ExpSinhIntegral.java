@@ -18,8 +18,11 @@
 package org.jquantlib.math.integrals;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Exp-sinh quadrature for holomorphic integrands on a half-infinite interval.
@@ -64,7 +67,9 @@ public class ExpSinhIntegral extends Integrator {
     /** Integrates {@code f} from zero to infinity. */
     public double integrate(final Ops.DoubleOp f) {
         setNumberOfEvaluations(0);
-        QL.require(Math.abs(relTolerance) <= 1.0, "The tolerance provided (" + relTolerance + ") is unusually large");
+        if (!(Math.abs(relTolerance) <= 1.0)) {
+            throw new LibraryException("The tolerance provided (" + number(relTolerance) + ") is unusually large");
+        }
         return integrateHalfLine(f);
     }
 
@@ -160,8 +165,11 @@ public class ExpSinhIntegral extends Integrator {
             i1 += sum * h;
             l1i1 += absSum * h;
             err = Math.abs(i0 - i1);
-            QL.require(Math.abs(l1i1) <= Constants.QL_MAX_REAL,
-                    "The exp_sinh quadrature evaluated your function at a singular point and returned " + l1i1);
+            if (!(Math.abs(l1i1) <= Constants.QL_MAX_REAL)) {
+                throw new LibraryException(
+                        "The exp_sinh quadrature evaluated your function at a singular point and returned "
+                        + number(l1i1));
+            }
             if (err <= relTolerance * l1i1) {
                 break;
             }

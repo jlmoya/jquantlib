@@ -24,12 +24,15 @@ package org.jquantlib.methods.finitedifferences.utilities;
 import org.jquantlib.QL;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.solvers1D.Brent;
 import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.BlackVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Risk-neutral terminal density calculator for the Generalized Black-Scholes-Merton model with strike-dependent (skew)
@@ -115,8 +118,10 @@ public class GBSMRNDCalculator {
             upper *= 2.0;
         }
 
-        QL.require(guess / lower < 65535.0 && upper / guess < 65535.0,
-                "GBSMRNDCalculator: could not find start interval for invcdf: (" + lower + ", " + upper + ")");
+        if ( !(guess / lower < 65535.0 && upper / guess < 65535.0) ) {
+            throw new LibraryException("GBSMRNDCalculator: could not find start interval for invcdf: (" + number(lower)
+                    + ", " + number(upper) + ")");
+        }
 
         final double lo = lower, hi = upper;
         final Brent brent = new Brent();

@@ -24,6 +24,7 @@ package org.jquantlib.pricingengines.vanilla;
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.*;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.meshers.*;
@@ -38,6 +39,8 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.Sabr;
 import org.jquantlib.time.Date;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Finite-differences pricing engine for the SABR model.
@@ -101,7 +104,9 @@ public class FdSabrVanillaEngine extends VanillaOption.EngineImpl {
 
         // Validate parameters (mirrors C++ validateSabrParameters then beta check)
         new Sabr().validateSabrParameters(alpha, 0.5 /* dummy beta */, nu, rho);
-        QL.require(beta < 1.0, "beta must be smaller than 1.0: " + beta + " not allowed");
+        if (!(beta < 1.0)) {
+            throw new LibraryException("beta must be smaller than 1.0: " + number(beta) + " not allowed");
+        }
 
         this.f0_ = f0;
         this.alpha_ = alpha;

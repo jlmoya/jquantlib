@@ -22,6 +22,7 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.AverageType;
 import org.jquantlib.instruments.DiscreteAveragingAsianOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.GaussLegendreIntegration;
@@ -32,6 +33,8 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
 
 import java.util.*;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Analytic engine for European discrete geometric average-price Asian options under the Heston stochastic-vol model.
@@ -149,8 +152,10 @@ public class AnalyticDiscreteGeometricAveragePriceAsianHestonEngine extends Disc
         final double runningLog;
         final int pastFixings;
         if ( args.averageType == AverageType.Geometric ) {
-            QL.require(args.runningAccumulator > 0.0,
-                    "positive running product required: " + args.runningAccumulator + " not allowed");
+            if ( !(args.runningAccumulator > 0.0) ) {
+                throw new LibraryException("positive running product required: " + number(args.runningAccumulator)
+                        + " not allowed");
+            }
             runningLog = Math.log(args.runningAccumulator);
             pastFixings = args.pastFixings;
         } else {

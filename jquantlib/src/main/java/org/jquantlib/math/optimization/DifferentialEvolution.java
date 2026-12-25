@@ -30,6 +30,8 @@ import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Differential Evolution global optimizer.
  *
@@ -592,7 +594,9 @@ public class DifferentialEvolution extends OptimizationMethod {
         }
 
         public Configuration withCrossoverProbability(final double p) {
-            QL.require(p >= 0.0 && p <= 1.0, "Crossover probability (" + p + ") must be in [0,1] range");
+            if ( !(p >= 0.0 && p <= 1.0) ) {
+                throw new LibraryException("Crossover probability (" + number(p) + ") must be in [0,1] range");
+            }
             this.crossoverProbability = p;
             return this;
         }
@@ -635,7 +639,9 @@ public class DifferentialEvolution extends OptimizationMethod {
         }
 
         public Configuration withStepsizeWeight(final double w) {
-            QL.ensure(w >= 0 && w <= 2.0, "Step size weight (" + w + ") must be in [0,2] range");
+            if ( !(w >= 0 && w <= 2.0) ) {
+                throw new LibraryException("Step size weight (" + number(w) + ") must be in [0,2] range");
+            }
             this.stepsizeWeight = w;
             return this;
         }

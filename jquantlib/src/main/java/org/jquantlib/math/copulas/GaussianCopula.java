@@ -30,6 +30,8 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.BivariateCumulativeNormalDistributionDr78;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Gaussian copula.
  *
@@ -51,8 +53,7 @@ public final class GaussianCopula implements Copula {
 
     public GaussianCopula(final double rho) {
         if (rho < -1.0 || rho > 1.0) {
-            throw new LibraryException(
-                    "rho (" + rho + ") must be in [-1,1]");
+            throw new LibraryException("rho (" + number(rho) + ") must be in [-1,1]");
         }
         this.rho = rho;
         this.bivariateNormalCdf = new BivariateCumulativeNormalDistributionDr78(rho);
@@ -62,12 +63,10 @@ public final class GaussianCopula implements Copula {
     @Override
     public double apply(final double u, final double v) {
         if (u < 0.0 || u > 1.0) {
-            throw new LibraryException(
-                    "1st argument (" + u + ") must be in [0,1]");
+            throw new LibraryException("1st argument (" + number(u) + ") must be in [0,1]");
         }
         if (v < 0.0 || v > 1.0) {
-            throw new LibraryException(
-                    "2nd argument (" + v + ") must be in [0,1]");
+            throw new LibraryException("2nd argument (" + number(v) + ") must be in [0,1]");
         }
         return bivariateNormalCdf.op(invCumNormal.op(u), invCumNormal.op(v));
     }

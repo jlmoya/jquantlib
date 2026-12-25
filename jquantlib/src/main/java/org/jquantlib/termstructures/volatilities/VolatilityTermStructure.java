@@ -8,6 +8,8 @@ import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Volatility term structure
  * <p>
@@ -129,8 +131,8 @@ public abstract class VolatilityTermStructure extends AbstractTermStructure {
      */
     protected void checkStrike(final /*@Rate*/ double strike, final boolean extrapolate) /* @ReadOnly */ {
         if (!(extrapolate || allowsExtrapolation() || (strike >= minStrike() && strike <= maxStrike()))) {
-            throw new LibraryException(
-                    "strike (" + strike + ") is outside the curve domain [" + minStrike() + "," + maxStrike() + "]");
+            throw new LibraryException("strike (" + number(strike) + ") is outside the curve domain ["
+                    + number(minStrike()) + "," + number(maxStrike()) + "]");
         }
     }
 }

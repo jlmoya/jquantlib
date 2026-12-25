@@ -41,6 +41,7 @@ package org.jquantlib.termstructures.volatilities;
 
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -50,6 +51,8 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Local volatility surface derived from a Black vol surface
@@ -185,8 +188,10 @@ public class LocalVolSurface extends LocalVolTermStructure {
             final double dqpt = dTS.discount(t + dt, true);
             final double strikept = strike * dr * dqpt / (drpt * dq);
             wpt = bTS.blackVariance(t + dt, strikept, true);
-            QL.ensure(wpt >= w,
-                    "decreasing variance at strike " + strike + " between time " + t + " and time " + (t + dt));
+            if ( !(wpt >= w) ) {
+                throw new LibraryException("decreasing variance at strike " + number(strike) + " between time "
+                        + number(t) + " and time " + number(t + dt));
+            }
             dwdt = (wpt - w) / dt;
         } else {
             dt = Math.min(0.0001, t / 2.0);
@@ -201,10 +206,14 @@ public class LocalVolSurface extends LocalVolTermStructure {
             wpt = bTS.blackVariance(t + dt, strikept, true);
             wmt = bTS.blackVariance(t - dt, strikemt, true);
 
-            QL.ensure(wpt >= w,
-                    "decreasing variance at strike " + strike + " between time " + t + " and time " + (t + dt));
-            QL.ensure(w >= wmt,
-                    "decreasing variance at strike " + strike + " between time " + (t - dt) + " and time " + t);
+            if ( !(wpt >= w) ) {
+                throw new LibraryException("decreasing variance at strike " + number(strike) + " between time "
+                        + number(t) + " and time " + number(t + dt));
+            }
+            if ( !(w >= wmt) ) {
+                throw new LibraryException("decreasing variance at strike " + number(strike) + " between time "
+                        + number(t - dt) + " and time " + number(t));
+            }
             dwdt = (wpt - wmt) / (2.0 * dt);
         }
 

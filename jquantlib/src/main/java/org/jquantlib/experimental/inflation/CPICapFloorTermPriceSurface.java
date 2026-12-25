@@ -33,12 +33,15 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.CPI;
 import org.jquantlib.indexes.ZeroInflationIndex;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.AbstractTermStructure;
 import org.jquantlib.termstructures.InflationTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.*;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * CPI cap/floor price surface — provides cpi cap/floor prices by interpolation and put/call parity (not cap/floor/swap*
@@ -158,16 +161,22 @@ public abstract class CPICapFloorTermPriceSurface extends AbstractTermStructure 
                 QL.require(cfMaturities_[j].gt(cfMaturities_[j - 1]), "non-increasing maturities");
             }
             for ( int i = 0; i < fPrice_.rows(); i++ ) {
-                QL.require(fPrice_.get(i, j) > 0.0, "non-positive floor price: " + fPrice_.get(i, j));
+                if ( !(fPrice_.get(i, j) > 0.0) ) {
+                    throw new LibraryException("non-positive floor price: " + number(fPrice_.get(i, j)));
+                }
                 if ( i > 0 ) {
                     QL.require(fPrice_.get(i, j) >= fPrice_.get(i - 1, j), "non-increasing floor prices");
                 }
             }
             for ( int i = 0; i < cPrice_.rows(); i++ ) {
-                QL.require(cPrice_.get(i, j) > 0.0, "non-positive cap price: " + cPrice_.get(i, j));
+                if ( !(cPrice_.get(i, j) > 0.0) ) {
+                    throw new LibraryException("non-positive cap price: " + number(cPrice_.get(i, j)));
+                }
                 if ( i > 0 ) {
-                    QL.require(cPrice_.get(i, j) <= cPrice_.get(i - 1, j),
-                            "non-decreasing cap prices: " + cPrice_.get(i, j) + " then " + cPrice_.get(i - 1, j));
+                    if ( !(cPrice_.get(i, j) <= cPrice_.get(i - 1, j)) ) {
+                        throw new LibraryException("non-decreasing cap prices: " + number(cPrice_.get(i, j)) + " then "
+                                + number(cPrice_.get(i - 1, j)));
+                    }
                 }
             }
         }

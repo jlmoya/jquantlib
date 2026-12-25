@@ -22,7 +22,10 @@
 package org.jquantlib.math.distributions;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Inverse cumulative Student t-distribution.
@@ -61,9 +64,10 @@ public class InverseCumulativeStudent implements Ops.DoubleOp {
             count++;
         } while ( Math.abs(f_.op(x) - y) > accuracy_ && count < maxIterations_ );
 
-        QL.require(count < maxIterations_,
-                "maximum number of iterations " + maxIterations_ + " reached in InverseCumulativeStudent, y=" + y
-                        + ", x=" + x);
+        if (!(count < maxIterations_)) {
+            throw new LibraryException("maximum number of iterations " + maxIterations_
+                    + " reached in InverseCumulativeStudent, y=" + number(y) + ", x=" + number(x));
+        }
         return x;
     }
 }

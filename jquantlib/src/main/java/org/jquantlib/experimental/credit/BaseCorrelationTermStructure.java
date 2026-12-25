@@ -28,6 +28,7 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.annotation.Natural;
 import org.jquantlib.lang.annotation.Time;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.interpolations.Interpolation2D;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
@@ -40,6 +41,8 @@ import org.jquantlib.time.Period;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Matrix based base correlation term structure.
@@ -232,13 +235,20 @@ public abstract class BaseCorrelationTermStructure extends CorrelationTermStruct
 
     /** Mirrors C++ {@code checkLosses()}. Loss levels strictly increasing in (0, 1]. */
     public final void checkLosses() {
-        QL.require(lossLevel.get(0) > 0.0, "first loss level is negative (" + lossLevel.get(0) + ")");
-        QL.require(lossLevel.get(0) <= 1.0, "first loss level larger than 100% (" + lossLevel.get(0) + ")");
+        if (!(lossLevel.get(0) > 0.0)) {
+            throw new LibraryException("first loss level is negative (" + number(lossLevel.get(0)) + ")");
+        }
+        if (!(lossLevel.get(0) <= 1.0)) {
+            throw new LibraryException("first loss level larger than 100% (" + number(lossLevel.get(0)) + ")");
+        }
         for ( int i = 1; i < nLosses; ++i ) {
-            QL.require(lossLevel.get(i) > lossLevel.get(i - 1),
-                    "non increasing losses: " + i + "th is " + lossLevel.get(i - 1) + ", " + (i + 1) + "th is "
-                            + lossLevel.get(i));
-            QL.require(lossLevel.get(i) <= 1.0, "loss level " + i + " larger than 100% (" + lossLevel.get(i) + ")");
+            if (!(lossLevel.get(i) > lossLevel.get(i - 1))) {
+                throw new LibraryException("non increasing losses: " + i + "th is " + number(lossLevel.get(i - 1))
+                        + ", " + (i + 1) + "th is " + number(lossLevel.get(i)));
+            }
+            if (!(lossLevel.get(i) <= 1.0)) {
+                throw new LibraryException("loss level " + i + " larger than 100% (" + number(lossLevel.get(i)) + ")");
+            }
         }
     }
 

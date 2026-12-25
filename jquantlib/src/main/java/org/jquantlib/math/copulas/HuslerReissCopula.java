@@ -30,6 +30,8 @@ package org.jquantlib.math.copulas;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Husler-Reiss extreme-value copula.
  *
@@ -47,8 +49,7 @@ public final class HuslerReissCopula implements Copula {
 
     public HuslerReissCopula(final double theta) {
         if (theta < 0.0) {
-            throw new LibraryException(
-                    "theta (" + theta + ") must be greater or equal to 0");
+            throw new LibraryException("theta (" + number(theta) + ") must be greater or equal to 0");
         }
         this.theta = theta;
         this.cumNormal = new CumulativeNormalDistribution();
@@ -57,12 +58,10 @@ public final class HuslerReissCopula implements Copula {
     @Override
     public double apply(final double u, final double v) {
         if (u < 0.0 || u > 1.0) {
-            throw new LibraryException(
-                    "1st argument (" + u + ") must be in [0,1]");
+            throw new LibraryException("1st argument (" + number(u) + ") must be in [0,1]");
         }
         if (v < 0.0 || v > 1.0) {
-            throw new LibraryException(
-                    "2nd argument (" + v + ") must be in [0,1]");
+            throw new LibraryException("2nd argument (" + number(v) + ") must be in [0,1]");
         }
         return Math.pow(u,
                 cumNormal.op(1.0 / theta

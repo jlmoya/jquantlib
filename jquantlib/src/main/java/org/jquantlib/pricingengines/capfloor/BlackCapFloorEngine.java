@@ -36,6 +36,7 @@ import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.CapFloor;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.pricingengines.BlackFormula;
@@ -48,6 +49,8 @@ import org.jquantlib.termstructures.volatilities.optionlet.OptionletVolatilitySt
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.calendars.NullCalendar;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Black-formula cap/floor engine.
@@ -109,9 +112,11 @@ public class BlackCapFloorEngine extends CapFloor.Engine {
         QL.require(vol.volatilityType() == VolatilityType.ShiftedLognormal,
                 "BlackCapFloorEngine should only be used for vol surfaces stripped "
                         + "with shifted log normal model. Options were stripped with model " + vol.volatilityType());
-        QL.require(displacement == Constants.NULL_REAL || vol.displacement() == displacement,
-                "Displacement used for stripping and provided for pricing differ. Model displacement was : "
-                        + vol.displacement());
+        if ( !(displacement == Constants.NULL_REAL || vol.displacement() == displacement) ) {
+            throw new LibraryException(
+                    "Displacement used for stripping and provided for pricing differ. Model displacement was : "
+                    + number(vol.displacement()));
+        }
         this.displacement_ = vol.displacement();
         this.discountCurve_.addObserver(this);
         this.vol_.addObserver(this);

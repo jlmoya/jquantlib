@@ -33,6 +33,7 @@ package org.jquantlib.termstructures.volatilities.swaption;
 
 import org.jquantlib.QL;
 import org.jquantlib.indexes.SwapIndex;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Rounding;
 import org.jquantlib.math.interpolations.BilinearInterpolation;
@@ -57,6 +58,8 @@ import org.jquantlib.time.TimeUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * SABR-fitted swaption volatility cube ("fit-early-interpolate-later").
@@ -519,15 +522,19 @@ public class SabrSwaptionVolatilityCube extends SwaptionVolatilityCube {
                 maxErrors.set(j, k, r.maxError());
                 endCriteriaM.set(j, k, r.endCriteriaOrdinal());
 
-                QL.require(r.endCriteriaOrdinal() != EndCriteria.Type.MaxIterations.ordinal(),
-                        "global swaptions calibration failed: MaxIterations reached" + " for option=" + optionDates.get(
-                                j) + " swap=" + swapTenorsLocal.get(k) + " alpha=" + r.alpha() + " beta=" + r.beta()
-                                + " nu=" + r.nu() + " rho=" + r.rho() + " rms=" + r.rmsError());
+                if ( !(r.endCriteriaOrdinal() != EndCriteria.Type.MaxIterations.ordinal()) ) {
+                    throw new LibraryException("global swaptions calibration failed: MaxIterations reached for option="
+                            + optionDates.get(j) + " swap=" + swapTenorsLocal.get(k) + " alpha=" + number(r.alpha())
+                            + " beta=" + number(r.beta()) + " nu=" + number(r.nu()) + " rho=" + number(r.rho())
+                            + " rms=" + number(r.rmsError()));
+                }
 
                 final double effErr = useMaxError_ ? r.maxError() : r.rmsError();
-                QL.require(effErr < maxErrorTolerance_,
-                        "global swaptions calibration failed: tolerance " + maxErrorTolerance_ + " exceeded by "
-                                + effErr + " at option=" + optionDates.get(j) + " swap=" + swapTenorsLocal.get(k));
+                if ( !(effErr < maxErrorTolerance_) ) {
+                    throw new LibraryException("global swaptions calibration failed: tolerance "
+                            + number(maxErrorTolerance_) + " exceeded by " + number(effErr) + " at option="
+                            + optionDates.get(j) + " swap=" + swapTenorsLocal.get(k));
+                }
             }
         }
 
@@ -685,17 +692,20 @@ public class SabrSwaptionVolatilityCube extends SwaptionVolatilityCube {
 
             final SmileCalibrationResult r = calibrateCell(xArr, yArr, optionTimes[j], atmForward, guess, shiftTmp);
 
-            QL.require(r.endCriteriaOrdinal() != EndCriteria.Type.MaxIterations.ordinal(),
-                    "section calibration failed: option tenor " + optionDates.get(j) + ", swap tenor "
-                            + swapTenorsLocal.get(k) + ": max iteration reached, alpha " + r.alpha() + ", beta "
-                            + r.beta() + ", nu " + r.nu() + ", rho " + r.rho() + ", max error " + r.maxError()
-                            + ", error " + r.rmsError());
+            if ( !(r.endCriteriaOrdinal() != EndCriteria.Type.MaxIterations.ordinal()) ) {
+                throw new LibraryException("section calibration failed: option tenor " + optionDates.get(j)
+                        + ", swap tenor " + swapTenorsLocal.get(k) + ": max iteration reached, alpha "
+                        + number(r.alpha()) + ", beta " + number(r.beta()) + ", nu " + number(r.nu()) + ", rho "
+                        + number(r.rho()) + ", max error " + number(r.maxError()) + ", error " + number(r.rmsError()));
+            }
 
             final double effErr = useMaxError_ ? r.maxError() : r.rmsError();
-            QL.require(effErr < maxErrorTolerance_,
-                    "section calibration failed: option tenor " + optionDates.get(j) + ", swap tenor "
-                            + swapTenorsLocal.get(k) + (useMaxError_ ? ": max error " : ": error ") + effErr
-                            + ", alpha " + r.alpha() + ", beta " + r.beta() + ", nu " + r.nu() + ", rho " + r.rho());
+            if ( !(effErr < maxErrorTolerance_) ) {
+                throw new LibraryException("section calibration failed: option tenor " + optionDates.get(j)
+                        + ", swap tenor " + swapTenorsLocal.get(k) + (useMaxError_ ? ": max error " : ": error ")
+                        + number(effErr) + ", alpha " + number(r.alpha()) + ", beta " + number(r.beta()) + ", nu "
+                        + number(r.nu()) + ", rho " + number(r.rho()));
+            }
 
             final double[] calibrationResult = new double[N_PARAMS + 4];
             calibrationResult[0] = r.alpha();

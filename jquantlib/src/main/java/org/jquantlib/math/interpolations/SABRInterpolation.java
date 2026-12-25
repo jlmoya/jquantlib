@@ -45,7 +45,6 @@
 
 package org.jquantlib.math.interpolations;
 
-import org.jquantlib.QL;
 import org.jquantlib.lang.annotation.Time;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
@@ -58,6 +57,8 @@ import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.termstructures.volatilities.Sabr;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * SABR smile interpolation between discrete volatility points.
@@ -308,8 +309,10 @@ public class SABRInterpolation extends AbstractInterpolation {
             this.forward_ = forward;
             this.params_ = params;
             this.shift_ = addParams.length == 0 ? 0.0 : addParams[0];
-            QL.require(forward_ + shift_ > 0.0,
-                    "forward+shift must be positive: " + forward_ + " with shift " + shift_ + " not allowed");
+            if ( !(forward_ + shift_ > 0.0) ) {
+                throw new LibraryException("forward+shift must be positive: " + number(forward_) + " with shift "
+                        + number(shift_) + " not allowed");
+            }
             sabr_.validateSabrParameters(params[0], params[1], params[2], params[3]);
         }
 

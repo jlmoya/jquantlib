@@ -11,8 +11,10 @@
 
 package org.jquantlib.experimental.catbonds;
 
-import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.time.Date;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Catastrophe risk based on a compound Poisson / Beta-distribution model.
@@ -52,8 +54,10 @@ public class BetaRisk extends CatRisk {
     public BetaRisk(final double maxLoss, final double years, final double mean, final double stdDev,
             final long seed) {
 
-        QL.require(mean < maxLoss,
-                "Mean " + mean + " of the loss distribution must be less than the maximum loss " + maxLoss);
+        if ( !(mean < maxLoss) ) {
+            throw new LibraryException("Mean " + number(mean)
+                    + " of the loss distribution must be less than the maximum loss " + number(maxLoss));
+        }
 
         this.maxLoss_ = maxLoss;
         this.lambda_ = 1.0 / years;
@@ -62,9 +66,10 @@ public class BetaRisk extends CatRisk {
         final double normalizedMean = mean / maxLoss;
         final double normalizedVar = stdDev * stdDev / (maxLoss * maxLoss);
 
-        QL.require(normalizedVar < normalizedMean * (1.0 - normalizedMean),
-                "Standard deviation of " + stdDev + " is impossible to achieve in gamma distribution with mean "
-                        + mean);
+        if ( !(normalizedVar < normalizedMean * (1.0 - normalizedMean)) ) {
+            throw new LibraryException("Standard deviation of " + number(stdDev)
+                    + " is impossible to achieve in gamma distribution with mean " + number(mean));
+        }
 
         final double nu = normalizedMean * (1.0 - normalizedMean) / normalizedVar - 1.0;
         this.alpha_ = normalizedMean * nu;

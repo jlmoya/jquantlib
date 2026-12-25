@@ -27,6 +27,9 @@
 package org.jquantlib.math.matrixutilities;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Covariance decomposition into correlation and variances.
@@ -62,9 +65,10 @@ public class CovarianceDecomposition {
             stdDevs_[i] = Math.sqrt(variances_[i]);
             correlationMatrix_.set(i, i, 1.0);
             for ( int j = 0; j < i; ++j ) {
-                QL.require(Math.abs(cov.get(i, j) - cov.get(j, i)) <= tolerance,
-                        "invalid covariance matrix:" + "\nc[" + i + ", " + j + "] = " + cov.get(i, j) + "\nc[" + j
-                                + ", " + i + "] = " + cov.get(j, i));
+                if (!(Math.abs(cov.get(i, j) - cov.get(j, i)) <= tolerance)) {
+                    throw new LibraryException("invalid covariance matrix:" + "\nc[" + i + ", " + j + "] = "
+                            + number(cov.get(i, j)) + "\nc[" + j + ", " + i + "] = " + number(cov.get(j, i)));
+                }
                 final double rho = cov.get(i, j) / (stdDevs_[i] * stdDevs_[j]);
                 correlationMatrix_.set(i, j, rho);
                 correlationMatrix_.set(j, i, rho);
@@ -102,16 +106,19 @@ public class CovarianceDecomposition {
         final Matrix covariance = new Matrix(size, size);
         for ( int i = 0; i < size; ++i ) {
             for ( int j = 0; j < i; ++j ) {
-                QL.require(Math.abs(correlation.get(i, j) - correlation.get(j, i)) <= tolerance,
-                        "correlation matrix not symmetric:" + "\nc[" + i + "," + j + "] = " + correlation.get(i, j)
-                                + "\nc[" + j + "," + i + "] = " + correlation.get(j, i));
+                if (!(Math.abs(correlation.get(i, j) - correlation.get(j, i)) <= tolerance)) {
+                    throw new LibraryException("correlation matrix not symmetric:" + "\nc[" + i + "," + j + "] = "
+                            + number(correlation.get(i, j)) + "\nc[" + j + "," + i + "] = "
+                            + number(correlation.get(j, i)));
+                }
                 final double c = stdDevs[i] * stdDevs[j] * 0.5 * (correlation.get(i, j) + correlation.get(j, i));
                 covariance.set(i, j, c);
                 covariance.set(j, i, c);
             }
-            QL.require(Math.abs(correlation.get(i, i) - 1.0) <= tolerance,
-                    "invalid correlation matrix, diagonal element of row " + (i + 1) + " is " + correlation.get(i, i)
-                            + " instead of 1.0");
+            if (!(Math.abs(correlation.get(i, i) - 1.0) <= tolerance)) {
+                throw new LibraryException("invalid correlation matrix, diagonal element of row " + (i + 1) + " is "
+                        + number(correlation.get(i, i)) + " instead of 1.0");
+            }
             covariance.set(i, i, stdDevs[i] * stdDevs[i]);
         }
         return covariance;

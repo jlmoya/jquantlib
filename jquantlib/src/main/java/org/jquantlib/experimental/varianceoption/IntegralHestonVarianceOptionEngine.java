@@ -49,6 +49,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.Payoff;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.Constants;
 import org.jquantlib.processes.HestonProcess;
@@ -56,6 +57,8 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Integral Heston-model variance-option engine.
@@ -142,7 +145,9 @@ public class IntegralHestonVarianceOptionEngine extends VarianceOption.EngineImp
 
         final double pi2 = 2.0 * PI;
         final double s = 2.0 * chi * theta / (eps * eps) - 1.0;
-        QL.require(s > 0.0, "this parameter must be greater than zero-> " + s);
+        if ( !(s > 0.0) ) {
+            throw new LibraryException("this parameter must be greater than zero-> " + number(s));
+        }
         final double ss = s + 1.0;
 
         final double dstep = 256.0;
@@ -229,7 +234,9 @@ public class IntegralHestonVarianceOptionEngine extends VarianceOption.EngineImp
 
         final double option = Math.exp(-rtax * tau) * csum.real();
         final double impart = csum.imag();
-        QL.ensure(impart <= 1.0e-12, "imaginary part option (must be zero) = " + impart);
+        if ( !(impart <= 1.0e-12) ) {
+            throw new LibraryException("imaginary part option (must be zero) = " + number(impart));
+        }
         return option;
     }
 
@@ -241,7 +248,9 @@ public class IntegralHestonVarianceOptionEngine extends VarianceOption.EngineImp
 
         final double pi2 = 2.0 * PI;
         final double s = 2.0 * chi * theta / (eps * eps) - 1.0;
-        QL.require(s > 0.0, "this parameter must be greater than zero-> " + s);
+        if ( !(s > 0.0) ) {
+            throw new LibraryException("this parameter must be greater than zero-> " + number(s));
+        }
         final double ss = s + 1.0;
 
         final double dstep = 64.0;

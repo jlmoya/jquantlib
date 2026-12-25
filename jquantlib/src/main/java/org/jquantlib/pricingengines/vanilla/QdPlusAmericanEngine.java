@@ -24,6 +24,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.CppMath;
@@ -39,6 +40,8 @@ import org.jquantlib.math.solvers1D.Newton;
 import org.jquantlib.math.solvers1D.Ridder;
 import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * American option engine based on the QD+ approximation to the exercise boundary.
@@ -224,7 +227,9 @@ public class QdPlusAmericanEngine extends QdPutCallParityEngine {
         // TanhSinhIntegral is always available on the Java side.
         final double addOn = new TanhSinhIntegral(eps_).op(aov, 0.0, Math.sqrt(T));
 
-        QL.require(addOn > -10.0 * eps_, "negative early exercise value " + addOn);
+        if (!(addOn > -10.0 * eps_)) {
+            throw new LibraryException("negative early exercise value " + number(addOn));
+        }
 
         final double europeanValue = CppMath.max(0.0,
                 new BlackCalculator(Option.Type.Put, K, S * Math.exp((r - q) * T),

@@ -22,6 +22,7 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.CppMath;
@@ -33,6 +34,8 @@ import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.InterestRate;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.time.TimeGrid;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Analytic piecewise time-dependent Heston-model engine.
@@ -180,8 +183,10 @@ public class AnalyticPTDHestonEngine extends
         final TimeGrid timeGrid = model.timeGrid();
         QL.require(timeGrid.size() > 1, "at least two model points needed");
         // C++: QL_REQUIRE(term < timeGrid.back() || close_enough(...))
-        QL.require(term <= timeGrid.back() + 1e-14 * CppMath.max(1.0, timeGrid.back()),
-                "maturity (" + term + ") is too large, time grid is bounded by " + timeGrid.back());
+        if ( !(term <= timeGrid.back() + 1e-14 * CppMath.max(1.0, timeGrid.back())) ) {
+            throw new LibraryException("maturity (" + number(term) + ") is too large, time grid is bounded by "
+                    + number(timeGrid.back()));
+        }
 
         final double riskFreeDiscount = model.riskFreeRate().currentLink().discount(args.exercise.lastDate());
         final double dividendDiscount = model.dividendYield().currentLink().discount(args.exercise.lastDate());
@@ -342,8 +347,10 @@ public class AnalyticPTDHestonEngine extends
         final TimeGrid timeGrid = model.timeGrid();
         final double lastModelTime = timeGrid.back();
 
-        QL.require(T <= lastModelTime + 1e-14 * CppMath.max(1.0, lastModelTime),
-                "maturity (" + T + ") is too large, time grid is bounded by " + lastModelTime);
+        if ( !(T <= lastModelTime + 1e-14 * CppMath.max(1.0, lastModelTime)) ) {
+            throw new LibraryException("maturity (" + number(T) + ") is too large, time grid is bounded by "
+                    + number(lastModelTime));
+        }
 
         // lastI = lower_bound(timeGrid, T) — index of first grid point >= T.
         int lastI = 0;

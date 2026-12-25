@@ -30,9 +30,11 @@
 
 package org.jquantlib.instruments;
 
-import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Binary supershare payoff.
@@ -53,8 +55,10 @@ public final class SuperSharePayoff extends StrikedTypePayoff {
 
     public SuperSharePayoff(final double strike, final double secondStrike, final double cashPayoff) {
         super(Option.Type.Call, strike);
-        QL.require(secondStrike > strike,
-                "second strike (" + secondStrike + ") must be higher than first strike (" + strike + ")");
+        if ( !(secondStrike > strike) ) {
+            throw new LibraryException("second strike (" + number(secondStrike) + ") must be higher than first strike ("
+                    + number(strike) + ")");
+        }
         this.secondStrike = secondStrike;
         this.cashPayoff = cashPayoff;
     }

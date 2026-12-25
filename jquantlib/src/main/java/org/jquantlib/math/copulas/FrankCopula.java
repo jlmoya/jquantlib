@@ -28,6 +28,8 @@ package org.jquantlib.math.copulas;
 
 import org.jquantlib.lang.exceptions.LibraryException;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Frank Archimedean copula.
  *
@@ -43,8 +45,7 @@ public final class FrankCopula implements Copula {
 
     public FrankCopula(final double theta) {
         if (theta == 0.0) {
-            throw new LibraryException(
-                    "theta (" + theta + ") must be different from 0");
+            throw new LibraryException("theta (" + number(theta) + ") must be different from 0");
         }
         this.theta = theta;
     }
@@ -52,12 +53,10 @@ public final class FrankCopula implements Copula {
     @Override
     public double apply(final double u, final double v) {
         if (u < 0.0 || u > 1.0) {
-            throw new LibraryException(
-                    "1st argument (" + u + ") must be in [0,1]");
+            throw new LibraryException("1st argument (" + number(u) + ") must be in [0,1]");
         }
         if (v < 0.0 || v > 1.0) {
-            throw new LibraryException(
-                    "2nd argument (" + v + ") must be in [0,1]");
+            throw new LibraryException("2nd argument (" + number(v) + ") must be in [0,1]");
         }
         return -1.0 / theta * Math.log(1.0
                 + (Math.exp(-theta * u) - 1.0) * (Math.exp(-theta * v) - 1.0)

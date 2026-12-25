@@ -18,6 +18,7 @@ package org.jquantlib.termstructures.volatilities.capfloor;
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.interpolations.BicubicSplineInterpolation;
 import org.jquantlib.math.interpolations.Interpolation2D;
 import org.jquantlib.math.matrixutilities.Array;
@@ -32,6 +33,9 @@ import org.jquantlib.time.Period;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.ordinal;
+import static org.jquantlib.util.DataFormatters.rate;
 
 /**
  * Cap/floor smile-volatility surface.
@@ -293,9 +297,10 @@ public class CapFloorTermVolSurface extends CapFloorTermVolatilityStructure {
         }
         QL.require(strikes_.length > 0, "empty strikes vector");
         for ( int j = 1; j < strikes_.length; ++j ) {
-            QL.require(strikes_[j] > strikes_[j - 1],
-                    "non increasing strikes: position " + j + " is " + strikes_[j - 1] + ", position " + (j + 1)
-                            + " is " + strikes_[j]);
+            if ( !(strikes_[j] > strikes_[j - 1]) ) {
+                throw new LibraryException("non increasing strikes: " + ordinal(j) + " is " + rate(strikes_[j - 1])
+                        + ", " + ordinal(j + 1) + " is " + rate(strikes_[j]));
+            }
         }
         QL.require(vols_.rows() == nOptionTenors_,
                 "vols matrix rows mismatch: " + vols_.rows() + " vs nOptionTenors_=" + nOptionTenors_);

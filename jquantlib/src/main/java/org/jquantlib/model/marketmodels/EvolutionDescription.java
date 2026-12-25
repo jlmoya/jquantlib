@@ -31,8 +31,11 @@ When applicable, the original copyright notice follows this notice.
 package org.jquantlib.model.marketmodels;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 
 import java.util.Arrays;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Market-model evolution description.
@@ -97,9 +100,10 @@ public class EvolutionDescription {
         Utilities.checkIncreasingTimes(this.evolutionTimes_);
         final int numberOfSteps = this.evolutionTimes_.length;
 
-        QL.require(this.evolutionTimes_[numberOfSteps - 1] <= this.rateTimes_[this.rateTimes_.length - 2],
-                "The last evolution time (" + this.evolutionTimes_[numberOfSteps - 1]
-                        + ") is past the last fixing time (" + this.rateTimes_[this.rateTimes_.length - 2] + ")");
+        if ( !(this.evolutionTimes_[numberOfSteps - 1] <= this.rateTimes_[this.rateTimes_.length - 2]) ) {
+            throw new LibraryException("The last evolution time (" + number(this.evolutionTimes_[numberOfSteps - 1])
+                    + ") is past the last fixing time (" + number(this.rateTimes_[this.rateTimes_.length - 2]) + ")");
+        }
 
         if ( relevanceRates == null || relevanceRates.length == 0 ) {
             this.relevanceRates_ = new Range[numberOfSteps];
@@ -130,9 +134,11 @@ public class EvolutionDescription {
                 "Size mismatch between numeraires (" + numeraires.length + ") and evolution times (" + n + ")");
         final double[] rateTimes = evolution.rateTimes();
         for ( int i = 0; i < n - 1; i++ ) {
-            QL.require(rateTimes[numeraires[i]] >= evolutionTimes[i],
-                    (i + 1) + "-th step, evolution time " + evolutionTimes[i] + ": the numeraire (" + numeraires[i]
-                            + "), corresponding to rate time " + rateTimes[numeraires[i]] + ", is expired");
+            if ( !(rateTimes[numeraires[i]] >= evolutionTimes[i]) ) {
+                throw new LibraryException((i + 1) + "-th step, evolution time " + number(evolutionTimes[i])
+                        + ": the numeraire (" + numeraires[i] + "), corresponding to rate time "
+                        + number(rateTimes[numeraires[i]]) + ", is expired");
+            }
         }
     }
 

@@ -25,11 +25,14 @@
 package org.jquantlib.experimental.credit;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Discretized probability density and cumulative probability.
@@ -268,15 +271,21 @@ public class Distribution {
             }
         }
         throw new org.jquantlib.lang.exceptions.LibraryException(
-                "x = " + v + " beyond distribution cutoff " + (x.get(size - 1) + dx.get(size - 1)));
+                "x = " + number(v) + " beyond distribution cutoff " + number(x.get(size - 1) + dx.get(size - 1)));
     }
 
     // -------- Inspectors --------
 
     public double cumulativeExcessProbability(final double a, final double b) {
         normalize();
-        QL.require(b <= xmax, "end of interval " + b + " out of range [" + xmin + ", " + xmax + "]");
-        QL.require(a >= xmin, "start of interval " + a + " out of range [" + xmin + ", " + xmax + "]");
+        if ( !(b <= xmax) ) {
+            throw new LibraryException("end of interval " + number(b) + " out of range [" + number(xmin) + ", "
+                    + number(xmax) + "]");
+        }
+        if ( !(a >= xmin) ) {
+            throw new LibraryException("start of interval " + number(a) + " out of range [" + number(xmin) + ", "
+                    + number(xmax) + "]");
+        }
         final int i = locate(a);
         final int j = locate(b);
         return cumulativeExcessProbability.get(j) - cumulativeExcessProbability.get(i);

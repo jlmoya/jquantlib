@@ -26,6 +26,8 @@ import org.jquantlib.math.matrixutilities.Array;
 
 import java.util.*;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * @author Srinivas Hasti
  *
@@ -88,7 +90,7 @@ public class FiniteDifferenceModel< S extends Operator, T extends MixedScheme< S
     private Array rollbackImpl(Array a, final /*@Time*/double from, final /*@Time*/double to, final int steps,
             final StepCondition< Array > condition) {
         if ( from <= to )
-            throw new IllegalStateException("trying to roll back from " + from + " to " + to);
+            throw new IllegalStateException("trying to roll back from " + number(from) + " to " + number(to));
 
         final /* @Time */ double dt = (from - to) / steps;
         /* @Time */

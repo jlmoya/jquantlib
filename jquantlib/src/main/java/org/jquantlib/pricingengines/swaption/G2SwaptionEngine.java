@@ -32,8 +32,11 @@ import org.jquantlib.QL;
 import org.jquantlib.instruments.Settlement;
 import org.jquantlib.instruments.Swaption;
 import org.jquantlib.instruments.VanillaSwap;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.model.shortrate.twofactormodels.G2;
 import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Swaption pricing engine for the two-factor additive Gaussian (G2++) model,
@@ -80,7 +83,9 @@ public class G2SwaptionEngine extends Swaption.EngineImpl {
     public G2SwaptionEngine(final G2 model, final double range, final int intervals) {
         super();
         QL.require(model != null, "no model specified");
-        QL.require(range > 0.0, "range must be positive, " + range + " not allowed");
+        if (!(range > 0.0)) {
+            throw new LibraryException("range must be positive, " + number(range) + " not allowed");
+        }
         QL.require(intervals > 0, "intervals must be positive, " + intervals + " not allowed");
         this.model_ = model;
         this.range_ = range;

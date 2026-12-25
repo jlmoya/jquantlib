@@ -27,6 +27,8 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.Constraint;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Standard constant parameter {@latex$ a(t) = a }
  *
@@ -42,7 +44,7 @@ public class ConstantParameter extends Parameter {
         super(1, new Impl(), constraint);
         super.params.set(0, value);
         if ( !testParams(params) )
-            throw new LibraryException(value + ": invalid value");
+            throw new LibraryException(number(value) + ": invalid value");
 
     }
 

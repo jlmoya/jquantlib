@@ -18,6 +18,7 @@
 package org.jquantlib.model.marketmodels.models;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Quadratic;
 import org.jquantlib.math.matrixutilities.BasisIncompleteOrdered;
 import org.jquantlib.math.matrixutilities.Matrix;
@@ -32,6 +33,8 @@ import org.jquantlib.model.marketmodels.SwapForwardMappings;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Maximum-homogeneity CTSMM caplet calibration via sphere-cylinder optimization.
@@ -52,8 +55,10 @@ public final class CTSMMCapletMaxHomogeneityCalibration extends CTSMMCapletCalib
             final double[] capletVols, final CurveState cs, final double displacement,
             final double caplet0Swaption1Priority) {
         super(evolution, corr, displacedSwapVariances, capletVols, cs, displacement);
-        QL.require(caplet0Swaption1Priority >= 0.0 && caplet0Swaption1Priority <= 1.0,
-                "caplet0Swaption1Priority (" + caplet0Swaption1Priority + ") must be in [0.0, 1.0]");
+        if ( !(caplet0Swaption1Priority >= 0.0 && caplet0Swaption1Priority <= 1.0) ) {
+            throw new LibraryException("caplet0Swaption1Priority (" + number(caplet0Swaption1Priority)
+                    + ") must be in [0.0, 1.0]");
+        }
         this.caplet0Swaption1Priority_ = caplet0Swaption1Priority;
     }
 

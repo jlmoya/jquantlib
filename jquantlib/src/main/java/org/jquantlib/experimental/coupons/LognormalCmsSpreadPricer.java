@@ -35,6 +35,7 @@ import org.jquantlib.cashflow.CmsCoupon;
 import org.jquantlib.cashflow.CmsCouponPricer;
 import org.jquantlib.cashflow.FloatingRateCoupon;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
@@ -47,6 +48,8 @@ import org.jquantlib.termstructures.SwaptionVolatilityStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.swaption.SwaptionVolatilityCube;
 import org.jquantlib.time.Date;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * CMS-spread coupon pricer using the bivariate-(shifted-)lognormal model in Brigo &amp; Mercurio, <i>Interest Rate
@@ -212,9 +215,10 @@ public class LognormalCmsSpreadPricer extends CmsSpreadCouponPricer {
         gearing1_ = index_.gearing1();
         gearing2_ = index_.gearing2();
 
-        QL.require(gearing1_ > 0.0 && gearing2_ < 0.0,
-                "gearing1 (" + gearing1_ + ") should be positive while gearing2 (" + gearing2_
-                        + ") should be negative");
+        if ( !(gearing1_ > 0.0 && gearing2_ < 0.0) ) {
+            throw new LibraryException("gearing1 (" + number(gearing1_) + ") should be positive while gearing2 ("
+                    + number(gearing2_) + ") should be negative");
+        }
 
         c1_ = new CmsCoupon(coupon_.date(), coupon_.nominal(), coupon_.accrualStartDate(), coupon_.accrualEndDate(),
                 coupon_.fixingDays(), index_.swapIndex1(), 1.0, 0.0, coupon_.referencePeriodStart(),

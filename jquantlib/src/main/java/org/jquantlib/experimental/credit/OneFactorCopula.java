@@ -25,12 +25,15 @@
 package org.jquantlib.experimental.credit;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.util.LazyObject;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Abstract base class for one-factor copula models.
@@ -137,7 +140,9 @@ public abstract class OneFactorCopula extends LazyObject {
         }
         final double c = correlation.currentLink().value();
         final double res = cumulativeZ((inverseCumulativeY(p) - Math.sqrt(c) * m) / Math.sqrt(1.0 - c));
-        QL.require(res >= 0 && res <= 1, "conditional probability " + res + "out of range");
+        if ( !(res >= 0 && res <= 1) ) {
+            throw new LibraryException("conditional probability " + number(res) + "out of range");
+        }
         return res;
     }
 
@@ -155,7 +160,9 @@ public abstract class OneFactorCopula extends LazyObject {
      * {@code int_-inf^inf rho(m) F_Z((F_Y^{-1}(p) - a m) / sqrt(1 - a^2)) dm}.
      */
     public double integral(final double p) {
-        QL.require(p >= 0 && p <= 1, "probability p=" + p + " out of range [0,1]");
+        if ( !(p >= 0 && p <= 1) ) {
+            throw new LibraryException("probability p=" + number(p) + " out of range [0,1]");
+        }
         calculate();
         double avg = 0.0;
         for ( int k = 0; k < steps(); k++ ) {

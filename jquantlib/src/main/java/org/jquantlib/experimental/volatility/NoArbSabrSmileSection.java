@@ -28,10 +28,13 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.jquantlib.time.Date;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * No-arbitrage SABR smile section (Doust 2012).
@@ -91,8 +94,13 @@ public class NoArbSabrSmileSection extends SmileSection {
     private void init() {
         QL.require(params_.length >= 4,
                 "sabr expects 4 parameters (alpha,beta,nu,rho) but (" + params_.length + ") given");
-        QL.require(forward_ > 0.0, "forward (" + forward_ + ") must be positive");
-        QL.require(shift_ == 0.0, "shift (" + shift_ + ") must be zero, other shifts are not implemented yet");
+        if ( !(forward_ > 0.0) ) {
+            throw new LibraryException("forward (" + number(forward_) + ") must be positive");
+        }
+        if ( !(shift_ == 0.0) ) {
+            throw new LibraryException("shift (" + number(shift_)
+                    + ") must be zero, other shifts are not implemented yet");
+        }
     }
 
     @Override

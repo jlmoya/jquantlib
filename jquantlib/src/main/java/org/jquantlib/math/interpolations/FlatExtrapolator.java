@@ -25,6 +25,8 @@ package org.jquantlib.math.interpolations;
 import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Decorator that turns any 1-D {@link Interpolation} into one that extrapolates flat — clamping to the boundary values
  * — outside the original data range.
@@ -187,8 +189,8 @@ public class FlatExtrapolator implements Interpolation {
      */
     private void checkRange(final double x, final boolean extrapolate) /* @ReadOnly */ {
         if ( !(extrapolate || allowsExtrapolation() || isInRange(x)) ) {
-            throw new LibraryException("interpolation range is [" + xMin() + ", " + xMax()
-                    + "]: extrapolation at " + x + " not allowed");
+            throw new LibraryException("interpolation range is [" + number(xMin()) + ", " + number(xMax())
+                    + "]: extrapolation at " + number(x) + " not allowed");
         }
     }
 }

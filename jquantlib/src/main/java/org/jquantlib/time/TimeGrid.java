@@ -33,6 +33,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * TimeGrid class.
  *
@@ -193,13 +195,11 @@ public class TimeGrid {
         if ( Closeness.isCloseEnough(t, times.get(i)) )
             return i;
         else if ( t < front() )
-            throw new LibraryException(
-                    "using inadequate time grid: all nodes are later than the required time t = " + t
-                            + " (earliest node is t1 = " + times.first() + ")");
+            throw new LibraryException("using inadequate time grid: all nodes are later than the required time t = "
+                    + number(t) + " (earliest node is t1 = " + number(times.first()) + ")");
         else if ( t > back() )
-            throw new LibraryException(
-                    "using inadequate time grid: all nodes are earlier than the required time t = " + t
-                            + " (latest node is t1 = " + back() + ")");
+            throw new LibraryException("using inadequate time grid: all nodes are earlier than the required time t = "
+                    + number(t) + " (latest node is t1 = " + number(back()) + ")");
         else {
             /*@NonNegative*/
             int j, k;
@@ -210,9 +210,8 @@ public class TimeGrid {
                 j = i - 1;
                 k = i;
             }
-            throw new LibraryException(
-                    "using inadequate time grid: the nodes closest to the required time t = " + t + " are t1 = "
-                            + times.get(j) + " and t2 = " + times.get(k));
+            throw new LibraryException("using inadequate time grid: the nodes closest to the required time t = "
+                    + number(t) + " are t1 = " + number(times.get(j)) + " and t2 = " + number(times.get(k)));
         }
     }
 

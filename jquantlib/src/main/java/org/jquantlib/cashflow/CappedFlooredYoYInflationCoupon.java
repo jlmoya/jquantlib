@@ -33,11 +33,14 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.CPI;
 import org.jquantlib.indexes.YoYInflationIndex;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Capped or floored year-on-year inflation coupon.
@@ -168,7 +171,10 @@ public class CappedFlooredYoYInflationCoupon extends YoYInflationCoupon {
             }
         }
         if ( isCapped_ && isFloored_ ) {
-            QL.require(cap >= floor, "cap level (" + cap + ") less than floor level (" + floor + ")");
+            if ( !(cap >= floor) ) {
+                throw new LibraryException("cap level (" + number(cap) + ") less than floor level (" + number(floor)
+                        + ")");
+            }
         }
     }
 

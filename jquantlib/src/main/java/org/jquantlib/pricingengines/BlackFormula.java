@@ -51,6 +51,7 @@ import org.jquantlib.lang.annotation.DiscountFactor;
 import org.jquantlib.lang.annotation.NonNegative;
 import org.jquantlib.lang.annotation.Real;
 import org.jquantlib.lang.annotation.StdDev;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.CppMath;
@@ -60,6 +61,8 @@ import org.jquantlib.math.distributions.MaddockCumulativeNormal;
 import org.jquantlib.math.distributions.MaddockInverseCumulativeNormal;
 import org.jquantlib.math.distributions.NormalDistribution;
 import org.jquantlib.math.solvers1D.NewtonSafe;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  *
@@ -74,11 +77,17 @@ public class BlackFormula {
     private static final double BACHELIER_PHI_AT_ZERO = 1.0 / Math.sqrt(2.0 * Math.PI);
 
     private static void checkParameters(final double strike, final double forward, final double displacement) {
-        QL.require(displacement >= 0.0, "displacement (" + displacement + ") must be non-negative");
-        QL.require(strike + displacement >= 0.0,
-                "strike + displacement (" + strike + " + " + displacement + ") must be non-negative");
-        QL.require(forward + displacement > 0.0,
-                "forward + displacement (" + forward + " + " + displacement + ") must be positive");
+        if ( !(displacement >= 0.0) ) {
+            throw new LibraryException("displacement (" + number(displacement) + ") must be non-negative");
+        }
+        if ( !(strike + displacement >= 0.0) ) {
+            throw new LibraryException("strike + displacement (" + number(strike) + " + " + number(displacement)
+                    + ") must be non-negative");
+        }
+        if ( !(forward + displacement > 0.0) ) {
+            throw new LibraryException("forward + displacement (" + number(forward) + " + " + number(displacement)
+                    + ") must be positive");
+        }
     }
 
     /**
@@ -140,8 +149,10 @@ public class BlackFormula {
                 discount * optionType.toInteger() * (forward * phi.op(optionType.toInteger() * d1) - strike * phi.op(
                         optionType.toInteger() * d2));
 
-        QL.ensure(result >= 0.0, "negative value (" + result + ") for " + stddev + " stdDev, " + optionType
-                + " option, " + strike + " strike , " + forward + " forward");
+        if ( !(result >= 0.0) ) {
+            throw new LibraryException("negative value (" + number(result) + ") for " + number(stddev) + " stdDev, "
+                    + optionType + " option, " + number(strike) + " strike , " + number(forward) + " forward");
+        }
         return result;
     }
 
@@ -253,7 +264,9 @@ public class BlackFormula {
             stddev = temp / (forward + strike);
         }
 
-        QL.ensure(stddev >= 0.0, "stdDev (" + stddev + ") must be non-negative");
+        if ( !(stddev >= 0.0) ) {
+            throw new LibraryException("stdDev (" + number(stddev) + ") must be non-negative");
+        }
         return stddev;
     }
 
@@ -385,11 +398,13 @@ public class BlackFormula {
         // vega/price ratio is worst, and a price below intrinsic (which has no solution at all) went
         // undetected instead of being rejected.
         final double otherOptionPrice = blackPrice - optionType.toInteger() * (forward - strike) * discount;
-        QL.require(otherOptionPrice >= 0.0,
-                "negative " + ((optionType == Option.Type.Call) ? Option.Type.Put : Option.Type.Call)
-                        + " price (" + otherOptionPrice + ") implied by put-call parity. No solution exists for "
-                        + optionType + " strike " + strike + ", forward " + forward + ", price " + blackPrice
-                        + ", deflator " + discount);
+        if ( !(otherOptionPrice >= 0.0) ) {
+            throw new LibraryException("negative "
+                    + ((optionType == Option.Type.Call) ? Option.Type.Put : Option.Type.Call) + " price ("
+                    + number(otherOptionPrice) + ") implied by put-call parity. No solution exists for " + optionType
+                    + " strike " + number(strike) + ", forward " + number(forward) + ", price " + number(blackPrice)
+                    + ", deflator " + number(discount));
+        }
 
         Option.Type solvedType = optionType;
         double solvedPrice = blackPrice;
@@ -408,7 +423,9 @@ public class BlackFormula {
             guess = blackFormulaImpliedStdDevApproximation(solvedType, strike, forward, solvedPrice, discount,
                     displacement);
         else
-            QL.require(guess >= 0.0, "stdDev guess (" + guess + ") must be non-negative");
+            if ( !(guess >= 0.0) ) {
+                throw new LibraryException("stdDev guess (" + number(guess) + ") must be non-negative");
+            }
 
         final BlackImpliedStdDevHelper f = new BlackImpliedStdDevHelper(solvedType, strike, forward,
                 solvedPrice / discount);
@@ -422,7 +439,9 @@ public class BlackFormula {
         final double minSdtDev = 0.0, maxstddev = 24.0;
         final double stddev = solver.solve(f, accuracy, guess, minSdtDev, maxstddev);
 
-        QL.ensure(stddev >= 0.0, "stdDev (" + stddev + ") must be non-negative");
+        if ( !(stddev >= 0.0) ) {
+            throw new LibraryException("stdDev (" + number(stddev) + ") must be non-negative");
+        }
         return stddev;
     }
 
@@ -887,9 +906,10 @@ public class BlackFormula {
         // Pre-existing Java was missing the outer parens, applying
         // discount only to the derivative term.
         final double result = discount * (stddev * phi.derivative(h) + d * phi.op(h));
-        QL.ensure(result >= 0.0,
-                "negative value (" + result + ") for " + stddev + " stdDev, " + optionType + " option, " + strike
-                        + " strike, " + forward + " forward");
+        if ( !(result >= 0.0) ) {
+            throw new LibraryException("negative value (" + number(result) + ") for " + number(stddev) + " stdDev, "
+                    + optionType + " option, " + number(strike) + " strike, " + number(forward) + " forward");
+        }
         return result;
     }
 
@@ -965,10 +985,12 @@ public class BlackFormula {
             return 0.0;
         }
 
-        QL.require(timeValue > 0.0,
-                "bachelierBlackFormulaImpliedVolExact(theta=" + theta + ",strike=" + strike + ",forward=" + forward
-                        + ",tte=" + tte + ",price=" + bachelierPrice + "): option price implies negative time value ("
-                        + timeValue + ")");
+        if ( !(timeValue > 0.0) ) {
+            throw new LibraryException("bachelierBlackFormulaImpliedVolExact(theta=" + number(theta) + ",strike="
+                    + number(strike) + ",forward=" + number(forward) + ",tte=" + number(tte) + ",price="
+                    + number(bachelierPrice) + "): option price implies negative time value (" + number(timeValue)
+                    + ")");
+        }
 
         final double phiTildeStar = -Math.abs(timeValue / (strike - forward));
         final double xstar = inversePhiTilde(phiTildeStar);
@@ -994,7 +1016,9 @@ public class BlackFormula {
             @Real final double strike, @Real final double forward, @Real final double tte,
             @Real final double bachelierPrice, @Real final double discount) {
 
-        QL.require(tte > 0.0, "tte (" + tte + ") must be positive");
+        if ( !(tte > 0.0) ) {
+            throw new LibraryException("tte (" + number(tte) + ") must be positive");
+        }
 
         final double forwardPremium = bachelierPrice / discount;
 
@@ -1003,8 +1027,12 @@ public class BlackFormula {
                 : 2.0 * forwardPremium + (forward - strike);
 
         double nu = (forward - strike) / straddlePremium;
-        QL.require(nu < 1.0 || Closeness.isCloseEnough(nu, 1.0), "nu (" + nu + ") must be <= 1.0");
-        QL.require(nu > -1.0 || Closeness.isCloseEnough(nu, -1.0), "nu (" + nu + ") must be >= -1.0");
+        if ( !(nu < 1.0 || Closeness.isCloseEnough(nu, 1.0)) ) {
+            throw new LibraryException("nu (" + number(nu) + ") must be <= 1.0");
+        }
+        if ( !(nu > -1.0 || Closeness.isCloseEnough(nu, -1.0)) ) {
+            throw new LibraryException("nu (" + number(nu) + ") must be >= -1.0");
+        }
 
         nu = Math.max(-1.0 + Constants.QL_EPSILON, Math.min(nu, 1.0 - Constants.QL_EPSILON));
 
@@ -1026,7 +1054,9 @@ public class BlackFormula {
 
     /** The rational function h of Choi, Kim and Kwak. */
     private static double choiH(final double eta) {
-        QL.require(eta >= 0.0, "eta (" + eta + ") must be non-negative");
+        if ( !(eta >= 0.0) ) {
+            throw new LibraryException("eta (" + number(eta) + ") must be non-negative");
+        }
 
         final double num = 3.994961687345134e-1 + eta * (2.100960795068497e+1 + eta * (4.980340217855084e+1
                 + eta * (5.988761102690991e+2 + eta * (1.848489695437094e+3 + eta * (6.106322407867059e+3
@@ -1060,7 +1090,9 @@ public class BlackFormula {
      * step. Mirrors C++ {@code inversePhiTilde} (anonymous namespace in blackformula.cpp).
      */
     private static double inversePhiTilde(final double phiTildeStar) {
-        QL.require(phiTildeStar < 0.0, "inversePhiTilde(" + phiTildeStar + "): negative argument required");
+        if ( !(phiTildeStar < 0.0) ) {
+            throw new LibraryException("inversePhiTilde(" + number(phiTildeStar) + "): negative argument required");
+        }
         final double xbar;
         if ( phiTildeStar < -0.001882039271 ) {
             final double g = 1.0 / (phiTildeStar - 0.5);

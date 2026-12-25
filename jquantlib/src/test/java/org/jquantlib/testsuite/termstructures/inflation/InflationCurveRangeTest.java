@@ -9,7 +9,6 @@ package org.jquantlib.testsuite.termstructures.inflation;
 import java.util.stream.IntStream;
 
 import org.jquantlib.daycounters.Thirty360;
-import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.termstructures.YoYInflationTermStructure;
 import org.jquantlib.termstructures.ZeroInflationTermStructure;
@@ -72,24 +71,12 @@ public class InflationCurveRangeTest {
         check.assertNoDifference();
     }
 
-    /** A number, or the message of an error; C++ prints the times in it with fewer digits. */
+    /** A number, or the message of an error. */
     private void read(final String what, final Rate rate) {
         if (cpp.get(what) instanceof Number) {
             check.value(what, cpp.get(what), rate::get);
-        } else if (what.contains("time")) {
-            check.error(what, withoutTimes(cpp.getString(what)), () -> {
-                try {
-                    rate.get();
-                } catch (final LibraryException e) {
-                    throw new LibraryException(withoutTimes(e.getMessage()));
-                }
-            });
         } else {
             check.error(what, cpp.get(what), rate::get);
         }
-    }
-
-    private static String withoutTimes(final String message) {
-        return message.replaceAll("\\([-0-9.]*\\)", "()");
     }
 }

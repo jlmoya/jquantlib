@@ -22,9 +22,11 @@
 
 package org.jquantlib.experimental.math;
 
-import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.randomnumbers.RandomNumberGenerator;
 import org.jquantlib.methods.montecarlo.Sample;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Frank copula random-number generator.
@@ -38,7 +40,9 @@ public final class FrankCopulaRng {
     private final double theta_;
 
     public FrankCopulaRng(final RandomNumberGenerator uniformGenerator, final double theta) {
-        QL.require(theta != 0.0, "theta (" + theta + ") must be different from 0");
+        if (!(theta != 0.0)) {
+            throw new LibraryException("theta (" + number(theta) + ") must be different from 0");
+        }
         this.uniformGenerator_ = uniformGenerator;
         this.theta_ = theta;
     }

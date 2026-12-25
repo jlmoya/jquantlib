@@ -8,6 +8,7 @@ package org.jquantlib.testsuite.util;
 
 import static org.junit.Assert.assertEquals;
 
+import org.jquantlib.math.Constants;
 import org.jquantlib.util.DataFormatters;
 import org.json.JSONObject;
 import org.junit.Test;
@@ -25,6 +26,9 @@ public class DataFormattersReferenceTest {
                 final JSONObject expected = (JSONObject) REFERENCE.getCase(name).expectedRaw();
                 assertEquals(name, expected.getString("plain"), DataFormatters.number(x));
                 assertEquals(name, expected.getString("scientific"), DataFormatters.scientific(x));
+                // the largest number is Null<Rate> here, and a smaller one in C++
+                final String rate = x == Constants.NULL_REAL ? "null" : expected.getString("rate");
+                assertEquals(name, rate, DataFormatters.rate(x));
             }
         }
     }

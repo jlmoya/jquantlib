@@ -17,9 +17,11 @@
  */
 package org.jquantlib.math.distributions;
 
-import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.TabulatedGaussLegendre;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Cumulative bivariate normal distribution (West 2004) — near double-precision.
@@ -44,8 +46,12 @@ public class BivariateCumulativeNormalDistributionWe04DP {
     private final CumulativeNormalDistribution cumnorm_ = new CumulativeNormalDistribution();
 
     public BivariateCumulativeNormalDistributionWe04DP(final double rho) {
-        QL.require(rho >= -1.0, "rho must be >= -1.0 (" + rho + " not allowed)");
-        QL.require(rho <= 1.0, "rho must be <= 1.0 (" + rho + " not allowed)");
+        if ( !(rho >= -1.0) ) {
+            throw new LibraryException("rho must be >= -1.0 (" + number(rho) + " not allowed)");
+        }
+        if ( !(rho <= 1.0) ) {
+            throw new LibraryException("rho must be <= 1.0 (" + number(rho) + " not allowed)");
+        }
         this.correlation_ = rho;
     }
 

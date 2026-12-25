@@ -30,6 +30,7 @@
 package org.jquantlib.model.marketmodels.correlations;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.model.marketmodels.PiecewiseConstantCorrelation;
@@ -37,6 +38,8 @@ import org.jquantlib.model.marketmodels.PiecewiseConstantCorrelation;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Exponential forward correlation:
@@ -102,9 +105,10 @@ public class ExponentialForwardCorrelation extends PiecewiseConstantCorrelation 
             // which still carries the upstream FIXME: "should check here
             // that all rateTimes but the last are included in rateTimes".
             // We only check the back-most time, mirroring C++ behavior.
-            QL.require(this.times_.get(this.times_.size() - 1) <= rateTimes_.get(numberOfRates_),
-                    "last corr time " + this.times_.get(this.times_.size() - 1) + " is after next-to-last rate time "
-                            + rateTimes_.get(numberOfRates_));
+            if ( !(this.times_.get(this.times_.size() - 1) <= rateTimes_.get(numberOfRates_)) ) {
+                throw new LibraryException("last corr time " + number(this.times_.get(this.times_.size() - 1))
+                        + " is after next-to-last rate time " + number(rateTimes_.get(numberOfRates_)));
+            }
             this.correlations_ = new ArrayList<>(this.times_.size());
             double time = this.times_.get(0) / 2.0;
             this.correlations_.add(exponentialCorrelations(rateTimes_, longTermCorr_, beta_, gamma_, time));
@@ -129,10 +133,15 @@ public class ExponentialForwardCorrelation extends PiecewiseConstantCorrelation 
             final double beta, final double gamma, final double time) {
         // preliminary checks
         checkIncreasingTimes(rateTimes);
-        QL.require(longTermCorr <= 1.0 && longTermCorr >= 0.0,
-                "Long term correlation (" + longTermCorr + ") outside [0;1] interval");
-        QL.require(beta >= 0.0, "beta (" + beta + ") must be greater than zero");
-        QL.require(gamma <= 1.0 && gamma >= 0.0, "gamma (" + gamma + ") outside [0;1] interval");
+        if ( !(longTermCorr <= 1.0 && longTermCorr >= 0.0) ) {
+            throw new LibraryException("Long term correlation (" + number(longTermCorr) + ") outside [0;1] interval");
+        }
+        if ( !(beta >= 0.0) ) {
+            throw new LibraryException("beta (" + number(beta) + ") must be greater than zero");
+        }
+        if ( !(gamma <= 1.0 && gamma >= 0.0) ) {
+            throw new LibraryException("gamma (" + number(gamma) + ") outside [0;1] interval");
+        }
 
         final int nbRows = rateTimes.size() - 1;
         final Matrix correlations = new Matrix(nbRows, nbRows);
@@ -159,11 +168,14 @@ public class ExponentialForwardCorrelation extends PiecewiseConstantCorrelation 
      */
     static void checkIncreasingTimes(final List< Double > times) {
         QL.require(!times.isEmpty(), "at least one time is required");
-        QL.require(times.get(0) >= 0.0, "first time (" + times.get(0) + ") must be non-negative");
+        if ( !(times.get(0) >= 0.0) ) {
+            throw new LibraryException("first time (" + number(times.get(0)) + ") must be non-negative");
+        }
         for ( int i = 1; i < times.size(); ++i ) {
-            QL.require(times.get(i) > times.get(i - 1),
-                    "non-increasing times: time(" + (i - 1) + ")=" + times.get(i - 1) + " >= time(" + i + ")="
-                            + times.get(i));
+            if ( !(times.get(i) > times.get(i - 1)) ) {
+                throw new LibraryException("non-increasing times: time(" + (i - 1) + ")=" + number(times.get(i - 1))
+                        + " >= time(" + i + ")=" + number(times.get(i)));
+            }
         }
     }
 

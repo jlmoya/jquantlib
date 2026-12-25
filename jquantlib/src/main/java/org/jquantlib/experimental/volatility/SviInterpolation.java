@@ -24,7 +24,6 @@
 
 package org.jquantlib.experimental.volatility;
 
-import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.interpolations.AbstractInterpolation;
 import org.jquantlib.math.interpolations.XABRInterpolationImpl;
@@ -35,6 +34,8 @@ import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.OptimizationMethod;
 import org.jquantlib.pricingengines.BlackFormula;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * SVI (Stochastic Volatility Inspired) smile interpolation between discrete volatility points.
@@ -101,14 +102,23 @@ public class SviInterpolation extends AbstractInterpolation {
      */
     public static void checkSviParameters(final double a, final double b, final double sigma, final double rho,
             final double m, final double tte) {
-        QL.require(b >= 0.0, "b (" + b + ") must be non negative");
-        QL.require(Math.abs(rho) < 1.0, "rho (" + rho + ") must be in (-1,1)");
-        QL.require(sigma > 0.0, "sigma (" + sigma + ") must be positive");
-        QL.require(a + b * sigma * Math.sqrt(1.0 - rho * rho) >= 0.0,
-                "a + b sigma sqrt(1-rho^2) (a=" + a + ", b=" + b + ", sigma=" + sigma + ", rho=" + rho
-                        + ") must be non negative");
-        QL.require(b * (1.0 + Math.abs(rho)) <= 4.0,
-                "b(1+|rho|) must be less than or equal to 4, (b=" + b + ", rho=" + rho + ")");
+        if ( !(b >= 0.0) ) {
+            throw new LibraryException("b (" + number(b) + ") must be non negative");
+        }
+        if ( !(Math.abs(rho) < 1.0) ) {
+            throw new LibraryException("rho (" + number(rho) + ") must be in (-1,1)");
+        }
+        if ( !(sigma > 0.0) ) {
+            throw new LibraryException("sigma (" + number(sigma) + ") must be positive");
+        }
+        if ( !(a + b * sigma * Math.sqrt(1.0 - rho * rho) >= 0.0) ) {
+            throw new LibraryException("a + b sigma sqrt(1-rho^2) (a=" + number(a) + ", b=" + number(b) + ", sigma="
+                    + number(sigma) + ", rho=" + number(rho) + ") must be non negative");
+        }
+        if ( !(b * (1.0 + Math.abs(rho)) <= 4.0) ) {
+            throw new LibraryException("b(1+|rho|) must be less than or equal to 4, (b=" + number(b) + ", rho="
+                    + number(rho) + ")");
+        }
     }
 
     /**

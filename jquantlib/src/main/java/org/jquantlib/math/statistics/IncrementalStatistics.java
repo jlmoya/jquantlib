@@ -48,6 +48,8 @@ import org.jquantlib.lang.annotation.QualityAssurance.Version;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Statistics tool based on incremental accumulation
  * <p>
@@ -304,7 +306,7 @@ public class IncrementalStatistics extends GenericRiskStatistics {
     @Override
     public void add(final /*@Real*/ double value, final /*@Real*/ double weight) {
         if ( !(weight >= 0.0) ) {
-            throw new LibraryException("negative weight (" + weight + ") not allowed");
+            throw new LibraryException("negative weight (" + number(weight) + ") not allowed");
         }
 
         samples_++;

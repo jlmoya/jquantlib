@@ -34,6 +34,8 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Schedule;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Factory for {@link GFunction} variants used by Hagan-style CMS pricing.
  * <p>
@@ -453,9 +455,9 @@ public final class GFunctionFactory {
                             Math.max(Math.min(initialGuess, upper * 0.99), lower * 0.99), lower, upper);
                 } catch ( final Exception e ) {
                     throw new LibraryException("GFunctionWithShifts.calibrationOfShift: meanReversion="
-                            + meanReversion_.currentLink().value()
-                            + ", swapRateValue=" + swapRateValue_ + ", swapStartTime=" + swapStartTime_
-                            + ", shapedPaymentTime=" + shapedPaymentTime_ + " — " + e.getMessage(), e);
+                            + number(meanReversion_.currentLink().value()) + ", swapRateValue=" + number(swapRateValue_)
+                            + ", swapStartTime=" + number(swapStartTime_) + ", shapedPaymentTime="
+                            + number(shapedPaymentTime_) + " — " + e.getMessage(), e);
                 }
                 tmpRs_ = Rs;
             }

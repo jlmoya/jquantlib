@@ -11,7 +11,10 @@
 package org.jquantlib.processes;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.transcendental.JQuantMath;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Markov functional state process.
@@ -104,11 +107,15 @@ public class MfStateProcess extends StochasticProcess1D {
                 "number of volatilities (" + vols_.length + ") compared to number of times (" + times_.length
                         + ") must be bigger by one");
         for ( int i = 0; i < times_.length - 1; i++ ) {
-            QL.require(times_[i] < times_[i + 1],
-                    "times must be increasing (" + times_[i] + "@" + i + " , " + times_[i + 1] + "@" + (i + 1) + ")");
+            if ( !(times_[i] < times_[i + 1]) ) {
+                throw new LibraryException("times must be increasing (" + number(times_[i]) + "@" + i + " , "
+                        + number(times_[i + 1]) + "@" + (i + 1) + ")");
+            }
         }
         for ( int i = 0; i < vols_.length; i++ ) {
-            QL.require(vols_[i] >= 0.0, "volatilities must be non negative (" + vols_[i] + "@" + i + ")");
+            if ( !(vols_[i] >= 0.0) ) {
+                throw new LibraryException("volatilities must be non negative (" + number(vols_[i]) + "@" + i + ")");
+            }
         }
     }
 

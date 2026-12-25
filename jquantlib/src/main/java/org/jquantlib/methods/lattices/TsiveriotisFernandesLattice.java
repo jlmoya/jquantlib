@@ -44,6 +44,8 @@ import org.jquantlib.math.Closeness;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.pricingengines.hybrid.DiscretizedConvertible;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Binomial lattice approximating the Tsiveriotis-Fernandes model
  *
@@ -112,7 +114,7 @@ public class TsiveriotisFernandesLattice< T extends Tree > extends BlackScholesL
 
         if ( from <= to )
             throw new IllegalStateException(
-                    "cannot roll the asset back to " + to + " (it is already at t = " + from + ")");
+                    "cannot roll the asset back to " + number(to) + " (it is already at t = " + number(from) + ")");
 
         final DiscretizedConvertible convertible = (DiscretizedConvertible) (asset);
 

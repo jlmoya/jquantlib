@@ -28,6 +28,8 @@ package org.jquantlib.math.copulas;
 
 import org.jquantlib.lang.exceptions.LibraryException;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Farlie-Gumbel-Morgenstern copula.
  *
@@ -43,8 +45,7 @@ public final class FarlieGumbelMorgensternCopula implements Copula {
 
     public FarlieGumbelMorgensternCopula(final double theta) {
         if (theta < -1.0 || theta > 1.0) {
-            throw new LibraryException(
-                    "theta (" + theta + ") must be in [-1,1]");
+            throw new LibraryException("theta (" + number(theta) + ") must be in [-1,1]");
         }
         this.theta = theta;
     }
@@ -52,12 +53,10 @@ public final class FarlieGumbelMorgensternCopula implements Copula {
     @Override
     public double apply(final double u, final double v) {
         if (u < 0.0 || u > 1.0) {
-            throw new LibraryException(
-                    "1st argument (" + u + ") must be in [0,1]");
+            throw new LibraryException("1st argument (" + number(u) + ") must be in [0,1]");
         }
         if (v < 0.0 || v > 1.0) {
-            throw new LibraryException(
-                    "2nd argument (" + v + ") must be in [0,1]");
+            throw new LibraryException("2nd argument (" + number(v) + ") must be in [0,1]");
         }
         return u * v + theta * u * v * (1.0 - u) * (1.0 - v);
     }

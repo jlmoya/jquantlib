@@ -189,9 +189,7 @@ public class XabrModelInstanceTest {
             final Object cpp = reference.getCase(name).expectedRaw();
             if ( cpp instanceof String message ) {
                 final LibraryException e = assertThrows(name, LibraryException.class, read::run);
-                // whole numbers and rates are printed in another way
-                assertEquals(name, message.replaceAll(": -1.000000 %\\+0.000000 %", ": -0.01+0"),
-                        e.getMessage().replaceAll("\\.0 not", " not"));
+                assertEquals(name, message, e.getMessage());
             } else
                 read.run();
         }

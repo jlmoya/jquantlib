@@ -22,6 +22,7 @@
 package org.jquantlib.methods.finitedifferences.utilities;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.distributions.NormalDistribution;
@@ -43,6 +44,8 @@ import org.jquantlib.time.TimeGrid;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Local-volatility risk-neutral terminal density calculator via Fokker-Planck PDE.
@@ -328,7 +331,9 @@ public class LocalVolRNDCalculator extends RiskNeutralDensityCalculator {
         calculate();
 
         final int idx = timeGrid.index(t);
-        QL.require(idx <= xm.size(), "inconsistent time " + t + " given");
+        if ( !(idx <= xm.size()) ) {
+            throw new LibraryException("inconsistent time " + number(t) + " given");
+        }
 
         if ( idx > 0 ) {
             return xm.get(idx - 1);

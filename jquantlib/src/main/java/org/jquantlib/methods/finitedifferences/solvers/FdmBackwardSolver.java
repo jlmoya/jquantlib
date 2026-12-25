@@ -21,7 +21,6 @@
  */
 package org.jquantlib.methods.finitedifferences.solvers;
 
-import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.methods.finitedifferences.StepCondition;
@@ -33,6 +32,8 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
 import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeSet;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Time-stepping rollback driver for the Fdm framework.
@@ -253,7 +254,9 @@ public class FdmBackwardSolver {
      */
     private void rollbackImpl(Array a, final double from, final double to, final int steps, final Evolver evolver,
             final List< Double > rawStoppingTimes, final StepCondition< Array > stepCondition) {
-        QL.require(from >= to, "trying to roll back from " + from + " to " + to);
+        if ( !(from >= to) ) {
+            throw new LibraryException("trying to roll back from " + number(from) + " to " + number(to));
+        }
 
         // Sort + dedup, matching C++ constructor body.
         final List< Double > stoppingTimes = new ArrayList<>(new TreeSet<>(rawStoppingTimes));

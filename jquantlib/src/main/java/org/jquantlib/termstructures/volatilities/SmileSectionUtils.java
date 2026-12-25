@@ -30,11 +30,14 @@ package org.jquantlib.termstructures.volatilities;
 
 import org.jquantlib.QL;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.model.VolatilityType;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Utility class for smile-section operations.
@@ -89,12 +92,16 @@ public class SmileSectionUtils {
 
         // Validate moneyness grid
         if ( moneynessGrid != null && moneynessGrid.length > 0 ) {
-            QL.require(section.volatilityType() == VolatilityType.Normal || moneynessGrid[0] >= 0.0,
-                    "moneyness grid should only contain non-negative values (" + moneynessGrid[0] + ")");
+            if ( !(section.volatilityType() == VolatilityType.Normal || moneynessGrid[0] >= 0.0) ) {
+                throw new LibraryException("moneyness grid should only contain non-negative values ("
+                        + number(moneynessGrid[0]) + ")");
+            }
             for ( int i = 0; i < moneynessGrid.length - 1; i++ ) {
-                QL.require(moneynessGrid[i] < moneynessGrid[i + 1],
-                        "moneyness grid should contain strictly increasing values (" + moneynessGrid[i] + ","
-                                + moneynessGrid[i + 1] + " at indices " + i + ", " + (i + 1) + ")");
+                if ( !(moneynessGrid[i] < moneynessGrid[i + 1]) ) {
+                    throw new LibraryException("moneyness grid should contain strictly increasing values ("
+                            + number(moneynessGrid[i]) + "," + number(moneynessGrid[i + 1]) + " at indices " + i + ", "
+                            + (i + 1) + ")");
+                }
             }
         }
 

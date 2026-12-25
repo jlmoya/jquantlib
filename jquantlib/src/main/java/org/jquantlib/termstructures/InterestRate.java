@@ -30,7 +30,7 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
-import java.util.Locale;
+import org.jquantlib.util.DataFormatters;
 
 /**
  * This class encapsulate the interest rate compounding algebra. It manages day-counting conventions, compounding
@@ -365,7 +365,7 @@ public class InterestRate {
         }
 
         final StringBuilder sb = new StringBuilder();
-        sb.append(String.format(Locale.ROOT, "%.6f %%", 100.0 * rate)).append(' ').append(dc).append(' ');
+        sb.append(DataFormatters.rate(rate)).append(' ').append(dc).append(' ');
         switch ( compound ) {
         case Simple:
             sb.append("simple compounding");

@@ -38,6 +38,8 @@ import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.solvers1D.Brent;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * Black delta calculator class.
  * <p>
@@ -93,10 +95,20 @@ public class BlackDeltaCalculator {
         this.forward = spot * fDiscount / dDiscount;
         this.phi = ot.toInteger();
 
-        QL.require(spot > 0.0, "positive spot value required: " + spot + " not allowed");
-        QL.require(dDiscount > 0.0, "positive domestic discount factor required: " + dDiscount + " not allowed");
-        QL.require(fDiscount > 0.0, "positive foreign discount factor required: " + fDiscount + " not allowed");
-        QL.require(stdDev >= 0.0, "non-negative standard deviation required: " + stdDev + " not allowed");
+        if ( !(spot > 0.0) ) {
+            throw new LibraryException("positive spot value required: " + number(spot) + " not allowed");
+        }
+        if ( !(dDiscount > 0.0) ) {
+            throw new LibraryException("positive domestic discount factor required: " + number(dDiscount)
+                    + " not allowed");
+        }
+        if ( !(fDiscount > 0.0) ) {
+            throw new LibraryException("positive foreign discount factor required: " + number(fDiscount)
+                    + " not allowed");
+        }
+        if ( !(stdDev >= 0.0) ) {
+            throw new LibraryException("non-negative standard deviation required: " + number(stdDev) + " not allowed");
+        }
 
         this.fExpPos = forward * Math.exp(0.5 * stdDev * stdDev);
         this.fExpNeg = forward * Math.exp(-0.5 * stdDev * stdDev);
@@ -111,7 +123,9 @@ public class BlackDeltaCalculator {
      */
     public double deltaFromStrike(final double strike) {
 
-        QL.require(strike >= 0.0, "positive strike value required: " + strike + " not allowed");
+        if ( !(strike >= 0.0) ) {
+            throw new LibraryException("positive strike value required: " + number(strike) + " not allowed");
+        }
 
         double res = 0.0;
 

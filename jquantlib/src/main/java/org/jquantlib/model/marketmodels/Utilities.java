@@ -29,10 +29,13 @@ When applicable, the original copyright notice follows this notice.
 package org.jquantlib.model.marketmodels;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Utility functions used by Market-model classes.
@@ -134,11 +137,14 @@ public final class Utilities {
     public static void checkIncreasingTimes(final double[] times) {
         final int nTimes = times.length;
         QL.require(nTimes > 0, "at least one time is required");
-        QL.require(times[0] > 0.0, "first time (" + times[0] + ") must be greater than zero");
+        if ( !(times[0] > 0.0) ) {
+            throw new LibraryException("first time (" + number(times[0]) + ") must be greater than zero");
+        }
         for ( int i = 0; i < nTimes - 1; ++i ) {
-            QL.require(times[i + 1] - times[i] > 0,
-                    "non increasing rate times: times[" + i + "]=" + times[i] + ", times[" + (i + 1) + "]=" + times[i
-                            + 1]);
+            if ( !(times[i + 1] - times[i] > 0) ) {
+                throw new LibraryException("non increasing rate times: times[" + i + "]=" + number(times[i])
+                        + ", times[" + (i + 1) + "]=" + number(times[i + 1]));
+            }
         }
     }
 
@@ -152,16 +158,19 @@ public final class Utilities {
     public static double[] checkIncreasingTimesAndCalculateTaus(final double[] times, final double[] taus) {
         final int nTimes = times.length;
         QL.require(nTimes > 1, "at least two times are required, " + nTimes + " provided");
-        QL.require(times[0] > 0.0, "first time (" + times[0] + ") must be greater than zero");
+        if ( !(times[0] > 0.0) ) {
+            throw new LibraryException("first time (" + number(times[0]) + ") must be greater than zero");
+        }
         double[] out = taus;
         if ( out == null || out.length != nTimes - 1 ) {
             out = new double[nTimes - 1];
         }
         for ( int i = 0; i < nTimes - 1; ++i ) {
             out[i] = times[i + 1] - times[i];
-            QL.require(out[i] > 0,
-                    "non increasing rate times: times[" + i + "]=" + times[i] + ", times[" + (i + 1) + "]=" + times[i
-                            + 1]);
+            if ( !(out[i] > 0) ) {
+                throw new LibraryException("non increasing rate times: times[" + i + "]=" + number(times[i])
+                        + ", times[" + (i + 1) + "]=" + number(times[i + 1]));
+            }
         }
         return out;
     }

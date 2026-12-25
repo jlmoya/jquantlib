@@ -48,6 +48,8 @@ import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.Problem;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * @author Ueli Hofstetter
  */
@@ -87,7 +89,7 @@ public class PseudoSqrt {
         case None:
             // eigenvalues are sorted in decreasing order
             if ( eigenValues.get(size - 1) < -1e-16 )
-                throw new LibraryException("negative eigenvalue(s) (" + eigenValues.get(size - 1) + ")");
+                throw new LibraryException("negative eigenvalue(s) (" + number(eigenValues.get(size - 1)) + ")");
             break;
         case Spectral:
             // negative eigenvalues set to zero
@@ -340,8 +342,8 @@ public class PseudoSqrt {
         case None:
             // eigenvalues are sorted in decreasing order
             if ( jd.eigenvalues().get(size - 1) < -1e-16 )
-                throw new LibraryException(
-                        "negative eigenvalue(s) (" + /*std::scientific*/ +jd.eigenvalues().get(size - 1) + ")");
+                throw new LibraryException("negative eigenvalue(s) ("
+                        + /*std::scientific*/ number(+jd.eigenvalues().get(size - 1)) + ")");
             // Phase 5e.5b-CFC-d-52 align: C++ pseudosqrt.cpp:375 uses the
             // free function CholeskyDecomposition(matrix, true).
             result = CholeskyDecomposition.CholeskyDecomposition(matrix, true);
@@ -382,7 +384,7 @@ public class PseudoSqrt {
         case Principal: {
             // Phase 5e.5b-CFC-d-52 port of C++ pseudosqrt.cpp:422-447.
             if ( jd.eigenvalues().get(size - 1) < -10.0 * org.jquantlib.math.Constants.QL_EPSILON ) {
-                throw new LibraryException("negative eigenvalue(s) (" + jd.eigenvalues().get(size - 1) + ")");
+                throw new LibraryException("negative eigenvalue(s) (" + number(jd.eigenvalues().get(size - 1)) + ")");
             }
             final double[] sqrtEv = new double[size];
             for ( int i = 0; i < size; ++i ) {

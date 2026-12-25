@@ -1,18 +1,14 @@
 package org.jquantlib.testsuite.termstructures.volatility.swaption;
 
-import java.math.BigDecimal;
-import java.math.MathContext;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.DoubleSupplier;
-import java.util.regex.Pattern;
 
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.indexes.EuriborSwapIsdaFixA;
-import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.quotes.Handle;
@@ -51,7 +47,6 @@ public class SwaptionVolatilityStructureReferenceTest {
     private static final Date TODAY = new Date(18, Month.March, 2024);
     private static final Date REFERENCE = new Date(20, Month.March, 2024);
     private static final double STRIKE = 0.035;
-    private static final Pattern NUMBER = Pattern.compile("-?\\d+\\.\\d+(?:E-?\\d+)?");
 
     private final Date savedDate = new Settings().evaluationDate().clone();
     private final ReferenceReader reference = ReferenceReader.load("termstructures/volatility/swaption_vol_structure");
@@ -173,21 +168,9 @@ public class SwaptionVolatilityStructureReferenceTest {
         };
     }
 
-    /** C++ prints the numbers in its messages with six digits. */
-    private static String sixDigits(final String message) {
-        return NUMBER.matcher(message).replaceAll(
-                m -> new BigDecimal(m.group()).round(new MathContext(6)).stripTrailingZeros().toPlainString());
-    }
-
     private void valueOrError(final String what, final Object cpp, final DoubleSupplier calculated) {
         if (cpp instanceof final String message) {
-            check.error(what, message, () -> {
-                try {
-                    calculated.getAsDouble();
-                } catch (final LibraryException e) {
-                    throw new LibraryException(sixDigits(e.getMessage()));
-                }
-            });
+            check.error(what, message, calculated::getAsDouble);
         } else {
             check.value(what, cpp, calculated);
         }

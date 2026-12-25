@@ -39,6 +39,7 @@ import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.exercise.RebatedExercise;
 import org.jquantlib.instruments.*;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.interpolations.CubicInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.transcendental.JQuantMath;
@@ -50,6 +51,8 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
 
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * One-factor Gaussian1d-model pricing engine for {@link NonstandardSwaption}.
@@ -561,7 +564,9 @@ public class Gaussian1dNonstandardSwaptionEngine extends NonstandardSwaption.Eng
             if ( nom > 1e-8 )
                 ind += 1.0;
         }
-        QL.require(nominalSum > 0.0, "sum of nominals on fixed leg must be positive (" + nominalSum + ")");
+        if ( !(nominalSum > 0.0) ) {
+            throw new LibraryException("sum of nominals on fixed leg must be positive (" + number(nominalSum) + ")");
+        }
         final double nominalAvg = nominalSum / ind;
         weightedRate /= nominalSum;
         final double matTime =

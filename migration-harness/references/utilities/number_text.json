@@ -3,6 +3,7 @@
     {
       "expected": {
         "plain": "0",
+        "rate": "0.000000 %",
         "scientific": "0.000000e+00"
       },
       "inputs": {
@@ -13,6 +14,7 @@
     {
       "expected": {
         "plain": "-0",
+        "rate": "-0.000000 %",
         "scientific": "-0.000000e+00"
       },
       "inputs": {
@@ -23,6 +25,7 @@
     {
       "expected": {
         "plain": "1",
+        "rate": "100.000000 %",
         "scientific": "1.000000e+00"
       },
       "inputs": {
@@ -33,6 +36,7 @@
     {
       "expected": {
         "plain": "-1",
+        "rate": "-100.000000 %",
         "scientific": "-1.000000e+00"
       },
       "inputs": {
@@ -43,6 +47,7 @@
     {
       "expected": {
         "plain": "0.5",
+        "rate": "50.000000 %",
         "scientific": "5.000000e-01"
       },
       "inputs": {
@@ -53,6 +58,7 @@
     {
       "expected": {
         "plain": "0.1",
+        "rate": "10.000000 %",
         "scientific": "1.000000e-01"
       },
       "inputs": {
@@ -63,6 +69,7 @@
     {
       "expected": {
         "plain": "0.333333",
+        "rate": "33.333333 %",
         "scientific": "3.333333e-01"
       },
       "inputs": {
@@ -73,6 +80,7 @@
     {
       "expected": {
         "plain": "-0.666667",
+        "rate": "-66.666667 %",
         "scientific": "-6.666667e-01"
       },
       "inputs": {
@@ -83,6 +91,7 @@
     {
       "expected": {
         "plain": "100",
+        "rate": "10000.000000 %",
         "scientific": "1.000000e+02"
       },
       "inputs": {
@@ -93,6 +102,7 @@
     {
       "expected": {
         "plain": "1100",
+        "rate": "110000.000000 %",
         "scientific": "1.100000e+03"
       },
       "inputs": {
@@ -103,6 +113,7 @@
     {
       "expected": {
         "plain": "99999",
+        "rate": "9999900.000000 %",
         "scientific": "9.999900e+04"
       },
       "inputs": {
@@ -113,6 +124,7 @@
     {
       "expected": {
         "plain": "100000",
+        "rate": "10000000.000000 %",
         "scientific": "1.000000e+05"
       },
       "inputs": {
@@ -123,6 +135,7 @@
     {
       "expected": {
         "plain": "999999",
+        "rate": "99999900.000000 %",
         "scientific": "9.999990e+05"
       },
       "inputs": {
@@ -133,6 +146,7 @@
     {
       "expected": {
         "plain": "999999",
+        "rate": "99999940.000000 %",
         "scientific": "9.999994e+05"
       },
       "inputs": {
@@ -143,6 +157,7 @@
     {
       "expected": {
         "plain": "1e+06",
+        "rate": "99999950.000000 %",
         "scientific": "9.999995e+05"
       },
       "inputs": {
@@ -153,6 +168,7 @@
     {
       "expected": {
         "plain": "1e+06",
+        "rate": "100000000.000000 %",
         "scientific": "1.000000e+06"
       },
       "inputs": {
@@ -163,6 +179,7 @@
     {
       "expected": {
         "plain": "1.23457e+06",
+        "rate": "123456700.000000 %",
         "scientific": "1.234567e+06"
       },
       "inputs": {
@@ -173,6 +190,7 @@
     {
       "expected": {
         "plain": "123456",
+        "rate": "12345650.000000 %",
         "scientific": "1.234565e+05"
       },
       "inputs": {
@@ -183,6 +201,7 @@
     {
       "expected": {
         "plain": "123458",
+        "rate": "12345750.000000 %",
         "scientific": "1.234575e+05"
       },
       "inputs": {
@@ -193,6 +212,7 @@
     {
       "expected": {
         "plain": "0.0001",
+        "rate": "0.010000 %",
         "scientific": "1.000000e-04"
       },
       "inputs": {
@@ -203,6 +223,7 @@
     {
       "expected": {
         "plain": "0.000123457",
+        "rate": "0.012346 %",
         "scientific": "1.234568e-04"
       },
       "inputs": {
@@ -213,6 +234,7 @@
     {
       "expected": {
         "plain": "0.0001",
+        "rate": "0.010000 %",
         "scientific": "9.999995e-05"
       },
       "inputs": {
@@ -223,6 +245,7 @@
     {
       "expected": {
         "plain": "9.99999e-05",
+        "rate": "0.010000 %",
         "scientific": "9.999995e-05"
       },
       "inputs": {
@@ -233,6 +256,7 @@
     {
       "expected": {
         "plain": "1e-05",
+        "rate": "0.001000 %",
         "scientific": "1.000000e-05"
       },
       "inputs": {
@@ -243,6 +267,7 @@
     {
       "expected": {
         "plain": "1e-12",
+        "rate": "0.000000 %",
         "scientific": "1.000000e-12"
       },
       "inputs": {
@@ -253,6 +278,7 @@
     {
       "expected": {
         "plain": "2.22045e-16",
+        "rate": "0.000000 %",
         "scientific": "2.220446e-16"
       },
       "inputs": {
@@ -263,6 +289,7 @@
     {
       "expected": {
         "plain": "-0.0136986",
+        "rate": "-1.369863 %",
         "scientific": "-1.369863e-02"
       },
       "inputs": {
@@ -273,6 +300,7 @@
     {
       "expected": {
         "plain": "1.5e+10",
+        "rate": "1500000000000.000000 %",
         "scientific": "1.500000e+10"
       },
       "inputs": {
@@ -283,6 +311,7 @@
     {
       "expected": {
         "plain": "1e+100",
+        "rate": "999999999999999977049513265245336628446842719924150006129995974731993452180789911303261294481511546880.000000 %",
         "scientific": "1.000000e+100"
       },
       "inputs": {
@@ -293,6 +322,7 @@
     {
       "expected": {
         "plain": "1.23457e-100",
+        "rate": "0.000000 %",
         "scientific": "1.234567e-100"
       },
       "inputs": {
@@ -303,6 +333,7 @@
     {
       "expected": {
         "plain": "1e-300",
+        "rate": "0.000000 %",
         "scientific": "1.000000e-300"
       },
       "inputs": {
@@ -313,6 +344,7 @@
     {
       "expected": {
         "plain": "4.94066e-324",
+        "rate": "0.000000 %",
         "scientific": "4.940656e-324"
       },
       "inputs": {
@@ -323,6 +355,7 @@
     {
       "expected": {
         "plain": "1.79769e+308",
+        "rate": "inf %",
         "scientific": "1.797693e+308"
       },
       "inputs": {
@@ -333,6 +366,7 @@
     {
       "expected": {
         "plain": "0.999999",
+        "rate": "99.999949 %",
         "scientific": "9.999995e-01"
       },
       "inputs": {
@@ -343,6 +377,7 @@
     {
       "expected": {
         "plain": "1",
+        "rate": "99.999950 %",
         "scientific": "9.999995e-01"
       },
       "inputs": {
@@ -353,6 +388,7 @@
     {
       "expected": {
         "plain": "0.00795508",
+        "rate": "0.795508 %",
         "scientific": "7.955081e-03"
       },
       "inputs": {
@@ -363,6 +399,7 @@
     {
       "expected": {
         "plain": "2.5",
+        "rate": "250.000000 %",
         "scientific": "2.500000e+00"
       },
       "inputs": {
@@ -373,6 +410,7 @@
     {
       "expected": {
         "plain": "1",
+        "rate": "100.000050 %",
         "scientific": "1.000001e+00"
       },
       "inputs": {
@@ -383,6 +421,7 @@
     {
       "expected": {
         "plain": "1",
+        "rate": "100.000150 %",
         "scientific": "1.000001e+00"
       },
       "inputs": {
@@ -393,6 +432,7 @@
     {
       "expected": {
         "plain": "262144",
+        "rate": "26214450.000000 %",
         "scientific": "2.621445e+05"
       },
       "inputs": {
@@ -412,7 +452,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-25T15:54:48Z",
+  "generated_at": "2026-12-25T16:28:40Z",
   "generated_by": "number_text_probe",
   "test_group": "utilities/number_text"
 }
