@@ -1,0 +1,73 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "updates": 0,
+        "valid": false,
+        "value": "invalid SimpleQuote"
+      },
+      "inputs": {},
+      "name": "empty"
+    },
+    {
+      "expected": [
+        {
+          "updates": 1,
+          "valid": true,
+          "value": 1.5
+        },
+        {
+          "change": 0.75,
+          "set": 2.25,
+          "updates": 2,
+          "valid": true,
+          "value": 2.25
+        },
+        {
+          "change": 0.0,
+          "set": 2.25,
+          "updates": 2,
+          "valid": true,
+          "value": 2.25
+        },
+        {
+          "change": -2.75,
+          "set": -0.5,
+          "updates": 3,
+          "valid": true,
+          "value": -0.5
+        }
+      ],
+      "inputs": {},
+      "name": "set"
+    },
+    {
+      "expected": {
+        "updates": 4,
+        "valid": false,
+        "value": "invalid SimpleQuote"
+      },
+      "inputs": {},
+      "name": "reset"
+    },
+    {
+      "expected": {
+        "updates": 4,
+        "valid": false,
+        "value": "invalid SimpleQuote"
+      },
+      "inputs": {},
+      "name": "reset_again"
+    },
+    {
+      "expected": true,
+      "inputs": {},
+      "name": "not_a_number"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T11:22:16Z",
+  "generated_by": "simple_quote_probe",
+  "test_group": "quotes/simple_quote"
+}
