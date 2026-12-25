@@ -79,11 +79,26 @@
         "tree_time_steps": 50
       },
       "name": "cached_g2"
+    },
+    {
+      "expected": {
+        "atm_g2": 13.654322804044956,
+        "atm_hw": 12.886404686899725,
+        "itm_hw": 42.20912637464563,
+        "lockout_hw": 12.886737662303679,
+        "otm_hw": 2.443759028817377,
+        "simple_hw": 11.462176207664937
+      },
+      "inputs": {
+        "flat_rate": 0.04875825,
+        "index": "Eonia"
+      },
+      "name": "overnight"
     }
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-25T02:06:40Z",
+  "generated_at": "2026-12-25T22:10:20Z",
   "generated_by": "bermudanswaption_probe",
   "test_group": "instruments/bermudan_swaption"
 }

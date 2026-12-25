@@ -19,6 +19,8 @@
 #include <ql/cashflows/iborcoupon.hpp>
 #include <ql/exercise.hpp>
 #include <ql/indexes/ibor/euribor.hpp>
+#include <ql/indexes/ibor/eonia.hpp>
+#include <ql/instruments/overnightindexedswap.hpp>
 #include <ql/instruments/swaption.hpp>
 #include <ql/instruments/vanillaswap.hpp>
 #include <ql/models/shortrate/onefactormodels/hullwhite.hpp>
@@ -257,6 +259,45 @@ int main() {
             {"tree", treeVals}
         };
         out.addCase("cached_g2", inputs, expected);
+    }
+
+    // ------------------------------------------------------------------
+    // Case 3: Bermudan swaptions on overnight-indexed swaps, 2002-02-15
+    // ------------------------------------------------------------------
+    {
+        CommonVars vars(Date(15, February, 2002),
+                        Date(19, February, 2002),
+                        0.04875825);
+        auto overnightIndex = ext::make_shared<Eonia>(vars.termStructure);
+        const Rate atmRate = vars.makeSwap(0.0)->fairRate();
+        const auto template_ = vars.makeSwap(atmRate);
+
+        auto value = [&](Rate fixedRate, RateAveraging::Type averaging, Natural lockoutDays,
+                         const ext::shared_ptr<PricingEngine>& engine) {
+            auto ois = ext::make_shared<OvernightIndexedSwap>(
+                vars.type, vars.nominal, template_->fixedSchedule(), fixedRate, vars.fixedDayCount,
+                template_->floatingSchedule(), overnightIndex, 0.0, 0, vars.floatingConvention,
+                Calendar(), false, averaging, Null<Natural>(), lockoutDays);
+            ois->setPricingEngine(ext::make_shared<DiscountingSwapEngine>(vars.termStructure));
+            std::vector<Date> exerciseDates;
+            for (const auto& cf : ois->fixedLeg())
+                exerciseDates.push_back(ext::dynamic_pointer_cast<Coupon>(cf)->accrualStartDate());
+            Swaption swaption(ois, ext::make_shared<BermudanExercise>(exerciseDates));
+            swaption.setPricingEngine(engine);
+            return swaption.NPV();
+        };
+
+        auto hullWhite = ext::make_shared<FdHullWhiteSwaptionEngine>(
+            ext::make_shared<HullWhite>(vars.termStructure, 0.048696, 0.0058904));
+        auto g2 = ext::make_shared<FdG2SwaptionEngine>(ext::make_shared<G2>(vars.termStructure));
+        out.addCase("overnight",
+                    {{"flat_rate", 0.04875825}, {"index", "Eonia"}},
+                    {{"itm_hw", value(0.8 * atmRate, RateAveraging::Compound, 0, hullWhite)},
+                     {"atm_hw", value(atmRate, RateAveraging::Compound, 0, hullWhite)},
+                     {"otm_hw", value(1.2 * atmRate, RateAveraging::Compound, 0, hullWhite)},
+                     {"simple_hw", value(atmRate, RateAveraging::Simple, 0, hullWhite)},
+                     {"lockout_hw", value(atmRate, RateAveraging::Compound, 5, hullWhite)},
+                     {"atm_g2", value(atmRate, RateAveraging::Compound, 0, g2)}});
     }
 
     out.write();
