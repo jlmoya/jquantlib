@@ -30,33 +30,22 @@
 package org.jquantlib.cashflow;
 
 import org.jquantlib.QL;
+import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.indexes.EquityIndex;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
+import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.BlackVolTermStructure;
-import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.YieldTermStructure;
-import org.jquantlib.time.Frequency;
+import org.jquantlib.termstructures.yieldcurves.FlatForward;
+import org.jquantlib.termstructures.yieldcurves.QuantoTermStructure;
+import org.jquantlib.time.calendars.NullCalendar;
 
 /**
  * Quanto-corrected pricer for {@link EquityCashFlow}.
  *
- * <p>Mirrors C++ {@code EquityQuantoCashFlowPricer} at v1.42.1
- * ({@code ql/cashflows/equitycashflow.{hpp,cpp}}). The quanto-adjusted forward index value is
- * <pre>
- *     I(T) = spot * exp((r_f - q - rho * sigma_eq * sigma_fx) * t)
- * </pre>
- * where {@code r_f} is the index's interest-rate curve (foreign — i.e. the currency of the equity), {@code q} is the
- * index's dividend curve (zero if absent), {@code sigma_eq / sigma_fx} are the equity / FX implied vols at the fixing
- * date, and {@code rho} is the equity-FX correlation. The base {@code I(0)} is a regular fixing on the index baseDate.
- *
- * <p>Java implementation note: rather than route through a
- * {@code QuantoTermStructure} + cloned {@code EquityIndex} (as the C++ does literally — see
- * {@code ql/cashflows/equitycashflow.cpp:116-134}), we inline the closed-form expansion. The two paths are
- * algebraically identical (verified by symbolic expansion of {@code spot * P_quanto(T) / P_qccy(T)} against
- * {@code QuantoTermStructure::zeroYieldImpl} at {@code ql/termstructures/yield/quantotermstructure.hpp:123-131}). The
- * C++ {@code equitycashflow.cpp} test itself uses this closed-form formula as the expected value, so the Java
- * implementation matches the test exactly.
+ * <p>Port of C++ {@code EquityQuantoCashFlowPricer} ({@code ql/cashflows/equitycashflow.cpp}): the index is forecast on
+ * a copy whose interest rates are the quanto currency's and whose dividend yields are a {@link QuantoTermStructure}.
  *
  * @author JQuantLib migration team (Phase 5d.5-EQ)
  */
@@ -79,18 +68,10 @@ public class EquityQuantoCashFlowPricer extends EquityCashFlowPricer {
         this.fxVolatility_ = fxVolatility;
         this.correlation_ = correlation;
 
-        if ( this.quantoCurrencyTermStructure_ != null && !this.quantoCurrencyTermStructure_.empty() ) {
-            this.quantoCurrencyTermStructure_.addObserver(this);
-        }
-        if ( this.equityVolatility_ != null && !this.equityVolatility_.empty() ) {
-            this.equityVolatility_.addObserver(this);
-        }
-        if ( this.fxVolatility_ != null && !this.fxVolatility_.empty() ) {
-            this.fxVolatility_.addObserver(this);
-        }
-        if ( this.correlation_ != null && !this.correlation_.empty() ) {
-            this.correlation_.addObserver(this);
-        }
+        this.quantoCurrencyTermStructure_.addObserver(this);
+        this.equityVolatility_.addObserver(this);
+        this.fxVolatility_.addObserver(this);
+        this.correlation_.addObserver(this);
     }
 
     //
@@ -124,49 +105,32 @@ public class EquityQuantoCashFlowPricer extends EquityCashFlowPricer {
 
     @Override
     public double price() {
-        // Equity-leg interest curve (the foreign rf relative to the quanto
-        // currency). Mirrors the C++ pricer's use of
-        // index_->equityInterestRateCurve() inside the QuantoTermStructure.
-        final Handle< YieldTermStructure > rfHandle = index_.equityInterestRateCurve();
-        QL.require(rfHandle != null && !rfHandle.empty(),
-                "null interest rate term structure set to this instance of " + index_.name());
-        final YieldTermStructure rfTS = rfHandle.currentLink();
-
-        final double t = rfTS.timeFromReference(fixingDate_);
-        final double rf = rfTS.zeroRate(t, Compounding.Continuous, Frequency.NoFrequency, true).rate();
-
-        // Dividend yield: zero if the index has no dividend curve.
-        double q = 0.0;
-        final Handle< YieldTermStructure > qHandle = index_.equityDividendCurve();
-        if ( qHandle != null && !qHandle.empty() ) {
-            q = qHandle.currentLink().zeroRate(t, Compounding.Continuous, Frequency.NoFrequency, true).rate();
-        }
-
-        // Strike for the equity vol surface = today's index forecast for the
-        // fixing date (mirrors C++ pricer line 117).
         final double strike = index_.fixing(fixingDate_);
-        final double eqVol = equityVolatility_.currentLink().blackVol(fixingDate_, strike, true);
-        // FX vol struck at unity (ATM forex by convention) — mirrors C++ line
-        // {@code fxVolatility_->blackVol(fixingDate_, 1.0)}.
-        final double fxVol = fxVolatility_.currentLink().blackVol(fixingDate_, 1.0, true);
-        final double rho = correlation_.currentLink().value();
+        final Handle< YieldTermStructure > dividendHandle = configureDividendHandle(index_.equityDividendCurve());
+        QL.require(!index_.equityInterestRateCurve().empty(),
+                "null interest rate term structure set to this instance of " + index_.name());
 
-        final double spot;
-        if ( index_.spot() != null && !index_.spot().empty() ) {
-            spot = index_.spot().currentLink().value();
-        } else {
-            // Fall back to today's pastFixing per EquityIndex.forecastFixing
-            // semantics — but resolved by EquityIndex.fixing(today) when spot
-            // is empty (which throws if neither is present).
-            spot = index_.fixing(rfTS.referenceDate());
-        }
+        final Handle< YieldTermStructure > quantoTermStructure = new Handle< YieldTermStructure >(
+                new QuantoTermStructure(dividendHandle, quantoCurrencyTermStructure_,
+                        index_.equityInterestRateCurve(), equityVolatility_, strike, fxVolatility_, 1.0,
+                        correlation_.currentLink().value()));
+        final EquityIndex quantoIndex = index_.clone(quantoCurrencyTermStructure_, quantoTermStructure,
+                index_.spot());
 
-        final double quantoForward = spot * Math.exp((rf - q - rho * eqVol * fxVol) * t);
-        final double i0 = index_.fixing(baseDate_);
+        final double i0 = quantoIndex.fixing(baseDate_);
+        final double i1 = quantoIndex.fixing(fixingDate_);
 
         if ( growthOnlyPayoff_ ) {
-            return quantoForward / i0 - 1.0;
+            return i1 / i0 - 1.0;
         }
-        return quantoForward / i0;
+        return i1 / i0;
+    }
+
+    private static Handle< YieldTermStructure > configureDividendHandle(final Handle< YieldTermStructure > handle) {
+        if ( handle == null || handle.empty() ) {
+            return new Handle< YieldTermStructure >(new FlatForward(0, new NullCalendar(),
+                    new Handle< Quote >(new SimpleQuote(0.0)), new Actual365Fixed()));
+        }
+        return handle;
     }
 }
