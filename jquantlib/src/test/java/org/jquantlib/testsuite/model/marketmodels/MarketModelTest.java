@@ -123,7 +123,7 @@ import org.junit.Test;
  * <p>Path counts default to {@link MarketModelTestSetup#paths_}={@code 127} and
  * {@link MarketModelTestSetup#trainingPaths_}={@code 31} (the C++ {@code _DEBUG}
  * setting) to keep JUnit wall-time manageable. The C++ release build uses
- * {@code 32767} / {@code 8191}.
+ * {@code 32767} / {@code 8191}; the one-step tests are fast enough for that.
  *
  * <p>Several tests in the C++ file are not ported here because they require
  * substantial additional infrastructure (e.g., {@code SubProductExpectedValues}
@@ -136,6 +136,9 @@ import org.junit.Test;
  * {@code testGreeks}, {@code testStochVolForwardsAndOptionlets}.
  */
 public class MarketModelTest {
+
+    /** Paths of the C++ release build. With fewer the error bars are too wide to notice a wrong volatility. */
+    private static final int RELEASE_PATHS = 32767;
 
     public MarketModelTest() {
         QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
@@ -153,6 +156,7 @@ public class MarketModelTest {
     /** Faithful port of {@code test-suite/marketmodel.cpp:700} {@code BOOST_AUTO_TEST_CASE(testOneStepForwardsAndOptionlets)}. */
     @Test
     public void testOneStepForwardsAndOptionlets() {
+        MarketModelTestSetup.paths_ = RELEASE_PATHS;
         final int N = MarketModelTestSetup.todaysForwards.length;
         final double[] forwardStrikes = new double[N];
         final Payoff[] optionletPayoffs = new Payoff[N];
@@ -223,6 +227,7 @@ public class MarketModelTest {
     /** Faithful port of {@code test-suite/marketmodel.cpp:785} {@code BOOST_AUTO_TEST_CASE(testOneStepNormalForwardsAndOptionlets)}. */
     @Test
     public void testOneStepNormalForwardsAndOptionlets() {
+        MarketModelTestSetup.paths_ = RELEASE_PATHS;
         final int N = MarketModelTestSetup.todaysForwards.length;
         final double[] forwardStrikes = new double[N];
         final Payoff[] optionletPayoffs = new Payoff[N];
