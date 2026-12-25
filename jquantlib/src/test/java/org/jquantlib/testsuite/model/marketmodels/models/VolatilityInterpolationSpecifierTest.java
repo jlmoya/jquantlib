@@ -1,96 +1,84 @@
 /*
- Copyright (C) 2026 Jose Moya
+ Copyright (C) 2026 JQuantLib migration contributors.
 
  This source code is release under the BSD License.
-
- This file is part of JQuantLib, a free-software/open-source library
- for financial quantitative analysts and developers - http://jquantlib.org/
-
- JQuantLib is free software: you can redistribute it and/or modify it
- under the terms of the JQuantLib license.
+ See LICENSE.TXT in the project root for licence terms.
  */
-
 package org.jquantlib.testsuite.model.marketmodels.models;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import org.jquantlib.QL;
 import org.jquantlib.model.marketmodels.models.PiecewiseConstantAbcdVariance;
+import org.jquantlib.model.marketmodels.models.PiecewiseConstantVariance;
 import org.jquantlib.model.marketmodels.models.VolatilityInterpolationSpecifierAbcd;
+import org.jquantlib.testsuite.util.ReferenceReader;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Smoke tests for {@link VolatilityInterpolationSpecifierAbcd} — Phase 3j B.8 + B.9.
+ * {@link VolatilityInterpolationSpecifierAbcd} against
+ * {@code migration-harness/cpp/probes/models/marketmodels/volatility_interpolation_probe.cpp}.
  */
 public class VolatilityInterpolationSpecifierTest {
 
-    public VolatilityInterpolationSpecifierTest() {
-        QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
-    }
-
-    /** Smoke: construct and verify dimensions. */
     @Test
-    public void testConstructAndDimensions() {
-        // 3 big rates with period=2, offset=1 → 7 small rates (so timesForSmallRates length = 8)
-        // small rates indices 0..6; offset=1 means big rate i corresponds to small rate index 1 + i*2
-        // bigRateTimes[i] should == timesForSmallRates[offset + i*period] = timesForSmallRates[1, 3, 5]
-        final double[] timesForSmallRates = {0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0};
-        // big rate j has rateTimes containing the small rates at indices offset + 0*period .. offset + j*period
-        // i.e., big rate j has rateTimes of length j+1 ending at timesForSmallRates[offset + j*period]
-        // Per C++: rateTimes for variance j must equal timesForSmallRates[offset + 0*period], ..., offset + j*period
-        // So big rate j has rateTimes of length j+1 (j=0,1,2 → lengths 1, 2, 3 — wait, that's invalid: AbcdVariance needs > 1).
-        // The C++ check is: for (j=0..rateTimes.size()) — rateTimes[j] must == timesForSmallRates[offset + j*period].
-        // So rateTimes should be a subset of timesForSmallRates at evenly-spaced indices starting from offset.
-        // For 3 big rates and period=2, offset=1, bigRateTimes per rate = [timesForSmallRates[1, 3, 5, ...]]
-        // => big rate i has rateTimes = [1.0, 2.0, 3.0, 4.0] (4 values, allowing resetIndex 0..3-1=2)
-        // BUT we need each big rate variance with resetIndex i in 0..2 → all big rates share same rateTimes
-        final double[] bigRateTimes = {1.0, 2.0, 3.0, 4.0};
+    public void testInterpolatedVariancesMatchCpp() {
+        final ReferenceReader reference = ReferenceReader.load("models/marketmodels/volatility_interpolation");
+        for (final String name : reference.caseNames()) {
+            final JSONObject in = reference.getCase(name).inputs();
+            final int period = in.getInt("period");
+            final int offset = in.getInt("offset");
+            final int bigRates = in.getInt("big_rates");
+            final double[] smallTimes = new double[offset + period * bigRates + 1];
+            for (int i = 0; i < smallTimes.length; i++) {
+                smallTimes[i] = 0.5 * (i + 1.0);
+            }
+            final double[] bigTimes = new double[bigRates + 1];
+            for (int j = 0; j <= bigRates; j++) {
+                bigTimes[j] = smallTimes[offset + j * period];
+            }
+            final List<PiecewiseConstantAbcdVariance> originals = new ArrayList<>();
+            final double[] scales = new double[bigRates];
+            for (int i = 0; i < bigRates; i++) {
+                originals.add(new PiecewiseConstantAbcdVariance(0.05 - 0.01 * i, 0.10 + 0.02 * i, 0.5 + 0.1 * i,
+                        0.12 + 0.01 * i, i, bigTimes));
+                scales[i] = 1.1 + 0.2 * i;
+            }
 
-        final List<PiecewiseConstantAbcdVariance> originals = new ArrayList<>();
-        for (int i = 0; i < 3; ++i) {
-            originals.add(new PiecewiseConstantAbcdVariance(0.05, 0.1, 0.5, 0.05, i, bigRateTimes));
-        }
-
-        final VolatilityInterpolationSpecifierAbcd spec = new VolatilityInterpolationSpecifierAbcd(
-                2, 1, originals, timesForSmallRates);
-        assertNotNull(spec);
-        assertEquals(2, spec.getPeriod());
-        assertEquals(1, spec.getOffset());
-        assertEquals(3, spec.getNoBigRates());
-        assertEquals(7, spec.getNoSmallRates());
-        assertEquals(7, spec.interpolatedVariances().size());
-        assertEquals(3, spec.originalVariances().size());
-
-        // Each interpolated variance should be a PiecewiseConstantAbcdVariance
-        for (int i = 0; i < spec.getNoSmallRates(); ++i) {
-            assertNotNull(spec.interpolatedVariances().get(i));
-            assertTrue("variances[" + i + "][0] >= 0",
-                    spec.interpolatedVariances().get(i).variances()[0] >= 0.0);
+            final JSONObject expected = (JSONObject) reference.getCase(name).expectedRaw();
+            final VolatilityInterpolationSpecifierAbcd specifier =
+                    new VolatilityInterpolationSpecifierAbcd(period, offset, originals, smallTimes);
+            assertEquals(name, period, specifier.getPeriod());
+            assertEquals(name, offset, specifier.getOffset());
+            assertEquals(name, expected.getInt("big_rates"), specifier.getNoBigRates());
+            assertEquals(name, expected.getInt("small_rates"), specifier.getNoSmallRates());
+            check(name, expected, "original", specifier.originalVariances());
+            check(name, expected, "interpolated", specifier.interpolatedVariances());
+            specifier.setScalingFactors(scales);
+            check(name, expected, "scaled", specifier.interpolatedVariances());
+            specifier.setLastCapletVol(0.17);
+            check(name, expected, "scaled_last_vol", specifier.interpolatedVariances());
+            check(name, expected, "last_vol", new VolatilityInterpolationSpecifierAbcd(period, offset, originals,
+                    smallTimes, 0.17).interpolatedVariances());
         }
     }
 
-    /** Smoke: setScalingFactors recomputes variances. */
-    @Test
-    public void testSetScalingFactors() {
-        final double[] timesForSmallRates = {0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0};
-        final double[] bigRateTimes = {1.0, 2.0, 3.0, 4.0};
-        final List<PiecewiseConstantAbcdVariance> originals = new ArrayList<>();
-        for (int i = 0; i < 3; ++i) {
-            originals.add(new PiecewiseConstantAbcdVariance(0.05, 0.1, 0.5, 0.05, i, bigRateTimes));
+    private static void check(final String name, final JSONObject reference, final String key,
+            final List<PiecewiseConstantVariance> actual) {
+        final JSONArray expected = reference.getJSONArray(key);
+        assertEquals(name + ", " + key, expected.length(), actual.size());
+        for (int i = 0; i < actual.size(); i++) {
+            final double[] variances = actual.get(i).variances();
+            assertEquals(name + ", " + key, expected.getJSONArray(i).length(), variances.length);
+            for (int step = 0; step < variances.length; step++) {
+                final double value = expected.getJSONArray(i).getDouble(step);
+                assertEquals(name + ", " + key + ", rate " + i + ", step " + step, value, variances[step],
+                        Math.max(1e-14, 1e-12 * value));
+            }
         }
-        final VolatilityInterpolationSpecifierAbcd spec = new VolatilityInterpolationSpecifierAbcd(
-                2, 1, originals, timesForSmallRates);
-
-        // Capture variance before
-        final double v0Before = spec.interpolatedVariances().get(0).variances()[0];
-        spec.setScalingFactors(new double[]{2.0, 2.0, 2.0});
-        final double v0After = spec.interpolatedVariances().get(0).variances()[0];
-        // After scaling a, b, d by 2 (c unchanged), the variance changes
-        assertTrue("variance should change with scaling factors", v0Before != v0After);
     }
 }
