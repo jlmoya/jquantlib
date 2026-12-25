@@ -77,17 +77,17 @@ public abstract class CalibratedModel implements Observer, Observable {
     }
 
     /** Calibrates to a set of market instruments with equal weights. */
-    public void calibrate(final List< CalibrationHelper > instruments, final OptimizationMethod method,
+    public void calibrate(final List< ? extends CalibrationHelper > instruments, final OptimizationMethod method,
             final EndCriteria endCriteria) {
         calibrate(instruments, method, endCriteria, new NoConstraint());
     }
 
-    public void calibrate(final List< CalibrationHelper > instruments, final OptimizationMethod method,
+    public void calibrate(final List< ? extends CalibrationHelper > instruments, final OptimizationMethod method,
             final EndCriteria endCriteria, final Constraint additionalConstraint) {
         calibrate(instruments, method, endCriteria, additionalConstraint, null);
     }
 
-    public void calibrate(final List< CalibrationHelper > instruments, final OptimizationMethod method,
+    public void calibrate(final List< ? extends CalibrationHelper > instruments, final OptimizationMethod method,
             final EndCriteria endCriteria, final Constraint additionalConstraint, final double[] weights) {
         calibrate(instruments, method, endCriteria, additionalConstraint, weights, null);
     }
@@ -99,7 +99,7 @@ public abstract class CalibratedModel implements Observer, Observable {
      * @param weights              one weight for each instrument; {@code null} or empty for equal weights
      * @param fixParameters        which parameters stay as they are; {@code null} or empty for none
      */
-    public void calibrate(final List< CalibrationHelper > instruments, final OptimizationMethod method,
+    public void calibrate(final List< ? extends CalibrationHelper > instruments, final OptimizationMethod method,
             final EndCriteria endCriteria, final Constraint additionalConstraint, final double[] weights,
             final boolean[] fixParameters) {
 
@@ -136,7 +136,7 @@ public abstract class CalibratedModel implements Observer, Observable {
         notifyObservers();
     }
 
-    public double value(final Array params, final List< CalibrationHelper > instruments) {
+    public double value(final Array params, final List< ? extends CalibrationHelper > instruments) {
         return new CalibrationFunction(instruments, ones(instruments.size()), new Projection(params)).value(params);
     }
 
@@ -192,17 +192,16 @@ public abstract class CalibratedModel implements Observer, Observable {
 
     public void setParams(final Array params) {
 
-        final double[] from = params.$;
-        int pos = 0;
-        for ( int i = 0; i < arguments_.size(); i++ ) {
-            final double[] to = arguments_.get(i).params.$;
-            QL.require(pos + to.length <= from.length, "parameter array too small");
-            System.arraycopy(from, pos, to, 0, to.length);
-            pos += to.length;
+        int k = 0;
+        for ( final Parameter argument : arguments_ ) {
+            for ( int j = 0; j < argument.size(); j++, k++ ) {
+                QL.require(k < params.size(), "parameter array too small");
+                argument.setParam(j, params.get(k));
+            }
         }
-
-        QL.require(pos == params.size(), "parameter array too big!");
-        update();
+        QL.require(k == params.size(), "parameter array too big!");
+        generateArguments();
+        notifyObservers();
     }
 
     //
@@ -273,11 +272,11 @@ public abstract class CalibratedModel implements Observer, Observable {
 
     private final class CalibrationFunction extends CostFunction {
 
-        private final List< CalibrationHelper > instruments;
+        private final List< ? extends CalibrationHelper > instruments;
         private final double[] weights;
         private final Projection projection;
 
-        CalibrationFunction(final List< CalibrationHelper > instruments, final double[] weights,
+        CalibrationFunction(final List< ? extends CalibrationHelper > instruments, final double[] weights,
                 final Projection projection) {
             this.instruments = instruments;
             this.weights = weights.clone();

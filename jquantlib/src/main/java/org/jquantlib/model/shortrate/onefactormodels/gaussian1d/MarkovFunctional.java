@@ -34,6 +34,7 @@ import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.VanillaSwap;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.GaussHermiteIntegration;
@@ -42,7 +43,10 @@ import org.jquantlib.math.interpolations.FlatExtrapolator;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.optimization.Constraint;
+import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.NoConstraint;
+import org.jquantlib.math.optimization.OptimizationMethod;
 import org.jquantlib.math.optimization.PositiveConstraint;
 import org.jquantlib.math.solvers1D.Brent;
 import org.jquantlib.math.transcendental.JQuantMath;
@@ -58,6 +62,8 @@ import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 
 import java.util.*;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * One-factor Markov Functional model.
@@ -166,6 +172,15 @@ public class MarkovFunctional extends Gaussian1dModel {
     private Array y_;
     private double[] normalIntegralX_;
     private double[] normalIntegralW_;
+    /** With the default settings. */
+    public MarkovFunctional(final Handle< YieldTermStructure > termStructure, final double reversion,
+            final List< Date > volstepdates, final double[] volatilities,
+            final Handle< SwaptionVolatilityStructure > swaptionVol, final List< Date > swaptionExpiries,
+            final List< Period > swaptionTenors, final SwapIndex swapIndexBase) {
+        this(termStructure, reversion, volstepdates, volatilities, swaptionVol, swaptionExpiries,
+                swaptionTenors, swapIndexBase, new ModelSettings());
+    }
+
     /** Swaption-smile-calibrated MarkovFunctional. */
     public MarkovFunctional(final Handle< YieldTermStructure > termStructure, final double reversion,
             final List< Date > volstepdates, final double[] volatilities,
@@ -174,19 +189,18 @@ public class MarkovFunctional extends Gaussian1dModel {
         super(termStructure);
 
         QL.require(swaptionExpiries.size() == swaptionTenors.size(),
-                "swaption expiries (%d) differs from swaption tenors (%d)", swaptionExpiries.size(),
-                swaptionTenors.size());
+                "number of swaption expiries (" + swaptionExpiries.size()
+                        + ") is differnt from number of swaption tenors (" + swaptionTenors.size() + ")");
         QL.require(!swaptionExpiries.isEmpty(), "need at least one swaption expiry to calibrate numeraire");
         QL.require(termStructure != null && !termStructure.empty(), "yield term structure handle is empty");
         QL.require(swaptionVol != null && !swaptionVol.empty(), "swaption volatility structure is empty");
 
-        this.modelSettings_ = modelSettings == null ? new ModelSettings() : modelSettings;
+        this.modelSettings_ = modelSettings.copy();
         this.modelSettings_.validate();
         this.capletCalibrated_ = false;
         // arguments_ slot for sigma_ is created on the Gaussian1dModel composition
         // delegate during initialize() (after sigma_ is built); seed a placeholder
         // here so the slot index 0 is reserved.
-        addArgument(new NullParameter());
         this.volstepdates_ = new ArrayList<>(volstepdates);
         this.volatilities_ = volatilities.clone();
         this.swaptionVol_ = swaptionVol;
@@ -201,6 +215,15 @@ public class MarkovFunctional extends Gaussian1dModel {
         initialize();
     }
 
+    /** With the default settings. */
+    public MarkovFunctional(final Handle< YieldTermStructure > termStructure, final double reversion,
+            final List< Date > volstepdates, final double[] volatilities,
+            final Handle< OptionletVolatilityStructure > capletVol, final List< Date > capletExpiries,
+            final IborIndex iborIndex) {
+        this(termStructure, reversion, volstepdates, volatilities, capletVol, capletExpiries,
+                iborIndex, new ModelSettings());
+    }
+
     /** Caplet-smile-calibrated MarkovFunctional. */
     public MarkovFunctional(final Handle< YieldTermStructure > termStructure, final double reversion,
             final List< Date > volstepdates, final double[] volatilities,
@@ -212,13 +235,12 @@ public class MarkovFunctional extends Gaussian1dModel {
         QL.require(termStructure != null && !termStructure.empty(), "yield term structure handle is empty");
         QL.require(capletVol != null && !capletVol.empty(), "caplet volatility structure is empty");
 
-        this.modelSettings_ = modelSettings == null ? new ModelSettings() : modelSettings;
+        this.modelSettings_ = modelSettings.copy();
         this.modelSettings_.validate();
         this.capletCalibrated_ = true;
         // arguments_ slot for sigma_ is created on the Gaussian1dModel composition
         // delegate during initialize() (after sigma_ is built); seed a placeholder
         // here so the slot index 0 is reserved.
-        addArgument(new NullParameter());
         this.volstepdates_ = new ArrayList<>(volstepdates);
         this.volatilities_ = volatilities.clone();
         this.swaptionVol_ = new Handle< SwaptionVolatilityStructure >();
@@ -450,6 +472,7 @@ public class MarkovFunctional extends Gaussian1dModel {
     }
 
     private void initialize() {
+        modelOutputs_.messages_.add("initializing");
         modelOutputs_.dirty_ = true;
         modelOutputs_.settings_ = modelSettings_;
 
@@ -586,6 +609,7 @@ public class MarkovFunctional extends Gaussian1dModel {
     }
 
     private void updateTimes() {
+        modelOutputs_.messages_.add("updating times");
         updateTimes1();
         updateTimes2();
     }
@@ -597,11 +621,15 @@ public class MarkovFunctional extends Gaussian1dModel {
             volsteptimes_.add(ts.timeFromReference(volstepdates_.get(j)));
             volsteptimesArray_[j] = volsteptimes_.get(j);
             if ( j == 0 ) {
-                QL.require(volsteptimes_.get(0) > 0.0, "volsteptimes must be positive (%f)", volsteptimes_.get(0));
+                if ( !(volsteptimes_.get(0) > 0.0) ) {
+                    throw new LibraryException("volsteptimes must be positive (" + number(volsteptimes_.get(0)) + ")");
+                }
             } else {
-                QL.require(volsteptimes_.get(j) > volsteptimes_.get(j - 1),
-                        "volsteptimes must be strictly increasing (%f@%d, %f@%d)", volsteptimes_.get(j - 1), j - 1,
-                        volsteptimes_.get(j), j);
+                if ( !(volsteptimes_.get(j) > volsteptimes_.get(j - 1)) ) {
+                    throw new LibraryException("volsteptimes must be strictly increasing ("
+                            + number(volsteptimes_.get(j - 1)) + "@" + (j - 1) + ", " + number(volsteptimes_.get(j))
+                            + "@" + j + ")");
+                }
             }
         }
         if ( stateProcess_ != null ) {
@@ -671,6 +699,7 @@ public class MarkovFunctional extends Gaussian1dModel {
     // ──────────────────────────────────────────────────────────────────────
 
     private void updateSmiles() {
+        modelOutputs_.messages_.add("updating smiles");
         modelOutputs_.dirty_ = true;
         arbitrageIndices_.clear();
 
@@ -757,7 +786,7 @@ public class MarkovFunctional extends Gaussian1dModel {
             } else if ( (modelSettings_.adjustments_ & CUSTOM_SMILE) != 0 ) {
                 // Custom smile is arbitrage-free by assumption (mirrors C++ markovfunctional.cpp:408-420).
                 cp.smileSection_ = modelSettings_.customSmileFactory_.smileSection(cp.rawSmileSection_, cp.atm_);
-                arbitrageIndices_.add(new int[] { -1, Integer.MAX_VALUE });
+                arbitrageIndices_.add(new int[] { Integer.MAX_VALUE, Integer.MAX_VALUE });
             } else {
                 // No smile pretreatment (no Kahale / no SABR / no CustomSmile).
                 cp.smileSection_ = cp.rawSmileSection_;
@@ -778,6 +807,7 @@ public class MarkovFunctional extends Gaussian1dModel {
     }
 
     private void updateNumeraireTabulation() {
+        modelOutputs_.messages_.add("updating numeraire tabulation");
         modelOutputs_.dirty_ = true;
         modelOutputs_.adjustmentFactors_.clear();
         modelOutputs_.digitalsAdjustmentFactors_.clear();
@@ -864,7 +894,7 @@ public class MarkovFunctional extends Gaussian1dModel {
 
                     if ( integral < 0 ) {
                         modelOutputs_.messages_.add(
-                                "WARNING: integral for digitalPrice negative for j=" + j + " (" + integral
+                                "WARNING: integral for digitalPrice is negative for j=" + j + " (" + number(integral)
                                         + ") --- reset it to zero.");
                         integral = 0.0;
                     }
@@ -886,8 +916,11 @@ public class MarkovFunctional extends Gaussian1dModel {
                     }
                     if ( check && j < y_.size() - 1 && swapRate > swapRate0 ) {
                         modelOutputs_.messages_.add(
-                                "WARNING: swap rate decreasing in y for t=" + times_.get(idx) + ", j=" + j
-                                        + " — reset to " + swapRate0);
+                                "WARNING: swap rate is decreasing in y for t=" + number(times_.get(idx)) + ", j=" + j
+                                        + " (y, swap rate) is (" + number(y_.get(j)) + "," + number(swapRate)
+                                        + ") but for j=" + (j + 1) + " it is (" + number(y_.get(j + 1)) + ","
+                                        + number(swapRate0) + ") --- reset rate to " + number(swapRate0)
+                                        + " in node j=" + j);
                         swapRate = swapRate0;
                     }
                     swapRate0 = swapRate;
@@ -1071,13 +1104,7 @@ public class MarkovFunctional extends Gaussian1dModel {
         final double hi = modelSettings_.upperRateBound_ - 0.00001;
         final double clamped = Math.max(Math.min(guess, hi), lo);
 
-        final Ops.DoubleOp z = new Ops.DoubleOp() {
-            @Override
-            public double op(final double strike) {
-                final double modelPrice = marketDigitalPrice(expiry, cp, Option.Type.Call, strike);
-                return modelPrice - digitalPrice;
-            }
-        };
+        final ZeroHelper z = new ZeroHelper(this, expiry, cp, digitalPrice);
 
         return b.solve(z, modelSettings_.marketRateAccuracy_, clamped, modelSettings_.lowerRateBound_ - shift,
                 modelSettings_.upperRateBound_);
@@ -1111,21 +1138,19 @@ public class MarkovFunctional extends Gaussian1dModel {
         notifyObservers();
     }
 
-    // ──────────────────────────────────────────────────────────────────────
-    //   marketSwapRate / marketDigitalPrice (used by Brent helper)
-    // ──────────────────────────────────────────────────────────────────────
+    /** Without fixed parameters the first volatility is fixed: only the ratios of the volatilities matter. */
+    @Override
+    public void calibrate(final List< ? extends CalibrationHelper > instruments, final OptimizationMethod method,
+            final EndCriteria endCriteria, final Constraint additionalConstraint, final double[] weights,
+            final boolean[] fixParameters) {
+        super.calibrate(instruments, method, endCriteria, additionalConstraint, weights,
+                fixParameters == null || fixParameters.length == 0 ? FixedFirstVolatility() : fixParameters);
+    }
 
-    /**
-     * Updates the sigma vector and re-runs the calibration tabulation. Mirrors C++ {@code CalibratedModel::setParams}
-     * composed with {@code generateArguments}.
-     */
-    public void setParams(final Array params) {
-        QL.require(params.size() == sigma_.size(), "param vector size (%d) doesn't match sigma_ size (%d)",
-                params.size(), sigma_.size());
-        for ( int i = 0; i < params.size(); i++ ) {
-            sigma_.setParam(i, params.get(i));
-        }
-        generateArguments();
+    protected boolean[] FixedFirstVolatility() {
+        final boolean[] c = new boolean[volatilities_.length];
+        c[0] = true;
+        return c;
     }
 
     /**
@@ -1212,6 +1237,42 @@ public class MarkovFunctional extends Gaussian1dModel {
         public CustomSmileFactory customSmileFactory_ = null;
 
         public ModelSettings() {
+            // the defaults of the fields
+        }
+
+        public ModelSettings(final int yGridPoints, final double yStdDevs, final int gaussHermitePoints,
+                final double digitalGap, final double marketRateAccuracy, final double lowerRateBound,
+                final double upperRateBound, final int adjustments) {
+            this(yGridPoints, yStdDevs, gaussHermitePoints, digitalGap, marketRateAccuracy, lowerRateBound,
+                    upperRateBound, adjustments, new double[0]);
+        }
+
+        public ModelSettings(final int yGridPoints, final double yStdDevs, final int gaussHermitePoints,
+                final double digitalGap, final double marketRateAccuracy, final double lowerRateBound,
+                final double upperRateBound, final int adjustments, final double[] smileMoneyCheckpoints) {
+            this(yGridPoints, yStdDevs, gaussHermitePoints, digitalGap, marketRateAccuracy, lowerRateBound,
+                    upperRateBound, adjustments, smileMoneyCheckpoints, null);
+        }
+
+        public ModelSettings(final int yGridPoints, final double yStdDevs, final int gaussHermitePoints,
+                final double digitalGap, final double marketRateAccuracy, final double lowerRateBound,
+                final double upperRateBound, final int adjustments, final double[] smileMoneyCheckpoints,
+                final CustomSmileFactory customSmileFactory) {
+            yGridPoints_ = yGridPoints;
+            yStdDevs_ = yStdDevs;
+            gaussHermitePoints_ = gaussHermitePoints;
+            digitalGap_ = digitalGap;
+            marketRateAccuracy_ = marketRateAccuracy;
+            lowerRateBound_ = lowerRateBound;
+            upperRateBound_ = upperRateBound;
+            adjustments_ = adjustments;
+            smileMoneynessCheckpoints_ = smileMoneyCheckpoints.clone();
+            customSmileFactory_ = customSmileFactory;
+        }
+
+        private ModelSettings copy() {
+            return new ModelSettings(yGridPoints_, yStdDevs_, gaussHermitePoints_, digitalGap_, marketRateAccuracy_,
+                    lowerRateBound_, upperRateBound_, adjustments_, smileMoneynessCheckpoints_, customSmileFactory_);
         }
 
         public ModelSettings withYGridPoints(final int n) {
@@ -1283,19 +1344,31 @@ public class MarkovFunctional extends Gaussian1dModel {
             }
             QL.require((adjustments_ & SABR_SMILE) == 0 || (adjustments_ & KAHALE_SMILE) == 0
                             || (adjustments_ & CUSTOM_SMILE) == 0,
-                    "Only one of KahaleSmile, SabrSmile and CustomSmile can be specified at the same time");
-            QL.require(yGridPoints_ > 0, "yGridPoints must be > 0 (%d)", yGridPoints_);
-            QL.require(yStdDevs_ > 0.0, "yStdDevs must be > 0 (%f)", yStdDevs_);
-            QL.require(gaussHermitePoints_ > 0, "gaussHermitePoints must be > 0 (%d)", gaussHermitePoints_);
-            QL.require(digitalGap_ > 0.0, "digitalGap must be > 0 (%f)", digitalGap_);
-            QL.require(marketRateAccuracy_ > 0.0, "marketRateAccuracy must be > 0 (%f)", marketRateAccuracy_);
-            QL.require((adjustments_ & KAHALE_SMILE) == 0 || lowerRateBound_ == 0.0,
-                    "If Kahale extrapolation is used, the lower rate bound must be zero (got %f)", lowerRateBound_);
-            QL.require(lowerRateBound_ < upperRateBound_,
-                    "Lower rate bound (%f) must be strictly less than upper rate bound (%f)", lowerRateBound_,
-                    upperRateBound_);
-            QL.require((adjustments_ & CUSTOM_SMILE) == 0 || customSmileFactory_ != null,
-                    "CustomSmile mode requires a non-null CustomSmileFactory in ModelSettings");
+                    "Only one of KahaleSmile, SabrSmile and CustomSmilecan be specified at the same time");
+            QL.require(yGridPoints_ > 0,
+                    "At least one grid point (" + yGridPoints_ + ") for the state process discretization must be given");
+            if ( !(yStdDevs_ > 0.0) ) {
+                throw new LibraryException("Multiple of standard deviations covered by state process discretization ("
+                        + number(yStdDevs_) + ") must be positive");
+            }
+            QL.require(gaussHermitePoints_ > 0,
+                    "Number of gauss hermite integration points (" + gaussHermitePoints_ + ") must be positive");
+            if ( !(digitalGap_ > 0.0) ) {
+                throw new LibraryException("Digital gap (" + number(digitalGap_) + ") must be positive");
+            }
+            if ( !(marketRateAccuracy_ > 0.0) ) {
+                throw new LibraryException("Market rate accuracy (" + number(marketRateAccuracy_)
+                        + ") must be positive");
+            }
+            if ( !((adjustments_ & KAHALE_SMILE) == 0 || lowerRateBound_ == 0.0) ) {
+                throw new LibraryException("If Kahale extrapolation is used, the lower rate bound ("
+                        + number(lowerRateBound_) + ") must be zero.");
+            }
+            if ( !(lowerRateBound_ < upperRateBound_) ) {
+                throw new LibraryException("Lower rate bound (" + number(lowerRateBound_)
+                        + ") must be strictly less than upper rate bound (" + number(upperRateBound_) + ")");
+            }
+            QL.require((adjustments_ & CUSTOM_SMILE) == 0 || customSmileFactory_ != null, "missing CustomSmileFactoy");
         }
     }
 

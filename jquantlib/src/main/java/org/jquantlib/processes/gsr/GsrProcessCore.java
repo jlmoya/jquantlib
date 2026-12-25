@@ -11,11 +11,14 @@
 package org.jquantlib.processes.gsr;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.transcendental.JQuantMath;
 
 import java.util.HashMap;
 import java.util.Map;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Core computations for the GSR (Gaussian Short Rate) stochastic process.
@@ -55,6 +58,11 @@ public class GsrProcessCore {
     protected double[] reversions_;
     private final double T_;
     private boolean[] revZero_;
+
+    /** With a forward measure time of 60 years. */
+    public GsrProcessCore(final double[] times, final double[] vols, final double[] reversions) {
+        this(times, vols, reversions, 60.0);
+    }
 
     /**
      * Creates the core with piecewise-constant parameters.
@@ -480,14 +488,16 @@ public class GsrProcessCore {
 
     private void checkTimesVolsReversions() {
         QL.require(times_.length == vols_.length - 1,
-                "number of volatilities (%d) compared to number of times (%d) must be bigger by one", vols_.length,
-                times_.length);
+                "number of volatilities (" + vols_.length + ") compared to number of times (" + times_.length
+                        + " must be bigger by one");
         QL.require(times_.length == reversions_.length - 1 || reversions_.length == 1,
-                "number of reversions (%d) compared to number of times (%d) must be bigger by one, "
-                        + "or exactly 1 reversion must be given", reversions_.length, times_.length);
+                "number of reversions (" + vols_.length + ") compared to number of times (" + times_.length
+                        + " must be bigger by one, or exactly 1 reversion must be given");
         for ( int i = 0; i < times_.length - 1; i++ ) {
-            QL.require(times_[i] < times_[i + 1], "times must be increasing (times[%d]=%f, times[%d]=%f)", i, times_[i],
-                    i + 1, times_[i + 1]);
+            if ( !(times_[i] < times_[i + 1]) ) {
+                throw new LibraryException("times must be increasing (" + number(times_[i]) + "@" + i + " , "
+                        + number(times_[i + 1]) + "@" + (i + 1) + ")");
+            }
         }
     }
 
