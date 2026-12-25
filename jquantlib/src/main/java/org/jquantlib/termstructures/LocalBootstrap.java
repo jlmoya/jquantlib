@@ -41,6 +41,8 @@ import org.jquantlib.termstructures.yieldcurves.PiecewiseYieldCurve;
 import org.jquantlib.termstructures.yieldcurves.Traits;
 import org.jquantlib.time.Date;
 
+import static org.jquantlib.util.DataFormatters.ordinal;
+
 /**
  * Localised-term-structure bootstrapper for most curve types.
  *
@@ -134,18 +136,17 @@ public class LocalBootstrap< Curve extends PiecewiseYieldCurve > implements Boot
         Arrays.sort(ts_.instruments(), new BootstrapHelperSorter());
 
         // check that there is no instruments with the same maturity
-        // C++ v1.43 localbootstrap.hpp:145-146 compares pillarDate().
         for (int i = 1; i < nInsts; ++i ) {
             final Date m1 = ts_.instruments()[i - 1].pillarDate();
             final Date m2 = ts_.instruments()[i].pillarDate();
-            QL.require(!m1.eq(m2), "two instruments have the same maturity");
+            QL.require(!m1.eq(m2), "two instruments have the same pillar date (" + m1 + ")");
         }
 
         // check that there is no instruments with invalid quote
         for (int i = 0; i < nInsts; ++i ) {
-            QL.require(ts_.instruments()[i].quoteIsValid(),
-                    " instrument #%d (maturity: %s) has invalid quote", i + 1,
-                    ts_.instruments()[i].pillarDate());
+            final RateHelper helper = ts_.instruments()[i];
+            QL.require(helper.quoteIsValid(), ordinal(i + 1) + " instrument (maturity: " + helper.maturityDate()
+                    + ", pillar: " + helper.pillarDate() + ") has an invalid quote");
         }
 
         // setup instruments
