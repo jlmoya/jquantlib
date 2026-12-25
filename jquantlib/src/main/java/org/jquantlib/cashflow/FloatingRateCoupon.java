@@ -73,6 +73,7 @@ public class FloatingRateCoupon extends Coupon implements Observer {
     protected double spread_;
     protected boolean isInArrears_;
     protected FloatingRateCouponPricer pricer_;
+    protected BusinessDayConvention fixingConvention_;
 
     public FloatingRateCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
             final int fixingDays, final InterestRateIndex index, final double gearing, final double spread,
@@ -82,29 +83,35 @@ public class FloatingRateCoupon extends Coupon implements Observer {
                 dayCounter, isInArrears, new Date());
     }
 
-    /**
-     * Full constructor including the ex-coupon date, mirroring C++
-     * {@code FloatingRateCoupon::FloatingRateCoupon(..., bool isInArrears, const Date& exCouponDate)}
-     * (ql/cashflows/floatingratecoupon.hpp:47-60).
-     */
     public FloatingRateCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
             final int fixingDays, final InterestRateIndex index, final double gearing, final double spread,
             final Date refPeriodStart, final Date refPeriodEnd, final DayCounter dayCounter,
             final boolean isInArrears, final Date exCouponDate) {
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread, refPeriodStart, refPeriodEnd,
+                dayCounter, isInArrears, exCouponDate, BusinessDayConvention.Preceding);
+    }
+
+    /**
+     * @param fixingDays {@link Constants#NULL_NATURAL} takes those of the index
+     * @param dayCounter the empty one takes that of the index
+     * @param exCouponDate the null date if the coupon has none
+     * @param fixingConvention moves the fixing date to a business day of the index
+     */
+    public FloatingRateCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
+            final int fixingDays, final InterestRateIndex index, final double gearing, final double spread,
+            final Date refPeriodStart, final Date refPeriodEnd, final DayCounter dayCounter,
+            final boolean isInArrears, final Date exCouponDate, final BusinessDayConvention fixingConvention) {
         super(nominal, paymentDate, startDate, endDate, refPeriodStart, refPeriodEnd, exCouponDate);
 
         this.index_ = index;
         this.dayCounter_ = dayCounter;
-        // Phase 2g WI-1: align with C++ v1.42.1 floatingratecoupon.cpp
-        // line 49: fixingDays_(fixingDays == Null<Natural>() ? (index ? index->fixingDays() : 0) : fixingDays).
-        // C++ uses Null<Natural> as the "use index default" sentinel,
-        // which corresponds to Constants.NULL_NATURAL (Integer.MAX_VALUE)
-        // in the Java port — NOT 0. Honor 0 literally to match C++.
         this.fixingDays_ = fixingDays == Constants.NULL_NATURAL ? (index != null ? index.fixingDays() : 0) : fixingDays;
         this.gearing_ = gearing;
         this.spread_ = spread;
         this.isInArrears_ = isInArrears;
+        this.fixingConvention_ = fixingConvention;
 
+        QL.require(index != null, "no index provided");
         QL.require(gearing != 0, "Null gearing not allowed");
 
         if ( dayCounter_.empty() )
@@ -163,7 +170,7 @@ public class FloatingRateCoupon extends Coupon implements Observer {
         // if isInArrears_ fix at the end of period
         Date refDate = isInArrears_ ? accrualEndDate_ : accrualStartDate_;
         return index_.fixingCalendar()
-                .advance(refDate, new Period(-fixingDays_, TimeUnit.Days), BusinessDayConvention.Preceding);
+                .advance(refDate, new Period(-fixingDays_, TimeUnit.Days), fixingConvention_);
     }
 
     public double gearing() {
@@ -190,6 +197,10 @@ public class FloatingRateCoupon extends Coupon implements Observer {
 
     public boolean isInArrears() {
         return isInArrears_;
+    }
+
+    public BusinessDayConvention fixingConvention() {
+        return fixingConvention_;
     }
 
     public /*Rate*/ double convexityAdjustmentImpl(double /*Rate*/ f) {

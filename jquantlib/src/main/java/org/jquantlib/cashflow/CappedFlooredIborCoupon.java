@@ -25,7 +25,10 @@ package org.jquantlib.cashflow;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.math.Constants;
+import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.PolymorphicVisitor;
+import org.jquantlib.util.Visitor;
 
 /**
  * @author Ueli Hofstetter
@@ -82,8 +85,39 @@ public class CappedFlooredIborCoupon extends CappedFlooredCoupon {
             final Date endDate, final /*@Natural*/int fixingDays, final IborIndex index, final double gearing,
             final double spread, final double cap, final double floor, final Date refPeriodStart,
             final Date refPeriodEnd, final DayCounter dayCounter, boolean isInArrears) {
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread, cap, floor, refPeriodStart,
+                refPeriodEnd, dayCounter, isInArrears, new Date());
+    }
+
+    public CappedFlooredIborCoupon(final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final int fixingDays, final IborIndex index, final double gearing,
+            final double spread, final double cap, final double floor, final Date refPeriodStart,
+            final Date refPeriodEnd, final DayCounter dayCounter, final boolean isInArrears, final Date exCouponDate) {
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread, cap, floor, refPeriodStart,
+                refPeriodEnd, dayCounter, isInArrears, exCouponDate, BusinessDayConvention.Preceding);
+    }
+
+    public CappedFlooredIborCoupon(final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final int fixingDays, final IborIndex index, final double gearing,
+            final double spread, final double cap, final double floor, final Date refPeriodStart,
+            final Date refPeriodEnd, final DayCounter dayCounter, final boolean isInArrears, final Date exCouponDate,
+            final BusinessDayConvention fixingConvention) {
         super(new IborCoupon(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread,
-                refPeriodStart, refPeriodEnd, dayCounter, isInArrears), cap, floor);
+                refPeriodStart, refPeriodEnd, dayCounter, isInArrears, exCouponDate, fixingConvention), cap, floor);
+    }
+
+    //
+    // implements PolymorphicVisitable
+    //
+
+    @Override
+    public void accept(final PolymorphicVisitor pv) {
+        final Visitor< CappedFlooredIborCoupon > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        if ( v != null ) {
+            v.visit(this);
+        } else {
+            super.accept(pv);
+        }
     }
 
 }

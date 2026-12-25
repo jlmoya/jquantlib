@@ -231,10 +231,6 @@ public class MultipleResetsLeg {
             final Date paymentDate = paymentCalendar_.advance(end, paymentLag_, TimeUnit.Days, paymentAdjustment_,
                     false);
 
-            // Phase 5e.5b-CFC-d-203 — compute ex-coupon date and thread it
-            // through to the MultipleResetsCoupon ctor (which sets the
-            // inherited Coupon.exCouponDate_ field). Mirrors C++
-            // multipleresetscoupon.cpp:271-280.
             Date exCouponDate = new Date();
             if ( exCouponPeriod_ != null && exCouponPeriod_.length() != 0 ) {
                 final Calendar exCal = (exCouponCalendar_ == null || exCouponCalendar_.empty())

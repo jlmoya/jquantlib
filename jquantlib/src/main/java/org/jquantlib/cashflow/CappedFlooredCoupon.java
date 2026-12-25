@@ -24,9 +24,12 @@ When applicable, the original copyright notice follows this notice.
 package org.jquantlib.cashflow;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Capped and/or floored floating-rate coupon
@@ -94,16 +97,13 @@ public class CappedFlooredCoupon extends FloatingRateCoupon {
         super(underlying.date(), underlying.nominal, underlying.accrualStartDate(), underlying.accrualEndDate(),
                 underlying.fixingDays(), underlying.index(), underlying.gearing(), underlying.spread(),
                 underlying.referencePeriodStart(), underlying.referencePeriodEnd(), underlying.dayCounter(),
-                underlying.isInArrears());
+                underlying.isInArrears(), underlying.exCouponDate(), underlying.fixingConvention());
         this.underlying_ = underlying;
         isCapped_ = false;
         isFloored_ = false;
 
-        // Phase 2j.5 fix: treat both NaN and NULL_RATE (= Double.MAX_VALUE) as
-        // "missing", matching how the rest of the JQuantLib leg builders
-        // populate cap/floor sentinels (and matching C++ Null<Real>()).
-        final boolean capPresent = !Double.isNaN(cap) && cap != Constants.NULL_RATE;
-        final boolean floorPresent = !Double.isNaN(floor) && floor != Constants.NULL_RATE;
+        final boolean capPresent = cap != Constants.NULL_RATE;
+        final boolean floorPresent = floor != Constants.NULL_RATE;
 
         if ( gearing_ > 0 ) {
             if ( capPresent ) {
@@ -128,7 +128,10 @@ public class CappedFlooredCoupon extends FloatingRateCoupon {
         }
 
         if ( isCapped_ && isFloored_ ) {
-            QL.require(cap >= floor, "cap level less than floor level");
+            if ( !(cap >= floor) ) {
+                throw new LibraryException(
+                        "cap level (" + number(cap) + ") less than floor level (" + number(floor) + ")");
+            }
         }
 
         this.underlying_.addObserver(this);
@@ -197,11 +200,11 @@ public class CappedFlooredCoupon extends FloatingRateCoupon {
     }
 
     public /*@Rate*/ double effectiveCap() /* @ReadOnly */ {
-        return (cap_ - spread()) / gearing();
+        return isCapped_ ? (cap_ - spread()) / gearing() : Constants.NULL_REAL;
     }
 
     public /*@Rate*/ double effectiveFloor() /* @ReadOnly */ {
-        return (floor_ - spread()) / gearing();
+        return isFloored_ ? (floor_ - spread()) / gearing() : Constants.NULL_REAL;
     }
 
     /** Returns the wrapped {@link FloatingRateCoupon} underlying this capped/floored coupon. */

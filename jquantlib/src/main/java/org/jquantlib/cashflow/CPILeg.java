@@ -37,6 +37,7 @@ import org.jquantlib.indexes.CPI;
 import org.jquantlib.indexes.ZeroInflationIndex;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.time.*;
 
 /**
@@ -89,9 +90,7 @@ public class CPILeg {
         this.observationLag_ = observationLag;
         this.notionals_ = new double[0];
         this.fixedRates_ = new double[0];
-        // C++ default: Thirty360(BondBasis); CPIBond/CPISwap typically
-        // override via withPaymentDayCounter(...).
-        this.paymentDayCounter_ = new Thirty360();
+        this.paymentDayCounter_ = new Thirty360(Thirty360.Convention.BondBasis);
         this.paymentAdjustment_ = BusinessDayConvention.ModifiedFollowing;
         this.paymentCalendar_ = schedule.calendar();
         this.observationInterpolation_ = CPI.InterpolationType.AsIndex;
@@ -120,29 +119,22 @@ public class CPILeg {
     }
 
     static boolean noOption(final double[] caps, final double[] floors, final int i) {
-        return isNullRate(get(caps, i, Constants.NULL_REAL)) && isNullRate(get(floors, i, Constants.NULL_REAL));
+        return get(caps, i, Constants.NULL_REAL) == Constants.NULL_REAL
+                && get(floors, i, Constants.NULL_REAL) == Constants.NULL_REAL;
     }
 
     static double effectiveFixedRate(final double[] spreads, final double[] caps, final double[] floors,
             final int i) {
         double result = get(spreads, i, 0.0);
         final double floor = get(floors, i, Constants.NULL_REAL);
-        if ( !isNullRate(floor) ) {
-            result = Math.max(floor, result);
+        if ( floor != Constants.NULL_REAL ) {
+            result = CppMath.max(floor, result);
         }
         final double cap = get(caps, i, Constants.NULL_REAL);
-        if ( !isNullRate(cap) ) {
-            result = Math.min(cap, result);
+        if ( cap != Constants.NULL_REAL ) {
+            result = CppMath.min(cap, result);
         }
         return result;
-    }
-
-    private static boolean isNullCPI(final double v) {
-        return Double.isNaN(v) || v == Constants.NULL_REAL;
-    }
-
-    private static boolean isNullRate(final double v) {
-        return Double.isNaN(v) || v == Constants.NULL_REAL;
     }
 
     public CPILeg withNotionals(final double notional) {
@@ -253,7 +245,7 @@ public class CPILeg {
         if ( n > 0 ) {
             QL.require(fixedRates_ != null && fixedRates_.length > 0, "no fixedRates given");
 
-            if ( baseDate_.isNull() && isNullCPI(baseCPI_) ) {
+            if ( baseDate_.isNull() && baseCPI_ == Constants.NULL_REAL ) {
                 baseDate = schedule_.date(0).sub(observationLag_);
             }
 
@@ -270,16 +262,11 @@ public class CPILeg {
                             exCouponAdjustment_, exCouponEndOfMonth_);
                 }
 
-                // Short-stub adjustment for irregular first/last periods
-                // (mirrors cpicoupon.cpp:306-313). JQuantLib Schedule
-                // exposes isRegular(i+1) — when fullInterface_ is false
-                // isRegular() returns true for all periods, so this branch
-                // is a no-op (matches C++ when hasIsRegular()==false).
-                if ( i == 0 && schedule_.size() > 1 && !schedule_.isRegular(i + 1) ) {
+                if ( i == 0 && schedule_.hasIsRegular() && !schedule_.isRegular(i + 1) ) {
                     final BusinessDayConvention bdc = schedule_.businessDayConvention();
                     refStart = schedule_.calendar().adjust(end.sub(schedule_.tenor()), bdc);
                 }
-                if ( i == n - 1 && schedule_.size() > 1 && !schedule_.isRegular(i + 1) ) {
+                if ( i == n - 1 && schedule_.hasIsRegular() && !schedule_.isRegular(i + 1) ) {
                     final BusinessDayConvention bdc = schedule_.businessDayConvention();
                     refEnd = schedule_.calendar().adjust(start.add(schedule_.tenor()), bdc);
                 }
@@ -289,7 +276,7 @@ public class CPILeg {
                     // (possibly capped/floored) effective rate.
                     leg.add(new FixedRateCoupon(get(notionals_, i, 0.0), paymentDate,
                             effectiveFixedRate(new double[0], caps_, floors_, i), paymentDayCounter_, start, end,
-                            refStart, refEnd));
+                            refStart, refEnd, exCouponDate));
                 } else {
                     if ( noOption(caps_, floors_, i) ) {
                         leg.add(new CPICoupon(baseCPI_, baseDate, paymentDate, get(notionals_, i, 0.0), start, end,

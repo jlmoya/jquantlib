@@ -1,0 +1,568 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "accrued": [
+          0.0,
+          1.0920683678027565,
+          0.0
+        ],
+        "amounts": [
+          1.3289279402143528,
+          8.337326521359811,
+          5.031249999999998
+        ],
+        "dates": [
+          "42380 42265 42376 42265 42376 42368 Actual/Actual (ISMA)",
+          "42678 42376 42676 42376 42676 42669 Actual/365 (Fixed)",
+          "42858 42676 42856 42676 42856 42846 Actual/360"
+        ]
+      },
+      "inputs": {},
+      "name": "fixed, bare"
+    },
+    {
+      "expected": {
+        "annual": [
+          1.2166469835571903,
+          3.3223914091823348,
+          1.9803902718557032
+        ],
+        "dates": [
+          "42376 42265 42376 42265 42376 0 Actual/360",
+          "42676 42376 42676 42376 42676 0 Actual/360",
+          "42857 42676 42856 42676 42856 0 Actual/360"
+        ],
+        "simple": [
+          1.2333333333333307,
+          4.166666666666674,
+          2.499999999999991
+        ]
+      },
+      "inputs": {},
+      "name": "fixed from rates, bare"
+    },
+    {
+      "expected": {
+        "amounts": [
+          0.7906849315068495,
+          3.287671232876699,
+          6.3823383677152945
+        ],
+        "dates": [
+          "42380 42265 42376 42265 42376 42349 Actual/365 (Fixed) 42262",
+          "42678 42376 42676 42376 42676 42647 Actual/365 (Fixed)",
+          "42858 42676 42856 42676 42856 42828 Actual/365 (Fixed) 42671"
+        ]
+      },
+      "inputs": {},
+      "name": "ibor, bare"
+    },
+    {
+      "expected": {
+        "amounts": [
+          0.8999896004744854,
+          2.454797790609069,
+          1.4822309013201456
+        ],
+        "dates": [
+          "42857 42265 42376 42265 42376 42849 30/360 (Bond Basis) 42263",
+          "42857 42376 42676 42376 42676 42849 30/360 (Bond Basis) 42374",
+          "42857 42676 42856 42676 42856 42849 30/360 (Bond Basis) 42674"
+        ]
+      },
+      "inputs": {},
+      "name": "ibor paid at the end, bare"
+    },
+    {
+      "expected": {
+        "dates": [
+          "42376 42265 42376 42265 42376 42359 Actual/360 42089",
+          "42676 42376 42676 42376 42676 42662 Actual/360 42394",
+          "42857 42676 42856 42676 42856 42838 Actual/360 42571"
+        ]
+      },
+      "inputs": {},
+      "name": "ibor in arrears, bare"
+    },
+    {
+      "expected": {
+        "dates": [
+          "42376 42265 42376 42265 42376 42373 30/360 (Bond Basis) 42237",
+          "42676 42376 42676 42376 42676 42671 30/360 (Bond Basis) 42346",
+          "42857 42676 42856 42676 42856 42851 30/360 (Bond Basis) 42648"
+        ]
+      },
+      "inputs": {},
+      "name": "cms, bare"
+    },
+    {
+      "expected": {
+        "dates": [
+          "42376 42265 42376 42265 42376 42367 30/360 (Bond Basis)",
+          "42676 42376 42676 42376 42676 42668 30/360 (Bond Basis)",
+          "42857 42676 42856 42676 42856 42846 30/360 (Bond Basis)",
+          "42857"
+        ]
+      },
+      "inputs": {},
+      "name": "cpi, bare"
+    },
+    {
+      "expected": {
+        "accrued": [
+          1.6565361252989463,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "amounts": [
+          2.0000000000000018,
+          5.101042829596558,
+          5.017294284274554,
+          5.017294284274554,
+          5.017294284274554,
+          5.116167740440547
+        ],
+        "dates": [
+          "42451 42265 42447 42265 42447 42440 Actual/Actual (ISMA)",
+          "42634 42447 42632 42447 42632 42625 Actual/365 (Fixed)",
+          "42816 42632 42814 42632 42814 42807 Actual/365 (Fixed)",
+          "42998 42814 42996 42814 42996 42989 Actual/365 (Fixed)",
+          "43180 42996 43178 42996 43178 43171 Actual/365 (Fixed)",
+          "43363 43178 43361 43178 43361 43354 Actual/360"
+        ]
+      },
+      "inputs": {},
+      "name": "fixed, regular"
+    },
+    {
+      "expected": {
+        "annual": [
+          2.002613490875338,
+          2.0359573999998215,
+          2.002613490875338,
+          2.002613490875338,
+          2.002613490875338,
+          2.0137269163722493
+        ],
+        "dates": [
+          "42447 42265 42447 42265 42447 0 Actual/360",
+          "42632 42447 42632 42447 42632 0 Actual/360",
+          "42814 42632 42814 42632 42814 0 Actual/360",
+          "42996 42814 42996 42814 42996 0 Actual/360",
+          "43178 42996 43178 42996 43178 0 Actual/360",
+          "43361 43178 43361 43178 43361 0 Actual/360"
+        ],
+        "simple": [
+          2.022222222222214,
+          2.5694444444444464,
+          2.5277777777777732,
+          2.5277777777777732,
+          2.5277777777777732,
+          2.5416666666666643
+        ]
+      },
+      "inputs": {},
+      "name": "fixed from rates, regular"
+    },
+    {
+      "expected": {
+        "amounts": [
+          1.2964383561643837,
+          2.0273972602739665,
+          6.45398804861891,
+          6.45398804861891,
+          6.45398804861891,
+          6.490003763505146
+        ],
+        "dates": [
+          "42451 42265 42447 42265 42447 42422 Actual/365 (Fixed) 42262",
+          "42634 42447 42632 42447 42632 42603 Actual/365 (Fixed)",
+          "42816 42632 42814 42632 42814 42788 Actual/365 (Fixed) 42627",
+          "42998 42814 42996 42814 42996 42967 Actual/365 (Fixed) 42809",
+          "43180 42996 43178 42996 43178 43152 Actual/365 (Fixed) 42991",
+          "43363 43178 43361 43178 43361 43332 Actual/365 (Fixed) 43173"
+        ]
+      },
+      "inputs": {},
+      "name": "ibor, regular"
+    },
+    {
+      "expected": {
+        "amounts": [
+          1.4905729283387383,
+          1.4990391552113311,
+          1.4988538890517311,
+          1.4740110069127523,
+          1.4988538890517311,
+          1.4823530372816813
+        ],
+        "dates": [
+          "43361 42265 42447 42265 42447 43354 30/360 (Bond Basis) 42263",
+          "43361 42447 42632 42447 42632 43354 30/360 (Bond Basis) 42445",
+          "43361 42632 42814 42632 42814 43354 30/360 (Bond Basis) 42628",
+          "43361 42814 42996 42814 42996 43354 30/360 (Bond Basis) 42810",
+          "43361 42996 43178 42996 43178 43354 30/360 (Bond Basis) 42992",
+          "43361 43178 43361 43178 43361 43354 30/360 (Bond Basis) 43174"
+        ]
+      },
+      "inputs": {},
+      "name": "ibor paid at the end, regular"
+    },
+    {
+      "expected": {
+        "dates": [
+          "42447 42265 42447 42265 42447 42433 Actual/360 42165",
+          "42632 42447 42632 42447 42632 42618 Actual/360 42346",
+          "42814 42632 42814 42632 42814 42800 Actual/360 42531",
+          "42996 42814 42996 42814 42996 42982 Actual/360 42710",
+          "43178 42996 43178 42996 43178 43164 Actual/360 42893",
+          "43361 43178 43361 43178 43361 43347 Actual/360 43073"
+        ]
+      },
+      "inputs": {},
+      "name": "ibor in arrears, regular"
+    },
+    {
+      "expected": {
+        "dates": [
+          "42447 42265 42447 42265 42447 42444 30/360 (Bond Basis) 42237",
+          "42632 42447 42632 42447 42632 42627 30/360 (Bond Basis) 42419",
+          "42814 42632 42814 42632 42814 42809 30/360 (Bond Basis) 42604",
+          "42996 42814 42996 42814 42996 42991 30/360 (Bond Basis) 42786",
+          "43178 42996 43178 42996 43178 43173 30/360 (Bond Basis) 42968",
+          "43361 43178 43361 43178 43361 43356 30/360 (Bond Basis) 43150"
+        ]
+      },
+      "inputs": {},
+      "name": "cms, regular"
+    },
+    {
+      "expected": {
+        "dates": [
+          "42447 42265 42447 42265 42447 42439 30/360 (Bond Basis)",
+          "42632 42447 42632 42447 42632 42622 30/360 (Bond Basis)",
+          "42814 42632 42814 42632 42814 42804 30/360 (Bond Basis)",
+          "42996 42814 42996 42814 42996 42986 30/360 (Bond Basis)",
+          "43178 42996 43178 42996 43178 43168 30/360 (Bond Basis)",
+          "43361 43178 43361 43178 43361 43353 30/360 (Bond Basis)",
+          "43361"
+        ]
+      },
+      "inputs": {},
+      "name": "cpi, regular"
+    },
+    {
+      "expected": {
+        "accrued": [
+          0.995049383620783,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "amounts": [
+          1.138005272128395,
+          5.073122847305367,
+          4.989385702500249,
+          5.073122847305367,
+          8.484311654213483
+        ],
+        "dates": [
+          "42431 42325 42429 42247 42429 42422 Actual/Actual (ISMA)",
+          "42615 42429 42613 42429 42613 42606 Actual/365 (Fixed)",
+          "42796 42613 42794 42613 42794 42787 Actual/365 (Fixed)",
+          "42982 42794 42978 42794 42978 42971 Actual/365 (Fixed)",
+          "43283 42978 43279 42978 43159 43272 Actual/360"
+        ]
+      },
+      "inputs": {},
+      "name": "fixed, stubs"
+    },
+    {
+      "expected": {
+        "annual": [
+          1.1394860665411288,
+          2.024841552703105,
+          1.991501276080454,
+          2.024841552703105,
+          3.3336486275985067
+        ],
+        "dates": [
+          "42429 42325 42429 42247 42429 0 Actual/360",
+          "42613 42429 42613 42429 42613 0 Actual/360",
+          "42794 42613 42794 42613 42794 0 Actual/360",
+          "42978 42794 42978 42794 42978 0 Actual/360",
+          "43279 42978 43279 42978 43159 0 Actual/360"
+        ],
+        "simple": [
+          1.1555555555555541,
+          2.5555555555555554,
+          2.513888888888882,
+          2.5555555555555554,
+          4.180555555555565
+        ]
+      },
+      "inputs": {},
+      "name": "fixed from rates, stubs"
+    },
+    {
+      "expected": {
+        "amounts": [
+          0.875122081460771,
+          2.016438356164363,
+          6.418343867606369,
+          6.525282497841438,
+          10.710179672163713
+        ],
+        "dates": [
+          "42431 42325 42429 42247 42429 42402 Actual/365 (Fixed) 42320",
+          "42615 42429 42613 42429 42613 42584 Actual/365 (Fixed)",
+          "42796 42613 42794 42613 42794 42768 Actual/365 (Fixed) 42608",
+          "42982 42794 42978 42794 42978 42951 Actual/365 (Fixed) 42789",
+          "43283 42978 43279 42978 43159 43253 Actual/365 (Fixed) 42975"
+        ]
+      },
+      "inputs": {},
+      "name": "ibor, stubs"
+    },
+    {
+      "expected": {
+        "amounts": [
+          0.8419495069291667,
+          1.5072590395109027,
+          1.4739502817596977,
+          1.5155406825851383,
+          2.4798641655630824
+        ],
+        "dates": [
+          "43279 42325 42429 42247 42429 43272 30/360 (Bond Basis) 42321",
+          "43279 42429 42613 42429 42613 43272 30/360 (Bond Basis) 42425",
+          "43279 42613 42794 42613 42794 43272 30/360 (Bond Basis) 42611",
+          "43279 42794 42978 42794 42978 43272 30/360 (Bond Basis) 42790",
+          "43279 42978 43279 42978 43159 43272 30/360 (Bond Basis) 42976"
+        ]
+      },
+      "inputs": {},
+      "name": "ibor paid at the end, stubs"
+    },
+    {
+      "expected": {
+        "dates": [
+          "42429 42325 42429 42247 42429 42415 Actual/360 42145",
+          "42613 42429 42613 42429 42613 42598 Actual/360 42327",
+          "42794 42613 42794 42613 42794 42780 Actual/360 42513",
+          "42978 42794 42978 42794 42978 42963 Actual/360 42692",
+          "43279 42978 43279 42978 43159 43265 Actual/360 42991"
+        ]
+      },
+      "inputs": {},
+      "name": "ibor in arrears, stubs"
+    },
+    {
+      "expected": {
+        "dates": [
+          "42429 42325 42429 42247 42429 42424 30/360 (Bond Basis) 42297",
+          "42613 42429 42613 42429 42613 42608 30/360 (Bond Basis) 42401",
+          "42794 42613 42794 42613 42794 42789 30/360 (Bond Basis) 42585",
+          "42978 42794 42978 42794 42978 42975 30/360 (Bond Basis) 42766",
+          "43279 42978 43279 42978 43159 43276 30/360 (Bond Basis) 42950"
+        ]
+      },
+      "inputs": {},
+      "name": "cms, stubs"
+    },
+    {
+      "expected": {
+        "dates": [
+          "42429 42325 42429 42247 42429 42419 30/360 (Bond Basis)",
+          "42613 42429 42613 42429 42613 42604 30/360 (Bond Basis)",
+          "42794 42613 42794 42613 42794 42786 30/360 (Bond Basis)",
+          "42978 42794 42978 42794 42978 42969 30/360 (Bond Basis)",
+          "43279 42978 43279 42978 43159 43271 30/360 (Bond Basis)",
+          "43279"
+        ]
+      },
+      "inputs": {},
+      "name": "cpi, stubs"
+    },
+    {
+      "expected": {
+        "1": {
+          "cap missing": false,
+          "capped": true,
+          "dates": [
+            42804,
+            42628
+          ],
+          "effective cap missing": false,
+          "effective floor missing": false,
+          "floor missing": false,
+          "floored": true,
+          "levels": [
+            0.03266666666666667,
+            0.006000000000000001
+          ]
+        },
+        "2": {
+          "cap missing": false,
+          "capped": true,
+          "dates": [
+            42804,
+            42628
+          ],
+          "effective cap missing": false,
+          "effective floor missing": true,
+          "floor missing": true,
+          "floored": false,
+          "levels": [
+            0.03266666666666667,
+            0.0
+          ]
+        },
+        "3": {
+          "cap missing": true,
+          "capped": false,
+          "dates": [
+            42804,
+            42628
+          ],
+          "effective cap missing": true,
+          "effective floor missing": false,
+          "floor missing": false,
+          "floored": true,
+          "levels": [
+            0.0,
+            0.006000000000000001
+          ]
+        },
+        "4": {
+          "cap missing": true,
+          "capped": false,
+          "dates": [
+            42804,
+            42628
+          ],
+          "effective cap missing": true,
+          "effective floor missing": true,
+          "floor missing": true,
+          "floored": false,
+          "levels": [
+            0.0,
+            0.0
+          ]
+        },
+        "5": {
+          "cap missing": false,
+          "capped": true,
+          "dates": [
+            42804,
+            42628
+          ],
+          "effective cap missing": false,
+          "effective floor missing": false,
+          "floor missing": false,
+          "floored": true,
+          "levels": [
+            -0.0045000000000000005,
+            -0.0245
+          ]
+        },
+        "6": {
+          "cap missing": false,
+          "capped": false,
+          "dates": [
+            42804,
+            42628
+          ],
+          "effective cap missing": true,
+          "effective floor missing": false,
+          "floor missing": true,
+          "floored": true,
+          "levels": [
+            0.0,
+            -0.0245
+          ]
+        },
+        "7": {
+          "cap missing": true,
+          "capped": true,
+          "dates": [
+            42804,
+            42628
+          ],
+          "effective cap missing": false,
+          "effective floor missing": true,
+          "floor missing": false,
+          "floored": false,
+          "levels": [
+            -0.0045000000000000005,
+            0.0
+          ]
+        },
+        "8": {
+          "cap missing": true,
+          "capped": false,
+          "dates": [
+            42804,
+            42628
+          ],
+          "effective cap missing": true,
+          "effective floor missing": true,
+          "floor missing": true,
+          "floored": false,
+          "levels": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "inputs": {},
+      "name": "capped"
+    },
+    {
+      "expected": {
+        "dates": [
+          0,
+          42628,
+          42628
+        ]
+      },
+      "inputs": {},
+      "name": "digital"
+    },
+    {
+      "expected": {
+        "cap below floor": "cap level (0.01) less than floor level (0.025)",
+        "caps": "too many caps (20), only 6 required",
+        "cms cap below floor": "cap level (0.01) less than floor level (0.02)",
+        "cms without index": "no index provided",
+        "coupon without index": "no index provided",
+        "cpi with caps": "caps/floors on CPI coupons not implemented.",
+        "cpi without notionals": "no notional given",
+        "cpi without rates": "no fixedRates given",
+        "cpi, base zero": "|baseCPI_| < 1e-16, future divide-by-zero problem",
+        "fixed without notionals": "no notional given",
+        "fixed without rates": "no coupon rates given",
+        "floors": "too many floors (20), only 6 required",
+        "gearings": "too many gearings (20), only 6 required",
+        "ibor without index": "no index provided",
+        "no gearing": "Null gearing not allowed",
+        "no notionals": "no notional given",
+        "nominals": "too many nominals (20), only 6 required",
+        "spreads": "too many spreads (20), only 6 required",
+        "zero in arrears": "in-arrears and zero features are not compatible"
+      },
+      "inputs": {},
+      "name": "refused"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T18:56:23Z",
+  "generated_by": "legs_probe",
+  "test_group": "cashflows/legs"
+}

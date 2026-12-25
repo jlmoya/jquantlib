@@ -50,10 +50,15 @@ package org.jquantlib.cashflow;
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.InterestRateIndex;
-import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.matrixutilities.Array;
-import org.jquantlib.time.*;
+import org.jquantlib.time.BusinessDayConvention;
+import org.jquantlib.time.Calendar;
+import org.jquantlib.time.Date;
+import org.jquantlib.time.Period;
+import org.jquantlib.time.Schedule;
+import org.jquantlib.time.TimeUnit;
 
 /**
  * Cash flow vector builder
@@ -63,193 +68,119 @@ import org.jquantlib.time.*;
  * @author Zahid Hussain
  * @author Richard Gomes
  */
-@SuppressWarnings("unchecked") // generic-type casts at lines 179, 205: getConstructor(...).newInstance(...)
-                                // returns Object after erasure; the typeFRC/typeCFC Class refs are caller-supplied
-                                // and verified at the call site against the type-parameter contract.
-public class FloatingLeg< InterestRateIndexType extends InterestRateIndex, FloatingCouponType extends FloatingRateCoupon, CappedFlooredCouponType >
-        extends Leg {
-    //Make compiler happy
+public class FloatingLeg< InterestRateIndexType extends InterestRateIndex > extends Leg {
+
     private static final long serialVersionUID = 1L;
 
-    private final Class< ? > typeIRT;
-    private final Class< ? > typeFCT;
-    private final Class< ? > typeCFC;
+    /** Makes a coupon without cap and floor, for example {@code IborCoupon::new}. */
+    @FunctionalInterface
+    public interface FloatingCouponFactory< InterestRateIndexType > {
+        FloatingRateCoupon coupon(Date paymentDate, double nominal, Date startDate, Date endDate, int fixingDays,
+                InterestRateIndexType index, double gearing, double spread, Date refPeriodStart, Date refPeriodEnd,
+                DayCounter dayCounter, boolean isInArrears, Date exCouponDate,
+                BusinessDayConvention fixingConvention);
+    }
 
-    //
-    // public constructors
-    //
-
-    public FloatingLeg(final Class< ? > typeIRT, final Class< ? > typeFCT, final Class< ? > typeCFC,
-            final Array nominals, final Schedule schedule, final InterestRateIndexType index,
-            final DayCounter paymentDayCounter, final BusinessDayConvention paymentAdj, final Array fixingDays,
-            final Array gearings, final Array spreads, final Array caps, final Array floors, final boolean isInArrears,
-            final boolean isZero) {
-        this(typeIRT, typeFCT, typeCFC, nominals, schedule, index, paymentDayCounter, paymentAdj, fixingDays, gearings,
-                spreads, caps, floors, isInArrears, isZero,
-                /* paymentCalendar */ null, /* paymentLag */ 0);
+    /** Makes a coupon with a cap or a floor, for example {@code CappedFlooredIborCoupon::new}. */
+    @FunctionalInterface
+    public interface CappedFlooredCouponFactory< InterestRateIndexType > {
+        FloatingRateCoupon coupon(Date paymentDate, double nominal, Date startDate, Date endDate, int fixingDays,
+                InterestRateIndexType index, double gearing, double spread, double cap, double floor,
+                Date refPeriodStart, Date refPeriodEnd, DayCounter dayCounter, boolean isInArrears, Date exCouponDate,
+                BusinessDayConvention fixingConvention);
     }
 
     /**
-     * Phase 5d.5-Bonds-b — extended ctor accepting payment calendar and payment lag (mirrors C++ IborLeg::operator
-     * Leg() at ql/cashflows/iborcoupon.cpp). When {@code paymentCalendar} is {@code null}, falls back to
-     * {@code schedule.calendar()} so existing call sites are unchanged.
+     * @param paymentCalendar the empty one takes the calendar of the schedule
+     * @param exCouponPeriod the ex-coupon dates are this period before the payment dates; there are none if it is empty
+     * @param exCouponCalendar the empty one takes the calendar of the schedule
      */
-    public FloatingLeg(final Class< ? > typeIRT, final Class< ? > typeFCT, final Class< ? > typeCFC,
-            final Array nominals, final Schedule schedule, final InterestRateIndexType index,
-            final DayCounter paymentDayCounter, final BusinessDayConvention paymentAdj, final Array fixingDays,
-            final Array gearings, final Array spreads, final Array caps, final Array floors, final boolean isInArrears,
-            final boolean isZero, final Calendar paymentCalendar, final int paymentLag) {
-        super(schedule.size() - 1);
-        this.typeIRT = typeIRT;
-        this.typeFCT = typeFCT;
-        this.typeCFC = typeCFC;
-        constructor(nominals, schedule, index, paymentDayCounter, paymentAdj, fixingDays, gearings, spreads, caps,
-                floors, isInArrears, isZero, paymentCalendar, paymentLag);
-    }
+    public FloatingLeg(final FloatingCouponFactory< InterestRateIndexType > floatingCoupon,
+            final CappedFlooredCouponFactory< InterestRateIndexType > cappedFlooredCoupon, final Schedule schedule,
+            final Array nominals, final InterestRateIndexType index, final DayCounter paymentDayCounter,
+            final BusinessDayConvention paymentAdj, final Array fixingDays, final Array gearings, final Array spreads,
+            final Array caps, final Array floors, final boolean isInArrears, final boolean isZero,
+            final int paymentLag, final Calendar paymentCalendar, final Period exCouponPeriod,
+            final Calendar exCouponCalendar, final BusinessDayConvention exCouponAdjustment,
+            final boolean exCouponEndOfMonth, final BusinessDayConvention fixingConvention) {
+        super(Math.max(schedule.size() - 1, 0));
 
-    private void constructor(final Array nominals, final Schedule schedule, final InterestRateIndexType index,
-            final DayCounter paymentDayCounter, final BusinessDayConvention paymentAdj, final Array fixingDays,
-            final Array gearings, final Array spreads, final Array caps, final Array floors, final boolean isInArrears,
-            final boolean isZero, final Calendar paymentCalendar, final int paymentLag) {
         final int n = schedule.size() - 1;
-        QL.require(nominals != null && nominals.size() <= n,
-                "too many nominals (" + nominals.size() + "), only " + n + " required");
-        QL.require(gearings != null && gearings.size() <= n,
-                "too many gearings (" + gearings.size() + "), only " + n + " required");
-        QL.require(spreads != null && spreads.size() <= n,
-                "too many spreads (" + spreads.size() + "), only " + n + " required");
-        QL.require(caps != null && caps.size() <= n, "too many caps (" + caps.size() + "), only " + n + " required");
-        QL.require(floors != null && floors.size() <= n,
-                "too many floors (" + floors.size() + "), only " + n + " required");
+        QL.require(!nominals.empty(), "no notional given");
+        checkSize(nominals, n, "nominals");
+        checkSize(gearings, n, "gearings");
+        checkSize(spreads, n, "spreads");
+        checkSize(caps, n, "caps");
+        checkSize(floors, n, "floors");
         QL.require(!isZero || !isInArrears, "in-arrears and zero features are not compatible");
 
         // the following is not always correct
         final Calendar calendar = schedule.calendar();
-        // Phase 5d.5-Bonds-b — payment-date calendar may be overridden by
-        // IborLeg.withPaymentCalendar; defaults to schedule.calendar().
-        // paymentLag advances the period-end by N business days before
-        // the BusinessDayConvention is applied. Mirrors C++
-        // IborLeg::operator Leg() in ql/cashflows/iborcoupon.cpp.
-        final Calendar payCal = (paymentCalendar == null) ? calendar : paymentCalendar;
-
-        Date refStart, start, refEnd, end;
-        final Date lastPaymentDate = payCal.advance(schedule.date(n), paymentLag, TimeUnit.Days, paymentAdj, false);
+        final Calendar payCalendar = paymentCalendar.empty() ? calendar : paymentCalendar;
+        final Calendar exCalendar = exCouponCalendar.empty() ? calendar : exCouponCalendar;
+        final Date lastPaymentDate =
+                payCalendar.advance(schedule.date(n), paymentLag, TimeUnit.Days, paymentAdj, false);
 
         for ( int i = 0; i < n; ++i ) {
-            refStart = start = schedule.date(i);
-            refEnd = end = schedule.date(i + 1);
+            final Date start = schedule.date(i);
+            final Date end = schedule.date(i + 1);
             final Date paymentDate = isZero
                     ? lastPaymentDate
-                    : payCal.advance(end, paymentLag, TimeUnit.Days, paymentAdj, false);
-            // Mirrors C++ ql/cashflows/cashflowvectors.hpp:119-123 — guard
-            // the irregular-period reference-date adjustment on the
-            // schedule actually exposing tenor + isRegular metadata.
-            // Without these guards a date-vector-only Schedule (no
-            // tenor/isRegular meta-info — e.g. the third variant in
-            // CashFlowsTest.testPartialScheduleLegConstruction) trips
-            // "full interface (isRegular) not available". When the
-            // metadata is absent the C++ code falls through to the
-            // bare schedule-period reference dates already assigned
-            // above, which is exactly what we want. Phase 5e.5b-CFC-d-191.
-            if ( i == 0 && schedule.hasIsRegular() && schedule.hasTenor() && !schedule.isRegular(i + 1) ) {
-                final BusinessDayConvention bdc = schedule.businessDayConvention();
-                refStart = calendar.adjust(end.sub(schedule.tenor()), bdc);
+                    : payCalendar.advance(end, paymentLag, TimeUnit.Days, paymentAdj, false);
+            final boolean irregular = schedule.hasIsRegular() && schedule.hasTenor() && !schedule.isRegular(i + 1);
+            final BusinessDayConvention bdc = schedule.businessDayConvention();
+            final Date refStart = i == 0 && irregular ? calendar.adjust(end.sub(schedule.tenor()), bdc) : start;
+            final Date refEnd = i == n - 1 && irregular ? calendar.adjust(start.add(schedule.tenor()), bdc) : end;
+            final Date exCouponDate = exCouponPeriod.length() == 0
+                    ? new Date()
+                    : exCalendar.advance(paymentDate, exCouponPeriod.negative(), exCouponAdjustment,
+                            exCouponEndOfMonth);
+
+            final double nominal = get(nominals, i, 1.0);
+            final double gearing = get(gearings, i, 1.0);
+            if ( gearing == 0.0 ) { // fixed coupon
+                add(new FixedRateCoupon(nominal, paymentDate, effectiveFixedRate(spreads, caps, floors, i),
+                        paymentDayCounter, start, end, refStart, refEnd, exCouponDate));
+                continue;
             }
-            if ( i == n - 1 && schedule.hasIsRegular() && schedule.hasTenor() && !schedule.isRegular(i + 1) ) {
-                final BusinessDayConvention bdc = schedule.businessDayConvention();
-                refEnd = calendar.adjust(start.add(schedule.tenor()), bdc);
-            }
-            if ( get(gearings, i, 1.0) == 0.0 ) { // fixed coupon
-                add(new FixedRateCoupon(get(nominals, i, 1.0), paymentDate,
-                        effectiveFixedRate(spreads, caps, floors, i), paymentDayCounter, start, end, refStart, refEnd));
-            } else if ( noOption(caps, floors, i) ) { //// floating coupon
-                // construct a new instance using reflection. first get the
-                FloatingCouponType frc;
-                try {
-                    frc = (FloatingCouponType) typeFCT.getConstructor(Date.class, // paymentdate
-                                    double.class, // nominal
-                                    Date.class, // start date
-                                    Date.class, // enddate
-                                    int.class, // fixing days
-                                    typeIRT,    // InterestRateIndex subclass (IborIndex or SwapIndex)
-                                    double.class, // gearing
-                                    double.class, // spread
-                                    Date.class, // refperiodstart
-                                    Date.class, // refperiodend
-                                    DayCounter.class,// daycounter
-                                    boolean.class) // inarrears
-                            // then create a new instance
-                            .newInstance(paymentDate, get(nominals, i, 1.0), start, end,
-                                    (int) get(fixingDays, i, index.fixingDays()), index, get(gearings, i, 1.0),
-                                    get(spreads, i, 0.0), refStart, refEnd, paymentDayCounter, isInArrears);
-                } catch ( final Exception e ) {
-                    throw new LibraryException(
-                            "Couldn't construct new instance from generic type for floating coupon"); // QA:[RG]::verified
-                }
-                add(frc);
+            final int couponFixingDays = (int) get(fixingDays, i, index.fixingDays());
+            final double spread = get(spreads, i, 0.0);
+            if ( noOption(caps, floors, i) ) {
+                add(floatingCoupon.coupon(paymentDate, nominal, start, end, couponFixingDays, index, gearing, spread,
+                        refStart, refEnd, paymentDayCounter, isInArrears, exCouponDate, fixingConvention));
             } else {
-                CappedFlooredCouponType cfctc;
-                try {
-                    cfctc = (CappedFlooredCouponType) typeCFC.getConstructor(Date.class, // paymentdate
-                                    double.class, // nominal
-                                    Date.class, // start date
-                                    Date.class, // enddate
-                                    int.class, // fixing days
-                                    typeIRT,    // InterestRateIndex subclass (IborIndex or SwapIndex)
-                                    double.class, // gearing
-                                    double.class, // spread
-                                    double.class, //caps
-                                    double.class, //floors
-                                    Date.class, // refperiodstart
-                                    Date.class, // refperiodend
-                                    DayCounter.class,// daycounter
-                                    boolean.class) // inarrears
-                            // then create a new instance
-                            .newInstance(paymentDate, get(nominals, i, 1.0), start, end,
-                                    (int) get(fixingDays, i, index.fixingDays()), index, get(gearings, i, 1.0),
-                                    get(spreads, i, 0.0), get(caps, i, Constants.NULL_RATE),
-                                    get(floors, i, Constants.NULL_RATE), refStart, refEnd, paymentDayCounter,
-                                    isInArrears);
-                } catch ( final Exception e ) {
-                    throw new LibraryException(
-                            "Couldn't construct new instance from generic type:CappedFlooredCouponType");
-                }
-                add((CashFlow) cfctc);
+                add(cappedFlooredCoupon.coupon(paymentDate, nominal, start, end, couponFixingDays, index, gearing,
+                        spread, get(caps, i, Constants.NULL_RATE), get(floors, i, Constants.NULL_RATE), refStart,
+                        refEnd, paymentDayCounter, isInArrears, exCouponDate, fixingConvention));
             }
         }
     }
 
-    //
-    // public methods
-    //
-
-    public double get(final Array v, final int i, final double defaultValue) {
-        if ( v == null || v.empty() )
-            return defaultValue;
-        else if ( i < v.size() )
-            return v.get(i);
-        else
-            return v.get(v.size() - 1);
+    private static void checkSize(final Array values, final int n, final String name) {
+        QL.require(values.size() <= n, "too many " + name + " (" + values.size() + "), only " + n + " required");
     }
 
-    public /* @Rate */ double effectiveFixedRate(final Array spreads, final Array caps, final Array floors,
-            final /* @Size */ int i) {
+    private static double get(final Array v, final int i, final double defaultValue) {
+        return v.empty() ? defaultValue : v.get(Math.min(i, v.size() - 1));
+    }
 
+    private static /* @Rate */ double effectiveFixedRate(final Array spreads, final Array caps, final Array floors,
+            final int i) {
         double result = get(spreads, i, 0.0);
         final double floor = get(floors, i, Constants.NULL_RATE);
         if ( floor != Constants.NULL_RATE ) {
-            result = Math.max(floor, result);
+            result = CppMath.max(floor, result);
         }
         final double cap = get(caps, i, Constants.NULL_RATE);
         if ( cap != Constants.NULL_RATE ) {
-            result = Math.min(cap, result);
+            result = CppMath.min(cap, result);
         }
         return result;
     }
 
-    public boolean noOption(final Array caps, final Array floors, final int /* @Size */ i) {
-        return (get(caps, i, Constants.NULL_RATE) == Constants.NULL_RATE) && (get(floors, i, Constants.NULL_REAL)
-                == Constants.NULL_RATE);
+    private static boolean noOption(final Array caps, final Array floors, final int i) {
+        return get(caps, i, Constants.NULL_RATE) == Constants.NULL_RATE
+                && get(floors, i, Constants.NULL_RATE) == Constants.NULL_RATE;
     }
 
 }

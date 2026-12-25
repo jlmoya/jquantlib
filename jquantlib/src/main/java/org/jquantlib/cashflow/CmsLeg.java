@@ -43,10 +43,13 @@ When applicable, the original copyright notice follows this notice.
 
 package org.jquantlib.cashflow;
 
+import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.time.BusinessDayConvention;
+import org.jquantlib.time.Calendar;
+import org.jquantlib.time.Period;
 import org.jquantlib.time.Schedule;
 
 /**
@@ -60,29 +63,26 @@ public class CmsLeg {
 
     private final Schedule schedule_;
     private final SwapIndex swapIndex_;
-    private/* @Real */ Array notionals_;
-    private DayCounter paymentDayCounter_;
-    private BusinessDayConvention paymentAdjustment_;
-    private Array fixingDays_;
-    private Array gearings_;
-    private/* @Spread */ Array spreads_;
-    private/* @Rate */ Array caps_;
-    private Array floors_;
+    private/* @Real */ Array notionals_ = new Array(0);
+    private DayCounter paymentDayCounter_ = new DayCounter();
+    private BusinessDayConvention paymentAdjustment_ = BusinessDayConvention.Following;
+    private Array fixingDays_ = new Array(0);
+    private Array gearings_ = new Array(0);
+    private/* @Spread */ Array spreads_ = new Array(0);
+    private/* @Rate */ Array caps_ = new Array(0);
+    private Array floors_ = new Array(0);
     private boolean inArrears_;
     private boolean zeroPayments_;
+    private BusinessDayConvention fixingConvention_ = BusinessDayConvention.Preceding;
+    private Period exCouponPeriod_ = new Period();
+    private Calendar exCouponCalendar_ = new Calendar();
+    private BusinessDayConvention exCouponAdjustment_ = BusinessDayConvention.Following;
+    private boolean exCouponEndOfMonth_;
 
     public CmsLeg(final Schedule schedule, final SwapIndex swapIndex) {
         schedule_ = schedule;
         swapIndex_ = swapIndex;
-        paymentAdjustment_ = BusinessDayConvention.Following;
-        inArrears_ = false;
-        zeroPayments_ = false;
-
-        fixingDays_ = new Array(0);
-        gearings_ = new Array(0);
-        spreads_ = new Array(0);
-        caps_ = new Array(0);
-        floors_ = new Array(0);
+        QL.require(swapIndex != null, "no index provided");
     }
 
     public CmsLeg withNotionals(/* Real */final double notional) {
@@ -155,9 +155,17 @@ public class CmsLeg {
         return this;
     }
 
+    public CmsLeg inArrears() {
+        return inArrears(true);
+    }
+
     public CmsLeg inArrears(final boolean flag) {
         inArrears_ = flag;
         return this;
+    }
+
+    public CmsLeg withZeroPayments() {
+        return withZeroPayments(true);
     }
 
     public CmsLeg withZeroPayments(final boolean flag) {
@@ -165,10 +173,27 @@ public class CmsLeg {
         return this;
     }
 
+    /** Moves the fixing dates to business days of the index; {@code Preceding} if it is not given. */
+    public CmsLeg withFixingConvention(final BusinessDayConvention convention) {
+        fixingConvention_ = convention;
+        return this;
+    }
+
+    /** The ex-coupon date of each coupon is this period before its payment date. */
+    public CmsLeg withExCouponPeriod(final Period period, final Calendar cal, final BusinessDayConvention convention,
+            final boolean endOfMonth) {
+        exCouponPeriod_ = period;
+        exCouponCalendar_ = cal;
+        exCouponAdjustment_ = convention;
+        exCouponEndOfMonth_ = endOfMonth;
+        return this;
+    }
+
     public Leg Leg() {
-        return new FloatingLeg< SwapIndex, CmsCoupon, CappedFlooredCmsCoupon >(SwapIndex.class, CmsCoupon.class,
-                CappedFlooredCmsCoupon.class, notionals_, schedule_, swapIndex_, paymentDayCounter_, paymentAdjustment_,
-                fixingDays_, gearings_, spreads_, caps_, floors_, inArrears_, zeroPayments_);
+        return new FloatingLeg<>(CmsCoupon::new, CappedFlooredCmsCoupon::new, schedule_, notionals_, swapIndex_,
+                paymentDayCounter_, paymentAdjustment_, fixingDays_, gearings_, spreads_, caps_, floors_, inArrears_,
+                zeroPayments_, 0, new Calendar(), exCouponPeriod_, exCouponCalendar_, exCouponAdjustment_,
+                exCouponEndOfMonth_, fixingConvention_);
     }
 
 }

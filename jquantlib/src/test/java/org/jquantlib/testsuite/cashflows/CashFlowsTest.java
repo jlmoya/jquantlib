@@ -424,14 +424,6 @@ public class CashFlowsTest {
      * no ex-coupon period is configured, and the expected calendar /
      * business-days advance from {@code accrualEndDate} otherwise, for
      * both fixed-rate and ibor legs.
-     *
-     * <p>Phase 5e.5b-CFC-d-111: un-ignored after porting
-     * {@link IborLeg#withExCouponPeriod} threading via post-construction
-     * reflection onto {@link Coupon#exCouponDate_} (mirrors C++
-     * {@code IborLeg::operator Leg()} ex-coupon block in
-     * ql/cashflows/iborcoupon.cpp:277-295). {@link FixedRateLeg}
-     * already threaded {@code exCouponDate} via its
-     * {@link FixedRateCoupon} ctor (Phase 5e.5b-CFC-d-93).
      */
     @Test
     public void testExCouponDates() {

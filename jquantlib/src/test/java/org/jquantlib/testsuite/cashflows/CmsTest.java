@@ -42,6 +42,7 @@ import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.instruments.MakeCms;
 import org.jquantlib.instruments.Swap;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -225,7 +226,7 @@ public class CmsTest {
                 startDate, endDate,
                 swapIndex.fixingDays(), swapIndex,
                 gearing, spread,
-                Double.NaN, Double.NaN,
+                Constants.NULL_REAL, Constants.NULL_REAL,
                 startDate, endDate,
                 vars.iborIndex.dayCounter());
 
@@ -329,8 +330,8 @@ public class CmsTest {
         final Date paymentDate = startDate.add(new Period(1, TimeUnit.Years));
         final Date endDate = paymentDate;
         final double nominal = 1.0;
-        final double infiniteCap = Double.NaN;
-        final double infiniteFloor = Double.NaN;
+        final double infiniteCap = Constants.NULL_REAL;
+        final double infiniteFloor = Constants.NULL_REAL;
         final double gearing = 1.0;
         final double spread = 0.0;
         final double discount = vars.termStructure.currentLink().discount(paymentDate);

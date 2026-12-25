@@ -110,7 +110,7 @@ public class CPICoupon extends InflationCoupon {
             final CPI.InterpolationType observationInterpolation, final DayCounter dayCounter, final double fixedRate,
             final Date refPeriodStart, final Date refPeriodEnd, final Date exCouponDate) {
         super(nominal, paymentDate, startDate, endDate, 0, index, observationLag, dayCounter, refPeriodStart,
-                refPeriodEnd);
+                refPeriodEnd, exCouponDate);
 
         this.baseCPI_ = baseCPI;
         this.fixedRate_ = fixedRate;
@@ -119,24 +119,18 @@ public class CPICoupon extends InflationCoupon {
 
         QL.require(index != null, "no index provided");
         QL.require(!isNullCPI(baseCPI_) || !baseDate.isNull(),
-                "baseCPI and baseDate can not be both null, " + "provide a valid baseCPI or baseDate");
+                "baseCPI and baseDate can not be both null, provide a valid baseCPI or baseDate");
         QL.require(isNullCPI(baseCPI_) || Math.abs(baseCPI_) > 1e-16,
                 "|baseCPI_| < 1e-16, future divide-by-zero problem");
-
-        // Note: the InflationCoupon already registered the index/evalDate; the
-        // exCouponDate is currently not represented in the Java InflationCoupon
-        // base class — caller queries via {@code date()} only. Phase 2q does
-        // not extend the base; if needed, follow-up phases can add ex-coupon
-        // tracking once a use-case demands it.
     }
 
     //
     // public inspectors
     //
 
-    /** Sentinel test for "no base CPI passed" (mirrors C++ Null<Rate>()). */
+    /** Whether no base CPI is given. */
     static boolean isNullCPI(final double v) {
-        return Double.isNaN(v) || v == Constants.NULL_REAL;
+        return v == Constants.NULL_REAL;
     }
 
     /** Fixed rate that will be inflated by the index ratio. */

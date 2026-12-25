@@ -87,8 +87,15 @@ public abstract class InflationCoupon extends Coupon implements Observer {
     public InflationCoupon(final double nominal, final Date paymentDate, final Date startDate, final Date endDate,
             final int fixingDays, final InflationIndex index, final Period observationLag, final DayCounter dayCounter,
             final Date refPeriodStart, final Date refPeriodEnd) {
-        // ref period is before lag — see C++ inflationcoupon.cpp constructor body
-        super(nominal, paymentDate, startDate, endDate, refPeriodStart, refPeriodEnd);
+        this(nominal, paymentDate, startDate, endDate, fixingDays, index, observationLag, dayCounter, refPeriodStart,
+                refPeriodEnd, new Date());
+    }
+
+    /** @param refPeriodStart the reference period is before the lag */
+    public InflationCoupon(final double nominal, final Date paymentDate, final Date startDate, final Date endDate,
+            final int fixingDays, final InflationIndex index, final Period observationLag, final DayCounter dayCounter,
+            final Date refPeriodStart, final Date refPeriodEnd, final Date exCouponDate) {
+        super(nominal, paymentDate, startDate, endDate, refPeriodStart, refPeriodEnd, exCouponDate);
         this.index_ = index;
         this.observationLag_ = observationLag;
         this.dayCounter_ = dayCounter;

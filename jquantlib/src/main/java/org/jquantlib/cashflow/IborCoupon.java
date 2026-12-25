@@ -48,6 +48,7 @@ import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.util.PolymorphicVisitor;
@@ -108,8 +109,16 @@ public class IborCoupon extends FloatingRateCoupon {
             final int fixingDays, final IborIndex index, final double gearing, final double spread,
             final Date refPeriodStart, final Date refPeriodEnd, final DayCounter dayCounter,
             final boolean isInArrears, final Date exCouponDate) {
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread, refPeriodStart,
+                refPeriodEnd, dayCounter, isInArrears, exCouponDate, BusinessDayConvention.Preceding);
+    }
+
+    public IborCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
+            final int fixingDays, final IborIndex index, final double gearing, final double spread,
+            final Date refPeriodStart, final Date refPeriodEnd, final DayCounter dayCounter,
+            final boolean isInArrears, final Date exCouponDate, final BusinessDayConvention fixingConvention) {
         super(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread, refPeriodStart,
-                refPeriodEnd, dayCounter, isInArrears, exCouponDate);
+                refPeriodEnd, dayCounter, isInArrears, exCouponDate, fixingConvention);
     }
 
     /**
