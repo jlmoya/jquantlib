@@ -152,7 +152,7 @@ public class SimpleCashFlowSubclassesTest {
         try {
             scf.accept(new RedemptionOnlyVisitor(rec));
         } catch ( final RuntimeException e ) {
-            // Event.accept(): "null event visitor" — no handler matched
+            // Event.accept(): "not an event visitor" — no handler matched
             // SimpleCashFlow for a Redemption-only visitor.
             threw = true;
         }

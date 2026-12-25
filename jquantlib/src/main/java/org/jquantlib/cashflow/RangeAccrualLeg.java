@@ -74,18 +74,6 @@ public class RangeAccrualLeg {
         this.index_ = index;
     }
 
-    private static boolean hasIsRegular(final Schedule s) {
-        // Schedule does not expose hasIsRegular; full interface is only
-        // available when the date-generation constructor was used. The probe
-        // is a side-effect-free isRegular(0) call wrapped in try/catch.
-        try {
-            s.isRegular(0);
-            return true;
-        } catch ( final Exception e ) {
-            return false;
-        }
-    }
-
     private static double getDouble(final List< Double > v, final int i, final double dflt) {
         if ( v.isEmpty() ) {
             return dflt;
@@ -213,15 +201,11 @@ public class RangeAccrualLeg {
             Date refEnd = schedule_.at(i + 1);
             Date end = refEnd;
             final Date paymentDate = calendar.adjust(end, paymentAdjustment_);
-            // Schedule.hasIsRegular not available in Java port; emulate with
-            // a try/catch around isRegular which throws when full interface
-            // not available — preserve C++ semantics where isRegular is only
-            // checked when the schedule has the full interface.
-            if ( i == 0 && hasIsRegular(schedule_) && !schedule_.isRegular(i + 1) ) {
+            if ( i == 0 && schedule_.hasIsRegular() && !schedule_.isRegular(i + 1) ) {
                 final BusinessDayConvention bdc = schedule_.businessDayConvention();
                 refStart = calendar.adjust(end.sub(schedule_.tenor()), bdc);
             }
-            if ( i == n - 1 && hasIsRegular(schedule_) && !schedule_.isRegular(i + 1) ) {
+            if ( i == n - 1 && schedule_.hasIsRegular() && !schedule_.isRegular(i + 1) ) {
                 final BusinessDayConvention bdc = schedule_.businessDayConvention();
                 refEnd = calendar.adjust(start.add(schedule_.tenor()), bdc);
             }
