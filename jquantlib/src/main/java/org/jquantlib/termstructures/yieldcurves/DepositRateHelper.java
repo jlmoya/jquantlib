@@ -106,10 +106,7 @@ public class DepositRateHelper extends RelativeDateRateHelper {
     public DepositRateHelper(final Handle< Quote > rate, final IborIndex iborIndex) {
         super(rate);
 
-        this.iborIndex = new IborIndex("no-fix", // never take fixing into account
-                iborIndex.tenor(), iborIndex.fixingDays(), new Currency(), iborIndex.fixingCalendar(),
-                iborIndex.businessDayConvention(), iborIndex.endOfMonth(), iborIndex.dayCounter(),
-                this.termStructureHandle);
+        this.iborIndex = iborIndex.clone(termStructureHandle).currentLink();
         initializeDates();
     }
 
@@ -121,9 +118,7 @@ public class DepositRateHelper extends RelativeDateRateHelper {
     public DepositRateHelper(final  /*@Rate*/ double rate, final IborIndex i) {
         super(rate);
 
-        this.iborIndex = new IborIndex("no-fix", // never take fixing into account
-                i.tenor(), i.fixingDays(), new Currency(), i.fixingCalendar(), i.businessDayConvention(),
-                i.endOfMonth(), i.dayCounter(), this.termStructureHandle);
+        this.iborIndex = i.clone(termStructureHandle).currentLink();
         initializeDates();
     }
 
@@ -141,9 +136,7 @@ public class DepositRateHelper extends RelativeDateRateHelper {
     public DepositRateHelper(final Handle< Quote > rate, final Date fixingDate, final IborIndex i) {
         super(rate, false); // updateDates=false: do NOT recompute earliestDate on evaluation-date change
         this.fixingDate = fixingDate;
-        this.iborIndex = new IborIndex("no-fix", // never take fixing into account
-                i.tenor(), i.fixingDays(), new Currency(), i.fixingCalendar(), i.businessDayConvention(),
-                i.endOfMonth(), i.dayCounter(), this.termStructureHandle);
+        this.iborIndex = i.clone(termStructureHandle).currentLink();
         initializeDates();
     }
 
@@ -154,9 +147,7 @@ public class DepositRateHelper extends RelativeDateRateHelper {
     public DepositRateHelper(final /*@Rate*/ double rate, final Date fixingDate, final IborIndex i) {
         super(rate, false);
         this.fixingDate = fixingDate;
-        this.iborIndex = new IborIndex("no-fix",
-                i.tenor(), i.fixingDays(), new Currency(), i.fixingCalendar(), i.businessDayConvention(),
-                i.endOfMonth(), i.dayCounter(), this.termStructureHandle);
+        this.iborIndex = i.clone(termStructureHandle).currentLink();
         initializeDates();
     }
 

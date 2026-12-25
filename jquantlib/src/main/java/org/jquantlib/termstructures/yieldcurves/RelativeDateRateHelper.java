@@ -22,9 +22,11 @@
 
 package org.jquantlib.termstructures.yieldcurves;
 
+import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
+import org.jquantlib.termstructures.Pillar;
 import org.jquantlib.termstructures.RateHelper;
 import org.jquantlib.time.Date;
 
@@ -97,6 +99,25 @@ public abstract class RelativeDateRateHelper extends RateHelper {
     //
 
     protected abstract void initializeDates();
+
+    /**
+     * Sets the pillar from the earliest, maturity and latest relevant dates. The date for
+     * {@link Pillar.Choice#CustomDate} must already be in {@link #pillarDate}.
+     */
+    protected final void setPillarDate(final Pillar.Choice choice) {
+        switch ( choice ) {
+        case MaturityDate -> pillarDate = maturityDate;
+        case LastRelevantDate -> pillarDate = latestRelevantDate;
+        case CustomDate -> {
+            QL.require(pillarDate != null && !pillarDate.isNull(), "a custom pillar date is needed for this pillar choice");
+            QL.require(pillarDate.ge(earliestDate), "pillar date (" + pillarDate
+                    + ") must be later than or equal to the instrument's earliest date (" + earliestDate + ")");
+            QL.require(pillarDate.le(latestRelevantDate), "pillar date (" + pillarDate
+                    + ") must be before or equal to the instrument's latest relevant date (" + latestRelevantDate + ")");
+        }
+        }
+        latestDate = pillarDate; // backward compatibility
+    }
 
     //
     // overrides RateHelper

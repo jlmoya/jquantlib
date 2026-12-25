@@ -109,13 +109,11 @@ public class OvernightIborBasisSwapRateHelper extends RelativeDateRateHelper {
 
         // Clone the other index onto the bootstrap term-structure handle
         otherIndex_ = otherIndex.clone(termStructureHandle_).currentLink();
-        otherIndex_.deleteObserver(this);
+        termStructureHandle_.deleteObserver(otherIndex_); // it would interfere with the bootstrap
 
         baseIndex_.addObserver(this);
         otherIndex_.addObserver(this);
-        if ( !discountHandle_.empty() ) {
-            discountHandle_.currentLink().addObserver(this);
-        }
+        discountHandle_.addObserver(this);
 
         initializeDates();
     }

@@ -109,17 +109,17 @@ public class IborIborBasisSwapRateHelper extends RelativeDateRateHelper {
         // Clone the index whose forecast curve we want to bootstrap
         if ( bootstrapBaseCurve_ ) {
             baseIndex_ = baseIndex.clone(termStructureHandle_).currentLink();
-            baseIndex_.deleteObserver(this);  // unregister from termStructureHandle_
+            termStructureHandle_.deleteObserver(baseIndex_); // it would interfere with the bootstrap
             otherIndex_ = otherIndex;
         } else {
             baseIndex_ = baseIndex;
             otherIndex_ = otherIndex.clone(termStructureHandle_).currentLink();
-            otherIndex_.deleteObserver(this);
+            termStructureHandle_.deleteObserver(otherIndex_);
         }
 
         baseIndex_.addObserver(this);
         otherIndex_.addObserver(this);
-        discountHandle_.currentLink().addObserver(this);
+        discountHandle_.addObserver(this);
 
         initializeDates();
     }

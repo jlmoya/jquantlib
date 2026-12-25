@@ -34,6 +34,8 @@ import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.RelinkableHandle;
+import org.jquantlib.quotes.SimpleQuote;
+import org.jquantlib.termstructures.Pillar;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.*;
 import org.jquantlib.util.PolymorphicVisitor;
@@ -55,41 +57,29 @@ public class SwapRateHelper extends RelativeDateRateHelper {
     protected final BusinessDayConvention fixedConvention;
     protected final Frequency fixedFrequency;
     protected final DayCounter fixedDayCount;
+    /** The index given to the constructor, but forecast with the curve that is bootstrapped. */
     protected final IborIndex iborIndex;
     protected final Handle< Quote > spread;
     protected final Period fwdStart;
-    /** Optional caller-supplied effective date (date-based ctor); null otherwise. */
-    protected final Date explicitStartDate;
-    /** Optional caller-supplied termination date (date-based ctor); null otherwise. */
-    protected final Date explicitEndDate;
-    /**
-     * Exogenous discounting curve handle (may be empty).
-     * <p>
-     * Mirrors C++ v1.42.1 {@code SwapRateHelper::discountHandle_} (ratehelpers.hpp:281).
-     * When non-empty, {@link #initializeDates()} feeds this handle to
-     * {@link MakeVanillaSwap#withDiscountingTermStructure} so that the swap is
-     * priced under an exogenous discount curve different from the bootstrapped
-     * one. When empty, {@link #setTermStructure} routes the bootstrapping curve
-     * itself into {@code discountRelinkableHandle}, matching the QuantLib default
-     * single-curve behavior.
-     */
+    /** Dates of the swap; null dates for a swap with a tenor. */
+    protected final Date startDate, endDate;
+    /** Null: the days of the index. */
+    protected final Integer settlementDays;
+    protected final Pillar.Choice pillarChoice;
+    protected final boolean endOfMonth;
+    /** Null: as set for all coupons. */
+    protected final Boolean useIndexedCoupons;
+    /** Null: the convention of the index. */
+    protected final BusinessDayConvention floatConvention;
+    /** Empty: discount with the curve that is bootstrapped. */
     protected final Handle< YieldTermStructure > discountHandle;
-    /** Relinkable proxy fed to MakeVanillaSwap; tracks {@link #discountHandle} or the bootstrap curve. */
     protected final RelinkableHandle< YieldTermStructure > discountRelinkableHandle =
             new RelinkableHandle< YieldTermStructure >(null);
-    /**
-     * Optional pricer attached to every coupon of the internal swap's floating leg; {@code null} when the
-     * caller supplied none.
-     * <p>
-     * Mirrors C++ v1.43 {@code SwapRateHelper::couponPricer_} (ratehelpers.hpp:289). Its point is that a
-     * curve can be bootstrapped under the same pricing methodology later used to value swaps — e.g. a
-     * {@link org.jquantlib.cashflow.BlackIborCouponPricer} carrying a volatility surface for timing /
-     * convexity adjustments (QuantLib issue #1817).
-     */
-    protected FloatingRateCouponPricer couponPricer;
+    /** Of the floating coupons; null: the default one. */
+    protected final FloatingRateCouponPricer couponPricer;
     protected VanillaSwap swap;
-    protected RelinkableHandle< YieldTermStructure > termStructureHandle = new RelinkableHandle< YieldTermStructure >(
-            null);
+    protected final RelinkableHandle< YieldTermStructure > termStructureHandle =
+            new RelinkableHandle< YieldTermStructure >(null);
 
     //
     // public constructors
@@ -105,295 +95,206 @@ public class SwapRateHelper extends RelativeDateRateHelper {
 
     public SwapRateHelper(final Handle< Quote > rate, final SwapIndex swapIndex, final Handle< Quote > spread,
             final Period fwdStart) {
-        super(rate);
-
-        this.tenor = swapIndex.tenor();
-        this.calendar = swapIndex.fixingCalendar();
-        this.fixedConvention = swapIndex.fixedLegConvention();
-        this.fixedFrequency = swapIndex.fixedLegTenor().frequency();
-        this.fixedDayCount = swapIndex.dayCounter();
-        this.iborIndex = swapIndex.iborIndex();
-        this.spread = spread;
-        this.fwdStart = fwdStart;
-        this.explicitStartDate = null;
-        this.explicitEndDate = null;
-        this.discountHandle = new Handle< YieldTermStructure >();
-
-        this.iborIndex.addObserver(this);
-        this.spread.addObserver(this);
-
-        initializeDates();
-    }
-
-    public SwapRateHelper(final Handle< Quote > rate, final Period tenor, final Calendar calendar,
-            final Frequency fixedFrequency, final BusinessDayConvention fixedConvention, final DayCounter fixedDayCount,
-            final IborIndex iborIndex) {
-        this(rate, tenor, calendar, fixedFrequency, fixedConvention, fixedDayCount, iborIndex, new Handle< Quote >(),
-                new Period(0, TimeUnit.Days));
-    }
-
-    public SwapRateHelper(final Handle< Quote > rate, final Period tenor, final Calendar calendar,
-            final Frequency fixedFrequency, final BusinessDayConvention fixedConvention, final DayCounter fixedDayCount,
-            final IborIndex iborIndex, final Handle< Quote > spread) {
-        this(rate, tenor, calendar, fixedFrequency, fixedConvention, fixedDayCount, iborIndex, spread,
-                new Period(0, TimeUnit.Days));
-    }
-
-    public SwapRateHelper(final Handle< Quote > rate, final Period tenor, final Calendar calendar,
-            final Frequency fixedFrequency, final BusinessDayConvention fixedConvention, final DayCounter fixedDayCount,
-            final IborIndex iborIndex, final Handle< Quote > spread, final Period fwdStart) {
-        super(rate);
-
-        this.tenor = tenor;
-        this.calendar = calendar;
-        this.fixedConvention = fixedConvention;
-        this.fixedFrequency = fixedFrequency;
-        this.fixedDayCount = fixedDayCount;
-        this.iborIndex = iborIndex;
-        this.spread = spread;
-        this.fwdStart = fwdStart;
-        this.explicitStartDate = null;
-        this.explicitEndDate = null;
-        this.discountHandle = new Handle< YieldTermStructure >();
-
-        this.iborIndex.addObserver(this);
-        this.spread.addObserver(this);
-
-        initializeDates();
-    }
-
-    public SwapRateHelper(final /*@Rate*/ double rate, final Period tenor, final Calendar calendar,
-            final Frequency fixedFrequency, final BusinessDayConvention fixedConvention, final DayCounter fixedDayCount,
-            final IborIndex iborIndex) {
-        this(rate, tenor, calendar, fixedFrequency, fixedConvention, fixedDayCount, iborIndex, new Handle< Quote >(),
-                new Period(0, TimeUnit.Days));
-    }
-
-    public SwapRateHelper(final /*@Rate*/ double rate, final Period tenor, final Calendar calendar,
-            final Frequency fixedFrequency, final BusinessDayConvention fixedConvention, final DayCounter fixedDayCount,
-            final IborIndex iborIndex, final Handle< Quote > spread) {
-        this(rate, tenor, calendar, fixedFrequency, fixedConvention, fixedDayCount, iborIndex, spread,
-                new Period(0, TimeUnit.Days));
-    }
-
-    public SwapRateHelper(final /*@Rate*/ double rate, final Period tenor, final Calendar calendar,
-            final Frequency fixedFrequency, final BusinessDayConvention fixedConvention, final DayCounter fixedDayCount,
-            final IborIndex iborIndex, final Handle< Quote > spread, final Period fwdStart) {
-        super(rate);
-
-        this.tenor = tenor;
-        this.calendar = calendar;
-        this.fixedConvention = fixedConvention;
-        this.fixedFrequency = fixedFrequency;
-        this.fixedDayCount = fixedDayCount;
-        this.iborIndex = iborIndex;
-        this.spread = spread;
-        this.fwdStart = fwdStart;
-        this.explicitStartDate = null;
-        this.explicitEndDate = null;
-        this.discountHandle = new Handle< YieldTermStructure >();
-
-        this.iborIndex.addObserver(this);
-        this.spread.addObserver(this);
-
-        initializeDates();
-    }
-
-    /**
-     * Tenor-based SwapRateHelper ctor with exogenous discounting curve —
-     * mirrors C++ v1.42.1 ratehelpers.hpp:210-228 + ratehelpers.cpp:476-499.
-     * The {@code discountingCurve} handle is wired to MakeVanillaSwap via
-     * {@link MakeVanillaSwap#withDiscountingTermStructure} in {@link #initializeDates()}.
-     *
-     * @param rate market quote (handle)
-     * @param tenor swap tenor
-     * @param calendar swap calendar
-     * @param fixedFrequency fixed-leg frequency
-     * @param fixedConvention fixed-leg business-day convention
-     * @param fixedDayCount fixed-leg day-counter
-     * @param iborIndex floating-leg ibor index
-     * @param spread floating-leg spread quote (may be empty)
-     * @param fwdStart forward-start period
-     * @param discountingCurve exogenous discount-curve handle (may be empty)
-     */
-    public SwapRateHelper(final Handle< Quote > rate, final Period tenor, final Calendar calendar,
-            final Frequency fixedFrequency, final BusinessDayConvention fixedConvention, final DayCounter fixedDayCount,
-            final IborIndex iborIndex, final Handle< Quote > spread, final Period fwdStart,
-            final Handle< YieldTermStructure > discountingCurve) {
-        this(rate, tenor, calendar, fixedFrequency, fixedConvention, fixedDayCount, iborIndex, spread, fwdStart,
-                discountingCurve, null);
-    }
-
-    /**
-     * Tenor-based SwapRateHelper ctor taking a floating-leg coupon pricer — mirrors the C++ v1.43 addition of the
-     * trailing {@code couponPricer} argument (ratehelpers.hpp:207-231, ratehelpers.cpp:576-580):
-     *
-     * <pre>
-     *   if (couponPricer_)
-     *       setCouponPricer(swap_-&gt;floatingLeg(), couponPricer_);
-     * </pre>
-     *
-     * @param couponPricer pricer attached to every floating coupon of the internal swap; may be {@code null}
-     */
-    public SwapRateHelper(final Handle< Quote > rate, final Period tenor, final Calendar calendar,
-            final Frequency fixedFrequency, final BusinessDayConvention fixedConvention, final DayCounter fixedDayCount,
-            final IborIndex iborIndex, final Handle< Quote > spread, final Period fwdStart,
-            final Handle< YieldTermStructure > discountingCurve, final FloatingRateCouponPricer couponPricer) {
-        super(rate);
-
-        this.couponPricer = couponPricer;
-        this.tenor = tenor;
-        this.calendar = calendar;
-        this.fixedConvention = fixedConvention;
-        this.fixedFrequency = fixedFrequency;
-        this.fixedDayCount = fixedDayCount;
-        this.iborIndex = iborIndex;
-        this.spread = spread;
-        this.fwdStart = fwdStart;
-        this.explicitStartDate = null;
-        this.explicitEndDate = null;
-        this.discountHandle = discountingCurve == null
-                ? new Handle< YieldTermStructure >()
-                : discountingCurve;
-
-        this.iborIndex.addObserver(this);
-        this.spread.addObserver(this);
-        if ( !this.discountHandle.empty() ) {
-            this.discountHandle.addObserver(this);
-        }
-        // C++ ratehelpers.cpp:545 `registerWith(couponPricer_);`
-        if ( this.couponPricer != null ) {
-            this.couponPricer.addObserver(this);
-        }
-
-        initializeDates();
-    }
-
-    /**
-     * Rate-valued convenience overload of
-     * {@link #SwapRateHelper(Handle, Period, Calendar, Frequency, BusinessDayConvention, DayCounter, IborIndex,
-     * Handle, Period, Handle, FloatingRateCouponPricer)}.
-     */
-    public SwapRateHelper(final /*@Rate*/ double rate, final Period tenor, final Calendar calendar,
-            final Frequency fixedFrequency, final BusinessDayConvention fixedConvention, final DayCounter fixedDayCount,
-            final IborIndex iborIndex, final Handle< Quote > spread, final Period fwdStart,
-            final Handle< YieldTermStructure > discountingCurve, final FloatingRateCouponPricer couponPricer) {
-        super(rate);
-
-        this.couponPricer = couponPricer;
-        this.tenor = tenor;
-        this.calendar = calendar;
-        this.fixedConvention = fixedConvention;
-        this.fixedFrequency = fixedFrequency;
-        this.fixedDayCount = fixedDayCount;
-        this.iborIndex = iborIndex;
-        this.spread = spread;
-        this.fwdStart = fwdStart;
-        this.explicitStartDate = null;
-        this.explicitEndDate = null;
-        this.discountHandle = discountingCurve == null
-                ? new Handle< YieldTermStructure >()
-                : discountingCurve;
-
-        this.iborIndex.addObserver(this);
-        this.spread.addObserver(this);
-        if ( !this.discountHandle.empty() ) {
-            this.discountHandle.addObserver(this);
-        }
-        if ( this.couponPricer != null ) {
-            this.couponPricer.addObserver(this);
-        }
-
-        initializeDates();
+        this(rate, swapIndex, spread, fwdStart, new Handle< YieldTermStructure >(),
+                Pillar.Choice.LastRelevantDate, new Date(), false, null, null);
     }
 
     public SwapRateHelper(final /*@Rate*/ double rate, final SwapIndex swapIndex) {
-        this(rate, swapIndex, new Handle< Quote >(), new Period(0, TimeUnit.Days));
+        this(new Handle< Quote >(new SimpleQuote(rate)), swapIndex, new Handle< Quote >(), new Period(0, TimeUnit.Days));
     }
 
     public SwapRateHelper(final /*@Rate*/ double rate, final SwapIndex swapIndex, final Handle< Quote > spread) {
-        this(rate, swapIndex, spread, new Period(0, TimeUnit.Days));
+        this(new Handle< Quote >(new SimpleQuote(rate)), swapIndex, spread, new Period(0, TimeUnit.Days));
     }
 
     public SwapRateHelper(final /*@Rate*/ double rate, final SwapIndex swapIndex, final Handle< Quote > spread,
             final Period fwdStart) {
-        super(rate);
-
-        this.tenor = swapIndex.tenor();
-        this.calendar = swapIndex.fixingCalendar();
-        this.fixedConvention = swapIndex.fixedLegConvention();
-        this.fixedFrequency = swapIndex.fixedLegTenor().frequency();
-        this.fixedDayCount = swapIndex.dayCounter();
-        this.iborIndex = swapIndex.iborIndex();
-        this.spread = spread;
-        this.fwdStart = fwdStart;
-        this.explicitStartDate = null;
-        this.explicitEndDate = null;
-        this.discountHandle = new Handle< YieldTermStructure >();
-
-        this.iborIndex.addObserver(this);
-        this.spread.addObserver(this);
-
-        initializeDates();
+        this(new Handle< Quote >(new SimpleQuote(rate)), swapIndex, spread, fwdStart, new Handle< YieldTermStructure >(),
+                Pillar.Choice.LastRelevantDate, new Date(), false, null, null);
     }
 
     /**
-     * Dated SwapRateHelper ctor — mirrors C++ v1.42.1 ratehelpers.hpp:229-246
-     * + ratehelpers.cpp:501-526. Pins both effective and termination dates to
-     * caller-supplied absolutes; super-ctor flag {@code updateDates=false} prevents
-     * recomputation on evaluation-date change.
+     * For the swap behind an index.
      *
-     * @param rate market quote (handle)
-     * @param startDate effective date (absolute, caller-supplied)
-     * @param endDate termination date (absolute, caller-supplied)
-     * @param calendar swap calendar
-     * @param fixedFrequency fixed-leg frequency
-     * @param fixedConvention fixed-leg business-day convention
-     * @param fixedDayCount fixed-leg day-counter
-     * @param iborIndex floating-leg ibor index
+     * @see #SwapRateHelper(Handle, Period, Calendar, Frequency, BusinessDayConvention, DayCounter, IborIndex, Handle,
+     *      Period, Handle, Integer, Pillar.Choice, Date, boolean, Boolean, BusinessDayConvention, FloatingRateCouponPricer)
      */
-    public SwapRateHelper(final Handle< Quote > rate,
-            final Date startDate, final Date endDate,
-            final Calendar calendar,
-            final Frequency fixedFrequency,
-            final BusinessDayConvention fixedConvention,
-            final DayCounter fixedDayCount,
-            final IborIndex iborIndex) {
-        this(rate, startDate, endDate, calendar, fixedFrequency, fixedConvention,
-                fixedDayCount, iborIndex, new Handle< Quote >());
+    public SwapRateHelper(final Handle< Quote > rate, final SwapIndex swapIndex, final Handle< Quote > spread,
+            final Period fwdStart, final Handle< YieldTermStructure > discountingCurve,
+            final Pillar.Choice pillar, final Date customPillarDate, final boolean endOfMonth,
+            final Boolean useIndexedCoupons, final FloatingRateCouponPricer couponPricer) {
+        this(rate, swapIndex.tenor(), swapIndex.fixingCalendar(), swapIndex.fixedLegTenor().frequency(),
+                swapIndex.fixedLegConvention(), swapIndex.dayCounter(), swapIndex.iborIndex(), spread, fwdStart,
+                discountingCurve, null, pillar, customPillarDate, endOfMonth, useIndexedCoupons, null, couponPricer);
+    }
+
+    public SwapRateHelper(final Handle< Quote > rate, final Period tenor, final Calendar calendar, final Frequency fixedFrequency,
+            final BusinessDayConvention fixedConvention, final DayCounter fixedDayCount, final IborIndex iborIndex) {
+        this(rate, tenor, calendar, fixedFrequency, fixedConvention, fixedDayCount, iborIndex,
+                new Handle< Quote >(), new Period(0, TimeUnit.Days));
+    }
+
+    public SwapRateHelper(final Handle< Quote > rate, final Period tenor, final Calendar calendar, final Frequency fixedFrequency,
+            final BusinessDayConvention fixedConvention, final DayCounter fixedDayCount, final IborIndex iborIndex,
+            final Handle< Quote > spread) {
+        this(rate, tenor, calendar, fixedFrequency, fixedConvention, fixedDayCount, iborIndex, spread,
+                new Period(0, TimeUnit.Days));
+    }
+
+    public SwapRateHelper(final Handle< Quote > rate, final Period tenor, final Calendar calendar, final Frequency fixedFrequency,
+            final BusinessDayConvention fixedConvention, final DayCounter fixedDayCount, final IborIndex iborIndex,
+            final Handle< Quote > spread, final Period fwdStart) {
+        this(rate, tenor, calendar, fixedFrequency, fixedConvention, fixedDayCount, iborIndex, spread,
+                fwdStart, new Handle< YieldTermStructure >(), null);
+    }
+
+    public SwapRateHelper(final Handle< Quote > rate, final Period tenor, final Calendar calendar, final Frequency fixedFrequency,
+            final BusinessDayConvention fixedConvention, final DayCounter fixedDayCount, final IborIndex iborIndex,
+            final Handle< Quote > spread, final Period fwdStart,
+            final Handle< YieldTermStructure > discountingCurve) {
+        this(rate, tenor, calendar, fixedFrequency, fixedConvention, fixedDayCount, iborIndex, spread,
+                fwdStart, discountingCurve, null);
+    }
+
+    public SwapRateHelper(final Handle< Quote > rate, final Period tenor, final Calendar calendar, final Frequency fixedFrequency,
+            final BusinessDayConvention fixedConvention, final DayCounter fixedDayCount, final IborIndex iborIndex,
+            final Handle< Quote > spread, final Period fwdStart,
+            final Handle< YieldTermStructure > discountingCurve, final FloatingRateCouponPricer couponPricer) {
+        this(rate, tenor, calendar, fixedFrequency, fixedConvention, fixedDayCount, iborIndex, spread,
+                fwdStart, discountingCurve, null, Pillar.Choice.LastRelevantDate, new Date(), false, null, null,
+                couponPricer);
+    }
+
+    public SwapRateHelper(final /*@Rate*/ double rate, final Period tenor, final Calendar calendar, final Frequency fixedFrequency,
+            final BusinessDayConvention fixedConvention, final DayCounter fixedDayCount, final IborIndex iborIndex) {
+        this(new Handle< Quote >(new SimpleQuote(rate)), tenor, calendar, fixedFrequency, fixedConvention, fixedDayCount, iborIndex,
+                new Handle< Quote >(), new Period(0, TimeUnit.Days));
+    }
+
+    public SwapRateHelper(final /*@Rate*/ double rate, final Period tenor, final Calendar calendar, final Frequency fixedFrequency,
+            final BusinessDayConvention fixedConvention, final DayCounter fixedDayCount, final IborIndex iborIndex,
+            final Handle< Quote > spread) {
+        this(new Handle< Quote >(new SimpleQuote(rate)), tenor, calendar, fixedFrequency, fixedConvention, fixedDayCount, iborIndex, spread,
+                new Period(0, TimeUnit.Days));
+    }
+
+    public SwapRateHelper(final /*@Rate*/ double rate, final Period tenor, final Calendar calendar, final Frequency fixedFrequency,
+            final BusinessDayConvention fixedConvention, final DayCounter fixedDayCount, final IborIndex iborIndex,
+            final Handle< Quote > spread, final Period fwdStart) {
+        this(new Handle< Quote >(new SimpleQuote(rate)), tenor, calendar, fixedFrequency, fixedConvention, fixedDayCount, iborIndex, spread,
+                fwdStart, new Handle< YieldTermStructure >(), null);
+    }
+
+    public SwapRateHelper(final /*@Rate*/ double rate, final Period tenor, final Calendar calendar, final Frequency fixedFrequency,
+            final BusinessDayConvention fixedConvention, final DayCounter fixedDayCount, final IborIndex iborIndex,
+            final Handle< Quote > spread, final Period fwdStart,
+            final Handle< YieldTermStructure > discountingCurve, final FloatingRateCouponPricer couponPricer) {
+        this(new Handle< Quote >(new SimpleQuote(rate)), tenor, calendar, fixedFrequency, fixedConvention, fixedDayCount, iborIndex, spread,
+                fwdStart, discountingCurve, null, Pillar.Choice.LastRelevantDate, new Date(), false, null, null,
+                couponPricer);
     }
 
     /**
-     * Dated SwapRateHelper ctor with spread — see
-     * {@link #SwapRateHelper(Handle, Date, Date, Calendar, Frequency, BusinessDayConvention, DayCounter, IborIndex)}.
+     * For a swap with a tenor, which starts a number of days after the evaluation date.
+     *
+     * @param spread            on the floating leg; empty for none
+     * @param fwdStart          from the spot date to the start of the swap
+     * @param discountingCurve  empty: discount with the curve that is bootstrapped
+     * @param settlementDays    null: the fixing days of the index
+     * @param customPillarDate  for {@link Pillar.Choice#CustomDate} only
+     * @param endOfMonth        of both schedules
+     * @param useIndexedCoupons null: as set for all coupons
+     * @param floatConvention   null: that of the index
+     * @param couponPricer      of the floating coupons, so that the curve is bootstrapped with the method that later
+     *                          values the swaps; null for the default one
      */
-    public SwapRateHelper(final Handle< Quote > rate,
-            final Date startDate, final Date endDate,
-            final Calendar calendar,
-            final Frequency fixedFrequency,
-            final BusinessDayConvention fixedConvention,
-            final DayCounter fixedDayCount,
-            final IborIndex iborIndex,
-            final Handle< Quote > spread) {
-        super(rate, false); // updateDates=false: do NOT recompute dates on evaluation-date change
-        QL.require(fixedFrequency != Frequency.Once,
-                "fixedFrequency == Once is not supported when passing explicit startDate and endDate");
-
-        this.tenor = new Period(0, TimeUnit.Days); // not used when explicit dates supplied
+    public SwapRateHelper(final Handle< Quote > rate, final Period tenor, final Calendar calendar, final Frequency fixedFrequency,
+            final BusinessDayConvention fixedConvention, final DayCounter fixedDayCount, final IborIndex iborIndex,
+            final Handle< Quote > spread, final Period fwdStart,
+            final Handle< YieldTermStructure > discountingCurve, final Integer settlementDays, final Pillar.Choice pillar,
+            final Date customPillarDate, final boolean endOfMonth, final Boolean useIndexedCoupons,
+            final BusinessDayConvention floatConvention, final FloatingRateCouponPricer couponPricer) {
+        super(rate);
+        this.tenor = tenor;
+        this.startDate = new Date();
+        this.endDate = new Date();
+        this.settlementDays = settlementDays;
+        this.fwdStart = fwdStart;
         this.calendar = calendar;
         this.fixedConvention = fixedConvention;
         this.fixedFrequency = fixedFrequency;
         this.fixedDayCount = fixedDayCount;
-        this.iborIndex = iborIndex;
+        this.iborIndex = iborIndex.clone(termStructureHandle).currentLink();
         this.spread = spread;
+        this.discountHandle = discountingCurve;
+        this.pillarChoice = pillar;
+        this.endOfMonth = endOfMonth;
+        this.useIndexedCoupons = useIndexedCoupons;
+        this.floatConvention = floatConvention;
+        this.couponPricer = couponPricer;
+        initialize(customPillarDate);
+    }
+
+    public SwapRateHelper(final Handle< Quote > rate, final Date startDate, final Date endDate,
+            final Calendar calendar, final Frequency fixedFrequency,
+            final BusinessDayConvention fixedConvention, final DayCounter fixedDayCount, final IborIndex iborIndex) {
+        this(rate, startDate, endDate, calendar, fixedFrequency, fixedConvention, fixedDayCount, iborIndex,
+                new Handle< Quote >());
+    }
+
+    public SwapRateHelper(final Handle< Quote > rate, final Date startDate, final Date endDate,
+            final Calendar calendar, final Frequency fixedFrequency,
+            final BusinessDayConvention fixedConvention, final DayCounter fixedDayCount, final IborIndex iborIndex,
+            final Handle< Quote > spread) {
+        this(rate, startDate, endDate, calendar, fixedFrequency, fixedConvention, fixedDayCount, iborIndex, spread,
+                new Handle< YieldTermStructure >(), Pillar.Choice.LastRelevantDate, new Date(), false, null, null, null);
+    }
+
+    /**
+     * For a swap between two dates, which the evaluation date does not move. For the arguments see the constructor
+     * with a tenor.
+     */
+    public SwapRateHelper(final Handle< Quote > rate, final Date startDate, final Date endDate,
+            final Calendar calendar, final Frequency fixedFrequency,
+            final BusinessDayConvention fixedConvention, final DayCounter fixedDayCount, final IborIndex iborIndex,
+            final Handle< Quote > spread, final Handle< YieldTermStructure > discountingCurve, final Pillar.Choice pillar,
+            final Date customPillarDate, final boolean endOfMonth, final Boolean useIndexedCoupons,
+            final BusinessDayConvention floatConvention, final FloatingRateCouponPricer couponPricer) {
+        super(rate, false);
+        QL.require(fixedFrequency != Frequency.Once,
+                "fixedFrequency == Once is not supported when passing explicit startDate and endDate");
+        this.tenor = new Period();
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.settlementDays = null;
         this.fwdStart = new Period(0, TimeUnit.Days);
-        this.explicitStartDate = startDate;
-        this.explicitEndDate = endDate;
-        this.discountHandle = new Handle< YieldTermStructure >();
+        this.calendar = calendar;
+        this.fixedConvention = fixedConvention;
+        this.fixedFrequency = fixedFrequency;
+        this.fixedDayCount = fixedDayCount;
+        this.iborIndex = iborIndex.clone(termStructureHandle).currentLink();
+        this.spread = spread;
+        this.discountHandle = discountingCurve;
+        this.pillarChoice = pillar;
+        this.endOfMonth = endOfMonth;
+        this.useIndexedCoupons = useIndexedCoupons;
+        this.floatConvention = floatConvention;
+        this.couponPricer = couponPricer;
+        initialize(customPillarDate);
+    }
 
-        this.iborIndex.addObserver(this);
-        this.spread.addObserver(this);
+    private void initialize(final Date customPillarDate) {
+        // the curve that is bootstrapped must not notify: it would interfere with the bootstrap
+        termStructureHandle.deleteObserver(iborIndex);
 
+        iborIndex.addObserver(this);
+        spread.addObserver(this);
+        discountHandle.addObserver(this);
+        if ( couponPricer != null ) {
+            couponPricer.addObserver(this);
+        }
+
+        this.pillarDate = customPillarDate;
         initializeDates();
     }
 
@@ -401,66 +302,42 @@ public class SwapRateHelper extends RelativeDateRateHelper {
     // protected methods
     //
 
-    /**
-     *
-     * @see org.jquantlib.termstructures.yield.RelativeDateRateHelper#initializeDates()
-     */
     @Override
     protected void initializeDates() {
-        // dummy ibor index with curve/swap arguments
-        final IborIndex clonedIborIndex = iborIndex.clone(this.termStructureHandle).currentLink();
-
-        // do not pass the spread here, as it might be a Quote i.e. it can dynamically change
-        // Mirrors C++ v1.42.1 ratehelpers.cpp:545-606: when explicit start/end dates are
-        // supplied (dated ctor), feed them to MakeVanillaSwap via withEffective/Termination.
-        // Mirror C++ v1.42.1 ratehelpers.cpp:556 — when fixedFrequency == Once
-        // the fixed leg uses the swap tenor itself as a single coupon, rather
-        // than Period(Once) (which would be 0 Years).
-        // Also wires the (possibly relinkable) discountRelinkableHandle so an exogenous
-        // discounting curve can be picked up via setTermStructure() when discountHandle is empty.
-        final Period fixedLegTenor = (fixedFrequency == Frequency.Once) ? tenor : new Period(fixedFrequency);
-        MakeVanillaSwap mvs = new MakeVanillaSwap(tenor, clonedIborIndex, 0.0, fwdStart)
+        // The spread is not passed on: it is a quote and can change. The discount curve may be linked later, so the
+        // swap gets a handle of its own for it.
+        final MakeVanillaSwap make = new MakeVanillaSwap(tenor, iborIndex, 0.0, fwdStart)
+                .withEffectiveDate(startDate)
+                .withTerminationDate(endDate)
+                .withDiscountingTermStructure(discountRelinkableHandle)
                 .withFixedLegDayCount(fixedDayCount)
-                .withFixedLegTenor(fixedLegTenor)
+                .withFixedLegTenor(fixedFrequency == Frequency.Once ? tenor : new Period(fixedFrequency))
                 .withFixedLegConvention(fixedConvention)
                 .withFixedLegTerminationDateConvention(fixedConvention)
                 .withFixedLegCalendar(calendar)
+                .withFixedLegEndOfMonth(endOfMonth)
                 .withFloatingLegCalendar(calendar)
-                .withDiscountingTermStructure(this.discountRelinkableHandle);
-        if ( this.explicitStartDate != null ) {
-            mvs = mvs.withEffectiveDate(this.explicitStartDate);
+                .withFloatingLegEndOfMonth(endOfMonth)
+                .withIndexedCoupons(useIndexedCoupons);
+        if ( floatConvention != null ) {
+            make.withFloatingLegConvention(floatConvention).withFloatingLegTerminationDateConvention(floatConvention);
         }
-        if ( this.explicitEndDate != null ) {
-            mvs = mvs.withTerminationDate(this.explicitEndDate);
+        if ( startDate.isNull() && settlementDays != null ) {
+            make.withSettlementDays(settlementDays);
         }
-        this.swap = mvs.value();
+        this.swap = make.value();
 
-        // C++ v1.43 ratehelpers.cpp:576-580 — attach the caller's pricer to the internal swap's
-        // floating leg, so the curve is bootstrapped with the same methodology used to value swaps
-        // later. Must happen before the dates are read off the swap.
-        if ( this.couponPricer != null ) {
-            PricerSetter.setCouponPricer(this.swap.floatingLeg(), this.couponPricer);
+        if ( couponPricer != null ) {
+            PricerSetter.setCouponPricer(swap.floatingLeg(), couponPricer);
         }
 
-        // Port of C++ v1.43 ratehelpers.cpp:584-613:
-        //   earliestDate_ = swap_->startDate();
-        //   maturityDate_ = swap_->maturityDate();
-        //   latestRelevantDate_ = std::max(maturityDate_, lastCoupon->fixingEndDate());
-        //   <pillar switch>
-        //   latestDate_ = pillarDate_;      // backward compatibility
-        // Java has no Pillar::Choice on this helper yet, so the pillar is the
-        // C++ default (Pillar::LastRelevantDate) and pillarDate == latestRelevantDate.
         this.earliestDate = swap.startDate();
         this.maturityDate = swap.maturityDate();
-
         // the last floating coupon can need the curve after the swap's maturity
-        this.latestRelevantDate = this.maturityDate;
-        if ( this.swap.floatingLeg().last() instanceof final IborCoupon lastCoupon ) {
-            this.latestRelevantDate = Date.max(this.maturityDate, lastCoupon.fixingEndDate());
-        }
-
-        this.pillarDate = this.latestRelevantDate;
-        this.latestDate = this.pillarDate; // backward compatibility
+        this.latestRelevantDate = swap.floatingLeg().last() instanceof final IborCoupon lastCoupon
+                ? Date.max(maturityDate, lastCoupon.fixingEndDate())
+                : maturityDate;
+        setPillarDate(pillarChoice);
     }
 
     /**
