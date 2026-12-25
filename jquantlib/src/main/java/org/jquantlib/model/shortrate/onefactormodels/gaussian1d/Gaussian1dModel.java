@@ -374,11 +374,8 @@ public abstract class Gaussian1dModel extends LazyObject implements TermStructur
             return swapIdx.fixing(fixing);
         }
 
-        // Java SwapIndex has a single termStructure() (== ibor.termStructure()).
-        // The C++ split into forwarding (ibor) vs discounting (swap) maps to a
-        // single curve here; both ytsf and ytsd resolve to the same handle.
         final Handle< YieldTermStructure > ytsf = swapIdx.iborIndex().termStructure();
-        final Handle< YieldTermStructure > ytsd = swapIdx.termStructure();
+        final Handle< YieldTermStructure > ytsd = discountingTermStructure();
 
         final VanillaSwap underlying = underlyingSwap(swapIdx, fixing, tenor);
         final Schedule sched = underlying.fixedSchedule();
@@ -420,7 +417,7 @@ public abstract class Gaussian1dModel extends LazyObject implements TermStructur
 
         calculate();
 
-        final Handle< YieldTermStructure > ytsd = swapIdx.termStructure();
+        final Handle< YieldTermStructure > ytsd = discountingTermStructure();
 
         final VanillaSwap underlying = underlyingSwap(swapIdx, fixing, tenor);
         final Schedule sched = underlying.fixedSchedule();
@@ -432,6 +429,14 @@ public abstract class Gaussian1dModel extends LazyObject implements TermStructur
                     .yearFraction(sched.date(j - 1), sched.date(j));
         }
         return annuity;
+    }
+
+    /**
+     * C++ {@code swapIdx->discountingTermStructure()}. A Java {@link SwapIndex} cannot hold a discount curve of its own,
+     * so this is the empty handle C++ returns for such an index, and the model's curve is used.
+     */
+    private static Handle< YieldTermStructure > discountingTermStructure() {
+        return new Handle< YieldTermStructure >();
     }
 
     //
