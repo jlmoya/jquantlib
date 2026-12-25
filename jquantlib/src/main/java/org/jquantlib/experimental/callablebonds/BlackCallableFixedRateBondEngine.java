@@ -204,16 +204,13 @@ public class BlackCallableFixedRateBondEngine extends CallableBondEngineImpl {
             frequency = Frequency.Annual;
         }
 
-        // C++ uses static CashFlows::yield(leg, npv, dc, comp, freq, false, exerciseDate);
-        // Java's CashFlows.irr does the equivalent IRR root-find via Brent.
-        final CashFlows cashflows = CashFlows.getInstance();
-        final double fwdYtm = cashflows.irr(fixedLeg, fwdNpv, dayCounter, Compounding.Compounded, frequency,
-                exerciseDate, 1.0e-10, 100, 0.05);
+        final double fwdYtm = CashFlows.yield(fixedLeg, fwdNpv, dayCounter, Compounding.Compounded, frequency, false,
+                exerciseDate, null);
 
         final InterestRate fwdRate = new InterestRate(fwdYtm, dayCounter, Compounding.Compounded, frequency);
 
-        // C++: CashFlows::duration(leg, fwdRate, Duration.Modified, false, exerciseDate)
-        final double fwdDur = cashflows.duration(fixedLeg, fwdRate, CashFlows.Duration.Modified, exerciseDate);
+        final double fwdDur = CashFlows.duration(fixedLeg, fwdRate, CashFlows.Duration.Modified, false, exerciseDate,
+                null);
 
         final double cashStrike = args.callabilityPrices.get(0) * args.faceAmount / 100.0;
         final DayCounter volDc = volatility_.currentLink().dayCounter();

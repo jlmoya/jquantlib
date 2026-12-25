@@ -235,7 +235,7 @@ public class BlackStyleSwaptionEngine extends Swaption.EngineImpl {
                 freq = fixedSchedule.tenor().frequency();
             }
             final InterestRate ir = new InterestRate(atmForward, dayCount, Compounding.Compounded, freq);
-            final double fixedLegCashBPS = CashFlows.getInstance().bps(fixedLeg, ir, discountDate);
+            final double fixedLegCashBPS = CashFlows.bps(fixedLeg, ir, false, discountDate, null);
             annuity = Math.abs(fixedLegCashBPS / BASIS_POINT) * discountCurve_.currentLink().discount(discountDate);
         } else {
             throw new IllegalStateException(

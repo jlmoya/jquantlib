@@ -29,7 +29,9 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
+import org.jquantlib.math.distributions.Derivative;
 import org.jquantlib.math.solvers1D.Brent;
+import org.jquantlib.math.solvers1D.NewtonSafe;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -70,13 +72,7 @@ public class CashFlows {
      * is Broken" Declaration </a>
      */
     private static volatile CashFlows instance = null;
-    private final String not_enough_information_available = "not enough information available";
     private final String no_cashflows = "no cashflows";
-    private final String unsupported_compounding_type = "unsupported compounding type";
-    private final String compounded_rate_required = "compounded rate required";
-    private final String unsupported_frequency = "unsupported frequency";
-    private final String unknown_duration_type = "unsupported duration type";
-    private final String infeasible_cashflow = "the given cash flows cannot result in the given market price due to their sign";
 
     //
     // private constructors
@@ -166,7 +162,7 @@ public class CashFlows {
      *                                   value at {@code settlementDate}
      */
     public static double npv(final Leg leg, final YieldTermStructure discountCurve,
-            final boolean includeSettlementDateFlows, final Date settlementDate, final Date npvDate) {
+            final Boolean includeSettlementDateFlows, final Date settlementDate, final Date npvDate) {
         Date date = settlementDate;
         if ( date == null || date.isNull() ) {
             date = discountCurve.referenceDate();
@@ -205,7 +201,7 @@ public class CashFlows {
      * @return {@code {npv, bps}}
      */
     public static double[] npvbps(final Leg leg, final YieldTermStructure discountCurve,
-            final boolean includeSettlementDateFlows, final Date settlementDate, final Date npvDate) {
+            final Boolean includeSettlementDateFlows, final Date settlementDate, final Date npvDate) {
         double npv = 0.0;
         double bps = 0.0;
         if ( leg == null || leg.isEmpty() ) {
@@ -273,20 +269,18 @@ public class CashFlows {
     }
 
     /**
-     * Stepwise IRR-discounted NPV. Mirrors C++
-     * {@code CashFlows::npv(leg, InterestRate, includeSettlementDateFlows, settlementDate, npvDate)}
-     * (cashflows.cpp:811-853): walk the leg in order, accumulating the stepwise time
-     * {@code t += getStepwiseDiscountTime(...)} between consecutive cashflows and discount each amount by
-     * {@code y.discountFactor(t)}.
+     * NPV of the cash flows, discounted from one flow to the next with a constant yield. A flow that trades ex-coupon
+     * at the settlement date adds nothing, but its date still ends a discounting period. Mirrors C++
+     * {@code CashFlows::npv(leg, InterestRate, includeSettlementDateFlows, settlementDate, npvDate)}.
      *
      * @param leg                        the cash-flow leg
      * @param y                          the constant-yield interest rate
      * @param includeSettlementDateFlows whether a flow on the settlement date is still pending (true) or already paid
-     *                                   (false)
+     *                                   (false); if null, the settings decide
      * @param settlementDate             the settlement date; if null, the evaluation date is used
      * @param npvDate                    the date the NPV is discounted to; if null, defaults to {@code settlementDate}
      */
-    public static double npv(final Leg leg, final InterestRate y, final boolean includeSettlementDateFlows,
+    public static double npv(final Leg leg, final InterestRate y, final Boolean includeSettlementDateFlows,
             Date settlementDate, Date npvDate) {
         if ( leg.isEmpty() ) {
             return 0.0;
@@ -302,28 +296,38 @@ public class CashFlows {
         double discount = 1.0;
         Date lastDate = npvDate;
         final DayCounter dc = y.dayCounter();
-        for ( int i = 0; i < leg.size(); ++i ) {
-            final CashFlow cf = leg.get(i);
+        for ( final CashFlow cf : leg ) {
             if ( cf.hasOccurred(settlementDate, includeSettlementDateFlows) ) {
                 continue;
             }
-            // tradingExCoupon not modelled in the JQuant Bond instance —
-            // QuantLib defaults the field to zero ex-dividend days, so the
-            // path is equivalent to "always include" here.
-            final double amount = cf.amount();
-            final double b = y.discountFactor(stepwiseDiscountTime(cf, dc, npvDate, lastDate));
-            discount *= b;
+            final double amount = amount(cf, settlementDate);
+            discount *= y.discountFactor(stepwiseDiscountTime(cf, dc, npvDate, lastDate));
             lastDate = cf.date();
             npv += amount * discount;
         }
         return npv;
     }
 
+    public static double npv(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
+            final Date settlementDate, final Date npvDate) {
+        return npv(leg, new InterestRate(yield, dayCounter, compounding, frequency), includeSettlementDateFlows,
+                settlementDate, npvDate);
+    }
+
+    /** The amount of a flow, zero if it trades ex-coupon at the settlement date. */
+    private static double amount(final CashFlow cf, final Date settlementDate) {
+        final double amount = cf.amount();
+        return cf.tradingExCoupon(settlementDate) ? 0.0 : amount;
+    }
+
     /**
-     * Stepwise modified duration. Mirrors C++ private helper {@code modifiedDuration} (cashflows.cpp:642-707).
+     * Basis-point sensitivity of the cash flows: the change in NPV when the rate paid by the coupons changes by one
+     * basis point. Mirrors C++
+     * {@code CashFlows::bps(leg, discountCurve, includeSettlementDateFlows, settlementDate, npvDate)}.
      */
-    private static double modifiedDurationStepwise(final Leg leg, final InterestRate y,
-            final boolean includeSettlementDateFlows, Date settlementDate, Date npvDate) {
+    public static double bps(final Leg leg, final YieldTermStructure discountCurve,
+            final Boolean includeSettlementDateFlows, Date settlementDate, Date npvDate) {
         if ( leg.isEmpty() ) {
             return 0.0;
         }
@@ -333,6 +337,70 @@ public class CashFlows {
         if ( npvDate == null || npvDate.isNull() ) {
             npvDate = settlementDate;
         }
+
+        double bps = 0.0;
+        for ( final CashFlow cf : leg ) {
+            if ( cf instanceof final Coupon c && !c.hasOccurred(settlementDate, includeSettlementDateFlows)
+                    && !c.tradingExCoupon(settlementDate) ) {
+                bps += c.nominal() * c.accrualPeriod() * discountCurve.discount(c.date());
+            }
+        }
+        return basisPoint_ * bps / discountCurve.discount(npvDate);
+    }
+
+    /**
+     * Basis-point sensitivity of the cash flows, discounted with a constant yield. Mirrors C++
+     * {@code CashFlows::bps(leg, InterestRate, includeSettlementDateFlows, settlementDate, npvDate)}.
+     */
+    public static double bps(final Leg leg, final InterestRate yield, final Boolean includeSettlementDateFlows,
+            Date settlementDate, Date npvDate) {
+        if ( leg.isEmpty() ) {
+            return 0.0;
+        }
+        if ( settlementDate == null || settlementDate.isNull() ) {
+            settlementDate = new Settings().evaluationDate();
+        }
+        if ( npvDate == null || npvDate.isNull() ) {
+            npvDate = settlementDate;
+        }
+
+        final YieldTermStructure flatRate = new FlatForward(settlementDate, yield.rate(), yield.dayCounter(),
+                yield.compounding(), yield.frequency());
+        return bps(leg, flatRate, includeSettlementDateFlows, settlementDate, npvDate);
+    }
+
+    public static double bps(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
+            final Date settlementDate, final Date npvDate) {
+        return bps(leg, new InterestRate(yield, dayCounter, compounding, frequency), includeSettlementDateFlows,
+                settlementDate, npvDate);
+    }
+
+    /**
+     * Implied internal rate of return: the rate at which the NPV of the cash flows is the given one. Throws if the
+     * signs of the flows do not allow one. Mirrors C++ {@code CashFlows::yield}, solver included.
+     */
+    public static double yield(final Leg leg, final double npv, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
+            final Date settlementDate, final Date npvDate, final double accuracy, final int maxIterations,
+            final double guess) {
+        final NewtonSafe solver = new NewtonSafe();
+        solver.setMaxEvaluations(maxIterations);
+        final IrrFinder objFunction = new IrrFinder(leg, npv, dayCounter, compounding, frequency,
+                includeSettlementDateFlows, settlementDate, npvDate);
+        return solver.solve(objFunction, accuracy, guess, guess / 10.0);
+    }
+
+    public static double yield(final Leg leg, final double npv, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
+            final Date settlementDate, final Date npvDate) {
+        return CashFlows.yield(leg, npv, dayCounter, compounding, frequency, includeSettlementDateFlows,
+                settlementDate, npvDate, 1.0e-10, 100, 0.05);
+    }
+
+    /** Mirrors C++ {@code modifiedDuration} (cashflows.cpp). */
+    private static double modifiedDuration(final Leg leg, final InterestRate y,
+            final Boolean includeSettlementDateFlows, final Date settlementDate, final Date npvDate) {
         double P = 0.0;
         double t = 0.0;
         double dPdy = 0.0;
@@ -340,12 +408,11 @@ public class CashFlows {
         final int N = y.frequency().toInteger();
         Date lastDate = npvDate;
         final DayCounter dc = y.dayCounter();
-        for ( int i = 0; i < leg.size(); ++i ) {
-            final CashFlow cf = leg.get(i);
+        for ( final CashFlow cf : leg ) {
             if ( cf.hasOccurred(settlementDate, includeSettlementDateFlows) ) {
                 continue;
             }
-            final double c = cf.amount();
+            final double c = amount(cf, settlementDate);
             t += stepwiseDiscountTime(cf, dc, npvDate, lastDate);
             final double B = y.discountFactor(t);
             P += c * B;
@@ -367,7 +434,7 @@ public class CashFlows {
                 }
                 break;
             default:
-                throw new IllegalArgumentException("unknown compounding (" + y.compounding() + ")");
+                throw new LibraryException("unknown compounding convention (" + y.compounding() + ")");
             }
             lastDate = cf.date();
         }
@@ -377,31 +444,19 @@ public class CashFlows {
         return -dPdy / P;
     }
 
-    /**
-     * Stepwise simple duration. Mirrors C++ private helper {@code simpleDuration} (cashflows.cpp:620-640).
-     */
-    private static double simpleDurationStepwise(final Leg leg, final InterestRate y,
-            final boolean includeSettlementDateFlows, Date settlementDate, Date npvDate) {
-        if ( leg.isEmpty() ) {
-            return 0.0;
-        }
-        if ( settlementDate == null || settlementDate.isNull() ) {
-            settlementDate = new Settings().evaluationDate();
-        }
-        if ( npvDate == null || npvDate.isNull() ) {
-            npvDate = settlementDate;
-        }
+    /** Mirrors C++ {@code simpleDuration} (cashflows.cpp). */
+    private static double simpleDuration(final Leg leg, final InterestRate y,
+            final Boolean includeSettlementDateFlows, final Date settlementDate, final Date npvDate) {
         double P = 0.0;
         double dPdy = 0.0;
         double t = 0.0;
         Date lastDate = npvDate;
         final DayCounter dc = y.dayCounter();
-        for ( int i = 0; i < leg.size(); ++i ) {
-            final CashFlow cf = leg.get(i);
+        for ( final CashFlow cf : leg ) {
             if ( cf.hasOccurred(settlementDate, includeSettlementDateFlows) ) {
                 continue;
             }
-            final double c = cf.amount();
+            final double c = amount(cf, settlementDate);
             t += stepwiseDiscountTime(cf, dc, npvDate, lastDate);
             final double B = y.discountFactor(t);
             P += c * B;
@@ -415,33 +470,61 @@ public class CashFlows {
     }
 
     /**
-     * Stepwise duration dispatcher. Mirrors C++
-     * {@code CashFlows::duration(leg, InterestRate, Duration, includeSettlementDateFlows, settlementDate, npvDate)}
-     * (cashflows.cpp:924-955).
+     * Cash-flow duration.
+     * <p>
+     * The simple duration of a string of cash flows is defined as
+     * {@latex[ D_ \mathrm{simple} = \frac{\sum t_i c_i B(t_i)}{\sum c_i B(t_i)} } where {@latex$ c_i } is the amount of
+     * the {@latex$ i }-th cash flow, {@latex$ t_i } is its payment time, and {@latex$ B(t_i) } is the corresponding
+     * discount according to the passed yield.
+     * <p>
+     * The modified duration is defined as {@latex[ D_ \mathrm{modified} = -\frac{1}{P} \frac{\partial P}{\partial y} }
+     * where {@latex$ P }is the present value of the cash flows according to the given IRR {@latex$ y }.
+     * <p>
+     * The Macaulay duration is defined for a compounded IRR as
+     * {@latex[ D_ \mathrm{Macaulay} = \left( 1 + \frac{y}{N} \right) D_{\mathrm{modified}} } where {@latex$ y } is the
+     * IRR and {@latex$ N } is the number of cash flows per year.
      */
     public static double duration(final Leg leg, final InterestRate y, final Duration type,
-            final boolean includeSettlementDateFlows, final Date settlementDate, final Date npvDate) {
+            final Boolean includeSettlementDateFlows, Date settlementDate, Date npvDate) {
+        if ( leg.isEmpty() ) {
+            return 0.0;
+        }
+        if ( settlementDate == null || settlementDate.isNull() ) {
+            settlementDate = new Settings().evaluationDate();
+        }
+        if ( npvDate == null || npvDate.isNull() ) {
+            npvDate = settlementDate;
+        }
+
         switch ( type ) {
         case Simple:
-            return simpleDurationStepwise(leg, y, includeSettlementDateFlows, settlementDate, npvDate);
+            return simpleDuration(leg, y, includeSettlementDateFlows, settlementDate, npvDate);
         case Modified:
-            return modifiedDurationStepwise(leg, y, includeSettlementDateFlows, settlementDate, npvDate);
-        case Macaulay: {
+            return modifiedDuration(leg, y, includeSettlementDateFlows, settlementDate, npvDate);
+        case Macaulay:
             QL.require(y.compounding() == Compounding.Compounded, "compounded rate required");
-            final double mod = modifiedDurationStepwise(leg, y, includeSettlementDateFlows, settlementDate, npvDate);
-            return (1.0 + y.rate() / y.frequency().toInteger()) * mod;
-        }
+            return (1.0 + y.rate() / y.frequency().toInteger()) * modifiedDuration(leg, y, includeSettlementDateFlows,
+                    settlementDate, npvDate);
         default:
-            throw new IllegalArgumentException("unknown duration type");
+            throw new LibraryException("unknown duration type");
         }
     }
 
+    public static double duration(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Duration type,
+            final Boolean includeSettlementDateFlows, final Date settlementDate, final Date npvDate) {
+        return duration(leg, new InterestRate(yield, dayCounter, compounding, frequency), type,
+                includeSettlementDateFlows, settlementDate, npvDate);
+    }
+
     /**
-     * Stepwise convexity. Mirrors C++
-     * {@code CashFlows::convexity(leg, InterestRate, includeSettlementDateFlows, settlementDate, npvDate)}
-     * (cashflows.cpp:957-1041).
+     * Cash-flow convexity
+     * <p>
+     * The convexity of a string of cash flows is defined as
+     * {@latex[ C = \frac{1}{P} \frac{\partial^2 P}{\partial y^2} } where {@latex$ P } is the present value of the cash
+     * flows according to the given IRR {@latex$ y }.
      */
-    public static double convexity(final Leg leg, final InterestRate y, final boolean includeSettlementDateFlows,
+    public static double convexity(final Leg leg, final InterestRate y, final Boolean includeSettlementDateFlows,
             Date settlementDate, Date npvDate) {
         if ( leg.isEmpty() ) {
             return 0.0;
@@ -452,6 +535,7 @@ public class CashFlows {
         if ( npvDate == null || npvDate.isNull() ) {
             npvDate = settlementDate;
         }
+
         final DayCounter dc = y.dayCounter();
         double P = 0.0;
         double t = 0.0;
@@ -459,12 +543,11 @@ public class CashFlows {
         final double r = y.rate();
         final int N = y.frequency().toInteger();
         Date lastDate = npvDate;
-        for ( int i = 0; i < leg.size(); ++i ) {
-            final CashFlow cf = leg.get(i);
+        for ( final CashFlow cf : leg ) {
             if ( cf.hasOccurred(settlementDate, includeSettlementDateFlows) ) {
                 continue;
             }
-            final double c = cf.amount();
+            final double c = amount(cf, settlementDate);
             t += stepwiseDiscountTime(cf, dc, npvDate, lastDate);
             final double B = y.discountFactor(t);
             P += c * B;
@@ -486,7 +569,7 @@ public class CashFlows {
                 }
                 break;
             default:
-                throw new IllegalArgumentException("unknown compounding (" + y.compounding() + ")");
+                throw new LibraryException("unknown compounding convention (" + y.compounding() + ")");
             }
             lastDate = cf.date();
         }
@@ -494,6 +577,74 @@ public class CashFlows {
             return 0.0;
         }
         return d2Pdy2 / P;
+    }
+
+    public static double convexity(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
+            final Date settlementDate, final Date npvDate) {
+        return convexity(leg, new InterestRate(yield, dayCounter, compounding, frequency),
+                includeSettlementDateFlows, settlementDate, npvDate);
+    }
+
+    /** Basis-point value, obtained by setting dy = 0.0001 in the 2nd-order Taylor series expansion. */
+    public static double basisPointValue(final Leg leg, final InterestRate y,
+            final Boolean includeSettlementDateFlows, Date settlementDate, Date npvDate) {
+        if ( leg.isEmpty() ) {
+            return 0.0;
+        }
+        if ( settlementDate == null || settlementDate.isNull() ) {
+            settlementDate = new Settings().evaluationDate();
+        }
+        if ( npvDate == null || npvDate.isNull() ) {
+            npvDate = settlementDate;
+        }
+
+        final double npv = npv(leg, y, includeSettlementDateFlows, settlementDate, npvDate);
+        final double modifiedDuration = duration(leg, y, Duration.Modified, includeSettlementDateFlows,
+                settlementDate, npvDate);
+        final double convexity = convexity(leg, y, includeSettlementDateFlows, settlementDate, npvDate);
+
+        final double shift = 0.0001;
+        final double delta = -modifiedDuration * npv * shift;
+        final double gamma = (convexity / 100.0) * npv * (shift * shift);
+        return delta + 0.5 * gamma;
+    }
+
+    public static double basisPointValue(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
+            final Date settlementDate, final Date npvDate) {
+        return basisPointValue(leg, new InterestRate(yield, dayCounter, compounding, frequency),
+                includeSettlementDateFlows, settlementDate, npvDate);
+    }
+
+    /**
+     * Yield value of a basis point: the derivative of the yield with respect to the price multiplied by 0.01.
+     */
+    public static double yieldValueBasisPoint(final Leg leg, final InterestRate y,
+            final Boolean includeSettlementDateFlows, Date settlementDate, Date npvDate) {
+        if ( leg.isEmpty() ) {
+            return 0.0;
+        }
+        if ( settlementDate == null || settlementDate.isNull() ) {
+            settlementDate = new Settings().evaluationDate();
+        }
+        if ( npvDate == null || npvDate.isNull() ) {
+            npvDate = settlementDate;
+        }
+
+        final double npv = npv(leg, y, includeSettlementDateFlows, settlementDate, npvDate);
+        final double modifiedDuration = duration(leg, y, Duration.Modified, includeSettlementDateFlows,
+                settlementDate, npvDate);
+
+        final double shift = 0.01;
+        return (1.0 / (-npv * modifiedDuration)) * shift;
+    }
+
+    public static double yieldValueBasisPoint(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
+            final Date settlementDate, final Date npvDate) {
+        return yieldValueBasisPoint(leg, new InterestRate(yield, dayCounter, compounding, frequency),
+                includeSettlementDateFlows, settlementDate, npvDate);
     }
 
     //
@@ -521,29 +672,6 @@ public class CashFlows {
         }
         return leg.size();
     }
-
-    //
-    // C++-style stepwise NPV / duration / convexity overloads.
-    //
-    // Faithful Java port of the private helpers in C++
-    // {@code ql/cashflows/cashflows.cpp:567-707} (getStepwiseDiscountTime,
-    // npv(InterestRate), modifiedDuration, simpleDuration, macaulayDuration,
-    // convexity). The legacy {@link #npv(Leg, InterestRate, Date)} /
-    // {@link #duration(Leg, InterestRate, Duration, Date)} /
-    // {@link #convexity(Leg, InterestRate, Date)} instance methods use the
-    // additive {@code yearFraction(settlement, paymentDate)} formulation,
-    // which diverges from the C++ stepwise accumulation for non-additive
-    // day counters such as {@link org.jquantlib.daycounters.Thirty360} (USA
-    // convention) when settlement falls on the 31st of a month
-    // (test-suite/bonds.cpp::testThirty360BondWithSettlementOn31st).
-    //
-    // The legacy methods are retained intact for backwards compatibility:
-    // other callers (HaganIrregularSwaptionEngine, BlackCallableFixedRate
-    // BondEngine, CapFloor strike helpers) depend on the additive form.
-    //
-    // Phase 5e.5b-CFC-d-35: promoted from private helpers previously in
-    // {@code BondFunctions} so callers can share the stepwise semantics.
-    //
 
     /**
      * Accrued amount of a leg. Mirrors C++
@@ -806,7 +934,8 @@ public class CashFlows {
 
         double totalNPV = 0.0;
         for ( int i = 0; i < cashflows.size(); ++i ) {
-            if ( !cashflows.get(i).hasOccurred(date.add(exDividendDays)) ) {
+            if ( !cashflows.get(i).hasOccurred(date.add(exDividendDays))
+                    && !cashflows.get(i).tradingExCoupon(date) ) {
                 totalNPV += cashflows.get(i).amount() * discountCurve.currentLink().discount(cashflows.get(i).date());
             }
         }
@@ -830,22 +959,9 @@ public class CashFlows {
         return npv(leg, discountCurve, new Date(), new Date(), 0);
     }
 
-    /**
-     * NPV of the cash flows.
-     * <p>
-     * The NPV is the sum of the cash flows, each discounted according to the given constant interest rate. The result
-     * is affected by the choice of the interest-rate compounding and the relative frequency and day counter.
-     */
+    /** The NPV with a constant yield; the settings decide on the flows of the settlement date. */
     public double npv(final Leg cashflows, final InterestRate irr, final Date settlementDate) {
-
-        Date date = settlementDate;
-        if ( date.isNull() ) {
-            date = new Settings().evaluationDate();
-        }
-
-        final YieldTermStructure flatRate = new FlatForward(date, irr.rate(), irr.dayCounter(), irr.compounding(),
-                irr.frequency());
-        return npv(cashflows, new Handle< YieldTermStructure >(flatRate), date, date, 0);
+        return npv(cashflows, irr, null, settlementDate, null);
     }
 
     public double npv(final Leg leg, final InterestRate interestRate) {
@@ -902,26 +1018,17 @@ public class CashFlows {
 
         final BPSCalculator calc = new BPSCalculator(discountCurve, npvDate);
         for ( int i = 0; i < cashflows.size(); ++i ) {
-            if ( !cashflows.get(i).hasOccurred(date.add(exDividendDays)) ) {
+            if ( !cashflows.get(i).hasOccurred(date.add(exDividendDays))
+                    && !cashflows.get(i).tradingExCoupon(date) ) {
                 cashflows.get(i).accept(calc);
             }
         }
         return basisPoint_ * calc.result();
     }
 
-    /**
-     * Basis-point sensitivity of the cash flows.
-     * <p>
-     * The result is the change in NPV due to a uniform 1-basis-point change in the rate paid by the cash flows. The
-     * change for each coupon is discounted according to the given term structure.
-     */
-    public double bps(final Leg cashflows, final InterestRate irr, Date settlementDate) {
-        if ( settlementDate.isNull() ) {
-            settlementDate = new Settings().evaluationDate();
-        }
-        final YieldTermStructure flatRate = new FlatForward(settlementDate, irr.rate(), irr.dayCounter(),
-                irr.compounding(), irr.frequency());
-        return bps(cashflows, new Handle< YieldTermStructure >(flatRate), settlementDate, settlementDate);
+    /** The basis-point sensitivity with a constant yield; the settings decide on the flows of the settlement date. */
+    public double bps(final Leg cashflows, final InterestRate irr, final Date settlementDate) {
+        return bps(cashflows, irr, null, settlementDate, null);
     }
 
     /**
@@ -943,7 +1050,7 @@ public class CashFlows {
         double total = 0.0;
         for ( int i = 0; i < leg.size(); ++i ) {
             final CashFlow cf = leg.get(i);
-            if ( cf.hasOccurred(date.add(exDividendDays)) ) {
+            if ( cf.hasOccurred(date.add(exDividendDays)) || cf.tradingExCoupon(date) ) {
                 continue;
             }
             // C++ BPSCalculator visits CashFlow (non-Coupon) here. Coupons go
@@ -977,241 +1084,45 @@ public class CashFlows {
             npv = npv(leg, discountCurve, settlementDate, npvDate, exDividendDays);
         }
         final double nonSens = nonSensNPV(leg, discountCurve, settlementDate, npvDate, exDividendDays);
+        final double target = npv - nonSens;
+        if ( target == 0.0 ) {
+            return 0.0;
+        }
         QL.require(bps != 0.0, "null bps: impossible atm rate");
-        return basisPoint_ * (npv - nonSens) / bps;
+        return basisPoint_ * target / bps;
     }
 
     public double atmRate(final Leg leg, final Handle< YieldTermStructure > discountCurve) {
         return atmRate(leg, discountCurve, new Date(), new Date(), 0, 0);
     }
 
-    /**
-     * Internal rate of return.
-     * <p>
-     * The IRR is the interest rate at which the NPV of the cash flows equals the given market price. The function
-     * verifies the theoretical existance of an IRR and numerically establishes the IRR to the desired precision.
-     */
+    /** The implied internal rate of return; the settings decide on the flows of the settlement date. */
     public double irr(final Leg cashflows, final double marketPrice, final DayCounter dayCounter,
             final Compounding compounding, final Frequency frequency, final Date settlementDate, final double tolerance,
             final int maxIterations, final double guess) {
-
-        Date date = settlementDate;
-        if ( date.isNull() ) {
-            date = new Settings().evaluationDate();
-        }
-
-        // depending on the sign of the market price, check that cash
-        // flows of the opposite sign have been specified (otherwise
-        // IRR is nonsensical.)
-
-        int lastSign = sign(-marketPrice), signChanges = 0;
-        for ( int i = 0; i < cashflows.size(); ++i ) {
-            if ( !cashflows.get(i).hasOccurred(date) ) {
-                final int thisSign = sign(cashflows.get(i).amount());
-                if ( lastSign * thisSign < 0 ) {
-                    signChanges++;
-                }
-                if ( thisSign != 0 ) {
-                    lastSign = thisSign;
-                }
-            }
-        }
-
-        QL.ensure(signChanges > 0, infeasible_cashflow); // QA:[RG]::verified
-
-        /*
-         * THIS COMMENT COMES UNMODIFIED FROM QL/C++ SOURCES
-         *
-         * The following is commented out due to the lack of a QL_WARN macro
-         *
-         * if (signChanges > 1) { // Danger of non-unique solution // Check the
-         * aggregate cash flows (Norstrom) Real aggregateCashFlow = marketPrice;
-         * signChanges = 0; for (Size i = 0; i < cashflows.size(); ++i) { Real
-         * nextAggregateCashFlow = aggregateCashFlow + cashflows[i]->amount();
-         * if (aggregateCashFlow * nextAggregateCashFlow < 0.0) signChanges++;
-         * aggregateCashFlow = nextAggregateCashFlow; } if (signChanges > 1)
-         * QL_WARN( "danger of non-unique solution"); }
-         */
-
-        final Brent solver = new Brent();
-        solver.setMaxEvaluations(maxIterations);
-        return solver.solve(new IRRFinder(cashflows, marketPrice, dayCounter, compounding, frequency, date), tolerance,
-                guess, guess / 10.0);
+        return CashFlows.yield(cashflows, marketPrice, dayCounter, compounding, frequency, null, settlementDate, null,
+                tolerance, maxIterations, guess);
     }
 
     public double irr(final Leg leg, final double marketPrice, final DayCounter dayCounter,
             final Compounding compounding) {
-        return irr(leg, marketPrice, dayCounter, compounding, Frequency.NoFrequency, new Date(), 1.0e-10, 10000, 0.05);
+        return irr(leg, marketPrice, dayCounter, compounding, Frequency.NoFrequency, new Date(), 1.0e-10, 100, 0.05);
     }
 
-    /**
-     * Cash-flow duration.
-     * <p>
-     * The simple duration of a string of cash flows is defined as
-     * {@latex[ D_ \mathrm{simple} = \frac{\sum t_i c_i B(t_i)}{\sum c_i B(t_i)} } where {@latex$ c_i } is the amount of
-     * the {@latex$ i }-th cash flow, {@latex$ t_i } is its payment time, and {@latex$ B(t_i) } is the corresponding
-     * discount according to the passed yield.
-     * <p>
-     * The modified duration is defined as {@latex[ D_ \mathrm{modified} = -\frac{1}{P} \frac{\partial P}{\partial y} }
-     * where {@latex$ P }is the present value of the cash flows according to the given IRR {@latex$ y }.
-     * <p>
-     * The Macaulay duration is defined for a compounded IRR as
-     * {@latex[ D_ \mathrm{Macaulay} = \left( 1 + \frac{y}{N} \right) D_{\mathrm{modified}} } where {@latex$ y } is the
-     * IRR and {@latex$ N } is the number of cash flows per year.
-     */
     public double duration(final Leg leg, final InterestRate y, final Duration duration, final Date settlementDate) {
-
-        Date date = settlementDate;
-        if ( date.isNull() ) {
-            date = new Settings().evaluationDate();
-        }
-
-        switch ( duration ) {
-        case Simple:
-            return simpleDuration(leg, y, date);
-        case Modified:
-            return modifiedDuration(leg, y, date);
-        case Macaulay:
-            return macaulayDuration(leg, y, date);
-        default:
-            throw new LibraryException(unknown_duration_type); // QA:[RG]::verified
-        }
+        return duration(leg, y, duration, null, settlementDate, null);
     }
 
     public double duration(final Leg leg, final InterestRate y) {
         return duration(leg, y, Duration.Modified, new Date());
     }
 
-    /**
-     * Cash-flow convexity
-     * <p>
-     * The convexity of a string of cash flows is defined as
-     * {@latex[ C = \frac{1}{P} \frac{\partial^2 P}{\partial y^2} } where {@latex$ P } is the present value of the cash
-     * flows according to the given IRR {@latex$ y }.
-     */
     public double convexity(final Leg cashFlows, final InterestRate rate, final Date settlementDate) {
-
-        Date date = settlementDate;
-        if ( date.isNull() ) {
-            date = new Settings().evaluationDate();
-        }
-
-        final DayCounter dayCounter = rate.dayCounter();
-
-        double P = 0.0;
-        double d2Pdy2 = 0.0;
-        final double y = rate.rate();
-        final int N = rate.frequency().toInteger();
-
-        for ( int i = 0; i < cashFlows.size(); ++i ) {
-            if ( !cashFlows.get(i).hasOccurred(date) ) {
-                final double t = dayCounter.yearFraction(date, cashFlows.get(i).date());
-                final double c = cashFlows.get(i).amount();
-                final double B = rate.discountFactor(t);
-
-                P += c * B;
-                switch ( rate.compounding() ) {
-                case Simple:
-                    d2Pdy2 += c * 2.0 * B * B * B * t * t;
-                    break;
-                case Compounded:
-                    d2Pdy2 += c * B * t * (N * t + 1) / (N * (1 + y / N) * (1 + y / N));
-                    break;
-                case Continuous:
-                    d2Pdy2 += c * B * t * t;
-                    break;
-                case SimpleThenCompounded:
-                default:
-                    throw new LibraryException(unsupported_compounding_type); // QA:[RG]::verified
-                }
-            }
-        }
-
-        if ( P == 0.0 )
-            return 0.0; // no cashflows
-        return d2Pdy2 / P;
+        return convexity(cashFlows, rate, null, settlementDate, null);
     }
 
     public double convexity(final Leg leg, final InterestRate y) {
         return convexity(leg, y, new Date());
-    }
-
-    private double simpleDuration(final Leg cashflows, final InterestRate rate, final Date settlementDate) {
-
-        double P = 0.0;
-        double tP = 0.0;
-
-        for ( int i = 0; i < cashflows.size(); ++i ) {
-            if ( !cashflows.get(i).hasOccurred(settlementDate) ) {
-                final double t = rate.dayCounter().yearFraction(settlementDate, cashflows.get(i).date());
-                final double c = cashflows.get(i).amount();
-                final double B = rate.discountFactor(t);
-
-                P += c * B;
-                tP += t * c * B;
-            }
-        }
-
-        if ( P == 0.0 )
-            // no cashflows
-            return 0.0;
-
-        return tP / P;
-    }
-
-    private double modifiedDuration(final Leg cashflows, final InterestRate rate, final Date settlementDate) {
-
-        double P = 0.0;
-        double dPdy = 0.0;
-        final double y = rate.rate();
-        final int N = rate.frequency().toInteger();
-
-        for ( int i = 0; i < cashflows.size(); ++i ) {
-            if ( !cashflows.get(i).hasOccurred(settlementDate) ) {
-                final double t = rate.dayCounter().yearFraction(settlementDate, cashflows.get(i).date());
-                final double c = cashflows.get(i).amount();
-                final double B = rate.discountFactor(t);
-
-                P += c * B;
-                switch ( rate.compounding() ) {
-                case Simple:
-                    dPdy -= c * B * B * t;
-                    break;
-                case Compounded:
-                    dPdy -= c * B * t / (1 + y / N);
-                    break;
-                case Continuous:
-                    dPdy -= c * B * t;
-                    break;
-                case SimpleThenCompounded:
-                default:
-                    throw new LibraryException(unsupported_compounding_type); // QA:[RG]::verified
-                }
-            }
-        }
-
-        if ( P == 0.0 )
-            // no cashflows
-            return 0.0;
-        return -dPdy / P;
-    }
-
-    private double macaulayDuration(final Leg cashflows, final InterestRate rate, final Date settlementDate) {
-
-        final double y = rate.rate();
-        final int N = rate.frequency().toInteger();
-        QL.require(rate.compounding().equals(Compounding.Compounded), compounded_rate_required);
-        QL.require(N >= 1, unsupported_frequency);
-        return (1 + y / N) * modifiedDuration(cashflows, rate, settlementDate);
-    }
-
-    private int sign(final double x) {
-        if ( x == 0 )
-            return 0;
-        else if ( x > 0 )
-            return 1;
-        else
-            return -1;
     }
 
     final public int previousCashFlow(final Leg leg) {
@@ -1291,27 +1202,12 @@ public class CashFlows {
         return nextCashFlow(cashFlows, new Date());
     }
 
-    /**
-     * Yield value of a basis point The yield value of a one basis point change in price is the derivative of the yield
-     * with respect to the price multiplied by 0.01
-     *
-     * @param leg
-     * @param y
-     * @param settlmentDate
-     * @return
-     */
     final public double yieldValueBasisPoint(final Leg leg, final InterestRate y, final Date settlementDate) {
-        final double shift = 0.01;
-
-        final double dirtyPrice = npv(leg, y, settlementDate);
-        final double modifiedDuration = duration(leg, y, Duration.Modified, settlementDate);
-
-        return (1.0 / (-dirtyPrice * modifiedDuration)) * shift;
+        return yieldValueBasisPoint(leg, y, null, settlementDate, null);
     }
 
     final public double yieldValueBasisPoint(final Leg leg, final InterestRate y) {
         return yieldValueBasisPoint(leg, y, new Date());
-
     }
 
     // utility functions
@@ -1352,44 +1248,6 @@ public class CashFlows {
     }
 
     //
-    // private methods
-    //
-
-    /**
-     * Basis-point value Obtained by setting dy = 0.0001 in the 2nd-order Taylor series expansion.
-     *
-     * @param leg
-     * @param y
-     * @param settlementDate
-     * @return
-     */
-    final private double basisPointValue(final Leg leg, final InterestRate y, final Date settlementDate) {
-        /* @Real */
-        final double shift = 0.0001;
-        /* @Real */
-        final double dirtyPrice = npv(leg, y, settlementDate);
-        /* @Real */
-        final double modifiedDuration = duration(leg, y, Duration.Modified, settlementDate);
-        /* @Real */
-        final double convexity = convexity(leg, y, settlementDate);
-
-        /* @Real */
-        double delta = -modifiedDuration * dirtyPrice;
-
-        /* @Real */
-        double gamma = (convexity / 100.0) * dirtyPrice;
-
-        delta *= shift;
-        gamma *= shift * shift;
-
-        return delta + 0.5 * gamma;
-    }
-
-    final private double basisPointValue(final Leg leg, final InterestRate y) {
-        return basisPointValue(leg, y, new Date());
-    }
-
-    //
     // public Enums
     //
 
@@ -1404,30 +1262,67 @@ public class CashFlows {
     // private inner classes
     //
 
-    private class IRRFinder implements Ops.DoubleOp {
+    private static class IrrFinder implements Derivative {
 
-        private final Leg cashflows_;
-        private final double marketPrice_;
-        private final DayCounter dayCounter_;
-        private final Compounding compounding_;
-        private final Frequency frequency_;
-        private final Date settlementDate_;
+        private final Leg leg;
+        private final double npv;
+        private final DayCounter dayCounter;
+        private final Compounding compounding;
+        private final Frequency frequency;
+        private final Boolean includeSettlementDateFlows;
+        private final Date settlementDate;
+        private final Date npvDate;
 
-        public IRRFinder(final Leg cashflows, final double marketPrice, final DayCounter dayCounter,
-                final Compounding compounding, final Frequency frequency, final Date settlementDate) {
-            this.cashflows_ = cashflows;
-            this.marketPrice_ = marketPrice;
-            this.dayCounter_ = dayCounter;
-            this.compounding_ = compounding;
-            this.frequency_ = frequency;
-            this.settlementDate_ = settlementDate;
+        IrrFinder(final Leg leg, final double npv, final DayCounter dayCounter, final Compounding compounding,
+                final Frequency frequency, final Boolean includeSettlementDateFlows, final Date settlementDate,
+                final Date npvDate) {
+            this.leg = leg;
+            this.npv = npv;
+            this.dayCounter = dayCounter;
+            this.compounding = compounding;
+            this.frequency = frequency;
+            this.includeSettlementDateFlows = includeSettlementDateFlows;
+            this.settlementDate = settlementDate == null || settlementDate.isNull()
+                    ? new Settings().evaluationDate()
+                    : settlementDate;
+            this.npvDate = npvDate == null || npvDate.isNull() ? this.settlementDate : npvDate;
+            checkSign();
         }
 
         @Override
-        public double op(final double guess) {
-            final InterestRate rate = new InterestRate(guess, dayCounter_, compounding_, frequency_);
-            final double NPV = npv(cashflows_, rate, settlementDate_);
-            return marketPrice_ - NPV;
+        public double op(final double y) {
+            return CashFlows.npv(leg, new InterestRate(y, dayCounter, compounding, frequency),
+                    includeSettlementDateFlows, settlementDate, npvDate) - npv;
+        }
+
+        @Override
+        public double derivative(final double y) {
+            final InterestRate yield = new InterestRate(y, dayCounter, compounding, frequency);
+            final double p = CashFlows.npv(leg, yield, includeSettlementDateFlows, settlementDate, npvDate);
+            return -modifiedDuration(leg, yield, includeSettlementDateFlows, settlementDate, npvDate) * p;
+        }
+
+        /**
+         * Depending on the sign of the market price, checks that cash flows of the opposite sign have been specified:
+         * otherwise the IRR is nonsensical.
+         */
+        private void checkSign() {
+            double lastSign = Math.signum(-npv);
+            int signChanges = 0;
+            for ( final CashFlow cf : leg ) {
+                if ( !cf.hasOccurred(settlementDate, includeSettlementDateFlows)
+                        && !cf.tradingExCoupon(settlementDate) ) {
+                    final double thisSign = Math.signum(cf.amount());
+                    if ( lastSign * thisSign < 0 ) {
+                        signChanges++;
+                    }
+                    if ( thisSign != 0 ) {
+                        lastSign = thisSign;
+                    }
+                }
+            }
+            QL.require(signChanges > 0,
+                    "the given cash flows cannot result in the given market price due to their sign");
         }
     }
 

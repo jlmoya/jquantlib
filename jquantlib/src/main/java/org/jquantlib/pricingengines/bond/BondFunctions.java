@@ -28,11 +28,8 @@ package org.jquantlib.pricingengines.bond;
 import org.jquantlib.QL;
 import org.jquantlib.cashflow.CashFlows;
 import org.jquantlib.cashflow.CashFlows.Duration;
-import org.jquantlib.cashflow.Leg;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Bond;
-import org.jquantlib.math.Ops;
-import org.jquantlib.math.solvers1D.Brent;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.InterestRate;
@@ -54,14 +51,6 @@ import org.jquantlib.time.Frequency;
  *
  * <p>The C++ {@code BondFunctions} struct is rendered as a Java class with
  * a private constructor and {@code static} methods. Phase 5e.5b-CFC-d-12.
- *
- * <p>Phase 5e.5b-CFC-d-35: the IRR-discounted stepwise helpers
- * (previously private to this class) were promoted to public statics on {@link CashFlows} so callers can share the
- * C++-faithful semantics for non-additive day counters (Thirty/360 USA on the 31st, etc.). This class now delegates
- * {@code dirtyPrice}, {@code yield}, {@code duration}, {@code convexity}, {@code basisPointValue}, and
- * {@code yieldValueBasisPoint} to {@link CashFlows#npv(Leg, InterestRate, boolean, Date, Date)},
- * {@link CashFlows#duration(Leg, InterestRate, Duration, boolean, Date, Date)}, and
- * {@link CashFlows#convexity(Leg, InterestRate, boolean, Date, Date)}.
  */
 public final class BondFunctions {
 
@@ -257,13 +246,6 @@ public final class BondFunctions {
         QL.require(isTradable(bond, settlement),
                 "non tradable at " + settlement + " (maturity being " + bond.maturityDate() + ")");
 
-        // Delegate to the C++-faithful stepwise NPV
-        // (CashFlows.npv(leg, InterestRate, includeSettlementDateFlows,
-        // settlementDate, npvDate)). The legacy
-        // CashFlows.npv(leg, irr, settlement) variant accumulates
-        // yearFractions from settlement directly, which differs from the
-        // C++ stepwise accumulation for non-additive day counters such as
-        // Thirty/360 USA.
         return CashFlows.npv(bond.cashflows(), yield, false, settlement, settlement) * 100.0 / bond.notional(
                 settlement);
     }
@@ -284,7 +266,8 @@ public final class BondFunctions {
         QL.require(isTradable(bond, settlement),
                 "non tradable at " + settlement + " (maturity being " + bond.maturityDate() + ")");
 
-        return CashFlows.getInstance().bps(bond.cashflows(), yield, settlement) * 100.0 / bond.notional(settlement);
+        return CashFlows.bps(bond.cashflows(), yield, false, settlement, settlement) * 100.0 / bond.notional(
+                settlement);
     }
 
     public static double bps(final Bond bond, final double yield, final DayCounter dayCounter,
@@ -296,10 +279,6 @@ public final class BondFunctions {
      * Yield from a (clean or dirty) price. Mirrors C++
      * {@code BondFunctions::yield(bond, price, dayCounter, compounding, frequency, settlement, accuracy, maxIterations,
      * guess)} (bondfunctions.cpp:373-387).
-     *
-     * <p>The C++ implementation defaults to a {@code NewtonSafe} solver;
-     * the Java {@link CashFlows#irr} uses a Brent solver. For test consistency the absolute root accuracy and the
-     * converged yield agree within the C++ tolerances at every cross-validated test below {@code 1e-4}.
      */
     public static double yield(final Bond bond, final Price price, final DayCounter dayCounter,
             final Compounding compounding, final Frequency frequency) {
@@ -320,31 +299,14 @@ public final class BondFunctions {
         QL.require(isTradable(bond, settlement),
                 "non tradable at " + settlement + " (maturity being " + bond.maturityDate() + ")");
 
-        // Mirror C++ bondfunctions.hpp:179-189 — convert clean→dirty and
-        // un-scale by 100/notional, then solve for IRR using stepwise NPV
-        // (matches C++ NewtonSafe-via-CashFlows::yield in the IRR root,
-        // independent of the underlying solver — both converge to the
-        // unique zero of (target - npv(y)) within the supplied accuracy).
         double amount = price.amount();
         if ( price.type() == Price.Type.Clean ) {
             amount += bond.accruedAmount(settlement);
         }
         amount /= 100.0 / bond.notional(settlement);
 
-        final double targetNpv = amount;
-        final Date settle = settlement;
-        final Leg leg = bond.cashflows();
-        final Ops.DoubleOp irrFinder = new Ops.DoubleOp() {
-            @Override
-            public double op(final double y) {
-                return targetNpv - CashFlows.npv(leg, new InterestRate(y, dayCounter, compounding, frequency), false,
-                        settle, settle);
-            }
-        };
-
-        final Brent solver = new Brent();
-        solver.setMaxEvaluations(maxIterations);
-        return solver.solve(irrFinder, accuracy, guess, guess / 10.0);
+        return CashFlows.yield(bond.cashflows(), amount, dayCounter, compounding, frequency, false, settlement,
+                settlement, accuracy, maxIterations, guess);
     }
 
     public static double duration(final Bond bond, final InterestRate yield) {
@@ -395,9 +357,7 @@ public final class BondFunctions {
 
     /**
      * Basis-point value (DV01). Mirrors C++ {@code BondFunctions::basisPointValue(bond, yield, settlement)}
-     * (bondfunctions.cpp:440). Re-implements the underlying {@code CashFlows::basisPointValue} formula here because the
-     * Java {@link CashFlows} class declares its private {@code basisPointValue} helper {@code private}
-     * (cashflows.cpp:404 derivation: {@code dy = 1bp; dP = -modDur * P * dy + 0.5 * conv/100 * P * dy^2}).
+     * (bondfunctions.cpp:440).
      */
     public static double basisPointValue(final Bond bond, final InterestRate yield, Date settlement) {
         if ( settlement == null || settlement.isNull() ) {
@@ -406,17 +366,7 @@ public final class BondFunctions {
         QL.require(isTradable(bond, settlement),
                 "non tradable at " + settlement + " (maturity being " + bond.maturityDate() + ")");
 
-        final double shift = 1.0e-4;
-        final double dirty = CashFlows.npv(bond.cashflows(), yield, false, settlement, settlement);
-        final double modDur = CashFlows.duration(bond.cashflows(), yield, Duration.Modified, false, settlement,
-                settlement);
-        final double conv = CashFlows.convexity(bond.cashflows(), yield, false, settlement, settlement);
-
-        double delta = -modDur * dirty;
-        double gamma = (conv / 100.0) * dirty;
-        delta *= shift;
-        gamma *= shift * shift;
-        return delta + 0.5 * gamma;
+        return CashFlows.basisPointValue(bond.cashflows(), yield, false, settlement, settlement);
     }
 
     public static double basisPointValue(final Bond bond, final double yield, final DayCounter dayCounter,
@@ -435,13 +385,7 @@ public final class BondFunctions {
         QL.require(isTradable(bond, settlement),
                 "non tradable at " + settlement + " (maturity being " + bond.maturityDate() + ")");
 
-        // Mirror C++ CashFlows::yieldValueBasisPoint = shift / (-npv * modDur)
-        // (cashflows.cpp:1104-1128). Implement with stepwise NPV/duration.
-        final double npv = CashFlows.npv(bond.cashflows(), yield, false, settlement, settlement);
-        final double modDur = CashFlows.duration(bond.cashflows(), yield, Duration.Modified, false, settlement,
-                settlement);
-        final double shift = 0.01;
-        return (1.0 / (-npv * modDur)) * shift;
+        return CashFlows.yieldValueBasisPoint(bond.cashflows(), yield, false, settlement, settlement);
     }
 
     public static double yieldValueBasisPoint(final Bond bond, final double yield, final DayCounter dayCounter,
