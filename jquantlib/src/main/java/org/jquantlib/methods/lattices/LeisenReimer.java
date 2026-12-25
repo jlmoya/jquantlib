@@ -41,7 +41,7 @@ public class LeisenReimer extends BinomialTree {
 
     public LeisenReimer(final StochasticProcess1D process, final @Time double end, final @NonNegative int steps,
             final @Real double strike) {
-        super(process, end, steps);
+        super(process, end, (steps % 2 > 0 ? steps : steps + 1));
         if ( strike <= 0.0 )
             throw new IllegalArgumentException("strike must be positive");
 
