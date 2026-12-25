@@ -131,14 +131,15 @@ final public class Constants {
     public final static int QL_MAX_INTEGER = Integer.MAX_VALUE;
     public final static double QL_MIN_REAL = -Double.MAX_VALUE;
     public final static double QL_MAX_REAL = Double.MAX_VALUE;
-    public final static double QL_MIN_POSITIVE_REAL = Double.MIN_VALUE;
+    /** The smallest normal number, as in C++; {@code Double.MIN_VALUE} is subnormal. */
+    public final static double QL_MIN_POSITIVE_REAL = Double.MIN_NORMAL;
     public final static double QL_EPSILON = Math.ulp(1.0);
     public static final int NULL_INTEGER = Integer.MAX_VALUE;
     public static final int NULL_NATURAL = NULL_INTEGER;
     public static final double NULL_REAL = Double.MAX_VALUE;  // QL define as max double: std::numeric_limits<float>::max)
     public static final double NULL_RATE = NULL_REAL;
     public static final double NULL_TIME = NULL_REAL;
-    public static final double DBL_MIN = Double.MIN_VALUE;
+    public static final double DBL_MIN = Double.MIN_NORMAL;
     public static final double DBL_MAX = Double.MAX_VALUE;
     private Constants() {
         //deliberate

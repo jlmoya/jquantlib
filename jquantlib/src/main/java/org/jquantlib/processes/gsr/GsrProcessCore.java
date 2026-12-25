@@ -11,6 +11,7 @@
 package org.jquantlib.processes.gsr;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.transcendental.JQuantMath;
 
 import java.util.HashMap;
@@ -414,7 +415,7 @@ public class GsrProcessCore {
      * 0.
      */
     private int upperIndex(final double t) {
-        if ( t < Double.MIN_VALUE ) { // QL_MIN_POSITIVE_REAL = min normal double
+        if ( t < Constants.QL_MIN_POSITIVE_REAL ) {
             return 0;
         }
         // upper_bound on (t - epsilon) + 1
