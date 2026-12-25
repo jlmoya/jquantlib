@@ -22,9 +22,14 @@
 
 package org.jquantlib.testsuite;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
+import org.jquantlib.SavedSettings;
 import org.jquantlib.Settings;
 import org.jquantlib.testsuite.util.Flag;
 import org.jquantlib.time.Date;
@@ -79,5 +84,53 @@ public class SettingsTest {
         } finally {
             new Settings().setEvaluationDate(saved);
         }
+    }
+
+    @Test
+    public void keptDateDoesNotFollowTheSettings() {
+        final Date first = new Date(11, Month.February, 2021);
+        final Date second = new Date(12, Month.February, 2021);
+        final Date returned = new Settings().setEvaluationDate(first);
+        final Date kept = new Settings().evaluationDate();
+        new Settings().setEvaluationDate(second);
+        assertEquals(first, kept);
+        assertEquals(first, returned);
+        assertEquals(second, new Settings().evaluationDate());
+    }
+
+    @Test
+    public void savedSettings() {
+        final Settings settings = new Settings();
+        final Date before = new Date(11, Month.February, 2021);
+        settings.setEvaluationDate(before);
+        settings.setIncludeTodaysCashFlows(null);
+        try (SavedSettings saved = new SavedSettings()) {
+            settings.setEvaluationDate(before.add(1));
+            settings.setIncludeReferenceDateEvents(true);
+            settings.setIncludeTodaysCashFlows(true);
+            settings.setEnforcesTodaysHistoricFixings(true);
+        }
+        assertEquals(before, settings.evaluationDate());
+        assertFalse(settings.includeReferenceDateEvents());
+        assertNull(settings.includeTodaysCashFlows());
+        assertFalse(settings.isEnforcesTodaysHistoricFixings());
+    }
+
+    @Test
+    public void todayWhenNoDateIsSet() {
+        final Settings settings = new Settings();
+        settings.resetEvaluationDate();
+        final Flag flag = new Flag();
+        settings.evaluationDate().addObserver(flag);
+        assertTrue(settings.evaluationDate().isToday());
+        assertFalse("reading the date is not setting it", flag.isUp());
+        settings.anchorEvaluationDate();
+        assertTrue(settings.evaluationDate().isToday());
+        assertTrue(flag.isUp());
+
+        final Date set = new Date(11, Month.February, 2021);
+        settings.setEvaluationDate(set);
+        settings.anchorEvaluationDate();
+        assertEquals(set, settings.evaluationDate());
     }
 }

@@ -167,7 +167,7 @@ public class Settings {
      * @return the value of field evaluationDate
      */
     public Date evaluationDate() {
-        return ((DateProxy) attrs.get().get(EVALUATION_DATE)).value();
+        return proxy().value();
     }
 
     //
@@ -181,9 +181,24 @@ public class Settings {
      * Notice that a successful change of evaluationDate notifies all its listeners.
      */
     public Date setEvaluationDate(final Date evaluationDate) {
-        final DateProxy proxy = (DateProxy) attrs.get().get(EVALUATION_DATE);
-        proxy.assign(evaluationDate);
-        return proxy;
+        proxy().assign(evaluationDate);
+        return evaluationDate();
+    }
+
+    /** Sets today's date when no date was set, so that the evaluation date does not change at midnight. */
+    public void anchorEvaluationDate() {
+        if ( proxy().isNull() ) {
+            setEvaluationDate(Date.todaysDate());
+        }
+    }
+
+    /** The evaluation date is today's date again and changes at midnight. */
+    public void resetEvaluationDate() {
+        setEvaluationDate(new Date());
+    }
+
+    private static DateProxy proxy() {
+        return (DateProxy) attrs.get().get(EVALUATION_DATE);
     }
 
     //
@@ -251,14 +266,16 @@ public class Settings {
             super();
         }
 
-        private DateProxy value() /* @ReadOnly */ {
+        /** A copy of the date; who registers with the copy is told when another evaluation date is set. */
+        private Date value() /* @ReadOnly */ {
+            final DateProxy copy = (DateProxy) clone();
             if ( isNull() ) {
-                super.assign(todaysSerialNumber());
+                copy.assign(todaysSerialNumber());
             }
-            return this;
+            return copy;
         }
 
-        private Date assign(final Date date) {
+        private void assign(final Date date) {
             // Align with C++ QuantLib v1.42.1 (settings.hpp:141-145):
             // 'if (value() != d) ObservableValue<Date>::operator=(d);'
             // — suppress notifications when assigning the same date.
@@ -271,7 +288,7 @@ public class Settings {
             final long newSerial = date.serialNumber();
             final long newTimeOfDay = date.timeOfDayNanos();
             if ( super.serialNumber() == newSerial && super.timeOfDayNanos() == newTimeOfDay ) {
-                return this;
+                return;
             }
             super.assign(newSerial);
             try {
@@ -286,7 +303,6 @@ public class Settings {
                 // until it is garbage-collected, and it must not make every later change of the date fail.
                 QL.warn(e.getMessage());
             }
-            return this;
         }
 
     }
