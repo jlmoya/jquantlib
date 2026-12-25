@@ -5,6 +5,12 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# --- Floating point ---
+# On ARM, clang fuses a*b+c into one operation with one rounding. Java and Python round twice, so a library built that
+# way differs from both ports in the last digits, and results that stop on a tolerance differ by much more. This covers
+# the library and the probes.
+add_compile_options(-ffp-contract=off)
+
 # --- QuantLib (as a subdirectory submodule) ---
 # Disable QL's own examples/tests/benchmarks to keep our build lean.
 set(QL_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
