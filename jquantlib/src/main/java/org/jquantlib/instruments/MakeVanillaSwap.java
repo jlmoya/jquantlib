@@ -138,7 +138,7 @@ public class MakeVanillaSwap {
         this.floatDayCount = index.dayCounter();
         this.maturityEndOfMonth = null;
         this.paymentConvention = null;
-        this.engine = new DiscountingSwapEngine(index.termStructure());
+        this.engine = null;
     }
 
     /**
@@ -318,19 +318,17 @@ public class MakeVanillaSwap {
         }
 
         double usedFixedRate = fixedRate;
-        final BusinessDayConvention usedPaymentConv = (paymentConvention != null)
-                ? paymentConvention
-                : BusinessDayConvention.Following;
+        final PricingEngine usedEngine = (engine != null)
+                ? engine
+                : new DiscountingSwapEngine(iborIndex.termStructure());
 
         if ( Double.isNaN(fixedRate) ) {
-            QL.require(!iborIndex.termStructure().empty(),
-                    "no forecasting term structure set to " + iborIndex.name());
+            QL.require(engine != null || !iborIndex.termStructure().empty(),
+                    "null term structure set to this instance of " + iborIndex.name());
 
             final VanillaSwap temp = new VanillaSwap(type, nominal, fixedSchedule, 0.0, usedFixedDayCount,
-                    floatSchedule, iborIndex, floatSpread, floatDayCount, usedPaymentConv);
-
-            // ATM on the forecasting curve
-            temp.setPricingEngine(new DiscountingSwapEngine(iborIndex.termStructure()));
+                    floatSchedule, iborIndex, floatSpread, floatDayCount, paymentConvention);
+            temp.setPricingEngine(usedEngine);
             usedFixedRate = temp.fairRate();
         }
 
@@ -347,13 +345,12 @@ public class MakeVanillaSwap {
             // overrides legs[1] in-place. Used by MakeCapFloor →
             // OptionletStripper1 to bootstrap caps on overnight indexes
             // (e.g., SOFR).
-            swap = buildOvernightVanillaSwap(usedFixedRate, fixedSchedule, floatSchedule, usedFixedDayCount,
-                    usedPaymentConv);
+            swap = buildOvernightVanillaSwap(usedFixedRate, fixedSchedule, floatSchedule, usedFixedDayCount);
         } else {
             swap = new VanillaSwap(type, nominal, fixedSchedule, usedFixedRate, usedFixedDayCount, floatSchedule,
-                    iborIndex, floatSpread, floatDayCount, usedPaymentConv);
+                    iborIndex, floatSpread, floatDayCount, paymentConvention);
         }
-        swap.setPricingEngine(engine);
+        swap.setPricingEngine(usedEngine);
         return swap;
     }
 
@@ -366,14 +363,13 @@ public class MakeVanillaSwap {
      * {@link org.jquantlib.termstructures.volatilities.optionlet.OptionletStripper1}) consume.
      */
     private VanillaSwap buildOvernightVanillaSwap(final double usedFixedRate, final Schedule fixedSchedule,
-            final Schedule floatSchedule, final DayCounter usedFixedDayCount,
-            final BusinessDayConvention usedPaymentConv) {
+            final Schedule floatSchedule, final DayCounter usedFixedDayCount) {
         final OvernightIndex on = (OvernightIndex) iborIndex;
-        final Leg overnightLeg = new OvernightLeg(floatSchedule, on).withNotionals(nominal)
-                .withPaymentDayCounter(floatDayCount).withPaymentAdjustment(usedPaymentConv).withSpreads(floatSpread)
-                .leg();
         final VanillaSwap swap = new VanillaSwap(type, nominal, fixedSchedule, usedFixedRate, usedFixedDayCount,
-                floatSchedule, iborIndex, floatSpread, floatDayCount, usedPaymentConv);
+                floatSchedule, iborIndex, floatSpread, floatDayCount, paymentConvention);
+        final Leg overnightLeg = new OvernightLeg(floatSchedule, on).withNotionals(nominal)
+                .withPaymentDayCounter(floatDayCount).withPaymentAdjustment(swap.paymentConvention())
+                .withSpreads(floatSpread).leg();
         // Replace the IborLeg in slot [1] with the OvernightLeg.
         // legs is protected; access via reflection-free in-place set.
         swap.legs.set(1, overnightLeg);

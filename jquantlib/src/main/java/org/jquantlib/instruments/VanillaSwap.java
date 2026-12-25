@@ -91,9 +91,13 @@ public class VanillaSwap extends Swap {
             final /*@Rate*/ double fixedRate, final DayCounter fixedDayCount, final Schedule floatSchedule,
             final IborIndex iborIndex, final /*@Spread*/ double spread, final DayCounter floatingDayCount) {
         this(type, nominal, fixedSchedule, fixedRate, fixedDayCount, floatSchedule, iborIndex, spread, floatingDayCount,
-                BusinessDayConvention.Following);
+                null);
     }
 
+    /**
+     * @param paymentConvention the convention for payment dates; {@code null} means the convention of the floating
+     *                          schedule
+     */
     public VanillaSwap(final Type type, final /*@Real*/ double nominal, final Schedule fixedSchedule,
             final /*@Rate*/ double fixedRate, final DayCounter fixedDayCount, final Schedule floatSchedule,
             final IborIndex iborIndex, final /*@Spread*/ double spread, final DayCounter floatingDayCount,
@@ -109,13 +113,15 @@ public class VanillaSwap extends Swap {
         this.iborIndex = iborIndex;
         this.spread = spread;
         this.floatingDayCount = floatingDayCount;
-        this.paymentConvention = paymentConvention;
+        this.paymentConvention = paymentConvention != null
+                ? paymentConvention
+                : floatSchedule.businessDayConvention();
 
         final Leg fixedLeg = new FixedRateLeg(fixedSchedule, fixedDayCount).withNotionals(nominal)
-                .withCouponRates(fixedRate).withPaymentAdjustment(paymentConvention).Leg();
+                .withCouponRates(fixedRate).withPaymentAdjustment(this.paymentConvention).Leg();
 
         final Leg floatingLeg = new IborLeg(floatingSchedule, iborIndex).withNotionals(nominal)
-                .withPaymentDayCounter(floatingDayCount).withPaymentAdjustment(paymentConvention)
+                .withPaymentDayCounter(floatingDayCount).withPaymentAdjustment(this.paymentConvention)
                 .withSpreads(spread)
                 .Leg();
 

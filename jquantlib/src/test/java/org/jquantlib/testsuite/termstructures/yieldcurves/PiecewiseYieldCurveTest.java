@@ -1209,17 +1209,6 @@ public class PiecewiseYieldCurveTest {
 	    final PiecewiseYieldCurve curve = new PiecewiseYieldCurve(
 	            Discount.class, LogLinear.class, IterativeBootstrap.class,
 	            today, new RateHelper[]{helper}, new Actual365Fixed());
-	    // Java divergence vs C++ v1.42.1: with a single 50Y swap as the sole
-	    // helper, Java's bootstrap fails the "date is past max curve" check
-	    // when the last floating coupon's adjusted payment date sits one
-	    // business day past swap.maturityDate() (the pillar). C++ tolerates
-	    // this through different floating-leg payment-date construction;
-	    // enabling extrapolation on the curve mirrors the C++ behavior of
-	    // "permit discounting at the pillar even when the payment date has
-	    // a tiny adjustment past it". Test purpose is unchanged
-	    // (NO_THROW on curve.discount(1.0)).
-	    curve.enableExtrapolation();
-
 	    // BOOST_CHECK_NO_THROW(curve.discount(1.0))
 	    curve.discount(1.0);
 	}
