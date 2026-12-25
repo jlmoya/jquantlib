@@ -54,7 +54,7 @@ import org.jquantlib.lang.annotation.StdDev;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.Derivative;
-import org.jquantlib.math.distributions.InverseCumulativeNormal;
+import org.jquantlib.math.distributions.MaddockInverseCumulativeNormal;
 import org.jquantlib.math.distributions.NormalDistribution;
 import org.jquantlib.math.solvers1D.NewtonSafe;
 
@@ -492,7 +492,7 @@ public class BlackFormula {
     /**
      * Implied Black standard deviation using the LiRS fixed-point solver.
      *
-     * <p>Port of C++ {@code blackFormulaImpliedStdDevLiRS} (v1.42.1).
+     * <p>Port of C++ {@code blackFormulaImpliedStdDevLiRS}.
      *
      * @param optionType    Put or Call
      * @param strike        option strike
@@ -500,59 +500,54 @@ public class BlackFormula {
      * @param blackPrice    market option price (discounted)
      * @param discount      discount factor
      * @param displacement  shift (usually 0)
-     * @param guess         initial guess (NaN → use approximation)
+     * @param guess         initial guess (NaN → use the approximation by Radoicic and Stefanica)
      * @param w             blending weight ∈ [0,1]; w=1 → pure put/call, w=0 → straddle-like weighting
      * @param accuracy      convergence tolerance on stdDev
      * @param maxIterations maximum iterations
      * @return implied standard deviation
      */
-    public static double blackFormulaImpliedStdDevLiRS(final Option.Type optionType, final double strike,
-            final double forward, final double blackPrice, final double discount, final double displacement,
-            double guess, final double w, final double accuracy, final int maxIterations) {
+    public static double blackFormulaImpliedStdDevLiRS(final Option.Type optionType, double strike, double forward,
+            final double blackPrice, final double discount, final double displacement, double guess, final double w,
+            final double accuracy, final int maxIterations) {
 
         QL.require(discount > 0.0, "discount must be positive");
         QL.require(blackPrice >= 0.0, "option price must be non-negative");
 
+        strike = strike + displacement;
+        forward = forward + displacement;
+
         if ( Double.isNaN(guess) ) {
-            guess = blackFormulaImpliedStdDevApproximation(optionType, strike, forward, blackPrice, discount,
+            // the approximation adds the displacement once more, in C++ too
+            guess = blackFormulaImpliedStdDevApproximationRS(optionType, strike, forward, blackPrice, discount,
                     displacement);
         } else {
             QL.require(guess >= 0.0, "stdDev guess must be non-negative");
         }
 
-        // Apply displacement after computing the initial guess
-        final double sk = strike + displacement;
-        final double fwd = forward + displacement;
-
-        final double x = Math.log(fwd / sk);
-        double cs;
-        if ( optionType == Option.Type.Call ) {
-            cs = blackPrice / (fwd * discount);
-        } else {
-            cs = blackPrice / (fwd * discount) + 1.0 - sk / fwd;
-        }
+        double x = Math.log(forward / strike);
+        double cs = (optionType == Option.Type.Call)
+                ? blackPrice / (forward * discount)
+                : (blackPrice / (forward * discount) + 1.0 - strike / forward);
         QL.require(cs >= 0.0, "normalized call price must be non-negative");
 
-        // If x > 0 apply in-out duality to ensure x <= 0
-        double xAdj = x;
-        double csAdj = cs;
-        if ( xAdj > 0.0 ) {
-            csAdj = fwd / sk * csAdj + 1.0 - fwd / sk;
-            QL.require(csAdj >= 0.0, "negative option price from in-out duality");
-            xAdj = -xAdj;
+        if ( x > 0.0 ) {
+            // use in-out duality
+            cs = forward / strike * cs + 1.0 - forward / strike;
+            QL.require(cs >= 0.0, "negative option price from in-out duality");
+            x = -x;
         }
 
         final CumulativeNormalDistribution N = new CumulativeNormalDistribution();
-        final InverseCumulativeNormal invN = new InverseCumulativeNormal();
+        // Acklam's inverse is not accurate enough here
+        final MaddockInverseCumulativeNormal invN = new MaddockInverseCumulativeNormal();
 
         int nIter = 0;
         double vk, vkp1 = guess, dv;
 
         do {
             vk = vkp1;
-            final double phiK = lirsPhi(xAdj, vk);
-            final double alphaK = (1.0 + w) / (1.0 + phiK);
-            vkp1 = alphaK * lirsG(vk, xAdj, csAdj, w, N, invN) + (1.0 - alphaK) * vk;
+            final double alphaK = (1.0 + w) / (1.0 + lirsPhi(x, vk));
+            vkp1 = alphaK * lirsG(vk, x, cs, w, N, invN) + (1.0 - alphaK) * vk;
             dv = Math.abs(vkp1 - vk);
         } while ( dv > accuracy && ++nIter < maxIterations );
 
@@ -560,6 +555,14 @@ public class BlackFormula {
         QL.require(vk >= 0.0, "stdDev must be non-negative");
 
         return vk;
+    }
+
+    /** PlainVanillaPayoff overload of {@link #blackFormulaImpliedStdDevLiRS}. */
+    public static double blackFormulaImpliedStdDevLiRS(final PlainVanillaPayoff payoff, final double forward,
+            final double blackPrice, final double discount, final double displacement, final double guess,
+            final double w, final double accuracy, final int maxIterations) {
+        return blackFormulaImpliedStdDevLiRS(payoff.optionType(), payoff.strike(), forward, blackPrice, discount,
+                displacement, guess, w, accuracy, maxIterations);
     }
 
     private static double lirsPhi(final double x, final double v) {
@@ -586,9 +589,8 @@ public class BlackFormula {
     // ---
 
     private static double lirsG(final double v, final double x, final double cs, final double w,
-            final CumulativeNormalDistribution N, final InverseCumulativeNormal invN) {
+            final CumulativeNormalDistribution N, final MaddockInverseCumulativeNormal invN) {
         final double q = lirsF(v, x, cs, w, N) / (1.0 + w);
-        // Acklam's inverse — same accuracy tier as C++ Maddock for this use
         final double k = invN.op(q);
         return k + Math.sqrt(k * k + 2.0 * Math.abs(x));
     }
