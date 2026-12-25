@@ -82,6 +82,9 @@ public class Swap extends Instrument {
      */
     protected double[] endDiscounts;
 
+    /** Discount factor at the date the npv refers to. */
+    protected double npvDateDiscount;
+
     //
     // public constructors
     //
@@ -191,6 +194,13 @@ public class Swap extends Instrument {
         return endDiscounts[j];
     }
 
+    /** The discount factor at the date the npv refers to. */
+    public /*@DiscountFactor*/ double npvDateDiscount() /* @ReadOnly */ {
+        calculate();
+        QL.require(npvDateDiscount != Constants.NULL_REAL, "result not available");
+        return npvDateDiscount;
+    }
+
     public Date startDate() /* @ReadOnly */ {
         QL.require(legs.size() > 0, "no legs given");
         Date d = CashFlows.getInstance().startDate(this.legs.get(0));
@@ -246,6 +256,7 @@ public class Swap extends Instrument {
         if ( endDiscounts != null ) {
             Arrays.fill(endDiscounts, 0.0);
         }
+        npvDateDiscount = 0.0;
     }
 
     @Override
@@ -291,6 +302,8 @@ public class Swap extends Instrument {
         } else {
             Arrays.fill(endDiscounts, Constants.NULL_REAL);
         }
+
+        npvDateDiscount = r.npvDateDiscount;
     }
 
     //
@@ -348,9 +361,13 @@ public class Swap extends Instrument {
          */
         public double[] endDiscounts;
 
+        /** Discount factor at the date the npv refers to; {@code NULL_REAL} if the engine does not give it. */
+        public double npvDateDiscount = Constants.NULL_REAL;
+
         @Override
         public void reset() {
             super.reset();
+            npvDateDiscount = Constants.NULL_REAL;
             if ( legNPV != null ) {
                 Arrays.fill(legNPV, 0.0);
             }
