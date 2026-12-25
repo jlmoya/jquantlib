@@ -1,0 +1,313 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "columns": "mismatch between strikes(4) and vol columns (3)",
+        "empty quote": "empty Handle cannot be dereferenced",
+        "negative tenor": "negative first option tenor: -1Y",
+        "no first tenor": "negative first option tenor: 0D",
+        "no tenors": "empty option tenor vector",
+        "rows": "mismatch between number of option tenors (4) and number of volatility rows (3)",
+        "short row": "3rd row of vol handles has size 3 instead of 4",
+        "strikes": "non increasing strikes: 2nd is 2.000000 %, 3rd is 2.000000 %",
+        "tenors": "non increasing option tenor: 2nd is 5Y, 3rd is 5Y"
+      },
+      "inputs": {},
+      "name": "cap/floor surface"
+    },
+    {
+      "expected": {
+        "negative tenor": "negative first option tenor: -1Y",
+        "no first tenor": "negative first option tenor: 0D",
+        "no tenors": "empty option tenor vector",
+        "tenors": "non increasing option tenor: 2nd is 5Y, 3rd is 5Y",
+        "volatilities": "mismatch between number of option tenors (4) and number of volatilities (2)"
+      },
+      "inputs": {},
+      "name": "cap/floor curve"
+    },
+    {
+      "expected": {
+        "calendar": "TARGET",
+        "columns": "mismatch between date vector and vol matrix colums",
+        "early": "cannot have dates[0] < referenceDate",
+        "rows": "mismatch between money-strike vector and vol matrix rows",
+        "twice": "dates must be sorted unique!"
+      },
+      "inputs": {},
+      "name": "variance surface"
+    },
+    {
+      "expected": {
+        "columns": "mismatch between date vector and vol matrix colums",
+        "early": "cannot have dates[0] < referenceDate",
+        "negative time": "cannot have times[0] < 0",
+        "rows": "mismatch between money-strike vector and vol matrix rows",
+        "strikes": "strikes must be sorted",
+        "strikes for each time": "need strikes for every time step",
+        "twice": "dates must be sorted unique!"
+      },
+      "inputs": {},
+      "name": "local-volatility surface"
+    },
+    {
+      "expected": {
+        "given": 0.04,
+        "none": 0.03
+      },
+      "inputs": {},
+      "name": "missing level"
+    },
+    {
+      "expected": {
+        "back": {
+          "dates": [
+            42810,
+            43175,
+            44271,
+            45001
+          ],
+          "max date": 44820,
+          "times": [
+            1.0,
+            2.0,
+            5.002739726027397,
+            7.002739726027397
+          ],
+          "volatility": 0.38778629155467464
+        },
+        "first": {
+          "dates": [
+            42629,
+            42996,
+            44090,
+            44820
+          ],
+          "max date": 44820,
+          "times": [
+            1.0027397260273974,
+            2.0082191780821916,
+            5.005479452054795,
+            7.005479452054795
+          ],
+          "volatility": 0.2121448230391682
+        },
+        "later": {
+          "dates": [
+            42629,
+            42996,
+            44090,
+            44820
+          ],
+          "max date": 45001,
+          "times": [
+            1.0027397260273974,
+            2.0082191780821916,
+            5.005479452054795,
+            7.005479452054795
+          ],
+          "volatility": 0.2121448230391682
+        },
+        "quote": {
+          "dates": [
+            42629,
+            42996,
+            44090,
+            44820
+          ],
+          "max date": 45001,
+          "times": [
+            1.0027397260273974,
+            2.0082191780821916,
+            5.005479452054795,
+            7.005479452054795
+          ],
+          "volatility": 0.387600802689332
+        },
+        "told of the date": [
+          0.2121448230391682,
+          0.2121448230391682
+        ],
+        "told of the quote": [
+          0.2121448230391682,
+          0.387600802689332
+        ],
+        "told of the way back": [
+          0.38778629155467464,
+          0.38778629155467464
+        ]
+      },
+      "inputs": {},
+      "name": "moving cap/floor surface"
+    },
+    {
+      "expected": {
+        "back": {
+          "dates": [
+            42810,
+            43175,
+            44271,
+            45001
+          ],
+          "max date": 44820,
+          "times": [
+            1.0,
+            2.0,
+            5.002739726027397,
+            7.002739726027397
+          ],
+          "volatility": 0.5008827174574465
+        },
+        "first": {
+          "dates": [
+            42629,
+            42996,
+            44090,
+            44820
+          ],
+          "max date": 44820,
+          "times": [
+            1.0027397260273974,
+            2.0082191780821916,
+            5.005479452054795,
+            7.005479452054795
+          ],
+          "volatility": 0.21976710564786386
+        },
+        "later": {
+          "dates": [
+            42629,
+            42996,
+            44090,
+            44820
+          ],
+          "max date": 45001,
+          "times": [
+            1.0027397260273974,
+            2.0082191780821916,
+            5.005479452054795,
+            7.005479452054795
+          ],
+          "volatility": 0.21976710564786386
+        },
+        "quote": {
+          "dates": [
+            42629,
+            42996,
+            44090,
+            44820
+          ],
+          "max date": 45001,
+          "times": [
+            1.0027397260273974,
+            2.0082191780821916,
+            5.005479452054795,
+            7.005479452054795
+          ],
+          "volatility": 0.5006229950773747
+        },
+        "told of the date": [
+          0.21976710564786386,
+          0.21976710564786386
+        ],
+        "told of the quote": [
+          0.21976710564786386,
+          0.5006229950773747
+        ],
+        "told of the way back": [
+          0.49954952071302117,
+          0.5008827174574465
+        ]
+      },
+      "inputs": {},
+      "name": "moving cap/floor curve"
+    },
+    {
+      "expected": {
+        "back": {
+          "dates": [
+            42629,
+            42996,
+            44090,
+            44820
+          ],
+          "max date": 44820,
+          "times": [
+            1.0027397260273974,
+            2.0082191780821916,
+            5.005479452054795,
+            7.005479452054795
+          ],
+          "volatility": 0.32816879951249245
+        },
+        "first": {
+          "dates": [
+            42629,
+            42996,
+            44090,
+            44820
+          ],
+          "max date": 44820,
+          "times": [
+            1.0027397260273974,
+            2.0082191780821916,
+            5.005479452054795,
+            7.005479452054795
+          ],
+          "volatility": 0.2162629494210847
+        },
+        "later": {
+          "dates": [
+            42810,
+            43175,
+            44271,
+            45001
+          ],
+          "max date": 45001,
+          "times": [
+            1.0,
+            2.0,
+            5.002739726027397,
+            7.002739726027397
+          ],
+          "volatility": 0.21632147201946475
+        },
+        "quote": {
+          "dates": [
+            42810,
+            43175,
+            44271,
+            45001
+          ],
+          "max date": 45001,
+          "times": [
+            1.0,
+            2.0,
+            5.002739726027397,
+            7.002739726027397
+          ],
+          "volatility": 0.32784367396593683
+        },
+        "told of the date": [
+          0.2162629494210847,
+          0.21632147201946475
+        ],
+        "told of the quote": [
+          0.21632147201946475,
+          0.32784367396593683
+        ],
+        "told of the way back": [
+          0.32784367396593683,
+          0.32816879951249245
+        ]
+      },
+      "inputs": {},
+      "name": "moving swaption matrix"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T20:53:58Z",
+  "generated_by": "surface_inputs_probe",
+  "test_group": "termstructures/volatility/surface_inputs"
+}

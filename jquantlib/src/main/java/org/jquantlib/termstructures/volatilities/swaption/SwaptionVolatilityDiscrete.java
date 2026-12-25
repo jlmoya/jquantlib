@@ -228,8 +228,10 @@ public abstract class SwaptionVolatilityDiscrete extends SwaptionVolatilityStruc
     @Override
     public void update() {
         super.update();
-        // Invalidate the lazy cache; downstream will call calculate() again.
-        calculated_ = false;
+        if ( calculated_ ) {
+            calculated_ = false;
+            notifyObservers();
+        }
     }
 
     //

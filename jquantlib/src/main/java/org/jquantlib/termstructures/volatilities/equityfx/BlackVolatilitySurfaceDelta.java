@@ -421,7 +421,7 @@ public class BlackVolatilitySurfaceDelta extends BlackVolatilityTermStructure {
 
         double strike = strikeIn;
         // ATM hack — C++ treats strike == 0 or Null<Real>() as "use ATM".
-        if ( strike == 0 || Double.isNaN(strike) ) {
+        if ( strike == 0 || strike == Constants.NULL_REAL ) {
             if ( hasAtm_ ) {
                 return blackVolAt(tme, putDeltas_.length);
             } else {

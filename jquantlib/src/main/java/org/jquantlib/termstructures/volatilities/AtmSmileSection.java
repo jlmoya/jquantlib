@@ -20,6 +20,8 @@
 
 package org.jquantlib.termstructures.volatilities;
 
+import org.jquantlib.math.Constants;
+
 /**
  * Smile section that allows for explicit / alternate specification of the ATM level.
  *
@@ -55,18 +57,15 @@ public class AtmSmileSection extends SmileSection {
      * @param source underlying smile section; must not be {@code null}
      */
     public AtmSmileSection(final SmileSection source) {
-        this(source, Double.NaN);
+        this(source, Constants.NULL_REAL);
     }
 
     /**
-     * Wraps {@code source}; uses {@code atm} as the effective ATM level when it is not {@link Double#NaN}, otherwise
-     * falls back to {@code source.atmLevel()}.
-     *
-     * <p>Mirrors {@code AtmSmileSection(source, atm)} where {@code Null<Real>()}
-     * maps to {@code Double.NaN} in Java.
+     * Wraps {@code source}; uses {@code atm} as the effective ATM level unless it is {@link Constants#NULL_REAL}, which
+     * stands for {@code source.atmLevel()}.
      *
      * @param source underlying smile section; must not be {@code null}
-     * @param atm    explicit ATM override, or {@code Double.NaN} to inherit
+     * @param atm    explicit ATM override, or {@link Constants#NULL_REAL}
      */
     public AtmSmileSection(final SmileSection source, final double atm) {
         // Initialise base class from source's time-based fields.
@@ -74,7 +73,7 @@ public class AtmSmileSection extends SmileSection {
         super(source.exerciseTime(), source.dayCounter(), source.volatilityType(), source.shift());
 
         source_ = source;
-        f_ = Double.isNaN(atm) ? source_.atmLevel() : atm;
+        f_ = atm == Constants.NULL_REAL ? source_.atmLevel() : atm;
     }
 
     // ------------------------------------------------------------------

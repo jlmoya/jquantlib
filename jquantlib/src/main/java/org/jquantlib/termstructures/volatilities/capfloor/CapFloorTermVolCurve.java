@@ -17,7 +17,7 @@
  */
 package org.jquantlib.termstructures.volatilities.capfloor;
 
-import org.jquantlib.QL;
+import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.math.Constants;
@@ -58,16 +58,13 @@ public class CapFloorTermVolCurve extends CapFloorTermVolatilityStructure {
 
     private final int nOptionTenors_;
     private final List< Period > optionTenors_;
-    private final List< Date > optionDates_;
+    private final Date[] optionDates_;
     private final double[] optionTimes_;
     private final List< Handle< ? extends Quote > > volHandles_;
     private final double[] vols_;
-    /**
-     * {@code true} once {@link #performCalculations()} has been run since the last invalidation. Mirrors C++
-     * {@code LazyObject::calculated_}.
-     */
+    /** Whether the volatilities were read since the last change; the class cannot extend LazyObject. */
     protected boolean calculated_;
-    private final Date evaluationDate_;
+    private Date evaluationDate_ = new Date();
     private Interpolation interpolation_;
 
     //
@@ -80,19 +77,20 @@ public class CapFloorTermVolCurve extends CapFloorTermVolatilityStructure {
         super(settlementDays, cal, bdc, dc);
         this.nOptionTenors_ = optionTenors.size();
         this.optionTenors_ = new ArrayList<>(optionTenors);
-        this.optionDates_ = new ArrayList<>(nOptionTenors_);
-        for ( int i = 0; i < nOptionTenors_; ++i ) {
-            this.optionDates_.add(null);
-        }
+        this.optionDates_ = new Date[nOptionTenors_];
         this.optionTimes_ = new double[nOptionTenors_];
         this.volHandles_ = new ArrayList<>(vols);
         this.vols_ = new double[vols.size()];
-        checkInputs();
-        initializeOptionDatesAndTimes();
-        registerWithMarketData();
-        interpolate();
-        this.evaluationDate_ = referenceDate();
-        this.calculated_ = false;
+        initialize();
+        for ( final Handle< ? extends Quote > vol : volHandles_ ) {
+            vol.addObserver(this);
+        }
+    }
+
+    /** Floating reference date, floating market data, Actual/365 (Fixed). */
+    public CapFloorTermVolCurve(final int settlementDays, final Calendar cal, final BusinessDayConvention bdc,
+            final List< Period > optionTenors, final List< Handle< ? extends Quote > > vols) {
+        this(settlementDays, cal, bdc, optionTenors, vols, new Actual365Fixed());
     }
 
     /** Fixed reference date, floating market data. */
@@ -101,71 +99,72 @@ public class CapFloorTermVolCurve extends CapFloorTermVolatilityStructure {
         super(settlementDate, cal, bdc, dc);
         this.nOptionTenors_ = optionTenors.size();
         this.optionTenors_ = new ArrayList<>(optionTenors);
-        this.optionDates_ = new ArrayList<>(nOptionTenors_);
-        for ( int i = 0; i < nOptionTenors_; ++i ) {
-            this.optionDates_.add(null);
-        }
+        this.optionDates_ = new Date[nOptionTenors_];
         this.optionTimes_ = new double[nOptionTenors_];
         this.volHandles_ = new ArrayList<>(vols);
         this.vols_ = new double[vols.size()];
-        checkInputs();
-        initializeOptionDatesAndTimes();
-        registerWithMarketData();
-        interpolate();
-        this.evaluationDate_ = referenceDate();
-        this.calculated_ = false;
+        initialize();
+        for ( final Handle< ? extends Quote > vol : volHandles_ ) {
+            vol.addObserver(this);
+        }
     }
 
-    /** Fixed reference date, fixed market data (double[]). */
+    /** Fixed reference date, floating market data, Actual/365 (Fixed). */
+    public CapFloorTermVolCurve(final Date settlementDate, final Calendar cal, final BusinessDayConvention bdc,
+            final List< Period > optionTenors, final List< Handle< ? extends Quote > > vols) {
+        this(settlementDate, cal, bdc, optionTenors, vols, new Actual365Fixed());
+    }
+
+    /** Fixed reference date, fixed market data. */
     public CapFloorTermVolCurve(final Date settlementDate, final Calendar cal, final BusinessDayConvention bdc,
             final List< Period > optionTenors, final double[] vols, final DayCounter dc) {
         super(settlementDate, cal, bdc, dc);
         this.nOptionTenors_ = optionTenors.size();
         this.optionTenors_ = new ArrayList<>(optionTenors);
-        this.optionDates_ = new ArrayList<>(nOptionTenors_);
-        for ( int i = 0; i < nOptionTenors_; ++i ) {
-            this.optionDates_.add(null);
-        }
+        this.optionDates_ = new Date[nOptionTenors_];
         this.optionTimes_ = new double[nOptionTenors_];
+        this.volHandles_ = quotesOf(vols);
         this.vols_ = vols.clone();
-        this.volHandles_ = new ArrayList<>(vols.length);
-        for ( int i = 0; i < vols.length; ++i ) {
-            this.volHandles_.add(new Handle< Quote >(new SimpleQuote(vols[i])));
-        }
-        checkInputs();
-        initializeOptionDatesAndTimes();
-        interpolate();
-        this.evaluationDate_ = referenceDate();
-        this.calculated_ = false;
+        initialize();
     }
 
-    /** Floating reference date, fixed market data (double[]). */
+    /** Fixed reference date, fixed market data, Actual/365 (Fixed). */
+    public CapFloorTermVolCurve(final Date settlementDate, final Calendar cal, final BusinessDayConvention bdc,
+            final List< Period > optionTenors, final double[] vols) {
+        this(settlementDate, cal, bdc, optionTenors, vols, new Actual365Fixed());
+    }
+
+    /** Floating reference date, fixed market data. */
     public CapFloorTermVolCurve(final int settlementDays, final Calendar cal, final BusinessDayConvention bdc,
             final List< Period > optionTenors, final double[] vols, final DayCounter dc) {
         super(settlementDays, cal, bdc, dc);
         this.nOptionTenors_ = optionTenors.size();
         this.optionTenors_ = new ArrayList<>(optionTenors);
-        this.optionDates_ = new ArrayList<>(nOptionTenors_);
-        for ( int i = 0; i < nOptionTenors_; ++i ) {
-            this.optionDates_.add(null);
-        }
+        this.optionDates_ = new Date[nOptionTenors_];
         this.optionTimes_ = new double[nOptionTenors_];
+        this.volHandles_ = quotesOf(vols);
         this.vols_ = vols.clone();
-        this.volHandles_ = new ArrayList<>(vols.length);
-        for ( int i = 0; i < vols.length; ++i ) {
-            this.volHandles_.add(new Handle< Quote >(new SimpleQuote(vols[i])));
-        }
-        checkInputs();
-        initializeOptionDatesAndTimes();
-        interpolate();
-        this.evaluationDate_ = referenceDate();
-        this.calculated_ = false;
+        initialize();
     }
 
-    /** Convenience: ctor with default Actual365Fixed day-counter (mirrors C++ default). */
-    public CapFloorTermVolCurve(final Date settlementDate, final Calendar cal, final BusinessDayConvention bdc,
+    /** Floating reference date, fixed market data, Actual/365 (Fixed). */
+    public CapFloorTermVolCurve(final int settlementDays, final Calendar cal, final BusinessDayConvention bdc,
             final List< Period > optionTenors, final double[] vols) {
-        this(settlementDate, cal, bdc, optionTenors, vols, new Actual365Fixed());
+        this(settlementDays, cal, bdc, optionTenors, vols, new Actual365Fixed());
+    }
+
+    private static List< Handle< ? extends Quote > > quotesOf(final double[] vols) {
+        final List< Handle< ? extends Quote > > quotes = new ArrayList<>(vols.length);
+        for ( final double vol : vols ) {
+            quotes.add(new Handle< Quote >(new SimpleQuote(vol)));
+        }
+        return quotes;
+    }
+
+    private void initialize() {
+        CapFloorTermVolSurface.checkTenors(optionTenors_, vols_.length, "volatilities");
+        initializeOptionDatesAndTimes();
+        interpolate();
     }
 
     //
@@ -204,7 +203,7 @@ public class CapFloorTermVolCurve extends CapFloorTermVolatilityStructure {
 
     public List< Date > optionDates() {
         calculate();
-        return optionDates_;
+        return List.of(optionDates_);
     }
 
     public double[] optionTimes() {
@@ -218,13 +217,21 @@ public class CapFloorTermVolCurve extends CapFloorTermVolatilityStructure {
 
     @Override
     public void update() {
+        // before the reference date is told of the change: the dates are one change behind, as in C++
+        if ( isMoving() ) {
+            final Date d = new Settings().evaluationDate();
+            if ( !evaluationDate_.equals(d) ) {
+                evaluationDate_ = d;
+                initializeOptionDatesAndTimes();
+            }
+        }
         super.update();
-        calculated_ = false;
+        if ( calculated_ ) {
+            calculated_ = false;
+            notifyObservers();
+        }
     }
 
-    /**
-     * Force re-evaluation if invalidated. Mirror of C++ {@code LazyObject::calculate()}.
-     */
     protected final void calculate() {
         if ( !calculated_ ) {
             calculated_ = true;
@@ -237,46 +244,21 @@ public class CapFloorTermVolCurve extends CapFloorTermVolatilityStructure {
         }
     }
 
-    /**
-     * Pull market data into vols_ and refresh the interpolation. Mirror of C++
-     * {@code CapFloorTermVolCurve::performCalculations()}.
-     */
     protected void performCalculations() {
         for ( int i = 0; i < vols_.length; ++i ) {
             vols_[i] = volHandles_.get(i).currentLink().value();
         }
-        if ( interpolation_ != null ) {
-            interpolation_.update();
-        }
+        interpolation_.update();
     }
 
     //
     // helpers
     //
 
-    private void checkInputs() {
-        QL.require(!optionTenors_.isEmpty(), "empty option tenor vector");
-        QL.require(nOptionTenors_ == vols_.length,
-                "mismatch between number of option tenors (" + nOptionTenors_ + ") and number of volatilities ("
-                        + vols_.length + ")");
-        QL.require(optionTenors_.get(0).length() > 0, "negative first option tenor: " + optionTenors_.get(0));
-        for ( int i = 1; i < nOptionTenors_; ++i ) {
-            QL.require(optionTenors_.get(i).gt(optionTenors_.get(i - 1)),
-                    "non increasing option tenor: position " + i + " is " + optionTenors_.get(i - 1) + ", position " + (
-                            i + 1) + " is " + optionTenors_.get(i));
-        }
-    }
-
-    private void registerWithMarketData() {
-        for ( int i = 0; i < volHandles_.size(); ++i ) {
-            volHandles_.get(i).addObserver(this);
-        }
-    }
-
     private void initializeOptionDatesAndTimes() {
         for ( int i = 0; i < nOptionTenors_; ++i ) {
-            optionDates_.set(i, optionDateFromTenor(optionTenors_.get(i)));
-            optionTimes_[i] = timeFromReference(optionDates_.get(i));
+            optionDates_[i] = optionDateFromTenor(optionTenors_.get(i));
+            optionTimes_[i] = timeFromReference(optionDates_[i]);
         }
     }
 

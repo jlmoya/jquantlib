@@ -294,7 +294,7 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
     }
 
     private void checkSurface() {
-        QL.require(times_.size() == localVolMatrix_.cols(), "mismatch between date vector and vol matrix columns");
+        QL.require(times_.size() == localVolMatrix_.cols(), "mismatch between date vector and vol matrix colums");
         for ( final double[] strike : strikes_ ) {
             QL.require(strike.length == localVolMatrix_.rows(),
                     "mismatch between money-strike vector and vol matrix rows");
