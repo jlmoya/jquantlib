@@ -1,0 +1,1134 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "bond": 0.7837488403395444,
+        "numeraire": 0.1652988882215866,
+        "option": 0.06592177979080797
+      },
+      "inputs": {
+        "call": true,
+        "later": false,
+        "own_curve": false,
+        "strike": 0.8,
+        "tail": 0
+      },
+      "name": "option 0"
+    },
+    {
+      "expected": {
+        "bond": 0.7837488403395444,
+        "numeraire": 0.1652988882215866,
+        "option": 0.06592177979080797
+      },
+      "inputs": {
+        "call": true,
+        "later": false,
+        "own_curve": false,
+        "strike": 0.8,
+        "tail": 1
+      },
+      "name": "option 1"
+    },
+    {
+      "expected": {
+        "bond": 0.7837488403395444,
+        "numeraire": 0.1652988882215866,
+        "option": 0.06592178105958933
+      },
+      "inputs": {
+        "call": true,
+        "later": false,
+        "own_curve": false,
+        "strike": 0.8,
+        "tail": 2
+      },
+      "name": "option 2"
+    },
+    {
+      "expected": {
+        "bond": 0.6938496393126605,
+        "numeraire": 0.06720551273974978,
+        "option": 0.02770460996435194
+      },
+      "inputs": {
+        "call": true,
+        "later": false,
+        "own_curve": true,
+        "strike": 0.8,
+        "tail": 0
+      },
+      "name": "option 3"
+    },
+    {
+      "expected": {
+        "bond": 0.6938496393126605,
+        "numeraire": 0.06720551273974978,
+        "option": 0.02770460996435194
+      },
+      "inputs": {
+        "call": true,
+        "later": false,
+        "own_curve": true,
+        "strike": 0.8,
+        "tail": 1
+      },
+      "name": "option 4"
+    },
+    {
+      "expected": {
+        "bond": 0.6938496393126605,
+        "numeraire": 0.06720551273974978,
+        "option": 0.027704610999613258
+      },
+      "inputs": {
+        "call": true,
+        "later": false,
+        "own_curve": true,
+        "strike": 0.8,
+        "tail": 2
+      },
+      "name": "option 5"
+    },
+    {
+      "expected": {
+        "bond": 0.8094818266481301,
+        "numeraire": 0.13638894648198674,
+        "option": 0.05667978583108984
+      },
+      "inputs": {
+        "call": true,
+        "later": true,
+        "own_curve": false,
+        "strike": 0.8,
+        "tail": 0
+      },
+      "name": "option 6"
+    },
+    {
+      "expected": {
+        "bond": 0.8094818266481301,
+        "numeraire": 0.13638894648198674,
+        "option": 0.05667978583108984
+      },
+      "inputs": {
+        "call": true,
+        "later": true,
+        "own_curve": false,
+        "strike": 0.8,
+        "tail": 1
+      },
+      "name": "option 7"
+    },
+    {
+      "expected": {
+        "bond": 0.8094818266481301,
+        "numeraire": 0.13638894648198674,
+        "option": 0.05667978868257836
+      },
+      "inputs": {
+        "call": true,
+        "later": true,
+        "own_curve": false,
+        "strike": 0.8,
+        "tail": 2
+      },
+      "name": "option 8"
+    },
+    {
+      "expected": {
+        "bond": 0.7332128116614847,
+        "numeraire": 0.05673468230534815,
+        "option": 0.01968737022366476
+      },
+      "inputs": {
+        "call": true,
+        "later": true,
+        "own_curve": true,
+        "strike": 0.8,
+        "tail": 0
+      },
+      "name": "option 9"
+    },
+    {
+      "expected": {
+        "bond": 0.7332128116614847,
+        "numeraire": 0.05673468230534815,
+        "option": 0.01968737022366476
+      },
+      "inputs": {
+        "call": true,
+        "later": true,
+        "own_curve": true,
+        "strike": 0.8,
+        "tail": 1
+      },
+      "name": "option 10"
+    },
+    {
+      "expected": {
+        "bond": 0.7332128116614847,
+        "numeraire": 0.05673468230534815,
+        "option": 0.01968737252550368
+      },
+      "inputs": {
+        "call": true,
+        "later": true,
+        "own_curve": true,
+        "strike": 0.8,
+        "tail": 2
+      },
+      "name": "option 11"
+    },
+    {
+      "expected": {
+        "bond": 0.7837488403395444,
+        "numeraire": 0.1652988882215866,
+        "option": 0.03278127654232085
+      },
+      "inputs": {
+        "call": true,
+        "later": false,
+        "own_curve": false,
+        "strike": 0.86,
+        "tail": 0
+      },
+      "name": "option 12"
+    },
+    {
+      "expected": {
+        "bond": 0.7837488403395444,
+        "numeraire": 0.1652988882215866,
+        "option": 0.03278127654232085
+      },
+      "inputs": {
+        "call": true,
+        "later": false,
+        "own_curve": false,
+        "strike": 0.86,
+        "tail": 1
+      },
+      "name": "option 13"
+    },
+    {
+      "expected": {
+        "bond": 0.7837488403395444,
+        "numeraire": 0.1652988882215866,
+        "option": 0.0327812777168115
+      },
+      "inputs": {
+        "call": true,
+        "later": false,
+        "own_curve": false,
+        "strike": 0.86,
+        "tail": 2
+      },
+      "name": "option 14"
+    },
+    {
+      "expected": {
+        "bond": 0.6938496393126605,
+        "numeraire": 0.06720551273974978,
+        "option": 0.010493145786589693
+      },
+      "inputs": {
+        "call": true,
+        "later": false,
+        "own_curve": true,
+        "strike": 0.86,
+        "tail": 0
+      },
+      "name": "option 15"
+    },
+    {
+      "expected": {
+        "bond": 0.6938496393126605,
+        "numeraire": 0.06720551273974978,
+        "option": 0.010493145786589693
+      },
+      "inputs": {
+        "call": true,
+        "later": false,
+        "own_curve": true,
+        "strike": 0.86,
+        "tail": 1
+      },
+      "name": "option 16"
+    },
+    {
+      "expected": {
+        "bond": 0.6938496393126605,
+        "numeraire": 0.06720551273974978,
+        "option": 0.010493146731776908
+      },
+      "inputs": {
+        "call": true,
+        "later": false,
+        "own_curve": true,
+        "strike": 0.86,
+        "tail": 2
+      },
+      "name": "option 17"
+    },
+    {
+      "expected": {
+        "bond": 0.8094818266481301,
+        "numeraire": 0.13638894648198674,
+        "option": 0.02300082987489288
+      },
+      "inputs": {
+        "call": true,
+        "later": true,
+        "own_curve": false,
+        "strike": 0.86,
+        "tail": 0
+      },
+      "name": "option 18"
+    },
+    {
+      "expected": {
+        "bond": 0.8094818266481301,
+        "numeraire": 0.13638894648198674,
+        "option": 0.02300082987489288
+      },
+      "inputs": {
+        "call": true,
+        "later": true,
+        "own_curve": false,
+        "strike": 0.86,
+        "tail": 1
+      },
+      "name": "option 19"
+    },
+    {
+      "expected": {
+        "bond": 0.8094818266481301,
+        "numeraire": 0.13638894648198674,
+        "option": 0.02300083243207224
+      },
+      "inputs": {
+        "call": true,
+        "later": true,
+        "own_curve": false,
+        "strike": 0.86,
+        "tail": 2
+      },
+      "name": "option 20"
+    },
+    {
+      "expected": {
+        "bond": 0.7332128116614847,
+        "numeraire": 0.05673468230534815,
+        "option": 0.0050940945283495295
+      },
+      "inputs": {
+        "call": true,
+        "later": true,
+        "own_curve": true,
+        "strike": 0.86,
+        "tail": 0
+      },
+      "name": "option 21"
+    },
+    {
+      "expected": {
+        "bond": 0.7332128116614847,
+        "numeraire": 0.05673468230534815,
+        "option": 0.0050940945283495295
+      },
+      "inputs": {
+        "call": true,
+        "later": true,
+        "own_curve": true,
+        "strike": 0.86,
+        "tail": 1
+      },
+      "name": "option 22"
+    },
+    {
+      "expected": {
+        "bond": 0.7332128116614847,
+        "numeraire": 0.05673468230534815,
+        "option": 0.005094096542535206
+      },
+      "inputs": {
+        "call": true,
+        "later": true,
+        "own_curve": true,
+        "strike": 0.86,
+        "tail": 2
+      },
+      "name": "option 23"
+    },
+    {
+      "expected": {
+        "bond": 0.7837488403395444,
+        "numeraire": 0.1652988882215866,
+        "option": 0.013490284254614439
+      },
+      "inputs": {
+        "call": true,
+        "later": false,
+        "own_curve": false,
+        "strike": 0.92,
+        "tail": 0
+      },
+      "name": "option 24"
+    },
+    {
+      "expected": {
+        "bond": 0.7837488403395444,
+        "numeraire": 0.1652988882215866,
+        "option": 0.013490284254614439
+      },
+      "inputs": {
+        "call": true,
+        "later": false,
+        "own_curve": false,
+        "strike": 0.92,
+        "tail": 1
+      },
+      "name": "option 25"
+    },
+    {
+      "expected": {
+        "bond": 0.7837488403395444,
+        "numeraire": 0.1652988882215866,
+        "option": 0.01349028533481436
+      },
+      "inputs": {
+        "call": true,
+        "later": false,
+        "own_curve": false,
+        "strike": 0.92,
+        "tail": 2
+      },
+      "name": "option 26"
+    },
+    {
+      "expected": {
+        "bond": 0.6938496393126605,
+        "numeraire": 0.06720551273974978,
+        "option": 0.0031902177055378
+      },
+      "inputs": {
+        "call": true,
+        "later": false,
+        "own_curve": true,
+        "strike": 0.92,
+        "tail": 0
+      },
+      "name": "option 27"
+    },
+    {
+      "expected": {
+        "bond": 0.6938496393126605,
+        "numeraire": 0.06720551273974978,
+        "option": 0.0031902177055378
+      },
+      "inputs": {
+        "call": true,
+        "later": false,
+        "own_curve": true,
+        "strike": 0.92,
+        "tail": 1
+      },
+      "name": "option 28"
+    },
+    {
+      "expected": {
+        "bond": 0.6938496393126605,
+        "numeraire": 0.06720551273974978,
+        "option": 0.003190218560650908
+      },
+      "inputs": {
+        "call": true,
+        "later": false,
+        "own_curve": true,
+        "strike": 0.92,
+        "tail": 2
+      },
+      "name": "option 29"
+    },
+    {
+      "expected": {
+        "bond": 0.8094818266481301,
+        "numeraire": 0.13638894648198674,
+        "option": 0.0067204264834607825
+      },
+      "inputs": {
+        "call": true,
+        "later": true,
+        "own_curve": false,
+        "strike": 0.92,
+        "tail": 0
+      },
+      "name": "option 30"
+    },
+    {
+      "expected": {
+        "bond": 0.8094818266481301,
+        "numeraire": 0.13638894648198674,
+        "option": 0.0067204264834607825
+      },
+      "inputs": {
+        "call": true,
+        "later": true,
+        "own_curve": false,
+        "strike": 0.92,
+        "tail": 1
+      },
+      "name": "option 31"
+    },
+    {
+      "expected": {
+        "bond": 0.8094818266481301,
+        "numeraire": 0.13638894648198674,
+        "option": 0.006720428746330995
+      },
+      "inputs": {
+        "call": true,
+        "later": true,
+        "own_curve": false,
+        "strike": 0.92,
+        "tail": 2
+      },
+      "name": "option 32"
+    },
+    {
+      "expected": {
+        "bond": 0.7332128116614847,
+        "numeraire": 0.05673468230534815,
+        "option": 0.0009048312342579914
+      },
+      "inputs": {
+        "call": true,
+        "later": true,
+        "own_curve": true,
+        "strike": 0.92,
+        "tail": 0
+      },
+      "name": "option 33"
+    },
+    {
+      "expected": {
+        "bond": 0.7332128116614847,
+        "numeraire": 0.05673468230534815,
+        "option": 0.0009048312342579914
+      },
+      "inputs": {
+        "call": true,
+        "later": true,
+        "own_curve": true,
+        "strike": 0.92,
+        "tail": 1
+      },
+      "name": "option 34"
+    },
+    {
+      "expected": {
+        "bond": 0.7332128116614847,
+        "numeraire": 0.05673468230534815,
+        "option": 0.0009048329607904237
+      },
+      "inputs": {
+        "call": true,
+        "later": true,
+        "own_curve": true,
+        "strike": 0.92,
+        "tail": 2
+      },
+      "name": "option 35"
+    },
+    {
+      "expected": {
+        "bond": 0.7837488403395444,
+        "numeraire": 0.1652988882215866,
+        "option": 0.012222813742281971
+      },
+      "inputs": {
+        "call": false,
+        "later": false,
+        "own_curve": false,
+        "strike": 0.8,
+        "tail": 0
+      },
+      "name": "option 36"
+    },
+    {
+      "expected": {
+        "bond": 0.7837488403395444,
+        "numeraire": 0.1652988882215866,
+        "option": 0.012222813742281971
+      },
+      "inputs": {
+        "call": false,
+        "later": false,
+        "own_curve": false,
+        "strike": 0.8,
+        "tail": 1
+      },
+      "name": "option 37"
+    },
+    {
+      "expected": {
+        "bond": 0.7837488403395444,
+        "numeraire": 0.1652988882215866,
+        "option": 0.012226305286015305
+      },
+      "inputs": {
+        "call": false,
+        "later": false,
+        "own_curve": false,
+        "strike": 0.8,
+        "tail": 2
+      },
+      "name": "option 38"
+    },
+    {
+      "expected": {
+        "bond": 0.6938496393126605,
+        "numeraire": 0.06720551273974978,
+        "option": 0.03126154180601635
+      },
+      "inputs": {
+        "call": false,
+        "later": false,
+        "own_curve": true,
+        "strike": 0.8,
+        "tail": 0
+      },
+      "name": "option 39"
+    },
+    {
+      "expected": {
+        "bond": 0.6938496393126605,
+        "numeraire": 0.06720551273974978,
+        "option": 0.03126154180601635
+      },
+      "inputs": {
+        "call": false,
+        "later": false,
+        "own_curve": true,
+        "strike": 0.8,
+        "tail": 1
+      },
+      "name": "option 40"
+    },
+    {
+      "expected": {
+        "bond": 0.6938496393126605,
+        "numeraire": 0.06720551273974978,
+        "option": 0.031265469118636764
+      },
+      "inputs": {
+        "call": false,
+        "later": false,
+        "own_curve": true,
+        "strike": 0.8,
+        "tail": 2
+      },
+      "name": "option 41"
+    },
+    {
+      "expected": {
+        "bond": 0.8094818266481301,
+        "numeraire": 0.13638894648198674,
+        "option": 0.009478069844482717
+      },
+      "inputs": {
+        "call": false,
+        "later": true,
+        "own_curve": false,
+        "strike": 0.8,
+        "tail": 0
+      },
+      "name": "option 42"
+    },
+    {
+      "expected": {
+        "bond": 0.8094818266481301,
+        "numeraire": 0.13638894648198674,
+        "option": 0.009478069844482717
+      },
+      "inputs": {
+        "call": false,
+        "later": true,
+        "own_curve": false,
+        "strike": 0.8,
+        "tail": 1
+      },
+      "name": "option 43"
+    },
+    {
+      "expected": {
+        "bond": 0.8094818266481301,
+        "numeraire": 0.13638894648198674,
+        "option": 0.00947955913833217
+      },
+      "inputs": {
+        "call": false,
+        "later": true,
+        "own_curve": false,
+        "strike": 0.8,
+        "tail": 2
+      },
+      "name": "option 44"
+    },
+    {
+      "expected": {
+        "bond": 0.7332128116614847,
+        "numeraire": 0.05673468230534815,
+        "option": 0.031512351488117304
+      },
+      "inputs": {
+        "call": false,
+        "later": true,
+        "own_curve": true,
+        "strike": 0.8,
+        "tail": 0
+      },
+      "name": "option 45"
+    },
+    {
+      "expected": {
+        "bond": 0.7332128116614847,
+        "numeraire": 0.05673468230534815,
+        "option": 0.031512351488117304
+      },
+      "inputs": {
+        "call": false,
+        "later": true,
+        "own_curve": true,
+        "strike": 0.8,
+        "tail": 1
+      },
+      "name": "option 46"
+    },
+    {
+      "expected": {
+        "bond": 0.7332128116614847,
+        "numeraire": 0.05673468230534815,
+        "option": 0.0315141265236943
+      },
+      "inputs": {
+        "call": false,
+        "later": true,
+        "own_curve": true,
+        "strike": 0.8,
+        "tail": 2
+      },
+      "name": "option 47"
+    },
+    {
+      "expected": {
+        "bond": 0.7837488403395444,
+        "numeraire": 0.1652988882215866,
+        "option": 0.03383354337763574
+      },
+      "inputs": {
+        "call": false,
+        "later": false,
+        "own_curve": false,
+        "strike": 0.86,
+        "tail": 0
+      },
+      "name": "option 48"
+    },
+    {
+      "expected": {
+        "bond": 0.7837488403395444,
+        "numeraire": 0.1652988882215866,
+        "option": 0.03383354337763574
+      },
+      "inputs": {
+        "call": false,
+        "later": false,
+        "own_curve": false,
+        "strike": 0.86,
+        "tail": 1
+      },
+      "name": "option 49"
+    },
+    {
+      "expected": {
+        "bond": 0.7837488403395444,
+        "numeraire": 0.1652988882215866,
+        "option": 0.033837931111707124
+      },
+      "inputs": {
+        "call": false,
+        "later": false,
+        "own_curve": false,
+        "strike": 0.86,
+        "tail": 2
+      },
+      "name": "option 50"
+    },
+    {
+      "expected": {
+        "bond": 0.6938496393126605,
+        "numeraire": 0.06720551273974978,
+        "option": 0.06634289131923458
+      },
+      "inputs": {
+        "call": false,
+        "later": false,
+        "own_curve": true,
+        "strike": 0.86,
+        "tail": 0
+      },
+      "name": "option 51"
+    },
+    {
+      "expected": {
+        "bond": 0.6938496393126605,
+        "numeraire": 0.06720551273974978,
+        "option": 0.06634289131923458
+      },
+      "inputs": {
+        "call": false,
+        "later": false,
+        "own_curve": true,
+        "strike": 0.86,
+        "tail": 1
+      },
+      "name": "option 52"
+    },
+    {
+      "expected": {
+        "bond": 0.6938496393126605,
+        "numeraire": 0.06720551273974978,
+        "option": 0.06634767474523626
+      },
+      "inputs": {
+        "call": false,
+        "later": false,
+        "own_curve": true,
+        "strike": 0.86,
+        "tail": 2
+      },
+      "name": "option 53"
+    },
+    {
+      "expected": {
+        "bond": 0.8094818266481301,
+        "numeraire": 0.13638894648198674,
+        "option": 0.03296683311985248
+      },
+      "inputs": {
+        "call": false,
+        "later": true,
+        "own_curve": false,
+        "strike": 0.86,
+        "tail": 0
+      },
+      "name": "option 54"
+    },
+    {
+      "expected": {
+        "bond": 0.8094818266481301,
+        "numeraire": 0.13638894648198674,
+        "option": 0.03296683311985248
+      },
+      "inputs": {
+        "call": false,
+        "later": true,
+        "own_curve": false,
+        "strike": 0.86,
+        "tail": 1
+      },
+      "name": "option 55"
+    },
+    {
+      "expected": {
+        "bond": 0.8094818266481301,
+        "numeraire": 0.13638894648198674,
+        "option": 0.032968768681853736
+      },
+      "inputs": {
+        "call": false,
+        "later": true,
+        "own_curve": false,
+        "strike": 0.86,
+        "tail": 2
+      },
+      "name": "option 56"
+    },
+    {
+      "expected": {
+        "bond": 0.7332128116614847,
+        "numeraire": 0.05673468230534815,
+        "option": 0.07279321330899544
+      },
+      "inputs": {
+        "call": false,
+        "later": true,
+        "own_curve": true,
+        "strike": 0.86,
+        "tail": 0
+      },
+      "name": "option 57"
+    },
+    {
+      "expected": {
+        "bond": 0.7332128116614847,
+        "numeraire": 0.05673468230534815,
+        "option": 0.07279321330899544
+      },
+      "inputs": {
+        "call": false,
+        "later": true,
+        "own_curve": true,
+        "strike": 0.86,
+        "tail": 1
+      },
+      "name": "option 58"
+    },
+    {
+      "expected": {
+        "bond": 0.7332128116614847,
+        "numeraire": 0.05673468230534815,
+        "option": 0.07279542452021319
+      },
+      "inputs": {
+        "call": false,
+        "later": true,
+        "own_curve": true,
+        "strike": 0.86,
+        "tail": 2
+      },
+      "name": "option 59"
+    },
+    {
+      "expected": {
+        "bond": 0.7837488403395444,
+        "numeraire": 0.1652988882215866,
+        "option": 0.0692905587308295
+      },
+      "inputs": {
+        "call": false,
+        "later": false,
+        "own_curve": false,
+        "strike": 0.92,
+        "tail": 0
+      },
+      "name": "option 60"
+    },
+    {
+      "expected": {
+        "bond": 0.7837488403395444,
+        "numeraire": 0.1652988882215866,
+        "option": 0.0692905587308295
+      },
+      "inputs": {
+        "call": false,
+        "later": false,
+        "own_curve": false,
+        "strike": 0.92,
+        "tail": 1
+      },
+      "name": "option 61"
+    },
+    {
+      "expected": {
+        "bond": 0.7837488403395444,
+        "numeraire": 0.1652988882215866,
+        "option": 0.06929584265523893
+      },
+      "inputs": {
+        "call": false,
+        "later": false,
+        "own_curve": false,
+        "strike": 0.92,
+        "tail": 2
+      },
+      "name": "option 62"
+    },
+    {
+      "expected": {
+        "bond": 0.6938496393126605,
+        "numeraire": 0.06720551273974978,
+        "option": 0.11134218920277678
+      },
+      "inputs": {
+        "call": false,
+        "later": false,
+        "own_curve": true,
+        "strike": 0.92,
+        "tail": 0
+      },
+      "name": "option 63"
+    },
+    {
+      "expected": {
+        "bond": 0.6938496393126605,
+        "numeraire": 0.06720551273974978,
+        "option": 0.11134218920277678
+      },
+      "inputs": {
+        "call": false,
+        "later": false,
+        "own_curve": true,
+        "strike": 0.92,
+        "tail": 1
+      },
+      "name": "option 64"
+    },
+    {
+      "expected": {
+        "bond": 0.6938496393126605,
+        "numeraire": 0.06720551273974978,
+        "option": 0.11134782874215875
+      },
+      "inputs": {
+        "call": false,
+        "later": false,
+        "own_curve": true,
+        "strike": 0.92,
+        "tail": 2
+      },
+      "name": "option 65"
+    },
+    {
+      "expected": {
+        "bond": 0.8094818266481301,
+        "numeraire": 0.13638894648198674,
+        "option": 0.07385271871093166
+      },
+      "inputs": {
+        "call": false,
+        "later": true,
+        "own_curve": false,
+        "strike": 0.92,
+        "tail": 0
+      },
+      "name": "option 66"
+    },
+    {
+      "expected": {
+        "bond": 0.8094818266481301,
+        "numeraire": 0.13638894648198674,
+        "option": 0.07385271871093166
+      },
+      "inputs": {
+        "call": false,
+        "later": true,
+        "own_curve": false,
+        "strike": 0.92,
+        "tail": 1
+      },
+      "name": "option 67"
+    },
+    {
+      "expected": {
+        "bond": 0.8094818266481301,
+        "numeraire": 0.13638894648198674,
+        "option": 0.07385510054108421
+      },
+      "inputs": {
+        "call": false,
+        "later": true,
+        "own_curve": false,
+        "strike": 0.92,
+        "tail": 2
+      },
+      "name": "option 68"
+    },
+    {
+      "expected": {
+        "bond": 0.7332128116614847,
+        "numeraire": 0.05673468230534815,
+        "option": 0.12448112907182338
+      },
+      "inputs": {
+        "call": false,
+        "later": true,
+        "own_curve": true,
+        "strike": 0.92,
+        "tail": 0
+      },
+      "name": "option 69"
+    },
+    {
+      "expected": {
+        "bond": 0.7332128116614847,
+        "numeraire": 0.05673468230534815,
+        "option": 0.12448112907182338
+      },
+      "inputs": {
+        "call": false,
+        "later": true,
+        "own_curve": true,
+        "strike": 0.92,
+        "tail": 1
+      },
+      "name": "option 70"
+    },
+    {
+      "expected": {
+        "bond": 0.7332128116614847,
+        "numeraire": 0.05673468230534815,
+        "option": 0.12448377645868187
+      },
+      "inputs": {
+        "call": false,
+        "later": true,
+        "own_curve": true,
+        "strike": 0.92,
+        "tail": 2
+      },
+      "name": "option 71"
+    },
+    {
+      "expected": {
+        "bond": 0.7837488403395444,
+        "call": 0.03277362963068603,
+        "numeraire": 0.20492693386775548,
+        "put": 0.033829189590231276
+      },
+      "inputs": {},
+      "name": "defaults"
+    },
+    {
+      "expected": [
+        [
+          -7.0,
+          -5.249999999999999,
+          -3.5,
+          -1.75,
+          0.0,
+          1.75,
+          3.5,
+          5.249999999999999,
+          7.0
+        ],
+        [
+          -5.0,
+          -3.333333333333334,
+          -1.666666666666667,
+          0.0,
+          1.6666666666666665,
+          3.3333333333333335,
+          5.0
+        ],
+        [
+          -4.191944692296537,
+          -2.8765035462231934,
+          -1.56106240014985,
+          -0.24562125407650628,
+          1.0698198919968374,
+          2.385261038070181,
+          3.700702184143524
+        ]
+      ],
+      "inputs": {},
+      "name": "grids"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T12:06:32Z",
+  "generated_by": "gaussian1d_bond_option_probe",
+  "test_group": "models/shortrate/onefactormodels/gaussian1d_bond_option"
+}
