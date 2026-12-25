@@ -86,7 +86,7 @@ public class MCHullWhiteCapFloorEngine extends CapFloor.Engine {
         }
         // ...and maturity
         times.add(dayCounter.yearFraction(referenceDate, args.endDates[args.endDates.length - 1]));
-        return new TimeGrid(times, /* steps */ 0);
+        return new TimeGrid(times);
     }
 
     protected MonteCarloModel.PathGeneratorAdapter< Path > pathGenerator() {

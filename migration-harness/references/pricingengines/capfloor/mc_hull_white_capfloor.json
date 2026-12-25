@@ -1,0 +1,57 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "analytic": {
+          "cap": 1.542664014009896,
+          "floor": 1.582059446657644
+        },
+        "antithetic": {
+          "cap": 1.5161060864415479,
+          "floor": 1.5589914319400264
+        },
+        "bridge": {
+          "cap": 1.4901711346182,
+          "floor": 1.505940601565206
+        },
+        "plain": {
+          "cap": 1.544605115177329,
+          "floor": 1.529199468891713
+        }
+      },
+      "inputs": {
+        "strike": 0.04
+      },
+      "name": "forwardStart"
+    },
+    {
+      "expected": {
+        "analytic": {
+          "cap": 1.1479644425003428,
+          "floor": 0.9345996833472139
+        },
+        "antithetic": {
+          "cap": 1.158974914825695,
+          "floor": 0.9448440883207491
+        },
+        "bridge": {
+          "cap": 1.195415942063051,
+          "floor": 0.878904831244637
+        },
+        "plain": {
+          "cap": 1.1660084358566127,
+          "floor": 0.9368933802326292
+        }
+      },
+      "inputs": {
+        "strike": 0.04
+      },
+      "name": "alreadyFixed"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T09:18:38Z",
+  "generated_by": "mc_hull_white_capfloor_probe",
+  "test_group": "pricingengines/capfloor/mc_hull_white_capfloor"
+}
