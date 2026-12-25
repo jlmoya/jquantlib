@@ -342,6 +342,7 @@ public class UnitedStatesCalendarTest {
         expectedHol.add(new Date(9, April, year));
         // Memorial Day, last Monday in May
         expectedHol.add(new Date(31, May, year));
+        expectedHol.add(new Date(11, June, year));
         // Independence Day, July 4th (moved to Monday if Sunday or Friday if Saturday)
         expectedHol.add(new Date(5, July, year));
         // Labor Day, first Monday in September
@@ -421,8 +422,6 @@ public class UnitedStatesCalendarTest {
         expectedHol.add(new Date(4, September, year));
         // Columbus Day, second Monday in October
         expectedHol.add(new Date(9, October, year));
-        // Veterans' Day, November 11th (moved to Monday if Sunday or Friday if Saturday)
-        expectedHol.add(new Date(10, November, year));
         // Thanksgiving Day, fourth Thursday in November
         expectedHol.add(new Date(23, November, year));
         // Nov. 7 was an election day, but was not a holiday
@@ -449,8 +448,6 @@ public class UnitedStatesCalendarTest {
         expectedHol.add(new Date(15, January, year));
         // Presidents' Day (a.k.a. Washington's birthday), third Monday in February
         expectedHol.add(new Date(19, February, year));
-        // Good Friday
-        expectedHol.add(new Date(6, April, year));
         // Memorial Day, last Monday in May
         expectedHol.add(new Date(28, May, year));
         // Independence Day, July 4th (moved to Monday if Sunday or Friday if Saturday)
@@ -564,8 +561,6 @@ public class UnitedStatesCalendarTest {
         expectedHol.add(new Date(18, January, year));
         // Presidents' Day (a.k.a. Washington's birthday), third Monday in February
         expectedHol.add(new Date(15, February, year));
-        // Good Friday
-        expectedHol.add(new Date(2, April, year));
         // Memorial Day, last Monday in May
         expectedHol.add(new Date(31, May, year));
         // Independence Day, July 4th (moved to Monday if Sunday or Friday if Saturday)

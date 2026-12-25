@@ -32,18 +32,22 @@ import org.jquantlib.time.Month;
 import org.jquantlib.time.Weekday;
 
 import static org.jquantlib.time.Month.*;
-import static org.jquantlib.time.Weekday.Friday;
-import static org.jquantlib.time.Weekday.Thursday;
+import static org.jquantlib.time.Weekday.*;
 
 /**
- * Saudi Arabia calendar
- * <ul>
- * <li>Thursdays</li>
- * <li>Fridays</li>
- * <li>National Day of Saudi Arabia, September 23rd</li>
+ * Saudi Arabian calendar.
  * <p>
- * Other holidays for which no rule is given (data available for 2004-2005 only:)
- * </p>
+ * Holidays for the Tadawul financial market
+ * (data from http://www.tadawul.com.sa):
+ * <ul>
+ * <li>Thursdays (until June 28th, 2013)</li>
+ * <li>Fridays</li>
+ * <li>Saturdays (since June 29th, 2013)</li>
+ * <li>National Day of Saudi Arabia, September 23rd</li>
+ * </ul>
+ * <p>
+ * Other holidays for which no rule is given; the dates are in the code:
+ * <ul>
  * <li>Eid Al-Adha</li>
  * <li>Eid Al-Fitr</li>
  * </ul>
@@ -84,6 +88,86 @@ public class SaudiArabia extends Calendar {
     // private final inner classes
     //
 
+    private static final Date[] EID_AL_ADHA = {
+            new Date(7, April, 1998),
+            new Date(27, March, 1999),
+            new Date(16, March, 2000),
+            new Date(5, March, 2001),
+            new Date(23, February, 2002),
+            new Date(12, February, 2003),
+            new Date(1, February, 2004),
+            new Date(21, January, 2005),
+            new Date(10, January, 2006),
+            new Date(31, December, 2006),
+            new Date(20, December, 2007),
+            new Date(8, December, 2008),
+            new Date(27, November, 2009),
+            new Date(16, November, 2010),
+            new Date(6, November, 2011),
+            new Date(26, October, 2012),
+            new Date(15, October, 2013),
+            new Date(4, October, 2014),
+            new Date(24, September, 2015),
+            new Date(11, September, 2016),
+            new Date(1, September, 2017),
+            new Date(23, August, 2018),
+            new Date(12, August, 2019),
+            new Date(31, July, 2020),
+            new Date(20, July, 2021),
+            new Date(10, July, 2022)
+    };
+
+    private static final Date[] EID_AL_FITR = {
+            new Date(16, December, 2001),
+            new Date(5, December, 2002),
+            new Date(25, November, 2003),
+            new Date(13, November, 2004),
+            new Date(3, November, 2005),
+            new Date(23, October, 2006),
+            new Date(12, October, 2007),
+            new Date(30, September, 2008),
+            new Date(20, September, 2009),
+            new Date(10, September, 2010),
+            new Date(30, August, 2011),
+            new Date(19, August, 2012),
+            new Date(8, August, 2013),
+            new Date(28, July, 2014),
+            new Date(17, July, 2015),
+            new Date(6, July, 2016),
+            new Date(25, June, 2017),
+            new Date(15, June, 2018),
+            new Date(4, June, 2019),
+            new Date(24, May, 2020),
+            new Date(13, May, 2021),
+            new Date(2, May, 2022),
+            new Date(21, April, 2023),
+            new Date(10, April, 2024),
+            new Date(30, March, 2025),
+            new Date(20, March, 2026),
+            new Date(9, March, 2027),
+            new Date(26, February, 2028),
+            new Date(14, February, 2029)
+    };
+
+    /** The Saudi weekend was changed from 29th June 2013. */
+    private static boolean isTrueWeekend(final Date d) {
+        final Weekday w = d.weekday();
+        return d.lt(new Date(29, June, 2013))
+                ? (w == Thursday || w == Friday)
+                : (w == Friday || w == Saturday);
+    }
+
+    /** The exchange closes from the day before each Eid to four days after it. */
+    private static boolean isEidHoliday(final Date d, final Date[] eids) {
+        for ( final Date eid : eids ) {
+            final long offset = d.serialNumber() - eid.serialNumber();
+            if ( offset >= -1 && offset <= 4 ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private final class TadawulImpl extends Impl {
         @Override
         public String name() {
@@ -92,23 +176,26 @@ public class SaudiArabia extends Calendar {
 
         @Override
         public boolean isWeekend(final Weekday w) {
-            return w == Thursday || w == Friday;
+            return w == Friday || w == Saturday;
         }
 
         @Override
         public boolean isBusinessDay(final Date date) {
-            final Weekday w = date.weekday();
             final int d = date.dayOfMonth();
             final Month m = date.month();
             final int y = date.year();
-            return !isWeekend(w)
-                    // National Day
-                    && (d != 23 || m != September)
-                    // Eid Al-Adha
-                    && (d < 1 || d > 6 || m != February || y != 2004) && (d < 21 || d > 25 || m != January || y != 2005)
-                    // Eid Al-Fitr
-                    && (d < 25 || d > 29 || m != November || y != 2004) && (d < 14 || d > 18 || m != November
-                    || y != 2005);
+
+            if (isTrueWeekend(date)
+                || isEidHoliday(date, EID_AL_ADHA)
+                || isEidHoliday(date, EID_AL_FITR)
+                // National Day
+                || (d == 23 && m == September)
+                // other one-shot holidays
+                || (d == 26 && m == February && y==2011)
+                || (d == 19 && m == March && y==2011)
+                )
+                return false;
+            return true;
         }
     }
 }

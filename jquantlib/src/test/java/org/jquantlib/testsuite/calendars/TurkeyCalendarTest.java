@@ -115,11 +115,11 @@ public class TurkeyCalendarTest {
         
         final List<Date> expectedHol = new ArrayList<>();
 
-    	expectedHol.add(new Date(9,January,year));
     	expectedHol.add(new Date(10,January,year));
     	expectedHol.add(new Date(11,January,year));
     	expectedHol.add(new Date(12,January,year));
     	expectedHol.add(new Date(13,January,year));
+    	expectedHol.add(new Date(1,May,year));
     	expectedHol.add(new Date(19,May,year));
     	expectedHol.add(new Date(30,August,year));
     	expectedHol.add(new Date(23,October,year));
@@ -144,13 +144,11 @@ public class TurkeyCalendarTest {
     	expectedHol.add(new Date(1,January,year));
     	expectedHol.add(new Date(2,January,year));
     	expectedHol.add(new Date(3,January,year));
-    	expectedHol.add(new Date(4,January,year));
     	expectedHol.add(new Date(23,April,year));
+    	expectedHol.add(new Date(1,May,year));
     	expectedHol.add(new Date(30,August,year));
-    	expectedHol.add(new Date(11,October,year));
     	expectedHol.add(new Date(12,October,year));
     	expectedHol.add(new Date(29,October,year));
-    	expectedHol.add(new Date(19,December,year));
     	expectedHol.add(new Date(20,December,year));
     	expectedHol.add(new Date(21,December,year));
 
@@ -171,8 +169,8 @@ public class TurkeyCalendarTest {
 
     	expectedHol.add(new Date(1,January,year));
     	expectedHol.add(new Date(23,April,year));
+    	expectedHol.add(new Date(1,May,year));
     	expectedHol.add(new Date(19,May,year));
-    	expectedHol.add(new Date(29,September,year));
     	expectedHol.add(new Date(30,September,year));
     	expectedHol.add(new Date(1,October,year));
     	expectedHol.add(new Date(2,October,year));
@@ -200,8 +198,13 @@ public class TurkeyCalendarTest {
 
     	expectedHol.add(new Date(1,January,year));
     	expectedHol.add(new Date(23,April,year));
+    	expectedHol.add(new Date(1,May,year));
     	expectedHol.add(new Date(19,May,year));
+    	expectedHol.add(new Date(21,September,year));
+    	expectedHol.add(new Date(22,September,year));
     	expectedHol.add(new Date(29,October,year));
+    	expectedHol.add(new Date(27,November,year));
+    	expectedHol.add(new Date(30,November,year));
 
     	// Call the Holiday Check
     	final CalendarUtil cbt = new CalendarUtil();
@@ -222,7 +225,13 @@ public class TurkeyCalendarTest {
     	expectedHol.add(new Date(23,April,year));
     	expectedHol.add(new Date(19,May,year));
     	expectedHol.add(new Date(30,August,year));
+    	expectedHol.add(new Date(9,September,year));
+    	expectedHol.add(new Date(10,September,year));
     	expectedHol.add(new Date(29,October,year));
+    	expectedHol.add(new Date(16,November,year));
+    	expectedHol.add(new Date(17,November,year));
+    	expectedHol.add(new Date(18,November,year));
+    	expectedHol.add(new Date(19,November,year));
 
     	// Call the Holiday Check
     	final CalendarUtil cbt = new CalendarUtil();
@@ -241,6 +250,9 @@ public class TurkeyCalendarTest {
 
     	expectedHol.add(new Date(19,May,year));
     	expectedHol.add(new Date(30,August,year));
+    	expectedHol.add(new Date(9,November,year));
+    	expectedHol.add(new Date(10,November,year));
+    	expectedHol.add(new Date(11,November,year));
 
     	// Call the Holiday Check
     	final CalendarUtil cbt = new CalendarUtil();
@@ -258,7 +270,13 @@ public class TurkeyCalendarTest {
         final List<Date> expectedHol = new ArrayList<>();
 
     	expectedHol.add(new Date(23,April,year));
+    	expectedHol.add(new Date(1,May,year));
+    	expectedHol.add(new Date(20,August,year));
+    	expectedHol.add(new Date(21,August,year));
     	expectedHol.add(new Date(30,August,year));
+    	expectedHol.add(new Date(24,October,year));
+    	expectedHol.add(new Date(25,October,year));
+    	expectedHol.add(new Date(26,October,year));
     	expectedHol.add(new Date(29,October,year));
 
     	// Call the Holiday Check

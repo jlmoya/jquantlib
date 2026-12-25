@@ -62,7 +62,6 @@ public class IcelandCalendarTest {
         
     	final List<Date> expectedHol = new ArrayList<>();
 
-        expectedHol.add(new Date(3, January, year));
         expectedHol.add(new Date(24, March, year));
         expectedHol.add(new Date(25, March, year));
         expectedHol.add(new Date(28, March, year));
@@ -85,7 +84,6 @@ public class IcelandCalendarTest {
         
     	final List<Date> expectedHol = new ArrayList<>();
 
-        expectedHol.add(new Date(2, January, year));
         expectedHol.add(new Date(13, April, year));
         expectedHol.add(new Date(14, April, year));
         expectedHol.add(new Date(17, April, year));
@@ -204,7 +202,6 @@ public class IcelandCalendarTest {
         
     	final List<Date> expectedHol = new ArrayList<>();
 
-        expectedHol.add(new Date(3, January, year));
         expectedHol.add(new Date(21, April, year));
         expectedHol.add(new Date(22, April, year));
         expectedHol.add(new Date(25, April, year));
@@ -226,7 +223,6 @@ public class IcelandCalendarTest {
         
     	final List<Date> expectedHol = new ArrayList<>();
 
-        expectedHol.add(new Date(2, January, year));
         expectedHol.add(new Date(5, April, year));
         expectedHol.add(new Date(6, April, year));
         expectedHol.add(new Date(9, April, year));

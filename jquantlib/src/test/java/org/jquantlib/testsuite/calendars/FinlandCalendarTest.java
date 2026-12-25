@@ -66,7 +66,7 @@ public class FinlandCalendarTest {
         expectedHol.add(new Date(9, April, year));
         expectedHol.add(new Date(12, April, year));
         expectedHol.add(new Date(20, May, year));
-        expectedHol.add(new Date(18, June, year));
+        expectedHol.add(new Date(25, June, year));
         expectedHol.add(new Date(6, December, year));
         expectedHol.add(new Date(24, December, year));
 //        expectedHol.add(new Date(31, DECEMBER, year));
@@ -200,7 +200,7 @@ public class FinlandCalendarTest {
         expectedHol.add(new Date(2, April, year));
         expectedHol.add(new Date(5, April, year));
         expectedHol.add(new Date(13, May, year));
-        expectedHol.add(new Date(18, June, year));
+        expectedHol.add(new Date(25, June, year));
         expectedHol.add(new Date(6, December, year));
         expectedHol.add(new Date(24, December, year));
 //        expectedHol.add(new Date(31, DECEMBER, year));

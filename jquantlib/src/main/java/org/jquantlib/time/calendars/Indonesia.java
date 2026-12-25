@@ -34,18 +34,22 @@ import org.jquantlib.time.Weekday;
 import static org.jquantlib.time.Month.*;
 
 /**
- * Indonesian calendars Holidays for the Jakarta stock exchange (data from <http://www.jsx.co.id/>):
+ * %Indonesian calendars.
+ * <p>
+ * Holidays for the Indonesia stock exchange
+ * (data from http://www.idx.co.id/):
  * <ul>
  * <li>Saturdays</li>
  * <li>Sundays</li>
- * <li>New Year's Day, JANUARY 1st</li>
+ * <li>New Year's Day, January 1st</li>
  * <li>Good Friday</li>
  * <li>Ascension of Jesus Christ</li>
  * <li>Independence Day, August 17th</li>
  * <li>Christmas, December 25th</li>
  * </ul>
- *
- * Other holidays for which no rule is given (data available for 2005-2008 only:)
+ * <p>
+ * Other holidays for which no rule is given
+ * (data available for 2005-2014 only:)
  * <ul>
  * <li>Idul Adha</li>
  * <li>Ied Adha</li>
@@ -72,7 +76,7 @@ import static org.jquantlib.time.Month.*;
 public class Indonesia extends Calendar {
 
     public Indonesia() {
-        this(Market.BEJ);
+        this(Market.IDX);
     }
 
     //
@@ -83,6 +87,7 @@ public class Indonesia extends Calendar {
         switch ( market ) {
         case BEJ:
         case JSX:
+        case IDX:
             impl = new BejImpl();
             break;
         default:
@@ -92,14 +97,19 @@ public class Indonesia extends Calendar {
 
     public enum Market {
         /**
-         * Jakarta stock exchange
+         * Jakarta stock exchange (merged into IDX)
          */
         BEJ,
 
         /**
-         * Jakarta stock exchange
+         * Jakarta stock exchange (merged into IDX)
          */
-        JSX
+        JSX,
+
+        /**
+         * Indonesia stock exchange
+         */
+        IDX
     }
 
     //
@@ -122,158 +132,237 @@ public class Indonesia extends Calendar {
             final int dd = date.dayOfYear();
             final int em = easterMonday(y);
 
-            if ( isWeekend(w)
-                    // New Year's Day
-                    || (d == 1 && m == January)
-                    // Good Friday
-                    || (dd == em - 3)
-                    // Ascension Thursday
-                    || (dd == em + 38)
-                    // Independence Day
-                    || (d == 17 && m == August)
-                    // Christmas
-                    || (d == 25 && m == December) ) {
+            if (isWeekend(w)
+                // New Year's Day
+                || (d == 1 && m == January)
+                // Good Friday
+                || (dd == em-3)
+                // Ascension Thursday
+                || (dd == em+38)
+                // Independence Day
+                || (d == 17 && m == August)
+                // Christmas
+                || (d == 25 && m == December)
+                )
                 return false;
-            }
-            if ( y == 2005 ) {
+
+            if (y == 2005) {
                 if (// Idul Adha
-                        (d == 21 && m == January)
-                                // Imlek
-                                || (d == 9 && m == February)
-                                // Moslem's New Year Day
-                                || (d == 10 && m == February)
-                                // Nyepi
-                                || (d == 11 && m == March)
-                                // Birthday of Prophet Muhammad SAW
-                                || (d == 22 && m == April)
-                                // Waisak
-                                || (d == 24 && m == May)
-                                // Ascension of Prophet Muhammad SAW
-                                || (d == 2 && m == September)
-                                // Idul Fitri
-                                || ((d == 3 || d == 4) && m == November)
-                                // National leaves
-                                || ((d == 2 || d == 7 || d == 8) && m == November) || (d == 26 && m == December) ) {
+                    (d == 21 && m == January)
+                    // Imlek
+                    || (d == 9 && m == February)
+                    // Moslem's New Year Day
+                    || (d == 10 && m == February)
+                    // Nyepi
+                    || (d == 11 && m == March)
+                    // Birthday of Prophet Muhammad SAW
+                    || (d == 22 && m == April)
+                    // Waisak
+                    || (d == 24 && m == May)
+                    // Ascension of Prophet Muhammad SAW
+                    || (d == 2 && m == September)
+                    // Idul Fitri
+                    || ((d == 3 || d == 4) && m == November)
+                    // National leaves
+                    || ((d == 2 || d == 7 || d == 8) && m == November)
+                    || (d == 26 && m == December)
+                    )
                     return false;
-                }
             }
-            if ( y == 2006 ) {
+
+            if (y == 2006) {
                 if (// Idul Adha
-                        (d == 10 && m == January)
-                                // Moslem's New Year Day
-                                || (d == 31 && m == January)
-                                // Nyepi
-                                || (d == 30 && m == March)
-                                // Birthday of Prophet Muhammad SAW
-                                || (d == 10 && m == April)
-                                // Ascension of Prophet Muhammad SAW
-                                || (d == 21 && m == August)
-                                // Idul Fitri
-                                || ((d == 24 || d == 25) && m == October)
-                                // National leaves
-                                || ((d == 23 || d == 26 || d == 27) && m == October) ) {
+                    (d == 10 && m == January)
+                    // Moslem's New Year Day
+                    || (d == 31 && m == January)
+                    // Nyepi
+                    || (d == 30 && m == March)
+                    // Birthday of Prophet Muhammad SAW
+                    || (d == 10 && m == April)
+                    // Ascension of Prophet Muhammad SAW
+                    || (d == 21 && m == August)
+                    // Idul Fitri
+                    || ((d == 24 || d == 25) && m == October)
+                    // National leaves
+                    || ((d == 23 || d == 26 || d == 27) && m == October)
+                    )
                     return false;
-                }
             }
-            if ( y == 2007 ) {
+
+            if (y == 2007) {
                 if (// Nyepi
-                        (d == 19 && m == March)
-                                // Waisak
-                                || (d == 1 && m == June)
-                                // Ied Adha
-                                || (d == 20 && m == December)
-                                // National leaves
-                                || (d == 18 && m == May) || ((d == 12 || d == 15 || d == 16) && m == October) || (
-                                (d == 21 || d == 24) && m == October) ) {
+                    (d == 19 && m == March)
+                    // Waisak
+                    || (d == 1 && m == June)
+                    // Ied Adha
+                    || (d == 20 && m == December)
+                    // National leaves
+                    || (d == 18 && m == May)
+                    || ((d == 12 || d == 15 || d == 16) && m == October)
+                    || ((d == 21 || d == 24) && m == October)
+                    )
                     return false;
-                }
             }
-            if ( y == 2007 ) {
+
+            if (y == 2008) {
                 if (// Islamic New Year
-                        ((d == 10 || d == 11) && m == January)
-                                // Chinese New Year
-                                || ((d == 7 || d == 8) && m == February)
-                                // Saka's New Year
-                                || (d == 7 && m == March)
-                                // Birthday of the prophet Muhammad SAW
-                                || (d == 20 && m == March)
-                                // Vesak Day
-                                || (d == 20 && m == May)
-                                // Isra' Mi'raj of the prophet Muhammad SAW
-                                || (d == 30 && m == July)
-                                // Ied Fitr
-                                || (d == 30 && m == September) || ((d == 1 || d == 2 || d == 3) && m == October)
-                                // Ied Adha
-                                || (d == 8 && m == December) // Zahid: it is Saturday, should not be here
-                                // Islamic New Year
-                                || (d == 29 && m == December) // Zahid: it is Saturday, should not be here
-                                // New Year's Eve
-                                || (d == 31 && m == December)
-                                // National leave
-                                || (d == 18 && m == August) ) {
+                    ((d == 10 || d == 11) && m == January)
+                    // Chinese New Year
+                    || ((d == 7 || d == 8) && m == February)
+                    // Saka's New Year
+                    || (d == 7 && m == March)
+                    // Birthday of the prophet Muhammad SAW
+                    || (d == 20 && m == March)
+                    // Vesak Day
+                    || (d == 20 && m == May)
+                    // Isra' Mi'raj of the prophet Muhammad SAW
+                    || (d == 30 && m == July)
+                    // National leave
+                    || (d == 18 && m == August)
+                    // Ied Fitr
+                    || (d == 30 && m == September)
+                    || ((d == 1 || d == 2 || d == 3) && m == October)
+                    // Ied Adha
+                    || (d == 8 && m == December)
+                    // Islamic New Year
+                    || (d == 29 && m == December)
+                    // New Year's Eve
+                    || (d == 31 && m == December)
+                    )
                     return false;
-                }
             }
 
-            // New holidays: QL97 has only upto year 2007 ////
-
-            if ( y == 2008 ) {
-                if (
-                    // Islamic New Year 1429 H
-                        (d == 10 && m == January)
-                                // National Leave
-                                || (d == 11 && m == January)
-                                // Chinese New Year
-                                || (d == 7 && m == February)
-                                // Trading Holiday
-                                || (d == 8 && m == February)
-                                // Saka's New Year
-                                || (d == 7 && m == March)
-                                // Birthday of the prophet Muhammad
-                                || (d == 20 && m == March)
-                                // Vesak Day
-                                || (d == 20 && m == May)
-                                // Isra' Mi'raj of the prophet Muhammad
-                                || (d == 30 && m == July)
-                                // National Leave
-                                || (d == 18 && m == August) || (d == 30 && m == September)
-                                // Ied Fitr 1 Syawal
-                                || (d == 1 && m == October) || (d == 2 && m == October)
-                                // National Leave
-                                || (d == 3 && m == October)
-                                // Ied Adha
-                                || (d == 8 && m == December)
-                                // Islamic New Year
-                                || (d == 29 && m == December)
-                                // New Year's Eve
-                                || (d == 31 && m == December) ) {
+            if (y == 2009) {
+                if (// Public holiday
+                    (d == 2 && m == January)
+                    // Chinese New Year
+                    || (d == 26 && m == January)
+                    // Birthday of the prophet Muhammad SAW
+                    || (d == 9 && m == March)
+                    // Saka's New Year
+                    || (d == 26 && m == March)
+                    // National leave
+                    || (d == 9 && m == April)
+                    // Isra' Mi'raj of the prophet Muhammad SAW
+                    || (d == 20 && m == July)
+                    // Ied Fitr
+                    || (d >= 18 && d <= 23 && m == September)
+                    // Ied Adha
+                    || (d == 27 && m == November)
+                    // Islamic New Year
+                    || (d == 18 && m == December)
+                    // Public Holiday
+                    || (d == 24 && m == December)
+                    // Trading holiday
+                    || (d == 31 && m == December)
+                    )
                     return false;
-                }
             }
-            if ( y == 2009 ) {
-                // Public Holiday
-                return (d != 2 || m != January)
-                        // Chinese New Year
-                        && (d != 26 || m != January)
-                        // Saka's New Year
-                        && (d != 26 || m != March)
-                        // Birthday of the prophet Muhammad
-                        && (d != 9 || m != March)
-                        // Isra' Mi'raj of the prophet Muhammad
-                        && (d != 20 || m != July)
-                        // Public Holiday
-                        && (d != 18 || m != September) && (d != 23 || m != September)
-                        // Ied Fitr 1 Syawal
-                        && (d != 21 || m != September) && (d != 22 || m != September)
-                        // Ied Adha
-                        && (d != 27 || m != November)
-                        // Islamic New Year
-                        && (d != 18 || m != December)
-                        // Public Holiday
-                        && (d != 24 || m != December)
-                        // Trading Holiday
-                        && (d != 31 || m != December);
+
+            if (y == 2010) {
+                if (// Birthday of the prophet Muhammad SAW
+                       (d == 26 && m == February)
+                    // Saka's New Year
+                    || (d == 16 && m == March)
+                    // Birth of Buddha
+                    || (d == 28 && m == May)
+                    // Ied Fitr
+                    || (d >= 8 && d <= 14 && m == September)
+                    // Ied Adha
+                    || (d == 17 && m == November)
+                    // Islamic New Year
+                    || (d == 7 && m == December)
+                    // Public Holiday
+                    || (d == 24 && m == December)
+                    // Trading holiday
+                    || (d == 31 && m == December)
+                    )
+                    return false;
             }
+
+            if (y == 2011) {
+                if (// Chinese New Year
+                       (d == 3 && m == February)
+                    // Birthday of the prophet Muhammad SAW
+                    || (d == 15 && m == February)
+                    // Birth of Buddha
+                    || (d == 17 && m == May)
+                    // Isra' Mi'raj of the prophet Muhammad SAW
+                    || (d == 29 && m == June)
+                    // Ied Fitr
+                    || (d >= 29 && m == August)
+                    || (d <= 2 && m == September)
+                    // Public Holiday
+                    || (d == 26 && m == December)
+                    )
+                    return false;
+            }
+
+            if (y == 2012) {
+                if (// Chinese New Year
+                    (d == 23 && m == January)
+                    // Saka New Year
+                    || (d == 23 && m == March)
+                    // Ied ul-Fitr
+                    || (d >= 20 && d <= 22 && m == August)
+                    // Eid ul-Adha
+                    || (d == 26 && m == October)
+                    // Islamic New Year
+                    || (d >= 15 && d <= 16 && m == November)
+                    // Public Holiday
+                    || (d == 24 && m == December)
+                    // Trading Holiday
+                    || (d == 31 && m == December)
+                    )
+                    return false;
+            }
+
+            if (y == 2013) {
+                if (// Birthday of the prophet Muhammad SAW
+                    (d == 24 && m == January)
+                    // Saka New Year
+                    || (d == 12 && m == March)
+                    // Isra' Mi'raj of the prophet Muhammad SAW
+                    || (d == 6 && m == June)
+                    // Ied ul-Fitr
+                    || (d >= 5 && d <= 9 && m == August)
+                    // Eid ul-Adha
+                    || (d >= 14 && d <= 15 && m == October)
+                    // Islamic New Year
+                    || (d == 5 && m == November)
+                    // Public Holiday
+                    || (d == 26 && m == December)
+                    // Trading Holiday
+                    || (d == 31 && m == December)
+                    )
+                    return false;
+            }
+
+            if (y == 2014) {
+                if (// Birthday of the prophet Muhammad SAW
+                    (d == 14 && m == January)
+                    // Chinese New Year
+                    || (d == 31 && m == January)
+                    // Saka New Year
+                    || (d == 31 && m == March)
+                    // Labour Day
+                    || (d == 1 && m == May)
+                    // Birth of Buddha
+                    || (d == 15 && m == May)
+                    // Isra' Mi'raj of the prophet Muhammad SAW
+                    || (d == 27 && m == May)
+                    // Ascension Day of Jesus Christ
+                    || (d == 29 && m == May)
+                    // Ied ul-Fitr
+                    || ((d >= 28 && m == July) || (d == 1 && m == August))
+                    // Public Holiday
+                    || (d == 26 && m == December)
+                    // Trading Holiday
+                    || (d == 31 && m == December)
+                    )
+                    return false;
+            }
+
             return true;
         }
     }

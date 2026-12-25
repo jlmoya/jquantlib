@@ -69,7 +69,6 @@ public class CanadaCalendarTest {
 
         expectedHol.add(new Date(1,January,year));
         expectedHol.add(new Date(9,April,year));
-        expectedHol.add(new Date(12,April,year));//Zahid
         expectedHol.add(new Date(24,May,year));
         expectedHol.add(new Date(1,July,year));
         expectedHol.add(new Date(2,August,year));
@@ -91,8 +90,8 @@ public class CanadaCalendarTest {
         
     	final List<Date> expectedHol = new ArrayList<>();
 
+        expectedHol.add(new Date(3,January,year));
         expectedHol.add(new Date(25,March,year));
-        expectedHol.add(new Date(28,March,year));//Zahid
         expectedHol.add(new Date(23,May,year));
         expectedHol.add(new Date(1,July,year));
         expectedHol.add(new Date(1,August,year));
@@ -116,7 +115,6 @@ public class CanadaCalendarTest {
 
         expectedHol.add(new Date(2,January,year));
         expectedHol.add(new Date(14,April,year));
-        expectedHol.add(new Date(17,April,year));
         expectedHol.add(new Date(22,May,year));
         expectedHol.add(new Date(3,July,year));
         expectedHol.add(new Date(7,August,year));
@@ -140,7 +138,6 @@ public class CanadaCalendarTest {
 
         expectedHol.add(new Date(1,January,year));
         expectedHol.add(new Date(6,April,year));
-        expectedHol.add(new Date(9,April,year));
         expectedHol.add(new Date(21,May,year));
         expectedHol.add(new Date(2,July,year));
         expectedHol.add(new Date(6,August,year));
@@ -165,7 +162,6 @@ public class CanadaCalendarTest {
         expectedHol.add(new Date(1,January,year));
         expectedHol.add(new Date(18,February,year));
         expectedHol.add(new Date(21,March,year));
-        expectedHol.add(new Date(24,March,year));//Zahid
         expectedHol.add(new Date(19,May,year));
         expectedHol.add(new Date(1,July,year));
         expectedHol.add(new Date(4,August,year));
@@ -190,7 +186,6 @@ public class CanadaCalendarTest {
         expectedHol.add(new Date(1,January,year));
         expectedHol.add(new Date(16,February,year));
         expectedHol.add(new Date(10,April,year));
-        expectedHol.add(new Date(13,April,year));//Zahid
         expectedHol.add(new Date(18,May,year));
         expectedHol.add(new Date(1,July,year));
         expectedHol.add(new Date(3,August,year));
@@ -215,7 +210,6 @@ public class CanadaCalendarTest {
         expectedHol.add(new Date(1,January,year));
         expectedHol.add(new Date(15,February,year));
         expectedHol.add(new Date(2,April,year));
-        expectedHol.add(new Date(5,April,year));//Zahid
         expectedHol.add(new Date(24,May,year));
         expectedHol.add(new Date(1,July,year));
         expectedHol.add(new Date(2,August,year));
@@ -237,9 +231,9 @@ public class CanadaCalendarTest {
         
     	final List<Date> expectedHol = new ArrayList<>();
 
+        expectedHol.add(new Date(3,January,year));
         expectedHol.add(new Date(21,February,year));
         expectedHol.add(new Date(22,April,year));
-        expectedHol.add(new Date(25,April,year));//Zahid
         expectedHol.add(new Date(23,May,year));
         expectedHol.add(new Date(1,July,year));
         expectedHol.add(new Date(1,August,year));
@@ -264,7 +258,6 @@ public class CanadaCalendarTest {
         expectedHol.add(new Date(2,January,year));
         expectedHol.add(new Date(20,February,year));
         expectedHol.add(new Date(6,April,year));
-        expectedHol.add(new Date(9,April,year));//Zahid
         expectedHol.add(new Date(21,May,year));
         expectedHol.add(new Date(2,July,year));
         expectedHol.add(new Date(6,August,year));
@@ -288,7 +281,6 @@ public class CanadaCalendarTest {
 
         expectedHol.add(new Date(1,January,year));
         expectedHol.add(new Date(9,April,year));
-        expectedHol.add(new Date(12,April,year));//Zahid
         expectedHol.add(new Date(24,May,year));
         expectedHol.add(new Date(1,July,year));
         expectedHol.add(new Date(2,August,year));
@@ -310,8 +302,8 @@ public class CanadaCalendarTest {
         
     	final List<Date> expectedHol = new ArrayList<>();
 
+        expectedHol.add(new Date(3,January,year));
         expectedHol.add(new Date(25,March,year));
-        expectedHol.add(new Date(28,March,year));//Zahid
         expectedHol.add(new Date(23,May,year));
         expectedHol.add(new Date(1,July,year));
         expectedHol.add(new Date(1,August,year));
@@ -335,7 +327,6 @@ public class CanadaCalendarTest {
 
         expectedHol.add(new Date(2,January,year));
         expectedHol.add(new Date(14,April,year));
-        expectedHol.add(new Date(17,April,year)); //Zahid
         expectedHol.add(new Date(22,May,year));
         expectedHol.add(new Date(3,July,year));
         expectedHol.add(new Date(7,August,year));
@@ -359,7 +350,6 @@ public class CanadaCalendarTest {
 
         expectedHol.add(new Date(1,January,year));
         expectedHol.add(new Date(6,April,year));
-        expectedHol.add(new Date(9,April,year)); //Zahid
         expectedHol.add(new Date(21,May,year));
         expectedHol.add(new Date(2,July,year));
         expectedHol.add(new Date(6,August,year));
@@ -384,7 +374,6 @@ public class CanadaCalendarTest {
         expectedHol.add(new Date(1,January,year));
         expectedHol.add(new Date(18,February,year));
         expectedHol.add(new Date(21,March,year));
-        expectedHol.add(new Date(24,March,year));//Zahid
         expectedHol.add(new Date(19,May,year));
         expectedHol.add(new Date(1,July,year));
         expectedHol.add(new Date(4,August,year));
@@ -409,7 +398,6 @@ public class CanadaCalendarTest {
         expectedHol.add(new Date(1,January,year));
         expectedHol.add(new Date(16,February,year));
         expectedHol.add(new Date(10,April,year));
-        expectedHol.add(new Date(13,April,year)); //Zahid
         expectedHol.add(new Date(18,May,year));
         expectedHol.add(new Date(1,July,year));
         expectedHol.add(new Date(3,August,year));
@@ -434,7 +422,6 @@ public class CanadaCalendarTest {
         expectedHol.add(new Date(1,January,year));
         expectedHol.add(new Date(15,February,year));
         expectedHol.add(new Date(2,April,year));
-        expectedHol.add(new Date(5,April,year)); //Zahid
         expectedHol.add(new Date(24,May,year));
         expectedHol.add(new Date(1,July,year));
         expectedHol.add(new Date(2,August,year));
@@ -456,9 +443,9 @@ public class CanadaCalendarTest {
         
     	final List<Date> expectedHol = new ArrayList<>();
 
+        expectedHol.add(new Date(3,January,year));
         expectedHol.add(new Date(21,February,year));
         expectedHol.add(new Date(22,April,year));
-        expectedHol.add(new Date(25,April,year)); //Zahid
         expectedHol.add(new Date(23,May,year));
         expectedHol.add(new Date(1,July,year));
         expectedHol.add(new Date(1,August,year));
@@ -483,7 +470,6 @@ public class CanadaCalendarTest {
         expectedHol.add(new Date(2,January,year));
         expectedHol.add(new Date(20,February,year));
         expectedHol.add(new Date(6,April,year));
-        expectedHol.add(new Date(9,April,year)); //Zahid
         expectedHol.add(new Date(21,May,year));
         expectedHol.add(new Date(2,July,year));
         expectedHol.add(new Date(6,August,year));

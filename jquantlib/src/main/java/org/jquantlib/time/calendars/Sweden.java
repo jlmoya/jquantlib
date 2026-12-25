@@ -40,27 +40,30 @@ import org.jquantlib.time.Month;
 import org.jquantlib.time.Weekday;
 
 import static org.jquantlib.time.Month.*;
-import static org.jquantlib.time.Weekday.Friday;
+import static org.jquantlib.time.Weekday.*;
 
 /**
- * Holidays for Sweden
+ * Swedish calendar.
+ * <p>
+ * Holidays:
  * <ul>
  * <li>Saturdays</li>
  * <li>Sundays</li>
- * <li>New Year's Day, JANUARY 1st</li>
- * <li>Epiphany, JANUARY 6th</li>
+ * <li>New Year's Day, January 1st</li>
+ * <li>Epiphany, January 6th</li>
  * <li>Good Friday</li>
  * <li>Easter Monday</li>
  * <li>Ascension</li>
- * <li>Whit(Pentecost) Monday </li>
+ * <li>Whit(Pentecost) Monday (until 2004)</li>
  * <li>May Day, May 1st</li>
  * <li>National Day, June 6th</li>
- * <li>Midsummer Eve (Friday between June 18-24)</li>
+ * <li>Midsummer Eve (Friday between June 19-25)</li>
  * <li>Christmas Eve, December 24th</li>
  * <li>Christmas Day, December 25th</li>
  * <li>Boxing Day, December 26th</li>
  * <li>New Year's Eve, December 31th</li>
  * </ul>
+ *
  * @author Renjith Nair
  */
 
@@ -93,36 +96,36 @@ public class Sweden extends Calendar {
             final Month m = date.month();
             final int y = date.year();
             final int em = easterMonday(y);
-            return !isWeekend(w)
-                    // Good Friday
-                    && (dd != em - 3)
-                    // Easter Monday
-                    && (dd != em)
-                    // Ascension Thursday
-                    && (dd != em + 38)
-                    // Whit Monday
-                    && (dd != em + 49)
-                    // New Year's Day
-                    && (d != 1 || m != January)
-                    // Epiphany
-                    && (d != 6 || m != January)
-                    // May Day
-                    && (d != 1 || m != May)
-                    // June 6 id National Day but is not a holiday.
-                    // It has been debated wheter or not this day should be
-                    // declared as a holiday.
-                    // As of 2002 the Stockholmborsen is open that day
-                    // || (d == 6  && m == June)
-                    // Midsummer Eve (Friday between June 18-24)
-                    && (w != Friday || (d < 18 || d > 24) || m != June)
-                    // Christmas Eve
-                    && (d != 24 || m != December)
-                    // Christmas Day
-                    && (d != 25 || m != December)
-                    // Boxing Day
-                    && (d != 26 || m != December)
-                    // New Year's Eve
-                    && (d != 31 || m != December);
+            if (isWeekend(w)
+                // Good Friday
+                || (dd == em-3)
+                // Easter Monday
+                || (dd == em)
+                // Ascension Thursday
+                || (dd == em+38)
+                // Whit Monday (till 2004)
+                || (dd == em+49 && y < 2005)
+                // New Year's Day
+                || (d == 1  && m == January)
+                // Epiphany
+                || (d == 6  && m == January)
+                // May Day
+                || (d == 1  && m == May)
+                // National Day
+                // Only a holiday since 2005
+                || (d == 6 && m == June && y >= 2005)
+                // Midsummer Eve (Friday between June 19-25)
+                || (w == Friday && (d >= 19 && d <= 25) && m == June)
+                // Christmas Eve
+                || (d == 24 && m == December)
+                // Christmas Day
+                || (d == 25 && m == December)
+                // Boxing Day
+                || (d == 26 && m == December)
+                // New Year's Eve
+                || (d == 31 && m == December))
+                return false;
+            return true;
         }
     }
 }

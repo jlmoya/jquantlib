@@ -32,13 +32,16 @@ import org.jquantlib.time.Weekday;
 import static org.jquantlib.time.Month.*;
 
 /**
- * Hungarian calendar Holidays:
+ * Hungarian calendar.
+ * <p>
+ * Holidays:
  * <ul>
  * <li>Saturdays</li>
  * <li>Sundays</li>
+ * <li>Good Friday (since 2017)</li>
  * <li>Easter Monday</li>
  * <li>Whit(Pentecost) Monday </li>
- * <li>New Year's Day, JANUARY 1st</li>
+ * <li>New Year's Day, January 1st</li>
  * <li>National Day, March 15th</li>
  * <li>Labour Day, May 1st</li>
  * <li>Constitution Day, August 20th</li>
@@ -47,11 +50,9 @@ import static org.jquantlib.time.Month.*;
  * <li>Christmas, December 25th</li>
  * <li>2nd Day of Christmas, December 26th</li>
  * </ul>
- * in group calendars
  *
  * @author Jia Jia
  * @author Zahid Hussain
- *
  */
 
 @QualityAssurance( quality = Quality.Q3_DOCUMENTATION, version = Version.V097, reviewers = { "Zahid Hussain" } )
@@ -84,27 +85,31 @@ public class Hungary extends Calendar {
             final Month m = date.month();
             final int y = date.year();
             final int em = easterMonday(y);
-            return !isWeekend(w)
-                    // Easter Monday
-                    && (dd != em)
-                    // Whit Monday
-                    && (dd != em + 49)
-                    // New Year's Day
-                    && (d != 1 || m != January)
-                    // National Day
-                    && (d != 15 || m != March)
-                    // Labour Day
-                    && (d != 1 || m != May)
-                    // Constitution Day
-                    && (d != 20 || m != August)
-                    // Republic Day
-                    && (d != 23 || m != October)
-                    // All Saints Day
-                    && (d != 1 || m != November)
-                    // Christmas
-                    && (d != 25 || m != December)
-                    // 2nd Day of Christmas
-                    && (d != 26 || m != December);
+            if (isWeekend(w)
+                // Good Friday (since 2017)
+                || (dd == em - 3 && y >= 2017)
+                // Easter Monday
+                || (dd == em)
+                // Whit Monday
+                || (dd == em+49)
+                // New Year's Day
+                || (d == 1  && m == January)
+                // National Day
+                || (d == 15  && m == March)
+                // Labour Day
+                || (d == 1  && m == May)
+                // Constitution Day
+                || (d == 20  && m == August)
+                // Republic Day
+                || (d == 23  && m == October)
+                // All Saints Day
+                || (d == 1  && m == November)
+                // Christmas
+                || (d == 25 && m == December)
+                // 2nd Day of Christmas
+                || (d == 26 && m == December))
+                return false;
+            return true;
         }
     }
 }

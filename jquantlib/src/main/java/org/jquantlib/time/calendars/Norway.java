@@ -33,7 +33,7 @@ import org.jquantlib.time.Weekday;
 import static org.jquantlib.time.Month.*;
 
 /**
- * Norwegian calendar
+ * Norwegian calendar.
  * <p>
  * Holidays:
  * <ul>
@@ -43,10 +43,11 @@ import static org.jquantlib.time.Month.*;
  * <li>Good Friday</li>
  * <li>Easter Monday</li>
  * <li>Ascension</li>
- * <li>Whit(Pentecost) Monday</li>
- * <li>New Year's Day, JANUARY 1st</li>
+ * <li>Whit(Pentecost) Monday </li>
+ * <li>New Year's Day, January 1st</li>
  * <li>May Day, May 1st</li>
- * <li>National Independence Day, May 17st</li>
+ * <li>National Independence Day, May 17th</li>
+ * <li>Christmas Eve, December 24th</li>
  * <li>Christmas, December 25th</li>
  * <li>Boxing Day, December 26th</li>
  * </ul>
@@ -86,27 +87,31 @@ public class Norway extends Calendar {
             final Month m = date.month();
             final int y = date.year();
             final int em = easterMonday(y);
-            return !isWeekend(w)
-                    // Holy Thursday
-                    && (dd != em - 4)
-                    // Good Friday
-                    && (dd != em - 3)
-                    // Easter Monday
-                    && (dd != em)
-                    // Ascension Thursday
-                    && (dd != em + 38)
-                    // Whit Monday
-                    && (dd != em + 49)
-                    // New Year's Day
-                    && (d != 1 || m != January)
-                    // May Day
-                    && (d != 1 || m != May)
-                    // National Independence Day
-                    && (d != 17 || m != May)
-                    // Christmas
-                    && (d != 25 || m != December)
-                    // Boxing Day
-                    && (d != 26 || m != December);
+            if (isWeekend(w)
+                // Holy Thursday
+                || (dd == em-4)
+                // Good Friday
+                || (dd == em-3)
+                // Easter Monday
+                || (dd == em)
+                // Ascension Thursday
+                || (dd == em+38)
+                // Whit Monday
+                || (dd == em+49)
+                // New Year's Day
+                || (d == 1  && m == January)
+                // May Day
+                || (d == 1  && m == May)
+                // National Independence Day
+                || (d == 17 && m == May)
+                // Christmas Eve
+                || (d == 24 && m == December && y >= 2002)
+                // Christmas
+                || (d == 25 && m == December)
+                // Boxing Day
+                || (d == 26 && m == December))
+                return false;
+            return true;
         }
     }
 }

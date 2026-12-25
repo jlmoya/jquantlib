@@ -22,195 +22,62 @@
 
 package org.jquantlib.testsuite.calendars;
 
-import static org.jquantlib.time.Month.February;
-import static org.jquantlib.time.Month.January;
-import static org.jquantlib.time.Month.November;
-import static org.jquantlib.time.Month.September;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.stream.Collectors;
 
 import org.jquantlib.QL;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Month;
+import org.jquantlib.time.Weekday;
 import org.jquantlib.time.calendars.SaudiArabia;
 import org.junit.Test;
 
 /**
  * @author Joon Tiang
  * @author Renjith Nair
- *
  */
-
-// TODO: This class needs code review againt reliable sources of data
 public class SaudiArabiaCalendarTest {
 
-    private final Calendar exchange;
+    private final Calendar exchange = new SaudiArabia(SaudiArabia.Market.Tadawul);
 
     public SaudiArabiaCalendarTest() {
-		QL.info("::::: "+this.getClass().getSimpleName()+" :::::");
-        this.exchange = new SaudiArabia(SaudiArabia.Market.Tadawul);
-	}
-
-	//2004
-    @Test
-	public void testSaudiArabiaYear2004() {
-      	final int year = 2004;
-      	QL.info("Testing SaudiArabia's holiday list for the year " + year + "...");
-        
-        final List<Date> expectedHol = new ArrayList<>();
-
-		// Eid Al-Adha -- 5 is on Thu,6 is on Fri, weekend in yr 2004
-		expectedHol.add(new Date(1,February,year));
-		expectedHol.add(new Date(2,February,year));
-		expectedHol.add(new Date(3,February,year));
-		expectedHol.add(new Date(4,February,year));
-    	//National Day -- weekend in 2004
-    	//expectedHol.add(new Date(23,SEPTEMBER,year));
-		// Eid Al-Fitr -- 25,26 falls on thur,fri respectively, weekend in yr 2005
-        expectedHol.add(new Date(27,November,year));
-		expectedHol.add(new Date(28,November,year));
-		expectedHol.add(new Date(29,November,year));
-        // Call the Holiday Check
-        final CalendarUtil cbt = new CalendarUtil();
-    	cbt.checkHolidayList(expectedHol, exchange, year);
+        QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
     }
 
-	// 2005
+    /** Eid, National Day and one-off closures from C++ (time/calendars/full). Weekends and Thursdays are left out. */
     @Test
-    public void testSaudiArabiaYear2005() {
-      	final int year = 2005;
-      	QL.info("Testing SaudiArabia's holiday list for the year " + year + "...");
-        
-        final List<Date> expectedHol = new ArrayList<>();
-
-		// Eid Al-Adha -- 21 is on Fri, weekend in yr 2005
-		expectedHol.add(new Date(22,January,year));
-		expectedHol.add(new Date(23,January,year));
-		expectedHol.add(new Date(24,January,year));
-		expectedHol.add(new Date(25,January,year));
-    	//National Day -- weekend in 2005
-    	//expectedHol.add(new Date(23,SEPTEMBER,year));
-		// Eid Al-Fitr -- 17,18 falls on thur,fri , weekend in yr 2005
-        expectedHol.add(new Date(14,November,year));
-		expectedHol.add(new Date(15,November,year));
-		expectedHol.add(new Date(16,November,year));
-        // Call the Holiday Check
-        final CalendarUtil cbt = new CalendarUtil();
-    	cbt.checkHolidayList(expectedHol, exchange, year);
+    public void testSaudiArabiaHolidays() {
+        check(2004, "02-01 02-02 02-03 02-04 11-14 11-15 11-16 11-17");
+        check(2005, "01-23 01-24 01-25 11-02 11-06 11-07");
+        check(2006, "01-09 01-10 01-11 10-22 10-23 10-24 10-25 12-31");
+        check(2007, "01-01 01-02 01-03 09-23 10-14 10-15 10-16 12-19 12-23 12-24");
+        check(2008, "09-23 09-29 09-30 10-01 12-07 12-08 12-09 12-10");
+        check(2009, "09-20 09-21 09-22 09-23 11-29 11-30 12-01");
+        check(2010, "09-12 09-13 09-14 11-15 11-16 11-17");
+        check(2011, "08-29 08-30 08-31 11-06 11-07 11-08 11-09");
+        check(2012, "08-19 08-20 08-21 08-22 09-23 10-28 10-29 10-30");
     }
 
-	// 2006
+    /** Thursday and Friday were the weekend until 28 June 2013, Friday and Saturday since. */
     @Test
-    public void testSaudiArabiaYear2006() {
-      	final int year = 2006;
-      	QL.info("Testing SaudiArabia's holiday list for the year " + year + "...");
-        
-        final List<Date> expectedHol = new ArrayList<>();
-
-    	//National Day
-    	expectedHol.add(new Date(23,September,year));
-
-      	// Call the Holiday Check
-      	final CalendarUtil cbt = new CalendarUtil();
-    	cbt.checkHolidayList(expectedHol, exchange, year);
+    public void testWeekendChange() {
+        assertTrue("Saturday 22 June 2013", exchange.isBusinessDay(new Date(22, Month.June, 2013)));
+        assertFalse("Thursday 27 June 2013", exchange.isBusinessDay(new Date(27, Month.June, 2013)));
+        assertFalse("Friday 28 June 2013", exchange.isBusinessDay(new Date(28, Month.June, 2013)));
+        assertFalse("Saturday 29 June 2013", exchange.isBusinessDay(new Date(29, Month.June, 2013)));
+        assertTrue("Thursday 4 July 2013", exchange.isBusinessDay(new Date(4, Month.July, 2013)));
     }
 
-	// 2007
-    @Test
-    public void testSaudiArabiaYear2007() {
-      	final int year = 2007;
-      	QL.info("Testing SaudiArabia's holiday list for the year " + year + "...");
-        
-        final List<Date> expectedHol = new ArrayList<>();
-
-    	//National Day
-    	expectedHol.add(new Date(23,September,year));
-
-      	// Call the Holiday Check
-        final CalendarUtil cbt = new CalendarUtil();
-    	cbt.checkHolidayList(expectedHol, exchange, year);
+    private void check(final int year, final String expected) {
+        final String calculated = Calendar.holidayList(exchange,
+                        new Date(1, Month.January, year), new Date(31, Month.December, year), false).stream()
+                .filter(d -> d.weekday() != Weekday.Thursday)
+                .map(d -> String.format("%02d-%02d", d.month().value(), d.dayOfMonth()))
+                .collect(Collectors.joining(" "));
+        assertEquals("Saudi Arabia " + year, expected, calculated);
     }
-
-	// 2008
-    @Test
-    public void testSaudiArabiaYear2008() {
-      	final int year = 2008;
-      	QL.info("Testing SaudiArabia's holiday list for the year " + year + "...");
-        
-        final List<Date> expectedHol = new ArrayList<>();
-
-    	//National Day
-    	expectedHol.add(new Date(23,September,year));
-
-      	// Call the Holiday Check
-        final CalendarUtil cbt = new CalendarUtil();
-    	cbt.checkHolidayList(expectedHol, exchange, year);
-    }
-
-	// 2009
-    @Test
-    public void testSaudiArabiaYear2009() {
-      	final int year = 2009;
-      	QL.info("Testing SaudiArabia's holiday list for the year " + year + "...");
-        
-        final List<Date> expectedHol = new ArrayList<>();
-
-    	//National Day
-    	expectedHol.add(new Date(23,September,year));
-
-      	// Call the Holiday Check
-        final CalendarUtil cbt = new CalendarUtil();
-    	cbt.checkHolidayList(expectedHol, exchange, year);
-    }
-
-	// 2010
-    @Test
-    public void testSaudiArabiaYear2010() {
-      	final int year = 2010;
-      	QL.info("Testing SaudiArabia's holiday list for the year " + year + "...");
-        
-        final List<Date> expectedHol = new ArrayList<>();
-
-    	//National Day - On a Thursday and hence a weekend
-    	//expectedHol.add(new Date(23,SEPTEMBER,year));
-
-      	// Call the Holiday Check
-        final CalendarUtil cbt = new CalendarUtil();
-    	cbt.checkHolidayList(expectedHol, exchange, year);
-    }
-
-	// 2011
-    @Test
-    public void testSaudiArabiaYear2011() {
-      	final int year = 2011;
-      	QL.info("Testing SaudiArabia's holiday list for the year " + year + "...");
-        
-        final List<Date> expectedHol = new ArrayList<>();
-
-    	//National Day On a Friday and hence a weekend
-    	//expectedHol.add(new Date(23,SEPTEMBER,year));
-
-      	// Call the Holiday Check
-        final CalendarUtil cbt = new CalendarUtil();
-    	cbt.checkHolidayList(expectedHol, exchange, year);
-    }
-
-	// 2012
-    @Test
-    public void testSaudiArabiaYear2012() {
-      	final int year = 2012;
-      	QL.info("Testing SaudiArabia's holiday list for the year " + year + "...");
-        
-        final List<Date> expectedHol = new ArrayList<>();
-
-    	//National Day
-    	expectedHol.add(new Date(23,September,year));
-
-      	// Call the Holiday Check
-        final CalendarUtil cbt = new CalendarUtil();
-    	cbt.checkHolidayList(expectedHol, exchange, year);
-    }
-
 }
-

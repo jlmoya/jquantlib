@@ -23,6 +23,7 @@
 package org.jquantlib.testsuite.calendars;
 
 import static org.jquantlib.time.Month.April;
+import static org.jquantlib.time.Month.December;
 import static org.jquantlib.time.Month.February;
 import static org.jquantlib.time.Month.January;
 import static org.jquantlib.time.Month.June;
@@ -246,7 +247,15 @@ public class TaiwanCalendarTest {
         final List<Date> expectedHol = new ArrayList<>();
 
     	expectedHol.add(new Date(1,January,year));
+    	expectedHol.add(new Date(2,January,year));
+    	expectedHol.add(new Date(26,January,year));
+    	expectedHol.add(new Date(27,January,year));
+    	expectedHol.add(new Date(28,January,year));
+    	expectedHol.add(new Date(29,January,year));
+    	expectedHol.add(new Date(30,January,year));
     	expectedHol.add(new Date(1,May,year));
+    	expectedHol.add(new Date(28,May,year));
+    	expectedHol.add(new Date(29,May,year));
 
         // Call the Holiday Check
         final CalendarUtil cbt = new CalendarUtil();
@@ -263,6 +272,15 @@ public class TaiwanCalendarTest {
         final List<Date> expectedHol = new ArrayList<>();
 
     	expectedHol.add(new Date(1,January,year));
+    	expectedHol.add(new Date(13,January,year));
+    	expectedHol.add(new Date(14,January,year));
+    	expectedHol.add(new Date(15,January,year));
+    	expectedHol.add(new Date(18,January,year));
+    	expectedHol.add(new Date(19,January,year));
+    	expectedHol.add(new Date(20,January,year));
+    	expectedHol.add(new Date(21,January,year));
+    	expectedHol.add(new Date(5,April,year));
+    	expectedHol.add(new Date(22,September,year));
 
         // Call the Holiday Check
         final CalendarUtil cbt = new CalendarUtil();
@@ -278,7 +296,16 @@ public class TaiwanCalendarTest {
         
         final List<Date> expectedHol = new ArrayList<>();
 
+    	expectedHol.add(new Date(2,February,year));
+    	expectedHol.add(new Date(3,February,year));
+    	expectedHol.add(new Date(4,February,year));
+    	expectedHol.add(new Date(7,February,year));
     	expectedHol.add(new Date(28,February,year));
+    	expectedHol.add(new Date(4,April,year));
+    	expectedHol.add(new Date(5,April,year));
+    	expectedHol.add(new Date(2,May,year));
+    	expectedHol.add(new Date(6,June,year));
+    	expectedHol.add(new Date(12,September,year));
     	expectedHol.add(new Date(10,October,year));
 
         // Call the Holiday Check
@@ -295,9 +322,17 @@ public class TaiwanCalendarTest {
         
         final List<Date> expectedHol = new ArrayList<>();
 
+    	expectedHol.add(new Date(23,January,year));
+    	expectedHol.add(new Date(24,January,year));
+    	expectedHol.add(new Date(25,January,year));
+    	expectedHol.add(new Date(26,January,year));
+    	expectedHol.add(new Date(27,January,year));
+    	expectedHol.add(new Date(27,February,year));
     	expectedHol.add(new Date(28,February,year));
+    	expectedHol.add(new Date(4,April,year));
     	expectedHol.add(new Date(1,May,year));
     	expectedHol.add(new Date(10,October,year));
+    	expectedHol.add(new Date(31,December,year));
 
         // Call the Holiday Check
         final CalendarUtil cbt = new CalendarUtil();

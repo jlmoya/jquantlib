@@ -32,16 +32,17 @@ import org.jquantlib.time.Month;
 import org.jquantlib.time.Weekday;
 
 import static org.jquantlib.time.Month.*;
-import static org.jquantlib.time.Weekday.Monday;
-import static org.jquantlib.time.Weekday.Thursday;
+import static org.jquantlib.time.Weekday.*;
 
 /**
- * Icelandic calendars Holidays for the Iceland stock exchange (data from
- * <http://www.icex.is/is/calendar?languageID=1>):
- *  <ul>
- *  <li>Saturdays</li>
+ * Icelandic calendars.
+ * <p>
+ * Holidays for the Iceland stock exchange
+ * (data from http://www.icex.is/is/calendar?languageID=1):
+ * <ul>
+ * <li>Saturdays</li>
  * <li>Sundays</li>
- * <li>New Year's Day, JANUARY 1st (possibly moved to Monday)</li>
+ * <li>New Year's Day, January 1st</li>
  * <li>Holy Thursday</li>
  * <li>Good Friday</li>
  * <li>Easter Monday</li>
@@ -54,8 +55,6 @@ import static org.jquantlib.time.Weekday.Thursday;
  * <li>Christmas, December 25th</li>
  * <li>Boxing Day, December 26th</li>
  * </ul>
- *
- * \ingroup calendars
  *
  * @author Siju Odeyemi
  * @author Zahid Hussain
@@ -108,31 +107,33 @@ public class Iceland extends Calendar {
             final Month m = date.month();
             final int y = date.year();
             final int em = easterMonday(y);
-            return !isWeekend(w)
-                    // New Year's Day (possibly moved to Monday)
-                    && ((d != 1 && ((d != 2 && d != 3) || w != Monday)) || m != January)
-                    // Holy Thursday
-                    && (dd != em - 4)
-                    // Good Friday
-                    && (dd != em - 3)
-                    // Easter MONDAY
-                    && (dd != em)
-                    // First day of Summer
-                    && (d < 19 || d > 25 || w != Thursday || m != April)
-                    // Ascension THURSDAY
-                    && (dd != em + 38)
-                    // Pentecost MONDAY
-                    && (dd != em + 49)
-                    // Labour Day
-                    && (d != 1 || m != May)
-                    // Independence Day
-                    && (d != 17 || m != June)
-                    // Commerce Day
-                    && (d > 7 || w != Monday || m != August)
-                    // Christmas
-                    && (d != 25 || m != December)
-                    // Boxing Day
-                    && (d != 26 || m != December);
+            if (isWeekend(w)
+                // New Year's Day
+                || (d == 1 && m == January)
+                // Holy Thursday
+                || (dd == em-4)
+                // Good Friday
+                || (dd == em-3)
+                // Easter Monday
+                || (dd == em)
+                // First day of Summer
+                || (d >= 19 && d <= 25 && w == Thursday && m == April)
+                // Ascension Thursday
+                || (dd == em+38)
+                // Pentecost Monday
+                || (dd == em+49)
+                // Labour Day
+                || (d == 1 && m == May)
+                // Independence Day
+                || (d == 17 && m == June)
+                // Commerce Day
+                || (d <= 7 && w == Monday && m == August)
+                // Christmas
+                || (d == 25 && m == December)
+                // Boxing Day
+                || (d == 26 && m == December))
+                return false;
+            return true;
         }
     }
 }

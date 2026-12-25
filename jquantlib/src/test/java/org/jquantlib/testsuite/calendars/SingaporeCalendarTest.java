@@ -32,6 +32,7 @@ import static org.jquantlib.time.Month.March;
 import static org.jquantlib.time.Month.May;
 import static org.jquantlib.time.Month.November;
 import static org.jquantlib.time.Month.October;
+import static org.jquantlib.time.Month.September;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -159,6 +160,7 @@ public class SingaporeCalendarTest {
       	final Calendar c = new Singapore(Singapore.Market.SGX);
     	final List<Date> expectedHol = new ArrayList<>();
 
+		expectedHol.add(new Date(2,January,year));
     	//New year's day -- weekend in 2006
     	//expectedHol.add(new Date(1,JANUARY,year));
 		// Hari Raya Haji
@@ -371,6 +373,9 @@ public class SingaporeCalendarTest {
     	// Deepavali
     	//expectedHol.add(new Date(15,NOVEMBER,year));
 
+    	expectedHol.add(new Date(10,August,year));
+    	expectedHol.add(new Date(21,September,year));
+    	expectedHol.add(new Date(16,November,year));
     	// Hari Raya Haji
     	expectedHol.add(new Date(27,November,year));
 

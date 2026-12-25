@@ -58,7 +58,7 @@ public class BrazilCalendarTest {
 
 	public BrazilCalendarTest() {
 		QL.info("::::: "+this.getClass().getSimpleName()+" :::::");
-	    exchange = new Brazil(Brazil.Market.BOVESPA);
+	    exchange = new Brazil(Brazil.Market.EXCHANGE);
 	    settlement = new Brazil(Brazil.Market.SETTLEMENT);
 	}
 
@@ -67,7 +67,7 @@ public class BrazilCalendarTest {
     public void testBrazilBovespaYear2004()
     {
        	final int year = 2004;
-    	QL.info("Testing " + Brazil.Market.BOVESPA + " holiday list for the year " + year + "...");
+    	QL.info("Testing " + Brazil.Market.EXCHANGE + " holiday list for the year " + year + "...");
         
     	final List<Date> expectedHol = new ArrayList<>();
 
@@ -78,6 +78,10 @@ public class BrazilCalendarTest {
     	expectedHol.add(new Date(21,April,year));
     	expectedHol.add(new Date(10,June,year));
     	expectedHol.add(new Date(9,July,year));
+    	expectedHol.add(new Date(7,September,year));
+    	expectedHol.add(new Date(12,October,year));
+    	expectedHol.add(new Date(2,November,year));
+    	expectedHol.add(new Date(15,November,year));
     	expectedHol.add(new Date(24,December,year));
     	expectedHol.add(new Date(31,December,year));
 
@@ -92,7 +96,7 @@ public class BrazilCalendarTest {
     public void testBrazilBovespaYear2005()
     {
         final int year = 2005;
-        QL.info("Testing " + Brazil.Market.BOVESPA + " holiday list for the year " + year + "...");
+        QL.info("Testing " + Brazil.Market.EXCHANGE + " holiday list for the year " + year + "...");
         
     	final List<Date> expectedHol = new ArrayList<>();
 
@@ -102,6 +106,10 @@ public class BrazilCalendarTest {
         expectedHol.add(new Date(25,March,year));
         expectedHol.add(new Date(21,April,year));
         expectedHol.add(new Date(26,May,year));
+        expectedHol.add(new Date(7,September,year));
+        expectedHol.add(new Date(12,October,year));
+        expectedHol.add(new Date(2,November,year));
+        expectedHol.add(new Date(15,November,year));
         expectedHol.add(new Date(30,December,year));
 
         // Call the Holiday Check
@@ -115,7 +123,7 @@ public class BrazilCalendarTest {
     public void testBrazilBovespaYear2006()
     {
         final int year = 2006;
-        QL.info("Testing " + Brazil.Market.BOVESPA + " holiday list for the year " + year + "...");
+        QL.info("Testing " + Brazil.Market.EXCHANGE + " holiday list for the year " + year + "...");
         
     	final List<Date> expectedHol = new ArrayList<>();
 
@@ -126,6 +134,10 @@ public class BrazilCalendarTest {
         expectedHol.add(new Date(21,April,year));
         expectedHol.add(new Date(1,May,year));
         expectedHol.add(new Date(15,June,year));
+        expectedHol.add(new Date(7,September,year));
+        expectedHol.add(new Date(12,October,year));
+        expectedHol.add(new Date(2,November,year));
+        expectedHol.add(new Date(15,November,year));
         expectedHol.add(new Date(25,December,year));
         expectedHol.add(new Date(29,December,year));
 
@@ -140,7 +152,7 @@ public class BrazilCalendarTest {
     public void testBrazilBovespaYear2007() {
 
     	final int year = 2007;
-    	QL.info("Testing " + Brazil.Market.BOVESPA + " holiday list for the year " + year + "...");
+    	QL.info("Testing " + Brazil.Market.EXCHANGE + " holiday list for the year " + year + "...");
         
     	final List<Date> expectedHol = new ArrayList<>();
 
@@ -152,6 +164,10 @@ public class BrazilCalendarTest {
         expectedHol.add(new Date(1,May,year));
         expectedHol.add(new Date(7,June,year));
         expectedHol.add(new Date(9,July,year));
+    	expectedHol.add(new Date(7,September,year));
+    	expectedHol.add(new Date(12,October,year));
+    	expectedHol.add(new Date(2,November,year));
+    	expectedHol.add(new Date(15,November,year));
         expectedHol.add(new Date(20,November,year));
         expectedHol.add(new Date(24,December,year));
         expectedHol.add(new Date(25,December,year));
@@ -166,7 +182,7 @@ public class BrazilCalendarTest {
     @Test
     public void testBrazilBovespaYear2008(){
       	final int year = 2008;
-      	QL.info("Testing " + Brazil.Market.BOVESPA + " holiday list for the year " + year + "...");
+      	QL.info("Testing " + Brazil.Market.EXCHANGE + " holiday list for the year " + year + "...");
         
     	final List<Date> expectedHol = new ArrayList<>();
 
@@ -195,7 +211,7 @@ public class BrazilCalendarTest {
     public void testBrazilBovespaYear2009() {
 
     	final int year = 2009;
-    	QL.info("Testing " + Brazil.Market.BOVESPA + " holiday list for the year " + year + "...");
+    	QL.info("Testing " + Brazil.Market.EXCHANGE + " holiday list for the year " + year + "...");
         
     	final List<Date> expectedHol = new ArrayList<>();
 
@@ -207,6 +223,9 @@ public class BrazilCalendarTest {
         expectedHol.add(new Date(1,May,year));
         expectedHol.add(new Date(11,June,year));
         expectedHol.add(new Date(9,July,year));
+    	expectedHol.add(new Date(7,September,year));
+    	expectedHol.add(new Date(12,October,year));
+    	expectedHol.add(new Date(2,November,year));
         expectedHol.add(new Date(20,November,year));
         expectedHol.add(new Date(24,December,year));
         expectedHol.add(new Date(25,December,year));
@@ -223,7 +242,7 @@ public class BrazilCalendarTest {
     public void testBrazilBovespaYear2010()
     {
         final int year = 2010;
-        QL.info("Testing " + Brazil.Market.BOVESPA + " holiday list for the year " + year + "...");
+        QL.info("Testing " + Brazil.Market.EXCHANGE + " holiday list for the year " + year + "...");
         
     	final List<Date> expectedHol = new ArrayList<>();
 
@@ -235,6 +254,10 @@ public class BrazilCalendarTest {
         expectedHol.add(new Date(21,April,year));
         expectedHol.add(new Date(3,June,year));
         expectedHol.add(new Date(9,July,year));
+        expectedHol.add(new Date(7,September,year));
+        expectedHol.add(new Date(12,October,year));
+        expectedHol.add(new Date(2,November,year));
+        expectedHol.add(new Date(15,November,year));
         expectedHol.add(new Date(24,December,year));
         expectedHol.add(new Date(31,December,year));
 
@@ -249,7 +272,7 @@ public class BrazilCalendarTest {
     public void testBrazilBovespaYear2011()
     {
         final int year = 2011;
-        QL.info("Testing " + Brazil.Market.BOVESPA + " holiday list for the year " + year + "...");
+        QL.info("Testing " + Brazil.Market.EXCHANGE + " holiday list for the year " + year + "...");
         
     	final List<Date> expectedHol = new ArrayList<>();
 
@@ -259,6 +282,10 @@ public class BrazilCalendarTest {
         expectedHol.add(new Date(21,April,year));
         expectedHol.add(new Date(22,April,year));
         expectedHol.add(new Date(23,June,year));
+        expectedHol.add(new Date(7,September,year));
+        expectedHol.add(new Date(12,October,year));
+        expectedHol.add(new Date(2,November,year));
+        expectedHol.add(new Date(15,November,year));
         expectedHol.add(new Date(30,December,year));
 
         // Call the Holiday Check
@@ -270,7 +297,7 @@ public class BrazilCalendarTest {
     @Test
     public void testBrazilBovespaYear2012() {
     	final int year = 2012;
-    	QL.info("Testing " + Brazil.Market.BOVESPA + " holiday list for the year " + year + "...");
+    	QL.info("Testing " + Brazil.Market.EXCHANGE + " holiday list for the year " + year + "...");
         
     	final List<Date> expectedHol = new ArrayList<>();
 
@@ -281,6 +308,10 @@ public class BrazilCalendarTest {
         expectedHol.add(new Date(1,May,year));
         expectedHol.add(new Date(7,June,year));
         expectedHol.add(new Date(9,July,year));
+    	expectedHol.add(new Date(7,September,year));
+    	expectedHol.add(new Date(12,October,year));
+    	expectedHol.add(new Date(2,November,year));
+    	expectedHol.add(new Date(15,November,year));
         expectedHol.add(new Date(20,November,year));
         expectedHol.add(new Date(24,December,year));
         expectedHol.add(new Date(25,December,year));

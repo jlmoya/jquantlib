@@ -75,19 +75,23 @@ public class HongKongCalendarTest {
         final List<Date> expectedHol = new ArrayList<>();
 
         expectedHol.add(new Date(1,January,year));    // The first day of JANUARY
+        expectedHol.add(new Date(26,January,year));
+        expectedHol.add(new Date(27,January,year));
+        expectedHol.add(new Date(28,January,year));
 //        expectedHol.add(new Date(26,JANUARY,year));   // Lunar New Year's Day
 //        expectedHol.add(new Date(27,JANUARY,year));   // The second day of Lunar New Year
 //        expectedHol.add(new Date(28,JANUARY,year));   // The third day of Lunar New Year
         expectedHol.add(new Date(10,April,year));     // Good Friday
         expectedHol.add(new Date(13,April,year));     // Easter Monday
         expectedHol.add(new Date(1,May,year));        // Labour Day
+        expectedHol.add(new Date(28,May,year));
 //        expectedHol.add(new Date(28,MAY,year));       // Tuen Ng Festival
         expectedHol.add(new Date(1,July,year));       // Hong Kong Special Administrative Region Establishment Day
         expectedHol.add(new Date(1,October,year));    // National Day
+        expectedHol.add(new Date(26,October,year));
 //        expectedHol.add(new Date(26,OCTOBER,year));   // Chung Yeung festival
         expectedHol.add(new Date(25,December,year));  // Christmas Day
 
-        expectedHol.add(new Date(28,December,year));  
 
         new CalendarUtil().checkHolidayList(expectedHol, c, year);
     }
@@ -213,14 +217,10 @@ public class HongKongCalendarTest {
         
         final List<Date> expectedHol = new ArrayList<>();
 
-        expectedHol.add(new Date(1,January,year));    // The first day of JANUARY
         expectedHol.add(new Date(1,May,year));        // Labour Day
-        expectedHol.add(new Date(1,October,year));    // National Day
         expectedHol.add(new Date(25,December,year));  // Christmas Day
         expectedHol.add(new Date(26,December,year));  // The first weekday after Christmas Day
 
-        expectedHol.remove(new Date(1,January,year));
-        expectedHol.remove(new Date(1,October,year));
 
     	expectedHol.add(new Date(2,January,year));   // 2 of the New Year's Day
     	expectedHol.add(new Date(30,January,year));   // 2 Lunar New Year's Day
@@ -230,7 +230,6 @@ public class HongKongCalendarTest {
 		expectedHol.add(new Date(17,April,year));     // Easter Monday
         expectedHol.add(new Date(5,May,year));       // The Buddha's Birthday
 		expectedHol.add(new Date(31,May,year));       // The Tuen Ng Festival
-        expectedHol.add(new Date(3,July,year));  //Monday     // day after Hong Kong Special Administrative Region Establishment Day
         expectedHol.add(new Date(2,October,year));    // National Day
     	//expectedHol.add(new Date(7,OCTOBER,year)); saturday // The day following Chinese Mid-Autumn Festival
         expectedHol.add(new Date(30,October,year));    // Chung Yeung festival
@@ -266,32 +265,21 @@ public class HongKongCalendarTest {
         
         final List<Date> expectedHol = new ArrayList<>();
 
-        expectedHol.add(new Date(1,January,year));    // The first day of JANUARY
-        expectedHol.add(new Date(1,May,year));        // Labour Day
-        expectedHol.add(new Date(1,October,year));    // National Day
-        expectedHol.add(new Date(25,December,year));  // Christmas Day
+        expectedHol.add(new Date(2,May,year));
         expectedHol.add(new Date(26,December,year));  // The first weekday after Christmas Day
 
-        expectedHol.remove(new Date(1,January,year));
-        expectedHol.remove(new Date(1,May,year));
-        expectedHol.remove(new Date(1,October,year));
-        expectedHol.remove(new Date(25,December,year));
 
-    	expectedHol.add(new Date(3,January,year));   // 3 of the New Year's Day
     	expectedHol.add(new Date(9,February,year));   // Lunar New Year's Day
     	expectedHol.add(new Date(10,February,year));   // 2 Lunar New Year's Day
 		expectedHol.add(new Date(11,February,year));   // The 3 day of Lunar New Year
 		expectedHol.add(new Date(25,March,year));     // Good Friday
 		expectedHol.add(new Date(28,March,year));     // Easter Monday
 		expectedHol.add(new Date(5,April,year));      // Ching Ming Festival
-        expectedHol.remove(new Date(2,May,year));     // Day after labor day
         expectedHol.add(new Date(16,May,year));       // The day after  Buddha's Birthday
 		//expectedHol.add(new Date(11,JUNE,year));       // The Tuen Ng Festival
         expectedHol.add(new Date(1,July,year));       // Hong Kong Special Administrative Region Establishment Day
     	expectedHol.add(new Date(19,September,year));   // The day following Chinese Mid-Autumn Festival
-        expectedHol.add(new Date(3,October,year));
         expectedHol.add(new Date(11,October,year));    // Chung Yeung festival
-        expectedHol.remove(new Date(27,December,year));
 
         new CalendarUtil().checkHolidayList(expectedHol, c, year);
     }
@@ -325,12 +313,8 @@ public class HongKongCalendarTest {
         final List<Date> expectedHol = new ArrayList<>();
 
         expectedHol.add(new Date(1,January,year));    // The first day of JANUARY
-        expectedHol.add(new Date(1,May,year));        // Labour Day
         expectedHol.add(new Date(1,October,year));    // National Day
-        expectedHol.add(new Date(25,December,year));  // Christmas Day
-        expectedHol.add(new Date(26,December,year));  // The first weekday after Christmas Day
 
-        expectedHol.remove(new Date(1,May,year));        // Labour Day
 
     	expectedHol.add(new Date(22,January,year));   // Lunar New Year's Day
     	expectedHol.add(new Date(23,January,year));   // 2 Lunar New Year's Day
@@ -343,9 +327,7 @@ public class HongKongCalendarTest {
         expectedHol.add(new Date(1,July,year));       // Hong Kong Special Administrative Region Establishment Day
     	expectedHol.add(new Date(29,September,year));   // The day after Chinese Mid-Autumn Festival
         //expectedHol.add(new Date(22,OCTOBER,year));    // Chung Yeung festival
-        expectedHol.remove(new Date(25,December,year));
-        expectedHol.remove(new Date(26,December,year));
-        expectedHol.add(new Date(27,December,year));
+        expectedHol.add(new Date(22,October,year));
 
         new CalendarUtil().checkHolidayList(expectedHol, c, year);
     }

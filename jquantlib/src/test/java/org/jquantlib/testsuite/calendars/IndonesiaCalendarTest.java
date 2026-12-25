@@ -75,6 +75,7 @@ public class IndonesiaCalendarTest {
         expectedHol.add(new Date(26, January, year));
         expectedHol.add(new Date(9, March, year));
         expectedHol.add(new Date(26, March, year));
+        expectedHol.add(new Date(9, April, year));
         expectedHol.add(new Date(10, April, year));
         // Ascension Thursday
         expectedHol.add(new Date(21, May, year));
@@ -190,26 +191,11 @@ public class IndonesiaCalendarTest {
 
         //New holidays as per QL0.9.7
         //Islamic New year
-        expectedHol.add(new Date(10, January, year));
-        expectedHol.add(new Date(11, January, year));
         //Chinese  New year
-        expectedHol.add(new Date(7, February, year));
-        expectedHol.add(new Date(8, February, year));
 
-        // Saka's New Year
-        expectedHol.add(new Date(7, March, year));
-        // Birthday of the prophet Muhammad SAW
-        expectedHol.add(new Date(20, March, year));
-        // Isra' Mi'raj of the prophet Muhammad SAW, Sunday
-        expectedHol.add(new Date(30, July, year));
 
         // National leaves
-        expectedHol.add(new Date(1, October, year));
-        expectedHol.add(new Date(2,  October, year));
-        expectedHol.add(new Date(3,  October, year));
 
-        // New Year's Eve
-        expectedHol.add(new Date(31, December, year));
 
         // Call the Holiday Check
         final CalendarUtil cbt = new CalendarUtil();

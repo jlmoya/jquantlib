@@ -90,6 +90,7 @@ public class NorwayCalendarTest {
         expectedHol.add(new Date(17,May,year));		// Constitution Day
         // Sun: expectedHol.add(new Date(27,MAY,year));   	// Whit Sunday
         expectedHol.add(new Date(28,May,year));   	// Whit Monday
+		expectedHol.add(new Date(24,December,year));
         expectedHol.add(new Date(25,December,year));  // Christmas Day
         expectedHol.add(new Date(26,December,year));  // Boxing Day
 
@@ -184,6 +185,7 @@ public class NorwayCalendarTest {
         expectedHol.add(new Date(17,May,year));		// Constitution Day
         // Sun: expectedHol.add(new Date(23,MAY,year));   	// Whit Sunday
         expectedHol.add(new Date(24,May,year));   	// Whit Monday
+		expectedHol.add(new Date(24,December,year));
         // Sat: expectedHol.add(new Date(25,DECEMBER,year));  // Christmas Day
         // Sun: expectedHol.add(new Date(26,DECEMBER,year));  // Boxing Day
 
@@ -233,6 +235,7 @@ public class NorwayCalendarTest {
         expectedHol.add(new Date(21,May,year));		// Ascension Day
         // Sun: expectedHol.add(new Date(31,MAY,year));   	// Whit Sunday
         expectedHol.add(new Date( 1,June,year));   	// Whit Monday
+		expectedHol.add(new Date(24,December,year));
         expectedHol.add(new Date(25,December,year));  // Christmas Day
         // Sat: expectedHol.add(new Date(26,DECEMBER,year));  // Boxing Day
 
@@ -280,6 +283,7 @@ public class NorwayCalendarTest {
         expectedHol.add(new Date( 1,May,year));		// Ascension Day
         // Sun: expectedHol.add(new Date(11,MAY,year));   	// Whit Sunday
         expectedHol.add(new Date(12,May,year));   	// Whit Monday
+		expectedHol.add(new Date(24,December,year));
         // Sat: expectedHol.add(new Date(17,MAY,year));		// Constitution Day
         expectedHol.add(new Date(25,December,year));  // Christmas Day
         expectedHol.add(new Date(26,December,year));  // Boxing Day
@@ -327,6 +331,7 @@ public class NorwayCalendarTest {
         expectedHol.add(new Date(17,May,year));		// Ascension Day
         // Sun: expectedHol.add(new Date(27,MAY,year));   	// Whit Sunday
         expectedHol.add(new Date(28,May,year));   	// Whit Monday
+		expectedHol.add(new Date(24,December,year));
         expectedHol.add(new Date(25,December,year));  // Christmas Day
         expectedHol.add(new Date(26,December,year));  // Boxing Day
 
@@ -467,6 +472,7 @@ public class NorwayCalendarTest {
         expectedHol.add(new Date(20,May,year));		// Ascension Day
         // Sun: expectedHol.add(new Date(30,MAY,year));   	// Whit Sunday
         expectedHol.add(new Date(31,May,year));   	// Whit Monday
+		expectedHol.add(new Date(24,December,year));
         // Sat: expectedHol.add(new Date(25,DECEMBER,year));  // Christmas Day
         // Sun: expectedHol.add(new Date(26,DECEMBER,year));  // Boxing Day
 

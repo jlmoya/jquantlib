@@ -29,28 +29,35 @@ import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.Weekday;
 
+import static org.jquantlib.time.Month.*;
+import static org.jquantlib.time.Weekday.*;
+
 /**
- * South African calendar
+ * South-African calendar.
  * <p>
  * Holidays:
  * <ul>
  * <li>Saturdays</li>
  * <li>Sundays</li>
- * <li>New Year's day, January 1</li>
- * <li>Human Rights Day, March 21</li>
- * <li>Good Friday, Friday before Easter Monday</li>
- * <li>Family Day/Easter Monday</li>
- * <li>Freedom Day, April 27</li>
- * <li>Worker's Day, May 1</li>
- * <li>Youth Day, June 16</li>
- * <li>National Women's Day, August 9</li>
- * <li>Heritage Day/National Braai Day, September 24</li>
- * <li>Day of Reconciliation, December 16</li>
- * <li>Christmas Day, December 25</li>
- * <li>Day of Goodwill, December 26</li>
+ * <li>New Year's Day, January 1st (possibly moved to Monday)</li>
+ * <li>Good Friday</li>
+ * <li>Family Day, Easter Monday</li>
+ * <li>Human Rights Day, March 21st (possibly moved to Monday)</li>
+ * <li>Freedom Day, April 27th (possibly moved to Monday)</li>
+ * <li>Workers Day, May 1st (possibly moved to Monday)</li>
+ * <li>Youth Day, June 16th (possibly moved to Monday)</li>
+ * <li>National Women's Day, August 9th
+ * (possibly moved to Monday)</li>
+ * <li>Heritage Day, September 24th (possibly moved to Monday)</li>
+ * <li>Day of Reconciliation, December 16th
+ * (possibly moved to Monday)</li>
+ * <li>Christmas, December 25th </li>
+ * <li>Day of Goodwill, December 26th (possibly moved to Monday)</li>
+ * <li>Election Days</li>
  * </ul>
- *
- * Any holiday falling on a Sunday moves to the following Monday
+ * <p>
+ * Note that there are some one-off holidays not listed above.
+ * See the implementation for the complete list.
  *
  * @author Bernard Kruger
  * @author Richard Gomes
@@ -65,13 +72,6 @@ public class SouthAfrica extends Calendar {
     //
     public SouthAfrica() {
         impl = new Impl();
-
-        // once-off holidays
-        addHoliday(new Date(31, 12, 1999));   // Y2K changeover
-        addHoliday(new Date(2, 1, 2000));     // Y2K changeover
-        addHoliday(new Date(3, 1, 2000));     // Y2K changeover
-        addHoliday(new Date(2, 5, 2008));     // Human Rights Day and Good Friday was on same day in 2008
-        addHoliday(new Date(22, 4, 2009));    // 2009 election day
     }
 
     //
@@ -95,31 +95,57 @@ public class SouthAfrica extends Calendar {
             final Month m = date.month();
             final int y = date.year();
             final int em = easterMonday(y);
-            return !isWeekend(w)
-                    // New Year's Day, January 1
-                    && ((d != 1 && (d != 2 || w != Weekday.Monday)) || m != Month.January)
-                    // Human Rights Day, March 21
-                    && ((d != 21 && (d != 22 || w != Weekday.Monday)) || m != Month.March)
-                    // Good Friday
-                    && (dd != em - 3)
-                    // Easter Monday/Family Day
-                    && (dd != em)
-                    // Freedom Day, April 27
-                    && ((d != 27 && (d != 28 || w != Weekday.Monday)) || m != Month.April)
-                    // Worker's Day, May 1
-                    && ((d != 1 && (d != 2 || w != Weekday.Monday)) || m != Month.May)
-                    // Youth Day, June 16
-                    && ((d != 16 && (d != 17 || w != Weekday.Monday)) || m != Month.June)
-                    // National Women's Day, August 9
-                    && ((d != 9 && (d != 10 || w != Weekday.Monday)) || m != Month.August)
-                    // Heritage Day, September 24
-                    && ((d != 24 && (d != 25 || w != Weekday.Monday)) || m != Month.September)
-                    // Day of Reconciliation, December 16
-                    && ((d != 16 && (d != 17 || w != Weekday.Monday)) || m != Month.December)
-                    // Christmas Day, December 25
-                    && ((d != 25 && (d != 26 || w != Weekday.Monday)) || m != Month.December)
-                    // Day of Goodwill, December 26
-                    && ((d != 26 && (d != 27 || w != Weekday.Monday)) || m != Month.December);
+            if (isWeekend(w)
+                // New Year's Day (possibly moved to Monday)
+                || ((d == 1 || (d == 2 && w == Monday)) && m == January)
+                // Good Friday
+                || (dd == em-3)
+                // Family Day
+                || (dd == em)
+                // Human Rights Day, March 21st (possibly moved to Monday)
+                || ((d == 21 || (d == 22 && w == Monday))
+                    && m == March)
+                // Freedom Day, April 27th (possibly moved to Monday)
+                || ((d == 27 || (d == 28 && w == Monday))
+                    && m == April)
+                // Election Day, April 14th 2004
+                || (d == 14 && m == April && y == 2004)
+                // Workers Day, May 1st (possibly moved to Monday)
+                || ((d == 1 || (d == 2 && w == Monday))
+                    && m == May)
+                // Youth Day, June 16th (possibly moved to Monday)
+                || ((d == 16 || (d == 17 && w == Monday))
+                    && m == June)
+                // National Women's Day, August 9th (possibly moved to Monday)
+                || ((d == 9 || (d == 10 && w == Monday))
+                    && m == August)
+                // Heritage Day, September 24th (possibly moved to Monday)
+                || ((d == 24 || (d == 25 && w == Monday))
+                    && m == September)
+                // Day of Reconciliation, December 16th
+                // (possibly moved to Monday)
+                || ((d == 16 || (d == 17 && w == Monday))
+                    && m == December)
+                // Christmas
+                || (d == 25 && m == December)
+                // Day of Goodwill (possibly moved to Monday)
+                || ((d == 26 || (d == 27 && w == Monday))
+                    && m == December)
+                // one-shot: Election day 2009
+                || (d == 22 && m == April && y == 2009)
+                // one-shot: Election day 2016
+                || (d == 3 && m == August && y == 2016)
+                // one-shot: Election day 2021
+                || (d == 1 && m == November && y == 2021)
+                // one-shot: In lieu of Christmas falling on Sunday in 2022
+                || (d == 27 && m == December && y == 2022)
+                // one-shot: Special holiday to celebrate winning of Rugby World Cup 2023
+                || (d == 15 && m == December && y == 2023)
+                // one-shot: Election day 2024
+                || (d == 29 && m == May && y == 2024)
+                )
+                return false;
+            return true;
         }
     }
 }

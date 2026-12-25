@@ -43,11 +43,13 @@ import org.jquantlib.time.Weekday;
 import static org.jquantlib.time.Month.*;
 
 /**
- * Czech calendars Holidays for the Prague stock exchange (see http://www.pse.cz/):
+ * Czech calendars.
+ * <p>
+ * Holidays for the Prague stock exchange (see http://www.pse.cz/):
  * <ul>
  * <li>Saturdays</li>
  * <li>Sundays</li>
- * <li>New Year's Day, JANUARY 1st</li>
+ * <li>New Year's Day, January 1st</li>
  * <li>Easter Monday</li>
  * <li>Labour Day, May 1st</li>
  * <li>Liberation Day, May 8th</li>
@@ -60,7 +62,6 @@ import static org.jquantlib.time.Month.*;
  * <li>Christmas, December 25th</li>
  * <li>St. Stephen, December 26th</li>
  * </ul>
- *  \in group calendars
  *
  * @author Zahid Hussain
  */
@@ -102,44 +103,48 @@ public class CzechRepublic extends Calendar {
 
         @Override
         public String name() {
-            return "Prague stock exchange of CzechRepublic";
+            return "Prague stock exchange";
         }
 
         @Override
         public boolean isBusinessDay(final Date date) {
             final Weekday w = date.weekday();
-            final int d = date.dayOfMonth();
-            final int dd = date.dayOfYear();
+            final int d = date.dayOfMonth(), dd = date.dayOfYear();
             final Month m = date.month();
             final int y = date.year();
             final int em = easterMonday(y);
-            return !isWeekend(w)
-                    // New Year's Day
-                    && (d != 1 || m != January)
-                    // Easter Monday
-                    && (dd != em)
-                    // Labour Day
-                    && (d != 1 || m != May)
-                    // Liberation Day
-                    && (d != 8 || m != May)
-                    // SS. Cyril and Methodius
-                    && (d != 5 || m != July)
-                    // Jan Hus Day
-                    && (d != 6 || m != July)
-                    // Czech Statehood Day
-                    && (d != 28 || m != September)
-                    // Independence Day
-                    && (d != 28 || m != October)
-                    // Struggle for Freedom and Democracy Day
-                    && (d != 17 || m != November)
-                    // Christmas Eve
-                    && (d != 24 || m != December)
-                    // Christmas
-                    && (d != 25 || m != December)
-                    // St. Stephen
-                    && (d != 26 || m != December)
-                    // unidentified closing days for stock exchange
-                    && (d != 2 || m != January || y != 2004) && (d != 31 || m != December || y != 2004);
+            if (isWeekend(w)
+                // New Year's Day
+                || (d == 1 && m == January)
+    			// Good Friday
+    			|| (dd == em - 3 && y >= 2016)
+                // Easter Monday
+                || (dd == em)
+                // Labour Day
+                || (d == 1 && m == May)
+                // Liberation Day
+                || (d == 8 && m == May)
+                // SS. Cyril and Methodius
+                || (d == 5 && m == July)
+                // Jan Hus Day
+                || (d == 6 && m == July)
+                // Czech Statehood Day
+                || (d == 28 && m == September)
+                // Independence Day
+                || (d == 28 && m == October)
+                // Struggle for Freedom and Democracy Day
+                || (d == 17 && m == November)
+                // Christmas Eve
+                || (d == 24 && m == December)
+                // Christmas
+                || (d == 25 && m == December)
+                // St. Stephen
+                || (d == 26 && m == December)
+                // unidentified closing days for stock exchange
+                || (d == 2 && m == January && y == 2004)
+                || (d == 31 && m == December && y == 2004))
+                return false;
+            return true;
         }
     }
 }

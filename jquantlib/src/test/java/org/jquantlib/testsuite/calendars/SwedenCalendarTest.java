@@ -69,7 +69,7 @@ public class SwedenCalendarTest {
     	expectedHol.add(new Date(12,April,year));
     	expectedHol.add(new Date(20,May,year));
     	expectedHol.add(new Date(31,May,year));
-    	expectedHol.add(new Date(18,June,year));
+    	expectedHol.add(new Date(25,June,year));
     	expectedHol.add(new Date(24,December,year));
     	expectedHol.add(new Date(31,December,year));
 
@@ -91,7 +91,7 @@ public class SwedenCalendarTest {
     	expectedHol.add(new Date(25,March,year));
     	expectedHol.add(new Date(28,March,year));
     	expectedHol.add(new Date(5,May,year));
-    	expectedHol.add(new Date(16,May,year));
+    	expectedHol.add(new Date(6,June,year));
     	expectedHol.add(new Date(24,June,year));
     	expectedHol.add(new Date(26,December,year));
 
@@ -114,7 +114,7 @@ public class SwedenCalendarTest {
     	expectedHol.add(new Date(17,April,year));
     	expectedHol.add(new Date(1,May,year));
     	expectedHol.add(new Date(25,May,year));
-    	expectedHol.add(new Date(5,June,year));
+    	expectedHol.add(new Date(6,June,year));
     	expectedHol.add(new Date(23,June,year));
     	expectedHol.add(new Date(25,December,year));
     	expectedHol.add(new Date(26,December,year));
@@ -138,7 +138,7 @@ public class SwedenCalendarTest {
     	expectedHol.add(new Date(9,April,year));
     	expectedHol.add(new Date(1,May,year));
     	expectedHol.add(new Date(17,May,year));
-    	expectedHol.add(new Date(28,May,year));
+    	expectedHol.add(new Date(6,June,year));
     	expectedHol.add(new Date(22,June,year));
     	expectedHol.add(new Date(24,December,year));
     	expectedHol.add(new Date(25,December,year));
@@ -163,7 +163,7 @@ public class SwedenCalendarTest {
     	expectedHol.add(new Date(21,March,year));
     	expectedHol.add(new Date(24,March,year));
     	expectedHol.add(new Date(1,May,year));
-    	expectedHol.add(new Date(12,May,year));
+    	expectedHol.add(new Date(6,June,year));
     	expectedHol.add(new Date(20,June,year));
     	expectedHol.add(new Date(24,December,year));
     	expectedHol.add(new Date(25,December,year));
@@ -190,7 +190,6 @@ public class SwedenCalendarTest {
     	expectedHol.add(new Date(13,April,year));
     	expectedHol.add(new Date(1,May,year));
     	expectedHol.add(new Date(21,May,year));
-    	expectedHol.add(new Date(1,June,year));
     	expectedHol.add(new Date(19,June,year));
     	expectedHol.add(new Date(24,December,year));
     	expectedHol.add(new Date(25,December,year));
@@ -215,8 +214,7 @@ public class SwedenCalendarTest {
     	expectedHol.add(new Date(2,April,year));
     	expectedHol.add(new Date(5,April,year));
     	expectedHol.add(new Date(13,May,year));
-    	expectedHol.add(new Date(24,May,year));
-    	expectedHol.add(new Date(18,June,year));
+    	expectedHol.add(new Date(25,June,year));
     	expectedHol.add(new Date(24,December,year));
     	expectedHol.add(new Date(31,December,year));
 
@@ -238,7 +236,7 @@ public class SwedenCalendarTest {
     	expectedHol.add(new Date(22,April,year));
     	expectedHol.add(new Date(25,April,year));
     	expectedHol.add(new Date(2,June,year));
-    	expectedHol.add(new Date(13,June,year));
+    	expectedHol.add(new Date(6,June,year));
     	expectedHol.add(new Date(24,June,year));
     	expectedHol.add(new Date(26,December,year));
 
@@ -261,7 +259,7 @@ public class SwedenCalendarTest {
     	expectedHol.add(new Date(9,April,year));
     	expectedHol.add(new Date(1,May,year));
     	expectedHol.add(new Date(17,May,year));
-    	expectedHol.add(new Date(28,May,year));
+    	expectedHol.add(new Date(6,June,year));
     	expectedHol.add(new Date(22,June,year));
     	expectedHol.add(new Date(24,December,year));
     	expectedHol.add(new Date(25,December,year));

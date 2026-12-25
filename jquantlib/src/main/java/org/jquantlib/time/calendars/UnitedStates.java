@@ -32,83 +32,128 @@ import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.Weekday;
 
+import static org.jquantlib.time.Month.*;
+import static org.jquantlib.time.Weekday.*;
+
 /**
- * United States calendars <br> Public holidays (see: http://www.opm.gov/fedhol/):
+ * United States calendars.
+ * <p>
+ * Public holidays (see https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays):
  * <ul>
  * <li>Saturdays</li>
  * <li>Sundays</li>
- * <li>New Year's Day, JANUARY 1st (possibly moved to Monday if actually on
- * Sunday, or to Friday if on Saturday)</li>
- * <li>Martin Luther King's birthday, third Monday in JANUARY</li>
- * <li>Presidents' Day (a.k.a. Washington's birthday), third Monday in February</li>
+ * <li>New Year's Day, January 1st (possibly moved to Monday if
+ * actually on Sunday, or to Friday if on Saturday)</li>
+ * <li>Martin Luther King's birthday, third Monday in January (since
+ * 1983)</li>
+ * <li>Presidents' Day (a.k.a. Washington's birthday),
+ * third Monday in February</li>
  * <li>Memorial Day, last Monday in May</li>
- * <li>Independence Day, July 4th (moved to Monday if Sunday or Friday if
- * Saturday)</li>
+ * <li>Juneteenth, June 19th (moved to Monday if Sunday or
+ * Friday if Saturday)</li>
+ * <li>Independence Day, July 4th (moved to Monday if Sunday or
+ * Friday if Saturday)</li>
  * <li>Labor Day, first Monday in September</li>
  * <li>Columbus Day, second Monday in October</li>
- * <li>Veterans' Day, November 11th (moved to Monday if Sunday or Friday if
- * Saturday)</li>
+ * <li>Veterans' Day, November 11th (moved to Monday if Sunday or
+ * Friday if Saturday)</li>
  * <li>Thanksgiving Day, fourth Thursday in November</li>
- * <li>Christmas, December 25th (moved to Monday if Sunday or Friday if
- * Saturday)</li>
+ * <li>Christmas, December 25th (moved to Monday if Sunday or Friday
+ * if Saturday)</li>
  * </ul>
- *
+ * <p>
+ * Note that since 2015 Independence Day only impacts Libor if it
+ * falls on a  weekday (see https://www.theice.com/iba/libor,
+ * https://www.theice.com/marketdata/reports/170 and
+ * https://www.theice.com/publicdocs/LIBOR_Holiday_Calendar_2015.pdf
+ * for the fixing and value date calendars).
+ * <p>
  * Holidays for the stock exchange (data from http://www.nyse.com):
  * <ul>
  * <li>Saturdays</li>
  * <li>Sundays</li>
- * <li>New Year's Day, JANUARY 1st (possibly moved to Monday if actually on
- * Sunday)</li>
- * <li>Martin Luther King's birthday, third Monday in JANUARY (since 1998)</li>
- * <li>Presidents' Day (a.k.a. Washington's birthday), third Monday in February</li>
+ * <li>New Year's Day, January 1st (possibly moved to Monday if
+ * actually on Sunday)</li>
+ * <li>Martin Luther King's birthday, third Monday in January (since
+ * 1998)</li>
+ * <li>Presidents' Day (a.k.a. Washington's birthday),
+ * third Monday in February</li>
  * <li>Good Friday</li>
  * <li>Memorial Day, last Monday in May</li>
- * <li>Independence Day, July 4th (moved to Monday if Sunday or Friday if
- * Saturday)</li>
+ * <li>Independence Day, July 4th (moved to Monday if Sunday or
+ * Friday if Saturday)</li>
  * <li>Labor Day, first Monday in September</li>
  * <li>Thanksgiving Day, fourth Thursday in November</li>
- * <li>Presidential election day, first Tuesday in November of election years
- * (until 1980)</li>
- * <li>Christmas, December 25th (moved to Monday if Sunday or Friday if
- * Saturday)</li>
- * <li>Special historic closings (see http://www.nyse.com/pdfs/closings.pdf)</li>
+ * <li>Presidential election day, first Tuesday in November of election
+ * years (until 1980)</li>
+ * <li>Christmas, December 25th (moved to Monday if Sunday or Friday
+ * if Saturday)</li>
+ * <li>Special historic closings (see
+ * http://www.nyse.com/pdfs/closings.pdf)</li>
  * </ul>
- *
+ * <p>
  * Holidays for the government bond market (data from
  * http://www.bondmarkets.com):
  * <ul>
  * <li>Saturdays</li>
  * <li>Sundays</li>
- * <li>New Year's Day, JANUARY 1st (possibly moved to Monday if actually on
- * Sunday)</li>
- * <li>Martin Luther King's birthday, third Monday in JANUARY</li>
- * <li>Presidents' Day (a.k.a. Washington's birthday), third Monday in February</li>
+ * <li>New Year's Day, January 1st (possibly moved to Monday if
+ * actually on Sunday)</li>
+ * <li>Martin Luther King's birthday, third Monday in January (since
+ * 1983)</li>
+ * <li>Presidents' Day (a.k.a. Washington's birthday),
+ * third Monday in February</li>
  * <li>Good Friday</li>
  * <li>Memorial Day, last Monday in May</li>
- * <li>Independence Day, July 4th (moved to Monday if Sunday or Friday if
- * Saturday)</li>
+ * <li>Independence Day, July 4th (moved to Monday if Sunday or
+ * Friday if Saturday)</li>
  * <li>Labor Day, first Monday in September</li>
  * <li>Columbus Day, second Monday in October</li>
- * <li>Veterans' Day, November 11th (moved to Monday if Sunday or Friday if
- * Saturday)</li>
+ * <li>Veterans' Day, November 11th (moved to Monday if Sunday or
+ * Friday if Saturday)</li>
  * <li>Thanksgiving Day, fourth Thursday in November</li>
- * <li>Christmas, December 25th (moved to Monday if Sunday or Friday if
- * Saturday)</li>
+ * <li>Christmas, December 25th (moved to Monday if Sunday or Friday
+ * if Saturday)</li>
  * </ul>
- *
- * Holidays for the North American Energy Reliability Council (data from
- * http://www.nerc.com/~oc/offpeaks.html):
+ * <p>
+ * Holidays for the North American Energy Reliability Council
+ * (data from http://www.nerc.com/~oc/offpeaks.html):
  * <ul>
  * <li>Saturdays</li>
  * <li>Sundays</li>
- * <li>New Year's Day, JANUARY 1st (possibly moved to Monday if actually on
- * Sunday)</li>
+ * <li>New Year's Day, January 1st (possibly moved to Monday if
+ * actually on Sunday)</li>
  * <li>Memorial Day, last Monday in May</li>
  * <li>Independence Day, July 4th (moved to Monday if Sunday)</li>
  * <li>Labor Day, first Monday in September</li>
  * <li>Thanksgiving Day, fourth Thursday in November</li>
  * <li>Christmas, December 25th (moved to Monday if Sunday)</li>
  * </ul>
+ * <p>
+ * Holidays for the Federal Reserve Bankwire System
+ * (data from https://www.federalreserve.gov/aboutthefed/k8.htm
+ * and https://www.frbservices.org/about/holiday-schedules):
+ * <ul>
+ * <li>Saturdays</li>
+ * <li>Sundays</li>
+ * <li>New Year's Day, January 1st (possibly moved to Monday if
+ * actually on Sunday)</li>
+ * <li>Martin Luther King's birthday, third Monday in January (since
+ * 1983)</li>
+ * <li>Presidents' Day (a.k.a. Washington's birthday),
+ * third Monday in February</li>
+ * <li>Memorial Day, last Monday in May</li>
+ * <li>Juneteenth, June 19th (moved to Monday if Sunday)</li>
+ * <li>Independence Day, July 4th (moved to Monday if Sunday)</li>
+ * <li>Labor Day, first Monday in September</li>
+ * <li>Columbus Day, second Monday in October</li>
+ * <li>Veterans' Day, November 11th (moved to Monday if Sunday)</li>
+ * <li>Thanksgiving Day, fourth Thursday in November</li>
+ * <li>Christmas, December 25th (moved to Monday if Sunday)</li>
+ * </ul>
+ * <p>
+ * <p>
+ * against a list of known holidays.
  *
  * @author Srinivas Hasti
  * @author Zahid Hussain
@@ -349,62 +394,86 @@ public class UnitedStates extends Calendar {
             final Month m = date.month();
             final int y = date.year();
             final int em = easterMonday(y);
-            if ( isWeekend(w)
-                    // New Year's Day (possibly moved to Monday if on Sunday)
-                    || ((d == 1 || (d == 2 && w == Weekday.Monday)) && m == Month.January)
-                    // Washington's birthday (third Monday in Month.FEBRUARY)
-                    || ((d >= 15 && d <= 21) && w == Weekday.Monday && m == Month.February)
-                    // Good Weekday.FRIDAY
-                    || (dd == em - 3)
-                    // Memorial Day (last Weekday.MONDAY in Month.MAY)
-                    || (d >= 25 && w == Weekday.Monday && m == Month.May)
-                    // Juneteenth (Monday if Sunday or Friday if Saturday) — observed
-                    // since 2022 by NYSE. Mirrors C++ unitedstates.cpp:199-200.
-                    || isJuneteenth(d, m, y, w, true)
-                    // Independence Day (Weekday.MONDAY if Sunday or Weekday.FRIDAY if Saturday)
-                    || ((d == 4 || (d == 5 && w == Weekday.Monday) || (d == 3 && w == Weekday.Friday))
-                    && m == Month.July)
-                    // Labor Day (first Weekday.MONDAY in Month.SEPTEMBER)
-                    || (d <= 7 && w == Weekday.Monday && m == Month.September)
-                    // Thanksgiving Day (fourth Weekday.THURSDAY in Month.NOVEMBER)
-                    || ((d >= 22 && d <= 28) && w == Weekday.Thursday && m == Month.November)
-                    // Christmas (Weekday.MONDAY if Sunday or Weekday.FRIDAY if Saturday)
-                    || ((d == 25 || (d == 26 && w == Weekday.Monday) || (d == 24 && w == Weekday.Friday))
-                    && m == Month.December) )
+            if (isWeekend(w)
+                // New Year's Day (possibly moved to Monday if on Sunday)
+                || ((d == 1 || (d == 2 && w == Monday)) && m == January)
+                // Washington's birthday (third Monday in February)
+                || isWashingtonBirthday(d, m, y, w)
+                // Good Friday
+                || (dd == em-3)
+                // Memorial Day (last Monday in May)
+                || isMemorialDay(d, m, y, w)
+                // Juneteenth (Monday if Sunday or Friday if Saturday)
+                || isJuneteenth(d, m, y, w, true)
+                // Independence Day (Monday if Sunday or Friday if Saturday)
+                || ((d == 4 || (d == 5 && w == Monday) ||
+                     (d == 3 && w == Friday)) && m == July)
+                // Labor Day (first Monday in September)
+                || isLaborDay(d, m, y, w)
+                // Thanksgiving Day (fourth Thursday in November)
+                || ((d >= 22 && d <= 28) && w == Thursday && m == November)
+                // Christmas (Monday if Sunday or Friday if Saturday)
+                || ((d == 25 || (d == 26 && w == Monday) ||
+                     (d == 24 && w == Friday)) && m == December)
+                ) return false;
+
+            if (y >= 1998 && (d >= 15 && d <= 21) && w == Monday && m == January)
+                // Martin Luther King's birthday (third Monday in January)
                 return false;
 
-            if ( y >= 1998 ) {
-                // Martin Luther King's birthday (third Weekday.MONDAY in JANUARY)
-                return ((d < 15 || d > 21) || w != Weekday.Monday || m != Month.January)
-                        // President Reagan's funeral
-                        && (y != 2004 || m != Month.June || d != 11)
-                        // Month.SEPTEMBER 11, 2001
-                        && (y != 2001 || m != Month.September || (11 > d || d > 14))
-                        // President Ford's funeral
-                        && (y != 2007 || m != Month.January || d != 2);
-            } else // Nixon's funeral
-                if ( y <= 1980 ) {
-                    // Presidential election days
-                    return ((y % 4 != 0) || m != Month.November || d > 7 || w != Weekday.Tuesday)
-                            // 1977 Blackout
-                            && (y != 1977 || m != Month.July || d != 14)
-                            // Funeral of former President Lyndon B. Johnson.
-                            && (y != 1973 || m != Month.January || d != 25)
-                            // Funeral of former President Harry S. Truman
-                            && (y != 1972 || m != Month.December || d != 28)
-                            // National Day of Participation for the lunar exploration.
-                            && (y != 1969 || m != Month.July || d != 21)
-                            // Funeral of former President Eisenhower.
-                            && (y != 1969 || m != Month.March || d != 31)
-                            // Closed all day - heavy snow.
-                            && (y != 1969 || m != Month.February || d != 10)
-                            // Day after Independence Day.
-                            && (y != 1968 || m != Month.July || d != 5)
-                            // Month.JUNE 12-Dec. 31, 1968
-                            // Four day week (closed on Wednesdays) - Paperwork Crisis
-                            && (y != 1968 || dd < 163 || w != Weekday.Wednesday);
-            } else
-                    return y != 1994 || m != Month.April || d != 27;
+            if ((y <= 1968 || (y <= 1980 && y % 4 == 0)) && m == November
+                && d <= 7 && w == Tuesday)
+                // Presidential election days
+                return false;
+
+            // Special closings
+            if (// President Carter's Funeral
+                (y == 2025 && m == January && d == 9)
+                // President Bush's Funeral
+                || (y == 2018 && m == December && d == 5)
+                // Hurricane Sandy
+                || (y == 2012 && m == October && (d == 29 || d == 30))
+                // President Ford's funeral
+                || (y == 2007 && m == January && d == 2)
+                // President Reagan's funeral
+                || (y == 2004 && m == June && d == 11)
+                // September 11-14, 2001
+                || (y == 2001 && m == September && (11 <= d && d <= 14))
+                // President Nixon's funeral
+                || (y == 1994 && m == April && d == 27)
+                // Hurricane Gloria
+                || (y == 1985 && m == September && d == 27)
+                // 1977 Blackout
+                || (y == 1977 && m == July && d == 14)
+                // Funeral of former President Lyndon B. Johnson.
+                || (y == 1973 && m == January && d == 25)
+                // Funeral of former President Harry S. Truman
+                || (y == 1972 && m == December && d == 28)
+                // National Day of Participation for the lunar exploration.
+                || (y == 1969 && m == July && d == 21)
+                // Funeral of former President Eisenhower.
+                || (y == 1969 && m == March && d == 31)
+                // Closed all day - heavy snow.
+                || (y == 1969 && m == February && d == 10)
+                // Day after Independence Day.
+                || (y == 1968 && m == July && d == 5)
+                // June 12-Dec. 31, 1968
+                // Four day week (closed on Wednesdays) - Paperwork Crisis
+                || (y == 1968 && dd >= 163 && w == Wednesday)
+                // Day of mourning for Martin Luther King Jr.
+                || (y == 1968 && m == April && d == 9)
+                // Funeral of President Kennedy
+                || (y == 1963 && m == November && d == 25)
+                // Day before Decoration Day
+                || (y == 1961 && m == May && d == 29)
+                // Day after Christmas
+                || (y == 1958 && m == December && d == 26)
+                // Christmas Eve
+                || ((y == 1954 || y == 1956 || y == 1965)
+                    && m == December && d == 24)
+                ) return false;
+
+            return true;
         }
     }
 
@@ -429,46 +498,56 @@ public class UnitedStates extends Calendar {
             final Month m = date.month();
             final int y = date.year();
             final int em = easterMonday(y);
-            return !isWeekend(w)
-                    // New Year's Day (possibly moved to Weekday.MONDAY if on Sunday)
-                    && ((d != 1 && (d != 2 || w != Weekday.Monday)) || m != Month.January)
-                    // Martin Luther King's birthday (third Weekday.MONDAY in Month.JANUARY)
-                    && ((d < 15 || d > 21) || w != Weekday.Monday || m != Month.January)
-                    // Washington's birthday (third Weekday.MONDAY in Month.FEBRUARY)
-                    && ((d < 15 || d > 21) || w != Weekday.Monday || m != Month.February)
-                    // Good Friday — full closure for SOFR (used by the Sofr index)
-                    // matches this rule. The C++ GovernmentBond market actually
-                    // applies an NFP-release-date carve-out (early close, not full
-                    // close, when Good Friday's d <= 7); see C++
-                    // unitedstates.cpp:287-298. Java does NOT yet model that
-                    // distinction — both calendars treat Good Friday as a full
-                    // market close. This is consistent with Java's Sofr index using
-                    // GovernmentBond as its fixing calendar (a documented divergence
-                    // from C++ SOFR's Good Friday-always-closed semantics, but
-                    // bit-exact on the date set tested in v1.42.1's overnight
-                    // pricing test fixtures).
-                    && (dd != em - 3)
-                    // Memorial Day (last Monday in Month.MAY)
-                    && (d < 25 || w != Weekday.Monday || m != Month.May)
-                    // Juneteenth (Monday if Sunday or Friday if Saturday) — observed
-                    // since 2022 by the US government bond market. Mirrors C++
-                    // unitedstates.cpp:301-302.
-                    && !isJuneteenth(d, m, y, w, true)
-                    // Independence Day (Monday if Sunday or Weekday.FRIDAY if Saturday)
-                    && ((d != 4 && (d != 5 || w != Weekday.Monday) && (d != 3 || w != Weekday.Friday))
-                    || m != Month.July)
-                    // Labor Day (first Monday in Month.SEPTEMBER)
-                    && (d > 7 || w != Weekday.Monday || m != Month.September)
-                    // Columbus Day (second Monday in October)
-                    && ((d < 8 || d > 14) || w != Weekday.Monday || m != Month.October)
-                    // Veteran's Day (Monday if Sunday or Weekday.FRIDAY if Saturday)
-                    && ((d != 11 && (d != 12 || w != Weekday.Monday) && (d != 10 || w != Weekday.Friday))
-                    || m != Month.November)
-                    // Thanksgiving Day (fourth Weekday.THURSDAY in Month.NOVEMBER)
-                    && ((d < 22 || d > 28) || w != Weekday.Thursday || m != Month.November)
-                    // Christmas (Monday if Sunday or Weekday.FRIDAY if Saturday)
-                    && ((d != 25 && (d != 26 || w != Weekday.Monday) && (d != 24 || w != Weekday.Friday))
-                    || m != Month.December);
+            if (isWeekend(w)
+                // New Year's Day (possibly moved to Monday if on Sunday)
+                || ((d == 1 || (d == 2 && w == Monday)) && m == January)
+                // Martin Luther King's birthday (third Monday in January)
+                || ((d >= 15 && d <= 21) && w == Monday && m == January
+                    && y >= 1983)
+                // Washington's birthday (third Monday in February)
+                || isWashingtonBirthday(d, m, y, w)
+                // Good Friday. Since 1996 it's an early close and not a full market
+                // close when it coincides with the NFP release date, which is the
+                // first Friday of the month(*).
+                // See <https://www.sifma.org/resources/general/holiday-schedule/>
+                //
+                // (*) The full rule is "the third Friday after the conclusion of the
+                // week which includes the 12th of the month". This is usually the
+                // first Friday of the next month, but can be the second Friday if the
+                // month has fewer than 31 days. Since Good Friday is always between
+                // March 20th and April 23rd, it can only coincide with the April NFP,
+                // which is always on the first Friday, because March has 31 days.
+                || (dd == em-3 && (y < 1996 || d > 7))
+                // Memorial Day (last Monday in May)
+                || isMemorialDay(d, m, y, w)
+                // Juneteenth (Monday if Sunday or Friday if Saturday)
+                || isJuneteenth(d, m, y, w, true)
+                // Independence Day (Monday if Sunday or Friday if Saturday)
+                || ((d == 4 || (d == 5 && w == Monday) ||
+                     (d == 3 && w == Friday)) && m == July)
+                // Labor Day (first Monday in September)
+                || isLaborDay(d, m, y, w)
+                // Columbus Day (second Monday in October)
+                || isColumbusDay(d, m, y, w)
+                // Veteran's Day (Monday if Sunday)
+                || isVeteransDayNoSaturday(d, m, y, w)
+                // Thanksgiving Day (fourth Thursday in November)
+                || ((d >= 22 && d <= 28) && w == Thursday && m == November)
+                // Christmas (Monday if Sunday or Friday if Saturday)
+                || ((d == 25 || (d == 26 && w == Monday) ||
+                     (d == 24 && w == Friday)) && m == December))
+                return false;
+
+            // Special closings
+            if (// President Bush's Funeral
+                (y == 2018 && m == December && d == 5)
+                // Hurricane Sandy
+                || (y == 2012 && m == October && d == 30)
+                // President Reagan's funeral
+                || (y == 2004 && m == June && d == 11)
+                ) return false;
+
+            return true;
         }
     }
 
@@ -514,19 +593,22 @@ public class UnitedStates extends Calendar {
             final Weekday w = date.weekday();
             final int d = date.dayOfMonth();
             final Month m = date.month();
-            return !isWeekend(w)
-                    // New Year's Day (possibly moved to Monday if on Sunday)
-                    && ((d != 1 && (d != 2 || w != Weekday.Monday)) || m != Month.January)
-                    // Memorial Day (last Monday in Month.MAY)
-                    && (d < 25 || w != Weekday.Monday || m != Month.May)
-                    // Independence Day (Monday if Sunday)
-                    && ((d != 4 && (d != 5 || w != Weekday.Monday)) || m != Month.July)
-                    // Labor Day (first Monday in Month.SEPTEMBER)
-                    && (d > 7 || w != Weekday.Monday || m != Month.September)
-                    // Thanksgiving Day (fourth Weekday.THURSDAY in Month.NOVEMBER)
-                    && ((d < 22 || d > 28) || w != Weekday.Thursday || m != Month.November)
-                    // Christmas (Monday if Sunday)
-                    && ((d != 25 && (d != 26 || w != Weekday.Monday)) || m != Month.December);
+            final int y = date.year();
+            if (isWeekend(w)
+                // New Year's Day (possibly moved to Monday if on Sunday)
+                || ((d == 1 || (d == 2 && w == Monday)) && m == January)
+                // Memorial Day (last Monday in May)
+                || isMemorialDay(d, m, y, w)
+                // Independence Day (Monday if Sunday)
+                || ((d == 4 || (d == 5 && w == Monday)) && m == July)
+                // Labor Day (first Monday in September)
+                || isLaborDay(d, m, y, w)
+                // Thanksgiving Day (fourth Thursday in November)
+                || ((d >= 22 && d <= 28) && w == Thursday && m == November)
+                // Christmas (Monday if Sunday)
+                || ((d == 25 || (d == 26 && w == Monday)) && m == December))
+                return false;
+            return true;
         }
     }
 

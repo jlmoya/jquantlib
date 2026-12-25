@@ -40,24 +40,29 @@ import org.jquantlib.time.Month;
 import org.jquantlib.time.Weekday;
 
 import static org.jquantlib.time.Month.*;
-import static org.jquantlib.time.Weekday.Monday;
+import static org.jquantlib.time.Weekday.*;
 
 /**
- * ! Holidays for the Ukrainian stock exchange (data from <http://www.ukrse.kiev.ua/eng/>):
+ * Ukrainian calendars.
+ * <p>
+ * Holidays for the Ukrainian stock exchange
+ * (data from http://www.ukrse.kiev.ua/eng/):
  * <ul>
  * <li>Saturdays</li>
  * <li>Sundays</li>
- * <li>New Year's Day, JANUARY 1st</li>
- * <li>Orthodox Christmas, JANUARY 7th</li>
+ * <li>New Year's Day, January 1st</li>
+ * <li>Orthodox Christmas, January 7th</li>
  * <li>International Women's Day, March 8th</li>
  * <li>Easter Monday</li>
  * <li>Holy Trinity Day, 50 days after Easter</li>
- * <li>International Workers Solidarity Days, May 1st and 2nd</li>
+ * <li>International Workers' Solidarity Days, May 1st and 2nd</li>
  * <li>Victory Day, May 9th</li>
  * <li>Constitution Day, June 28th</li>
  * <li>Independence Day, August 24th</li>
+ * <li>Defender's Day, October 14th (since 2015)</li>
  * </ul>
- * Holidays falling on a Saturday or Sunday are moved to the following Monday.
+ * Holidays falling on a Saturday or Sunday might be moved to the
+ * following Monday.
  *
  * @author Renjith Nair
  */
@@ -101,25 +106,32 @@ public class Ukraine extends Calendar {
             final Month m = date.month();
             final int y = date.year();
             final int em = easterMonday(y);
-            return !isWeekend(w)
-                    // New Year's Day (possibly moved to Monday)
-                    && ((d != 1 && ((d != 2 && d != 3) || w != Monday)) || m != January)
-                    // Orthodox Christmas
-                    && ((d != 7 && ((d != 8 && d != 9) || w != Monday)) || m != January)
-                    // Women's Day
-                    && ((d != 8 && ((d != 9 && d != 10) || w != Monday)) || m != March)
-                    // Orthodox Easter MONDAY
-                    && (dd != em)
-                    // Holy Trinity Day
-                    && (dd != em + 49)
-                    // Workers' Solidarity Days
-                    && ((d != 1 && d != 2 && (d != 3 || w != Monday)) || m != May)
-                    // Victory Day
-                    && ((d != 9 && ((d != 10 && d != 11) || w != Monday)) || m != May)
-                    // Constitution Day
-                    && (d != 28 || m != June)
-                    // Independence Day
-                    && (d != 24 || m != August);
+            if (isWeekend(w)
+                // New Year's Day (possibly moved to Monday)
+                || ((d == 1 || ((d == 2 || d == 3) && w == Monday))
+                    && m == January)
+                // Orthodox Christmas
+                || ((d == 7 || ((d == 8 || d == 9) && w == Monday))
+                    && m == January)
+                // Women's Day
+                || ((d == 8 || ((d == 9 || d == 10) && w == Monday))
+                    && m == March)
+                // Orthodox Easter Monday
+                || (dd == em)
+                // Holy Trinity Day
+                || (dd == em+49)
+                // Workers' Solidarity Days
+                || ((d == 1 || d == 2 || (d == 3 && w == Monday)) && m == May)
+                // Victory Day
+                || ((d == 9 || ((d == 10 || d == 11) && w == Monday)) && m == May)
+                // Constitution Day
+                || (d == 28 && m == June)
+                // Independence Day
+                || (d == 24 && m == August)
+                // Defender's Day (since 2015)
+                || (d == 14 && m == October && y >= 2015))
+                return false;
+            return true;
         }
     }
 }
