@@ -56,7 +56,7 @@ public class BetaRisk extends CatRisk {
 
         if ( !(mean < maxLoss) ) {
             throw new LibraryException("Mean " + number(mean)
-                    + " of the loss distribution must be less than the maximum loss " + number(maxLoss));
+                    + "of the loss distribution must be less than the maximum loss " + number(maxLoss));
         }
 
         this.maxLoss_ = maxLoss;

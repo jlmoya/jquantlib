@@ -33,7 +33,6 @@ import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.MultiAssetOption;
 import org.jquantlib.instruments.NullPayoff;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
@@ -70,7 +69,7 @@ public class EverestOption extends MultiAssetOption {
         super.setupArguments(args);
 
         QL.require(EverestOption.ArgumentsImpl.class.isAssignableFrom(args.getClass()),
-                ReflectConstants.WRONG_ARGUMENT_TYPE);
+                "wrong argument type");
         final EverestOption.ArgumentsImpl arguments = (EverestOption.ArgumentsImpl) args;
         arguments.notional = notional_;
         arguments.guarantee = guarantee_;
@@ -81,9 +80,8 @@ public class EverestOption extends MultiAssetOption {
         super.fetchResults(r);
 
         QL.require(EverestOption.ResultsImpl.class.isAssignableFrom(r.getClass()),
-                ReflectConstants.WRONG_ARGUMENT_TYPE);
+                "no results returned from pricing engine");
         final EverestOption.ResultsImpl results = (EverestOption.ResultsImpl) r;
-        QL.ensure(results != null, "no results returned from pricing engine");
         yield_ = results.yield;
     }
 

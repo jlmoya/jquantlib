@@ -31,7 +31,6 @@ import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Instrument;
 import org.jquantlib.instruments.Protection;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.BusinessDayConvention;
@@ -177,7 +176,7 @@ public class NthToDefault extends Instrument {
 
     @Override
     protected void setupArguments(final PricingEngine.Arguments args) {
-        QL.require(args instanceof NthToDefault.ArgumentsImpl, ReflectConstants.WRONG_ARGUMENT_TYPE);
+        QL.require(args instanceof NthToDefault.ArgumentsImpl, "wrong argument type");
         final NthToDefault.ArgumentsImpl a = (NthToDefault.ArgumentsImpl) args;
         a.basket = basket;
         a.side = side;
@@ -192,7 +191,7 @@ public class NthToDefault extends Instrument {
     @Override
     protected void fetchResults(final PricingEngine.Results r) {
         super.fetchResults(r);
-        QL.require(r instanceof NthToDefault.ResultsImpl, ReflectConstants.WRONG_ARGUMENT_TYPE);
+        QL.require(r instanceof NthToDefault.ResultsImpl, "wrong result type");
         final NthToDefault.ResultsImpl res = (NthToDefault.ResultsImpl) r;
         premiumValue = res.premiumValue;
         protectionValue = res.protectionValue;

@@ -13,8 +13,8 @@
  */
 package org.jquantlib.experimental.callablebonds;
 
-import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.termstructures.AbstractTermStructure;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.jquantlib.time.BusinessDayConvention;
@@ -22,6 +22,8 @@ import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
 import org.jquantlib.util.Pair;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Callable-bond volatility structure (abstract).
@@ -166,7 +168,9 @@ public abstract class CallableBondVolatilityStructure extends AbstractTermStruct
     /** implements the conversion between dates and times */
     public Pair< Double, Double > convertDates(final Date optionDate, final Period bondTenor) {
         final Date end = optionDate.add(bondTenor);
-        QL.require(end.gt(optionDate), "negative bond tenor given");
+        if ( !end.gt(optionDate) ) {
+            throw new LibraryException("negative bond tenor (" + bondTenor + ") given");
+        }
         final double optionTime = timeFromReference(optionDate);
         final double timeLength = dayCounter().yearFraction(optionDate, end);
         return new Pair< Double, Double >(optionTime, timeLength);
@@ -196,20 +200,32 @@ public abstract class CallableBondVolatilityStructure extends AbstractTermStruct
     protected void checkRange(final double optionTime, final double bondLength, final double k,
             final boolean extrapolate) {
         super.checkRange(optionTime, extrapolate);
-        QL.require(bondLength >= 0.0, "negative bondLength given");
-        QL.require(extrapolate || allowsExtrapolation() || bondLength <= maxBondLength(),
-                "bondLength is past max curve bondLength");
-        QL.require(extrapolate || allowsExtrapolation() || (k >= minStrike() && k <= maxStrike()),
-                "strike is outside the curve domain");
+        if ( !(bondLength >= 0.0) ) {
+            throw new LibraryException("negative bondLength (" + number(bondLength) + ") given");
+        }
+        if ( !(extrapolate || allowsExtrapolation() || bondLength <= maxBondLength()) ) {
+            throw new LibraryException("bondLength (" + number(bondLength) + ") is past max curve bondLength ("
+                    + number(maxBondLength()) + ")");
+        }
+        checkStrike(k, extrapolate);
     }
 
     protected void checkRange(final Date optionDate, final Period bondTenor, final double k,
             final boolean extrapolate) {
         super.checkRange(timeFromReference(optionDate), extrapolate);
-        QL.require(bondTenor.length() > 0, "negative bond tenor given");
-        QL.require(extrapolate || allowsExtrapolation() || bondTenor.le(maxBondTenor()),
-                "bond tenor is past max tenor");
-        QL.require(extrapolate || allowsExtrapolation() || (k >= minStrike() && k <= maxStrike()),
-                "strike is outside the curve domain");
+        if ( !(bondTenor.length() > 0) ) {
+            throw new LibraryException("negative bond tenor (" + bondTenor + ") given");
+        }
+        if ( !(extrapolate || allowsExtrapolation() || bondTenor.le(maxBondTenor())) ) {
+            throw new LibraryException("bond tenor (" + bondTenor + ") is past max tenor (" + maxBondTenor() + ")");
+        }
+        checkStrike(k, extrapolate);
+    }
+
+    private void checkStrike(final double k, final boolean extrapolate) {
+        if ( !(extrapolate || allowsExtrapolation() || (k >= minStrike() && k <= maxStrike())) ) {
+            throw new LibraryException("strike (" + number(k) + ") is outside the curve domain ["
+                    + number(minStrike()) + "," + number(maxStrike()) + "]");
+        }
     }
 }

@@ -21,6 +21,7 @@
 
 package org.jquantlib.experimental.math;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.BiCGStab;
@@ -272,8 +273,8 @@ public class LaplaceInterpolation {
     /** Evaluate the interpolation at the given N-d coordinate. */
     public double op(final int[] coordinates) {
         if ( coordinates.length != x_.length ) {
-            throw new IllegalArgumentException(
-                    "LaplaceInterpolation.op: expected " + x_.length + " coordinates, got " + coordinates.length);
+            throw new LibraryException("LaplaceInterpolation::operator(): expected " + x_.length
+                    + " coordinates, got " + coordinates.length);
         }
         if ( numberOfCoordinatesIncluded_ == 0 ) {
             final double val = y_.apply(coordinates);

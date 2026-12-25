@@ -15,6 +15,7 @@ import org.jquantlib.QL;
 import org.jquantlib.cashflow.IborLeg;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.time.*;
@@ -66,6 +67,19 @@ public class FloatingCatBond extends CatBond {
     }
 
     /**
+     * Constructor that builds the schedule from start/maturity parameters, with the default arguments of C++.
+     */
+    public FloatingCatBond(final int settlementDays, final double faceAmount, final Date startDate,
+            final Date maturityDate, final Frequency couponFrequency, final Calendar calendar,
+            final IborIndex iborIndex, final DayCounter accrualDayCounter, final NotionalRisk notionalRisk) {
+
+        this(settlementDays, faceAmount, startDate, maturityDate, couponFrequency, calendar, iborIndex,
+                accrualDayCounter, notionalRisk, BusinessDayConvention.Following, BusinessDayConvention.Following,
+                Constants.NULL_INTEGER, new Array(new double[] { 1.0 }), new Array(new double[] { 0.0 }),
+                new Array(0), new Array(0), false, 100.0, new Date(), new Date(), DateGeneration.Rule.Backward, false);
+    }
+
+    /**
      * Constructor that builds the schedule from start/maturity parameters.
      */
     public FloatingCatBond(final int settlementDays, final double faceAmount, final Date startDate,
@@ -94,10 +108,10 @@ public class FloatingCatBond extends CatBond {
         case ThirdWednesday:
         case Twentieth:
         case TwentiethIMM:
-            throw new IllegalArgumentException(
-                    "stub date (" + stubDate + ") not allowed with " + rule + " DateGeneration.Rule");
+            throw new LibraryException(
+                    "stub date (" + stubDate + ") not allowed with " + rule + " DateGeneration::Rule");
         default:
-            throw new IllegalArgumentException("unknown DateGeneration.Rule (" + rule + ")");
+            throw new LibraryException("unknown DateGeneration::Rule (" + rule.ordinal() + ")");
         }
 
         final Schedule schedule = new Schedule(startDate, maturityDate_, new Period(couponFrequency), calendar,

@@ -204,7 +204,7 @@ public class FdKlugeExtOUSpreadEngine extends BasketOption.Engine {
 
         // 2. Calculator
         QL.require(BasketPayoff.class.isAssignableFrom(arguments_.payoff.getClass()),
-                "basket payoff expected");
+                " basket payoff expected");
         final BasketPayoff basketPayoff = (BasketPayoff) arguments_.payoff;
 
         final Payoff zeroStrikeCall = new PlainVanillaPayoff(Option.Type.Call, 0.0);

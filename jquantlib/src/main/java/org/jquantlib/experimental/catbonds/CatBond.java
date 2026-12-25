@@ -55,7 +55,7 @@ public class CatBond extends Bond {
 
     @Override
     protected void setupArguments(final PricingEngine.Arguments args) {
-        QL.require(args instanceof CatBond.ArgumentsImpl, "wrong arguments type for CatBond");
+        QL.require(args instanceof CatBond.ArgumentsImpl, "wrong arguments type");
         final CatBond.ArgumentsImpl arguments = (CatBond.ArgumentsImpl) args;
 
         super.setupArguments(args);
@@ -66,7 +66,7 @@ public class CatBond extends Bond {
 
     @Override
     protected void fetchResults(final PricingEngine.Results r) {
-        QL.require(r instanceof CatBond.ResultsImpl, "wrong result type for CatBond");
+        QL.require(r instanceof CatBond.ResultsImpl, "wrong result type");
         final CatBond.ResultsImpl results = (CatBond.ResultsImpl) r;
 
         super.fetchResults(r);

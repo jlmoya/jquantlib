@@ -78,7 +78,7 @@ public class GaussNonCentralChiSquaredPolynomial extends MomentBasedGaussianPoly
      */
     @Override
     public double moment(final int i) {
-        QL.require(i < NM, "GaussNonCentralChiSquaredPolynomial: moment index " + i + " must be < " + NM);
+        QL.require(i < NM, "only moments up to " + NM + " are supported.");
         return momentGeneral(i);
     }
 

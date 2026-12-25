@@ -30,7 +30,6 @@ import org.jquantlib.instruments.AverageBasketPayoff;
 import org.jquantlib.instruments.MultiAssetOption;
 import org.jquantlib.instruments.Payoff;
 import org.jquantlib.instruments.SwingExercise;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.pricingengines.PricingEngine;
 
 /**
@@ -123,7 +122,7 @@ public class VanillaVPPOption extends MultiAssetOption {
     protected void setupArguments(final PricingEngine.Arguments args) /* @ReadOnly */ {
         super.setupArguments(args);
         QL.require(VanillaVPPOption.ArgumentsImpl.class.isAssignableFrom(args.getClass()),
-                ReflectConstants.WRONG_ARGUMENT_TYPE);
+                "wrong argument type");
         final VanillaVPPOption.ArgumentsImpl a = (VanillaVPPOption.ArgumentsImpl) args;
         a.heatRate = heatRate_;
         a.pMin = pMin_;

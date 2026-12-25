@@ -22,6 +22,7 @@ import org.jquantlib.cashflow.Leg;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Bond;
 import org.jquantlib.instruments.CallabilitySchedule;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops.DoubleOp;
 import org.jquantlib.math.solvers1D.Brent;
@@ -39,6 +40,8 @@ import org.jquantlib.time.Frequency;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Callable bond base class.
@@ -444,7 +447,9 @@ public class CallableBond extends Bond {
         public void validate() {
             QL.require(settlementDate != null && !settlementDate.isNull(), "null settlement date");
             QL.require(redemption != Constants.NULL_REAL, "null redemption");
-            QL.require(redemption >= 0.0, "positive redemption required");
+            if ( !(redemption >= 0.0) ) {
+                throw new LibraryException("positive redemption required: " + number(redemption) + " not allowed");
+            }
             QL.require(callabilityDates.size() == callabilityPrices.size(),
                     "different number of callability dates and prices");
             QL.require(couponDates.size() == couponAmounts.size(), "different number of coupon dates and amounts");

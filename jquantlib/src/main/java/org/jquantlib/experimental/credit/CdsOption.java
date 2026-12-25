@@ -29,7 +29,6 @@ import org.jquantlib.QL;
 import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.*;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.solvers1D.Brent;
@@ -93,7 +92,7 @@ public class CdsOption extends Option {
         // Step 1: have the underlying CDS populate its CDS-arguments fields
         swap.setupArguments(args);
         // Step 2: Option fields (payoff/exercise) — direct set, avoiding Option.setupArguments
-        QL.require(args instanceof CdsOption.ArgumentsImpl, ReflectConstants.WRONG_ARGUMENT_TYPE);
+        QL.require(args instanceof CdsOption.ArgumentsImpl, "wrong argument type");
         final CdsOption.ArgumentsImpl a = (CdsOption.ArgumentsImpl) args;
         a.payoff = this.payoff;
         a.exercise = this.exercise;
@@ -104,7 +103,7 @@ public class CdsOption extends Option {
     @Override
     protected void fetchResults(final PricingEngine.Results r) {
         super.fetchResults(r);
-        QL.require(r instanceof CdsOption.ResultsImpl, ReflectConstants.WRONG_ARGUMENT_TYPE);
+        QL.require(r instanceof CdsOption.ResultsImpl, "wrong results type");
         riskyAnnuity = ((CdsOption.ResultsImpl) r).riskyAnnuity;
     }
 

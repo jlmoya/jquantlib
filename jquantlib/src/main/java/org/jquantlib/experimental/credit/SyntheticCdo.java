@@ -33,7 +33,6 @@ import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Instrument;
 import org.jquantlib.instruments.Protection;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.solvers1D.Brent;
@@ -235,7 +234,7 @@ public class SyntheticCdo extends Instrument {
 
     @Override
     protected void setupArguments(final PricingEngine.Arguments args) {
-        QL.require(args instanceof SyntheticCdo.ArgumentsImpl, ReflectConstants.WRONG_ARGUMENT_TYPE);
+        QL.require(args instanceof SyntheticCdo.ArgumentsImpl, "wrong argument type");
         final SyntheticCdo.ArgumentsImpl a = (SyntheticCdo.ArgumentsImpl) args;
         a.basket = basket;
         a.side = side;
@@ -250,7 +249,7 @@ public class SyntheticCdo extends Instrument {
     @Override
     protected void fetchResults(final PricingEngine.Results r) {
         super.fetchResults(r);
-        QL.require(r instanceof SyntheticCdo.ResultsImpl, ReflectConstants.WRONG_ARGUMENT_TYPE);
+        QL.require(r instanceof SyntheticCdo.ResultsImpl, "wrong result type");
         final SyntheticCdo.ResultsImpl res = (SyntheticCdo.ResultsImpl) r;
         premiumValue = res.premiumValue;
         protectionValue = res.protectionValue;

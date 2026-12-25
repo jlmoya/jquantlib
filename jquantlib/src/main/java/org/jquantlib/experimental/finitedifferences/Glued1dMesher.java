@@ -24,9 +24,11 @@
  */
 package org.jquantlib.experimental.finitedifferences;
 
-import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * One-dimensional grid mesher combining two existing ones.
@@ -48,11 +50,12 @@ public class Glued1dMesher extends Fdm1dMesher {
         this.commonPoint_ = Closeness.isClose(leftMesher.locations()[leftMesher.locations().length - 1],
                 rightMesher.locations()[0]);
 
-        QL.require(leftMesher.locations()[leftMesher.locations().length - 1] <= rightMesher.locations()[0],
-                "left mesher's rightmost point may not be greater than" + " right mesher's leftmost point");
-
         final double[] left = leftMesher.locations();
         final double[] right = rightMesher.locations();
+        if ( !(left[left.length - 1] <= right[0]) ) {
+            throw new LibraryException("left meshers rightmost point (" + number(left[left.length - 1])
+                    + ") may not be greater than right meshers leftmost point (" + number(right[0]) + ")");
+        }
         // Copy left mesher locations
         System.arraycopy(left, 0, locations, 0, left.length);
         // Copy right mesher locations starting from position

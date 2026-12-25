@@ -43,7 +43,6 @@ import org.jquantlib.QL;
 import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.instruments.Instrument;
 import org.jquantlib.instruments.Payoff;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
@@ -99,7 +98,7 @@ public class VarianceOption extends Instrument {
     @Override
     public void setupArguments(final PricingEngine.Arguments args) {
         QL.require(VarianceOption.ArgumentsImpl.class.isAssignableFrom(args.getClass()),
-                ReflectConstants.WRONG_ARGUMENT_TYPE);
+                "wrong argument type");
         final ArgumentsImpl a = (ArgumentsImpl) args;
         a.payoff = payoff_;
         a.notional = notional_;
