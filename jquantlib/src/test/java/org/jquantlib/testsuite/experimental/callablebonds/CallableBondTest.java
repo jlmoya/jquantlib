@@ -17,7 +17,7 @@ package org.jquantlib.testsuite.experimental.callablebonds;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.jquantlib.Settings;
@@ -27,7 +27,6 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.daycounters.Thirty360;
 import org.jquantlib.experimental.callablebonds.BlackCallableFixedRateBondEngine;
 import org.jquantlib.experimental.callablebonds.BlackCallableZeroCouponBondEngine;
-import org.jquantlib.experimental.callablebonds.CallableBond;
 import org.jquantlib.experimental.callablebonds.CallableFixedRateBond;
 import org.jquantlib.experimental.callablebonds.CallableZeroCouponBond;
 import org.jquantlib.experimental.callablebonds.TreeCallableFixedRateBondEngine;
@@ -60,1057 +59,368 @@ import org.jquantlib.time.calendars.UnitedStates;
 import org.junit.Test;
 
 /**
- * Phase 5e.5b-CFC-d-61 port of C++ v1.42.1 {@code QuantLib/test-suite/callablebonds.cpp}.
- * <p>
- * Reference NPVs/clean-prices are pinned from a C++ probe under the same
- * fixture (see {@code migration-harness/cpp/probes/experimental/callablebonds_probe.cpp}
- * and {@code references/experimental/callablebonds.json}). The probe runs
- * against the pinned QuantLib v1.42.1 submodule SHA
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
- *
- * <h3>Deferred carry-forwards</h3>
- * <ul>
- * <li>{@code testCallableBondOasWithDifferentNotinals} — requires
- *     {@code OneFactorModel.ShortRateTree.setSpread} which is not yet
- *     ported (see {@link CallableBond} class Javadoc); without it the
- *     {@code OAS} / {@code cleanPriceOAS} APIs throw
- *     {@link UnsupportedOperationException}.
- * <li>{@code testOasContinuityThroughExCouponWindow} — requires both
- *     ex-coupon period support on {@code FixedRateLeg} / {@code CashFlow}
- *     (not ported) AND the OAS infrastructure above.
- * </ul>
- *
- * The OAS-monotonicity assertion of
- * {@code testSnappingExerciseDate2ClosestCouponDate} is also gated by the
- * missing {@code setSpread}; this test still ports the
- * NPV-callable-equals-NPV-truncated-fixed-rate-bond equality (which is the
- * binding semantic of "snap to closest coupon date"), and the OAS leg is
- * documented as a deferral inline.
+ * Port of {@code test-suite/callablebonds.cpp}, with the data and tolerances of C++.
  */
 public class CallableBondTest {
 
-    /** Mirrors C++ {@code Globals} fixture for compactness. */
+    private static final Calendar CALENDAR = new Target();
+    private static final DayCounter DC = new Actual365Fixed();
+    private static final DayCounter THIRTY_360 = new Thirty360(Thirty360.Convention.BondBasis);
+    private static final BusinessDayConvention ROLLING = BusinessDayConvention.ModifiedFollowing;
+    private static final int TIME_STEPS = 240;
+
+    /** The C++ {@code Globals}: dates and a flat curve that starts at settlement. */
     private static class Vars {
-        Date today;
-        Date settlement;
-        Calendar calendar = new Target();
-        DayCounter dayCounter = new Actual365Fixed();
-        BusinessDayConvention rollingConvention = BusinessDayConvention.ModifiedFollowing;
-        YieldTermStructure flatCurve;
+        final Date today;
+        final Date settlement;
+        Handle<YieldTermStructure> termStructure;
         HullWhite model;
 
         Vars() {
-            today = new Settings().evaluationDate();
-            settlement = calendar.advance(today, 2, TimeUnit.Days);
+            this(new Settings().evaluationDate(), 2);
         }
 
-        /** Pin evaluation date for deterministic test runs. */
-        void setToday(final Date pinned) {
-            this.today = pinned;
-            new Settings().setEvaluationDate(pinned);
-            this.settlement = calendar.advance(pinned, 2, TimeUnit.Days);
+        Vars(final Date today, final int settlementDays) {
+            this.today = today;
+            new Settings().setEvaluationDate(today);
+            settlement = CALENDAR.advance(today, settlementDays, TimeUnit.Days);
+        }
+
+        Vars curve(final double rate) {
+            return curve(new Handle<Quote>(new SimpleQuote(rate)));
+        }
+
+        Vars curve(final Handle<Quote> rate) {
+            termStructure = new Handle<YieldTermStructure>(new FlatForward(settlement, rate, DC));
+            model = new HullWhite(termStructure);
+            return this;
         }
 
         Date issueDate() {
-            // ensure that we're in mid-coupon
-            return calendar.adjust(today.sub(100));
+            return CALENDAR.adjust(today.sub(100));
+        }
+
+        Date years(final int n) {
+            return CALENDAR.advance(issueDate(), n, TimeUnit.Years);
         }
 
         Date maturityDate() {
-            // ensure that we're in mid-coupon
-            return calendar.advance(issueDate(), new Period(10, TimeUnit.Years),
-                    BusinessDayConvention.Following);
+            return years(10);
         }
 
-        List<Date> evenYears() {
-            final List<Date> dates = new ArrayList<>();
-            for (int i = 2; i < 10; i += 2) {
-                dates.add(calendar.advance(issueDate(), new Period(i, TimeUnit.Years),
-                        BusinessDayConvention.Following));
-            }
-            return dates;
+        Schedule schedule() {
+            return new MakeSchedule().from(issueDate()).to(maturityDate()).withCalendar(CALENDAR)
+                    .withFrequency(Frequency.Semiannual).withConvention(ROLLING)
+                    .withRule(DateGeneration.Rule.Backward).schedule();
         }
 
-        List<Date> oddYears() {
-            final List<Date> dates = new ArrayList<>();
-            for (int i = 1; i < 10; i += 2) {
-                dates.add(calendar.advance(issueDate(), new Period(i, TimeUnit.Years),
-                        BusinessDayConvention.Following));
-            }
-            return dates;
+        CallableZeroCouponBond zeroBond(final double faceAmount, final CallabilitySchedule callabilities) {
+            return new CallableZeroCouponBond(3, faceAmount, CALENDAR, maturityDate(), THIRTY_360, ROLLING, 100.0,
+                    issueDate(), callabilities);
         }
 
-        YieldTermStructure makeFlatCurve(final double r) {
-            return new FlatForward(settlement,
-                    new Handle<Quote>(new SimpleQuote(r)), dayCounter);
+        CallableFixedRateBond fixedBond(final double faceAmount, final Schedule schedule, final double coupon,
+                final CallabilitySchedule callabilities) {
+            return new CallableFixedRateBond(3, faceAmount, schedule, new double[] { coupon }, THIRTY_360, ROLLING,
+                    100.0, issueDate(), callabilities);
         }
 
-        YieldTermStructure makeFlatCurve(final Handle<Quote> r) {
-            return new FlatForward(settlement, r, dayCounter);
+        PricingEngine treeEngine() {
+            return new TreeCallableFixedRateBondEngine(model, TIME_STEPS, termStructure);
+        }
+
+        double discountFromSettlement(final Date date, final Date bondSettlement) {
+            return termStructure.currentLink().discount(date) / termStructure.currentLink().discount(bondSettlement);
         }
     }
 
-    // Pinned-today for all "Globals"-based tests so the fixture is reproducible.
-    private static final Date PINNED_TODAY = new Date(3, Month.June, 2004);
+    private static Callability exercise(final Callability.Type type, final double cleanPrice, final Date date) {
+        return new Callability(new Callability.Price(cleanPrice, Callability.Price.Type.Clean), type, date);
+    }
 
-    /**
-     * testInterplay — call/put interplay. Mirrors C++ four-case test.
-     * Expected settlement-value is the analytic discount-factor formula
-     * (no tree dependence on the closed-form side); the tree NPV is checked
-     * to within 1e-2 — matching the C++ tolerance exactly.
-     */
+    /** One exercise each two years: calls in the even years, puts in the odd ones. */
+    private static void addExercises(final CallabilitySchedule to, final Vars vars, final Callability.Type type,
+            final double cleanPrice) {
+        for (int i = type == Callability.Type.Call ? 2 : 1; i < 10; i += 2) {
+            to.add(exercise(type, cleanPrice, vars.years(i)));
+        }
+    }
+
+    private static CallabilitySchedule schedule(final Callability... callabilities) {
+        final CallabilitySchedule result = new CallabilitySchedule();
+        for (final Callability c : callabilities) {
+            result.add(c);
+        }
+        return result;
+    }
+
     @Test
     public void testInterplay() {
-        final Vars vars = new Vars();
-        vars.setToday(PINNED_TODAY);
-        vars.flatCurve = vars.makeFlatCurve(0.03);
-        final Handle<YieldTermStructure> termStructure = new Handle<YieldTermStructure>(vars.flatCurve);
-        vars.model = new HullWhite(termStructure);
+        final Vars vars = new Vars().curve(0.03);
+        final PricingEngine engine =
+                new TreeCallableZeroCouponBondEngine(vars.model, TIME_STEPS, vars.termStructure);
+        final Callability.Type call = Callability.Type.Call;
+        final Callability.Type put = Callability.Type.Put;
+        final Callability lateCall = exercise(call, 100.0, vars.years(8));
+        final Callability latePut = exercise(put, 100.0, vars.years(8));
 
-        final int timeSteps = 240;
-        final PricingEngine engine = new TreeCallableZeroCouponBondEngine(vars.model, timeSteps,
-                termStructure);
+        // an early out-of-the-money call prevents a later in-the-money put, and the other way round
+        final Callability[] outCall =
+                { exercise(call, 100.0, vars.years(4)), exercise(put, 1000.0, vars.years(6)) };
+        final Callability[] inPut = { exercise(put, 100.0, vars.years(4)), exercise(call, 10.0, vars.years(6)) };
+        final Callability[][] cases = { outCall, { outCall[0], outCall[1], lateCall }, inPut,
+                { inPut[0], inPut[1], latePut } };
 
-        // Case 1: an earlier OTM callability prevents a later ITM puttability
-        final CallabilitySchedule cb1 = new CallabilitySchedule();
-        cb1.add(new Callability(
-                new Callability.Price(100.0, Callability.Price.Type.Clean),
-                Callability.Type.Call,
-                vars.calendar.advance(vars.issueDate(), new Period(4, TimeUnit.Years),
-                        BusinessDayConvention.Following)));
-        cb1.add(new Callability(
-                new Callability.Price(1000.0, Callability.Price.Type.Clean),
-                Callability.Type.Put,
-                vars.calendar.advance(vars.issueDate(), new Period(6, TimeUnit.Years),
-                        BusinessDayConvention.Following)));
-        CallableZeroCouponBond bond = new CallableZeroCouponBond(3, 100.0, vars.calendar,
-                vars.maturityDate(), new Thirty360(Thirty360.Convention.BondBasis),
-                vars.rollingConvention, 100.0, vars.issueDate(), cb1);
-        bond.setPricingEngine(engine);
-
-        double expected = cb1.get(0).price().amount()
-                * vars.flatCurve.discount(cb1.get(0).date())
-                / vars.flatCurve.discount(bond.settlementDate());
-        assertEquals("case 1: tree NPV must match analytic expected",
-                expected, bond.settlementValue(), 1.0e-2);
-
-        // Case 2: same as 1 with an added later callability — must not move.
-        final CallabilitySchedule cb2 = new CallabilitySchedule();
-        for (Callability c : cb1) cb2.add(c);
-        cb2.add(new Callability(
-                new Callability.Price(100.0, Callability.Price.Type.Clean),
-                Callability.Type.Call,
-                vars.calendar.advance(vars.issueDate(), new Period(8, TimeUnit.Years),
-                        BusinessDayConvention.Following)));
-        bond = new CallableZeroCouponBond(3, 100.0, vars.calendar,
-                vars.maturityDate(), new Thirty360(Thirty360.Convention.BondBasis),
-                vars.rollingConvention, 100.0, vars.issueDate(), cb2);
-        bond.setPricingEngine(engine);
-        assertEquals("case 2: adding later call must not change settlement value",
-                expected, bond.settlementValue(), 1.0e-2);
-
-        // Case 3: an earlier ITM puttability prevents a later ITM callability.
-        final CallabilitySchedule cb3 = new CallabilitySchedule();
-        cb3.add(new Callability(
-                new Callability.Price(100.0, Callability.Price.Type.Clean),
-                Callability.Type.Put,
-                vars.calendar.advance(vars.issueDate(), new Period(4, TimeUnit.Years),
-                        BusinessDayConvention.Following)));
-        cb3.add(new Callability(
-                new Callability.Price(10.0, Callability.Price.Type.Clean),
-                Callability.Type.Call,
-                vars.calendar.advance(vars.issueDate(), new Period(6, TimeUnit.Years),
-                        BusinessDayConvention.Following)));
-        bond = new CallableZeroCouponBond(3, 100.0, vars.calendar,
-                vars.maturityDate(), new Thirty360(Thirty360.Convention.BondBasis),
-                vars.rollingConvention, 100.0, vars.issueDate(), cb3);
-        bond.setPricingEngine(engine);
-        expected = cb3.get(0).price().amount()
-                * vars.flatCurve.discount(cb3.get(0).date())
-                / vars.flatCurve.discount(bond.settlementDate());
-        assertEquals("case 3: tree NPV must match analytic expected",
-                expected, bond.settlementValue(), 1.0e-2);
-
-        // Case 4: same as 3 with an added later puttability — must not move.
-        final CallabilitySchedule cb4 = new CallabilitySchedule();
-        for (Callability c : cb3) cb4.add(c);
-        cb4.add(new Callability(
-                new Callability.Price(100.0, Callability.Price.Type.Clean),
-                Callability.Type.Put,
-                vars.calendar.advance(vars.issueDate(), new Period(8, TimeUnit.Years),
-                        BusinessDayConvention.Following)));
-        bond = new CallableZeroCouponBond(3, 100.0, vars.calendar,
-                vars.maturityDate(), new Thirty360(Thirty360.Convention.BondBasis),
-                vars.rollingConvention, 100.0, vars.issueDate(), cb4);
-        bond.setPricingEngine(engine);
-        assertEquals("case 4: adding later put must not change settlement value",
-                expected, bond.settlementValue(), 1.0e-2);
+        for (int i = 0; i < cases.length; ++i) {
+            final CallableZeroCouponBond bond = vars.zeroBond(100.0, schedule(cases[i]));
+            bond.setPricingEngine(engine);
+            final Callability first = cases[i][0];
+            final double expected = first.price().amount()
+                    * vars.discountFromSettlement(first.date(), bond.settlementDate());
+            assertEquals("case " + (i + 1), expected, bond.settlementValue(), 1.0e-2);
+        }
     }
 
-    /**
-     * testConsistency — callable bond should price below underlying;
-     * puttable should price above. Structural directional inequality.
-     */
     @Test
     public void testConsistency() {
-        final Vars vars = new Vars();
-        vars.setToday(PINNED_TODAY);
-        vars.flatCurve = vars.makeFlatCurve(0.032);
-        final Handle<YieldTermStructure> termStructure = new Handle<YieldTermStructure>(vars.flatCurve);
-        vars.model = new HullWhite(termStructure);
+        final Vars vars = new Vars().curve(0.032);
+        final Schedule schedule = vars.schedule();
+        final FixedRateBond bond = new FixedRateBond(3, 100.0, schedule, new double[] { 0.05 }, THIRTY_360);
+        bond.setPricingEngine(new DiscountingBondEngine(vars.termStructure));
 
-        final Schedule schedule = new Schedule(vars.issueDate(), vars.maturityDate(),
-                new Period(Frequency.Semiannual), vars.calendar,
-                vars.rollingConvention, vars.rollingConvention,
-                DateGeneration.Rule.Backward, false);
-        final double[] coupons = new double[] { 0.05 };
+        final CallabilitySchedule callabilities = new CallabilitySchedule();
+        addExercises(callabilities, vars, Callability.Type.Call, 110.0);
+        final CallabilitySchedule puttabilities = new CallabilitySchedule();
+        addExercises(puttabilities, vars, Callability.Type.Put, 90.0);
 
-        final FixedRateBond plain = new FixedRateBond(3, 100.0, schedule, coupons,
-                new Thirty360(Thirty360.Convention.BondBasis));
-        plain.setPricingEngine(new DiscountingBondEngine(termStructure));
+        final CallableFixedRateBond callable = vars.fixedBond(100.0, schedule, 0.05, callabilities);
+        callable.setPricingEngine(vars.treeEngine());
+        final CallableFixedRateBond puttable = vars.fixedBond(100.0, schedule, 0.05, puttabilities);
+        puttable.setPricingEngine(vars.treeEngine());
 
-        final CallabilitySchedule cbs = new CallabilitySchedule();
-        for (Date d : vars.evenYears()) {
-            cbs.add(new Callability(
-                    new Callability.Price(110.0, Callability.Price.Type.Clean),
-                    Callability.Type.Call, d));
-        }
-        final CallabilitySchedule pbs = new CallabilitySchedule();
-        for (Date d : vars.oddYears()) {
-            pbs.add(new Callability(
-                    new Callability.Price(90.0, Callability.Price.Type.Clean),
-                    Callability.Type.Put, d));
-        }
-
-        final int timeSteps = 240;
-        final PricingEngine engine = new TreeCallableFixedRateBondEngine(vars.model, timeSteps,
-                termStructure);
-
-        final CallableFixedRateBond callable = new CallableFixedRateBond(3, 100.0, schedule, coupons,
-                new Thirty360(Thirty360.Convention.BondBasis), vars.rollingConvention,
-                100.0, vars.issueDate(), cbs);
-        callable.setPricingEngine(engine);
-
-        final CallableFixedRateBond puttable = new CallableFixedRateBond(3, 100.0, schedule, coupons,
-                new Thirty360(Thirty360.Convention.BondBasis), vars.rollingConvention,
-                100.0, vars.issueDate(), pbs);
-        puttable.setPricingEngine(engine);
-
-        final double plainPrice = plain.cleanPrice();
-        final double callablePrice = callable.cleanPrice();
-        final double puttablePrice = puttable.cleanPrice();
-
-        assertTrue("plain price (" + plainPrice + ") should exceed callable (" + callablePrice + ")",
-                plainPrice > callablePrice);
-        assertTrue("plain price (" + plainPrice + ") should be below puttable (" + puttablePrice + ")",
-                plainPrice < puttablePrice);
+        assertTrue(bond.cleanPrice() + " > " + callable.cleanPrice(), bond.cleanPrice() > callable.cleanPrice());
+        assertTrue(bond.cleanPrice() + " < " + puttable.cleanPrice(), bond.cleanPrice() < puttable.cleanPrice());
     }
 
-    /**
-     * testObservability — callable bond reprices when the underlying yield
-     * curve quote moves.
-     */
     @Test
     public void testObservability() {
-        final Vars vars = new Vars();
-        vars.setToday(PINNED_TODAY);
         final SimpleQuote observable = new SimpleQuote(0.03);
-        final Handle<Quote> h = new Handle<Quote>(observable);
-        vars.flatCurve = vars.makeFlatCurve(h);
-        final Handle<YieldTermStructure> termStructure = new Handle<YieldTermStructure>(vars.flatCurve);
-        vars.model = new HullWhite(termStructure);
+        final Vars vars = new Vars().curve(new Handle<Quote>(observable));
 
-        final Schedule schedule = new Schedule(vars.issueDate(), vars.maturityDate(),
-                new Period(Frequency.Semiannual), vars.calendar,
-                vars.rollingConvention, vars.rollingConvention,
-                DateGeneration.Rule.Backward, false);
-
-        final CallabilitySchedule cbs = new CallabilitySchedule();
-        for (Date d : vars.evenYears()) {
-            cbs.add(new Callability(
-                    new Callability.Price(110.0, Callability.Price.Type.Clean),
-                    Callability.Type.Call, d));
-        }
-        for (Date d : vars.oddYears()) {
-            cbs.add(new Callability(
-                    new Callability.Price(90.0, Callability.Price.Type.Clean),
-                    Callability.Type.Put, d));
-        }
-
-        final CallableZeroCouponBond bond = new CallableZeroCouponBond(3, 100.0, vars.calendar,
-                vars.maturityDate(), new Thirty360(Thirty360.Convention.BondBasis),
-                vars.rollingConvention, 100.0, vars.issueDate(), cbs);
-        final int timeSteps = 240;
-        bond.setPricingEngine(new TreeCallableFixedRateBondEngine(vars.model, timeSteps,
-                termStructure));
+        final CallabilitySchedule callabilities = new CallabilitySchedule();
+        addExercises(callabilities, vars, Callability.Type.Call, 110.0);
+        addExercises(callabilities, vars, Callability.Type.Put, 90.0);
+        final CallableZeroCouponBond bond = vars.zeroBond(100.0, callabilities);
+        bond.setPricingEngine(vars.treeEngine());
 
         final double originalValue = bond.NPV();
         observable.setValue(0.04);
-        final double bumpedValue = bond.NPV();
-
-        assertNotEquals("callable bond was not notified of observable change",
-                originalValue, bumpedValue, 0.0);
+        assertNotEquals("not notified of the change of the rate", originalValue, bond.NPV(), 0.0);
     }
 
-    /**
-     * testDegenerate — degenerate callable (empty callability and
-     * out-of-the-money callability) should match plain bond. Pinned tree
-     * tolerance 1.0e-4 mirrors C++ exactly.
-     */
     @Test
     public void testDegenerate() {
-        final Vars vars = new Vars();
-        vars.setToday(PINNED_TODAY);
-        vars.flatCurve = vars.makeFlatCurve(0.034);
-        final Handle<YieldTermStructure> termStructure = new Handle<YieldTermStructure>(vars.flatCurve);
-        vars.model = new HullWhite(termStructure);
+        final Vars vars = new Vars().curve(0.034);
+        final Schedule schedule = vars.schedule();
+        final ZeroCouponBond zeroCouponBond =
+                new ZeroCouponBond(3, CALENDAR, 100.0, vars.maturityDate(), ROLLING);
+        final FixedRateBond couponBond = new FixedRateBond(3, 100.0, schedule, new double[] { 0.05 }, THIRTY_360);
+        zeroCouponBond.setPricingEngine(new DiscountingBondEngine(vars.termStructure));
+        couponBond.setPricingEngine(new DiscountingBondEngine(vars.termStructure));
 
-        final Schedule schedule = new Schedule(vars.issueDate(), vars.maturityDate(),
-                new Period(Frequency.Semiannual), vars.calendar,
-                vars.rollingConvention, vars.rollingConvention,
-                DateGeneration.Rule.Backward, false);
-        final double[] coupons = new double[] { 0.05 };
+        // calls and puts that are never exercised
+        final CallabilitySchedule worthless = new CallabilitySchedule();
+        addExercises(worthless, vars, Callability.Type.Call, 10000.0);
+        addExercises(worthless, vars, Callability.Type.Put, 0.0);
 
-        final ZeroCouponBond zcb = new ZeroCouponBond(3, vars.calendar, 100.0,
-                vars.maturityDate(), vars.rollingConvention);
-        final FixedRateBond frb = new FixedRateBond(3, 100.0, schedule, coupons,
-                new Thirty360(Thirty360.Convention.BondBasis));
-        final PricingEngine disc = new DiscountingBondEngine(termStructure);
-        zcb.setPricingEngine(disc);
-        frb.setPricingEngine(disc);
-
-        // no callability
-        final CallabilitySchedule empty = new CallabilitySchedule();
-        CallableZeroCouponBond bond1 = new CallableZeroCouponBond(3, 100.0, vars.calendar,
-                vars.maturityDate(), new Thirty360(Thirty360.Convention.BondBasis),
-                vars.rollingConvention, 100.0, vars.issueDate(), empty);
-        CallableFixedRateBond bond2 = new CallableFixedRateBond(3, 100.0, schedule, coupons,
-                new Thirty360(Thirty360.Convention.BondBasis), vars.rollingConvention,
-                100.0, vars.issueDate(), empty);
-
-        final int timeSteps = 240;
-        final PricingEngine treeEngine = new TreeCallableFixedRateBondEngine(vars.model, timeSteps,
-                termStructure);
-        bond1.setPricingEngine(treeEngine);
-        bond2.setPricingEngine(treeEngine);
-
-        final double tolerance = 1.0e-4;
-        assertEquals("empty callable ZCB must reproduce plain ZCB price",
-                zcb.cleanPrice(), bond1.cleanPrice(), tolerance);
-        assertEquals("empty callable FRB must reproduce plain FRB price",
-                frb.cleanPrice(), bond2.cleanPrice(), tolerance);
-
-        // out-of-the-money callability — should still reproduce plain price.
-        final CallabilitySchedule oom = new CallabilitySchedule();
-        for (Date d : vars.evenYears()) {
-            oom.add(new Callability(
-                    new Callability.Price(10000.0, Callability.Price.Type.Clean),
-                    Callability.Type.Call, d));
+        for (final CallabilitySchedule callabilities : List.of(new CallabilitySchedule(), worthless)) {
+            final String at = callabilities.size() + " exercise dates";
+            final CallableZeroCouponBond bond1 = vars.zeroBond(100.0, callabilities);
+            final CallableFixedRateBond bond2 = vars.fixedBond(100.0, schedule, 0.05, callabilities);
+            bond1.setPricingEngine(vars.treeEngine());
+            bond2.setPricingEngine(vars.treeEngine());
+            assertEquals("zero-coupon bond, " + at, zeroCouponBond.cleanPrice(), bond1.cleanPrice(), 1.0e-4);
+            assertEquals("fixed-rate bond, " + at, couponBond.cleanPrice(), bond2.cleanPrice(), 1.0e-4);
         }
-        for (Date d : vars.oddYears()) {
-            oom.add(new Callability(
-                    new Callability.Price(0.0, Callability.Price.Type.Clean),
-                    Callability.Type.Put, d));
-        }
-        bond1 = new CallableZeroCouponBond(3, 100.0, vars.calendar,
-                vars.maturityDate(), new Thirty360(Thirty360.Convention.BondBasis),
-                vars.rollingConvention, 100.0, vars.issueDate(), oom);
-        bond2 = new CallableFixedRateBond(3, 100.0, schedule, coupons,
-                new Thirty360(Thirty360.Convention.BondBasis), vars.rollingConvention,
-                100.0, vars.issueDate(), oom);
-        bond1.setPricingEngine(treeEngine);
-        bond2.setPricingEngine(treeEngine);
-        assertEquals("OOM callable ZCB must reproduce plain ZCB price",
-                zcb.cleanPrice(), bond1.cleanPrice(), tolerance);
-        assertEquals("OOM callable FRB must reproduce plain FRB price",
-                frb.cleanPrice(), bond2.cleanPrice(), tolerance);
     }
 
-    /**
-     * testCached — callable/puttable/mixed clean prices pinned from the C++
-     * probe at QuantLib v1.42.1 SHA 099987f.
-     * <p>
-     * Note: the C++ test's storedPrice1 = 110.60975477 differs from the
-     * freshly-computed C++ value 110.6083494... by ~1.4e-3. That stale stored
-     * value would itself fail the C++ test under the documented 1e-8
-     * tolerance; we pin the actual current C++ output to mirror what the code
-     * computes today, not the inline literal.
-     */
     @Test
     public void testCached() {
-        final Vars vars = new Vars();
-        vars.setToday(PINNED_TODAY);
-        vars.flatCurve = vars.makeFlatCurve(0.032);
-        final Handle<YieldTermStructure> termStructure = new Handle<YieldTermStructure>(vars.flatCurve);
-        vars.model = new HullWhite(termStructure);
+        final Vars vars = new Vars(new Date(3, Month.June, 2004), 3).curve(0.032);
+        final Schedule schedule = vars.schedule();
 
-        final Schedule schedule = new Schedule(vars.issueDate(), vars.maturityDate(),
-                new Period(Frequency.Semiannual), vars.calendar,
-                vars.rollingConvention, vars.rollingConvention,
-                DateGeneration.Rule.Backward, false);
-        final double[] coupons = new double[] { 0.05 };
-
-        final CallabilitySchedule cbs = new CallabilitySchedule();
-        final CallabilitySchedule pbs = new CallabilitySchedule();
+        final CallabilitySchedule callabilities = new CallabilitySchedule();
+        addExercises(callabilities, vars, Callability.Type.Call, 110.0);
+        final CallabilitySchedule puttabilities = new CallabilitySchedule();
+        addExercises(puttabilities, vars, Callability.Type.Put, 100.0);
         final CallabilitySchedule all = new CallabilitySchedule();
-        for (Date d : vars.evenYears()) {
-            final Callability e = new Callability(
-                    new Callability.Price(110.0, Callability.Price.Type.Clean),
-                    Callability.Type.Call, d);
-            cbs.add(e); all.add(e);
+        addExercises(all, vars, Callability.Type.Call, 110.0);
+        addExercises(all, vars, Callability.Type.Put, 100.0);
+
+        final double[] stored = { 110.60975477, 115.16559362, 110.97509625 };
+        final List<CallabilitySchedule> schedules = List.of(callabilities, puttabilities, all);
+        for (int i = 0; i < stored.length; ++i) {
+            final CallableFixedRateBond bond = vars.fixedBond(10000.0, schedule, 0.05, schedules.get(i));
+            bond.setPricingEngine(vars.treeEngine());
+            assertEquals("bond " + (i + 1), stored[i], bond.cleanPrice(), 1.0e-8);
         }
-        for (Date d : vars.oddYears()) {
-            final Callability e = new Callability(
-                    new Callability.Price(100.0, Callability.Price.Type.Clean),
-                    Callability.Type.Put, d);
-            pbs.add(e); all.add(e);
-        }
-
-        final int timeSteps = 240;
-        final PricingEngine engine = new TreeCallableFixedRateBondEngine(vars.model, timeSteps,
-                termStructure);
-
-        // C++ probe reference (callablebonds_probe, v1.42.1 SHA 099987f):
-        final double storedCallable = 110.60834946093415;
-        final double storedPuttable = 115.1658492587932;
-        final double storedMixed    = 110.97398403063768;
-        final double tolerance = 1.0e-8;
-
-        final CallableFixedRateBond b1 = new CallableFixedRateBond(3, 10000.0, schedule, coupons,
-                new Thirty360(Thirty360.Convention.BondBasis), vars.rollingConvention,
-                100.0, vars.issueDate(), cbs);
-        b1.setPricingEngine(engine);
-        assertEquals("cached callable clean price",
-                storedCallable, b1.cleanPrice(), tolerance);
-
-        final CallableFixedRateBond b2 = new CallableFixedRateBond(3, 10000.0, schedule, coupons,
-                new Thirty360(Thirty360.Convention.BondBasis), vars.rollingConvention,
-                100.0, vars.issueDate(), pbs);
-        b2.setPricingEngine(engine);
-        assertEquals("cached puttable clean price",
-                storedPuttable, b2.cleanPrice(), tolerance);
-
-        final CallableFixedRateBond b3 = new CallableFixedRateBond(3, 10000.0, schedule, coupons,
-                new Thirty360(Thirty360.Convention.BondBasis), vars.rollingConvention,
-                100.0, vars.issueDate(), all);
-        b3.setPricingEngine(engine);
-        assertEquals("cached call/put mixed clean price",
-                storedMixed, b3.cleanPrice(), tolerance);
     }
 
-    /**
-     * testSnappingExerciseDate2ClosestCouponDate — NPV-equality leg of the
-     * C++ test. The OAS-monotonicity leg requires
-     * {@code ShortRateTree.setSpread} (not ported) and is deferred.
-     */
     @Test
     public void testSnappingExerciseDate2ClosestCouponDate() {
+        // https://github.com/lballabio/QuantLib/issues/930#issuecomment-853886024
         final Date today = new Date(18, Month.May, 2021);
         new Settings().setEvaluationDate(today);
+
         final Calendar calendar = new UnitedStates(UnitedStates.Market.FederalReserve);
-        final DayCounter accrualDCC = new Thirty360(Thirty360.Convention.USA);
+        final DayCounter accrualDC = new Thirty360(Thirty360.Convention.USA);
         final Frequency frequency = Frequency.Semiannual;
-        final Handle<YieldTermStructure> termStructure = new Handle<YieldTermStructure>(
-                new FlatForward(today, 0.02, new Actual365Fixed()));
+        final Handle<YieldTermStructure> termStructure =
+                new Handle<YieldTermStructure>(new FlatForward(today, 0.02, DC));
+        final Date issueDate = new Date(20, Month.May, 2021).sub(2 * 366);
+        final Schedule schedule = new MakeSchedule().from(issueDate).to(new Date(14, Month.February, 2026))
+                .withFrequency(frequency).withCalendar(calendar).withConvention(BusinessDayConvention.Unadjusted)
+                .withTerminationDateConvention(BusinessDayConvention.Unadjusted).backwards().endOfMonth(false)
+                .schedule();
+        final double[] coupons = new double[schedule.size() - 1];
+        Arrays.fill(coupons, 0.05);
 
-        final Date initialCallDate = new Date(14, Month.February, 2022);
-        final double tolerance = 1.0e-10;
-
-        for (int i = -10; i < 11; i++) {
-            final Date callDate = initialCallDate.add(i);
+        double prevOAS = 0.0266;
+        for (int i = -10; i < 11; ++i) {
+            final Date callDate = new Date(14, Month.February, 2022).add(i);
             if (!calendar.isBusinessDay(callDate)) {
                 continue;
             }
+            final CallableFixedRateBond callable = new CallableFixedRateBond(2, 100.0, schedule, coupons, accrualDC,
+                    BusinessDayConvention.Following, 100.0, issueDate,
+                    schedule(exercise(Callability.Type.Call, 100.0, callDate)));
+            callable.setPricingEngine(new TreeCallableFixedRateBondEngine(
+                    new HullWhite(termStructure, 1.0e-12, 0.003), 40, new Handle<YieldTermStructure>()));
 
-            final int settlementDays = 2;
-            final Date settlementDate = new Date(20, Month.May, 2021);
-            final double coupon = 0.05;
-            final double faceAmount = 100.0;
-            final double redemption = faceAmount;
-            final Date maturityDate = new Date(14, Month.February, 2026);
-            final Date issueDate = settlementDate.sub(2 * 366);
-
-            final Schedule schedule = new Schedule(issueDate, maturityDate,
-                    new Period(frequency), calendar,
-                    BusinessDayConvention.Unadjusted, BusinessDayConvention.Unadjusted,
-                    DateGeneration.Rule.Backward, false);
-            final double[] coupons = new double[schedule.size() - 1];
-            for (int k = 0; k < coupons.length; k++) coupons[k] = coupon;
-
-            final CallabilitySchedule callabilitySchedule = new CallabilitySchedule();
-            callabilitySchedule.add(new Callability(
-                    new Callability.Price(faceAmount, Callability.Price.Type.Clean),
-                    Callability.Type.Call, callDate));
-
-            final HullWhite model = new HullWhite(termStructure, 1.0e-12, 0.003);
-            final PricingEngine treeEngine = new TreeCallableFixedRateBondEngine(model, 40,
-                    termStructure);
-
-            final CallableFixedRateBond callableBond = new CallableFixedRateBond(
-                    settlementDays, faceAmount, schedule, coupons, accrualDCC,
-                    BusinessDayConvention.Following, redemption, issueDate, callabilitySchedule);
-            callableBond.setPricingEngine(treeEngine);
-
-            // Build truncated schedule for the fixed-rate equivalent. The
-            // callable's effective horizon is the snapped-to-coupon call date;
-            // build an arbitrary-date Schedule that runs from issue to callDate.
-            final List<Date> truncatedDates = new ArrayList<>();
-            for (int k = 0; k < schedule.size(); k++) {
-                final Date d = schedule.date(k);
-                if (d.le(callDate)) {
-                    truncatedDates.add(d);
-                }
-            }
-            if (truncatedDates.isEmpty()
-                    || !truncatedDates.get(truncatedDates.size() - 1).eq(callDate)) {
-                truncatedDates.add(callDate);
-            }
-            final Schedule frbSchedule = new Schedule(truncatedDates, calendar,
-                    BusinessDayConvention.Unadjusted);
-            final double[] frbCoupons = new double[frbSchedule.size() - 1];
-            for (int k = 0; k < frbCoupons.length; k++) frbCoupons[k] = coupon;
-
-            final FixedRateBond fixedRateBond = new FixedRateBond(settlementDays, faceAmount,
-                    frbSchedule, frbCoupons, accrualDCC,
-                    BusinessDayConvention.Following, redemption, issueDate);
+            final FixedRateBond fixedRateBond = new FixedRateBond(2, 100.0, schedule.until(callDate), coupons,
+                    accrualDC, BusinessDayConvention.Following, 100.0, issueDate);
             fixedRateBond.setPricingEngine(new DiscountingBondEngine(termStructure));
+            assertEquals("price, call on " + callDate, fixedRateBond.NPV(), callable.NPV(), 1.0e-10);
 
-            final double npvCallable = callableBond.NPV();
-            final double npvFixed = fixedRateBond.NPV();
-            assertEquals("snap-to-coupon NPV mismatch at i=" + i + " (callDate=" + callDate + ")",
-                    npvFixed, npvCallable, tolerance);
+            final double oas = callable.OAS(callable.cleanPrice() - 2.0, termStructure, accrualDC,
+                    Compounding.Continuous, frequency);
+            assertTrue("change of the OAS, call on " + callDate + ": " + prevOAS + " to " + oas,
+                    prevOAS - oas >= 0.00005);
+            prevOAS = oas;
         }
-
-        // OAS monotonicity leg deferred — see class-level Javadoc carry-forwards
-        // (requires ShortRateTree.setSpread which is not yet ported).
     }
 
-    /**
-     * testBlackEngine — Black engine for European callable zero-coupon bond.
-     * <p>
-     * Pinned against the C++ probe value
-     * {@code 74.54494134581076} (see
-     * {@code migration-harness/references/instruments/callable_bond_black_engine.json}).
-     * <p>
-     * Phase 5e.5b-CFC-d-271: un-ignored after the
-     * {@link BlackCallableFixedRateBondEngine} production fix landed
-     * (Java was passing {@code null} as the {@code npvDate} arg to the
-     * 5-arg {@code CashFlows.npv} static overload, which returns the
-     * un-rescaled total instead of the present value at the settlement /
-     * exercise date; the C++ engine uses the 4-arg overload whose
-     * {@code npvDate} defaults to the settlement date).
-     */
     @Test
     public void testBlackEngine() {
-        final Vars vars = new Vars();
-        vars.setToday(new Date(20, Month.September, 2022));
-        vars.flatCurve = vars.makeFlatCurve(0.03);
-        final Handle<YieldTermStructure> termStructure = new Handle<YieldTermStructure>(vars.flatCurve);
-
-        final CallabilitySchedule callabilities = new CallabilitySchedule();
-        callabilities.add(new Callability(
-                new Callability.Price(100.0, Callability.Price.Type.Clean),
-                Callability.Type.Call,
-                vars.calendar.advance(vars.issueDate(),
-                        new Period(4, TimeUnit.Years),
-                        BusinessDayConvention.Following)));
-
-        final CallableZeroCouponBond bond = new CallableZeroCouponBond(3, 10000.0, vars.calendar,
-                vars.maturityDate(), new Thirty360(Thirty360.Convention.BondBasis),
-                vars.rollingConvention, 100.0, vars.issueDate(), callabilities);
-
+        final Vars vars = new Vars(new Date(20, Month.September, 2022), 3).curve(0.03);
+        final CallableZeroCouponBond bond =
+                vars.zeroBond(10000.0, schedule(exercise(Callability.Type.Call, 100.0, vars.years(4))));
         bond.setPricingEngine(new BlackCallableZeroCouponBondEngine(
-                new Handle<Quote>(new SimpleQuote(0.3)), termStructure));
-
-        // C++ probe value (v1.42.1 SHA 099987f). C++ inline test tolerance
-        // is 1.0e-4; Java vs C++ agree to ~6e-10 after the engine fix.
-        final double cached = 74.54494134581076;
-        assertEquals("Java Black engine cleanPrice must match C++",
-                cached, bond.cleanPrice(), 1.0e-4);
+                new Handle<Quote>(new SimpleQuote(0.3)), vars.termStructure));
+        assertEquals("price", 74.54521578, bond.cleanPrice(), 1.0e-4);
     }
 
-    /**
-     * testImpliedVol — implied volatility from a Black-engine target price.
-     * Self-validating: solve for vol, then re-price under that vol and
-     * verify the round-trip recovers the target. C++ tolerance 1e-4.
-     */
     @Test
     public void testImpliedVol() {
-        final Vars vars = new Vars();
-        vars.setToday(PINNED_TODAY);
-        vars.flatCurve = vars.makeFlatCurve(0.03);
-        final Handle<YieldTermStructure> termStructure = new Handle<YieldTermStructure>(vars.flatCurve);
+        final Vars vars = new Vars().curve(0.03);
+        final Schedule schedule = vars.schedule();
+        final CallableFixedRateBond bond = vars.fixedBond(10000.0, schedule, 0.01,
+                schedule(exercise(Callability.Type.Call, 100.0, schedule.date(8))));
 
-        final Schedule schedule = new Schedule(vars.issueDate(), vars.maturityDate(),
-                new Period(Frequency.Semiannual), vars.calendar,
-                vars.rollingConvention, vars.rollingConvention,
-                DateGeneration.Rule.Backward, false);
-        final double[] coupons = new double[] { 0.01 };
-
-        final CallabilitySchedule cbs = new CallabilitySchedule();
-        cbs.add(new Callability(
-                new Callability.Price(100.0, Callability.Price.Type.Clean),
-                Callability.Type.Call,
-                schedule.date(8)));
-
-        final CallableFixedRateBond bond = new CallableFixedRateBond(3, 10000.0, schedule, coupons,
-                new Thirty360(Thirty360.Convention.BondBasis), vars.rollingConvention,
-                100.0, vars.issueDate(), cbs);
-
-        // Dirty-target leg
-        final Callability.Price targetDirty = new Callability.Price(78.50,
-                Callability.Price.Type.Dirty);
-        final double volDirty = bond.impliedVolatility(targetDirty, termStructure,
-                1.0e-8, 200, 1.0e-4, 1.0);
-        bond.setPricingEngine(new BlackCallableFixedRateBondEngine(
-                new Handle<Quote>(new SimpleQuote(volDirty)), termStructure));
-        assertEquals("implied vol must reproduce target dirty price",
-                78.50, bond.dirtyPrice(), 1.0e-4);
-
-        // Clean-target leg
-        final Callability.Price targetClean = new Callability.Price(78.50,
-                Callability.Price.Type.Clean);
-        final double volClean = bond.impliedVolatility(targetClean, termStructure,
-                1.0e-8, 200, 1.0e-4, 1.0);
-        bond.setPricingEngine(new BlackCallableFixedRateBondEngine(
-                new Handle<Quote>(new SimpleQuote(volClean)), termStructure));
-        assertEquals("implied vol must reproduce target clean price",
-                78.50, bond.cleanPrice(), 1.0e-4);
+        for (final Callability.Price.Type type : new Callability.Price.Type[] { Callability.Price.Type.Dirty,
+                Callability.Price.Type.Clean }) {
+            final double volatility = bond.impliedVolatility(new Callability.Price(78.50, type), vars.termStructure,
+                    1.0e-8, 200, 1.0e-4, 1.0);
+            bond.setPricingEngine(new BlackCallableFixedRateBondEngine(
+                    new Handle<Quote>(new SimpleQuote(volatility)), vars.termStructure));
+            assertEquals(type + " price", 78.50,
+                    type == Callability.Price.Type.Dirty ? bond.dirtyPrice() : bond.cleanPrice(), 1.0e-4);
+        }
     }
 
-    /**
-     * testBlackEngineDeepInTheMoney — deep ITM European callable bond
-     * priced via Black engine.
-     * <p>
-     * Note: the C++ probe shows that BOTH the C++ and Java Black engines
-     * produce cleanPrice ~44.7097, but the analytic
-     * {@code strike * DF(callDate) / DF(settlementDate)} = 44.7181 differs
-     * by ~0.008 from both. The C++ test's documented 1e-8 tolerance is too
-     * tight for either implementation under this fixture; we pin against
-     * the C++ probe's actual calculated value (44.70971553808225) at the
-     * tight Java-vs-C++ tolerance (1e-4) — Java and C++ Black engines agree
-     * on the discrepancy.
-     */
     @Test
     public void testBlackEngineDeepInTheMoney() {
-        final Vars vars = new Vars();
-        vars.setToday(new Date(20, Month.September, 2022));
-        vars.flatCurve = vars.makeFlatCurve(0.05);
-        final Handle<YieldTermStructure> termStructure = new Handle<YieldTermStructure>(vars.flatCurve);
-
-        final Schedule schedule = new Schedule(vars.issueDate(), vars.maturityDate(),
-                new Period(Frequency.Semiannual), vars.calendar,
-                vars.rollingConvention, vars.rollingConvention,
-                DateGeneration.Rule.Backward, false);
-        final double[] coupons = new double[] { 0.0 };
-
+        final Vars vars = new Vars(new Date(20, Month.September, 2022), 3).curve(0.05);
+        final Schedule schedule = vars.schedule();
         final Date callabilityDate = schedule.date(6);
         final double strike = 50.0;
-
-        final CallabilitySchedule cbs = new CallabilitySchedule();
-        cbs.add(new Callability(
-                new Callability.Price(strike, Callability.Price.Type.Clean),
-                Callability.Type.Call, callabilityDate));
-
-        final CallableFixedRateBond bond = new CallableFixedRateBond(3, 10000.0, schedule, coupons,
-                new Thirty360(Thirty360.Convention.BondBasis), vars.rollingConvention,
-                100.0, vars.issueDate(), cbs);
-        final double vol = 1.0e-10;
+        final CallableFixedRateBond bond = vars.fixedBond(10000.0, schedule, 0.0,
+                schedule(exercise(Callability.Type.Call, strike, callabilityDate)));
         bond.setPricingEngine(new BlackCallableFixedRateBondEngine(
-                new Handle<Quote>(new SimpleQuote(vol)), termStructure));
-
-        // C++ probe (v1.42.1 SHA 099987f): both engines compute ~44.7097;
-        // the analytic strike*DF ratio is ~44.7181 — both engines diverge
-        // from it equally, so we pin Java to the C++ engine result.
-        final double cppCalculated = 44.70971553808225;
-        assertEquals("Java Black engine deep-ITM cleanPrice must match C++",
-                cppCalculated, bond.cleanPrice(), 1.0e-4);
+                new Handle<Quote>(new SimpleQuote(1.0e-10)), vars.termStructure));
+        assertEquals("price", strike * vars.discountFromSettlement(callabilityDate, bond.settlementDate()),
+                bond.cleanPrice(), 1.0e-8);
     }
 
-    /**
-     * testCallableFixedRateBondWithArbitrarySchedule — exercises the tree
-     * engine on an arbitrary (non-tenored) schedule. Mirrors C++ v1.42.1
-     * {@code testCallableFixedRateBondWithArbitrarySchedule} which only
-     * checks that {@code cleanPrice()} does not throw. Phase 5e.5b-CFC-d-159
-     * additionally pins the cleanPrice against the C++ probe reference
-     * (104.23185995529222) to lock down the value end-to-end.
-     */
     @Test
     public void testCallableFixedRateBondWithArbitrarySchedule() {
-        final Vars vars = new Vars();
-        final int settlementDays = 2;
-        vars.setToday(new Date(10, Month.January, 2020));
-        vars.flatCurve = vars.makeFlatCurve(0.03);
-        final Handle<YieldTermStructure> termStructure = new Handle<YieldTermStructure>(vars.flatCurve);
-        vars.model = new HullWhite(termStructure);
-
-        final int timeSteps = 240;
-        final PricingEngine engine = new TreeCallableFixedRateBondEngine(vars.model, timeSteps,
-                termStructure);
-
-        final List<Date> dates = new ArrayList<>();
-        dates.add(new Date(20, Month.February, 2020));
-        dates.add(new Date(15, Month.August, 2020));
-        dates.add(new Date(25, Month.September, 2021));
-        dates.add(new Date(27, Month.January, 2022));
-
-        final Schedule schedule = new Schedule(dates, vars.calendar,
-                BusinessDayConvention.Unadjusted);
-
-        final CallabilitySchedule callabilities = new CallabilitySchedule();
-        callabilities.add(new Callability(
-                new Callability.Price(100.0, Callability.Price.Type.Clean),
-                Callability.Type.Call, dates.get(2)));
-
-        final double[] coupons = new double[] { 0.06 };
-
-        final CallableFixedRateBond callableBond = new CallableFixedRateBond(
-                settlementDays, 100.0, schedule, coupons, vars.dayCounter,
-                vars.rollingConvention, 100.0, vars.issueDate(), callabilities);
-        callableBond.setPricingEngine(engine);
-
-        // C++ inline test only checks BOOST_CHECK_NO_THROW; pin C++ probe value
-        // (v1.42.1 SHA 099987f) for extra cross-validation.
-        final double expectedCleanPrice = 104.23185995529222;
-        assertEquals("cleanPrice with arbitrary-date schedule must match C++ probe",
-                expectedCleanPrice, callableBond.cleanPrice(), 1.0e-8);
+        final Vars vars = new Vars(new Date(10, Month.January, 2020), 2).curve(0.03);
+        final List<Date> dates = List.of(new Date(20, Month.February, 2020), new Date(15, Month.August, 2020),
+                new Date(25, Month.September, 2021), new Date(27, Month.January, 2022));
+        final CallableFixedRateBond bond = new CallableFixedRateBond(2, 100.0,
+                new Schedule(dates, CALENDAR, BusinessDayConvention.Unadjusted), new double[] { 0.06 }, DC, ROLLING,
+                100.0, vars.issueDate(), schedule(exercise(Callability.Type.Call, 100.0, dates.get(2))));
+        bond.setPricingEngine(vars.treeEngine());
+        // the C++ test only asks for a price; this is the one C++ gives
+        assertEquals("price", 104.23185995529222, bond.cleanPrice(), 1.0e-10);
     }
 
-    /**
-     * testCallableBondOasWithDifferentNotinals — OAS should be invariant
-     * w.r.t. notional. Exercises {@code OneFactorModel.ShortRateTree.setSpread}
-     * via {@link CallableBond#OAS} / {@link CallableBond#cleanPriceOAS}.
-     */
     @Test
     public void testCallableBondOasWithDifferentNotinals() {
-        final Vars vars = new Vars();
-        final int settlementDays = 2;
-        vars.setToday(new Date(10, Month.January, 2020));
-
-        final double[] coupons = new double[] { 0.055 };
-        final DayCounter dc = vars.dayCounter;
-        final Compounding compounding = Compounding.Compounded;
-        final Frequency frequency = Frequency.Semiannual;
-
-        vars.flatCurve = vars.makeFlatCurve(0.03);
-        final Handle<YieldTermStructure> termStructure = new Handle<YieldTermStructure>(vars.flatCurve);
-        vars.model = new HullWhite(termStructure);
-
-        final int timeSteps = 240;
-        final PricingEngine engine = new TreeCallableFixedRateBondEngine(vars.model, timeSteps,
-                termStructure);
-
-        final Schedule schedule = new Schedule(vars.issueDate(), vars.maturityDate(),
-                new Period(frequency), vars.calendar,
-                vars.rollingConvention, vars.rollingConvention,
-                DateGeneration.Rule.Backward, false);
-
-        // C++ uses schedule.after(firstCallDate).until(lastCallDate); reproduce
-        // the same set by index — the call schedule contains the dates strictly
-        // between index (size-5) and index (size-2), inclusive of (size-4) and
-        // (size-3) (i.e. two interior dates). This matches the C++ semantics of
-        // after(firstCallDate) excluding firstCallDate itself.
-        final int firstIdx = schedule.size() - 5;
-        final int lastIdx  = schedule.size() - 2;
-        final CallabilitySchedule callSchedule = new CallabilitySchedule();
-        for (int k = firstIdx + 1; k <= lastIdx; k++) {
-            callSchedule.add(new Callability(
-                    new Callability.Price(100.0, Callability.Price.Type.Clean),
-                    Callability.Type.Call, schedule.date(k)));
+        final Vars vars = new Vars(new Date(10, Month.January, 2020), 2).curve(0.03);
+        final Schedule schedule = vars.schedule();
+        final CallabilitySchedule callabilities = new CallabilitySchedule();
+        for (final Date date : schedule.after(schedule.date(schedule.size() - 5))
+                .until(schedule.date(schedule.size() - 2)).dates()) {
+            callabilities.add(exercise(Callability.Type.Call, 100.0, date));
         }
 
-        final CallableFixedRateBond callableBond100 = new CallableFixedRateBond(
-                settlementDays, 100.0, schedule, coupons, vars.dayCounter,
-                vars.rollingConvention, 100.0, vars.issueDate(), callSchedule);
-        callableBond100.setPricingEngine(engine);
-
-        final CallableFixedRateBond callableBond25 = new CallableFixedRateBond(
-                settlementDays, 25.0, schedule, coupons, vars.dayCounter,
-                vars.rollingConvention, 100.0, vars.issueDate(), callSchedule);
-        callableBond25.setPricingEngine(engine);
-
-        final double cleanPrice = 96.0;
-        final double oas100 = callableBond100.OAS(cleanPrice, termStructure, dc,
-                compounding, frequency);
-        final double oas25  = callableBond25.OAS(cleanPrice, termStructure, dc,
-                compounding, frequency);
-        // C++ uses == (bit-exact); both bonds run through the identical engine
-        // with identical args (notional is divided out in CallableBond.OAS).
-        assertEquals("OAS must be invariant under notional rescaling",
-                oas100, oas25, 1.0e-12);
-
-        final double oas = 0.0300;
-        final double cleanPrice100 = callableBond100.cleanPriceOAS(oas, termStructure, dc,
-                compounding, frequency);
-        final double cleanPrice25  = callableBond25.cleanPriceOAS(oas, termStructure, dc,
-                compounding, frequency);
-        assertEquals("cleanPriceOAS must be invariant under notional rescaling",
-                cleanPrice100, cleanPrice25, 1.0e-10);
+        final double[] oas = new double[2];
+        final double[] price = new double[2];
+        for (int i = 0; i < 2; ++i) {
+            final CallableFixedRateBond bond = new CallableFixedRateBond(2, i == 0 ? 100.0 : 25.0, schedule,
+                    new double[] { 0.055 }, DC, ROLLING, 100.0, vars.issueDate(), callabilities);
+            bond.setPricingEngine(vars.treeEngine());
+            oas[i] = bond.OAS(96.0, vars.termStructure, DC, Compounding.Compounded, Frequency.Semiannual);
+            price[i] = bond.cleanPriceOAS(0.03, vars.termStructure, DC, Compounding.Compounded,
+                    Frequency.Semiannual);
+        }
+        assertEquals("OAS", oas[0], oas[1], 0.0);
+        assertEquals("price given the OAS", price[0], price[1], 0.0);
     }
 
-    /**
-     * testOasContinuityThroughExCouponWindow — OAS should be smooth
-     * across an ex-coupon window.
-     * <p>
-     * Mirrors C++ v1.42.1 {@code testOasContinuityThroughExCouponWindow}: builds
-     * a quarterly callable fixed-rate bond with a 14-day ex-coupon period,
-     * sweeps the call date across the ex-coupon / payment-date boundary,
-     * and asserts that the OAS range (max - min, in bps) stays under
-     * the C++ tolerance of 50 bps. Before the C++ fix referenced by
-     * <a href="https://github.com/lballabio/QuantLib/issues/2236">QL#2236</a>,
-     * the range was ~667 bps.
-     * <p>
-     * Un-ignored Phase 5e.5b-CFC-d-253 — {@link CallableFixedRateBond}
-     * now exposes the five-extra-arg ctor overload
-     * ({@code exCouponPeriod, exCouponCalendar, exCouponConvention,
-     * exCouponEndOfMonth}) which threads through to
-     * {@link org.jquantlib.cashflow.FixedRateLeg#withExCouponPeriod}, so
-     * the leg-build inside the bond propagates ex-coupon to its
-     * {@link org.jquantlib.cashflow.FixedRateCoupon}s.
-     */
     @Test
     public void testOasContinuityThroughExCouponWindow() {
-        // Mirrors C++ test-suite/callablebonds.cpp:953-1046.
+        // https://github.com/lballabio/QuantLib/issues/2236
         final Date today = new Date(31, Month.January, 2024);
         new Settings().setEvaluationDate(today);
 
-        final int settlementDays = 0;
-        final Calendar calendar = new UnitedStates(UnitedStates.Market.NYSE);
-        final DayCounter dc = new Thirty360(Thirty360.Convention.BondBasis);
-        final BusinessDayConvention bdc = BusinessDayConvention.Unadjusted;
-        final Frequency frequency = Frequency.Quarterly;
+        final BusinessDayConvention unadjusted = BusinessDayConvention.Unadjusted;
         final Period exCouponPeriod = new Period(14, TimeUnit.Days);
-
-        final Date issueDate = today;
-        final Date maturityDate = new Date(31, Month.January, 2029);
-        final double faceAmount = 100.0;
-        final double[] coupons = new double[] { 0.06 };
-        final double redemption = 100.0;
-
-        final Handle<YieldTermStructure> termStructure = new Handle<YieldTermStructure>(
-                new FlatForward(today, 0.04, dc));
+        final Handle<YieldTermStructure> termStructure =
+                new Handle<YieldTermStructure>(new FlatForward(today, 0.04, THIRTY_360));
         final HullWhite model = new HullWhite(termStructure);
-
-        final Schedule schedule = new MakeSchedule()
-                .from(issueDate)
-                .to(maturityDate)
-                .withFrequency(frequency)
-                .withCalendar(calendar)
-                .withConvention(bdc)
-                .withTerminationDateConvention(bdc)
-                .backwards()
-                .endOfMonth(true)
+        final Schedule schedule = new MakeSchedule().from(today).to(new Date(31, Month.January, 2029))
+                .withFrequency(Frequency.Quarterly).withCalendar(new UnitedStates(UnitedStates.Market.NYSE))
+                .withConvention(unadjusted).withTerminationDateConvention(unadjusted).backwards().endOfMonth(true)
                 .schedule();
 
-        // First coupon payment date after today; ex-coupon date = payment - 14d.
         final Date firstPaymentDate = schedule.date(1);
-        final Date exCouponDate = firstPaymentDate.sub(exCouponPeriod);
-
-        // Sweep call date from 1 week before ex-coupon to 1 week after payment.
-        final Date sweepStart = exCouponDate.sub(7);
-        final Date sweepEnd   = firstPaymentDate.add(7);
-
-        final double cleanPrice = 100.0;
-        final Compounding compounding = Compounding.Compounded;
-
+        final Date sweepEnd = firstPaymentDate.add(7);
         double maxOas = -Double.MAX_VALUE;
-        double minOas =  Double.MAX_VALUE;
-
-        for (Date callDate = sweepStart.clone(); callDate.le(sweepEnd);
+        double minOas = Double.MAX_VALUE;
+        for (Date callDate = firstPaymentDate.sub(exCouponPeriod).sub(7); callDate.le(sweepEnd);
                 callDate = callDate.add(1)) {
-            final CallabilitySchedule callSchedule = new CallabilitySchedule();
-            callSchedule.add(new Callability(
-                    new Callability.Price(redemption, Callability.Price.Type.Clean),
-                    Callability.Type.Call,
-                    callDate));
-
-            final CallableFixedRateBond bond = new CallableFixedRateBond(
-                    settlementDays, faceAmount, schedule, coupons, dc,
-                    bdc, redemption, issueDate, callSchedule,
-                    exCouponPeriod, new NullCalendar(),
-                    BusinessDayConvention.Unadjusted, false);
+            final CallableFixedRateBond bond = new CallableFixedRateBond(0, 100.0, schedule, new double[] { 0.06 },
+                    THIRTY_360, unadjusted, 100.0, today,
+                    schedule(exercise(Callability.Type.Call, 100.0, callDate)), exCouponPeriod, new NullCalendar(),
+                    unadjusted, false);
             bond.setPricingEngine(new TreeCallableFixedRateBondEngine(model, 100, termStructure));
-
-            final double oas = bond.OAS(cleanPrice, termStructure, dc,
-                    compounding, frequency) * 10000.0;
+            final double oas = 10000.0
+                    * bond.OAS(100.0, termStructure, THIRTY_360, Compounding.Compounded, Frequency.Quarterly);
             maxOas = Math.max(maxOas, oas);
             minOas = Math.min(minOas, oas);
         }
-
-        final double oasRange = maxOas - minOas;
-        // OAS should be reasonably continuous through the ex-coupon window.
-        // A range of 50 bps allows for tree discretization noise; the bug
-        // produced a range of ~667 bps. Tolerance mirrors C++ exactly.
-        final double tolerance = 50.0;
-        assertTrue(
-                "OAS discontinuity across ex-coupon window: min=" + minOas
-                        + " bps, max=" + maxOas + " bps, range=" + oasRange
-                        + " bps, tolerance=" + tolerance + " bps (sweep "
-                        + sweepStart + " to " + sweepEnd + ")",
-                oasRange <= tolerance);
-    }
-
-    // ------------------------------------------------------------------
-    // Legacy Phase 4b smoke tests retained for additional coverage.
-    // ------------------------------------------------------------------
-
-    /**
-     * Lightweight Phase-4b smoke: end-to-end construction of a
-     * {@link CallableFixedRateBond} with a non-trivial put/call schedule.
-     */
-    @Test
-    public void smokeConstructCallableFixedRateBond() {
-        final Vars vars = new Vars();
-        vars.setToday(new Date(3, Month.June, 2004));
-
-        vars.flatCurve = vars.makeFlatCurve(0.032);
-        final Handle<YieldTermStructure> termStructure = new Handle<YieldTermStructure>(
-                vars.flatCurve);
-        vars.model = new HullWhite(termStructure);
-
-        final Schedule schedule = new Schedule(
-                vars.issueDate(), vars.maturityDate(),
-                new Period(Frequency.Semiannual), vars.calendar,
-                vars.rollingConvention, vars.rollingConvention,
-                DateGeneration.Rule.Backward, false);
-
-        final double[] coupons = new double[] { 0.05 };
-
-        final CallabilitySchedule callabilities = new CallabilitySchedule();
-        for (final Date d : vars.evenYears()) {
-            callabilities.add(new Callability(
-                    new Callability.Price(110.0, Callability.Price.Type.Clean),
-                    Callability.Type.Call, d));
-        }
-
-        final int timeSteps = 240;
-        final PricingEngine engine = new TreeCallableFixedRateBondEngine(vars.model, timeSteps,
-                termStructure);
-
-        final CallableFixedRateBond bond = new CallableFixedRateBond(3, 10000.0, schedule,
-                coupons, new Thirty360(Thirty360.Convention.BondBasis),
-                vars.rollingConvention, 100.0, vars.issueDate(), callabilities);
-        bond.setPricingEngine(engine);
-
-        final double price = bond.cleanPrice();
-        assertTrue("price must be finite: " + price,
-                !Double.isNaN(price) && !Double.isInfinite(price));
-        assertTrue("price out of plausibility band [50, 200]: " + price,
-                price > 50.0 && price < 200.0);
-    }
-
-    /**
-     * Lightweight Phase-4b smoke: end-to-end construction of a
-     * {@link CallableZeroCouponBond} with a callable schedule and pricing
-     * via {@link TreeCallableZeroCouponBondEngine}.
-     */
-    @Test
-    public void smokeConstructCallableZeroCouponBond() {
-        final Vars vars = new Vars();
-        vars.setToday(new Date(3, Month.June, 2004));
-
-        vars.flatCurve = vars.makeFlatCurve(0.03);
-        final Handle<YieldTermStructure> termStructure = new Handle<YieldTermStructure>(
-                vars.flatCurve);
-        vars.model = new HullWhite(termStructure);
-
-        final CallabilitySchedule callabilities = new CallabilitySchedule();
-        callabilities.add(new Callability(
-                new Callability.Price(100.0, Callability.Price.Type.Clean),
-                Callability.Type.Call,
-                vars.calendar.advance(vars.issueDate(), new Period(4, TimeUnit.Years),
-                        BusinessDayConvention.Following)));
-
-        final int timeSteps = 240;
-        final PricingEngine engine = new TreeCallableZeroCouponBondEngine(vars.model, timeSteps,
-                termStructure);
-
-        final CallableZeroCouponBond bond = new CallableZeroCouponBond(3, 100.0, vars.calendar,
-                vars.maturityDate(), new Thirty360(Thirty360.Convention.BondBasis),
-                vars.rollingConvention, 100.0, vars.issueDate(), callabilities);
-        bond.setPricingEngine(engine);
-
-        final double price = bond.cleanPrice();
-        assertTrue("price must be finite: " + price,
-                !Double.isNaN(price) && !Double.isInfinite(price));
-        assertTrue("price out of plausibility band [40, 120]: " + price,
-                price > 40.0 && price < 120.0);
-    }
-
-    /**
-     * Lightweight Phase-4b smoke: a degenerate callable (no callability
-     * schedule) should reproduce a plain {@link FixedRateBond}'s price.
-     */
-    @Test
-    public void smokeDegenerateCallableMatchesFixedRateBond() {
-        final Vars vars = new Vars();
-        vars.setToday(new Date(3, Month.June, 2004));
-
-        vars.flatCurve = vars.makeFlatCurve(0.034);
-        final Handle<YieldTermStructure> termStructure = new Handle<YieldTermStructure>(
-                vars.flatCurve);
-        vars.model = new HullWhite(termStructure);
-
-        final Schedule schedule = new Schedule(
-                vars.issueDate(), vars.maturityDate(),
-                new Period(Frequency.Semiannual), vars.calendar,
-                vars.rollingConvention, vars.rollingConvention,
-                DateGeneration.Rule.Backward, false);
-
-        final double[] coupons = new double[] { 0.05 };
-
-        final FixedRateBond plain = new FixedRateBond(3, 100.0, schedule, coupons,
-                new Thirty360(Thirty360.Convention.BondBasis));
-        plain.setPricingEngine(new DiscountingBondEngine(termStructure));
-
-        final CallabilitySchedule empty = new CallabilitySchedule();
-        final CallableFixedRateBond callable = new CallableFixedRateBond(3, 100.0, schedule,
-                coupons, new Thirty360(Thirty360.Convention.BondBasis),
-                vars.rollingConvention, 100.0, vars.issueDate(), empty);
-        final int timeSteps = 240;
-        final PricingEngine engine = new TreeCallableFixedRateBondEngine(vars.model, timeSteps,
-                termStructure);
-        callable.setPricingEngine(engine);
-
-        final double plainPrice = plain.cleanPrice();
-        final double callablePrice = callable.cleanPrice();
-        final double tolerance = 1.0e-1;
-        assertTrue("degenerate callable should match plain bond: callable="
-                + callablePrice + ", plain=" + plainPrice
-                + ", diff=" + Math.abs(callablePrice - plainPrice),
-                Math.abs(callablePrice - plainPrice) < tolerance);
-    }
-
-    /**
-     * Lightweight Phase-4b smoke: Black engine end-to-end construction
-     * of a {@link CallableZeroCouponBond} with a single European call.
-     */
-    @Test
-    public void smokeBlackEngine() {
-        final Vars vars = new Vars();
-        vars.setToday(new Date(20, Month.September, 2022));
-
-        vars.flatCurve = vars.makeFlatCurve(0.03);
-        final Handle<YieldTermStructure> termStructure = new Handle<YieldTermStructure>(
-                vars.flatCurve);
-
-        final CallabilitySchedule callabilities = new CallabilitySchedule();
-        callabilities.add(new Callability(
-                new Callability.Price(100.0, Callability.Price.Type.Clean),
-                Callability.Type.Call,
-                vars.calendar.advance(vars.issueDate(), new Period(4, TimeUnit.Years),
-                        BusinessDayConvention.Following)));
-
-        final CallableZeroCouponBond bond = new CallableZeroCouponBond(3, 10000.0, vars.calendar,
-                vars.maturityDate(), new Thirty360(Thirty360.Convention.BondBasis),
-                vars.rollingConvention, 100.0, vars.issueDate(), callabilities);
-
-        bond.setPricingEngine(new BlackCallableZeroCouponBondEngine(
-                new Handle<Quote>(new SimpleQuote(0.3)), termStructure));
-
-        final double price = bond.cleanPrice();
-        assertTrue("price must be finite: " + price,
-                !Double.isNaN(price) && !Double.isInfinite(price));
-        assertTrue("price out of band [40, 100]: " + price, price > 40.0 && price < 100.0);
+        assertTrue("OAS between " + minOas + " and " + maxOas, maxOas - minOas <= 50.0);
     }
 }
