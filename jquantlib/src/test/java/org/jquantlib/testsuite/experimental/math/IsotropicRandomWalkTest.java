@@ -11,6 +11,7 @@ import static org.junit.Assert.fail;
 
 import org.jquantlib.experimental.math.IsotropicRandomWalk;
 import org.jquantlib.experimental.math.LevyFlightDistribution;
+import org.jquantlib.experimental.math.StandardRandomEngine;
 import org.junit.Test;
 
 /**
@@ -22,7 +23,7 @@ public class IsotropicRandomWalkTest {
     public void test1DProducesValidStep() {
         final LevyFlightDistribution lfd = new LevyFlightDistribution(1.0, 1.5);
         final IsotropicRandomWalk walk =
-                new IsotropicRandomWalk(lfd::draw, 1, 42L);
+                new IsotropicRandomWalk(new StandardRandomEngine(42L), lfd::draw, 1, new double[0], 42L);
         final double[] step = new double[1];
         for (int i = 0; i < 50; ++i) {
             walk.nextReal(step);
@@ -34,7 +35,7 @@ public class IsotropicRandomWalkTest {
     public void test2DProducesValidStep() {
         final LevyFlightDistribution lfd = new LevyFlightDistribution(0.5, 1.5);
         final IsotropicRandomWalk walk =
-                new IsotropicRandomWalk(lfd::draw, 2, 1L);
+                new IsotropicRandomWalk(new StandardRandomEngine(1L), lfd::draw, 2, new double[0], 1L);
         final double[] step = new double[2];
         for (int i = 0; i < 50; ++i) {
             walk.nextReal(step);
@@ -47,7 +48,7 @@ public class IsotropicRandomWalkTest {
     public void test3DProducesValidStep() {
         final LevyFlightDistribution lfd = new LevyFlightDistribution(0.5, 1.5);
         final IsotropicRandomWalk walk =
-                new IsotropicRandomWalk(lfd::draw, 3, 1L);
+                new IsotropicRandomWalk(new StandardRandomEngine(1L), lfd::draw, 3, new double[0], 1L);
         final double[] step = new double[3];
         for (int i = 0; i < 50; ++i) {
             walk.nextReal(step);
@@ -62,7 +63,7 @@ public class IsotropicRandomWalkTest {
     public void testRejectsBadWeights() {
         final LevyFlightDistribution lfd = new LevyFlightDistribution(1.0, 1.5);
         try {
-            new IsotropicRandomWalk(lfd::draw, 2, new double[] { 1.0 }, 1L);
+            new IsotropicRandomWalk(new StandardRandomEngine(1L), lfd::draw, 2, new double[] { 1.0 }, 1L);
             fail("Expected exception for invalid weights size");
         } catch (final Exception e) {
             // expected
@@ -73,7 +74,7 @@ public class IsotropicRandomWalkTest {
     public void testWeightsApplied() {
         final LevyFlightDistribution lfd = new LevyFlightDistribution(1.0, 2.0);
         final IsotropicRandomWalk walk =
-                new IsotropicRandomWalk(lfd::draw, 2, new double[] { 0.0, 0.0 }, 1L);
+                new IsotropicRandomWalk(new StandardRandomEngine(1L), lfd::draw, 2, new double[] { 0.0, 0.0 }, 1L);
         final double[] step = new double[2];
         walk.nextReal(step);
         // Zero weights should produce zero step in both dimensions

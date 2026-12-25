@@ -71,9 +71,7 @@ public class ParticleSwarmOptimizationTest {
         final ParticleSwarmOptimization.TrivialInertia inertia =
                 new ParticleSwarmOptimization.TrivialInertia();
         final ParticleSwarmOptimization pso = new ParticleSwarmOptimization(
-                30, topology, inertia, 2.05, 2.05, 12345L,
-                new double[] { -5.0, -5.0 },
-                new double[] { 5.0, 5.0 });
+                30, topology, inertia, 2.05, 2.05, 12345L);
 
         final EndCriteria.Type ec = pso.minimize(problem, endCriteria);
         assertNotNull(ec);
@@ -99,8 +97,7 @@ public class ParticleSwarmOptimizationTest {
         final Problem problem = new Problem(cost, constraint, initial);
         final EndCriteria endCriteria = new EndCriteria(300, 100, 1.0e-8, 1.0e-8, 1.0e-8);
         final ParticleSwarmOptimization pso = new ParticleSwarmOptimization(
-                M, topology, inertia, 2.05, 2.05, 12345L,
-                new double[] { -5.0, -5.0 }, new double[] { 5.0, 5.0 });
+                M, topology, inertia, 2.05, 2.05, 12345L);
         final EndCriteria.Type ec = pso.minimize(problem, endCriteria);
         assertNotNull(ec);
         assertTrue("function value " + problem.functionValue(), problem.functionValue() < 1.0);
@@ -152,8 +149,7 @@ public class ParticleSwarmOptimizationTest {
         final ParticleSwarmOptimization.DecreasingInertia inertia =
                 new ParticleSwarmOptimization.DecreasingInertia(0.5);
         final ParticleSwarmOptimization pso = new ParticleSwarmOptimization(
-                20, topology, inertia, 0.9, 1.0, 1.0, 1L,
-                new double[] { -3.0 }, new double[] { 3.0 });
+                20, topology, inertia, 0.9, 1.0, 1.0, 1L);
 
         final EndCriteria.Type ec = pso.minimize(problem, endCriteria);
         assertNotNull(ec);

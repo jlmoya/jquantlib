@@ -114,6 +114,11 @@ public class LevyFlightDistribution {
         return xm_ * Math.pow(u, -1.0 / alpha_);
     }
 
+    /** Returns a random variate drawn from {@code engine}. */
+    public double draw(final StandardRandomEngine engine) {
+        return draw(engine.uniform());
+    }
+
     /** Parameter holder. */
     public static final class ParamType {
         private final double xm_;

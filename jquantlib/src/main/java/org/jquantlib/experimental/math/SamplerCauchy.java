@@ -23,32 +23,24 @@ package org.jquantlib.experimental.math;
 import org.jquantlib.QL;
 import org.jquantlib.experimental.math.HybridSimulatedAnnealing.Sampler;
 import org.jquantlib.math.matrixutilities.Array;
-import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.math.randomnumbers.SeedGenerator;
 
 /**
  * Cauchy {@link Sampler}: draws from a Cauchy(0,1) distribution scaled by {@code temp[i]}. Often faster than the
  * Gaussian sampler at low dimensionality when paired with {@link TemperatureCauchy}.
  *
- * <p>Java port of QuantLib v1.42.1 {@code SamplerCauchy}. The Cauchy quantile
- * {@code F⁻¹(u) = tan(π (u - 0.5))} is applied to a uniform sample to obtain the variate.
+ * <p>Java port of {@code SamplerCauchy} in {@code ql/experimental/math/hybridsimulatedannealingfunctors.hpp}.
  */
 public class SamplerCauchy implements Sampler {
 
-    protected final MersenneTwisterUniformRng generator_;
+    protected final StandardRandomEngine generator_;
 
     public SamplerCauchy(final long seed) {
-        this.generator_ = new MersenneTwisterUniformRng(seed);
+        this.generator_ = new StandardRandomEngine(seed);
     }
 
     public SamplerCauchy() {
         this(SeedGenerator.getInstance().get());
-    }
-
-    /** Cauchy(0,1) variate via inverse-CDF on a uniform {@code u in (0,1)}. */
-    protected double nextCauchy() {
-        final double u = generator_.next().value();
-        return Math.tan(Math.PI * (u - 0.5));
     }
 
     @Override
@@ -56,7 +48,7 @@ public class SamplerCauchy implements Sampler {
         QL.require(newPoint.size() == currentPoint.size(), "Incompatible input");
         QL.require(newPoint.size() == temp.size(), "Incompatible input");
         for ( int i = 0; i < currentPoint.size(); ++i ) {
-            newPoint.set(i, currentPoint.get(i) + temp.get(i) * nextCauchy());
+            newPoint.set(i, currentPoint.get(i) + temp.get(i) * generator_.cauchy());
         }
     }
 }

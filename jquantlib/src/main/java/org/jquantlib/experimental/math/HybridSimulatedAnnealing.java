@@ -187,18 +187,55 @@ public final class HybridSimulatedAnnealing extends OptimizationMethod {
         this.optimizeScheme = (localOptimizer != null) ? optimizeScheme : LocalOptimizeScheme.NoLocalOptimize;
     }
 
-    /** Convenience ctor matching the C++ defaults: LevenbergMarquardt local optimiser + EveryBestPoint scheme. */
-    public HybridSimulatedAnnealing(final Sampler sampler, final Probability probability,
-            final Temperature temperature) {
-        this(sampler, probability, temperature, new ReannealingTrivial(), 200.0, 0.01, 50, ResetScheme.ResetToBestPoint,
-                150, new LevenbergMarquardt(), LocalOptimizeScheme.EveryBestPoint);
+    // the default arguments of C++, from the right to the left
+
+    public HybridSimulatedAnnealing(final Sampler sampler, final Probability probability, final Temperature temperature,
+            final Reannealing reannealing, final double startTemperature, final double endTemperature,
+            final int reAnnealSteps, final ResetScheme resetScheme, final int resetSteps,
+            final OptimizationMethod localOptimizer) {
+        this(sampler, probability, temperature, reannealing, startTemperature, endTemperature, reAnnealSteps,
+                resetScheme, resetSteps, localOptimizer, LocalOptimizeScheme.EveryBestPoint);
     }
 
-    /** Convenience ctor with no local optimiser. */
+    public HybridSimulatedAnnealing(final Sampler sampler, final Probability probability, final Temperature temperature,
+            final Reannealing reannealing, final double startTemperature, final double endTemperature,
+            final int reAnnealSteps, final ResetScheme resetScheme, final int resetSteps) {
+        this(sampler, probability, temperature, reannealing, startTemperature, endTemperature, reAnnealSteps,
+                resetScheme, resetSteps, new LevenbergMarquardt());
+    }
+
+    public HybridSimulatedAnnealing(final Sampler sampler, final Probability probability, final Temperature temperature,
+            final Reannealing reannealing, final double startTemperature, final double endTemperature,
+            final int reAnnealSteps, final ResetScheme resetScheme) {
+        this(sampler, probability, temperature, reannealing, startTemperature, endTemperature, reAnnealSteps,
+                resetScheme, 150);
+    }
+
+    public HybridSimulatedAnnealing(final Sampler sampler, final Probability probability, final Temperature temperature,
+            final Reannealing reannealing, final double startTemperature, final double endTemperature,
+            final int reAnnealSteps) {
+        this(sampler, probability, temperature, reannealing, startTemperature, endTemperature, reAnnealSteps,
+                ResetScheme.ResetToBestPoint);
+    }
+
+    public HybridSimulatedAnnealing(final Sampler sampler, final Probability probability, final Temperature temperature,
+            final Reannealing reannealing, final double startTemperature, final double endTemperature) {
+        this(sampler, probability, temperature, reannealing, startTemperature, endTemperature, 50);
+    }
+
+    public HybridSimulatedAnnealing(final Sampler sampler, final Probability probability, final Temperature temperature,
+            final Reannealing reannealing, final double startTemperature) {
+        this(sampler, probability, temperature, reannealing, startTemperature, 0.01);
+    }
+
     public HybridSimulatedAnnealing(final Sampler sampler, final Probability probability, final Temperature temperature,
             final Reannealing reannealing) {
-        this(sampler, probability, temperature, reannealing, 200.0, 0.01, 50, ResetScheme.ResetToBestPoint, 150, null,
-                LocalOptimizeScheme.NoLocalOptimize);
+        this(sampler, probability, temperature, reannealing, 200.0);
+    }
+
+    public HybridSimulatedAnnealing(final Sampler sampler, final Probability probability,
+            final Temperature temperature) {
+        this(sampler, probability, temperature, new ReannealingTrivial());
     }
 
     @Override

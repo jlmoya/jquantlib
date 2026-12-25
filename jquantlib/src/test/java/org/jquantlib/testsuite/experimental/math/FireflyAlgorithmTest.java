@@ -59,9 +59,7 @@ public class FireflyAlgorithmTest {
                 new FireflyAlgorithm.GaussianWalk(0.5, 0.9, 1L);
         final FireflyAlgorithm fa = new FireflyAlgorithm(
                 30, intensity, walk,
-                10, 1.0, 0.5, 7L,
-                new double[] { -5.0, -5.0 },
-                new double[] { 5.0, 5.0 });
+                10, 1.0, 0.5, 7L);
 
         final EndCriteria.Type ec = fa.minimize(problem, endCriteria);
         assertNotNull(ec);
@@ -86,8 +84,7 @@ public class FireflyAlgorithmTest {
         final FireflyAlgorithm.DecreasingGaussianWalk walk =
                 new FireflyAlgorithm.DecreasingGaussianWalk(0.5, 0.9, 3L);
         final FireflyAlgorithm fa = new FireflyAlgorithm(
-                30, intensity, walk, 10, 1.0, 0.5, 7L,
-                new double[] { -5.0, -5.0 }, new double[] { 5.0, 5.0 });
+                30, intensity, walk, 10, 1.0, 0.5, 7L);
 
         final EndCriteria.Type ec = fa.minimize(problem, endCriteria);
         assertNotNull(ec);
@@ -111,9 +108,7 @@ public class FireflyAlgorithmTest {
                 new FireflyAlgorithm.GaussianWalk(0.5, 0.9, 2L);
         final FireflyAlgorithm fa = new FireflyAlgorithm(
                 20, intensity, walk,
-                20, 0.5, 0.5, 11L,  // Mde=20 == M=20 => pure DE
-                new double[] { -5.0, -5.0 },
-                new double[] { 5.0, 5.0 });
+                20, 0.5, 0.5, 11L);
 
         final EndCriteria.Type ec = fa.minimize(problem, endCriteria);
         assertNotNull(ec);

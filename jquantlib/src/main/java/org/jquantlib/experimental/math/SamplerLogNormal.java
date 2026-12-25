@@ -23,8 +23,6 @@ package org.jquantlib.experimental.math;
 import org.jquantlib.QL;
 import org.jquantlib.experimental.math.HybridSimulatedAnnealing.Sampler;
 import org.jquantlib.math.matrixutilities.Array;
-import org.jquantlib.math.randomnumbers.BoxMullerGaussianRng;
-import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.math.randomnumbers.SeedGenerator;
 
 /**
@@ -35,10 +33,10 @@ import org.jquantlib.math.randomnumbers.SeedGenerator;
  */
 public final class SamplerLogNormal implements Sampler {
 
-    private final BoxMullerGaussianRng< MersenneTwisterUniformRng > rng_;
+    private final StandardRandomEngine generator_;
 
     public SamplerLogNormal(final long seed) {
-        this.rng_ = new BoxMullerGaussianRng<>(new MersenneTwisterUniformRng(seed));
+        this.generator_ = new StandardRandomEngine(seed);
     }
 
     public SamplerLogNormal() {
@@ -50,7 +48,7 @@ public final class SamplerLogNormal implements Sampler {
         QL.require(newPoint.size() == currentPoint.size(), "Incompatible input");
         QL.require(newPoint.size() == temp.size(), "Incompatible input");
         for ( int i = 0; i < currentPoint.size(); ++i ) {
-            newPoint.set(i, currentPoint.get(i) * Math.exp(Math.sqrt(temp.get(i)) * rng_.next().value()));
+            newPoint.set(i, currentPoint.get(i) * Math.exp(Math.sqrt(temp.get(i)) * generator_.normal(0.0, 1.0)));
         }
     }
 }
