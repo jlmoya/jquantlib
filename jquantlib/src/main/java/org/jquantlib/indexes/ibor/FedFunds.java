@@ -46,7 +46,7 @@ import org.jquantlib.time.calendars.UnitedStates;
 public class FedFunds extends OvernightIndex {
 
     public FedFunds(final Handle< YieldTermStructure > h) {
-        super("FedFunds", 0, new USDCurrency(), new UnitedStates(UnitedStates.Market.GOVERNMENTBOND), new Actual360(),
+        super("FedFunds", 0, new USDCurrency(), new UnitedStates(UnitedStates.Market.FederalReserve), new Actual360(),
                 h);
     }
 

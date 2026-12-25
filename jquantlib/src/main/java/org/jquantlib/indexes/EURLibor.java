@@ -26,6 +26,7 @@ import org.jquantlib.currencies.Europe.EURCurrency;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
@@ -49,7 +50,7 @@ public class EURLibor extends IborIndex {
     private final Calendar target;
 
     /**
-     * JoinBusinessDays is the fixing calendar for all indexes but o/n
+     * JoinHolidays is the fixing calendar for all indexes but o/n
      *
      * @see <a
      * href="http://www.bba.org.uk/bba/jsp/polopoly.jsp?d=225&a=1412">http://www.bba.org.uk/bba/jsp/polopoly.jsp?d=225&a=1412</a>
@@ -61,11 +62,17 @@ public class EURLibor extends IborIndex {
     public EURLibor(final Period tenor, final Handle< YieldTermStructure > h) {
         super("EURLibor", tenor, 2, // settlement days
                 new EURCurrency(),
-                new JointCalendar(new UnitedKingdom(Market.Exchange), new Target(), JointCalendarRule.JoinBusinessDays),
+                new JointCalendar(new UnitedKingdom(Market.Exchange), new Target(), JointCalendarRule.JoinHolidays),
                 eurliborConvention(tenor), eurliborEOM(tenor), new Actual360(), h);
         QL.require(tenor().units() != TimeUnit.Days, "for daily tenors dedicated DailyTenor constructor must be used");
 
         this.target = new Target();
+    }
+
+    @Override
+    public Date fixingDate(final Date valueDate) {
+        return fixingCalendar().adjust(this.target.advance(valueDate, -fixingDays, TimeUnit.Days),
+                BusinessDayConvention.Preceding);
     }
 
     /**

@@ -43,7 +43,6 @@ import org.jquantlib.currencies.America.CADCurrency;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
-import org.jquantlib.time.Period;
 import org.jquantlib.time.calendars.Canada;
 
 /**
@@ -52,11 +51,11 @@ import org.jquantlib.time.calendars.Canada;
  */
 public class CADLiborON extends DailyTenorLibor {
 
-    public CADLiborON(final Period tenor) {
-        this(tenor, new Handle< YieldTermStructure >());
+    public CADLiborON() {
+        this(new Handle< YieldTermStructure >());
     }
 
-    public CADLiborON(final Period tenor, final Handle< YieldTermStructure > h) {
+    public CADLiborON(final Handle< YieldTermStructure > h) {
         // align(indexes.ibor): match C++ v1.42.1 cadlibor.hpp (CADLiborON)
         // dayCounter=Actual365Fixed (was Actual360). Same correction as the
         // (overnight) CAD LIBOR template per OpenGamma "Interest Rate

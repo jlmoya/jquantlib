@@ -67,7 +67,7 @@ public class BMAIndex extends InterestRateIndex {
     }
 
     public BMAIndex(final Handle< YieldTermStructure > h) {
-        super("BMA", new Period(1, TimeUnit.Weeks), 1, new USDCurrency(), new UnitedStates(UnitedStates.Market.NYSE),
+        super("BMA", new Period(1, TimeUnit.Weeks), 1, new USDCurrency(), new UnitedStates(UnitedStates.Market.GOVERNMENTBOND),
                 new ActualActual(ActualActual.Convention.ISDA));
 
         this.termStructure = h;
@@ -79,11 +79,6 @@ public class BMAIndex extends InterestRateIndex {
     public BMAIndex clone(final Handle< YieldTermStructure > h) {
         final BMAIndex clone = new BMAIndex(h);
         return clone;
-    }
-
-    @Override
-    public String name() {
-        return "BMA";
     }
 
     public Schedule fixingSchedule(final Date start, final Date end) {
@@ -128,13 +123,13 @@ public class BMAIndex extends InterestRateIndex {
     private Date previousWednesday(final Date date) {
         Weekday w = date.weekday();
         if ( w.value() >= 4 ) // roll back w-4 days
-            return date.subAssign((w.value() - 4));
+            return date.sub(w.value() - 4);
         else // roll forward 4-w days and back one week
-            return date.addAssign(4 - w.value() - 7);
+            return date.add(4 - w.value() - 7);
     }
 
     private Date nextWednesday(final Date date) {
-        return previousWednesday(date.addAssign(7));
+        return previousWednesday(date.add(7));
     }
 
 }

@@ -107,7 +107,7 @@ public class LiborNoArgConstructorTest {
         // Java's CADLiborON has a divergent (Period)-taking constructor —
         // separate alignment from this Phase 3-D UOE cleanup. Use the
         // Period overload to exercise the empty-handle path.
-        assertNotNull(new CADLiborON(T3M));
+        assertNotNull(new CADLiborON());
 
         assertTrue("USDLiborON handle must be empty", new USDLiborON().termStructure().empty());
         assertTrue("GBPLiborON handle must be empty", new GBPLiborON().termStructure().empty());

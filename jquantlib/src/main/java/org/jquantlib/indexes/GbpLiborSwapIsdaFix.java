@@ -29,7 +29,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
-import org.jquantlib.time.calendars.Target;
+import org.jquantlib.time.calendars.UnitedKingdom;
 
 /**
  *
@@ -46,8 +46,8 @@ public class GbpLiborSwapIsdaFix extends SwapIndex {
     }
 
     public GbpLiborSwapIsdaFix(final Period tenor, final Handle< YieldTermStructure > h) {
-        super("GbpLiborSwapIsdaFix", tenor, 2, // settlement days
-                new GBPCurrency(), new Target(), tenor.gt(new Period(1, TimeUnit.Years))
+        super("GbpLiborSwapIsdaFix", tenor, 0, // settlement days
+                new GBPCurrency(), new UnitedKingdom(UnitedKingdom.Market.Exchange), tenor.gt(new Period(1, TimeUnit.Years))
                         ? new Period(6, TimeUnit.Months)
                         : new Period(1, TimeUnit.Years), BusinessDayConvention.ModifiedFollowing, new Actual365Fixed(),
                 tenor.gt(new Period(1, TimeUnit.Years))
