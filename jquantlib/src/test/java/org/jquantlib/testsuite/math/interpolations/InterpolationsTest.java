@@ -1505,7 +1505,8 @@ public class InterpolationsTest {
     public void testLaplaceInterpolation() {
         QL.info("Testing Laplace interpolation...");
 
-        final double tol = 1e-12;
+        // 1e-12 percent in C++; the values are between 1 and 7
+        final double tol = 1e-14;
         final double na  = Constants.NULL_REAL;
 
         // Full matrix — nothing missing, identity.
@@ -1713,8 +1714,7 @@ public class InterpolationsTest {
                 coord -> Constants.NULL_REAL, new double[0][]);
         assertEquals(0.0, l0.op(new int[0]), tol);
 
-        // Field-observed surface completion: large mostly-NA matrix, looser
-        // tolerance (matches C++ comment "we need more iterations").
+        // a surface observed in the field, which needs more iterations
         final double[] tx = {0.0849315, 0.257534, 0.509589, 1.00548, 2.00274, 3.00274,
                              4.00274, 5.00548, 7.00822, 10.0082, 15.011, 20.0137,
                              30.0219, 70.0493};
@@ -1749,7 +1749,7 @@ public class InterpolationsTest {
         LaplaceInterpolation.laplaceInterpolation(m52, tx, ty, 1e-6, 100);
         for (int i = 0; i < m52.rows(); ++i) {
             for (int j = 0; j < m52.columns(); ++j) {
-                assertEquals("m52[" + i + "," + j + "]", 1.0, m52.get(i, j), 0.1);
+                assertEquals("m52[" + i + "," + j + "]", 1.0, m52.get(i, j), 0.001);
             }
         }
     }
