@@ -67,7 +67,7 @@ public abstract class DefaultLossModel implements Observable, Observer {
 
     /** Default implementation using the {@link #expectedTrancheLoss(Date)} method. */
     public double expectedTrancheLoss(final Date d) {
-        throw new LibraryException("expectedTrancheLoss not implemented for this model.");
+        throw new LibraryException("expectedTrancheLoss Not implemented for this model.");
     }
 
     /**
@@ -75,37 +75,37 @@ public abstract class DefaultLossModel implements Observable, Observer {
      * {@code lossFraction} is a fraction of losses over the tranche notional (not the portfolio).
      */
     public double probOverLoss(final Date d, final double lossFraction) {
-        throw new LibraryException("probOverLoss not implemented for this model.");
+        throw new LibraryException("probOverLoss Not implemented for this model.");
     }
 
     /** Value at Risk given a default loss percentile. */
     public double percentile(final Date d, final double percentile) {
-        throw new LibraryException("percentile not implemented for this model.");
+        throw new LibraryException("percentile Not implemented for this model.");
     }
 
     /** Expected shortfall given a default loss percentile. */
     public double expectedShortfall(final Date d, final double percentile) {
-        throw new LibraryException("expectedShortfall not implemented for this model.");
+        throw new LibraryException("eSF Not implemented for this model.");
     }
 
     /** Associated VaR fraction to each counterparty. */
     public List< Double > splitVaRLevel(final Date d, final double loss) {
-        throw new LibraryException("splitVaRLevel not implemented for this model.");
+        throw new LibraryException("splitVaRLevel Not implemented for this model.");
     }
 
     /** Associated ESF fraction to each counterparty. */
     public List< Double > splitESFLevel(final Date d, final double loss) {
-        throw new LibraryException("splitESFLevel not implemented for this model.");
+        throw new LibraryException("splitESFLevel Not implemented for this model.");
     }
 
     /** Full loss distribution (loss amount → cumulative probability). */
     public Map< Double, Double > lossDistribution(final Date d) {
-        throw new LibraryException("lossDistribution not implemented for this model.");
+        throw new LibraryException("lossDistribution Not implemented for this model.");
     }
 
     /** Probability density of a given loss fraction of the basket notional. */
     public double densityTrancheLoss(final Date d, final double lossFraction) {
-        throw new LibraryException("densityTrancheLoss not implemented for this model.");
+        throw new LibraryException("densityTrancheLoss Not implemented for this model.");
     }
 
     /**
@@ -113,22 +113,22 @@ public abstract class DefaultLossModel implements Observable, Observer {
      * Nth defaulting name. Vector ordering matches pool ordering.
      */
     public List< Double > probsBeingNthEvent(final int n, final Date d) {
-        throw new LibraryException("probsBeingNthEvent not implemented for this model.");
+        throw new LibraryException("probsBeingNthEvent Not implemented for this model.");
     }
 
     /** Pearson default-probability correlation. */
     public double defaultCorrelation(final Date d, final int iName, final int jName) {
-        throw new LibraryException("defaultCorrelation not implemented for this model.");
+        throw new LibraryException("defaultCorrelation Not implemented for this model.");
     }
 
     /** Probability of a given or larger number of defaults in the basket portfolio at a given time. */
     public double probAtLeastNEvents(final int n, final Date d) {
-        throw new LibraryException("probAtLeastNEvents not implemented for this model.");
+        throw new LibraryException("probAtLeastNEvents Not implemented for this model.");
     }
 
     /** Expected recovery rate for a name conditional to default by that date. */
     public double expectedRecovery(final Date d, final int iName, final DefaultProbKey key) {
-        throw new LibraryException("expectedRecovery not implemented for this model.");
+        throw new LibraryException("expected recovery Not implemented for this model.");
     }
 
     //

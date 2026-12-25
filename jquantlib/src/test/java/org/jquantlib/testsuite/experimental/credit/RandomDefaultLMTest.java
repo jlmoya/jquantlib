@@ -25,7 +25,6 @@ import org.jquantlib.experimental.credit.Basket;
 import org.jquantlib.experimental.credit.DefaultEvent;
 import org.jquantlib.experimental.credit.DefaultLatentModel;
 import org.jquantlib.experimental.credit.DefaultSimEvent;
-import org.jquantlib.experimental.credit.FactorSampler;
 import org.jquantlib.experimental.credit.Issuer;
 import org.jquantlib.experimental.credit.Issuer.KeyCurvePair;
 import org.jquantlib.experimental.credit.LatentModel;
@@ -34,7 +33,6 @@ import org.jquantlib.experimental.credit.Pool;
 import org.jquantlib.experimental.credit.RandomDefaultLM;
 import org.jquantlib.experimental.credit.Seniority;
 import org.jquantlib.experimental.math.GaussianCopulaPolicy;
-import org.jquantlib.math.randomnumbers.SobolRsg;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.DefaultProbabilityTermStructure;
 import org.jquantlib.termstructures.credit.FlatHazardRate;
@@ -62,6 +60,8 @@ import org.junit.Test;
  * accumulates clipped {@code [0, detach-attach]} loss per path.
  */
 public class RandomDefaultLMTest {
+
+    private static final long SEED = 42;
 
     private Date savedEvalDate;
     private Date today;
@@ -128,17 +128,20 @@ public class RandomDefaultLMTest {
                 LatentModel.IntegrationType.GaussianQuadrature);
     }
 
+    /** The basket hands itself to the model at the first question. */
+    private static void attach(final RandomDefaultLM<?> mc, final Basket basket) {
+        basket.setLossModel(mc);
+        basket.recalculate();
+    }
+
     @Test
     public void mcSimulationProducesEventsForHighDefaultProbability() {
         // Very high hazard rate → most paths produce defaults within horizon.
         final Basket basket = buildBasket(0.50);  // lambda = 50% / year
         final DefaultLatentModel<GaussianCopulaPolicy> model = buildModel(Math.sqrt(0.20));
-        final var sampler = new FactorSampler<GaussianCopulaPolicy>(
-                new SobolRsg(model.copula().numFactors(), 42), model.copula());
         final var mc = new RandomDefaultLM<GaussianCopulaPolicy>(
-                model, sampler, /*recoveries=*/null, /*nSims=*/500, /*accuracy=*/1.0e-4);
-        mc.setBasket(basket);
-        mc.calculate();
+                model, /*recoveries=*/List.of(), /*nSims=*/500, /*accuracy=*/1.0e-4, SEED);
+        attach(mc, basket);
 
         // After 500 sims, count total events. With lambda=0.5 and 3 names, the
         // 5y horizon default-prob is 1 - exp(-0.5*5) = 91.8% per name, so
@@ -164,11 +167,9 @@ public class RandomDefaultLMTest {
         final Basket basket = buildBasket(lambda);
         // Build a zero-correlation model: w = 0 → all idiosyncratic.
         final DefaultLatentModel<GaussianCopulaPolicy> model = buildModel(0.0);
-        final var sampler = new FactorSampler<GaussianCopulaPolicy>(
-                new SobolRsg(model.copula().numFactors(), 42), model.copula());
         final var mc = new RandomDefaultLM<GaussianCopulaPolicy>(
-                model, sampler, /*recoveries=*/null, /*nSims=*/2000, /*accuracy=*/1.0e-4);
-        mc.setBasket(basket);
+                model, /*recoveries=*/List.of(), /*nSims=*/2000, /*accuracy=*/1.0e-4, SEED);
+        attach(mc, basket);
 
         // Probability of default by 1y for FlatHazardRate: 1 - exp(-lambda * t),
         // where t uses Actual360. 1y = 365 days actual ⇒ t = 365/360 ≈ 1.014.
@@ -191,11 +192,9 @@ public class RandomDefaultLMTest {
     public void expectedTrancheLossNonNegativeAndBounded() {
         final Basket basket = buildBasket(0.10);
         final DefaultLatentModel<GaussianCopulaPolicy> model = buildModel(Math.sqrt(0.20));
-        final var sampler = new FactorSampler<GaussianCopulaPolicy>(
-                new SobolRsg(model.copula().numFactors(), 42), model.copula());
         final var mc = new RandomDefaultLM<GaussianCopulaPolicy>(
-                model, sampler, /*recoveries=*/null, /*nSims=*/500, /*accuracy=*/1.0e-4);
-        mc.setBasket(basket);
+                model, /*recoveries=*/List.of(), /*nSims=*/500, /*accuracy=*/1.0e-4, SEED);
+        attach(mc, basket);
 
         final Date oneYear = today.add(new Period(1, TimeUnit.Years));
         final double etl = mc.expectedTrancheLoss(oneYear);
@@ -214,18 +213,14 @@ public class RandomDefaultLMTest {
         final Basket basket2 = buildBasket(0.10);
         final DefaultLatentModel<GaussianCopulaPolicy> model1 = buildModel(Math.sqrt(0.20));
         final DefaultLatentModel<GaussianCopulaPolicy> model2 = buildModel(Math.sqrt(0.20));
-        final var s1 = new FactorSampler<GaussianCopulaPolicy>(
-                new SobolRsg(model1.copula().numFactors(), 42), model1.copula());
-        final var s2 = new FactorSampler<GaussianCopulaPolicy>(
-                new SobolRsg(model2.copula().numFactors(), 42), model2.copula());
 
         // Same seed → same defaults; only recovery differs.
         final var mcLowRR = new RandomDefaultLM<GaussianCopulaPolicy>(
-                model1, s1, /*recoveries=*/Arrays.asList(0.0, 0.0, 0.0), 200, 1.0e-4);
+                model1, /*recoveries=*/Arrays.asList(0.0, 0.0, 0.0), 200, 1.0e-4, SEED);
         final var mcHighRR = new RandomDefaultLM<GaussianCopulaPolicy>(
-                model2, s2, /*recoveries=*/Arrays.asList(0.6, 0.6, 0.6), 200, 1.0e-4);
-        mcLowRR.setBasket(basket1);
-        mcHighRR.setBasket(basket2);
+                model2, /*recoveries=*/Arrays.asList(0.6, 0.6, 0.6), 200, 1.0e-4, SEED);
+        attach(mcLowRR, basket1);
+        attach(mcHighRR, basket2);
 
         final Date oneYear = today.add(new Period(1, TimeUnit.Years));
         final double etlLow = mcLowRR.expectedTrancheLoss(oneYear);
@@ -246,11 +241,9 @@ public class RandomDefaultLMTest {
     public void lossDistributionIsMonotoneNonDecreasing() {
         final Basket basket = buildBasket(0.10);
         final DefaultLatentModel<GaussianCopulaPolicy> model = buildModel(Math.sqrt(0.20));
-        final var sampler = new FactorSampler<GaussianCopulaPolicy>(
-                new SobolRsg(model.copula().numFactors(), 42), model.copula());
         final var mc = new RandomDefaultLM<GaussianCopulaPolicy>(
-                model, sampler, /*recoveries=*/null, /*nSims=*/500, /*accuracy=*/1.0e-4);
-        mc.setBasket(basket);
+                model, /*recoveries=*/List.of(), /*nSims=*/500, /*accuracy=*/1.0e-4, SEED);
+        attach(mc, basket);
 
         final Date oneYear = today.add(new Period(1, TimeUnit.Years));
         final Map<Double, Double> dist = mc.lossDistribution(oneYear);
@@ -277,11 +270,9 @@ public class RandomDefaultLMTest {
     public void expectedShortfallExceedsPercentile() {
         final Basket basket = buildBasket(0.30);  // bigger lambda for more loss
         final DefaultLatentModel<GaussianCopulaPolicy> model = buildModel(Math.sqrt(0.20));
-        final var sampler = new FactorSampler<GaussianCopulaPolicy>(
-                new SobolRsg(model.copula().numFactors(), 42), model.copula());
         final var mc = new RandomDefaultLM<GaussianCopulaPolicy>(
-                model, sampler, /*recoveries=*/null, /*nSims=*/500, /*accuracy=*/1.0e-4);
-        mc.setBasket(basket);
+                model, /*recoveries=*/List.of(), /*nSims=*/500, /*accuracy=*/1.0e-4, SEED);
+        attach(mc, basket);
 
         final Date oneYear = today.add(new Period(1, TimeUnit.Years));
         final double q90 = mc.percentile(oneYear, 0.90);
@@ -298,11 +289,9 @@ public class RandomDefaultLMTest {
     public void percentileMonotoneInP() {
         final Basket basket = buildBasket(0.30);
         final DefaultLatentModel<GaussianCopulaPolicy> model = buildModel(Math.sqrt(0.20));
-        final var sampler = new FactorSampler<GaussianCopulaPolicy>(
-                new SobolRsg(model.copula().numFactors(), 42), model.copula());
         final var mc = new RandomDefaultLM<GaussianCopulaPolicy>(
-                model, sampler, /*recoveries=*/null, /*nSims=*/500, /*accuracy=*/1.0e-4);
-        mc.setBasket(basket);
+                model, /*recoveries=*/List.of(), /*nSims=*/500, /*accuracy=*/1.0e-4, SEED);
+        attach(mc, basket);
 
         final Date oneYear = today.add(new Period(1, TimeUnit.Years));
         final double q50 = mc.percentile(oneYear, 0.50);
@@ -317,11 +306,9 @@ public class RandomDefaultLMTest {
     public void splitVaRLevelSumsToTotalLoss() {
         final Basket basket = buildBasket(0.30);
         final DefaultLatentModel<GaussianCopulaPolicy> model = buildModel(Math.sqrt(0.20));
-        final var sampler = new FactorSampler<GaussianCopulaPolicy>(
-                new SobolRsg(model.copula().numFactors(), 42), model.copula());
         final var mc = new RandomDefaultLM<GaussianCopulaPolicy>(
-                model, sampler, /*recoveries=*/null, /*nSims=*/500, /*accuracy=*/1.0e-4);
-        mc.setBasket(basket);
+                model, /*recoveries=*/List.of(), /*nSims=*/500, /*accuracy=*/1.0e-4, SEED);
+        attach(mc, basket);
 
         final Date oneYear = today.add(new Period(1, TimeUnit.Years));
         // Pick a moderate threshold strictly inside the loss range so >0 paths
@@ -333,9 +320,9 @@ public class RandomDefaultLMTest {
         // by construction within each path that exceeds the threshold; over
         // many such paths the means sum to ~1 -> times targetLoss = targetLoss).
         if (targetLoss > 0.0 && targetLoss < 290.0) {
-            final double[] split = mc.splitVaRLevel(oneYear, targetLoss);
+            final List<Double> split = mc.splitVaRLevel(oneYear, targetLoss);
             assertEquals("splitVaRLevel returns one entry per live name",
-                    basket.remainingSize(), split.length);
+                    basket.remainingSize(), split.size());
             double sum = 0.0;
             for (final double s : split) {
                 assertTrue("each split >= 0", s >= -1.0e-9);
@@ -345,8 +332,8 @@ public class RandomDefaultLMTest {
                     targetLoss, sum, 0.20 * targetLoss + 1.0);
         } else {
             // Degenerate case: percentile sits at edge; just verify shape.
-            final double[] split = mc.splitVaRLevel(oneYear, 50.0);
-            assertEquals(basket.remainingSize(), split.length);
+            final List<Double> split = mc.splitVaRLevel(oneYear, 50.0);
+            assertEquals(basket.remainingSize(), split.size());
         }
     }
 }
