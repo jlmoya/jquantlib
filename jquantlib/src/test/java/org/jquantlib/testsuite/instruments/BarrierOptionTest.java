@@ -397,100 +397,6 @@ public class BarrierOptionTest {
          */
     }
 
-
-
-// http://bugs.jquantlib.org/view.php?id=459
-//
-//    void BarrierOptionTest::testPerturbative() {
-//        BOOST_MESSAGE("Testing perturbative engine for barrier options...");
-//
-//        Real S = 100.0;
-//        Real rebate = 0.0;
-//        Rate r = 0.03;
-//        Rate q = 0.02;
-//
-//        DayCounter dc = Actual360();
-//        Date today = Date::todaysDate();
-//
-                // ---- This is future Java code, to be inserted when this code were translated
-                //FIXME: http://bugs.jquantlib.org/view.php?id=460
-                //new Settings().setEvaluationDate(today);
-//
-//        boost::shared_ptr<SimpleQuote> underlying(new SimpleQuote(S));
-//        boost::shared_ptr<YieldTermStructure> qTS = flatRate(today, q, dc);
-//        boost::shared_ptr<YieldTermStructure> rTS = flatRate(today, r, dc);
-//
-//        std::vector<Date> dates(2);
-//        std::vector<Volatility> vols(2);
-//
-//        dates[0] = today + 90;  vols[0] = 0.105;
-//        dates[1] = today + 180; vols[1] = 0.11;
-//
-//        boost::shared_ptr<BlackVolTermStructure> volTS(
-//                                  new BlackVarianceCurve(today, dates, vols, dc));
-//
-//        boost::shared_ptr<BlackScholesMertonProcess> stochProcess(
-//            new BlackScholesMertonProcess(Handle<Quote>(underlying),
-//                                          Handle<YieldTermStructure>(qTS),
-//                                          Handle<YieldTermStructure>(rTS),
-//                                          Handle<BlackVolTermStructure>(volTS)));
-//
-//        Real strike = 101.0;
-//        Real barrier = 101.0;
-//        Date exDate = today+180;
-//
-//        boost::shared_ptr<Exercise> exercise(new EuropeanExercise(exDate));
-//        boost::shared_ptr<StrikedTypePayoff> payoff(
-//                                     new PlainVanillaPayoff(Option::Put, strike));
-//
-//        BarrierOption option(Barrier::UpOut, barrier, rebate, payoff, exercise);
-//
-//        Natural order = 0;
-//        bool zeroGamma = false;
-//        boost::shared_ptr<PricingEngine> engine(
-//             new PerturbativeBarrierOptionEngine(stochProcess, order, zeroGamma));
-//
-//        option.setPricingEngine(engine);
-//
-//        Real calculated = option.NPV();
-//        Real expected = 0.897365;
-//        Real tolerance = 1.0e-6;
-//        if (std::fabs(calculated-expected) > tolerance) {
-//            BOOST_ERROR("Failed to reproduce expected value"
-//                        << "\n  calculated: " << std::setprecision(5) << calculated
-//                        << "\n  expected:   " << std::setprecision(5) << expected);
-//        }
-//
-//        order = 1;
-//        engine = boost::shared_ptr<PricingEngine>(
-//             new PerturbativeBarrierOptionEngine(stochProcess, order, zeroGamma));
-//
-//        option.setPricingEngine(engine);
-//
-//        calculated = option.NPV();
-//        expected = 0.894374;
-//        if (std::fabs(calculated-expected) > tolerance) {
-//            BOOST_ERROR("Failed to reproduce expected value"
-//                        << "\n  calculated: " << std::setprecision(5) << calculated
-//                        << "\n  expected:   " << std::setprecision(5) << expected);
-//        }
-//
-//        order = 2;
-//        engine = boost::shared_ptr<PricingEngine>(
-//             new PerturbativeBarrierOptionEngine(stochProcess, order, zeroGamma));
-//
-//        option.setPricingEngine(engine);
-//
-//        calculated = option.NPV();
-//        expected = 0.894375;
-//        if (std::fabs(calculated-expected) > tolerance) {
-//            BOOST_ERROR("Failed to reproduce expected value"
-//                        << "\n  calculated: " << std::setprecision(5) << calculated
-//                        << "\n  expected:   " << std::setprecision(5) << expected);
-//        }
-//    }
-
-
     /**
      * Faithful port of {@code test-suite/barrieroption.cpp:1374}
      * {@code BOOST_AUTO_TEST_CASE(testVannaVolgaSimpleBarrierValues)}.
@@ -1255,5 +1161,56 @@ public class BarrierOptionTest {
         vol.linkTo(Utilities.flatVol(today, 0.20, new Business252(new Target())));
 
         assertEquals("replicated European option", european.NPV(), knockIn.NPV() + knockOut.NPV(), 1e-7);
+    }
+
+    private record PutCallSymmetryCase(double callStrike, double callBarrier, BarrierType callType,
+            double putStrike, double putBarrier, BarrierType putType) { }
+
+    @Test
+    public void testPutCallSymmetry() {
+        QL.info("Testing put-call symmetry for barrier options...");
+
+        final Date today = new Settings().evaluationDate().clone();
+
+        final PutCallSymmetryCase[] cases = {
+                new PutCallSymmetryCase(90, 95, BarrierType.DownOut, 111.11111, 105.26315, BarrierType.UpOut),
+                new PutCallSymmetryCase(95, 95, BarrierType.DownOut, 105.26315, 105.26315, BarrierType.UpOut),
+                new PutCallSymmetryCase(100, 95, BarrierType.DownOut, 100.0, 105.26315, BarrierType.UpOut),
+                new PutCallSymmetryCase(105, 95, BarrierType.DownOut, 95.23809, 105.26315, BarrierType.UpOut),
+                new PutCallSymmetryCase(110, 95, BarrierType.DownOut, 90.90909, 105.26315, BarrierType.UpOut),
+
+                new PutCallSymmetryCase(90.0, 120.0, BarrierType.UpOut, 111.11111, 83.33333, BarrierType.DownOut),
+                new PutCallSymmetryCase(95.0, 120.0, BarrierType.UpOut, 105.26315, 83.33333, BarrierType.DownOut),
+                new PutCallSymmetryCase(100.0, 120.0, BarrierType.UpOut, 100.0, 83.33333, BarrierType.DownOut),
+                new PutCallSymmetryCase(105.0, 120.0, BarrierType.UpOut, 95.23809, 83.33333, BarrierType.DownOut),
+                new PutCallSymmetryCase(110.0, 120.0, BarrierType.UpOut, 90.90909, 83.33333, BarrierType.DownOut)
+        };
+
+        final DayCounter dc = new Actual360();
+        final Exercise exercise = new EuropeanExercise(today.add(360));
+        final double r = 0.01;
+        final double spotPrice = 100;
+
+        final Handle<Quote> underlying = new Handle<Quote>(new SimpleQuote(spotPrice));
+        final Handle<YieldTermStructure> zeroTS = new Handle<YieldTermStructure>(Utilities.flatRate(today, 0.0, dc));
+        final Handle<YieldTermStructure> rateTS = new Handle<YieldTermStructure>(Utilities.flatRate(today, r, dc));
+        final Handle<BlackVolTermStructure> volTS =
+                new Handle<BlackVolTermStructure>(Utilities.flatVol(today, 0.25, dc));
+
+        final PricingEngine callEngine = new AnalyticBarrierEngine(
+                new BlackScholesMertonProcess(underlying, zeroTS, rateTS, volTS));
+        final PricingEngine putEngine = new AnalyticBarrierEngine(
+                new BlackScholesMertonProcess(underlying, rateTS, zeroTS, volTS));
+
+        for (final PutCallSymmetryCase c : cases) {
+            final BarrierOption putOption = new BarrierOption(c.putType(), c.putBarrier(), 0.0,
+                    new PlainVanillaPayoff(Option.Type.Put, c.putStrike()), exercise);
+            putOption.setPricingEngine(putEngine);
+            final BarrierOption callOption = new BarrierOption(c.callType(), c.callBarrier(), 0.0,
+                    new PlainVanillaPayoff(Option.Type.Call, c.callStrike()), exercise);
+            callOption.setPricingEngine(callEngine);
+
+            assertEquals(c.toString(), c.putStrike() / spotPrice * callOption.NPV(), putOption.NPV(), 1e-4);
+        }
     }
 }
