@@ -45,6 +45,7 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.SwaptionVolatilityStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.termstructures.volatilities.swaption.SwaptionVolatilityCube;
 import org.jquantlib.time.Date;
 
 /**
@@ -58,26 +59,6 @@ import org.jquantlib.time.Date;
  * nodes).
  * <p>
  * Port of C++ QuantLib v1.42.1 {@code ql/experimental/coupons/lognormalcmsspreadpricer.hpp/cpp}.
- *
- * <h3>Java port deviations from C++ v1.42.1</h3>
- * <ul>
- *   <li>The C++ {@code SwaptionVolatilityCube} narrowing branch is absent —
- *       the JQuantLib port currently has only the flat
- *       {@link org.jquantlib.termstructures.volatilities.swaption.ConstantSwaptionVolatility}
- *       surface available, so we use the
- *       {@link SwaptionVolatilityStructure#volatility(Date, org.jquantlib.time.Period, double)}
- *       overload for both shifted-lognormal and normal cases. Adding the cube
- *       overload is a strict superset and can be wired in once
- *       {@code SwaptionVolatilityCube} is ported.
- *   <li>The C++ fallback to
- *       {@code index_->swapIndex1()->exogenousDiscount() ? discountingTermStructure() : forwardingTermStructure()}
- *       is simplified to
- *       {@link org.jquantlib.indexes.SwapIndex#termStructure()}, because the
- *       Java {@link org.jquantlib.indexes.SwapIndex} does not yet expose an
- *       {@code exogenousDiscount} flag (deferred to a later phase). The two
- *       agree whenever the swap index has no exogenous discount curve, which
- *       is the common case used by all in-tree tests.
- * </ul>
  *
  * @author Peter Caspers (C++ original)
  */
@@ -152,8 +133,8 @@ public class LognormalCmsSpreadPricer extends CmsSpreadCouponPricer {
      *
      * @param cmsPricer           underlying CMS coupon pricer (provides swaption vol surface + convexity adjustments)
      * @param correlation         correlation between the two swap rates
-     * @param couponDiscountCurve optional discount curve for the coupon's payment date; if empty, falls back to
-     *                            {@code index.swapIndex1().termStructure()}
+     * @param couponDiscountCurve optional discount curve for the coupon's payment date; if empty, the discount curve of
+     *                            the first swap index
      * @param integrationPoints   Gauss-Hermite quadrature order (>= 4)
      * @param volatilityType      optional override for the spread volatility type; {@code null} = inherit from the
      *                            underlying surface
@@ -215,12 +196,11 @@ public class LognormalCmsSpreadPricer extends CmsSpreadCouponPricer {
 
         today_ = new Settings().evaluationDate();
 
-        // C++ falls back to swapIndex1.exogenousDiscount() ? discountingTS : forwardingTS.
-        // The Java port does not yet expose those accessors on SwapIndex, so we
-        // use SwapIndex.termStructure() (which delegates to iborIndex.termStructure()).
-        // This matches the C++ "forwardingTS" branch — i.e. the non-exogenous case.
-        if ( couponDiscountCurve_ == null || couponDiscountCurve_.empty() ) {
-            couponDiscountCurve_ = index_.swapIndex1().termStructure();
+        // without a curve of its own the coupon is discounted with the curve of the first swap index; the rates do not
+        // depend on it
+        if ( couponDiscountCurve_.empty() ) {
+            couponDiscountCurve_ = index_.swapIndex1().exogenousDiscount()
+                    ? index_.swapIndex1().discountingTermStructure() : index_.swapIndex1().forwardingTermStructure();
         }
 
         discount_ = paymentDate_.gt(couponDiscountCurve_.currentLink().referenceDate())
@@ -263,17 +243,18 @@ public class LognormalCmsSpreadPricer extends CmsSpreadCouponPricer {
                 shift2_ = swvol.shift(fixingDate_, index_.swapIndex2().tenor());
             }
 
-            // Java port note: the JQuantLib SwaptionVolatilityCube class is not
-            // ported yet, so we always use the SwaptionVolatilityStructure
-            // volatility lookup (which in the inherited case naturally yields
-            // the right type for the one available concrete implementation,
-            // ConstantSwaptionVolatility). When a cube is added, an extra
-            // SmileSection-based branch can be inserted here for the non-
-            // inherited case.
-            QL.require(inheritedVolatilityType_,
-                    "if only an atm surface is given, the volatility type must be inherited");
-            vol1_ = swvol.volatility(fixingDate_, index_.swapIndex1().tenor(), swapRate1_, false);
-            vol2_ = swvol.volatility(fixingDate_, index_.swapIndex2().tenor(), swapRate2_, false);
+            if ( swvol instanceof SwaptionVolatilityCube ) {
+                vol1_ = swvol.smileSection(fixingDate_, index_.swapIndex1().tenor())
+                        .volatility(swapRate1_, volType_, shift1_);
+                vol2_ = swvol.smileSection(fixingDate_, index_.swapIndex2().tenor())
+                        .volatility(swapRate2_, volType_, shift2_);
+            } else {
+                // a surface at the money has no smile to convert its volatilities with
+                QL.require(inheritedVolatilityType_,
+                        "if only an atm surface is given, the volatility type must be inherited");
+                vol1_ = swvol.volatility(fixingDate_, index_.swapIndex1().tenor(), swapRate1_);
+                vol2_ = swvol.volatility(fixingDate_, index_.swapIndex2().tenor(), swapRate2_);
+            }
 
             if ( volType_ == VolatilityType.ShiftedLognormal ) {
                 mu1_ = 1.0 / fixingTime_ * Math.log((adjustedRate1_ + shift1_) / (swapRate1_ + shift1_));

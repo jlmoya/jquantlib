@@ -1,0 +1,1153 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "analytic exact_yield": {
+          "caplet 3000": 0.009085257786100418,
+          "caplet 4800": 0.0036238075596847176,
+          "floorlet 3000": 0.002882506310901478,
+          "floorlet 4800": 0.009014282765688683,
+          "rate": 0.03734480328383887,
+          "swaplet_price": 0.015970233329061487
+        },
+        "analytic non_parallel_shifts": {
+          "caplet 3000": 0.009145224356859763,
+          "caplet 4800": 0.0036583684487067184,
+          "floorlet 3000": 0.0028729309368922228,
+          "floorlet 4800": 0.008993842836786862,
+          "rate": 0.037427160914977664,
+          "swaplet_price": 0.016005452970619605
+        },
+        "analytic parallel_shifts": {
+          "caplet 3000": 0.009105569700658175,
+          "caplet 4800": 0.003635514045747965,
+          "floorlet 3000": 0.0028792629341955617,
+          "floorlet 4800": 0.00900735934011735,
+          "rate": 0.037372699512449044,
+          "swaplet_price": 0.015982162948198028
+        },
+        "analytic standard": {
+          "caplet 3000": 0.009085125581597969,
+          "caplet 4800": 0.0036237313654805224,
+          "floorlet 3000": 0.0028825274211223997,
+          "floorlet 4800": 0.009014327828306011,
+          "rate": 0.03734462171518305,
+          "swaplet_price": 0.01597015568254728
+        },
+        "linear bound": {
+          "caplet 3000": 0.009121867153586545,
+          "caplet 4800": 0.0036448299292210877,
+          "floorlet 3000": 0.00271557463754796,
+          "floorlet 4800": 0.008497752507580959,
+          "rate": 0.037395150106427515,
+          "swaplet_price": 0.01509641634758547
+        },
+        "linear default": {
+          "caplet 3000": 0.00912204872227878,
+          "caplet 4800": 0.0036450114979133716,
+          "floorlet 3000": 0.003419414498972339,
+          "floorlet 4800": 0.010700253909919907,
+          "rate": 0.037395331675120054,
+          "swaplet_price": 0.01900929360151936
+        },
+        "linear deviations": {
+          "caplet 3000": 0.009063483194145416,
+          "caplet 4800": 0.004418737682475316,
+          "floorlet 3000": 0.0029975467912948714,
+          "floorlet 4800": 0.010701467822862572,
+          "rate": 0.03816666983422108,
+          "swaplet_price": 0.019401390499062383
+        },
+        "linear price": {
+          "caplet 3000": 0.00912204872227878,
+          "caplet 4800": 0.0036450114979133725,
+          "floorlet 3000": 0.0027155746375478267,
+          "floorlet 4800": 0.008497752507580838,
+          "rate": 0.03739533167512005,
+          "swaplet_price": 0.015096489646838724
+        },
+        "linear vega": {
+          "caplet 3000": 0.009120199497406776,
+          "caplet 4800": 0.0036431622730412803,
+          "floorlet 3000": 0.002715597403451751,
+          "floorlet 4800": 0.008497775273484748,
+          "rate": 0.03739342605710318,
+          "swaplet_price": 0.015095720349138347
+        },
+        "linear vega none": {
+          "caplet 3000": 0.009121465911585936,
+          "caplet 4800": 0.003644428687219733,
+          "floorlet 3000": 0.00271557463754796,
+          "floorlet 4800": 0.008497752507580959,
+          "rate": 0.037394748864426904,
+          "swaplet_price": 0.015096254366251524
+        },
+        "numeric exact_yield": {
+          "caplet 3000": 0.009155225046267906,
+          "caplet 4800": 0.0036731658265061876,
+          "floorlet 3000": 0.002886094273372007,
+          "floorlet 4800": 0.009022037782485934,
+          "rate": 0.03740558522459448,
+          "swaplet_price": 0.01599622628365499
+        },
+        "numeric non_parallel_shifts": {
+          "caplet 3000": 0.009185795796008438,
+          "caplet 4800": 0.0036895094012739686,
+          "floorlet 3000": 0.0028795706003711292,
+          "floorlet 4800": 0.009008099473502002,
+          "rate": 0.03745149225631658,
+          "swaplet_price": 0.016015858091659826
+        },
+        "numeric parallel_shifts": {
+          "caplet 3000": 0.009155196920329725,
+          "caplet 4800": 0.0036731493544544967,
+          "floorlet 3000": 0.002886097927110531,
+          "floorlet 4800": 0.009022045578265326,
+          "rate": 0.037405548394650066,
+          "swaplet_price": 0.015996210533597312
+        },
+        "numeric standard": {
+          "caplet 3000": 0.009154391926706182,
+          "caplet 4800": 0.003672675934718916,
+          "floorlet 3000": 0.0028862106765917507,
+          "floorlet 4800": 0.009022286153354911,
+          "rate": 0.037404480603629345,
+          "swaplet_price": 0.015995753900538676
+        }
+      },
+      "inputs": {},
+      "name": "cms one_curve lognormal"
+    },
+    {
+      "expected": {
+        "linear bound": {
+          "caplet 3000": 0.008550094410501599,
+          "caplet 4800": 0.0028027177071978473,
+          "floorlet 3000": 0.0026041188462410532,
+          "floorlet 4800": 0.008277160710197684,
+          "rate": 0.0370994631541812,
+          "swaplet_price": 0.014977047570432422
+        },
+        "linear default": {
+          "caplet 3000": 0.008550095752664149,
+          "caplet 4800": 0.0028027190493604575,
+          "floorlet 3000": 0.003279070888629531,
+          "floorlet 4800": 0.010422487731116785,
+          "rate": 0.03709946449634376,
+          "swaplet_price": 0.018858894452308077
+        },
+        "linear deviations": {
+          "caplet 3000": 0.008432960430025359,
+          "caplet 4800": 0.00343725680577905,
+          "floorlet 3000": 0.003047607609933543,
+          "floorlet 4800": 0.010573124934275006,
+          "rate": 0.0374376667711397,
+          "swaplet_price": 0.019030813941996013
+        },
+        "linear price": {
+          "caplet 3000": 0.008550095752664149,
+          "caplet 4800": 0.0028027190493604575,
+          "floorlet 3000": 0.0026041188462410506,
+          "floorlet 4800": 0.008277160710197682,
+          "rate": 0.03709946449634376,
+          "swaplet_price": 0.01497704811226324
+        },
+        "linear vega": {
+          "caplet 3000": 0.008549124948599522,
+          "caplet 4800": 0.0028017482452957613,
+          "floorlet 3000": 0.0026041507680597147,
+          "floorlet 4800": 0.008277192632016346,
+          "rate": 0.03709841461912872,
+          "swaplet_price": 0.01497662427699297
+        },
+        "linear vega none": {
+          "caplet 3000": 0.008550085477577414,
+          "caplet 4800": 0.002802708774273854,
+          "floorlet 3000": 0.0026041188462410532,
+          "floorlet 4800": 0.008277160710197684,
+          "rate": 0.037099454221257024,
+          "swaplet_price": 0.014977043964212303
+        }
+      },
+      "inputs": {},
+      "name": "cms one_curve shifted"
+    },
+    {
+      "expected": {
+        "linear bound": {
+          "caplet 3000": 0.009193736700107584,
+          "caplet 4800": 0.0021177572620718565,
+          "floorlet 3000": 0.0028082074317015487,
+          "floorlet 4800": 0.007944892575950642,
+          "rate": 0.037237560080398725,
+          "swaplet_price": 0.0150327972783108
+        },
+        "linear default": {
+          "caplet 3000": 0.009193736700107596,
+          "caplet 4800": 0.002117757262071857,
+          "floorlet 3000": 0.0035207581531176008,
+          "floorlet 4800": 0.009988801938782769,
+          "rate": 0.03726765508741724,
+          "swaplet_price": 0.01894439133610376
+        },
+        "linear deviations": {
+          "caplet 3000": 0.010028576842926249,
+          "caplet 4800": 0.003717469559968462,
+          "floorlet 3000": 0.0030604395385021243,
+          "floorlet 4800": 0.00991729333633192,
+          "rate": 0.03900804004587288,
+          "swaplet_price": 0.019829087023318714
+        },
+        "linear price": {
+          "caplet 3000": 0.009193736700107596,
+          "caplet 4800": 0.0021177572620718573,
+          "floorlet 3000": 0.002796058081995992,
+          "floorlet 4800": 0.007932743226245082,
+          "rate": 0.037267655087417244,
+          "swaplet_price": 0.015044946628016366
+        },
+        "linear vega": {
+          "caplet 3000": "vega for normal smilesection not yet implemented",
+          "caplet 4800": "vega for normal smilesection not yet implemented",
+          "floorlet 3000": "vega for normal smilesection not yet implemented",
+          "floorlet 4800": "vega for normal smilesection not yet implemented",
+          "rate": "vega for normal smilesection not yet implemented",
+          "swaplet_price": "vega for normal smilesection not yet implemented"
+        },
+        "linear vega none": {
+          "caplet 3000": "vega for normal smilesection not yet implemented",
+          "caplet 4800": "vega for normal smilesection not yet implemented",
+          "floorlet 3000": "vega for normal smilesection not yet implemented",
+          "floorlet 4800": "vega for normal smilesection not yet implemented",
+          "rate": "vega for normal smilesection not yet implemented",
+          "swaplet_price": "vega for normal smilesection not yet implemented"
+        }
+      },
+      "inputs": {},
+      "name": "cms one_curve normal"
+    },
+    {
+      "expected": {
+        "linear bound": {
+          "caplet 3000": 0.019803709120092515,
+          "caplet 4800": 0.015098495580408886,
+          "floorlet 3000": 0.0023651126844581706,
+          "floorlet 4800": 0.008458914139687154,
+          "rate": 0.04894510044835161,
+          "swaplet_price": 0.019759129524545112
+        },
+        "linear default": {
+          "caplet 3000": 0.6612773792619014,
+          "caplet 4800": 0.6565717649618276,
+          "floorlet 3000": 0.0029781204565775283,
+          "floorlet 4800": 0.01065135154793339,
+          "rate": 0.6904187659072535,
+          "swaplet_price": 0.3509628726695205
+        },
+        "linear deviations": {
+          "caplet 3000": 0.008072508067534321,
+          "caplet 4800": 0.004107345967441158,
+          "floorlet 3000": 0.002796140796397189,
+          "floorlet 4800": 0.010845516728849832,
+          "rate": 0.037571903222162806,
+          "swaplet_price": 0.019099050804599425
+        },
+        "linear price": {
+          "caplet 3000": 0.008078156108190113,
+          "caplet 4800": 0.003373027217687451,
+          "floorlet 3000": 0.0023953112752068133,
+          "floorlet 4800": 0.008489112792405454,
+          "rate": 0.037144742719527536,
+          "swaplet_price": 0.014995326923999942
+        },
+        "linear vega": {
+          "caplet 3000": 0.008078156108190113,
+          "caplet 4800": 0.003373027217687451,
+          "floorlet 3000": 0.0023953112752068133,
+          "floorlet 4800": 0.008489112792405454,
+          "rate": 0.037144742719527536,
+          "swaplet_price": 0.014995326923999942
+        },
+        "linear vega none": {
+          "caplet 3000": 0.008078156108190113,
+          "caplet 4800": 0.003373027217687451,
+          "floorlet 3000": 0.0023953112752068133,
+          "floorlet 4800": 0.008489112792405454,
+          "rate": 0.037144742719527536,
+          "swaplet_price": 0.014995326923999942
+        }
+      },
+      "inputs": {},
+      "name": "cms one_curve cube"
+    },
+    {
+      "expected": {
+        "analytic exact_yield": {
+          "caplet 3000": 0.009093842241544709,
+          "caplet 4800": 0.003621200909747626,
+          "floorlet 3000": 0.002486515741690687,
+          "floorlet 4800": 0.007791583865696793,
+          "rate": 0.03737852737044503,
+          "swaplet_price": 0.01384034829220269
+        },
+        "analytic non_parallel_shifts": {
+          "caplet 3000": 0.009148142133495369,
+          "caplet 4800": 0.0036526582732960976,
+          "floorlet 3000": 0.0024791444095079926,
+          "floorlet 4800": 0.007775754507711541,
+          "rate": 0.03745273496528946,
+          "swaplet_price": 0.013867825537317104
+        },
+        "analytic parallel_shifts": {
+          "caplet 3000": 0.009112253293635793,
+          "caplet 4800": 0.003631866919165571,
+          "floorlet 3000": 0.002484016400054435,
+          "floorlet 4800": 0.007786216725469337,
+          "rate": 0.03740368837620681,
+          "swaplet_price": 0.013849664793082297
+        },
+        "analytic standard": {
+          "caplet 3000": 0.009093722132847993,
+          "caplet 4800": 0.003621131327602945,
+          "floorlet 3000": 0.0024865320467157936,
+          "floorlet 4800": 0.007791618879459973,
+          "rate": 0.037378363226886306,
+          "swaplet_price": 0.013840287513884695
+        },
+        "linear bound": {
+          "caplet 3000": 0.009371392369488992,
+          "caplet 4800": 0.0037819070175802248,
+          "floorlet 3000": 0.002669862094344308,
+          "floorlet 4800": 0.008406644672579601,
+          "rate": 0.037757909309488816,
+          "swaplet_price": 0.0152428621820786
+        },
+        "linear default": {
+          "caplet 3000": 0.009371596855890185,
+          "caplet 4800": 0.0037821115039814945,
+          "floorlet 3000": 0.0033618538888332584,
+          "floorlet 4800": 0.010585532168279654,
+          "rate": 0.03775811379589028,
+          "swaplet_price": 0.019193707846244225
+        },
+        "linear deviations": {
+          "caplet 3000": 0.009294459206468236,
+          "caplet 4800": 0.004608775775951619,
+          "floorlet 3000": 0.0028991956978906288,
+          "floorlet 4800": 0.010582306620711347,
+          "rate": 0.03859112340733914,
+          "swaplet_price": 0.019617154398730727
+        },
+        "linear price": {
+          "caplet 3000": 0.009371596855890185,
+          "caplet 4800": 0.003782111503981494,
+          "floorlet 3000": 0.0026698620943441747,
+          "floorlet 4800": 0.008406644672579488,
+          "rate": 0.03775811379589027,
+          "swaplet_price": 0.015242944733207425
+        },
+        "linear vega": {
+          "caplet 3000": 0.0093695997520448,
+          "caplet 4800": 0.0037801144001359944,
+          "floorlet 3000": 0.0026698866804642216,
+          "floorlet 4800": 0.008406669258699515,
+          "rate": 0.03775605579006473,
+          "swaplet_price": 0.01524211391657212
+        },
+        "linear vega none": {
+          "caplet 3000": 0.009370942482379904,
+          "caplet 4800": 0.0037814571304704155,
+          "floorlet 3000": 0.002669862094344308,
+          "floorlet 4800": 0.008406644672579601,
+          "rate": 0.03775745942237973,
+          "swaplet_price": 0.015242680562721841
+        },
+        "numeric exact_yield": {
+          "caplet 3000": 0.00931249932748855,
+          "caplet 4800": 0.0037570373940423556,
+          "floorlet 3000": 0.0024696411748472043,
+          "floorlet 4800": 0.007755400730476641,
+          "rate": 0.037641624251545436,
+          "swaplet_price": 0.013937766588887674
+        },
+        "numeric non_parallel_shifts": {
+          "caplet 3000": 0.009343452068329757,
+          "caplet 4800": 0.0037736719924463254,
+          "floorlet 3000": 0.002464010207587258,
+          "floorlet 4800": 0.007743300125866211,
+          "rate": 0.03768790107284833,
+          "swaplet_price": 0.013954901756315228
+        },
+        "numeric parallel_shifts": {
+          "caplet 3000": 0.009312470513861009,
+          "caplet 4800": 0.003757020568267398,
+          "floorlet 3000": 0.0024696443351175826,
+          "floorlet 4800": 0.007755407516731619,
+          "rate": 0.03764158698411609,
+          "swaplet_price": 0.013937752789676246
+        },
+        "numeric standard": {
+          "caplet 3000": 0.009311651920440854,
+          "caplet 4800": 0.0037565367352734094,
+          "floorlet 3000": 0.0024697417667382845,
+          "floorlet 4800": 0.007755616685465715,
+          "rate": 0.037640506476864614,
+          "swaplet_price": 0.013937352704446978
+        }
+      },
+      "inputs": {},
+      "name": "cms two_curves lognormal"
+    },
+    {
+      "expected": {
+        "linear bound": {
+          "caplet 3000": 0.008764981263705108,
+          "caplet 4800": 0.0029033037930635643,
+          "floorlet 3000": 0.002556109578037631,
+          "floorlet 4800": 0.008183008239796414,
+          "rate": 0.03743327318422555,
+          "swaplet_price": 0.015111806628230218
+        },
+        "linear default": {
+          "caplet 3000": 0.008764982791087127,
+          "caplet 4800": 0.002903305320445667,
+          "floorlet 3000": 0.0032186182737354444,
+          "floorlet 4800": 0.010303932226159322,
+          "rate": 0.03743327471160757,
+          "swaplet_price": 0.019028581311733846
+        },
+        "linear deviations": {
+          "caplet 3000": 0.008627578368210036,
+          "caplet 4800": 0.0035820574238990288,
+          "floorlet 3000": 0.002961536364179473,
+          "floorlet 4800": 0.010461729884154712,
+          "rate": 0.037801605192775006,
+          "swaplet_price": 0.01921581597299396
+        },
+        "linear price": {
+          "caplet 3000": 0.008764982791087127,
+          "caplet 4800": 0.002903305320445667,
+          "floorlet 3000": 0.00255610957803763,
+          "floorlet 4800": 0.008183008239796412,
+          "rate": 0.03743327471160757,
+          "swaplet_price": 0.015111807244834104
+        },
+        "linear vega": {
+          "caplet 3000": 0.008763937837949333,
+          "caplet 4800": 0.0029022603673077847,
+          "floorlet 3000": 0.002556143944762325,
+          "floorlet 4800": 0.008183042606521107,
+          "rate": 0.03743214462907224,
+          "swaplet_price": 0.015111351030688369
+        },
+        "linear vega none": {
+          "caplet 3000": 0.00876497115177829,
+          "caplet 4800": 0.002903293681136935,
+          "floorlet 3000": 0.002556109578037631,
+          "floorlet 4800": 0.008183008239796414,
+          "rate": 0.03743326307229872,
+          "swaplet_price": 0.015111802546046913
+        }
+      },
+      "inputs": {},
+      "name": "cms two_curves shifted"
+    },
+    {
+      "expected": {
+        "linear bound": {
+          "caplet 3000": 0.009369825455052104,
+          "caplet 4800": 0.0021787171100630656,
+          "floorlet 3000": 0.002746996628610096,
+          "floorlet 4800": 0.007837204250825902,
+          "rate": 0.03756527337437538,
+          "swaplet_price": 0.015165095084695589
+        },
+        "linear default": {
+          "caplet 3000": 0.009369825455052105,
+          "caplet 4800": 0.0021787171100630656,
+          "floorlet 3000": 0.0034431169940221046,
+          "floorlet 4800": 0.009852636918652673,
+          "rate": 0.03759648054877913,
+          "swaplet_price": 0.019111544278962722
+        },
+        "linear deviations": {
+          "caplet 3000": 0.01024497127887046,
+          "caplet 4800": 0.0038810134703270178,
+          "floorlet 3000": 0.0029445664805932844,
+          "floorlet 4800": 0.009774554594583705,
+          "rate": 0.039452381480982034,
+          "swaplet_price": 0.020054960586165866
+        },
+        "linear price": {
+          "caplet 3000": 0.009369825455052104,
+          "caplet 4800": 0.0021787171100630656,
+          "floorlet 3000": 0.002734398297102142,
+          "floorlet 4800": 0.007824605919317941,
+          "rate": 0.037596480548779135,
+          "swaplet_price": 0.01517769341620355
+        },
+        "linear vega": {
+          "caplet 3000": "vega for normal smilesection not yet implemented",
+          "caplet 4800": "vega for normal smilesection not yet implemented",
+          "floorlet 3000": "vega for normal smilesection not yet implemented",
+          "floorlet 4800": "vega for normal smilesection not yet implemented",
+          "rate": "vega for normal smilesection not yet implemented",
+          "swaplet_price": "vega for normal smilesection not yet implemented"
+        },
+        "linear vega none": {
+          "caplet 3000": "vega for normal smilesection not yet implemented",
+          "caplet 4800": "vega for normal smilesection not yet implemented",
+          "floorlet 3000": "vega for normal smilesection not yet implemented",
+          "floorlet 4800": "vega for normal smilesection not yet implemented",
+          "rate": "vega for normal smilesection not yet implemented",
+          "swaplet_price": "vega for normal smilesection not yet implemented"
+        }
+      },
+      "inputs": {},
+      "name": "cms two_curves normal"
+    },
+    {
+      "expected": {
+        "linear bound": {
+          "caplet 3000": 0.020856079031604146,
+          "caplet 4800": 0.015909051636403267,
+          "floorlet 3000": 0.002344227623102036,
+          "floorlet 4800": 0.00834039887784829,
+          "rate": 0.05004922511427891,
+          "swaplet_price": 0.020204864482394957
+        },
+        "linear default": {
+          "caplet 3000": 0.7049068164743948,
+          "caplet 4800": 0.6999593434089973,
+          "floorlet 3000": 0.002951822462553649,
+          "floorlet 4800": 0.010502139075170853,
+          "rate": 0.7340999178876676,
+          "swaplet_price": 0.3731674582595643
+        },
+        "linear deviations": {
+          "caplet 3000": 0.008346257730456419,
+          "caplet 4800": 0.004188602786931964,
+          "floorlet 3000": 0.0027576496447748386,
+          "floorlet 4800": 0.01070917504848324,
+          "rate": 0.03792137318335838,
+          "swaplet_price": 0.019276698034873842
+        },
+        "linear price": {
+          "caplet 3000": 0.008352274379823268,
+          "caplet 4800": 0.0034053193103088498,
+          "floorlet 3000": 0.0023764306092570954,
+          "floorlet 4800": 0.008372604717303134,
+          "rate": 0.03746564376761972,
+          "swaplet_price": 0.01512487462776871
+        },
+        "linear vega": {
+          "caplet 3000": 0.008352274379823268,
+          "caplet 4800": 0.0034053193103088498,
+          "floorlet 3000": 0.0023764306092570954,
+          "floorlet 4800": 0.008372604717303134,
+          "rate": 0.03746564376761972,
+          "swaplet_price": 0.01512487462776871
+        },
+        "linear vega none": {
+          "caplet 3000": 0.008352274379823268,
+          "caplet 4800": 0.0034053193103088498,
+          "floorlet 3000": 0.0023764306092570954,
+          "floorlet 4800": 0.008372604717303134,
+          "rate": 0.03746564376761972,
+          "swaplet_price": 0.01512487462776871
+        }
+      },
+      "inputs": {},
+      "name": "cms two_curves cube"
+    },
+    {
+      "expected": {
+        "linear bound": {
+          "caplet 3000": 0.0087920189902375,
+          "caplet 4800": 0.003471875518341508,
+          "floorlet 3000": 0.0027858907992387013,
+          "floorlet 4800": 0.00863140665301754,
+          "rate": 0.03689112263053231,
+          "swaplet_price": 0.014892940533072595
+        },
+        "linear default": {
+          "caplet 3000": 0.008792181669975216,
+          "caplet 4800": 0.003472038198078994,
+          "floorlet 3000": 0.0035079556495166103,
+          "floorlet 4800": 0.010868549384636148,
+          "rate": 0.0368912853102704,
+          "swaplet_price": 0.018753070032720788
+        },
+        "linear deviations": {
+          "caplet 3000": 0.008764322681021801,
+          "caplet 4800": 0.0042528838297125685,
+          "floorlet 3000": 0.0031072928291499234,
+          "floorlet 4800": 0.0108789780797344,
+          "rate": 0.03765161547613671,
+          "swaplet_price": 0.019139571200369493
+        },
+        "linear price": {
+          "caplet 3000": 0.008792181669975216,
+          "caplet 4800": 0.0034720381980789944,
+          "floorlet 3000": 0.0027858907992385456,
+          "floorlet 4800": 0.008631406653017386,
+          "rate": 0.0368912853102704,
+          "swaplet_price": 0.014893006206857847
+        },
+        "linear vega": {
+          "caplet 3000": 0.008790358861331352,
+          "caplet 4800": 0.003470215389435326,
+          "floorlet 3000": 0.0027859132402549996,
+          "floorlet 4800": 0.008631429094033837,
+          "rate": 0.03688940691325646,
+          "swaplet_price": 0.014892247898272166
+        },
+        "linear vega none": {
+          "caplet 3000": 0.008791655862690671,
+          "caplet 4800": 0.0034715123907937545,
+          "floorlet 3000": 0.0027858907992387013,
+          "floorlet 4800": 0.00863140665301754,
+          "rate": 0.03689075950298549,
+          "swaplet_price": 0.01489279393853778
+        }
+      },
+      "inputs": {},
+      "name": "cms overnight lognormal"
+    },
+    {
+      "expected": {
+        "linear bound": {
+          "caplet 3000": 0.008247153807983113,
+          "caplet 4800": 0.002665916097325549,
+          "floorlet 3000": 0.0026791029011938644,
+          "floorlet 4800": 0.008419215050934008,
+          "rate": 0.03661078045724854,
+          "swaplet_price": 0.014779766440827105
+        },
+        "linear default": {
+          "caplet 3000": 0.008247154982868803,
+          "caplet 4800": 0.0026659172722112777,
+          "floorlet 3000": 0.0033734897866234057,
+          "floorlet 4800": 0.010601360617039144,
+          "rate": 0.036610781632134236,
+          "swaplet_price": 0.01861048066300157
+        },
+        "linear deviations": {
+          "caplet 3000": 0.008155379732588569,
+          "caplet 4800": 0.0033046525731177914,
+          "floorlet 3000": 0.0031606962681734537,
+          "floorlet 4800": 0.010759909962109149,
+          "rate": 0.036937616582083416,
+          "swaplet_price": 0.018776621762559068
+        },
+        "linear price": {
+          "caplet 3000": 0.008247154982868803,
+          "caplet 4800": 0.002665917272211278,
+          "floorlet 3000": 0.0026791029011938618,
+          "floorlet 4800": 0.008419215050934006,
+          "rate": 0.036610781632134236,
+          "swaplet_price": 0.01477976691512828
+        },
+        "linear vega": {
+          "caplet 3000": 0.008246191316539668,
+          "caplet 4800": 0.002664953605882097,
+          "floorlet 3000": 0.0026791345924533135,
+          "floorlet 4800": 0.008419246742193456,
+          "rate": 0.03660973946377012,
+          "swaplet_price": 0.014779346191919944
+        },
+        "linear vega none": {
+          "caplet 3000": 0.008247145894156148,
+          "caplet 4800": 0.002665908183498817,
+          "floorlet 3000": 0.0026791029011938644,
+          "floorlet 4800": 0.008419215050934008,
+          "rate": 0.03661077254342157,
+          "swaplet_price": 0.014779763246016375
+        }
+      },
+      "inputs": {},
+      "name": "cms overnight shifted"
+    },
+    {
+      "expected": {
+        "linear bound": {
+          "caplet 3000": 0.008948555563276965,
+          "caplet 4800": 0.0020321390085080993,
+          "floorlet 3000": 0.002892695976286841,
+          "floorlet 4800": 0.008093796631974242,
+          "rate": 0.03678309339299133,
+          "swaplet_price": 0.014849329146489324
+        },
+        "linear default": {
+          "caplet 3000": 0.008948555563276967,
+          "caplet 4800": 0.0020321390085081,
+          "floorlet 3000": 0.0036259243793178796,
+          "floorlet 4800": 0.01017507929731037,
+          "rate": 0.036815589571176234,
+          "swaplet_price": 0.018714591365347918
+        },
+        "linear deviations": {
+          "caplet 3000": 0.00982836918243394,
+          "caplet 4800": 0.003662334138098649,
+          "floorlet 3000": 0.0031757179930713515,
+          "floorlet 4800": 0.010106316845534249,
+          "rate": 0.03858105509770341,
+          "swaplet_price": 0.019612036341332566
+        },
+        "linear price": {
+          "caplet 3000": 0.008948555563276967,
+          "caplet 4800": 0.0020321390085081006,
+          "floorlet 3000": 0.00287957727415065,
+          "floorlet 4800": 0.008080677929838045,
+          "rate": 0.03681558957117624,
+          "swaplet_price": 0.014862447848625523
+        },
+        "linear vega": {
+          "caplet 3000": "vega for normal smilesection not yet implemented",
+          "caplet 4800": "vega for normal smilesection not yet implemented",
+          "floorlet 3000": "vega for normal smilesection not yet implemented",
+          "floorlet 4800": "vega for normal smilesection not yet implemented",
+          "rate": "vega for normal smilesection not yet implemented",
+          "swaplet_price": "vega for normal smilesection not yet implemented"
+        },
+        "linear vega none": {
+          "caplet 3000": "vega for normal smilesection not yet implemented",
+          "caplet 4800": "vega for normal smilesection not yet implemented",
+          "floorlet 3000": "vega for normal smilesection not yet implemented",
+          "floorlet 4800": "vega for normal smilesection not yet implemented",
+          "rate": "vega for normal smilesection not yet implemented",
+          "swaplet_price": "vega for normal smilesection not yet implemented"
+        }
+      },
+      "inputs": {},
+      "name": "cms overnight normal"
+    },
+    {
+      "expected": {
+        "linear bound": {
+          "caplet 3000": 0.0195246652310978,
+          "caplet 4800": 0.015281016024059024,
+          "floorlet 3000": 0.0023666445023199315,
+          "floorlet 4800": 0.008646752877868194,
+          "rate": 0.04866227584810172,
+          "swaplet_price": 0.01964495327691513
+        },
+        "linear default": {
+          "caplet 3000": 0.6702425147468047,
+          "caplet 4800": 0.6659985126211997,
+          "floorlet 3000": 0.0029800493419676463,
+          "floorlet 4800": 0.010887872597061308,
+          "rate": 0.6993801264346311,
+          "swaplet_price": 0.3555182309376041
+        },
+        "linear deviations": {
+          "caplet 3000": 0.007624481688085152,
+          "caplet 4800": 0.00413249282757423,
+          "floorlet 3000": 0.0027949291335219533,
+          "floorlet 4800": 0.011084834796095571,
+          "rate": 0.03712626044181247,
+          "swaplet_price": 0.018872515724588004
+        },
+        "linear price": {
+          "caplet 3000": 0.007630200173115622,
+          "caplet 4800": 0.0033865727423042827,
+          "floorlet 3000": 0.0023972782828852045,
+          "floorlet 4800": 0.008677385084426975,
+          "rate": 0.036691932122230264,
+          "swaplet_price": 0.01481252735550126
+        },
+        "linear vega": {
+          "caplet 3000": 0.007630200173115622,
+          "caplet 4800": 0.0033865727423042827,
+          "floorlet 3000": 0.0023972782828852045,
+          "floorlet 4800": 0.008677385084426975,
+          "rate": 0.036691932122230264,
+          "swaplet_price": 0.01481252735550126
+        },
+        "linear vega none": {
+          "caplet 3000": 0.007630200173115622,
+          "caplet 4800": 0.0033865727423042827,
+          "floorlet 3000": 0.0023972782828852045,
+          "floorlet 4800": 0.008677385084426975,
+          "rate": 0.036691932122230264,
+          "swaplet_price": 0.01481252735550126
+        }
+      },
+      "inputs": {},
+      "name": "cms overnight cube"
+    },
+    {
+      "expected": {
+        "inherited": {
+          "caplet 250": 0.005989365080546122,
+          "caplet 400": 0.005291670277762953,
+          "floorlet 250": 0.003087067195284248,
+          "floorlet 400": 0.003494313582002086,
+          "rate": 0.003520565282418398,
+          "swaplet_price": 0.001505544120371531
+        },
+        "inherited, coupon curve": {
+          "caplet 250": 0.005989365080546123,
+          "caplet 400": 0.005291670277762953,
+          "floorlet 250": 0.0029142283684448034,
+          "floorlet 400": 0.0032986738301220594,
+          "rate": 0.003520565282418397,
+          "swaplet_price": 0.001421251663143019
+        },
+        "lognormal": {
+          "caplet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "caplet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "rate": "if only an atm surface is given, the volatility type must be inherited",
+          "swaplet_price": "if only an atm surface is given, the volatility type must be inherited"
+        },
+        "normal": {
+          "caplet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "caplet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "rate": "if only an atm surface is given, the volatility type must be inherited",
+          "swaplet_price": "if only an atm surface is given, the volatility type must be inherited"
+        },
+        "shifted": {
+          "caplet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "caplet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "rate": "if only an atm surface is given, the volatility type must be inherited",
+          "swaplet_price": "if only an atm surface is given, the volatility type must be inherited"
+        }
+      },
+      "inputs": {},
+      "name": "spread one_curve lognormal"
+    },
+    {
+      "expected": {
+        "inherited": {
+          "caplet 250": 0.005533079564054674,
+          "caplet 400": 0.004827816605906907,
+          "floorlet 250": 0.002993232464759902,
+          "floorlet 400": 0.003397242384917062,
+          "rate": 0.003283702956585478,
+          "swaplet_price": 0.0014042516706117831
+        },
+        "inherited, coupon curve": {
+          "caplet 250": 0.005533079564054674,
+          "caplet 400": 0.004827816605906907,
+          "floorlet 250": 0.0028256472601174082,
+          "floorlet 400": 0.0032070374586377565,
+          "rate": 0.0032837029565854783,
+          "swaplet_price": 0.0013256303786273944
+        },
+        "lognormal": {
+          "caplet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "caplet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "rate": "if only an atm surface is given, the volatility type must be inherited",
+          "swaplet_price": "if only an atm surface is given, the volatility type must be inherited"
+        },
+        "normal": {
+          "caplet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "caplet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "rate": "if only an atm surface is given, the volatility type must be inherited",
+          "swaplet_price": "if only an atm surface is given, the volatility type must be inherited"
+        },
+        "shifted": {
+          "caplet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "caplet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "rate": "if only an atm surface is given, the volatility type must be inherited",
+          "swaplet_price": "if only an atm surface is given, the volatility type must be inherited"
+        }
+      },
+      "inputs": {},
+      "name": "spread one_curve shifted"
+    },
+    {
+      "expected": {
+        "inherited": {
+          "caplet 250": 0.006081123813223465,
+          "caplet 400": 0.005340076213372157,
+          "floorlet 250": 0.0031701705207590703,
+          "floorlet 400": 0.003558877399332106,
+          "rate": 0.003417995148500954,
+          "swaplet_price": 0.0014616807491066048
+        },
+        "inherited, coupon curve": {
+          "caplet 250": 0.006081123813223466,
+          "caplet 400": 0.005340076213372157,
+          "floorlet 250": 0.0029926789020064903,
+          "floorlet 400": 0.0033596228461738173,
+          "rate": 0.0034179951485009538,
+          "swaplet_price": 0.0013798441158531052
+        },
+        "lognormal": {
+          "caplet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "caplet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "rate": "if only an atm surface is given, the volatility type must be inherited",
+          "swaplet_price": "if only an atm surface is given, the volatility type must be inherited"
+        },
+        "normal": {
+          "caplet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "caplet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "rate": "if only an atm surface is given, the volatility type must be inherited",
+          "swaplet_price": "if only an atm surface is given, the volatility type must be inherited"
+        },
+        "shifted": {
+          "caplet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "caplet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "rate": "if only an atm surface is given, the volatility type must be inherited",
+          "swaplet_price": "if only an atm surface is given, the volatility type must be inherited"
+        }
+      },
+      "inputs": {},
+      "name": "spread one_curve normal"
+    },
+    {
+      "expected": {
+        "inherited": {
+          "caplet 250": 0.5214603474601848,
+          "caplet 400": 0.5198103610959606,
+          "floorlet 250": 7.377828098681249e-08,
+          "floorlet 400": 7.960952128857234e-08,
+          "rate": 0.5262101749369859,
+          "swaplet_price": 0.22502995155705274
+        },
+        "inherited, coupon curve": {
+          "caplet 250": 0.5214603474601849,
+          "caplet 400": 0.5198103610959606,
+          "floorlet 250": 6.964757999284939e-08,
+          "floorlet 400": 7.515234060724942e-08,
+          "rate": 0.5262101749369857,
+          "swaplet_price": 0.21243096670493425
+        },
+        "lognormal": {
+          "caplet 250": 0.521474330605969,
+          "caplet 400": 0.5198250415011857,
+          "floorlet 250": 6.053568806240349e-06,
+          "floorlet 400": 6.357577971743962e-06,
+          "rate": 0.5262101749369859,
+          "swaplet_price": 0.22502995155705274
+        },
+        "normal": {
+          "caplet 250": 0.5214601749369857,
+          "caplet 400": 0.5198101749369857,
+          "floorlet 250": 2.481692817449223e-305,
+          "floorlet 400": 1.930685490653732e-303,
+          "rate": 0.5262101749369859,
+          "swaplet_price": 0.22502995155705274
+        },
+        "shifted": {
+          "caplet 250": 0.5214601818023449,
+          "caplet 400": 0.5198101826337307,
+          "floorlet 250": 2.9359112201697115e-09,
+          "floorlet 400": 3.2914472887811514e-09,
+          "rate": 0.5262101749369859,
+          "swaplet_price": 0.22502995155705274
+        }
+      },
+      "inputs": {},
+      "name": "spread one_curve cube"
+    },
+    {
+      "expected": {
+        "inherited": {
+          "caplet 250": 0.0061117414761566605,
+          "caplet 400": 0.005407567326105288,
+          "floorlet 250": 0.0026651046613192673,
+          "floorlet 400": 0.0030153206839389616,
+          "rate": 0.0036641128164541814,
+          "swaplet_price": 0.0013567307523663372
+        },
+        "inherited, coupon curve": {
+          "caplet 250": 0.006111741476156661,
+          "caplet 400": 0.005407567326105288,
+          "floorlet 250": 0.0029056815831180866,
+          "floorlet 400": 0.003287511333299521,
+          "rate": 0.0036641128164541814,
+          "swaplet_price": 0.0014792017805594728
+        },
+        "lognormal": {
+          "caplet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "caplet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "rate": "if only an atm surface is given, the volatility type must be inherited",
+          "swaplet_price": "if only an atm surface is given, the volatility type must be inherited"
+        },
+        "normal": {
+          "caplet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "caplet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "rate": "if only an atm surface is given, the volatility type must be inherited",
+          "swaplet_price": "if only an atm surface is given, the volatility type must be inherited"
+        },
+        "shifted": {
+          "caplet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "caplet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "rate": "if only an atm surface is given, the volatility type must be inherited",
+          "swaplet_price": "if only an atm surface is given, the volatility type must be inherited"
+        }
+      },
+      "inputs": {},
+      "name": "spread two_curves lognormal"
+    },
+    {
+      "expected": {
+        "inherited": {
+          "caplet 250": 0.005624678045797986,
+          "caplet 400": 0.004913949815676784,
+          "floorlet 250": 0.0025824118834120824,
+          "floorlet 400": 0.0029302010915668183,
+          "rate": 0.0034003771663713325,
+          "swaplet_price": 0.001259075935255931
+        },
+        "inherited, coupon curve": {
+          "caplet 250": 0.005624678045797987,
+          "caplet 400": 0.004913949815676785,
+          "floorlet 250": 0.00281552419256261,
+          "floorlet 400": 0.003194708061627698,
+          "rate": 0.0034003771663713325,
+          "swaplet_price": 0.001372731739176554
+        },
+        "lognormal": {
+          "caplet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "caplet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "rate": "if only an atm surface is given, the volatility type must be inherited",
+          "swaplet_price": "if only an atm surface is given, the volatility type must be inherited"
+        },
+        "normal": {
+          "caplet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "caplet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "rate": "if only an atm surface is given, the volatility type must be inherited",
+          "swaplet_price": "if only an atm surface is given, the volatility type must be inherited"
+        },
+        "shifted": {
+          "caplet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "caplet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "rate": "if only an atm surface is given, the volatility type must be inherited",
+          "swaplet_price": "if only an atm surface is given, the volatility type must be inherited"
+        }
+      },
+      "inputs": {},
+      "name": "spread two_curves shifted"
+    },
+    {
+      "expected": {
+        "inherited": {
+          "caplet 250": 0.006134937151273323,
+          "caplet 400": 0.005389454337764202,
+          "floorlet 250": 0.0027224174219567547,
+          "floorlet 400": 0.003057337863665103,
+          "rate": 0.0035325243382434658,
+          "swaplet_price": 0.001308006779064027
+        },
+        "inherited, coupon curve": {
+          "caplet 250": 0.006134937151273322,
+          "caplet 400": 0.005389454337764202,
+          "floorlet 250": 0.002968167922014648,
+          "floorlet 400": 0.0033333213711103345,
+          "rate": 0.0035325243382434653,
+          "swaplet_price": 0.0014260795321406144
+        },
+        "lognormal": {
+          "caplet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "caplet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "rate": "if only an atm surface is given, the volatility type must be inherited",
+          "swaplet_price": "if only an atm surface is given, the volatility type must be inherited"
+        },
+        "normal": {
+          "caplet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "caplet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "rate": "if only an atm surface is given, the volatility type must be inherited",
+          "swaplet_price": "if only an atm surface is given, the volatility type must be inherited"
+        },
+        "shifted": {
+          "caplet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "caplet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 250": "if only an atm surface is given, the volatility type must be inherited",
+          "floorlet 400": "if only an atm surface is given, the volatility type must be inherited",
+          "rate": "if only an atm surface is given, the volatility type must be inherited",
+          "swaplet_price": "if only an atm surface is given, the volatility type must be inherited"
+        }
+      },
+      "inputs": {},
+      "name": "spread two_curves normal"
+    },
+    {
+      "expected": {
+        "inherited": {
+          "caplet 250": 0.5669443680563777,
+          "caplet 400": 0.565294374076079,
+          "floorlet 250": 2.8230420351570438e-08,
+          "floorlet 400": 3.045936763075608e-08,
+          "rate": 0.5716942918146635,
+          "swaplet_price": 0.2116843191001534
+        },
+        "inherited, coupon curve": {
+          "caplet 250": 0.5669443680563777,
+          "caplet 400": 0.565294374076079,
+          "floorlet 250": 3.077875840667167e-08,
+          "floorlet 400": 3.320891102051493e-08,
+          "rate": 0.5716942918146635,
+          "swaplet_price": 0.23079289769420552
+        },
+        "lognormal": {
+          "caplet 250": 0.5669528010033349,
+          "caplet 400": 0.5653032272514563,
+          "floorlet 250": 3.150743029366762e-06,
+          "floorlet 400": 3.3085722130003632e-06,
+          "rate": 0.5716942918146635,
+          "swaplet_price": 0.2116843191001534
+        },
+        "normal": {
+          "caplet 250": 0.5669442918146634,
+          "caplet 400": 0.5652942918146635,
+          "floorlet 250": 0.0,
+          "floorlet 400": 0.0,
+          "rate": 0.5716942918146635,
+          "swaplet_price": 0.2116843191001534
+        },
+        "shifted": {
+          "caplet 250": 0.5669442941998268,
+          "caplet 400": 0.5652942944907756,
+          "floorlet 250": 8.831583474522191e-10,
+          "floorlet 400": 9.908895862974156e-10,
+          "rate": 0.5716942918146635,
+          "swaplet_price": 0.2116843191001534
+        }
+      },
+      "inputs": {},
+      "name": "spread two_curves cube"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T09:17:19Z",
+  "generated_by": "cms_pricers_two_curves_probe",
+  "test_group": "cashflows/cms_pricers_two_curves"
+}

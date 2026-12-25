@@ -44,6 +44,7 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.pricingengines.BlackFormula;
@@ -160,6 +161,31 @@ public abstract class SmileSection implements Observer, Observable {
         if ( Double.isNaN(strike) )
             strike = atmLevel();
         return volatilityImpl(strike);
+    }
+
+    /** The volatility of another type or shift that gives the option the same price. */
+    public double volatility(final double strike, final VolatilityType type, final double shift) {
+        if ( type == volatilityType_ && Closeness.isClose(shift, shift()) ) {
+            return volatility(strike);
+        }
+        final double atm = atmLevel();
+        QL.require(atm != Constants.NULL_REAL,
+                "smile section must provide atm level to compute converted volatilties");
+        final Option.Type option = strike >= atm ? Option.Type.Call : Option.Type.Put;
+        final double premium = optionPrice(strike, option);
+        final double premiumAtm = optionPrice(atm, option);
+        if ( type != VolatilityType.ShiftedLognormal ) {
+            return BlackFormula.bachelierBlackFormulaImpliedVol(option, strike, atm, exerciseTime(), premium);
+        }
+        double stdDev;
+        try {
+            stdDev = BlackFormula.blackFormulaImpliedStdDev(option, strike, atm, premium, 1.0, Double.NaN, 1.0e-6,
+                    shift);
+        } catch ( final RuntimeException e ) {
+            stdDev = BlackFormula.blackFormulaImpliedStdDevChambers(option, strike, atm, premium, premiumAtm, 1.0,
+                    shift);
+        }
+        return stdDev / Math.sqrt(exerciseTime());
     }
 
     public Date exerciseDate() {

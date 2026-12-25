@@ -101,9 +101,8 @@ public abstract class HaganPricer extends CmsCouponPricer implements MeanReverti
         fixingDate_ = coupon_.fixingDate();
         paymentDate_ = coupon_.date();
         final SwapIndex swapIndex = coupon_.swapIndex();
-        // Java SwapIndex exposes a single termStructure() (no separate
-        // forwarding/discounting split). Use that as the rate curve.
-        rateCurve_ = swapIndex.termStructure().currentLink();
+        rateCurve_ = (swapIndex.discountingTermStructure().empty() ? swapIndex.forwardingTermStructure()
+                : swapIndex.discountingTermStructure()).currentLink();
 
         final Date today = new Settings().evaluationDate();
 
