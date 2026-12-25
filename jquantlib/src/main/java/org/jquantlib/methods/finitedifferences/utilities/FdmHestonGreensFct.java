@@ -20,6 +20,7 @@
  */
 package org.jquantlib.methods.finitedifferences.utilities;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
@@ -131,7 +132,7 @@ public class FdmHestonGreensFct {
                 break;
             }
             default:
-                throw new IllegalArgumentException("unknown algorithm: " + algorithm);
+                throw new LibraryException("unknown algorithm");
             }
 
             switch ( trafoType ) {
@@ -145,7 +146,7 @@ public class FdmHestonGreensFct {
                 retVal *= Math.pow(v, 1.0 - 2.0 * kappa * theta / (sigma * sigma));
                 break;
             default:
-                throw new IllegalArgumentException("unknown transformation type: " + trafoType);
+                throw new LibraryException("unknown transformation type");
             }
 
             p.set(iter.index(), retVal);

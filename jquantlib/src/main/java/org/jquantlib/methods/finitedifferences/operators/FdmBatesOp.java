@@ -24,6 +24,7 @@ package org.jquantlib.methods.finitedifferences.operators;
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.GaussHermiteIntegration;
@@ -31,7 +32,9 @@ import org.jquantlib.math.interpolations.LinearInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
+import org.jquantlib.methods.finitedifferences.utilities.BoundaryCondition;
 import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet;
+import org.jquantlib.methods.finitedifferences.utilities.FdmDirichletBoundary;
 import org.jquantlib.methods.finitedifferences.utilities.FdmQuantoHelper;
 import org.jquantlib.processes.BatesProcess;
 import org.jquantlib.processes.HestonProcess;
@@ -67,19 +70,6 @@ import java.util.List;
  *       quadrature on the substitution {@code y = (J - nu) / (sqrt(2)*delta)}.</li>
  * </ul>
  *
- * <p>Limitations vs. C++ v1.42.1:
- * <ul>
- *   <li>{@code FdmQuantoHelper} not yet ported — quanto-adjustment path
- *       deferred (matches {@link FdmHestonOp}).</li>
- *   <li>The Dirichlet-boundary adjustment in the integrand is currently a
- *       no-op for empty boundary sets (the only path exercised by the
- *       European {@link org.jquantlib.pricingengines.vanilla.FdBatesVanillaEngine}
- *       constructor); calling code passing a non-empty boundary set will
- *       hit a {@code QL_FAIL} matching C++ until the
- *       {@code FdmDirichletBoundary} type is ported.</li>
- *   <li>{@code toMatrixDecomp} is left unimplemented (matches C++).</li>
- * </ul>
- *
  * @author JQuantLib
  * @see FdmHestonOp
  * @see BatesProcess
@@ -96,14 +86,6 @@ public class FdmBatesOp implements FdmLinearOpComposite {
     private final FdmMesher mesher_;
     private final FdmBoundaryConditionSet bcSet_;
     private final FdmHestonOp hestonOp_;
-
-    /**
-     * Convenience constructor: empty quanto helper (no quanto), default Gauss-Hermite quadrature order = 16. Mirrors
-     * C++ {@code FdmBatesOp(mesher, batesProcess, bcSet, integroIntegrationOrder=16)}.
-     */
-    public FdmBatesOp(final FdmMesher mesher, final BatesProcess batesProcess, final FdmBoundaryConditionSet bcSet) {
-        this(mesher, batesProcess, bcSet, 16);
-    }
 
     public FdmBatesOp(final FdmMesher mesher, final BatesProcess batesProcess, final FdmBoundaryConditionSet bcSet,
             final int integroIntegrationOrder) {
@@ -196,40 +178,14 @@ public class FdmBatesOp implements FdmLinearOpComposite {
         return hestonOp_.preconditioner(r, dt);
     }
 
-    @Override
-    public Matrix toMatrix() {
-        // DESIGN-INTENT (matches C++ v1.42.1):
-        // The Bates operator's jump-integro term is a dense integral
-        // operator (Gauss-Hermite quadrature over a Gaussian jump kernel)
-        // with no sparse-matrix representation. Consequently neither
-        // C++ FdmBatesOp::toMatrixDecomp() nor toMatrix() can materialize
-        // the operator: C++ throws QL_FAIL("not implemented") in
-        // toMatrixDecomp() and the inherited
-        // FdmLinearOpComposite::toMatrix() (which calls toMatrixDecomp())
-        // propagates the same failure.
-        // Java preserves this behavior: callers that need a matrix view
-        // must materialize integro(.) separately as a dense N x N operator
-        // by repeatedly applying it to unit vectors. There is no
-        // toMatrixDecomp() short-circuit because the jump term mixes the
-        // log-spot direction across all variance rows.
-        throw new UnsupportedOperationException(
-                "FdmBatesOp.toMatrix(): not implemented (design-intent, "
-                        + "matches C++ v1.42.1). The Gauss-Hermite jump-"
-                        + "integro term has no sparse-matrix form; use "
-                        + "apply(.) directly or materialize via unit-vector "
-                        + "probes.");
-    }
-
     //
     // jump-integro term
     //
 
     @Override
     public List< Matrix > toMatrixDecomp() {
-        // DESIGN-INTENT (matches C++ v1.42.1 FdmBatesOp::toMatrixDecomp,
-        // which is QL_FAIL("not implemented")). See toMatrix() for the
-        // rationale: the jump-integro term has no sparse decomposition.
-        throw new UnsupportedOperationException("not implemented");
+        // the integral over the jumps has no sparse matrix
+        throw new LibraryException("not implemented");
     }
 
     /**
@@ -241,7 +197,7 @@ public class FdmBatesOp implements FdmLinearOpComposite {
      */
     private Array integro(final Array r) {
         final int[] dim = mesher_.layout().dim();
-        QL.require(dim.length == 2, "invalid layout dimension (need 2)");
+        QL.require(dim.length == 2, "invalid layout dimension");
         final int nx = dim[0];
         final int nv = dim[1];
 
@@ -309,8 +265,12 @@ public class FdmBatesOp implements FdmLinearOpComposite {
             // Mirror C++: iterate Dirichlet-only boundaries. With the
             // empty-set fast-path (the European Bates engine constructor
             // passes new FdmBoundaryConditionSet()), this loop is a no-op.
-            QL.require(bcSet_.isEmpty(), "FdmBatesOp can only deal with Dirichlet boundary conditions; "
-                    + "FdmDirichletBoundary not yet ported (Phase 5h.5-Bates-c carry).");
+            for ( final BoundaryCondition< FdmLinearOp > boundary : bcSet_ ) {
+                if ( !(boundary instanceof FdmDirichletBoundary dirichlet) ) {
+                    throw new LibraryException("FdmBatesOp can only deal with Dirichlet boundary conditions.");
+                }
+                valueOfDerivative = dirichlet.applyAfterApplying(xJump, valueOfDerivative);
+            }
             return Math.exp(-y * y) * valueOfDerivative;
         }
     }

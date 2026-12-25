@@ -18,6 +18,7 @@ import java.util.List;
 
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
@@ -290,7 +291,7 @@ public class FdmCompositeOpToMatrixTest {
     }
 
     // ------------------------------------------------------------------
-    // 6. FdmBatesOp — DESIGN-INTENT throw (matches C++ QL_FAIL)
+    // 6. FdmBatesOp has no matrix
     // ------------------------------------------------------------------
 
     @Test
@@ -308,26 +309,19 @@ public class FdmCompositeOpToMatrixTest {
                 /*lambda*/ 0.1, /*nu*/ -0.05, /*delta*/ 0.10);
 
         final FdmBatesOp op = new FdmBatesOp(mesher, bp,
-                new FdmBoundaryConditionSet());
+                new FdmBoundaryConditionSet(), 12);
         op.setTime(0.0, 1.0);
 
-        // toMatrix() must throw (DESIGN-INTENT, matches C++ v1.42.1).
         try {
             op.toMatrix();
-            fail("FdmBatesOp.toMatrix() should throw "
-                    + "UnsupportedOperationException (DESIGN-INTENT)");
-        } catch (final UnsupportedOperationException ex) {
-            assertTrue("Message should call out design-intent / C++ parity. Got: "
-                            + ex.getMessage(),
-                    ex.getMessage() != null
-                            && ex.getMessage().toLowerCase().contains("not implemented"));
+            fail("FdmBatesOp.toMatrix() should refuse");
+        } catch (final LibraryException ex) {
+            assertEquals("not implemented", ex.getMessage());
         }
-
-        // Same for toMatrixDecomp() — mirrors C++ QL_FAIL("not implemented").
         try {
             op.toMatrixDecomp();
-            fail("FdmBatesOp.toMatrixDecomp() should throw (matches C++ QL_FAIL)");
-        } catch (final UnsupportedOperationException ex) {
+            fail("FdmBatesOp.toMatrixDecomp() should refuse");
+        } catch (final LibraryException ex) {
             assertEquals("not implemented", ex.getMessage());
         }
     }

@@ -23,6 +23,7 @@
 
 package org.jquantlib.methods.finitedifferences.utilities;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 import org.jquantlib.methods.finitedifferences.operators.FdmLinearOp;
@@ -63,7 +64,7 @@ public class FdmDirichletBoundary implements BoundaryCondition< FdmLinearOp > {
         } else if ( side == Side.Upper ) {
             this.xExtreme_ = mesher.locations(direction).get(mesher.layout().dim()[direction] - 1);
         } else {
-            throw new IllegalStateException("internal error: Dirichlet boundary side must be Lower or Upper");
+            throw new LibraryException("internal error");
         }
     }
 

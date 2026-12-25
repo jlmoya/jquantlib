@@ -21,6 +21,7 @@
  */
 package org.jquantlib.methods.finitedifferences;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 
 /**
@@ -47,7 +48,7 @@ public class NeumannBC implements BoundaryCondition< TridiagonalOperator > {
             u.set(u.size() - 1, u.get(u.size() - 2) + value);
             break;
         default:
-            throw new IllegalStateException("unknown side for Neumann boundary condition");
+            throw new LibraryException("unknown side for Neumann boundary condition");
         }
     }
 
@@ -61,7 +62,7 @@ public class NeumannBC implements BoundaryCondition< TridiagonalOperator > {
             operator.setLastRow(-1.0, 1.0);
             break;
         default:
-            throw new IllegalStateException("unknown side for Neumann boundary condition");
+            throw new LibraryException("unknown side for Neumann boundary condition");
         }
     }
 
@@ -77,7 +78,7 @@ public class NeumannBC implements BoundaryCondition< TridiagonalOperator > {
             rhs.set(rhs.size() - 1, value);
             break;
         default:
-            throw new IllegalStateException("unknown side for Neumann boundary condition");
+            throw new LibraryException("unknown side for Neumann boundary condition");
         }
 
     }

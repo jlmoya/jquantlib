@@ -124,7 +124,7 @@ public class ImplicitEulerScheme {
             iterations += result.errors.size();
             a.fill(result.x);
         } else {
-            throw new LibraryException("ImplicitEulerScheme: unknown solver type " + solverType);
+            throw new LibraryException("unknown/illegal solver type");
         }
 
         bcSet.applyAfterSolving(a);

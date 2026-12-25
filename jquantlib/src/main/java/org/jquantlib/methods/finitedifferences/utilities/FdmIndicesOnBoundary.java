@@ -65,7 +65,7 @@ public class FdmIndicesOnBoundary {
             if ( ((side == BoundaryCondition.Side.Lower) && iter.coordinates()[direction] == 0)
                     || ((side == BoundaryCondition.Side.Upper)
                             && iter.coordinates()[direction] == bdryCoord) ) {
-                QL.require(hyperSize > i, "index mismatch");
+                QL.require(hyperSize > i, "index missmatch");
                 indices_[i++] = iter.index();
             }
         }

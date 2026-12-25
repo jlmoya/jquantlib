@@ -127,7 +127,7 @@ public class NinePointLinearOp implements FdmLinearOp {
     @Override
     public Array apply(final Array u) {
         QL.require(u.size() == mesher.layout().size(),
-                "inconsistent length of r");
+                "inconsistent length of r " + u.size() + " vs " + mesher.layout().size());
         final int size = u.size();
         final Array ret = new Array(size);
         for (int i = 0; i < size; ++i) {

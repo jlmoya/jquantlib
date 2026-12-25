@@ -171,7 +171,7 @@ public class FdmStepConditionComposite implements StepCondition< Array > {
             stepConditions.add(bermudanCondition);
             stoppingTimes.add(new ArrayList<>(bermudanCondition.exerciseTimes()));
         } else {
-            throw new LibraryException("exercise type is not supported: " + type);
+            throw new LibraryException("exercise type is not supported");
         }
 
         return new FdmStepConditionComposite(stoppingTimes, stepConditions);

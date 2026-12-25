@@ -21,6 +21,7 @@
 
 package org.jquantlib.methods.finitedifferences.operators;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.transcendental.JQuantMath;
@@ -163,7 +164,7 @@ public final class FdmSabrOp implements FdmLinearOpComposite {
             return mapF_.apply(r);
         if ( direction == 1 )
             return mapA_.apply(r);
-        throw new IllegalArgumentException("direction too large: " + direction);
+        throw new LibraryException("direction too large");
     }
 
     @Override
@@ -172,7 +173,7 @@ public final class FdmSabrOp implements FdmLinearOpComposite {
             return mapF_.solveSplitting(r, s, 1.0);
         if ( direction == 1 )
             return mapA_.solveSplitting(r, s, 1.0);
-        throw new IllegalArgumentException("direction too large: " + direction);
+        throw new LibraryException("direction too large");
     }
 
     @Override

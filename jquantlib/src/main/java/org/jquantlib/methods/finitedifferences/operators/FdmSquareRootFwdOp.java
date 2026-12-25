@@ -20,6 +20,7 @@
  */
 package org.jquantlib.methods.finitedifferences.operators;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
@@ -152,7 +153,7 @@ public class FdmSquareRootFwdOp implements FdmLinearOpComposite {
             case Plain -> f0Plain();
             case Power -> f0Power();
             case Log -> f0Log();
-            default -> throw new IllegalArgumentException("unknown transform");
+            default -> throw new LibraryException("unknown transform");
         };
     }
 
@@ -161,7 +162,7 @@ public class FdmSquareRootFwdOp implements FdmLinearOpComposite {
             case Plain -> f1Plain();
             case Power -> f1Power();
             case Log -> f1Log();
-            default -> throw new IllegalArgumentException("unknown transform");
+            default -> throw new LibraryException("unknown transform");
         };
     }
 
@@ -232,7 +233,7 @@ public class FdmSquareRootFwdOp implements FdmLinearOpComposite {
         } else if ( i == v_.length + 1 ) {
             return v_[v_.length - 1] + (v_[v_.length - 1] - v_[v_.length - 2]);
         } else {
-            throw new IllegalArgumentException("unknown index");
+            throw new LibraryException("unknown index");
         }
     }
 
@@ -272,7 +273,7 @@ public class FdmSquareRootFwdOp implements FdmLinearOpComposite {
             case Plain -> getCoeffPlain(n);
             case Power -> getCoeffPower(n);
             case Log -> getCoeffLog(n);
-            default -> throw new IllegalArgumentException("unknown transform");
+            default -> throw new LibraryException("unknown transform");
         };
     }
 

@@ -21,6 +21,7 @@
  */
 package org.jquantlib.methods.finitedifferences.operators;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.matrixutilities.SparseMatrix;
@@ -71,12 +72,21 @@ public interface FdmLinearOpComposite extends FdmLinearOp {
      */
     Array preconditioner(final Array r, final double dt);
 
-    /**
-     * Decompose the operator into its per-direction matrices. Default implementation returns a 1-element list with the
-     * full {@link #toMatrix()} — port mirrors C++ which throws {@code "ublas representation is not implemented"} when
-     * not overridden; Java port instead degrades gracefully so callers can still get a usable matrix.
-     */
-    List< Matrix > toMatrixDecomp();
+    /** The matrices of the directions. An operator that has none refuses. */
+    default List< Matrix > toMatrixDecomp() {
+        throw new LibraryException(" ublas representation is not implemented");
+    }
+
+    /** The sum of {@link #toMatrixDecomp()}. */
+    @Override
+    default Matrix toMatrix() {
+        final List< Matrix > dcmp = toMatrixDecomp();
+        Matrix sum = dcmp.get(0);
+        for ( int i = 1; i < dcmp.size(); ++i ) {
+            sum = sum.add(dcmp.get(i));
+        }
+        return sum;
+    }
 
     /**
      * Sparse equivalent of {@link #toMatrixDecomp()} (Phase 5b.5b).

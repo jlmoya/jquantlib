@@ -6,6 +6,7 @@
  */
 package org.jquantlib.methods.finitedifferences.operators;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -234,7 +235,7 @@ public class Fdm2dBlackScholesOp implements FdmLinearOpComposite {
         } else if (direction == 1) {
             return opY.apply(x);
         }
-        throw new IllegalArgumentException("direction is too large");
+        throw new LibraryException("direction is too large");
     }
 
     @Override
@@ -244,7 +245,7 @@ public class Fdm2dBlackScholesOp implements FdmLinearOpComposite {
         } else if (direction == 1) {
             return opY.solveSplitting(direction, x, s);
         }
-        throw new IllegalArgumentException("direction is too large");
+        throw new LibraryException("direction is too large");
     }
 
     @Override

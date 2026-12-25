@@ -7,6 +7,7 @@
  */
 package org.jquantlib.methods.finitedifferences.operators;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.matrixutilities.SparseMatrix;
@@ -161,7 +162,7 @@ public class FdmHestonNthOrderOp implements FdmLinearOpComposite {
     /** Static sparse-matrix product {@code A * B} via row iteration. */
     private static SparseMatrix sparseProd(final SparseMatrix a, final SparseMatrix b) {
         if ( a.columns() != b.rows() ) {
-            throw new IllegalArgumentException("sparseProd: A cols=" + a.columns() + " != B rows=" + b.rows());
+            throw new LibraryException("sparseProd: A cols=" + a.columns() + " != B rows=" + b.rows());
         }
         final int n = a.rows();
         final int p = b.columns();
@@ -189,7 +190,7 @@ public class FdmHestonNthOrderOp implements FdmLinearOpComposite {
     private static SparseMatrix scaleRows(final SparseMatrix a, final double[] d) {
         final int n = a.rows();
         if ( d.length != n ) {
-            throw new IllegalArgumentException("scaleRows: diag length " + d.length + " != rows " + n);
+            throw new LibraryException("scaleRows: diag length " + d.length + " != rows " + n);
         }
         final SparseMatrix out = new SparseMatrix(a);
         final int[] rowPtr = out.index1Data();
@@ -240,17 +241,17 @@ public class FdmHestonNthOrderOp implements FdmLinearOpComposite {
 
     @Override
     public Array applyMixed(final Array r) {
-        throw new UnsupportedOperationException("FdmHestonNthOrderOp: operator splitting is not supported");
+        throw new LibraryException("operator splitting is not supported");
     }
 
     @Override
     public Array applyDirection(final int direction, final Array r) {
-        throw new UnsupportedOperationException("FdmHestonNthOrderOp: operator splitting is not supported");
+        throw new LibraryException("operator splitting is not supported");
     }
 
     @Override
     public Array solveSplitting(final int direction, final Array r, final double dt) {
-        throw new UnsupportedOperationException("FdmHestonNthOrderOp: operator splitting is not supported");
+        throw new LibraryException("operator splitting is not supported");
     }
 
     // ------------------------------------------------------------------

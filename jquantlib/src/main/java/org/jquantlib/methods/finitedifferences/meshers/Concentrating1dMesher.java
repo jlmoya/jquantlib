@@ -48,11 +48,12 @@ import java.util.List;
  */
 public class Concentrating1dMesher extends Fdm1dMesher {
 
-    /**
-     * Sentinel value for "no critical point" — mirrors C++ {@code Null<Real>()}. {@link Double#NaN} is used because it
-     * propagates comparisons cleanly.
-     */
+    /** No critical point, or no density. {@link Constants#NULL_REAL} says the same. */
     public static final double NULL_REAL = Double.NaN;
+
+    private static boolean given(final double x) {
+        return !Double.isNaN(x) && x != Constants.NULL_REAL;
+    }
 
     /**
      * Build a concentrating 1D mesh from {@code start} to {@code end} with {@code size} nodes around a single critical
@@ -63,8 +64,7 @@ public class Concentrating1dMesher extends Fdm1dMesher {
      * @param size          number of grid nodes
      * @param cPoint        critical point to concentrate around (or {@link #NULL_REAL} for uniform)
      * @param density       concentration density at {@code cPoint}; the actual bandwidth used is
-     *                      {@code density * (end - start)}. Ignored (pass {@code 0}) when {@code cPoint} is
-     *                      {@link #NULL_REAL}.
+     *                      {@code density * (end - start)}, or {@link #NULL_REAL} without a critical point
      * @param requireCPoint if {@code true}, ensure {@code cPoint} is an exact grid node via piecewise-linear remap
      */
     public Concentrating1dMesher(final double start, final double end, final int size, final double cPoint,
@@ -73,12 +73,12 @@ public class Concentrating1dMesher extends Fdm1dMesher {
 
         QL.require(end > start, "end must be larger than start");
 
-        final boolean hasCPoint = !Double.isNaN(cPoint);
-        final double scaledDensity = Double.isNaN(density) ? Double.NaN : density * (end - start);
+        final boolean hasCPoint = given(cPoint);
+        final double scaledDensity = given(density) ? density * (end - start) : Double.NaN;
 
         QL.require(!hasCPoint || (cPoint >= start && cPoint <= end), "cPoint must be between start and end");
-        QL.require(!hasCPoint || (!Double.isNaN(scaledDensity) && scaledDensity > 0.0),
-                "density must be positive when cPoint is given");
+        QL.require(!given(density) || scaledDensity > 0.0, "density > 0 required");
+        QL.require(!hasCPoint || given(density), "density must be given if cPoint is given");
         QL.require(!requireCPoint || hasCPoint, "cPoint is required in grid but not given");
 
         final double dx = 1.0 / (size - 1);

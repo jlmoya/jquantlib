@@ -22,6 +22,9 @@
 
 package org.jquantlib.methods.finitedifferences;
 
+import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Closeness;
 import org.jquantlib.math.matrixutilities.Array;
 
 import static org.jquantlib.util.DataFormatters.number;
@@ -38,6 +41,11 @@ public class TridiagonalOperator implements Operator {
     protected Array diagonal;
     protected Array upperDiagonal;
 
+    /** An operator without rows. */
+    public TridiagonalOperator() {
+        this(0);
+    }
+
     public TridiagonalOperator(final int size) {
         if ( size >= 2 ) {
             this.lowerDiagonal = new Array(size - 1);
@@ -47,25 +55,27 @@ public class TridiagonalOperator implements Operator {
             this.lowerDiagonal = new Array(0);
             this.diagonal = new Array(0);
             this.upperDiagonal = new Array(0);
-        } else
-            throw new IllegalStateException("Invalid size for Tridiagonal Operator");
-
+        } else {
+            throw new LibraryException(
+                    "invalid size (" + size + ") for tridiagonal operator (must be null or >= 2)");
+        }
     }
 
     public TridiagonalOperator(final Array ldiag, final Array diag, final Array udiag) {
-        if ( ldiag.size() != diag.size() - 1 )
-            throw new IllegalStateException("wrong size for lower diagonal");
-        if ( udiag.size() != diag.size() - 1 )
-            throw new IllegalStateException("wrong size for upper diagonal");
-        this.lowerDiagonal = ldiag;
-        this.diagonal = diag;
-        this.upperDiagonal = udiag;
+        final int n = diag.size();
+        QL.require(ldiag.size() == n - 1,
+                "low diagonal vector of size " + ldiag.size() + " instead of " + (n - 1));
+        QL.require(udiag.size() == n - 1,
+                "high diagonal vector of size " + udiag.size() + " instead of " + (n - 1));
+        this.lowerDiagonal = ldiag.clone();
+        this.diagonal = diag.clone();
+        this.upperDiagonal = udiag.clone();
     }
 
     public TridiagonalOperator(final TridiagonalOperator t) {
-        this.diagonal = t.diagonal();
-        this.upperDiagonal = t.upperDiagonal();
-        this.lowerDiagonal = t.lowerDiagonal();
+        this.diagonal = t.diagonal().clone();
+        this.upperDiagonal = t.upperDiagonal().clone();
+        this.lowerDiagonal = t.lowerDiagonal().clone();
         this.timeSetter = t.getTimeSetter();
     }
 
@@ -76,8 +86,7 @@ public class TridiagonalOperator implements Operator {
 
     public void setMidRow(final int size, final double a, final double b, final double c) {
 
-        if ( !(size >= 1 && size <= size() - 2) )
-            throw new IllegalStateException("out of range in setMidRow");
+        QL.require(size >= 1 && size <= size() - 2, "out of range in TridiagonalSystem::setMidRow");
 
         lowerDiagonal.set(size - 1, a);
         diagonal.set(size, b);
@@ -219,12 +228,8 @@ public class TridiagonalOperator implements Operator {
      * and iteration cap 100000 (mirrors C++ exactly).
      */
     public final Array SOR(final Array rhs, final double tol) {
-        if ( size() == 0 ) {
-            throw new IllegalStateException("uninitialized TridiagonalOperator");
-        }
-        if ( rhs.size() != size() ) {
-            throw new IllegalStateException("rhs vector of size " + rhs.size() + " instead of " + size());
-        }
+        QL.require(size() != 0, "uninitialized TridiagonalOperator");
+        QL.require(rhs.size() == size(), "rhs vector of size " + rhs.size() + " instead of " + size());
 
         // initial guess: clone rhs so caller's rhs is not mutated
         // (C++ uses `Array result = rhs;` which is a value-copy)
@@ -237,7 +242,7 @@ public class TridiagonalOperator implements Operator {
         int i = 0;
         for ( int sorIteration = 0; err > tol; ++sorIteration ) {
             if ( sorIteration >= 100000 ) {
-                throw new IllegalStateException(
+                throw new LibraryException(
                         "tolerance (" + number(tol) + ") not reached in " + sorIteration + " iterations. "
                                 + "The error still is " + number(err));
             }
@@ -272,27 +277,21 @@ public class TridiagonalOperator implements Operator {
      * overwritten.
      */
     public final void solveFor(final Array rhs, final Array result) {
-        if ( size() == 0 ) {
-            throw new IllegalStateException("uninitialized TridiagonalOperator");
-        }
-        if ( rhs.size() != size() ) {
-            throw new IllegalStateException("rhs vector of size " + rhs.size() + " instead of " + size());
-        }
+        QL.require(size() != 0, "uninitialized TridiagonalOperator");
+        QL.require(rhs.size() == size(), "rhs vector of size " + rhs.size() + " instead of " + size());
 
         final Array tmp = new Array(size());
 
         double bet = diagonal.first();
-        if ( bet == 0.0 ) {
-            throw new IllegalStateException("diagonal's first element (" + number(bet) + ") cannot be close to zero");
+        if ( Closeness.isClose(bet, 0.0) ) {
+            throw new LibraryException("diagonal's first element (" + number(bet) + ") cannot be close to zero");
         }
         result.set(0, rhs.first() / bet);
         int j;
         for ( j = 1; j <= size() - 1; ++j ) {
             tmp.set(j, upperDiagonal.get(j - 1) / bet);
             bet = diagonal.get(j) - lowerDiagonal.get(j - 1) * tmp.get(j);
-            if ( bet == 0.0 ) {
-                throw new IllegalStateException("division by zero");
-            }
+            QL.ensure(!Closeness.isClose(bet, 0.0), "division by zero");
             result.set(j, (rhs.get(j) - lowerDiagonal.get(j - 1) * result.get(j - 1)) / bet);
         }
         // cannot be j>=0 with Size j
@@ -337,8 +336,8 @@ public class TridiagonalOperator implements Operator {
 
     @Override
     public Array applyTo(final Array v) /*@ReadOnly*/ {
-        if ( v.size() != size() )
-            throw new IllegalStateException("vector of the wrong size (" + v.size() + "instead of " + size() + ")");
+        QL.require(size() != 0, "uninitialized TridiagonalOperator");
+        QL.require(v.size() == size(), "vector of the wrong size " + v.size() + " instead of " + size());
 
         // result = diagonal * v
         final Array result = this.diagonal.mul(v);
@@ -361,57 +360,18 @@ public class TridiagonalOperator implements Operator {
      */
     @Override
     public final Array solveFor(final Array rhs) {
-        final Array result = new Array(size());
-        final Array tmp = new Array(size());
-
-        double bet = diagonal.first();
-        if ( bet == 0.0 )
-            throw new IllegalStateException("division by zero");
-
-        result.set(0, rhs.first() / bet);
-        int j;
-        for ( j = 1; j <= size() - 1; j++ ) {
-            tmp.set(j, upperDiagonal.get(j - 1) / bet);
-            bet = diagonal.get(j) - lowerDiagonal.get(j - 1) * tmp.get(j);
-            if ( bet == 0.0 )
-                throw new IllegalStateException("division by zero");
-            result.set(j, (rhs.get(j) - lowerDiagonal.get(j - 1) * result.get(j - 1)) / bet);
-        }
-
-        // cannot be j>=0 with Size j
-        for ( j = size() - 2; j > 0; --j ) {
-            result.set(j, result.get(j) - (tmp.get(j + 1) * result.get(j + 1)));
-        }
-
-        result.set(0, result.first() - (tmp.get(1) * result.get(1)));
+        final Array result = new Array(rhs.size());
+        solveFor(rhs, result);
         return result;
     }
 
     @Override
     public final double[] solveFor(final double[] rhs) {
-        final double[] result = new double[size()];
-        final double[] tmp = new double[size()];
-
-        double bet = diagonal.first();
-        if ( bet == 0.0 )
-            throw new IllegalStateException("division by zero");
-
-        result[0] = rhs[0] / bet;
-        int j;
-        for ( j = 1; j <= size() - 1; j++ ) {
-            tmp[j] = upperDiagonal.get(j - 1) / bet;
-            bet = diagonal.get(j) - lowerDiagonal.get(j - 1) * tmp[j];
-            if ( bet == 0.0 )
-                throw new IllegalStateException("division by zero");
-            result[j] = (rhs[j] - lowerDiagonal.get(j - 1) * result[j - 1]) / bet;
+        final Array solved = solveFor(new Array(rhs));
+        final double[] result = new double[rhs.length];
+        for ( int i = 0; i < result.length; ++i ) {
+            result[i] = solved.get(i);
         }
-
-        // cannot be j>=0 with Size j
-        for ( j = size() - 2; j > 0; --j ) {
-            result[j] -= tmp[j + 1] * result[j + 1];
-        }
-
-        result[0] = result[0] - (tmp[1] * result[1]);
         return result;
     }
 

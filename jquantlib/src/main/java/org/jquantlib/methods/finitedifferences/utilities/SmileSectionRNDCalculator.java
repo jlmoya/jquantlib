@@ -115,7 +115,8 @@ public class SmileSectionRNDCalculator extends RiskNeutralDensityCalculator {
 
         final double forward = smile.atmLevel();
         QL.require(forward != Constants.NULL_REAL && !Double.isNaN(forward),
-                "SmileSectionRNDCalculator: smile.atmLevel() returned null; wrap with AtmSmileSection to supply one");
+                "SmileSectionRNDCalculator: smile->atmLevel() returned Null<Real>(); "
+                        + "wrap with AtmSmileSection to supply one");
 
         final double t = smile.exerciseTime();
         final double sigmaAtm = smile.volatility(forward);

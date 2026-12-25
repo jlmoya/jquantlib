@@ -19,6 +19,8 @@
  */
 package org.jquantlib.methods.finitedifferences;
 
+import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 
 import java.util.*;
@@ -41,10 +43,7 @@ public class StandardSystemFiniteDifferenceModel {
             final List< Double > stoppingTimes) {
         this.evolver = new StandardSystemFiniteDifferenceModelParallelEvolver(L, bcs);
         // This takes care of removing duplicates
-        final Set< Double > times = new HashSet(stoppingTimes);
-        this.stoppingTimes = new ArrayList<>(times);
-        // Now sort
-        Collections.sort(stoppingTimes);
+        this.stoppingTimes = new ArrayList<>(new TreeSet<>(stoppingTimes));
     }
 
     public StandardSystemFiniteDifferenceModel(final List< TridiagonalOperator > L,
@@ -73,18 +72,28 @@ public class StandardSystemFiniteDifferenceModel {
 
     private List< Array > rollbackImpl(List< Array > a, final/* @Time */double from, final/* @Time */double to,
             final int steps, final StepConditionSet< Array > condition) {
-        if ( from <= to )
-            throw new IllegalStateException("trying to roll back from " + number(from) + " to " + number(to));
+        if ( !(from >= to) ) {
+            throw new LibraryException("trying to roll back from " + number(from) + " to " + number(to));
+        }
 
         /* @Time */
         final double dt = (from - to) / steps;
         double t = from;
         evolver.setStep(dt);
 
+        if ( condition != null && !stoppingTimes.isEmpty()
+                && stoppingTimes.get(stoppingTimes.size() - 1) == from ) {
+            condition.applyTo(a, from);
+        }
+
         for ( int i = 0; i < steps; ++i, t -= dt ) {
             /* Time */
             double now = t;
-            final double next = t - dt;
+            // the last step ends exactly at the end, so that a stopping time there is not missed
+            double next = (i < steps - 1) ? t - dt : to;
+            if ( Math.abs(to - next) < Math.sqrt(Constants.QL_EPSILON) ) {
+                next = to;
+            }
             boolean hit = false;
             for ( int j = stoppingTimes.size() - 1; j >= 0; --j ) {
                 if ( next <= stoppingTimes.get(j) && stoppingTimes.get(j) < now ) {

@@ -184,7 +184,7 @@ public class TrBDF2Scheme {
             iterations += result.errors.size();
             fn.fill(result.x);
         } else {
-            throw new LibraryException("TrBDF2Scheme: unknown solver type");
+            throw new LibraryException("unknown/illegal solver type");
         }
 
         bcSet.applyAfterSolving(fn);
