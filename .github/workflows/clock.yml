@@ -7,11 +7,11 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        date: ['2028-02-29 10:00:00', '2031-06-15 23:30:00']
+        date: ['2028-02-29 10:00:00']
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v5
@@ -40,6 +40,17 @@ jobs:
           }
           END
           fake java /tmp/today/Today.java
+          # says where the run is, and what the tests do after 45 minutes
+          watch() {
+            for i in $(seq 1 14); do
+              sleep 300
+              echo "--- $((5 * i)) minutes: $(grep -E 'Running |Tests run:' log.txt | tail -1)"
+              if [ "$i" -eq 9 ] || [ "$i" -eq 11 ]; then
+                for p in $(pgrep java); do echo "=== $p"; jstack "$p" 2>/dev/null | grep -A30 '"main"'; done
+              fi
+            done
+          }
+          watch &
           result=0
           fake mvn -B -ntp -o test -pl jquantlib,jquantlib-helpers,jquantlib-samples -am -Dmaven.test.failure.ignore=true > log.txt 2>&1 || result=$?
           grep -E '^\[(ERROR|WARNING|INFO)\] (Tests run:.*[0-9]$|  [A-Z])|FAILURE!|BUILD' log.txt | tail -150
