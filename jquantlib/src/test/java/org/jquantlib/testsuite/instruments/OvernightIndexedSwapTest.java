@@ -36,6 +36,7 @@ import org.jquantlib.indexes.ibor.Tonar;
 import org.jquantlib.instruments.MakeOIS;
 import org.jquantlib.instruments.OvernightIndexedSwap;
 import org.jquantlib.instruments.VanillaSwap;
+import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -59,6 +60,7 @@ import org.jquantlib.math.interpolations.factories.LogLinear;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.DateGeneration;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.time.MakeSchedule;
 import org.jquantlib.time.Month;
@@ -330,8 +332,8 @@ public class OvernightIndexedSwapTest {
                     paymentLag,
                     BusinessDayConvention.Following,
                     org.jquantlib.time.Frequency.Annual,
-                    null /* paymentCalendar -> default to index fixing calendar */,
-                    averagingMethod);
+                    new Calendar(), new Period(0, TimeUnit.Days), new Handle<Quote>(),
+                    org.jquantlib.termstructures.Pillar.Choice.LastRelevantDate, new Date(), averagingMethod);
             helpers.add(helper);
         }
 
@@ -619,11 +621,10 @@ public class OvernightIndexedSwapTest {
                     telescopicValueDates, paymentLag,
                     BusinessDayConvention.Following,
                     Frequency.Annual,
-                    null /* paymentCalendar -> default */,
-                    averagingMethod,
-                    org.jquantlib.termstructures.Pillar.Choice.LastRelevantDate,
-                    new Date(),
-                    pricer);
+                    new Calendar(), new Period(0, TimeUnit.Days), new Handle<Quote>(),
+                    org.jquantlib.termstructures.Pillar.Choice.LastRelevantDate, new Date(), averagingMethod,
+                    null, null, new Calendar(), Constants.NULL_NATURAL, 0, false, pricer,
+                    DateGeneration.Rule.Backward, new Calendar(), BusinessDayConvention.ModifiedFollowing);
             helpers.add(helper);
         }
 
@@ -951,13 +952,11 @@ public class OvernightIndexedSwapTest {
                     false, 2,
                     BusinessDayConvention.Following,
                     Frequency.Annual,
-                    null /* paymentCalendar */,
-                    RateAveraging.Type.Compound,
+                    new Calendar(), new Period(0, TimeUnit.Days), new Handle<Quote>(),
                     // bootstrap with default LastRelevantDate fails on this
                     // data set — switch to MaturityDate per C++ regression.
-                    org.jquantlib.termstructures.Pillar.Choice.MaturityDate,
-                    new Date(),
-                    null /* pricer */));
+                    org.jquantlib.termstructures.Pillar.Choice.MaturityDate, new Date(),
+                    RateAveraging.Type.Compound));
         }
 
         final RateHelper[] helperArray = helpers.toArray(new RateHelper[0]);

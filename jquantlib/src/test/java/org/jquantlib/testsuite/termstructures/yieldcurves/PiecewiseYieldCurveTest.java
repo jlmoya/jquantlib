@@ -2895,7 +2895,8 @@ public class PiecewiseYieldCurveTest {
                     new Handle< YieldTermStructure >(),
                     false /* telescopicValueDates */, 0 /* paymentLag */,
                     BusinessDayConvention.Following, Frequency.Once,
-                    null /* paymentCalendar -> defaults to index calendar */,
+                    new org.jquantlib.time.Calendar(), new Period(0, TimeUnit.Days), new Handle< Quote >(),
+                    org.jquantlib.termstructures.Pillar.Choice.LastRelevantDate, new Date(),
                     org.jquantlib.cashflow.RateAveraging.Type.Compound);
         } catch (final Throwable t) {
             throw new RuntimeException(
