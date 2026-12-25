@@ -298,24 +298,28 @@ public class PiecewiseYieldCurveTest {
 
 		
 		public CommonVars() {
+			this(new Settings().evaluationDate().clone());
+		}
+
+		public CommonVars(final Date evaluationDate) {
 			// data
 			calendar = new Target();
 			settlementDays = 2;
 			
-			today = calendar.adjust(Date.todaysDate());
+			today = calendar.adjust(evaluationDate);
 			new Settings().setEvaluationDate(today);
 			
 			settlement = calendar.advance(today,settlementDays,TimeUnit.Days);
 			fixedLegConvention = BusinessDayConvention.Unadjusted;
 			fixedLegFrequency = Frequency.Annual;
-			fixedLegDayCounter = new org.jquantlib.daycounters.Thirty360();
+			fixedLegDayCounter = new Thirty360(Thirty360.Convention.BondBasis);
 			bondSettlementDays = 3;
-			bondDayCounter = new ActualActual(Convention.Bond);
+			bondDayCounter = new ActualActual(Convention.ISDA);
 			bondConvention = BusinessDayConvention.Following;
 			bondRedemption = 100.0;
 			bmaFrequency = Frequency.Quarterly;
 			bmaConvention = BusinessDayConvention.Following;
-			bmaDayCounter = new ActualActual(Convention.Bond);
+			bmaDayCounter = new ActualActual(Convention.ISDA);
 
 			deposits = depositData.length;
             fras = fraData.length;
@@ -608,7 +612,7 @@ public class PiecewiseYieldCurveTest {
         vars.calendar = new JointCalendar(new BMAIndex().fixingCalendar(),
                                           new USDLibor(new Period(3, TimeUnit.Months)).fixingCalendar(),
                                           JointCalendarRule.JoinHolidays);
-        vars.today = vars.calendar.adjust(Date.todaysDate());
+        vars.today = vars.calendar.adjust(new Settings().evaluationDate().clone());
         new Settings().setEvaluationDate(vars.today);
         vars.settlement = vars.calendar.advance(vars.today, vars.settlementDays, TimeUnit.Days);
 
@@ -1059,13 +1063,7 @@ public class PiecewiseYieldCurveTest {
 	public void testParFraRegression() {
 	    QL.info("Testing regression for at-par FRA...");
 
-	    // Override the default CommonVars().today with the fixed regression date.
-	    final CommonVars vars = new CommonVars();
-	    vars.today = new Date(23, Month.February, 2023);
-	    new Settings().setEvaluationDate(vars.today);
-	    vars.settlement = vars.calendar.advance(vars.today, vars.settlementDays, TimeUnit.Days);
-
-	    // Rebuild FRA helpers with the fresh settlement (mirrors C++ vars.fraHelpers()).
+	    final CommonVars vars = new CommonVars(new Date(23, Month.February, 2023));
 	    final Euribor euribor3m = new Euribor(new Period(3, TimeUnit.Months), new Handle<YieldTermStructure>());
 	    final RateHelper[] fraHelpers = new RateHelper[vars.fras];
 	    for (int i = 0; i < vars.fras; i++) {
@@ -1743,9 +1741,6 @@ public class PiecewiseYieldCurveTest {
 	 * <p>
 	 * Java mapping notes:
 	 * <ul>
-	 *   <li>C++ {@code CommonVars(Date(23, Oct, 2025))} → {@link CommonVars} default ctor
-	 *       (today is irrelevant; the only date that matters is the curve reference =
-	 *       {@code vars.today}).</li>
 	 *   <li>C++ {@code GlobalBootstrap<CurveType>(1E-10, nullptr, nullptr, {w1, w2})} →
 	 *       Java {@code new GlobalBootstrap(PiecewiseYieldCurve.class, 1.0e-10, null, null, new double[]{w1, w2})}.</li>
 	 *   <li>C++ {@code GlobalBootstrap<CurveType>(helpers, addDates, addPenalties, 1E-10)}
@@ -1758,7 +1753,7 @@ public class PiecewiseYieldCurveTest {
 	public void testGlobalBootstrapInstrumentWeights() {
 	    QL.info("Testing global-bootstrap instrument weights...");
 
-	    final CommonVars vars = new CommonVars();
+	    final CommonVars vars = new CommonVars(new Date(23, Month.October, 2025));
 
 	    // build a curve with overdetermined helper set: two 6M deposits at 1% and 2%
 	    final RateHelper[] helpers = new RateHelper[2];
@@ -1824,10 +1819,9 @@ public class PiecewiseYieldCurveTest {
 	    // check that both approaches result in the same curve at t=0.3
 	    final double d1 = curve1.discount(0.3);
 	    final double d2 = curve2.discount(0.3);
-	    // C++ tolerance: 1E-13 (close-fraction). Java uses absolute-vs-relative; we mirror C++
-	    // by checking abs(d1-d2)/abs(d1) <= 1e-13.
 	    final double relErr = Math.abs(d1 - d2) / Math.abs(d1);
-	    final double tolerance = 1.0e-13;
+	    // 1e-13 percent in C++
+	    final double tolerance = 1.0e-15;
 	    if (relErr > tolerance) {
 	        throw new RuntimeException(String.format(
 	                "GlobalBootstrap weighted-vs-penalty mismatch at t=0.3: curve1=%.16f curve2=%.16f relErr=%.2e tol=%.2e",
@@ -2396,14 +2390,11 @@ public class PiecewiseYieldCurveTest {
 	 *       optimised via {@code SimpleQuoteVariables}.</li>
 	 *   <li>Assert that pillar dates differ (different helper sets).</li>
 	 *   <li>Assert that {@code curve.discount(pillar)} ≈ {@code curveFutures.discount(pillar)} at every
-	 *       deposit/swap pillar, tolerance 1e-6.</li>
+	 *       deposit/swap pillar, tolerance 1e-6 percent.</li>
 	 * </ol>
 	 *
 	 * <p>Java mapping:
 	 * <ul>
-	 *   <li>{@code CommonVars(Date(25, Sep, 2019))} → Java {@code CommonVars()} (uses today). The C++
-	 *       comment notes "fixed evaluationDate to make the test stable... It works for any date,
-	 *       but the tolerance varies"; today is fine at 1e-6 tolerance.</li>
 	 *   <li>{@code Curve = PiecewiseYieldCurve<Discount, LogLinear, GlobalBootstrap>}.</li>
 	 *   <li>{@code Curve::bootstrap_type({firstSwap}, nullptr, penalties, 1e-12, nullptr, nullptr,
 	 *       make_shared<SimpleQuoteVariables>(...))} → Java 9-arg GlobalBootstrap ctor.</li>
@@ -2416,7 +2407,7 @@ public class PiecewiseYieldCurveTest {
 	public void testGlobalBootstrapVariables() {
 	    QL.info("Testing global-bootstrap with additional optimisation variables...");
 
-	    final CommonVars vars = new CommonVars();
+	    final CommonVars vars = new CommonVars(new Date(25, Month.September, 2019));
 
 	    // C++ Curve = PiecewiseYieldCurve<Discount, LogLinear, GlobalBootstrap>.
 	    final GlobalBootstrap bootstrap1 = new GlobalBootstrap(PiecewiseYieldCurve.class);
@@ -2517,8 +2508,8 @@ public class PiecewiseYieldCurveTest {
 	        throw new RuntimeException("GlobalBootstrap variables: pillar dates unexpectedly identical");
 	    }
 
-	    // (2) Deposit + swap rates must match at every helper pillar (tolerance 1e-6 per C++).
-	    final double tolerance = 1.0e-6;
+	    // (2) Deposit + swap rates must match at every helper pillar (1e-6 percent in C++).
+	    final double tolerance = 1.0e-8;
 	    for (final RateHelper rh : vars.instruments) {
 	        final Date pillar = rh.latestDate();
 	        final double d1 = curve.discount(pillar);
@@ -2989,23 +2980,25 @@ public class PiecewiseYieldCurveTest {
      *       interpolation is not flat (would be the symptom of forgotten
      *       {@code interpolation.update()}).</li>
      *   <li>Extrapolation preserves a constant spread vs the base curve beyond
-     *       the last pillar (1e-9).</li>
+     *       the last pillar.</li>
      *   <li>Accessors: dates / times / data / nodes all return helpers.length+1
      *       elements, with index 0 = (settlement, 0.0, 1.0).</li>
      *   <li>Round-trip: a manually constructed
      *       {@link InterpolatedSpreadDiscountCurve} fed the same base curve and
      *       {@code curve.dates()} / {@code curve.data()} reproduces the
-     *       bootstrapped discount factors at integer-year offsets (1e-9).</li>
+     *       bootstrapped discount factors at integer-year offsets.</li>
      * </ol>
      */
     @Test
     public void testPiecewiseSpreadYieldCurve() {
         QL.info("Testing PiecewiseSpreadYieldCurve...");
 
-        // Fix evaluation date for stability (mirrors C++ CommonVars vars(Date(23, Sep, 2019)).)
-        new Settings().setEvaluationDate(new Date(23, Month.September, 2019));
+        checkPiecewiseSpreadYieldCurve(IterativeBootstrap.class);
+        checkPiecewiseSpreadYieldCurve(GlobalBootstrap.class);
+    }
 
-        final CommonVars vars = new CommonVars();
+    private < B extends Bootstrap > void checkPiecewiseSpreadYieldCurve(final Class< B > bootstrap) {
+        final CommonVars vars = new CommonVars(new Date(23, Month.September, 2019));
         final DayCounter dc = new Actual365Fixed();
 
         // First, build the base curve. We can use any bootstrapping and interpolation.
@@ -3036,9 +3029,8 @@ public class PiecewiseYieldCurveTest {
         }
 
         // Spread curve uses LogLinear interpolation to give piecewise-constant spreads.
-        final PiecewiseSpreadYieldCurve< LogLinear, IterativeBootstrap > curve =
-                new PiecewiseSpreadYieldCurve< LogLinear, IterativeBootstrap >(
-                        LogLinear.class, IterativeBootstrap.class, baseCurve, helpers, new LogLinear());
+        final PiecewiseSpreadYieldCurve< LogLinear, B > curve = new PiecewiseSpreadYieldCurve< LogLinear, B >(
+                LogLinear.class, bootstrap, baseCurve, helpers, new LogLinear());
         curve.enableExtrapolation();
         final Handle< YieldTermStructure > curveHandle = new Handle< YieldTermStructure >(curve);
 
@@ -3067,7 +3059,7 @@ public class PiecewiseYieldCurveTest {
         // (2) Check that the curve has shape between pillars.
         Date prev = vars.settlement;
         for (int i = 0; i < helpers.length; i++) {
-            final Date pillar = helpers[i].latestDate();
+            final Date pillar = helpers[i].pillarDate();
             final double rate1 = curve.forwardRate(prev, pillar, dc, Compounding.Continuous, Frequency.Annual, true)
                     .rate();
             // mid point: prev + (pillar - prev)/2
@@ -3089,8 +3081,8 @@ public class PiecewiseYieldCurveTest {
             throw new RuntimeException(String.format(
                     "spread curve maxDate %s != base curve maxDate %s", maxDate, baseCurveImpl.maxDate()));
         }
-        final Date maxDateMinus1Y = vars.calendar.advance(maxDate, new Period(-1, TimeUnit.Years));
-        final Date maxDatePlus1Y = vars.calendar.advance(maxDate, new Period( 1, TimeUnit.Years));
+        final Date maxDateMinus1Y = maxDate.sub(new Period(1, TimeUnit.Years));
+        final Date maxDatePlus1Y = maxDate.add(new Period(1, TimeUnit.Years));
         final double rate1 = curve.forwardRate(maxDateMinus1Y, maxDate, dc, Compounding.Continuous, Frequency.Annual,
                 true).rate();
         final double rate2 = curve.forwardRate(maxDate, maxDatePlus1Y, dc, Compounding.Continuous, Frequency.Annual,
@@ -3100,7 +3092,8 @@ public class PiecewiseYieldCurveTest {
         final double baseRate2 = baseCurveImpl.forwardRate(maxDate, maxDatePlus1Y, dc, Compounding.Continuous,
                 Frequency.Annual, true).rate();
         final double spreadDelta = Math.abs((rate1 - baseRate1) - (rate2 - baseRate2));
-        if (spreadDelta > 1e-9) {
+        // 1e-9 percent in C++
+        if (spreadDelta > 1e-11 * Math.abs(rate2 - baseRate2)) {
             throw new RuntimeException(String.format(
                     "spread is not constant beyond last pillar: pre-spread=%.10f post-spread=%.10f delta=%.2e",
                     rate1 - baseRate1, rate2 - baseRate2, spreadDelta));
@@ -3133,13 +3126,13 @@ public class PiecewiseYieldCurveTest {
             throw new RuntimeException("first node " + nodes.get(0) + " != (settlement, 1.0)");
         }
         for (int i = 0; i < helpers.length; i++) {
-            if (!curve.dates()[i + 1].equals(helpers[i].latestDate())) {
+            if (!curve.dates()[i + 1].equals(helpers[i].pillarDate())) {
                 throw new RuntimeException(String.format(
                         "dates[%d] = %s != pillarDate(helpers[%d]) = %s", i + 1, curve.dates()[i + 1], i,
-                        helpers[i].latestDate()));
+                        helpers[i].pillarDate()));
             }
-            final double expectedTime = curve.timeFromReference(helpers[i].latestDate());
-            if (Math.abs(curve.times()[i + 1] - expectedTime) > 1e-14) {
+            final double expectedTime = curve.timeFromReference(helpers[i].pillarDate());
+            if (curve.times()[i + 1] != expectedTime) {
                 throw new RuntimeException(String.format(
                         "times[%d] = %.16f != %f", i + 1, curve.times()[i + 1], expectedTime));
             }
@@ -3162,7 +3155,7 @@ public class PiecewiseYieldCurveTest {
             final Date d = vars.settlement.add(new Period(i, TimeUnit.Years));
             final double d1 = curve.discount(d);
             final double d2 = rawCurve.discount(d);
-            if (Math.abs(d1 - d2) > 1e-9) {
+            if (Math.abs(d1 - d2) > 1e-11 * d2) {
                 throw new RuntimeException(String.format(
                         "round-trip discount mismatch at %dY (%s): bootstrap=%.10f raw=%.10f err=%.2e",
                         i, d, d1, d2, Math.abs(d1 - d2)));
