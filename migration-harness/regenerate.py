@@ -88,8 +88,10 @@ def main():
     sources = set(names)
     problems += [f"{n}: two sources with this name" for n in sorted(sources) if names.count(n) > 1]
     binaries = {p.name: p for p in args.probes.glob("*_probe") if os.access(p, os.X_OK)}
-    problems += [f"{n}: no binary, so it does not compile or was never built" for n in sorted(sources - binaries.keys())]
-    problems += [f"{n}: a binary without a source" for n in sorted(binaries.keys() - sources)]
+    missing = sorted(n for n in sources - binaries.keys() if args.pattern in n)
+    orphans = sorted(n for n in binaries.keys() - sources if args.pattern in n)
+    problems += [f"{n}: no binary, so it does not compile or was never built" for n in missing]
+    problems += [f"{n}: a binary without a source" for n in orphans]
     selected = [binaries[n] for n in sorted(sources & binaries.keys()) if args.pattern in n]
     if not selected:
         problems.append(f"no probe matches {args.pattern!r}")

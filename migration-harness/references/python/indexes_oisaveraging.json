@@ -1,0 +1,48 @@
+{
+  "cases": [
+    {
+      "expected": [
+        {
+          "fixing": 0.04025609810697366,
+          "n_fixings": 249,
+          "overnight_leg_npv": 0.0772712806487178,
+          "simple": false,
+          "telescopic": false
+        },
+        {
+          "fixing": 0.04025609810697366,
+          "n_fixings": 9,
+          "overnight_leg_npv": 0.0772712806487178,
+          "simple": false,
+          "telescopic": true
+        },
+        {
+          "fixing": 0.04025609810697366,
+          "n_fixings": 249,
+          "overnight_leg_npv": 0.07573636073621856,
+          "simple": true,
+          "telescopic": false
+        },
+        {
+          "fixing": 0.04025609810697366,
+          "n_fixings": 9,
+          "overnight_leg_npv": 0.07572792549578725,
+          "simple": true,
+          "telescopic": true
+        }
+      ],
+      "inputs": {},
+      "name": "cases"
+    },
+    {
+      "expected": 46188,
+      "inputs": {},
+      "name": "fixing_serial"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T06:18:46Z",
+  "generated_by": "python/indexes_oisaveraging_probe.cpp",
+  "test_group": "python/indexes_oisaveraging"
+}

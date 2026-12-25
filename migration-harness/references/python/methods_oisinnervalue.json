@@ -1,0 +1,80 @@
+{
+  "cases": [
+    {
+      "expected": [
+        0,
+        0,
+        5.785924581760902,
+        40.24651520677495,
+        72.78906605061242
+      ],
+      "inputs": {},
+      "name": "averaged"
+    },
+    {
+      "expected": [
+        0,
+        0,
+        5.772993154441721,
+        40.22256810163046,
+        72.75118613454416
+      ],
+      "inputs": {},
+      "name": "averaged_telescopic"
+    },
+    {
+      "expected": [
+        0,
+        0,
+        8.156688082484571,
+        44.66545386602268,
+        79.82460623812374
+      ],
+      "inputs": {},
+      "name": "default"
+    },
+    {
+      "expected": 1.0027397260273974,
+      "inputs": {},
+      "name": "exercise_time"
+    },
+    {
+      "expected": [
+        0,
+        0,
+        8.155809996303404,
+        44.67040025306036,
+        79.83511285236635
+      ],
+      "inputs": {},
+      "name": "lockout"
+    },
+    {
+      "expected": [
+        0,
+        0,
+        8.152658025401173,
+        44.63429694845273,
+        79.75267400828484
+      ],
+      "inputs": {},
+      "name": "payment_calendar"
+    },
+    {
+      "expected": [
+        0,
+        0,
+        8.15165081594892,
+        44.62651185877054,
+        79.73470380062533
+      ],
+      "inputs": {},
+      "name": "payment_lag"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T06:18:56Z",
+  "generated_by": "python/methods_oisinnervalue_probe.cpp",
+  "test_group": "python/methods_oisinnervalue"
+}

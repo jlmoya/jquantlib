@@ -1,0 +1,42 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "adapter": "settlement days not provided for this instance",
+        "stripper1_settlement_days": "settlement days not provided for this instance",
+        "stripper2_calculation": "settlement days not provided for this instance",
+        "stripper2_construction": "ok",
+        "stripper2_settlement_days": "settlement days not provided for this instance"
+      },
+      "inputs": {},
+      "name": "reference_date"
+    },
+    {
+      "expected": {
+        "adapter": "ok",
+        "stripper1_settlement_days": 0,
+        "stripper2_calculation": "ok",
+        "stripper2_construction": "ok",
+        "stripper2_settlement_days": 0
+      },
+      "inputs": {},
+      "name": "settlement_days_0"
+    },
+    {
+      "expected": {
+        "adapter": "ok",
+        "stripper1_settlement_days": 2,
+        "stripper2_calculation": "ok",
+        "stripper2_construction": "ok",
+        "stripper2_settlement_days": 2
+      },
+      "inputs": {},
+      "name": "settlement_days_2"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T06:18:59Z",
+  "generated_by": "python/ts_strippersettlement_probe.cpp",
+  "test_group": "python/ts_strippersettlement"
+}

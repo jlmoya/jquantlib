@@ -1,0 +1,249 @@
+{
+  "cases": [
+    {
+      "expected": [
+        {
+          "accrual_end": 39491,
+          "accrual_period": 0.5,
+          "accrual_start": 39307,
+          "fixing_date": 39399,
+          "payment_date": 39491,
+          "reference_end": 39491,
+          "reference_start": 39307
+        },
+        {
+          "accrual_end": 39857,
+          "accrual_period": 1,
+          "accrual_start": 39491,
+          "fixing_date": 39765,
+          "payment_date": 39857,
+          "reference_end": 39857,
+          "reference_start": 39491
+        }
+      ],
+      "inputs": {},
+      "name": "dates_only"
+    },
+    {
+      "expected": [
+        {
+          "accrual_end": 39673,
+          "accrual_period": 1,
+          "accrual_start": 39307,
+          "fixing_date": 39581,
+          "payment_date": 39673,
+          "reference_end": 39673,
+          "reference_start": 39307
+        },
+        {
+          "accrual_end": 40038,
+          "accrual_period": 1,
+          "accrual_start": 39673,
+          "fixing_date": 39946,
+          "payment_date": 40038,
+          "reference_end": 40038,
+          "reference_start": 39673
+        },
+        {
+          "accrual_end": 40403,
+          "accrual_period": 1,
+          "accrual_start": 40038,
+          "fixing_date": 40311,
+          "payment_date": 40403,
+          "reference_end": 40403,
+          "reference_start": 40038
+        }
+      ],
+      "inputs": {},
+      "name": "regular"
+    },
+    {
+      "expected": [
+        {
+          "accrual_end": 39491,
+          "accrual_period": 0.5041095890410959,
+          "accrual_start": 39307,
+          "fixing_date": 39399,
+          "payment_date": 39491,
+          "reference_end": 39491,
+          "reference_start": 39126
+        },
+        {
+          "accrual_end": 39857,
+          "accrual_period": 1,
+          "accrual_start": 39491,
+          "fixing_date": 39765,
+          "payment_date": 39857,
+          "reference_end": 39857,
+          "reference_start": 39491
+        },
+        {
+          "accrual_end": 40222,
+          "accrual_period": 1,
+          "accrual_start": 39857,
+          "fixing_date": 40130,
+          "payment_date": 40224,
+          "reference_end": 40222,
+          "reference_start": 39857
+        },
+        {
+          "accrual_end": 40587,
+          "accrual_period": 1,
+          "accrual_start": 40222,
+          "fixing_date": 40495,
+          "payment_date": 40588,
+          "reference_end": 40587,
+          "reference_start": 40222
+        }
+      ],
+      "inputs": {},
+      "name": "short_first"
+    },
+    {
+      "expected": [
+        {
+          "accrual_end": 39489,
+          "accrual_period": 0.5,
+          "accrual_start": 39307,
+          "fixing_date": 39397,
+          "payment_date": 39489,
+          "reference_end": 39489,
+          "reference_start": 39125
+        },
+        {
+          "accrual_end": 39854,
+          "accrual_period": 1,
+          "accrual_start": 39489,
+          "fixing_date": 39762,
+          "payment_date": 39854,
+          "reference_end": 39854,
+          "reference_start": 39489
+        },
+        {
+          "accrual_end": 40219,
+          "accrual_period": 1,
+          "accrual_start": 39854,
+          "fixing_date": 40127,
+          "payment_date": 40219,
+          "reference_end": 40219,
+          "reference_start": 39854
+        },
+        {
+          "accrual_end": 40584,
+          "accrual_period": 1,
+          "accrual_start": 40219,
+          "fixing_date": 40492,
+          "payment_date": 40584,
+          "reference_end": 40584,
+          "reference_start": 40219
+        }
+      ],
+      "inputs": {},
+      "name": "short_first_adjusted"
+    },
+    {
+      "expected": [
+        {
+          "accrual_end": 39673,
+          "accrual_period": 1,
+          "accrual_start": 39307,
+          "fixing_date": 39581,
+          "payment_date": 39673,
+          "reference_end": 39673,
+          "reference_start": 39307
+        },
+        {
+          "accrual_end": 40038,
+          "accrual_period": 1,
+          "accrual_start": 39673,
+          "fixing_date": 39946,
+          "payment_date": 40038,
+          "reference_end": 40038,
+          "reference_start": 39673
+        },
+        {
+          "accrual_end": 40403,
+          "accrual_period": 1,
+          "accrual_start": 40038,
+          "fixing_date": 40311,
+          "payment_date": 40403,
+          "reference_end": 40403,
+          "reference_start": 40038
+        },
+        {
+          "accrual_end": 40495,
+          "accrual_period": 0.25205479452054796,
+          "accrual_start": 40403,
+          "fixing_date": 40676,
+          "payment_date": 40497,
+          "reference_end": 40768,
+          "reference_start": 40403
+        }
+      ],
+      "inputs": {},
+      "name": "short_last"
+    },
+    {
+      "expected": [
+        {
+          "accrual_end": 39668,
+          "accrual_period": 1,
+          "accrual_start": 39302,
+          "fixing_date": 39576,
+          "payment_date": 39668,
+          "reference_end": 39668,
+          "reference_start": 39302
+        },
+        {
+          "accrual_end": 40035,
+          "accrual_period": 1,
+          "accrual_start": 39668,
+          "fixing_date": 39943,
+          "payment_date": 40035,
+          "reference_end": 40035,
+          "reference_start": 39668
+        },
+        {
+          "accrual_end": 40399,
+          "accrual_period": 1,
+          "accrual_start": 40035,
+          "fixing_date": 40307,
+          "payment_date": 40399,
+          "reference_end": 40399,
+          "reference_start": 40035
+        },
+        {
+          "accrual_end": 40494,
+          "accrual_period": 0.2602739726027397,
+          "accrual_start": 40399,
+          "fixing_date": 40672,
+          "payment_date": 40494,
+          "reference_end": 40764,
+          "reference_start": 40399
+        }
+      ],
+      "inputs": {},
+      "name": "short_last_adjusted"
+    },
+    {
+      "expected": [
+        {
+          "accrual_end": 39491,
+          "accrual_period": 0.5045703839122486,
+          "accrual_start": 39307,
+          "fixing_date": 39581,
+          "payment_date": 39491,
+          "reference_end": 39673,
+          "reference_start": 39126
+        }
+      ],
+      "inputs": {},
+      "name": "single_short"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T06:18:42Z",
+  "generated_by": "python/cf_yoyleg_probe.cpp",
+  "test_group": "python/cf_yoyleg"
+}

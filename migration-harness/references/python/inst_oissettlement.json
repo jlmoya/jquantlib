@@ -1,0 +1,126 @@
+{
+  "cases": [
+    {
+      "expected": [
+        45791,
+        45790
+      ],
+      "inputs": {},
+      "name": "Aonia"
+    },
+    {
+      "expected": [
+        45790,
+        45790
+      ],
+      "inputs": {},
+      "name": "Corra"
+    },
+    {
+      "expected": [
+        45791,
+        45790
+      ],
+      "inputs": {},
+      "name": "Destr"
+    },
+    {
+      "expected": [
+        45791,
+        45790
+      ],
+      "inputs": {},
+      "name": "Eonia"
+    },
+    {
+      "expected": [
+        45791,
+        45790
+      ],
+      "inputs": {},
+      "name": "Estr"
+    },
+    {
+      "expected": [
+        45791,
+        45790
+      ],
+      "inputs": {},
+      "name": "FedFunds"
+    },
+    {
+      "expected": [
+        45791,
+        45790
+      ],
+      "inputs": {},
+      "name": "Kofr"
+    },
+    {
+      "expected": [
+        45791,
+        45790
+      ],
+      "inputs": {},
+      "name": "Nzocr"
+    },
+    {
+      "expected": [
+        45791,
+        45790
+      ],
+      "inputs": {},
+      "name": "Saron"
+    },
+    {
+      "expected": [
+        45791,
+        45790
+      ],
+      "inputs": {},
+      "name": "Sofr"
+    },
+    {
+      "expected": [
+        45789,
+        45790
+      ],
+      "inputs": {},
+      "name": "Sonia"
+    },
+    {
+      "expected": [
+        45791,
+        45790
+      ],
+      "inputs": {},
+      "name": "Swestr"
+    },
+    {
+      "expected": [
+        45791,
+        45790
+      ],
+      "inputs": {},
+      "name": "Tonar"
+    },
+    {
+      "expected": [
+        45791,
+        45790
+      ],
+      "inputs": {},
+      "name": "cloned Corra"
+    },
+    {
+      "expected": 45789,
+      "inputs": {},
+      "name": "today"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T06:18:52Z",
+  "generated_by": "python/inst_oissettlement_probe.cpp",
+  "test_group": "python/inst_oissettlement"
+}
