@@ -40,12 +40,15 @@
 
 package org.jquantlib.termstructures.volatilities;
 
+import java.util.Arrays;
+
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.termstructures.BlackVarianceTermStructure;
+import org.jquantlib.termstructures.volatilities.equityfx.BlackVolTimeExtrapolation;
 import org.jquantlib.time.Date;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
@@ -74,7 +77,7 @@ public class BlackVarianceCurve extends BlackVarianceTermStructure {
     private final Date[] dates;
     private final /*@Time*/ Array times;
     private final /*@Variance*/ Array variances;
-    private final Interpolation.Interpolator factory;
+    private final BlackVolTimeExtrapolation.Type timeExtrapolationType;
     private Interpolation varianceCurve;
 
     //
@@ -89,6 +92,14 @@ public class BlackVarianceCurve extends BlackVarianceTermStructure {
     public BlackVarianceCurve(final Date referenceDate, final Date[] dates,
             final /*@Volatility*/ double[] blackVolCurve, final DayCounter dayCounter,
             final boolean forceMonotoneVariance) {
+        this(referenceDate, dates, blackVolCurve, dayCounter, forceMonotoneVariance,
+                BlackVolTimeExtrapolation.Type.FlatVolatility);
+    }
+
+    /** @param timeExtrapolationType how the variance continues after the last date */
+    public BlackVarianceCurve(final Date referenceDate, final Date[] dates,
+            final /*@Volatility*/ double[] blackVolCurve, final DayCounter dayCounter,
+            final boolean forceMonotoneVariance, final BlackVolTimeExtrapolation.Type timeExtrapolationType) {
         super(referenceDate);
 
         QL.require(dates.length == blackVolCurve.length,
@@ -99,6 +110,7 @@ public class BlackVarianceCurve extends BlackVarianceTermStructure {
         QL.require(dates[0].gt(referenceDate), "cannot have dates[0] <= referenceDate");
 
         this.dayCounter = dayCounter;
+        this.timeExtrapolationType = timeExtrapolationType;
         this.dates = dates.clone();
         this.maxDate = dates[dates.length - 1];
 
@@ -116,15 +128,16 @@ public class BlackVarianceCurve extends BlackVarianceTermStructure {
         }
 
         // default: linear interpolation
-        factory = new Linear();
+        setInterpolation();
     }
 
     //
     // public methods
     //
 
-    public void setInterpolation() {
-        this.setInterpolation(factory);
+    /** Linear interpolation, which is also the default. */
+    public final void setInterpolation() {
+        setInterpolation(new Linear());
     }
 
     public final void setInterpolation(final Interpolation.Interpolator factory) {
@@ -165,16 +178,12 @@ public class BlackVarianceCurve extends BlackVarianceTermStructure {
     @Override
     protected final /*@Variance*/ double blackVarianceImpl(final /*@Time*/ double t, final /*@Real*/ double maturity) {
         if ( t <= times.last() ) {
-            return varianceCurve.op(t);
-        } else {
-            // extrapolate with flat vol (linear-in-time variance scaling).
-            // C++ v1.42.1 delegates to BlackVolTimeExtrapolation::extrapolatedVariance
-            // which supports multiple extrapolation strategies; Java retains the
-            // original linear extrapolation. Tracked as a future align task.
-            /*@Time*/
-            final double lastTime = times.last();
-            return varianceCurve.op(lastTime) * t / lastTime;
+            return Math.max(varianceCurve.op(t, true), 0.0);
         }
+        final double[] nodes = new double[times.size()];
+        Arrays.setAll(nodes, times::get);
+        return BlackVolTimeExtrapolation.extrapolatedVariance(timeExtrapolationType, t, nodes,
+                u -> varianceCurve.op(u, true));
     }
 
     //
