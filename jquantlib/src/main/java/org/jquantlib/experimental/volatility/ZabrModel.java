@@ -24,7 +24,6 @@
 
 package org.jquantlib.experimental.volatility;
 
-import org.jquantlib.QL;
 import org.jquantlib.experimental.finitedifferences.FdmDupire1dOp;
 import org.jquantlib.experimental.finitedifferences.FdmZabrOp;
 import org.jquantlib.experimental.finitedifferences.Glued1dMesher;
@@ -49,14 +48,15 @@ import org.jquantlib.termstructures.volatilities.Sabr;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.function.DoubleBinaryOperator;
 
 import static org.jquantlib.util.DataFormatters.number;
 
 /**
- * ZABR model: Andreasen and Huge, ZABR - Expansions for the Masses, 2011.
- * <p>
- * The methods with several strikes need them in ascending order. Their results can differ a little from those for one
- * strike at a time: one integration goes on from the strike before, and one grid has room for all of them.
+ * ZABR model of Andreasen and Huge, "ZABR - Expansions for the Masses" (2011): the short maturity expansions, the price
+ * from the equivalent local volatility and the price from the two-dimensional equation.
+ *
+ * <p>Java port of {@code ql/termstructures/volatility/zabr.{hpp,cpp}}.
  */
 public class ZabrModel {
 
@@ -127,51 +127,55 @@ public class ZabrModel {
         return gamma_;
     }
 
-    /** The volatility of the Black formula. */
+    /** Black volatility of the short maturity expansion. */
     public double lognormalVolatility(final double strike) {
         return lognormalVolatility(new double[] { strike })[0];
     }
 
+    /** Black volatilities for ascending strikes. */
     public double[] lognormalVolatility(final double[] strikes) {
-        final double[] result = x(strikes);
-        for ( int i = 0; i < strikes.length; ++i ) {
-            result[i] = lognormalVolatilityHelper(strikes[i], result[i]);
-        }
-        return result;
+        return map(strikes, this::lognormalVolatilityHelper);
     }
 
-    /** The volatility of the Bachelier formula. */
+    /** Bachelier volatility of the short maturity expansion. */
     public double normalVolatility(final double strike) {
         return normalVolatility(new double[] { strike })[0];
     }
 
+    /** Bachelier volatilities for ascending strikes. */
     public double[] normalVolatility(final double[] strikes) {
-        final double[] result = x(strikes);
-        for ( int i = 0; i < strikes.length; ++i ) {
-            result[i] = normalVolatilityHelper(strikes[i], result[i]);
-        }
-        return result;
+        return map(strikes, this::normalVolatilityHelper);
     }
 
+    /** Equivalent local volatility {@code alpha * |f|^beta / F(y(f), alpha^(gamma-1) * x(f))}. */
     public double localVolatility(final double f) {
         return localVolatility(new double[] { f })[0];
     }
 
+    /** Equivalent local volatilities for ascending forwards. */
     public double[] localVolatility(final double[] f) {
-        final double[] result = x(f);
-        for ( int i = 0; i < f.length; ++i ) {
-            result[i] = localVolatilityHelper(f[i], result[i]);
+        return map(f, this::localVolatilityHelper);
+    }
+
+    private double[] map(final double[] strikes, final DoubleBinaryOperator helper) {
+        final double[] x = x(strikes);
+        final double[] result = new double[strikes.length];
+        for ( int i = 0; i < result.length; ++i ) {
+            result[i] = helper.applyAsDouble(strikes[i], x[i]);
         }
         return result;
     }
 
-    /** The price of a call by finite differences with the local volatility. */
+    /** Call price from the Dupire equation with the equivalent local volatility. */
     public double fdPrice(final double strike) {
         return fdPrice(new double[] { strike })[0];
     }
 
+    /**
+     * Call prices for ascending strikes from one solution of the Dupire equation. The grid goes from half the lowest to
+     * one and a half times the highest strike, so a price depends on the other strikes too.
+     */
     public double[] fdPrice(final double[] strikes) {
-        QL.require(strikes.length > 0, "no strikes given");
         final double start = CppMath.min(0.00001, strikes[0] * 0.5);
         final double end = CppMath.max(0.10, strikes[strikes.length - 1] * 1.5);
         final int size = 500;
@@ -179,43 +183,28 @@ public class ZabrModel {
         final int steps = (int) Math.ceil(expiryTime_ * 24);
         final int dampingSteps = 5;
 
-        // Mesher (concentrating around forward)
         final Fdm1dMesher m1 = new Concentrating1dMesher(start, end, size, forward_, density, true);
         final FdmMesherComposite mesher = new FdmMesherComposite(Collections.singletonList(m1));
 
-        // Boundary conditions — empty (matches C++)
-        final FdmBoundaryConditionSet boundaries = new FdmBoundaryConditionSet();
-
-        // Layout / size
-        final FdmLinearOpLayout layout = mesher.layout();
-        final int n = layout.size();
-
-        // Initial values: max(forward - k, 0)
-        final Array rhs = new Array(n);
-        for ( final FdmLinearOpIterator it : layout ) {
-            final double k = mesher.location(it, 0);
-            rhs.set(it.index(), Math.max(forward_ - k, 0.0));
+        final Array k = mesher.locations(0);
+        final Array rhs = new Array(size);
+        final double[] kv = new double[size];
+        for ( int i = 0; i < size; ++i ) {
+            kv[i] = k.get(i);
+            rhs.set(i, CppMath.max(forward_ - kv[i], 0.0));
         }
 
-        // Local vols at each node
-        final Array kArr = mesher.locations(0);
-        final double[] nodes = new double[n];
-        for ( int i = 0; i < n; ++i ) {
-            nodes[i] = kArr.get(i);
-        }
-        final Array locVol = new Array(localVolatility(nodes));
-
-        // Backward solver — Douglas scheme (matches C++)
-        final FdmDupire1dOp op = new FdmDupire1dOp(mesher, locVol);
-        final FdmBackwardSolver solver = new FdmBackwardSolver(op, boundaries, null, FdmSchemeDesc.Douglas());
+        final FdmDupire1dOp map = new FdmDupire1dOp(mesher, new Array(localVolatility(kv)));
+        final FdmBackwardSolver solver = new FdmBackwardSolver(map, new FdmBoundaryConditionSet(), null,
+                FdmSchemeDesc.Douglas());
         solver.rollback(rhs, expiryTime_, 0.0, steps, dampingSteps);
 
-        final CubicInterpolation solution = new CubicInterpolation(kArr, rhs,
-                CubicInterpolation.DerivativeApprox.Spline, true,
-                CubicInterpolation.BoundaryCondition.SecondDerivative, 0.0,
+        final CubicInterpolation solution = new CubicInterpolation(k, rhs, CubicInterpolation.DerivativeApprox.Spline,
+                true, CubicInterpolation.BoundaryCondition.SecondDerivative, 0.0,
                 CubicInterpolation.BoundaryCondition.SecondDerivative, 0.0);
+        solution.disableExtrapolation();
         final double[] result = new double[strikes.length];
-        for ( int i = 0; i < strikes.length; ++i ) {
+        for ( int i = 0; i < result.length; ++i ) {
             result[i] = solution.op(strikes[i]);
         }
         return result;
@@ -244,9 +233,9 @@ public class ZabrModel {
         double v1 = alpha_ * Math.exp(scaleFactor * normInvEps * sqrtT * nu_);
         double f0 = forward_ * Math.exp(-scaleFactor * normInvEps * sqrtT * alphaI);
         double f1 = forward_ * Math.exp(scaleFactor * normInvEps * sqrtT * alphaI);
-        v1 = Math.min(v1, 2.0);
-        f0 = Math.min(strike / 2.0, f0);
-        f1 = Math.max(strike * 1.5, Math.min(f1, Math.max(2.0, strike * 1.5)));
+        v1 = CppMath.min(v1, 2.0);
+        f0 = CppMath.min(strike / 2.0, f0);
+        f1 = CppMath.max(strike * 1.5, CppMath.min(f1, CppMath.max(2.0, strike * 1.5)));
 
         final int sizef = 100;
         final int sizev = 100;
@@ -321,15 +310,7 @@ public class ZabrModel {
             }
         }
         final BicubicSplineInterpolation interp = new BicubicSplineInterpolation(new Array(f_), new Array(v_), mz);
-        // C++: interpolation->disableExtrapolation(); — read at (forward_, alpha_).
-        if ( !(forward_ >= f_[0] && forward_ <= f_[sizeF - 1]) ) {
-            throw new LibraryException("forward " + number(forward_) + " outside f-grid [" + number(f_[0]) + ","
-                    + number(f_[sizeF - 1]) + "]");
-        }
-        if ( !(alpha_ >= v_[0] && alpha_ <= v_[sizeV - 1]) ) {
-            throw new LibraryException("alpha " + number(alpha_) + " outside v-grid [" + number(v_[0]) + ","
-                    + number(v_[sizeV - 1]) + "]");
-        }
+        interp.disableExtrapolation();
         return interp.op(forward_, alpha_);
     }
 
@@ -364,56 +345,58 @@ public class ZabrModel {
         return alpha_ * Math.pow(Math.abs(f), beta_) / F(y(f), Math.pow(alpha_, gamma_ - 1.0) * x);
     }
 
+    /**
+     * The integral {@code x} of the expansion for ascending strikes. With {@code gamma != 1} the integration goes from
+     * the forward outwards and continues from one strike to the next.
+     */
     private double[] x(final double[] strikes) {
-        final int n = strikes.length;
-        QL.require(n > 0, "no strikes given");
         if ( !(strikes[0] > 0.0 || beta_ < 1.0) ) {
             throw new LibraryException("strikes must be positive (" + number(strikes[0]) + ") if beta = 1");
         }
-        for ( int i = 1; i < n; ++i ) {
+        for ( int i = 1; i < strikes.length; ++i ) {
             if ( !(strikes[i] > strikes[i - 1]) ) {
                 throw new LibraryException("strikes must be strictly ascending (" + number(strikes[i - 1]) + ","
                         + number(strikes[i]) + ")");
             }
         }
+
+        final int n = strikes.length;
+        final double[] y = new double[n];
+        for ( int i = 0; i < n; ++i ) {
+            y[i] = y(strikes[n - 1 - i]);
+        }
         final double[] result = new double[n];
+
         if ( Closeness.isClose(gamma_, 1.0) ) {
-            for ( int i = 0; i < n; ++i ) {
-                final double yy = y(strikes[i]);
-                final double J = Math.sqrt(1.0 + nu_ * nu_ * yy * yy - 2.0 * rho_ * nu_ * yy);
-                result[i] = Math.log((J + nu_ * yy - rho_) / (1.0 - rho_)) / nu_;
+            for ( int m = 0; m < n; ++m ) {
+                final double J = Math.sqrt(1.0 + nu_ * nu_ * y[m] * y[m] - 2.0 * rho_ * nu_ * y[m]);
+                result[n - 1 - m] = Math.log((J + nu_ * y[m] - rho_) / (1.0 - rho_)) / nu_;
             }
             return result;
         }
-        // y falls when the strike rises; from y = 0, at the forward, once up and once down
-        int first = n;
-        while ( first > 0 && !(y(strikes[first - 1]) > 0.0) ) {
-            --first;
+
+        int firstPositive = 0;
+        while ( firstPositive < n && !(0.0 < y[firstPositive]) ) {
+            firstPositive++;
         }
-        // first is now the number of strikes with y > 0; the first node on the way up is the one before it
-        int up = first - 1;
-        if ( first < n && Closeness.isClose(y(strikes[first]), 0.0) ) {
-            up = first;
+        if ( firstPositive > 0 && Closeness.isClose(y[firstPositive - 1], 0.0) ) {
+            firstPositive--;
         }
-        if ( up < 0 ) {
-            up = 0;
+        if ( firstPositive == n ) {
+            firstPositive--;
         }
         final AdaptiveRungeKutta rk = new AdaptiveRungeKutta(1.0e-8, 1.0e-5, 0.0);
-        integrate(rk, strikes, result, up, -1);
-        integrate(rk, strikes, result, up + 1, 1);
-        return result;
-    }
-
-    private void integrate(final AdaptiveRungeKutta rk, final double[] strikes, final double[] result,
-            final int first, final int step) {
-        double y0 = 0.0;
-        double u0 = 0.0;
-        for ( int i = first; i >= 0 && i < strikes.length; i += step ) {
-            final double y1 = y(strikes[i]);
-            u0 = rk.solve((final double y, final double u) -> F(y, u), u0, y0, y1);
-            y0 = y1;
-            result[i] = u0 * Math.pow(alpha_, 1.0 - gamma_);
+        for ( int dir = 1; dir >= -1; dir -= 2 ) {
+            double y0 = 0.0;
+            double u0 = 0.0;
+            for ( int m = firstPositive + (dir == -1 ? -1 : 0); dir == -1 ? m >= 0 : m < n; m += dir ) {
+                final double u = rk.solve(this::F, u0, y0, y[m]);
+                result[n - 1 - m] = u * Math.pow(alpha_, 1.0 - gamma_);
+                u0 = u;
+                y0 = y[m];
+            }
         }
+        return result;
     }
 
     /**

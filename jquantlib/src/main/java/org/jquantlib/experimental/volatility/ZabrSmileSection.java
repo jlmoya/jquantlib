@@ -45,8 +45,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * ZABR smile section. What is an argument of the template in C++ is here one of the constructor: the formula or the
- * finite differences that give the prices, see {@link Evaluation}.
+ * ZABR smile section. C++ {@code ql/termstructures/volatility/zabrsmilesection.hpp} has a template with an evaluation
+ * tag; here the {@link Evaluation} is an argument.
  */
 public class ZabrSmileSection extends SmileSection {
 
@@ -89,10 +89,7 @@ public class ZabrSmileSection extends SmileSection {
     public ZabrSmileSection(final double timeToExpiry, final double forward, final double[] zabrParameters,
             final Evaluation evaluation, final double[] moneyness, final int fdRefinement) {
         super(timeToExpiry, null, VolatilityType.ShiftedLognormal, 0.0);
-        if ( !(zabrParameters.length >= 5) ) {
-            throw new LibraryException("zabr expects 5 parameters (alpha,beta,nu,rho,gamma) but ("
-                    + zabrParameters.length + ") given");
-        }
+        checkParameters(zabrParameters);
         this.forward_ = forward;
         this.evaluation_ = evaluation;
         this.fdRefinement_ = fdRefinement;
@@ -123,16 +120,20 @@ public class ZabrSmileSection extends SmileSection {
     public ZabrSmileSection(final Date d, final double forward, final double[] zabrParameters, final DayCounter dc,
             final Evaluation evaluation, final double[] moneyness, final int fdRefinement) {
         super(d, dc == null ? new Actual365Fixed() : dc, new Date(), VolatilityType.ShiftedLognormal, 0.0);
-        if ( !(zabrParameters.length >= 5) ) {
-            throw new LibraryException("zabr expects 5 parameters (alpha,beta,nu,rho,gamma) but ("
-                    + zabrParameters.length + ") given");
-        }
+        checkParameters(zabrParameters);
         this.forward_ = forward;
         this.evaluation_ = evaluation;
         this.fdRefinement_ = fdRefinement;
         this.model_ = new ZabrModel(exerciseTime(), forward, zabrParameters[0], zabrParameters[1], zabrParameters[2],
                 zabrParameters[3], zabrParameters[4]);
         initFd(moneyness);
+    }
+
+    private static void checkParameters(final double[] zabrParameters) {
+        if ( !(zabrParameters.length >= 5) ) {
+            throw new LibraryException("zabr expects 5 parameters (alpha,beta,nu,rho,gamma) but ("
+                    + zabrParameters.length + ") given");
+        }
     }
 
     /**
@@ -169,11 +170,16 @@ public class ZabrSmileSection extends SmileSection {
 
         // ----- init2() — fill callPrices_ (zabrsmilesection.hpp lines 209-221)
         final int nStrike = strikesList.size();
-        final double[] cp;
+        double[] cp = new double[nStrike];
         if ( evaluation_ == Evaluation.LocalVolatility ) {
-            cp = model_.fdPrice(strikesList.stream().mapToDouble(Double::doubleValue).toArray());
-        } else {
-            cp = strikesList.stream().mapToDouble(model_::fullFdPrice).toArray();
+            for ( int i = 0; i < nStrike; ++i ) {
+                cp[i] = strikesList.get(i);
+            }
+            cp = model_.fdPrice(cp);
+        } else { // FullFd
+            for ( int i = 0; i < nStrike; ++i ) {
+                cp[i] = model_.fullFdPrice(strikesList.get(i));
+            }
         }
 
         // ----- init3() — insert (0, forward) at front + cubic spline
@@ -256,8 +262,7 @@ public class ZabrSmileSection extends SmileSection {
             return impliedVol;
         }
         default:
-            throw new UnsupportedOperationException(
-                    "ZabrSmileSection volatility for flavor " + evaluation_ + " not yet ported.");
+            throw new LibraryException("unknown evaluation");
         }
     }
 
@@ -307,9 +312,9 @@ public class ZabrSmileSection extends SmileSection {
         ShortMaturityLognormal,
         /** Short-maturity normal expansion (uses {@code ZabrModel.normalVolatility}). */
         ShortMaturityNormal,
-        /** Local-volatility flavor — uses {@code ZabrModel.fdPrice} (Phase 4f.5c). */
+        /** Local-volatility flavor — uses {@code ZabrModel.fdPrice}. */
         LocalVolatility,
-        /** Full 2-factor FD flavor — uses {@code ZabrModel.fullFdPrice} (Phase 4f.5c). */
+        /** Full 2-factor FD flavor — uses {@code ZabrModel.fullFdPrice}. */
         FullFd
     }
 }
