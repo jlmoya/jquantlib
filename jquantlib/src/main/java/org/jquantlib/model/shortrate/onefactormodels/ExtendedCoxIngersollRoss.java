@@ -48,7 +48,7 @@ import org.jquantlib.time.TimeGrid;
  * @bug this class was not tested enough to guarantee its functionality.
  * @category shortrate
  */
-public class ExtendedCoxIngersollRoss extends CoxIngersollRoss {
+public class ExtendedCoxIngersollRoss extends CoxIngersollRoss implements TermStructureConsistentModel {
 
     private static final String STRIKE_MUST_BE_POSITIVE = "strike must be positive";
 
@@ -65,6 +65,11 @@ public class ExtendedCoxIngersollRoss extends CoxIngersollRoss {
         super(x0, theta, k, sigma, withFellerConstraint);
         termstructureConsistentModel = new TermStructureConsistentModelClass(termStructure);
         generateArguments();
+    }
+
+    @Override
+    public Handle< YieldTermStructure > termStructure() {
+        return termstructureConsistentModel.termStructure();
     }
 
     @Override
@@ -114,7 +119,10 @@ public class ExtendedCoxIngersollRoss extends CoxIngersollRoss {
         final NonCentralChiSquaredDistribution chis = new NonCentralChiSquaredDistribution(df, ncps);
         final NonCentralChiSquaredDistribution chit = new NonCentralChiSquaredDistribution(df, ncpt);
 
-        final double z = Math.log(super.A(t, s) / strike) / b;
+        final double discountShift = (discountT * super.A(0.0, s) * Math.exp(-B(0.0, s) * x0()))
+                / (discountS * super.A(0.0, t) * Math.exp(-B(0.0, t) * x0()));
+
+        final double z = (Math.log(super.A(t, s) / strike) - Math.log(discountShift)) / b;
         final double call =
                 discountS * chis.op(2.0 * z * (rho + psi + b)) - strike * discountT * chit.op(2.0 * z * (rho + psi));
         if ( type.equals(Option.Type.Call) )
