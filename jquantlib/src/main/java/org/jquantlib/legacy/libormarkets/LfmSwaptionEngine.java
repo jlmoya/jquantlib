@@ -61,7 +61,7 @@ public class LfmSwaptionEngine extends Swaption.EngineImpl {
 
         // Mirror C++ swap->setPricingEngine + spread/leg-BPS read-out.
         final VanillaSwap swap = arguments.swap;
-        swap.setPricingEngine(new DiscountingSwapEngine(discountCurve_));
+        swap.setPricingEngine(new DiscountingSwapEngine(discountCurve_, false));
 
         final double correction = swap.spread() * Math.abs(swap.floatingLegBPS() / swap.fixedLegBPS());
         final double fixedRate = swap.fixedRate() - correction;

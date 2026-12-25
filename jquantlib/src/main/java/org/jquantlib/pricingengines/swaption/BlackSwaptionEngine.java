@@ -241,7 +241,7 @@ public class BlackSwaptionEngine extends Swaption.EngineImpl {
         // swap and will simply re-trigger calculate() on next NPV() — harmless
         // here because we are inside calculate() and Instrument.calculate()
         // is idempotent under LazyObject.
-        swap.setPricingEngine(new DiscountingSwapEngine(discountCurve_));
+        swap.setPricingEngine(new DiscountingSwapEngine(discountCurve_, false));
 
         double strike = swap.fixedRate();
         double atmForward = swap.fairRate();

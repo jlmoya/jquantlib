@@ -1,0 +1,27 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "included": {
+          "discount_curve": 0.16433208881974437,
+          "fair_rate": 0.03043933424322552,
+          "given_engine": -1.7112234667358148,
+          "index_curve": 0.17142449620595102
+        },
+        "left_out": {
+          "discount_curve": 0.16433208881974437,
+          "fair_rate": 0.03043933424322552,
+          "given_engine": 0.16433208881974437,
+          "index_curve": 0.17142449620595102
+        }
+      },
+      "inputs": {},
+      "name": "npv"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T11:56:10Z",
+  "generated_by": "vanilla_swap_paid_today_probe",
+  "test_group": "instruments/vanilla_swap_paid_today"
+}

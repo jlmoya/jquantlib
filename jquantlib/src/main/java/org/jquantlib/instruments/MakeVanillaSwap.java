@@ -323,7 +323,7 @@ public class MakeVanillaSwap {
         double usedFixedRate = fixedRate;
         final PricingEngine usedEngine = (engine != null)
                 ? engine
-                : new DiscountingSwapEngine(iborIndex.termStructure());
+                : new DiscountingSwapEngine(iborIndex.termStructure(), false);
 
         if ( Double.isNaN(fixedRate) || fixedRate == Constants.NULL_REAL ) {
             QL.require(engine != null || !iborIndex.termStructure().empty(),
@@ -444,7 +444,7 @@ public class MakeVanillaSwap {
     }
 
     public MakeVanillaSwap withDiscountingTermStructure(final Handle< YieldTermStructure > discountingTermStructure) {
-        this.engine = (new DiscountingSwapEngine(discountingTermStructure));
+        this.engine = new DiscountingSwapEngine(discountingTermStructure, false);
         return this;
     }
 

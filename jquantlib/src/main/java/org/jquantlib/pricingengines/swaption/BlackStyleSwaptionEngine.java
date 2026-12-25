@@ -198,7 +198,7 @@ public class BlackStyleSwaptionEngine extends Swaption.EngineImpl {
         final Date exerciseDate = exercise.date(0);
 
         final FixedFloatView swap = buildView(args);
-        swap.setPricingEngine(new DiscountingSwapEngine(discountCurve_));
+        swap.setPricingEngine(new DiscountingSwapEngine(discountCurve_, false));
 
         double strike = swap.fixedRate();
         double atmForward = swap.fairRate();
