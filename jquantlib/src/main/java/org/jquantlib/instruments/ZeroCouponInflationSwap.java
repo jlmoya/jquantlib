@@ -43,7 +43,6 @@ import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
-import org.jquantlib.time.calendars.NullCalendar;
 
 /**
  * Zero-coupon inflation-indexed swap.
@@ -109,7 +108,7 @@ public class ZeroCouponInflationSwap extends Swap {
             final double fixedRate, final ZeroInflationIndex infIndex, final Period observationLag,
             final CPI.InterpolationType observationInterpolation) {
         this(type, nominal, startDate, maturity, fixCalendar, fixConvention, dayCounter, fixedRate, infIndex,
-                observationLag, observationInterpolation, false, new NullCalendar(), null);
+                observationLag, observationInterpolation, false, new Calendar(), BusinessDayConvention.Following);
     }
 
     //
@@ -157,14 +156,11 @@ public class ZeroCouponInflationSwap extends Swap {
                             + infIndex.availabilityLag() + " versus obs lag = " + observationLag);
         }
 
-        // Default infCalendar / infConvention to fix calendar/convention if absent.
-        // C++ uses default-constructed Calendar()/BusinessDayConvention() as the
-        // "absent" sentinel. The Java port treats:
-        //   * NullCalendar  → "absent" (same observable behavior — adjust() is no-op)
-        //   * null bdc      → "absent"
-        // This matches the C++ semantic for a fresh stack-default Calendar.
-        this.infCalendar = (infCalendarIn instanceof NullCalendar) ? fixCalendar : infCalendarIn;
-        this.infConvention = (infConventionIn == null) ? fixConvention : infConventionIn;
+        // As in C++, an empty calendar and Following (the value of BusinessDayConvention()) mean those of the fixed leg.
+        this.infCalendar = (infCalendarIn == null || infCalendarIn.empty()) ? fixCalendar : infCalendarIn;
+        this.infConvention = (infConventionIn == null || infConventionIn == BusinessDayConvention.Following)
+                ? fixConvention
+                : infConventionIn;
 
         final Date infPayDate = this.infCalendar.adjust(maturity, this.infConvention);
         final Date fixedPayDate = fixCalendar.adjust(maturity, fixConvention);

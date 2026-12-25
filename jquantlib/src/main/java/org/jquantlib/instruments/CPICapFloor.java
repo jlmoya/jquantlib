@@ -98,7 +98,7 @@ public class CPICapFloor extends Instrument {
             final Calendar payCalendar, final BusinessDayConvention payConvention, final double strike,
             final ZeroInflationIndex inflationIndex, final Period observationLag) {
         this(type, nominal, startDate, baseCPI, maturity, fixCalendar, fixConvention, payCalendar, payConvention,
-                strike, inflationIndex, observationLag, CPI.InterpolationType.AsIndex);
+                strike, inflationIndex, observationLag, CPI.InterpolationType.Flat);
     }
 
     public CPICapFloor(final Option.Type type, final double nominal, final Date startDate, final double baseCPI,
@@ -121,8 +121,8 @@ public class CPICapFloor extends Instrument {
         this.observationInterpolation_ = observationInterpolation;
 
         QL.require(index_ != null, "no inflation index passed");
-        QL.require(fixCalendar_ != null, "no fixing calendar passed");
-        QL.require(payCalendar_ != null, "no payment calendar passed");
+        QL.require(fixCalendar_ != null && !fixCalendar_.empty(), "no fixing calendar passed");
+        QL.require(payCalendar_ != null && !payCalendar_.empty(), "no payment calendar passed");
 
         if ( !isInterpolated(observationInterpolation_) ) {
             if ( !(observationLag_.ge(index_.availabilityLag())) ) {

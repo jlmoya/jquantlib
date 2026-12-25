@@ -110,7 +110,7 @@ public class CPISwap extends Swap {
             final BusinessDayConvention fixedRoll, final Period observationLag, final ZeroInflationIndex fixedIndex) {
         this(type, nominal, subtractInflationNominal, spread, floatDayCount, floatSchedule, floatRoll, fixingDays,
                 floatIndex, fixedRate, baseCPI, fixedDayCount, fixedSchedule, fixedRoll, observationLag, fixedIndex,
-                CPI.InterpolationType.AsIndex, Constants.NULL_REAL);
+                CPI.InterpolationType.Flat, Constants.NULL_REAL);
     }
 
     //

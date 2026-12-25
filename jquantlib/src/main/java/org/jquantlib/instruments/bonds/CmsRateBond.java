@@ -26,6 +26,7 @@ import org.jquantlib.cashflow.CmsLeg;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.instruments.Bond;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
@@ -60,7 +61,7 @@ public class CmsRateBond extends Bond {
             final SwapIndex index, final DayCounter paymentDayCounter) {
 
         this(settlementDays, faceAmount, schedule, index, paymentDayCounter, BusinessDayConvention.Following, //default
-                0,                                //default fixing days
+                Constants.NULL_NATURAL,           //default fixing days: those of the index
                 new Array(1).fill(1.0),            //default gearings
                 new Array(1).fill(0.0),        //default spread
                 new Array(0),                    //default caps
