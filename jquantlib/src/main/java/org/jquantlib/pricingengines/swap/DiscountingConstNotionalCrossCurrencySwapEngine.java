@@ -126,6 +126,30 @@ public class DiscountingConstNotionalCrossCurrencySwapEngine extends ConstNotion
         this.spotFX.addObserver(this);
     }
 
+    public DiscountingConstNotionalCrossCurrencySwapEngine(final Currency domesticCcy,
+            final Handle< YieldTermStructure > domesticCcyDiscountCurve, final Currency foreignCcy,
+            final Handle< YieldTermStructure > foreignCcyDiscountCurve, final Handle< Quote > spotFX,
+            final Boolean includeSettlementDateFlows) {
+        this(domesticCcy, domesticCcyDiscountCurve, foreignCcy, foreignCcyDiscountCurve, spotFX,
+                includeSettlementDateFlows, new Date(), new Date(), new Date());
+    }
+
+    public DiscountingConstNotionalCrossCurrencySwapEngine(final Currency domesticCcy,
+            final Handle< YieldTermStructure > domesticCcyDiscountCurve, final Currency foreignCcy,
+            final Handle< YieldTermStructure > foreignCcyDiscountCurve, final Handle< Quote > spotFX,
+            final Boolean includeSettlementDateFlows, final Date settlementDate) {
+        this(domesticCcy, domesticCcyDiscountCurve, foreignCcy, foreignCcyDiscountCurve, spotFX,
+                includeSettlementDateFlows, settlementDate, new Date(), new Date());
+    }
+
+    public DiscountingConstNotionalCrossCurrencySwapEngine(final Currency domesticCcy,
+            final Handle< YieldTermStructure > domesticCcyDiscountCurve, final Currency foreignCcy,
+            final Handle< YieldTermStructure > foreignCcyDiscountCurve, final Handle< Quote > spotFX,
+            final Boolean includeSettlementDateFlows, final Date settlementDate, final Date npvDate) {
+        this(domesticCcy, domesticCcyDiscountCurve, foreignCcy, foreignCcyDiscountCurve, spotFX,
+                includeSettlementDateFlows, settlementDate, npvDate, new Date());
+    }
+
     //
     // public methods
     //

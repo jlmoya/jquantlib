@@ -102,6 +102,114 @@ public class FloatingRateBond extends Bond {
     }
 
     public FloatingRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final IborIndex index, final DayCounter paymentDayCounter,
+            final BusinessDayConvention paymentConvention) {
+        this(settlementDays, faceAmount, schedule, index, paymentDayCounter, paymentConvention,
+                Constants.NULL_NATURAL, new Array(new double[] { 1.0 }), new Array(new double[] { 0.0 }),
+                new Array(0), new Array(0), false, 100.0, new Date(), new Period(), new Calendar(),
+                BusinessDayConvention.Unadjusted, false, BusinessDayConvention.Preceding);
+    }
+
+    public FloatingRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final IborIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays) {
+        this(settlementDays, faceAmount, schedule, index, paymentDayCounter, paymentConvention, fixingDays,
+                new Array(new double[] { 1.0 }), new Array(new double[] { 0.0 }), new Array(0), new Array(0), false,
+                100.0, new Date(), new Period(), new Calendar(), BusinessDayConvention.Unadjusted, false,
+                BusinessDayConvention.Preceding);
+    }
+
+    public FloatingRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final IborIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings) {
+        this(settlementDays, faceAmount, schedule, index, paymentDayCounter, paymentConvention, fixingDays, gearings,
+                new Array(new double[] { 0.0 }), new Array(0), new Array(0), false, 100.0, new Date(), new Period(),
+                new Calendar(), BusinessDayConvention.Unadjusted, false, BusinessDayConvention.Preceding);
+    }
+
+    public FloatingRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final IborIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads) {
+        this(settlementDays, faceAmount, schedule, index, paymentDayCounter, paymentConvention, fixingDays, gearings,
+                spreads, new Array(0), new Array(0), false, 100.0, new Date(), new Period(), new Calendar(),
+                BusinessDayConvention.Unadjusted, false, BusinessDayConvention.Preceding);
+    }
+
+    public FloatingRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final IborIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads, final Array caps) {
+        this(settlementDays, faceAmount, schedule, index, paymentDayCounter, paymentConvention, fixingDays, gearings,
+                spreads, caps, new Array(0), false, 100.0, new Date(), new Period(), new Calendar(),
+                BusinessDayConvention.Unadjusted, false, BusinessDayConvention.Preceding);
+    }
+
+    public FloatingRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final IborIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads, final Array caps, final Array floors) {
+        this(settlementDays, faceAmount, schedule, index, paymentDayCounter, paymentConvention, fixingDays, gearings,
+                spreads, caps, floors, false, 100.0, new Date(), new Period(), new Calendar(),
+                BusinessDayConvention.Unadjusted, false, BusinessDayConvention.Preceding);
+    }
+
+    public FloatingRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final IborIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads, final Array caps, final Array floors,
+            final boolean inArrears) {
+        this(settlementDays, faceAmount, schedule, index, paymentDayCounter, paymentConvention, fixingDays, gearings,
+                spreads, caps, floors, inArrears, 100.0, new Date(), new Period(), new Calendar(),
+                BusinessDayConvention.Unadjusted, false, BusinessDayConvention.Preceding);
+    }
+
+    public FloatingRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final IborIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads, final Array caps, final Array floors,
+            final boolean inArrears, final double redemption) {
+        this(settlementDays, faceAmount, schedule, index, paymentDayCounter, paymentConvention, fixingDays, gearings,
+                spreads, caps, floors, inArrears, redemption, new Date(), new Period(), new Calendar(),
+                BusinessDayConvention.Unadjusted, false, BusinessDayConvention.Preceding);
+    }
+
+    public FloatingRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final IborIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads, final Array caps, final Array floors,
+            final boolean inArrears, final double redemption, final Date issueDate, final Period exCouponPeriod) {
+        this(settlementDays, faceAmount, schedule, index, paymentDayCounter, paymentConvention, fixingDays, gearings,
+                spreads, caps, floors, inArrears, redemption, issueDate, exCouponPeriod, new Calendar(),
+                BusinessDayConvention.Unadjusted, false, BusinessDayConvention.Preceding);
+    }
+
+    public FloatingRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final IborIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads, final Array caps, final Array floors,
+            final boolean inArrears, final double redemption, final Date issueDate, final Period exCouponPeriod,
+            final Calendar exCouponCalendar) {
+        this(settlementDays, faceAmount, schedule, index, paymentDayCounter, paymentConvention, fixingDays, gearings,
+                spreads, caps, floors, inArrears, redemption, issueDate, exCouponPeriod, exCouponCalendar,
+                BusinessDayConvention.Unadjusted, false, BusinessDayConvention.Preceding);
+    }
+
+    public FloatingRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final IborIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads, final Array caps, final Array floors,
+            final boolean inArrears, final double redemption, final Date issueDate, final Period exCouponPeriod,
+            final Calendar exCouponCalendar, final BusinessDayConvention exCouponConvention) {
+        this(settlementDays, faceAmount, schedule, index, paymentDayCounter, paymentConvention, fixingDays, gearings,
+                spreads, caps, floors, inArrears, redemption, issueDate, exCouponPeriod, exCouponCalendar,
+                exCouponConvention, false, BusinessDayConvention.Preceding);
+    }
+
+    public FloatingRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final IborIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads, final Array caps, final Array floors,
+            final boolean inArrears, final double redemption, final Date issueDate, final Period exCouponPeriod,
+            final Calendar exCouponCalendar, final BusinessDayConvention exCouponConvention,
+            final boolean exCouponEndOfMonth) {
+        this(settlementDays, faceAmount, schedule, index, paymentDayCounter, paymentConvention, fixingDays, gearings,
+                spreads, caps, floors, inArrears, redemption, issueDate, exCouponPeriod, exCouponCalendar,
+                exCouponConvention, exCouponEndOfMonth, BusinessDayConvention.Preceding);
+    }
+
+    public FloatingRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
             final IborIndex index, final DayCounter accrualDayCounter) {
         this(settlementDays, faceAmount, schedule, index, accrualDayCounter, BusinessDayConvention.Following,
                 Constants.NULL_INTEGER, new Array(new double[] { 1.0 }), new Array(new double[] { 0.0 }), new Array(0),

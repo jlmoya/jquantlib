@@ -354,6 +354,15 @@ public class Bond extends Instrument {
         return BondFunctions.yield(this, price, dc, comp, freq, settlementDate(), accuracy, maxEvaluations, guess);
     }
 
+    public double yield(final DayCounter dc, final Compounding comp, final Frequency freq, final double accuracy) {
+        return this.yield(dc, comp, freq, accuracy, 100, 0.05, Price.Type.Clean);
+    }
+
+    public double yield(final DayCounter dc, final Compounding comp, final Frequency freq, final double accuracy,
+            final int maxEvaluations, final double guess) {
+        return this.yield(dc, comp, freq, accuracy, maxEvaluations, guess, Price.Type.Clean);
+    }
+
     public/* @Rate */double yield(final DayCounter dc, final Compounding comp, final Frequency freq,
             final /* Real */double accuracy, final /* Size */int maxEvaluations) {
         return this.yield(dc, comp, freq, accuracy, maxEvaluations, 0.05, Price.Type.Clean);
@@ -396,6 +405,25 @@ public class Bond extends Instrument {
             return 0.0;
         }
         return BondFunctions.yield(this, price, dc, comp, freq, settlementDate, accuracy, maxEvaluations, guess);
+    }
+
+    public double yield(final Price price, final DayCounter dc, final Compounding comp, final Frequency freq) {
+        return this.yield(price, dc, comp, freq, new Date(), 1.0e-8, 100, 0.05);
+    }
+
+    public double yield(final Price price, final DayCounter dc, final Compounding comp, final Frequency freq,
+            final Date settlementDate) {
+        return this.yield(price, dc, comp, freq, settlementDate, 1.0e-8, 100, 0.05);
+    }
+
+    public double yield(final Price price, final DayCounter dc, final Compounding comp, final Frequency freq,
+            final Date settlementDate, final double accuracy) {
+        return this.yield(price, dc, comp, freq, settlementDate, accuracy, 100, 0.05);
+    }
+
+    public double yield(final Price price, final DayCounter dc, final Compounding comp, final Frequency freq,
+            final Date settlementDate, final double accuracy, final int maxEvaluations) {
+        return this.yield(price, dc, comp, freq, settlementDate, accuracy, maxEvaluations, 0.05);
     }
 
     /** The yield for a clean price. */

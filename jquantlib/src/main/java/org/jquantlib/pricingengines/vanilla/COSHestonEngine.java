@@ -86,6 +86,10 @@ public class COSHestonEngine
         refreshFromModel();
     }
 
+    public COSHestonEngine(final HestonModel model, final double L) {
+        this(model, L, 200);
+    }
+
     /** Refresh cached parameters from the model — called from update(). */
     private void refreshFromModel() {
         this.kappa_ = model.kappa();

@@ -126,6 +126,31 @@ public class Gaussian1dNonstandardSwaptionEngine extends NonstandardSwaption.Eng
         }
     }
 
+    public Gaussian1dNonstandardSwaptionEngine(final Gaussian1dModel model, final int integrationPoints) {
+        this(model, integrationPoints, 7.0, true, false, new Handle< Quote >(), new Handle< YieldTermStructure >(),
+                Probabilities.None);
+    }
+
+    public Gaussian1dNonstandardSwaptionEngine(final Gaussian1dModel model, final int integrationPoints,
+            final double stddevs, final boolean extrapolatePayoff) {
+        this(model, integrationPoints, stddevs, extrapolatePayoff, false, new Handle< Quote >(),
+                new Handle< YieldTermStructure >(), Probabilities.None);
+    }
+
+    public Gaussian1dNonstandardSwaptionEngine(final Gaussian1dModel model, final int integrationPoints,
+            final double stddevs, final boolean extrapolatePayoff, final boolean flatPayoffExtrapolation,
+            final Handle< Quote > oas) {
+        this(model, integrationPoints, stddevs, extrapolatePayoff, flatPayoffExtrapolation, oas,
+                new Handle< YieldTermStructure >(), Probabilities.None);
+    }
+
+    public Gaussian1dNonstandardSwaptionEngine(final Gaussian1dModel model, final int integrationPoints,
+            final double stddevs, final boolean extrapolatePayoff, final boolean flatPayoffExtrapolation,
+            final Handle< Quote > oas, final Handle< YieldTermStructure > discountCurve) {
+        this(model, integrationPoints, stddevs, extrapolatePayoff, flatPayoffExtrapolation, oas, discountCurve,
+                Probabilities.None);
+    }
+
     /**
      * Mirrors {@code std::upper_bound(begin, end, value) - begin}: returns lowest index i such that dates.get(i) &gt;
      * value.

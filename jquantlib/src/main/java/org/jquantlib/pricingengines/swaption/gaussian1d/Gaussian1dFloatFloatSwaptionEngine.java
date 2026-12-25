@@ -131,6 +131,39 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
         }
     }
 
+    public Gaussian1dFloatFloatSwaptionEngine(final Gaussian1dModel model, final int integrationPoints) {
+        this(model, integrationPoints, 7.0, true, false, new Handle< Quote >(), new Handle< YieldTermStructure >(),
+                false, Probabilities.None);
+    }
+
+    public Gaussian1dFloatFloatSwaptionEngine(final Gaussian1dModel model, final int integrationPoints,
+            final double stddevs, final boolean extrapolatePayoff) {
+        this(model, integrationPoints, stddevs, extrapolatePayoff, false, new Handle< Quote >(),
+                new Handle< YieldTermStructure >(), false, Probabilities.None);
+    }
+
+    public Gaussian1dFloatFloatSwaptionEngine(final Gaussian1dModel model, final int integrationPoints,
+            final double stddevs, final boolean extrapolatePayoff, final boolean flatPayoffExtrapolation,
+            final Handle< Quote > oas) {
+        this(model, integrationPoints, stddevs, extrapolatePayoff, flatPayoffExtrapolation, oas,
+                new Handle< YieldTermStructure >(), false, Probabilities.None);
+    }
+
+    public Gaussian1dFloatFloatSwaptionEngine(final Gaussian1dModel model, final int integrationPoints,
+            final double stddevs, final boolean extrapolatePayoff, final boolean flatPayoffExtrapolation,
+            final Handle< Quote > oas, final Handle< YieldTermStructure > discountCurve) {
+        this(model, integrationPoints, stddevs, extrapolatePayoff, flatPayoffExtrapolation, oas, discountCurve, false,
+                Probabilities.None);
+    }
+
+    public Gaussian1dFloatFloatSwaptionEngine(final Gaussian1dModel model, final int integrationPoints,
+            final double stddevs, final boolean extrapolatePayoff, final boolean flatPayoffExtrapolation,
+            final Handle< Quote > oas, final Handle< YieldTermStructure > discountCurve,
+            final boolean includeTodaysExercise) {
+        this(model, integrationPoints, stddevs, extrapolatePayoff, flatPayoffExtrapolation, oas, discountCurve,
+                includeTodaysExercise, Probabilities.None);
+    }
+
     public Gaussian1dModel model() {
         return model_;
     }

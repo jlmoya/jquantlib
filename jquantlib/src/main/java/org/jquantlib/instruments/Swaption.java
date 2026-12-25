@@ -298,6 +298,24 @@ public class Swaption extends Option {
         return solver.solve(f, accuracy, guess, minVol, maxVol);
     }
 
+    public double impliedVolatility(final double targetValue, final Handle< YieldTermStructure > discountCurve,
+            final double guess, final double accuracy) {
+        return impliedVolatility(targetValue, discountCurve, guess, accuracy, 100, 1.0e-7, 4.0,
+                VolatilityType.ShiftedLognormal, 0.0, PriceType.Spot);
+    }
+
+    public double impliedVolatility(final double targetValue, final Handle< YieldTermStructure > discountCurve,
+            final double guess, final double accuracy, final int maxEvaluations) {
+        return impliedVolatility(targetValue, discountCurve, guess, accuracy, maxEvaluations, 1.0e-7, 4.0,
+                VolatilityType.ShiftedLognormal, 0.0, PriceType.Spot);
+    }
+
+    public double impliedVolatility(final double targetValue, final Handle< YieldTermStructure > discountCurve,
+            final double guess, final double accuracy, final int maxEvaluations, final double minVol) {
+        return impliedVolatility(targetValue, discountCurve, guess, accuracy, maxEvaluations, minVol, 4.0,
+                VolatilityType.ShiftedLognormal, 0.0, PriceType.Spot);
+    }
+
     /** Convenience overload: defaults displacement = 0, priceType = Spot. */
     public /*@Volatility*/ double impliedVolatility(final /*@Real*/ double targetValue,
             final Handle< YieldTermStructure > discountCurve, final /*@Volatility*/ double guess,

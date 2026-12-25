@@ -56,10 +56,30 @@ public class BlackSwaptionEngine extends BlackStyleSwaptionEngine {
         super(BlackStyleSwaptionSpec.BLACK76, discountCurve, vol, dc, displacement, model);
     }
 
+    public BlackSwaptionEngine(final Handle< YieldTermStructure > discountCurve, final double vol,
+            final DayCounter dc) {
+        this(discountCurve, vol, dc, 0.0, CashAnnuityModel.DiscountCurve);
+    }
+
+    public BlackSwaptionEngine(final Handle< YieldTermStructure > discountCurve, final double vol,
+            final DayCounter dc, final double displacement) {
+        this(discountCurve, vol, dc, displacement, CashAnnuityModel.DiscountCurve);
+    }
+
     /** With a quote as volatility; {@link #fromVolQuote} has the default values of C++ for the other arguments. */
     public BlackSwaptionEngine(final Handle< YieldTermStructure > discountCurve, final Handle< Quote > vol,
             final DayCounter dc, final double displacement, final CashAnnuityModel model) {
         super(BlackStyleSwaptionSpec.BLACK76, discountCurve, vol, dc, displacement, model);
+    }
+
+    public BlackSwaptionEngine(final Handle< YieldTermStructure > discountCurve, final Handle< Quote > vol,
+            final DayCounter dc) {
+        this(discountCurve, vol, dc, 0.0, CashAnnuityModel.DiscountCurve);
+    }
+
+    public BlackSwaptionEngine(final Handle< YieldTermStructure > discountCurve, final Handle< Quote > vol,
+            final DayCounter dc, final double displacement) {
+        this(discountCurve, vol, dc, displacement, CashAnnuityModel.DiscountCurve);
     }
 
     public BlackSwaptionEngine(final Handle< YieldTermStructure > discountCurve,

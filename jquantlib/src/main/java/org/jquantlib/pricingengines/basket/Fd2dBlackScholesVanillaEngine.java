@@ -147,6 +147,34 @@ public class Fd2dBlackScholesVanillaEngine extends BasketOption.Engine {
         p2.addObserver(this);
     }
 
+    public Fd2dBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess p1,
+            final GeneralizedBlackScholesProcess p2, final double correlation, final int xGrid) {
+        this(p1, p2, correlation, xGrid, 100, 50, 0, FdmSchemeDesc.Hundsdorfer(), false, Double.NaN);
+    }
+
+    public Fd2dBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess p1,
+            final GeneralizedBlackScholesProcess p2, final double correlation, final int xGrid, final int yGrid) {
+        this(p1, p2, correlation, xGrid, yGrid, 50, 0, FdmSchemeDesc.Hundsdorfer(), false, Double.NaN);
+    }
+
+    public Fd2dBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess p1,
+            final GeneralizedBlackScholesProcess p2, final double correlation, final int xGrid, final int yGrid,
+            final int tGrid, final int dampingSteps) {
+        this(p1, p2, correlation, xGrid, yGrid, tGrid, dampingSteps, FdmSchemeDesc.Hundsdorfer(), false, Double.NaN);
+    }
+
+    public Fd2dBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess p1,
+            final GeneralizedBlackScholesProcess p2, final double correlation, final int xGrid, final int yGrid,
+            final int tGrid, final int dampingSteps, final FdmSchemeDesc schemeDesc) {
+        this(p1, p2, correlation, xGrid, yGrid, tGrid, dampingSteps, schemeDesc, false, Double.NaN);
+    }
+
+    public Fd2dBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess p1,
+            final GeneralizedBlackScholesProcess p2, final double correlation, final int xGrid, final int yGrid,
+            final int tGrid, final int dampingSteps, final FdmSchemeDesc schemeDesc, final boolean localVol) {
+        this(p1, p2, correlation, xGrid, yGrid, tGrid, dampingSteps, schemeDesc, localVol, Double.NaN);
+    }
+
     @Override
     public void calculate() {
 

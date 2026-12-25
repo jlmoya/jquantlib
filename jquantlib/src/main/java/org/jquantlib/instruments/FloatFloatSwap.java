@@ -180,6 +180,123 @@ public class FloatFloatSwap extends Swap {
         init();
     }
 
+    public FloatFloatSwap(final VanillaSwap.Type type, final double nominal1, final double nominal2,
+            final Schedule schedule1, final InterestRateIndex index1, final DayCounter dayCount1,
+            final Schedule schedule2, final InterestRateIndex index2, final DayCounter dayCount2) {
+        this(type, nominal1, nominal2, schedule1, index1, dayCount1, schedule2, index2, dayCount2, false, false, 1.0,
+                0.0, Constants.NULL_REAL, Constants.NULL_REAL, 1.0, 0.0, Constants.NULL_REAL, Constants.NULL_REAL,
+                (BusinessDayConvention) null, (BusinessDayConvention) null);
+    }
+
+    public FloatFloatSwap(final VanillaSwap.Type type, final double nominal1, final double nominal2,
+            final Schedule schedule1, final InterestRateIndex index1, final DayCounter dayCount1,
+            final Schedule schedule2, final InterestRateIndex index2, final DayCounter dayCount2,
+            final boolean intermediateCapitalExchange) {
+        this(type, nominal1, nominal2, schedule1, index1, dayCount1, schedule2, index2, dayCount2,
+                intermediateCapitalExchange, false, 1.0, 0.0, Constants.NULL_REAL, Constants.NULL_REAL, 1.0, 0.0,
+                Constants.NULL_REAL, Constants.NULL_REAL, (BusinessDayConvention) null, (BusinessDayConvention) null);
+    }
+
+    public FloatFloatSwap(final VanillaSwap.Type type, final double nominal1, final double nominal2,
+            final Schedule schedule1, final InterestRateIndex index1, final DayCounter dayCount1,
+            final Schedule schedule2, final InterestRateIndex index2, final DayCounter dayCount2,
+            final boolean intermediateCapitalExchange, final boolean finalCapitalExchange) {
+        this(type, nominal1, nominal2, schedule1, index1, dayCount1, schedule2, index2, dayCount2,
+                intermediateCapitalExchange, finalCapitalExchange, 1.0, 0.0, Constants.NULL_REAL, Constants.NULL_REAL,
+                1.0, 0.0, Constants.NULL_REAL, Constants.NULL_REAL, (BusinessDayConvention) null,
+                (BusinessDayConvention) null);
+    }
+
+    public FloatFloatSwap(final VanillaSwap.Type type, final double nominal1, final double nominal2,
+            final Schedule schedule1, final InterestRateIndex index1, final DayCounter dayCount1,
+            final Schedule schedule2, final InterestRateIndex index2, final DayCounter dayCount2,
+            final boolean intermediateCapitalExchange, final boolean finalCapitalExchange, final double gearing1) {
+        this(type, nominal1, nominal2, schedule1, index1, dayCount1, schedule2, index2, dayCount2,
+                intermediateCapitalExchange, finalCapitalExchange, gearing1, 0.0, Constants.NULL_REAL,
+                Constants.NULL_REAL, 1.0, 0.0, Constants.NULL_REAL, Constants.NULL_REAL, (BusinessDayConvention) null,
+                (BusinessDayConvention) null);
+    }
+
+    public FloatFloatSwap(final VanillaSwap.Type type, final double nominal1, final double nominal2,
+            final Schedule schedule1, final InterestRateIndex index1, final DayCounter dayCount1,
+            final Schedule schedule2, final InterestRateIndex index2, final DayCounter dayCount2,
+            final boolean intermediateCapitalExchange, final boolean finalCapitalExchange, final double gearing1,
+            final double spread1) {
+        this(type, nominal1, nominal2, schedule1, index1, dayCount1, schedule2, index2, dayCount2,
+                intermediateCapitalExchange, finalCapitalExchange, gearing1, spread1, Constants.NULL_REAL,
+                Constants.NULL_REAL, 1.0, 0.0, Constants.NULL_REAL, Constants.NULL_REAL, (BusinessDayConvention) null,
+                (BusinessDayConvention) null);
+    }
+
+    public FloatFloatSwap(final VanillaSwap.Type type, final double nominal1, final double nominal2,
+            final Schedule schedule1, final InterestRateIndex index1, final DayCounter dayCount1,
+            final Schedule schedule2, final InterestRateIndex index2, final DayCounter dayCount2,
+            final boolean intermediateCapitalExchange, final boolean finalCapitalExchange, final double gearing1,
+            final double spread1, final double cappedRate1) {
+        this(type, nominal1, nominal2, schedule1, index1, dayCount1, schedule2, index2, dayCount2,
+                intermediateCapitalExchange, finalCapitalExchange, gearing1, spread1, cappedRate1,
+                Constants.NULL_REAL, 1.0, 0.0, Constants.NULL_REAL, Constants.NULL_REAL, (BusinessDayConvention) null,
+                (BusinessDayConvention) null);
+    }
+
+    public FloatFloatSwap(final VanillaSwap.Type type, final double nominal1, final double nominal2,
+            final Schedule schedule1, final InterestRateIndex index1, final DayCounter dayCount1,
+            final Schedule schedule2, final InterestRateIndex index2, final DayCounter dayCount2,
+            final boolean intermediateCapitalExchange, final boolean finalCapitalExchange, final double gearing1,
+            final double spread1, final double cappedRate1, final double flooredRate1) {
+        this(type, nominal1, nominal2, schedule1, index1, dayCount1, schedule2, index2, dayCount2,
+                intermediateCapitalExchange, finalCapitalExchange, gearing1, spread1, cappedRate1, flooredRate1, 1.0,
+                0.0, Constants.NULL_REAL, Constants.NULL_REAL, (BusinessDayConvention) null,
+                (BusinessDayConvention) null);
+    }
+
+    public FloatFloatSwap(final VanillaSwap.Type type, final double nominal1, final double nominal2,
+            final Schedule schedule1, final InterestRateIndex index1, final DayCounter dayCount1,
+            final Schedule schedule2, final InterestRateIndex index2, final DayCounter dayCount2,
+            final boolean intermediateCapitalExchange, final boolean finalCapitalExchange, final double gearing1,
+            final double spread1, final double cappedRate1, final double flooredRate1, final double gearing2) {
+        this(type, nominal1, nominal2, schedule1, index1, dayCount1, schedule2, index2, dayCount2,
+                intermediateCapitalExchange, finalCapitalExchange, gearing1, spread1, cappedRate1, flooredRate1,
+                gearing2, 0.0, Constants.NULL_REAL, Constants.NULL_REAL, (BusinessDayConvention) null,
+                (BusinessDayConvention) null);
+    }
+
+    public FloatFloatSwap(final VanillaSwap.Type type, final double nominal1, final double nominal2,
+            final Schedule schedule1, final InterestRateIndex index1, final DayCounter dayCount1,
+            final Schedule schedule2, final InterestRateIndex index2, final DayCounter dayCount2,
+            final boolean intermediateCapitalExchange, final boolean finalCapitalExchange, final double gearing1,
+            final double spread1, final double cappedRate1, final double flooredRate1, final double gearing2,
+            final double spread2) {
+        this(type, nominal1, nominal2, schedule1, index1, dayCount1, schedule2, index2, dayCount2,
+                intermediateCapitalExchange, finalCapitalExchange, gearing1, spread1, cappedRate1, flooredRate1,
+                gearing2, spread2, Constants.NULL_REAL, Constants.NULL_REAL, (BusinessDayConvention) null,
+                (BusinessDayConvention) null);
+    }
+
+    public FloatFloatSwap(final VanillaSwap.Type type, final double nominal1, final double nominal2,
+            final Schedule schedule1, final InterestRateIndex index1, final DayCounter dayCount1,
+            final Schedule schedule2, final InterestRateIndex index2, final DayCounter dayCount2,
+            final boolean intermediateCapitalExchange, final boolean finalCapitalExchange, final double gearing1,
+            final double spread1, final double cappedRate1, final double flooredRate1, final double gearing2,
+            final double spread2, final double cappedRate2) {
+        this(type, nominal1, nominal2, schedule1, index1, dayCount1, schedule2, index2, dayCount2,
+                intermediateCapitalExchange, finalCapitalExchange, gearing1, spread1, cappedRate1, flooredRate1,
+                gearing2, spread2, cappedRate2, Constants.NULL_REAL, (BusinessDayConvention) null,
+                (BusinessDayConvention) null);
+    }
+
+    public FloatFloatSwap(final VanillaSwap.Type type, final double nominal1, final double nominal2,
+            final Schedule schedule1, final InterestRateIndex index1, final DayCounter dayCount1,
+            final Schedule schedule2, final InterestRateIndex index2, final DayCounter dayCount2,
+            final boolean intermediateCapitalExchange, final boolean finalCapitalExchange, final double gearing1,
+            final double spread1, final double cappedRate1, final double flooredRate1, final double gearing2,
+            final double spread2, final double cappedRate2, final double flooredRate2,
+            final BusinessDayConvention paymentConvention1) {
+        this(type, nominal1, nominal2, schedule1, index1, dayCount1, schedule2, index2, dayCount2,
+                intermediateCapitalExchange, finalCapitalExchange, gearing1, spread1, cappedRate1, flooredRate1,
+                gearing2, spread2, cappedRate2, flooredRate2, paymentConvention1, (BusinessDayConvention) null);
+    }
+
     /**
      * Convenience overload — no payment conventions (use schedule defaults) and no caps/floors.
      */

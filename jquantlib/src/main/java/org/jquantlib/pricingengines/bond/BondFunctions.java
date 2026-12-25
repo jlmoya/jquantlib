@@ -91,9 +91,31 @@ public final class BondFunctions {
     // Cash flow and coupon inspectors
     //
 
+    /** The index of the last cash flow that has occurred, or -1. */
+    public static int previousCashFlow(final Bond bond, final Date settlement) {
+        return CashFlows.previousCashFlow(bond.cashflows(), false, orSettlementDate(bond, settlement));
+    }
+
+    public static int previousCashFlow(final Bond bond) {
+        return previousCashFlow(bond, new Date());
+    }
+
+    /** The index of the first cash flow that has not occurred, or the number of cash flows. */
+    public static int nextCashFlow(final Bond bond, final Date settlement) {
+        return CashFlows.nextCashFlow(bond.cashflows(), false, orSettlementDate(bond, settlement));
+    }
+
+    public static int nextCashFlow(final Bond bond) {
+        return nextCashFlow(bond, new Date());
+    }
+
     public static Date previousCashFlowDate(final Bond bond, Date settlement) {
         settlement = orSettlementDate(bond, settlement);
         return CashFlows.previousCashFlowDate(bond.cashflows(), false, settlement);
+    }
+
+    public static Date previousCashFlowDate(final Bond bond) {
+        return previousCashFlowDate(bond, new Date());
     }
 
     public static Date nextCashFlowDate(final Bond bond, Date settlement) {
@@ -101,14 +123,26 @@ public final class BondFunctions {
         return CashFlows.nextCashFlowDate(bond.cashflows(), false, settlement);
     }
 
+    public static Date nextCashFlowDate(final Bond bond) {
+        return nextCashFlowDate(bond, new Date());
+    }
+
     public static double previousCashFlowAmount(final Bond bond, Date settlement) {
         settlement = orSettlementDate(bond, settlement);
         return CashFlows.previousCashFlowAmount(bond.cashflows(), false, settlement);
     }
 
+    public static double previousCashFlowAmount(final Bond bond) {
+        return previousCashFlowAmount(bond, new Date());
+    }
+
     public static double nextCashFlowAmount(final Bond bond, Date settlement) {
         settlement = orSettlementDate(bond, settlement);
         return CashFlows.nextCashFlowAmount(bond.cashflows(), false, settlement);
+    }
+
+    public static double nextCashFlowAmount(final Bond bond) {
+        return nextCashFlowAmount(bond, new Date());
     }
 
     public static double previousCouponRate(final Bond bond, Date settlement) {
@@ -135,10 +169,18 @@ public final class BondFunctions {
         return CashFlows.accrualStartDate(bond.cashflows(), false, settlement);
     }
 
+    public static Date accrualStartDate(final Bond bond) {
+        return accrualStartDate(bond, new Date());
+    }
+
     public static Date accrualEndDate(final Bond bond, Date settlement) {
         settlement = orSettlementDate(bond, settlement);
         checkTradable(bond, settlement);
         return CashFlows.accrualEndDate(bond.cashflows(), false, settlement);
+    }
+
+    public static Date accrualEndDate(final Bond bond) {
+        return accrualEndDate(bond, new Date());
     }
 
     public static Date referencePeriodStart(final Bond bond, Date settlement) {
@@ -147,10 +189,18 @@ public final class BondFunctions {
         return CashFlows.referencePeriodStart(bond.cashflows(), false, settlement);
     }
 
+    public static Date referencePeriodStart(final Bond bond) {
+        return referencePeriodStart(bond, new Date());
+    }
+
     public static Date referencePeriodEnd(final Bond bond, Date settlement) {
         settlement = orSettlementDate(bond, settlement);
         checkTradable(bond, settlement);
         return CashFlows.referencePeriodEnd(bond.cashflows(), false, settlement);
+    }
+
+    public static Date referencePeriodEnd(final Bond bond) {
+        return referencePeriodEnd(bond, new Date());
     }
 
     public static double accrualPeriod(final Bond bond, Date settlement) {
@@ -159,10 +209,18 @@ public final class BondFunctions {
         return CashFlows.accrualPeriod(bond.cashflows(), false, settlement);
     }
 
+    public static double accrualPeriod(final Bond bond) {
+        return accrualPeriod(bond, new Date());
+    }
+
     public static long accrualDays(final Bond bond, Date settlement) {
         settlement = orSettlementDate(bond, settlement);
         checkTradable(bond, settlement);
         return CashFlows.accrualDays(bond.cashflows(), false, settlement);
+    }
+
+    public static long accrualDays(final Bond bond) {
+        return accrualDays(bond, new Date());
     }
 
     public static double accruedPeriod(final Bond bond, Date settlement) {
@@ -171,10 +229,18 @@ public final class BondFunctions {
         return CashFlows.accruedPeriod(bond.cashflows(), false, settlement);
     }
 
+    public static double accruedPeriod(final Bond bond) {
+        return accruedPeriod(bond, new Date());
+    }
+
     public static long accruedDays(final Bond bond, Date settlement) {
         settlement = orSettlementDate(bond, settlement);
         checkTradable(bond, settlement);
         return CashFlows.accruedDays(bond.cashflows(), false, settlement);
+    }
+
+    public static long accruedDays(final Bond bond) {
+        return accruedDays(bond, new Date());
     }
 
     public static double accruedAmount(final Bond bond) {
@@ -296,6 +362,11 @@ public final class BondFunctions {
         return dirtyPrice(bond, new InterestRate(yield, dayCounter, compounding, frequency), settlement);
     }
 
+    public static double dirtyPrice(final Bond bond, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency) {
+        return dirtyPrice(bond, yield, dayCounter, compounding, frequency, new Date());
+    }
+
     public static double bps(final Bond bond, final InterestRate yield) {
         return bps(bond, yield, new Date());
     }
@@ -310,6 +381,11 @@ public final class BondFunctions {
     public static double bps(final Bond bond, final double yield, final DayCounter dayCounter,
             final Compounding compounding, final Frequency frequency, final Date settlement) {
         return bps(bond, new InterestRate(yield, dayCounter, compounding, frequency), settlement);
+    }
+
+    public static double bps(final Bond bond, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency) {
+        return bps(bond, yield, dayCounter, compounding, frequency, new Date());
     }
 
     /**
@@ -342,6 +418,17 @@ public final class BondFunctions {
                 settlement, accuracy, maxIterations, guess);
     }
 
+    public static double yield(final Bond bond, final Price price, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, Date settlement, final double accuracy) {
+        return BondFunctions.yield(bond, price, dayCounter, compounding, frequency, settlement, accuracy, 100, 0.05);
+    }
+
+    public static double yield(final Bond bond, final Price price, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, Date settlement, final double accuracy,
+            final int maxIterations) {
+        return BondFunctions.yield(bond, price, dayCounter, compounding, frequency, settlement, accuracy, maxIterations, 0.05);
+    }
+
     public static double duration(final Bond bond, final InterestRate yield) {
         return duration(bond, yield, Duration.Modified, new Date());
     }
@@ -361,6 +448,16 @@ public final class BondFunctions {
         return duration(bond, new InterestRate(yield, dayCounter, compounding, frequency), type, settlement);
     }
 
+    public static double duration(final Bond bond, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency) {
+        return duration(bond, yield, dayCounter, compounding, frequency, Duration.Modified, new Date());
+    }
+
+    public static double duration(final Bond bond, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Duration type) {
+        return duration(bond, yield, dayCounter, compounding, frequency, type, new Date());
+    }
+
     public static double convexity(final Bond bond, final InterestRate yield) {
         return convexity(bond, yield, new Date());
     }
@@ -374,6 +471,11 @@ public final class BondFunctions {
     public static double convexity(final Bond bond, final double yield, final DayCounter dayCounter,
             final Compounding compounding, final Frequency frequency, final Date settlement) {
         return convexity(bond, new InterestRate(yield, dayCounter, compounding, frequency), settlement);
+    }
+
+    public static double convexity(final Bond bond, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency) {
+        return convexity(bond, yield, dayCounter, compounding, frequency, new Date());
     }
 
     public static double basisPointValue(final Bond bond, final InterestRate yield) {
@@ -395,6 +497,11 @@ public final class BondFunctions {
         return basisPointValue(bond, new InterestRate(yield, dayCounter, compounding, frequency), settlement);
     }
 
+    public static double basisPointValue(final Bond bond, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency) {
+        return basisPointValue(bond, yield, dayCounter, compounding, frequency, new Date());
+    }
+
     public static double yieldValueBasisPoint(final Bond bond, final InterestRate yield) {
         return yieldValueBasisPoint(bond, yield, new Date());
     }
@@ -410,6 +517,11 @@ public final class BondFunctions {
         return yieldValueBasisPoint(bond, new InterestRate(yield, dayCounter, compounding, frequency), settlement);
     }
 
+    public static double yieldValueBasisPoint(final Bond bond, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency) {
+        return yieldValueBasisPoint(bond, yield, dayCounter, compounding, frequency, new Date());
+    }
+
     /**
      * Clean price from a Z-spread. Mirrors C++
      * {@code BondFunctions::cleanPrice(bond, discount, zSpread, comp, freq, settlement)} (bondfunctions.cpp:488).
@@ -418,6 +530,11 @@ public final class BondFunctions {
             final Compounding compounding, final Frequency frequency, Date settlement) {
         settlement = orSettlementDate(bond, settlement);
         return dirtyPrice(bond, discount, zSpread, compounding, frequency, settlement) - bond.accruedAmount(settlement);
+    }
+
+    public static double cleanPrice(final Bond bond, final YieldTermStructure discount, final double zSpread,
+            final Compounding compounding, final Frequency frequency) {
+        return cleanPrice(bond, discount, zSpread, compounding, frequency, new Date());
     }
 
     //
@@ -434,6 +551,11 @@ public final class BondFunctions {
         checkTradable(bond, settlement);
         return CashFlows.npv(bond.cashflows(), discount, zSpread, compounding, frequency, false, settlement, null)
                 * 100.0 / bond.notional(settlement);
+    }
+
+    public static double dirtyPrice(final Bond bond, final YieldTermStructure discount, final double zSpread,
+            final Compounding compounding, final Frequency frequency) {
+        return dirtyPrice(bond, discount, zSpread, compounding, frequency, new Date());
     }
 
     /**
@@ -459,6 +581,22 @@ public final class BondFunctions {
 
         return CashFlows.zSpread(bond.cashflows(), dirty, discount, compounding, frequency, false, settlement,
                 settlement, accuracy, maxIterations, guess);
+    }
+
+    public static double zSpread(final Bond bond, final Price price, final YieldTermStructure discount,
+            final Compounding compounding, final Frequency frequency) {
+        return zSpread(bond, price, discount, compounding, frequency, new Date(), 1.0e-10, 100, 0.0);
+    }
+
+    public static double zSpread(final Bond bond, final Price price, final YieldTermStructure discount,
+            final Compounding compounding, final Frequency frequency, Date settlement, final double accuracy) {
+        return zSpread(bond, price, discount, compounding, frequency, settlement, accuracy, 100, 0.0);
+    }
+
+    public static double zSpread(final Bond bond, final Price price, final YieldTermStructure discount,
+            final Compounding compounding, final Frequency frequency, Date settlement, final double accuracy,
+            final int maxIterations) {
+        return zSpread(bond, price, discount, compounding, frequency, settlement, accuracy, maxIterations, 0.0);
     }
 
     /**

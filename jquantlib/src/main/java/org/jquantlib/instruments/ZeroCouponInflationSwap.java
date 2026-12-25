@@ -208,6 +208,25 @@ public class ZeroCouponInflationSwap extends Swap {
         }
     }
 
+    public ZeroCouponInflationSwap(final Type type, final double nominal, final Date startDate, final Date maturity,
+            final Calendar fixCalendar, final BusinessDayConvention fixConvention, final DayCounter dayCounter,
+            final double fixedRate, final ZeroInflationIndex infIndex, final Period observationLag,
+            final CPI.InterpolationType observationInterpolation, final boolean adjustInfObsDates) {
+        this(type, nominal, startDate, maturity, fixCalendar, fixConvention, dayCounter, fixedRate, infIndex,
+                observationLag, observationInterpolation, adjustInfObsDates, new Calendar(),
+                BusinessDayConvention.Following);
+    }
+
+    public ZeroCouponInflationSwap(final Type type, final double nominal, final Date startDate, final Date maturity,
+            final Calendar fixCalendar, final BusinessDayConvention fixConvention, final DayCounter dayCounter,
+            final double fixedRate, final ZeroInflationIndex infIndex, final Period observationLag,
+            final CPI.InterpolationType observationInterpolation, final boolean adjustInfObsDates,
+            final Calendar infCalendarIn) {
+        this(type, nominal, startDate, maturity, fixCalendar, fixConvention, dayCounter, fixedRate, infIndex,
+                observationLag, observationInterpolation, adjustInfObsDates, infCalendarIn,
+                BusinessDayConvention.Following);
+    }
+
     /** "Payer" or "Receiver" refers to the inflation leg. */
     public Type type() {
         return type;

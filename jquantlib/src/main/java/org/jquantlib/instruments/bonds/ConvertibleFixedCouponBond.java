@@ -71,4 +71,29 @@ public class ConvertibleFixedCouponBond extends ConvertibleBond {
 
         QL.ensure(redemptions_.size() == 1, "multiple redemptions created");
     }
+
+    public ConvertibleFixedCouponBond(final Exercise exercise, final double conversionRatio,
+            final CallabilitySchedule callability, final Date issueDate, final int settlementDays,
+            final double[] coupons, final DayCounter dayCounter, final Schedule schedule, final double redemption,
+            final Period exCouponPeriod) {
+        this(exercise, conversionRatio, callability, issueDate, settlementDays, coupons, dayCounter, schedule,
+                redemption, exCouponPeriod, new Calendar(), BusinessDayConvention.Unadjusted, false);
+    }
+
+    public ConvertibleFixedCouponBond(final Exercise exercise, final double conversionRatio,
+            final CallabilitySchedule callability, final Date issueDate, final int settlementDays,
+            final double[] coupons, final DayCounter dayCounter, final Schedule schedule, final double redemption,
+            final Period exCouponPeriod, final Calendar exCouponCalendar) {
+        this(exercise, conversionRatio, callability, issueDate, settlementDays, coupons, dayCounter, schedule,
+                redemption, exCouponPeriod, exCouponCalendar, BusinessDayConvention.Unadjusted, false);
+    }
+
+    public ConvertibleFixedCouponBond(final Exercise exercise, final double conversionRatio,
+            final CallabilitySchedule callability, final Date issueDate, final int settlementDays,
+            final double[] coupons, final DayCounter dayCounter, final Schedule schedule, final double redemption,
+            final Period exCouponPeriod, final Calendar exCouponCalendar,
+            final BusinessDayConvention exCouponConvention) {
+        this(exercise, conversionRatio, callability, issueDate, settlementDays, coupons, dayCounter, schedule,
+                redemption, exCouponPeriod, exCouponCalendar, exCouponConvention, false);
+    }
 }

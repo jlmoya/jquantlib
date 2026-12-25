@@ -62,6 +62,11 @@ public final class GeometricAPOPathPricer extends PathPricer< Path > {
         this.pastFixings_ = pastFixings;
     }
 
+    public GeometricAPOPathPricer(final Option.Type type, final double strike, final double discount,
+            final double runningProduct) {
+        this(type, strike, discount, runningProduct, 0);
+    }
+
     @Override
     public Double op(final Path path) {
         final int n = path.length() - 1;

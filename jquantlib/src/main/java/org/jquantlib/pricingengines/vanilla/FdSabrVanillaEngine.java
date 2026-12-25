@@ -127,6 +127,37 @@ public class FdSabrVanillaEngine extends VanillaOption.EngineImpl {
         this.results = (Instrument.ResultsImpl) results_;
     }
 
+    public FdSabrVanillaEngine(final double f0, final double alpha, final double beta, final double nu,
+            final double rho, final Handle< YieldTermStructure > rTS, final int tGrid) {
+        this(f0, alpha, beta, nu, rho, rTS, tGrid, 400, 50, 0, 1.0, 1e-4, FdmSchemeDesc.Hundsdorfer());
+    }
+
+    public FdSabrVanillaEngine(final double f0, final double alpha, final double beta, final double nu,
+            final double rho, final Handle< YieldTermStructure > rTS, final int tGrid, final int fGrid) {
+        this(f0, alpha, beta, nu, rho, rTS, tGrid, fGrid, 50, 0, 1.0, 1e-4, FdmSchemeDesc.Hundsdorfer());
+    }
+
+    public FdSabrVanillaEngine(final double f0, final double alpha, final double beta, final double nu,
+            final double rho, final Handle< YieldTermStructure > rTS, final int tGrid, final int fGrid,
+            final int xGrid, final int dampingSteps) {
+        this(f0, alpha, beta, nu, rho, rTS, tGrid, fGrid, xGrid, dampingSteps, 1.0, 1e-4,
+                FdmSchemeDesc.Hundsdorfer());
+    }
+
+    public FdSabrVanillaEngine(final double f0, final double alpha, final double beta, final double nu,
+            final double rho, final Handle< YieldTermStructure > rTS, final int tGrid, final int fGrid,
+            final int xGrid, final int dampingSteps, final double scalingFactor) {
+        this(f0, alpha, beta, nu, rho, rTS, tGrid, fGrid, xGrid, dampingSteps, scalingFactor, 1e-4,
+                FdmSchemeDesc.Hundsdorfer());
+    }
+
+    public FdSabrVanillaEngine(final double f0, final double alpha, final double beta, final double nu,
+            final double rho, final Handle< YieldTermStructure > rTS, final int tGrid, final int fGrid,
+            final int xGrid, final int dampingSteps, final double scalingFactor, final double eps) {
+        this(f0, alpha, beta, nu, rho, rTS, tGrid, fGrid, xGrid, dampingSteps, scalingFactor, eps,
+                FdmSchemeDesc.Hundsdorfer());
+    }
+
     /** Constructor with default scheme (Hundsdorfer). */
     public FdSabrVanillaEngine(final double f0, final double alpha, final double beta, final double nu,
             final double rho, final Handle< YieldTermStructure > rTS, final int tGrid, final int fGrid,

@@ -331,6 +331,10 @@ public class MakeVanillaSwap {
         return this;
     }
 
+    public MakeVanillaSwap receiveFixed() {
+        return receiveFixed(true);
+    }
+
     public MakeVanillaSwap withType(final VanillaSwap.Type type) {
         this.type = type;
         return this;
@@ -374,6 +378,10 @@ public class MakeVanillaSwap {
         return this;
     }
 
+    public MakeVanillaSwap withMaturityEndOfMonth() {
+        return withMaturityEndOfMonth(true);
+    }
+
     public MakeVanillaSwap withRule(final DateGeneration.Rule r) {
         this.fixedRule = r;
         this.floatRule = r;
@@ -413,6 +421,10 @@ public class MakeVanillaSwap {
     public MakeVanillaSwap withFixedLegEndOfMonth(final boolean flag) {
         this.fixedEndOfMonth = flag;
         return this;
+    }
+
+    public MakeVanillaSwap withFixedLegEndOfMonth() {
+        return withFixedLegEndOfMonth(true);
     }
 
     public MakeVanillaSwap withFixedLegFirstDate(final Date d) {
@@ -460,6 +472,10 @@ public class MakeVanillaSwap {
         return this;
     }
 
+    public MakeVanillaSwap withFloatingLegEndOfMonth() {
+        return withFloatingLegEndOfMonth(true);
+    }
+
     public MakeVanillaSwap withFloatingLegFirstDate(final Date d) {
         this.floatFirstDate = d;
         return this;
@@ -485,9 +501,17 @@ public class MakeVanillaSwap {
         return this;
     }
 
+    public MakeVanillaSwap withIndexedCoupons() {
+        return withIndexedCoupons(true);
+    }
+
     public MakeVanillaSwap withAtParCoupons(final boolean flag) {
         this.useIndexedCoupons = !flag;
         return this;
+    }
+
+    public MakeVanillaSwap withAtParCoupons() {
+        return withAtParCoupons(true);
     }
 
 }

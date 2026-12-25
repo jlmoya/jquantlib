@@ -106,6 +106,20 @@ public class ChoiBasketEngine extends BasketOption.Engine {
         }
     }
 
+    public ChoiBasketEngine(final List< GeneralizedBlackScholesProcess > processes, final Matrix rho) {
+        this(processes, rho, 10.0, Long.MAX_VALUE, false, false);
+    }
+
+    public ChoiBasketEngine(final List< GeneralizedBlackScholesProcess > processes, final Matrix rho,
+            final double lambda, final long maxNrIntegrationSteps) {
+        this(processes, rho, lambda, maxNrIntegrationSteps, false, false);
+    }
+
+    public ChoiBasketEngine(final List< GeneralizedBlackScholesProcess > processes, final Matrix rho,
+            final double lambda, final long maxNrIntegrationSteps, final boolean calcFwdDelta) {
+        this(processes, rho, lambda, maxNrIntegrationSteps, calcFwdDelta, false);
+    }
+
     @Override
     public void calculate() {
         QL.require(arguments_.exercise instanceof EuropeanExercise, "not an European exercise");

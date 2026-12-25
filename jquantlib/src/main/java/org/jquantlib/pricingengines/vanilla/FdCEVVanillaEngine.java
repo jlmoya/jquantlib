@@ -126,6 +126,24 @@ public class FdCEVVanillaEngine extends VanillaOption.EngineImpl {
         this.results = (Instrument.ResultsImpl) results_;
     }
 
+    public FdCEVVanillaEngine(final double f0, final double alpha, final double beta,
+            final Handle< YieldTermStructure > discountCurve, final int tGrid) {
+        this(f0, alpha, beta, discountCurve, tGrid, 400, 0, 1.0, 1e-4, FdmSchemeDesc.Douglas());
+    }
+
+    public FdCEVVanillaEngine(final double f0, final double alpha, final double beta,
+            final Handle< YieldTermStructure > discountCurve, final int tGrid, final int xGrid,
+            final int dampingSteps) {
+        this(f0, alpha, beta, discountCurve, tGrid, xGrid, dampingSteps, 1.0, 1e-4, FdmSchemeDesc.Douglas());
+    }
+
+    public FdCEVVanillaEngine(final double f0, final double alpha, final double beta,
+            final Handle< YieldTermStructure > discountCurve, final int tGrid, final int xGrid,
+            final int dampingSteps, final double scalingFactor) {
+        this(f0, alpha, beta, discountCurve, tGrid, xGrid, dampingSteps, scalingFactor, 1e-4,
+                FdmSchemeDesc.Douglas());
+    }
+
     // ----------------------------------------------------------------
     // PricingEngine
     // ----------------------------------------------------------------

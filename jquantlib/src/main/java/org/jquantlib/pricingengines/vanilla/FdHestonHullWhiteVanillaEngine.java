@@ -74,6 +74,40 @@ public class FdHestonHullWhiteVanillaEngine
                 schemeDesc);
     }
 
+    public FdHestonHullWhiteVanillaEngine(final HestonModel model, final HullWhiteProcess hwProcess,
+            final double corrEquityShortRate, final int tGrid) {
+        this(model, hwProcess, corrEquityShortRate, tGrid, 100, 40, 20, 0, true, FdmSchemeDesc.Hundsdorfer());
+    }
+
+    public FdHestonHullWhiteVanillaEngine(final HestonModel model, final HullWhiteProcess hwProcess,
+            final double corrEquityShortRate, final int tGrid, final int xGrid) {
+        this(model, hwProcess, corrEquityShortRate, tGrid, xGrid, 40, 20, 0, true, FdmSchemeDesc.Hundsdorfer());
+    }
+
+    public FdHestonHullWhiteVanillaEngine(final HestonModel model, final HullWhiteProcess hwProcess,
+            final double corrEquityShortRate, final int tGrid, final int xGrid, final int vGrid) {
+        this(model, hwProcess, corrEquityShortRate, tGrid, xGrid, vGrid, 20, 0, true, FdmSchemeDesc.Hundsdorfer());
+    }
+
+    public FdHestonHullWhiteVanillaEngine(final HestonModel model, final HullWhiteProcess hwProcess,
+            final double corrEquityShortRate, final int tGrid, final int xGrid, final int vGrid, final int rGrid) {
+        this(model, hwProcess, corrEquityShortRate, tGrid, xGrid, vGrid, rGrid, 0, true, FdmSchemeDesc.Hundsdorfer());
+    }
+
+    public FdHestonHullWhiteVanillaEngine(final HestonModel model, final HullWhiteProcess hwProcess,
+            final double corrEquityShortRate, final int tGrid, final int xGrid, final int vGrid, final int rGrid,
+            final int dampingSteps) {
+        this(model, hwProcess, corrEquityShortRate, tGrid, xGrid, vGrid, rGrid, dampingSteps, true,
+                FdmSchemeDesc.Hundsdorfer());
+    }
+
+    public FdHestonHullWhiteVanillaEngine(final HestonModel model, final HullWhiteProcess hwProcess,
+            final double corrEquityShortRate, final int tGrid, final int xGrid, final int vGrid, final int rGrid,
+            final int dampingSteps, final boolean controlVariate) {
+        this(model, hwProcess, corrEquityShortRate, tGrid, xGrid, vGrid, rGrid, dampingSteps, controlVariate,
+                FdmSchemeDesc.Hundsdorfer());
+    }
+
     /**
      * @param dividends      cash dividends, or {@code null}
      * @param controlVariate whether to correct with the difference between the analytic and the finite-difference value
@@ -94,6 +128,51 @@ public class FdHestonHullWhiteVanillaEngine
         this.dampingSteps = dampingSteps;
         this.controlVariate = controlVariate;
         this.schemeDesc = schemeDesc;
+    }
+
+    public FdHestonHullWhiteVanillaEngine(final HestonModel model, final HullWhiteProcess hwProcess,
+            final DividendSchedule dividends, final double corrEquityShortRate) {
+        this(model, hwProcess, dividends, corrEquityShortRate, 50, 100, 40, 20, 0, true, FdmSchemeDesc.Hundsdorfer());
+    }
+
+    public FdHestonHullWhiteVanillaEngine(final HestonModel model, final HullWhiteProcess hwProcess,
+            final DividendSchedule dividends, final double corrEquityShortRate, final int tGrid) {
+        this(model, hwProcess, dividends, corrEquityShortRate, tGrid, 100, 40, 20, 0, true,
+                FdmSchemeDesc.Hundsdorfer());
+    }
+
+    public FdHestonHullWhiteVanillaEngine(final HestonModel model, final HullWhiteProcess hwProcess,
+            final DividendSchedule dividends, final double corrEquityShortRate, final int tGrid, final int xGrid) {
+        this(model, hwProcess, dividends, corrEquityShortRate, tGrid, xGrid, 40, 20, 0, true,
+                FdmSchemeDesc.Hundsdorfer());
+    }
+
+    public FdHestonHullWhiteVanillaEngine(final HestonModel model, final HullWhiteProcess hwProcess,
+            final DividendSchedule dividends, final double corrEquityShortRate, final int tGrid, final int xGrid,
+            final int vGrid) {
+        this(model, hwProcess, dividends, corrEquityShortRate, tGrid, xGrid, vGrid, 20, 0, true,
+                FdmSchemeDesc.Hundsdorfer());
+    }
+
+    public FdHestonHullWhiteVanillaEngine(final HestonModel model, final HullWhiteProcess hwProcess,
+            final DividendSchedule dividends, final double corrEquityShortRate, final int tGrid, final int xGrid,
+            final int vGrid, final int rGrid) {
+        this(model, hwProcess, dividends, corrEquityShortRate, tGrid, xGrid, vGrid, rGrid, 0, true,
+                FdmSchemeDesc.Hundsdorfer());
+    }
+
+    public FdHestonHullWhiteVanillaEngine(final HestonModel model, final HullWhiteProcess hwProcess,
+            final DividendSchedule dividends, final double corrEquityShortRate, final int tGrid, final int xGrid,
+            final int vGrid, final int rGrid, final int dampingSteps) {
+        this(model, hwProcess, dividends, corrEquityShortRate, tGrid, xGrid, vGrid, rGrid, dampingSteps, true,
+                FdmSchemeDesc.Hundsdorfer());
+    }
+
+    public FdHestonHullWhiteVanillaEngine(final HestonModel model, final HullWhiteProcess hwProcess,
+            final DividendSchedule dividends, final double corrEquityShortRate, final int tGrid, final int xGrid,
+            final int vGrid, final int rGrid, final int dampingSteps, final boolean controlVariate) {
+        this(model, hwProcess, dividends, corrEquityShortRate, tGrid, xGrid, vGrid, rGrid, dampingSteps,
+                controlVariate, FdmSchemeDesc.Hundsdorfer());
     }
 
     @Override

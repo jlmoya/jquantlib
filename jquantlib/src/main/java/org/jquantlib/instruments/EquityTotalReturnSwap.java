@@ -110,6 +110,35 @@ public class EquityTotalReturnSwap extends Swap {
     }
 
     public EquityTotalReturnSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final EquityIndex equityIndex, final IborIndex interestRateIndex, final DayCounter dayCounter,
+            final double margin) {
+        this(type, nominal, schedule, equityIndex, interestRateIndex, dayCounter, margin, 1.0, new Calendar(),
+                BusinessDayConvention.Unadjusted, 0);
+    }
+
+    public EquityTotalReturnSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final EquityIndex equityIndex, final IborIndex interestRateIndex, final DayCounter dayCounter,
+            final double margin, final double gearing) {
+        this(type, nominal, schedule, equityIndex, interestRateIndex, dayCounter, margin, gearing, new Calendar(),
+                BusinessDayConvention.Unadjusted, 0);
+    }
+
+    public EquityTotalReturnSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final EquityIndex equityIndex, final IborIndex interestRateIndex, final DayCounter dayCounter,
+            final double margin, final double gearing, final Calendar paymentCalendar) {
+        this(type, nominal, schedule, equityIndex, interestRateIndex, dayCounter, margin, gearing, paymentCalendar,
+                BusinessDayConvention.Unadjusted, 0);
+    }
+
+    public EquityTotalReturnSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final EquityIndex equityIndex, final IborIndex interestRateIndex, final DayCounter dayCounter,
+            final double margin, final double gearing, final Calendar paymentCalendar,
+            final BusinessDayConvention paymentConvention) {
+        this(type, nominal, schedule, equityIndex, interestRateIndex, dayCounter, margin, gearing, paymentCalendar,
+                paymentConvention, 0);
+    }
+
+    public EquityTotalReturnSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
             final EquityIndex equityIndex, final OvernightIndex interestRateIndex, final DayCounter dayCounter,
             final double margin, final double gearing, final Calendar paymentCalendar,
             final BusinessDayConvention paymentConvention, final int paymentDelay) {
@@ -140,6 +169,35 @@ public class EquityTotalReturnSwap extends Swap {
 
         wirePayerSign();
         wireObservers();
+    }
+
+    public EquityTotalReturnSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final EquityIndex equityIndex, final OvernightIndex interestRateIndex, final DayCounter dayCounter,
+            final double margin) {
+        this(type, nominal, schedule, equityIndex, interestRateIndex, dayCounter, margin, 1.0, new Calendar(),
+                BusinessDayConvention.Unadjusted, 0);
+    }
+
+    public EquityTotalReturnSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final EquityIndex equityIndex, final OvernightIndex interestRateIndex, final DayCounter dayCounter,
+            final double margin, final double gearing) {
+        this(type, nominal, schedule, equityIndex, interestRateIndex, dayCounter, margin, gearing, new Calendar(),
+                BusinessDayConvention.Unadjusted, 0);
+    }
+
+    public EquityTotalReturnSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final EquityIndex equityIndex, final OvernightIndex interestRateIndex, final DayCounter dayCounter,
+            final double margin, final double gearing, final Calendar paymentCalendar) {
+        this(type, nominal, schedule, equityIndex, interestRateIndex, dayCounter, margin, gearing, paymentCalendar,
+                BusinessDayConvention.Unadjusted, 0);
+    }
+
+    public EquityTotalReturnSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final EquityIndex equityIndex, final OvernightIndex interestRateIndex, final DayCounter dayCounter,
+            final double margin, final double gearing, final Calendar paymentCalendar,
+            final BusinessDayConvention paymentConvention) {
+        this(type, nominal, schedule, equityIndex, interestRateIndex, dayCounter, margin, gearing, paymentCalendar,
+                paymentConvention, 0);
     }
 
     //

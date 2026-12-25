@@ -29,6 +29,7 @@
 
 package org.jquantlib.pricingengines.vanilla;
 
+import org.jquantlib.math.Constants;
 import org.jquantlib.QL;
 import org.jquantlib.exercise.EarlyExercise;
 import org.jquantlib.exercise.Exercise;
@@ -86,6 +87,35 @@ public class MCAmericanEngine extends MCLongstaffSchwartzEngine {
                 /* brownianBridgeCalibration */ Boolean.FALSE, antitheticVariateCalibration, seedCalibration);
         this.polynomialOrder_ = polynomialOrder;
         this.polynomialType_ = polynomialType;
+    }
+
+    public MCAmericanEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
+            final int timeStepsPerYear, final boolean antitheticVariate, final boolean controlVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final int polynomialOrder, final LsmBasisSystem.PolynomialType polynomialType) {
+        this(process, timeSteps, timeStepsPerYear, antitheticVariate, controlVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, polynomialOrder, polynomialType, Constants.NULL_NATURAL,
+                (Boolean) null, Constants.NULL_NATURAL);
+    }
+
+    public MCAmericanEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
+            final int timeStepsPerYear, final boolean antitheticVariate, final boolean controlVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final int polynomialOrder, final LsmBasisSystem.PolynomialType polynomialType,
+            final int nCalibrationSamples) {
+        this(process, timeSteps, timeStepsPerYear, antitheticVariate, controlVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, polynomialOrder, polynomialType, nCalibrationSamples,
+                (Boolean) null, Constants.NULL_NATURAL);
+    }
+
+    public MCAmericanEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
+            final int timeStepsPerYear, final boolean antitheticVariate, final boolean controlVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final int polynomialOrder, final LsmBasisSystem.PolynomialType polynomialType,
+            final int nCalibrationSamples, final Boolean antitheticVariateCalibration) {
+        this(process, timeSteps, timeStepsPerYear, antitheticVariate, controlVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, polynomialOrder, polynomialType, nCalibrationSamples,
+                antitheticVariateCalibration, Constants.NULL_NATURAL);
     }
 
     /**

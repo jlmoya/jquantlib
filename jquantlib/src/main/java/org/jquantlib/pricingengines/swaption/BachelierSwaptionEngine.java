@@ -61,6 +61,11 @@ public class BachelierSwaptionEngine extends BlackStyleSwaptionEngine {
         super(BlackStyleSwaptionSpec.BACHELIER, discountCurve, vol, dc, 0.0, CashAnnuityModel.DiscountCurve);
     }
 
+    public BachelierSwaptionEngine(final Handle< YieldTermStructure > discountCurve, final double vol,
+            final DayCounter dc) {
+        this(discountCurve, vol, dc, CashAnnuityModel.DiscountCurve);
+    }
+
     /**
      * With a quote as volatility; {@link #fromVolQuote} has the default values of C++ for the other arguments.
      *
@@ -69,6 +74,11 @@ public class BachelierSwaptionEngine extends BlackStyleSwaptionEngine {
     public BachelierSwaptionEngine(final Handle< YieldTermStructure > discountCurve, final Handle< Quote > vol,
             final DayCounter dc, final CashAnnuityModel model) {
         super(BlackStyleSwaptionSpec.BACHELIER, discountCurve, vol, dc, 0.0, CashAnnuityModel.DiscountCurve);
+    }
+
+    public BachelierSwaptionEngine(final Handle< YieldTermStructure > discountCurve, final Handle< Quote > vol,
+            final DayCounter dc) {
+        this(discountCurve, vol, dc, CashAnnuityModel.DiscountCurve);
     }
 
     public BachelierSwaptionEngine(final Handle< YieldTermStructure > discountCurve,

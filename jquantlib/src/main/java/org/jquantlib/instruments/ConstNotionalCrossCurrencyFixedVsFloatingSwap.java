@@ -228,6 +228,77 @@ public class ConstNotionalCrossCurrencyFixedVsFloatingSwap extends ConstNotional
         }
     }
 
+    public ConstNotionalCrossCurrencyFixedVsFloatingSwap(final VanillaSwap.Type type, final double fixedNominal,
+            final Currency fixedCurrency, final Schedule fixedSchedule, final double fixedRate,
+            final DayCounter fixedDayCount, final BusinessDayConvention fixedPaymentBdc, final int fixedPaymentLag,
+            final Calendar fixedPaymentCalendar, final double floatNominal, final Currency floatCurrency,
+            final Schedule floatSchedule, final IborIndex floatIndex, final double floatSpread,
+            final BusinessDayConvention floatPaymentBdc, final int floatPaymentLag,
+            final Calendar floatPaymentCalendar, final boolean telescopicValueDates) {
+        this(type, fixedNominal, fixedCurrency, fixedSchedule, fixedRate, fixedDayCount, fixedPaymentBdc,
+                fixedPaymentLag, fixedPaymentCalendar, floatNominal, floatCurrency, floatSchedule, floatIndex,
+                floatSpread, floatPaymentBdc, floatPaymentLag, floatPaymentCalendar, telescopicValueDates, false,
+                Constants.NULL_NATURAL, false, 0, RateAveraging.Type.Compound);
+    }
+
+    public ConstNotionalCrossCurrencyFixedVsFloatingSwap(final VanillaSwap.Type type, final double fixedNominal,
+            final Currency fixedCurrency, final Schedule fixedSchedule, final double fixedRate,
+            final DayCounter fixedDayCount, final BusinessDayConvention fixedPaymentBdc, final int fixedPaymentLag,
+            final Calendar fixedPaymentCalendar, final double floatNominal, final Currency floatCurrency,
+            final Schedule floatSchedule, final IborIndex floatIndex, final double floatSpread,
+            final BusinessDayConvention floatPaymentBdc, final int floatPaymentLag,
+            final Calendar floatPaymentCalendar, final boolean telescopicValueDates,
+            final boolean floatCompoundSpread) {
+        this(type, fixedNominal, fixedCurrency, fixedSchedule, fixedRate, fixedDayCount, fixedPaymentBdc,
+                fixedPaymentLag, fixedPaymentCalendar, floatNominal, floatCurrency, floatSchedule, floatIndex,
+                floatSpread, floatPaymentBdc, floatPaymentLag, floatPaymentCalendar, telescopicValueDates,
+                floatCompoundSpread, Constants.NULL_NATURAL, false, 0, RateAveraging.Type.Compound);
+    }
+
+    public ConstNotionalCrossCurrencyFixedVsFloatingSwap(final VanillaSwap.Type type, final double fixedNominal,
+            final Currency fixedCurrency, final Schedule fixedSchedule, final double fixedRate,
+            final DayCounter fixedDayCount, final BusinessDayConvention fixedPaymentBdc, final int fixedPaymentLag,
+            final Calendar fixedPaymentCalendar, final double floatNominal, final Currency floatCurrency,
+            final Schedule floatSchedule, final IborIndex floatIndex, final double floatSpread,
+            final BusinessDayConvention floatPaymentBdc, final int floatPaymentLag,
+            final Calendar floatPaymentCalendar, final boolean telescopicValueDates,
+            final boolean floatCompoundSpread, final int floatLookbackDays) {
+        this(type, fixedNominal, fixedCurrency, fixedSchedule, fixedRate, fixedDayCount, fixedPaymentBdc,
+                fixedPaymentLag, fixedPaymentCalendar, floatNominal, floatCurrency, floatSchedule, floatIndex,
+                floatSpread, floatPaymentBdc, floatPaymentLag, floatPaymentCalendar, telescopicValueDates,
+                floatCompoundSpread, floatLookbackDays, false, 0, RateAveraging.Type.Compound);
+    }
+
+    public ConstNotionalCrossCurrencyFixedVsFloatingSwap(final VanillaSwap.Type type, final double fixedNominal,
+            final Currency fixedCurrency, final Schedule fixedSchedule, final double fixedRate,
+            final DayCounter fixedDayCount, final BusinessDayConvention fixedPaymentBdc, final int fixedPaymentLag,
+            final Calendar fixedPaymentCalendar, final double floatNominal, final Currency floatCurrency,
+            final Schedule floatSchedule, final IborIndex floatIndex, final double floatSpread,
+            final BusinessDayConvention floatPaymentBdc, final int floatPaymentLag,
+            final Calendar floatPaymentCalendar, final boolean telescopicValueDates,
+            final boolean floatCompoundSpread, final int floatLookbackDays, final boolean floatObservationShift) {
+        this(type, fixedNominal, fixedCurrency, fixedSchedule, fixedRate, fixedDayCount, fixedPaymentBdc,
+                fixedPaymentLag, fixedPaymentCalendar, floatNominal, floatCurrency, floatSchedule, floatIndex,
+                floatSpread, floatPaymentBdc, floatPaymentLag, floatPaymentCalendar, telescopicValueDates,
+                floatCompoundSpread, floatLookbackDays, floatObservationShift, 0, RateAveraging.Type.Compound);
+    }
+
+    public ConstNotionalCrossCurrencyFixedVsFloatingSwap(final VanillaSwap.Type type, final double fixedNominal,
+            final Currency fixedCurrency, final Schedule fixedSchedule, final double fixedRate,
+            final DayCounter fixedDayCount, final BusinessDayConvention fixedPaymentBdc, final int fixedPaymentLag,
+            final Calendar fixedPaymentCalendar, final double floatNominal, final Currency floatCurrency,
+            final Schedule floatSchedule, final IborIndex floatIndex, final double floatSpread,
+            final BusinessDayConvention floatPaymentBdc, final int floatPaymentLag,
+            final Calendar floatPaymentCalendar, final boolean telescopicValueDates,
+            final boolean floatCompoundSpread, final int floatLookbackDays, final boolean floatObservationShift,
+            final int floatLockoutDays) {
+        this(type, fixedNominal, fixedCurrency, fixedSchedule, fixedRate, fixedDayCount, fixedPaymentBdc,
+                fixedPaymentLag, fixedPaymentCalendar, floatNominal, floatCurrency, floatSchedule, floatIndex,
+                floatSpread, floatPaymentBdc, floatPaymentLag, floatPaymentCalendar, telescopicValueDates,
+                floatCompoundSpread, floatLookbackDays, floatObservationShift, floatLockoutDays,
+                RateAveraging.Type.Compound);
+    }
+
     //
     // private methods
     //

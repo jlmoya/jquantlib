@@ -106,6 +106,16 @@ public class FdndimBlackScholesVanillaEngine extends BasketOption.Engine {
         }
     }
 
+    public FdndimBlackScholesVanillaEngine(final List< GeneralizedBlackScholesProcess > processes, final Matrix rho,
+            final int[] xGrids) {
+        this(processes, rho, xGrids, 50, 0, FdmSchemeDesc.Douglas());
+    }
+
+    public FdndimBlackScholesVanillaEngine(final List< GeneralizedBlackScholesProcess > processes, final Matrix rho,
+            final int[] xGrids, final int tGrid, final int dampingSteps) {
+        this(processes, rho, xGrids, tGrid, dampingSteps, FdmSchemeDesc.Douglas());
+    }
+
     /** Convenience: explicit per-asset grids; defaults tGrid=50, no damping, Douglas scheme. */
     public FdndimBlackScholesVanillaEngine(final List< GeneralizedBlackScholesProcess > processes, final Matrix rho,
             final int[] xGrids, final int tGrid) {
@@ -116,6 +126,16 @@ public class FdndimBlackScholesVanillaEngine extends BasketOption.Engine {
     public FdndimBlackScholesVanillaEngine(final List< GeneralizedBlackScholesProcess > processes, final Matrix rho,
             final int xGrid, final int tGrid, final int dampingSteps, final FdmSchemeDesc schemeDesc) {
         this(processes, rho, new int[] { xGrid }, tGrid, dampingSteps, schemeDesc);
+    }
+
+    public FdndimBlackScholesVanillaEngine(final List< GeneralizedBlackScholesProcess > processes, final Matrix rho,
+            final int xGrid) {
+        this(processes, rho, xGrid, 50, 0, FdmSchemeDesc.Douglas());
+    }
+
+    public FdndimBlackScholesVanillaEngine(final List< GeneralizedBlackScholesProcess > processes, final Matrix rho,
+            final int xGrid, final int tGrid, final int dampingSteps) {
+        this(processes, rho, xGrid, tGrid, dampingSteps, FdmSchemeDesc.Douglas());
     }
 
     /** Auto-scaled grid sizing with default damping/scheme. */

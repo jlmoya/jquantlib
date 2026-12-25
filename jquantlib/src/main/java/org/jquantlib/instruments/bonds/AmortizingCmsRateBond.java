@@ -82,6 +82,67 @@ public class AmortizingCmsRateBond extends Bond {
         index.addObserver(this);
     }
 
+    public AmortizingCmsRateBond(final int settlementDays, final double[] notionals, final Schedule schedule,
+            final SwapIndex index, final DayCounter paymentDayCounter,
+            final BusinessDayConvention paymentConvention) {
+        this(settlementDays, notionals, schedule, index, paymentDayCounter, paymentConvention, Constants.NULL_INTEGER,
+                new Array(new double[] { 1.0 }), new Array(new double[] { 0.0 }), new Array(0), new Array(0), false,
+                new Date(), new double[] { 100.0 });
+    }
+
+    public AmortizingCmsRateBond(final int settlementDays, final double[] notionals, final Schedule schedule,
+            final SwapIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays) {
+        this(settlementDays, notionals, schedule, index, paymentDayCounter, paymentConvention, fixingDays,
+                new Array(new double[] { 1.0 }), new Array(new double[] { 0.0 }), new Array(0), new Array(0), false,
+                new Date(), new double[] { 100.0 });
+    }
+
+    public AmortizingCmsRateBond(final int settlementDays, final double[] notionals, final Schedule schedule,
+            final SwapIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings) {
+        this(settlementDays, notionals, schedule, index, paymentDayCounter, paymentConvention, fixingDays, gearings,
+                new Array(new double[] { 0.0 }), new Array(0), new Array(0), false, new Date(),
+                new double[] { 100.0 });
+    }
+
+    public AmortizingCmsRateBond(final int settlementDays, final double[] notionals, final Schedule schedule,
+            final SwapIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads) {
+        this(settlementDays, notionals, schedule, index, paymentDayCounter, paymentConvention, fixingDays, gearings,
+                spreads, new Array(0), new Array(0), false, new Date(), new double[] { 100.0 });
+    }
+
+    public AmortizingCmsRateBond(final int settlementDays, final double[] notionals, final Schedule schedule,
+            final SwapIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads, final Array caps) {
+        this(settlementDays, notionals, schedule, index, paymentDayCounter, paymentConvention, fixingDays, gearings,
+                spreads, caps, new Array(0), false, new Date(), new double[] { 100.0 });
+    }
+
+    public AmortizingCmsRateBond(final int settlementDays, final double[] notionals, final Schedule schedule,
+            final SwapIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads, final Array caps, final Array floors) {
+        this(settlementDays, notionals, schedule, index, paymentDayCounter, paymentConvention, fixingDays, gearings,
+                spreads, caps, floors, false, new Date(), new double[] { 100.0 });
+    }
+
+    public AmortizingCmsRateBond(final int settlementDays, final double[] notionals, final Schedule schedule,
+            final SwapIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads, final Array caps, final Array floors,
+            final boolean inArrears) {
+        this(settlementDays, notionals, schedule, index, paymentDayCounter, paymentConvention, fixingDays, gearings,
+                spreads, caps, floors, inArrears, new Date(), new double[] { 100.0 });
+    }
+
+    public AmortizingCmsRateBond(final int settlementDays, final double[] notionals, final Schedule schedule,
+            final SwapIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads, final Array caps, final Array floors,
+            final boolean inArrears, final Date issueDate) {
+        this(settlementDays, notionals, schedule, index, paymentDayCounter, paymentConvention, fixingDays, gearings,
+                spreads, caps, floors, inArrears, issueDate, new double[] { 100.0 });
+    }
+
     /** Convenience overload mirroring the simplest C++ defaulting. */
     public AmortizingCmsRateBond(final /* @Natural */ int settlementDays, final double[] notionals,
             final Schedule schedule, final SwapIndex index, final DayCounter paymentDayCounter) {

@@ -61,6 +61,11 @@ public final class GeometricAPOHestonPathPricer extends PathPricer< MultiPath > 
         this.pastFixings_ = pastFixings;
     }
 
+    public GeometricAPOHestonPathPricer(final Option.Type type, final double strike, final double discount,
+            final int[] fixingIndices, final double runningProduct) {
+        this(type, strike, discount, fixingIndices, runningProduct, 0);
+    }
+
     @Override
     public Double op(final MultiPath multiPath) {
         final Path path = multiPath.get(0);

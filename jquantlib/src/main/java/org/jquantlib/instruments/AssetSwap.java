@@ -268,6 +268,33 @@ public class AssetSwap extends Swap {
         this.fairNonParRepayment_ = Constants.NULL_REAL;
     }
 
+    public AssetSwap(final boolean payBondCoupon, final Bond bond, final double bondCleanPrice,
+            final IborIndex iborIndex, final double spread, Schedule floatSchedule) {
+        this(payBondCoupon, bond, bondCleanPrice, iborIndex, spread, floatSchedule, new DayCounter(), true, 1.0,
+                Constants.NULL_REAL, new Date());
+    }
+
+    public AssetSwap(final boolean payBondCoupon, final Bond bond, final double bondCleanPrice,
+            final IborIndex iborIndex, final double spread, Schedule floatSchedule,
+            final DayCounter floatingDayCount) {
+        this(payBondCoupon, bond, bondCleanPrice, iborIndex, spread, floatSchedule, floatingDayCount, true, 1.0,
+                Constants.NULL_REAL, new Date());
+    }
+
+    public AssetSwap(final boolean payBondCoupon, final Bond bond, final double bondCleanPrice,
+            final IborIndex iborIndex, final double spread, Schedule floatSchedule, final DayCounter floatingDayCount,
+            final boolean parAssetSwap, final double gearing) {
+        this(payBondCoupon, bond, bondCleanPrice, iborIndex, spread, floatSchedule, floatingDayCount, parAssetSwap,
+                gearing, Constants.NULL_REAL, new Date());
+    }
+
+    public AssetSwap(final boolean payBondCoupon, final Bond bond, final double bondCleanPrice,
+            final IborIndex iborIndex, final double spread, Schedule floatSchedule, final DayCounter floatingDayCount,
+            final boolean parAssetSwap, final double gearing, double nonParRepayment) {
+        this(payBondCoupon, bond, bondCleanPrice, iborIndex, spread, floatSchedule, floatingDayCount, parAssetSwap,
+                gearing, nonParRepayment, new Date());
+    }
+
     //
     // public inspectors
     //

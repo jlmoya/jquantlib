@@ -307,6 +307,12 @@ public abstract class BasketGeneratingEngine {
         return result;
     }
 
+    public List< BlackCalibrationHelper > calibrationBasket(final Exercise exercise, final SwapIndex standardSwapBase,
+            final SwaptionVolatilityStructure swaptionVolatility) {
+        return calibrationBasket(exercise, standardSwapBase, swaptionVolatility,
+                CalibrationBasketType.MaturityStrikeByDeltaGamma);
+    }
+
     // ── calibrationBasket() ───────────────────────────────────────────────────
 
     /** Calibration basket type. Mirrors C++ {@code CalibrationBasketType} enum. */

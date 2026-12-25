@@ -125,6 +125,10 @@ public class NonstandardSwaption extends Option {
         this.swap_.alwaysForwardNotifications();
     }
 
+    public NonstandardSwaption(final NonstandardSwap swap, final Exercise exercise, final Settlement.Type delivery) {
+        this(swap, exercise, delivery, Settlement.Method.PhysicalOTC);
+    }
+
     // ── inspectors ────────────────────────────────────────────────────────────
 
     /** Mirrors C++ {@code NonstandardSwaption::settlementType()}. */
@@ -182,6 +186,12 @@ public class NonstandardSwaption extends Option {
         setupArguments(engine.getArguments());
         engine.getArguments().validate();
         return generator.calibrationBasket(exercise, standardSwapBase, swaptionVolatility, basketType);
+    }
+
+    public List< BlackCalibrationHelper > calibrationBasket(final SwapIndex standardSwapBase,
+            final SwaptionVolatilityStructure swaptionVolatility) {
+        return calibrationBasket(standardSwapBase, swaptionVolatility,
+                BasketGeneratingEngine.CalibrationBasketType.MaturityStrikeByDeltaGamma);
     }
 
     // ── Instrument interface ──────────────────────────────────────────────────

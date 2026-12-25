@@ -87,6 +87,10 @@ public class TreeCapFloorEngine extends CapFloor.Engine {
         }
     }
 
+    public TreeCapFloorEngine(final ShortRateModel model, final TimeGrid grid) {
+        this(model, grid, new Handle< YieldTermStructure >());
+    }
+
     @Override
     public void calculate() /* @ReadOnly */ {
         QL.require(model_ != null, "no model specified");

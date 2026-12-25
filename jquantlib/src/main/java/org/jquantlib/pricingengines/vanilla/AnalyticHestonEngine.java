@@ -1020,6 +1020,11 @@ public class AnalyticHestonEngine
                     new GaussLobattoIntegral(maxEvaluations, absTolerance, relTolerance, useConvergenceEstimate));
         }
 
+    public static Integration gaussLobatto(final double relTolerance, final double absTolerance,
+            final int maxEvaluations) {
+        return gaussLobatto(relTolerance, absTolerance, maxEvaluations, false);
+    }
+
         /** Adaptive Gauss-Kronrod integrator. Default {@code maxEvaluations=1000}. */
         public static Integration gaussKronrod(final double absTolerance) {
             return gaussKronrod(absTolerance, 1000);

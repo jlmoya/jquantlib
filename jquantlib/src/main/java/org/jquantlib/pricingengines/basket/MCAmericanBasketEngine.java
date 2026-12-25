@@ -152,6 +152,23 @@ public class MCAmericanBasketEngine extends BasketOption.Engine {
         this.processes_.addObserver(this);
     }
 
+    public MCAmericanBasketEngine(final StochasticProcessArray processes, final int timeSteps,
+            final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final int nCalibrationSamples) {
+        this(processes, timeSteps, timeStepsPerYear, brownianBridge, antitheticVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, nCalibrationSamples, 2, LsmBasisSystem.PolynomialType.Monomial);
+    }
+
+    public MCAmericanBasketEngine(final StochasticProcessArray processes, final int timeSteps,
+            final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final int nCalibrationSamples, final int polynomialOrder) {
+        this(processes, timeSteps, timeStepsPerYear, brownianBridge, antitheticVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, nCalibrationSamples, polynomialOrder,
+                LsmBasisSystem.PolynomialType.Monomial);
+    }
+
     //
     // McSimulation-shaped helpers
     //

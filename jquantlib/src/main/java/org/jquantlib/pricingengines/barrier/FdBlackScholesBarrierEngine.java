@@ -101,6 +101,25 @@ public class FdBlackScholesBarrierEngine extends BarrierOption.EngineImpl {
         this(process, null, tGrid, xGrid, dampingSteps, schemeDesc, localVol, illegalLocalVolOverwrite);
     }
 
+    public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process, final int tGrid) {
+        this(process, tGrid, 100, 0, FdmSchemeDesc.Douglas(), false, Double.NaN);
+    }
+
+    public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process, final int tGrid,
+            final int xGrid) {
+        this(process, tGrid, xGrid, 0, FdmSchemeDesc.Douglas(), false, Double.NaN);
+    }
+
+    public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process, final int tGrid, final int xGrid,
+            final int dampingSteps) {
+        this(process, tGrid, xGrid, dampingSteps, FdmSchemeDesc.Douglas(), false, Double.NaN);
+    }
+
+    public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process, final int tGrid, final int xGrid,
+            final int dampingSteps, final FdmSchemeDesc schemeDesc, final boolean localVol) {
+        this(process, tGrid, xGrid, dampingSteps, schemeDesc, localVol, Double.NaN);
+    }
+
     public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
             final int tGrid, final int xGrid, final int dampingSteps, final FdmSchemeDesc schemeDesc) {
         this(process, dividends, tGrid, xGrid, dampingSteps, schemeDesc, false, Double.NaN);
@@ -123,6 +142,27 @@ public class FdBlackScholesBarrierEngine extends BarrierOption.EngineImpl {
         this.r = (BarrierOption.ResultsImpl) results_;
         this.greeks = r.greeks();
         process.addObserver(this);
+    }
+
+    public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
+            final int tGrid) {
+        this(process, dividends, tGrid, 100, 0, FdmSchemeDesc.Douglas(), false, Double.NaN);
+    }
+
+    public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
+            final int tGrid, final int xGrid) {
+        this(process, dividends, tGrid, xGrid, 0, FdmSchemeDesc.Douglas(), false, Double.NaN);
+    }
+
+    public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
+            final int tGrid, final int xGrid, final int dampingSteps) {
+        this(process, dividends, tGrid, xGrid, dampingSteps, FdmSchemeDesc.Douglas(), false, Double.NaN);
+    }
+
+    public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
+            final int tGrid, final int xGrid, final int dampingSteps, final FdmSchemeDesc schemeDesc,
+            final boolean localVol) {
+        this(process, dividends, tGrid, xGrid, dampingSteps, schemeDesc, localVol, Double.NaN);
     }
 
     @Override

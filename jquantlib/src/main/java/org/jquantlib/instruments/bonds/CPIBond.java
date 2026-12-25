@@ -81,6 +81,56 @@ public class CPIBond extends Bond {
                 paymentCalendar, exCouponPeriod, exCouponCalendar, exCouponConvention, exCouponEndOfMonth);
     }
 
+    public CPIBond(final int settlementDays, final double faceAmount, final double baseCPI,
+            final Period observationLag, final ZeroInflationIndex cpiIndex,
+            final CPI.InterpolationType observationInterpolation, final Schedule schedule, final double[] coupons,
+            final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention, final Date issueDate) {
+        this(settlementDays, faceAmount, baseCPI, observationLag, cpiIndex, observationInterpolation, schedule,
+                coupons, accrualDayCounter, paymentConvention, issueDate, new Calendar(), new Period(),
+                new Calendar(), BusinessDayConvention.Unadjusted, false);
+    }
+
+    public CPIBond(final int settlementDays, final double faceAmount, final double baseCPI,
+            final Period observationLag, final ZeroInflationIndex cpiIndex,
+            final CPI.InterpolationType observationInterpolation, final Schedule schedule, final double[] coupons,
+            final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention, final Date issueDate,
+            final Calendar paymentCalendar) {
+        this(settlementDays, faceAmount, baseCPI, observationLag, cpiIndex, observationInterpolation, schedule,
+                coupons, accrualDayCounter, paymentConvention, issueDate, paymentCalendar, new Period(),
+                new Calendar(), BusinessDayConvention.Unadjusted, false);
+    }
+
+    public CPIBond(final int settlementDays, final double faceAmount, final double baseCPI,
+            final Period observationLag, final ZeroInflationIndex cpiIndex,
+            final CPI.InterpolationType observationInterpolation, final Schedule schedule, final double[] coupons,
+            final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention, final Date issueDate,
+            final Calendar paymentCalendar, final Period exCouponPeriod) {
+        this(settlementDays, faceAmount, baseCPI, observationLag, cpiIndex, observationInterpolation, schedule,
+                coupons, accrualDayCounter, paymentConvention, issueDate, paymentCalendar, exCouponPeriod,
+                new Calendar(), BusinessDayConvention.Unadjusted, false);
+    }
+
+    public CPIBond(final int settlementDays, final double faceAmount, final double baseCPI,
+            final Period observationLag, final ZeroInflationIndex cpiIndex,
+            final CPI.InterpolationType observationInterpolation, final Schedule schedule, final double[] coupons,
+            final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention, final Date issueDate,
+            final Calendar paymentCalendar, final Period exCouponPeriod, final Calendar exCouponCalendar) {
+        this(settlementDays, faceAmount, baseCPI, observationLag, cpiIndex, observationInterpolation, schedule,
+                coupons, accrualDayCounter, paymentConvention, issueDate, paymentCalendar, exCouponPeriod,
+                exCouponCalendar, BusinessDayConvention.Unadjusted, false);
+    }
+
+    public CPIBond(final int settlementDays, final double faceAmount, final double baseCPI,
+            final Period observationLag, final ZeroInflationIndex cpiIndex,
+            final CPI.InterpolationType observationInterpolation, final Schedule schedule, final double[] coupons,
+            final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention, final Date issueDate,
+            final Calendar paymentCalendar, final Period exCouponPeriod, final Calendar exCouponCalendar,
+            final BusinessDayConvention exCouponConvention) {
+        this(settlementDays, faceAmount, baseCPI, observationLag, cpiIndex, observationInterpolation, schedule,
+                coupons, accrualDayCounter, paymentConvention, issueDate, paymentCalendar, exCouponPeriod,
+                exCouponCalendar, exCouponConvention, false);
+    }
+
     /**
      * Convenience constructor with C++ defaults: {@code paymentConvention = ModifiedFollowing},
      * {@code issueDate = Date()}, default {@code paymentCalendar} (use schedule's calendar), no ex-coupon period.
@@ -162,6 +212,74 @@ public class CPIBond extends Bond {
         for ( final CashFlow cf : cashflows_ ) {
             cf.addObserver(this);
         }
+    }
+
+    public CPIBond(final int settlementDays, final double faceAmount, final boolean growthOnly, final double baseCPI,
+            final Period observationLag, final ZeroInflationIndex cpiIndex,
+            final CPI.InterpolationType observationInterpolation, final Schedule schedule, final double[] coupons,
+            final DayCounter accrualDayCounter) {
+        this(settlementDays, faceAmount, growthOnly, baseCPI, observationLag, cpiIndex, observationInterpolation,
+                schedule, coupons, accrualDayCounter, BusinessDayConvention.ModifiedFollowing, new Date(),
+                new Calendar(), new Period(), new Calendar(), BusinessDayConvention.Unadjusted, false);
+    }
+
+    public CPIBond(final int settlementDays, final double faceAmount, final boolean growthOnly, final double baseCPI,
+            final Period observationLag, final ZeroInflationIndex cpiIndex,
+            final CPI.InterpolationType observationInterpolation, final Schedule schedule, final double[] coupons,
+            final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention) {
+        this(settlementDays, faceAmount, growthOnly, baseCPI, observationLag, cpiIndex, observationInterpolation,
+                schedule, coupons, accrualDayCounter, paymentConvention, new Date(), new Calendar(), new Period(),
+                new Calendar(), BusinessDayConvention.Unadjusted, false);
+    }
+
+    public CPIBond(final int settlementDays, final double faceAmount, final boolean growthOnly, final double baseCPI,
+            final Period observationLag, final ZeroInflationIndex cpiIndex,
+            final CPI.InterpolationType observationInterpolation, final Schedule schedule, final double[] coupons,
+            final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention, final Date issueDate) {
+        this(settlementDays, faceAmount, growthOnly, baseCPI, observationLag, cpiIndex, observationInterpolation,
+                schedule, coupons, accrualDayCounter, paymentConvention, issueDate, new Calendar(), new Period(),
+                new Calendar(), BusinessDayConvention.Unadjusted, false);
+    }
+
+    public CPIBond(final int settlementDays, final double faceAmount, final boolean growthOnly, final double baseCPI,
+            final Period observationLag, final ZeroInflationIndex cpiIndex,
+            final CPI.InterpolationType observationInterpolation, final Schedule schedule, final double[] coupons,
+            final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention, final Date issueDate,
+            final Calendar paymentCalendar) {
+        this(settlementDays, faceAmount, growthOnly, baseCPI, observationLag, cpiIndex, observationInterpolation,
+                schedule, coupons, accrualDayCounter, paymentConvention, issueDate, paymentCalendar, new Period(),
+                new Calendar(), BusinessDayConvention.Unadjusted, false);
+    }
+
+    public CPIBond(final int settlementDays, final double faceAmount, final boolean growthOnly, final double baseCPI,
+            final Period observationLag, final ZeroInflationIndex cpiIndex,
+            final CPI.InterpolationType observationInterpolation, final Schedule schedule, final double[] coupons,
+            final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention, final Date issueDate,
+            final Calendar paymentCalendar, final Period exCouponPeriod) {
+        this(settlementDays, faceAmount, growthOnly, baseCPI, observationLag, cpiIndex, observationInterpolation,
+                schedule, coupons, accrualDayCounter, paymentConvention, issueDate, paymentCalendar, exCouponPeriod,
+                new Calendar(), BusinessDayConvention.Unadjusted, false);
+    }
+
+    public CPIBond(final int settlementDays, final double faceAmount, final boolean growthOnly, final double baseCPI,
+            final Period observationLag, final ZeroInflationIndex cpiIndex,
+            final CPI.InterpolationType observationInterpolation, final Schedule schedule, final double[] coupons,
+            final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention, final Date issueDate,
+            final Calendar paymentCalendar, final Period exCouponPeriod, final Calendar exCouponCalendar) {
+        this(settlementDays, faceAmount, growthOnly, baseCPI, observationLag, cpiIndex, observationInterpolation,
+                schedule, coupons, accrualDayCounter, paymentConvention, issueDate, paymentCalendar, exCouponPeriod,
+                exCouponCalendar, BusinessDayConvention.Unadjusted, false);
+    }
+
+    public CPIBond(final int settlementDays, final double faceAmount, final boolean growthOnly, final double baseCPI,
+            final Period observationLag, final ZeroInflationIndex cpiIndex,
+            final CPI.InterpolationType observationInterpolation, final Schedule schedule, final double[] coupons,
+            final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention, final Date issueDate,
+            final Calendar paymentCalendar, final Period exCouponPeriod, final Calendar exCouponCalendar,
+            final BusinessDayConvention exCouponConvention) {
+        this(settlementDays, faceAmount, growthOnly, baseCPI, observationLag, cpiIndex, observationInterpolation,
+                schedule, coupons, accrualDayCounter, paymentConvention, issueDate, paymentCalendar, exCouponPeriod,
+                exCouponCalendar, exCouponConvention, false);
     }
 
     public Frequency frequency() {

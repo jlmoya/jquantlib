@@ -91,6 +91,19 @@ public class ReplicatingVarianceSwapEngine extends VarianceSwap.EngineImpl {
         this.process_.addObserver(this);
     }
 
+    public ReplicatingVarianceSwapEngine(final GeneralizedBlackScholesProcess process) {
+        this(process, 5.0, new double[0], new double[0]);
+    }
+
+    public ReplicatingVarianceSwapEngine(final GeneralizedBlackScholesProcess process, final double dk) {
+        this(process, dk, new double[0], new double[0]);
+    }
+
+    public ReplicatingVarianceSwapEngine(final GeneralizedBlackScholesProcess process, final double dk,
+            final double[] callStrikes) {
+        this(process, dk, callStrikes, new double[0]);
+    }
+
     /**
      * Convenience constructor using the {@code dk = 5.0} default (matches the C++ header default).
      */

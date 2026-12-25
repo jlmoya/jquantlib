@@ -189,6 +189,148 @@ public class ConstNotionalCrossCurrencyBasisSwap extends ConstNotionalCrossCurre
         initialize();
     }
 
+    public ConstNotionalCrossCurrencyBasisSwap(final double payNominal, final Currency payCurrency,
+            final Schedule paySchedule, final IborIndex payIndex, final double paySpread, final double payGearing,
+            final double recNominal, final Currency recCurrency, final Schedule recSchedule, final IborIndex recIndex,
+            final double recSpread, final double recGearing, final int payPaymentLag) {
+        this(payNominal, payCurrency, paySchedule, payIndex, paySpread, payGearing, recNominal, recCurrency,
+                recSchedule, recIndex, recSpread, recGearing, payPaymentLag, 0, false, Constants.NULL_NATURAL, false,
+                0, RateAveraging.Type.Compound, false, Constants.NULL_NATURAL, false, 0, RateAveraging.Type.Compound,
+                false);
+    }
+
+    public ConstNotionalCrossCurrencyBasisSwap(final double payNominal, final Currency payCurrency,
+            final Schedule paySchedule, final IborIndex payIndex, final double paySpread, final double payGearing,
+            final double recNominal, final Currency recCurrency, final Schedule recSchedule, final IborIndex recIndex,
+            final double recSpread, final double recGearing, final int payPaymentLag, final int recPaymentLag) {
+        this(payNominal, payCurrency, paySchedule, payIndex, paySpread, payGearing, recNominal, recCurrency,
+                recSchedule, recIndex, recSpread, recGearing, payPaymentLag, recPaymentLag, false,
+                Constants.NULL_NATURAL, false, 0, RateAveraging.Type.Compound, false, Constants.NULL_NATURAL, false,
+                0, RateAveraging.Type.Compound, false);
+    }
+
+    public ConstNotionalCrossCurrencyBasisSwap(final double payNominal, final Currency payCurrency,
+            final Schedule paySchedule, final IborIndex payIndex, final double paySpread, final double payGearing,
+            final double recNominal, final Currency recCurrency, final Schedule recSchedule, final IborIndex recIndex,
+            final double recSpread, final double recGearing, final int payPaymentLag, final int recPaymentLag,
+            final boolean payCompoundSpread) {
+        this(payNominal, payCurrency, paySchedule, payIndex, paySpread, payGearing, recNominal, recCurrency,
+                recSchedule, recIndex, recSpread, recGearing, payPaymentLag, recPaymentLag, payCompoundSpread,
+                Constants.NULL_NATURAL, false, 0, RateAveraging.Type.Compound, false, Constants.NULL_NATURAL, false,
+                0, RateAveraging.Type.Compound, false);
+    }
+
+    public ConstNotionalCrossCurrencyBasisSwap(final double payNominal, final Currency payCurrency,
+            final Schedule paySchedule, final IborIndex payIndex, final double paySpread, final double payGearing,
+            final double recNominal, final Currency recCurrency, final Schedule recSchedule, final IborIndex recIndex,
+            final double recSpread, final double recGearing, final int payPaymentLag, final int recPaymentLag,
+            final boolean payCompoundSpread, final int payLookbackDays) {
+        this(payNominal, payCurrency, paySchedule, payIndex, paySpread, payGearing, recNominal, recCurrency,
+                recSchedule, recIndex, recSpread, recGearing, payPaymentLag, recPaymentLag, payCompoundSpread,
+                payLookbackDays, false, 0, RateAveraging.Type.Compound, false, Constants.NULL_NATURAL, false, 0,
+                RateAveraging.Type.Compound, false);
+    }
+
+    public ConstNotionalCrossCurrencyBasisSwap(final double payNominal, final Currency payCurrency,
+            final Schedule paySchedule, final IborIndex payIndex, final double paySpread, final double payGearing,
+            final double recNominal, final Currency recCurrency, final Schedule recSchedule, final IborIndex recIndex,
+            final double recSpread, final double recGearing, final int payPaymentLag, final int recPaymentLag,
+            final boolean payCompoundSpread, final int payLookbackDays, final boolean payObservationShift) {
+        this(payNominal, payCurrency, paySchedule, payIndex, paySpread, payGearing, recNominal, recCurrency,
+                recSchedule, recIndex, recSpread, recGearing, payPaymentLag, recPaymentLag, payCompoundSpread,
+                payLookbackDays, payObservationShift, 0, RateAveraging.Type.Compound, false, Constants.NULL_NATURAL,
+                false, 0, RateAveraging.Type.Compound, false);
+    }
+
+    public ConstNotionalCrossCurrencyBasisSwap(final double payNominal, final Currency payCurrency,
+            final Schedule paySchedule, final IborIndex payIndex, final double paySpread, final double payGearing,
+            final double recNominal, final Currency recCurrency, final Schedule recSchedule, final IborIndex recIndex,
+            final double recSpread, final double recGearing, final int payPaymentLag, final int recPaymentLag,
+            final boolean payCompoundSpread, final int payLookbackDays, final boolean payObservationShift,
+            final int payLockoutDays) {
+        this(payNominal, payCurrency, paySchedule, payIndex, paySpread, payGearing, recNominal, recCurrency,
+                recSchedule, recIndex, recSpread, recGearing, payPaymentLag, recPaymentLag, payCompoundSpread,
+                payLookbackDays, payObservationShift, payLockoutDays, RateAveraging.Type.Compound, false,
+                Constants.NULL_NATURAL, false, 0, RateAveraging.Type.Compound, false);
+    }
+
+    public ConstNotionalCrossCurrencyBasisSwap(final double payNominal, final Currency payCurrency,
+            final Schedule paySchedule, final IborIndex payIndex, final double paySpread, final double payGearing,
+            final double recNominal, final Currency recCurrency, final Schedule recSchedule, final IborIndex recIndex,
+            final double recSpread, final double recGearing, final int payPaymentLag, final int recPaymentLag,
+            final boolean payCompoundSpread, final int payLookbackDays, final boolean payObservationShift,
+            final int payLockoutDays, final RateAveraging.Type payAveragingMethod) {
+        this(payNominal, payCurrency, paySchedule, payIndex, paySpread, payGearing, recNominal, recCurrency,
+                recSchedule, recIndex, recSpread, recGearing, payPaymentLag, recPaymentLag, payCompoundSpread,
+                payLookbackDays, payObservationShift, payLockoutDays, payAveragingMethod, false,
+                Constants.NULL_NATURAL, false, 0, RateAveraging.Type.Compound, false);
+    }
+
+    public ConstNotionalCrossCurrencyBasisSwap(final double payNominal, final Currency payCurrency,
+            final Schedule paySchedule, final IborIndex payIndex, final double paySpread, final double payGearing,
+            final double recNominal, final Currency recCurrency, final Schedule recSchedule, final IborIndex recIndex,
+            final double recSpread, final double recGearing, final int payPaymentLag, final int recPaymentLag,
+            final boolean payCompoundSpread, final int payLookbackDays, final boolean payObservationShift,
+            final int payLockoutDays, final RateAveraging.Type payAveragingMethod, final boolean recCompoundSpread) {
+        this(payNominal, payCurrency, paySchedule, payIndex, paySpread, payGearing, recNominal, recCurrency,
+                recSchedule, recIndex, recSpread, recGearing, payPaymentLag, recPaymentLag, payCompoundSpread,
+                payLookbackDays, payObservationShift, payLockoutDays, payAveragingMethod, recCompoundSpread,
+                Constants.NULL_NATURAL, false, 0, RateAveraging.Type.Compound, false);
+    }
+
+    public ConstNotionalCrossCurrencyBasisSwap(final double payNominal, final Currency payCurrency,
+            final Schedule paySchedule, final IborIndex payIndex, final double paySpread, final double payGearing,
+            final double recNominal, final Currency recCurrency, final Schedule recSchedule, final IborIndex recIndex,
+            final double recSpread, final double recGearing, final int payPaymentLag, final int recPaymentLag,
+            final boolean payCompoundSpread, final int payLookbackDays, final boolean payObservationShift,
+            final int payLockoutDays, final RateAveraging.Type payAveragingMethod, final boolean recCompoundSpread,
+            final int recLookbackDays) {
+        this(payNominal, payCurrency, paySchedule, payIndex, paySpread, payGearing, recNominal, recCurrency,
+                recSchedule, recIndex, recSpread, recGearing, payPaymentLag, recPaymentLag, payCompoundSpread,
+                payLookbackDays, payObservationShift, payLockoutDays, payAveragingMethod, recCompoundSpread,
+                recLookbackDays, false, 0, RateAveraging.Type.Compound, false);
+    }
+
+    public ConstNotionalCrossCurrencyBasisSwap(final double payNominal, final Currency payCurrency,
+            final Schedule paySchedule, final IborIndex payIndex, final double paySpread, final double payGearing,
+            final double recNominal, final Currency recCurrency, final Schedule recSchedule, final IborIndex recIndex,
+            final double recSpread, final double recGearing, final int payPaymentLag, final int recPaymentLag,
+            final boolean payCompoundSpread, final int payLookbackDays, final boolean payObservationShift,
+            final int payLockoutDays, final RateAveraging.Type payAveragingMethod, final boolean recCompoundSpread,
+            final int recLookbackDays, final boolean recObservationShift) {
+        this(payNominal, payCurrency, paySchedule, payIndex, paySpread, payGearing, recNominal, recCurrency,
+                recSchedule, recIndex, recSpread, recGearing, payPaymentLag, recPaymentLag, payCompoundSpread,
+                payLookbackDays, payObservationShift, payLockoutDays, payAveragingMethod, recCompoundSpread,
+                recLookbackDays, recObservationShift, 0, RateAveraging.Type.Compound, false);
+    }
+
+    public ConstNotionalCrossCurrencyBasisSwap(final double payNominal, final Currency payCurrency,
+            final Schedule paySchedule, final IborIndex payIndex, final double paySpread, final double payGearing,
+            final double recNominal, final Currency recCurrency, final Schedule recSchedule, final IborIndex recIndex,
+            final double recSpread, final double recGearing, final int payPaymentLag, final int recPaymentLag,
+            final boolean payCompoundSpread, final int payLookbackDays, final boolean payObservationShift,
+            final int payLockoutDays, final RateAveraging.Type payAveragingMethod, final boolean recCompoundSpread,
+            final int recLookbackDays, final boolean recObservationShift, final int recLockoutDays) {
+        this(payNominal, payCurrency, paySchedule, payIndex, paySpread, payGearing, recNominal, recCurrency,
+                recSchedule, recIndex, recSpread, recGearing, payPaymentLag, recPaymentLag, payCompoundSpread,
+                payLookbackDays, payObservationShift, payLockoutDays, payAveragingMethod, recCompoundSpread,
+                recLookbackDays, recObservationShift, recLockoutDays, RateAveraging.Type.Compound, false);
+    }
+
+    public ConstNotionalCrossCurrencyBasisSwap(final double payNominal, final Currency payCurrency,
+            final Schedule paySchedule, final IborIndex payIndex, final double paySpread, final double payGearing,
+            final double recNominal, final Currency recCurrency, final Schedule recSchedule, final IborIndex recIndex,
+            final double recSpread, final double recGearing, final int payPaymentLag, final int recPaymentLag,
+            final boolean payCompoundSpread, final int payLookbackDays, final boolean payObservationShift,
+            final int payLockoutDays, final RateAveraging.Type payAveragingMethod, final boolean recCompoundSpread,
+            final int recLookbackDays, final boolean recObservationShift, final int recLockoutDays,
+            final RateAveraging.Type recAveragingMethod) {
+        this(payNominal, payCurrency, paySchedule, payIndex, paySpread, payGearing, recNominal, recCurrency,
+                recSchedule, recIndex, recSpread, recGearing, payPaymentLag, recPaymentLag, payCompoundSpread,
+                payLookbackDays, payObservationShift, payLockoutDays, payAveragingMethod, recCompoundSpread,
+                recLookbackDays, recObservationShift, recLockoutDays, recAveragingMethod, false);
+    }
+
     //
     // private methods
     //

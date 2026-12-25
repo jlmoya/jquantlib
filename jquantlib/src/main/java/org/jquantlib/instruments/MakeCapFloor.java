@@ -186,6 +186,10 @@ public class MakeCapFloor {
         return this;
     }
 
+    public MakeCapFloor withEndOfMonth() {
+        return withEndOfMonth(true);
+    }
+
     public MakeCapFloor withFirstDate(final Date d) {
         makeVanillaSwap_.withFloatingLegFirstDate(d);
         return this;

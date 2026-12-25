@@ -159,6 +159,10 @@ public class AmericanBasketPathPricer implements EarlyExercisePathPricer< MultiP
         });
     }
 
+    public AmericanBasketPathPricer(final int assetNumber, final Payoff payoff, final int polynomialOrder) {
+        this(assetNumber, payoff, polynomialOrder, LsmBasisSystem.PolynomialType.Monomial);
+    }
+
     //
     // EarlyExercisePathPricer<MultiPath, Array>
     //

@@ -98,6 +98,10 @@ public class FdSimpleBSSwingEngine extends GenericEngine< VanillaSwingOption.Arg
         process.addObserver(this);
     }
 
+    public FdSimpleBSSwingEngine(final GeneralizedBlackScholesProcess process, final int tGrid) {
+        this(process, tGrid, 100, FdmSchemeDesc.Douglas());
+    }
+
     @Override
     public void calculate() {
 

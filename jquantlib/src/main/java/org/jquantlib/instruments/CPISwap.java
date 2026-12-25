@@ -200,6 +200,17 @@ public class CPISwap extends Swap {
         }
     }
 
+    public CPISwap(final Type type, final double nominal, final boolean subtractInflationNominal, final double spread,
+            final DayCounter floatDayCount, final Schedule floatSchedule, final BusinessDayConvention floatRoll,
+            final int fixingDays, final IborIndex floatIndex, final double fixedRate, final double baseCPI,
+            final DayCounter fixedDayCount, final Schedule fixedSchedule, final BusinessDayConvention fixedRoll,
+            final Period observationLag, final ZeroInflationIndex fixedIndex,
+            final CPI.InterpolationType observationInterpolation) {
+        this(type, nominal, subtractInflationNominal, spread, floatDayCount, floatSchedule, floatRoll, fixingDays,
+                floatIndex, fixedRate, baseCPI, fixedDayCount, fixedSchedule, fixedRoll, observationLag, fixedIndex,
+                observationInterpolation, Constants.NULL_REAL);
+    }
+
     public double floatLegNPV() {
         calculate();
         QL.require(legNPV[1] != Constants.NULL_REAL, "result not available");

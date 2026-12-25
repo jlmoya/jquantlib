@@ -81,4 +81,32 @@ public class ConvertibleFloatingRateBond extends ConvertibleBond {
 
         index.addObserver(this);
     }
+
+    public ConvertibleFloatingRateBond(final Exercise exercise, final double conversionRatio,
+            final CallabilitySchedule callability, final Date issueDate, final int settlementDays,
+            final IborIndex index, final int fixingDays, final double[] spreads, final DayCounter dayCounter,
+            final Schedule schedule, final double redemption, final Period exCouponPeriod) {
+        this(exercise, conversionRatio, callability, issueDate, settlementDays, index, fixingDays, spreads,
+                dayCounter, schedule, redemption, exCouponPeriod, new Calendar(), BusinessDayConvention.Unadjusted,
+                false);
+    }
+
+    public ConvertibleFloatingRateBond(final Exercise exercise, final double conversionRatio,
+            final CallabilitySchedule callability, final Date issueDate, final int settlementDays,
+            final IborIndex index, final int fixingDays, final double[] spreads, final DayCounter dayCounter,
+            final Schedule schedule, final double redemption, final Period exCouponPeriod,
+            final Calendar exCouponCalendar) {
+        this(exercise, conversionRatio, callability, issueDate, settlementDays, index, fixingDays, spreads,
+                dayCounter, schedule, redemption, exCouponPeriod, exCouponCalendar, BusinessDayConvention.Unadjusted,
+                false);
+    }
+
+    public ConvertibleFloatingRateBond(final Exercise exercise, final double conversionRatio,
+            final CallabilitySchedule callability, final Date issueDate, final int settlementDays,
+            final IborIndex index, final int fixingDays, final double[] spreads, final DayCounter dayCounter,
+            final Schedule schedule, final double redemption, final Period exCouponPeriod,
+            final Calendar exCouponCalendar, final BusinessDayConvention exCouponConvention) {
+        this(exercise, conversionRatio, callability, issueDate, settlementDays, index, fixingDays, spreads,
+                dayCounter, schedule, redemption, exCouponPeriod, exCouponCalendar, exCouponConvention, false);
+    }
 }

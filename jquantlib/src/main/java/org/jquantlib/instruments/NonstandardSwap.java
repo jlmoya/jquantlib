@@ -177,6 +177,23 @@ public class NonstandardSwap extends Swap {
         init();
     }
 
+    public NonstandardSwap(final VanillaSwap.Type type, final double[] fixedNominal, final double[] floatingNominal,
+            final Schedule fixedSchedule, final double[] fixedRate, final DayCounter fixedDayCount,
+            final Schedule floatingSchedule, final IborIndex iborIndex, final double gearing, final double spread,
+            final DayCounter floatingDayCount) {
+        this(type, fixedNominal, floatingNominal, fixedSchedule, fixedRate, fixedDayCount, floatingSchedule,
+                iborIndex, gearing, spread, floatingDayCount, false, false, (BusinessDayConvention) null);
+    }
+
+    public NonstandardSwap(final VanillaSwap.Type type, final double[] fixedNominal, final double[] floatingNominal,
+            final Schedule fixedSchedule, final double[] fixedRate, final DayCounter fixedDayCount,
+            final Schedule floatingSchedule, final IborIndex iborIndex, final double gearing, final double spread,
+            final DayCounter floatingDayCount, final boolean intermediateCapitalExchange) {
+        this(type, fixedNominal, floatingNominal, fixedSchedule, fixedRate, fixedDayCount, floatingSchedule,
+                iborIndex, gearing, spread, floatingDayCount, intermediateCapitalExchange, false,
+                (BusinessDayConvention) null);
+    }
+
     /**
      * Construct with fully per-coupon gearings and spreads. Mirrors C++
      * {@code NonstandardSwap(Swap::Type, ..., vector<Real> gearing, vector<Spread> spread, ...)}.

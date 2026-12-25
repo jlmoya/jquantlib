@@ -173,6 +173,16 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
         }
     }
 
+    public Gaussian1dSwaptionEngine(final Gaussian1dModel model, final int integrationPoints) {
+        this(model, integrationPoints, 7.0, true, false, new Handle< YieldTermStructure >(), Probabilities.None);
+    }
+
+    public Gaussian1dSwaptionEngine(final Gaussian1dModel model, final int integrationPoints, final double stddevs,
+            final boolean extrapolatePayoff) {
+        this(model, integrationPoints, stddevs, extrapolatePayoff, false, new Handle< YieldTermStructure >(),
+                Probabilities.None);
+    }
+
     /**
      * Mirrors {@code std::upper_bound(begin, end, value) - begin}: returns the lowest index {@code i} such that
      * {@code dates[i] > value}. When the value is &gt;= all elements, returns {@code dates.size()}.

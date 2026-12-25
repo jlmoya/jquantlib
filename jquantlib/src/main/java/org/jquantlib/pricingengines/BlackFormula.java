@@ -582,6 +582,25 @@ public class BlackFormula {
         return vk;
     }
 
+    public static double blackFormulaImpliedStdDevLiRS(final Option.Type optionType, double strike, double forward,
+            final double blackPrice, final double discount, final double displacement, double guess) {
+        return blackFormulaImpliedStdDevLiRS(optionType, strike, forward, blackPrice, discount, displacement, guess,
+                1.0, 1.0e-6, 100);
+    }
+
+    public static double blackFormulaImpliedStdDevLiRS(final Option.Type optionType, double strike, double forward,
+            final double blackPrice, final double discount, final double displacement, double guess, final double w) {
+        return blackFormulaImpliedStdDevLiRS(optionType, strike, forward, blackPrice, discount, displacement, guess,
+                w, 1.0e-6, 100);
+    }
+
+    public static double blackFormulaImpliedStdDevLiRS(final Option.Type optionType, double strike, double forward,
+            final double blackPrice, final double discount, final double displacement, double guess, final double w,
+            final double accuracy) {
+        return blackFormulaImpliedStdDevLiRS(optionType, strike, forward, blackPrice, discount, displacement, guess,
+                w, accuracy, 100);
+    }
+
     /** The same with one as omega, an accuracy of 1.0e-6, at most 100 iterations and no guess. */
     public static double blackFormulaImpliedStdDevLiRS(final Option.Type optionType, final double strike,
             final double forward, final double blackPrice, final double discount, final double displacement) {
@@ -607,6 +626,43 @@ public class BlackFormula {
             final double w, final double accuracy, final int maxIterations) {
         return blackFormulaImpliedStdDevLiRS(payoff.optionType(), payoff.strike(), forward, blackPrice, discount,
                 displacement, guess, w, accuracy, maxIterations);
+    }
+
+    public static double blackFormulaImpliedStdDevLiRS(final PlainVanillaPayoff payoff, final double forward,
+            final double blackPrice) {
+        return blackFormulaImpliedStdDevLiRS(payoff, forward, blackPrice, 1.0, 0.0, Double.NaN, 1.0, 1.0e-6, 100);
+    }
+
+    public static double blackFormulaImpliedStdDevLiRS(final PlainVanillaPayoff payoff, final double forward,
+            final double blackPrice, final double discount) {
+        return blackFormulaImpliedStdDevLiRS(payoff, forward, blackPrice, discount, 0.0, Double.NaN, 1.0, 1.0e-6,
+                100);
+    }
+
+    public static double blackFormulaImpliedStdDevLiRS(final PlainVanillaPayoff payoff, final double forward,
+            final double blackPrice, final double discount, final double displacement) {
+        return blackFormulaImpliedStdDevLiRS(payoff, forward, blackPrice, discount, displacement, Double.NaN, 1.0,
+                1.0e-6, 100);
+    }
+
+    public static double blackFormulaImpliedStdDevLiRS(final PlainVanillaPayoff payoff, final double forward,
+            final double blackPrice, final double discount, final double displacement, final double guess) {
+        return blackFormulaImpliedStdDevLiRS(payoff, forward, blackPrice, discount, displacement, guess, 1.0, 1.0e-6,
+                100);
+    }
+
+    public static double blackFormulaImpliedStdDevLiRS(final PlainVanillaPayoff payoff, final double forward,
+            final double blackPrice, final double discount, final double displacement, final double guess,
+            final double w) {
+        return blackFormulaImpliedStdDevLiRS(payoff, forward, blackPrice, discount, displacement, guess, w, 1.0e-6,
+                100);
+    }
+
+    public static double blackFormulaImpliedStdDevLiRS(final PlainVanillaPayoff payoff, final double forward,
+            final double blackPrice, final double discount, final double displacement, final double guess,
+            final double w, final double accuracy) {
+        return blackFormulaImpliedStdDevLiRS(payoff, forward, blackPrice, discount, displacement, guess, w, accuracy,
+                100);
     }
 
     private static double lirsPhi(final double x, final double v) {
@@ -696,6 +752,11 @@ public class BlackFormula {
         return blackFormulaCashItmProbability(payoff.optionType(), payoff.strike(), forward, stddev, displacement);
     }
 
+    public static double blackFormulaCashItmProbability(final PlainVanillaPayoff payoff, @Real final double forward,
+            @StdDev final double stddev) {
+        return blackFormulaCashItmProbability(payoff, forward, stddev, 0.0);
+    }
+
     /**
      * Black 1976 probability of being in the money (in the asset martingale measure), i.e. N(d1). This is the analytic
      * forward delta for a cash-or-nothing / asset-or-nothing payoff under the displaced-diffusion model.
@@ -751,6 +812,11 @@ public class BlackFormula {
             @Real final double forward, @StdDev final double stddev, @Real final double displacement) {
 
         return blackFormulaAssetItmProbability(payoff.optionType(), payoff.strike(), forward, stddev, displacement);
+    }
+
+    public static double blackFormulaAssetItmProbability(final PlainVanillaPayoff payoff, @Real final double forward,
+            @StdDev final double stddev) {
+        return blackFormulaAssetItmProbability(payoff, forward, stddev, 0.0);
     }
 
     /**
@@ -826,6 +892,11 @@ public class BlackFormula {
     public static double blackFormulaVolDerivative(final double strike, final double forward, final double stdDev,
             final double expiry, final double discount, final double displacement) {
         return blackFormulaStdDevDerivative(strike, forward, stdDev, discount, displacement) * Math.sqrt(expiry);
+    }
+
+    public static double blackFormulaVolDerivative(final double strike, final double forward, final double stdDev,
+            final double expiry, final double discount) {
+        return blackFormulaVolDerivative(strike, forward, stdDev, expiry, discount, 0.0);
     }
 
     /**
@@ -1157,6 +1228,16 @@ public class BlackFormula {
         return blackFormulaStdDevSecondDerivative(payoff.strike(), forward, stdDev, discount, displacement);
     }
 
+    public static double blackFormulaStdDevSecondDerivative(final PlainVanillaPayoff payoff, final double forward,
+            final double stdDev) {
+        return blackFormulaStdDevSecondDerivative(payoff, forward, stdDev, 1.0, 0.0);
+    }
+
+    public static double blackFormulaStdDevSecondDerivative(final PlainVanillaPayoff payoff, final double forward,
+            final double stdDev, final double discount) {
+        return blackFormulaStdDevSecondDerivative(payoff, forward, stdDev, discount, 0.0);
+    }
+
     /**
      * Black/Bachelier-style derivative of price w.r.t. forward. Mirrors C++ {@code blackFormulaForwardDerivative}
      * (blackformula.cpp:109-136).
@@ -1184,11 +1265,31 @@ public class BlackFormula {
         return sign * phi.op(sign * d1) * discount;
     }
 
+    public static double blackFormulaForwardDerivative(final Option.Type optionType, final double strikeIn,
+            final double forwardIn, final double stdDev) {
+        return blackFormulaForwardDerivative(optionType, strikeIn, forwardIn, stdDev, 1.0, 0.0);
+    }
+
+    public static double blackFormulaForwardDerivative(final Option.Type optionType, final double strikeIn,
+            final double forwardIn, final double stdDev, final double discount) {
+        return blackFormulaForwardDerivative(optionType, strikeIn, forwardIn, stdDev, discount, 0.0);
+    }
+
     /** PlainVanillaPayoff overload of {@link #blackFormulaForwardDerivative}. */
     public static double blackFormulaForwardDerivative(final PlainVanillaPayoff payoff, final double forward,
             final double stdDev, final double discount, final double displacement) {
         return blackFormulaForwardDerivative(payoff.optionType(), payoff.strike(), forward, stdDev, discount,
                 displacement);
+    }
+
+    public static double blackFormulaForwardDerivative(final PlainVanillaPayoff payoff, final double forward,
+            final double stdDev) {
+        return blackFormulaForwardDerivative(payoff, forward, stdDev, 1.0, 0.0);
+    }
+
+    public static double blackFormulaForwardDerivative(final PlainVanillaPayoff payoff, final double forward,
+            final double stdDev, final double discount) {
+        return blackFormulaForwardDerivative(payoff, forward, stdDev, discount, 0.0);
     }
 
     /**
@@ -1211,10 +1312,20 @@ public class BlackFormula {
         return sign * phi.op(h) * discount;
     }
 
+    public static double bachelierBlackFormulaForwardDerivative(final Option.Type optionType, final double strike,
+            final double forward, final double stdDev) {
+        return bachelierBlackFormulaForwardDerivative(optionType, strike, forward, stdDev, 1.0);
+    }
+
     /** PlainVanillaPayoff overload of {@link #bachelierBlackFormulaForwardDerivative}. */
     public static double bachelierBlackFormulaForwardDerivative(final PlainVanillaPayoff payoff, final double forward,
             final double stdDev, final double discount) {
         return bachelierBlackFormulaForwardDerivative(payoff.optionType(), payoff.strike(), forward, stdDev, discount);
+    }
+
+    public static double bachelierBlackFormulaForwardDerivative(final PlainVanillaPayoff payoff, final double forward,
+            final double stdDev) {
+        return bachelierBlackFormulaForwardDerivative(payoff, forward, stdDev, 1.0);
     }
 
     /**
@@ -1236,10 +1347,20 @@ public class BlackFormula {
         return discount * phi.derivative(d1);
     }
 
+    public static double bachelierBlackFormulaStdDevDerivative(final double strike, final double forward,
+            final double stdDev) {
+        return bachelierBlackFormulaStdDevDerivative(strike, forward, stdDev, 1.0);
+    }
+
     /** PlainVanillaPayoff overload of {@link #bachelierBlackFormulaStdDevDerivative}. */
     public static double bachelierBlackFormulaStdDevDerivative(final PlainVanillaPayoff payoff, final double forward,
             final double stdDev, final double discount) {
         return bachelierBlackFormulaStdDevDerivative(payoff.strike(), forward, stdDev, discount);
+    }
+
+    public static double bachelierBlackFormulaStdDevDerivative(final PlainVanillaPayoff payoff, final double forward,
+            final double stdDev) {
+        return bachelierBlackFormulaStdDevDerivative(payoff, forward, stdDev, 1.0);
     }
 
     /**
@@ -1317,11 +1438,31 @@ public class BlackFormula {
         }
     }
 
+    public static double blackFormulaImpliedStdDevApproximationRS(final Option.Type type, final double kIn,
+            final double fIn, final double marketValue) {
+        return blackFormulaImpliedStdDevApproximationRS(type, kIn, fIn, marketValue, 1.0, 0.0);
+    }
+
+    public static double blackFormulaImpliedStdDevApproximationRS(final Option.Type type, final double kIn,
+            final double fIn, final double marketValue, final double df) {
+        return blackFormulaImpliedStdDevApproximationRS(type, kIn, fIn, marketValue, df, 0.0);
+    }
+
     /** PlainVanillaPayoff overload of {@link #blackFormulaImpliedStdDevApproximationRS}. */
     public static double blackFormulaImpliedStdDevApproximationRS(final PlainVanillaPayoff payoff, final double F,
             final double marketValue, final double df, final double displacement) {
         return blackFormulaImpliedStdDevApproximationRS(payoff.optionType(), payoff.strike(), F, marketValue, df,
                 displacement);
+    }
+
+    public static double blackFormulaImpliedStdDevApproximationRS(final PlainVanillaPayoff payoff, final double F,
+            final double marketValue) {
+        return blackFormulaImpliedStdDevApproximationRS(payoff, F, marketValue, 1.0, 0.0);
+    }
+
+    public static double blackFormulaImpliedStdDevApproximationRS(final PlainVanillaPayoff payoff, final double F,
+            final double marketValue, final double df) {
+        return blackFormulaImpliedStdDevApproximationRS(payoff, F, marketValue, df, 0.0);
     }
 
     /** Internal helper Af(x) used by {@link #blackFormulaImpliedStdDevApproximationRS}. */
@@ -1372,11 +1513,33 @@ public class BlackFormula {
         return stdDev;
     }
 
+    public static double blackFormulaImpliedStdDevChambers(final Option.Type optionType, final double strikeIn,
+            final double forwardIn, final double blackPriceIn, final double blackAtmPriceIn) {
+        return blackFormulaImpliedStdDevChambers(optionType, strikeIn, forwardIn, blackPriceIn, blackAtmPriceIn, 1.0,
+                0.0);
+    }
+
+    public static double blackFormulaImpliedStdDevChambers(final Option.Type optionType, final double strikeIn,
+            final double forwardIn, final double blackPriceIn, final double blackAtmPriceIn, final double discount) {
+        return blackFormulaImpliedStdDevChambers(optionType, strikeIn, forwardIn, blackPriceIn, blackAtmPriceIn,
+                discount, 0.0);
+    }
+
     /** PlainVanillaPayoff overload of {@link #blackFormulaImpliedStdDevChambers}. */
     public static double blackFormulaImpliedStdDevChambers(final PlainVanillaPayoff payoff, final double forward,
             final double blackPrice, final double blackAtmPrice, final double discount, final double displacement) {
         return blackFormulaImpliedStdDevChambers(payoff.optionType(), payoff.strike(), forward, blackPrice,
                 blackAtmPrice, discount, displacement);
+    }
+
+    public static double blackFormulaImpliedStdDevChambers(final PlainVanillaPayoff payoff, final double forward,
+            final double blackPrice, final double blackAtmPrice) {
+        return blackFormulaImpliedStdDevChambers(payoff, forward, blackPrice, blackAtmPrice, 1.0, 0.0);
+    }
+
+    public static double blackFormulaImpliedStdDevChambers(final PlainVanillaPayoff payoff, final double forward,
+            final double blackPrice, final double blackAtmPrice, final double discount) {
+        return blackFormulaImpliedStdDevChambers(payoff, forward, blackPrice, blackAtmPrice, discount, 0.0);
     }
 
     private static class BlackImpliedStdDevHelper implements Derivative {

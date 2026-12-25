@@ -87,6 +87,12 @@ public class CounterpartyAdjSwapEngine extends VanillaSwap.EngineImpl {
     }
 
     public CounterpartyAdjSwapEngine(final Handle< YieldTermStructure > discountCurve,
+            final Handle< PricingEngine > swaptionEngine, final Handle< DefaultProbabilityTermStructure > ctptyDTS,
+            final double ctptyRecoveryRate, final Handle< DefaultProbabilityTermStructure > invstDTS) {
+        this(discountCurve, swaptionEngine, ctptyDTS, ctptyRecoveryRate, invstDTS, 0.999);
+    }
+
+    public CounterpartyAdjSwapEngine(final Handle< YieldTermStructure > discountCurve,
             final Handle< PricingEngine > swaptionEngine,
             final Handle< DefaultProbabilityTermStructure > ctptyDTS, final double ctptyRecoveryRate) {
         this(discountCurve, swaptionEngine, ctptyDTS, ctptyRecoveryRate,
@@ -99,6 +105,12 @@ public class CounterpartyAdjSwapEngine extends VanillaSwap.EngineImpl {
             final Handle< DefaultProbabilityTermStructure > invstDTS, final double invstRecoveryRate) {
         this(discountCurve, new Handle< PricingEngine >(new BlackSwaptionEngine(discountCurve, blackVol)), ctptyDTS,
                 ctptyRecoveryRate, invstDTS, invstRecoveryRate);
+    }
+
+    public CounterpartyAdjSwapEngine(final Handle< YieldTermStructure > discountCurve, final double blackVol,
+            final Handle< DefaultProbabilityTermStructure > ctptyDTS, final double ctptyRecoveryRate,
+            final Handle< DefaultProbabilityTermStructure > invstDTS) {
+        this(discountCurve, blackVol, ctptyDTS, ctptyRecoveryRate, invstDTS, 0.999);
     }
 
     public CounterpartyAdjSwapEngine(final Handle< YieldTermStructure > discountCurve, final double blackVol,

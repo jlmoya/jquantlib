@@ -137,6 +137,19 @@ public class FdG2SwaptionEngine extends Swaption.EngineImpl {
         this.model_.addObserver(this);
     }
 
+    public FdG2SwaptionEngine(final G2 model, final int tGrid) {
+        this(model, tGrid, 50, 50, 0, 1.0e-5, FdmSchemeDesc.Hundsdorfer());
+    }
+
+    public FdG2SwaptionEngine(final G2 model, final int tGrid, final int xGrid) {
+        this(model, tGrid, xGrid, 50, 0, 1.0e-5, FdmSchemeDesc.Hundsdorfer());
+    }
+
+    public FdG2SwaptionEngine(final G2 model, final int tGrid, final int xGrid, final int yGrid,
+            final int dampingSteps, final double invEps) {
+        this(model, tGrid, xGrid, yGrid, dampingSteps, invEps, FdmSchemeDesc.Hundsdorfer());
+    }
+
     public G2 model() {
         return model_;
     }

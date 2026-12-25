@@ -267,6 +267,30 @@ public class CapFloor extends Instrument {
         return solver.solve(f, accuracy, guess, minVol, maxVol);
     }
 
+    public double impliedVolatility(final double targetValue, final Handle< YieldTermStructure > d,
+            final double guess, final double accuracy) {
+        return impliedVolatility(targetValue, d, guess, accuracy, 100, 1.0e-7, 4.0, VolatilityType.ShiftedLognormal,
+                0.0);
+    }
+
+    public double impliedVolatility(final double targetValue, final Handle< YieldTermStructure > d,
+            final double guess, final double accuracy, final int maxEvaluations) {
+        return impliedVolatility(targetValue, d, guess, accuracy, maxEvaluations, 1.0e-7, 4.0,
+                VolatilityType.ShiftedLognormal, 0.0);
+    }
+
+    public double impliedVolatility(final double targetValue, final Handle< YieldTermStructure > d,
+            final double guess, final double accuracy, final int maxEvaluations, final double minVol) {
+        return impliedVolatility(targetValue, d, guess, accuracy, maxEvaluations, minVol, 4.0,
+                VolatilityType.ShiftedLognormal, 0.0);
+    }
+
+    public double impliedVolatility(final double targetValue, final Handle< YieldTermStructure > d,
+            final double guess, final double accuracy, final int maxEvaluations, final double minVol,
+            final double maxVol, final VolatilityType type) {
+        return impliedVolatility(targetValue, d, guess, accuracy, maxEvaluations, minVol, maxVol, type, 0.0);
+    }
+
     //
     // implied volatility — mirrors C++ v1.42.1 capfloor.cpp lines 323-340
     // plus the anonymous-namespace ImpliedCapVolHelper (capfloor.cpp:37-108).

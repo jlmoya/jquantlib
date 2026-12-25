@@ -117,6 +117,10 @@ public class FloatFloatSwaption extends Option {
         this.swap_.alwaysForwardNotifications();
     }
 
+    public FloatFloatSwaption(final FloatFloatSwap swap, final Exercise exercise, final Settlement.Type delivery) {
+        this(swap, exercise, delivery, Settlement.Method.PhysicalOTC);
+    }
+
     // ── inspectors ────────────────────────────────────────────────────────────
 
     /** Mirrors C++ {@code FloatFloatSwaption::settlementType()}. */
@@ -173,6 +177,12 @@ public class FloatFloatSwaption extends Option {
         setupArguments(engine.getArguments());
         engine.getArguments().validate();
         return generator.calibrationBasket(exercise, standardSwapBase, swaptionVolatility, basketType);
+    }
+
+    public List< BlackCalibrationHelper > calibrationBasket(final SwapIndex standardSwapBase,
+            final SwaptionVolatilityStructure swaptionVolatility) {
+        return calibrationBasket(standardSwapBase, swaptionVolatility,
+                BasketGeneratingEngine.CalibrationBasketType.MaturityStrikeByDeltaGamma);
     }
 
     // ── Instrument interface ──────────────────────────────────────────────────

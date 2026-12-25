@@ -131,6 +131,42 @@ public class FixedRateBond extends Bond {
         QL.ensure(redemptions_.size() == 1, "multiple redemptions created");
     }
 
+    public FixedRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final double[] coupons, final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention,
+            final double redemption, final Date issueDate, final Calendar paymentCalendar) {
+        this(settlementDays, faceAmount, schedule, coupons, accrualDayCounter, paymentConvention, redemption,
+                issueDate, paymentCalendar, new Period(), new Calendar(), BusinessDayConvention.Unadjusted, false,
+                new DayCounter());
+    }
+
+    public FixedRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final double[] coupons, final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention,
+            final double redemption, final Date issueDate, final Calendar paymentCalendar,
+            final Period exCouponPeriod) {
+        this(settlementDays, faceAmount, schedule, coupons, accrualDayCounter, paymentConvention, redemption,
+                issueDate, paymentCalendar, exCouponPeriod, new Calendar(), BusinessDayConvention.Unadjusted, false,
+                new DayCounter());
+    }
+
+    public FixedRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final double[] coupons, final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention,
+            final double redemption, final Date issueDate, final Calendar paymentCalendar,
+            final Period exCouponPeriod, final Calendar exCouponCalendar) {
+        this(settlementDays, faceAmount, schedule, coupons, accrualDayCounter, paymentConvention, redemption,
+                issueDate, paymentCalendar, exCouponPeriod, exCouponCalendar, BusinessDayConvention.Unadjusted, false,
+                new DayCounter());
+    }
+
+    public FixedRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final double[] coupons, final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention,
+            final double redemption, final Date issueDate, final Calendar paymentCalendar,
+            final Period exCouponPeriod, final Calendar exCouponCalendar,
+            final BusinessDayConvention exCouponConvention) {
+        this(settlementDays, faceAmount, schedule, coupons, accrualDayCounter, paymentConvention, redemption,
+                issueDate, paymentCalendar, exCouponPeriod, exCouponCalendar, exCouponConvention, false,
+                new DayCounter());
+    }
+
     /**
      * C'tor with default: issueDate = new Date()
      */

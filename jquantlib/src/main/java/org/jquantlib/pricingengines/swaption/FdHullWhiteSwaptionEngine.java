@@ -131,6 +131,15 @@ public class FdHullWhiteSwaptionEngine extends Swaption.EngineImpl {
         this.model_.addObserver(this);
     }
 
+    public FdHullWhiteSwaptionEngine(final HullWhite model, final int tGrid) {
+        this(model, tGrid, 100, 0, 1.0e-5, FdmSchemeDesc.Douglas());
+    }
+
+    public FdHullWhiteSwaptionEngine(final HullWhite model, final int tGrid, final int xGrid, final int dampingSteps,
+            final double invEps) {
+        this(model, tGrid, xGrid, dampingSteps, invEps, FdmSchemeDesc.Douglas());
+    }
+
     public HullWhite model() {
         return model_;
     }
