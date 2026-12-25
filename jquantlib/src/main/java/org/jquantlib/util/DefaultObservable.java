@@ -23,8 +23,7 @@
 package org.jquantlib.util;
 
 import org.jquantlib.QL;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.jquantlib.lang.exceptions.LibraryException;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -61,8 +60,7 @@ import java.util.function.Predicate;
 public class DefaultObservable implements Observable {
 
     final private static String OBSERVABLE_IS_NULL = "observable is null";
-    final private static String CANNOT_NOTIFY_OBSERVERS = "could not notify one or more observers";
-    private static final Logger logger = LoggerFactory.getLogger(DefaultObservable.class);
+    static final String CANNOT_NOTIFY_OBSERVERS = "could not notify one or more observers";
 
     //
     // private final fields
@@ -182,14 +180,7 @@ public class DefaultObservable implements Observable {
             }
         }
         if ( exception != null ) {
-            // Route through SLF4J at WARN level so test environments can
-            // silence the noise via logger config. Original code dumped to
-            // stderr via QL.error which polluted every test run with the
-            // intentional fast-path/slow-path observer failures (e.g. when
-            // a Basket re-evaluates ahead of inception before all dependent
-            // observables have caught up). The observer loop above already
-            // catches + continues; this log is informational, not fatal.
-            logger.warn(CANNOT_NOTIFY_OBSERVERS + ": " + exception.getMessage());
+            throw new LibraryException(CANNOT_NOTIFY_OBSERVERS + ": " + exception.getMessage(), exception);
         }
     }
 

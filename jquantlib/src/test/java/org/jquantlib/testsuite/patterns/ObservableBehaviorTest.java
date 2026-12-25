@@ -1,9 +1,14 @@
 // jquantlib/src/test/java/org/jquantlib/testsuite/patterns/ObservableBehaviorTest.java
 package org.jquantlib.testsuite.patterns;
 
+import org.jquantlib.Settings;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.testsuite.util.ReferenceReader;
+import org.jquantlib.time.Date;
+import org.jquantlib.time.Month;
 import org.jquantlib.util.DefaultObservable;
 import org.jquantlib.util.Observable;
+import org.jquantlib.util.ObservableSettings;
 import org.jquantlib.util.Observer;
 import org.junit.Test;
 
@@ -11,6 +16,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 
 /**
  * Cross-validates Java Observable/Observer notification semantics against
@@ -47,6 +53,70 @@ public class ObservableBehaviorTest {
             @Override public void notifyObservers() { delegate.notifyObservers(); }
             @Override public void notifyObservers(Object arg) { delegate.notifyObservers(arg); }
         };
+    }
+
+    @Test
+    public void aFailingObserverIsReportedAfterAllAreNotified() {
+        final Observable obs = makeObservable();
+        final AtomicInteger count = new AtomicInteger();
+        final Observer first = makeObserver(count);
+        final Observer last = makeObserver(count);
+        final Observer failing = () -> {
+            throw new IllegalStateException("no quote");
+        };
+        obs.addObserver(first);
+        obs.addObserver(failing);
+        obs.addObserver(last);
+        final LibraryException e = assertThrows(LibraryException.class, obs::notifyObservers);
+        assertEquals("could not notify one or more observers: no quote", e.getMessage());
+        assertEquals(2, count.get());
+    }
+
+    @Test
+    public void aFailingObserverIsReportedAfterAllDeferredUpdates() {
+        final Observable obs = makeObservable();
+        final AtomicInteger count = new AtomicInteger();
+        final Observer first = makeObserver(count);
+        final Observer last = makeObserver(count);
+        final Observer failing = () -> {
+            throw new IllegalStateException("no quote");
+        };
+        obs.addObserver(first);
+        obs.addObserver(failing);
+        obs.addObserver(last);
+        ObservableSettings.instance().disableUpdates(true);
+        obs.notifyObservers();
+        final LibraryException e = assertThrows(LibraryException.class, ObservableSettings.instance()::enableUpdates);
+        assertEquals("could not notify one or more observers: no quote", e.getMessage());
+        assertEquals(2, count.get());
+    }
+
+    /**
+     * C++ throws here too. In Java an object that nobody uses any more stays registered until it is garbage-collected,
+     * and it must not make every later change of the evaluation date fail.
+     */
+    @Test
+    public void aFailingObserverDoesNotKeepTheEvaluationDateFromChanging() {
+        final Settings settings = new Settings();
+        final Date saved = settings.evaluationDate().clone();
+        final AtomicInteger count = new AtomicInteger();
+        final Observer first = makeObserver(count);
+        final Observer last = makeObserver(count);
+        final Observer failing = () -> {
+            throw new IllegalStateException("expired");
+        };
+        settings.evaluationDate().addObserver(first);
+        settings.evaluationDate().addObserver(failing);
+        settings.evaluationDate().addObserver(last);
+        try {
+            final Date date = new Date(15, Month.May, 2025);
+            settings.setEvaluationDate(date);
+            assertEquals(date, settings.evaluationDate());
+            assertEquals(2, count.get());
+        } finally {
+            settings.evaluationDate().deleteObserver(failing);
+            settings.setEvaluationDate(saved);
+        }
     }
 
     @Test

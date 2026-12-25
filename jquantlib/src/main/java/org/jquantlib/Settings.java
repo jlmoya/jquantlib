@@ -22,6 +22,7 @@
 
 package org.jquantlib;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.time.Date;
 
 import java.lang.reflect.Field;
@@ -307,7 +308,13 @@ public class Settings {
             } catch (final IllegalAccessException e) {
                 throw new RuntimeException(e);
             }
-            super.notifyObservers();
+            try {
+                super.notifyObservers();
+            } catch (final LibraryException e) {
+                // C++ throws. Here an object that nobody uses any more, or whose constructor failed, stays registered
+                // until it is garbage-collected, and it must not make every later change of the date fail.
+                QL.warn(e.getMessage());
+            }
             return this;
         }
 

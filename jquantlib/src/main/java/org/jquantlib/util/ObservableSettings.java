@@ -27,6 +27,8 @@
 
 package org.jquantlib.util;
 
+import org.jquantlib.lang.exceptions.LibraryException;
+
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -122,7 +124,7 @@ public final class ObservableSettings {
         }
 
         runningDeferredUpdates = true;
-        RuntimeException firstException = null;
+        RuntimeException exception = null;
         try {
             for ( final Observer obs : snapshot ) {
                 if ( obs == null )
@@ -130,15 +132,15 @@ public final class ObservableSettings {
                 try {
                     obs.update();
                 } catch ( final RuntimeException e ) {
-                    if ( firstException == null )
-                        firstException = e;
+                    exception = e;
                 }
             }
         } finally {
             runningDeferredUpdates = false;
         }
-        if ( firstException != null ) {
-            throw firstException;
+        if ( exception != null ) {
+            throw new LibraryException(DefaultObservable.CANNOT_NOTIFY_OBSERVERS + ": " + exception.getMessage(),
+                    exception);
         }
     }
 
