@@ -1,0 +1,309 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "NPV": 15584.59424380276,
+        "NPV with more volatility": 15584.59424380276,
+        "fairRate": 0.031308913527939866,
+        "fairSpread": "result not available"
+      },
+      "inputs": {
+        "engine": "volatility",
+        "payer": true,
+        "running": false
+      },
+      "name": "payer/new/volatility"
+    },
+    {
+      "expected": {
+        "NPV": 16068.838218078226,
+        "NPV with more volatility": 16068.838218078226,
+        "fairRate": 0.03141172797483769,
+        "fairSpread": "result not available"
+      },
+      "inputs": {
+        "engine": "volatility and investor",
+        "payer": true,
+        "running": false
+      },
+      "name": "payer/new/volatility and investor"
+    },
+    {
+      "expected": {
+        "NPV": 16004.956487558547,
+        "NPV with more volatility": 15815.613440614523,
+        "fairRate": 0.03139816463664626,
+        "fairSpread": "result not available"
+      },
+      "inputs": {
+        "engine": "quote and investor",
+        "payer": true,
+        "running": false
+      },
+      "name": "payer/new/quote and investor"
+    },
+    {
+      "expected": {
+        "NPV": 15898.774547824229,
+        "NPV with more volatility": 15898.774547824229,
+        "fairRate": 0.03137562013845059,
+        "fairSpread": "result not available"
+      },
+      "inputs": {
+        "engine": "swaption engine",
+        "payer": true,
+        "running": false
+      },
+      "name": "payer/new/swaption engine"
+    },
+    {
+      "expected": {
+        "NPV": 17458.117404698336,
+        "NPV with more volatility": 17458.117404698336,
+        "fairRate": 0.03170669906120528,
+        "fairSpread": "result not available"
+      },
+      "inputs": {
+        "engine": "swaption engine and investor",
+        "payer": true,
+        "running": false
+      },
+      "name": "payer/new/swaption engine and investor"
+    },
+    {
+      "expected": {
+        "NPV": 7954.070189366172,
+        "NPV with more volatility": 7954.070189366172,
+        "fairRate": 0.030067844139836753,
+        "fairSpread": "result not available"
+      },
+      "inputs": {
+        "engine": "volatility",
+        "payer": true,
+        "running": true
+      },
+      "name": "payer/running/volatility"
+    },
+    {
+      "expected": {
+        "NPV": 8136.844788872848,
+        "NPV with more volatility": 8136.844788872848,
+        "fairRate": 0.030115360615741903,
+        "fairSpread": "result not available"
+      },
+      "inputs": {
+        "engine": "volatility and investor",
+        "payer": true,
+        "running": true
+      },
+      "name": "payer/running/volatility and investor"
+    },
+    {
+      "expected": {
+        "NPV": 8105.9740056089695,
+        "NPV with more volatility": 8014.220356435749,
+        "fairRate": 0.03010733504307978,
+        "fairSpread": "result not available"
+      },
+      "inputs": {
+        "engine": "quote and investor",
+        "payer": true,
+        "running": true
+      },
+      "name": "payer/running/quote and investor"
+    },
+    {
+      "expected": {
+        "NPV": 8173.785100136837,
+        "NPV with more volatility": 8173.785100136837,
+        "fairRate": 0.030124964102303173,
+        "fairSpread": "result not available"
+      },
+      "inputs": {
+        "engine": "swaption engine",
+        "payer": true,
+        "running": true
+      },
+      "name": "payer/running/swaption engine"
+    },
+    {
+      "expected": {
+        "NPV": 9017.374676492327,
+        "NPV with more volatility": 9017.374676492327,
+        "fairRate": 0.03034427468422716,
+        "fairSpread": "result not available"
+      },
+      "inputs": {
+        "engine": "swaption engine and investor",
+        "payer": true,
+        "running": true
+      },
+      "name": "payer/running/swaption engine and investor"
+    },
+    {
+      "expected": {
+        "NPV": -16949.874891400457,
+        "NPV with more volatility": -16949.874891400457,
+        "fairRate": 0.03159878925608512,
+        "fairSpread": "result not available"
+      },
+      "inputs": {
+        "engine": "volatility",
+        "payer": false,
+        "running": false
+      },
+      "name": "receiver/new/volatility"
+    },
+    {
+      "expected": {
+        "NPV": -16592.696046669527,
+        "NPV with more volatility": -16592.696046669527,
+        "fairRate": 0.03152295321616422,
+        "fairSpread": "result not available"
+      },
+      "inputs": {
+        "engine": "volatility and investor",
+        "payer": false,
+        "running": false
+      },
+      "name": "receiver/new/volatility and investor"
+    },
+    {
+      "expected": {
+        "NPV": -16656.57777718921,
+        "NPV with more volatility": -16845.92082413323,
+        "fairRate": 0.03153651655435564,
+        "fairSpread": "result not available"
+      },
+      "inputs": {
+        "engine": "quote and investor",
+        "payer": false,
+        "running": false
+      },
+      "name": "receiver/new/quote and investor"
+    },
+    {
+      "expected": {
+        "NPV": -18702.890345368196,
+        "NPV with more volatility": -18702.890345368196,
+        "fairRate": 0.03197098865117866,
+        "fairSpread": "result not available"
+      },
+      "inputs": {
+        "engine": "swaption engine",
+        "payer": false,
+        "running": false
+      },
+      "name": "receiver/new/swaption engine"
+    },
+    {
+      "expected": {
+        "NPV": -18538.381764375954,
+        "NPV with more volatility": -18538.381764375954,
+        "fairRate": 0.03193606026866244,
+        "fairSpread": "result not available"
+      },
+      "inputs": {
+        "engine": "swaption engine and investor",
+        "payer": false,
+        "running": false
+      },
+      "name": "receiver/new/swaption engine and investor"
+    },
+    {
+      "expected": {
+        "NPV": -8585.878797638252,
+        "NPV with more volatility": -8585.878797638252,
+        "fairRate": 0.03023209737082539,
+        "fairSpread": "result not available"
+      },
+      "inputs": {
+        "engine": "volatility",
+        "payer": false,
+        "running": true
+      },
+      "name": "receiver/running/volatility"
+    },
+    {
+      "expected": {
+        "NPV": -8385.728633384892,
+        "NPV with more volatility": -8385.728633384892,
+        "fairRate": 0.03018006371580535,
+        "fairSpread": "result not available"
+      },
+      "inputs": {
+        "engine": "volatility and investor",
+        "payer": false,
+        "running": true
+      },
+      "name": "receiver/running/volatility and investor"
+    },
+    {
+      "expected": {
+        "NPV": -8416.599416648769,
+        "NPV with more volatility": -8508.35306582199,
+        "fairRate": 0.030188089288467477,
+        "fairSpread": "result not available"
+      },
+      "inputs": {
+        "engine": "quote and investor",
+        "payer": false,
+        "running": true
+      },
+      "name": "receiver/running/quote and investor"
+    },
+    {
+      "expected": {
+        "NPV": -9681.6537166514,
+        "NPV with more volatility": -9681.6537166514,
+        "fairRate": 0.030516969353460238,
+        "fairSpread": "result not available"
+      },
+      "inputs": {
+        "engine": "swaption engine",
+        "payer": false,
+        "running": true
+      },
+      "name": "receiver/running/swaption engine"
+    },
+    {
+      "expected": {
+        "NPV": -9614.071067501844,
+        "NPV with more volatility": -9614.071067501844,
+        "fairRate": 0.030499399683885858,
+        "fairSpread": "result not available"
+      },
+      "inputs": {
+        "engine": "swaption engine and investor",
+        "payer": false,
+        "running": true
+      },
+      "name": "receiver/running/swaption engine and investor"
+    },
+    {
+      "expected": "no discount term structure set",
+      "inputs": {},
+      "name": "error/no discount curve"
+    },
+    {
+      "expected": "no ctpty default term structure set",
+      "inputs": {},
+      "name": "error/no counterparty curve"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "error/no curve of defaults"
+    },
+    {
+      "expected": "no swap option engine set",
+      "inputs": {},
+      "name": "error/no swaption engine"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T18:50:32Z",
+  "generated_by": "counterparty_adj_swaps_probe",
+  "test_group": "pricingengines/swap/counterparty_adj_swaps"
+}

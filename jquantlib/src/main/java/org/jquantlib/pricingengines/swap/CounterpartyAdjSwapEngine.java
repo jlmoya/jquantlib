@@ -17,6 +17,7 @@ package org.jquantlib.pricingengines.swap;
 import org.jquantlib.QL;
 import org.jquantlib.cashflow.FixedRateCoupon;
 import org.jquantlib.cashflow.FloatingRateCoupon;
+import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.instruments.MakeVanillaSwap;
@@ -24,6 +25,7 @@ import org.jquantlib.instruments.Swap;
 import org.jquantlib.instruments.Swaption;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.swaption.BlackSwaptionEngine;
 import org.jquantlib.quotes.Handle;
@@ -39,8 +41,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 /**
  * Bilateral (CVA and DVA) default-adjusted vanilla-swap pricing engine.
  *
- * <p>Java port of {@code QuantLib v1.42.1
- * ql/pricingengines/swap/cvaswapengine.{hpp,cpp}} (Phase 2 L3-D). Collateral and wrong-way risk are not modelled
+ * <p>Mirrors C++ {@code ql/pricingengines/swap/cvaswapengine.{hpp,cpp}}. Collateral and wrong-way risk are not modelled
  * (default times are taken independent of rates).
  *
  * <p>Algorithm (Sorensen-Bollier 1994 / Brigo-Masetti 2005):
@@ -53,7 +54,7 @@ import org.jquantlib.time.calendars.NullCalendar;
  */
 public class CounterpartyAdjSwapEngine extends VanillaSwap.EngineImpl {
 
-    private final Handle< PricingEngine > baseSwapEngine_;
+    private final DiscountingSwapEngine baseSwapEngine_;
     private final Handle< PricingEngine > swaptionletEngine_;
     private final Handle< YieldTermStructure > discountCurve_;
     private final Handle< DefaultProbabilityTermStructure > defaultTS_;
@@ -61,20 +62,20 @@ public class CounterpartyAdjSwapEngine extends VanillaSwap.EngineImpl {
     private final Handle< DefaultProbabilityTermStructure > invstDTS_;
     private final double invstRecoveryRate_;
 
-    /** Arbitrary-swaption-engine constructor. */
+    /**
+     * @param swaptionEngine prices the exposure
+     * @param invstDTS       the default curve of the investor; when it is empty the investor does not default
+     */
     public CounterpartyAdjSwapEngine(final Handle< YieldTermStructure > discountCurve,
             final Handle< PricingEngine > swaptionEngine,
             final Handle< DefaultProbabilityTermStructure > ctptyDTS, final double ctptyRecoveryRate,
             final Handle< DefaultProbabilityTermStructure > invstDTS, final double invstRecoveryRate) {
-        super();
-        QL.require(discountCurve != null && !discountCurve.empty(), "null discount curve");
-        QL.require(ctptyDTS != null && !ctptyDTS.empty(), "null ctpty default curve");
-        this.baseSwapEngine_ = new Handle< PricingEngine >(new DiscountingSwapEngine(discountCurve));
+        this.baseSwapEngine_ = new DiscountingSwapEngine(discountCurve);
         this.swaptionletEngine_ = swaptionEngine;
         this.discountCurve_ = discountCurve;
         this.defaultTS_ = ctptyDTS;
         this.ctptyRecoveryRate_ = ctptyRecoveryRate;
-        this.invstDTS_ = (invstDTS == null || invstDTS.empty())
+        this.invstDTS_ = invstDTS.empty()
                 ? new Handle< DefaultProbabilityTermStructure >(
                         new FlatHazardRate(0, new NullCalendar(), 1e-12, ctptyDTS.currentLink().dayCounter()))
                 : invstDTS;
@@ -82,18 +83,17 @@ public class CounterpartyAdjSwapEngine extends VanillaSwap.EngineImpl {
         discountCurve_.addObserver(this);
         defaultTS_.addObserver(this);
         invstDTS_.addObserver(this);
-        if ( swaptionletEngine_ != null ) {
-            swaptionletEngine_.addObserver(this);
-        }
+        swaptionletEngine_.addObserver(this);
     }
 
     public CounterpartyAdjSwapEngine(final Handle< YieldTermStructure > discountCurve,
             final Handle< PricingEngine > swaptionEngine,
             final Handle< DefaultProbabilityTermStructure > ctptyDTS, final double ctptyRecoveryRate) {
-        this(discountCurve, swaptionEngine, ctptyDTS, ctptyRecoveryRate, null, 0.999);
+        this(discountCurve, swaptionEngine, ctptyDTS, ctptyRecoveryRate,
+                new Handle< DefaultProbabilityTermStructure >(), 0.999);
     }
 
-    /** Black-vol convenience constructor. */
+    /** The exposure is priced with this Black volatility. */
     public CounterpartyAdjSwapEngine(final Handle< YieldTermStructure > discountCurve, final double blackVol,
             final Handle< DefaultProbabilityTermStructure > ctptyDTS, final double ctptyRecoveryRate,
             final Handle< DefaultProbabilityTermStructure > invstDTS, final double invstRecoveryRate) {
@@ -103,37 +103,37 @@ public class CounterpartyAdjSwapEngine extends VanillaSwap.EngineImpl {
 
     public CounterpartyAdjSwapEngine(final Handle< YieldTermStructure > discountCurve, final double blackVol,
             final Handle< DefaultProbabilityTermStructure > ctptyDTS, final double ctptyRecoveryRate) {
-        this(discountCurve, blackVol, ctptyDTS, ctptyRecoveryRate, null, 0.999);
+        this(discountCurve, blackVol, ctptyDTS, ctptyRecoveryRate, new Handle< DefaultProbabilityTermStructure >(),
+                0.999);
     }
 
     /**
-     * Black-vol-as-quote convenience factory.
-     *
-     * <p>Java port note: the C++ ctor overload taking {@code Handle<Quote>}
-     * collides with {@code Handle<PricingEngine>} under Java's type erasure, so it is exposed as a static factory
-     * instead of a constructor.
+     * The exposure is priced with this Black volatility. A constructor in C++, which in Java would have the same
+     * erasure as the one with the swaption engine.
      */
     public static CounterpartyAdjSwapEngine fromBlackVolQuote(final Handle< YieldTermStructure > discountCurve,
             final Handle< Quote > blackVol, final Handle< DefaultProbabilityTermStructure > ctptyDTS,
             final double ctptyRecoveryRate, final Handle< DefaultProbabilityTermStructure > invstDTS,
             final double invstRecoveryRate) {
-        // BlackSwaptionEngine in Java doesn't accept a Handle<Quote> directly; we resolve the quote value once.
-        final double vol = blackVol.currentLink().value();
-        final CounterpartyAdjSwapEngine e = new CounterpartyAdjSwapEngine(discountCurve, vol, ctptyDTS,
-                ctptyRecoveryRate, invstDTS, invstRecoveryRate);
+        final PricingEngine swaptionEngine = new BlackSwaptionEngine(discountCurve, blackVol, new Actual365Fixed(),
+                0.0, BlackSwaptionEngine.CashAnnuityModel.DiscountCurve);
+        final CounterpartyAdjSwapEngine e = new CounterpartyAdjSwapEngine(discountCurve,
+                new Handle< PricingEngine >(swaptionEngine), ctptyDTS, ctptyRecoveryRate, invstDTS,
+                invstRecoveryRate);
         blackVol.addObserver(e);
         return e;
     }
 
     @Override
     public void calculate() /* @ReadOnly */ {
-        QL.require(discountCurve_ != null && !discountCurve_.empty(), "no discount term structure set");
-        QL.require(defaultTS_ != null && !defaultTS_.empty(), "no ctpty default term structure set");
-        QL.require(swaptionletEngine_ != null && !swaptionletEngine_.empty(), "no swap option engine set");
+        QL.require(!discountCurve_.empty(), "no discount term structure set");
+        QL.require(!defaultTS_.empty(), "no ctpty default term structure set");
+        QL.require(!swaptionletEngine_.empty(), "no swap option engine set");
 
         final VanillaSwap.ArgumentsImpl args = (VanillaSwap.ArgumentsImpl) arguments_;
         final VanillaSwap.ResultsImpl results = (VanillaSwap.ResultsImpl) results_;
-        QL.require(!Double.isNaN(args.nominal), "non-constant nominals are not supported yet");
+        QL.require(!Double.isNaN(args.nominal) && args.nominal != Constants.NULL_REAL,
+                "non-constant nominals are not supported yet");
 
         final Date priceDate = defaultTS_.currentLink().referenceDate();
 
@@ -148,22 +148,16 @@ public class CounterpartyAdjSwapEngine extends VanillaSwap.EngineImpl {
         }
 
         // Compute fair spread for strike value by pricing the underlying swap with the no-CVA engine.
-        final PricingEngine baseEngine = baseSwapEngine_.currentLink();
-        final Swap.ArgumentsImpl noCVAArgs = (Swap.ArgumentsImpl) baseEngine.getArguments();
-        QL.require(noCVAArgs != null, "wrong argument type");
+        final Swap.ArgumentsImpl noCVAArgs = (Swap.ArgumentsImpl) baseSwapEngine_.getArguments();
         noCVAArgs.legs = args.legs;
         noCVAArgs.payer = args.payer;
-        baseEngine.calculate();
+        baseSwapEngine_.calculate();
 
-        final FixedRateCoupon coupon;
-        try {
-            coupon = (FixedRateCoupon) args.legs.get(0).get(0);
-        } catch ( final ClassCastException e ) {
+        if ( !(args.legs.get(0).get(0) instanceof FixedRateCoupon coupon) ) {
             throw new LibraryException("dynamic cast of fixed leg coupon failed.");
         }
         final double baseSwapRate = coupon.rate();
-        final Swap.ResultsImpl vSResults = (Swap.ResultsImpl) baseEngine.getResults();
-        QL.require(vSResults != null, "wrong result type");
+        final Swap.ResultsImpl vSResults = (Swap.ResultsImpl) baseSwapEngine_.getResults();
 
         final double baseSwapFairRate = -baseSwapRate * vSResults.legNPV[1] / vSResults.legNPV[0];
         final double baseSwapNPV = vSResults.value;
@@ -173,16 +167,10 @@ public class CounterpartyAdjSwapEngine extends VanillaSwap.EngineImpl {
 
         // Swaplet options summatory
         while ( nextFD < args.fixedPayDates.size() ) {
-            final FloatingRateCoupon floatCoupon;
-            try {
-                floatCoupon = (FloatingRateCoupon) args.legs.get(1).get(0);
-            } catch ( final ClassCastException e ) {
+            if ( !(args.legs.get(1).get(0) instanceof FloatingRateCoupon floatCoupon) ) {
                 throw new LibraryException("dynamic cast of floating leg coupon failed.");
             }
-            final IborIndex swapIndex;
-            try {
-                swapIndex = (IborIndex) floatCoupon.index();
-            } catch ( final ClassCastException e ) {
+            if ( !(floatCoupon.index() instanceof IborIndex swapIndex) ) {
                 throw new LibraryException("dynamic cast of floating leg index failed.");
             }
 
@@ -208,7 +196,6 @@ public class CounterpartyAdjSwapEngine extends VanillaSwap.EngineImpl {
             swaptionlet.setPricingEngine(swaptionletEngine_.currentLink());
             putSwaplet.setPricingEngine(swaptionletEngine_.currentLink());
 
-            // atm underlying swap => value(put) == value(call); however we keep them separate to mirror C++.
             cumOptVal += swaptionlet.NPV()
                     * defaultTS_.currentLink().defaultProbability(swapletStart, args.fixedPayDates.get(nextFD));
             cumPutVal += putSwaplet.NPV()
