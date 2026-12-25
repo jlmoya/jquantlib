@@ -20,6 +20,7 @@ public class AllSamples {
         Calendars.class, 
         ConvertibleBonds.class, 
         Dates.class, 
+        FRA.class, 
         VolatilityTermStructures.class, 
     };
 
@@ -32,7 +33,6 @@ public class AllSamples {
         Bonds.class, 
         YieldCurveTermStructures.class, 
         BermudanSwaption.class, 
-        FRA.class, 
         Processes.class, 
         Replication.class, 
         Repo.class, 
