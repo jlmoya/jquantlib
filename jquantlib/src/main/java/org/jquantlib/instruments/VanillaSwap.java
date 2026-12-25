@@ -431,7 +431,7 @@ public class VanillaSwap extends Swap {
      *
      * @author Richard Gomes
      */
-    public class ArgumentsImpl extends Swap.ArgumentsImpl implements VanillaSwap.Arguments {
+    public static class ArgumentsImpl extends Swap.ArgumentsImpl implements VanillaSwap.Arguments {
 
         public Type type;
         public /*@Real*/ double nominal;
@@ -474,7 +474,7 @@ public class VanillaSwap extends Swap {
      *
      * @author Richard Gomes
      */
-    public class ResultsImpl extends Swap.ResultsImpl implements VanillaSwap.Results {
+    public static class ResultsImpl extends Swap.ResultsImpl implements VanillaSwap.Results {
 
         public /*@Rate*/ double fairRate;
         public /*@Spread*/ double fairSpread;

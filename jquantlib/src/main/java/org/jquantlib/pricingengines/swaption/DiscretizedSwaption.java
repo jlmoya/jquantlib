@@ -15,11 +15,10 @@
  */
 package org.jquantlib.pricingengines.swaption;
 
-import org.jquantlib.cashflow.FixedRateCoupon;
-import org.jquantlib.cashflow.FloatingRateCoupon;
-import org.jquantlib.cashflow.Leg;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
 import org.jquantlib.daycounters.DayCounter;
-import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.DiscretizedOption;
 import org.jquantlib.instruments.Swaption;
 import org.jquantlib.instruments.VanillaSwap;
@@ -27,35 +26,14 @@ import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.pricingengines.swap.DiscretizedSwap;
 import org.jquantlib.pricingengines.swap.DiscretizedSwap.CouponAdjustment;
 import org.jquantlib.time.Date;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import org.jquantlib.time.Schedule;
 
 /**
- * Discretized swaption helper for tree-based pricing.
+ * Discretized swaption for tree-based pricing engines. Mirrors
+ * {@code ql/pricingengines/swaption/discretizedswaption.{hpp,cpp}}.
  * <p>
- * Port of C++ v1.42.1 {@code ql/pricingengines/swaption/discretizedswaption.{hpp,cpp}}.
- * <p>
- * Mirrors the C++ "date snapping" pre-processing step which re-aligns coupon reset/pay dates within ±7 days of any
- * exercise date so that the time vectors line up cleanly on the lattice grid (avoids mispricing).
- *
- * <h3>Java port deviations from C++ v1.42.1</h3>
- * <ul>
- * <li>C++ {@code prepareSwaptionWithSnappedDates} rebuilds a brand-new
- *     {@link VanillaSwap} on snapped {@link org.jquantlib.time.Schedule}s and
- *     hands its arguments to {@link DiscretizedSwap}. Java's
- *     {@code Schedule(List<Date>)} ctor doesn't carry tenor / DateGeneration
- *     metadata, so {@code FixedRateLeg.isRegular()} fails. The Java port
- *     therefore keeps the original swap and passes the snapped reset dates
- *     directly to {@link DiscretizedSwap} via the optional override
- *     constructor — equivalent net effect for the lattice pricing.
- * <li>{@code DiscretizedSwap} reads the underlying swap from
- *     {@link Swaption.ArgumentsImpl#swap} (Java's {@code Swaption.arguments}
- *     does not propagate the leg-level fields because
- *     {@code VanillaSwap.ArgumentsImpl} is non-static — see
- *     {@code Swaption.java} class-level note).
- * </ul>
+ * Date adjustments can get the times of exercises and coupons out of step. Coupon dates within a week of an exercise
+ * are therefore moved to it, which would otherwise be mispriced.
  */
 public class DiscretizedSwaption extends DiscretizedOption {
 
@@ -63,95 +41,60 @@ public class DiscretizedSwaption extends DiscretizedOption {
 
     public DiscretizedSwaption(final Swaption.ArgumentsImpl args, final Date referenceDate,
             final DayCounter dayCounter) {
-        super(buildSnappedSwap(args, referenceDate, dayCounter), args.exercise.type(),
-                buildExerciseTimes(args.exercise, referenceDate, dayCounter));
-        // Compute the swaption's terminal payment time from the underlying
-        // swap (snapping doesn't move the last pay date).
-        final List< Date > fixedDates = args.swap.fixedSchedule().dates();
-        final List< Date > floatDates = args.swap.floatingSchedule().dates();
-        final double lastFixed = dayCounter.yearFraction(referenceDate, fixedDates.get(fixedDates.size() - 1));
-        final double lastFloat = dayCounter.yearFraction(referenceDate, floatDates.get(floatDates.size() - 1));
-        this.lastPayment_ = Math.max(lastFixed, lastFloat);
+        this(args, SnappedSwap.of(args), referenceDate, dayCounter);
     }
 
-    private static Array buildExerciseTimes(final Exercise exercise, final Date referenceDate, final DayCounter dc) {
-        final int n = exercise.dates().size();
-        final Array out = new Array(n);
-        for ( int i = 0; i < n; i++ ) {
-            out.set(i, dc.yearFraction(referenceDate, exercise.date(i)));
-        }
-        return out;
-    }
-
-    /**
-     * Mirrors C++ {@code prepareSwaptionWithSnappedDates}: collect the unadjusted coupon dates, snap any within ±7 days
-     * of an exercise date to the exercise date itself, and pass the snapped reset dates to {@link DiscretizedSwap}.
-     */
-    private static DiscretizedSwap buildSnappedSwap(final Swaption.ArgumentsImpl args, final Date referenceDate,
+    private DiscretizedSwaption(final Swaption.ArgumentsImpl args, final SnappedSwap swap, final Date referenceDate,
             final DayCounter dayCounter) {
+        super(new DiscretizedSwap(swap.arguments, referenceDate, dayCounter, swap.fixedCouponAdjustments,
+                swap.floatingCouponAdjustments), args.exercise.type(),
+                new Array(args.exercise.dates().stream().mapToDouble(d -> dayCounter.yearFraction(referenceDate, d))
+                        .toArray()));
+        this.lastPayment_ = Math.max(dayCounter.yearFraction(referenceDate, swap.arguments.fixedPayDates.getLast()),
+                dayCounter.yearFraction(referenceDate, swap.arguments.floatingPayDates.getLast()));
+    }
 
-        final VanillaSwap orig = args.swap;
-        final Leg fixedLeg = orig.fixedLeg();
-        final Leg floatLeg = orig.floatingLeg();
-        final int nFixed = fixedLeg.size();
-        final int nFloat = floatLeg.size();
+    /** The swap built again on dates that agree with the exercise dates. */
+    private record SnappedSwap(VanillaSwap.ArgumentsImpl arguments, CouponAdjustment[] fixedCouponAdjustments,
+            CouponAdjustment[] floatingCouponAdjustments) {
 
-        // Start from each coupon's accrualStartDate (a.k.a. reset date).
-        final List< Date > snappedFixed = new ArrayList<>(nFixed);
-        for ( int i = 0; i < nFixed; i++ ) {
-            snappedFixed.add(((FixedRateCoupon) fixedLeg.get(i)).accrualStartDate());
+        private static SnappedSwap of(final Swaption.ArgumentsImpl args) {
+            final VanillaSwap swap = args.swap;
+            final List< Date > fixedDates = dates(swap.fixedSchedule());
+            final List< Date > floatDates = dates(swap.floatingSchedule());
+            final CouponAdjustment[] fixedAdjustments = new CouponAdjustment[swap.fixedLeg().size()];
+            final CouponAdjustment[] floatingAdjustments = new CouponAdjustment[swap.floatingLeg().size()];
+            Arrays.fill(fixedAdjustments, CouponAdjustment.pre);
+            Arrays.fill(floatingAdjustments, CouponAdjustment.pre);
+            for ( final Date exerciseDate : args.exercise.dates() ) {
+                snap(exerciseDate, fixedDates, fixedAdjustments);
+                snap(exerciseDate, floatDates, floatingAdjustments);
+            }
+            final VanillaSwap snapped = new VanillaSwap(swap.type(), swap.nominal(), new Schedule(fixedDates),
+                    swap.fixedRate(), swap.fixedDayCount(), new Schedule(floatDates), swap.iborIndex(),
+                    swap.spread(), swap.floatingDayCount(), swap.paymentConvention());
+            final VanillaSwap.ArgumentsImpl arguments = new VanillaSwap.ArgumentsImpl();
+            snapped.setupArguments(arguments);
+            return new SnappedSwap(arguments, fixedAdjustments, floatingAdjustments);
         }
-        final List< Date > snappedFloat = new ArrayList<>(nFloat);
-        for ( int i = 0; i < nFloat; i++ ) {
-            snappedFloat.add(((FloatingRateCoupon) floatLeg.get(i)).accrualStartDate());
+
+        private static List< Date > dates(final Schedule schedule) {
+            return schedule.dates().stream().collect(Collectors.toList());
         }
 
-        final CouponAdjustment[] fixedAdj = new CouponAdjustment[nFixed];
-        final CouponAdjustment[] floatAdj = new CouponAdjustment[nFloat];
-        Arrays.fill(fixedAdj, CouponAdjustment.pre);
-        Arrays.fill(floatAdj, CouponAdjustment.pre);
-
-        // C++ iterates schedule dates excluding the LAST one; in Java we map
-        // that to "the reset date of every coupon" (each coupon's accrualStart
-        // corresponds to a schedule date that's not the terminal pay date).
-        for ( final Date exerciseDate : args.exercise.dates() ) {
-            for ( int j = 0; j < nFixed; j++ ) {
-                final Date u = snappedFixed.get(j);
-                if ( !exerciseDate.eq(u) && withinOneWeek(exerciseDate, u) ) {
-                    snappedFixed.set(j, exerciseDate);
-                    if ( withinPreviousWeek(exerciseDate, u) ) {
-                        fixedAdj[j] = CouponAdjustment.post;
+        /** Moves the dates but the last one. */
+        private static void snap(final Date exerciseDate, final List< Date > dates,
+                final CouponAdjustment[] adjustments) {
+            for ( int j = 0; j < dates.size() - 1; j++ ) {
+                final long daysBefore = exerciseDate.sub(dates.get(j));
+                if ( daysBefore != 0 && Math.abs(daysBefore) <= 7 ) {
+                    dates.set(j, exerciseDate);
+                    if ( daysBefore > 0 ) {
+                        adjustments[j] = CouponAdjustment.post;
                     }
                 }
             }
-            for ( int j = 0; j < nFloat; j++ ) {
-                final Date u = snappedFloat.get(j);
-                if ( !exerciseDate.eq(u) && withinOneWeek(exerciseDate, u) ) {
-                    snappedFloat.set(j, exerciseDate);
-                    if ( withinPreviousWeek(exerciseDate, u) ) {
-                        floatAdj[j] = CouponAdjustment.post;
-                    }
-                }
-            }
         }
-
-        return new DiscretizedSwap(orig, referenceDate, dayCounter, fixedAdj, floatAdj, snappedFixed, snappedFloat);
-    }
-
-    private static boolean withinPreviousWeek(final Date d1, final Date d2) {
-        // d2 is in [d1 - 7, d1].
-        final long diff = d1.serialNumber() - d2.serialNumber();
-        return diff >= 0 && diff <= 7;
-    }
-
-    private static boolean withinNextWeek(final Date d1, final Date d2) {
-        // d2 is in [d1, d1 + 7].
-        final long diff = d2.serialNumber() - d1.serialNumber();
-        return diff >= 0 && diff <= 7;
-    }
-
-    private static boolean withinOneWeek(final Date d1, final Date d2) {
-        return withinPreviousWeek(d1, d2) || withinNextWeek(d1, d2);
     }
 
     @Override

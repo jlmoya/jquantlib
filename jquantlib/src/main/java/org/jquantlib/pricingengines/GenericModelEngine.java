@@ -69,7 +69,8 @@ public abstract class GenericModelEngine< M extends CalibratedModel, A extends I
     public GenericModelEngine(final M model, final A arguments, final R results) {
         super(arguments, results);
         this.model = model;
-        this.model.addObserver(this);
+        if ( model != null )
+            model.addObserver(this);
     }
 
     public void setModel(final M model) {

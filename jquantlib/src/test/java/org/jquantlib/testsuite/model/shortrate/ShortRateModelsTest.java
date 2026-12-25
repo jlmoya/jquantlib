@@ -406,7 +406,7 @@ public class ShortRateModelsTest {
                     final double expected = swap.NPV();
 
                     swap.setPricingEngine(new TreeVanillaSwapEngine(
-                            swap, model, 120, termStructure));
+                            model, 120, termStructure));
                     final double calculated = swap.NPV();
 
                     final double error = Math.abs((expected - calculated) / expected);

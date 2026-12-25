@@ -21,6 +21,7 @@ import org.jquantlib.instruments.Swaption;
 import org.jquantlib.methods.lattices.Lattice;
 import org.jquantlib.model.shortrate.ShortRateModel;
 import org.jquantlib.model.shortrate.onefactormodels.TermStructureConsistentModel;
+import org.jquantlib.pricingengines.LatticeShortRateModelEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
@@ -30,68 +31,38 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Numerical lattice engine for swaptions.
+ * Numerical lattice engine for swaptions. Mirrors
+ * {@code ql/pricingengines/swaption/treeswaptionengine.{hpp,cpp}}.
  * <p>
- * Port of C++ v1.42.1 {@code ql/pricingengines/swaption/treeswaptionengine.{hpp,cpp}}.
- *
- * <h3>Java port deviations from C++ v1.42.1</h3>
- * <ul>
- * <li>C++ uses a templated {@code LatticeShortRateModelEngine<args, results>}
- *     base; Java has no such generic engine, so this class extends
- *     {@link Swaption.EngineImpl} directly and holds the model + step config
- *     as private fields.
- * <li>The C++ ctor that takes a {@code Handle<ShortRateModel>} is omitted —
- *     Java callers can pass a concrete {@link ShortRateModel} instance.
- * </ul>
- *
- * <p><strong>Warning</strong> (mirrors C++): this engine is not guaranteed to
- * work if the underlying swap has a start date in the past.
+ * The term structure is only needed when the short-rate model cannot provide one itself.
+ * <p>
+ * <strong>Warning</strong>: as in C++, this engine is not guaranteed to work if the underlying swap has a start date in
+ * the past.
  */
-public class TreeSwaptionEngine extends Swaption.EngineImpl {
+public class TreeSwaptionEngine extends LatticeShortRateModelEngine< Swaption.Arguments, Swaption.Results > {
 
-    private final ShortRateModel model_;
-    private final TimeGrid timeGrid_;
-    private final int timeSteps_;
-    private final Lattice lattice_;
     private final Handle< YieldTermStructure > termStructure_;
 
-    /**
-     * Build with a step count. The grid is constructed lazily from the swaption's mandatory times in
-     * {@link #calculate()}.
-     */
-    public TreeSwaptionEngine(final ShortRateModel model, final int timeSteps,
-            final Handle< YieldTermStructure > termStructure) {
-        super();
-        this.model_ = model;
-        this.timeSteps_ = timeSteps;
-        this.timeGrid_ = null;
-        this.lattice_ = null;
-        this.termStructure_ = termStructure;
-        if ( this.model_ != null ) {
-            this.model_.addObserver(this);
-        }
-        if ( this.termStructure_ != null ) {
-            this.termStructure_.addObserver(this);
-        }
+    public TreeSwaptionEngine(final ShortRateModel model, final int timeSteps) {
+        this(model, timeSteps, new Handle< YieldTermStructure >());
     }
 
-    /**
-     * Build with an explicit time grid; the model's tree is built on this grid up-front.
-     */
-    public TreeSwaptionEngine(final ShortRateModel model, final TimeGrid grid,
+    public TreeSwaptionEngine(final ShortRateModel model, final int timeSteps,
             final Handle< YieldTermStructure > termStructure) {
-        super();
-        this.model_ = model;
-        this.timeGrid_ = grid;
-        this.timeSteps_ = 0;
-        this.lattice_ = (model != null) ? model.tree(grid) : null;
+        super(model, timeSteps, new Swaption.ArgumentsImpl(), new Swaption.ResultsImpl());
         this.termStructure_ = termStructure;
-        if ( this.model_ != null ) {
-            this.model_.addObserver(this);
-        }
-        if ( this.termStructure_ != null ) {
-            this.termStructure_.addObserver(this);
-        }
+        this.termStructure_.addObserver(this);
+    }
+
+    public TreeSwaptionEngine(final ShortRateModel model, final TimeGrid timeGrid) {
+        this(model, timeGrid, new Handle< YieldTermStructure >());
+    }
+
+    public TreeSwaptionEngine(final ShortRateModel model, final TimeGrid timeGrid,
+            final Handle< YieldTermStructure > termStructure) {
+        super(model, timeGrid, new Swaption.ArgumentsImpl(), new Swaption.ResultsImpl());
+        this.termStructure_ = termStructure;
+        this.termStructure_.addObserver(this);
     }
 
     @Override
@@ -101,15 +72,14 @@ public class TreeSwaptionEngine extends Swaption.EngineImpl {
 
         QL.require(args.settlementMethod != Settlement.Method.ParYieldCurve,
                 "cash settled (ParYieldCurve) swaptions not priced with TreeSwaptionEngine");
-        QL.require(model_ != null, "no model specified");
+        QL.require(model != null, "no model specified");
 
         final Date referenceDate;
         final DayCounter dayCounter;
-        if (model_ instanceof TermStructureConsistentModel tsm) {
+        if (model instanceof TermStructureConsistentModel tsm) {
             referenceDate = tsm.termStructure().currentLink().referenceDate();
             dayCounter = tsm.termStructure().currentLink().dayCounter();
         } else {
-            QL.require(termStructure_ != null && !termStructure_.empty(), "no term structure available");
             referenceDate = termStructure_.currentLink().referenceDate();
             dayCounter = termStructure_.currentLink().dayCounter();
         }
@@ -122,7 +92,7 @@ public class TreeSwaptionEngine extends Swaption.EngineImpl {
         } else {
             final List< Double > mandatory = swaption.mandatoryTimes();
             final TimeGrid grid = new TimeGrid(mandatory, timeSteps_);
-            lattice = model_.tree(grid);
+            lattice = model.tree(grid);
         }
 
         final List< Double > stoppingTimes = new ArrayList<>(args.exercise.dates().size());
