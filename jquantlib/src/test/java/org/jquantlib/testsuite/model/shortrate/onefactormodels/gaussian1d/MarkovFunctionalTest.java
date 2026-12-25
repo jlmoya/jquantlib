@@ -1,8 +1,6 @@
 // jquantlib/src/test/java/org/jquantlib/testsuite/model/shortrate/onefactormodels/gaussian1d/MarkovFunctionalTest.java
 //
-// Phase 2j.5 Track C.3 — MarkovFunctional concrete-model cross-validation
-// against migration-harness/references/models/shortrate/onefactormodels/markov_functional.json
-// (oracle: C++ QuantLib v1.42.1, markov_functional_probe.cpp).
+// Port of the C++ test suite markovfunctional.cpp
 package org.jquantlib.testsuite.model.shortrate.onefactormodels.gaussian1d;
 
 import static org.junit.Assert.assertEquals;
@@ -89,33 +87,9 @@ import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.Assume;
 import org.junit.Test;
 
-/**
- * Cross-validates the Java {@link MarkovFunctional} model against the C++
- * v1.42.1 probe. Tiers (collect-all-failures pattern, single {@code @Test}):
- * <ul>
- *   <li><b>TIGHT</b> (1e-12 rel, 1e-14 abs) — pure-deterministic outputs:
- *       {@code numeraireTime}, post-construction {@code sigma} readback.
- *       These are not downstream of the Brent calibration loop.</li>
- *   <li><b>LOOSE-with-A20</b> (1e-8 rel/abs, see Phase 2j.5 plan A20) —
- *       outputs downstream of {@code updateNumeraireTabulation}: numeraire
- *       and zerobond evaluations, model-zerorate fit. The C++ model uses
- *       a Brent root-finder with explicit accuracy {@code 1e-7} and a
- *       32-point Gauss-Hermite outer integration; with {@link
- *       org.jquantlib.math.transcendental.JQuantMath#exp} matching C++ msun
- *       to within 1 ULP per call, the accumulated FP residual on hundreds of
- *       GH evaluations sits at ~1e-11 (worst observed in this fixture). All
- *       residuals are uniform-magnitude (no systematic drift) — A20 manifests
- *       as expected accumulated noise, NOT as iteration-order divergence
- *       (which would produce orders-of-magnitude bigger residuals).
- *       Calibration sigma matches C++ EXACT in this 1-vol-step fixture
- *       (since C++ does not vary sigma in the calibration; sigma is a
- *       Phase 2j.5 input not an output here — multi-step calibration is
- *       deferred to a Phase 2k variant).</li>
- * </ul>
- */
+/** Port of the C++ test suite {@code markovfunctional.cpp}, and comparisons of the model with numbers from C++. */
 public class MarkovFunctionalTest {
 
     private static final Date REFERENCE_DATE = new Date(14, Month.November, 2012);
@@ -221,7 +195,7 @@ public class MarkovFunctionalTest {
                     final JSONObject in = c.inputs();
                     final double t = in.getDouble("t");
                     final double y = in.getDouble("y");
-                    // LOOSE-with-A20 — see class javadoc.
+                    // 1e-8: the numeraire is solved for with an accuracy of 1e-7
                     assertLoose(failures, name, swMF.numeraire(t, y), exp.getDouble("value"));
                 } else if (name.startsWith("swaption_zb_")) {
                     final JSONObject in = c.inputs();
@@ -294,79 +268,10 @@ public class MarkovFunctionalTest {
     private static void assertLoose(final List<String> failures, final String name,
                                     final double java, final double cpp) {
         if (!Tolerance.loose(java, cpp)) {
-            failures.add(name + ": LOOSE-with-A20 mismatch java=" + java + " cpp=" + cpp
+            failures.add(name + ": mismatch java=" + java + " cpp=" + cpp
                     + " (diff=" + Math.abs(java - cpp) + ")");
         }
     }
-
-    /**
-     * Smoke test: verify that {@code SABR_SMILE} adjustment no longer throws
-     * {@code IllegalStateException} after Phase 2k Track A wiring.
-     *
-     * <p>Uses the same swaption fixture as {@link #buildSwaptionMF()} but with
-     * {@code SABR_SMILE | SMILE_EXPONENTIAL_EXTRAPOLATION} adjustments (mirroring
-     * the natural pairing in C++). The test simply asserts that construction and
-     * {@code numeraireTime()} are reachable — numeric cross-validation of the
-     * SABR-calibrated MF is out of scope for this smoke (that would require a
-     * dedicated C++ probe, deferred to Phase 2k.5).
-     */
-    @Test
-    public void testSabrSmileNoLongerThrows() {
-        new Settings().setEvaluationDate(REFERENCE_DATE);
-
-        final Handle<YieldTermStructure> flatYts = new Handle<YieldTermStructure>(
-                new FlatForward(REFERENCE_DATE, 0.03, new Actual365Fixed()));
-
-        final Handle<SwaptionVolatilityStructure> flatSwaptionVts =
-                new Handle<SwaptionVolatilityStructure>(
-                        new ConstantSwaptionVolatility(
-                                0, new Target(),
-                                BusinessDayConvention.ModifiedFollowing,
-                                0.20, new Actual365Fixed()));
-
-        final SwapIndex swapIndexBase = new EurLiborSwapIsdaFixA(
-                new Period(1, TimeUnit.Years));
-
-        final List<Date> volStepDates = new ArrayList<>();
-        final double[] vols = new double[]{0.01};
-
-        final List<Date> expiries = new ArrayList<>();
-        expiries.add(REFERENCE_DATE.add(new Period(5, TimeUnit.Years)));
-        final List<Period> tenors = new ArrayList<>();
-        tenors.add(new Period(10, TimeUnit.Years));
-
-        // Use SABR_SMILE | SMILE_EXPONENTIAL_EXTRAPOLATION (natural C++ pairing).
-        // lowerRateBound must be 0.0 when KahaleSmile is active; here KAHALE is
-        // NOT set so any lowerRateBound_ is valid. We leave defaults.
-        final MarkovFunctional.ModelSettings settings = new MarkovFunctional.ModelSettings()
-                .withYGridPoints(64)
-                .withYStdDevs(7.0)
-                .withGaussHermitePoints(32)
-                .withDigitalGap(1e-5)
-                .withMarketRateAccuracy(1e-7)
-                .withLowerRateBound(0.0)
-                .withUpperRateBound(2.0)
-                .withAdjustments(
-                        MarkovFunctional.SABR_SMILE
-                        | MarkovFunctional.SMILE_EXPONENTIAL_EXTRAPOLATION);
-
-        final MarkovFunctional mf = new MarkovFunctional(
-                flatYts, 0.01, volStepDates, vols, flatSwaptionVts,
-                expiries, tenors, swapIndexBase, settings);
-
-        // Access numeraireTime() to force lazy-initialization (triggers updateSmiles).
-        // Asserts that no UnsupportedOperationException / IllegalStateException is thrown.
-        final double nt = mf.numeraireTime();
-        // numeraireTime must be > 0 (5Y from reference date)
-        if (nt <= 0.0) {
-            fail("testSabrSmileNoLongerThrows: unexpected numeraireTime=" + nt);
-        }
-    }
-
-    // -----------------------------------------------------------------------
-    //  Phase 1 D5-D R3 — three additional cross-validation tests ported from
-    //  v1.42.1 test-suite/markovfunctional.cpp lines 523-890.
-    // -----------------------------------------------------------------------
 
     /**
      * Mirrors C++ {@code testMfStateProcess} (markovfunctional.cpp:523-638).
@@ -735,11 +640,6 @@ public class MarkovFunctionalTest {
      * Java port of C++ {@code impliedStdDevs(atm, strikes, prices)} from
      * markovfunctional.cpp lines 507-520. Inverts black formula to recover
      * std-devs from call prices, using initial guess 0.2 and accuracy 1E-8.
-     *
-     * <p>The C++ call passes maxIterations=1000 as the last positional
-     * argument; the Java signature does not accept that overload (default
-     * iteration cap is hard-coded in {@link BlackFormula}). Argument mapping:
-     * discount=1.0, displacement=0.0, guess=0.2, accuracy=1E-8.
      */
     private static double[] impliedStdDevs(final double atm, final double[] strikes,
                                            final double[] prices) {
@@ -747,19 +647,10 @@ public class MarkovFunctionalTest {
         for (int i = 0; i < prices.length; i++) {
             result[i] = BlackFormula.blackFormulaImpliedStdDev(
                     Option.Type.Call, strikes[i], atm, prices[i],
-                    1.0, 0.2, 1E-8, 0.0);
+                    1.0, 0.2, 1E-8, 0.0, 1000);
         }
         return result;
     }
-
-    // -----------------------------------------------------------------------
-    //  Phase 1 closure A7-F R563 — port v1.42.1 testBermudanSwaption
-    //  (markovfunctional.cpp:1641-1719). Heavy-fixture port: md0Yts (60 rate
-    //  helpers, PiecewiseYieldCurve<Discount,LogLinear>), md0SwaptionVts
-    //  (SabrSwaptionVolatilityCube on top of SwaptionVolatilityMatrix),
-    //  expiriesCalBasket3 / tenorsCalBasket3 (coterminal 10y basket).
-    //  Tolerance 1bp (1e-4) absolute against cached values, matching C++.
-    // -----------------------------------------------------------------------
 
     /**
      * Mirrors C++ {@code testBermudanSwaption} (markovfunctional.cpp:1641-1719).
@@ -797,7 +688,6 @@ public class MarkovFunctionalTest {
                         .withYGridPoints(32)
                         .withYStdDevs(7.0)
                         .withGaussHermitePoints(16)
-                    .withMarketRateAccuracy(1e-10)
                         .withMarketRateAccuracy(1e-7)
                         .withDigitalGap(1e-5)
                         .withLowerRateBound(0.0)
@@ -851,16 +741,6 @@ public class MarkovFunctionalTest {
         }
     }
 
-    // -----------------------------------------------------------------------
-    //  Phase 1 closure A7-I R563 — port v1.42.1 testCalibrationOneInstrumentSet
-    //  (markovfunctional.cpp:892-1118). Builds 4 MarkovFunctional models across
-    //  the cartesian product {basket1 swaption, basket2 caplet} ×
-    //  {flat termstructures, md0 termstructures} and verifies that, after
-    //  numeraire calibration, modelOutputs() reports market zerorate / call
-    //  / put premia matching the market values to 1bp absolute.
-    //  Slow-gated to mirror C++ {@code if_speed(Slow)}.
-    // -----------------------------------------------------------------------
-
     /**
      * Mirrors C++ {@code testCalibrationOneInstrumentSet}
      * (markovfunctional.cpp:892-1118).
@@ -881,9 +761,6 @@ public class MarkovFunctionalTest {
      */
     @Test
     public void testCalibrationOneInstrumentSet() {
-        Assume.assumeTrue("test gated -Dql.slowTests=1 to mirror C++ if_speed(Slow)",
-                System.getProperty("ql.slowTests") != null);
-
         final double tol0 = 0.0001; // 1bp tolerance market/model zero rate
         final double tol1 = 0.0001; // 1bp tolerance market/model call/put premia
 
@@ -1123,6 +1000,20 @@ public class MarkovFunctionalTest {
     /** The premiums in the model outputs, which the two tests above compare only with each other. */
     @Test
     public void testModelOutputs() {
+        checkModelOutputs("markov_functional_outputs", new double[]{0.8, 1.0, 1.2}, 0.0);
+    }
+
+    /**
+     * 1e-8 absolute: a fit to a flat smile does not determine all SABR parameters. When the volatility changes by its
+     * last bit, the premiums of C++ move by up to 2e-9.
+     */
+    @Test
+    public void testModelOutputsWithSabrSmile() {
+        checkModelOutputs("markov_functional_sabr", new double[]{0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0}, 1.0e-8);
+    }
+
+    private static void checkModelOutputs(final String reference, final double[] checkpoints,
+                                          final double absolute) {
         new Settings().setEvaluationDate(REFERENCE_DATE);
         final Target target = new Target();
         final List<Date> expiries = List.of(target.advance(REFERENCE_DATE, new Period(1, TimeUnit.Years)),
@@ -1130,8 +1021,7 @@ public class MarkovFunctionalTest {
         final List<Period> tenors = List.of(new Period(3, TimeUnit.Years), new Period(2, TimeUnit.Years));
 
         final List<String> failures = new ArrayList<>();
-        final ReferenceReader ref = ReferenceReader.load(
-                "models/shortrate/onefactormodels/markov_functional_outputs");
+        final ReferenceReader ref = ReferenceReader.load("models/shortrate/onefactormodels/" + reference);
         for (final String name : ref.caseNames()) {
             final JSONObject inputs = ref.getCase(name).inputs();
             final MarkovFunctional.ModelSettings settings = new MarkovFunctional.ModelSettings()
@@ -1140,7 +1030,7 @@ public class MarkovFunctionalTest {
                     .withGaussHermitePoints(16)
                     .withMarketRateAccuracy(1e-10)
                     .withAdjustments(inputs.getInt("adjustments"))
-                    .withSmileMoneynessCheckpoints(new double[]{0.8, 1.0, 1.2});
+                    .withSmileMoneynessCheckpoints(checkpoints);
             final MarkovFunctional.ModelOutputs outputs = (inputs.getBoolean("caplet")
                     ? new MarkovFunctional(flatYts(), 0.01, new ArrayList<>(), new double[]{1.0}, flatOptionletVts(),
                             expiries, new Euribor(new Period(6, TimeUnit.Months)), settings)
@@ -1151,20 +1041,20 @@ public class MarkovFunctionalTest {
             final int i = inputs.getInt("expiry");
             final JSONObject expected = (JSONObject) ref.getCase(name).expectedRaw();
             assertEquals(name, expected.getInt("count"), outputs.expiries_.size());
-            assertClose(failures, name + " atm", outputs.atm_.get(i), expected.getDouble("atm"));
-            assertClose(failures, name + " annuity", outputs.annuity_.get(i), expected.getDouble("annuity"));
+            assertClose(failures, name + " atm", outputs.atm_.get(i), expected.getDouble("atm"), absolute);
+            assertClose(failures, name + " annuity", outputs.annuity_.get(i), expected.getDouble("annuity"), absolute);
             assertClose(failures, name + " market zero rate",
-                    outputs.marketZerorate_.get(i), expected.getDouble("marketZerorate"));
+                    outputs.marketZerorate_.get(i), expected.getDouble("marketZerorate"), absolute);
             assertClose(failures, name + " model zero rate",
-                    outputs.modelZerorate_.get(i), expected.getDouble("modelZerorate"));
-            assertClose(failures, name, "strikes", outputs.smileStrikes_.get(i), expected);
-            assertClose(failures, name, "marketRawCall", outputs.marketRawCallPremium_.get(i), expected);
-            assertClose(failures, name, "marketRawPut", outputs.marketRawPutPremium_.get(i), expected);
-            assertClose(failures, name, "marketCall", outputs.marketCallPremium_.get(i), expected);
-            assertClose(failures, name, "marketPut", outputs.marketPutPremium_.get(i), expected);
-            assertClose(failures, name, "modelCall", outputs.modelCallPremium_.get(i), expected);
-            assertClose(failures, name, "modelPut", outputs.modelPutPremium_.get(i), expected);
-            assertClose(failures, name, "vega", outputs.marketVega_.get(i), expected);
+                    outputs.modelZerorate_.get(i), expected.getDouble("modelZerorate"), absolute);
+            assertClose(failures, name, "strikes", outputs.smileStrikes_.get(i), expected, absolute);
+            assertClose(failures, name, "marketRawCall", outputs.marketRawCallPremium_.get(i), expected, absolute);
+            assertClose(failures, name, "marketRawPut", outputs.marketRawPutPremium_.get(i), expected, absolute);
+            assertClose(failures, name, "marketCall", outputs.marketCallPremium_.get(i), expected, absolute);
+            assertClose(failures, name, "marketPut", outputs.marketPutPremium_.get(i), expected, absolute);
+            assertClose(failures, name, "modelCall", outputs.modelCallPremium_.get(i), expected, absolute);
+            assertClose(failures, name, "modelPut", outputs.modelPutPremium_.get(i), expected, absolute);
+            assertClose(failures, name, "vega", outputs.marketVega_.get(i), expected, absolute);
         }
         if (!failures.isEmpty()) {
             fail(failures.size() + " differences\n" + String.join("\n", failures));
@@ -1172,18 +1062,24 @@ public class MarkovFunctionalTest {
     }
 
     private static void assertClose(final List<String> failures, final String name, final String what,
-                                    final List<Double> java, final JSONObject expected) {
+                                    final List<Double> java, final JSONObject expected,
+                                    final double absolute) {
         final JSONArray cpp = expected.getJSONArray(what);
         assertEquals(name + " " + what, cpp.length(), java.size());
         for (int j = 0; j < java.size(); j++) {
-            assertClose(failures, name + " " + what + " " + j, java.get(j), cpp.getDouble(j));
+            assertClose(failures, name + " " + what + " " + j, java.get(j), cpp.getDouble(j), absolute);
         }
     }
 
     /** 1e-8 relative instead of 1e-12: the model solves its swap rates to a given accuracy, 1e-7 or 1e-10 here. */
     private static void assertClose(final List<String> failures, final String name,
                                     final double java, final double cpp) {
-        if (!(Math.abs(java - cpp) <= 1e-8 * Math.abs(cpp))) {
+        assertClose(failures, name, java, cpp, 0.0);
+    }
+
+    private static void assertClose(final List<String> failures, final String name,
+                                    final double java, final double cpp, final double absolute) {
+        if (!(Math.abs(java - cpp) <= Math.max(absolute, 1e-8 * Math.abs(cpp)))) {
             failures.add(name + ": " + java + ", C++ " + cpp);
         }
     }
@@ -1196,15 +1092,6 @@ public class MarkovFunctionalTest {
         return array;
     }
 
-    // -----------------------------------------------------------------------
-    //  Phase 1 closure A7-I R563 — port v1.42.1 testVanillaEngines
-    //  (markovfunctional.cpp:1120-1399). Compares Black engine NPVs vs
-    //  Gaussian1dSwaptionEngine/Gaussian1dCapFloorEngine NPVs across the cube
-    //  of {basket1 swaption, basket2 caplet} × {flat termstructures, md0
-    //  termstructures} × strikes/expiries from modelOutputs. C++ tol1=1e-4 abs.
-    //  Slow-gated to mirror C++ {@code if_speed(Slow)}.
-    // -----------------------------------------------------------------------
-
     /**
      * Mirrors C++ {@code testVanillaEngines} (markovfunctional.cpp:1120-1399).
      *
@@ -1215,9 +1102,6 @@ public class MarkovFunctionalTest {
      */
     @Test
     public void testVanillaEngines() {
-        Assume.assumeTrue("test gated -Dql.slowTests=1 to mirror C++ if_speed(Slow)",
-                System.getProperty("ql.slowTests") != null);
-
         final double tol1 = 0.0001; // 1bp tolerance
 
         final Date referenceDate = new Date(14, Month.November, 2012);
@@ -1306,7 +1190,6 @@ public class MarkovFunctionalTest {
                         .withYGridPoints(64)
                         .withYStdDevs(7.0)
                         .withGaussHermitePoints(16)
-                    .withMarketRateAccuracy(1e-10)
                         .withDigitalGap(1e-5)
                         .withMarketRateAccuracy(1e-7)
                         .withLowerRateBound(0.0)
@@ -1446,11 +1329,6 @@ public class MarkovFunctionalTest {
             }
         }
     }
-
-    // -----------------------------------------------------------------------
-    //  Fixtures: md0Yts, md0SwaptionVts, calibration baskets — direct ports
-    //  of markovfunctional.cpp helper functions (lines 65-505).
-    // -----------------------------------------------------------------------
 
     /**
      * Java port of C++ {@code md0Yts()} (markovfunctional.cpp:95-167).
