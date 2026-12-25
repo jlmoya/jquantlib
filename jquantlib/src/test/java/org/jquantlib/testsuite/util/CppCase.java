@@ -66,7 +66,7 @@ public final class CppCase {
         final double value;
         try {
             value = java.getAsDouble();
-        } catch (final LibraryException e) {
+        } catch (final LibraryException | ArithmeticException e) { // the solvers throw the second one
             comparison.same(name + ": " + key, "\"" + e.getMessage() + "\"", cpp.isNull(key) ? "\"" + e.getMessage()
                     + "\"" : cpp.get(key));
             return;
