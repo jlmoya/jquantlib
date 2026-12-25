@@ -25,6 +25,7 @@ package org.jquantlib.testsuite.math;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -135,6 +136,33 @@ public class ArrayTest {
         for (final Array a : views(flags)) {
             converted(a, a.toJava(), jFlags);
         }
+    }
+
+    /** However the array was made, its iterator must visit the elements that C++'s begin() and end() enclose. */
+    @Test
+    public void testIteratorVisitsEveryElement() {
+        for (final Set<Address.Flags> flags : List.of(jFlags, fFlags)) {
+            final double[] values = { 1.0, 2.0, 3.0, 4.0 };
+            final List<Array> arrays = new ArrayList<>(views(flags));
+            arrays.add(new Array(4, flags).fill(new Array(values, flags)));
+            arrays.add(new Array(new double[] { 1.0, 2.0, 3.0, 4.0, 5.0 }, 4, flags));
+            arrays.add(new Array(4, 1.0, 1.0));
+            arrays.add(new Array(new Array(values, flags)));
+            arrays.add(new Array(values, flags).clone());
+            arrays.add(new Array(values, flags).toFortran());
+            arrays.add(new Array(values, flags).toJava());
+            final Array shrunk = new Array(new double[] { 1.0, 2.0, 3.0, 4.0, 5.0 }, flags);
+            shrunk.resize(4);
+            arrays.add(shrunk);
+            for (int i = 0; i < arrays.size(); i++) {
+                final List<Double> visited = new ArrayList<>();
+                for (final double x : arrays.get(i)) {
+                    visited.add(x);
+                }
+                Assert.assertEquals(flags + " array " + i, List.of(1.0, 2.0, 3.0, 4.0), visited);
+            }
+        }
+        Assert.assertFalse(new Array(0).iterator().hasNext());
     }
 
     @Test

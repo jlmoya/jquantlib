@@ -88,7 +88,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
      */
     public Array(final Set< Address.Flags > flags) {
         super(1, 1, null);
-        this.addr = new DirectArrayRowAddress(this.$, 0, null, 0, 0, flags, true, 1, 1);
+        this.addr = new DirectArrayRowAddress(this.$, 0, null, 0, 1, flags, true, 1, 1);
     }
 
     /**
@@ -111,7 +111,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
      */
     public Array(final int size, final Set< Address.Flags > flags) {
         super(1, size, null);
-        this.addr = new DirectArrayRowAddress(this.$, 0, null, 0, size - 1, flags, true, 1, size);
+        this.addr = new DirectArrayRowAddress(this.$, 0, null, 0, size, flags, true, 1, size);
     }
 
     /**
@@ -134,7 +134,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
      */
     public Array(final int size, final double value, final double increment) {
         super(1, size, null);
-        this.addr = new DirectArrayRowAddress(this.$, 0, null, 0, size - 1,
+        this.addr = new DirectArrayRowAddress(this.$, 0, null, 0, size,
                 EnumSet.noneOf(Address.Flags.class), true, 1, size);
         double v = value;
         for ( int i = 0; i < size; i++ ) {
@@ -169,7 +169,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
      */
     public Array(final double[] array, final Set< Address.Flags > flags) {
         super(1, array.length, array, /*addr*/ null);
-        this.addr = new DirectArrayRowAddress(this.$, 0, null, 0, array.length - 1, flags, true, 1, array.length);
+        this.addr = new DirectArrayRowAddress(this.$, 0, null, 0, array.length, flags, true, 1, array.length);
     }
 
     /**
@@ -199,7 +199,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
      */
     public Array(final double[] array, final int size, final Set< Address.Flags > flags) {
         super(1, size, array, /*addr*/ null);
-        this.addr = new DirectArrayRowAddress(this.$, 0, null, 0, size - 1, flags, true, 1, size);
+        this.addr = new DirectArrayRowAddress(this.$, 0, null, 0, size, flags, true, 1, size);
     }
 
     /**
@@ -1100,13 +1100,13 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
             this.$ = swp;
             this.size = n;
             this.cols = n;
-            this.addr = new DirectArrayRowAddress(this.$, 0, null, 0, n - 1,
+            this.addr = new DirectArrayRowAddress(this.$, 0, null, 0, n,
                     this.addr.flags(), true, 1, n);
         } else if ( n < this.size ) {
             // Shrink: keep the backing buffer (matches C++ n_=n), update bounds.
             this.size = n;
             this.cols = n;
-            this.addr = new DirectArrayRowAddress(this.$, 0, null, 0, n - 1,
+            this.addr = new DirectArrayRowAddress(this.$, 0, null, 0, n,
                     this.addr.flags(), true, 1, n);
         }
         // n == size: no-op

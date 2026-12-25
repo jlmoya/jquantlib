@@ -112,6 +112,29 @@ public class MatrixTest {
     }
 
     @Test
+    public void testIteratorOfRowsAndColumns() {
+        for (final Set<Address.Flags> flags : List.of(jFlags, fFlags)) {
+            for (final Matrix m : views(WIDE, flags)) {
+                final int first = flags.contains(Address.Flags.FORTRAN) ? 1 : 0;
+                for (int i = 0; i < WIDE.length; i++) {
+                    int j = 0;
+                    for (final double x : m.rangeRow(first + i)) {
+                        assertEquals("row " + i + " column " + j, WIDE[i][j++], x, 0.0);
+                    }
+                    assertEquals("elements of row " + i, WIDE[0].length, j);
+                }
+                for (int j = 0; j < WIDE[0].length; j++) {
+                    int i = 0;
+                    for (final double x : m.rangeCol(first + j)) {
+                        assertEquals("column " + j + " row " + i, WIDE[i++][j], x, 0.0);
+                    }
+                    assertEquals("elements of column " + j, WIDE.length, i);
+                }
+            }
+        }
+    }
+
+    @Test
     public void toFortran() {
         for (final Set<Address.Flags> flags : List.of(jFlags, fFlags)) {
             for (final double[][] values : List.of(SQUARE, WIDE, TALL)) {
