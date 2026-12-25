@@ -22,6 +22,12 @@
 
 package org.jquantlib.testsuite.math.optimization;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+
 import org.jquantlib.QL;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.CostFunction;
@@ -29,17 +35,17 @@ import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.LevenbergMarquardt;
 import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.Problem;
+import org.jquantlib.testsuite.util.ReferenceReader;
+import org.jquantlib.testsuite.util.Tolerance;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Java port of test-suite/optimizers.cpp::nestedOptimizationTest (Phase 5b).
- *
- * <p>Mirrors the C++ {@code OptimizationBasedCostFunction} pattern: a cost
- * function whose {@code values()} routine itself runs a nested LM optimisation.
- * Verifies that nesting LevenbergMarquardt within an outer LM does not crash
- * and converges (smoke-test only — the inner problem is a 1D quadratic with
- * known minimum at -0.5; the outer optimiser is essentially free since the
- * outer cost {@code value()} returns the constant 1.0).
+ * Port of test-suite/optimizers.cpp::nestedOptimizationTest: a cost function
+ * whose {@code values()} runs an optimisation of its own. The C++ test only
+ * runs it, so what both optimisations give is compared with
+ * {@code migration-harness/cpp/probes/math/optimization/nested_optimization_probe.cpp}.
  */
 public class NestedOptimizationTest {
 
@@ -82,6 +88,9 @@ public class NestedOptimizationTest {
      * mirroring C++ {@code OptimizationBasedCostFunction}.
      */
     private static final class OptimizationBasedCostFunction extends CostFunction {
+        private final List<Problem> innerProblems = new ArrayList<>();
+        private final List<EndCriteria.Type> innerTypes = new ArrayList<>();
+
         @Override
         public double value(final Array x) {
             return 1.0;
@@ -98,13 +107,28 @@ public class NestedOptimizationTest {
             final Problem problem = new Problem(inner, constraint, initialValues);
             final LevenbergMarquardt optimizer = new LevenbergMarquardt();
             final EndCriteria endCriteria = new EndCriteria(1000, 100, 1e-5, 1e-5, 1e-5);
-            optimizer.minimize(problem, endCriteria);
+            innerTypes.add(optimizer.minimize(problem, endCriteria));
+            innerProblems.add(problem);
             return new Array(new double[] { 0.0 });
         }
     }
 
+    private static void check(final String which, final JSONObject cpp, final Problem problem,
+            final EndCriteria.Type type) {
+        assertEquals(which + " end criteria", cpp.getString("end_criteria"), type.toString());
+        final double x = problem.currentValue().get(0);
+        assertTrue(which + " x " + x + ", C++ " + cpp.getDouble("x"), Tolerance.tight(x, cpp.getDouble("x")));
+        final double value = problem.functionValue();
+        assertTrue(which + " function value " + value + ", C++ " + cpp.getDouble("function_value"),
+                Tolerance.tight(value, cpp.getDouble("function_value")));
+        assertEquals(which + " function evaluations", cpp.getInt("function_evaluations"),
+                problem.functionEvaluation());
+        assertEquals(which + " gradient evaluations", cpp.getInt("gradient_evaluations"),
+                problem.gradientEvaluation());
+    }
+
     @Test
-    public void testNestedOptimization() {
+    public void nestedOptimizationTest() {
         QL.info("Testing nested optimizations...");
 
         final OptimizationBasedCostFunction outerCost = new OptimizationBasedCostFunction();
@@ -113,7 +137,15 @@ public class NestedOptimizationTest {
         final Problem problem = new Problem(outerCost, constraint, initialValues);
         final LevenbergMarquardt optimizer = new LevenbergMarquardt();
         final EndCriteria endCriteria = new EndCriteria(1000, 100, 1e-5, 1e-5, 1e-5);
-        // Smoke-test: just verify it runs without throwing
-        optimizer.minimize(problem, endCriteria);
+        final EndCriteria.Type type = optimizer.minimize(problem, endCriteria);
+
+        final JSONObject cpp = (JSONObject) ReferenceReader.load("math/optimization/nested_optimization")
+                .getCase("nested").expectedRaw();
+        check("outer", cpp.getJSONObject("outer"), problem, type);
+        final JSONArray inner = cpp.getJSONArray("inner");
+        assertEquals("inner optimisations", inner.length(), outerCost.innerProblems.size());
+        for (int i = 0; i < inner.length(); ++i) {
+            check("inner " + i, inner.getJSONObject(i), outerCost.innerProblems.get(i), outerCost.innerTypes.get(i));
+        }
     }
 }
