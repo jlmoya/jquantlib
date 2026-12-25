@@ -247,7 +247,8 @@ public final class AlphaFinder {
     }
 
     private boolean testIfSolutionExists(final double alpha) {
-        if ( valueAtTurningPoint(alpha) >= targetVariance_ ) {
+        // not ">=": the value is NaN without volatilities, and then there is no solution
+        if ( !(valueAtTurningPoint(alpha) < targetVariance_) ) {
             return false;
         }
         final double[] dummyAlpha = new double[1];

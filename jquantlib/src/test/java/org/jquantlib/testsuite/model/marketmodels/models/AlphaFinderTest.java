@@ -12,99 +12,101 @@
 
 package org.jquantlib.testsuite.model.marketmodels.models;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 import org.jquantlib.QL;
 import org.jquantlib.model.marketmodels.models.AlphaFinder;
 import org.jquantlib.model.marketmodels.models.AlphaForm;
+import org.jquantlib.model.marketmodels.models.AlphaFormInverseLinear;
 import org.jquantlib.model.marketmodels.models.AlphaFormLinearHyperbolic;
+import org.jquantlib.testsuite.util.ReferenceReader;
+import org.jquantlib.testsuite.util.Tolerance;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Smoke tests for {@link AlphaFinder} — Phase 3j B.7.
- *
- * <p>Verifies that {@link AlphaFinder#solve} converges to a target caplet variance
- * and that the resulting {@code ratetwovols[]} preserves the total variance of
- * the input homogeneous vols (since {@code finalPart} computes the residual via
- * {@code requiredSd = sqrt(totalVar - varSoFar)}).
+ * Compares {@link AlphaFinder} with C++, for targets on every path of the algorithm. Reference:
+ * {@code migration-harness/cpp/probes/models/marketmodels/alpha_finder_probe.cpp}.
  */
 public class AlphaFinderTest {
+
+    private static final double[] TIMES = {0.5, 1.0, 1.5, 2.0};
+    private static final double[] RATE_ONE = {0.20, 0.21, 0.19};
+    private static final double[] CORRELATIONS = {0.9, 0.85, 0.95};
 
     public AlphaFinderTest() {
         QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
     }
 
-
-    /**
-     * Smoke test for {@code solve()} reaching the bisection branch:
-     * we pick a target variance below the baseline so the initial "valueAtTP &lt;=
-     * targetVariance" branch is bypassed and bisection runs.
-     */
     @Test
-    public void testSolveBisectionPath() {
-        final double[] times = {0.5, 1.0};
-        final AlphaForm form = new AlphaFormLinearHyperbolic(times, 0.0);
-        final AlphaFinder solver = new AlphaFinder(form);
-
-        // 2 rates
-        final double[] rateonevols = {0.20};
-        final double[] ratetwohomogeneousvols = {0.18, 0.16};
-        final double[] correlations = {0.9};
-        final double w0 = 1.0, w1 = 1.0;
-        // Choose a small targetVariance — below valueAtTP at alpha=0 so the
-        // initial early-return branch is bypassed and the solver enters bisection.
-        final double targetVariance = 0.005;
-
-        final double[] alpha = new double[1];
-        final double[] aOut = new double[1];
-        final double[] bOut = new double[1];
-        final double[] ratetwovols = new double[2];
-
-        final boolean ok = solver.solve(0.5, 0,
-                rateonevols, ratetwohomogeneousvols, correlations,
-                w0, w1, targetVariance, 1e-10,
-                10.0, -10.0, 100,
-                alpha, aOut, bOut, ratetwovols);
-
-        // We don't assert on `ok` strictly because the bisection may converge to
-        // an alpha where finalPart fails (varToFind < 0). What we DO verify is
-        // that the call returns and writes back to the out parameters without
-        // throwing.
-        assertTrue("alpha[0] is finite", Double.isFinite(alpha[0]));
-        assertTrue("aOut[0] is finite", Double.isFinite(aOut[0]));
-        // ratetwovols[0] always written (even on failure path)
-        assertTrue("ratetwovols[0] is finite", Double.isFinite(ratetwovols[0]));
+    public void testSolve() {
+        compare(false);
     }
 
-    /**
-     * solveWithMaxHomogeneity smoke: just verify it terminates and writes finite output
-     * for a feasible setup.
-     */
     @Test
-    public void testSolveWithMaxHomogeneitySmoke() {
-        final double[] times = {0.5, 1.0};
-        final AlphaForm form = new AlphaFormLinearHyperbolic(times, 0.5);
-        final AlphaFinder solver = new AlphaFinder(form);
+    public void testSolveWithMaxHomogeneity() {
+        compare(true);
+    }
 
-        final double[] rateonevols = {0.20};
-        final double[] ratetwohomogeneousvols = {0.18, 0.16};
-        final double[] correlations = {0.9};
-        // Pick a moderate target
-        final double targetVariance = 0.015;
+    private static void compare(final boolean homogeneous) {
+        final ReferenceReader ref = ReferenceReader.load("models/marketmodels/alpha_finder");
+        final List<String> failures = new ArrayList<>();
+        int solved = 0;
+        for (final String name : ref.caseNames()) {
+            final JSONObject in = ref.getCase(name).inputs();
+            if (in.getBoolean("homogeneous") != homogeneous) {
+                continue;
+            }
+            final AlphaForm form = in.getBoolean("hyperbolic")
+                    ? new AlphaFormLinearHyperbolic(TIMES, 0.0) : new AlphaFormInverseLinear(TIMES, 0.0);
+            final AlphaFinder finder = new AlphaFinder(form);
+            final double[] rateTwo = in.getJSONArray("rateTwo").toList().stream()
+                    .mapToDouble(x -> ((Number) x).doubleValue()).toArray();
+            final int step = in.getInt("step");
+            final double target = in.getDouble("target");
+            final double[] alpha = {-1.0};
+            final double[] a = {-1.0};
+            final double[] b = {-1.0};
+            final double[] vols = new double[4];
+            Arrays.fill(vols, -1.0);
+            final boolean found = homogeneous
+                    ? finder.solveWithMaxHomogeneity(0.5, step, RATE_ONE, rateTwo, CORRELATIONS, 1.0, 1.0, target,
+                            1e-10, 10.0, -0.4, 100, alpha, a, b, vols)
+                    : finder.solve(0.5, step, RATE_ONE, rateTwo, CORRELATIONS, 1.0, 1.0, target,
+                            1e-10, 10.0, -0.4, 100, alpha, a, b, vols);
 
-        final double[] alpha = new double[1];
-        final double[] aOut = new double[1];
-        final double[] bOut = new double[1];
-        final double[] ratetwovols = new double[2];
+            final JSONObject cpp = (JSONObject) ref.getCase(name).expectedRaw();
+            if (found != cpp.getBoolean("found")) {
+                failures.add(name + " found: " + found);
+                continue;
+            }
+            if (found) {
+                solved++;
+            }
+            check(failures, name + " alpha", alpha[0], cpp.getDouble("alpha"));
+            check(failures, name + " a", a[0], cpp.getDouble("a"));
+            check(failures, name + " b", b[0], cpp.getDouble("b"));
+            final JSONArray cppVols = cpp.getJSONArray("vols");
+            assertEquals(cppVols.length(), vols.length);
+            for (int i = 0; i < vols.length; i++) {
+                check(failures, name + " vol " + i, vols[i], cppVols.getDouble(i));
+            }
+        }
+        assertEquals("solved cases", homogeneous ? 18 : 26, solved);
+        if (!failures.isEmpty()) {
+            fail(failures.size() + " differences\n" + String.join("\n", failures));
+        }
+    }
 
-        // Wrap in try because some configurations may throw on infeasible input;
-        // here we expect no throw with these parameters.
-        boolean returned = solver.solveWithMaxHomogeneity(0.5, 0,
-                rateonevols, ratetwohomogeneousvols, correlations,
-                1.0, 1.0, targetVariance, 1e-8,
-                10.0, -10.0, 100,
-                alpha, aOut, bOut, ratetwovols);
-        assertTrue("returned a value", returned || !returned);  // call did not throw
-        assertTrue("alpha[0] is finite", Double.isFinite(alpha[0]));
+    private static void check(final List<String> failures, final String what, final double java, final double cpp) {
+        if (!Tolerance.tight(java, cpp)) {
+            failures.add(what + ": " + java + ", C++ " + cpp);
+        }
     }
 }
