@@ -197,7 +197,7 @@ public class LognormalCmsSpreadPricer extends CmsSpreadCouponPricer {
         fixingDate_ = coupon_.fixingDate();
         paymentDate_ = coupon_.date();
 
-        today_ = new Settings().evaluationDate();
+        today_ = new Settings().evaluationDate().clone();
 
         // without a curve of its own the coupon is discounted with the curve of the first swap index; the rates do not
         // depend on it

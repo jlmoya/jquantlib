@@ -431,4 +431,31 @@ public class CmsSpreadCouponTest {
                     + " relErr=" + relErr + " > tol=" + relTol);
         }
     }
+
+    /** The pricer keeps the date on which it was initialized (lognormalcmsspreadpricer.cpp:152), not the live one. */
+    @Test
+    public void testPricerKeepsTheDateOfItsInitialization() {
+        final Handle<SwaptionVolatilityStructure> volatility = new Handle<SwaptionVolatilityStructure>(
+                new ConstantSwaptionVolatility(refDate, new Target(), BusinessDayConvention.Following,
+                        new Handle<Quote>(new SimpleQuote(0.20)), new Actual365Fixed(),
+                        VolatilityType.ShiftedLognormal, 0.0));
+        final CmsCouponPricer cmsPricer = new LinearTsrPricer(volatility, new Handle<Quote>(new SimpleQuote(0.01)),
+                yts2, new LinearTsrPricer.Settings(), null);
+        final LognormalCmsSpreadPricer pricer = new LognormalCmsSpreadPricer(cmsPricer,
+                new Handle<Quote>(new SimpleQuote(0.6)), yts2, 32);
+        final SwapSpreadIndex index = new SwapSpreadIndex("cms10y2y",
+                new EuriborSwapIsdaFixA(new Period(10, TimeUnit.Years), yts2),
+                new EuriborSwapIsdaFixA(new Period(2, TimeUnit.Years), yts2));
+        final Date start = new Date(25, Month.February, 2019);
+        final Date end = new Date(25, Month.February, 2020);
+        final CmsSpreadCoupon coupon = new CmsSpreadCoupon(end, 10000.0, start, end, index.fixingDays(), index, 1.0,
+                0.0, new Date(), new Date(), new Actual360(), false);
+        coupon.setPricer(pricer);
+        pricer.initialize(coupon);
+        final double caplet = pricer.capletPrice(0.001);
+        final double floorlet = pricer.floorletPrice(0.001);
+        new Settings().setEvaluationDate(new Date(1, Month.March, 2019));
+        assertEquals(caplet, pricer.capletPrice(0.001), 0.0);
+        assertEquals(floorlet, pricer.floorletPrice(0.001), 0.0);
+    }
 }
