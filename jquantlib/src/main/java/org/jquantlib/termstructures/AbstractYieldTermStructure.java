@@ -40,7 +40,6 @@
 package org.jquantlib.termstructures;
 
 import org.jquantlib.QL;
-import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.CppMath;
@@ -48,7 +47,6 @@ import org.jquantlib.time.*;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.time.Month;
-import org.jquantlib.time.calendars.Target;
 
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -79,7 +77,7 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
      * @see TermStructure#TermStructure() documentation for issues regarding constructors.
      */
     protected AbstractYieldTermStructure() {
-        this(new Actual365Fixed());
+        this(new DayCounter());
     }
 
     /**
@@ -117,7 +115,7 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
      * @see YieldTermStructure#YieldTermStructure(Date, Calendar, DayCounter)
      */
     protected AbstractYieldTermStructure(final Date referenceDate, final Calendar cal) {
-        super(referenceDate, cal, new Actual365Fixed());
+        super(referenceDate, cal, new DayCounter());
     }
 
     /**
@@ -129,7 +127,7 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
      * @see YieldTermStructure#YieldTermStructure(Date, Calendar, DayCounter)
      */
     protected AbstractYieldTermStructure(final Date referenceDate, final DayCounter dc) {
-        super(referenceDate, new Target(), dc);
+        super(referenceDate, new Calendar(), dc);
     }
 
     /**
@@ -140,7 +138,7 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
      * @see YieldTermStructure#YieldTermStructure(Date, Calendar, DayCounter)
      */
     protected AbstractYieldTermStructure(final Date referenceDate) {
-        super(referenceDate, new Target(), new Actual365Fixed());
+        super(referenceDate, new Calendar(), new DayCounter());
     }
 
     /**
@@ -151,6 +149,7 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
      */
     protected AbstractYieldTermStructure(final int settlementDays, final Calendar cal, final DayCounter dc) {
         super(settlementDays, cal, dc);
+        super.referenceDate(); // refuses a missing calendar at once
     }
 
     /**
@@ -162,30 +161,7 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
      * @see YieldTermStructure#YieldTermStructure(int, Calendar, DayCounter)
      */
     protected AbstractYieldTermStructure(final int settlementDays, final Calendar cal) {
-        super(settlementDays, cal, new Actual365Fixed());
-    }
-
-    /**
-     * See the TermStructure documentation for issues regarding constructors.
-     *
-     * @param settlementDays
-     * @param dc
-     * @category constructors
-     * @see YieldTermStructure#YieldTermStructure(int, Calendar, DayCounter)
-     */
-    protected AbstractYieldTermStructure(final int settlementDays, final DayCounter dc) {
-        super(settlementDays, new Target(), dc);
-    }
-
-    /**
-     * See the TermStructure documentation for issues regarding constructors.
-     *
-     * @param settlementDays
-     * @category constructors
-     * @see YieldTermStructure#YieldTermStructure(int, Calendar, DayCounter)
-     */
-    protected AbstractYieldTermStructure(final int settlementDays) {
-        super(settlementDays, new Target(), new Actual365Fixed());
+        this(settlementDays, cal, new DayCounter());
     }
 
     /**

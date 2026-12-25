@@ -50,7 +50,6 @@ import org.jquantlib.termstructures.InterestRate;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
-import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.util.Observable;
 import org.jquantlib.util.Observer;
 
@@ -73,7 +72,7 @@ public class FlatForward extends AbstractYieldTermStructure {
 
     public FlatForward(final Date referenceDate, final Handle< ? extends Quote > forward, final DayCounter dayCounter,
             final Compounding compounding, final Frequency frequency) {
-        super(referenceDate, new NullCalendar(), dayCounter);
+        super(referenceDate, new Calendar(), dayCounter);
         this.compounding = compounding;
         this.frequency = frequency;
         this.forward = forward;
@@ -94,7 +93,7 @@ public class FlatForward extends AbstractYieldTermStructure {
 
     public FlatForward(final Date referenceDate, final /*@Rate*/ double forward, final DayCounter dayCounter,
             final Compounding compounding, final Frequency frequency) {
-        super(referenceDate, new NullCalendar(), dayCounter);
+        super(referenceDate, new Calendar(), dayCounter);
         this.forward = new Handle< SimpleQuote >(new SimpleQuote(forward));
         this.compounding = compounding;
         this.frequency = frequency;

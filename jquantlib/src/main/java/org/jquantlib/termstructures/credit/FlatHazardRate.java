@@ -38,7 +38,6 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
-import org.jquantlib.time.calendars.NullCalendar;
 
 /**
  * Flat hazard-rate curve — Java port of QuantLib v1.42.1 {@code FlatHazardRate}
@@ -56,13 +55,13 @@ public class FlatHazardRate extends HazardRateStructure {
     //
 
     public FlatHazardRate(final Date referenceDate, final Handle< Quote > hazardRate, final DayCounter dayCounter) {
-        super(referenceDate, new NullCalendar(), dayCounter);
+        super(referenceDate, new Calendar(), dayCounter);
         this.hazardRate = hazardRate;
         this.hazardRate.addObserver(this);
     }
 
     public FlatHazardRate(final Date referenceDate, final @Rate double hazardRate, final DayCounter dayCounter) {
-        super(referenceDate, new NullCalendar(), dayCounter);
+        super(referenceDate, new Calendar(), dayCounter);
         this.hazardRate = new Handle< Quote >(new SimpleQuote(hazardRate));
     }
 

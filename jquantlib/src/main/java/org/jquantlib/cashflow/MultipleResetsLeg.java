@@ -45,7 +45,6 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.time.*;
-import org.jquantlib.time.calendars.NullCalendar;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -100,7 +99,7 @@ public class MultipleResetsLeg {
         this.rateSpreads_ = new ArrayList<>();
         this.averagingMethod_ = RateAveraging.Type.Compound;
         this.exCouponPeriod_ = new Period();
-        this.exCouponCalendar_ = new NullCalendar();
+        this.exCouponCalendar_ = new Calendar();
         this.exCouponAdjustment_ = BusinessDayConvention.Unadjusted;
         this.exCouponEndOfMonth_ = false;
     }
@@ -233,7 +232,7 @@ public class MultipleResetsLeg {
 
             Date exCouponDate = new Date();
             if ( exCouponPeriod_ != null && exCouponPeriod_.length() != 0 ) {
-                final Calendar exCal = (exCouponCalendar_ == null || exCouponCalendar_.empty())
+                final Calendar exCal = exCouponCalendar_.empty()
                         ? legCalendar
                         : exCouponCalendar_;
                 exCouponDate = exCal.advance(paymentDate, exCouponPeriod_.negative(), exCouponAdjustment_,

@@ -306,10 +306,7 @@ public abstract class DefaultProbabilityTermStructure extends AbstractTermStruct
     @Override
     public void update() {
         super.update();
-        if ( referenceDate() == null ) {
-            return;
-        }
-        if ( latestReference == null || !referenceDate().eq(latestReference) ) {
+        if ( !referenceDate().eq(latestReference) ) {
             setJumps();
         }
     }

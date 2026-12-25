@@ -41,7 +41,6 @@ import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.termstructures.InterpolatedCurve;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
-import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.util.Pair;
 
 import java.util.ArrayList;
@@ -74,12 +73,12 @@ public class InterpolatedDefaultDensityCurve< I extends Interpolator > extends D
 
     public InterpolatedDefaultDensityCurve(final Class< I > classI, final Date[] dates, final double[] densities,
             final DayCounter dayCounter) {
-        this(classI, dates, densities, dayCounter, new NullCalendar(), constructInterpolator(classI));
+        this(classI, dates, densities, dayCounter, new Calendar(), constructInterpolator(classI));
     }
 
     public InterpolatedDefaultDensityCurve(final Class< I > classI, final Date[] dates, final double[] densities,
             final DayCounter dayCounter, final Calendar calendar, final Interpolator interpolator) {
-        super(InterpolatedCurve.firstOf(dates), (calendar != null) ? calendar : new NullCalendar(), dayCounter);
+        super(InterpolatedCurve.firstOf(dates), (calendar != null) ? calendar : new Calendar(), dayCounter);
         QL.require(classI != null, "Generic type for Interpolation is null");
         this.classI = classI;
         this.interpolator = (interpolator != null) ? interpolator : constructInterpolator(classI);
@@ -97,7 +96,7 @@ public class InterpolatedDefaultDensityCurve< I extends Interpolator > extends D
 
     protected InterpolatedDefaultDensityCurve(final Class< I > classI, final Date referenceDate,
             final DayCounter dayCounter) {
-        super(referenceDate, new NullCalendar(), dayCounter);
+        super(referenceDate, new Calendar(), dayCounter);
         QL.require(classI != null, "Generic type for Interpolation is null");
         this.classI = classI;
         this.interpolator = constructInterpolator(classI);
