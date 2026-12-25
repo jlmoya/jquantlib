@@ -68,8 +68,20 @@ public final class MCDigitalEngine extends MCVanillaEngine {
     public MCDigitalEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
             final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,
             final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed) {
+        this(process, timeSteps, timeStepsPerYear, brownianBridge, antitheticVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, false);
+    }
+
+    /**
+     * @param lowDiscrepancy whether to use a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random
+     *            numbers; there is no error estimate then
+     */
+    public MCDigitalEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
+            final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final boolean lowDiscrepancy) {
         super(process, timeSteps, timeStepsPerYear, brownianBridge, antitheticVariate,
-                /* controlVariate=*/ false, requiredSamples, requiredTolerance, maxSamples, seed);
+                /* controlVariate=*/ false, requiredSamples, requiredTolerance, maxSamples, seed, lowDiscrepancy);
     }
 
     @Override

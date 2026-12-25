@@ -22,11 +22,10 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
-import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.vanilla.AnalyticDigitalAmericanEngine;
 import org.jquantlib.pricingengines.vanilla.AnalyticDigitalAmericanKOEngine;
-import org.jquantlib.pricingengines.vanilla.MCDigitalEngine;
+import org.jquantlib.pricingengines.vanilla.MakeMCDigitalEngine;
 import org.jquantlib.processes.BlackScholesMertonProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -434,14 +433,7 @@ public class DigitalOptionTest {
         }
     }
 
-    /**
-     * Java port of {@code test-suite/digitaloption.cpp::testMCCashAtHit}
-     * (Phase 5e.5b-CFC-d-181). The C++ test uses LowDiscrepancy (Sobol)
-     * + 16383 samples; this Java MC infrastructure is currently
-     * specialised to PseudoRandom (Mersenne-Twister), so we use 524287
-     * samples to keep the empirical absolute error within the C++
-     * tolerance of {@code 1e-2}.
-     */
+    /** Java port of {@code test-suite/digitaloption.cpp::testMCCashAtHit}. */
     @Test
     public void testMCCashAtHit() {
         QL.info("Testing Monte Carlo cash-(at-hit)-or-nothing American engine...");
@@ -465,9 +457,7 @@ public class DigitalOptionTest {
         final int timeStepsPerYear = 90;
         final int maxSamples = 1_000_000;
         final long seed = 1L;
-        // Sobol parity needs ~2^14-1 samples; MT needs ~2^19-1 for the
-        // same 1e-2 absolute tolerance. Both probe-validated empirically.
-        final int requiredSamples = (1 << 19) - 1; // 524287
+        final int requiredSamples = (1 << 14) - 1;
 
         for (final DigitalOptionData value : values) {
             final StrikedTypePayoff payoff = new CashOrNothingPayoff(value.type, value.strike, 15.0);
@@ -485,16 +475,14 @@ public class DigitalOptionTest {
                     new Handle<YieldTermStructure>(rTS),
                     new Handle<BlackVolTermStructure>(volTS));
 
-            final PricingEngine mcEngine = new MCDigitalEngine(
-                    stochProcess,
-                    /* timeSteps */ McSimulation.NULL_SAMPLES,
-                    /* timeStepsPerYear */ timeStepsPerYear,
-                    /* brownianBridge */ true,
-                    /* antitheticVariate */ false,
-                    requiredSamples,
-                    /* requiredTolerance */ McSimulation.NULL_TOLERANCE,
-                    maxSamples,
-                    seed);
+            final PricingEngine mcEngine = new MakeMCDigitalEngine(stochProcess)
+                    .withLowDiscrepancy()
+                    .withStepsPerYear(timeStepsPerYear)
+                    .withBrownianBridge()
+                    .withSamples(requiredSamples)
+                    .withMaxSamples(maxSamples)
+                    .withSeed(seed)
+                    .value();
 
             final VanillaOption opt = new VanillaOption(payoff, amExercise);
             opt.setPricingEngine(mcEngine);

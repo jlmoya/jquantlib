@@ -31,6 +31,9 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  */
 public class MakeMCBarrierEngine {
 
+    private static final String NO_ERROR_ESTIMATE =
+            "chosen random generator policy does not allow an error estimate";
+
     private final GeneralizedBlackScholesProcess process_;
     private boolean brownianBridge_ = false;
     private boolean antithetic_ = false;
@@ -41,6 +44,7 @@ public class MakeMCBarrierEngine {
     private int maxSamples_ = McSimulation.NULL_SAMPLES;
     private double tolerance_ = McSimulation.NULL_TOLERANCE;
     private long seed_ = 0L;
+    private boolean lowDiscrepancy_ = false;
 
     public MakeMCBarrierEngine(final GeneralizedBlackScholesProcess process) {
         QL.require(process != null, "null GBS process");
@@ -92,6 +96,7 @@ public class MakeMCBarrierEngine {
 
     public MakeMCBarrierEngine withAbsoluteTolerance(final double tolerance) {
         QL.require(samples_ == McSimulation.NULL_SAMPLES, "number of samples already set");
+        QL.require(!lowDiscrepancy_, NO_ERROR_ESTIMATE);
         this.tolerance_ = tolerance;
         return this;
     }
@@ -106,12 +111,19 @@ public class MakeMCBarrierEngine {
         return this;
     }
 
+    /** Uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random numbers. */
+    public MakeMCBarrierEngine withLowDiscrepancy() {
+        QL.require(Double.isNaN(tolerance_), NO_ERROR_ESTIMATE);
+        this.lowDiscrepancy_ = true;
+        return this;
+    }
+
     public PricingEngine value() {
         QL.require(steps_ != McSimulation.NULL_SAMPLES || stepsPerYear_ != McSimulation.NULL_SAMPLES,
                 "number of steps not given");
         QL.require(steps_ == McSimulation.NULL_SAMPLES || stepsPerYear_ == McSimulation.NULL_SAMPLES,
                 "number of steps overspecified");
         return new MCBarrierEngine(process_, steps_, stepsPerYear_, brownianBridge_, antithetic_, samples_,
-                tolerance_, maxSamples_, biased_, seed_);
+                tolerance_, maxSamples_, biased_, seed_, lowDiscrepancy_);
     }
 }

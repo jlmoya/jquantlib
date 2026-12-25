@@ -1,0 +1,99 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "NPV": 8.048667792629942,
+        "error": "error estimate not provided"
+      },
+      "inputs": {},
+      "name": "barrier down-out"
+    },
+    {
+      "expected": {
+        "NPV": 9.188787454830535,
+        "error": "error estimate not provided"
+      },
+      "inputs": {},
+      "name": "barrier up-in"
+    },
+    {
+      "expected": {
+        "NPV": 8.161183971325729,
+        "error": "error estimate not provided"
+      },
+      "inputs": {},
+      "name": "barrier down-out antithetic"
+    },
+    {
+      "expected": {
+        "NPV": 9.189961426329182,
+        "error": "error estimate not provided"
+      },
+      "inputs": {},
+      "name": "barrier up-in antithetic"
+    },
+    {
+      "expected": {
+        "NPV": 9.00225797439088,
+        "error": "error estimate not provided"
+      },
+      "inputs": {},
+      "name": "barrier down-out biased"
+    },
+    {
+      "expected": {
+        "NPV": 8.725936635010624,
+        "error": "error estimate not provided"
+      },
+      "inputs": {},
+      "name": "barrier up-in biased"
+    },
+    {
+      "expected": {
+        "NPV": 9.024735365001613,
+        "error": "error estimate not provided"
+      },
+      "inputs": {},
+      "name": "barrier down-out biased antithetic"
+    },
+    {
+      "expected": {
+        "NPV": 8.73477600940135,
+        "error": "error estimate not provided"
+      },
+      "inputs": {},
+      "name": "barrier up-in biased antithetic"
+    },
+    {
+      "expected": {
+        "NPV": 12.140673484671321,
+        "error": "error estimate not provided"
+      },
+      "inputs": {},
+      "name": "digital"
+    },
+    {
+      "expected": {
+        "NPV": 12.29643186980004,
+        "error": "error estimate not provided"
+      },
+      "inputs": {},
+      "name": "digital with bridge"
+    },
+    {
+      "expected": "chosen random generator policy does not allow an error estimate",
+      "inputs": {},
+      "name": "barrier tolerance"
+    },
+    {
+      "expected": "chosen random generator policy does not allow an error estimate",
+      "inputs": {},
+      "name": "digital tolerance"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T23:41:26Z",
+  "generated_by": "low_discrepancy_engines_probe",
+  "test_group": "pricingengines/low_discrepancy_engines"
+}

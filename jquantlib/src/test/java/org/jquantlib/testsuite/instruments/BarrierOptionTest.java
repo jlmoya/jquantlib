@@ -52,6 +52,7 @@ import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.barrier.AnalyticBarrierEngine;
+import org.jquantlib.pricingengines.barrier.MakeMCBarrierEngine;
 import org.jquantlib.pricingengines.barrier.FdBlackScholesBarrierEngine;
 import org.jquantlib.pricingengines.barrier.FdHestonBarrierEngine;
 import org.jquantlib.processes.BlackScholesMertonProcess;
@@ -290,11 +291,28 @@ public class BarrierOptionTest {
             final double calculated = barrierCallOption.NPV();
             final double expected = value.callValue();
             final double error = Math.abs(calculated - expected);
-            final double maxErrorAllowed = 1.0e-3;
+            final double maxErrorAllowed = 1.0e-5;
 
             if (error > maxErrorAllowed) {
                 REPORT_FAILURE("value", value.barrierType(), value.barrier(), rebate, callPayoff, exercise, underlyingPrice, q,
                         r, today, value.volatility(), expected, calculated, error, maxErrorAllowed);
+            }
+
+            final PricingEngine mcEngine = new MakeMCBarrierEngine(stochProcess)
+                    .withLowDiscrepancy()
+                    .withStepsPerYear(1)
+                    .withBrownianBridge()
+                    .withSamples(131071) // 2^17-1
+                    .withMaxSamples(1048575) // 2^20-1
+                    .withSeed(5)
+                    .value();
+            barrierCallOption.setPricingEngine(mcEngine);
+            final double mcCalculated = barrierCallOption.NPV();
+            final double mcError = Math.abs(mcCalculated - expected) / expected;
+            final double maxMcRelativeErrorAllowed = 2.0e-2;
+            if (mcError > maxMcRelativeErrorAllowed) {
+                REPORT_FAILURE("value", value.barrierType(), value.barrier(), rebate, callPayoff, exercise, underlyingPrice, q,
+                        r, today, value.volatility(), expected, mcCalculated, mcError, maxMcRelativeErrorAllowed);
             }
         }
     }
@@ -359,40 +377,24 @@ public class BarrierOptionTest {
                 REPORT_FAILURE("value", value.barrierType(), value.barrier(), rebate, callPayoff, exercise, underlyingPrice, q,
                         r, today, value.volatility(), expected, calculated, error, maxErrorAllowed);
             }
-        }
 
-
-        //TODO: MC Barrier engine not implemented yet.
-        /*
-
-        final double maxMcRelativeErrorAllowed = 0.01;
-        final int timeSteps = 1;
-        final boolean brownianBridge = true;
-        final boolean antitheticVariate = false;
-        final boolean controlVariate = false;
-        final int requiredSamples = 131071; //2^17-1
-        final double requiredTolerance;
-        final int maxSamples = 1048575; // 2^20-1
-        final boolean isBiased = false;
-        final double seed = 10;
-
-        boost::shared_ptr<PricingEngine> mcEngine(
-                new MCBarrierEngine<LowDiscrepancy>(timeSteps, brownianBridge,
-                                                antitheticVariate, controlVariate,
-                                                requiredSamples, requiredTolerance,
-                                                maxSamples, isBiased, seed));
-
+            final PricingEngine mcEngine = new MakeMCBarrierEngine(stochProcess)
+                    .withLowDiscrepancy()
+                    .withStepsPerYear(1)
+                    .withBrownianBridge()
+                    .withSamples(131071) // 2^17-1
+                    .withMaxSamples(1048575) // 2^20-1
+                    .withSeed(10)
+                    .value();
             barrierCallOption.setPricingEngine(mcEngine);
-            calculated = barrierCallOption.NPV();
-            error = std::fabs(calculated-expected)/expected;
-            if (error>maxMcRelativeErrorAllowed) {
-                REPORT_FAILURE("value", values[i].type, values[i].barrier,
-                               rebate, callPayoff, exercise, underlyingPrice,
-                               q, r, today, values[i].volatility,
-                               expected, calculated, error,
-                               maxMcRelativeErrorAllowed);
+            final double mcCalculated = barrierCallOption.NPV();
+            final double mcError = Math.abs(mcCalculated - expected) / expected;
+            final double maxMcRelativeErrorAllowed = 0.01;
+            if (mcError > maxMcRelativeErrorAllowed) {
+                REPORT_FAILURE("value", value.barrierType(), value.barrier(), rebate, callPayoff, exercise, underlyingPrice, q,
+                        r, today, value.volatility(), expected, mcCalculated, mcError, maxMcRelativeErrorAllowed);
             }
-         */
+        }
     }
 
 
