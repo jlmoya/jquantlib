@@ -113,7 +113,7 @@ public class BlackFormulaTest {
                 for (final double displacement : displacements) {
 
                     final double marketValue = BlackFormula.blackFormula(
-                            payoff, strike, forward, stdDev, df, displacement);
+                            payoff, forward, stdDev, df, displacement);
 
                     final double impliedStdDev = BlackFormula.blackFormulaImpliedStdDevLiRS(
                             type, strike, forward, marketValue, df, displacement,
@@ -297,11 +297,6 @@ public class BlackFormulaTest {
         for (final double strike : strikes) {
             for (final Option.Type type : types) {
                 final PlainVanillaPayoff payoff = new PlainVanillaPayoff(type, strike);
-                // Note: Java's BlackFormula.blackFormula(payoff, ...) overload signature
-                // is (payoff, strike, forward, stddev, discount, displacement) — diverges
-                // from C++ (payoff, forward, stddev, discount, displacement) by adding a
-                // redundant strike argument. Using the type-based overload here to mirror
-                // the C++ test semantics directly.
                 final double marketValue =
                         BlackFormula.blackFormula(type, strike, forward, stdDev, df, 0.0);
                 final double estVol =

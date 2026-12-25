@@ -115,12 +115,7 @@ public class BlackFormula {
     public static /*@Real*/ double blackFormula(final Option.Type optionType, @Real double strike, @Real double forward,
             @StdDev final double stddev, @DiscountFactor final double discount, @Real final double displacement) {
 
-        // strike may be negative when displacement > 0; the shifted strike must be non-negative.
-        // Forward may be negative when displacement > |forward|; the shifted forward must be positive.
-        // Mirrors C++ QuantLib v1.42.1 blackFormula::checkParameters which checks after shifting.
-        QL.require(displacement >= 0.0, "displacement must be non-negative");
-        QL.require(strike + displacement >= 0.0, "strike+displacement must be non-negative");
-        QL.require(forward + displacement > 0.0, "forward+displacement must be positive");
+        checkParameters(strike, forward, displacement);
         QL.require(stddev >= 0.0, "stddev must be non-negative");
         QL.require(discount > 0.0, "discount must be positive");
 
@@ -144,9 +139,9 @@ public class BlackFormula {
                 discount * optionType.toInteger() * (forward * phi.op(optionType.toInteger() * d1) - strike * phi.op(
                         optionType.toInteger() * d2));
 
-        if ( result >= 0.0 )
-            return result;
-        throw new ArithmeticException("a negative value was calculated");
+        QL.ensure(result >= 0.0, "negative value (" + result + ") for " + stddev + " stdDev, " + optionType
+                + " option, " + strike + " strike , " + forward + " forward");
+        return result;
     }
 
     /**
@@ -154,10 +149,10 @@ public class BlackFormula {
      *
      * @note instead of volatility it uses standard deviation, i.e. volatility*sqrt(timeToMaturity)
      */
-    public static /*@Real*/ double blackFormula(final PlainVanillaPayoff payoff, @Real final double strike,
-            @Real final double forward, @StdDev final double stddev) {
+    public static /*@Real*/ double blackFormula(final PlainVanillaPayoff payoff, @Real final double forward,
+            @StdDev final double stddev) {
 
-        return blackFormula(payoff, strike, forward, stddev, 1.0, 0.0);
+        return blackFormula(payoff, forward, stddev, 1.0, 0.0);
     }
 
     /**
@@ -165,10 +160,10 @@ public class BlackFormula {
      *
      * @note Instead of volatility it uses standard deviation, i.e. volatility*sqrt(timeToMaturity)
      */
-    public static /*@Real*/ double blackFormula(final PlainVanillaPayoff payoff, @Real final double strike,
-            @Real final double forward, @StdDev final double stddev, @DiscountFactor final double discount) {
+    public static /*@Real*/ double blackFormula(final PlainVanillaPayoff payoff, @Real final double forward,
+            @StdDev final double stddev, @DiscountFactor final double discount) {
 
-        return blackFormula(payoff, strike, forward, stddev, discount, 0.0);
+        return blackFormula(payoff, forward, stddev, discount, 0.0);
     }
 
     // ---
@@ -181,9 +176,8 @@ public class BlackFormula {
      *
      * @note Instead of volatility it uses standard deviation, i.e. volatility*sqrt(timeToMaturity)
      */
-    public static /*@Real*/ double blackFormula(final PlainVanillaPayoff payoff, @Real final double strike,
-            @Real final double forward, @StdDev final double stddev, @DiscountFactor final double discount,
-            @Real final double displacement) {
+    public static /*@Real*/ double blackFormula(final PlainVanillaPayoff payoff, @Real final double forward,
+            @StdDev final double stddev, @DiscountFactor final double discount, @Real final double displacement) {
 
         return blackFormula(payoff.optionType(), payoff.strike(), forward, stddev, discount, displacement);
     }
@@ -270,9 +264,9 @@ public class BlackFormula {
      */
 
     public static /*@Real*/ double blackFormulaImpliedStdDevApproximation(final PlainVanillaPayoff payoff,
-            @Real final double strike, @Real final double forward, @Real final double blackPrice) {
+            @Real final double forward, @Real final double blackPrice) {
 
-        return blackFormulaImpliedStdDevApproximation(payoff, strike, forward, blackPrice, 1.0, 0.0);
+        return blackFormulaImpliedStdDevApproximation(payoff, forward, blackPrice, 1.0, 0.0);
     }
 
     /**
@@ -283,10 +277,10 @@ public class BlackFormula {
      */
 
     public static /*@Real*/ double blackFormulaImpliedStdDevApproximation(final PlainVanillaPayoff payoff,
-            @Real final double strike, @Real final double forward, @Real final double blackPrice,
+            @Real final double forward, @Real final double blackPrice,
             @DiscountFactor final double discount) {
 
-        return blackFormulaImpliedStdDevApproximation(payoff, strike, forward, blackPrice, discount, 0.0);
+        return blackFormulaImpliedStdDevApproximation(payoff, forward, blackPrice, discount, 0.0);
     }
 
     // ---
@@ -301,7 +295,7 @@ public class BlackFormula {
      */
 
     public static /*@Real*/ double blackFormulaImpliedStdDevApproximation(final PlainVanillaPayoff payoff,
-            @Real final double strike, @Real final double forward, @Real final double blackPrice,
+            @Real final double forward, @Real final double blackPrice,
             @DiscountFactor final double discount, @Real final double displacement) {
 
         return blackFormulaImpliedStdDevApproximation(payoff.optionType(), payoff.strike(), forward, blackPrice,
@@ -637,18 +631,21 @@ public class BlackFormula {
      * @note Instead of volatility it uses standard deviation, i.e. volatility*sqrt(timeToMaturity)
      */
     public static /*@Real*/ double blackFormulaCashItmProbability(final Option.Type optionType,
-            @Real final double strike, @Real final double forward, @StdDev final double stddev,
-            @Real final double displacement) {
+            @Real double strike, @Real double forward, @StdDev final double stddev, @Real final double displacement) {
+
+        checkParameters(strike, forward, displacement);
+
+        final int sign = optionType.toInteger();
 
         if ( stddev == 0.0 )
-            return (forward * optionType.toInteger() > strike * optionType.toInteger() ? 1.0 : 0.0);
+            return (forward * sign > strike * sign ? 1.0 : 0.0);
+
+        forward = forward + displacement;
+        strike = strike + displacement;
         if ( strike == 0.0 )
             return (optionType == Option.Type.Call ? 1.0 : 0.0);
-        final double d1 = Math.log((forward + displacement) / (strike + displacement)) / stddev + 0.5 * stddev;
-        final double d2 = d1 - stddev;
-
-        final CumulativeNormalDistribution phi = new CumulativeNormalDistribution();
-        return phi.op(optionType.toInteger() * d2);
+        final double d2 = Math.log(forward / strike) / stddev - 0.5 * stddev;
+        return new CumulativeNormalDistribution().op(sign * d2);
     }
 
     // ---
@@ -662,10 +659,10 @@ public class BlackFormula {
      * @note Instead of volatility it uses standard deviation, i.e. volatility*sqrt(timeToMaturity)
      */
     public static /*@Real*/ double blackFormulaCashItmProbability(final PlainVanillaPayoff payoff,
-            @Real final double strike, @Real final double forward, @StdDev final double stddev,
+            @Real final double forward, @StdDev final double stddev,
             @Real final double displacement) {
 
-        return blackFormulaCashItmProbability(payoff.optionType(), strike, forward, stddev, displacement);
+        return blackFormulaCashItmProbability(payoff.optionType(), payoff.strike(), forward, stddev, displacement);
     }
 
     /**
@@ -693,12 +690,7 @@ public class BlackFormula {
             @Real final double strike, @Real final double forward, @StdDev final double stddev,
             @Real final double displacement) {
 
-        // C++ calls checkParameters(strike, forward, displacement) here;
-        // mirror the documented invariants (forward and strike+displacement
-        // must be non-negative) inline.
-        QL.require(strike + displacement >= 0.0, "strike + displacement must be non-negative");
-        QL.require(forward + displacement > 0.0, "forward + displacement must be positive");
-        QL.require(stddev >= 0.0, "stddev must be non-negative");
+        checkParameters(strike, forward, displacement);
 
         final int sign = optionType.toInteger();
 
@@ -790,6 +782,22 @@ public class BlackFormula {
     }
 
     /**
+     * Black 1976 formula for the derivative with respect to the implied volatility; this is basically the vega.
+     *
+     * @param expiry the time to expiry
+     */
+    public static double blackFormulaVolDerivative(final double strike, final double forward, final double stdDev,
+            final double expiry) {
+        return blackFormulaVolDerivative(strike, forward, stdDev, expiry, 1.0, 0.0);
+    }
+
+    /** @see #blackFormulaVolDerivative(double, double, double, double) */
+    public static double blackFormulaVolDerivative(final double strike, final double forward, final double stdDev,
+            final double expiry, final double discount, final double displacement) {
+        return blackFormulaStdDevDerivative(strike, forward, stdDev, discount, displacement) * Math.sqrt(expiry);
+    }
+
+    /**
      * Black 1976 formula for standard deviation derivative
      * <p>
      *
@@ -797,7 +805,7 @@ public class BlackFormula {
      * derivative with respect to the standard deviation. If T is the time to maturity Black vega would be
      * blackstddevDerivative(strike, forward, stddev)sqrt(T)
      */
-    public static /*@Real*/ double blackFormulastddevDerivative(final PlainVanillaPayoff payoff,
+    public static /*@Real*/ double blackFormulaStdDevDerivative(final PlainVanillaPayoff payoff,
             @Real final double forward, @StdDev final double stddev) {
 
         return blackFormulaStdDevDerivative(payoff, forward, stddev, 1.0, 0.0);
@@ -811,7 +819,7 @@ public class BlackFormula {
      * derivative with respect to the standard deviation. If T is the time to maturity Black vega would be
      * blackstddevDerivative(strike, forward, stddev)sqrt(T)
      */
-    public static /*@Real*/ double blackFormulastddevDerivative(final PlainVanillaPayoff payoff,
+    public static /*@Real*/ double blackFormulaStdDevDerivative(final PlainVanillaPayoff payoff,
             @Real final double forward, @StdDev final double stddev, @DiscountFactor final double discount) {
 
         return blackFormulaStdDevDerivative(payoff, forward, stddev, discount, 0.0);
@@ -1099,9 +1107,11 @@ public class BlackFormula {
         return discount * f * new NormalDistribution().derivative(d1) * d1p;
     }
 
-    //
-    // Phase 5e.5b-CFC-d-3 ports of v1.42.1 BlackFormula extensions
-    //
+    /** The same with the strike of a payoff. */
+    public static double blackFormulaStdDevSecondDerivative(final PlainVanillaPayoff payoff, final double forward,
+            final double stdDev, final double discount, final double displacement) {
+        return blackFormulaStdDevSecondDerivative(payoff.strike(), forward, stdDev, discount, displacement);
+    }
 
     /**
      * Black/Bachelier-style derivative of price w.r.t. forward. Mirrors C++ {@code blackFormulaForwardDerivative}
@@ -1109,11 +1119,9 @@ public class BlackFormula {
      */
     public static double blackFormulaForwardDerivative(final Option.Type optionType, final double strikeIn,
             final double forwardIn, final double stdDev, final double discount, final double displacement) {
-        QL.require(strikeIn + displacement >= 0.0, "strike+displacement must be non-negative");
-        QL.require(forwardIn > 0.0, "forward must be positive");
+        checkParameters(strikeIn, forwardIn, displacement);
         QL.require(stdDev >= 0.0, "stdDev must be non-negative");
         QL.require(discount > 0.0, "discount must be positive");
-        QL.require(displacement >= 0.0, "displacement must be non-negative");
 
         final int sign = (optionType == Option.Type.Call) ? 1 : -1;
         if ( stdDev == 0.0 ) {

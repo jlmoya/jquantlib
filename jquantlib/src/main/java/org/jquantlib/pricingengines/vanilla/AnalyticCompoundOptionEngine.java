@@ -316,9 +316,6 @@ public class AnalyticCompoundOptionEngine extends OneAssetOption.EngineImpl {
         @Override
         public double op(final double spot) {
             final double forwardPrice = spot * dividendDiscount / riskFreeDiscount;
-            // Note: Java BlackFormula.blackFormula(payoff, strike, forward, stddev, discount)
-            // ignores the strike parameter and uses payoff.strike() (line 194 of BlackFormula).
-            // We pass through the type+strike+forward+stddev+discount overload for clarity.
             final double value = BlackFormula.blackFormula(payoff.optionType(), payoff.strike(), forwardPrice,
                     standardDeviation, riskFreeDiscount);
             return value - strike;

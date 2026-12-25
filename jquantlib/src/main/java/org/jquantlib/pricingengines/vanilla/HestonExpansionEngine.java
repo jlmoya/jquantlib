@@ -112,7 +112,7 @@ public class HestonExpansionEngine
             throw new IllegalStateException("unknown expansion formula: " + formula_);
         }
 
-        final double price = BlackFormula.blackFormula(payoff, strikePrice, forward, vol * Math.sqrt(term),
+        final double price = BlackFormula.blackFormula(payoff, forward, vol * Math.sqrt(term),
                 riskFreeDiscount, 0.0);
 
         final OneAssetOption.ResultsImpl res = (OneAssetOption.ResultsImpl) results_;
