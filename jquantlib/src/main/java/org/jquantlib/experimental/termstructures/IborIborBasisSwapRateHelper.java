@@ -132,25 +132,22 @@ public class IborIborBasisSwapRateHelper extends RelativeDateRateHelper {
     protected void initializeDates() {
         final Date today = new Settings().evaluationDate();
         earliestDate = calendar_.advance(today, settlementDays_, TimeUnit.Days, BusinessDayConvention.Following, false);
-        latestDate = calendar_.advance(earliestDate, tenor_, convention_, endOfMonth_);
+        maturityDate = calendar_.advance(earliestDate, tenor_, convention_);
 
-        final Schedule baseSchedule = new MakeSchedule(earliestDate, latestDate, baseIndex_.tenor(), calendar_,
+        final Schedule baseSchedule = new MakeSchedule(earliestDate, maturityDate, baseIndex_.tenor(), calendar_,
                 convention_).endOfMonth(endOfMonth_).forwards().schedule();
 
         final Leg baseLeg = new IborLeg(baseSchedule, baseIndex_).withNotionals(100.0).Leg();
 
-        final Schedule otherSchedule = new MakeSchedule(earliestDate, latestDate, otherIndex_.tenor(), calendar_,
+        final Schedule otherSchedule = new MakeSchedule(earliestDate, maturityDate, otherIndex_.tenor(), calendar_,
                 convention_).endOfMonth(endOfMonth_).forwards().schedule();
 
         final Leg otherLeg = new IborLeg(otherSchedule, otherIndex_).withNotionals(100.0).Leg();
 
-        // latestDate = max(maturity, lastFixingEndDate)
-        // C++ IborCoupon::fixingEndDate() = index->maturityDate(index->valueDate(fixingDate()))
         final IborCoupon lastBase = (IborCoupon) baseLeg.last();
         final IborCoupon lastOther = (IborCoupon) otherLeg.last();
-        final Date baseFixingEnd = baseIndex_.maturityDate(baseIndex_.valueDate(lastBase.fixingDate()));
-        final Date otherFixingEnd = otherIndex_.maturityDate(otherIndex_.valueDate(lastOther.fixingDate()));
-        latestDate = Date.max(latestDate, Date.max(baseFixingEnd, otherFixingEnd));
+        latestRelevantDate = Date.max(maturityDate, Date.max(lastBase.fixingEndDate(), lastOther.fixingEndDate()));
+        pillarDate = latestRelevantDate;
 
         swap_ = new Swap(baseLeg, otherLeg);
         swap_.setPricingEngine(new DiscountingSwapEngine(discountHandle_));

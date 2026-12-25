@@ -33,7 +33,9 @@ import org.jquantlib.Settings;
 import org.jquantlib.cashflow.IborCoupon;
 import org.jquantlib.cashflow.IborLeg;
 import org.jquantlib.cashflow.Leg;
+import org.jquantlib.cashflow.OvernightLeg;
 import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.indexes.OvernightIndex;
 import org.jquantlib.instruments.Swap;
 import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
 import org.jquantlib.quotes.Handle;
@@ -53,17 +55,7 @@ import org.jquantlib.util.Visitor;
  * <p>
  * The swap is assumed to pay {@code baseIndex + basis} and receive {@code otherIndex}. The helper bootstraps the
  * forecast curve for {@code otherIndex}; {@code baseIndex} (the overnight index) must already have a forecast curve. An
- * exogenous discount curve may be provided; if not, the overnight-index curve is used for discounting.
- *
- * <h3>Java port deviations from C++ v1.42.1</h3>
- * <ul>
- * <li>C++ uses {@code OvernightIndex} and {@code OvernightLeg} for the base
- *     leg with compounded overnight coupons. JQuantLib does not yet have
- *     {@code OvernightIndex} or {@code OvernightLeg}, so the base leg is
- *     approximated here as a plain {@link IborLeg} treating the overnight
- *     index as a 1-day IborIndex. Bootstrap results will differ from the
- *     C++ version when overnight compounding is material.
- * </ul>
+ * exogenous discount curve may be provided; if not, the curve being bootstrapped is used for discounting.
  */
 public class OvernightIborBasisSwapRateHelper extends RelativeDateRateHelper {
 
@@ -79,11 +71,7 @@ public class OvernightIborBasisSwapRateHelper extends RelativeDateRateHelper {
     protected final BusinessDayConvention convention_;
     protected final boolean endOfMonth_;
 
-    /**
-     * Overnight base index. In C++ this is typed {@code OvernightIndex}; here it is stored as plain {@link IborIndex}
-     * for compatibility.
-     */
-    protected final IborIndex baseIndex_;
+    protected final OvernightIndex baseIndex_;
     protected final Handle< YieldTermStructure > discountHandle_;
     protected final RelinkableHandle< YieldTermStructure > termStructureHandle_ = new RelinkableHandle<>(null);
     protected IborIndex otherIndex_;
@@ -104,11 +92,11 @@ public class OvernightIborBasisSwapRateHelper extends RelativeDateRateHelper {
      * @param endOfMonth     end-of-month flag
      * @param baseIndex      overnight base index
      * @param otherIndex     ibor index to bootstrap
-     * @param discountHandle exogenous discount curve (empty = use base curve)
+     * @param discountHandle exogenous discount curve (empty = use the bootstrapped curve)
      */
     public OvernightIborBasisSwapRateHelper(final Handle< Quote > basis, final Period tenor, final int settlementDays,
             final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
-            final IborIndex baseIndex, final IborIndex otherIndex, final Handle< YieldTermStructure > discountHandle) {
+            final OvernightIndex baseIndex, final IborIndex otherIndex, final Handle< YieldTermStructure > discountHandle) {
 
         super(basis);
         tenor_ = tenor;
@@ -133,11 +121,11 @@ public class OvernightIborBasisSwapRateHelper extends RelativeDateRateHelper {
     }
 
     /**
-     * Convenience constructor without explicit discount curve (uses base curve).
+     * Convenience constructor without explicit discount curve (uses the bootstrapped curve).
      */
     public OvernightIborBasisSwapRateHelper(final Handle< Quote > basis, final Period tenor, final int settlementDays,
             final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
-            final IborIndex baseIndex, final IborIndex otherIndex) {
+            final OvernightIndex baseIndex, final IborIndex otherIndex) {
 
         this(basis, tenor, settlementDays, calendar, convention, endOfMonth, baseIndex, otherIndex, new Handle<>());
     }
@@ -150,22 +138,20 @@ public class OvernightIborBasisSwapRateHelper extends RelativeDateRateHelper {
     protected void initializeDates() {
         final Date today = new Settings().evaluationDate();
         earliestDate = calendar_.advance(today, settlementDays_, TimeUnit.Days, BusinessDayConvention.Following, false);
-        latestDate = calendar_.advance(earliestDate, tenor_, convention_, endOfMonth_);
+        maturityDate = calendar_.advance(earliestDate, tenor_, convention_);
 
         // Build schedule based on other (ibor) index tenor
-        final Schedule schedule = new MakeSchedule(earliestDate, latestDate, otherIndex_.tenor(), calendar_,
+        final Schedule schedule = new MakeSchedule(earliestDate, maturityDate, otherIndex_.tenor(), calendar_,
                 convention_).endOfMonth(endOfMonth_).forwards().schedule();
 
-        // Base leg: overnight (approximated as IborLeg for Java portability)
-        final Leg baseLeg = new IborLeg(schedule, baseIndex_).withNotionals(100.0).Leg();
+        final Leg baseLeg = new OvernightLeg(schedule, baseIndex_).withNotionals(100.0).leg();
 
         // Other leg: ibor
         final Leg otherLeg = new IborLeg(schedule, otherIndex_).withNotionals(100.0).Leg();
 
-        // Extend latestDate to cover the last ibor fixing end date
         final IborCoupon lastOther = (IborCoupon) otherLeg.last();
-        final Date otherFixingEnd = otherIndex_.maturityDate(otherIndex_.valueDate(lastOther.fixingDate()));
-        latestDate = Date.max(latestDate, otherFixingEnd);
+        latestRelevantDate = Date.max(maturityDate, lastOther.fixingEndDate());
+        pillarDate = latestRelevantDate;
 
         // Discount handle: use exogenous if provided, otherwise use the bootstrapped curve
         final Handle< YieldTermStructure > discountForEngine = discountHandle_.empty()

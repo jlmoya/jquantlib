@@ -26,6 +26,7 @@ import org.jquantlib.experimental.termstructures.IborIborBasisSwapRateHelper;
 import org.jquantlib.experimental.termstructures.OvernightIborBasisSwapRateHelper;
 import org.jquantlib.indexes.Euribor3M;
 import org.jquantlib.indexes.Euribor6M;
+import org.jquantlib.indexes.ibor.Eonia;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -154,8 +155,7 @@ public class IborIborBasisSwapRateHelperTest {
         final Handle<YieldTermStructure> iborH =
                 new Handle<YieldTermStructure>(new FlatForward(TODAY, 0.031, dc));
 
-        // Use Euribor3M as stand-in for OvernightIndex (documented deviation)
-        final Euribor3M baseOvn = new Euribor3M(overnightH);
+        final Eonia baseOvn = new Eonia(overnightH);
         final Euribor6M other6m = new Euribor6M(iborH);
 
         final Handle<Quote> basisQuote =

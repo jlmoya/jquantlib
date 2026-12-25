@@ -15,10 +15,10 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.IborLeg;
 import org.jquantlib.cashflow.Leg;
+import org.jquantlib.cashflow.OvernightLeg;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.experimental.termstructures.IborIborBasisSwapRateHelper;
 import org.jquantlib.experimental.termstructures.OvernightIborBasisSwapRateHelper;
-import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.ibor.Sofr;
 import org.jquantlib.indexes.ibor.USDLibor;
 import org.jquantlib.instruments.Swap;
@@ -53,28 +53,6 @@ import org.junit.Test;
  * <p>Tests bootstrap of an IBOR forecast curve from IBOR-IBOR or
  * overnight-IBOR basis-swap rate helpers, then checks that swaps priced
  * with the bootstrapped curve and the helper quote are fair (NPV ~ 0).
- *
- * <h3>Java port deviations from C++ v1.42.1</h3>
- * <ul>
- * <li>{@link OvernightIborBasisSwapRateHelper} currently approximates the
- *     overnight base leg with {@link IborLeg} (documented in the helper).
- *     The two overnight-IBOR tests below mirror that approximation: the
- *     base leg in the verification swap is also built with {@link IborLeg}
- *     so the fair-NPV invariant remains exact under the helper's own
- *     idealization. When the production helper migrates to
- *     {@link org.jquantlib.cashflow.OvernightLeg}, this test should switch
- *     to {@code OvernightLeg} accordingly.</li>
- * <li>Today's fixing is pre-registered for all indices via
- *     {@link org.jquantlib.indexes.IborIndex#addFixing(Date, double, boolean)}.
- *     This works around an NPE in
- *     {@link org.jquantlib.cashflow.IborCoupon#indexFixing()} when the
- *     first coupon's fixing date equals {@code evaluationDate} and no past
- *     fixing is present (the catch-Exception fallback was written
- *     expecting a thrown exception but {@code TimeSeries.get()} returns
- *     {@code null}, leading to an immediate NPE). The injected fixings
- *     match the relevant forecast curves so they do not perturb the
- *     bootstrap.</li>
- * </ul>
  *
  * <p>Source: {@code test-suite/basisswapratehelpers.cpp} v1.42.1 @
  * {@code 099987f0ca}.
@@ -114,16 +92,6 @@ public class BasisSwapRateHelpersTest {
         };
     }
 
-    /**
-     * Register a today fixing for the index. See class javadoc deviation
-     * note. The {@code force} flag overwrites any prior fixing so repeated
-     * test runs (and parallel use of the same index name from sibling
-     * tests) stay deterministic.
-     */
-    private static void seedTodayFixing(final IborIndex idx, final Date today, final double rate) {
-        idx.addFixing(today, rate, true);
-    }
-
     // -------------------------------------------------------------------------
     // IBOR-vs-IBOR
     // -------------------------------------------------------------------------
@@ -153,10 +121,6 @@ public class BasisSwapRateHelpersTest {
             baseIndex  = new USDLibor(new Period(3, TimeUnit.Months), knownForecastCurve);
             otherIndex = new USDLibor(new Period(6, TimeUnit.Months));
         }
-
-        // Seed today's fixings (matches the 0.01 known forecast).
-        seedTodayFixing(baseIndex, today, 0.01);
-        seedTodayFixing(otherIndex, today, 0.01);
 
         final List<RateHelper> helpers = new ArrayList<>();
         for (final BasisSwapQuote q : qs) {
@@ -268,10 +232,6 @@ public class BasisSwapRateHelpersTest {
         final Sofr baseIndex = new Sofr(knownForecastCurve);
         USDLibor otherIndex = new USDLibor(new Period(6, TimeUnit.Months));
 
-        // Seed today's fixings (matches the 0.01 known forecast).
-        seedTodayFixing(baseIndex, today, 0.01);
-        seedTodayFixing(otherIndex, today, 0.01);
-
         final List<RateHelper> helpers = new ArrayList<>();
         for (final BasisSwapQuote q : qs) {
             final Handle<Quote> h = new Handle<Quote>(new SimpleQuote(q.basis));
@@ -306,13 +266,10 @@ public class BasisSwapRateHelpersTest {
                     .forwards()
                     .schedule();
 
-            // Base leg: built with IborLeg to match the production helper's
-            // documented approximation (see class javadoc). This keeps the
-            // fair-NPV invariant exact under the helper's own model.
-            final Leg leg1 = new IborLeg(s, baseIndex)
+            final Leg leg1 = new OvernightLeg(s, baseIndex)
                     .withSpreads(q.basis)
                     .withNotionals(100.0)
-                    .Leg();
+                    .leg();
             final Leg leg2 = new IborLeg(s, otherIndex)
                     .withNotionals(100.0)
                     .Leg();
