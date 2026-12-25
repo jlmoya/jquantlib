@@ -35,6 +35,7 @@ import org.jquantlib.util.Observer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.BiFunction;
 
 /**
  * Calibrated model class
@@ -44,9 +45,6 @@ import java.util.List;
 @QualityAssurance( quality = Quality.Q3_DOCUMENTATION, version = Version.V097, reviewers = "Richard Gomes" )
 @SuppressWarnings("deprecation")
 public abstract class CalibratedModel implements Observer, Observable {
-
-    private static final String parameter_array_to_small = "parameter array to small";
-    private static final String parameter_array_to_big = "parameter array to big";
 
     //
     // protected fields
@@ -61,6 +59,8 @@ public abstract class CalibratedModel implements Observer, Observable {
     // public methods
     //
     protected EndCriteria.Type shortRateEndCriteria_;
+    protected Array problemValues_ = new Array(0);
+    protected int functionEvaluation_;
 
     public CalibratedModel(final int nArguments) {
         this.arguments_ = new ArrayList<>(nArguments);
@@ -84,32 +84,7 @@ public abstract class CalibratedModel implements Observer, Observable {
     public void calibrate(final List< CalibrationHelper > instruments, final OptimizationMethod method,
             final EndCriteria endCriteria, final Constraint additionalConstraint, final double[] weights) {
 
-        QL.require(weights == null || weights.length == instruments.size(),
-                "mismatch between number of instruments and weights");
-
-        Constraint c;
-        if ( additionalConstraint.empty() ) {
-            c = constraint_;
-        } else {
-            c = new CompositeConstraint(constraint_, additionalConstraint);
-        }
-
-        final double[] w = new double[instruments.size()];
-        if ( weights == null ) {
-            Arrays.fill(w, 1.0);
-        } else {
-            System.arraycopy(weights, 0, w, 0, w.length);
-        }
-
-        final CalibrationFunction f = new CalibrationFunction(this, instruments, w);
-
-        final Problem prob = new Problem(f, c, params());
-        shortRateEndCriteria_ = method.minimize(prob, endCriteria);
-        final Array result = new Array(prob.currentValue());
-        setParams(result);
-        final Array shortRateProblemValues_ = prob.values(result);
-
-        notifyObservers();
+        calibrate(instruments, method, endCriteria, additionalConstraint, weights, null);
     }
 
     /**
@@ -144,19 +119,19 @@ public abstract class CalibratedModel implements Observer, Observable {
             c = new CompositeConstraint(constraint_, additionalConstraint);
         }
 
-        QL.require(weights == null || weights.length == instruments.size(),
-                "mismatch between number of instruments and weights");
+        QL.require(weights == null || weights.length == 0 || weights.length == instruments.size(),
+                "mismatch between number of instruments (" + instruments.size() + ") and weights ("
+                        + (weights == null ? 0 : weights.length) + ")");
 
-        final double[] w = new double[instruments.size()];
-        if ( weights == null ) {
+        final double[] w = weights == null || weights.length == 0 ? new double[instruments.size()] : weights.clone();
+        if ( weights == null || weights.length == 0 ) {
             Arrays.fill(w, 1.0);
-        } else {
-            System.arraycopy(weights, 0, w, 0, w.length);
         }
 
         final Array prms = params();
         QL.require(fixParameters == null || fixParameters.length == 0 || fixParameters.length == prms.size(),
-                "mismatch between number of parameters and fixed-parameter specs");
+                "mismatch between number of parameters (" + prms.size() + ") and fixed-parameter specs ("
+                        + (fixParameters == null ? 0 : fixParameters.length) + ")");
 
         final boolean[] mask;
         if ( fixParameters == null || fixParameters.length == 0 ) {
@@ -179,6 +154,8 @@ public abstract class CalibratedModel implements Observer, Observable {
         shortRateEndCriteria_ = method.minimize(prob, endCriteria);
         final Array result = new Array(prob.currentValue());
         setParams(proj.include(result));
+        problemValues_ = prob.values(result);
+        functionEvaluation_ = prob.functionEvaluation();
 
         notifyObservers();
     }
@@ -199,6 +176,16 @@ public abstract class CalibratedModel implements Observer, Observable {
      */
     public EndCriteria.Type endCriteria() {
         return this.shortRateEndCriteria_;
+    }
+
+    /** The weighted errors that the last calibration left. */
+    public Array problemValues() /* @ReadOnly */ {
+        return problemValues_;
+    }
+
+    /** How often the last calibration evaluated the errors. */
+    public int functionEvaluation() /* @ReadOnly */ {
+        return functionEvaluation_;
     }
 
     /**
@@ -226,24 +213,16 @@ public abstract class CalibratedModel implements Observer, Observable {
 
     public void setParams(final Array params) {
 
-        // original C++ code:
-        //      Array::const_iterator p = params.begin();
-        //      for (Size i=0; i<arguments_.size(); ++i) {
-        //          for (Size j=0; j<arguments_[i].size(); ++j, ++p) {
-        //              QL_REQUIRE(p!=params.end(),"parameter array too small");
-        //              arguments_[i].setParam(j, *p);
-        //          }
-        //      }
-
         final double[] from = params.$;
         int pos = 0;
         for ( int i = 0; i < arguments_.size(); i++ ) {
             final double[] to = arguments_.get(i).params.$;
+            QL.require(pos + to.length <= from.length, "parameter array too small");
             System.arraycopy(from, pos, to, 0, to.length);
             pos += to.length;
         }
 
-        QL.require(pos == params.size(), "parameter array too big");
+        QL.require(pos == params.size(), "parameter array too big!");
         update();
     }
 
@@ -416,6 +395,28 @@ public abstract class CalibratedModel implements Observer, Observable {
                         return false;
                 }
                 return true;
+            }
+
+            @Override
+            public Array upperBound(final Array params) /* @ReadOnly */ {
+                return bounds(params, Constraint::upperBound);
+            }
+
+            @Override
+            public Array lowerBound(final Array params) /* @ReadOnly */ {
+                return bounds(params, Constraint::lowerBound);
+            }
+
+            /** The bounds of each argument's own constraint, one after another. */
+            private Array bounds(final Array params, final BiFunction< Constraint, Array, Array > bound) {
+                final double[] result = new double[params.size()];
+                int k = 0;
+                for ( final Parameter argument : arguments_ ) {
+                    final double[] own = Arrays.copyOfRange(params.$, k, k + argument.size());
+                    System.arraycopy(bound.apply(argument.constraint, new Array(own)).$, 0, result, k, own.length);
+                    k += own.length;
+                }
+                return new Array(result);
             }
         }
     }

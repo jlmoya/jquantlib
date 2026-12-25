@@ -94,6 +94,26 @@ public class CompositeConstraint extends Constraint {
             return c1.test(params) && c2.test(params);
         }
 
+        @Override
+        public Array upperBound(final Array params) /* @ReadOnly */ {
+            final Array result = c1.upperBound(params).clone();
+            final Array other = c2.upperBound(params);
+            for ( int i = 0; i < result.size(); ++i ) {
+                result.set(i, Math.min(result.get(i), other.get(i)));
+            }
+            return result;
+        }
+
+        @Override
+        public Array lowerBound(final Array params) /* @ReadOnly */ {
+            final Array result = c1.lowerBound(params).clone();
+            final Array other = c2.lowerBound(params);
+            for ( int i = 0; i < result.size(); ++i ) {
+                result.set(i, Math.max(result.get(i), other.get(i)));
+            }
+            return result;
+        }
+
     }
 
 }
