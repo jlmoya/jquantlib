@@ -187,13 +187,13 @@ public class VanillaSwap extends Swap {
 
     public /*@Rate*/ double fairRate() /* @ReadOnly */ {
         calculate();
-        QL.require(!Double.isNaN(fairRate), "result not available");
+        QL.require(fairRate != Constants.NULL_REAL, "result not available");
         return fairRate;
     }
 
     public /*@Spread*/ double fairSpread() /* @ReadOnly */ {
         calculate();
-        QL.require(!Double.isNaN(fairSpread), "result not available");
+        QL.require(fairSpread != Constants.NULL_REAL, "result not available");
         return fairSpread;
     }
 
@@ -235,25 +235,25 @@ public class VanillaSwap extends Swap {
 
     public /*@Real*/ double fixedLegBPS() /* @ReadOnly */ {
         calculate();
-        QL.require(!Double.isNaN(legBPS[0]), "result not available");
+        QL.require(legBPS[0] != Constants.NULL_REAL, "result not available");
         return legBPS[0];
     }
 
     public /*@Real*/ double floatingLegBPS() /* @ReadOnly */ {
         calculate();
-        QL.require(!Double.isNaN(legBPS[1]), "result not available");
+        QL.require(legBPS[1] != Constants.NULL_REAL, "result not available");
         return legBPS[1];
     }
 
     public /*@Real*/ double fixedLegNPV() /* @ReadOnly */ {
         calculate();
-        QL.require(!Double.isNaN(legNPV[0]), "result not available");
+        QL.require(legNPV[0] != Constants.NULL_REAL, "result not available");
         return legNPV[0];
     }
 
     public /*@Real*/ double floatingLegNPV() /* @ReadOnly */ {
         calculate();
-        QL.require(!Double.isNaN(legNPV[1]), "result not available");
+        QL.require(legNPV[1] != Constants.NULL_REAL, "result not available");
         return legNPV[1];
     }
 
@@ -370,15 +370,15 @@ public class VanillaSwap extends Swap {
             fairSpread = Constants.NULL_REAL;
         }
 
-        if ( fairRate == Constants.NULL_REAL || Double.isNaN(fairRate) ) {
+        if ( fairRate == Constants.NULL_REAL ) {
             // calculate it from other results
-            if ( legBPS[0] != Constants.NULL_REAL && !Double.isNaN(legBPS[0]) ) {
+            if ( legBPS[0] != Constants.NULL_REAL ) {
                 fairRate = fixedRate - NPV / (legBPS[0] / basisPoint);
             }
         }
-        if ( fairSpread == Constants.NULL_REAL || Double.isNaN(fairSpread) ) {
+        if ( fairSpread == Constants.NULL_REAL ) {
             // ditto
-            if ( legBPS[1] != Constants.NULL_REAL && !Double.isNaN(legBPS[1]) ) {
+            if ( legBPS[1] != Constants.NULL_REAL ) {
                 fairSpread = spread - NPV / (legBPS[1] / basisPoint);
             }
         }

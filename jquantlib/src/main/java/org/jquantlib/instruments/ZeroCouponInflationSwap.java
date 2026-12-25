@@ -314,26 +314,13 @@ public class ZeroCouponInflationSwap extends Swap {
      */
     public double fixedLegBPS() {
         calculate();
-        // The discount factor used here is the one applied to the fixed leg's
-        // single cashflow during NPV computation. C++ takes it from the
-        // engine's results.endDiscounts[0]; the Java DiscountingSwapEngine
-        // does not currently populate endDiscounts (the Java Swap.Results does
-        // not even declare such a field), so we recover it as
-        //   df_signed = legNPV[0] / fixedAmount
-        // where fixedAmount = nominal * ((1+r)^T - 1) and legNPV is signed by
-        // payer[0]. This yields exactly the C++ value
-        //   df = payer_[0] * endDiscounts_[0]
-        // when fixedAmount != 0.
-        final double T = dayCounter.yearFraction(startDate, maturityDate);
-        final double fixedAmount = nominal * (JQuantMath.pow(1.0 + fixedRate, T) - 1.0);
-        QL.require(fixedAmount != 0.0, "cannot compute fixedLegBPS when fixedAmount is zero");
-        QL.require(!Double.isNaN(legNPV[0]) && legNPV[0] != Constants.NULL_REAL,
-                "cannot compute fixedLegBPS when legNPV[0] is unavailable");
-        final double dfSigned = legNPV[0] / fixedAmount;
+        QL.require(endDiscounts[0] != Constants.NULL_REAL,
+                "cannot calculate fixedLegBPS because end discount is not populated");
 
         final double basisPoint = 1.0e-4;
-        return dfSigned * nominal * (JQuantMath.pow(1.0 + fixedRate + basisPoint, T) - JQuantMath.pow(1.0 + fixedRate,
-                T));
+        final double df = payer[0] * endDiscounts[0];
+        final double T = dayCounter.yearFraction(startDate, maturityDate);
+        return df * nominal * (JQuantMath.pow(1.0 + fixedRate + basisPoint, T) - JQuantMath.pow(1.0 + fixedRate, T));
     }
 
     /**

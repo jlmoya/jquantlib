@@ -271,34 +271,31 @@ public class Swap extends Instrument {
         super.fetchResults(results);
 
         final Swap.ResultsImpl r = (Swap.ResultsImpl) results;
+        // copies, because the engine keeps its results and uses them again for its next swap
         if ( r.legNPV.length > 0 ) {
             QL.require(r.legNPV.length == legNPV.length, "wrong number of leg NPV returned");
-            legNPV = r.legNPV;
+            legNPV = r.legNPV.clone();
         } else {
             Arrays.fill(legNPV, Constants.NULL_REAL);
         }
 
         if ( r.legBPS.length > 0 ) {
             QL.require(r.legBPS.length == legBPS.length, "wrong number of leg BPS returned");
-            legBPS = r.legBPS;
+            legBPS = r.legBPS.clone();
         } else {
             Arrays.fill(legBPS, Constants.NULL_REAL);
         }
 
-        // Phase 2q L0 A.2 align: forward startDiscounts / endDiscounts populated
-        // by DiscountingSwapEngine. Mirrors the C++ Swap result-fetching path
-        // implicit in the QL_REQUIRE checks within
-        // Swap::startDiscounts(j) / endDiscounts(j).
-        if ( r.startDiscounts != null && r.startDiscounts.length > 0 ) {
+        if ( r.startDiscounts.length > 0 ) {
             QL.require(r.startDiscounts.length == startDiscounts.length, "wrong number of leg startDiscounts returned");
-            startDiscounts = r.startDiscounts;
+            startDiscounts = r.startDiscounts.clone();
         } else {
             Arrays.fill(startDiscounts, Constants.NULL_REAL);
         }
 
-        if ( r.endDiscounts != null && r.endDiscounts.length > 0 ) {
+        if ( r.endDiscounts.length > 0 ) {
             QL.require(r.endDiscounts.length == endDiscounts.length, "wrong number of leg endDiscounts returned");
-            endDiscounts = r.endDiscounts;
+            endDiscounts = r.endDiscounts.clone();
         } else {
             Arrays.fill(endDiscounts, Constants.NULL_REAL);
         }
@@ -342,8 +339,11 @@ public class Swap extends Instrument {
 
     static public class ResultsImpl extends Instrument.ResultsImpl implements Swap.Results {
 
-        public double[] legNPV;
-        public double[] legBPS;
+        private static final double[] NOT_PROVIDED = new double[0];
+
+        /** Empty, as the other arrays, unless the engine gives it. */
+        public double[] legNPV = NOT_PROVIDED;
+        public double[] legBPS = NOT_PROVIDED;
 
         /**
          * Per-leg discount factor at the leg's start date. Populated by {@code DiscountingSwapEngine}. Mirrors C++
@@ -351,7 +351,7 @@ public class Swap extends Instrument {
          *
          * <p>Phase 2q L0 A.2 align.
          */
-        public double[] startDiscounts;
+        public double[] startDiscounts = NOT_PROVIDED;
 
         /**
          * Per-leg discount factor at the leg's maturity date. Populated by {@code DiscountingSwapEngine}. Mirrors C++
@@ -359,7 +359,7 @@ public class Swap extends Instrument {
          *
          * <p>Phase 2q L0 A.2 align.
          */
-        public double[] endDiscounts;
+        public double[] endDiscounts = NOT_PROVIDED;
 
         /** Discount factor at the date the npv refers to; {@code NULL_REAL} if the engine does not give it. */
         public double npvDateDiscount = Constants.NULL_REAL;
@@ -368,18 +368,10 @@ public class Swap extends Instrument {
         public void reset() {
             super.reset();
             npvDateDiscount = Constants.NULL_REAL;
-            if ( legNPV != null ) {
-                Arrays.fill(legNPV, 0.0);
-            }
-            if ( legBPS != null ) {
-                Arrays.fill(legBPS, 0.0);
-            }
-            if ( startDiscounts != null ) {
-                Arrays.fill(startDiscounts, 0.0);
-            }
-            if ( endDiscounts != null ) {
-                Arrays.fill(endDiscounts, 0.0);
-            }
+            legNPV = NOT_PROVIDED;
+            legBPS = NOT_PROVIDED;
+            startDiscounts = NOT_PROVIDED;
+            endDiscounts = NOT_PROVIDED;
         }
     }
 

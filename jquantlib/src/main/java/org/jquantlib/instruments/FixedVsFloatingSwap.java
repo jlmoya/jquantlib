@@ -290,25 +290,25 @@ public abstract class FixedVsFloatingSwap extends Swap {
 
     public double fixedLegBPS() {
         calculate();
-        QL.require(!Double.isNaN(legBPS[0]), "result not available");
+        QL.require(legBPS[0] != Constants.NULL_REAL, "result not available");
         return legBPS[0];
     }
 
     public double floatingLegBPS() {
         calculate();
-        QL.require(!Double.isNaN(legBPS[1]), "result not available");
+        QL.require(legBPS[1] != Constants.NULL_REAL, "result not available");
         return legBPS[1];
     }
 
     public double fixedLegNPV() {
         calculate();
-        QL.require(!Double.isNaN(legNPV[0]), "result not available");
+        QL.require(legNPV[0] != Constants.NULL_REAL, "result not available");
         return legNPV[0];
     }
 
     public double floatingLegNPV() {
         calculate();
-        QL.require(!Double.isNaN(legNPV[1]), "result not available");
+        QL.require(legNPV[1] != Constants.NULL_REAL, "result not available");
         return legNPV[1];
     }
 
@@ -378,12 +378,12 @@ public abstract class FixedVsFloatingSwap extends Swap {
         }
 
         if ( fairRate_ == Constants.NULL_REAL ) {
-            if ( !Double.isNaN(legBPS[0]) ) {
+            if ( legBPS[0] != Constants.NULL_REAL ) {
                 fairRate_ = fixedRate_ - NPV / (legBPS[0] / basisPoint);
             }
         }
         if ( fairSpread_ == Constants.NULL_REAL ) {
-            if ( !Double.isNaN(legBPS[1]) ) {
+            if ( legBPS[1] != Constants.NULL_REAL ) {
                 fairSpread_ = spread_ - NPV / (legBPS[1] / basisPoint);
             }
         }

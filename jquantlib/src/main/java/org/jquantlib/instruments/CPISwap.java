@@ -45,7 +45,6 @@ import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.Schedule;
 
-import java.util.Arrays;
 
 /**
  * Zero-inflation-indexed-ratio-with-base swap.
@@ -97,6 +96,11 @@ public class CPISwap extends Swap {
     private final Period observationLag_;
     private final CPI.InterpolationType observationInterpolation_;
     private final double inflationNominal_;
+
+    // results
+    private double fairRate_;
+    private double fairSpread_;
+
     public CPISwap(final Type type, final double nominal, final boolean subtractInflationNominal,
             // float + spread leg
             final double spread, final DayCounter floatDayCount, final Schedule floatSchedule,
@@ -259,27 +263,16 @@ public class CPISwap extends Swap {
         return legNPV[0];
     }
 
-    /**
-     * Fair rate (closed-form fallback per C++ fetchResults path):
-     * {@code fairRate = fixedRate - NPV / (legBPS[0]/basisPoint)}.
-     */
     public double fairRate() {
         calculate();
-        final double basisPoint = 1.0e-4;
-        QL.require(!Double.isNaN(legBPS[0]) && legBPS[0] != Constants.NULL_REAL,
-                "fair rate result not available — legBPS[0] is unavailable");
-        return fixedRate_ - NPV / (legBPS[0] / basisPoint);
+        QL.require(fairRate_ != Constants.NULL_REAL, "result not available");
+        return fairRate_;
     }
 
-    /**
-     * Fair spread (closed-form fallback): {@code fairSpread = spread - NPV / (legBPS[1]/basisPoint)}.
-     */
     public double fairSpread() {
         calculate();
-        final double basisPoint = 1.0e-4;
-        QL.require(!Double.isNaN(legBPS[1]) && legBPS[1] != Constants.NULL_REAL,
-                "fair spread result not available — legBPS[1] is unavailable");
-        return spread_ - NPV / (legBPS[1] / basisPoint);
+        QL.require(fairSpread_ != Constants.NULL_REAL, "result not available");
+        return fairSpread_;
     }
 
     public Type type() {
@@ -365,7 +358,30 @@ public class CPISwap extends Swap {
     @Override
     protected void setupExpired() {
         super.setupExpired();
-        Arrays.fill(legBPS, 0.0);
+        fairRate_ = Constants.NULL_REAL;
+        fairSpread_ = Constants.NULL_REAL;
+    }
+
+    @Override
+    public void fetchResults(final PricingEngine.Results r) {
+        final double basisPoint = 1.0e-4;
+        super.fetchResults(r);
+
+        if ( r instanceof CPISwap.ResultsImpl results ) {
+            fairRate_ = results.fairRate;
+            fairSpread_ = results.fairSpread;
+        } else {
+            // a plain swap engine
+            fairRate_ = Constants.NULL_REAL;
+            fairSpread_ = Constants.NULL_REAL;
+        }
+
+        if ( fairRate_ == Constants.NULL_REAL && legBPS[0] != Constants.NULL_REAL ) {
+            fairRate_ = fixedRate_ - NPV / (legBPS[0] / basisPoint);
+        }
+        if ( fairSpread_ == Constants.NULL_REAL && legBPS[1] != Constants.NULL_REAL ) {
+            fairSpread_ = spread_ - NPV / (legBPS[1] / basisPoint);
+        }
     }
 
     //

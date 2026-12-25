@@ -37,11 +37,11 @@ import org.jquantlib.indexes.CPI;
 import org.jquantlib.indexes.YoYInflationIndex;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
+import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.termstructures.inflation.YearOnYearInflationSwapHelper;
 import org.jquantlib.time.*;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -91,6 +91,11 @@ public class YearOnYearInflationSwap extends Swap {
     private final DayCounter yoyDayCount;
     private final Calendar paymentCalendar;
     private final BusinessDayConvention paymentConvention;
+
+    // results
+    private double fairRate;
+    private double fairSpread;
+
     /**
      * Default-overload constructor — uses {@link BusinessDayConvention#ModifiedFollowing}.
      */
@@ -310,31 +315,16 @@ public class YearOnYearInflationSwap extends Swap {
         return legNPV[1];
     }
 
-    /**
-     * Fair fixed rate. Computed from {@code legBPS[0]} as in C++ {@code YearOnYearInflationSwap::fetchResults} fallback
-     * path: {@code fairRate = fixedRate - NPV / (legBPS[0]/basisPoint)}.
-     *
-     * <p>Mirrors C++ v1.42.1 yearonyearinflationswap.cpp:186-190 (the
-     * fallback when the engine is a generic Swap engine).
-     */
     public double fairRate() {
         calculate();
-        final double basisPoint = 1.0e-4;
-        QL.require(!Double.isNaN(legBPS[0]) && legBPS[0] != Constants.NULL_REAL,
-                "fair rate result not available — legBPS[0] is unavailable");
-        return fixedRate - NPV / (legBPS[0] / basisPoint);
+        QL.require(fairRate != Constants.NULL_REAL, "result not available");
+        return fairRate;
     }
 
-    /**
-     * Fair YoY-leg spread. Computed from {@code legBPS[1]} as in C++ fallback:
-     * {@code fairSpread = spread - NPV / (legBPS[1]/basisPoint)}.
-     */
     public double fairSpread() {
         calculate();
-        final double basisPoint = 1.0e-4;
-        QL.require(!Double.isNaN(legBPS[1]) && legBPS[1] != Constants.NULL_REAL,
-                "fair spread result not available — legBPS[1] is unavailable");
-        return spread - NPV / (legBPS[1] / basisPoint);
+        QL.require(fairSpread != Constants.NULL_REAL, "result not available");
+        return fairSpread;
     }
 
     @Override
@@ -376,7 +366,18 @@ public class YearOnYearInflationSwap extends Swap {
     @Override
     protected void setupExpired() {
         super.setupExpired();
-        Arrays.fill(legBPS, 0.0);
+        fairRate = Constants.NULL_REAL;
+        fairSpread = Constants.NULL_REAL;
+    }
+
+    @Override
+    public void fetchResults(final PricingEngine.Results r) {
+        final double basisPoint = 1.0e-4;
+        super.fetchResults(r);
+        fairRate = legBPS[0] != Constants.NULL_REAL ? fixedRate - NPV / (legBPS[0] / basisPoint)
+                : Constants.NULL_REAL;
+        fairSpread = legBPS[1] != Constants.NULL_REAL ? spread - NPV / (legBPS[1] / basisPoint)
+                : Constants.NULL_REAL;
     }
 
     /**

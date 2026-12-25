@@ -50,6 +50,7 @@ import org.jquantlib.indexes.BMAIndex;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.lang.annotation.Real;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Schedule;
 
@@ -139,13 +140,13 @@ public class BMASwap extends Swap {
 
     public /*@Real*/ double liborLegBPS() /* @ReadOnly */ {
         calculate();
-        QL.require(!Double.isNaN(legBPS[0]), "result not available");
+        QL.require(legBPS[0] != Constants.NULL_REAL, "result not available");
         return legBPS[0];
     }
 
     public /*@Real*/ double liborLegNPV() /* @ReadOnly */ {
         calculate();
-        QL.require(!Double.isNaN(legNPV[0]), "result not available");
+        QL.require(legNPV[0] != Constants.NULL_REAL, "result not available");
         return legNPV[0];
     }
 
@@ -155,6 +156,7 @@ public class BMASwap extends Swap {
         final double spreadNPV = (liborSpread / basisPoint) * liborLegBPS();
         @Real
         final double pureLiborNPV = liborLegNPV() - spreadNPV;
+        QL.require(pureLiborNPV != 0.0, "result not available (null libor NPV)");
 
         return -liborFraction * (bmaLegNPV() + spreadNPV) / pureLiborNPV;
     }
@@ -165,13 +167,13 @@ public class BMASwap extends Swap {
 
     public /*@Real*/ double bmaLegBPS() /* @ReadOnly */ {
         calculate();
-        QL.require(!Double.isNaN(legBPS[1]), "result not available");
+        QL.require(legBPS[1] != Constants.NULL_REAL, "result not available");
         return legBPS[1];
     }
 
     public /*@Real*/ double bmaLegNPV() /* @ReadOnly */ {
         calculate();
-        QL.require(!Double.isNaN(legNPV[1]), "result not available");
+        QL.require(legNPV[1] != Constants.NULL_REAL, "result not available");
         return legNPV[1];
     }
 

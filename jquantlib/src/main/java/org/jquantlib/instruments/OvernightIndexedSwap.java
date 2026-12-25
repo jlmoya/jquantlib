@@ -355,37 +355,37 @@ public class OvernightIndexedSwap extends Swap {
      */
     public double fairRate() {
         calculate();
-        QL.require(!Double.isNaN(fairRate_), "result not available");
+        QL.require(fairRate_ != Constants.NULL_REAL, "result not available");
         return fairRate_;
     }
 
     public double fairSpread() {
         calculate();
-        QL.require(!Double.isNaN(fairSpread_), "result not available");
+        QL.require(fairSpread_ != Constants.NULL_REAL, "result not available");
         return fairSpread_;
     }
 
     public double fixedLegBPS() {
         calculate();
-        QL.require(!Double.isNaN(legBPS[0]), "result not available");
+        QL.require(legBPS[0] != Constants.NULL_REAL, "result not available");
         return legBPS[0];
     }
 
     public double overnightLegBPS() {
         calculate();
-        QL.require(!Double.isNaN(legBPS[1]), "result not available");
+        QL.require(legBPS[1] != Constants.NULL_REAL, "result not available");
         return legBPS[1];
     }
 
     public double fixedLegNPV() {
         calculate();
-        QL.require(!Double.isNaN(legNPV[0]), "result not available");
+        QL.require(legNPV[0] != Constants.NULL_REAL, "result not available");
         return legNPV[0];
     }
 
     public double overnightLegNPV() {
         calculate();
-        QL.require(!Double.isNaN(legNPV[1]), "result not available");
+        QL.require(legNPV[1] != Constants.NULL_REAL, "result not available");
         return legNPV[1];
     }
 
@@ -400,21 +400,13 @@ public class OvernightIndexedSwap extends Swap {
     @Override
     public void fetchResults(final org.jquantlib.pricingengines.PricingEngine.Results r) {
         super.fetchResults(r);
-        // Compute fair rate and spread analytically given current legBPS/legNPV.
-        // C++ FixedVsFloatingSwap::fetchResults uses additionalResults; for the
-        // MVP we recompute from the leg PVs.
-        if ( legBPS != null && legBPS.length >= 2 ) {
-            // fairRate: rate that makes overnightLegNPV + fixedLegNPV(adjusted) == 0
-            // overnightLegNPV is fixed independent of fixed rate; adjusting fixed
-            // rate scales legBPS[0] proportionally.
-            // legNPV[0] corresponds to fixedRate -> fairRate scales as
-            // fairRate = fixedRate - legNPV[0] / legBPS[0] * 1e-4 / payer[0]
-            if ( legBPS[0] != 0.0 && !Double.isNaN(legBPS[0]) ) {
-                fairRate_ = fixedRate_ - super.NPV / (legBPS[0] / basisPoint);
-            }
-            if ( legBPS[1] != 0.0 && !Double.isNaN(legBPS[1]) ) {
-                fairSpread_ = spread_ - super.NPV / (legBPS[1] / basisPoint);
-            }
+        fairRate_ = Constants.NULL_REAL;
+        fairSpread_ = Constants.NULL_REAL;
+        if ( legBPS[0] != Constants.NULL_REAL ) {
+            fairRate_ = fixedRate_ - super.NPV / (legBPS[0] / basisPoint);
+        }
+        if ( legBPS[1] != Constants.NULL_REAL ) {
+            fairSpread_ = spread_ - super.NPV / (legBPS[1] / basisPoint);
         }
     }
 }

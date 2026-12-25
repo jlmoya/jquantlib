@@ -333,7 +333,7 @@ public class AssetSwap extends Swap {
         calculate();
         if ( fairSpread_ != Constants.NULL_REAL ) {
             return fairSpread_;
-        } else if ( legBPS.length > 1 && legBPS[1] != Constants.NULL_REAL && !Double.isNaN(legBPS[1]) ) {
+        } else if ( legBPS.length > 1 && legBPS[1] != Constants.NULL_REAL ) {
             fairSpread_ = spread_ - NPV / legBPS[1] * basisPoint;
             return fairSpread_;
         } else {
@@ -343,14 +343,14 @@ public class AssetSwap extends Swap {
 
     public /*@Real*/ double floatingLegBPS() {
         calculate();
-        QL.require(legBPS.length > 1 && legBPS[1] != Constants.NULL_REAL && !Double.isNaN(legBPS[1]),
+        QL.require(legBPS.length > 1 && legBPS[1] != Constants.NULL_REAL,
                 "floating-leg BPS not available");
         return legBPS[1];
     }
 
     public /*@Real*/ double floatingLegNPV() {
         calculate();
-        QL.require(legNPV.length > 1 && legNPV[1] != Constants.NULL_REAL && !Double.isNaN(legNPV[1]),
+        QL.require(legNPV.length > 1 && legNPV[1] != Constants.NULL_REAL,
                 "floating-leg NPV not available");
         return legNPV[1];
     }
@@ -360,18 +360,10 @@ public class AssetSwap extends Swap {
         if ( fairCleanPrice_ != Constants.NULL_REAL ) {
             return fairCleanPrice_;
         } else {
-            QL.require(startDiscounts.length > 1 && startDiscounts[1] != Constants.NULL_REAL && !Double.isNaN(
-                    startDiscounts[1]), "fair clean price not available for seasoned deal");
+            QL.require(startDiscounts[1] != Constants.NULL_REAL,
+                    "fair clean price not available for seasoned deal");
             final /*@Real*/ double notional = bond_.notional(upfrontDate_);
             if ( parSwap_ ) {
-                // Mirrors C++ assetswap.cpp:271-273. NPV / startDiscount[1]
-                // gives the NPV expressed at the floating leg start date,
-                // which is then divided by notional/100 to give a
-                // clean-price unit. Note: npvDateDiscount is not yet plumbed
-                // through Java's Swap.results, so we approximate
-                // npvDateDiscount = 1.0 (which is exact when the discount
-                // curve's reference date equals the npv date).
-                final /*@Real*/ double npvDateDiscount = 1.0;
                 fairCleanPrice_ =
                         bondCleanPrice_ - payer[1] * NPV * npvDateDiscount / startDiscounts[1] / (notional / 100.0);
             } else {
@@ -389,13 +381,9 @@ public class AssetSwap extends Swap {
         if ( fairNonParRepayment_ != Constants.NULL_REAL ) {
             return fairNonParRepayment_;
         } else {
-            QL.require(
-                    endDiscounts.length > 1 && endDiscounts[1] != Constants.NULL_REAL && !Double.isNaN(endDiscounts[1]),
+            QL.require(endDiscounts[1] != Constants.NULL_REAL,
                     "fair non par repayment not available for expired leg");
             final /*@Real*/ double notional = bond_.notional(upfrontDate_);
-            // Mirrors C++ assetswap.cpp:293-295. Same npvDateDiscount = 1.0
-            // approximation as above.
-            final /*@Real*/ double npvDateDiscount = 1.0;
             fairNonParRepayment_ =
                     nonParRepayment_ - payer[0] * NPV * npvDateDiscount / endDiscounts[1] / (notional / 100.0);
             return fairNonParRepayment_;

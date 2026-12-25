@@ -157,11 +157,5 @@ public class TreeVanillaSwapEngine extends Swap.EngineImpl {
         // only writes results_.value.
         final org.jquantlib.instruments.Swap.ResultsImpl r = (org.jquantlib.instruments.Swap.ResultsImpl) results_;
         r.value = swap.presentValue();
-        // Set leg arrays to empty so Swap.fetchResults' length-check branches
-        // take the "fill NULL_REAL" fallback rather than NPE on null arrays.
-        r.legNPV = new double[0];
-        r.legBPS = new double[0];
-        r.startDiscounts = new double[0];
-        r.endDiscounts = new double[0];
     }
 }

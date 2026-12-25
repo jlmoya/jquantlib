@@ -129,7 +129,7 @@ public class IrregularSwap extends Swap {
 
     public double fixedLegBPS() {
         calculate();
-        QL.require(!Double.isNaN(legBPS[0]), "result not available");
+        QL.require(legBPS[0] != Constants.NULL_REAL, "result not available");
         return legBPS[0];
     }
 
@@ -139,31 +139,31 @@ public class IrregularSwap extends Swap {
 
     public double fixedLegNPV() {
         calculate();
-        QL.require(!Double.isNaN(legNPV[0]), "result not available");
+        QL.require(legNPV[0] != Constants.NULL_REAL, "result not available");
         return legNPV[0];
     }
 
     public double fairRate() {
         calculate();
-        QL.require(!Double.isNaN(fairRate_), "result not available");
+        QL.require(fairRate_ != Constants.NULL_REAL, "result not available");
         return fairRate_;
     }
 
     public double floatingLegBPS() {
         calculate();
-        QL.require(!Double.isNaN(legBPS[1]), "result not available");
+        QL.require(legBPS[1] != Constants.NULL_REAL, "result not available");
         return legBPS[1];
     }
 
     public double floatingLegNPV() {
         calculate();
-        QL.require(!Double.isNaN(legNPV[1]), "result not available");
+        QL.require(legNPV[1] != Constants.NULL_REAL, "result not available");
         return legNPV[1];
     }
 
     public double fairSpread() {
         calculate();
-        QL.require(!Double.isNaN(fairSpread_), "result not available");
+        QL.require(fairSpread_ != Constants.NULL_REAL, "result not available");
         return fairSpread_;
     }
 
@@ -235,14 +235,14 @@ public class IrregularSwap extends Swap {
             fairSpread_ = Constants.NULL_REAL;
         }
 
-        if ( Double.isNaN(fairRate_) ) {
+        if ( fairRate_ == Constants.NULL_REAL ) {
             // mirrors C++ DEBUG fallback: 0.0 if BPS is available
-            if ( !Double.isNaN(legBPS[0]) ) {
+            if ( legBPS[0] != Constants.NULL_REAL ) {
                 fairRate_ = 0.0;
             }
         }
-        if ( Double.isNaN(fairSpread_) ) {
-            if ( !Double.isNaN(legBPS[1]) ) {
+        if ( fairSpread_ == Constants.NULL_REAL ) {
+            if ( legBPS[1] != Constants.NULL_REAL ) {
                 fairSpread_ = 0.0;
             }
         }

@@ -127,6 +127,7 @@ public class DiscountingSwapEngineTest {
             return;
         }
         check("npv", swap::NPV, cpp.get("npv"));
+        check("error estimate", swap::errorEstimate, cpp.get("error_estimate"));
         assertEquals("valuation date", new Date(cpp.getLong("valuation_date")), swap.valuationDate());
         check("npv date discount", swap::npvDateDiscount, cpp.get("npv_date_discount"));
         final JSONArray legs = cpp.getJSONArray("legs");

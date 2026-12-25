@@ -46,6 +46,7 @@ import org.jquantlib.lang.annotation.QualityAssurance.Quality;
 import org.jquantlib.lang.annotation.QualityAssurance.Version;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.lang.reflect.ReflectConstants;
+import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
 import org.jquantlib.util.LazyObject;
@@ -154,7 +155,7 @@ public abstract class Instrument extends LazyObject {
      */
     public final/*@Real*/double NPV() /*@ReadOnly*/ {
         calculate();
-        QL.require(!Double.isNaN(this.NPV), "NPV not provided");
+        QL.require(isProvided(this.NPV), "NPV not provided");
         return NPV;
     }
 
@@ -163,7 +164,7 @@ public abstract class Instrument extends LazyObject {
      */
     public final/*@Real*/double errorEstimate() /*@ReadOnly*/ {
         calculate();
-        QL.require(!Double.isNaN(this.errorEstimate), "error estimate not provided");
+        QL.require(isProvided(this.errorEstimate), "error estimate not provided");
         return errorEstimate;
     }
 
@@ -174,6 +175,11 @@ public abstract class Instrument extends LazyObject {
         calculate();
         QL.require(valuationDate != null && !valuationDate.isNull(), "valuation date not provided");
         return valuationDate;
+    }
+
+    /** Results start as NaN, and engines set those they do not have to {@link Constants#NULL_REAL}. */
+    private static boolean isProvided(final double result) {
+        return !Double.isNaN(result) && result != Constants.NULL_REAL;
     }
 
     //
