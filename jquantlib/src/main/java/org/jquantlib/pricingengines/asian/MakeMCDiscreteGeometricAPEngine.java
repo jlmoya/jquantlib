@@ -34,6 +34,9 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  */
 public class MakeMCDiscreteGeometricAPEngine {
 
+    private static final String NO_ERROR_ESTIMATE =
+            "chosen random generator policy does not allow an error estimate";
+
     private final GeneralizedBlackScholesProcess process_;
     private boolean brownianBridge_ = true;
     private boolean antithetic_ = false;
@@ -41,6 +44,7 @@ public class MakeMCDiscreteGeometricAPEngine {
     private int maxSamples_ = McSimulation.NULL_SAMPLES;
     private double tolerance_ = McSimulation.NULL_TOLERANCE;
     private long seed_ = 0L;
+    private boolean lowDiscrepancy_ = false;
 
     public MakeMCDiscreteGeometricAPEngine(final GeneralizedBlackScholesProcess process) {
         this.process_ = process;
@@ -72,6 +76,7 @@ public class MakeMCDiscreteGeometricAPEngine {
 
     public MakeMCDiscreteGeometricAPEngine withAbsoluteTolerance(final double tolerance) {
         QL.require(samples_ == McSimulation.NULL_SAMPLES, "number of samples already set");
+        QL.require(!lowDiscrepancy_, NO_ERROR_ESTIMATE);
         this.tolerance_ = tolerance;
         return this;
     }
@@ -86,8 +91,15 @@ public class MakeMCDiscreteGeometricAPEngine {
         return this;
     }
 
+    /** Uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random numbers. */
+    public MakeMCDiscreteGeometricAPEngine withLowDiscrepancy() {
+        QL.require(Double.isNaN(tolerance_), NO_ERROR_ESTIMATE);
+        this.lowDiscrepancy_ = true;
+        return this;
+    }
+
     public PricingEngine value() {
         return new MCDiscreteGeometricAPEngine(process_, brownianBridge_, antithetic_, samples_, tolerance_,
-                maxSamples_, seed_);
+                maxSamples_, seed_, lowDiscrepancy_);
     }
 }

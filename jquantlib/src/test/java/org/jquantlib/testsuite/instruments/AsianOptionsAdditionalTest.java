@@ -1422,7 +1422,7 @@ public class AsianOptionsAdditionalTest {
      *
      * <p>When every fixing date sits strictly before the evaluation date,
      * the MC Asian engines must raise the dedicated
-     * {@link org.jquantlib.pricingengines.asian.MCDiscreteAveragingAsianEngineBase.PastFixingsOnlyException}
+     * {@link org.jquantlib.pricingengines.asian.PastFixingsOnly}
      * (mirroring C++ {@code detail::PastFixingsOnly}) instead of crashing
      * on an empty time-grid.
      *
@@ -1494,7 +1494,7 @@ public class AsianOptionsAdditionalTest {
                             .withSamples(2047)
                             .value());
 
-            // Each NPV() must raise PastFixingsOnlyException instead of crashing.
+            // Each NPV() must raise PastFixingsOnly instead of crashing.
             assertPastFixingsOnly(option1, "MC arithmetic AP, evalDate=today");
             assertPastFixingsOnly(option3, "MC geometric AP, evalDate=today");
 
@@ -1515,12 +1515,11 @@ public class AsianOptionsAdditionalTest {
         boolean raised = false;
         try {
             option.NPV();
-        } catch (final org.jquantlib.pricingengines.asian.MCDiscreteAveragingAsianEngineBase
-                .PastFixingsOnlyException e) {
+        } catch (final org.jquantlib.pricingengines.asian.PastFixingsOnly e) {
             raised = true;
         }
         if (!raised) {
-            fail("PastFixingsOnlyException expected (" + label + ")");
+            fail("PastFixingsOnly expected (" + label + ")");
         }
     }
 

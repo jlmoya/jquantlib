@@ -30,6 +30,9 @@ import org.jquantlib.processes.HestonProcess;
  */
 public class MakeMCDiscreteArithmeticAPHestonEngine {
 
+    private static final String NO_ERROR_ESTIMATE =
+            "chosen random generator policy does not allow an error estimate";
+
     private final HestonProcess process_;
     private boolean antithetic_ = false;
     private boolean controlVariate_ = false;
@@ -39,6 +42,7 @@ public class MakeMCDiscreteArithmeticAPHestonEngine {
     private int stepsPerYear_ = McSimulation.NULL_SAMPLES;
     private double tolerance_ = McSimulation.NULL_TOLERANCE;
     private long seed_ = 0L;
+    private boolean lowDiscrepancy_ = false;
 
     public MakeMCDiscreteArithmeticAPHestonEngine(final HestonProcess process) {
         this.process_ = process;
@@ -58,8 +62,9 @@ public class MakeMCDiscreteArithmeticAPHestonEngine {
         return this;
     }
 
+    /** Turns the control variate off: C++ gives the argument the default value {@code false} here. */
     public MakeMCDiscreteArithmeticAPHestonEngine withControlVariate() {
-        return withControlVariate(true);
+        return withControlVariate(false);
     }
 
     public MakeMCDiscreteArithmeticAPHestonEngine withSamples(final int samples) {
@@ -70,6 +75,7 @@ public class MakeMCDiscreteArithmeticAPHestonEngine {
 
     public MakeMCDiscreteArithmeticAPHestonEngine withAbsoluteTolerance(final double tolerance) {
         QL.require(samples_ == McSimulation.NULL_SAMPLES, "number of samples already set");
+        QL.require(!lowDiscrepancy_, NO_ERROR_ESTIMATE);
         this.tolerance_ = tolerance;
         return this;
     }
@@ -96,8 +102,15 @@ public class MakeMCDiscreteArithmeticAPHestonEngine {
         return this;
     }
 
+    /** Uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random numbers. */
+    public MakeMCDiscreteArithmeticAPHestonEngine withLowDiscrepancy() {
+        QL.require(Double.isNaN(tolerance_), NO_ERROR_ESTIMATE);
+        this.lowDiscrepancy_ = true;
+        return this;
+    }
+
     public PricingEngine value() {
         return new MCDiscreteArithmeticAPHestonEngine(process_, antithetic_, controlVariate_, samples_, tolerance_,
-                maxSamples_, seed_, steps_, stepsPerYear_);
+                maxSamples_, seed_, steps_, stepsPerYear_, lowDiscrepancy_);
     }
 }

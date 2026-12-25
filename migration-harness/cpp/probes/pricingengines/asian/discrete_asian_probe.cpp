@@ -66,9 +66,12 @@ int main() {
          MakeMCDiscreteArithmeticASEngine<PseudoRandom>(bs).withSamples(samples).withSeed(seed)},
         {"hestonArithmeticPriceSobol", Average::Arithmetic,
          MakeMCDiscreteArithmeticAPHestonEngine<LowDiscrepancy>(heston).withSamples(samples).withSeed(seed)},
+        {"hestonArithmeticPriceSobolSteps", Average::Arithmetic,
+         MakeMCDiscreteArithmeticAPHestonEngine<LowDiscrepancy>(heston).withSamples(samples).withSeed(seed)
+             .withSteps(48)},
         {"hestonArithmeticPriceSobolControlled", Average::Arithmetic,
          MakeMCDiscreteArithmeticAPHestonEngine<LowDiscrepancy>(heston).withSamples(samples).withSeed(seed)
-             .withSteps(48).withControlVariate()},
+             .withSteps(48).withControlVariate(true)},
         {"hestonArithmeticPricePseudo", Average::Arithmetic,
          MakeMCDiscreteArithmeticAPHestonEngine<PseudoRandom>(heston).withSamples(samples).withSeed(seed)},
         {"hestonGeometricPriceSobol", Average::Geometric,
@@ -119,6 +122,12 @@ int main() {
     DiscreteAveragingAsianOption allFixings(Average::Geometric, allDates, payoff, exercise,
                                             {95.0, 100.0, 104.0, 1000.0});
     addAnalytic("geometricAllFixings", allFixings);
+
+    auto hestonAnalytic = ext::make_shared<AnalyticDiscreteGeometricAveragePriceAsianHestonEngine>(heston);
+    unseasoned.setPricingEngine(hestonAnalytic);
+    seasoned.setPricingEngine(hestonAnalytic);
+    out.addCase("hestonGeometricAnalytic", json::object(),
+                json{{"unseasoned", unseasoned.NPV()}, {"seasoned", seasoned.NPV()}});
 
     // without past fixings the option replaces the accumulator it was given
     DiscreteAveragingAsianOption geometric(Average::Geometric, 50.0, 0, futureDates, payoff, exercise);
