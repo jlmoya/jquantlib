@@ -45,13 +45,11 @@ public class MakeMCHestonHullWhiteEngine {
     }
 
     public MakeMCHestonHullWhiteEngine withSteps(final int steps) {
-        QL.require(stepsPerYear_ == McSimulation.NULL_SAMPLES, "number of steps per year already set");
         this.steps_ = steps;
         return this;
     }
 
     public MakeMCHestonHullWhiteEngine withStepsPerYear(final int steps) {
-        QL.require(steps_ == McSimulation.NULL_SAMPLES, "number of steps already set");
         this.stepsPerYear_ = steps;
         return this;
     }
@@ -75,14 +73,13 @@ public class MakeMCHestonHullWhiteEngine {
     }
 
     public MakeMCHestonHullWhiteEngine withSamples(final int samples) {
-        QL.require(Double.isNaN(tolerance_), "number of samples and absolute tolerance are mutually exclusive");
+        QL.require(Double.isNaN(tolerance_), "tolerance already set");
         this.samples_ = samples;
         return this;
     }
 
     public MakeMCHestonHullWhiteEngine withAbsoluteTolerance(final double tolerance) {
-        QL.require(samples_ == McSimulation.NULL_SAMPLES,
-                "number of samples and absolute tolerance are mutually exclusive");
+        QL.require(samples_ == McSimulation.NULL_SAMPLES, "number of samples already set");
         this.tolerance_ = tolerance;
         return this;
     }
@@ -99,7 +96,9 @@ public class MakeMCHestonHullWhiteEngine {
 
     public PricingEngine value() {
         QL.require(steps_ != McSimulation.NULL_SAMPLES || stepsPerYear_ != McSimulation.NULL_SAMPLES,
-                "no time steps provided");
+                "number of steps not given");
+        QL.require(steps_ == McSimulation.NULL_SAMPLES || stepsPerYear_ == McSimulation.NULL_SAMPLES,
+                "number of steps overspecified");
         return new MCHestonHullWhiteEngine(process_, steps_, stepsPerYear_, antithetic_, controlVariate_, samples_,
                 tolerance_, maxSamples_, seed_);
     }

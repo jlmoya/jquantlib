@@ -60,9 +60,8 @@ import org.jquantlib.time.TimeGrid;
  * {@code calculate / pathPricer / controlPathPricer / controlPricingEngine / controlPathGenerator} contract.
  *
  * <p>The control-variate variant uses a zero-cross-correlation HHW
- * process with the analytic Heston / Hull-White semi-closed-form pricer ({@link AnalyticHestonHullWhiteEngine},
- * integration order 128 — see Phase 4a.5 A.5.2 note in {@link AnalyticHestonEngine}) as the CV value. Negative deep-OTM
- * CV values are clipped to zero just like in the C++ {@code calculate()} hook.
+ * process with the analytic Heston / Hull-White semi-closed-form pricer ({@link AnalyticHestonHullWhiteEngine}) as the
+ * CV value. Negative deep-OTM CV values are clipped to zero just like in the C++ {@code calculate()} hook.
  *
  * <p>Specialised for {@code RNG = PseudoRandom} (Mersenne-Twister +
  * {@code InverseCumulativeNormal}) — quasi-random / low-discrepancy variants are deferred.
@@ -206,8 +205,7 @@ public class MCHestonHullWhiteEngine extends OneAssetOption.EngineImpl {
 
     /**
      * Mirrors C++ {@code MCHestonHullWhiteEngine::controlPricingEngine()} — wraps the analytic Heston / Hull-White
-     * semi-closed-form pricer around the joint process's constituents (note Java {@link AnalyticHestonHullWhiteEngine}
-     * defaults to integration order 128, vs C++ 144 — see Phase 4a.5 A.5.2 note in {@link AnalyticHestonEngine}).
+     * semi-closed-form pricer around the joint process's constituents.
      */
     protected PricingEngine controlPricingEngine() {
         final HestonProcess hestonProcess = process_.hestonProcess();

@@ -38,6 +38,7 @@
  */
 package org.jquantlib.processes;
 
+import org.jquantlib.QL;
 import org.jquantlib.math.Constants;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.Compounding;
@@ -63,6 +64,8 @@ public class HullWhiteProcess extends StochasticProcess1D {
         this.h = h;
         this.a = a;
         this.sigma = sigma;
+        QL.require(a >= 0.0, "negative a given");
+        QL.require(sigma >= 0.0, "negative sigma given");
     }
 
     //

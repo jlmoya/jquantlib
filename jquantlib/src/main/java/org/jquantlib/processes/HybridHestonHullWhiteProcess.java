@@ -155,12 +155,9 @@ public class HybridHestonHullWhiteProcess extends StochasticProcess {
         final double sigma = hullWhiteProcess_.sigma();
         final double d20 = corrEquityShortRate_ * sigma;
         retVal.set(2, 0, d20);
-        // Guard the d11==0 case (variance==0, e.g. v0=0 with FullTruncation).
-        final double d11 = retVal.get(1, 1);
-        final double d21 = (d11 != 0.0) ? -d20 * retVal.get(1, 0) / d11 : 0.0;
+        final double d21 = -d20 * retVal.get(1, 0) / retVal.get(1, 1);
         retVal.set(2, 1, d21);
-        final double d22sq = sigma * sigma - d21 * d21 - d20 * d20;
-        retVal.set(2, 2, d22sq > 0.0 ? Math.sqrt(d22sq) : 0.0);
+        retVal.set(2, 2, Math.sqrt(sigma * sigma - d21 * d21 - d20 * d20));
 
         return retVal;
     }
