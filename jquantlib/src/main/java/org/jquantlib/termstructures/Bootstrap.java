@@ -29,4 +29,12 @@ public interface Bootstrap< Curve extends PiecewiseYieldCurve > {
     void calculate();
 
     void setup(Curve curve);
+
+    /**
+     * The bootstrap for a new curve, with the arguments of this one; C++ copies the bootstrap it is given. One that takes
+     * part in a multi-curve bootstrap stays the same object.
+     */
+    default Bootstrap< Curve > copy() {
+        return this;
+    }
 }

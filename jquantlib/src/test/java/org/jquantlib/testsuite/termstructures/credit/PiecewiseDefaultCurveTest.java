@@ -42,10 +42,10 @@ import org.jquantlib.math.interpolations.factories.LogLinear;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
+import org.jquantlib.termstructures.IterativeBootstrap;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.credit.DefaultProbabilityHelper;
 import org.jquantlib.termstructures.credit.PiecewiseDefaultCurve;
-import org.jquantlib.termstructures.credit.PiecewiseDefaultCurve.Config;
 import org.jquantlib.termstructures.credit.PiecewiseDefaultCurve.Flavor;
 import org.jquantlib.termstructures.credit.SpreadCdsHelper;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
@@ -163,10 +163,9 @@ public class PiecewiseDefaultCurveTest {
         }
     }
 
-    /** The solvers do not print their numbers. */
+    /** Without convergence the last improvement is rounding noise. */
     private static String comparable(final String message) {
-        return message.replaceAll("root not bracketed: .*", "root not bracketed")
-                .replaceAll("evaluations \\(\\d+\\)", "evaluations").replaceAll("last improvement .*", "last improvement");
+        return message.replaceAll("last improvement [^,]*", "last improvement");
     }
 
     private interface Case {
@@ -242,7 +241,7 @@ public class PiecewiseDefaultCurveTest {
 
     @Test
     public void optionsOfTheBootstrap() {
-        final double none = Double.NaN;
+        final double none = Constants.NULL_REAL;
         final Actual365Fixed dc = new Actual365Fixed();
         final Cubic spline = new Cubic(CubicInterpolation.DerivativeApprox.Spline, false,
                 CubicInterpolation.BoundaryCondition.SecondDerivative, 0.0,
@@ -250,7 +249,7 @@ public class PiecewiseDefaultCurveTest {
         final List<DefaultProbabilityHelper> flat = market(0.01, 0.0101, 0.0103, 0.0104, 0.0106);
         final JSONObject interpolator = expected("interpolator");
         for (final String accuracy : new String[] {"", "accuracy"}) {
-            final Config config = accuracy.isEmpty() ? new Config() : new Config(1e-5);
+            final IterativeBootstrap config = accuracy.isEmpty() ? new IterativeBootstrap() : new IterativeBootstrap(1e-5);
             final String first = accuracy.isEmpty() ? "reference_date" : accuracy;
             compare("spline: " + first, interpolator.getJSONObject(first),
                     () -> new PiecewiseDefaultCurve<>(Flavor.HAZARD_RATE, Cubic.class, TODAY, flat, dc, spline,
@@ -263,27 +262,27 @@ public class PiecewiseDefaultCurveTest {
 
         final List<DefaultProbabilityHelper> helpers = market();
         final JSONObject cpp = expected("bootstrap");
-        final Map<String, Supplier<Config>> configs = new LinkedHashMap<>();
-        configs.put("accuracy", () -> new Config(1e-4));
-        configs.put("bounds", () -> new Config(none, 0.002, 0.1, 1, 2.0, 2.0, false, 10, 100));
-        configs.put("bounds_too_narrow", () -> new Config(none, 0.002, 0.015, 1, 2.0, 2.0, false, 10, 100));
-        configs.put("bounds_extended", () -> new Config(none, 0.002, 0.015, 4, 1.5, 1.2, false, 10, 100));
-        configs.put("bounds_fallback", () -> new Config(none, 0.002, 0.015, 2, 1.1, 1.2, true, 7, 100));
-        configs.put("few_evaluations", () -> new Config(none, none, none, 1, 2.0, 2.0, false, 10, 4));
-        configs.put("max_factor", () -> new Config(none, none, none, 2, 0.5, 2.0, false, 10, 100));
-        configs.put("min_factor", () -> new Config(none, none, none, 2, 2.0, 0.5, false, 10, 100));
-        for (final Map.Entry<String, Supplier<Config>> config : configs.entrySet()) {
+        final Map<String, Supplier<IterativeBootstrap>> configs = new LinkedHashMap<>();
+        configs.put("accuracy", () -> new IterativeBootstrap(1e-4));
+        configs.put("bounds", () -> new IterativeBootstrap(none, 0.002, 0.1, 1, 2.0, 2.0, false, 10, 100));
+        configs.put("bounds_too_narrow", () -> new IterativeBootstrap(none, 0.002, 0.015, 1, 2.0, 2.0, false, 10, 100));
+        configs.put("bounds_extended", () -> new IterativeBootstrap(none, 0.002, 0.015, 4, 1.5, 1.2, false, 10, 100));
+        configs.put("bounds_fallback", () -> new IterativeBootstrap(none, 0.002, 0.015, 2, 1.1, 1.2, true, 7, 100));
+        configs.put("few_evaluations", () -> new IterativeBootstrap(none, none, none, 1, 2.0, 2.0, false, 10, 4));
+        configs.put("max_factor", () -> new IterativeBootstrap(none, none, none, 2, 0.5, 2.0, false, 10, 100));
+        configs.put("min_factor", () -> new IterativeBootstrap(none, none, none, 2, 2.0, 0.5, false, 10, 100));
+        for (final Map.Entry<String, Supplier<IterativeBootstrap>> config : configs.entrySet()) {
             compare(config.getKey(), cpp.getJSONObject(config.getKey()),
                     () -> new PiecewiseDefaultCurve<>(Flavor.HAZARD_RATE, BackwardFlat.class, TODAY, helpers, dc,
                             config.getValue().get()));
         }
         compare("settlement_days", cpp.getJSONObject("settlement_days"),
                 () -> new PiecewiseDefaultCurve<>(Flavor.HAZARD_RATE, BackwardFlat.class, 3, new WeekendsOnly(),
-                        helpers, dc, new Config(1e-4)));
+                        helpers, dc, new IterativeBootstrap(1e-4)));
         for (final String name : new String[] {"no_convergence", "no_convergence_fallback"}) {
             compare(name, cpp.getJSONObject(name),
                     () -> new PiecewiseDefaultCurve<>(Flavor.HAZARD_RATE, Cubic.class, TODAY, helpers, dc,
-                            new Config(1e-300, none, none, 1, 2.0, 2.0, name.endsWith("fallback"), 10, 100)));
+                            new IterativeBootstrap(1e-300, none, none, 1, 2.0, 2.0, name.endsWith("fallback"), 10, 100)));
         }
         comparison.verify();
     }

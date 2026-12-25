@@ -127,9 +127,7 @@ public class YoYOptionletHelper extends BootstrapHelper< YoYOptionletVolatilityS
      */
     @Override
     public double impliedQuote() {
-        // C++ calls deepUpdate(); Java's Instrument doesn't have deepUpdate
-        // analog — we simply ensure NPV is recomputed by calling NPV()
-        // (which invokes calculate()).
+        yoyCapFloor_.deepUpdate();
         return yoyCapFloor_.NPV();
     }
 

@@ -134,7 +134,11 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
     // public constructors
     //
 
-    /** Mirror of the simplest C++ ctor — used by {@link PiecewiseYieldCurve#constructBootstrap}. */
+    /** With the default accuracy, optimizer and end criteria. */
+    public GlobalBootstrap() {
+        this(PiecewiseCurve.class);
+    }
+
     public GlobalBootstrap(final Class< ? > typeCurve) {
         this(typeCurve, 1.0e-12);
     }
@@ -365,7 +369,7 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
         ts.setCalculated(true);
 
         // With a fixed reference date the dates stay, even if the instruments move with the evaluation date.
-        if ( !initialized || ts.moving() ) {
+        if ( !initialized || ts.isMoving() ) {
             initialize();
         }
 

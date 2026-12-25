@@ -43,6 +43,7 @@ import org.jquantlib.termstructures.credit.SurvivalProbabilityStructure;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
+import org.jquantlib.util.DataFormatters;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -161,17 +162,6 @@ public abstract class DefaultProbabilityTermStructure extends AbstractTermStruct
         latestReference = referenceDate();
     }
 
-    /** 1 as 1st, 2 as 2nd and so on. */
-    protected static String ordinal(final int n) {
-        final boolean teen = n % 100 >= 11 && n % 100 <= 13;
-        return n + switch (teen ? 0 : n % 10) {
-            case 1 -> "st";
-            case 2 -> "nd";
-            case 3 -> "rd";
-            default -> "th";
-        };
-    }
-
     //
     // Survival probabilities
     //
@@ -191,10 +181,10 @@ public abstract class DefaultProbabilityTermStructure extends AbstractTermStruct
             double jumpEffect = 1.0;
             for ( int i = 0; i < nJumps && jumpTimes.get(i) < t; ++i ) {
                 final Handle< Quote > q = jumps.get(i);
-                QL.require(!q.empty() && q.currentLink().isValid(), "invalid " + ordinal(i + 1) + " jump quote");
+                QL.require(!q.empty() && q.currentLink().isValid(), "invalid " + DataFormatters.ordinal(i + 1) + " jump quote");
                 final double thisJump = q.currentLink().value();
                 QL.require(thisJump > 0.0 && thisJump <= 1.0,
-                        "invalid " + ordinal(i + 1) + " jump value: " + thisJump);
+                        "invalid " + DataFormatters.ordinal(i + 1) + " jump value: " + thisJump);
                 jumpEffect *= thisJump;
             }
             return jumpEffect * survivalProbabilityImpl(t);

@@ -40,10 +40,6 @@ import java.util.TreeMap;
  */
 public class Settings {
 
-    /**
-     * Define this if negative yield rates should be allowed. This might not be safe.
-     */
-    private static final String NEGATIVE_RATES = "NEGATIVE_RATES";
 
     /**
      * Define this if extra safety checks should be performed. This can degrade performance.
@@ -88,15 +84,6 @@ public class Settings {
      */
     private static final String EVALUATION_DATE = "EVALUATION_DATE";
     private static final ThreadAttributes attrs = new ThreadAttributes();
-
-    public boolean isNegativeRates() {
-        final Object var = attrs.get().get(NEGATIVE_RATES);
-        return var != null && (Boolean) var;
-    }
-
-    public void setNegativeRates(final boolean negativeRates) {
-        attrs.get().put(NEGATIVE_RATES, negativeRates);
-    }
 
     public boolean isExtraSafetyChecks() {
         final Object var = attrs.get().get(EXTRA_SAFETY_CHECKS);
@@ -214,7 +201,6 @@ public class Settings {
         public Map< String, Object > initialValue() {
             final Map< String, Object > map = new TreeMap<>();
             map.put(ENFORCES_TODAYS_HISTORIC_FIXINGS, false);
-            map.put(NEGATIVE_RATES, false);
             map.put(EXTRA_SAFETY_CHECKS, true);
             map.put(USE_INDEXED_COUPON, false);
             map.put(REFINE_TO_FULL_MACHINE_PRECISION_USING_HALLEYS_METHOD, false);

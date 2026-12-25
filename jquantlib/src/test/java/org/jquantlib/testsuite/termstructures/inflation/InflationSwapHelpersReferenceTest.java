@@ -9,7 +9,6 @@ package org.jquantlib.testsuite.termstructures.inflation;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 
@@ -24,7 +23,6 @@ import org.jquantlib.indexes.YoYInflationIndex;
 import org.jquantlib.indexes.ZeroInflationIndex;
 import org.jquantlib.indexes.inflation.UKRPI;
 import org.jquantlib.instruments.ZeroCouponInflationSwap;
-import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.interpolations.factories.Cubic;
 import org.jquantlib.math.interpolations.factories.Linear;
@@ -278,16 +276,8 @@ public class InflationSwapHelpersReferenceTest {
                 Frequency.Monthly, DC, helpers).data());
     }
 
-    /** The message of the solver itself, which is the same for all solvers, is not part of this. */
     private void failure(final String what, final String cpp, final Runnable refused) {
-        final Function<String, String> bootstrap = s -> s.replaceAll("root not bracketed.*", "root not bracketed");
-        check.error(what, bootstrap.apply(cpp), () -> {
-            try {
-                refused.run();
-            } catch (final LibraryException e) {
-                throw new LibraryException(bootstrap.apply(e.getMessage()));
-            }
-        });
+        check.error(what, cpp, refused);
     }
 
     private <I extends Interpolator> void playZero(final JSONObject cpp, final String name, final Class<I> with,

@@ -105,7 +105,7 @@ public final class ReferenceCheck {
         });
     }
 
-    /** C++ refuses this. The messages are compared without blanks and with the dates as serial numbers. */
+    /** C++ refuses this, with the same message. */
     public void error(final String what, final Object cpp, final Runnable refused) {
         compared++;
         try {

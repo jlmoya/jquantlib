@@ -34,6 +34,7 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
+import org.jquantlib.termstructures.IterativeBootstrap;
 import org.jquantlib.termstructures.YoYInflationTermStructure;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
@@ -52,7 +53,7 @@ import java.util.List;
  */
 public class PiecewiseYoYInflationCurve< I extends Interpolator > extends InterpolatedYoYInflationCurve< I > {
 
-    private final IterativeInflationBootstrap< YoYInflationTermStructure, YearOnYearInflationSwapHelper > bootstrap;
+    private final IterativeBootstrap bootstrap = new IterativeBootstrap();
     private boolean calculated = false;
     private boolean calculating = false;
 
@@ -78,10 +79,10 @@ public class PiecewiseYoYInflationCurve< I extends Interpolator > extends Interp
             final double accuracy) {
         super(classI, referenceDate, baseDate, baseYoYRate, frequency, dayCounter);
         QL.require(instruments != null, "no bootstrap helpers given");
-        this.bootstrap = new IterativeInflationBootstrap<>(this, new ArrayList<>(instruments),
-                new YoYInflationTraits(), interpolator(), accuracy) {
+        bootstrap.setup(new InflationNodes<>(this, new ArrayList<>(instruments), new YoYInflationTraits(),
+                interpolator(), accuracy) {
             @Override
-            void setNodes(final Date[] dates, final double[] times, final double[] data, final Date maxDate) {
+            public void setNodes(final Date[] dates, final double[] times, final double[] data, final Date maxDate) {
                 setDates(dates);
                 setTimes(times);
                 setData(data);
@@ -89,10 +90,10 @@ public class PiecewiseYoYInflationCurve< I extends Interpolator > extends Interp
             }
 
             @Override
-            void setInterpolation(final Interpolation interpolation) {
+            public void setInterpolation(final Interpolation interpolation) {
                 PiecewiseYoYInflationCurve.this.setInterpolation(interpolation);
             }
-        };
+        });
         if ( seasonality != null ) {
             setSeasonality(seasonality);
         }

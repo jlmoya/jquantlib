@@ -1,31 +1,24 @@
 /*
- Copyright (C) 2026 JQuantLib migration contributors.
+ Copyright (C) 2026 Jose Moya
 
  This source code is released under the BSD License.
-
- Smoke tests for PiecewiseYoYOptionletVolatility — Phase 2s Track B.
-
- The full bootstrap test (calling helpers.recalculate() and verifying
- stripped vols against C++) requires Phase 2s Track C's
- YoYCapFloorTermPriceSurface to land. Until that integration is wired,
- these tests verify:
-
-   - The class compiles and constructs
-   - It is a YoYOptionletVolatilitySurface
-   - It carries the InterpolatedYoYOptionletVolatilityCurve API
-*/
+ JQuantLib is based on QuantLib. http://quantlib.org/
+ */
 package org.jquantlib.testsuite.experimental.inflation;
 
-import java.util.Collections;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 import org.jquantlib.Settings;
-import org.jquantlib.daycounters.Actual365Fixed;
+import org.jquantlib.daycounters.ActualActual;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.experimental.inflation.PiecewiseYoYOptionletVolatility;
 import org.jquantlib.experimental.inflation.YoYOptionletHelper;
 import org.jquantlib.indexes.CPI;
 import org.jquantlib.indexes.inflation.YYUKRPI;
 import org.jquantlib.instruments.InflationCapFloor;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.pricingengines.inflation.YoYInflationBlackCapFloorEngine;
 import org.jquantlib.quotes.Handle;
@@ -38,92 +31,120 @@ import org.jquantlib.termstructures.inflation.InterpolatedYoYInflationCurve;
 import org.jquantlib.termstructures.volatility.inflation.ConstantYoYOptionletVolatility;
 import org.jquantlib.termstructures.volatility.inflation.YoYOptionletVolatilitySurface;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
+import org.jquantlib.testsuite.util.ReferenceCheck;
+import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
-import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.UnitedKingdom;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.Test;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-
+/**
+ * A curve of year-on-year caplet volatilities found from the prices of caps, against C++. Reference:
+ * {@code migration-harness/cpp/probes/experimental/inflation/piecewise_yoy_optionlet_volatility_probe.cpp}.
+ */
 public class PiecewiseYoYOptionletVolatilityTest {
 
-    @Test
-    public void piecewiseYoYOptionletVolatility_constructsWithSingleHelper() {
-        final Date evalDate = new Date(13, Month.August, 2007);
-        new Settings().setEvaluationDate(evalDate);
+    private static final ReferenceReader REFERENCE =
+            ReferenceReader.load("experimental/inflation/piecewise_yoy_optionlet_volatility");
+    private static final Date TODAY = new Date(13, 8, 2007);
+    private static final Period LAG = new Period(3, TimeUnit.Months);
+    private static final BusinessDayConvention BDC = BusinessDayConvention.ModifiedFollowing;
 
-        final Calendar cal = new UnitedKingdom();
-        final BusinessDayConvention bdc = BusinessDayConvention.ModifiedFollowing;
-        final DayCounter dc = new Actual365Fixed();
-        final Frequency freq = Frequency.Monthly;
-        final Period observationLag = new Period(3, TimeUnit.Months);
-        final Date refDate = cal.adjust(evalDate, bdc);
+    private final Calendar calendar = new UnitedKingdom();
+    private final DayCounter dayCounter = new ActualActual(ActualActual.Convention.ISDA);
+    private final JSONArray prices = REFERENCE.getCase("changes").inputs().getJSONArray("prices");
+    private final List<SimpleQuote> quotes = new ArrayList<>();
+    private final List<YoYOptionletHelper> helpers = new ArrayList<>();
+    private final ReferenceCheck check = new ReferenceCheck();
+    private final YYUKRPI index;
+    private final YoYInflationBlackCapFloorEngine engine;
 
-        // YoY curve
-        final Date[] nodeDates = {
-                new Date(1, Month.May, 2007),
-                new Date(13, Month.August, 2008),
-                new Date(13, Month.August, 2010),
-        };
-        final double[] nodeRates = {0.025, 0.027, 0.031};
-        final var yoyCurve = new InterpolatedYoYInflationCurve<Linear>(Linear.class, refDate,
-                        nodeDates, nodeRates, freq, dc);
-        yoyCurve.enableExtrapolation();
-        final var ts = new Handle<YoYInflationTermStructure>(yoyCurve);
-        final YYUKRPI yyIndex = new YYUKRPI(freq, false, false, ts);
-
-        // Seed historic fixings
-        for (int y = 2005; y <= 2007; ++y) {
-            for (int m = 1; m <= 12; ++m) {
-                if (y == 2007 && m > 7) {
-                    break;
-                }
-                yyIndex.addFixing(new Date(1, Month.valueOf(m), y), 0.025, true);
-            }
+    public PiecewiseYoYOptionletVolatilityTest() {
+        new Settings().setEvaluationDate(TODAY.clone());
+        final Date[] dates = {new Date(1, 5, 2007), new Date(13, 8, 2008), new Date(13, 8, 2009),
+                new Date(13, 8, 2010), new Date(13, 8, 2012), new Date(13, 8, 2017)};
+        final double[] rates = {0.025, 0.027, 0.029, 0.031, 0.034, 0.036};
+        final YoYInflationTermStructure inflation = new InterpolatedYoYInflationCurve<>(Linear.class, TODAY, dates,
+                rates, Frequency.Monthly, dayCounter);
+        inflation.enableExtrapolation();
+        index = new YYUKRPI(Frequency.Monthly, false, false, new Handle<>(inflation));
+        for (Date d = new Date(1, 1, 2005); d.le(new Date(1, 7, 2007)); d = d.add(new Period(1, TimeUnit.Months))) {
+            index.addFixing(d, 0.025, true);
         }
+        engine = new YoYInflationBlackCapFloorEngine(index,
+                new Handle<YoYOptionletVolatilitySurface>(new ConstantYoYOptionletVolatility(0.2, 0, calendar, BDC,
+                        dayCounter, LAG, Frequency.Monthly, false)),
+                new Handle<YieldTermStructure>(new FlatForward(TODAY, 0.05, dayCounter, Compounding.Compounded,
+                        Frequency.Annual)));
+        for (int years = 1; years <= 5; ++years) {
+            helpers.add(helper(years, prices.getDouble(years - 1)));
+        }
+    }
 
-        final FlatForward nominalCurve = new FlatForward(refDate, 0.05, dc,
-                Compounding.Compounded, Frequency.Annual);
-        final var nominalTS = new Handle<YieldTermStructure>(nominalCurve);
+    private YoYOptionletHelper helper(final int years, final double price) {
+        quotes.add(new SimpleQuote(price));
+        return new YoYOptionletHelper(new Handle<Quote>(quotes.get(quotes.size() - 1)), 10000.0,
+                InflationCapFloor.Type.Cap, LAG, dayCounter, calendar, 0, index, CPI.InterpolationType.Flat, 0.03,
+                years, engine);
+    }
 
-        final YoYOptionletVolatilitySurface volSurface =
-                new ConstantYoYOptionletVolatility(0.20, 0, cal, bdc, dc,
-                        observationLag, freq, false);
-        final var hVS = new Handle<YoYOptionletVolatilitySurface>(volSurface);
-        final YoYInflationBlackCapFloorEngine engine =
-                new YoYInflationBlackCapFloorEngine(yyIndex, hVS, nominalTS);
+    private PiecewiseYoYOptionletVolatility<Linear> curve(final List<YoYOptionletHelper> helpers) {
+        return new PiecewiseYoYOptionletVolatility<>(Linear.class, 0, calendar, BDC, dayCounter, LAG,
+                Frequency.Monthly, false, 0.0, 0.1, 0.19, helpers);
+    }
 
-        // Build a tiny single-helper bootstrap target.
-        // Use a self-consistent quote (the price under a flat 20% vol).
-        final var q = new Handle<Quote>(new SimpleQuote(32.12067640146455));  // cap n=2 K=0.03 from probe
-        final YoYOptionletHelper helper = new YoYOptionletHelper(
-                q, 10000.0, InflationCapFloor.Type.Cap,
-                observationLag, dc, cal, 0, yyIndex,
-                CPI.InterpolationType.Flat, 0.03, 2, engine);
+    private void compare(final String what, final Object expected, final PiecewiseYoYOptionletVolatility<?> curve) {
+        final JSONObject cpp = (JSONObject) expected;
+        check.dates(what + ", dates", cpp.get("dates"), () -> Arrays.asList(curve.dates()));
+        check.values(what + ", data", cpp.get("data"), curve::data);
+        for (int i = 0; i < 7; ++i) {
+            final Period tenor = new Period(6 + 9 * i, TimeUnit.Months);
+            check.value(what + ", volatility over " + tenor, cpp.getJSONArray("volatilities").get(i),
+                    () -> curve.volatility(tenor, 0.03, LAG, true));
+        }
+    }
 
-        // Construct piecewise vol with this single helper. Construction
-        // alone does not run the bootstrap — we don't call calculate()
-        // here because that would re-pivot the engine vol, and we only
-        // want to verify the API surface.
-        final var pw = new PiecewiseYoYOptionletVolatility<Linear>(
-                        Linear.class, 0, cal, bdc, dc, observationLag, freq,
-                        /*indexIsInterpolated*/ false,
-                        /*minStrike*/ 0.025,
-                        /*maxStrike*/ 0.035,
-                        /*baseYoYVolatility*/ 0.18,
-                        Collections.singletonList(helper));
+    private void refused(final String name, final Runnable refused) {
+        final JSONObject cpp = REFERENCE.getCase(name).expectedArray().getJSONObject(0);
+        check.error(name, cpp.getString("throws"), refused);
+        check.assertNoDifference();
+    }
 
-        assertNotNull("PiecewiseYoYOptionletVolatility should construct", pw);
-        assertTrue("Should be a YoYOptionletVolatilitySurface",
-                pw instanceof YoYOptionletVolatilitySurface);
-        // Construction-time inspectors
-        // (interp factory class is set, parent's API surface is intact).
-        assertNotNull("interpolator class should be set", pw.interpolatorClass());
+    @Test
+    public void followsItsQuotesAndTheEvaluationDate() {
+        final JSONArray steps = REFERENCE.getCase("changes").expectedArray();
+        final PiecewiseYoYOptionletVolatility<Linear> curve = curve(helpers);
+        compare("at first", steps.get(0), curve);
+        quotes.get(2).setValue(prices.getDouble(2) * 1.004);
+        compare("another quote", steps.get(1), curve);
+        new Settings().setEvaluationDate(TODAY.add(1));
+        compare("the next day", steps.get(2), curve);
+        new Settings().setEvaluationDate(TODAY.clone());
+        quotes.get(2).setValue(prices.getDouble(2));
+        compare("back again", steps.get(3), curve);
+        check.assertNoDifference();
+    }
+
+    @Test
+    public void refusesAPriceItCannotReach() {
+        quotes.get(2).setValue(prices.getDouble(2) * 1.5);
+        refused("price too high", () -> curve(helpers).data());
+    }
+
+    @Test
+    public void refusesTwoHelpersWithTheSameMaturity() {
+        helpers.add(helper(2, 1.0));
+        refused("same maturity", () -> curve(helpers).data());
+    }
+
+    @Test
+    public void needsHelpers() {
+        refused("no helpers", () -> curve(List.of()));
     }
 }

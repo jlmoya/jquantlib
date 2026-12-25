@@ -35,6 +35,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.termstructures.IterativeBootstrap;
 import org.jquantlib.termstructures.ZeroInflationTermStructure;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
@@ -56,7 +57,7 @@ public class PiecewiseZeroInflationCurve< I extends Interpolator > extends Inter
 
     private final List< ZeroCouponInflationSwapHelper > instruments;
     /** Null if the curve is solved by the global bootstrap. */
-    private final IterativeInflationBootstrap< ZeroInflationTermStructure, ZeroCouponInflationSwapHelper > bootstrap;
+    private final IterativeBootstrap bootstrap;
     private final GlobalBootstrap globalBootstrap;
     private final Supplier< Date > baseDateFunction;
     /** What the function gave at the last calculation. */
@@ -138,10 +139,12 @@ public class PiecewiseZeroInflationCurve< I extends Interpolator > extends Inter
         this.baseDateFunction = baseDateFunction;
         this.globalBootstrap = globalBootstrap;
         if ( globalBootstrap == null ) {
-            this.bootstrap = new IterativeInflationBootstrap<>(this, this.instruments, new InflationTraits(),
-                    interpolator(), accuracy) {
+            this.bootstrap = new IterativeBootstrap();
+            this.bootstrap.setup(new InflationNodes<>(this, this.instruments, new InflationTraits(), interpolator(),
+                    accuracy) {
                 @Override
-                void setNodes(final Date[] dates, final double[] times, final double[] data, final Date maxDate) {
+                public void setNodes(final Date[] dates, final double[] times, final double[] data,
+                        final Date maxDate) {
                     setDates(dates);
                     setTimes(times);
                     setData(data);
@@ -149,10 +152,10 @@ public class PiecewiseZeroInflationCurve< I extends Interpolator > extends Inter
                 }
 
                 @Override
-                void setInterpolation(final Interpolation interpolation) {
+                public void setInterpolation(final Interpolation interpolation) {
                     PiecewiseZeroInflationCurve.this.setInterpolation(interpolation);
                 }
-            };
+            });
         } else {
             this.bootstrap = null;
             for ( final ZeroCouponInflationSwapHelper helper : this.instruments ) {

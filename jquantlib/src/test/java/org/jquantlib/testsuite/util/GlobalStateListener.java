@@ -47,7 +47,6 @@ public class GlobalStateListener extends RunListener {
         final Settings settings = new Settings();
         final Date evaluationDate = startDate();
         settings.setEvaluationDate(new Date(evaluationDate.serialNumber()));
-        final boolean negativeRates = settings.isNegativeRates();
         final boolean extraSafetyChecks = settings.isExtraSafetyChecks();
         final boolean useIndexedCoupon = settings.isUseIndexedCoupon();
         final boolean todaysHistoricFixings = settings.isEnforcesTodaysHistoricFixings();
@@ -55,7 +54,6 @@ public class GlobalStateListener extends RunListener {
         final boolean referenceDateEvents = settings.includeReferenceDateEvents();
         final Boolean todaysCashFlows = settings.includeTodaysCashFlows();
         restoreSettings = () -> {
-            settings.setNegativeRates(negativeRates);
             settings.setExtraSafetyChecks(extraSafetyChecks);
             settings.setUseIndexedCoupon(useIndexedCoupon);
             settings.setEnforcesTodaysHistoricFixings(todaysHistoricFixings);

@@ -20,6 +20,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.daycounters.Thirty360;
 import org.jquantlib.instruments.CreditDefaultSwap;
 import org.jquantlib.instruments.Protection;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.factories.BackwardFlat;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.interpolations.factories.LogLinear;
@@ -28,6 +29,7 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.DefaultProbabilityTermStructure;
+import org.jquantlib.termstructures.IterativeBootstrap;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.credit.DefaultProbabilityHelper;
 import org.jquantlib.termstructures.credit.FlatHazardRate;
@@ -509,8 +511,8 @@ public class DefaultProbabilityCurvesTest {
 
             // Curve with IterativeBootstrap(maxAttempts=5, minFactor=1.0, maxFactor=10.0)
             // — still throws but later (3rd alive helper).
-            final PiecewiseDefaultCurve.Config cfg2 =
-                    new PiecewiseDefaultCurve.Config(Double.NaN, Double.NaN, Double.NaN, 5, 1.0, 10.0, false, 10, 100);
+            final IterativeBootstrap cfg2 =
+                    new IterativeBootstrap(Constants.NULL_REAL, Constants.NULL_REAL, Constants.NULL_REAL, 5, 1.0, 10.0, false, 10, 100);
             final PiecewiseDefaultCurve<LogLinear> dpts2 =
                     new PiecewiseDefaultCurve<LogLinear>(
                             PiecewiseDefaultCurve.Flavor.SURVIVAL_PROBABILITY,
@@ -528,8 +530,8 @@ public class DefaultProbabilityCurvesTest {
 
             // Curve with dontThrow=true — must produce a fallback curve and
             // return without throwing.
-            final PiecewiseDefaultCurve.Config cfg3 =
-                    new PiecewiseDefaultCurve.Config(Double.NaN, Double.NaN, Double.NaN, 5, 1.0, 10.0, true, 2, 100);
+            final IterativeBootstrap cfg3 =
+                    new IterativeBootstrap(Constants.NULL_REAL, Constants.NULL_REAL, Constants.NULL_REAL, 5, 1.0, 10.0, true, 2, 100);
             final PiecewiseDefaultCurve<LogLinear> dpts3 =
                     new PiecewiseDefaultCurve<LogLinear>(
                             PiecewiseDefaultCurve.Flavor.SURVIVAL_PROBABILITY,

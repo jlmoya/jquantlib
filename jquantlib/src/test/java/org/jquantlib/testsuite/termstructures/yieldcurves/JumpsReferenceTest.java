@@ -74,21 +74,16 @@ public class JumpsReferenceTest {
     private final List<String> failures = new ArrayList<>();
     private int compared;
     private Date savedDate;
-    private boolean savedNegativeRates;
 
     @Before
     public void setUp() {
         savedDate = settings.evaluationDate().clone();
         settings.setEvaluationDate(TODAY.clone());
-        // C++ always lets the bootstrap look for negative rates
-        savedNegativeRates = settings.isNegativeRates();
-        settings.setNegativeRates(true);
     }
 
     @After
     public void tearDown() {
         settings.setEvaluationDate(savedDate);
-        settings.setNegativeRates(savedNegativeRates);
     }
 
     @Test

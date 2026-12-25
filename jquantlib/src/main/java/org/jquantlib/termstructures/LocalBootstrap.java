@@ -26,8 +26,7 @@ package org.jquantlib.termstructures;
 import java.util.Arrays;
 
 import org.jquantlib.QL;
-import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.lang.reflect.ReflectConstants;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.matrixutilities.Array;
@@ -38,7 +37,6 @@ import org.jquantlib.math.optimization.LevenbergMarquardt;
 import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.PositiveConstraint;
 import org.jquantlib.math.optimization.Problem;
-import org.jquantlib.termstructures.yieldcurves.PiecewiseCurve;
 import org.jquantlib.termstructures.yieldcurves.PiecewiseYieldCurve;
 import org.jquantlib.termstructures.yieldcurves.Traits;
 import org.jquantlib.time.Date;
@@ -68,7 +66,6 @@ public class LocalBootstrap< Curve extends PiecewiseYieldCurve > implements Boot
     // private final fields
     //
 
-    private final Class< ? > typeCurve;
     private final /*Size*/ int localisation_;
     private final boolean forcePositive_;
     private final double accuracy_;
@@ -83,33 +80,25 @@ public class LocalBootstrap< Curve extends PiecewiseYieldCurve > implements Boot
     // public constructors
     //
 
+    /** With a localisation of 2, positive forwards and the accuracy of the curve. */
+    public LocalBootstrap() {
+        this(2);
+    }
+
+    public LocalBootstrap(final int localisation) {
+        this(localisation, true);
+    }
+
+    public LocalBootstrap(final int localisation, final boolean forcePositive) {
+        this(localisation, forcePositive, Constants.NULL_REAL);
+    }
+
     /**
-     * Mirror of the simplest constructor required by
-     * {@link PiecewiseYieldCurve#constructBootstrap}. Defaults match
-     * C++ ({@code localisation=2}, {@code forcePositive=true},
-     * {@code accuracy=Null<Real>()}).
+     * @param localisation  how many helpers are fitted at a time
+     * @param forcePositive whether the forwards must be positive
+     * @param accuracy      accuracy of the fit; {@link Constants#NULL_REAL} leaves it to the curve
      */
-    public LocalBootstrap(final Class< ? > typeCurve) {
-        this(typeCurve, 2, true, Double.NaN);
-    }
-
-    public LocalBootstrap(final Class< ? > typeCurve, final int localisation) {
-        this(typeCurve, localisation, true, Double.NaN);
-    }
-
-    public LocalBootstrap(final Class< ? > typeCurve, final int localisation, final boolean forcePositive) {
-        this(typeCurve, localisation, forcePositive, Double.NaN);
-    }
-
-    public LocalBootstrap(final Class< ? > typeCurve, final int localisation, final boolean forcePositive,
-            final double accuracy) {
-        if ( typeCurve == null ) {
-            throw new LibraryException("null PiecewiseCurve");
-        }
-        if ( !PiecewiseCurve.class.isAssignableFrom(typeCurve) ) {
-            throw new LibraryException(ReflectConstants.WRONG_ARGUMENT_TYPE);
-        }
-        this.typeCurve = typeCurve;
+    public LocalBootstrap(final int localisation, final boolean forcePositive, final double accuracy) {
         this.validCurve_ = false;
         this.ts_ = null;
         this.localisation_ = localisation;
@@ -117,9 +106,9 @@ public class LocalBootstrap< Curve extends PiecewiseYieldCurve > implements Boot
         this.accuracy_ = accuracy;
     }
 
-    /** Legacy convenience constructor. */
-    public LocalBootstrap() {
-        this(PiecewiseCurve.class, 2, true, Double.NaN);
+    @Override
+    public LocalBootstrap< Curve > copy() {
+        return new LocalBootstrap<>(localisation_, forcePositive_, accuracy_);
     }
 
     @Override
@@ -196,7 +185,7 @@ public class LocalBootstrap< Curve extends PiecewiseYieldCurve > implements Boot
             }
         }
 
-        final double effectiveAccuracy = !Double.isNaN(accuracy_) ? accuracy_ : ts_.accuracy();
+        final double effectiveAccuracy = accuracy_ != Constants.NULL_REAL ? accuracy_ : ts_.accuracy();
         final LevenbergMarquardt solver = new LevenbergMarquardt(effectiveAccuracy, effectiveAccuracy,
                 effectiveAccuracy);
         // Mirrors C++ localbootstrap.hpp:193: EndCriteria(100, 10, 0.00, accuracy, 0.00).

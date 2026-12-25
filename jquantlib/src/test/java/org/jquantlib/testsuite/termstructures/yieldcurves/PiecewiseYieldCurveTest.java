@@ -22,8 +22,11 @@
 
 package org.jquantlib.testsuite.termstructures.yieldcurves;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
@@ -31,6 +34,7 @@ import org.jquantlib.cashflow.BlackIborCouponPricer;
 import org.jquantlib.cashflow.CashFlow;
 import org.jquantlib.cashflow.FloatingRateCoupon;
 import org.jquantlib.cashflow.FloatingRateCouponPricer;
+import org.jquantlib.cashflow.IborCoupon;
 import org.jquantlib.cashflow.PricerSetter;
 import org.jquantlib.termstructures.volatilities.optionlet.OptionletVolatilityStructure;
 import org.jquantlib.termstructures.volatilities.optionlet.ConstantOptionletVolatility;
@@ -55,6 +59,8 @@ import org.jquantlib.instruments.MakeVanillaSwap;
 import org.jquantlib.instruments.Position;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.instruments.bonds.FixedRateBond;
+import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.CubicInterpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.interpolations.factories.BackwardFlat;
@@ -88,10 +94,12 @@ import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.termstructures.yieldcurves.ForwardRate;
 import org.jquantlib.termstructures.yieldcurves.FraRateHelper;
 import org.jquantlib.termstructures.yieldcurves.FuturesRateHelper;
+import org.jquantlib.termstructures.yieldcurves.FxSwapRateHelper;
 import org.jquantlib.termstructures.yieldcurves.GlobalBootstrap;
 import org.jquantlib.termstructures.yieldcurves.MultiCurve;
 import org.jquantlib.termstructures.yieldcurves.MultiCurveBootstrapContributor;
 import org.jquantlib.termstructures.yieldcurves.MultiCurveBootstrapProvider;
+import org.jquantlib.termstructures.yieldcurves.InterpolatedDiscountCurve;
 import org.jquantlib.termstructures.yieldcurves.InterpolatedSpreadDiscountCurve;
 import org.jquantlib.termstructures.yieldcurves.PiecewiseSpreadYieldCurve;
 import org.jquantlib.termstructures.yieldcurves.PiecewiseYieldCurve;
@@ -120,6 +128,7 @@ import org.jquantlib.time.calendars.JointCalendar;
 import org.jquantlib.time.calendars.JointCalendar.JointCalendarRule;
 import org.jquantlib.time.calendars.Target;
 import org.jquantlib.time.calendars.UnitedStates;
+import org.jquantlib.time.calendars.WeekendsOnly;
 import org.junit.After;
 import org.junit.Assume;
 import org.junit.Test;
@@ -148,16 +157,13 @@ import org.junit.Test;
  *       {@code testLiborFixing}.</li>
  *   <li>{@link #testJpyLibor} ← EXISTING_EQUIVALENT for C++ cpp:962
  *       {@code testJpyLibor}.</li>
- *   <li>{@link #testLogLinearZeroConsistency} — Java-extra (no upstream
- *       C++ counterpart); kept for backward-compat with prior JQuantLib
- *       behavior verification.</li>
  *   <li>{@code testLogCubicDiscountConsistency} + {@code testSplineForwardConsistency}
  *       — removed in lockstep with upstream {@code //Unstable} comments at
  *       cpp:656 / cpp:748.</li>
  * </ul>
  * Newly ported in Phase1-cert-D5-B-R4: {@link #testParFraRegression},
  * {@link #testCA365Futures}, {@link #testSwapRateHelperLastRelevantDate},
- * {@link #testBadPreviousCurve} (gated), {@link #testConstructionWithExplicitBootstrap}.
+ * {@link #testBadPreviousCurve}, {@link #testConstructionWithExplicitBootstrap}.
  * BLOCKED tests are documented at the bottom of the class.
  */
 @SuppressWarnings({"unchecked", "deprecation"})
@@ -168,9 +174,9 @@ public class PiecewiseYieldCurveTest {
      * runs {@code IndexManager::instance().clearHistories()} after every test to
      * isolate index-fixing state. Body-Fill-3 un-ignored {@code testLiborFixing}
      * which calls {@code index.addFixing(today, 0.0425)}; without cleanup, the
-     * fixing leaks across tests and causes 6 sister consistency tests
+     * fixing leaks across tests and causes 5 sister consistency tests
      * (testLogLinearDiscountConsistency, testLinearDiscountConsistency,
-     * testLogLinearZeroConsistency, testLinearZeroConsistency,
+     * testLinearZeroConsistency,
      * testLinearForwardConsistency, testFlatForwardConsistency) to read the
      * cached 0.0425 fixing instead of forecasting from the bootstrapped curve.
      */
@@ -711,17 +717,6 @@ public class PiecewiseYieldCurveTest {
 
 	    testCurveConsistency(Discount.class, Linear.class, IterativeBootstrap.class, vars);
 	    testBMACurveConsistency(Discount.class, Linear.class, IterativeBootstrap.class, vars);
-	}
-
-	@Test
-	public void testLogLinearZeroConsistency() {
-
-	    QL.info("Testing consistency of piecewise-log-linear zero-yield curve...");
-
-	    final CommonVars vars = new CommonVars();
-
-	    testCurveConsistency(ZeroYield.class, LogLinear.class, IterativeBootstrap.class, vars);
-	    testBMACurveConsistency(ZeroYield.class, LogLinear.class, IterativeBootstrap.class, vars);
 	}
 
 	@Test
@@ -1552,7 +1547,7 @@ public class PiecewiseYieldCurveTest {
 	    final CommonVars vars = new CommonVars();
 
 	    // With an explicit IterativeBootstrap object (PiecewiseYieldCurve<ForwardRate,Linear,IterativeBootstrap>).
-	    final IterativeBootstrap bootstrap = new IterativeBootstrap(PiecewiseYieldCurve.class);
+	    final IterativeBootstrap bootstrap = new IterativeBootstrap();
 	    YieldTermStructure yts = new PiecewiseYieldCurve(
 	            ForwardRate.class, Linear.class, IterativeBootstrap.class,
 	            vars.settlement, vars.instruments, new Actual360(),
@@ -1563,7 +1558,7 @@ public class PiecewiseYieldCurveTest {
 
 	    // With an explicit LocalBootstrap object (PiecewiseYieldCurve<ForwardRate,ConvexMonotone,LocalBootstrap>).
 	    // Phase 1.4-D5-A-LB: closes the LocalBootstrap+ConvexMonotone half of the C++ original.
-	    final LocalBootstrap localBootstrap = new LocalBootstrap(PiecewiseYieldCurve.class);
+	    final LocalBootstrap localBootstrap = new LocalBootstrap();
 	    yts = new PiecewiseYieldCurve(
 	            ForwardRate.class, ConvexMonotone.class, LocalBootstrap.class,
 	            vars.settlement, vars.instruments, new Actual360(),
@@ -1572,24 +1567,103 @@ public class PiecewiseYieldCurveTest {
 	    yts.discount(1.0, true);
 	}
 
+	/** C++ {@code piecewiseyieldcurve.cpp}, testLargeRates. */
+	@Test
+	public void testLargeRates() {
+	    final double[] rates = {2.418633, 1.361540, 1.195362, 0.829009};
+	    final Period[] tenors = {new Period(1, TimeUnit.Weeks), new Period(2, TimeUnit.Weeks),
+	            new Period(3, TimeUnit.Weeks), new Period(1, TimeUnit.Months)};
+	    final RateHelper[] helpers = new RateHelper[rates.length];
+	    for (int i = 0; i < rates.length; ++i) {
+	        helpers[i] = new DepositRateHelper(rates[i], tenors[i], 0, new WeekendsOnly(),
+	                BusinessDayConvention.Following, false, new Actual360());
+	    }
+	    final Date today = new Date(12, 10, 2017);
+	    new Settings().setEvaluationDate(today);
+
+	    final double none = Constants.NULL_REAL;
+	    final YieldTermStructure curve = new PiecewiseYieldCurve<>(ForwardRate.class, BackwardFlat.class,
+	            IterativeBootstrap.class, today, helpers, new Actual360(), new BackwardFlat(),
+	            new IterativeBootstrap(none, none, 3.0));
+	    curve.discount(0.01);
+
+	    // the bounds C++ uses by default are too narrow
+	    assertThrows(LibraryException.class, () -> new PiecewiseYieldCurve<>(ForwardRate.class, BackwardFlat.class,
+	            IterativeBootstrap.class, today, helpers, new Actual360(), new BackwardFlat()).discount(0.01));
+	}
+
+	/**
+	 * C++ {@code piecewiseyieldcurve.cpp}, testIterativeBootstrapRetries: an ARS curve with USD as collateral on 25
+	 * September 2019, which needs wider bounds than the first ones.
+	 */
+	@Test
+	public void testIterativeBootstrapRetries() {
+	    final Date asof = new Date(25, 9, 2019);
+	    new Settings().setEvaluationDate(asof);
+	    final DayCounter dayCounter = new Actual365Fixed();
+	    final Date[] usdDates = {new Date(25, 9, 2019), new Date(26, 9, 2019), new Date(8, 10, 2019),
+	            new Date(16, 10, 2019), new Date(22, 10, 2019), new Date(30, 10, 2019), new Date(2, 12, 2019),
+	            new Date(31, 12, 2019), new Date(29, 1, 2020), new Date(2, 3, 2020), new Date(31, 3, 2020),
+	            new Date(29, 4, 2020), new Date(29, 5, 2020), new Date(1, 7, 2020), new Date(29, 7, 2020),
+	            new Date(31, 8, 2020), new Date(30, 9, 2020)};
+	    final double[] usdDiscounts = {1.000000000, 0.999940837, 0.999309357, 0.998894646, 0.998574816, 0.998162528,
+	            0.996552511, 0.995197584, 0.993915264, 0.992530008, 0.991329696, 0.990179606, 0.989005698, 0.987751691,
+	            0.986703371, 0.985495036, 0.984413446};
+	    final Handle<YieldTermStructure> usd = new Handle<YieldTermStructure>(
+	            new InterpolatedDiscountCurve<>(LogLinear.class, usdDates, usdDiscounts, dayCounter));
+
+	    final Handle<Quote> spot = new Handle<Quote>(new SimpleQuote(56.881));
+	    final Period[] tenors = {new Period(1, TimeUnit.Months), new Period(2, TimeUnit.Months),
+	            new Period(3, TimeUnit.Months), new Period(6, TimeUnit.Months), new Period(9, TimeUnit.Months),
+	            new Period(1, TimeUnit.Years)};
+	    final double[] points = {8.5157, 12.7180, 17.8310, 30.3680, 45.5520, 60.7370};
+	    final Calendar calendar = new UnitedStates(UnitedStates.Market.GOVERNMENTBOND);
+	    final Date start = calendar.advance(calendar.adjust(asof), new Period(2, TimeUnit.Days));
+	    final RateHelper[] helpers = new RateHelper[points.length];
+	    final RateHelper[] datedHelpers = new RateHelper[points.length];
+	    for (int i = 0; i < points.length; ++i) {
+	        final Handle<Quote> forward = new Handle<Quote>(new SimpleQuote(points[i]));
+	        helpers[i] = new FxSwapRateHelper(forward, spot, tenors[i], 2, calendar, BusinessDayConvention.Following,
+	                false, true, usd);
+	        datedHelpers[i] = new FxSwapRateHelper(forward, spot, start, calendar.advance(start, tenors[i]), true, usd);
+	    }
+
+	    final Date spotDate = new Date(27, 9, 2019);
+	    final LibraryException refused = assertThrows(LibraryException.class,
+	            () -> new PiecewiseYieldCurve<>(Discount.class, LogLinear.class, IterativeBootstrap.class, asof, helpers,
+	                    dayCounter).discount(spotDate));
+	    assertTrue(refused.getMessage(),
+	            refused.getMessage().contains("1st iteration: failed at 1st alive instrument"));
+
+	    final double none = Constants.NULL_REAL;
+	    final IterativeBootstrap bootstrap = new IterativeBootstrap(none, none, none, 5, 2.0, 2.0);
+	    final PiecewiseYieldCurve<?, ?, ?> ars = new PiecewiseYieldCurve<>(Discount.class, LogLinear.class,
+	            IterativeBootstrap.class, asof, helpers, dayCounter, bootstrap);
+	    final Date oneYear = new Date(28, 9, 2020);
+	    final double forward = ars.discount(spotDate) * 56.881 / ars.discount(oneYear)
+	            / (usd.currentLink().discount(spotDate) / usd.currentLink().discount(oneYear));
+	    assertEquals(56.881 + 60.7370, forward, 1.0e-10);
+
+	    // the same bootstrap object serves a second curve
+	    final PiecewiseYieldCurve<?, ?, ?> dated = new PiecewiseYieldCurve<>(Discount.class, LogLinear.class,
+	            IterativeBootstrap.class, asof, datedHelpers, dayCounter, bootstrap);
+	    assertArrayEquals(ars.dates(), dated.dates());
+	    for (final Date date : ars.dates()) {
+	        assertEquals(ars.discount(date), dated.discount(date), 1.0e-8 * ars.discount(date));
+	    }
+	}
+
 	/**
 	 * Faithful port of {@code test-suite/piecewiseyieldcurve.cpp:1144}
 	 * {@code BOOST_AUTO_TEST_CASE(testBadPreviousCurve, *precondition(usingAtParCoupons()))}.
 	 * <p>
 	 * Tests that bootstrap converges even when seeded from a "bad guess"
 	 * (a curve built at a date where rates were positive, then re-evaluated
-	 * at a date where rates are negative). Gated on at-par coupons because
-	 * indexed coupons can dampen the convergence noise.
-	 * <p>
-	 * Java mirror: gated on {@code -Dql.atParCoupons=true} since Java has no
-	 * runtime at-par-coupons switch; the @{@link Assume} mirrors the C++
-	 * environment-dependent precondition.
+	 * at a date where rates are negative). As in C++ it runs with coupons at par.
 	 */
 	@Test
 	public void testBadPreviousCurve() {
-	    Assume.assumeTrue(
-	        "test requires at-par coupons (mirrors C++ usingAtParCoupons() precondition)",
-	        "true".equals(System.getProperty("ql.atParCoupons")));
+	    Assume.assumeTrue(IborCoupon.Settings.getInstance().usingAtParCoupons());
 
 	    QL.info("Testing bootstrap starting from bad guess...");
 

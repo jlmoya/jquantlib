@@ -23,331 +23,431 @@ package org.jquantlib.termstructures;
 
 import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.lang.reflect.ReflectConstants;
+import org.jquantlib.math.AbstractSolver1D;
+import org.jquantlib.math.Constants;
+import org.jquantlib.math.Ops;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.solvers1D.Brent;
 import org.jquantlib.math.solvers1D.FiniteDifferenceNewtonSafe;
-import org.jquantlib.termstructures.yieldcurves.PiecewiseCurve;
 import org.jquantlib.termstructures.yieldcurves.PiecewiseYieldCurve;
 import org.jquantlib.termstructures.yieldcurves.Traits;
 import org.jquantlib.time.Date;
 
 import java.util.Arrays;
+import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
+import static org.jquantlib.util.DataFormatters.ordinal;
 
 /**
- * Universal piecewise-term-structure boostrapper.
- *
- * @author Richard Gomes
+ * Finds the nodes of a curve one after the other, so that each helper gives its quote: C++ {@code IterativeBootstrap}.
+ * <p>
+ * The last solution is where the next one starts, and its data bound the search. If that fails, the curve is solved
+ * again from scratch. A curve works with its own copy.
  */
+public final class IterativeBootstrap implements Bootstrap< PiecewiseYieldCurve > {
 
-@SuppressWarnings("unchecked")
-public class IterativeBootstrap< Curve extends PiecewiseYieldCurve > implements Bootstrap< Curve > {
+    private static final double NONE = Constants.NULL_REAL;
 
-    //
-    // private fields
-    //
+    private final double accuracy;
+    private final double minValue;
+    private final double maxValue;
+    private final int maxAttempts;
+    private final double maxFactor;
+    private final double minFactor;
+    private final boolean dontThrow;
+    private final int dontThrowSteps;
+    private final Brent firstSolver = new Brent();
+    private final FiniteDifferenceNewtonSafe solver = new FiniteDifferenceNewtonSafe();
 
-    final private Class< ? > typeCurve;
-    private boolean validCurve;
-    /**
-     * Whether the convergence loop is required. Seeded from {@code Interpolator::global} and forced to {@code true}
-     * when any helper's pillar date falls before its latest relevant date.
-     * <p>
-     * Mirrors C++ v1.43 {@code IterativeBootstrap::loopRequired_}
-     * ({@code ql/termstructures/iterativebootstrap.hpp:113, 210-212}).
-     */
-    private boolean loopRequired;
-    private PiecewiseCurve ts;
-    private RateHelper[] instruments;
-    private Traits traits;
-    private Interpolator interpolator;
-
-    //
-    // final private fields
-    //
+    private BootstrapCurve< ? > curve;
+    private boolean initialized = false;
+    private boolean validCurve = false;
+    private boolean loopRequired = false;
+    private int firstAliveHelper = 0;
+    private int alive = 0;
+    private Date[] dates;
+    private double[] times;
+    private double[] data;
+    /** The interpolation of the nodes solved so far; it reads them from {@code times} and {@code data}. */
     private Interpolation interpolation;
 
-    //
-    // public constructors
-    //
-
-    public IterativeBootstrap(final Class< ? > typeCurve) {
-
-        if ( typeCurve == null ) {
-            throw new LibraryException("null PiecewiseCurve");
-        }
-        if ( !PiecewiseCurve.class.isAssignableFrom(typeCurve) ) {
-            throw new LibraryException(ReflectConstants.WRONG_ARGUMENT_TYPE);
-        }
-        this.typeCurve = typeCurve;
-
-        this.validCurve = false;
-        this.ts = null;
+    /** With the accuracy of the curve and the bounds of its traits. */
+    public IterativeBootstrap() {
+        this(NONE);
     }
 
-    //
-    // implements Bootstrap
-    //
+    public IterativeBootstrap(final double accuracy) {
+        this(accuracy, NONE, NONE);
+    }
+
+    public IterativeBootstrap(final double accuracy, final double minValue, final double maxValue) {
+        this(accuracy, minValue, maxValue, 1, 2.0, 2.0);
+    }
+
+    public IterativeBootstrap(final double accuracy, final double minValue, final double maxValue,
+            final int maxAttempts, final double maxFactor, final double minFactor) {
+        this(accuracy, minValue, maxValue, maxAttempts, maxFactor, minFactor, false, 10,
+                AbstractSolver1D.MAX_FUNCTION_EVALUATIONS);
+    }
+
+    /**
+     * {@link Constants#NULL_REAL} leaves the accuracy to the curve and the bounds to its traits.
+     *
+     * @param accuracy       accuracy of the search and of the convergence loop
+     * @param minValue       lower bound of every node
+     * @param maxValue       upper bound of every node
+     * @param maxAttempts    attempts for each node in each iteration; more than one means retries with wider bounds
+     * @param maxFactor      how much a retry moves the upper bound
+     * @param minFactor      how much a retry moves the lower bound
+     * @param dontThrow      whether a node that cannot be found gets the value with the smallest error
+     * @param dontThrowSteps the number of steps between the bounds in the search for that value
+     * @param maxEvaluations the most evaluations in one search
+     */
+    public IterativeBootstrap(final double accuracy, final double minValue, final double maxValue,
+            final int maxAttempts, final double maxFactor, final double minFactor, final boolean dontThrow,
+            final int dontThrowSteps, final int maxEvaluations) {
+        if ( !(maxFactor >= 1.0) ) {
+            throw new LibraryException(
+                    "Expected that maxFactor would be at least 1.0 but got " + number(maxFactor));
+        }
+        if ( !(minFactor >= 1.0) ) {
+            throw new LibraryException(
+                    "Expected that minFactor would be at least 1.0 but got " + number(minFactor));
+        }
+        this.accuracy = accuracy;
+        this.minValue = minValue;
+        this.maxValue = maxValue;
+        this.maxAttempts = maxAttempts;
+        this.maxFactor = maxFactor;
+        this.minFactor = minFactor;
+        this.dontThrow = dontThrow;
+        this.dontThrowSteps = dontThrowSteps;
+        firstSolver.setMaxEvaluations(maxEvaluations);
+        solver.setMaxEvaluations(maxEvaluations);
+    }
 
     @Override
-    public void setup(final Curve ts) {
+    public IterativeBootstrap copy() {
+        return new IterativeBootstrap(accuracy, minValue, maxValue, maxAttempts, maxFactor, minFactor, dontThrow,
+                dontThrowSteps, solver.getMaxEvaluations());
+    }
 
-        QL.ensure(ts != null, "TermStructure cannot be null");
-        if ( !this.typeCurve.isAssignableFrom(ts.getClass()) ) {
-            throw new LibraryException(ReflectConstants.WRONG_ARGUMENT_TYPE);
-        }
+    @Override
+    public void setup(final PiecewiseYieldCurve ts) {
+        setup(new YieldNodes(ts));
+    }
 
-        this.ts = ts;
-        this.interpolator = ts.interpolator();
-        this.interpolation = ts.interpolation();
-        this.traits = ts.traits();
-        this.instruments = ts.instruments();
-
-        final int n = instruments.length;
-        QL.require(n + 1 >= ts.interpolator().requiredPoints(), "not enough instruments provided");
-
-        for ( int i = 0; i < n; ++i ) {
-            instruments[i].addObserver(ts);
-        }
+    public < H extends BootstrapHelper< ? > > void setup(final BootstrapCurve< H > curve) {
+        QL.require(!curve.instruments().isEmpty(), "no bootstrap helpers given");
+        this.curve = curve;
+        this.loopRequired = curve.interpolator().global();
+        curve.instruments().forEach(curve::observe);
+        // the helpers may be invalid now and valid later, when the curve is needed
     }
 
     @Override
     public void calculate() {
+        calculate(curve);
+    }
 
-        final int n = instruments.length;
-        Date[] dates = ts.dates();
-        /*@Time*/
-        double[] times = ts.times();
-        double[] data = ts.data();
-
-        // ensure rate helpers are sorted (by pillar date — C++ v1.43
-        // iterativebootstrap.hpp:158-159 via detail::BootstrapHelperSorter)
-        Arrays.sort(instruments, new BootstrapHelperSorter());
-
-        // check that there is no instruments with invalid quote
-        for ( int i = 0; i < n; ++i ) {
-            QL.require(instruments[i].quoteIsValid(), " instrument has an invalid quote");
+    private < H extends BootstrapHelper< ? > > void initialize(final BootstrapCurve< H > curve) {
+        final List< H > helpers = curve.instruments();
+        helpers.sort((a, b) -> a.pillarDate().compareTo(b.pillarDate()));
+        final int n = helpers.size();
+        // skip expired helpers
+        final Date firstDate = curve.initialDate().clone();
+        QL.require(helpers.get(n - 1).pillarDate().gt(firstDate), "all instruments expired");
+        firstAliveHelper = 0;
+        while ( helpers.get(firstAliveHelper).pillarDate().le(firstDate) ) {
+            ++firstAliveHelper;
+        }
+        alive = n - firstAliveHelper;
+        final int required = curve.interpolator().requiredPoints();
+        if ( alive + 1 < required ) {
+            throw new LibraryException(
+                    "not enough alive instruments: " + alive + " provided, " + (required - 1) + " required");
         }
 
-        // setup instruments
-        for ( int i = 0; i < n; ++i ) {
-            // don't try this at home!
-            // This call creates instruments, and removes "const".
-            // There is a significant interaction with observability.
-            instruments[i].setTermStructure(ts);
-        }
-
-        // calculate dates and times
-        // Port of C++ v1.43 iterativebootstrap.hpp:181-215. Three distinct
-        // dates per helper matter here:
-        //   - pillarDate()        : where the curve node is placed
-        //   - latestRelevantDate(): how far the curve must actually reach
-        //   - latestDate()        : the legacy single date (== pillar for most
-        //                           helpers)
-        // The curve's max date is the accumulated latestRelevantDate, NOT the
-        // last pillar: an instrument whose last cashflow pays after its pillar
-        // (payment lag, payment-calendar adjustment) still needs discounting
-        // past the last node.
-        dates = new Date[n + 1];
-        times = new /*@Time*/ double[n + 1];
-        dates[0] = traits.initialDate(ts);
-        times[0] = ts.timeFromReference(dates[0]);
-        // loopRequired_ is seeded from the interpolator's globality and forced
-        // true below when a pillar precedes its latest relevant date.
-        loopRequired = interpolator.global();
-        Date maxDate = dates[0];
-        for ( int i = 0; i < n; ++i ) {
-            dates[i + 1] = instruments[i].pillarDate();
-            times[i + 1] = ts.timeFromReference(dates[i + 1]);
-
-            // check for duplicated pillars (C++ iterativebootstrap.hpp:187-188)
-            QL.require(!dates[i].eq(dates[i + 1]), "more than one instrument with pillar " + dates[i + 1]);
-
-            final Date latestRelevantDate = instruments[i].latestRelevantDate();
-            // check that the helper is really extending the curve, i.e. that
-            // pillar-sorted helpers are also sorted by latestRelevantDate
-            // (C++ iterativebootstrap.hpp:190-198)
-            QL.require(latestRelevantDate.gt(maxDate),
-                    (i + 1) + " instrument (pillar: " + dates[i + 1] + ") has latestRelevantDate ("
-                            + latestRelevantDate + ") before or equal to previous instrument's latestRelevantDate ("
-                            + maxDate + ")");
-            maxDate = Date.max(dates[i + 1], latestRelevantDate);
-
-            // when a pillar date is before the last relevant date the
-            // convergence loop is required even if the Interpolator is local
-            // (C++ iterativebootstrap.hpp:201-203)
-            if ( dates[i + 1].lt(latestRelevantDate) ) {
+        dates = new Date[alive + 1];
+        dates[0] = firstDate;
+        if ( times == null || times.length != alive + 1 ) {
+            times = new double[alive + 1];
+        } // else the interpolation of the last solution goes on with the new times
+        times[0] = curve.timeFromReference(firstDate);
+        Date maxDate = firstDate;
+        for ( int i = 1, j = firstAliveHelper; j < n; ++i, ++j ) {
+            final H helper = helpers.get(j);
+            dates[i] = helper.pillarDate().clone();
+            times[i] = curve.timeFromReference(dates[i]);
+            if ( dates[i - 1].eq(dates[i]) ) {
+                throw new LibraryException("more than one instrument with pillar " + dates[i]);
+            }
+            final Date latestRelevantDate = helper.latestRelevantDate();
+            // helpers sorted by pillar must also be sorted by the latest relevant date
+            if ( latestRelevantDate.le(maxDate) ) {
+                throw new LibraryException(ordinal(j + 1) + " instrument (pillar: " + dates[i]
+                        + ") has latestRelevantDate (" + latestRelevantDate
+                        + ") before or equal to previous instrument's latestRelevantDate (" + maxDate + ")");
+            }
+            maxDate = Date.max(dates[i], latestRelevantDate);
+            // a helper that looks past its pillar depends on the next pillar as well
+            if ( dates[i].lt(latestRelevantDate) ) {
                 loopRequired = true;
             }
         }
-        ts.setDates(dates);
-        ts.setTimes(times);
-        // C++ iterativebootstrap.hpp:205 — ts_->maxDate_ = maxDate;
-        ts.setMaxDate(maxDate);
 
-        // set initial guess only if the current curve cannot be used as guess
-        if ( validCurve ) {
-            QL.ensure(ts.data().length == n + 1, "dimension mismatch");
-        } else {
-            data = new /*@Rate*/ double[n + 1];
-            data[0] = traits.initialValue(ts);
-            for ( int i = 0; i < n; ++i ) {
-                data[i + 1] = traits.initialGuess();
-            }
-            ts.setData(data);
+        if ( !validCurve || data.length != alive + 1 ) {
+            // only the first one counts, but an interpolation may check them all
+            data = new double[alive + 1];
+            Arrays.fill(data, curve.initialValue());
+            validCurve = false;
+        }
+        curve.setNodes(dates, times, data, maxDate.clone());
+        initialized = true;
+    }
+
+    private < H extends BootstrapHelper< ? > > void calculate(final BootstrapCurve< H > curve) {
+        // helpers can move with the evaluation date
+        if ( !initialized || curve.isMoving() ) {
+            initialize(curve);
         }
 
-        final Brent firstSolver = new Brent();
-        final FiniteDifferenceNewtonSafe solver = new FiniteDifferenceNewtonSafe();
-        final int maxIterations = traits.maxIterations();
+        final List< H > helpers = curve.instruments();
+        for ( int j = firstAliveHelper; j < helpers.size(); ++j ) {
+            final H helper = helpers.get(j);
+            if ( !helper.quoteIsValid() ) {
+                throw new LibraryException(ordinal(j + 1) + " instrument (maturity: " + helper.maturityDate()
+                        + ", pillar: " + helper.pillarDate() + ") has an invalid quote");
+            }
+            curve.link(helper);
+        }
 
+        final double accuracy = this.accuracy == NONE ? curve.accuracy() : this.accuracy;
+        final int maxIterations = curve.maxIterations() - 1;
+        // the last solution may be a guess for this one
+        boolean validData = validCurve;
+        double[] previousData = null;
         for ( int iteration = 0; ; ++iteration ) {
-            // only read safe to use as a reference
-            final double[] previousData = data.clone();
-            // restart from the previous interpolation
-            if ( validCurve ) {
-                ts.setInterpolation(interpolator.interpolate(new Array(times), new Array(data)));
+            if ( loopRequired && validData ) {
+                previousData = data.clone();
             }
-
-            for ( int i = 1; i < n + 1; ++i ) {
-                /*
-                for (int k = 0; k < data.size(); ++ k)
-                {
-                    StringBuilder sb = new StringBuilder ();
-                    sb.append ("Date: ");
-                    sb.append (dates[k]);
-                    sb.append ("\t Time: ");
-                    sb.append (df.format (times.get (k)));
-                    sb.append ("\t Discount: ");
-                    sb.append (df.format (data.get(k)));
-                    QL.debug (sb.toString ());
-                }
-                */
-
-                // calculate guess before extending interpolation
-                // to ensure that any extrapolation is performed
-                // using the curve bootstrapped so far and no more
-                final RateHelper instrument = instruments[i - 1];
-                final boolean validData = validCurve || iteration > 0;
-                double guess = traits.guess(i, ts, validData);
-
-                //QL.debug (" Guess : " + ((Double)(guess)).toString());
-
-                // bracket
-                // Phase Bug-Fix-Curve: pass times[] and validData to traits so
-                // pillar-aware bounds (Discount/ZeroYield/ForwardRate) can
-                // mirror C++ v1.42.1. Per bootstraptraits.hpp + iterativebootstrap.hpp,
-                // validData = (validCurve_ at start) || (iteration > 0); Java
-                // tracks the same condition as `validCurve || iteration > 0`.
-                final double min = traits.minValueAfter(i, data, validData, times);
-                final double max = traits.maxValueAfter(i, data, validData, times);
-
-                if ( guess >= max ) {
-                    guess = max - (max - min) / 5.0;
-                } else if ( guess <= min ) {
-                    guess = min + (max - min) / 5.0;
-                }
-
-                if ( !validCurve && iteration == 0 ) {
-                    // extend interpolation a point at a time
-                    // Phase 3e: align to v1.42.1 — use first i+1 entries of
-                    // BOTH times AND data; previous Java code passed full
-                    // `data` array which mismatched the partial times.
-                    try {
-                        ts.setInterpolation(Interpolation.interpolateWithoutUpdate(interpolator,
-                                new Array(times, i + 1), new Array(data, i + 1)));
-                    } catch ( final Exception e ) {
-                        // Phase Bug-Fix-3: align to v1.42.1 — C++ pattern at
-                        // iterativebootstrap.hpp:301-309 is:
-                        //   if (!Interpolator::global) throw;  // no chance to fix it in a later iteration
-                        //   else use Linear while target is not usable yet
-                        // The previous Java code had the condition INVERTED
-                        // (threw when global() was true) which broke any
-                        // global interpolator (LogCubic, Cubic) bootstrap on
-                        // partial data (testLogCubicDiscountConsistency).
-                        if ( !ts.interpolator().global() ) {
-                            throw new LibraryException("no chance to fix it in a later iteration");
-                        }
-
-                        // otherwise use Linear while the target interpolation
-                        // is not usable yet
-                        ts.setInterpolation(Interpolation.interpolateWithoutUpdate(new Linear(),
-                                new Array(times, i + 1), new Array(data, i + 1)));
-                    }
-                }
-                // required because we just changed the data
-                // is it really required?
-                ts.interpolation().update();
-
-                try {
-                    final BootstrapError error = new BootstrapError(traits, ts, instrument, i);
-                    // the root goes into the data through the last evaluation of the error; the value returned by the
-                    // solver can be one step further and is not used, as in C++
-                    if ( validData ) {
-                        solver.solve(error, ts.accuracy(), guess, min, max);
-                    } else {
-                        firstSolver.solve(error, ts.accuracy(), guess, min, max);
-                    }
-                } catch ( final Exception e ) {
-                    // Phase Bug-Fix-3: align to v1.42.1 — C++ pattern is:
-                    //   if (validCurve_) { invalidate, recurse, return; }
-                    //   else throw with descriptive message.
-                    // The previous Java code silently logged "could not bootstrap"
-                    // via QL.error and continued — leaving data[i] uninitialized,
-                    // which silently produced garbage curves and broke downstream
-                    // consistency tests (testSplineZeroConsistency,
-                    // testSplineForwardConsistency, testLogCubicDiscountConsistency,
-                    // testLiborFixing, testJpyLibor).
-                    if ( validCurve ) {
-                        // the previous curve state might have been a bad guess,
-                        // so we retry without using it.
-                        validCurve = false;
-                        calculate();
-                        return;
-                    }
-                    throw new LibraryException(
-                            "iteration " + (iteration + 1) + ": failed at " + i + "th alive instrument" + ", pillar "
-                                    + instrument.pillarDate() + ", maturity " + instrument.maturityDate()
-                                    + ", reference date " + ts.dates()[0] + ": " + e.getMessage());
+            for ( int i = 1; i <= alive; ++i ) {
+                if ( !solve(curve, iteration, i, accuracy, validData) ) {
+                    // the last solution might have been a bad guess
+                    validCurve = false;
+                    initialized = false;
+                    calculate(curve);
+                    return;
                 }
             }
-
-            // C++ v1.43 iterativebootstrap.hpp:344-345 — the convergence loop
-            // is skipped only when loopRequired_ is false; a local interpolator
-            // is no longer sufficient on its own, because a pillar placed
-            // before its instrument's latest relevant date makes later pillars
-            // feed back into earlier ones.
             if ( !loopRequired ) {
-                break; // no need for convergence loop
-            } else if ( !validCurve && iteration == 0 ) {
-                // ensure the target interpolation is used
-                ts.setInterpolation(interpolator.interpolate(new Array(times), new Array(data)));
-
-                // at least one more iteration is needed to check convergence
-                continue;
-            }
-
-            // exit conditions
-            double improvement = 0.0;
-            for ( int i = 1; i < n + 1; ++i ) {
-                improvement = Math.max(improvement, Math.abs(data[i] - previousData[i]));
-            }
-            //QL.debug ("improvement :" + ((Double) improvement).toString());
-            if ( improvement <= ts.accuracy() ) {
-                // convergence reached
                 break;
             }
 
-            QL.require(iteration + 1 < maxIterations,
-                    "convergence not reached after " + ((Integer) (iteration + 1))
-                            + " iterations; last improvement " + ((Double) (improvement))
-                            + ", required accuracy " + ((Double) (ts.accuracy())));
-
+            double change = 0.0;
+            if ( validData ) {
+                for ( int i = 1; i <= alive; ++i ) {
+                    change = Math.max(change, Math.abs(data[i] - previousData[i]));
+                }
+                if ( change <= accuracy ) {
+                    break;
+                }
+            }
+            if ( iteration == maxIterations ) {
+                if ( dontThrow ) {
+                    break;
+                }
+                throw new LibraryException("convergence not reached after " + iteration
+                        + " iterations; last improvement " + number(change) + ", required accuracy "
+                        + number(accuracy));
+            }
+            validData = true;
         }
         validCurve = true;
     }
 
+    /**
+     * Finds node {@code i}. The data keep the last value tried, which is not always the one the solver returns.
+     *
+     * @return false if it failed with the last solution as a guess
+     */
+    private < H extends BootstrapHelper< ? > > boolean solve(final BootstrapCurve< H > curve, final int iteration,
+            final int i, final double accuracy, final boolean validData) {
+        final H helper = curve.instruments().get(firstAliveHelper + i - 1);
+        final Ops.DoubleOp error = x -> {
+            curve.updateGuess(data, x, i);
+            interpolation.update();
+            return helper.quoteError();
+        };
+        double min = minValue == NONE ? curve.minValueAfter(i, data, times, validData) : minValue;
+        double max = maxValue == NONE ? curve.maxValueAfter(i, data, times, validData) : maxValue;
+        for ( int attempt = 1; ; ++attempt ) {
+            double guess = curve.guess(i, data, times, validData);
+            if ( guess >= max ) {
+                guess = max - (max - min) / 5.0;
+            } else if ( guess <= min ) {
+                guess = min + (max - min) / 5.0;
+            }
+            if ( !validData ) {
+                extendInterpolation(curve, i + 1);
+            }
+            try {
+                if ( validData ) {
+                    solver.solve(error, accuracy, guess, min, max);
+                } else {
+                    firstSolver.solve(error, accuracy, guess, min, max);
+                }
+                return true;
+            } catch ( final RuntimeException e ) {
+                if ( validCurve ) {
+                    return false;
+                }
+                if ( attempt < maxAttempts ) {
+                    // a negative minimum grows, a positive one shrinks towards 0; the maximum does the opposite
+                    min = min < 0.0 ? min * minFactor : min / minFactor;
+                    max = max > 0.0 ? max * maxFactor : max / maxFactor;
+                    continue;
+                }
+                if ( !dontThrow ) {
+                    throw new LibraryException(ordinal(iteration + 1) + " iteration: failed at " + ordinal(i)
+                            + " alive instrument, pillar " + helper.pillarDate() + ", maturity "
+                            + helper.maturityDate() + ", reference date " + dates[0] + ": " + e.getMessage(), e);
+                }
+                data[i] = smallestError(error, min, max);
+                interpolation.update();
+                return true;
+            }
+        }
+    }
+
+    private void extendInterpolation(final BootstrapCurve< ? > curve, final int nodes) {
+        final Interpolator interpolator = curve.interpolator();
+        final Array x = new Array(times, nodes);
+        final Array y = new Array(data, nodes);
+        try {
+            interpolation = Interpolation.interpolateWithoutUpdate(interpolator, x, y);
+        } catch ( final RuntimeException e ) {
+            if ( !interpolator.global() ) {
+                throw e; // no chance to fix it in a later iteration
+            }
+            // the interpolation cannot work on so few points yet
+            interpolation = Interpolation.interpolateWithoutUpdate(new Linear(), x, y);
+        }
+        curve.setInterpolation(interpolation);
+    }
+
+    private double smallestError(final Ops.DoubleOp error, final double min, final double max) {
+        QL.require(min < max, "Expected xMin to be less than xMax");
+        final double step = (max - min) / dontThrowSteps;
+        double x = min;
+        double result = x;
+        double smallest = Math.abs(error.op(x));
+        for ( int i = 0; i < dontThrowSteps; ++i ) {
+            x += step;
+            final double size = Math.abs(error.op(x));
+            if ( size < smallest ) {
+                result = x;
+                smallest = size;
+            }
+        }
+        return result;
+    }
+
+    private static final class YieldNodes implements BootstrapCurve< RateHelper > {
+
+        private final PiecewiseYieldCurve ts;
+        private final Traits traits;
+
+        private YieldNodes(final PiecewiseYieldCurve ts) {
+            this.ts = ts;
+            this.traits = ts.traits();
+        }
+
+        @Override
+        public List< RateHelper > instruments() {
+            return Arrays.asList(ts.instruments());
+        }
+
+        @Override
+        public Interpolator interpolator() {
+            return ts.interpolator();
+        }
+
+        @Override
+        public double accuracy() {
+            return ts.accuracy();
+        }
+
+        @Override
+        public boolean isMoving() {
+            return ts.isMoving();
+        }
+
+        @Override
+        public double timeFromReference(final Date date) {
+            return ts.timeFromReference(date);
+        }
+
+        @Override
+        public void observe(final RateHelper helper) {
+            helper.addObserver(ts);
+        }
+
+        @Override
+        public void link(final RateHelper helper) {
+            helper.setTermStructure(ts);
+        }
+
+        @Override
+        public void setNodes(final Date[] dates, final double[] times, final double[] data, final Date maxDate) {
+            ts.setDates(dates);
+            ts.setTimes(times);
+            ts.setData(data);
+            ts.setMaxDate(maxDate);
+        }
+
+        @Override
+        public void setInterpolation(final Interpolation interpolation) {
+            ts.setInterpolation(interpolation);
+        }
+
+        @Override
+        public Date initialDate() {
+            return traits.initialDate(ts);
+        }
+
+        @Override
+        public double initialValue() {
+            return traits.initialValue(ts);
+        }
+
+        @Override
+        public double guess(final int i, final double[] data, final double[] times, final boolean validData) {
+            return traits.guess(i, ts, validData);
+        }
+
+        @Override
+        public double minValueAfter(final int i, final double[] data, final double[] times, final boolean validData) {
+            return traits.minValueAfter(i, data, validData, times);
+        }
+
+        @Override
+        public double maxValueAfter(final int i, final double[] data, final double[] times, final boolean validData) {
+            return traits.maxValueAfter(i, data, validData, times);
+        }
+
+        @Override
+        public void updateGuess(final double[] data, final double value, final int i) {
+            traits.updateGuess(data, value, i);
+        }
+
+        @Override
+        public int maxIterations() {
+            return traits.maxIterations();
+        }
+    }
 }

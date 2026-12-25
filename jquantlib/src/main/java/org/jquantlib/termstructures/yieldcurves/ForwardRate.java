@@ -40,8 +40,6 @@ FOR A PARTICULAR PURPOSE.  See the license for more details.
 
 package org.jquantlib.termstructures.yieldcurves;
 
-import org.jquantlib.Settings;
-import org.jquantlib.math.Constants;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
@@ -89,14 +87,8 @@ public class ForwardRate implements Traits {
             }
             return r < 0.0 ? r * 2.0 : r / 2.0;
         }
-        // See ZeroYield.minValueAfter docstring — Java's LogLinear interpolation
-        // breaks when y <= 0 in update(); C++ doesn't exercise LogLinear+ForwardRate
-        // either. Gate on Settings.isNegativeRates() to preserve Java's safe-positive
-        // bracket when negative rates aren't expected (documented divergence from C++).
-        if ( new Settings().isNegativeRates() ) {
-            return -maxRate;
-        }
-        return Constants.QL_EPSILON;
+        // no constraints; max very unlikely to be exceeded
+        return -maxRate;
     }
 
     @Override

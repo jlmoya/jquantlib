@@ -52,7 +52,6 @@ import org.jquantlib.time.*;
 import org.jquantlib.util.LazyObject;
 import org.jquantlib.util.Pair;
 
-import java.lang.reflect.Constructor;
 import java.util.List;
 
 /**
@@ -121,7 +120,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
             final Date referenceDate, final RateHelper[] instruments, final DayCounter dayCounter) {
         this(classT, classI, classB, referenceDate, instruments, dayCounter, new Handle/*<Quote>*/[0], new Date[0],
                 1.0e-12, constructInterpolator(classI),
-                new IterativeBootstrap< PiecewiseYieldCurve< T, I, B > >(PiecewiseYieldCurve.class));
+                null);
     }
 
     public PiecewiseYieldCurve(final Class< T > classT, final Class< I > classI, final Class< B > classB,
@@ -131,7 +130,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
             final Handle< Quote >[] jumps) {
         this(classT, classI, classB, referenceDate, instruments, dayCounter, jumps, new Date[0], 1.0e-12,
                 constructInterpolator(classI),
-                new IterativeBootstrap< PiecewiseYieldCurve< T, I, B > >(PiecewiseYieldCurve.class));
+                null);
     }
 
     public PiecewiseYieldCurve(final Class< T > classT, final Class< I > classI, final Class< B > classB,
@@ -141,7 +140,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
             final Handle< Quote >[] jumps, final Date[] jumpDates) {
         this(classT, classI, classB, referenceDate, instruments, dayCounter, jumps, jumpDates, 1.0e-12,
                 constructInterpolator(classI),
-                new IterativeBootstrap< PiecewiseYieldCurve< T, I, B > >(PiecewiseYieldCurve.class));
+                null);
     }
 
     public PiecewiseYieldCurve(final Class< T > classT, final Class< I > classI, final Class< B > classB,
@@ -151,7 +150,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
             final Handle< Quote >[] jumps, final Date[] jumpDates, final /*@Real*/ double accuracy) {
         this(classT, classI, classB, referenceDate, instruments, dayCounter, jumps, jumpDates, accuracy,
                 constructInterpolator(classI),
-                new IterativeBootstrap< PiecewiseYieldCurve< T, I, B > >(PiecewiseYieldCurve.class));
+                null);
     }
 
     public PiecewiseYieldCurve(final Class< T > classT, final Class< I > classI, final Class< B > classB,
@@ -161,7 +160,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
             final Handle< Quote >[] jumps, final Date[] jumpDates, final /*@Real*/ double accuracy,
             final Interpolator interpolator) {
         this(classT, classI, classB, referenceDate, instruments, dayCounter, jumps, jumpDates, accuracy, interpolator,
-                new IterativeBootstrap< PiecewiseYieldCurve< T, I, B > >(PiecewiseYieldCurve.class));
+                null);
     }
 
     public PiecewiseYieldCurve(final Class< T > classT, final Class< I > classI, final Class< B > classB,
@@ -179,7 +178,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
         this.classB = classB;
 
         this.interpolator = interpolator == null ? constructInterpolator(classI) : interpolator;
-        this.bootstrap = bootstrap == null ? constructBootstrap(classB) : bootstrap;
+        this.bootstrap = bootstrap == null ? constructBootstrap(classB) : bootstrap.copy();
 
 
         // instantiate base class and call super constructor
@@ -197,7 +196,48 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
                 jump.addObserver(this);
             }
         }
-        bootstrap.setup(this);
+        this.bootstrap.setup(this);
+    }
+
+    public PiecewiseYieldCurve(final Class< T > classT, final Class< I > classI, final Class< B > classB,
+            final Date referenceDate, final RateHelper[] instruments, final DayCounter dayCounter,
+            final Interpolator interpolator) {
+        this(classT, classI, classB, referenceDate, instruments, dayCounter, interpolator, null);
+    }
+
+    public PiecewiseYieldCurve(final Class< T > classT, final Class< I > classI, final Class< B > classB,
+            final Date referenceDate, final RateHelper[] instruments, final DayCounter dayCounter,
+            final Bootstrap bootstrap) {
+        this(classT, classI, classB, referenceDate, instruments, dayCounter, null, bootstrap);
+    }
+
+    public PiecewiseYieldCurve(final Class< T > classT, final Class< I > classI, final Class< B > classB,
+            final Date referenceDate, final RateHelper[] instruments, final DayCounter dayCounter,
+            final Interpolator interpolator, final Bootstrap bootstrap) {
+        this(classT, classI, classB, referenceDate, instruments, dayCounter,
+                new Handle/*<Quote>*/[0], new Date[0], 1.0e-12, interpolator, bootstrap);
+    }
+
+    public PiecewiseYieldCurve(final Class< T > classT, final Class< I > classI, final Class< B > classB,
+            final /*@Natural*/ int settlementDays, final Calendar calendar, final RateHelper[] instruments,
+            final DayCounter dayCounter,
+            final Interpolator interpolator) {
+        this(classT, classI, classB, settlementDays, calendar, instruments, dayCounter, interpolator, null);
+    }
+
+    public PiecewiseYieldCurve(final Class< T > classT, final Class< I > classI, final Class< B > classB,
+            final /*@Natural*/ int settlementDays, final Calendar calendar, final RateHelper[] instruments,
+            final DayCounter dayCounter,
+            final Bootstrap bootstrap) {
+        this(classT, classI, classB, settlementDays, calendar, instruments, dayCounter, null, bootstrap);
+    }
+
+    public PiecewiseYieldCurve(final Class< T > classT, final Class< I > classI, final Class< B > classB,
+            final /*@Natural*/ int settlementDays, final Calendar calendar, final RateHelper[] instruments,
+            final DayCounter dayCounter,
+            final Interpolator interpolator, final Bootstrap bootstrap) {
+        this(classT, classI, classB, settlementDays, calendar, instruments, dayCounter,
+                new Handle/*<Quote>*/[0], new Date[0], 1.0e-12, interpolator, bootstrap);
     }
 
     // ************************************************************
@@ -211,7 +251,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
             //----
             final Interpolator interpolator) {
         this(classT, classI, classB, spreadBaseCurve, instruments, 1.0e-12, interpolator,
-                new IterativeBootstrap< PiecewiseYieldCurve< T, I, B > >(PiecewiseYieldCurve.class));
+                null);
     }
 
     public PiecewiseYieldCurve(final Class< T > classT, final Class< I > classI, final Class< B > classB,
@@ -229,7 +269,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
         this.classB = classB;
 
         this.interpolator = interpolator == null ? constructInterpolator(classI) : interpolator;
-        this.bootstrap = bootstrap == null ? constructBootstrap(classB) : bootstrap;
+        this.bootstrap = bootstrap == null ? constructBootstrap(classB) : bootstrap.copy();
 
         // Build the (spread) base curve using the supplied baseCurve handle. The day counter and reference
         // date are sourced from the base curve at query time (see InterpolatedSpreadDiscountCurve).
@@ -242,7 +282,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
         this.accuracy = Double.isNaN(accuracy) ? 1.0e-12 : accuracy;
         this.traits = constructTraits(classT);
 
-        bootstrap.setup(this);
+        this.bootstrap.setup(this);
     }
 
     // ********************************************************
@@ -255,7 +295,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
             final DayCounter dayCounter) {
         this(classT, classI, classB, settlementDays, calendar, instruments, dayCounter, new Handle /*<Quote>*/ [0],
                 new Date[0], 1.0e-12, constructInterpolator(classI),
-                new IterativeBootstrap< PiecewiseYieldCurve< T, I, B > >(PiecewiseYieldCurve.class));
+                null);
     }
 
     public PiecewiseYieldCurve(final Class< T > classT, final Class< I > classI, final Class< B > classB,
@@ -266,7 +306,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
             final Handle< Quote >[] jumps) {
         this(classT, classI, classB, settlementDays, calendar, instruments, dayCounter, jumps, new Date[0], 1.0e-12,
                 constructInterpolator(classI),
-                new IterativeBootstrap< PiecewiseYieldCurve< T, I, B > >(PiecewiseYieldCurve.class));
+                null);
     }
 
     public PiecewiseYieldCurve(final Class< T > classT, final Class< I > classI, final Class< B > classB,
@@ -277,7 +317,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
             final Handle< Quote >[] jumps, final Date[] jumpDates) {
         this(classT, classI, classB, settlementDays, calendar, instruments, dayCounter, jumps, jumpDates, 1.0e-12,
                 constructInterpolator(classI),
-                new IterativeBootstrap< PiecewiseYieldCurve< T, I, B > >(PiecewiseYieldCurve.class));
+                null);
     }
 
     public PiecewiseYieldCurve(final Class< T > classT, final Class< I > classI, final Class< B > classB,
@@ -288,7 +328,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
             final Handle< Quote >[] jumps, final Date[] jumpDates, final /*@Real*/ double accuracy) {
         this(classT, classI, classB, settlementDays, calendar, instruments, dayCounter, jumps, jumpDates, accuracy,
                 constructInterpolator(classI),
-                new IterativeBootstrap< PiecewiseYieldCurve< T, I, B > >(PiecewiseYieldCurve.class));
+                null);
     }
 
     public PiecewiseYieldCurve(final Class< T > classT, final Class< I > classI, final Class< B > classB,
@@ -299,7 +339,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
             final Handle< Quote >[] jumps, final Date[] jumpDates, final /*@Real*/ double accuracy,
             final Interpolator interpolator) {
         this(classT, classI, classB, settlementDays, calendar, instruments, dayCounter, jumps, jumpDates, accuracy,
-                interpolator, new IterativeBootstrap< PiecewiseYieldCurve< T, I, B > >(PiecewiseYieldCurve.class));
+                interpolator, null);
     }
 
     public PiecewiseYieldCurve(final Class< T > classT, final Class< I > classI, final Class< B > classB,
@@ -318,7 +358,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
         this.classB = classB;
 
         this.interpolator = interpolator == null ? constructInterpolator(classI) : interpolator;
-        this.bootstrap = bootstrap == null ? constructBootstrap(classB) : bootstrap;
+        this.bootstrap = bootstrap == null ? constructBootstrap(classB) : bootstrap.copy();
 
 
         // instantiate base class and call super constructor
@@ -337,7 +377,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
                 jump.addObserver(this);
             }
         }
-        bootstrap.setup(this);
+        this.bootstrap.setup(this);
     }
 
     static private Traits.Curve constructBaseClass(final Class< ? > classT, final Class< ? > classI,
@@ -410,8 +450,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
     static private Bootstrap constructBootstrap(final Class< ? > classB) {
         if ( Bootstrap.class.isAssignableFrom(classB) ) {
             try {
-                final Constructor< Bootstrap > c = (Constructor< Bootstrap >) classB.getConstructor(Class.class);
-                return c.newInstance(PiecewiseCurve.class);
+                return (Bootstrap) classB.getConstructor().newInstance();
             } catch ( final Exception e ) {
                 throw new LibraryException("could not instantiate Bootstrap", e);
             }
@@ -465,7 +504,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
         return accuracy;
     }
 
-    boolean moving() /* @ReadOnly */ {
+    public boolean isMoving() /* @ReadOnly */ {
         return moving;
     }
 
