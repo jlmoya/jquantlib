@@ -44,6 +44,8 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.pricingengines.BlackFormula;
@@ -78,12 +80,12 @@ public abstract class SmileSection implements Observer, Observable {
     // observer-list bleed across tests.
     private final DefaultObservable delegatedObservable = new org.jquantlib.util.WeakReferenceObservable(this);
     protected double exerciseTime_;
-    private Date exerciseDate_;
+    private Date exerciseDate_ = new Date();
 
     //
     // public constructors
     //
-    private Date reference_;
+    private Date reference_ = new Date();
 
     public SmileSection(final Date d, final DayCounter dc, final Date referenceDate) {
         this(d, dc, referenceDate, VolatilityType.ShiftedLognormal, 0.0);
@@ -99,7 +101,7 @@ public abstract class SmileSection implements Observer, Observable {
         if ( isFloating_ ) {
             final Settings settings = new Settings();
             settings.evaluationDate().addObserver(this);
-            reference_ = settings.evaluationDate();
+            reference_ = settings.evaluationDate().clone();
         } else
             reference_ = referenceDate;
         initializeExerciseTime();
@@ -136,11 +138,11 @@ public abstract class SmileSection implements Observer, Observable {
     protected abstract /* @Real */ double volatilityImpl(/* @Rate */ double strike);
 
     public double variance() {
-        return variance(Constants.NULL_REAL);
+        return variance(atmLevel());
     }
 
     public double volatility() {
-        return volatility(Constants.NULL_REAL);
+        return volatility(atmLevel());
     }
 
     public void initializeExerciseTime() {
@@ -162,8 +164,38 @@ public abstract class SmileSection implements Observer, Observable {
         return volatilityImpl(strike);
     }
 
+    /** The volatility of another type that gives an option the same price; no shift. */
+    public double volatility(final double strike, final VolatilityType type) {
+        return volatility(strike, type, 0.0);
+    }
+
+    /** The volatility of another type or shift that gives an option the same price. */
+    public double volatility(final double strike, final VolatilityType type, final double shift) {
+        if ( type == volatilityType() && Closeness.isClose(shift, shift()) )
+            return volatility(strike);
+        final double atm = atmLevel();
+        QL.require(atm != Constants.NULL_REAL,
+                "smile section must provide atm level to compute converted volatilties");
+        final Option.Type optionType = strike >= atm ? Option.Type.Call : Option.Type.Put;
+        final double premium = optionPrice(strike, optionType);
+        if ( type != VolatilityType.ShiftedLognormal )
+            return BlackFormula.bachelierBlackFormulaImpliedVol(optionType, strike, atm, exerciseTime(), premium);
+        try {
+            return BlackFormula.blackFormulaImpliedStdDev(optionType, strike, atm, premium, 1.0, Double.NaN, 1.0e-6,
+                    shift) / Math.sqrt(exerciseTime());
+        } catch ( final LibraryException | ArithmeticException e ) {
+            return BlackFormula.blackFormulaImpliedStdDevChambers(optionType, strike, atm, premium,
+                    optionPrice(atm, optionType), 1.0, shift) / Math.sqrt(exerciseTime());
+        }
+    }
+
     public Date exerciseDate() {
         return exerciseDate_;
+    }
+
+    public Date referenceDate() {
+        QL.require(!reference_.isNull(), "referenceDate not available for this instance");
+        return reference_;
     }
 
     public double exerciseTime() {
@@ -315,7 +347,7 @@ public abstract class SmileSection implements Observer, Observable {
     public void update() {
         if ( isFloating_ ) {
             final Settings settings = new Settings();
-            reference_ = settings.evaluationDate();
+            reference_ = settings.evaluationDate().clone();
             initializeExerciseTime();
         }
 

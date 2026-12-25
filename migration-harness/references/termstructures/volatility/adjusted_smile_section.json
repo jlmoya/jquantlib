@@ -1,0 +1,1197 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "atmLevel": 0.03,
+        "exerciseDate": 0,
+        "exerciseTime": 2.0,
+        "laterExerciseTime": 2.0,
+        "laterReferenceDate": "error",
+        "laterVariance": 0.05393578217251458,
+        "referenceDate": "error",
+        "values": [
+          {
+            "density": 1.108950188557991,
+            "densityWithGap": 1.0535026791300914,
+            "digitalOptionPrice": 0.0034521323409323398,
+            "normal": 0.005414835110780036,
+            "optionPrice": 1.025818453128987e-05,
+            "shifted": 0.13852271309975017,
+            "strike": 0.01,
+            "variance": 0.1795747351485866,
+            "vega": 3.1512386937040094e-06,
+            "volatility": 0.2996454030588377
+          },
+          {
+            "density": 66.61679163965555,
+            "densityWithGap": 63.285952057672766,
+            "digitalOptionPrice": 0.48538415591565026,
+            "normal": 0.004647550678590722,
+            "optionPrice": 0.0024909946977776324,
+            "shifted": 0.09301803883354581,
+            "strike": 0.03,
+            "variance": 0.048192393365336976,
+            "vega": 0.00015982831185132592,
+            "volatility": 0.15522949681896314
+          },
+          {
+            "density": 42.045003782794055,
+            "densityWithGap": 39.94275359365435,
+            "digitalOptionPrice": 0.7557524947469135,
+            "normal": 0.004871191547013145,
+            "optionPrice": 0.0056448822584073185,
+            "shifted": 0.09292164057219592,
+            "strike": 0.035,
+            "variance": 0.04527812148872717,
+            "vega": 0.00013283856294153668,
+            "volatility": 0.15046282180114656
+          },
+          {
+            "density": 0.20882134838802513,
+            "densityWithGap": 0.19838028096862387,
+            "digitalOptionPrice": 0.9487940187852549,
+            "normal": 0.007630488856504643,
+            "optionPrice": 0.028508341139488476,
+            "shifted": 0.11968771230552382,
+            "strike": 0.06,
+            "variance": 0.06248752332789052,
+            "vega": 4.828304314668353e-06,
+            "volatility": 0.17675904973705098
+          }
+        ]
+      },
+      "inputs": {
+        "kind": "same",
+        "source": "noArbSabr"
+      },
+      "name": "noArbSabr/same"
+    },
+    {
+      "expected": {
+        "atmLevel": 0.035,
+        "exerciseDate": 0,
+        "exerciseTime": 2.0,
+        "laterExerciseTime": 2.0,
+        "laterReferenceDate": "error",
+        "laterVariance": 0.05393578217251458,
+        "referenceDate": "error",
+        "values": [
+          {
+            "density": 1.108950188557991,
+            "densityWithGap": 1.0535026791300914,
+            "digitalOptionPrice": 0.0034521323409323398,
+            "normal": 0.006611602855240667,
+            "optionPrice": 1.025818453128987e-05,
+            "shifted": 0.160644685235408,
+            "strike": 0.01,
+            "variance": 0.1795747351485866,
+            "vega": 3.1512386937040094e-06,
+            "volatility": 0.2996454030588377
+          },
+          {
+            "density": 66.61679163965555,
+            "densityWithGap": 63.285952057672766,
+            "digitalOptionPrice": 0.48538415591565026,
+            "normal": 0.008340338453742305,
+            "optionPrice": 0.0024909946977776324,
+            "shifted": 0.15931995934500354,
+            "strike": 0.03,
+            "variance": 0.048192393365336976,
+            "vega": 0.00015982831185132592,
+            "volatility": 0.15522949681896314
+          },
+          {
+            "density": 42.045003782794055,
+            "densityWithGap": 39.94275359365435,
+            "digitalOptionPrice": 0.7557524947469135,
+            "normal": 0.0016696184263379676,
+            "optionPrice": 0.0056448822584073185,
+            "shifted": 0.03035903025194856,
+            "strike": 0.035,
+            "variance": 0.04527812148872717,
+            "vega": 0.00013283856294153668,
+            "volatility": 0.15046282180114656
+          },
+          {
+            "density": 0.20882134838802513,
+            "densityWithGap": 0.19838028096862387,
+            "digitalOptionPrice": 0.9487940187852549,
+            "normal": 0.006474075805643485,
+            "optionPrice": 0.028508341139488476,
+            "shifted": 0.09710791914968415,
+            "strike": 0.06,
+            "variance": 0.06248752332789052,
+            "vega": 4.828304314668353e-06,
+            "volatility": 0.17675904973705098
+          }
+        ]
+      },
+      "inputs": {
+        "kind": "level",
+        "source": "noArbSabr"
+      },
+      "name": "noArbSabr/level"
+    },
+    {
+      "expected": {
+        "atmLevel": 0.035,
+        "exerciseDate": 0,
+        "exerciseTime": 2.0,
+        "laterExerciseTime": 2.0,
+        "laterReferenceDate": "error",
+        "laterVariance": 0.04989306014385177,
+        "referenceDate": "error",
+        "values": [
+          {
+            "density": 0.2503587015388811,
+            "densityWithGap": 0.23784076646193705,
+            "digitalOptionPrice": 0.0006967517081774399,
+            "normal": 0.005570940240798648,
+            "optionPrice": 1.530957496020599e-06,
+            "shifted": 0.13527528845741493,
+            "strike": 0.01,
+            "variance": 0.3273809449407535,
+            "vega": 4.6774236432207843e-07,
+            "volatility": 0.4045867922589376
+          },
+          {
+            "density": 45.8417917609225,
+            "densityWithGap": 43.54970217287637,
+            "digitalOptionPrice": 0.20265976375703573,
+            "normal": 0.00467298883108289,
+            "optionPrice": 0.0008141542424737351,
+            "shifted": 0.0891359407275112,
+            "strike": 0.03,
+            "variance": 0.05835292618621179,
+            "vega": 0.00010960038279594302,
+            "volatility": 0.17081119135790224
+          },
+          {
+            "density": 66.61679163965555,
+            "densityWithGap": 63.285952057672766,
+            "digitalOptionPrice": 0.48538415591565026,
+            "normal": 0.004647550678590722,
+            "optionPrice": 0.0024909946977776324,
+            "shifted": 0.0845512652607894,
+            "strike": 0.035,
+            "variance": 0.048192393365336976,
+            "vega": 0.00015982831185132592,
+            "volatility": 0.15522949681896314
+          },
+          {
+            "density": 0.5461172171973332,
+            "densityWithGap": 0.5188113563374666,
+            "digitalOptionPrice": 0.9471394032869046,
+            "normal": 0.00701952907205744,
+            "optionPrice": 0.023767853026544158,
+            "shifted": 0.10530397719813031,
+            "strike": 0.06,
+            "variance": 0.0582108696438217,
+            "vega": 9.208643141217177e-06,
+            "volatility": 0.17060315009375077
+          }
+        ]
+      },
+      "inputs": {
+        "kind": "recentred",
+        "source": "noArbSabr"
+      },
+      "name": "noArbSabr/recentred"
+    },
+    {
+      "expected": {
+        "atmLevel": 0.03,
+        "exerciseDate": 0,
+        "exerciseTime": 2.0,
+        "laterExerciseTime": 2.0,
+        "laterReferenceDate": "error",
+        "laterVariance": 0.04020571676919258,
+        "referenceDate": "error",
+        "values": [
+          {
+            "density": 2.137682407823416,
+            "densityWithGap": 2.0396288015824826,
+            "digitalOptionPrice": 0.00856888184124887,
+            "normal": 0.006257556352592536,
+            "optionPrice": 3.458496787857385e-05,
+            "shifted": 0.16016673779066543,
+            "strike": 0.01,
+            "variance": 0.09480749179030584,
+            "vega": 1.188820986906976e-05,
+            "volatility": 0.21772401313395112
+          },
+          {
+            "density": 58.566793743886066,
+            "densityWithGap": 55.51063152358726,
+            "digitalOptionPrice": 0.4819547601443881,
+            "normal": 0.0053237742185644945,
+            "optionPrice": 0.0028534370613104753,
+            "shifted": 0.10657627740489989,
+            "strike": 0.03,
+            "variance": 0.035533214621632794,
+            "vega": 0.00021344189860863388,
+            "volatility": 0.13329143749999997
+          },
+          {
+            "density": 41.04567739755815,
+            "densityWithGap": 38.984957318516614,
+            "digitalOptionPrice": 0.7286625172039581,
+            "normal": 0.005509765632657849,
+            "optionPrice": 0.005916079850088065,
+            "shifted": 0.10512407425729503,
+            "strike": 0.035,
+            "variance": 0.033786536283229446,
+            "vega": 0.00018441214176715575,
+            "volatility": 0.12997410565806838
+          },
+          {
+            "density": 0.3671958226413377,
+            "densityWithGap": 0.3497642204641645,
+            "digitalOptionPrice": 0.9477328571167591,
+            "normal": 0.00819537646198564,
+            "optionPrice": 0.028516721687361843,
+            "shifted": 0.12857179443904082,
+            "strike": 0.06,
+            "variance": 0.046924292737866274,
+            "vega": 1.0021968806438526e-05,
+            "volatility": 0.1531735824773095
+          }
+        ]
+      },
+      "inputs": {
+        "kind": "same",
+        "source": "sabrOnTime"
+      },
+      "name": "sabrOnTime/same"
+    },
+    {
+      "expected": {
+        "atmLevel": 0.035,
+        "exerciseDate": 0,
+        "exerciseTime": 2.0,
+        "laterExerciseTime": 2.0,
+        "laterReferenceDate": "error",
+        "laterVariance": 0.04020571676919258,
+        "referenceDate": "error",
+        "values": [
+          {
+            "density": 2.137682407823416,
+            "densityWithGap": 2.0396288015824826,
+            "digitalOptionPrice": 0.00856888184124887,
+            "normal": 0.007598604175897568,
+            "optionPrice": 3.458496787857385e-05,
+            "shifted": 0.1847545319533612,
+            "strike": 0.01,
+            "variance": 0.09480749179030584,
+            "vega": 1.188820986906976e-05,
+            "volatility": 0.21772401313395112
+          },
+          {
+            "density": 58.566793743886066,
+            "densityWithGap": 55.51063152358726,
+            "digitalOptionPrice": 0.4819547601443881,
+            "normal": 0.009074767167099937,
+            "optionPrice": 0.0028534370613104753,
+            "shifted": 0.17341692930838604,
+            "strike": 0.03,
+            "variance": 0.035533214621632794,
+            "vega": 0.00021344189860863388,
+            "volatility": 0.13329143749999997
+          },
+          {
+            "density": 41.04567739755815,
+            "densityWithGap": 38.984957318516614,
+            "digitalOptionPrice": 0.7286625172039581,
+            "normal": 0.0021756028639493773,
+            "optionPrice": 0.005916079850088065,
+            "shifted": 0.03956157498100858,
+            "strike": 0.035,
+            "variance": 0.033786536283229446,
+            "vega": 0.00018441214176715575,
+            "volatility": 0.12997410565806838
+          },
+          {
+            "density": 0.3671958226413377,
+            "densityWithGap": 0.3497642204641645,
+            "digitalOptionPrice": 0.9477328571167591,
+            "normal": 0.006968035379240948,
+            "optionPrice": 0.028516721687361843,
+            "shifted": 0.10453007893271847,
+            "strike": 0.06,
+            "variance": 0.046924292737866274,
+            "vega": 1.0021968806438526e-05,
+            "volatility": 0.1531735824773095
+          }
+        ]
+      },
+      "inputs": {
+        "kind": "level",
+        "source": "sabrOnTime"
+      },
+      "name": "sabrOnTime/level"
+    },
+    {
+      "expected": {
+        "atmLevel": 0.035,
+        "exerciseDate": 0,
+        "exerciseTime": 2.0,
+        "laterExerciseTime": 2.0,
+        "laterReferenceDate": "error",
+        "laterVariance": 0.03714554953354199,
+        "referenceDate": "error",
+        "values": [
+          {
+            "density": 0.665038780295335,
+            "densityWithGap": 0.6346375527772619,
+            "digitalOptionPrice": 0.002569096486487936,
+            "normal": 0.006566239999463221,
+            "optionPrice": 9.593194915049529e-06,
+            "shifted": 0.15953781264572175,
+            "strike": 0.01,
+            "variance": 0.134208007153212,
+            "vega": 3.5841806166705684e-06,
+            "volatility": 0.25904440464253614
+          },
+          {
+            "density": 43.13359989668863,
+            "densityWithGap": 40.95716504106272,
+            "digitalOptionPrice": 0.22909881973898638,
+            "normal": 0.00537512141116808,
+            "optionPrice": 0.0011076430864886435,
+            "shifted": 0.10255084115741886,
+            "strike": 0.03,
+            "variance": 0.041355067786504794,
+            "vega": 0.0001608209203857401,
+            "volatility": 0.1437968493856955
+          },
+          {
+            "density": 58.566793743886066,
+            "densityWithGap": 55.51063152358726,
+            "digitalOptionPrice": 0.4819547601443881,
+            "normal": 0.0053237742185644945,
+            "optionPrice": 0.0028534370613104753,
+            "shifted": 0.09687159604094535,
+            "strike": 0.035,
+            "variance": 0.035533214621632794,
+            "vega": 0.00021344189860863388,
+            "volatility": 0.13329143749999997
+          },
+          {
+            "density": 0.8968671417672585,
+            "densityWithGap": 0.8546592503653558,
+            "digitalOptionPrice": 0.9449322690761179,
+            "normal": 0.0075829598299680485,
+            "optionPrice": 0.023784028017831155,
+            "shifted": 0.11377388179655583,
+            "strike": 0.06,
+            "variance": 0.043530247017989424,
+            "vega": 1.81305999343594e-05,
+            "volatility": 0.14753007662505538
+          }
+        ]
+      },
+      "inputs": {
+        "kind": "recentred",
+        "source": "sabrOnTime"
+      },
+      "name": "sabrOnTime/recentred"
+    },
+    {
+      "expected": {
+        "atmLevel": 0.03,
+        "exerciseDate": 46888,
+        "exerciseTime": 2.1232876712328768,
+        "laterExerciseTime": 2.1232876712328768,
+        "laterReferenceDate": 46113,
+        "laterVariance": 0.057709629734729574,
+        "referenceDate": 46113,
+        "values": [
+          {
+            "density": 1.3379520588663318,
+            "densityWithGap": 1.2783421774361647,
+            "digitalOptionPrice": 0.004444839737796734,
+            "normal": 0.005421810727210139,
+            "optionPrice": 1.3636480926494315e-05,
+            "shifted": 0.13871504310940339,
+            "strike": 0.01,
+            "variance": 0.19132011943897975,
+            "vega": 3.985037323785434e-06,
+            "volatility": 0.30017595613073905
+          },
+          {
+            "density": 65.872322124218,
+            "densityWithGap": 62.39517438678477,
+            "digitalOptionPrice": 0.4850671351035347,
+            "normal": 0.004614278770310348,
+            "optionPrice": 0.0025482493311167805,
+            "shifted": 0.09235521994178009,
+            "strike": 0.03,
+            "variance": 0.05044266611971286,
+            "vega": 0.0001646345471474311,
+            "volatility": 0.1541326330132808
+          },
+          {
+            "density": 41.75748556465436,
+            "densityWithGap": 39.68367295883285,
+            "digitalOptionPrice": 0.7529454421930682,
+            "normal": 0.004841327073419593,
+            "optionPrice": 0.0056934209967552515,
+            "shifted": 0.0923551899720992,
+            "strike": 0.035,
+            "variance": 0.0474903751754819,
+            "vega": 0.0001385167102658166,
+            "volatility": 0.14955411983648484
+          },
+          {
+            "density": 0.25680298904897075,
+            "densityWithGap": 0.24462672348290093,
+            "digitalOptionPrice": 0.9483997321861614,
+            "normal": 0.007685928450124168,
+            "optionPrice": 0.028512091278028253,
+            "shifted": 0.12056840519329014,
+            "strike": 0.06,
+            "variance": 0.06733400250094465,
+            "vega": 6.556817713865269e-06,
+            "volatility": 0.17807903614223694
+          }
+        ]
+      },
+      "inputs": {
+        "kind": "same",
+        "source": "sabrFixed"
+      },
+      "name": "sabrFixed/same"
+    },
+    {
+      "expected": {
+        "atmLevel": 0.035,
+        "exerciseDate": 46888,
+        "exerciseTime": 2.1232876712328768,
+        "laterExerciseTime": 2.1232876712328768,
+        "laterReferenceDate": 46113,
+        "laterVariance": 0.057709629734729574,
+        "referenceDate": 46113,
+        "values": [
+          {
+            "density": 1.3379520588663318,
+            "densityWithGap": 1.2783421774361647,
+            "digitalOptionPrice": 0.004444839737796734,
+            "normal": 0.006612725302132412,
+            "optionPrice": 1.3636480926494315e-05,
+            "shifted": 0.1606934717296415,
+            "strike": 0.01,
+            "variance": 0.19132011943897975,
+            "vega": 3.985037323785434e-06,
+            "volatility": 0.30017595613073905
+          },
+          {
+            "density": 65.872322124218,
+            "densityWithGap": 62.39517438678477,
+            "digitalOptionPrice": 0.4850671351035347,
+            "normal": 0.008207859167696105,
+            "optionPrice": 0.0025482493311167805,
+            "shifted": 0.15679908853962013,
+            "strike": 0.03,
+            "variance": 0.05044266611971286,
+            "vega": 0.0001646345471474311,
+            "volatility": 0.1541326330132808
+          },
+          {
+            "density": 41.75748556465436,
+            "densityWithGap": 39.68367295883285,
+            "digitalOptionPrice": 0.7529454421930682,
+            "normal": 0.0017083130067515704,
+            "optionPrice": 0.0056934209967552515,
+            "shifted": 0.031062887974733187,
+            "strike": 0.035,
+            "variance": 0.0474903751754819,
+            "vega": 0.0001385167102658166,
+            "volatility": 0.14955411983648484
+          },
+          {
+            "density": 0.25680298904897075,
+            "densityWithGap": 0.24462672348290093,
+            "digitalOptionPrice": 0.9483997321861614,
+            "normal": 0.006528124968058496,
+            "optionPrice": 0.028512091278028253,
+            "shifted": 0.0979247421590719,
+            "strike": 0.06,
+            "variance": 0.06733400250094465,
+            "vega": 6.556817713865269e-06,
+            "volatility": 0.17807903614223694
+          }
+        ]
+      },
+      "inputs": {
+        "kind": "level",
+        "source": "sabrFixed"
+      },
+      "name": "sabrFixed/level"
+    },
+    {
+      "expected": {
+        "atmLevel": 0.035,
+        "exerciseDate": 46888,
+        "exerciseTime": 2.1232876712328768,
+        "laterExerciseTime": 2.1232876712328768,
+        "laterReferenceDate": 46113,
+        "laterVariance": 0.05308139986408727,
+        "referenceDate": 46113,
+        "values": [
+          {
+            "density": 0.34346005969854154,
+            "densityWithGap": 0.3283218252755349,
+            "digitalOptionPrice": 0.0009559391005773431,
+            "normal": 0.005534872920582497,
+            "optionPrice": 2.0494191686940583e-06,
+            "shifted": 0.13440911294921348,
+            "strike": 0.01,
+            "variance": 0.3435200992144266,
+            "vega": 6.05568815439677e-07,
+            "volatility": 0.4022274051285813
+          },
+          {
+            "density": 45.23686045268538,
+            "densityWithGap": 42.96764729921476,
+            "digitalOptionPrice": 0.2060283449316878,
+            "normal": 0.004653474132714236,
+            "optionPrice": 0.0008635337515448495,
+            "shifted": 0.08876657530306423,
+            "strike": 0.03,
+            "variance": 0.0614498080244946,
+            "vega": 0.00011451633608833129,
+            "volatility": 0.17012018495071418
+          },
+          {
+            "density": 65.872322124218,
+            "densityWithGap": 62.39517438678477,
+            "digitalOptionPrice": 0.4850671351035347,
+            "normal": 0.004614278770310348,
+            "optionPrice": 0.0025482493311167805,
+            "shifted": 0.08394828821477571,
+            "strike": 0.035,
+            "variance": 0.05044266611971286,
+            "vega": 0.0001646345471474311,
+            "volatility": 0.1541326330132808
+          },
+          {
+            "density": 0.634041246816517,
+            "densityWithGap": 0.6043125875898996,
+            "digitalOptionPrice": 0.9464313911539817,
+            "normal": 0.007060362160609867,
+            "optionPrice": 0.023774280173728263,
+            "shifted": 0.10592378415575111,
+            "strike": 0.06,
+            "variance": 0.06254274211112781,
+            "vega": 1.1799855864132163e-05,
+            "volatility": 0.1716263791686207
+          }
+        ]
+      },
+      "inputs": {
+        "kind": "recentred",
+        "source": "sabrFixed"
+      },
+      "name": "sabrFixed/recentred"
+    },
+    {
+      "expected": {
+        "atmLevel": 0.03,
+        "exerciseDate": 46888,
+        "exerciseTime": 2.0027397260273974,
+        "laterExerciseTime": 1.893150684931507,
+        "laterReferenceDate": 46197,
+        "laterVariance": 0.05116320512509964,
+        "referenceDate": 46157,
+        "values": [
+          {
+            "density": 1.13341869813266,
+            "densityWithGap": 1.0836396018947259,
+            "digitalOptionPrice": 0.0035515161579972097,
+            "normal": 0.005416349606310589,
+            "optionPrice": 1.0350931751381548e-05,
+            "shifted": 0.1385620993460336,
+            "strike": 0.01,
+            "variance": 0.17992653004472378,
+            "vega": 3.17404482669114e-06,
+            "volatility": 0.2997335421009157
+          },
+          {
+            "density": 67.51982807914169,
+            "densityWithGap": 63.9488252642309,
+            "digitalOptionPrice": 0.48475538274111124,
+            "normal": 0.00460801943727413,
+            "optionPrice": 0.0024714978084469986,
+            "shifted": 0.09222580614536906,
+            "strike": 0.03,
+            "variance": 0.047437969136729624,
+            "vega": 0.00015995282915824046,
+            "volatility": 0.15390431201579044
+          },
+          {
+            "density": 42.14231434616911,
+            "densityWithGap": 40.05274324794697,
+            "digitalOptionPrice": 0.7580136272255719,
+            "normal": 0.00483471827325307,
+            "optionPrice": 0.00563124815798564,
+            "shifted": 0.09222498428927116,
+            "strike": 0.035,
+            "variance": 0.04466142393246707,
+            "vega": 0.00013245894692663434,
+            "volatility": 0.14933239366141923
+          },
+          {
+            "density": 0.21122545724224645,
+            "densityWithGap": 0.2012563256479649,
+            "digitalOptionPrice": 0.9487476923648873,
+            "normal": 0.007675773576976921,
+            "optionPrice": 0.02850892405384662,
+            "shifted": 0.12039993341747816,
+            "strike": 0.06,
+            "variance": 0.06332241171107937,
+            "vega": 5.082293659244285e-06,
+            "volatility": 0.17781421110931142
+          }
+        ]
+      },
+      "inputs": {
+        "kind": "same",
+        "source": "sabrMoving"
+      },
+      "name": "sabrMoving/same"
+    },
+    {
+      "expected": {
+        "atmLevel": 0.035,
+        "exerciseDate": 46888,
+        "exerciseTime": 2.0027397260273974,
+        "laterExerciseTime": 1.893150684931507,
+        "laterReferenceDate": 46197,
+        "laterVariance": 0.05116320512509964,
+        "referenceDate": 46157,
+        "values": [
+          {
+            "density": 1.13341869813266,
+            "densityWithGap": 1.0836396018947259,
+            "digitalOptionPrice": 0.0035515161579972097,
+            "normal": 0.006613227449944506,
+            "optionPrice": 1.0350931751381548e-05,
+            "shifted": 0.16068516916120376,
+            "strike": 0.01,
+            "variance": 0.17992653004472378,
+            "vega": 3.17404482669114e-06,
+            "volatility": 0.2997335421009157
+          },
+          {
+            "density": 67.51982807914169,
+            "densityWithGap": 63.9488252642309,
+            "digitalOptionPrice": 0.48475538274111124,
+            "normal": 0.008294846017407657,
+            "optionPrice": 0.0024714978084469986,
+            "shifted": 0.1584483251612465,
+            "strike": 0.03,
+            "variance": 0.047437969136729624,
+            "vega": 0.00015995282915824046,
+            "volatility": 0.15390431201579044
+          },
+          {
+            "density": 42.14231434616911,
+            "densityWithGap": 40.05274324794697,
+            "digitalOptionPrice": 0.7580136272255719,
+            "normal": 0.0016430557321074502,
+            "optionPrice": 0.00563124815798564,
+            "shifted": 0.02987596568623371,
+            "strike": 0.035,
+            "variance": 0.04466142393246707,
+            "vega": 0.00013245894692663434,
+            "volatility": 0.14933239366141923
+          },
+          {
+            "density": 0.21122545724224645,
+            "densityWithGap": 0.2012563256479649,
+            "digitalOptionPrice": 0.9487476923648873,
+            "normal": 0.006513718381323362,
+            "optionPrice": 0.02850892405384662,
+            "shifted": 0.09770358747259382,
+            "strike": 0.06,
+            "variance": 0.06332241171107937,
+            "vega": 5.082293659244285e-06,
+            "volatility": 0.17781421110931142
+          }
+        ]
+      },
+      "inputs": {
+        "kind": "level",
+        "source": "sabrMoving"
+      },
+      "name": "sabrMoving/level"
+    },
+    {
+      "expected": {
+        "atmLevel": 0.035,
+        "exerciseDate": 46888,
+        "exerciseTime": 2.0027397260273974,
+        "laterExerciseTime": 1.893150684931507,
+        "laterReferenceDate": 46197,
+        "laterVariance": 0.047060149756943295,
+        "referenceDate": 46157,
+        "values": [
+          {
+            "density": 0.26603298765248695,
+            "densityWithGap": 0.25452068152720386,
+            "digitalOptionPrice": 0.0006909750298211177,
+            "normal": 0.005531270268331695,
+            "optionPrice": 1.4097727609211681e-06,
+            "shifted": 0.13430899902666657,
+            "strike": 0.01,
+            "variance": 0.32306399111154177,
+            "vega": 4.386154595903687e-07,
+            "volatility": 0.4016354336380726
+          },
+          {
+            "density": 45.64797918549246,
+            "densityWithGap": 43.36093352788184,
+            "digitalOptionPrice": 0.20006305582003206,
+            "normal": 0.004647294606819109,
+            "optionPrice": 0.0008051039078015177,
+            "shifted": 0.08864486790802123,
+            "strike": 0.03,
+            "variance": 0.05778962002198257,
+            "vega": 0.00010937904956557842,
+            "volatility": 0.16986842622193954
+          },
+          {
+            "density": 67.51982807914169,
+            "densityWithGap": 63.9488252642309,
+            "digitalOptionPrice": 0.48475538274111124,
+            "normal": 0.00460801943727413,
+            "optionPrice": 0.0024714978084469986,
+            "shifted": 0.08383130792772438,
+            "strike": 0.035,
+            "variance": 0.047437969136729624,
+            "vega": 0.00015995282915824046,
+            "volatility": 0.15390431201579044
+          },
+          {
+            "density": 0.5423919890805949,
+            "densityWithGap": 0.5170995538934545,
+            "digitalOptionPrice": 0.9470920421569827,
+            "normal": 0.007050956857066749,
+            "optionPrice": 0.02376868181977711,
+            "shifted": 0.10577645566739591,
+            "strike": 0.06,
+            "variance": 0.05881669011373838,
+            "vega": 9.518679908871904e-06,
+            "volatility": 0.17137127753119466
+          }
+        ]
+      },
+      "inputs": {
+        "kind": "recentred",
+        "source": "sabrMoving"
+      },
+      "name": "sabrMoving/recentred"
+    },
+    {
+      "expected": {
+        "atmLevel": 0.03,
+        "exerciseDate": 46888,
+        "exerciseTime": 2.0027397260273974,
+        "laterExerciseTime": 2.0027397260273974,
+        "laterReferenceDate": 46157,
+        "laterVariance": 0.08010958904109591,
+        "referenceDate": 46157,
+        "values": [
+          {
+            "density": 0.12946162475380163,
+            "densityWithGap": 0.13576826836392275,
+            "digitalOptionPrice": 8.74084584997487e-05,
+            "normal": 0.0036289593892417033,
+            "optionPrice": 5.539638619830867e-08,
+            "shifted": 0.09275450814806423,
+            "strike": 0.01,
+            "variance": 0.08010958904109591,
+            "vega": 4.921175226492102e-08,
+            "volatility": 0.2
+          },
+          {
+            "density": 46.515120823327756,
+            "densityWithGap": 44.153972711907464,
+            "digitalOptionPrice": 0.5284562089008081,
+            "normal": 0.005980032624069691,
+            "optionPrice": 0.0032073730864235848,
+            "shifted": 0.11974377387809727,
+            "strike": 0.03,
+            "variance": 0.08010958904109591,
+            "vega": 0.00015930092148968121,
+            "volatility": 0.2
+          },
+          {
+            "density": 31.824909020941593,
+            "densityWithGap": 30.239049437869202,
+            "digitalOptionPrice": 0.7160062590030359,
+            "normal": 0.00646557486330983,
+            "optionPrice": 0.006348038119677164,
+            "shifted": 0.12340364800936733,
+            "strike": 0.035,
+            "variance": 0.08010958904109591,
+            "vega": 0.00014834762067693997,
+            "volatility": 0.2
+          },
+          {
+            "density": 0.8198487376509002,
+            "densityWithGap": 0.7806557982742963,
+            "digitalOptionPrice": 0.9454475846021325,
+            "normal": 0.008627477512004827,
+            "optionPrice": 0.028526528704161634,
+            "shifted": 0.13537120519336593,
+            "strike": 0.06,
+            "variance": 0.08010958904109591,
+            "vega": 1.1230632564012626e-05,
+            "volatility": 0.2
+          }
+        ]
+      },
+      "inputs": {
+        "kind": "same",
+        "source": "flat"
+      },
+      "name": "flat/same"
+    },
+    {
+      "expected": {
+        "atmLevel": 0.035,
+        "exerciseDate": 46888,
+        "exerciseTime": 2.0027397260273974,
+        "laterExerciseTime": 2.0027397260273974,
+        "laterReferenceDate": 46157,
+        "laterVariance": 0.08010958904109591,
+        "referenceDate": 46157,
+        "values": [
+          {
+            "density": 0.12946162475380163,
+            "densityWithGap": 0.13576826836392275,
+            "digitalOptionPrice": 8.74084584997487e-05,
+            "normal": 0.004480546312800386,
+            "optionPrice": 5.539638619830867e-08,
+            "shifted": 0.10873941301010275,
+            "strike": 0.01,
+            "variance": 0.08010958904109591,
+            "vega": 4.921175226492102e-08,
+            "volatility": 0.2
+          },
+          {
+            "density": 46.515120823327756,
+            "densityWithGap": 44.153972711907464,
+            "digitalOptionPrice": 0.5284562089008081,
+            "normal": 0.00977658566695405,
+            "optionPrice": 0.0032073730864235848,
+            "shifted": 0.18690539848531268,
+            "strike": 0.03,
+            "variance": 0.08010958904109591,
+            "vega": 0.00015930092148968121,
+            "volatility": 0.2
+          },
+          {
+            "density": 31.824909020941593,
+            "densityWithGap": 30.239049437869202,
+            "digitalOptionPrice": 0.7160062590030359,
+            "normal": 0.002979485027989768,
+            "optionPrice": 0.006348038119677164,
+            "shifted": 0.05418572815088647,
+            "strike": 0.035,
+            "variance": 0.08010958904109591,
+            "vega": 0.00014834762067693997,
+            "volatility": 0.2
+          },
+          {
+            "density": 0.8198487376509002,
+            "densityWithGap": 0.7806557982742963,
+            "digitalOptionPrice": 0.9454475846021325,
+            "normal": 0.007347557018683705,
+            "optionPrice": 0.028526528704161634,
+            "shifted": 0.11023480858294143,
+            "strike": 0.06,
+            "variance": 0.08010958904109591,
+            "vega": 1.1230632564012626e-05,
+            "volatility": 0.2
+          }
+        ]
+      },
+      "inputs": {
+        "kind": "level",
+        "source": "flat"
+      },
+      "name": "flat/level"
+    },
+    {
+      "expected": {
+        "atmLevel": 0.035,
+        "exerciseDate": 46888,
+        "exerciseTime": 2.0027397260273974,
+        "laterExerciseTime": 2.0027397260273974,
+        "laterReferenceDate": 46157,
+        "laterVariance": 0.08010958904109591,
+        "referenceDate": 46157,
+        "values": [
+          {
+            "density": 1.3752887717544127e-06,
+            "densityWithGap": 3.7380792905494786e-06,
+            "digitalOptionPrice": 2.876691037445326e-10,
+            "normal": 0.0027815022403904805,
+            "optionPrice": 6.014881239141435e-14,
+            "shifted": 0.06746445831926173,
+            "strike": 0.01,
+            "variance": 0.08010958904109591,
+            "vega": 1.2910387966397005e-13,
+            "volatility": 0.2
+          },
+          {
+            "density": 49.68872300767368,
+            "densityWithGap": 47.125575493801364,
+            "digitalOptionPrice": 0.2922266675403585,
+            "normal": 0.005466567091531017,
+            "optionPrice": 0.001148892849388232,
+            "shifted": 0.10429880046108726,
+            "strike": 0.03,
+            "variance": 0.08010958904109591,
+            "vega": 0.00011817436989873364,
+            "volatility": 0.2
+          },
+          {
+            "density": 46.515120823327756,
+            "densityWithGap": 44.153972711907464,
+            "digitalOptionPrice": 0.5284562089008081,
+            "normal": 0.005980032624069691,
+            "optionPrice": 0.0032073730864235848,
+            "shifted": 0.10883534818827242,
+            "strike": 0.035,
+            "variance": 0.08010958904109591,
+            "vega": 0.00015930092148968121,
+            "volatility": 0.2
+          },
+          {
+            "density": 1.8917284694231968,
+            "densityWithGap": 1.8010056504580116,
+            "digitalOptionPrice": 0.9393474080295754,
+            "normal": 0.008221608060882771,
+            "optionPrice": 0.023812441360388466,
+            "shifted": 0.1233796729349648,
+            "strike": 0.06,
+            "variance": 0.08010958904109591,
+            "vega": 2.1774734419748508e-05,
+            "volatility": 0.2
+          }
+        ]
+      },
+      "inputs": {
+        "kind": "recentred",
+        "source": "flat"
+      },
+      "name": "flat/recentred"
+    },
+    {
+      "expected": {
+        "atmLevel": 0.03,
+        "exerciseDate": 0,
+        "exerciseTime": 2.0,
+        "laterExerciseTime": 2.0,
+        "laterReferenceDate": "error",
+        "laterVariance": 0.0002,
+        "referenceDate": "error",
+        "values": [
+          {
+            "density": 10.377730675845687,
+            "densityWithGap": 9.862907476551607,
+            "digitalOptionPrice": 0.07471712745672808,
+            "normal": 0.01,
+            "optionPrice": 0.000477418145770117,
+            "shifted": 0.2568144035557948,
+            "strike": 0.01,
+            "variance": 0.0002,
+            "vega": "error",
+            "volatility": 0.01
+          },
+          {
+            "density": 28.209361638623086,
+            "densityWithGap": 26.7878445469778,
+            "digitalOptionPrice": 0.47499999999995457,
+            "normal": 0.01,
+            "optionPrice": 0.005359801043703685,
+            "shifted": 0.20067137404001528,
+            "strike": 0.03,
+            "variance": 0.0002,
+            "vega": "error",
+            "volatility": 0.01
+          },
+          {
+            "density": 26.500256619004237,
+            "densityWithGap": 25.16616102438618,
+            "digitalOptionPrice": 0.6062550327076699,
+            "normal": 0.01,
+            "optionPrice": 0.008066342291186109,
+            "shifted": 0.1912012151165818,
+            "strike": 0.035,
+            "variance": 0.0002,
+            "vega": "error",
+            "volatility": 0.01
+          },
+          {
+            "density": 2.973300590469463,
+            "densityWithGap": 2.8287128331698583,
+            "digitalOptionPrice": 0.9338999428107341,
+            "normal": 0.01,
+            "optionPrice": 0.02858191721108542,
+            "shifted": 0.1569891161158694,
+            "strike": 0.06,
+            "variance": 0.0002,
+            "vega": "error",
+            "volatility": 0.01
+          }
+        ]
+      },
+      "inputs": {
+        "kind": "same",
+        "source": "normal"
+      },
+      "name": "normal/same"
+    },
+    {
+      "expected": {
+        "atmLevel": 0.035,
+        "exerciseDate": 0,
+        "exerciseTime": 2.0,
+        "laterExerciseTime": 2.0,
+        "laterReferenceDate": "error",
+        "laterVariance": 0.0002,
+        "referenceDate": "error",
+        "values": [
+          {
+            "density": 10.377730675845687,
+            "densityWithGap": 9.862907476551607,
+            "digitalOptionPrice": 0.07471712745672808,
+            "normal": 0.01,
+            "optionPrice": 0.000477418145770117,
+            "shifted": 0.28959285057968737,
+            "strike": 0.01,
+            "variance": 0.0002,
+            "vega": "error",
+            "volatility": 0.01
+          },
+          {
+            "density": 28.209361638623086,
+            "densityWithGap": 26.7878445469778,
+            "digitalOptionPrice": 0.47499999999995457,
+            "normal": 0.01,
+            "optionPrice": 0.005359801043703685,
+            "shifted": 0.2682134603072675,
+            "strike": 0.03,
+            "variance": 0.0002,
+            "vega": "error",
+            "volatility": 0.01
+          },
+          {
+            "density": 26.500256619004237,
+            "densityWithGap": 25.16616102438618,
+            "digitalOptionPrice": 0.6062550327076699,
+            "normal": 0.01,
+            "optionPrice": 0.008066342291186109,
+            "shifted": 0.112617738255893,
+            "strike": 0.035,
+            "variance": 0.0002,
+            "vega": "error",
+            "volatility": 0.01
+          },
+          {
+            "density": 2.973300590469463,
+            "densityWithGap": 2.8287128331698583,
+            "digitalOptionPrice": 0.9338999428107341,
+            "normal": 0.01,
+            "optionPrice": 0.02858191721108542,
+            "shifted": 0.12848412989653327,
+            "strike": 0.06,
+            "variance": 0.0002,
+            "vega": "error",
+            "volatility": 0.01
+          }
+        ]
+      },
+      "inputs": {
+        "kind": "level",
+        "source": "normal"
+      },
+      "name": "normal/level"
+    },
+    {
+      "expected": {
+        "atmLevel": 0.035,
+        "exerciseDate": 0,
+        "exerciseTime": 2.0,
+        "laterExerciseTime": 2.0,
+        "laterReferenceDate": "error",
+        "laterVariance": 0.0002,
+        "referenceDate": "error",
+        "values": [
+          {
+            "density": 5.913080416974914,
+            "densityWithGap": 5.622348042900294,
+            "digitalOptionPrice": 0.03662244200379081,
+            "normal": 0.01,
+            "optionPrice": 0.00020791435467007322,
+            "shifted": 0.24365118637133487,
+            "strike": 0.01,
+            "variance": 0.0002,
+            "vega": "error",
+            "volatility": 0.01
+          },
+          {
+            "density": 26.500256618960936,
+            "densityWithGap": 25.166161024383182,
+            "digitalOptionPrice": 0.34374496729258625,
+            "normal": 0.01,
+            "optionPrice": 0.003316342291186104,
+            "shifted": 0.19120089546381133,
+            "strike": 0.03,
+            "variance": 0.0002,
+            "vega": "error",
+            "volatility": 0.01
+          },
+          {
+            "density": 28.209361638623086,
+            "densityWithGap": 26.7878445469778,
+            "digitalOptionPrice": 0.47499999999995457,
+            "normal": 0.01,
+            "optionPrice": 0.005359801043703685,
+            "shifted": 0.18232197683896392,
+            "strike": 0.035,
+            "variance": 0.0002,
+            "vega": "error",
+            "volatility": 0.01
+          },
+          {
+            "density": 5.91308041583645,
+            "densityWithGap": 5.62234804289783,
+            "digitalOptionPrice": 0.913377557996281,
+            "normal": 0.01,
+            "optionPrice": 0.023957914354670068,
+            "shifted": 0.15015871881198004,
+            "strike": 0.06,
+            "variance": 0.0002,
+            "vega": "error",
+            "volatility": 0.01
+          }
+        ]
+      },
+      "inputs": {
+        "kind": "recentred",
+        "source": "normal"
+      },
+      "name": "normal/recentred"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T09:03:46Z",
+  "generated_by": "adjusted_smile_section_probe",
+  "test_group": "termstructures/volatility/adjusted_smile_section"
+}

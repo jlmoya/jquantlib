@@ -29,8 +29,11 @@
 
 package org.jquantlib.termstructures.volatilities;
 
+import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.math.Constants;
+import org.jquantlib.model.VolatilityType;
+import org.jquantlib.time.Date;
 
 /**
  * Smile section that allows for alternate specification of the ATM level and
@@ -149,6 +152,36 @@ public class AtmAdjustedSmileSection extends SmileSection {
      * source at the adjusted strike.
      */
     @Override
+    public Date exerciseDate() {
+        return source_.exerciseDate();
+    }
+
+    @Override
+    public double exerciseTime() {
+        return source_.exerciseTime();
+    }
+
+    @Override
+    public DayCounter dayCounter() {
+        return source_.dayCounter();
+    }
+
+    @Override
+    public Date referenceDate() {
+        return source_.referenceDate();
+    }
+
+    @Override
+    public VolatilityType volatilityType() {
+        return source_.volatilityType();
+    }
+
+    @Override
+    public double shift() {
+        return source_.shift();
+    }
+
+    @Override
     public double optionPrice(final double strike, final Option.Type type, final double discount) {
         return source_.optionPrice(adjustedStrike(strike), type, discount);
     }
@@ -173,6 +206,11 @@ public class AtmAdjustedSmileSection extends SmileSection {
      * Forwards to source's variance at the adjusted strike (mirrors C++
      * {@code varianceImpl}).
      */
+    @Override
+    public double density(final double strike, final double discount, final double gap) {
+        return source_.density(adjustedStrike(strike), discount, gap);
+    }
+
     @Override
     protected double varianceImpl(final double strike) {
         return source_.variance(adjustedStrike(strike));
