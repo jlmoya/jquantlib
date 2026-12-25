@@ -22,6 +22,7 @@
 package org.jquantlib.testsuite.experimental.credit;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.TreeSet;
 
@@ -33,10 +34,16 @@ import org.jquantlib.experimental.credit.BaseCorrelationLossModel;
 import org.jquantlib.experimental.credit.BaseCorrelationTermStructure;
 import org.jquantlib.experimental.credit.Basket;
 import org.jquantlib.experimental.credit.BilinearBaseCorrelationTermStructure;
+import org.jquantlib.experimental.credit.BinomialLossModel;
+import org.jquantlib.experimental.credit.ConstantLossLatentModel;
+import org.jquantlib.experimental.credit.InhomogeneousPoolLossModel;
 import org.jquantlib.experimental.credit.Issuer;
+import org.jquantlib.experimental.credit.LatentModel.IntegrationType;
 import org.jquantlib.experimental.credit.NorthAmericaCorpDefaultKey;
 import org.jquantlib.experimental.credit.Pool;
 import org.jquantlib.experimental.credit.Seniority;
+import org.jquantlib.experimental.math.GaussianCopulaPolicy;
+import org.jquantlib.experimental.math.TCopulaPolicy;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -75,11 +82,45 @@ public class BaseCorrelationChangesTest {
     @Test
     public void followsTheSurfaceAndTheEvaluationDate() {
         for (final String name : reference.caseNames()) {
-            if (name.startsWith("lhp")) {
-                new Changes(name).run();
-            }
+            new Changes(name, name.substring(0, name.lastIndexOf('_'))).run();
         }
         comparison.verify();
+    }
+
+    private static BaseCorrelationLossModel model(final Handle<BaseCorrelationTermStructure> surface,
+            final String baseModel) {
+        switch (baseModel) {
+        case "lhp":
+            return new BaseCorrelationLossModel(surface, RECOVERIES);
+        case "gaussian_binomial":
+            return new BaseCorrelationLossModel(surface, RECOVERIES, (correlation, recoveries) ->
+                    new BinomialLossModel<>(gaussian(correlation, recoveries)));
+        case "student_binomial":
+            return new BaseCorrelationLossModel(surface, RECOVERIES, (correlation, recoveries) ->
+                    new BinomialLossModel<>(new ConstantLossLatentModel<>(correlation, recoveries, recoveries.size(),
+                            student(weights(correlation)), IntegrationType.GaussianQuadrature,
+                            BaseCorrelationChangesTest::student)));
+        case "inhomogeneous_pool":
+            return new BaseCorrelationLossModel(surface, RECOVERIES, (correlation, recoveries) ->
+                    new InhomogeneousPoolLossModel<>(gaussian(correlation, recoveries), 500));
+        default:
+            throw new IllegalArgumentException(baseModel);
+        }
+    }
+
+    private static ConstantLossLatentModel<GaussianCopulaPolicy> gaussian(final Handle<Quote> correlation,
+            final List<Double> recoveries) {
+        return new ConstantLossLatentModel<>(correlation, recoveries, recoveries.size(),
+                new GaussianCopulaPolicy(weights(correlation)), IntegrationType.GaussianQuadrature,
+                GaussianCopulaPolicy::new);
+    }
+
+    private static TCopulaPolicy student(final List<List<Double>> weights) {
+        return new TCopulaPolicy(weights, new TCopulaPolicy.InitTraits(5, 7));
+    }
+
+    private static List<List<Double>> weights(final Handle<Quote> correlation) {
+        return Collections.nCopies(RECOVERIES.size(), List.of(Math.sqrt(correlation.currentLink().value())));
     }
 
     private final class Changes implements Observer {
@@ -90,7 +131,7 @@ public class BaseCorrelationChangesTest {
         private int step;
         private int notified;
 
-        Changes(final String name) {
+        Changes(final String name, final String baseModel) {
             this.name = name;
             this.steps = (JSONArray) reference.getCase(name).expectedRaw();
             new Settings().setEvaluationDate(AS_OF);
@@ -121,7 +162,7 @@ public class BaseCorrelationChangesTest {
             final JSONObject in = reference.getCase(name).inputs();
             basket = new Basket(AS_OF, names, NOTIONALS, pool, in.getDouble("attachment"),
                     in.getDouble("detachment"));
-            basket.setLossModel(new BaseCorrelationLossModel(surface, RECOVERIES));
+            basket.setLossModel(model(surface, baseModel));
             basket.addObserver(this);
         }
 
