@@ -1,0 +1,283 @@
+{
+  "cases": [
+    {
+      "expected": "no fixings stored for UK RPI",
+      "inputs": {},
+      "name": "last_date_without_fixings"
+    },
+    {
+      "expected": {
+        "base_august": [
+          {
+            "date": 39066,
+            "fixing": "Missing UK RPI fixing for December 1st, 2006",
+            "needs_forecast": false
+          },
+          {
+            "date": 39234,
+            "fixing": 207.3,
+            "needs_forecast": false
+          },
+          {
+            "date": 39263,
+            "fixing": 207.3,
+            "needs_forecast": false
+          },
+          {
+            "date": 39264,
+            "fixing": "UK RPI index fixing at base date August 1st, 2007 is not available",
+            "needs_forecast": true
+          },
+          {
+            "date": 39294,
+            "fixing": "UK RPI index fixing at base date August 1st, 2007 is not available",
+            "needs_forecast": true
+          },
+          {
+            "date": 39295,
+            "fixing": "UK RPI index fixing at base date August 1st, 2007 is not available",
+            "needs_forecast": true
+          },
+          {
+            "date": 39314,
+            "fixing": "UK RPI index fixing at base date August 1st, 2007 is not available",
+            "needs_forecast": true
+          },
+          {
+            "date": 41274,
+            "fixing": "UK RPI index fixing at base date August 1st, 2007 is not available",
+            "needs_forecast": true
+          }
+        ],
+        "base_july": [
+          {
+            "date": 39066,
+            "fixing": "Missing UK RPI fixing for December 1st, 2006",
+            "needs_forecast": false
+          },
+          {
+            "date": 39234,
+            "fixing": 207.3,
+            "needs_forecast": false
+          },
+          {
+            "date": 39263,
+            "fixing": 207.3,
+            "needs_forecast": false
+          },
+          {
+            "date": 39264,
+            "fixing": "UK RPI index fixing at base date July 1st, 2007 is not available",
+            "needs_forecast": true
+          },
+          {
+            "date": 39294,
+            "fixing": "UK RPI index fixing at base date July 1st, 2007 is not available",
+            "needs_forecast": true
+          },
+          {
+            "date": 39295,
+            "fixing": "UK RPI index fixing at base date July 1st, 2007 is not available",
+            "needs_forecast": true
+          },
+          {
+            "date": 39314,
+            "fixing": "UK RPI index fixing at base date July 1st, 2007 is not available",
+            "needs_forecast": true
+          },
+          {
+            "date": 41274,
+            "fixing": "UK RPI index fixing at base date July 1st, 2007 is not available",
+            "needs_forecast": true
+          }
+        ],
+        "no_curve": [
+          {
+            "date": 39066,
+            "fixing": "Missing UK RPI fixing for December 1st, 2006",
+            "needs_forecast": false
+          },
+          {
+            "date": 39234,
+            "fixing": 207.3,
+            "needs_forecast": false
+          },
+          {
+            "date": 39263,
+            "fixing": 207.3,
+            "needs_forecast": false
+          },
+          {
+            "date": 39264,
+            "fixing": "empty Handle cannot be dereferenced",
+            "needs_forecast": true
+          },
+          {
+            "date": 39294,
+            "fixing": "empty Handle cannot be dereferenced",
+            "needs_forecast": true
+          },
+          {
+            "date": 39295,
+            "fixing": "empty Handle cannot be dereferenced",
+            "needs_forecast": true
+          },
+          {
+            "date": 39314,
+            "fixing": "empty Handle cannot be dereferenced",
+            "needs_forecast": true
+          },
+          {
+            "date": 41274,
+            "fixing": "empty Handle cannot be dereferenced",
+            "needs_forecast": true
+          }
+        ]
+      },
+      "inputs": {},
+      "name": "until_june"
+    },
+    {
+      "expected": {
+        "base_august": [
+          {
+            "date": 39066,
+            "fixing": "Missing UK RPI fixing for December 1st, 2006",
+            "needs_forecast": false
+          },
+          {
+            "date": 39234,
+            "fixing": 207.3,
+            "needs_forecast": false
+          },
+          {
+            "date": 39263,
+            "fixing": 207.3,
+            "needs_forecast": false
+          },
+          {
+            "date": 39264,
+            "fixing": 206.1,
+            "needs_forecast": false
+          },
+          {
+            "date": 39294,
+            "fixing": 206.1,
+            "needs_forecast": false
+          },
+          {
+            "date": 39295,
+            "fixing": "UK RPI index fixing at base date August 1st, 2007 is not available",
+            "needs_forecast": true
+          },
+          {
+            "date": 39314,
+            "fixing": "UK RPI index fixing at base date August 1st, 2007 is not available",
+            "needs_forecast": true
+          },
+          {
+            "date": 41274,
+            "fixing": "UK RPI index fixing at base date August 1st, 2007 is not available",
+            "needs_forecast": true
+          }
+        ],
+        "base_july": [
+          {
+            "date": 39066,
+            "fixing": "Missing UK RPI fixing for December 1st, 2006",
+            "needs_forecast": false
+          },
+          {
+            "date": 39234,
+            "fixing": 207.3,
+            "needs_forecast": false
+          },
+          {
+            "date": 39263,
+            "fixing": 207.3,
+            "needs_forecast": false
+          },
+          {
+            "date": 39264,
+            "fixing": 206.1,
+            "needs_forecast": false
+          },
+          {
+            "date": 39294,
+            "fixing": 206.1,
+            "needs_forecast": false
+          },
+          {
+            "date": 39295,
+            "fixing": 206.62315088767633,
+            "needs_forecast": true
+          },
+          {
+            "date": 39314,
+            "fixing": 206.62315088767633,
+            "needs_forecast": true
+          },
+          {
+            "date": 41274,
+            "fixing": 241.14613191290184,
+            "needs_forecast": true
+          }
+        ],
+        "no_curve": [
+          {
+            "date": 39066,
+            "fixing": "Missing UK RPI fixing for December 1st, 2006",
+            "needs_forecast": false
+          },
+          {
+            "date": 39234,
+            "fixing": 207.3,
+            "needs_forecast": false
+          },
+          {
+            "date": 39263,
+            "fixing": 207.3,
+            "needs_forecast": false
+          },
+          {
+            "date": 39264,
+            "fixing": 206.1,
+            "needs_forecast": false
+          },
+          {
+            "date": 39294,
+            "fixing": 206.1,
+            "needs_forecast": false
+          },
+          {
+            "date": 39295,
+            "fixing": "empty Handle cannot be dereferenced",
+            "needs_forecast": true
+          },
+          {
+            "date": 39314,
+            "fixing": "empty Handle cannot be dereferenced",
+            "needs_forecast": true
+          },
+          {
+            "date": 41274,
+            "fixing": "empty Handle cannot be dereferenced",
+            "needs_forecast": true
+          }
+        ]
+      },
+      "inputs": {},
+      "name": "until_july"
+    },
+    {
+      "expected": 39264,
+      "inputs": {},
+      "name": "last_date"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T11:22:18Z",
+  "generated_by": "zero_inflation_fixing_probe",
+  "test_group": "indexes/zero_inflation_fixing"
+}
