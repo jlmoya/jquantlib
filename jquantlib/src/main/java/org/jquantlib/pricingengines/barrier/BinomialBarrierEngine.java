@@ -39,6 +39,7 @@ import org.jquantlib.time.Frequency;
 import org.jquantlib.time.TimeGrid;
 
 import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
 
 /**
  * Pricing engine for barrier options using binomial trees.
@@ -208,6 +209,8 @@ public class BinomialBarrierEngine< T extends Tree > extends BarrierOption.Engin
             final Constructor< ? extends Tree > c = classT_.getConstructor(StochasticProcess1D.class, double.class,
                     int.class, double.class);
             return (T) c.newInstance(bs, maturity, steps, strike);
+        } catch ( final InvocationTargetException e ) {
+            throw e.getCause() instanceof final LibraryException refused ? refused : new LibraryException(e);
         } catch ( final Exception e ) {
             throw new LibraryException(e);
         }
@@ -219,6 +222,8 @@ public class BinomialBarrierEngine< T extends Tree > extends BarrierOption.Engin
             final Constructor< ? extends DiscretizedAsset > c = classD_.getConstructor(BarrierOption.ArgumentsImpl.class,
                     org.jquantlib.processes.StochasticProcess.class, TimeGrid.class);
             return c.newInstance(args, bs, grid);
+        } catch ( final InvocationTargetException e ) {
+            throw e.getCause() instanceof final LibraryException refused ? refused : new LibraryException(e);
         } catch ( final Exception e ) {
             throw new LibraryException(e);
         }

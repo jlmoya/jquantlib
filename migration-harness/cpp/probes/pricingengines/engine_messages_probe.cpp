@@ -9,6 +9,7 @@
 #include <ql/exercise.hpp>
 #include <ql/indexes/ibor/euribor.hpp>
 #include <ql/instruments/asianoption.hpp>
+#include <ql/instruments/barrieroption.hpp>
 #include <ql/instruments/basketoption.hpp>
 #include <ql/instruments/capfloor.hpp>
 #include <ql/instruments/complexchooseroption.hpp>
@@ -25,6 +26,8 @@
 #include <ql/pricingengines/asian/analytic_cont_geom_av_price.hpp>
 #include <ql/pricingengines/asian/analytic_discr_geom_av_price.hpp>
 #include <ql/pricingengines/bacheliercalculator.hpp>
+#include <ql/pricingengines/barrier/binomialbarrierengine.hpp>
+#include <ql/pricingengines/barrier/discretizedbarrieroption.hpp>
 #include <ql/pricingengines/barrier/mcbarrierengine.hpp>
 #include <ql/pricingengines/basket/fdndimblackscholesvanillaengine.hpp>
 #include <ql/pricingengines/basket/mcamericanbasketengine.hpp>
@@ -46,6 +49,7 @@
 #include <ql/pricingengines/swaption/jamshidianswaptionengine.hpp>
 #include <ql/pricingengines/vanilla/analyticeuropeanengine.hpp>
 #include <ql/pricingengines/vanilla/analytichestonengine.hpp>
+#include <ql/pricingengines/vanilla/binomialengine.hpp>
 #include <ql/pricingengines/vanilla/jumpdiffusionengine.hpp>
 #include <ql/pricingengines/vanilla/mcamericanengine.hpp>
 #include <ql/pricingengines/vanilla/mcdigitalengine.hpp>
@@ -333,6 +337,19 @@ int main() {
                             .withAbsoluteTolerance(0.001)
                             .withMaxSamples(4000)
                             .withSeed(42));
+    });
+
+    // trees with a volatility that is too low for the drift
+    const auto still = ext::make_shared<BlackScholesMertonProcess>(
+        spot, dividend, rate,
+        Handle<BlackVolTermStructure>(ext::make_shared<BlackConstantVol>(today, NullCalendar(), 0.001, dc)));
+    add("tree/vanilla",
+        [&] { return simulate(ext::make_shared<BinomialVanillaEngine<CoxRossRubinstein> >(still, 5)); });
+    add("tree/barrier", [&] {
+        BarrierOption option(Barrier::DownOut, 80.0, 0.0, payoff, exercise);
+        option.setPricingEngine(
+            ext::make_shared<BinomialBarrierEngine<CoxRossRubinstein, DiscretizedBarrierOption> >(still, 5));
+        return option.NPV();
     });
     out.write();
     return 0;

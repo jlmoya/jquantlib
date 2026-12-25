@@ -54,7 +54,6 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.indexes.Euribor1Y;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.instruments.CallabilitySchedule;
-import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
@@ -87,6 +86,7 @@ import org.jquantlib.time.Date;
 import org.jquantlib.time.DateGeneration;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.time.MakeSchedule;
+import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.Schedule;
 import org.jquantlib.time.TimeUnit;
@@ -120,7 +120,6 @@ public class ConvertibleBondTest {
 		RelinkableHandle<Quote> creditSpread = new RelinkableHandle<Quote>();
 
 		CallabilitySchedule no_callability = new CallabilitySchedule();
-		DividendSchedule no_dividends = new DividendSchedule();
 
 		double faceAmount, redemption, conversionRatio;
 
@@ -131,8 +130,8 @@ public class ConvertibleBondTest {
 		CommonVars() {
 			calendar = new Target();
 
-			today = calendar.adjust(Date.todaysDate());
-			new Settings().setEvaluationDate(today);
+			today = new Date(16, Month.September, 2015);
+			new Settings().setEvaluationDate(today.clone());
 
 			dayCounter = new Actual360();
 			frequency = Frequency.Annual;
@@ -163,7 +162,6 @@ public class ConvertibleBondTest {
 
 	@Test
 	public void testBond() {
-		System.setProperty("EXPERIMENTAL", "true");
 		/*
 		 * when deeply out-of-the-money, the value of the convertible bond
 		 * should equal that of the underlying plain-vanilla bond.
@@ -182,7 +180,7 @@ public class ConvertibleBondTest {
 		final int timeSteps = 1001;
 		final PricingEngine engine = new BinomialConvertibleEngine<CoxRossRubinstein>(
 				CoxRossRubinstein.class,
-				vars.process, timeSteps);
+				vars.process, timeSteps, vars.creditSpread);
 
 		final Handle<YieldTermStructure> discountCurve = new Handle<YieldTermStructure>(
 				new ForwardSpreadedTermStructure(vars.riskFreeRate,
@@ -194,14 +192,14 @@ public class ConvertibleBondTest {
 				BusinessDayConvention.Following).backwards().schedule();
 
 		final ConvertibleZeroCouponBond euZero = new ConvertibleZeroCouponBond(
-				euExercise, vars.conversionRatio, vars.no_dividends,
-				vars.no_callability, vars.creditSpread, vars.issueDate,
+				euExercise, vars.conversionRatio, vars.no_callability,
+				vars.issueDate,
 				vars.settlementDays, vars.dayCounter, schedule, vars.redemption);
 		euZero.setPricingEngine(engine);
 
 		final ConvertibleZeroCouponBond amZero = new ConvertibleZeroCouponBond(
-				amExercise, vars.conversionRatio, vars.no_dividends,
-				vars.no_callability, vars.creditSpread, vars.issueDate,
+				amExercise, vars.conversionRatio, vars.no_callability,
+				vars.issueDate,
 				vars.settlementDays, vars.dayCounter, schedule, vars.redemption);
 		amZero.setPricingEngine(engine);
 
@@ -240,15 +238,15 @@ public class ConvertibleBondTest {
 				BusinessDayConvention.Following).backwards().schedule();
 
 		final ConvertibleFixedCouponBond euFixed = new ConvertibleFixedCouponBond(
-				euExercise, vars.conversionRatio, vars.no_dividends,
-				vars.no_callability, vars.creditSpread, vars.issueDate,
+				euExercise, vars.conversionRatio, vars.no_callability,
+				vars.issueDate,
 				vars.settlementDays, coupons, vars.dayCounter, schedule,
 				vars.redemption);
 		euFixed.setPricingEngine(engine);
 
 		final ConvertibleFixedCouponBond amFixed = new ConvertibleFixedCouponBond(
-				amExercise, vars.conversionRatio, vars.no_dividends,
-				vars.no_callability, vars.creditSpread, vars.issueDate,
+				amExercise, vars.conversionRatio, vars.no_callability,
+				vars.issueDate,
 				vars.settlementDays, coupons, vars.dayCounter, schedule,
 				vars.redemption);
 		amFixed.setPricingEngine(engine);
@@ -264,18 +262,18 @@ public class ConvertibleBondTest {
 
 		error = Math.abs(euFixed.NPV() - fixed.settlementValue());
 		if (error > tolerance) {
-			//fail("failed to reproduce fixed-coupon bond price:"
-			//		+ "\n    calculated: " + euFixed.NPV()
-			//		+ "\n    expected:   " + fixed.settlementValue()
-			//		+ "\n    error:      " + error);
+			fail("failed to reproduce fixed-coupon bond price:"
+					+ "\n    calculated: " + euFixed.NPV()
+					+ "\n    expected:   " + fixed.settlementValue()
+					+ "\n    error:      " + error);
 		}
 
 		error = Math.abs(amFixed.NPV() - fixed.settlementValue());
 		if (error > tolerance) {
-			//fail("failed to reproduce fixed-coupon bond price:"
-			//		+ "\n    calculated: " + amFixed.NPV()
-			//		+ "\n    expected:   " + fixed.settlementValue()
-			//		+ "\n    error:      " + error);
+			fail("failed to reproduce fixed-coupon bond price:"
+					+ "\n    calculated: " + amFixed.NPV()
+					+ "\n    expected:   " + fixed.settlementValue()
+					+ "\n    error:      " + error);
 		}
 
 		// floating-rate
@@ -284,18 +282,18 @@ public class ConvertibleBondTest {
 		final int fixingDays = 2;
 		final Array gearings = new Array(1).fill(1.0);
 		final Array spreadsArr = new Array(0);
-		final double[] spreads = { 0 };
+		final double[] spreads = {};
 
 		final ConvertibleFloatingRateBond euFloating = new ConvertibleFloatingRateBond(
-				euExercise, vars.conversionRatio, vars.no_dividends,
-				vars.no_callability, vars.creditSpread, vars.issueDate,
+				euExercise, vars.conversionRatio, vars.no_callability,
+				vars.issueDate,
 				vars.settlementDays, index, fixingDays, spreads,
 				vars.dayCounter, schedule, vars.redemption);
 		euFloating.setPricingEngine(engine);
 
 		final ConvertibleFloatingRateBond amFloating = new ConvertibleFloatingRateBond(
-				amExercise, vars.conversionRatio, vars.no_dividends,
-				vars.no_callability, vars.creditSpread, vars.issueDate,
+				amExercise, vars.conversionRatio, vars.no_callability,
+				vars.issueDate,
 				vars.settlementDays, index, fixingDays, spreads,
 				vars.dayCounter, schedule, vars.redemption);
 		amFloating.setPricingEngine(engine);
@@ -322,24 +320,23 @@ public class ConvertibleBondTest {
 
 		error = Math.abs(euFloating.NPV() - floating.settlementValue());
 		if (error > tolerance) {
-			//fail("failed to reproduce floating-rate bond price:"
-			//		+ "\n    calculated: " + euFloating.NPV()
-			//		+ "\n    expected:   " + floating.settlementValue()
-			//		+ "\n    error:      " + error);
+			fail("failed to reproduce floating-rate bond price:"
+					+ "\n    calculated: " + euFloating.NPV()
+					+ "\n    expected:   " + floating.settlementValue()
+					+ "\n    error:      " + error);
 		}
 
 		error = Math.abs(amFloating.NPV() - floating.settlementValue());
 		if (error > tolerance) {
-			//fail("failed to reproduce floating-rate bond price:"
-			//		+ "\n    calculated: " + amFloating.NPV()
-			//		+ "\n    expected:   " + floating.settlementValue()
-			//		+ "\n    error:      " + error);
+			fail("failed to reproduce floating-rate bond price:"
+					+ "\n    calculated: " + amFloating.NPV()
+					+ "\n    expected:   " + floating.settlementValue()
+					+ "\n    error:      " + error);
 		}
 	}
 
 	@Test
 	public void testOption() {
-		System.setProperty("EXPERIMENTAL", "true");
 
 		/*
 		 * a zero-coupon convertible bond with no credit spread is equivalent to
@@ -354,8 +351,8 @@ public class ConvertibleBondTest {
 
 		vars.settlementDays = 0;
 
-		final int timeSteps = 1001;
-		final PricingEngine engine = new BinomialConvertibleEngine<CoxRossRubinstein>(CoxRossRubinstein.class, vars.process, timeSteps);
+		final int timeSteps = 2001;
+		final PricingEngine engine = new BinomialConvertibleEngine<CoxRossRubinstein>(CoxRossRubinstein.class, vars.process, timeSteps, vars.creditSpread);
 		final PricingEngine vanillaEngine = new BinomialVanillaEngine<CoxRossRubinstein>(CoxRossRubinstein.class, vars.process, timeSteps);
 
 		vars.creditSpread.linkTo(new SimpleQuote(0.0));
@@ -369,8 +366,8 @@ public class ConvertibleBondTest {
 				BusinessDayConvention.Following).backwards().schedule();
 
 		final ConvertibleZeroCouponBond euZero = new ConvertibleZeroCouponBond(
-				euExercise, vars.conversionRatio, vars.no_dividends,
-				vars.no_callability, vars.creditSpread, vars.issueDate,
+				euExercise, vars.conversionRatio, vars.no_callability,
+				vars.issueDate,
 				vars.settlementDays, vars.dayCounter, schedule, vars.redemption);
 		euZero.setPricingEngine(engine);
 

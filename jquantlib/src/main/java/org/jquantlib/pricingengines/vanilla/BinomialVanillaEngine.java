@@ -62,6 +62,7 @@ import org.jquantlib.time.Frequency;
 import org.jquantlib.time.TimeGrid;
 
 import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
 
 /**
  * Pricing engine for vanilla options using binomial trees
@@ -124,6 +125,8 @@ public class BinomialVanillaEngine< T extends Tree > extends VanillaOption.Engin
             final Constructor< T > c = (Constructor< T >) classT.getConstructor(StochasticProcess1D.class, double.class,
                     int.class, double.class);
             return classT.cast(c.newInstance(bs, maturity, timeSteps, strike));
+        } catch ( final InvocationTargetException e ) {
+            throw e.getCause() instanceof final LibraryException refused ? refused : new LibraryException(e);
         } catch ( final Exception e ) {
             throw new LibraryException(e); // QA:[RG]::verified
         }

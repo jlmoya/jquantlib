@@ -33,6 +33,8 @@ import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.IndexManager;
 import org.jquantlib.instruments.AverageBasketPayoff;
 import org.jquantlib.instruments.AverageType;
+import org.jquantlib.instruments.BarrierOption;
+import org.jquantlib.instruments.BarrierType;
 import org.jquantlib.instruments.BasketOption;
 import org.jquantlib.instruments.Cap;
 import org.jquantlib.instruments.CashOrNothingPayoff;
@@ -52,6 +54,7 @@ import org.jquantlib.instruments.SuperSharePayoff;
 import org.jquantlib.instruments.Swaption;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.methods.lattices.CoxRossRubinstein;
 import org.jquantlib.model.shortrate.onefactormodels.HullWhite;
 import org.jquantlib.model.shortrate.onefactormodels.Vasicek;
 import org.jquantlib.pricingengines.AmericanPayoffAtHit;
@@ -63,6 +66,8 @@ import org.jquantlib.pricingengines.BlackScholesCalculator;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.asian.AnalyticContinuousGeometricAveragePriceAsianEngine;
 import org.jquantlib.pricingengines.asian.AnalyticDiscreteGeometricAveragePriceAsianEngine;
+import org.jquantlib.pricingengines.barrier.BinomialBarrierEngine;
+import org.jquantlib.pricingengines.barrier.DiscretizedBarrierOption;
 import org.jquantlib.pricingengines.barrier.MakeMCBarrierEngine;
 import org.jquantlib.pricingengines.basket.FdndimBlackScholesVanillaEngine;
 import org.jquantlib.pricingengines.basket.MakeMCAmericanBasketEngine;
@@ -77,6 +82,7 @@ import org.jquantlib.pricingengines.forward.MakeMCForwardEuropeanHestonEngine;
 import org.jquantlib.pricingengines.swap.DiscountingConstNotionalCrossCurrencySwapEngine;
 import org.jquantlib.pricingengines.swaption.JamshidianSwaptionEngine;
 import org.jquantlib.pricingengines.vanilla.AnalyticHestonEngine;
+import org.jquantlib.pricingengines.vanilla.BinomialVanillaEngine;
 import org.jquantlib.pricingengines.vanilla.JumpDiffusionEngine;
 import org.jquantlib.pricingengines.vanilla.MakeMCAmericanEngine;
 import org.jquantlib.pricingengines.vanilla.MakeMCDigitalEngine;
@@ -414,5 +420,18 @@ public class EngineMessagesTest {
         check.error("performance", REFERENCE.getCase("builder/performance").expectedRaw(),
                 () -> new MakeMCPerformanceEngine(process).withSamples(100).withAbsoluteTolerance(0.1));
         check.assertNoDifference();
+    }
+
+    @Test
+    public void treesWithoutProbabilities() {
+        final GeneralizedBlackScholesProcess still = new BlackScholesMertonProcess(spot, dividend, rate,
+                new Handle<>(new BlackConstantVol(TODAY, new NullCalendar(), 0.001, dc)));
+        compare(Map.of(
+                "tree/vanilla", () -> european(
+                        new BinomialVanillaEngine<>(CoxRossRubinstein.class, still, 5)),
+                "tree/barrier", () -> value(
+                        new BarrierOption(BarrierType.DownOut, 80.0, 0.0, payoff, exercise),
+                        new BinomialBarrierEngine<>(CoxRossRubinstein.class, DiscretizedBarrierOption.class, still,
+                                5))));
     }
 }

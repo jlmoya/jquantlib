@@ -1,0 +1,3125 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "NPV": 92.37691537917833,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 92.37691537917833
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 0,
+        "dividend": 0,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/0"
+    },
+    {
+      "expected": {
+        "NPV": 87.52288287197577,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 87.52288287197577
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 0,
+        "dividend": 1,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/1"
+    },
+    {
+      "expected": {
+        "NPV": 89.98080610554162,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 89.98080610554162
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 0,
+        "dividend": 2,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/2"
+    },
+    {
+      "expected": {
+        "NPV": 76.6246283573818,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 76.6246283573818
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 1,
+        "dividend": 0,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/3"
+    },
+    {
+      "expected": {
+        "NPV": 75.85412726459943,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 75.85412726459943
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 1,
+        "dividend": 1,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/4"
+    },
+    {
+      "expected": {
+        "NPV": 76.45544008731434,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 76.45544008731434
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 1,
+        "dividend": 2,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/5"
+    },
+    {
+      "expected": {
+        "NPV": 98.50144965673317,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 98.50144965673317
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 2,
+        "dividend": 0,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/6"
+    },
+    {
+      "expected": {
+        "NPV": 94.77149887453763,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 94.77149887453763
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 2,
+        "dividend": 1,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/7"
+    },
+    {
+      "expected": {
+        "NPV": 96.6489649854943,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 96.6489649854943
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 2,
+        "dividend": 2,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/8"
+    },
+    {
+      "expected": {
+        "NPV": 94.34541411783938,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 94.34541411783938
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 0,
+        "dividend": 0,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/9"
+    },
+    {
+      "expected": {
+        "NPV": 90.87313326573285,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 90.87313326573285
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 0,
+        "dividend": 1,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/10"
+    },
+    {
+      "expected": {
+        "NPV": 92.79235172916815,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 92.79235172916815
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 0,
+        "dividend": 2,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/11"
+    },
+    {
+      "expected": {
+        "NPV": 94.01454663440632,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 94.01454663440632
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 1,
+        "dividend": 0,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/12"
+    },
+    {
+      "expected": {
+        "NPV": 90.80845965838668,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 90.80845965838668
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 1,
+        "dividend": 1,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/13"
+    },
+    {
+      "expected": {
+        "NPV": 92.55112585800367,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 92.55112585800367
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 1,
+        "dividend": 2,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/14"
+    },
+    {
+      "expected": {
+        "NPV": 100.25522529292425,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 100.25522529292425
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 2,
+        "dividend": 0,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/15"
+    },
+    {
+      "expected": {
+        "NPV": 97.45665604097528,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 97.45665604097528
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 2,
+        "dividend": 1,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/16"
+    },
+    {
+      "expected": {
+        "NPV": 98.8714720351407,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 98.8714720351407
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 2,
+        "dividend": 2,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/17"
+    },
+    {
+      "expected": {
+        "NPV": 93.91233483187764,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 93.91233483187764
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 0,
+        "dividend": 0,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/18"
+    },
+    {
+      "expected": {
+        "NPV": 89.98556116713263,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 89.98556116713263
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 0,
+        "dividend": 1,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/19"
+    },
+    {
+      "expected": {
+        "NPV": 91.70123244015983,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 91.70123244015983
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 0,
+        "dividend": 2,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/20"
+    },
+    {
+      "expected": {
+        "NPV": 86.9680309983779,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 86.9680309983779
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 1,
+        "dividend": 0,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/21"
+    },
+    {
+      "expected": {
+        "NPV": 85.07205328854577,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 85.07205328854577
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 1,
+        "dividend": 1,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/22"
+    },
+    {
+      "expected": {
+        "NPV": 85.93827899917943,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 85.93827899917943
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 1,
+        "dividend": 2,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/23"
+    },
+    {
+      "expected": {
+        "NPV": 99.93614385726357,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 99.93614385726357
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 2,
+        "dividend": 0,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/24"
+    },
+    {
+      "expected": {
+        "NPV": 96.83485554352231,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 96.83485554352231
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 2,
+        "dividend": 1,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/25"
+    },
+    {
+      "expected": {
+        "NPV": 98.20925042525306,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 98.20925042525306
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 2,
+        "dividend": 2,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/26"
+    },
+    {
+      "expected": {
+        "NPV": 93.26281324321329,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 93.26281324321329
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 0,
+        "dividend": 0,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/27"
+    },
+    {
+      "expected": {
+        "NPV": 88.82390949435771,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 88.82390949435771
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 0,
+        "dividend": 1,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/28"
+    },
+    {
+      "expected": {
+        "NPV": 90.72972260042027,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 90.72972260042027
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 0,
+        "dividend": 2,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/29"
+    },
+    {
+      "expected": {
+        "NPV": 81.30349008451451,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 81.30349008451451
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 1,
+        "dividend": 0,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/30"
+    },
+    {
+      "expected": {
+        "NPV": 80.01240414962268,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 80.01240414962268
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 1,
+        "dividend": 1,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/31"
+    },
+    {
+      "expected": {
+        "NPV": 80.54791486193581,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 80.54791486193581
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 1,
+        "dividend": 2,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/32"
+    },
+    {
+      "expected": {
+        "NPV": 99.36189682644445,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 99.36189682644445
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 2,
+        "dividend": 0,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/33"
+    },
+    {
+      "expected": {
+        "NPV": 95.94976832122357,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 95.94976832122357
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 2,
+        "dividend": 1,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/34"
+    },
+    {
+      "expected": {
+        "NPV": 97.38008859566145,
+        "accrued": 0.0,
+        "cash flows": 1,
+        "settlement value": 97.38008859566145
+      },
+      "inputs": {
+        "bond": 0,
+        "call": 2,
+        "dividend": 2,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/35"
+    },
+    {
+      "expected": {
+        "NPV": 108.85593137725219,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 108.85593137725219
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 0,
+        "dividend": 0,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/36"
+    },
+    {
+      "expected": {
+        "NPV": 104.08395694589521,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 104.08395694589521
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 0,
+        "dividend": 1,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/37"
+    },
+    {
+      "expected": {
+        "NPV": 106.4598221036155,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 106.4598221036155
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 0,
+        "dividend": 2,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/38"
+    },
+    {
+      "expected": {
+        "NPV": 92.51116170402048,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 92.51116170402048
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 1,
+        "dividend": 0,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/39"
+    },
+    {
+      "expected": {
+        "NPV": 91.82312621082441,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 91.82312621082441
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 1,
+        "dividend": 1,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/40"
+    },
+    {
+      "expected": {
+        "NPV": 92.43776916342634,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 92.43776916342634
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 1,
+        "dividend": 2,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/41"
+    },
+    {
+      "expected": {
+        "NPV": 111.10822612487942,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 111.10822612487942
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 2,
+        "dividend": 0,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/42"
+    },
+    {
+      "expected": {
+        "NPV": 107.24315266643936,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 107.24315266643936
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 2,
+        "dividend": 1,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/43"
+    },
+    {
+      "expected": {
+        "NPV": 109.03796296842924,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 109.03796296842924
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 2,
+        "dividend": 2,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/44"
+    },
+    {
+      "expected": {
+        "NPV": 109.22458713894372,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 109.22458713894372
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 0,
+        "dividend": 0,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/45"
+    },
+    {
+      "expected": {
+        "NPV": 104.76726606028913,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 104.76726606028913
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 0,
+        "dividend": 1,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/46"
+    },
+    {
+      "expected": {
+        "NPV": 106.86957137989089,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 106.86957137989089
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 0,
+        "dividend": 2,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/47"
+    },
+    {
+      "expected": {
+        "NPV": 104.62050349375944,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 104.62050349375944
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 1,
+        "dividend": 0,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/48"
+    },
+    {
+      "expected": {
+        "NPV": 102.08225067977071,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 102.08225067977071
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 1,
+        "dividend": 1,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/49"
+    },
+    {
+      "expected": {
+        "NPV": 103.36786170994418,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 103.36786170994418
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 1,
+        "dividend": 2,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/50"
+    },
+    {
+      "expected": {
+        "NPV": 111.26131053349391,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 111.26131053349391
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 2,
+        "dividend": 0,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/51"
+    },
+    {
+      "expected": {
+        "NPV": 107.7397756575203,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 107.7397756575203
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 2,
+        "dividend": 1,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/52"
+    },
+    {
+      "expected": {
+        "NPV": 109.28555123458892,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 109.28555123458892
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 2,
+        "dividend": 2,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/53"
+    },
+    {
+      "expected": {
+        "NPV": 108.9062706941788,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 108.9062706941788
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 0,
+        "dividend": 0,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/54"
+    },
+    {
+      "expected": {
+        "NPV": 104.3095578447977,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 104.3095578447977
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 0,
+        "dividend": 1,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/55"
+    },
+    {
+      "expected": {
+        "NPV": 106.53254484869066,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 106.53254484869066
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 0,
+        "dividend": 2,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/56"
+    },
+    {
+      "expected": {
+        "NPV": 97.63826249613946,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 97.63826249613946
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 1,
+        "dividend": 0,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/57"
+    },
+    {
+      "expected": {
+        "NPV": 96.70066700051933,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 96.70066700051933
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 1,
+        "dividend": 1,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/58"
+    },
+    {
+      "expected": {
+        "NPV": 97.30725756337101,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 97.30725756337101
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 1,
+        "dividend": 2,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/59"
+    },
+    {
+      "expected": {
+        "NPV": 111.14228943700574,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 111.14228943700574
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 2,
+        "dividend": 0,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/60"
+    },
+    {
+      "expected": {
+        "NPV": 107.44114478937328,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 107.44114478937328
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 2,
+        "dividend": 1,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/61"
+    },
+    {
+      "expected": {
+        "NPV": 109.10175162875016,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 109.10175162875016
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 2,
+        "dividend": 2,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/62"
+    },
+    {
+      "expected": {
+        "NPV": 109.19533143491219,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 109.19533143491219
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 0,
+        "dividend": 0,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/63"
+    },
+    {
+      "expected": {
+        "NPV": 104.6325418926337,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 104.6325418926337
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 0,
+        "dividend": 1,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/64"
+    },
+    {
+      "expected": {
+        "NPV": 106.76894251165356,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 106.76894251165356
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 0,
+        "dividend": 2,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/65"
+    },
+    {
+      "expected": {
+        "NPV": 95.02588312450848,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 95.02588312450848
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 1,
+        "dividend": 0,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/66"
+    },
+    {
+      "expected": {
+        "NPV": 94.33494580670249,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 94.33494580670249
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 1,
+        "dividend": 1,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/67"
+    },
+    {
+      "expected": {
+        "NPV": 94.7271646094615,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 94.7271646094615
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 1,
+        "dividend": 2,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/68"
+    },
+    {
+      "expected": {
+        "NPV": 111.24614632068926,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 111.24614632068926
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 2,
+        "dividend": 0,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/69"
+    },
+    {
+      "expected": {
+        "NPV": 107.6216049616376,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 107.6216049616376
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 2,
+        "dividend": 1,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/70"
+    },
+    {
+      "expected": {
+        "NPV": 109.16805733066965,
+        "accrued": 0.03333333333332966,
+        "cash flows": 15,
+        "settlement value": 109.16805733066965
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 2,
+        "dividend": 2,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/71"
+    },
+    {
+      "expected": {
+        "NPV": 113.05970853449381,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 113.05970853449381
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 0,
+        "dividend": 0,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/72"
+    },
+    {
+      "expected": {
+        "NPV": 108.32065385478748,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 108.32065385478748
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 0,
+        "dividend": 1,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/73"
+    },
+    {
+      "expected": {
+        "NPV": 110.66359926085707,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 110.66359926085707
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 0,
+        "dividend": 2,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/74"
+    },
+    {
+      "expected": {
+        "NPV": 96.4539787702291,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 96.4539787702291
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 1,
+        "dividend": 0,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/75"
+    },
+    {
+      "expected": {
+        "NPV": 95.841718901435,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 95.841718901435
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 1,
+        "dividend": 1,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/76"
+    },
+    {
+      "expected": {
+        "NPV": 96.40598232395291,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 96.40598232395291
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 1,
+        "dividend": 2,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/77"
+    },
+    {
+      "expected": {
+        "NPV": 113.71181337725481,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 113.71181337725481
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 2,
+        "dividend": 0,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/78"
+    },
+    {
+      "expected": {
+        "NPV": 109.86579967092769,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 109.86579967092769
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 2,
+        "dividend": 1,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/79"
+    },
+    {
+      "expected": {
+        "NPV": 111.66434645985068,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 111.66434645985068
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 2,
+        "dividend": 2,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/80"
+    },
+    {
+      "expected": {
+        "NPV": 113.38623302746949,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 113.38623302746949
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 0,
+        "dividend": 0,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/81"
+    },
+    {
+      "expected": {
+        "NPV": 108.69914214660652,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 108.69914214660652
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 0,
+        "dividend": 1,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/82"
+    },
+    {
+      "expected": {
+        "NPV": 110.97231061728951,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 110.97231061728951
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 0,
+        "dividend": 2,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/83"
+    },
+    {
+      "expected": {
+        "NPV": 106.2516994861777,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 106.2516994861777
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 1,
+        "dividend": 0,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/84"
+    },
+    {
+      "expected": {
+        "NPV": 104.12982892390764,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 104.12982892390764
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 1,
+        "dividend": 1,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/85"
+    },
+    {
+      "expected": {
+        "NPV": 105.18891191539538,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 105.18891191539538
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 1,
+        "dividend": 2,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/86"
+    },
+    {
+      "expected": {
+        "NPV": 113.79363060467858,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 113.79363060467858
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 2,
+        "dividend": 0,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/87"
+    },
+    {
+      "expected": {
+        "NPV": 110.05223757238149,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 110.05223757238149
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 2,
+        "dividend": 1,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/88"
+    },
+    {
+      "expected": {
+        "NPV": 111.76108503846508,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 111.76108503846508
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 2,
+        "dividend": 2,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/89"
+    },
+    {
+      "expected": {
+        "NPV": 113.06962843704116,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 113.06962843704116
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 0,
+        "dividend": 0,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/90"
+    },
+    {
+      "expected": {
+        "NPV": 108.35927288738637,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 108.35927288738637
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 0,
+        "dividend": 1,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/91"
+    },
+    {
+      "expected": {
+        "NPV": 110.67431908628589,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 110.67431908628589
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 0,
+        "dividend": 2,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/92"
+    },
+    {
+      "expected": {
+        "NPV": 99.70376401985006,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 99.70376401985006
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 1,
+        "dividend": 0,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/93"
+    },
+    {
+      "expected": {
+        "NPV": 98.94956401116868,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 98.94956401116868
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 1,
+        "dividend": 1,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/94"
+    },
+    {
+      "expected": {
+        "NPV": 99.36451137782711,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 99.36451137782711
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 1,
+        "dividend": 2,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/95"
+    },
+    {
+      "expected": {
+        "NPV": 113.71522710278344,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 113.71522710278344
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 2,
+        "dividend": 0,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/96"
+    },
+    {
+      "expected": {
+        "NPV": 109.8928605082744,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 109.8928605082744
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 2,
+        "dividend": 1,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/97"
+    },
+    {
+      "expected": {
+        "NPV": 111.67229207931383,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 111.67229207931383
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 2,
+        "dividend": 2,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/98"
+    },
+    {
+      "expected": {
+        "NPV": 113.38169664637368,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 113.38169664637368
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 0,
+        "dividend": 0,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/99"
+    },
+    {
+      "expected": {
+        "NPV": 108.67669550669433,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 108.67669550669433
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 0,
+        "dividend": 1,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/100"
+    },
+    {
+      "expected": {
+        "NPV": 110.95938086233394,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 110.95938086233394
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 0,
+        "dividend": 2,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/101"
+    },
+    {
+      "expected": {
+        "NPV": 98.11313114313415,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 98.11313114313415
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 1,
+        "dividend": 0,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/102"
+    },
+    {
+      "expected": {
+        "NPV": 97.53713527595292,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 97.53713527595292
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 1,
+        "dividend": 1,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/103"
+    },
+    {
+      "expected": {
+        "NPV": 97.90600593734743,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 97.90600593734743
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 1,
+        "dividend": 2,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/104"
+    },
+    {
+      "expected": {
+        "NPV": 113.79265368495169,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 113.79265368495169
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 2,
+        "dividend": 0,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/105"
+    },
+    {
+      "expected": {
+        "NPV": 110.03589057058552,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 110.03589057058552
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 2,
+        "dividend": 1,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/106"
+    },
+    {
+      "expected": {
+        "NPV": 111.7376124453061,
+        "accrued": 0.013333333333333334,
+        "cash flows": 15,
+        "settlement value": 111.7376124453061
+      },
+      "inputs": {
+        "bond": 2,
+        "call": 2,
+        "dividend": 2,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/107"
+    },
+    {
+      "expected": {
+        "NPV": 112.97568537677058,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 112.97568537677058
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 0,
+        "dividend": 0,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/108"
+    },
+    {
+      "expected": {
+        "NPV": 108.22422546437497,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 108.22422546437497
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 0,
+        "dividend": 1,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/109"
+    },
+    {
+      "expected": {
+        "NPV": 110.5795761031339,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 110.5795761031339
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 0,
+        "dividend": 2,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/110"
+    },
+    {
+      "expected": {
+        "NPV": 96.45357700573149,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 96.45357700573149
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 1,
+        "dividend": 0,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/111"
+    },
+    {
+      "expected": {
+        "NPV": 95.8153759473806,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 95.8153759473806
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 1,
+        "dividend": 1,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/112"
+    },
+    {
+      "expected": {
+        "NPV": 96.40558055945527,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 96.40558055945527
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 1,
+        "dividend": 2,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/113"
+    },
+    {
+      "expected": {
+        "NPV": 114.14913965950308,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 114.14913965950308
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 2,
+        "dividend": 0,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/114"
+    },
+    {
+      "expected": {
+        "NPV": 110.26524717663156,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 110.26524717663156
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 2,
+        "dividend": 1,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/115"
+    },
+    {
+      "expected": {
+        "NPV": 112.09638157708622,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 112.09638157708622
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 2,
+        "dividend": 2,
+        "exercise": 0,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/116"
+    },
+    {
+      "expected": {
+        "NPV": 113.30889105690446,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 113.30889105690446
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 0,
+        "dividend": 0,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/117"
+    },
+    {
+      "expected": {
+        "NPV": 108.67757113253074,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 108.67757113253074
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 0,
+        "dividend": 1,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/118"
+    },
+    {
+      "expected": {
+        "NPV": 110.90578067602031,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 110.90578067602031
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 0,
+        "dividend": 2,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/119"
+    },
+    {
+      "expected": {
+        "NPV": 106.9897504140238,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 106.9897504140238
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 1,
+        "dividend": 0,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/120"
+    },
+    {
+      "expected": {
+        "NPV": 104.80877016181891,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 104.80877016181891
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 1,
+        "dividend": 1,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/121"
+    },
+    {
+      "expected": {
+        "NPV": 105.93722814924874,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 105.93722814924874
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 1,
+        "dividend": 2,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/122"
+    },
+    {
+      "expected": {
+        "NPV": 114.24518641944661,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 114.24518641944661
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 2,
+        "dividend": 0,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/123"
+    },
+    {
+      "expected": {
+        "NPV": 110.52562019290005,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 110.52562019290005
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 2,
+        "dividend": 1,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/124"
+    },
+    {
+      "expected": {
+        "NPV": 112.2285663788419,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 112.2285663788419
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 2,
+        "dividend": 2,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/125"
+    },
+    {
+      "expected": {
+        "NPV": 112.9919387611315,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 112.9919387611315
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 0,
+        "dividend": 0,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/126"
+    },
+    {
+      "expected": {
+        "NPV": 108.29716500560748,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 108.29716500560748
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 0,
+        "dividend": 1,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/127"
+    },
+    {
+      "expected": {
+        "NPV": 110.60112737986208,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 110.60112737986208
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 0,
+        "dividend": 2,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/128"
+    },
+    {
+      "expected": {
+        "NPV": 100.36328124228162,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 100.36328124228162
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 1,
+        "dividend": 0,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/129"
+    },
+    {
+      "expected": {
+        "NPV": 99.51477203286248,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 99.51477203286248
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 1,
+        "dividend": 1,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/130"
+    },
+    {
+      "expected": {
+        "NPV": 100.04138151743003,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 100.04138151743003
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 1,
+        "dividend": 2,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/131"
+    },
+    {
+      "expected": {
+        "NPV": 114.15685031491753,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 114.15685031491753
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 2,
+        "dividend": 0,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/132"
+    },
+    {
+      "expected": {
+        "NPV": 110.31752936855614,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 110.31752936855614
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 2,
+        "dividend": 1,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/133"
+    },
+    {
+      "expected": {
+        "NPV": 112.10995852479076,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 112.10995852479076
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 2,
+        "dividend": 2,
+        "exercise": 2,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/134"
+    },
+    {
+      "expected": {
+        "NPV": 113.3010325218104,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 113.3010325218104
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 0,
+        "dividend": 0,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/135"
+    },
+    {
+      "expected": {
+        "NPV": 108.63636798620685,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 108.63636798620685
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 0,
+        "dividend": 1,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/136"
+    },
+    {
+      "expected": {
+        "NPV": 110.87790219268997,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 110.87790219268997
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 0,
+        "dividend": 2,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/137"
+    },
+    {
+      "expected": {
+        "NPV": 98.37936177525089,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 98.37936177525089
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 1,
+        "dividend": 0,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/138"
+    },
+    {
+      "expected": {
+        "NPV": 97.77026217422849,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 97.77026217422849
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 1,
+        "dividend": 1,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/139"
+    },
+    {
+      "expected": {
+        "NPV": 98.15287885258539,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 98.15287885258539
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 1,
+        "dividend": 2,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/140"
+    },
+    {
+      "expected": {
+        "NPV": 114.24272620602085,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 114.24272620602085
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 2,
+        "dividend": 0,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/141"
+    },
+    {
+      "expected": {
+        "NPV": 110.49951126110315,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 110.49951126110315
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 2,
+        "dividend": 1,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/142"
+    },
+    {
+      "expected": {
+        "NPV": 112.18419021128133,
+        "accrued": 0.04166666666667318,
+        "cash flows": 15,
+        "settlement value": 112.18419021128133
+      },
+      "inputs": {
+        "bond": 3,
+        "call": 2,
+        "dividend": 2,
+        "exercise": 3,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 61
+      },
+      "name": "bond/143"
+    },
+    {
+      "expected": {
+        "NPV": 116.40639929225071,
+        "accrued": 0.0,
+        "cash flows": 15,
+        "settlement value": 116.40639929225071
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 4,
+        "dividend": 1,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 105.0,
+        "settlementDays": 2,
+        "spot": 47.0,
+        "steps": 30
+      },
+      "name": "bond/144"
+    },
+    {
+      "expected": {
+        "NPV": 116.13717246813138,
+        "accrued": 1.9777777777777672,
+        "cash flows": 15,
+        "settlement value": 116.13717246813138
+      },
+      "inputs": {
+        "bond": 1,
+        "call": 2,
+        "dividend": 1,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 0.0,
+        "settlementDays": 0,
+        "spot": 47.0,
+        "steps": 30
+      },
+      "name": "bond/145"
+    },
+    {
+      "expected": "last callability date (September 21st, 2020) later than maturity (September 18th, 2020)",
+      "inputs": {
+        "bond": 1,
+        "call": 3,
+        "dividend": 0,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 30
+      },
+      "name": "bond/146"
+    },
+    {
+      "expected": "no exercise given",
+      "inputs": {
+        "bond": 1,
+        "call": 0,
+        "dividend": 0,
+        "exercise": 4,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 30
+      },
+      "name": "bond/147"
+    },
+    {
+      "expected": "positive conversion ratio required: 0 not allowed",
+      "inputs": {
+        "bond": 1,
+        "call": 0,
+        "dividend": 0,
+        "exercise": 1,
+        "ratio": 0.0,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 30
+      },
+      "name": "bond/148"
+    },
+    {
+      "expected": "positive conversion ratio required: -1.25 not allowed",
+      "inputs": {
+        "bond": 1,
+        "call": 0,
+        "dividend": 0,
+        "exercise": 1,
+        "ratio": -1.25,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 30
+      },
+      "name": "bond/149"
+    },
+    {
+      "expected": "null conversion ratio",
+      "inputs": {
+        "bond": 1,
+        "call": 0,
+        "dividend": 0,
+        "exercise": 1,
+        "ratio": null,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 30
+      },
+      "name": "bond/150"
+    },
+    {
+      "expected": "positive redemption required: -2.5 not allowed",
+      "inputs": {
+        "bond": 1,
+        "call": 0,
+        "dividend": 0,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": -2.5,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 30
+      },
+      "name": "bond/151"
+    },
+    {
+      "expected": "timeSteps must be positive, 0 not allowed",
+      "inputs": {
+        "bond": 1,
+        "call": 0,
+        "dividend": 0,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 0
+      },
+      "name": "bond/152"
+    },
+    {
+      "expected": "negative value after subtracting dividends",
+      "inputs": {
+        "bond": 1,
+        "call": 0,
+        "dividend": 3,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 40.0,
+        "steps": 30
+      },
+      "name": "bond/153"
+    },
+    {
+      "expected": "negative or null underlying",
+      "inputs": {
+        "bond": 1,
+        "call": 0,
+        "dividend": 0,
+        "exercise": 1,
+        "ratio": 2.2,
+        "redemption": 100.0,
+        "settlementDays": 3,
+        "spot": 0.0,
+        "steps": 30
+      },
+      "name": "bond/154"
+    },
+    {
+      "expected": [
+        108.22231071336623,
+        103.5626931328672
+      ],
+      "inputs": {},
+      "name": "tree/JarrowRudd"
+    },
+    {
+      "expected": [
+        108.2159966064761,
+        103.51235912991348
+      ],
+      "inputs": {},
+      "name": "tree/CoxRossRubinstein"
+    },
+    {
+      "expected": [
+        108.24082048284933,
+        103.5806818312478
+      ],
+      "inputs": {},
+      "name": "tree/AdditiveEQPBinomialTree"
+    },
+    {
+      "expected": [
+        108.21603294374611,
+        103.51239054298057
+      ],
+      "inputs": {},
+      "name": "tree/Trigeorgis"
+    },
+    {
+      "expected": [
+        108.00356579677737,
+        102.8109403511746
+      ],
+      "inputs": {},
+      "name": "tree/Tian"
+    },
+    {
+      "expected": [
+        107.87918539808513,
+        103.029887500173
+      ],
+      "inputs": {},
+      "name": "tree/LeisenReimer"
+    },
+    {
+      "expected": [
+        107.8795658491811,
+        103.03022770171683
+      ],
+      "inputs": {},
+      "name": "tree/Joshi4"
+    },
+    {
+      "expected": "negative probability",
+      "inputs": {},
+      "name": "tree/refused"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T20:13:31Z",
+  "generated_by": "convertible_bonds_probe",
+  "test_group": "instruments/convertible_bonds"
+}

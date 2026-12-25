@@ -449,11 +449,21 @@
       "expected": "max number of samples (4000) reached, while error (0.21489) is still above tolerance (0.001)",
       "inputs": {},
       "name": "simulation/samples"
+    },
+    {
+      "expected": "negative probability",
+      "inputs": {},
+      "name": "tree/vanilla"
+    },
+    {
+      "expected": "negative probability",
+      "inputs": {},
+      "name": "tree/barrier"
     }
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-25T19:45:57Z",
+  "generated_at": "2026-12-25T20:16:40Z",
   "generated_by": "engine_messages_probe",
   "test_group": "pricingengines/engine_messages"
 }
