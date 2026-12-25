@@ -30,9 +30,8 @@ import org.jquantlib.pricingengines.McSimulation;
  * Fluent builder for {@link MCHimalayaEngine}.
  *
  * <p>Java port of {@code QuantLib v1.42.1
- * ql/experimental/exoticoptions/mchimalayaengine.hpp}'s {@code MakeMCHimalayaEngine<RNG,S>} factory (Phase
- * 5e.5b-CFC-d-15). Specialised for {@code RNG = PseudoRandom} (Mersenne-Twister + InverseCumulativeNormal);
- * quasi-random variants are deferred to Phase 5e.5b-CFC-d-15b.
+ * ql/experimental/exoticoptions/mchimalayaengine.hpp}'s {@code MakeMCHimalayaEngine<RNG,S>} factory. The template
+ * argument {@code RNG} is the choice {@link #withLowDiscrepancy()}.
  *
  * <h3>Java port deviations from C++ v1.42.1</h3>
  * <ul>
@@ -50,6 +49,9 @@ import org.jquantlib.pricingengines.McSimulation;
  */
 public class MakeMCHimalayaEngine {
 
+    private static final String NO_ERROR_ESTIMATE =
+            "chosen random generator policy does not allow an error estimate";
+
     //
     // private fields
     //
@@ -61,6 +63,7 @@ public class MakeMCHimalayaEngine {
     private int maxSamples_ = McSimulation.NULL_SAMPLES;
     private double tolerance_ = McSimulation.NULL_TOLERANCE;
     private long seed_ = 0L;
+    private boolean lowDiscrepancy_ = false;
 
     //
     // public constructors
@@ -102,7 +105,7 @@ public class MakeMCHimalayaEngine {
 
     public MakeMCHimalayaEngine withAbsoluteTolerance(final double tolerance) {
         QL.require(samples_ == McSimulation.NULL_SAMPLES, "number of samples already set");
-        // PseudoRandom (MT) allows error estimate; nothing to gate here
+        QL.require(!lowDiscrepancy_, NO_ERROR_ESTIMATE);
         this.tolerance_ = tolerance;
         return this;
     }
@@ -117,6 +120,13 @@ public class MakeMCHimalayaEngine {
         return this;
     }
 
+    /** Uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random numbers. */
+    public MakeMCHimalayaEngine withLowDiscrepancy() {
+        QL.require(Double.isNaN(tolerance_), NO_ERROR_ESTIMATE);
+        this.lowDiscrepancy_ = true;
+        return this;
+    }
+
     //
     // build (Java analogue of C++ conversion operator)
     //
@@ -125,6 +135,7 @@ public class MakeMCHimalayaEngine {
      * Java analogue of C++ {@code operator ext::shared_ptr<PricingEngine>()}.
      */
     public MCHimalayaEngine value() {
-        return new MCHimalayaEngine(process_, brownianBridge_, antithetic_, samples_, tolerance_, maxSamples_, seed_);
+        return new MCHimalayaEngine(process_, brownianBridge_, antithetic_, samples_, tolerance_, maxSamples_, seed_,
+                lowDiscrepancy_);
     }
 }

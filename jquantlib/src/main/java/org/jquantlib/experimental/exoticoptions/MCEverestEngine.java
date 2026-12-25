@@ -23,10 +23,9 @@
 package org.jquantlib.experimental.exoticoptions;
 
 import org.jquantlib.QL;
-import org.jquantlib.math.distributions.InverseCumulativeNormal;
-import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
-import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
-import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
+import org.jquantlib.math.randomnumbers.LowDiscrepancy;
+import org.jquantlib.math.randomnumbers.PseudoRandom;
+import org.jquantlib.math.randomnumbers.RandomSequenceGeneratorIntf;
 import org.jquantlib.methods.montecarlo.MonteCarloModel;
 import org.jquantlib.methods.montecarlo.MultiPath;
 import org.jquantlib.methods.montecarlo.MultiPathGenerator;
@@ -42,9 +41,6 @@ import org.jquantlib.time.TimeGrid;
  *
  * <p>Java port of {@code QuantLib v1.42.1
  * ql/experimental/exoticoptions/mceverestengine.{hpp,cpp}} (Phase 4i.5 WI-4).
- *
- * <p>Specialised for {@code RNG = PseudoRandom}; quasi-random variants are
- * deferred to Phase 4i.5b. Pattern follows {@code MCEuropeanBasketEngine}.
  *
  * <p>Beyond the standard MC mean/error, the engine writes a {@code yield}
  * field to the results: {@code yield = NPV / (notional * endDiscount) - 1}.
@@ -66,6 +62,7 @@ public class MCEverestEngine extends EverestOption.EngineImpl {
     protected final boolean brownianBridge_;
     protected final boolean antitheticVariate_;
     protected final long seed_;
+    protected final boolean lowDiscrepancy_;
 
     /** Lazily-built delegate that owns the {@link MonteCarloModel}. */
     protected McSimulation< MultiPath > simulation_;
@@ -77,6 +74,18 @@ public class MCEverestEngine extends EverestOption.EngineImpl {
     public MCEverestEngine(final StochasticProcessArray processes, final int timeSteps, final int timeStepsPerYear,
             final boolean brownianBridge, final boolean antitheticVariate, final int requiredSamples,
             final double requiredTolerance, final int maxSamples, final long seed) {
+        this(processes, timeSteps, timeStepsPerYear, brownianBridge, antitheticVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, false);
+    }
+
+    /**
+     * @param lowDiscrepancy whether to use a Sobol sequence, C++'s {@code LowDiscrepancy}, which gives no error
+     *                       estimate, instead of pseudo-random numbers
+     */
+    public MCEverestEngine(final StochasticProcessArray processes, final int timeSteps, final int timeStepsPerYear,
+            final boolean brownianBridge, final boolean antitheticVariate, final int requiredSamples,
+            final double requiredTolerance, final int maxSamples, final long seed,
+            final boolean lowDiscrepancy) {
         super();
         QL.require(timeSteps != McSimulation.NULL_SAMPLES || timeStepsPerYear != McSimulation.NULL_SAMPLES,
                 "no time steps provided");
@@ -94,6 +103,7 @@ public class MCEverestEngine extends EverestOption.EngineImpl {
         this.maxSamples_ = maxSamples;
         this.requiredTolerance_ = requiredTolerance;
         this.seed_ = seed;
+        this.lowDiscrepancy_ = lowDiscrepancy;
         this.processes_.addObserver(this);
     }
 
@@ -131,12 +141,11 @@ public class MCEverestEngine extends EverestOption.EngineImpl {
         final int numAssets = processes_.size();
         final TimeGrid grid = timeGrid();
         final int dimensions = numAssets * (grid.size() - 1);
-        final RandomSequenceGenerator< MersenneTwisterUniformRng > uniformRsg = new RandomSequenceGenerator< MersenneTwisterUniformRng >(
-                MersenneTwisterUniformRng.class, dimensions, seed_);
-        final InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > gsg = new InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal >(
-                uniformRsg, new InverseCumulativeNormal());
-        final MultiPathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > > gen = new MultiPathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > >(
-                processes_, grid, gsg, brownianBridge_);
+        final RandomSequenceGeneratorIntf gsg = lowDiscrepancy_
+                ? LowDiscrepancy.makeSequenceGenerator(dimensions, seed_)
+                : PseudoRandom.makeSequenceGenerator(dimensions, seed_);
+        final MultiPathGenerator< RandomSequenceGeneratorIntf > gen =
+                new MultiPathGenerator<>(processes_, grid, gsg, brownianBridge_);
         return new MonteCarloModel.MultiPathGeneratorAdapterImpl(gen);
     }
 
@@ -172,7 +181,9 @@ public class MCEverestEngine extends EverestOption.EngineImpl {
         };
         this.simulation_.calculate(requiredTolerance_, requiredSamples_, maxSamples_);
         r.value = this.simulation_.sampleAccumulator().mean();
-        r.errorEstimate = this.simulation_.errorEstimate();
+        if ( !lowDiscrepancy_ ) {
+            r.errorEstimate = this.simulation_.errorEstimate();
+        }
 
         final double notional = a.notional;
         final double discount = endDiscount();

@@ -30,9 +30,8 @@ import org.jquantlib.pricingengines.McSimulation;
  * Fluent builder for {@link MCEverestEngine}.
  *
  * <p>Java port of {@code QuantLib v1.42.1
- * ql/experimental/exoticoptions/mceverestengine.hpp}'s {@code MakeMCEverestEngine<RNG,S>} factory (Phase
- * 5e.5b-CFC-d-15). Specialised for {@code RNG = PseudoRandom} (Mersenne-Twister + InverseCumulativeNormal);
- * quasi-random variants are deferred to Phase 5e.5b-CFC-d-15b.
+ * ql/experimental/exoticoptions/mceverestengine.hpp}'s {@code MakeMCEverestEngine<RNG,S>} factory. The template
+ * argument {@code RNG} is the choice {@link #withLowDiscrepancy()}.
  *
  * <h3>Java port deviations from C++ v1.42.1</h3>
  * <ul>
@@ -50,6 +49,9 @@ import org.jquantlib.pricingengines.McSimulation;
  */
 public class MakeMCEverestEngine {
 
+    private static final String NO_ERROR_ESTIMATE =
+            "chosen random generator policy does not allow an error estimate";
+
     //
     // private fields
     //
@@ -63,6 +65,7 @@ public class MakeMCEverestEngine {
     private int maxSamples_ = McSimulation.NULL_SAMPLES;
     private double tolerance_ = McSimulation.NULL_TOLERANCE;
     private long seed_ = 0L;
+    private boolean lowDiscrepancy_ = false;
 
     //
     // public constructors
@@ -114,7 +117,7 @@ public class MakeMCEverestEngine {
 
     public MakeMCEverestEngine withAbsoluteTolerance(final double tolerance) {
         QL.require(samples_ == McSimulation.NULL_SAMPLES, "number of samples already set");
-        // PseudoRandom (MT) allows error estimate; nothing to gate here
+        QL.require(!lowDiscrepancy_, NO_ERROR_ESTIMATE);
         this.tolerance_ = tolerance;
         return this;
     }
@@ -126,6 +129,13 @@ public class MakeMCEverestEngine {
 
     public MakeMCEverestEngine withSeed(final long seed) {
         this.seed_ = seed;
+        return this;
+    }
+
+    /** Uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random numbers. */
+    public MakeMCEverestEngine withLowDiscrepancy() {
+        QL.require(Double.isNaN(tolerance_), NO_ERROR_ESTIMATE);
+        this.lowDiscrepancy_ = true;
         return this;
     }
 
@@ -142,6 +152,6 @@ public class MakeMCEverestEngine {
         QL.require(steps_ == McSimulation.NULL_SAMPLES || stepsPerYear_ == McSimulation.NULL_SAMPLES,
                 "number of steps overspecified");
         return new MCEverestEngine(process_, steps_, stepsPerYear_, brownianBridge_, antithetic_, samples_, tolerance_,
-                maxSamples_, seed_);
+                maxSamples_, seed_, lowDiscrepancy_);
     }
 }
