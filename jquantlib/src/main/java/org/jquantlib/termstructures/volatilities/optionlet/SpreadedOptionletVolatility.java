@@ -58,9 +58,9 @@ public class SpreadedOptionletVolatility extends OptionletVolatilityStructure {
 
     public SpreadedOptionletVolatility(final Handle< OptionletVolatilityStructure > baseVol,
             final Handle< Quote > spread) {
-        // We pass the base's settings via super(), then forward inspectors below.
-        super(baseVol.currentLink().settlementDays(), baseVol.currentLink().calendar(),
-                baseVol.currentLink().businessDayConvention(), baseVol.currentLink().dayCounter());
+        // all inspectors forward to the base, which need not have settlement days
+        super(baseVol.currentLink().calendar(), baseVol.currentLink().businessDayConvention(),
+                baseVol.currentLink().dayCounter());
         this.baseVol_ = baseVol;
         this.spread_ = spread;
         // Mirrors C++ enableExtrapolation(baseVol->allowsExtrapolation()).

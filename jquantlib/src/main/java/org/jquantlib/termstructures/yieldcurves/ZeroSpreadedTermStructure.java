@@ -89,6 +89,11 @@ public class ZeroSpreadedTermStructure extends ZeroYieldStructure {
     }
 
     @Override
+    public int settlementDays() {
+        return originalCurve.currentLink().settlementDays();
+    }
+
+    @Override
     public Date referenceDate() {
         return originalCurve.currentLink().referenceDate();
     }

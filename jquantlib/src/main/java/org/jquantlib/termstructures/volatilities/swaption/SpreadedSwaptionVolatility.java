@@ -94,6 +94,11 @@ public class SpreadedSwaptionVolatility extends SwaptionVolatilityStructure {
         return baseVol_.currentLink().calendar();
     }
 
+    @Override
+    public int settlementDays() {
+        return baseVol_.currentLink().settlementDays();
+    }
+
     //
     // VolatilityTermStructure interface
     //
