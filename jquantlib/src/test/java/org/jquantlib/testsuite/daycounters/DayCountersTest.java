@@ -57,6 +57,7 @@ import org.jquantlib.daycounters.Actual36525;
 import org.jquantlib.daycounters.ActualActual;
 import org.jquantlib.daycounters.Business252;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.daycounters.OneDayCounter;
 import org.jquantlib.daycounters.SimpleDayCounter;
 import org.jquantlib.daycounters.Thirty360;
 import org.jquantlib.daycounters.Thirty365;
@@ -78,74 +79,10 @@ import org.jquantlib.time.calendars.UnitedStates;
 import org.junit.Test;
 
 /**
- * Test Day Counters
+ * Port of {@code test-suite/daycounters.cpp}.
  *
  * @author Richard Gomes
  * @author Daniel Kong
- *
- * <h2>Phase 1 cert D5-A-R4 status of v1.42.1 {@code test-suite/daycounters.cpp} tests</h2>
- *
- * The C++ file ({@code migration-harness/cpp/quantlib/test-suite/daycounters.cpp},
- * commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}) contains 21 cases.
- * R2/R3 ported the four already covered above
- * ({@code testActualActual}, {@code testSimple}, {@code testOne},
- * {@code testBusiness252}, {@code testThirty360_BondBasis},
- * {@code testThirty360_EurobondBasis}, plus the {@code testActual360IncludeLastDay}
- * smoke test for the {@code Actual360(includeLastDay)} variant).
- * R4 evaluated the remaining 15 cases and finds <b>all BLOCKED</b> because
- * Java QuantLib lacks one or more underlying production classes
- * (Phase 2 A4 triggers per design §7.3 — additions outside the 61 existing
- * packages). Specifically:
- *
- * <ul>
- *  <li>{@code testActualActualIsma} / {@code testActualActualWithSemiannualSchedule} /
- *      {@code testActualActualWithAnnualSchedule} / {@code testActualActualWithSchedule} /
- *      {@code testActualActualOutOfScheduleRange} — require
- *      {@code ActualActual(Convention, Schedule)} constructor and a
- *      schedule-aware {@code ImplISMA}; absent from
- *      {@link org.jquantlib.daycounters.ActualActual} (which only supports
- *      reference-period overloads).</li>
- *  <li>{@code testThirty365} — requires {@code org.jquantlib.daycounters.Thirty365}
- *      class (absent).</li>
- *  <li>{@code testThirty360_USA} — Java's
- *      {@link org.jquantlib.daycounters.Thirty360.Convention#USA} routes to
- *      {@code Impl_US}, which is wired identically to
- *      {@link org.jquantlib.daycounters.Thirty360.Convention#BondBasis}
- *      (no end-of-February rule). The C++ {@code US_Impl::dayCount} (see
- *      {@code ql/time/daycounters/thirty360.cpp:57-73}) applies an end-of-Feb
- *      adjustment that {@code BondBasis (ISMA_Impl)} omits, producing different
- *      numbers (e.g. {@code 28-Feb-2006} to {@code 3-Mar-2006} = 3 days under
- *      USA, 5 days under BondBasis). Porting against the current Java enum
- *      mapping would assert against the wrong numbers; a separate
- *      {@code align(daycounters.Thirty360)} commit to split USA/BondBasis impls
- *      is required first.</li>
- *  <li>{@code testThirty360_ISDA} — requires
- *      {@link org.jquantlib.daycounters.Thirty360.Convention#ISDA} (absent;
- *      Java enum has only USA/BondBasis/European/EurobondBasis/Italian) plus a
- *      termination-date constructor.</li>
- *  <li>{@code testActual365_Canadian} — requires
- *      {@code Actual365Fixed::Canadian} enum branch (absent).</li>
- *  <li>{@code testIntraday} — <b>ACTIVATED (Phase 1.3 D5-D-intraday)</b>:
- *      ported to {@link #testIntraday()}; depends on the intraday-aware
- *      Date constructor (CFC-d-304) plus the new sub-day TimeUnits, and
- *      requires {@code Actual360} / {@code ActualActual.ISDA} to honour
- *      {@code Date.fractionOfDay()} (now done — both mirror C++
- *      {@code daysBetween} which adds the intraday term).</li>
- *  <li>{@code testAct366} / {@code testAct36525} — require
- *      {@code org.jquantlib.daycounters.Actual366} and
- *      {@code Actual36525} classes (absent).</li>
- *  <li>{@code testActualConsistency} — requires {@code Actual366}, {@code Actual364},
- *      {@code Actual36525}, plus {@code Actual360(true)} (the includeLastDay
- *      variant is present, but the rest are not).</li>
- *  <li>{@code testYearFraction2DateBulk} / {@code testYearFraction2DateRounding} —
- *      require the {@code yearFractionToDate(DayCounter,Date,Time)} helper
- *      (absent from any Java day-counter or utility class) plus every variant
- *      listed above plus {@code Thirty360::German/ISMA/NASD}.</li>
- * </ul>
- *
- * Activating these tests is deferred to a future phase that introduces the
- * required production classes; this header records the BLOCKED reason so the
- * cert audit can locate them without re-mining C++.
  */
 public class DayCountersTest {
 
@@ -272,7 +209,7 @@ public class DayCountersTest {
                                                                                                                                                                                         0.41530054644)
         };
 
-        for (int i=0; i<testCases.length-1; i++) {
+        for (int i=0; i<testCases.length; i++) {
             final ActualActual dayCounter =  new ActualActual(testCases[i].convention());
             final Date d1 = testCases[i].start();
             final Date d2 = testCases[i].end();
@@ -313,7 +250,7 @@ public class DayCountersTest {
         final DayCounter dayCounter = new SimpleDayCounter();
 
         for (final Date start = first; start.le(last); start.inc()) {
-            for (int i=0; i<expected.length-1; i++) {
+            for (int i=0; i<expected.length; i++) {
                 final Date end = start.add(p[i]);
                 /*@Time*/ final double  calculated = dayCounter.yearFraction(start, end);
 
@@ -337,14 +274,14 @@ public class DayCountersTest {
         // 1 years should be enough
         final Date first = new Date(1,Month.January,2004);
         final Date last  = new Date(31,Month.December,2004);
-        final DayCounter dayCounter = new SimpleDayCounter();
+        final DayCounter dayCounter = new OneDayCounter();
 
         for (final Date start = first; start.le(last); start.inc()) {
-            for (int i=0; i<expected.length-1; i++) {
+            for (int i=0; i<expected.length; i++) {
                 final Date end = start.add(p[i]);
                 /*@Time*/ final double  calculated = dayCounter.yearFraction(start, end);
 
-                if (abs(calculated-expected[i]) <= 1.0e-12) {
+                if (abs(calculated-expected[i]) > 1.0e-12) {
                     fail("from " + start + " to " + end + ":\n"
                             + "    calculated: " + calculated + "\n"
                             + "    expected:   " + expected[i]);
@@ -353,14 +290,12 @@ public class DayCountersTest {
         }
     }
 
-    //TODO: Sounds like this test method from the C++ codes actually test nothing!
-    //abs(calculated - expected[i]) <= 1.0e-12? making sense? could always pass. Daniel
     @Test
     public void testBusiness252() {
 
         QL.info("Testing business/252 day counter...");
 
-        final Date testDates[] = {
+        final Date[] testDates = {
                 new Date(1,Month.February,2002),
                 new Date(4,Month.February,2002),
                 new Date(16,Month.May,2003),
@@ -372,9 +307,13 @@ public class DayCountersTest {
                 new Date(15,Month.May,2006),
                 new Date(17,Month.March,2006),
                 new Date(15,Month.May,2006),
-                new Date(26,Month.July,2006) };
+                new Date(26,Month.July,2006),
+                new Date(28,Month.June,2007),
+                new Date(16,Month.September,2009),
+                new Date(26,Month.July,2016)
+        };
 
-        /*@Time*/ final double expected[] = {
+        final double[] expected = {
                 0.0039682539683,
                 1.2738095238095,
                 0.6031746031746,
@@ -385,25 +324,20 @@ public class DayCountersTest {
                 0.1666666666667,
                 -0.1507936507937,
                 0.1507936507937,
-                0.2023809523810
+                0.2023809523810,
+                0.912698412698,
+                2.214285714286,
+                6.84126984127
         };
 
-        final DayCounter dayCounter = new Business252(new Brazil(Brazil.Market.SETTLEMENT));
-
-        for (int i=1; i<testDates.length-1; i++) {
-            final Date start = testDates[i-1];
-            final Date end = testDates[i];
-            /*@Time*/ final double  calculated = dayCounter.yearFraction(start, end);
-            // System.out.println(calculated);
-            assertFalse(dayCounter.getClass().getName()
-                    +"\n from "+start
-                    +"\n to "+end
-                    +"\n calculated: "+calculated
-                    +"\n expected:   "+expected[i],
-                    abs(calculated - expected[i]) <= 1.0e-12);
+        for (final DayCounter dayCounter : new DayCounter[] { new Business252(new Brazil()), new Business252() }) {
+            for (int i=1; i<testDates.length; i++) {
+                assertEquals("from " + testDates[i-1] + " to " + testDates[i],
+                        expected[i-1], dayCounter.yearFraction(testDates[i-1], testDates[i]), 1.0e-12);
+            }
         }
     }
-    
+
     @Test
     public void testEqualityHashCode() {
 
