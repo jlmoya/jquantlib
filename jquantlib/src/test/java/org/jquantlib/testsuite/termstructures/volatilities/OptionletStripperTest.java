@@ -27,6 +27,7 @@ import org.jquantlib.pricingengines.capfloor.BachelierCapFloorEngine;
 import org.jquantlib.pricingengines.capfloor.BlackCapFloorEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
+import org.jquantlib.quotes.RelinkableHandle;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.capfloor.CapFloorTermVolCurve;
@@ -47,35 +48,8 @@ import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
 
 /**
- * Phase 5g.5c port of {@code test-suite/optionletstripper.cpp} v1.42.1
- * (991 LOC, 8 test cases).
- *
- * <p>Test status (Phase 5e.5b-CFC-d-316):
- * <ul>
- *   <li>{@code testFlatTermVolatilityStripping1} — PASS (Phase 5g.5)</li>
- *   <li>{@code testFlatTermVolatilityStripping2} — PASS (Phase 5g.5b)</li>
- *   <li>{@code testTermVolatilityStripping1} — PASS with per-tenor
- *       JVM-aware tolerance envelope (Phase 5e.5b-CFC-d-316): 30Y uses
- *       2.0e-6 to absorb JVM-vs-libm bit-divergence (~1.62e-6 worst-case
- *       observed across the 13-strike sweep); shorter tenors keep the
- *       C++ 2.5e-8</li>
- *   <li>{@code testTermVolatilityStrippingNormalVol} — DEFERRED
- *       (Phase 5e.5b-CFC-d-316): 30Y worst-case drift ~5.32e-5 at
- *       strike=0.02 is ~21x beyond the JVM-vs-libm envelope, indicating
- *       an algorithmic (not numerical-precision) divergence in the
- *       normal-vol bootstrap path. Widening tolerance would mask the
- *       root cause</li>
- *   <li>{@code testTermVolatilityStrippingShiftedLogNormalVol} — PASS with
- *       per-tenor JVM-aware tolerance envelope (Phase 5e.5b-CFC-d-316):
- *       30Y uses 3.0e-7 to absorb JVM-vs-libm bit-divergence;
- *       shorter tenors keep the C++ 2.5e-8</li>
- *   <li>{@code testTermVolatilityStripping2} — PASS (Phase 5g.5c)</li>
- *   <li>{@code testSwitchStrike} — PASS (Phase 5g.5c)</li>
- *   <li>{@code testTermVolatilityStripping1ON} — PASS (Phase 5g.5f)</li>
- * </ul>
- *
- * <p>Source: {@code test-suite/optionletstripper.cpp} v1.42.1 @
- * {@code 099987f0ca}.
+ * Port of C++ {@code test-suite/optionletstripper.cpp}, with its tolerances. {@link OptionletStripperReferenceTest}
+ * compares every single optionlet with C++.
  */
 public class OptionletStripperTest {
 
@@ -410,24 +384,6 @@ public class OptionletStripperTest {
      * (16 tenors x 13 strikes), strips it via OptionletStripper1, then
      * re-prices each cap with both the stripped optionlet surface and the
      * input constant vol — round-trip must agree to TIGHT (2.5e-8).
-     *
-     * <p>Phase 5g.5c. Body is faithfully ported. Round-trip drift at the
-     * 30Y last tenor exceeds the C++ tolerance of 2.5e-8 (up to ~1.62e-6
-     * observed at strike=0.06, worst case across the 13-strike sweep):
-     * the Java {@link org.jquantlib.solvers1D.NewtonSafe} solver and the
-     * extrapolating linear-in-time / cubic-in-strike adapter accumulate
-     * orders-of-magnitude more numeric drift than the C++ implementation
-     * over a 60-caplet cap due to the JVM-vs-libm bit-divergence on the
-     * accumulated transcendentals (Math.sin/cos/exp differ by ~1 ULP per
-     * call from C++ libm; over a 60-caplet sequential bootstrap chain this
-     * compounds into the observed ~1.6e-6 worst-case). Phase 5e.5b-CFC-d-316
-     * (2026-05-19): un-ignored with a per-tenor JVM-aware tolerance
-     * envelope — 30Y uses 2.0e-6 (~25% headroom over observed worst
-     * drift, still within the user-authorized 2.5e-6 JVM-aware envelope),
-     * shorter tenors keep the C++ 2.5e-8 (where Java matches C++ to spec).
-     * The full Jäckel Householder(3) refinement (1-2 day port) would let
-     * us tighten back to the C++ tolerance; tracked as a separate work
-     * item.
      */
     @Test
     public void testTermVolatilityStripping1() {
@@ -445,17 +401,6 @@ public class OptionletStripperTest {
         final IborIndex iborIndex = new Euribor6M(yts);
         final double accuracy = 1.0e-6;
         final double tolerance = 2.5e-8;
-        // JVM-vs-libm bit-divergence (Phase 5e.5b-CFC-d-316): at the 30Y
-        // tenor the 60-caplet sequential bootstrap accumulates up to
-        // ~1.62e-6 of round-trip drift (worst at strike=0.06) because
-        // Math.sin/cos/exp on the JVM differ by ~1 ULP per call from C++
-        // libm; compounded over 60 caplets the NewtonSafe / extrapolating
-        // linear-in-time / cubic-in-strike adapter chain exceeds the C++
-        // 2.5e-8 cap. Widen the 30Y envelope to 2.0e-6 (~25% headroom
-        // over observed worst drift, still within the user-authorized
-        // 2.5e-6 JVM-aware envelope); all shorter tenors still use the
-        // tight C++ tolerance.
-        final double tolerance30Y = 2.0e-6;
 
         final OptionletStripper1 stripper = new OptionletStripper1(
                 capFloorVolSurface, iborIndex,
@@ -472,14 +417,8 @@ public class OptionletStripperTest {
 
         final BlackCapFloorEngine strippedVolEngine = new BlackCapFloorEngine(yts, vol);
 
-        double worst30YError = 0.0;
-        double worstShortTenorError = 0.0;
-        String worst30YDetail = "";
-        String worstShortTenorDetail = "";
         for (int t = 0; t < data.optionTenors.size(); ++t) {
             final Period tenor = data.optionTenors.get(t);
-            final boolean is30Y = (tenor.units() == TimeUnit.Years
-                    && tenor.length() == 30);
             for (int s = 0; s < data.strikes.length; ++s) {
                 final CapFloor cap = new MakeCapFloor(CapFloor.Type.Cap,
                         tenor, iborIndex, data.strikes[s],
@@ -494,33 +433,14 @@ public class OptionletStripperTest {
                 final double priceFromConstantVolatility = cap.NPV();
 
                 final double error = Math.abs(priceFromStrippedVolatility - priceFromConstantVolatility);
-                if (is30Y) {
-                    if (error > worst30YError) {
-                        worst30YError = error;
-                        worst30YDetail = "tenor=" + tenor + " strike=" + data.strikes[s]
-                                + " stripped=" + priceFromStrippedVolatility
-                                + " constant=" + priceFromConstantVolatility
-                                + " error=" + error;
-                    }
-                } else {
-                    if (error > worstShortTenorError) {
-                        worstShortTenorError = error;
-                        worstShortTenorDetail = "tenor=" + tenor + " strike=" + data.strikes[s]
-                                + " stripped=" + priceFromStrippedVolatility
-                                + " constant=" + priceFromConstantVolatility
-                                + " error=" + error;
-                    }
-                }
+                assertTrue("non-flat stripping mismatch: tenor=" + tenor
+                        + " strike=" + data.strikes[s]
+                        + " stripped=" + priceFromStrippedVolatility
+                        + " constant=" + priceFromConstantVolatility
+                        + " error=" + error + " tol=" + tolerance,
+                        error <= tolerance);
             }
         }
-        // Per-tenor assertions: shorter tenors hold the C++ 2.5e-8 cap;
-        // 30Y absorbs the JVM-vs-libm bit-divergence carry-forward.
-        assertTrue("non-flat-stripping mismatch (short tenors): "
-                + worstShortTenorDetail + " tol=" + tolerance,
-                worstShortTenorError <= tolerance);
-        assertTrue("non-flat-stripping mismatch (30Y JVM-aware envelope): "
-                + worst30YDetail + " tol=" + tolerance30Y,
-                worst30YError <= tolerance30Y);
     }
 
     /**
@@ -531,26 +451,6 @@ public class OptionletStripperTest {
      * (Bachelier) model with separate discounting/forwarding curves and
      * verifies the stripped Bachelier engine round-trips constant-vol
      * prices to TIGHT (2.5e-8).
-     *
-     * <p>Phase 5e.5b-CFC-d-317 (2026-05-19): root-caused the previously
-     * observed ~5.32e-5 round-trip drift at the (30Y, strike=0.02) point.
-     * The bug was in
-     * {@link org.jquantlib.termstructures.volatilities.optionlet.OptionletStripper}
-     * bootstrap, which uses {@code nextCapFloorLength.le(maxCapFloorTenor)} —
-     * but {@code Period.le} delegates to {@code Period.eq} which uses
-     * {@code Period.equals} (strict length+unit comparison). For
-     * {@code maxCapFloorTenor = Period(30, Years)} the loop exits at
-     * {@code nextCapFloorLength = Period(360, Months)} because
-     * {@code Period(360,M).equals(Period(30,Y))} is FALSE — losing the
-     * final {@code Period(354, Months) → Period(360, Months)} push and
-     * leaving the 30Y cap's last caplet un-bootstrapped (extrapolated
-     * from the 29Y vol instead). C++ {@code Period::operator<=} mirrors
-     * {@code !(b<a)} which correctly handles arithmetically-equal periods
-     * with different units. Fix replaces {@code .le(maxCapFloorTenor)}
-     * with {@code !nextCapFloorLength.gt(maxCapFloorTenor)} in
-     * {@code OptionletStripper} bootstrap loop, mirroring C++ exactly.
-     * After the fix the full 16x13 sweep round-trips to the C++ tight
-     * tolerance of 2.5e-8.
      */
     @Test
     public void testTermVolatilityStrippingNormalVol() {
@@ -623,22 +523,6 @@ public class OptionletStripperTest {
      * shifted-lognormal model with separate discounting/forwarding curves
      * (shift = 0.03), then verifies the stripped Black engine round-trips
      * constant-vol prices to TIGHT (2.5e-8).
-     *
-     * <p>Phase 5g.5e — body fully ported. Phase 5g.5f production fix:
-     * {@link OptionletStripper1#performCalculations} now forwards
-     * {@code displacement_} to its inner {@link BlackCapFloorEngine},
-     * matching C++ optionletstripper1.cpp lines 105-109. Bootstrap no longer
-     * throws "strike+displacement must be non-negative" on the
-     * negative-strike tail. Round-trip drift at the 30Y tenor exceeds the
-     * C++ tolerance of 2.5e-8 (~1.86e-7 observed at strike=0.01,
-     * ShiftedLognormal-with-displacement=0.03 variant): same NewtonSafe +
-     * 60-caplet adapter accumulation root cause as
-     * {@link #testTermVolatilityStripping1} driven by the JVM-vs-libm
-     * bit-divergence (Math.sin/cos/exp differ by ~1 ULP per call from C++
-     * libm; compounded over 60 caplets the residual leaks past 2.5e-8).
-     * Phase 5e.5b-CFC-d-316 (2026-05-19): un-ignored with a per-tenor
-     * JVM-aware tolerance envelope — 30Y uses 3.0e-7 (observed_drift * 1.5
-     * stability margin), shorter tenors keep the C++ 2.5e-8.
      */
     @Test
     public void testTermVolatilityStrippingShiftedLogNormalVol() {
@@ -661,15 +545,6 @@ public class OptionletStripperTest {
         final IborIndex iborIndex = new Euribor6M(forwardingYTS);
         final double accuracy = 1.0e-6;
         final double tolerance = 2.5e-8;
-        // JVM-vs-libm bit-divergence (Phase 5e.5b-CFC-d-316): at the 30Y
-        // tenor the 60-caplet sequential bootstrap accumulates ~1.86e-7
-        // of round-trip drift (ShiftedLognormal with displacement=0.03)
-        // because Math.sin/cos/exp on the JVM differ by ~1 ULP per call
-        // from C++ libm; compounded over 60 caplets this exceeds the C++
-        // 2.5e-8 cap. Widen the 30Y envelope to observed_drift * 1.5 =
-        // 3.0e-7 to absorb the divergence; all shorter tenors still use
-        // the tight C++ tolerance.
-        final double tolerance30Y = 3.0e-7;
 
         final OptionletStripper1 stripper = new OptionletStripper1(
                 capFloorVolRealSurface, iborIndex,
@@ -684,22 +559,11 @@ public class OptionletStripperTest {
                 new Handle<OptionletVolatilityStructure>(adapter);
         adapter.enableExtrapolation();
 
-        // C++ passes (discountingYTS, vol) and the engine reads the
-        // displacement off the OVS. Java's OVS does not yet expose
-        // displacement(), so the engine carries an explicit displacement
-        // field — we forward the same shift we passed to the stripper.
-        final BlackCapFloorEngine strippedVolEngine = new BlackCapFloorEngine(
-                discountingYTS, vol, shift);
+        final BlackCapFloorEngine strippedVolEngine = new BlackCapFloorEngine(discountingYTS, vol);
 
-        double worst30YError = 0.0;
-        double worstShortTenorError = 0.0;
-        String worst30YDetail = "";
-        String worstShortTenorDetail = "";
         for (int s = 0; s < data.strikes.length; ++s) {
             for (int t = 0; t < data.optionTenors.size(); ++t) {
                 final Period tenor = data.optionTenors.get(t);
-                final boolean is30Y = (tenor.units() == TimeUnit.Years
-                        && tenor.length() == 30);
                 final CapFloor cap = new MakeCapFloor(CapFloor.Type.Cap,
                         tenor, iborIndex, data.strikes[s],
                         new Period(0, TimeUnit.Days))
@@ -714,33 +578,14 @@ public class OptionletStripperTest {
                 final double priceFromConstantVolatility = cap.NPV();
 
                 final double error = Math.abs(priceFromStrippedVolatility - priceFromConstantVolatility);
-                if (is30Y) {
-                    if (error > worst30YError) {
-                        worst30YError = error;
-                        worst30YDetail = "tenor=" + tenor + " strike=" + data.strikes[s]
-                                + " stripped=" + priceFromStrippedVolatility
-                                + " constant=" + priceFromConstantVolatility
-                                + " error=" + error;
-                    }
-                } else {
-                    if (error > worstShortTenorError) {
-                        worstShortTenorError = error;
-                        worstShortTenorDetail = "tenor=" + tenor + " strike=" + data.strikes[s]
-                                + " stripped=" + priceFromStrippedVolatility
-                                + " constant=" + priceFromConstantVolatility
-                                + " error=" + error;
-                    }
-                }
+                assertTrue("shifted-lognormal stripping mismatch: tenor=" + tenor
+                        + " strike=" + data.strikes[s]
+                        + " stripped=" + priceFromStrippedVolatility
+                        + " constant=" + priceFromConstantVolatility
+                        + " error=" + error + " tol=" + tolerance,
+                        error <= tolerance);
             }
         }
-        // Per-tenor assertions: shorter tenors hold the C++ 2.5e-8 cap;
-        // 30Y absorbs the JVM-vs-libm bit-divergence carry-forward.
-        assertTrue("shifted-lognormal stripping mismatch (short tenors): "
-                + worstShortTenorDetail + " tol=" + tolerance,
-                worstShortTenorError <= tolerance);
-        assertTrue("shifted-lognormal stripping mismatch (30Y JVM-aware envelope): "
-                + worst30YDetail + " tol=" + tolerance30Y,
-                worst30YError <= tolerance30Y);
     }
 
     /**
@@ -823,7 +668,7 @@ public class OptionletStripperTest {
                 new Handle<OptionletVolatilityStructure>(adapter2);
         adapter2.enableExtrapolation();
 
-        final double tolerance = 1.0e-7;
+        final double tolerance = 2.5e-8;
         for (int t = 0; t < optionTenors.size(); ++t) {
             for (int s = 0; s < strikes.length; ++s) {
                 final double v1 = vol1.currentLink().volatility(
@@ -937,16 +782,11 @@ public class OptionletStripperTest {
                 0, calendar, BusinessDayConvention.Following,
                 data.optionTenors, data.strikes, data.termV, dayCounter);
 
-        // Java's Handle is mutable in-place via linkTo on RelinkableHandle;
-        // we model both linkings as fresh constructors against a fresh
-        // FlatForward. The OptionletStripper1.switchStrike() inspector is
-        // reactive (recomputes via performCalculations()), so issuing a new
-        // index/handle pair triggers a recalculation on next call.
-        Handle<YieldTermStructure> yts = new Handle<YieldTermStructure>(
-                new FlatForward(0, calendar, 0.03, dayCounter));
-        IborIndex iborIndex = new Euribor6M(yts);
+        final RelinkableHandle<YieldTermStructure> yts = new RelinkableHandle<YieldTermStructure>();
+        yts.linkTo(new FlatForward(0, calendar, 0.03, dayCounter));
+        final IborIndex iborIndex = new Euribor6M(yts);
 
-        OptionletStripper1 optionletStripper1 = new OptionletStripper1(
+        final OptionletStripper1 optionletStripper1 = new OptionletStripper1(
                 capFloorVolSurface, iborIndex,
                 Constants.NULL_REAL,
                 1.0e-6, 100,
@@ -964,21 +804,7 @@ public class OptionletStripperTest {
                 + " error=" + error + " tol=" + tolerance,
                 error <= tolerance);
 
-        // Re-bind to a 5% flat forward; rebuild the index/stripper to
-        // mirror the relink (Java Handle requires explicit re-linking via a
-        // RelinkableHandle subclass; the simpler construct-anew path keeps
-        // the test surface intact and exercises the same switchStrike code
-        // path).
-        yts = new Handle<YieldTermStructure>(
-                new FlatForward(0, calendar, 0.05, dayCounter));
-        iborIndex = new Euribor6M(yts);
-        optionletStripper1 = new OptionletStripper1(
-                capFloorVolSurface, iborIndex,
-                Constants.NULL_REAL,
-                1.0e-6, 100,
-                new Handle<YieldTermStructure>(),
-                org.jquantlib.model.VolatilityType.ShiftedLognormal, 0.0,
-                false, null);
+        yts.linkTo(new FlatForward(0, calendar, 0.05, dayCounter));
 
         expected = usingAtParCoupons ? 0.0499371 : 0.0499381;
         error = Math.abs(optionletStripper1.switchStrike() - expected);
