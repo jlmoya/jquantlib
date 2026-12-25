@@ -55,20 +55,19 @@ import org.jquantlib.methods.montecarlo.Sample;
 public class InverseCumulativeRng< RNG extends RandomNumberGenerator, IC extends InverseCumulative > {
 
     private final RNG uniformGenerator_;
-    // ICND_ is a template-default in C++ (a per-IC singleton selected by
-    // the template parameter); Java cannot recover that, so it stays
-    // null and callers must set it via a subclass init.
-    private IC ICND_;
+    private final IC ICND_;
 
-    public InverseCumulativeRng(final RNG ug) {
+    /** C++ makes the distribution from the template argument; here it has to be given. */
+    public InverseCumulativeRng(final RNG ug, final IC icnd) {
         this.uniformGenerator_ = ug;
+        this.ICND_ = icnd;
     }
 
     /**
      * @return a sample from a Gaussian distribution
      */
-    public Sample< Double > getNext() /* @ReadOnly */ {
-        Sample< Double > sample = uniformGenerator_.next();
+    public Sample< Double > next() /* @ReadOnly */ {
+        final Sample< Double > sample = uniformGenerator_.next();
         return new Sample< Double >(ICND_.op(sample.value()), sample.weight());
     }
 }
