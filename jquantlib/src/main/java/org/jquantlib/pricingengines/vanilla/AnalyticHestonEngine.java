@@ -17,6 +17,8 @@
  */
 package org.jquantlib.pricingengines.vanilla;
 
+import java.util.function.DoubleSupplier;
+
 import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.OneAssetOption;
@@ -35,10 +37,6 @@ import org.jquantlib.time.Date;
 
 /**
  * Analytic Heston-model engine based on Fourier transform.
- *
- * <p>Phase 4a.5 A.5.2 port of {@code QuantLib::AnalyticHestonEngine}
- * (v1.42.1 ql/pricingengines/vanilla/analytichestonengine.{hpp,cpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *
  * <p>References:
  * <ul>
@@ -107,39 +105,26 @@ public class AnalyticHestonEngine
         return x.mul(x);
     }
 
-    /**
-     * Precise complex {@code expm1(z) = exp(z) - 1}. Uses {@code Math.expm1} on the real part and the half-angle
-     * identity {@code cos(b) - 1 = -2 sin²(b/2)} on the imaginary part to preserve precision when {@code |z|} is small.
-     * Mirrors C++ {@code std::expm1} on {@code std::complex<Real>} (libstdc++/libc++ both use this form).
-     */
+    /** {@code exp(z) - 1} without cancellation for small {@code z}. */
     static Complex complexExpm1(final Complex z) {
-        final double a = z.real();
-        final double b = z.imag();
-        final double ea = Math.exp(a);
-        final double em1 = Math.expm1(a);
-        final double sinHalfB = Math.sin(0.5 * b);
-        // cos(b) - 1 = -2 sin²(b/2); avoids catastrophic cancellation
-        // when |b| is small.
-        final double cosBm1 = -2.0 * sinHalfB * sinHalfB;
-        // Re: e^a*cos(b) - 1 = (e^a - 1) + e^a*(cos(b) - 1) = em1 + ea*cosBm1.
-        final double re = em1 + ea * cosBm1;
-        final double im = ea * Math.sin(b);
-        return new Complex(re, im);
+        if ( z.abs() < 1.0 ) {
+            final double a = z.real();
+            final double b = z.imag();
+            final double exp1 = Math.expm1(a);
+            final double cos1 = -2.0 * squared(Math.sin(0.5 * b));
+            return new Complex(exp1 * cos1 + exp1 + cos1, Math.sin(b) * Math.exp(a));
+        }
+        return z.exp().sub(1.0);
     }
 
-    /**
-     * Precise complex {@code log1p(z) = log(1 + z)}. Uses {@code Math.log1p} on the squared-modulus expansion to
-     * preserve precision when {@code |z|} is small.
-     */
+    /** {@code log(1 + z)} without cancellation for small {@code z}. */
     static Complex complexLog1p(final Complex z) {
         final double a = z.real();
         final double b = z.imag();
-        // |1 + z|² = (1+a)² + b² = 1 + 2a + a² + b²
-        // log|1+z| = 0.5 * log1p(2a + a² + b²)
-        final double x = 2.0 * a + a * a + b * b;
-        final double re = 0.5 * Math.log1p(x);
-        final double im = Math.atan2(b, 1.0 + a);
-        return new Complex(re, im);
+        if ( Math.abs(a) < 0.5 && Math.abs(b) < 0.5 ) {
+            return new Complex(0.5 * Math.log1p(a * a + 2.0 * a + b * b), z.add(1.0).arg());
+        }
+        return z.add(1.0).log();
     }
 
     /**
@@ -235,15 +220,6 @@ public class AnalyticHestonEngine
         return priceVanillaPayoff(payoff, maturity, fwd);
     }
 
-    /**
-     * Internal: price under the configured complex-log formula. Mirrors C++
-     * {@code AnalyticHestonEngine::priceVanillaPayoff(payoff, Time, Real fwd)} (v1.42.1
-     * analytichestonengine.cpp:748-859).
-     *
-     * <p>Phase 5e.5b-CFC-d-129 wired the AndersenPiterbarg / AngledContour
-     * / AsymptoticChF / OptimalCV branches into the dispatch using the existing {@link AP_Helper} (added in
-     * CFC-d-124).
-     */
     private double priceVanillaPayoff(final PlainVanillaPayoff payoff, final double maturity, final double fwd) {
         final double dr = process().riskFreeRate().currentLink().discount(maturity);
 
@@ -266,11 +242,6 @@ public class AnalyticHestonEngine
         switch ( cpxLog_ ) {
         case Gatheral:
         case BranchCorrection: {
-            // Integrate Fj_Helper(j=1, 2). c_inf is the change-of-variable
-            // bound used by all non-Gauss-Laguerre integrators in
-            // integrand1/2/3 to map (0, ∞) → (0, 1); Gauss-Laguerre
-            // integrates the bare integrand directly via its e^{-x} weight
-            // and ignores c_inf. Mirrors C++.
             final double c_inf = Math.min(0.2, Math.max(0.0001, Math.sqrt(1.0 - rho * rho) / sigma)) * (v0
                     + kappa * theta * maturity);
 
@@ -303,20 +274,11 @@ public class AnalyticHestonEngine
         case AngledContour:
         case AngledContourNoCV:
         case OptimalCV: {
-            // Andersen-Piterbarg style control-variate path. Mirrors C++
-            // priceVanillaPayoff() AP branch (analytichestonengine.cpp:803-852).
             final double c_inf = Math.sqrt(1.0 - rho * rho) * (v0 + kappa * theta * maturity) / sigma;
 
             final double epsilon = andersenPiterbargEpsilon_ * Math.PI / (Math.sqrt(strike * fwd) * dr);
 
-            final double v0_ = v0;
-            final double maturity_ = maturity;
-            final double c_inf_ = c_inf;
-            final double epsilon_ = epsilon;
-            // Lazy AP integration-limit supplier — exactly matches
-            // C++ std::function<Real()> uM = [&](){ return ...; }.
-            final java.util.function.DoubleSupplier uM = () -> Integration.andersenPiterbargIntegrationLimit(c_inf_,
-                    epsilon_, v0_, maturity_);
+            final DoubleSupplier uM = () -> Integration.andersenPiterbargIntegrationLimit(c_inf, epsilon, v0, maturity);
 
             final ComplexLogFormula finalLog = (cpxLog_ == ComplexLogFormula.OptimalCV) ? optimalControlVariate(
                     maturity, v0, kappa, theta, sigma, rho) : cpxLog_;
@@ -416,8 +378,7 @@ public class AnalyticHestonEngine
 
     /**
      * Logarithm of the normalized characteristic function (Gatheral / Andersen-Lake form). Mirrors C++
-     * {@code AnalyticHestonEngine::lnChF(z, t)}. Uses {@code expm1} for the {@code D=0} corner case stability (here we
-     * just check explicitly because Java has no complex {@code expm1}).
+     * {@code AnalyticHestonEngine::lnChF(z, t)}.
      */
     public Complex lnChF(final Complex z, final double t) {
         final double kappa = model.kappa();
@@ -445,11 +406,7 @@ public class AnalyticHestonEngine
             r = z.mul(-sigma2).mul(zPlusI).div(g.add(D));
         }
 
-        // y = expm1(-D*t) / (2 D), or -t/2 if D == 0.
-        // Use precise complex expm1 to preserve precision when |D*t| is
-        // small — critical for the ExponentialFittingHestonEngine
-        // (Andersen-Piterbarg / AngledContour CV) at small sigma where the
-        // naive exp(-D*t)-1 catastrophically cancels.
+        // y = expm1(-D*t) / (2 D), or -t/2 if D == 0
         final Complex y;
         if ( D.real() != 0.0 || D.imag() != 0.0 ) {
             y = complexExpm1(D.mul(-t)).div(D.mul(2.0));
@@ -457,9 +414,7 @@ public class AnalyticHestonEngine
             y = Complex.real(-0.5 * t);
         }
 
-        // A = kappa*theta/sigma2 * ( r*t - 2*log1p(-r*y) ). Use precise
-        // complex log1p for stability when |r*y| is small (same regime
-        // motivation as the expm1 above).
+        // A = kappa*theta/sigma2 * ( r*t - 2*log1p(-r*y) )
         final Complex log1p_neg_ry = complexLog1p(r.mul(y).neg());
         final Complex A = r.mul(t).sub(log1p_neg_ry.mul(2.0)).mul(kappa * theta / sigma2);
 
@@ -477,46 +432,23 @@ public class AnalyticHestonEngine
         return Complex.ZERO;
     }
 
-    // ----------------------------------------------------------------------
-    // Phase 5e.5b-CFC-d-124: AndersenPiterbarg / AngledContour control-variate
-    // helpers used by ExponentialFittingHestonEngine.
-    //
-    // Mirrors C++ AnalyticHestonEngine::optimalControlVariate +
-    // AnalyticHestonEngine::AP_Helper (v1.42.1
-    // ql/pricingengines/vanilla/analytichestonengine.cpp).
-    //
-    // Note: the AsymptoticChF branches of AP_Helper.controlVariateValue()
-    // require the exponential-integral functions Ci/Si which are not yet
-    // ported to Java. For the Heston parameter regimes exercised by
-    // testSmallSigmaExpansion4ExpFitting / testExponentialFitting4StrikesAndMaturities,
-    // optimalControlVariate() selects AngledContour for every (t, v0, kappa,
-    // theta, sigma, rho) tuple, so the AsymptoticChF controlVariateValue()
-    // path is not reached. We still implement AsymptoticChF's operator()
-    // branch (which only needs chF and the precomputed phi_/psi_), so an
-    // explicit cv=AsymptoticChF caller would work for the integrand; only
-    // the controlVariateValue() at AsymptoticChF throws.
-    // ----------------------------------------------------------------------
-
-    /**
-     * Complex-log formula choice. Only {@link #Gatheral} is implemented in this Java port; the other values are
-     * placeholders for future ports matching the C++ enum verbatim.
-     */
+    /** Formula for the complex logarithm, or control variate, that the engine integrates with. */
     public enum ComplexLogFormula {
-        /** Gatheral's discontinuity-free formulation (default). */
+        /** Gatheral's form without discontinuities, as in "The Little Heston Trap". */
         Gatheral,
-        /** Heston's original branch-correction formulation. Not implemented. */
+        /** Heston's form with a correction of the branch of the logarithm. */
         BranchCorrection,
-        /** Gatheral form with Andersen-Piterbarg control variate. Not implemented. */
+        /** Gatheral's form with Andersen and Piterbarg's control variate. */
         AndersenPiterbarg,
-        /** Same as AndersenPiterbarg but with slightly better CV. Not implemented. */
+        /** Same as {@link #AndersenPiterbarg} with a slightly better control variate. */
         AndersenPiterbargOptCV,
-        /** Gatheral form with asymptotic-expansion control variate. Not implemented. */
+        /** Gatheral's form with the asymptotic expansion of the characteristic function as control variate. */
         AsymptoticChF,
-        /** Angled contour shift integral with control variate. Not implemented. */
+        /** Angled contour shift integral with control variate. */
         AngledContour,
-        /** Angled contour shift integral without control variate. Not implemented. */
+        /** Angled contour shift integral without control variate. */
         AngledContourNoCV,
-        /** Auto-selection from the above. Not implemented (would default to Gatheral). */
+        /** Selects one of the control variates above, see {@link AnalyticHestonEngine#optimalControlVariate}. */
         OptimalCV
     }
 
@@ -663,18 +595,6 @@ public class AnalyticHestonEngine
                 return new org.jquantlib.pricingengines.BlackCalculator(Option.Type.Call, strike_, fwd_,
                         Math.sqrt(vAvg_ * term_), 1.0).value();
             } else if ( cpxLog_ == ComplexLogFormula.AsymptoticChF ) {
-                // Mirrors C++ analytichestonengine.cpp:557-566.
-                //
-                //   return fwd - sqrt(K*F)/π *
-                //          ( exp(psi) *
-                //              ( -2*Ci(-0.5*phiFreq)*sin(0.5*phiFreq)
-                //                + cos(0.5*phiFreq)*(π + 2*Si(0.5*phiFreq)) )
-                //          ).real()
-                //
-                // where phiFreq = phi_ + (0, freq_); sin/cos and Si/Ci are
-                // all complex-valued. Phase 5e.5b-CFC-d-136 port of
-                // ExponentialIntegral.{Si,Ci}(Complex) makes this branch
-                // computable.
                 QL.require(alpha_ == -0.5, "alpha must be equal to -0.5");
 
                 final Complex phiFreq = new Complex(phi_.real(), phi_.imag() + freq_);
@@ -702,27 +622,9 @@ public class AnalyticHestonEngine
         }
     }
 
-    // ----------------------------------------------------------------------
-    // OptimalAlpha nested class — Phase 5e.5b-CFC-d-153 port of C++
-    // AnalyticHestonEngine::OptimalAlpha (Andersen & Lake, 2018,
-    // "Robust High-Precision Option Pricing by Fourier Transforms",
-    // analytichestonengine.{hpp,cpp} lines 278-446 / 298-446).
-    //
-    // Combines:
-    //   * Brent root-finder (org.jquantlib.math.solvers1D.Brent) for
-    //     alphaMin / alphaMax bracketing of the M(k) - t = 0 boundary.
-    //   * Brent 1-D minimiser (the embedded brent_find_minima helper)
-    //     that minimises the saddle-point value of the alpha-shifted
-    //     log-characteristic-function on the admissible intervals.
-    //
-    // Java does not have boost::math::tools::brent_find_minima, so the
-    // textbook Brent parabolic-interpolation / golden-section hybrid is
-    // ported inline below as findMinimum(...).
-    // ----------------------------------------------------------------------
-
     /**
      * Andersen-Lake (2018) optimal-α shift selector for the Andersen-Piterbarg Fourier-inversion pricer. Mirrors C++
-     * {@code AnalyticHestonEngine::OptimalAlpha} (v1.42.1, ql/pricingengines/vanilla/analytichestonengine.{hpp,cpp}).
+     * {@code AnalyticHestonEngine::OptimalAlpha}.
      *
      * <p>Given the Heston parameters carried by the supplied
      * {@link AnalyticHestonEngine} and a maturity {@code t}, the helper locates the {@code α} value that minimises the
@@ -737,11 +639,8 @@ public class AnalyticHestonEngine
      * {@link #alphaSmallerMinusOne(double)} return the minimiser and the minimum on each interval, and
      * {@link #operator(double)} picks the global minimum of the two.
      *
-     * <p>The boundaries {@code alphaMax(K)} and {@code alphaMin(K)} are
-     * located via {@link org.jquantlib.math.solvers1D.Brent} on the function {@code M(k) − t} (Andersen-Lake 2018 eq.
-     * (3.7)). The 1-D minimiser is a textbook Brent parabolic/golden-section hybrid ported here from
-     * {@code boost::math::tools::brent_find_minima}, since JQuantLib does not yet have a standalone 1-D minimiser
-     * class.
+     * <p>The boundaries {@code alphaMax(K)} and {@code alphaMin(K)} are the roots of {@code M(k) − t} (Andersen-Lake
+     * 2018 eq. (3.7)).
      */
     public static final class OptimalAlpha {
 
@@ -782,53 +681,41 @@ public class AnalyticHestonEngine
         }
 
         /**
-         * Brent's algorithm for finding the minimum of a unimodal function on an interval — parabolic interpolation
-         * with golden-section fallback. Direct port of {@code boost::math::tools::brent_find_minima} (Boost.Math 1.84,
-         * common-factor.hpp / minima.hpp), itself derived from R. P. Brent, <i>Algorithms for Minimization without
-         * Derivatives</i> (Prentice-Hall 1973), Chapter 5.
+         * Brent's algorithm for the minimum of a function on an interval, as in
+         * {@code boost::math::tools::brent_find_minima}.
          *
-         * @param f    function to minimise
-         * @param min  lower bound of search interval
-         * @param max  upper bound of search interval
-         * @param bits number of bits of precision desired (≤ 26 for IEEE-754 double; bits = 26 ≈ tolerance 1.49e-8 in
-         *             interval width)
-         * @return {@code {x_min, f(x_min)}}
+         * @return the position of the minimum and the value there
          */
-        private static double[] brentFindMinima(final Ops.DoubleOp f, double min, double max, final int bits) {
-            // Reproduce Boost's tolerance: t = ldexp(1.0, 1 - bits).
-            final double t = Math.scalb(1.0, 1 - bits);
-            // Golden ratio: 0.5 * (3 - sqrt(5)).
-            final double golden = 0.5 * (3.0 - Math.sqrt(5.0));
+        private static double[] brentFindMinima(final Ops.DoubleOp f, final double lower, final double upper,
+                final int bits) {
+            final double tolerance = Math.scalb(1.0, 1 - Math.min(26, bits));
+            final double golden = 0.3819660f; // single precision, as in Boost
 
-            double a = min, b = max;
-            double v = a + golden * (b - a);
-            double w = v;
-            double x = v;
-            double delta = 0.0;
-            double delta2 = 0.0;
-            double fv = f.op(v);
-            double fw = fv;
-            double fx = fv;
-            // Boost iterates until convergence; max-iterations is governed by
-            // bits/precision in the original — we cap at 200 (Boost's default
-            // is 100, but findMinima can be slow in deep regions; 200 is safe).
-            final int maxIters = 200;
-            for ( int iter = 0; iter < maxIters; ++iter ) {
-                final double mid = 0.5 * (a + b);
-                // Convergence test, identical to Boost: tolerance scales
-                // with |x| (relative) but never below t.
-                final double fract1 = t * Math.abs(x) + t / 4.0;
+            double min = lower;
+            double max = upper;
+            double x = max; // minimum so far
+            double w = max; // second best point
+            double v = max; // previous value of w
+            double fx = f.op(x);
+            double fw = fx;
+            double fv = fx;
+            double delta = 0.0; // the last step
+            double delta2 = 0.0; // the step before
+
+            while ( true ) {
+                final double mid = (min + max) / 2.0;
+                final double fract1 = tolerance * Math.abs(x) + tolerance / 4.0;
                 final double fract2 = 2.0 * fract1;
-                if ( Math.abs(x - mid) <= (fract2 - 0.5 * (b - a)) ) {
-                    break;
+                if ( Math.abs(x - mid) <= fract2 - (max - min) / 2.0 ) {
+                    return new double[] { x, fx };
                 }
 
-                double p = 0.0, q = 0.0, r = 0.0;
+                boolean goldenSection = true;
                 if ( Math.abs(delta2) > fract1 ) {
-                    // Try parabolic fit.
-                    r = (x - w) * (fx - fv);
-                    q = (x - v) * (fx - fw);
-                    p = (x - v) * q - (x - w) * r;
+                    // try a parabolic fit
+                    final double r = (x - w) * (fx - fv);
+                    double q = (x - v) * (fx - fw);
+                    double p = (x - v) * q - (x - w) * r;
                     q = 2.0 * (q - r);
                     if ( q > 0.0 ) {
                         p = -p;
@@ -836,36 +723,29 @@ public class AnalyticHestonEngine
                     q = Math.abs(q);
                     final double td = delta2;
                     delta2 = delta;
-                    // Accept parabolic step if it falls in (a, b) and is less
-                    // than half the previous step before last.
-                    if ( Math.abs(p) >= Math.abs(0.5 * q * td) || p <= q * (a - x) || p >= q * (b - x) ) {
-                        // Reject parabolic; fall back to golden-section.
-                        delta2 = (x >= mid) ? a - x : b - x;
-                        delta = golden * delta2;
-                    } else {
-                        // Parabolic accepted.
+                    if ( !(Math.abs(p) >= Math.abs(q * td / 2.0) || p <= q * (min - x) || p >= q * (max - x)) ) {
+                        goldenSection = false;
                         delta = p / q;
                         final double u = x + delta;
-                        if ( (u - a) < fract2 || (b - u) < fract2 ) {
-                            delta = (mid - x < 0.0) ? -Math.abs(fract1) : Math.abs(fract1);
+                        if ( u - min < fract2 || max - u < fract2 ) {
+                            delta = mid - x < 0.0 ? -Math.abs(fract1) : Math.abs(fract1);
                         }
                     }
-                } else {
-                    // Step before-last too small — golden-section.
-                    delta2 = (x >= mid) ? a - x : b - x;
+                }
+                if ( goldenSection ) {
+                    delta2 = x >= mid ? min - x : max - x;
                     delta = golden * delta2;
                 }
 
-                final double u = (Math.abs(delta) >= fract1)
+                final double u = Math.abs(delta) >= fract1
                         ? x + delta
                         : (delta > 0.0 ? x + Math.abs(fract1) : x - Math.abs(fract1));
                 final double fu = f.op(u);
-
                 if ( fu <= fx ) {
                     if ( u >= x ) {
-                        a = x;
+                        min = x;
                     } else {
-                        b = x;
+                        max = x;
                     }
                     v = w;
                     w = x;
@@ -875,9 +755,9 @@ public class AnalyticHestonEngine
                     fx = fu;
                 } else {
                     if ( u < x ) {
-                        a = u;
+                        min = u;
                     } else {
-                        b = u;
+                        max = u;
                     }
                     if ( fu <= fw || w == x ) {
                         v = w;
@@ -890,12 +770,11 @@ public class AnalyticHestonEngine
                     }
                 }
             }
-            return new double[] { x, fx };
         }
 
         /**
          * Upper-bound α for the {@code α > 0} call-representation interval. Mirrors C++
-         * {@code OptimalAlpha::alphaMax(strike)} (analytichestonengine.cpp:316-354).
+         * {@code OptimalAlpha::alphaMax(strike)}.
          *
          * @param strike option strike (currently unused — mirrors C++ signature)
          */
@@ -929,7 +808,7 @@ public class AnalyticHestonEngine
 
         /**
          * Lower-bound α for the {@code α < -1} put-representation interval. Mirrors C++
-         * {@code OptimalAlpha::alphaMin(strike)} (analytichestonengine.cpp:363-375).
+         * {@code OptimalAlpha::alphaMin(strike)}.
          */
         public double alphaMin(final double strike) {
             final Ops.DoubleOp cm = u -> M(u) - t_;
@@ -943,7 +822,7 @@ public class AnalyticHestonEngine
         /**
          * Locate the minimum of the saddle-point function on the {@code (eps_, alphaMax)} call-representation interval.
          * Returns the pair {@code {alphaStar, fStar}} where {@code fStar} is the function value at the minimiser.
-         * Mirrors C++ {@code alphaGreaterZero(strike)} (analytichestonengine.cpp:357-361).
+         * Mirrors C++ {@code alphaGreaterZero(strike)}.
          */
         public double[] alphaGreaterZero(final double strike) {
             final double alpha_max = alphaMax(strike);
@@ -952,8 +831,7 @@ public class AnalyticHestonEngine
 
         /**
          * Locate the minimum of the saddle-point function on the {@code (alphaMin, -1)} put-representation interval.
-         * Returns the pair {@code {alphaStar, fStar}}. Mirrors C++ {@code alphaSmallerMinusOne(strike)}
-         * (analytichestonengine.cpp:377-385).
+         * Returns the pair {@code {alphaStar, fStar}}. Mirrors C++ {@code alphaSmallerMinusOne(strike)}.
          */
         public double[] alphaSmallerMinusOne(final double strike) {
             final double alpha_min = alphaMin(strike);
@@ -963,7 +841,7 @@ public class AnalyticHestonEngine
         /**
          * Returns the globally optimal α — picking whichever of the two admissible-interval minima ({@code α &lt; -1}
          * put, or {@code α &gt; 0} call) is smaller. Returns the safe fallback {@code -0.5} on any solver failure,
-         * mirroring C++. Mirrors C++ {@code operator()(strike)} (analytichestonengine.cpp:387-403).
+         * mirroring C++. Mirrors C++ {@code operator()(strike)}.
          */
         public double operator(final double strike) {
             try {
@@ -985,8 +863,7 @@ public class AnalyticHestonEngine
 
         /**
          * M(k) — Andersen-Lake (2018) auxiliary function that gives the critical maturity at which the moment
-         * generating function ceases to exist. Mirrors C++ {@code OptimalAlpha::M(k)}
-         * (analytichestonengine.cpp:424-438).
+         * generating function ceases to exist. Mirrors C++ {@code OptimalAlpha::M(k)}.
          */
         public double M(final double k) {
             final double beta = kappa_ - sigma_ * rho_ * k;
@@ -1001,7 +878,7 @@ public class AnalyticHestonEngine
 
         /**
          * k(x, sgn) — Andersen-Lake (2018) auxiliary, the inverse of M(k) branch corresponding to the requested sign.
-         * Mirrors C++ {@code OptimalAlpha::k(x, sgn)} (analytichestonengine.cpp:440-446).
+         * Mirrors C++ {@code OptimalAlpha::k(x, sgn)}.
          */
         public double k(final double x, final int sgn) {
             final double diff = sigma_ - 2.0 * rho_ * kappa_;
@@ -1012,7 +889,7 @@ public class AnalyticHestonEngine
 
         /**
          * 1-D minimisation of the saddle-point function on {@code [lower, upper]}. Mirrors C++
-         * {@code findMinima(lower, upper, strike)} (analytichestonengine.cpp:409-422), which delegates to
+         * {@code findMinima(lower, upper, strike)}, which delegates to
          * {@code boost::math::tools::brent_find_minima}.
          *
          * @return {@code {alphaStar, fStar}} two-element array
@@ -1024,24 +901,12 @@ public class AnalyticHestonEngine
                 final Complex z = new Complex(0.0, -(alpha + 1.0));
                 return enginePtr_.lnChF(z, t_).real() - Math.log(alpha * (alpha + 1.0)) + alpha * freq;
             };
-            // C++ passes int(0.5*Real::digits) = 26 as the bit-precision
-            // argument — Brent halts when (upper - lower) ≤ 2·t·|x| where
-            // t = 2^(1-bits). We emulate by passing eps_ as the tolerance.
             return brentFindMinima(f, lower, upper, 26);
         }
     }
 
-    // ----------------------------------------------------------------------
-    // Integration nested class — Phase 5e.5b-CFC-d-120 port
-    // ----------------------------------------------------------------------
-
     /**
      * Fourier-integration configurator for {@link AnalyticHestonEngine}.
-     *
-     * <p>Phase 5e.5b-CFC-d-120 port of C++
-     * {@code AnalyticHestonEngine::Integration} (v1.42.1 ql/pricingengines/vanilla/analytichestonengine.{hpp,cpp}).
-     * The factories are those of C++; {@code expSinh} is not available yet and throws
-     * {@link UnsupportedOperationException}.
      *
      * <p>The {@link #calculate(double, Ops.DoubleOp)} entry point maps the
      * algorithm to one of:
@@ -1057,6 +922,7 @@ public class AnalyticHestonEngine
      *       → {@code [0, ∞)}.</li>
      *   <li>For {@code DiscreteSimpson / DiscreteTrapezoid}: applies
      *       {@code integrand3(c_inf, f)}.</li>
+     *   <li>For {@code ExpSinh}: integrates the scaled integrand on {@code [0, ∞)}.</li>
      * </ul>
      */
     public static final class Integration {
@@ -1181,33 +1047,41 @@ public class AnalyticHestonEngine
                             maxEvaluations));
         }
 
+        /** Simpson's rule on a regular grid with 1000 points. */
+        public static Integration discreteSimpson() {
+            return discreteSimpson(1000);
+        }
+
         /** Simpson's rule on a regular grid with the given number of points. */
         public static Integration discreteSimpson(final int evaluations) {
             return new Integration(Algorithm.DiscreteSimpson, null, null, new DiscreteSimpsonIntegrator(evaluations));
         }
 
-        /**
-         * Discrete Trapezoid rule on {@code n} evaluations. Mirrors C++ {@code Integration::discreteTrapezoid(n)} —
-         * wires the fixed-grid {@link DiscreteTrapezoidIntegrator} (Phase 5e.5b-CFC-d-136 port).
-         */
+        /** Trapezoid rule on a regular grid with 1000 points. */
+        public static Integration discreteTrapezoid() {
+            return discreteTrapezoid(1000);
+        }
+
+        /** Trapezoid rule on a regular grid with the given number of points. */
         public static Integration discreteTrapezoid(final int evaluations) {
             return new Integration(Algorithm.DiscreteTrapezoid, null, null,
                     new DiscreteTrapezoidIntegrator(evaluations));
         }
 
-        /**
-         * Exp-sinh integrator — not yet ported (requires {@code ExpSinhIntegral}).
-         */
+        /** Adaptive exp-sinh rule with a relative tolerance of {@code 1e-8}. */
+        public static Integration expSinh() {
+            return expSinh(1e-8);
+        }
+
+        /** Adaptive exp-sinh rule. */
         public static Integration expSinh(final double relTolerance) {
-            throw new UnsupportedOperationException(
-                    "AnalyticHestonEngine.Integration.expSinh: " + "ExpSinhIntegral not yet ported "
-                            + "(Phase 5e.5b-CFC-d-120 carry-forward).");
+            return new Integration(Algorithm.ExpSinh, null, null, new ExpSinhIntegral(relTolerance));
         }
 
         /**
          * Andersen-Piterbarg truncation upper bound. Mirrors C++
          * {@code Integration::andersenPiterbargIntegrationLimit(c_inf, epsilon, v0, t)}
-         * (analytichestonengine.cpp:1046-1065).
+         *.
          *
          * <p>Solves both {@code c_inf*u + log(u) + log(eps) = 0} and (when
          * solvable) {@code 0.5*v0*t*u² + log(u) + log(eps) = 0} via Brent; returns the larger of the two roots, falling
@@ -1278,25 +1152,31 @@ public class AnalyticHestonEngine
 
         // ---- calculate(...) entry points -------------------------------
 
-        /**
-         * Integrate {@code f} over {@code [0, ∞)} using the configured algorithm. The change-of-variable mapping is
-         * selected to match C++ {@code Integration::calculate(c_inf, f, maxBound={}, scaling=1)}.
-         *
-         * @param c_inf exponential-decay-rate hint used by the change-of-variable mappings ({@code integrand1/2/3} in
-         *              C++). For Gauss-Laguerre this argument is unused.
-         * @param f     the integrand
-         */
+        /** Integrates {@code f} from zero to infinity. */
         public double calculate(final double c_inf, final Ops.DoubleOp f) {
-            return calculate(c_inf, f, /* maxBound */ Constants.NULL_REAL);
+            return calculate(c_inf, f, null, 1.0);
+        }
+
+        /** Integrates {@code f} from zero to {@code maxBound}, or to infinity for {@link Constants#NULL_REAL}. */
+        public double calculate(final double c_inf, final Ops.DoubleOp f, final double maxBound) {
+            return calculate(c_inf, f, () -> maxBound, 1.0);
+        }
+
+        /** Same as {@link #calculate(double, Ops.DoubleOp, DoubleSupplier, double)} without scaling. */
+        public double calculate(final double c_inf, final Ops.DoubleOp f, final DoubleSupplier maxBound) {
+            return calculate(c_inf, f, maxBound, 1.0);
         }
 
         /**
-         * Same as {@link #calculate(double, Ops.DoubleOp)} but with an explicit upper-bound override {@code maxBound}
-         * for the adaptive integrators (mirrors C++ {@code Integration::calculate(c_inf, f, Real maxBound)}). Use
-         * {@link Constants#NULL_REAL} (the C++ {@code Null<Real>()} sentinel) to fall back to the change-of-variable
-         * scheme.
+         * Integrates {@code f}.
+         *
+         * @param c_inf    exponential decay of the integrand, used to map the half line to a finite interval
+         * @param maxBound upper limit for the integrations on a finite interval; {@code null} or a value of
+         *                 {@link Constants#NULL_REAL} maps the half line instead
+         * @param scaling  factor on the argument of {@code f}, only used by {@link Algorithm#ExpSinh}
          */
-        public double calculate(final double c_inf, final Ops.DoubleOp f, final double maxBound) {
+        public double calculate(final double c_inf, final Ops.DoubleOp f, final DoubleSupplier maxBound,
+                final double scaling) {
             switch ( algo_ ) {
             case GaussLaguerre:
                 return gaussLaguerre_.op(f);
@@ -1304,69 +1184,21 @@ public class AnalyticHestonEngine
             case GaussChebyshev:
             case GaussChebyshev2nd:
                 return gaussianQuadrature_.op(new Integrand1(c_inf, f));
+            case ExpSinh:
+                return scaling * integrator_.op(x -> f.op(scaling * x), 0.0, Constants.QL_MAX_REAL);
             case Simpson:
             case Trapezoid:
             case GaussLobatto:
             case GaussKronrod:
-                if ( maxBound != Constants.NULL_REAL ) {
-                    return integrator_.op(f, 0.0, maxBound);
-                } else {
-                    return integrator_.op(new Integrand2(c_inf, f), 0.0, 1.0);
-                }
-            case DiscreteSimpson:
-            case DiscreteTrapezoid:
-                if ( maxBound != Constants.NULL_REAL ) {
-                    return integrator_.op(f, 0.0, maxBound);
-                } else {
-                    return integrator_.op(new Integrand3(c_inf, f), 0.0, 1.0);
-                }
-            case ExpSinh:
-                throw new UnsupportedOperationException(
-                        "AnalyticHestonEngine.Integration.calculate: " + "ExpSinh integration not yet ported.");
-            default:
-                throw new IllegalStateException("unknown integration algorithm: " + algo_);
-            }
-        }
-
-        /**
-         * Mirrors C++ {@code Integration::calculate(c_inf, f, maxBound, scaling)} (4-argument overload). Used by the
-         * AndersenPiterbarg / AngledContour pricing path on {@link AnalyticHestonEngine}.
-         *
-         * <p>The {@code maxBound} supplier is queried lazily: for non-adaptive
-         * Gaussian quadrature it is ignored; for adaptive integrators it defines the truncation upper bound. The
-         * {@code scaling} factor is only relevant for {@link Algorithm#ExpSinh}, which is not yet ported in Java — it
-         * is accepted for API parity.
-         */
-        public double calculate(final double c_inf, final Ops.DoubleOp f,
-                final java.util.function.DoubleSupplier maxBound, final double scaling) {
-            switch ( algo_ ) {
-            case GaussLaguerre:
-                return gaussLaguerre_.op(f);
-            case GaussLegendre:
-            case GaussChebyshev:
-            case GaussChebyshev2nd:
-                return gaussianQuadrature_.op(new Integrand1(c_inf, f));
-            case Simpson:
-            case Trapezoid:
-            case GaussLobatto:
-            case GaussKronrod: {
-                final double uM = (maxBound != null) ? maxBound.getAsDouble() : Constants.NULL_REAL;
-                if ( uM != Constants.NULL_REAL ) {
-                    return integrator_.op(f, 0.0, uM);
-                }
-                return integrator_.op(new Integrand2(c_inf, f), 0.0, 1.0);
-            }
             case DiscreteSimpson:
             case DiscreteTrapezoid: {
-                final double uM = (maxBound != null) ? maxBound.getAsDouble() : Constants.NULL_REAL;
-                if ( uM != Constants.NULL_REAL ) {
-                    return integrator_.op(f, 0.0, uM);
+                final double upper = maxBound != null ? maxBound.getAsDouble() : Constants.NULL_REAL;
+                if ( upper != Constants.NULL_REAL ) {
+                    return integrator_.op(f, 0.0, upper);
                 }
-                return integrator_.op(new Integrand3(c_inf, f), 0.0, 1.0);
+                final boolean discrete = algo_ == Algorithm.DiscreteSimpson || algo_ == Algorithm.DiscreteTrapezoid;
+                return integrator_.op(discrete ? new Integrand3(c_inf, f) : new Integrand2(c_inf, f), 0.0, 1.0);
             }
-            case ExpSinh:
-                throw new UnsupportedOperationException(
-                        "AnalyticHestonEngine.Integration.calculate(4-arg): " + "ExpSinh integration not yet ported.");
             default:
                 throw new IllegalStateException("unknown integration algorithm: " + algo_);
             }

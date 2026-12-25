@@ -115,6 +115,8 @@ public class AnalyticHestonFamilyTest {
         case "lobatto":
             return new AnalyticHestonEngine(heston, ComplexLogFormula.valueOf(variant),
                     Integration.gaussLobatto(Constants.NULL_REAL, 1e-10), 1e-12, -0.3);
+        case "exp_sinh":
+            return new AnalyticHestonEngine(heston, ComplexLogFormula.valueOf(variant), Integration.expSinh());
         default:
             break;
         }

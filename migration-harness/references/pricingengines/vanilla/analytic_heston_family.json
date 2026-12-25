@@ -397,6 +397,23 @@
     {
       "expected": [
         {
+          "evaluations": 488,
+          "npv": 4.3365515337997
+        },
+        {
+          "evaluations": 968,
+          "npv": 2.2903876178156217
+        }
+      ],
+      "inputs": {
+        "changed": false,
+        "engine": "exp_sinh/Gatheral"
+      },
+      "name": "exp_sinh/Gatheral/plain"
+    },
+    {
+      "expected": [
+        {
           "evaluations": 288,
           "npv": 4.336551533799664
         },
@@ -465,6 +482,23 @@
     {
       "expected": [
         {
+          "evaluations": 212,
+          "npv": 4.336551533799684
+        },
+        {
+          "evaluations": 484,
+          "npv": 2.290387617815639
+        }
+      ],
+      "inputs": {
+        "changed": false,
+        "engine": "exp_sinh/AndersenPiterbarg"
+      },
+      "name": "exp_sinh/AndersenPiterbarg/plain"
+    },
+    {
+      "expected": [
+        {
           "evaluations": 144,
           "npv": 4.3365515337996925
         },
@@ -516,6 +550,23 @@
     {
       "expected": [
         {
+          "evaluations": 182,
+          "npv": 4.3365515337996925
+        },
+        {
+          "evaluations": 422,
+          "npv": 2.290387617815639
+        }
+      ],
+      "inputs": {
+        "changed": false,
+        "engine": "exp_sinh/AndersenPiterbargOptCV"
+      },
+      "name": "exp_sinh/AndersenPiterbargOptCV/plain"
+    },
+    {
+      "expected": [
+        {
           "evaluations": 144,
           "npv": 4.33655154229542
         },
@@ -561,6 +612,23 @@
         "engine": "lobatto/AsymptoticChF"
       },
       "name": "lobatto/AsymptoticChF/plain"
+    },
+    {
+      "expected": [
+        {
+          "evaluations": 124,
+          "npv": 4.336551533799271
+        },
+        {
+          "evaluations": 212,
+          "npv": 2.2903876178156524
+        }
+      ],
+      "inputs": {
+        "changed": false,
+        "engine": "exp_sinh/AsymptoticChF"
+      },
+      "name": "exp_sinh/AsymptoticChF/plain"
     },
     {
       "expected": [
@@ -616,6 +684,23 @@
     {
       "expected": [
         {
+          "evaluations": 212,
+          "npv": 4.336551533799684
+        },
+        {
+          "evaluations": 212,
+          "npv": 2.290387617815639
+        }
+      ],
+      "inputs": {
+        "changed": false,
+        "engine": "exp_sinh/AngledContour"
+      },
+      "name": "exp_sinh/AngledContour/plain"
+    },
+    {
+      "expected": [
+        {
           "evaluations": 144,
           "npv": 4.336551520822834
         },
@@ -662,6 +747,23 @@
         "engine": "lobatto/AngledContourNoCV"
       },
       "name": "lobatto/AngledContourNoCV/plain"
+    },
+    {
+      "expected": [
+        {
+          "evaluations": 108,
+          "npv": 4.336551533799162
+        },
+        {
+          "evaluations": 212,
+          "npv": 2.2903876178156253
+        }
+      ],
+      "inputs": {
+        "changed": false,
+        "engine": "exp_sinh/AngledContourNoCV"
+      },
+      "name": "exp_sinh/AngledContourNoCV/plain"
     },
     {
       "expected": [
@@ -713,6 +815,23 @@
         "engine": "lobatto/OptimalCV"
       },
       "name": "lobatto/OptimalCV/plain"
+    },
+    {
+      "expected": [
+        {
+          "evaluations": 244,
+          "npv": 4.336551533799684
+        },
+        {
+          "evaluations": 484,
+          "npv": 2.290387617815639
+        }
+      ],
+      "inputs": {
+        "changed": false,
+        "engine": "exp_sinh/OptimalCV"
+      },
+      "name": "exp_sinh/OptimalCV/plain"
     },
     {
       "expected": [
@@ -1385,6 +1504,23 @@
     {
       "expected": [
         {
+          "evaluations": 424,
+          "npv": 6.004752605561912
+        },
+        {
+          "evaluations": 424,
+          "npv": 2.639648633306102
+        }
+      ],
+      "inputs": {
+        "changed": true,
+        "engine": "exp_sinh/Gatheral"
+      },
+      "name": "exp_sinh/Gatheral/changed"
+    },
+    {
+      "expected": [
+        {
           "evaluations": 288,
           "npv": 6.004752605561869
         },
@@ -1453,6 +1589,23 @@
     {
       "expected": [
         {
+          "evaluations": 212,
+          "npv": 6.004752605561913
+        },
+        {
+          "evaluations": 212,
+          "npv": 2.639648633306093
+        }
+      ],
+      "inputs": {
+        "changed": true,
+        "engine": "exp_sinh/AndersenPiterbarg"
+      },
+      "name": "exp_sinh/AndersenPiterbarg/changed"
+    },
+    {
+      "expected": [
+        {
           "evaluations": 144,
           "npv": 6.0047526055619125
         },
@@ -1504,6 +1657,23 @@
     {
       "expected": [
         {
+          "evaluations": 182,
+          "npv": 6.004752605561909
+        },
+        {
+          "evaluations": 182,
+          "npv": 2.6396486333061
+        }
+      ],
+      "inputs": {
+        "changed": true,
+        "engine": "exp_sinh/AndersenPiterbargOptCV"
+      },
+      "name": "exp_sinh/AndersenPiterbargOptCV/changed"
+    },
+    {
+      "expected": [
+        {
           "evaluations": 144,
           "npv": 6.0047524199994795
         },
@@ -1549,6 +1719,23 @@
         "engine": "lobatto/AsymptoticChF"
       },
       "name": "lobatto/AsymptoticChF/changed"
+    },
+    {
+      "expected": [
+        {
+          "evaluations": 108,
+          "npv": 6.00475260556209
+        },
+        {
+          "evaluations": 108,
+          "npv": 2.6396486333071745
+        }
+      ],
+      "inputs": {
+        "changed": true,
+        "engine": "exp_sinh/AsymptoticChF"
+      },
+      "name": "exp_sinh/AsymptoticChF/changed"
     },
     {
       "expected": [
@@ -1604,6 +1791,23 @@
     {
       "expected": [
         {
+          "evaluations": 212,
+          "npv": 6.004752605561913
+        },
+        {
+          "evaluations": 212,
+          "npv": 2.6396486333060962
+        }
+      ],
+      "inputs": {
+        "changed": true,
+        "engine": "exp_sinh/AngledContour"
+      },
+      "name": "exp_sinh/AngledContour/changed"
+    },
+    {
+      "expected": [
+        {
           "evaluations": 144,
           "npv": 6.004752592585154
         },
@@ -1655,6 +1859,23 @@
     {
       "expected": [
         {
+          "evaluations": 108,
+          "npv": 6.004752605561955
+        },
+        {
+          "evaluations": 108,
+          "npv": 2.639648633305877
+        }
+      ],
+      "inputs": {
+        "changed": true,
+        "engine": "exp_sinh/AngledContourNoCV"
+      },
+      "name": "exp_sinh/AngledContourNoCV/changed"
+    },
+    {
+      "expected": [
+        {
           "evaluations": 144,
           "npv": 6.004752605561918
         },
@@ -1702,6 +1923,23 @@
         "engine": "lobatto/OptimalCV"
       },
       "name": "lobatto/OptimalCV/changed"
+    },
+    {
+      "expected": [
+        {
+          "evaluations": 212,
+          "npv": 6.004752605561916
+        },
+        {
+          "evaluations": 420,
+          "npv": 2.6396486333060962
+        }
+      ],
+      "inputs": {
+        "changed": true,
+        "engine": "exp_sinh/OptimalCV"
+      },
+      "name": "exp_sinh/OptimalCV/changed"
     },
     {
       "expected": [
@@ -1978,7 +2216,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-25T03:56:57Z",
+  "generated_at": "2026-12-25T04:23:39Z",
   "generated_by": "analytic_heston_family_probe",
   "test_group": "pricingengines/vanilla/analytic_heston_family"
 }

@@ -101,6 +101,8 @@ int main() {
                 engines.emplace_back("lobatto/" + f.first,
                                      ext::make_shared<AnalyticHestonEngine>(
                                          heston, f.second, Integration::gaussLobatto(Null<Real>(), 1e-10), 1e-12, -0.3));
+                engines.emplace_back("exp_sinh/" + f.first, ext::make_shared<AnalyticHestonEngine>(
+                                                                heston, f.second, Integration::expSinh()));
             }
         }
 
