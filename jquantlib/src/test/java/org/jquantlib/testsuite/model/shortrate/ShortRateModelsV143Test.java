@@ -58,7 +58,7 @@ public class ShortRateModelsV143Test {
 
     @Before
     public void setUp() {
-        savedEvaluationDate = new Settings().evaluationDate();
+        savedEvaluationDate = new Settings().evaluationDate().clone();
     }
 
     @After

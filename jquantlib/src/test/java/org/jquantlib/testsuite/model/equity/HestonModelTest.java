@@ -111,7 +111,7 @@ public class HestonModelTest {
     /** A fixed evaluation date for the cases in which C++ uses the current day. */
     @Before
     public void setUp() {
-        savedDate = new Settings().evaluationDate();
+        savedDate = new Settings().evaluationDate().clone();
         setEvaluationDate(new Date(15, Month.January, 2026));
     }
 
