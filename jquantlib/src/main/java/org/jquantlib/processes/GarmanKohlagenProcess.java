@@ -75,9 +75,18 @@ public class GarmanKohlagenProcess extends GeneralizedBlackScholesProcess {
             final Handle< YieldTermStructure > domesticRiskFreeTS,
             final Handle< BlackVolTermStructure > blackVolTS,
             final StochasticProcess1D.Discretization1D discretization) {
+        this(x0, foreignRiskFreeTS, domesticRiskFreeTS, blackVolTS, discretization, false);
+    }
+
+    /** @param forceDiscretization whether to use the discretization even where the step is known exactly */
+    public GarmanKohlagenProcess(final Handle< ? extends Quote > x0,
+            final Handle< YieldTermStructure > foreignRiskFreeTS,
+            final Handle< YieldTermStructure > domesticRiskFreeTS,
+            final Handle< BlackVolTermStructure > blackVolTS,
+            final StochasticProcess1D.Discretization1D discretization, final boolean forceDiscretization) {
         // foreign risk-free curve takes the dividend slot; domestic is the
         // risk-free (discounting) curve.
-        super(x0, foreignRiskFreeTS, domesticRiskFreeTS, blackVolTS, discretization);
+        super(x0, foreignRiskFreeTS, domesticRiskFreeTS, blackVolTS, discretization, forceDiscretization);
     }
 
 }

@@ -153,13 +153,11 @@ public class PathGeneratorAdditionalTest {
         assertEquals(steps + 1, path.length());
         assertEquals("front == x0", S, path.front(), 1e-12);
 
-        // With zero noise the Euler step reduces to S_{i+1} = expectation(S_i,t,dt),
-        // i.e. the deterministic drift trajectory of the process.
+        // without noise the logarithm of the asset value moves by its drift; the expectation of the value is larger
         double expected = S;
         for (int i = 1; i <= steps; i++) {
-            final double t = path.time(i - 1);
-            final double dt = path.time(i) - t;
-            expected = process.expectation(t, expected, dt);
+            final double dt = path.time(i) - path.time(i - 1);
+            expected *= Math.exp((r - q - 0.5 * vol * vol) * dt);
             assertEquals("zero-noise path[" + i + "]", expected, path.get(i), 1e-12);
         }
     }
