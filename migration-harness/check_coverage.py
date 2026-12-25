@@ -160,7 +160,6 @@ ALLOWLIST = {
     "InterpolationData": "inner-of -> experimental.models.NormalCLVModel (private impl helper; NormalCLVModel tested)",
 
     # --- cpp-idiom: C++ template / CRTP / proxy / tag / policy / detail helper ---
-    "RandomLM": "cpp-idiom CRTP base -> collapsed into RandomDefaultLM/RandomLossLM",
     "IntegrationBase": "cpp-idiom CRTP -> GaussianQuadLMIntegration + MultidimIntegralLMIntegration",
     "BaseCurrencyProxy": "cpp-idiom -> Money operator-assignment proxy struct (Java uses static field)",
     "ConversionTypeProxy": "cpp-idiom -> Money operator-assignment proxy struct (Java uses static field)",
@@ -176,7 +175,6 @@ ALLOWLIST = {
     "BackwardflatLinear": "cpp-idiom -> template factory-traits functor (interpolator ported)",
     "BicubicSplineDerivatives": "cpp-idiom -> detail abstract accessor folded into BicubicSplineInterpolation",
     "CubicInterpolationBaseImpl": "cpp-idiom -> detail template Impl base folded into CubicInterpolation",
-    "SABRWrapper": "cpp-idiom -> detail helper functor inlined into SABRInterpolation.SABRSpecs",
     "UpdatedYInterpolation": "cpp-idiom -> detail Impl mixin folded into LagrangeInterpolation",
     "EmptyArg": "cpp-idiom -> multicubicspline template termination tag (Java flat arrays)",
     "EmptyDim": "cpp-idiom -> multicubicspline template termination tag (Java flat arrays)",
