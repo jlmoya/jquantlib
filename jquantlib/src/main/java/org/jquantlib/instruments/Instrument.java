@@ -41,6 +41,7 @@
 package org.jquantlib.instruments;
 
 import org.jquantlib.QL;
+import org.jquantlib.Settings;
 import org.jquantlib.lang.annotation.QualityAssurance;
 import org.jquantlib.lang.annotation.QualityAssurance.Quality;
 import org.jquantlib.lang.annotation.QualityAssurance.Version;
@@ -114,6 +115,9 @@ public abstract class Instrument extends LazyObject {
         this.NPV = Double.NaN;
         this.errorEstimate = 0.0;
         this.valuationDate = new Date();
+        // An instrument must also hear of a new evaluation date when none of its inputs does, or when a lazy object
+        // between it and the date has already passed on its first notification.
+        new Settings().evaluationDate().addObserver(this);
     }
 
     /**

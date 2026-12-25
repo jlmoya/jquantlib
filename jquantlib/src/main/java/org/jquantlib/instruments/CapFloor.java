@@ -137,7 +137,6 @@ public class CapFloor extends Instrument {
             }
         }
 
-        final Date evaluationDate = new Settings().evaluationDate();
         for ( final CashFlow cashFlow : floatingLeg_ ) {
             cashFlow.addObserver(this);
         }
@@ -148,7 +147,6 @@ public class CapFloor extends Instrument {
         if ( this.termStructure_ != null ) {
             this.termStructure_.addObserver(this);
         }
-        evaluationDate.addObserver(this);
     }
 
     public CapFloor(final Type type, final Leg floatingLeg, final List</*@Rate*/ Double > strikes,
@@ -176,7 +174,6 @@ public class CapFloor extends Instrument {
         } else
             throw new LibraryException("only Cap/Floor types allowed in this constructor");
 
-        final Date evaluationDate = new Settings().evaluationDate();
         for ( final CashFlow cashFlow : floatingLeg_ ) {
             cashFlow.addObserver(this);
         }
@@ -184,7 +181,6 @@ public class CapFloor extends Instrument {
         if ( this.termStructure_ != null ) {
             this.termStructure_.addObserver(this);
         }
-        evaluationDate.addObserver(this);
     }
 
     public Type type() {

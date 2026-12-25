@@ -98,7 +98,6 @@ public class InflationCapFloor extends Instrument {
         for ( final CashFlow cf : yoyLeg_ ) {
             cf.addObserver(this);
         }
-        new Settings().evaluationDate().addObserver(this);
     }
 
     //
@@ -132,7 +131,6 @@ public class InflationCapFloor extends Instrument {
         for ( final CashFlow cf : yoyLeg_ ) {
             cf.addObserver(this);
         }
-        new Settings().evaluationDate().addObserver(this);
     }
 
     public Type type() {

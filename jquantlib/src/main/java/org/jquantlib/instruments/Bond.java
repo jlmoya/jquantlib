@@ -120,7 +120,7 @@ public class Bond extends Instrument {
             addRedemptionsToCashflows();
         }
 
-        registerWithCashFlowsAndEvaluationDate();
+        registerWithCashFlows();
     }
 
     /** Copy; as with the copy constructor of C++, that of a derived class is a plain bond with the same cash flows. */
@@ -134,7 +134,7 @@ public class Bond extends Instrument {
         maturityDate_ = bond.maturityDate_.clone();
         issueDate_ = bond.issueDate_.clone();
         setPricingEngine(bond.engine);
-        registerWithCashFlowsAndEvaluationDate();
+        registerWithCashFlows();
     }
 
     private void checkIssueDate() {
@@ -143,8 +143,7 @@ public class Bond extends Instrument {
                         + cashflows_.first().date() + ")");
     }
 
-    private void registerWithCashFlowsAndEvaluationDate() {
-        new Settings().evaluationDate().addObserver(this);
+    private void registerWithCashFlows() {
         for ( final CashFlow cf : cashflows_ ) {
             cf.addObserver(this);
         }
@@ -199,7 +198,7 @@ public class Bond extends Instrument {
             redemptions_.add(cashflows.last());
         }
 
-        registerWithCashFlowsAndEvaluationDate();
+        registerWithCashFlows();
     }
 
     protected Bond(final /* @Natural */int settlementDays, final Calendar calendar, final /* @Real */double faceAmount,

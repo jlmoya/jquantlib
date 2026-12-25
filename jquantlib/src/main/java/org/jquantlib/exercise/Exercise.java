@@ -41,6 +41,7 @@
 
 package org.jquantlib.exercise;
 
+import org.jquantlib.QL;
 import org.jquantlib.lang.annotation.QualityAssurance;
 import org.jquantlib.lang.annotation.QualityAssurance.Quality;
 import org.jquantlib.lang.annotation.QualityAssurance.Version;
@@ -112,6 +113,7 @@ public abstract sealed class Exercise
     }
 
     public final Date lastDate() /* @ReadOnly */ {
+        QL.require(!dates.isEmpty(), "no exercise date given");
         return date(dates.size() - 1);
     }
 
