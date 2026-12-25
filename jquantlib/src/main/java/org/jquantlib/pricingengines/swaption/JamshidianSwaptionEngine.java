@@ -146,14 +146,13 @@ public class JamshidianSwaptionEngine extends Swaption.EngineImpl {
         QL.require(exercise.type() == Exercise.Type.European,
                 "cannot use the Jamshidian decomposition on exotic swaptions");
 
-        final VanillaSwap swap = args.swap;
+        final UnderlyingSwap swap = new UnderlyingSwap(args);
         if (!(swap.spread() == 0.0)) {
             throw new LibraryException("non zero spread (" + number(swap.spread()) + ") not allowed");
         }
 
-        final double nominal = swap.nominal();
-        QL.require(!Double.isNaN(nominal) && nominal != Constants.NULL_REAL,
-                "non-constant nominals are not supported yet");
+        final double nominal = swap.constantNominal();
+        QL.require(nominal != Constants.NULL_REAL, "non-constant nominals are not supported yet");
 
         // Reference date + day counter. C++ casts model to
         // TermStructureConsistentModel; Java mirrors via instanceof.

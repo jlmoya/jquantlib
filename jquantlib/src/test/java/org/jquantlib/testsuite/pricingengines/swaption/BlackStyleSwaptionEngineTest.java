@@ -20,7 +20,7 @@ import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
 import org.jquantlib.pricingengines.swaption.BlackStyleSwaptionEngine;
 import org.jquantlib.pricingengines.swaption.BlackStyleSwaptionSpec;
-import org.jquantlib.pricingengines.swaption.BlackSwaptionEngine.CashAnnuityModel;
+import org.jquantlib.pricingengines.swaption.BlackStyleSwaptionEngine.CashAnnuityModel;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -136,7 +136,7 @@ public class BlackStyleSwaptionEngineTest {
                 floatSchedule, idx, 0.0, dc);
         final Swaption swaption = new Swaption(swap, exercise);
 
-        swaption.setPricingEngine(BlackStyleSwaptionEngine.withConstantVol(
+        swaption.setPricingEngine(new BlackStyleSwaptionEngine(
                 spec, ts, vol, dc, 0.0, CashAnnuityModel.DiscountCurve));
         final double npv = swaption.NPV();
 

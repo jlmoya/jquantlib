@@ -31,122 +31,61 @@
  */
 package org.jquantlib.pricingengines.swaption;
 
+import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
-import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.SwaptionVolatilityStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
-import org.jquantlib.termstructures.volatilities.swaption.ConstantSwaptionVolatility;
-import org.jquantlib.time.BusinessDayConvention;
-import org.jquantlib.time.calendars.NullCalendar;
 
 /**
- * Normal Bachelier-formula swaption engine.
- * <p>
- * Port of C++ QuantLib v1.42.1 {@code BachelierSwaptionEngine}, specifically the
- * {@code BlackStyleSwaptionEngine<BachelierSpec>} specialisation in
- * {@code ql/pricingengines/swaption/blackswaptionengine.hpp}.
+ * Normal Bachelier-formula swaption engine: C++ {@code BachelierSwaptionEngine}
+ * ({@code ql/pricingengines/swaption/blackswaptionengine.hpp}).
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
- * <ul>
- * <li>The C++ source factors the engine as a templated
- *     {@code BlackStyleSwaptionEngine<Spec>} with two specs
- *     ({@code Black76Spec} and {@code BachelierSpec}). Java collapses the
- *     {@code Spec::value} / {@code vega} / {@code delta} dispatch into the
- *     {@code calculate()} body of {@link BlackSwaptionEngine}, which branches
- *     at runtime on {@code vol_.volatilityType()}. {@code BachelierSwaptionEngine}
- *     therefore extends {@link BlackSwaptionEngine} and merely wires the
- *     volatility surface as {@link VolatilityType#Normal} so the existing
- *     branch fires the Bachelier closed-form path. This faithfully reproduces
- *     the C++ behaviour without duplicating the {@code calculate()} code.
- * <li>The C++ {@code BachelierSwaptionEngine} constructors do not expose a
- *     {@code displacement} parameter (a normal-vol surface has no shift); the
- *     Java port mirrors this and always passes {@code displacement = 0.0} to
- *     the parent {@link BlackSwaptionEngine} ctor.
- * <li>Additional results: identical to {@link BlackSwaptionEngine} with one
- *     caveat — the {@code vega} additional result is currently omitted for
- *     Normal volatility because {@code bachelierBlackFormulaStdDevDerivative}
- *     is not yet ported into {@link org.jquantlib.pricingengines.BlackFormula}.
- *     The {@code delta} entry is correct via
- *     {@link org.jquantlib.pricingengines.BlackFormula#bachelierBlackFormulaForwardDerivative}.
- * </ul>
- *
- * @see BlackSwaptionEngine
- * @see ConstantSwaptionVolatility
+ * <p>The engine assumes that the exercise date lies before the start date of the swap.
  */
-public class BachelierSwaptionEngine extends BlackSwaptionEngine {
+public class BachelierSwaptionEngine extends BlackStyleSwaptionEngine {
 
-    //
-    // public constructors
-    //
-
-    /**
-     * Build with a constant normal volatility (fixed market data, floating reference date). Wraps {@code vol} in an
-     * internal {@link ConstantSwaptionVolatility} built on a {@link NullCalendar} with
-     * {@link BusinessDayConvention#Following} and the supplied day counter, matching the C++ defaults.
-     */
     public BachelierSwaptionEngine(final Handle< YieldTermStructure > discountCurve, final double vol) {
         this(discountCurve, vol, new Actual365Fixed(), CashAnnuityModel.DiscountCurve);
     }
 
     /**
-     * Constant normal volatility, explicit day counter and cash-annuity model.
+     * @param model has no effect, as in C++, which passes it on as the displacement; the cash annuity is that of
+     *              {@link BlackStyleSwaptionEngine.CashAnnuityModel#DiscountCurve}
      */
     public BachelierSwaptionEngine(final Handle< YieldTermStructure > discountCurve, final double vol,
             final DayCounter dc, final CashAnnuityModel model) {
-        super(discountCurve, wrapConstantNormalVol(new Handle< Quote >(new SimpleQuote(vol)), dc), model, 0.0);
+        super(BlackStyleSwaptionSpec.BACHELIER, discountCurve, vol, dc, 0.0, CashAnnuityModel.DiscountCurve);
     }
 
     /**
-     * Build with a precomputed swaption volatility surface. The supplied surface must itself report
-     * {@link VolatilityType#Normal} via {@link SwaptionVolatilityStructure#volatilityType()}; otherwise the parent
-     * {@link BlackSwaptionEngine#calculate()} routes to the shifted-lognormal Black76 branch and the result will not be
-     * Bachelier.
+     * With a quote as volatility; {@link #fromVolQuote} has the default values of C++ for the other arguments.
+     *
+     * @param model has no effect, see the constructor with a number as volatility
      */
+    public BachelierSwaptionEngine(final Handle< YieldTermStructure > discountCurve, final Handle< Quote > vol,
+            final DayCounter dc, final CashAnnuityModel model) {
+        super(BlackStyleSwaptionSpec.BACHELIER, discountCurve, vol, dc, 0.0, CashAnnuityModel.DiscountCurve);
+    }
+
     public BachelierSwaptionEngine(final Handle< YieldTermStructure > discountCurve,
             final Handle< SwaptionVolatilityStructure > vol) {
         this(discountCurve, vol, CashAnnuityModel.DiscountCurve);
     }
 
-    /**
-     * Precomputed normal-vol surface with explicit cash-annuity model.
-     */
     public BachelierSwaptionEngine(final Handle< YieldTermStructure > discountCurve,
             final Handle< SwaptionVolatilityStructure > vol, final CashAnnuityModel model) {
-        super(discountCurve, vol, model, 0.0);
+        super(BlackStyleSwaptionSpec.BACHELIER, discountCurve, vol, model);
+        QL.require(vol.currentLink().volatilityType() == VolatilityType.Normal,
+                "BachelierSwaptionEngine requires normal input volatility");
     }
 
-    /**
-     * Build with a Quote-driven normal volatility (floating market data).
-     * <p>
-     * Java type erasure makes this ambiguous with the
-     * {@code (Handle<YieldTermStructure>, Handle<SwaptionVolatilityStructure>)} constructor, so it is exposed as a
-     * static factory (mirroring {@link BlackSwaptionEngine#fromVolQuote}).
-     */
+    /** With a quote as volatility. Not a constructor, because Java cannot tell the two kinds of handles apart. */
     public static BachelierSwaptionEngine fromVolQuote(final Handle< YieldTermStructure > discountCurve,
             final Handle< Quote > vol) {
-        return fromVolQuote(discountCurve, vol, new Actual365Fixed(), CashAnnuityModel.DiscountCurve);
-    }
-
-    /**
-     * Quote-driven normal volatility, explicit day counter and cash-annuity model.
-     */
-    public static BachelierSwaptionEngine fromVolQuote(final Handle< YieldTermStructure > discountCurve,
-            final Handle< Quote > vol, final DayCounter dc, final CashAnnuityModel model) {
-        return new BachelierSwaptionEngine(discountCurve, wrapConstantNormalVol(vol, dc), model);
-    }
-
-    //
-    // private helpers
-    //
-
-    private static Handle< SwaptionVolatilityStructure > wrapConstantNormalVol(final Handle< Quote > vol,
-            final DayCounter dc) {
-        return new Handle< SwaptionVolatilityStructure >(
-                new ConstantSwaptionVolatility(0, new NullCalendar(), BusinessDayConvention.Following, vol, dc,
-                        VolatilityType.Normal, 0.0));
+        return new BachelierSwaptionEngine(discountCurve, vol, new Actual365Fixed(), CashAnnuityModel.DiscountCurve);
     }
 }

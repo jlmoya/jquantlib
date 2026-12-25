@@ -59,7 +59,7 @@ public class DiscretizedSwaption extends DiscretizedOption {
             CouponAdjustment[] floatingCouponAdjustments) {
 
         private static SnappedSwap of(final Swaption.ArgumentsImpl args) {
-            final VanillaSwap swap = args.swap;
+            final UnderlyingSwap swap = new UnderlyingSwap(args);
             final List< Date > fixedDates = dates(swap.fixedSchedule());
             final List< Date > floatDates = dates(swap.floatingSchedule());
             final CouponAdjustment[] fixedAdjustments = new CouponAdjustment[swap.fixedLeg().size()];

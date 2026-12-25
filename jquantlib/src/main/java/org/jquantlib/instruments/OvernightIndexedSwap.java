@@ -242,12 +242,12 @@ public class OvernightIndexedSwap extends Swap {
     }
 
     /**
-     * Returns the (single) nominal, throwing if the swap is amortizing. Mirror of C++
+     * Returns the nominal, which must be the same for all coupons. Mirror of C++
      * {@code FixedVsFloatingSwap::nominal()} guard (fixedvsfloatingswap.cpp).
      */
     public double nominal() {
-        QL.require(fixedNominals_.length == 1 && (overnightNominals_.length == 1)
-                && fixedNominals_[0] == overnightNominals_[0], "nominal is not constant");
+        QL.require(Arrays.equals(fixedNominals_, overnightNominals_)
+                && Arrays.stream(fixedNominals_).allMatch(n -> n == fixedNominals_[0]), "nominal is not constant");
         return fixedNominals_[0];
     }
 

@@ -226,7 +226,7 @@ public class DiscretizedSwap extends DiscretizedAsset {
         bond.initialize(method(), floatingPayTimes_[i]);
         bond.rollback(time);
 
-        QL.require(!Double.isNaN(arguments_.nominal), "non-constant nominals are not supported yet");
+        QL.require(arguments_.nominal != Constants.NULL_REAL, "non-constant nominals are not supported yet");
         final double nominal = arguments_.nominal;
         final double T = arguments_.floatingAccrualTimes.get(i);
         final double spread = arguments_.floatingSpreads.get(i);

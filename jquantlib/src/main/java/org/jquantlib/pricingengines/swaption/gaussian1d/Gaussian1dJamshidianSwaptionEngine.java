@@ -45,9 +45,11 @@ import org.jquantlib.instruments.Settlement;
 import org.jquantlib.instruments.Swaption;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.solvers1D.Brent;
 import org.jquantlib.model.shortrate.onefactormodels.gaussian1d.Gaussian1dModel;
+import org.jquantlib.pricingengines.swaption.UnderlyingSwap;
 import org.jquantlib.pricingengines.swaption.JamshidianSwaptionEngine;
 import org.jquantlib.time.Date;
 
@@ -133,16 +135,13 @@ public class Gaussian1dJamshidianSwaptionEngine extends Swaption.EngineImpl {
         QL.require(exercise.type() == Exercise.Type.European,
                 "cannot use the Jamshidian decomposition on exotic swaptions");
 
-        final VanillaSwap swap = args.swap;
+        final UnderlyingSwap swap = new UnderlyingSwap(args);
         if ( !(swap.spread() == 0.0) ) {
             throw new LibraryException("non zero spread (" + number(swap.spread()) + ") not allowed");
         }
 
-        final double nominal = swap.nominal();
-
-        // C++ QL_REQUIRE(arguments_.nominal != Null<Real>(), ...) — Java uses
-        // Double.isNaN or NULL_REAL sentinel check.
-        QL.require(!Double.isNaN(nominal), "non-constant nominals are not supported yet");
+        final double nominal = swap.constantNominal();
+        QL.require(nominal != Constants.NULL_REAL, "non-constant nominals are not supported yet");
 
         // Build the amounts[] vector = fixed coupons with notional added to last.
         // Mirrors C++ lines 83-85:
