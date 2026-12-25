@@ -39,28 +39,12 @@ import java.util.List;
 
 /**
  * One-dimensional grid mesher concentrating around one or more critical points.
- * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/meshers/concentrating1dmesher.{hpp,cpp}}.
  *
- * <p>Two construction modes are supported:
- * <ul>
- *   <li><b>Single-critical-point (asinh transform).</b> Mirrors the C++
- *       {@code std::pair<Real, Real>} constructor. The grid is generated via
- *       an inverse-sinh transform that concentrates cells around {@code cPoint}
- *       with density {@code density}. When {@code requireCPoint} is
- *       {@code true} a piecewise-linear remap ensures the critical point is a
- *       grid node.</li>
- *   <li><b>Multi-critical-point (adaptive ODE).</b> Mirrors the C++
- *       {@code std::vector<std::tuple<Real, Real, bool>>} constructor. Solves
- *       {@code dy/dx = a/sqrt(sum_i 1/(beta_i + (y - p_i)^2))} via adaptive
- *       Runge-Kutta with the scaling factor {@code a} determined by a Brent
- *       solve so that {@code y(1) = end}. Required critical points are pinned
- *       to grid nodes via a piecewise-linear transform on the parameter axis.
- *       See {@link CPointSpec} for the per-point tuple type.</li>
- * </ul>
+ * <p>Port of C++ {@code ql/methods/finitedifferences/meshers/concentrating1dmesher.hpp}.
  *
- * @author Phase 2m Track C port (single-cPoint)
- * @author Phase 5e.5b-CFC-d-216 (multi-cPoint)
+ * <p>With one critical point the grid follows a hyperbolic sine, with several it solves
+ * {@code dy/dx = a/sqrt(sum_i 1/(beta_i + (y - p_i)^2))}. A piecewise linear transformation puts the required points on
+ * the grid.
  */
 public class Concentrating1dMesher extends Fdm1dMesher {
 
@@ -103,31 +87,22 @@ public class Concentrating1dMesher extends Fdm1dMesher {
             final double c1 = asinh((start - cPoint) / scaledDensity);
             final double c2 = asinh((end - cPoint) / scaledDensity);
 
-            // piecewise-linear remap u -> z when requireCPoint is set
-            double[] u = null, z = null;
+            // piecewise linear transformation that puts the critical point on the grid
+            LinearInterpolation transform = null;
             if ( requireCPoint ) {
-                // build 2-3 knot piecewise linear transform
-                final boolean atStart = Math.abs(cPoint - start) < 1e-15;
-                final boolean atEnd = Math.abs(cPoint - end) < 1e-15;
-                if ( !atStart && !atEnd ) {
+                if ( !Closeness.isClose(cPoint, start) && !Closeness.isClose(cPoint, end) ) {
                     final double z0 = -c1 / (c2 - c1);
-                    final long i0 = Math.max(1L, Math.min(Math.round(z0 * (size - 1)), size - 2));
-                    final double u0 = i0 / (double) (size - 1);
-                    u = new double[] { 0.0, u0, 1.0 };
-                    z = new double[] { 0.0, z0, 1.0 };
+                    final double u0 = Math.max(Math.min(Math.round(z0 * (size - 1)), size - 2), 1L)
+                            / (double) (size - 1);
+                    transform = new LinearInterpolation(new Array(new double[] { 0.0, u0, 1.0 }),
+                            new Array(new double[] { 0.0, z0, 1.0 }));
                 } else {
-                    u = new double[] { 0.0, 1.0 };
-                    z = new double[] { 0.0, 1.0 };
+                    transform = new LinearInterpolation(new Array(new double[] { 0.0, 1.0 }),
+                            new Array(new double[] { 0.0, 1.0 }));
                 }
             }
-
             for ( int i = 1; i < size - 1; ++i ) {
-                final double li;
-                if ( requireCPoint && u != null ) {
-                    li = linearInterp(u, z, i * dx);
-                } else {
-                    li = i * dx;
-                }
+                final double li = requireCPoint ? transform.op(i * dx) : i * dx;
                 locations[i] = cPoint + scaledDensity * Math.sinh(c1 * (1.0 - li) + c2 * li);
             }
 
@@ -175,9 +150,6 @@ public class Concentrating1dMesher extends Fdm1dMesher {
     /**
      * Build a concentrating 1D mesh from {@code start} to {@code end} with {@code size} nodes concentrating around
      * multiple critical points.
-     * <p>
-     * Mirrors C++ v1.42.1
-     * {@code Concentrating1dMesher(Real, Real, Size, const std::vector<std::tuple<Real,Real,bool>>&, Real)}.
      *
      * @param start   left boundary
      * @param end     right boundary
@@ -278,9 +250,6 @@ public class Concentrating1dMesher extends Fdm1dMesher {
         final List< double[] > wUnique = new ArrayList<>();
         wUnique.add(w.get(0));
         for ( int i = 1; i < w.size(); ++i ) {
-            // C++ std::unique with binary predicate close_enough(p1.first, p2.first, 1000)
-            // removes the SECOND element of any adjacent pair where the predicate
-            // returns true — i.e. keeps the first occurrence in a run.
             if ( !Closeness.isCloseEnough(wUnique.get(wUnique.size() - 1)[0], w.get(i)[0], 1000) ) {
                 wUnique.add(w.get(i));
             }
@@ -306,25 +275,18 @@ public class Concentrating1dMesher extends Fdm1dMesher {
         dminus[0] = Double.NaN;
     }
 
-    /** Inverse hyperbolic sine using JQuantMath.log. */
+    /** Inverse hyperbolic sine, precise for large negative arguments too. */
     private static double asinh(final double x) {
-        return JQuantMath.log(x + Math.sqrt(x * x + 1.0));
-    }
-
-    // --- helpers ---
-
-    /** Linear interpolation on a sorted node array. */
-    private static double linearInterp(final double[] u, final double[] z, final double x) {
-        // locate interval
-        int j = u.length - 2;
-        for ( int i = 0; i < u.length - 1; ++i ) {
-            if ( x <= u[i + 1] ) {
-                j = i;
-                break;
-            }
+        final double a = Math.abs(x);
+        final double result;
+        if ( a > 0x1.0p28 ) {
+            result = JQuantMath.log(a) + JQuantMath.log(2.0);
+        } else if ( a > 2.0 ) {
+            result = JQuantMath.log(2.0 * a + 1.0 / (Math.sqrt(a * a + 1.0) + a));
+        } else {
+            result = Math.log1p(a + a * a / (1.0 + Math.sqrt(1.0 + a * a)));
         }
-        final double t = (x - u[j]) / (u[j + 1] - u[j]);
-        return z[j] + t * (z[j + 1] - z[j]);
+        return Math.copySign(result, x);
     }
 
     /**

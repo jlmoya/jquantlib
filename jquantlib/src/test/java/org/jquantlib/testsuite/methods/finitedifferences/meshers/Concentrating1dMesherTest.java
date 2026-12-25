@@ -1,165 +1,115 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Phase 5e.5b-CFC-d-216 — Concentrating1dMesher multi-cPoint ctor tests.
 
  This source code is release under the BSD License.
-
- This file is part of JQuantLib, a free-software/open-source library
- for financial quantitative analysts and developers - http://jquantlib.org/
-
- JQuantLib is free software: you can redistribute it and/or modify it
- under the terms of the JQuantLib license.  You should have received a
- copy of the license along with this program; if not, please email
- <jquant-devel@lists.sourceforge.net>. The license is also available online at
- <http://www.jquantlib.org/index.php/LICENSE.TXT>.
+ See LICENSE.TXT in the project root for licence terms.
  */
 package org.jquantlib.testsuite.methods.finitedifferences.meshers;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
-import org.jquantlib.QL;
+import java.util.ArrayList;
+import java.util.List;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import org.jquantlib.methods.finitedifferences.meshers.Concentrating1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.Concentrating1dMesher.CPointSpec;
+import org.jquantlib.testsuite.util.ReferenceReader;
+import org.jquantlib.testsuite.util.Tolerance;
 import org.junit.Test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
 /**
- * Smoke tests for the multi-cPoint constructor variant of
- * {@link Concentrating1dMesher} (Phase 5e.5b-CFC-d-216 infra port).
- *
- * <p>Validates structural invariants every mesh produced by the
- * ODE-integration constructor must satisfy:
- * <ul>
- *   <li>Endpoints match {@code start} and {@code end} exactly.</li>
- *   <li>Mesh is strictly monotone increasing.</li>
- *   <li>{@code dplus[i]} and {@code dminus[i+1]} match the adjacent
- *       location difference; sentinel {@code NaN} at the ends.</li>
- *   <li>When {@code requireCPoint} is {@code true} for an interior critical
- *       point, that point is an exact grid node.</li>
- * </ul>
+ * Compares {@link Concentrating1dMesher} with C++ (probe
+ * {@code methods/finitedifferences/meshers/concentrating1d_mesher_probe.cpp}).
  */
 public class Concentrating1dMesherTest {
 
-    private static final double TIGHT = 1.0e-12;
-    /** Loose tolerance for nodes returned by the Brent-pinned cPoints. */
-    private static final double PIN = 1.0e-6;
+    private static final ReferenceReader REF = ReferenceReader
+            .load("methods/finitedifferences/meshers/concentrating1d_mesher");
 
-    public Concentrating1dMesherTest() {
-        QL.info("::::: " + getClass().getSimpleName() + " :::::");
-    }
-
-    private static List<CPointSpec> spec(final CPointSpec... s) {
-        return new ArrayList<>(Arrays.asList(s));
-    }
-
-    private static void assertMonotoneAndSpacing(final Concentrating1dMesher m) {
-        final int n = m.size();
-        for (int i = 1; i < n; ++i) {
-            assertTrue("mesh must be monotone at i=" + i
-                    + " (loc[i-1]=" + m.location(i - 1)
-                    + ", loc[i]=" + m.location(i) + ")",
-                    m.location(i) > m.location(i - 1));
-        }
-        for (int i = 0; i < n - 1; ++i) {
-            final double expected = m.location(i + 1) - m.location(i);
-            assertEquals("dplus[" + i + "]", expected, m.dplus(i), TIGHT);
-            assertEquals("dminus[" + (i + 1) + "]", expected, m.dminus(i + 1), TIGHT);
-        }
-        assertTrue("dplus[size-1] sentinel", Double.isNaN(m.dplus(n - 1)));
-        assertTrue("dminus[0] sentinel", Double.isNaN(m.dminus(0)));
-    }
-
-    /** A single interior cPoint with requireCPoint=true must land on a node. */
-    @Test
-    public void singlePointPinned() {
-        final double start = -2.0;
-        final double end   = 4.0;
-        final int    size  = 41;
-        final List<CPointSpec> cps = spec(new CPointSpec(1.0, 0.05, true));
-
-        final Concentrating1dMesher m = new Concentrating1dMesher(start, end, size, cps);
-
-        assertEquals(start, m.location(0), TIGHT);
-        assertEquals(end,   m.location(size - 1), TIGHT);
-        assertMonotoneAndSpacing(m);
-
-        // verify the critical point lands on (or very close to) a grid node
-        double minDist = Double.POSITIVE_INFINITY;
+    private static void check(final String name, final Concentrating1dMesher mesher) {
+        final JSONArray expected = REF.getCase(name).expectedArray();
+        final int size = mesher.size();
+        assertEquals(name, expected.length(), size);
         for (int i = 0; i < size; ++i) {
-            minDist = Math.min(minDist, Math.abs(m.location(i) - 1.0));
+            assertTrue(name + ", node " + i + ": " + expected.getDouble(i) + ", " + mesher.location(i),
+                    Tolerance.tight(mesher.location(i), expected.getDouble(i)));
         }
-        assertTrue("cPoint=1.0 must be pinned to a grid node (min dist=" + minDist + ")",
-                minDist < PIN);
+        for (int i = 0; i < size - 1; ++i) {
+            final double dx = mesher.location(i + 1) - mesher.location(i);
+            assertTrue(name + ", node " + i + ": the locations must increase", dx > 0.0);
+            assertEquals(name + ", dplus " + i, dx, mesher.dplus(i), 0.0);
+            assertEquals(name + ", dminus " + (i + 1), dx, mesher.dminus(i + 1), 0.0);
+        }
+        assertTrue(Double.isNaN(mesher.dplus(size - 1)));
+        assertTrue(Double.isNaN(mesher.dminus(0)));
     }
 
-    /**
-     * Two interior critical points pinned. Both must be grid nodes and the
-     * mesh must remain monotone.
-     */
-    @Test
-    public void twoPointsPinned() {
-        final double start = 0.0;
-        final double end   = 10.0;
-        final int    size  = 81;
-        final List<CPointSpec> cps = spec(
-                new CPointSpec(2.0, 0.05, true),
-                new CPointSpec(7.0, 0.05, true));
-
-        final Concentrating1dMesher m = new Concentrating1dMesher(start, end, size, cps);
-
-        assertEquals(start, m.location(0), TIGHT);
-        assertEquals(end,   m.location(size - 1), TIGHT);
-        assertMonotoneAndSpacing(m);
-
-        for (final double target : new double[] { 2.0, 7.0 }) {
-            double minDist = Double.POSITIVE_INFINITY;
-            for (int i = 0; i < size; ++i) {
-                minDist = Math.min(minDist, Math.abs(m.location(i) - target));
-            }
-            assertTrue("cPoint=" + target + " must be pinned (min dist=" + minDist + ")",
-                    minDist < PIN);
-        }
+    private static void checkSingle(final String name) {
+        final JSONObject in = REF.getCase(name).inputs();
+        check(name, new Concentrating1dMesher(in.getDouble("start"), in.getDouble("end"), in.getInt("size"),
+                in.getDouble("cPoint"), in.getDouble("density"), in.getBoolean("require")));
     }
 
-    /**
-     * Without {@code requireCPoint}, the multi-cPoint variant still produces a
-     * valid monotone mesh with the right endpoints.
-     */
-    @Test
-    public void twoPointsNoPin() {
-        final double start = -1.0;
-        final double end   = 5.0;
-        final int    size  = 51;
-        final List<CPointSpec> cps = spec(
-                new CPointSpec(0.5, 0.1, false),
-                new CPointSpec(3.0, 0.1, false));
-
-        final Concentrating1dMesher m = new Concentrating1dMesher(start, end, size, cps);
-
-        assertEquals(start, m.location(0), TIGHT);
-        assertEquals(end,   m.location(size - 1), TIGHT);
-        assertMonotoneAndSpacing(m);
+    private static Concentrating1dMesher checkMultiple(final String name) {
+        final JSONObject in = REF.getCase(name).inputs();
+        final JSONArray points = in.getJSONArray("points");
+        final List<CPointSpec> cPoints = new ArrayList<>();
+        for (int i = 0; i < points.length(); ++i) {
+            final JSONObject point = points.getJSONObject(i);
+            cPoints.add(new CPointSpec(point.getDouble("location"), point.getDouble("density"),
+                    point.getBoolean("require")));
+        }
+        final Concentrating1dMesher mesher = new Concentrating1dMesher(in.getDouble("start"), in.getDouble("end"),
+                in.getInt("size"), cPoints, in.getDouble("tol"));
+        check(name, mesher);
+        return mesher;
     }
 
-    /**
-     * Empty cPoints list must be rejected (mirrors C++ which would divide by
-     * zero in the {@code aInit} averaging step).
-     */
-    @Test
-    public void rejectsEmptyCPoints() {
-        try {
-            new Concentrating1dMesher(0.0, 1.0, 11,
-                    new ArrayList<>());
-            fail("expected IllegalArgumentException on empty cPoints");
-        } catch (final IllegalArgumentException expected) {
-            // expected
-        } catch (final RuntimeException expected) {
-            // QL.require throws RuntimeException — also acceptable
+    private static void checkIsNode(final Concentrating1dMesher mesher, final double point) {
+        double distance = Double.POSITIVE_INFINITY;
+        for (int i = 0; i < mesher.size(); ++i) {
+            distance = Math.min(distance, Math.abs(mesher.location(i) - point));
         }
+        assertEquals("distance of the grid from " + point, 0.0, distance, 1e-12);
+    }
+
+    @Test
+    public void onePoint() {
+        checkSingle("single");
+        checkSingle("single_required");
+        checkSingle("single_at_start");
+        checkSingle("single_near_end");
+    }
+
+    /** The inverse hyperbolic sine gets a large negative argument here. */
+    @Test
+    public void onePointWithHighConcentration() {
+        checkSingle("single_dense");
+        checkSingle("single_dense_required");
+    }
+
+    @Test
+    public void severalPoints() {
+        checkMultiple("log");
+        checkMultiple("plain");
+        checkMultiple("power");
+        checkMultiple("dense_right");
+    }
+
+    @Test
+    public void requiredPointsAreNodes() {
+        final Concentrating1dMesher two = checkMultiple("two_required");
+        checkIsNode(two, 2.0);
+        checkIsNode(two, 7.0);
+        checkIsNode(checkMultiple("three_required"), 3.3);
+    }
+
+    @Test
+    public void noPoints() {
+        assertThrows(RuntimeException.class, () -> new Concentrating1dMesher(0.0, 1.0, 11, new ArrayList<>()));
     }
 }
