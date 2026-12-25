@@ -29,6 +29,7 @@ import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.solvers1D.Brent;
+import org.jquantlib.math.solvers1D.FiniteDifferenceNewtonSafe;
 import org.jquantlib.termstructures.yieldcurves.PiecewiseCurve;
 import org.jquantlib.termstructures.yieldcurves.PiecewiseYieldCurve;
 import org.jquantlib.termstructures.yieldcurves.Traits;
@@ -199,7 +200,8 @@ public class IterativeBootstrap< Curve extends PiecewiseYieldCurve > implements 
             ts.setData(data);
         }
 
-        final Brent solver = new Brent();
+        final Brent firstSolver = new Brent();
+        final FiniteDifferenceNewtonSafe solver = new FiniteDifferenceNewtonSafe();
         final int maxIterations = traits.maxIterations();
 
         for ( int iteration = 0; ; ++iteration ) {
@@ -229,15 +231,8 @@ public class IterativeBootstrap< Curve extends PiecewiseYieldCurve > implements 
                 // to ensure that any extrapolation is performed
                 // using the curve bootstrapped so far and no more
                 final RateHelper instrument = instruments[i - 1];
-                double guess = 0.0;
-                if ( validCurve || iteration > 0 ) {
-                    guess = ts.data()[i];
-                } else if ( i == 1 ) {
-                    guess = traits.initialGuess();
-                } else {
-                    // most traits extrapolate
-                    guess = traits.guess(ts, dates[i]);
-                }
+                final boolean validData = validCurve || iteration > 0;
+                double guess = traits.guess(i, ts, validData);
 
                 //QL.debug (" Guess : " + ((Double)(guess)).toString());
 
@@ -247,12 +242,13 @@ public class IterativeBootstrap< Curve extends PiecewiseYieldCurve > implements 
                 // mirror C++ v1.42.1. Per bootstraptraits.hpp + iterativebootstrap.hpp,
                 // validData = (validCurve_ at start) || (iteration > 0); Java
                 // tracks the same condition as `validCurve || iteration > 0`.
-                final boolean validData = validCurve || iteration > 0;
                 final double min = traits.minValueAfter(i, data, validData, times);
                 final double max = traits.maxValueAfter(i, data, validData, times);
 
-                if ( guess <= min || guess >= max ) {
-                    guess = (min + max) / 2.0;
+                if ( guess >= max ) {
+                    guess = max - (max - min) / 5.0;
+                } else if ( guess <= min ) {
+                    guess = min + (max - min) / 5.0;
                 }
 
                 if ( !validCurve && iteration == 0 ) {
@@ -288,10 +284,13 @@ public class IterativeBootstrap< Curve extends PiecewiseYieldCurve > implements 
 
                 try {
                     final BootstrapError error = new BootstrapError(traits, ts, instrument, i);
-                    final double r = solver.solve(error, ts.accuracy(), guess, min, max);
-                    // redundant assignment (as it has been already performed
-                    // by BootstrapError in solve procedure), but safe
-                    data[i] = r;
+                    // the root goes into the data through the last evaluation of the error; the value returned by the
+                    // solver can be one step further and is not used, as in C++
+                    if ( validData ) {
+                        solver.solve(error, ts.accuracy(), guess, min, max);
+                    } else {
+                        firstSolver.solve(error, ts.accuracy(), guess, min, max);
+                    }
                 } catch ( final Exception e ) {
                     // Phase Bug-Fix-3: align to v1.42.1 — C++ pattern is:
                     //   if (validCurve_) { invalidate, recurse, return; }
