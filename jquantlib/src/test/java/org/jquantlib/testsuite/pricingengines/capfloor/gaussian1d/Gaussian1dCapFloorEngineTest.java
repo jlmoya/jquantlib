@@ -6,177 +6,138 @@
  */
 package org.jquantlib.testsuite.pricingengines.capfloor.gaussian1d;
 
-import static org.junit.Assert.fail;
+import static org.junit.Assert.assertEquals;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.IborLeg;
 import org.jquantlib.cashflow.Leg;
 import org.jquantlib.daycounters.Actual365Fixed;
-import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.Euribor3M;
+import org.jquantlib.indexes.Euribor6M;
+import org.jquantlib.indexes.IndexManager;
 import org.jquantlib.instruments.CapFloor;
 import org.jquantlib.model.shortrate.onefactormodels.gaussian1d.Gsr;
 import org.jquantlib.pricingengines.capfloor.gaussian1d.Gaussian1dCapFloorEngine;
 import org.jquantlib.quotes.Handle;
-import org.jquantlib.quotes.Quote;
-import org.jquantlib.quotes.SimpleQuote;
-import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.testsuite.util.ReferenceReader;
-import org.jquantlib.testsuite.util.ReferenceReader.Case;
-import org.jquantlib.testsuite.util.Tolerance;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.DateGeneration;
-import org.jquantlib.time.Frequency;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.Schedule;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
+import org.json.JSONArray;
 import org.json.JSONObject;
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Phase 2j WI-2.2 fingerprint test for {@link Gaussian1dCapFloorEngine}.
- *
- * <p>Cross-validates {@code CapFloor.NPV()} for a 54-cell grid of cap/floor
- * instruments priced under a vol-step Gsr Gaussian1d model against
- * {@code migration-harness/cpp/probes/pricingengines/capfloor/gaussian1d_capfloor_engine_probe.cpp}
- * (oracle: C++ QuantLib v1.42.1).
- *
- * <p>The grid covers three engine variants (default, flat-extrapolation,
- * no-extrapolation/narrow-stddevs), three tenors (2Y, 4Y, 6Y), two types
- * (Cap, Floor) and three strikes (2%/3%/4%). Single {@code @Test} with
- * collect-all-failures pattern.
- *
- * <p>Tier: {@link Tolerance#loose} (A19 — numerical Gaussian quadrature
- * integration; accumulated errors reach ~1e-9, well within LOOSE but above
- * TIGHT, same justification as WI-2.1 Gaussian1dSwaptionEngine).
+ * {@link Gaussian1dCapFloorEngine} with a {@link Gsr} model against the probes
+ * {@code gaussian1d_capfloor_engine_probe.cpp} and {@code gaussian1d_collar_probe.cpp} in
+ * {@code migration-harness/cpp/probes/pricingengines/capfloor}.
  */
 public class Gaussian1dCapFloorEngineTest {
 
     private static final Date EVAL = new Date(15, Month.January, 2026);
-    private static final double FLAT_RATE = 0.03;
-    private static final double REVERSION = 0.01;
-    private static final double NOMINAL = 100.0;
+    private static final Calendar CALENDAR = new Target();
+
+    private final Date savedEvaluationDate = new Settings().evaluationDate().clone();
+    private Handle<YieldTermStructure> curve;
+
+    @Before
+    public void setUp() {
+        new Settings().setEvaluationDate(EVAL);
+        curve = new Handle<>(new FlatForward(EVAL, 0.03, new Actual365Fixed()));
+    }
+
+    @After
+    public void restoreGlobalState() {
+        IndexManager.getInstance().clearHistories();
+        new Settings().setEvaluationDate(savedEvaluationDate);
+    }
 
     @Test
-    public void gaussian1dCapFloorEngine_npvMatchesCpp() {
-        new Settings().setEvaluationDate(EVAL);
-
-        // ── Fixture (mirrors gaussian1d_capfloor_engine_probe.cpp) ──
-        final DayCounter dc = new Actual365Fixed();
-        final Calendar cal = new Target();
-
-        final YieldTermStructure flat = new FlatForward(
-                EVAL, new Handle<Quote>(new SimpleQuote(FLAT_RATE)), dc,
-                Compounding.Continuous, Frequency.Annual);
-        final Handle<YieldTermStructure> ts = new Handle<YieldTermStructure>(flat);
-
-        final Euribor3M idx = new Euribor3M(ts);
-
-        // Schedule starts 3M after eval (mirrors probe — avoids past-fixing issues).
-        final Date schedStart = cal.advance(EVAL, new Period(3, TimeUnit.Months));
-
-        final List<Date> volStepDates = new ArrayList<>();
-        volStepDates.add(EVAL.add(new Period(1, TimeUnit.Years)));
-        volStepDates.add(EVAL.add(new Period(2, TimeUnit.Years)));
-        volStepDates.add(EVAL.add(new Period(5, TimeUnit.Years)));
-        final double[] vols = new double[]{0.01, 0.012, 0.014, 0.016};
-        final Gsr gsr = new Gsr(ts, volStepDates, vols, REVERSION);
-
-        // ── Walk reference cases ──
-        final ReferenceReader reader = ReferenceReader.load(
-                "pricingengines/capfloor/gaussian1d_capfloor_engine");
-
-        final List<String> failures = new ArrayList<>();
-
-        for (final String name : reader.caseNames()) {
-            final Case c = reader.getCase(name);
-            final JSONObject in = c.inputs();
-            final JSONObject exp = (JSONObject) c.expectedRaw();
-            try {
-                final double npv = priceCase(cal, idx, dc, gsr, schedStart, in);
-                final double cpp = exp.getDouble("npv");
-                // A19: numerical Gaussian quadrature integration engine;
-                // accumulated errors reach ~1e-9 — LOOSE tier required.
-                if (!Tolerance.loose(npv, cpp)) {
-                    failures.add(name + ": LOOSE mismatch java=" + npv
-                            + " cpp=" + cpp + " (diff="
-                            + Math.abs(npv - cpp) + ")");
-                }
-            } catch (final RuntimeException e) {
-                failures.add(name + ": exception "
-                        + e.getClass().getSimpleName() + ": " + e.getMessage());
-            }
-        }
-
-        if (!failures.isEmpty()) {
-            fail("Gaussian1dCapFloorEngineTest: " + failures.size()
-                    + " mismatch(es)\n  "
-                    + String.join("\n  ", failures.subList(0,
-                            Math.min(30, failures.size())))
-                    + (failures.size() > 30
-                            ? "\n  ... (" + (failures.size() - 30) + " more)" : ""));
+    public void testCapsAndFloorsMatchCpp() {
+        final Gsr gsr = new Gsr(curve, volatilityDates(), new double[] { 0.01, 0.012, 0.014, 0.016 }, 0.01);
+        final Euribor3M index = new Euribor3M(curve);
+        final Date start = CALENDAR.advance(EVAL, new Period(3, TimeUnit.Months));
+        final ReferenceReader reference = ReferenceReader.load("pricingengines/capfloor/gaussian1d_capfloor_engine");
+        assertEquals(54, reference.caseNames().size());
+        for (final String name : reference.caseNames()) {
+            final JSONObject in = reference.getCase(name).inputs();
+            final Date end = CALENDAR.advance(start, years(in.getInt("tenor_years")));
+            final Leg leg = new IborLeg(schedule(start, end, 3), index).withNotionals(100.0)
+                    .withPaymentAdjustment(index.businessDayConvention()).Leg();
+            final CapFloor option = new CapFloor(CapFloor.Type.valueOf(in.getString("type")), leg,
+                    List.of(in.getDouble("strike")));
+            option.setPricingEngine(new Gaussian1dCapFloorEngine(gsr, in.getInt("integration_points"),
+                    in.getDouble("stddevs"), in.getBoolean("extrapolate_payoff"),
+                    in.getBoolean("flat_payoff_extrapolation"), new Handle<>()));
+            // At the end of the grid the payoff over the 60 year numeraire is so large that C++'s own value moves by up
+            // to 3.5e-10 when its erf changes by the last bit.
+            final double expected = ((JSONObject) reference.getCase(name).expectedRaw()).getDouble("npv");
+            assertEquals(name, expected, option.NPV(), 5e-10 * expected);
         }
     }
 
-    // ──────────────────────────────────────────────────────────────────────
-    //   Helpers
-    // ──────────────────────────────────────────────────────────────────────
+    @Test
+    public void testRunningCollarsMatchCpp() {
+        final Gsr gsr = new Gsr(curve, volatilityDates(), new double[] { 0.01, 0.012, 0.014, 0.016 }, 0.01, 12.0);
+        final Handle<YieldTermStructure> other = new Handle<>(new FlatForward(EVAL, 0.02, new Actual365Fixed()));
+        final Euribor6M index = new Euribor6M(curve);
+        // the first coupon started two months ago with a rate that is known
+        final Date start = new Date(17, Month.November, 2025);
+        index.addFixing(index.fixingDate(start), 0.041);
+        final Leg leg = new IborLeg(schedule(start, start.add(years(3)), 6), index).withNotionals(100.0)
+                .withGearings(1.5).Leg();
 
-    private static double priceCase(
-            final Calendar cal,
-            final Euribor3M idx,
-            final DayCounter dc,
-            final Gsr gsr,
-            final Date schedStart,
-            final JSONObject in) {
+        final ReferenceReader reference = ReferenceReader.load("pricingengines/capfloor/gaussian1d_collar");
+        for (final String name : reference.caseNames()) {
+            final JSONObject in = reference.getCase(name).inputs();
+            final JSONObject expected = (JSONObject) reference.getCase(name).expectedRaw();
+            final CapFloor option = switch (in.getString("type")) {
+                case "Cap" -> new CapFloor(CapFloor.Type.Cap, leg, List.of(0.05));
+                case "Floor" -> new CapFloor(CapFloor.Type.Floor, leg, List.of(0.07));
+                default -> new CapFloor(CapFloor.Type.Collar, leg, List.of(0.05), List.of(0.04));
+            };
+            final int tail = in.getInt("tail");
+            final Gaussian1dCapFloorEngine engine = new Gaussian1dCapFloorEngine(gsr, 32, 5.0, tail > 0, tail > 1,
+                    in.getBoolean("own_curve") ? other : new Handle<>());
+            option.setPricingEngine(engine);
+            final double npv = expected.getDouble("npv");
+            assertEquals(name, npv, option.NPV(), 1e-12 * npv);
 
-        final int integrationPoints = in.getInt("integration_points");
-        final double stddevs = in.getDouble("stddevs");
-        final boolean extrapolatePayoff = in.getBoolean("extrapolate_payoff");
-        final boolean flatPayoffExtrapolation =
-                in.getBoolean("flat_payoff_extrapolation");
-        final int tenorYears = in.getInt("tenor_years");
-        final String typeStr = in.getString("type");
-        final double strike = in.getDouble("strike");
+            final double[] actual = (double[]) ((CapFloor.ResultsImpl) engine.getResults())
+                    .additionalResults().get("optionletsPrice");
+            final JSONArray optionlets = expected.getJSONArray("optionlets");
+            assertEquals(name, optionlets.length(), actual.length);
+            for (int i = 0; i < actual.length; i++) {
+                // those of a collar are small differences of two prices of up to 0.4
+                assertEquals(name + ", optionlet " + i, optionlets.getDouble(i), actual[i],
+                        1e-12 * Math.max(0.1, Math.abs(optionlets.getDouble(i))));
+            }
+        }
+    }
 
-        final Date end = cal.advance(schedStart,
-                new Period(tenorYears, TimeUnit.Years),
-                BusinessDayConvention.ModifiedFollowing);
+    private static List<Date> volatilityDates() {
+        return List.of(EVAL.add(years(1)), EVAL.add(years(2)), EVAL.add(years(5)));
+    }
 
-        final Schedule sched = new Schedule(
-                schedStart, end, new Period(3, TimeUnit.Months), cal,
-                BusinessDayConvention.ModifiedFollowing,
-                BusinessDayConvention.ModifiedFollowing,
+    private static Period years(final int n) {
+        return new Period(n, TimeUnit.Years);
+    }
+
+    private static Schedule schedule(final Date start, final Date end, final int months) {
+        return new Schedule(start, end, new Period(months, TimeUnit.Months), CALENDAR,
+                BusinessDayConvention.ModifiedFollowing, BusinessDayConvention.ModifiedFollowing,
                 DateGeneration.Rule.Forward, false);
-
-        // Build Leg from IborCoupons — mirrors C++ IborLeg in the probe.
-        final Leg leg = new IborLeg(sched, idx)
-                .withNotionals(NOMINAL)
-                .withPaymentAdjustment(BusinessDayConvention.ModifiedFollowing)
-                .Leg();
-
-        final List<Double> strikes = new ArrayList<>();
-        strikes.add(strike);
-
-        final CapFloor.Type cfType = "Cap".equals(typeStr)
-                ? CapFloor.Type.Cap : CapFloor.Type.Floor;
-        final CapFloor capFloor = new CapFloor(cfType, leg, strikes,
-                new Handle<YieldTermStructure>(), null);
-
-        capFloor.setPricingEngine(new Gaussian1dCapFloorEngine(
-                gsr, integrationPoints, stddevs,
-                extrapolatePayoff, flatPayoffExtrapolation,
-                new Handle<YieldTermStructure>()));
-
-        return capFloor.NPV();
     }
 }
