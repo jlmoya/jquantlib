@@ -26,6 +26,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.Constraint;
 import org.jquantlib.math.optimization.CostFunction;
@@ -415,6 +416,131 @@ public class LBFGSBTest {
                     new Array(new double[] { 0.0, 0.0 }));
             new LBFGSB(lo, hi).minimize(p, new EndCriteria(100, 10, 1.0e-12, 1.0e-12, 1.0e-10));
         }));
+    }
+
+    //
+    // the cases of C++ test-suite/optimizers.cpp, with its tolerances
+    //
+
+    private static final EndCriteria END_CRITERIA = new EndCriteria(1000, 100, 1e-12, 1e-12, 1e-10);
+
+    private static Array array(final double... values) {
+        return new Array(values);
+    }
+
+    private static Array filled(final int n, final double value) {
+        final Array result = new Array(n);
+        result.fill(value);
+        return result;
+    }
+
+    private static double maxDifference(final Array a, final Array b) {
+        double diff = 0.0;
+        for ( int i = 0; i < a.size(); ++i ) {
+            diff = Math.max(diff, Math.abs(a.get(i) - b.get(i)));
+        }
+        return diff;
+    }
+
+    private static LBFGSB accurate() {
+        return new LBFGSB(10, 1e-10, 1e1 * Constants.QL_EPSILON);
+    }
+
+    /** Infinity norm of P(x - g, l, u) - x, which vanishes at a KKT point of a problem with bounds. */
+    private static double projectedGradientNorm(final CostFunction f, final Array x, final Array lo, final Array hi) {
+        final Array g = new Array(x.size());
+        f.gradient(g, x);
+        double norm = 0.0;
+        for ( int i = 0; i < x.size(); ++i ) {
+            final double proj = Math.min(Math.max(x.get(i) - g.get(i), lo.get(i)), hi.get(i)) - x.get(i);
+            norm = Math.max(norm, Math.abs(proj));
+        }
+        return norm;
+    }
+
+    /** Minimizes within bounds, compares with the expected point and returns how the optimizer stopped. */
+    private static EndCriteria.Type checkBounded(final String what, final CostFunction f, final Array lo,
+            final Array hi, final Array x0, final LBFGSB optimizer, final Array expected, final double xTolerance,
+            final double gradientTolerance) {
+        final Problem problem = new Problem(f, new NonhomogeneousBoundaryConstraint(lo, hi), x0);
+        final EndCriteria.Type result = optimizer.minimize(problem, END_CRITERIA);
+        final Array x = problem.currentValue();
+        final double xError = maxDifference(x, expected);
+        assertTrue(what + ": calculated " + x + ", expected " + expected + ", x error " + xError,
+                xError <= xTolerance);
+        if ( gradientTolerance > 0.0 ) {
+            final double pg = projectedGradientNorm(f, x, lo, hi);
+            assertTrue(what + ": projected gradient " + pg, pg <= gradientTolerance);
+        }
+        return result;
+    }
+
+    private static void checkRosenbrock(final int n, final LBFGSB optimizer) {
+        final Problem problem = new Problem(new RosenbrockFunction(), new NoConstraint(), filled(n, -1.0));
+        optimizer.minimize(problem, END_CRITERIA);
+        final double xError = maxDifference(problem.currentValue(), filled(n, 1.0));
+        assertTrue("Rosenbrock-" + n + "D: x error " + xError, xError <= 1e-4);
+        assertTrue("Rosenbrock-" + n + "D: f = " + problem.functionValue(), problem.functionValue() <= 1e-8);
+    }
+
+    @Test
+    public void testLBFGSB() {
+        QL.info("Testing L-BFGS-B optimizer...");
+
+        // without constraints
+        checkRosenbrock(2, accurate());
+        checkRosenbrock(10, accurate());
+
+        final Array center = array(3.0, -2.0, 0.5);
+        final Array weight = array(1.0, 4.0, 0.25);
+
+        checkBounded("interior minimum", new WeightedQuadratic(center, weight), filled(3, -10.0), filled(3, 10.0),
+                filled(3, 0.0), accurate(), center, 1e-6, 0.0);
+
+        // the box clips the minimum (3, -2, 0.5); the optimizer has to stop because of the projected gradient
+        final EndCriteria.Type stop = checkBounded("active bounds", new WeightedQuadratic(center, weight),
+                filled(3, 0.0), filled(3, 1.0), filled(3, 0.5), new LBFGSB(), array(1.0, 0.0, 0.5), 1e-7, 1e-6);
+        assertEquals(EndCriteria.Type.ZeroGradientNorm, stop);
+
+        // SciPy's L-BFGS-B converges to (0.5, 0.25) on the boundary
+        checkBounded("bounded Rosenbrock", new RosenbrockFunction(), filled(2, -2.0), filled(2, 0.5),
+                filled(2, -1.0), accurate(), array(0.5, 0.25), 1e-5, 1e-6);
+    }
+
+    @Test
+    public void testLBFGSBActiveBounds() {
+        QL.info("Testing L-BFGS-B with active bounds, corners and pinned coordinates...");
+
+        checkBounded("all bounds active", new WeightedQuadratic(filled(3, 5.0), filled(3, 1.0)), filled(3, 0.0),
+                filled(3, 1.0), filled(3, 0.5), accurate(), filled(3, 1.0), 1e-8, 1e-8);
+
+        // the weights make the path hit the two bounds at different step lengths
+        checkBounded("two active bounds", new WeightedQuadratic(filled(2, 10.0), array(1.0, 100.0)),
+                filled(2, 0.0), filled(2, 1.0), array(0.9, 0.1), accurate(), filled(2, 1.0), 1e-8, 1e-8);
+
+        checkBounded("one variable", new WeightedQuadratic(array(5.0), array(1.0)), filled(1, 0.0), filled(1, 1.0),
+                filled(1, 0.5), accurate(), array(1.0), 1e-8, 1e-8);
+
+        checkBounded("pinned coordinate", new WeightedQuadratic(array(3.0, -2.0, 0.5), array(1.0, 4.0, 0.25)),
+                array(-10.0, -10.0, 0.25), array(10.0, 10.0, 0.25), filled(3, 0.0), accurate(),
+                array(3.0, -2.0, 0.25), 1e-6, 0.0);
+    }
+
+    @Test
+    public void testLBFGSBCoverage() {
+        QL.info("Testing L-BFGS-B small memory, infeasible start and finite-difference gradient...");
+
+        // less memory than dimensions: correction pairs are dropped and the representation is rebuilt
+        checkRosenbrock(20, new LBFGSB(3, 1e-8, 1e1 * Constants.QL_EPSILON));
+
+        checkBounded("start outside the box", new WeightedQuadratic(array(3.0, -2.0, 0.5), array(1.0, 4.0, 0.25)),
+                filled(3, 0.0), filled(3, 1.0), filled(3, 5.0), accurate(), array(1.0, 0.0, 0.5), 1e-7, 0.0);
+
+        // no analytic gradient; the third coordinate has to move from its starting value
+        checkBounded("finite differences",
+                new WeightedQuadraticValueOnly(array(3.0, -2.0, 0.7), array(1.0, 4.0, 0.25)), filled(3, 0.0),
+                filled(3, 1.0), filled(3, 0.5), new LBFGSB(10, 1e-6, 1e7 * Constants.QL_EPSILON),
+                array(1.0, 0.0, 0.7), 1e-5, 0.0);
     }
 
     private static boolean throwsFor(final Runnable r) {
