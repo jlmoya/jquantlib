@@ -241,22 +241,6 @@ public class EquityIndex extends Index implements Observer {
         return new EquityIndex(name_, fixingCalendar_, currency_, interest, dividend, spot);
     }
 
-    /**
-     * Look up a historical fixing for {@code fixingDate}. Returns {@link Constants#NULL_REAL} when missing, mirroring
-     * the C++ {@code Index::pastFixing} behaviour (returns {@code Null<Real>()}).
-     *
-     * <p>Public to match the C++ {@code Index::pastFixing(const Date&)}
-     * surface area exercised by {@code test-suite/equityindex.cpp}.
-     */
-    public double pastFixing(final Date fixingDate) {
-        QL.require(isValidFixingDate(fixingDate), "Fixing date " + fixingDate + " is not valid");
-        final Double v = IndexManager.getInstance().getHistory(name_).get(fixingDate);
-        if ( v == null ) {
-            return Constants.NULL_REAL;
-        }
-        return v.doubleValue();
-    }
-
     //
     // implements Observer
     //

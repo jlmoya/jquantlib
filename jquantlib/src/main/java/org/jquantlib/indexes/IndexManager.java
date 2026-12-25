@@ -61,8 +61,9 @@ public class IndexManager {
         return instance;
     }
 
+    /** The history of an index, which is empty for an index without fixings. */
     public TimeSeries< Double > getHistory(final String name) {
-        return data.get(name);
+        return data.computeIfAbsent(name, n -> new TimeSeries< Double >(Double.class));
     }
 
     public void setHistory(final String name, final TimeSeries< Double > history) {
@@ -95,10 +96,6 @@ public class IndexManager {
             // notifyObservers() invoked from any other.
             n = new ObservableValue< String >(name);
             notifiers.put(name, n);
-        }
-        // Ensure history exists for backward compatibility.
-        if ( data.get(name) == null ) {
-            data.put(name, new TimeSeries< Double >(Double.class));
         }
         return n;
     }

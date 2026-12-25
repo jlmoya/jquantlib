@@ -123,17 +123,6 @@ public class SwapSpreadIndex extends InterestRateIndex {
     // public inspectors / overrides InterestRateIndex
     //
 
-    private static double pastFixingOfIndex(final SwapIndex idx, final Date fixingDate) {
-        // Mirrors C++ Index::pastFixing(): look up in IndexManager history.
-        final org.jquantlib.indexes.IndexManager mgr = org.jquantlib.indexes.IndexManager.getInstance();
-        try {
-            final Double v = mgr.getHistory(idx.name()).get(fixingDate);
-            return (v == null) ? Constants.NULL_REAL : v.doubleValue();
-        } catch ( final Exception e ) {
-            return Constants.NULL_REAL;
-        }
-    }
-
     private static String formatGearing(final double g) {
         // Match C++ {@code std::setprecision(4) << std::fixed << g}: 4 digits
         // after the decimal point, fixed notation.
@@ -174,8 +163,8 @@ public class SwapSpreadIndex extends InterestRateIndex {
      */
     public double pastFixing(final Date fixingDate) {
         // Use Index.pastFixing if available; else use IndexManager directly.
-        final double f1 = pastFixingOfIndex(swapIndex1_, fixingDate);
-        final double f2 = pastFixingOfIndex(swapIndex2_, fixingDate);
+        final double f1 = swapIndex1_.pastFixing(fixingDate);
+        final double f2 = swapIndex2_.pastFixing(fixingDate);
         if ( f1 == Constants.NULL_REAL || f2 == Constants.NULL_REAL ) {
             return Constants.NULL_REAL;
         }

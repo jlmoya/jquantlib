@@ -148,9 +148,8 @@ public class CdsEnginesReferenceTest {
         try {
             cds.NPV();
         } catch (final LibraryException e) {
-            // a Date prints as "June 17, 2026" here and as "June 17th, 2026" in C++
             comparison.same(c.name() + ": message", e.getMessage(),
-                    c.cpp().optString("message").replaceAll("(\\d)(st|nd|rd|th),", "$1,"));
+                    c.cpp().optString("message"));
             return;
         }
         c.same("raises", false);

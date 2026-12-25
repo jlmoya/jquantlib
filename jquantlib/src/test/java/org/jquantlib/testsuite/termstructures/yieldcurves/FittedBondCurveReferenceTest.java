@@ -344,8 +344,7 @@ public class FittedBondCurveReferenceTest {
                     expected.isNull("cost") ? Constants.NULL_REAL : expected.getDouble("cost")),
                     fit.minimumCostValue());
         } catch (final LibraryException e) {
-            final String message = expected.optString("refused", "no refusal")
-                    .replaceAll("([A-Z][a-z]+ \\d+)(?:st|nd|rd|th), (\\d{4})", "$1, $2");
+            final String message = expected.optString("refused", "no refusal");
             if (!message.equals(e.getMessage())) {
                 failures.add(name + ": refused with \"" + e.getMessage() + "\", C++: " + message);
             }

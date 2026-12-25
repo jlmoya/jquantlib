@@ -194,7 +194,7 @@ public class CompoundingOvernightIndexedCouponPricer extends OvernightIndexedCou
 
         // historical portion (fixing < today)
         while ( i < n && fixingDates.get(i).lt(today) ) {
-            final double fixing = storedFixing(index, fixingDates.get(i));
+            final double fixing = index.pastFixing(fixingDates.get(i));
             QL.require(fixing != Constants.NULL_REAL, "Missing " + index.name() + " fixing for " + fixingDates.get(i));
             final double[] g = growthFactor(fixing, i, date, interestDates, dt, dc, applyObservationShift,
                     compoundSpreadDaily, couponSpread);
@@ -205,7 +205,7 @@ public class CompoundingOvernightIndexedCouponPricer extends OvernightIndexedCou
 
         // today: might or might not have been fixed
         if ( i < n && fixingDates.get(i).equals(today) ) {
-            final double fixing = storedFixing(index, today);
+            final double fixing = index.pastFixing(today);
             if ( fixing != Constants.NULL_REAL ) {
                 final double[] g = growthFactor(fixing, i, date, interestDates, dt, dc, applyObservationShift,
                         compoundSpreadDaily, couponSpread);

@@ -142,29 +142,18 @@ public abstract class InterestRateIndex extends Index implements Observer {
         QL.require(isValidFixingDate(fixingDate),
                 "Fixing date " + fixingDate.toString() + " is not valid"); // QA:[RG]::verified
         final Date today = new Settings().evaluationDate();
-        final boolean enforceTodaysHistoricFixings = new Settings().isEnforcesTodaysHistoricFixings();
 
-        if ( fixingDate.lt(today) || (fixingDate.equals(today) && enforceTodaysHistoricFixings
-                && !forecastTodaysFixing) ) {
-            // must have been fixed
-            double /*Rate*/ pastFixing = IndexManager.getInstance().getHistory(name()).get(fixingDate);
-            QL.require(pastFixing != Constants.NULL_REAL, "Missing " + name() + " fixing for " + fixingDate);
+        if ( fixingDate.gt(today) || (fixingDate.equals(today) && forecastTodaysFixing) ) {
+            return forecastFixing(fixingDate);
+        }
+
+        final double pastFixing = pastFixing(fixingDate);
+        if ( pastFixing != Constants.NULL_REAL ) {
             return pastFixing;
         }
-
-        if ( (fixingDate.equals(today)) && !forecastTodaysFixing ) {
-            // might have been fixed
-            try {
-                double /*Rate*/ pastFixing = IndexManager.getInstance().getHistory(name()).get(fixingDate);
-                if ( pastFixing != Constants.NULL_REAL )
-                    return pastFixing;
-                else
-                    ;   // fall through and forecast
-            } catch ( final Exception e ) {
-                // fall through and forecast
-            }
-        }
-        // forecast
+        // only today's fixing can be missing, unless it is enforced
+        QL.require(fixingDate.equals(today) && !new Settings().isEnforcesTodaysHistoricFixings(),
+                "Missing " + name() + " fixing for " + fixingDate);
         return forecastFixing(fixingDate);
     }
 

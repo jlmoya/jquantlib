@@ -216,7 +216,7 @@ public class YoYInflationIndex extends InflationIndex {
             } else if ( latestNeededDate.gt(latestPossible.second()) ) {
                 return true;
             } else {
-                final Double f = IndexManager.getInstance().getHistory(name()).get(latestNeededDate);
+                final Double f = timeSeries().get(latestNeededDate);
                 return f == null || Double.isNaN(f);
             }
         }

@@ -107,7 +107,7 @@ public class ArithmeticAveragedOvernightIndexedCouponPricer extends OvernightInd
 
         // historical portion
         while ( i < n && fixingDates.get(i).lt(today) ) {
-            final double pastFixing = storedFixing(index, fixingDates.get(i));
+            final double pastFixing = index.pastFixing(fixingDates.get(i));
             QL.require(pastFixing != Constants.NULL_REAL,
                     "Missing " + index.name() + " fixing for " + fixingDates.get(i));
             final double span = !date.lt(interestDates.get(i + 1))
@@ -119,7 +119,7 @@ public class ArithmeticAveragedOvernightIndexedCouponPricer extends OvernightInd
 
         // today edge case
         if ( i < n && fixingDates.get(i).equals(today) ) {
-            final double pastFixing = storedFixing(index, today);
+            final double pastFixing = index.pastFixing(today);
             if ( pastFixing != Constants.NULL_REAL ) {
                 final double span = !date.lt(interestDates.get(i + 1))
                         ? dt[i]

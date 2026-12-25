@@ -10,12 +10,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.time.Date;
-import org.jquantlib.time.Month;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -24,8 +21,6 @@ import org.json.JSONObject;
  * everything that is wrong. An exception where C++ has a value is a difference too.
  */
 public final class ReferenceCheck {
-
-    private static final Pattern LONG_DATE = Pattern.compile("([A-Z][a-z]+) (\\d+)(?:st|nd|rd|th)?, (\\d{4})");
 
     private final List<String> differences = new ArrayList<>();
     private int compared = 0;
@@ -116,7 +111,7 @@ public final class ReferenceCheck {
         try {
             refused.run();
         } catch (final LibraryException e) {
-            if (!normalized(String.valueOf(e.getMessage())).equals(normalized((String) cpp))) {
+            if (!cpp.equals(e.getMessage())) {
                 differences.add(what + ": '" + e.getMessage() + "', C++ '" + cpp + "'");
             }
             return;
@@ -125,18 +120,6 @@ public final class ReferenceCheck {
             return;
         }
         differences.add(what + ": no error, C++ '" + cpp + "'");
-    }
-
-    private static String normalized(final String message) {
-        final Matcher m = LONG_DATE.matcher(message);
-        final StringBuilder text = new StringBuilder();
-        while (m.find()) {
-            final Date d = new Date(Integer.parseInt(m.group(2)), Month.valueOf(m.group(1)),
-                    Integer.parseInt(m.group(3)));
-            m.appendReplacement(text, Long.toString(d.serialNumber()));
-        }
-        m.appendTail(text);
-        return text.toString().replace(" ", "");
     }
 
     /** Fails with every difference found, and also when nothing was compared. */

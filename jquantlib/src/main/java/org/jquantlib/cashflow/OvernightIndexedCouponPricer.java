@@ -127,15 +127,6 @@ public abstract class OvernightIndexedCouponPricer extends FloatingRateCouponPri
     // and CappedFlooredBlackOvernightIndexedCouponPricer).
 
     /**
-     * The stored fixing, or {@link Constants#NULL_REAL}. Unlike {@code index.fixing(date)} it never forecasts, so that
-     * a missing fixing of today joins the forward part of the coupon.
-     */
-    protected static double storedFixing(final OvernightIndex index, final Date date) {
-        final Double fixing = index.timeSeries().get(date);
-        return fixing == null ? Constants.NULL_REAL : fixing;
-    }
-
-    /**
      * Helper: determine the number of fixings used up to {@code date}.
      * <p>
      * Mirror of the C++ v1.43 anonymous-namespace helper

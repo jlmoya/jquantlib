@@ -95,11 +95,16 @@ public class ZeroInflationIndex extends InflationIndex {
         if ( needsForecast(fixingDate) ) {
             return forecastFixing(fixingDate);
         }
-        // the fixing of a period is stored under each of its dates
-        final Date start = InflationTermStructure.inflationPeriod(fixingDate, frequency).first();
-        final Double fixing = timeSeries().get(start);
-        QL.require(fixing != null && fixing != Constants.NULL_REAL, "Missing " + name() + " fixing for " + start);
+        final double fixing = pastFixing(fixingDate);
+        QL.require(fixing != Constants.NULL_REAL, "Missing " + name() + " fixing for "
+                + InflationTermStructure.inflationPeriod(fixingDate, frequency).first());
         return fixing;
+    }
+
+    /** The fixing stored for the first day of the period of a date, or {@link Constants#NULL_REAL}. */
+    @Override
+    public double pastFixing(final Date fixingDate) {
+        return super.pastFixing(InflationTermStructure.inflationPeriod(fixingDate, frequency).first());
     }
 
     /**

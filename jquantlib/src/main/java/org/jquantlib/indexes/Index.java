@@ -212,15 +212,8 @@ public abstract class Index implements Observable {
      * @return {@code true} iff a real fixing is stored for {@code fixingDate}
      */
     public boolean hasHistoricalFixing(final Date fixingDate) {
-        final TimeSeries< Double > h = IndexManager.getInstance().getHistory(name());
-        if ( h == null ) {
-            return false;
-        }
-        final Double v = h.get(fixingDate);
-        if ( v == null ) {
-            return false;
-        }
-        return !Closeness.isClose(v, Constants.NULL_REAL);
+        final Double fixing = timeSeries().get(fixingDate);
+        return fixing != null && fixing != Constants.NULL_REAL;
     }
 
     //

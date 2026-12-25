@@ -163,9 +163,9 @@ public class PiecewiseDefaultCurveTest {
         }
     }
 
-    /** Dates print without the ordinal suffix here, and the solvers do not print their numbers. */
+    /** The solvers do not print their numbers. */
     private static String comparable(final String message) {
-        return message.replaceAll("(\\d)(st|nd|rd|th),", "$1,").replaceAll("root not bracketed: .*", "root not bracketed")
+        return message.replaceAll("root not bracketed: .*", "root not bracketed")
                 .replaceAll("evaluations \\(\\d+\\)", "evaluations").replaceAll("last improvement .*", "last improvement");
     }
 

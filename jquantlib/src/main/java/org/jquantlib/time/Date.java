@@ -25,6 +25,7 @@ package org.jquantlib.time;
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.util.DataFormatters;
 import org.jquantlib.util.Observable;
 import org.jquantlib.util.Observer;
 
@@ -1038,7 +1039,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
     /**
      * Retuirns a java.util.Date configured for a long date formatter
      * <p>
-     * Method <code>toString</code> would return something like <i>Mon, dd yyyy</i>
+     * Method <code>toString</code> gives the month's name, the ordinal day and the year: <i>September 18th, 2009</i>
      *
      * @return a java.util.Date configured for a long date formatter
      */
@@ -1309,7 +1310,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
     //
 
     /**
-     * This class provides a long output formatter, e.g: September 18, 2009
+     * This class provides a long output formatter, e.g: September 18th, 2009
      * <p>
      * <b>NOTE</b>: Both java.util.Date and JQuantLib Date do not support time zones or high precision clocks.
      * In other words, a day <i>always</i> has exactly 84,600 seconds, or 84,600,000 milliseconds.
@@ -1329,7 +1330,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
             else {
                 final StringBuilder sb = new StringBuilder();
                 final Formatter formatter = new Formatter(sb, Locale.US);
-                formatter.format("%s %d, %d", month(), dayOfMonth(), year());
+                formatter.format("%s %s, %d", month(), DataFormatters.ordinal(dayOfMonth()), year());
                 return sb.toString();
             }
         }

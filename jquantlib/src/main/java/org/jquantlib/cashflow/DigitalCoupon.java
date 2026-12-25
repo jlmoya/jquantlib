@@ -294,7 +294,7 @@ public class DigitalCoupon extends FloatingRateCoupon {
             return underlyingRate + callCsi_ * callPayoff() + putCsi_ * putPayoff();
         } else if ( fixingDate.equals(today) ) {
             // might have been fixed
-            if ( hasHistoricalFixing(fixingDate) ) {
+            if ( underlying_.index().hasHistoricalFixing(fixingDate) ) {
                 return underlyingRate + callCsi_ * callPayoff() + putCsi_ * putPayoff();
             }
             return underlyingRate + callCsi_ * callOptionRate() + putCsi_ * putOptionRate();
@@ -463,17 +463,4 @@ public class DigitalCoupon extends FloatingRateCoupon {
         return payoff;
     }
 
-    /**
-     * Returns true iff the underlying index has a historical fixing on the given date. Mirrors C++
-     * {@code Index::hasHistoricalFixing(Date)}, which the Java port doesn't yet expose; we look up the IndexManager
-     * history directly.
-     */
-    private boolean hasHistoricalFixing(final Date fixingDate) {
-        try {
-            final Double v = IndexManager.getInstance().getHistory(underlying_.index().name()).get(fixingDate);
-            return v != null;
-        } catch ( final Exception e ) {
-            return false;
-        }
-    }
 }
