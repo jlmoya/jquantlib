@@ -226,7 +226,7 @@ public class SwaptionHelper extends BlackCalibrationHelper {
         final Schedule floatSchedule = new Schedule(startDate, endDate, index_.tenor(), calendar,
                 index_.businessDayConvention(), index_.businessDayConvention(), DateGeneration.Rule.Forward, false);
 
-        final DiscountingSwapEngine swapEngine = new DiscountingSwapEngine(termStructure_);
+        final DiscountingSwapEngine swapEngine = new DiscountingSwapEngine(termStructure_, false);
         // Default to Receiver (mirrors C++).
         VanillaSwap.Type type = VanillaSwap.Type.Receiver;
         final Exercise exercise = new EuropeanExercise(exerciseDate);

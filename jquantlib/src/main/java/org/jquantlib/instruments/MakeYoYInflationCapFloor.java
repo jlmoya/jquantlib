@@ -53,10 +53,6 @@ import java.util.List;
  * <p>Mirrors C++ v1.42.1 {@code QuantLib::MakeYoYInflationCapFloor}
  * ({@code ql/instruments/makeyoyinflationcapfloor.{hpp,cpp}}).
  *
- * <p>Inlines the C++ {@code yoyInflationLeg} builder for the simple
- * (non-cap/floor) coupon path; gearings/spreads default to 1.0/0.0, matching the standard YoY cap/floor's leg coupon
- * shape.
- *
  * @author JQuantLib migration team (Phase 2r C.1)
  */
 public class MakeYoYInflationCapFloor {
@@ -171,9 +167,8 @@ public class MakeYoYInflationCapFloor {
                 BusinessDayConvention.Unadjusted).withTerminationDateConvention(BusinessDayConvention.Unadjusted)
                 .forwards().schedule();
 
-        // Build YoY leg inline (mirrors C++ yoyInflationLeg::operator Leg()
-        // for the simple-coupon path: gearing=1.0, spread=0.0, no caps/floors).
-        final Leg leg = buildYoyLeg(schedule);
+        final Leg leg = new YoYInflationLeg(schedule, calendar_, index_, observationLag_, interpolation_)
+                .withPaymentAdjustment(roll_).withPaymentDayCounter(dayCounter_).withNotionals(nominal_).leg();
 
         if ( firstCapletExcluded_ ) {
             leg.remove(0);
@@ -201,33 +196,5 @@ public class MakeYoYInflationCapFloor {
             capFloor.setPricingEngine(engine_);
         }
         return capFloor;
-    }
-
-    /** Inline yoyInflationLeg builder (no caps/floors path). */
-    private Leg buildYoyLeg(final Schedule schedule) {
-        final int n = schedule.size() - 1;
-        QL.require(n >= 1, "schedule must have at least 2 dates");
-        QL.require(dayCounter_ != null, "no payment daycounter given");
-
-        final Leg leg = new Leg();
-        for ( int i = 0; i < n; ++i ) {
-            final Date start = schedule.date(i);
-            final Date end = schedule.date(i + 1);
-            final Date paymentDate = calendar_.adjust(end, roll_);
-            final YoYInflationCoupon coupon = new YoYInflationCoupon(nominal_, paymentDate, start, end, fixingDays_,
-                    index_, observationLag_, interpolation_, dayCounter_,
-                    /* gearing */ 1.0,
-                    /* spread  */ 0.0, start, end);
-            leg.add(coupon);
-        }
-
-        // Standard YoY pricer (no caps/floors at this layer)
-        final YoYInflationCouponPricer pricer = new YoYInflationCouponPricer();
-        for ( final CashFlow cf : leg ) {
-            if ( cf instanceof YoYInflationCoupon ) {
-                ((YoYInflationCoupon) cf).setPricer(pricer);
-            }
-        }
-        return leg;
     }
 }

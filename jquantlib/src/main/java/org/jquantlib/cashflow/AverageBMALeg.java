@@ -61,24 +61,16 @@ public class AverageBMALeg {
 
     private final Schedule schedule;
     private final BMAIndex index;
-    private Array notionals;
-    private DayCounter paymentDayCounter;
+    private Array notionals = new Array(0);
+    private DayCounter paymentDayCounter = new DayCounter();
     private BusinessDayConvention paymentAdjustment;
-    private Array gearings;
-    private Array spreads;
+    private Array gearings = new Array(0);
+    private Array spreads = new Array(0);
 
     public AverageBMALeg(final Schedule schedule, final BMAIndex index) {
         this.schedule = schedule;
         this.index = index;
         this.paymentAdjustment = BusinessDayConvention.Following;
-
-        // these are vectors in quantlib, therfor they must be initalized to default
-        // values or nullable. since we have decided to write the code without null checks
-        // all over the place we are going to initialze them for now to be consistent with
-        // quantlib behavoir
-        gearings = new Array(0);
-        spreads = new Array(0);
-
     }
 
     public final AverageBMALeg withNotionals(/* @Real */final double notional) {
@@ -143,30 +135,18 @@ public class AverageBMALeg {
             end = schedule.date(i + 1);
             paymentDate = calendar.adjust(end, paymentAdjustment);
 
-            if ( i == 0 && !schedule.isRegular(i + 1) ) {
+            if ( i == 0 && schedule.hasIsRegular() && !schedule.isRegular(i + 1) && schedule.hasTenor() ) {
                 refStart = calendar.adjust(end.sub(schedule.tenor()), paymentAdjustment);
             }
 
-            if ( i == n - 1 && !schedule.isRegular(i + 1) )
+            if ( i == n - 1 && schedule.hasIsRegular() && !schedule.isRegular(i + 1) && schedule.hasTenor() ) {
                 refEnd = calendar.adjust(start.add(schedule.tenor()), paymentAdjustment);
+            }
 
-            // Mirrors v1.42.1 averagebmacoupon.cpp:241-245 detail::get(vec, i, default):
-            // returns vec[i] if i < vec.size(), otherwise the default. The previous
-            // Java code (notionals.get(i) != 0.0 ? ...) crashed on empty gearings /
-            // spreads arrays — they are size-0 unless explicitly set by withGearings /
-            // withSpreads, in which case the array is also commonly size 1 and any
-            // i >= 1 access threw ArrayIndexOutOfBoundsException. The C++ original
-            // never accesses out-of-bounds and always falls back to a sane default.
-            final double couponNotional = i < notionals.size() ? notionals.get(i) : notionals.last();
-            final double couponGearing = i < gearings.size() ? gearings.get(i) : 1.0;
-            final double couponSpread = i < spreads.size() ? spreads.get(i) : 0.0;
-            AverageBMACoupon coupon = new AverageBMACoupon(paymentDate,
-                    couponNotional, start, end, index,
-                    couponGearing, couponSpread,
-                    refStart, refEnd, paymentDayCounter);
-
-            cashflows.add(coupon);
-
+            cashflows.add(new AverageBMACoupon(paymentDate,
+                    DigitalLegUtil.get(notionals, i, notionals.last()), start, end, index,
+                    DigitalLegUtil.get(gearings, i, 1.0), DigitalLegUtil.get(spreads, i, 0.0),
+                    refStart, refEnd, paymentDayCounter));
         }
 
         return cashflows;

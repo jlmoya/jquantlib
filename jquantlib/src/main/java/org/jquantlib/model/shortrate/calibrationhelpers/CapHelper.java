@@ -115,7 +115,7 @@ public class CapHelper extends BlackCalibrationHelper {
                 .withCouponRates(fixedRate).withPaymentAdjustment(index_.businessDayConvention()).Leg();
 
         final Swap swap = new Swap(floatingLeg, fixedLeg);
-        swap.setPricingEngine(new DiscountingSwapEngine(termStructure_));
+        swap.setPricingEngine(new DiscountingSwapEngine(termStructure_, false));
         final double fairRate = fixedRate - swap.NPV() / (swap.legBPS(1) / 1.0e-4);
 
         // Java CapFloor takes (Type, Leg, List<Double> strikes, Handle<YTS>, engine).

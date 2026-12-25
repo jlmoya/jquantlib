@@ -44,7 +44,6 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Option;
-import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.model.VolatilityType;
@@ -164,29 +163,34 @@ public abstract class SmileSection implements Observer, Observable {
         return volatilityImpl(strike);
     }
 
-    /** The volatility of another type that gives an option the same price; no shift. */
+    /** The volatility of another type that gives the option the same price; no shift. */
     public double volatility(final double strike, final VolatilityType type) {
         return volatility(strike, type, 0.0);
     }
 
-    /** The volatility of another type or shift that gives an option the same price. */
+    /** The volatility of another type or shift that gives the option the same price. */
     public double volatility(final double strike, final VolatilityType type, final double shift) {
-        if ( type == volatilityType() && Closeness.isClose(shift, shift()) )
+        if ( type == volatilityType_ && Closeness.isClose(shift, shift()) ) {
             return volatility(strike);
+        }
         final double atm = atmLevel();
         QL.require(atm != Constants.NULL_REAL,
                 "smile section must provide atm level to compute converted volatilties");
-        final Option.Type optionType = strike >= atm ? Option.Type.Call : Option.Type.Put;
-        final double premium = optionPrice(strike, optionType);
-        if ( type != VolatilityType.ShiftedLognormal )
-            return BlackFormula.bachelierBlackFormulaImpliedVol(optionType, strike, atm, exerciseTime(), premium);
-        try {
-            return BlackFormula.blackFormulaImpliedStdDev(optionType, strike, atm, premium, 1.0, Double.NaN, 1.0e-6,
-                    shift) / Math.sqrt(exerciseTime());
-        } catch ( final LibraryException e ) {
-            return BlackFormula.blackFormulaImpliedStdDevChambers(optionType, strike, atm, premium,
-                    optionPrice(atm, optionType), 1.0, shift) / Math.sqrt(exerciseTime());
+        final Option.Type option = strike >= atm ? Option.Type.Call : Option.Type.Put;
+        final double premium = optionPrice(strike, option);
+        final double premiumAtm = optionPrice(atm, option);
+        if ( type != VolatilityType.ShiftedLognormal ) {
+            return BlackFormula.bachelierBlackFormulaImpliedVol(option, strike, atm, exerciseTime(), premium);
         }
+        double stdDev;
+        try {
+            stdDev = BlackFormula.blackFormulaImpliedStdDev(option, strike, atm, premium, 1.0, Double.NaN, 1.0e-6,
+                    shift);
+        } catch ( final RuntimeException e ) {
+            stdDev = BlackFormula.blackFormulaImpliedStdDevChambers(option, strike, atm, premium, premiumAtm, 1.0,
+                    shift);
+        }
+        return stdDev / Math.sqrt(exerciseTime());
     }
 
     public Date exerciseDate() {

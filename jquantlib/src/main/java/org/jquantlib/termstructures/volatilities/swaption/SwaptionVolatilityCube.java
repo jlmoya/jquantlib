@@ -30,11 +30,13 @@
 package org.jquantlib.termstructures.volatilities.swaption;
 
 import org.jquantlib.QL;
+import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.SwaptionVolatilityStructure;
+import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
 
@@ -57,11 +59,6 @@ import java.util.List;
  *      {@code LazyObject}. Java collapses both via the
  *      {@link SwaptionVolatilityDiscrete#calculate()} hook (LazyObject
  *      semantics already woven into the discrete base).</li>
- *  <li>{@link #atmStrike(Date, Period)} simplifies the C++ four-way switch
- *      on {@code exogenousDiscount} (Java {@link SwapIndex} does not yet
- *      track an exogenous discount handle). The behaviour matches the
- *      common case of {@code exogenousDiscount == false} for both the long
- *      and short index families.</li>
  * </ul>
  */
 public abstract class SwaptionVolatilityCube extends SwaptionVolatilityDiscrete {
@@ -156,14 +153,33 @@ public abstract class SwaptionVolatilityCube extends SwaptionVolatilityDiscrete 
     //
     // TermStructure interface
     //
-    //   Reference date / day counter / calendar are inherited from
-    //   SwaptionVolatilityDiscrete (which copied them from
-    //   atmVolStructure.calendar()/dayCounter()/businessDayConvention()
-    //   in the super ctor). maxDate() falls through to the inherited
-    //   "last option date" implementation. We do not override referenceDate()
-    //   here because the base AbstractTermStructure already re-resolves it
-    //   against Settings.evaluationDate() (matching C++ behaviour).
+    // all of the surface at the money, but the constructor of the base class asks before that surface is known
     //
+
+    @Override
+    public DayCounter dayCounter() {
+        return atmVol_ == null ? super.dayCounter() : atmVol_.currentLink().dayCounter();
+    }
+
+    @Override
+    public Date referenceDate() {
+        return atmVol_ == null ? super.referenceDate() : atmVol_.currentLink().referenceDate();
+    }
+
+    @Override
+    public Calendar calendar() {
+        return atmVol_ == null ? super.calendar() : atmVol_.currentLink().calendar();
+    }
+
+    @Override
+    public int settlementDays() {
+        return atmVol_.currentLink().settlementDays();
+    }
+
+    @Override
+    public double maxTime() {
+        return atmVol_.currentLink().maxTime();
+    }
 
     @Override
     public Date maxDate() {
@@ -198,8 +214,15 @@ public abstract class SwaptionVolatilityCube extends SwaptionVolatilityDiscrete 
      * {@code SwaptionVolatilityCube::atmStrike(Date, Period)}.
      */
     public double atmStrike(final Date optionD, final Period swapTenor) {
-        final SwapIndex indexToUse = swapTenor.gt(shortSwapIndexBase_.tenor()) ? swapIndexBase_ : shortSwapIndexBase_;
-        return indexToUse.clone(swapTenor).fixing(optionD);
+        final SwapIndex base = swapTenor.gt(shortSwapIndexBase_.tenor()) ? swapIndexBase_ : shortSwapIndexBase_;
+        // not a clone, which would keep what a derived index adds
+        final SwapIndex index = base.exogenousDiscount()
+                ? new SwapIndex(base.familyName(), swapTenor, base.fixingDays(), base.currency(), base.fixingCalendar(),
+                        base.fixedLegTenor(), base.fixedLegConvention(), base.dayCounter(), base.iborIndex(),
+                        base.discountingTermStructure())
+                : new SwapIndex(base.familyName(), swapTenor, base.fixingDays(), base.currency(), base.fixingCalendar(),
+                        base.fixedLegTenor(), base.fixedLegConvention(), base.dayCounter(), base.iborIndex());
+        return index.fixing(optionD);
     }
 
     /**
@@ -251,7 +274,7 @@ public abstract class SwaptionVolatilityCube extends SwaptionVolatilityDiscrete 
     //
 
     @Override
-    public double volatilityImpl(final double optionTime, final double swapLength, final double strike) {
+    protected double volatilityImpl(final double optionTime, final double swapLength, final double strike) {
         return smileSectionImpl(optionTime, swapLength).volatility(strike);
     }
 
@@ -261,20 +284,8 @@ public abstract class SwaptionVolatilityCube extends SwaptionVolatilityDiscrete 
     }
 
     @Override
-    public double blackVariance(final double optionTime, final double swapLength, final double strike,
-            final boolean extrapolate) {
-        final double v = volatility(optionTime, swapLength, strike, extrapolate);
-        return v * v * optionTime;
-    }
-
-    /**
-     * Shift at the given (optionTime, swapLength); forwards to the ATM surface (C++ {@code shiftImpl}).
-     */
     protected double shiftImpl(final double optionTime, final double swapLength) {
-        if (atmVol_.currentLink() instanceof SwaptionVolatilityMatrix m) {
-            return m.shift(optionTime, swapLength, true);
-        }
-        return atmVol_.currentLink().shift();
+        return atmVol_.currentLink().shift(optionTime, swapLength);
     }
 
     //

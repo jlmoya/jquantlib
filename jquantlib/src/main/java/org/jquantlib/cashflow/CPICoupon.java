@@ -179,8 +179,7 @@ public class CPICoupon extends InflationCoupon {
         QL.require(pricer_ instanceof CPICouponPricer, "pricer not set or of wrong type");
         final CPICouponPricer pricer = (CPICouponPricer) pricer_;
         pricer.initialize(this);
-        return nominal() * pricer.accruedRate(d) * dayCounter().yearFraction(accrualStartDate_,
-                Date.min(d, accrualEndDate_), refPeriodStart_, refPeriodEnd_);
+        return nominal() * pricer.accruedRate(d) * accruedPeriod(d);
     }
 
     /** The index value observed (with a lag) at the end date. */

@@ -1,7 +1,7 @@
 package org.jquantlib.termstructures.volatilities;
 
-import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.termstructures.AbstractTermStructure;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
@@ -128,7 +128,9 @@ public abstract class VolatilityTermStructure extends AbstractTermStructure {
      * Strike-range check
      */
     protected void checkStrike(final /*@Rate*/ double strike, final boolean extrapolate) /* @ReadOnly */ {
-        QL.require(extrapolate || allowsExtrapolation() || (strike >= minStrike() && strike <= maxStrike()),
-                "strike is outside the curve domain");
+        if (!(extrapolate || allowsExtrapolation() || (strike >= minStrike() && strike <= maxStrike()))) {
+            throw new LibraryException(
+                    "strike (" + strike + ") is outside the curve domain [" + minStrike() + "," + maxStrike() + "]");
+        }
     }
 }

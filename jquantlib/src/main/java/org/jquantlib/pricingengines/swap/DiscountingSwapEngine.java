@@ -10,6 +10,7 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.DataFormatters;
 import org.jquantlib.util.Observer;
 
 public class DiscountingSwapEngine extends Swap.EngineImpl implements /* Swap.Engine, */ Observer {
@@ -109,7 +110,7 @@ public class DiscountingSwapEngine extends Swap.EngineImpl implements /* Swap.En
                     }
                 }
             } catch ( final RuntimeException e ) {
-                throw new LibraryException("leg #" + (i + 1) + ": " + e.getMessage(), e);
+                throw new LibraryException(DataFormatters.ordinal(i + 1) + " leg: " + e.getMessage(), e);
             }
             r.value += r.legNPV[i];
         }

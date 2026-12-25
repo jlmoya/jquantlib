@@ -37,7 +37,6 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.SwaptionVolatilityStructure;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.jquantlib.termstructures.volatilities.SpreadedSmileSection;
-import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
@@ -48,19 +47,6 @@ import org.jquantlib.time.Period;
  *
  * <p>Port of C++ QuantLib v1.42.1
  * {@code ql/termstructures/volatility/swaption/spreadedswaptionvol.{hpp,cpp}}.
- *
- * <h3>Java port deviations from C++ v1.42.1</h3>
- * <ul>
- *  <li>Every {@code TermStructure}/{@code VolatilityTermStructure} accessor
- *      forwards to {@code baseVol_}, exactly matching the C++ inline
- *      forwarders.</li>
- *  <li>{@code shiftImpl} delegates to {@code baseVol_->shift(t, l, true)}
- *      to allow extrapolation, mirroring the C++ inline (header line 113).
- *      Java's {@code SwaptionVolatilityStructure} does not expose a
- *      {@code shift(time, length, bool)} overload directly; we route via the
- *      no-arg {@code shift()} which returns the base lognormal shift
- *      (zero unless the base is a shifted-lognormal matrix).</li>
- * </ul>
  */
 public class SpreadedSwaptionVolatility extends SwaptionVolatilityStructure {
 
@@ -108,6 +94,11 @@ public class SpreadedSwaptionVolatility extends SwaptionVolatilityStructure {
         return baseVol_.currentLink().calendar();
     }
 
+    @Override
+    public int settlementDays() {
+        return baseVol_.currentLink().settlementDays();
+    }
+
     //
     // VolatilityTermStructure interface
     //
@@ -137,13 +128,8 @@ public class SpreadedSwaptionVolatility extends SwaptionVolatilityStructure {
     }
 
     @Override
-    public BusinessDayConvention businessDayConvention() {
-        return baseVol_.currentLink().businessDayConvention();
-    }
-
-    @Override
-    public double shift() {
-        return baseVol_.currentLink().shift();
+    protected double shiftImpl(final double optionTime, final double swapLength) {
+        return baseVol_.currentLink().shift(optionTime, swapLength, true);
     }
 
     //
@@ -158,73 +144,17 @@ public class SpreadedSwaptionVolatility extends SwaptionVolatilityStructure {
 
     @Override
     protected SmileSection smileSectionImpl(final double optionTime, final double swapLength) {
-        // The base SwaptionVolatilityStructure exposes smileSection(Date,...)
-        // but not directly smileSection(double, double, bool). Fall back via
-        // optionDateFromTenor: we cannot easily invert (optionTime, swapLength)
-        // to (Date, Period) without the discrete-grid optionInterpolator_.
-        // Reuse the optionTime→strike→volatility path: build an ad-hoc smile
-        // wrapping baseVol_.volatility(t, l, strike) + spread.
-        return new SpreadedSmileSection(
-                new BaseSmileWrapper(optionTime, swapLength, baseVol_.currentLink(), dayCounter(), volatilityType(),
-                        shift()), spread_);
+        final SmileSection baseSmile = baseVol_.currentLink().smileSection(optionTime, swapLength, true);
+        return new SpreadedSmileSection(baseSmile, spread_);
     }
 
     @Override
-    public double volatilityImpl(final double optionTime, final double swapLength, final double strike) {
+    protected double volatilityImpl(final double optionTime, final double swapLength, final double strike) {
         return baseVol_.currentLink().volatility(optionTime, swapLength, strike, true) + spread_.currentLink().value();
     }
 
     @Override
     protected double volatilityImpl(final Date optionDate, final Period swapTenor, final double strike) {
         return baseVol_.currentLink().volatility(optionDate, swapTenor, strike, true) + spread_.currentLink().value();
-    }
-
-    @Override
-    public double blackVariance(final double optionTime, final double swapLength, final double strike,
-            final boolean extrapolate) {
-        final double v =
-                baseVol_.currentLink().volatility(optionTime, swapLength, strike, extrapolate) + spread_.currentLink()
-                        .value();
-        return v * v * optionTime;
-    }
-
-    /**
-     * Helper smile-section that lazily evaluates the base SwaptionVolatilityStructure's
-     * {@code volatility(time, length, strike)} for a fixed (optionTime, swapLength) coordinate. Used by the
-     * {@code smileSectionImpl(double, double)} fallback when the base does not expose its own (time, length) smile
-     * section.
-     */
-    private static final class BaseSmileWrapper extends SmileSection {
-        private final double optionTime_;
-        private final double swapLength_;
-        private final SwaptionVolatilityStructure base_;
-
-        BaseSmileWrapper(final double optionTime, final double swapLength, final SwaptionVolatilityStructure base,
-                final DayCounter dc, final VolatilityType type, final double shift) {
-            super(optionTime, dc, type, shift);
-            this.optionTime_ = optionTime;
-            this.swapLength_ = swapLength;
-            this.base_ = base;
-        }
-
-        @Override
-        public double minStrike() {
-            return base_.minStrike();
-        }
-
-        @Override
-        public double maxStrike() {
-            return base_.maxStrike();
-        }
-
-        @Override
-        public double atmLevel() {
-            return Double.NaN;
-        }
-
-        @Override
-        protected double volatilityImpl(final double strike) {
-            return base_.volatility(optionTime_, swapLength_, strike, true);
-        }
     }
 }

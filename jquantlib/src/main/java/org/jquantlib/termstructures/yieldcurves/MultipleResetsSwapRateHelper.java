@@ -21,7 +21,6 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.instruments.MakeMultipleResetsSwap;
 import org.jquantlib.instruments.MultipleResetsSwap;
-import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.RelinkableHandle;
@@ -118,21 +117,13 @@ public class MultipleResetsSwapRateHelper extends RelativeDateRateHelper {
         this.fixedConvention_ = fixedConvention;
         this.discountHandle_ = discountingCurve;
 
-        // Clone the index so its forwarding curve is the bootstrap curve
-        // (termStructureHandle_), not whatever the caller supplied.
-        // Mirrors C++ multipleresetsswaphelper.cpp:48
-        //   iborIndex_ = dynamic_pointer_cast<IborIndex>(
-        //                    iborIndex->clone(termStructureHandle_));
-        // Java does not maintain the C++ pattern of explicit
-        // `unregisterWith(termStructureHandle_)` because clone() in Java
-        // does not register the clone as an observer of the handle — it
-        // only wires the handle as the forwarding term structure.
+        // The clone forecasts from the curve under construction but does not observe it: its notifications would
+        // interfere with the bootstrap.
         this.iborIndex_ = iborIndex.clone(termStructureHandle_).currentLink();
+        this.termStructureHandle_.deleteObserver(this.iborIndex_);
 
         this.iborIndex_.addObserver(this);
-        if ( !discountHandle_.empty() ) {
-            discountHandle_.currentLink().addObserver(this);
-        }
+        this.discountHandle_.addObserver(this);
         initializeDates();
     }
 
@@ -146,21 +137,6 @@ public class MultipleResetsSwapRateHelper extends RelativeDateRateHelper {
                 .withFixedLegConvention(fixedConvention_).withFloatingLegSpread(spread_)
                 .withAveragingMethod(averagingMethod_).withDiscountingTermStructure(discountRelinkableHandle_);
         swap_ = make.value();
-
-        // Discounting: exogenous if provided, otherwise use the bootstrap
-        // curve via termStructureHandle_ (relinked in setTermStructure).
-        // We always set the engine ourselves rather than relying solely on
-        // MakeMultipleResetsSwap.withDiscountingTermStructure — Java's
-        // Handle.empty() semantics mean a RelinkableHandle with a null link
-        // returns true from empty(), so MakeMultipleResetsSwap's engine
-        // creation may be a no-op when discountRelinkableHandle_ is not yet
-        // linked at construction time. Re-applying the engine here keeps
-        // the helper robust against that interaction.
-        if ( discountHandle_.empty() ) {
-            swap_.setPricingEngine(new DiscountingSwapEngine(termStructureHandle_));
-        } else {
-            swap_.setPricingEngine(new DiscountingSwapEngine(discountHandle_));
-        }
 
         // Port of C++ multipleresetsswaphelper.cpp:69-71:
         //   earliestDate_ = swap_->startDate();

@@ -30,10 +30,25 @@ public abstract class IborCouponPricer extends FloatingRateCouponPricer {
     public static final String no_adequate_capletVol_given = "no adequate capletVol given";
 
     private Handle< OptionletVolatilityStructure > capletVol_;
+    private final boolean useIndexedCoupon_;
 
     public IborCouponPricer(final Handle< OptionletVolatilityStructure > capletVol) {
+        this(capletVol, null);
+    }
+
+    /**
+     * @param useIndexedCoupon whether the coupons forecast the index over its own tenor rather than over the coupon's
+     *                         period; {@code null} takes what {@link IborCoupon.Settings} says now
+     */
+    public IborCouponPricer(final Handle< OptionletVolatilityStructure > capletVol, final Boolean useIndexedCoupon) {
         this.capletVol_ = capletVol;
+        this.useIndexedCoupon_ = useIndexedCoupon != null
+                ? useIndexedCoupon : !IborCoupon.Settings.getInstance().usingAtParCoupons();
         this.capletVol_.addObserver(this);
+    }
+
+    public boolean useIndexedCoupon() {
+        return useIndexedCoupon_;
     }
 
     public Handle< OptionletVolatilityStructure > capletVolatility() {

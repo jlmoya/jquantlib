@@ -1882,7 +1882,7 @@ public class InflationTest {
         for (final InflationCommonVars.Datum d : yyData) {
             final var quote = new Handle<Quote>(new SimpleQuote(d.rate / 100.0));
             yHelpers.add(new YearOnYearInflationSwapHelper(quote, obsLagYoY,
-                    d.date, calendar, bdc, dc, yoy, CPI.InterpolationType.AsIndex));
+                    d.date, calendar, bdc, dc, yoy, CPI.InterpolationType.Flat, nominalHandle));
         }
 
         final double baseYYRate = yyData.get(0).rate / 100.0;

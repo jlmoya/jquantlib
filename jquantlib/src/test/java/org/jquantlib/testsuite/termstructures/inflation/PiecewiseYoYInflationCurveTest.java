@@ -13,14 +13,17 @@ import java.util.List;
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.ActualActual;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.indexes.CPI;
 import org.jquantlib.indexes.inflation.YYUKRPI;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.InflationTermStructure;
+import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.inflation.PiecewiseYoYInflationCurve;
 import org.jquantlib.termstructures.inflation.YearOnYearInflationSwapHelper;
+import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.testsuite.util.ReferenceReader.Case;
 import org.jquantlib.testsuite.util.Tolerance;
@@ -93,12 +96,13 @@ public class PiecewiseYoYInflationCurveTest {
                 new Period(10, TimeUnit.Years)
         };
 
+        final var nominal = new Handle<YieldTermStructure>(new FlatForward(refDate, 0.0, dc));
         final List<YearOnYearInflationSwapHelper> helpers = new ArrayList<>();
         for (int i = 0; i < quoteRates.length; ++i) {
             final var qh = new Handle<Quote>(new SimpleQuote(quoteRates[i]));
             final Date maturity = refDate.add(tenors[i]);
             helpers.add(new YearOnYearInflationSwapHelper(qh, swapObsLag, maturity,
-                    cal, bdc, dc, yyIndex));
+                    cal, bdc, dc, yyIndex, CPI.InterpolationType.AsIndex, nominal));
         }
 
         final double baseYoYRate = 0.025;
@@ -176,18 +180,7 @@ public class PiecewiseYoYInflationCurveTest {
                 return;
             }
             for (int i = 0; i < actual.length; ++i) {
-                // Per-test loosening for the long-tenor 10Y pillar:
-                // Phase 2r L0 A.2: Java now adopts FiniteDifferenceNewtonSafe
-                // (when validData==true) mirroring C++ IterativeBootstrap.
-                // However, for Linear interpolation (global()==false), the
-                // bootstrap loop breaks after the FIRST iteration (iteration=0,
-                // validData=false), so Brent is the only solver exercised here.
-                // The 1e-5 loosening thus reflects the inherent bootstrapping
-                // tolerance rather than a solver divergence, and is retained
-                // (TIGHT promotion does not apply to non-global interpolators).
-                if (!Tolerance.within(actual[i], arr.getDouble(i),
-                        1.0e-5,
-                        "bootstrap convergence tolerance for Linear (non-global) interpolator")) {
+                if (!Tolerance.tight(actual[i], arr.getDouble(i))) {
                     mismatches.add(name + "[" + i + "]: expected="
                             + arr.getDouble(i) + " actual=" + actual[i]);
                 }
@@ -197,11 +190,7 @@ public class PiecewiseYoYInflationCurveTest {
             final Date d = new Date(ds);
             final double expected = exp.getDouble("value");
             final double actual = curve.yoyRate(d, true);
-            // Same per-test loosening as P_pillarData — same Linear (non-global)
-            // interpolator, same bootstrap convergence tolerance argument.
-            if (!Tolerance.within(actual, expected,
-                    1.0e-5,
-                    "bootstrap convergence tolerance for Linear (non-global) interpolator")) {
+            if (!Tolerance.tight(actual, expected)) {
                 mismatches.add(fmt(name, expected, actual));
             }
         } else {

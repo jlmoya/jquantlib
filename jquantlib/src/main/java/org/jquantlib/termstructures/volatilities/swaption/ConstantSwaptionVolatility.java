@@ -31,6 +31,7 @@
 package org.jquantlib.termstructures.volatilities.swaption;
 
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.math.Constants;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -44,21 +45,6 @@ import org.jquantlib.time.*;
  * Constant swaption volatility, no time-strike dependence.
  * <p>
  * Port of C++ QuantLib v1.42.1 {@code ql/termstructures/volatility/swaption/swaptionconstantvol.hpp}.
- *
- * <h3>Java port deviations from C++ v1.42.1</h3>
- * <ul>
- * <li>The C++ {@code volatilityType} / {@code shift} machinery (used for
- *     shifted-lognormal and Bachelier vol surfaces) is not yet ported on the
- *     Java {@link SwaptionVolatilityStructure} base class. This class
- *     therefore models only the (shifted-lognormal, shift = 0) Black76 case
- *     used by {@code BlackSwaptionEngine}. Bachelier and non-zero shift are
- *     deferred to a later phase.
- * <li>{@code smileSectionImpl} returns {@code null} — the only consumer of
- *     this constant-vol surface in this commit is {@code BlackSwaptionEngine},
- *     which uses {@link #blackVariance(double, double, double, boolean)} and
- *     never asks for a SmileSection. A future caller that needs smile slices
- *     will have to extend this stub.
- * </ul>
  *
  * @see org.jquantlib.pricingengines.swaption.BlackSwaptionEngine
  */
@@ -124,19 +110,8 @@ public class ConstantSwaptionVolatility extends SwaptionVolatilityStructure {
     //
 
     @Override
-    public double volatilityImpl(final double optionTime, final double swapLength, final double strike) {
+    protected double volatilityImpl(final double optionTime, final double swapLength, final double strike) {
         return volatility_.currentLink().value();
-    }
-
-    @Override
-    public double blackVariance(final double optionTime, final double swapLength, final double strike,
-            final boolean extrapolate) {
-        // Mirrors base class: variance = vol^2 * optionTime, but we override
-        // because base class' override calls volatilityImpl after
-        // checkRange — this avoids the redundant checkRange when callers
-        // (e.g. BlackSwaptionEngine via the Date overload) already validated.
-        final double v = volatility_.currentLink().value();
-        return v * v * optionTime;
     }
 
     @Override
@@ -146,39 +121,24 @@ public class ConstantSwaptionVolatility extends SwaptionVolatilityStructure {
 
     @Override
     public double minStrike() {
-        return Double.NEGATIVE_INFINITY;
+        return Constants.QL_MIN_REAL;
     }
 
     @Override
     public double maxStrike() {
-        return Double.POSITIVE_INFINITY;
-    }
-
-    @Override
-    public BusinessDayConvention businessDayConvention() {
-        // SwaptionVolatilityStructure stores bdc privately; expose it via the
-        // VolatilityTermStructure-style accessor used by the C++ base.
-        // Here ConstantSwaptionVolatility's only direct consumer is
-        // BlackSwaptionEngine, which never calls this method on the Java side.
-        // Returning ModifiedFollowing matches QuantLib's typical default for
-        // swaption surfaces. If a caller starts depending on this value,
-        // wire it up properly through the parent constructor.
-        return BusinessDayConvention.ModifiedFollowing;
+        return Constants.QL_MAX_REAL;
     }
 
     @Override
     protected SmileSection smileSectionImpl(final double optionTime, final double swapLength) {
-        // Mirrors C++ ConstantSwaptionVolatility::smileSectionImpl
-        // (swaptionconstantvol.cpp): a flat smile section at the constant vol.
-        // No atm level (caller wraps with AtmSmileSection if needed).
         return new FlatSmileSection(optionTime, volatility_.currentLink().value(), dayCounter(),
-                org.jquantlib.math.Constants.NULL_REAL, volatilityType_, shift_);
+                Constants.NULL_REAL, volatilityType_, shift_);
     }
 
     @Override
     protected SmileSection smileSectionImpl(final Date optionDate, final Period swapTenor) {
-        final double t = timeFromReference(optionDate);
-        return smileSectionImpl(t, 0.0);
+        return new FlatSmileSection(optionDate, volatility_.currentLink().value(), dayCounter(), referenceDate(),
+                Constants.NULL_REAL, volatilityType_, shift_);
     }
 
     @Override
@@ -192,7 +152,8 @@ public class ConstantSwaptionVolatility extends SwaptionVolatilityStructure {
     }
 
     @Override
-    public double shift() {
+    protected double shiftImpl(final double optionTime, final double swapLength) {
+        super.shiftImpl(optionTime, swapLength); // refuses a normal volatility
         return shift_;
     }
 }

@@ -53,4 +53,13 @@ public class JpyLiborSwapIsdaFixAm extends SwapIndex {
 
         );
     }
+
+    public JpyLiborSwapIsdaFixAm(final Period tenor, final Handle< YieldTermStructure > forwarding,
+            final Handle< YieldTermStructure > discounting) {
+        super("JpyLiborSwapIsdaFixAm", tenor, 2, // settlement days
+                new JPYCurrency(), new Target(), new Period(6, TimeUnit.Months),
+                BusinessDayConvention.ModifiedFollowing, new ActualActual(ActualActual.Convention.ISDA),
+                new JPYLibor(new Period(6, TimeUnit.Months), forwarding),
+                discounting);
+    }
 }

@@ -50,7 +50,6 @@ import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.*;
-import org.jquantlib.time.calendars.NullCalendar;
 
 /**
  * Helper class to instantiate {@link MultipleResetsSwap} with sensible defaults (mirrors C++ v1.42.1
@@ -125,11 +124,11 @@ public class MakeMultipleResetsSwap {
             // dry-run swap with rate=0 to compute the fair rate
             final MultipleResetsSwap temp = new MultipleResetsSwap(type_, nominal_, fixedSchedule, 0.0, fixedDayCount_,
                     fullResetSchedule, iborIndex_, resetsPerCoupon_, spread_, averagingMethod_, null, 0,
-                    new NullCalendar());
+                    new Calendar());
             if ( engine_ == null ) {
                 final Handle< YieldTermStructure > disc = iborIndex_.termStructure();
                 QL.require(!disc.empty(), "null term structure set to this instance of " + iborIndex_.name());
-                temp.setPricingEngine(new DiscountingSwapEngine(disc));
+                temp.setPricingEngine(new DiscountingSwapEngine(disc, false));
             } else {
                 temp.setPricingEngine(engine_);
             }
@@ -138,12 +137,12 @@ public class MakeMultipleResetsSwap {
 
         final MultipleResetsSwap swap = new MultipleResetsSwap(type_, nominal_, fixedSchedule, usedFixedRate,
                 fixedDayCount_, fullResetSchedule, iborIndex_, resetsPerCoupon_, spread_, averagingMethod_, null, 0,
-                new NullCalendar());
+                new Calendar());
 
         if ( engine_ == null ) {
             final Handle< YieldTermStructure > disc = iborIndex_.termStructure();
             if ( !disc.empty() ) {
-                swap.setPricingEngine(new DiscountingSwapEngine(disc));
+                swap.setPricingEngine(new DiscountingSwapEngine(disc, false));
             }
         } else {
             swap.setPricingEngine(engine_);
@@ -220,7 +219,7 @@ public class MakeMultipleResetsSwap {
     }
 
     public MakeMultipleResetsSwap withDiscountingTermStructure(final Handle< YieldTermStructure > d) {
-        this.engine_ = new DiscountingSwapEngine(d);
+        this.engine_ = new DiscountingSwapEngine(d, false);
         return this;
     }
 

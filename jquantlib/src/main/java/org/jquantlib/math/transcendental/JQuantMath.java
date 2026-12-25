@@ -53,6 +53,11 @@ public final class JQuantMath {
         return LogKernel.log(x);
     }
 
+    /** {@code std::erf(x)}, to about half a unit in the last place; see {@link ErfKernel}. */
+    public static double erf(double x) {
+        return ErfKernel.erf(x);
+    }
+
     /**
      * Pure-Java port of CORE-MATH {@code cr_pow(x, y)}.
      *

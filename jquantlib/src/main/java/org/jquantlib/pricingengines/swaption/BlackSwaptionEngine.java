@@ -241,7 +241,7 @@ public class BlackSwaptionEngine extends Swaption.EngineImpl {
         // swap and will simply re-trigger calculate() on next NPV() — harmless
         // here because we are inside calculate() and Instrument.calculate()
         // is idempotent under LazyObject.
-        swap.setPricingEngine(new DiscountingSwapEngine(discountCurve_));
+        swap.setPricingEngine(new DiscountingSwapEngine(discountCurve_, false));
 
         double strike = swap.fixedRate();
         double atmForward = swap.fairRate();
@@ -334,7 +334,7 @@ public class BlackSwaptionEngine extends Swaption.EngineImpl {
             // Java mirrors via the same accessor with a graceful fallback to
             // the constructor-supplied displacement_ when vol_ exposes only
             // the legacy default.
-            final double volShift = vol_.currentLink().shift();
+            final double volShift = vol_.currentLink().shift(exerciseDate, swapLength);
             effectiveDisplacement = (volShift != 0.0) ? volShift : displacement_;
             results.value = BlackFormula.blackFormula(w, strike, atmForward, stdDev, annuity, effectiveDisplacement);
         }

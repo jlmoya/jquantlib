@@ -38,11 +38,11 @@ package org.jquantlib.model.shortrate.onefactormodels.gaussian1d;
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.indexes.OvernightIndexedSwapIndex;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.math.Constants;
-import org.jquantlib.math.ErrorFunction;
 import org.jquantlib.math.interpolations.CubicInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.Constraint;
@@ -167,9 +167,8 @@ public abstract class Gaussian1dModel extends LazyObject implements TermStructur
         final double x0 = y0 * Constants.M_SQRT_2;   // M_SQRT_2 = 1/sqrt(2)
         final double x1 = y1 * Constants.M_SQRT_2;
 
-        final ErrorFunction erf = new ErrorFunction();
-        final double erfX1 = erf.op(x1);
-        final double erfX0 = erf.op(x0);
+        final double erfX1 = JQuantMath.erf(x1);
+        final double erfX0 = JQuantMath.erf(x0);
         // M_1_SQRTPI ≡ 1 / sqrt(pi). The C++ formula uses 1 / (4*sqrt(pi)).
         final double invFourSqrtPi = 0.25 * Constants.M_1_SQRTPI;
 
@@ -372,16 +371,15 @@ public abstract class Gaussian1dModel extends LazyObject implements TermStructur
             return swapIdx.fixing(fixing);
         }
 
-        final Handle< YieldTermStructure > ytsf = swapIdx.iborIndex().termStructure();
-        final Handle< YieldTermStructure > ytsd = discountingTermStructure();
+        // the model's curve is used for an empty handle
+        final Handle< YieldTermStructure > ytsf = swapIdx.forwardingTermStructure();
+        final Handle< YieldTermStructure > ytsd = swapIdx.discountingTermStructure();
 
         final VanillaSwap underlying = underlyingSwap(swapIdx, fixing, tenor);
         final Schedule sched = underlying.fixedSchedule();
 
-        // C++ short-circuits OvernightIndexedSwapIndex to use the same schedule
-        // for both legs. JQuantLib does not yet have that subclass — fall through
-        // to the standard floating-leg path.
-        final Schedule floatSched = underlying.floatingSchedule();
+        final Schedule floatSched =
+                swapIdx instanceof OvernightIndexedSwapIndex ? sched : underlying.floatingSchedule();
 
         final double annuity = swapAnnuity(fixing, tenor, referenceDate, y, swapIdx);
 
@@ -415,7 +413,7 @@ public abstract class Gaussian1dModel extends LazyObject implements TermStructur
 
         calculate();
 
-        final Handle< YieldTermStructure > ytsd = discountingTermStructure();
+        final Handle< YieldTermStructure > ytsd = swapIdx.discountingTermStructure();
 
         final VanillaSwap underlying = underlyingSwap(swapIdx, fixing, tenor);
         final Schedule sched = underlying.fixedSchedule();
@@ -429,13 +427,6 @@ public abstract class Gaussian1dModel extends LazyObject implements TermStructur
         return annuity;
     }
 
-    /**
-     * C++ {@code swapIdx->discountingTermStructure()}. A Java {@link SwapIndex} cannot hold a discount curve of its own,
-     * so this is the empty handle C++ returns for such an index, and the model's curve is used.
-     */
-    private static Handle< YieldTermStructure > discountingTermStructure() {
-        return new Handle< YieldTermStructure >();
-    }
 
     //
     // ──────────────────────────────────────────────────────────────────────

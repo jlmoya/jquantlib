@@ -18,6 +18,7 @@ package org.jquantlib.cashflow;
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.OvernightIndex;
+import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.time.*;
 import org.jquantlib.time.calendars.WeekendsOnly;
@@ -56,6 +57,11 @@ public class OvernightLeg {
     private List< Double > floors_ = new ArrayList<>();
     private boolean nakedOption_ = false;
     private boolean dailyCapFloor_ = false;
+    private boolean inArrears_ = true;
+    /** {@code null}: the rate is observed over the whole period. */
+    private Period lastRecentPeriod_ = null;
+    private Calendar lastRecentPeriodCalendar_ = new Calendar();
+    private List< Date > paymentDates_ = new ArrayList<>();
     private OvernightIndexedCouponPricer couponPricer_ = null;
 
     public OvernightLeg(final Schedule schedule, final OvernightIndex overnightIndex) {
@@ -67,13 +73,6 @@ public class OvernightLeg {
         // equivalent for a schedule that carries a calendar but would lose the
         // WeekendsOnly fallback for one that does not.
         this.paymentCalendar_ = new Calendar();
-    }
-
-    private static double pickValue(final List< Double > vec, final int index) {
-        if ( vec.isEmpty() ) {
-            throw new org.jquantlib.lang.exceptions.LibraryException("no value provided");
-        }
-        return vec.get(index >= vec.size() ? vec.size() - 1 : index);
     }
 
     private static double pickValueOrDefault(final List< Double > vec, final int index, final double dflt) {
@@ -214,6 +213,35 @@ public class OvernightLeg {
         return this;
     }
 
+    /**
+     * With {@code false} the rate of a coupon is observed over the period before it.
+     */
+    public OvernightLeg inArrears(final boolean inArrears) {
+        inArrears_ = inArrears;
+        return this;
+    }
+
+    /**
+     * Observes the rate only over a last part of the period, for example its last week; {@code null} for all of it.
+     */
+    public OvernightLeg withLastRecentPeriod(final Period lastRecentPeriod) {
+        lastRecentPeriod_ = lastRecentPeriod;
+        return this;
+    }
+
+    public OvernightLeg withLastRecentPeriodCalendar(final Calendar lastRecentPeriodCalendar) {
+        lastRecentPeriodCalendar_ = lastRecentPeriodCalendar;
+        return this;
+    }
+
+    /**
+     * Explicit payment dates, one for each period, instead of the payment lag and calendar.
+     */
+    public OvernightLeg withPaymentDates(final List< Date > paymentDates) {
+        paymentDates_ = new ArrayList<>(paymentDates);
+        return this;
+    }
+
     public OvernightLeg withCouponPricer(final OvernightIndexedCouponPricer couponPricer) {
         couponPricer_ = couponPricer;
         return this;
@@ -224,18 +252,17 @@ public class OvernightLeg {
      */
     public Leg leg() {
         QL.require(!notionals_.isEmpty(), "no notional given");
-        final List< Date > dates = schedule_.dates();
-        final Leg cashflows = new Leg();
-        final DayCounter dc = paymentDayCounter_.empty() ? overnightIndex_.dayCounter() : paymentDayCounter_;
+        if ( couponPricer_ != null ) {
+            if ( averagingMethod_ == RateAveraging.Type.Compound ) {
+                QL.require(couponPricer_ instanceof CompoundingOvernightIndexedCouponPricer,
+                        "Wrong coupon pricer provided, provide a CompoundingOvernightIndexedCouponPricer");
+            } else {
+                QL.require(couponPricer_ instanceof ArithmeticAveragedOvernightIndexedCouponPricer,
+                        "Wrong coupon pricer provided, provide a ArithmeticAveragedOvernightIndexedCouponPricer");
+            }
+        }
 
-        // Resolve the payment calendar the way C++ does (overnightindexedcoupon.cpp:578-588): schedule calendar
-        // first, then the explicitly-set payment calendar, then WeekendsOnly.
-        //
-        // The WeekendsOnly rung is near-unreachable in practice, in C++ as much as here: Schedule's date-list
-        // constructor defaults to NullCalendar (which is not empty), so only a Schedule built with an explicitly
-        // empty Calendar reaches it. It is ported anyway because C++ has it, and because the rung that DOES matter
-        // is the last one — the port previously seeded paymentCalendar_ from the schedule in the constructor, which
-        // is not what C++ does and loses the distinction between "no payment calendar given" and "the schedule's".
+        // The WeekendsOnly rung is for a schedule and a payment calendar that are both empty.
         Calendar calendar = schedule_.calendar();
         Calendar paymentCalendar = paymentCalendar_;
         if ( calendar.empty() ) {
@@ -248,26 +275,43 @@ public class OvernightLeg {
             paymentCalendar = calendar;
         }
 
-        for ( int i = 1; i < dates.size(); ++i ) {
-            final Date startDate = dates.get(i - 1);
-            final Date endDate = dates.get(i);
-            final Date paymentDate = paymentCalendar.advance(endDate, paymentLag_, TimeUnit.Days,
-                    paymentAdjustment_, false);
-            final double nominal = pickValue(notionals_, i - 1);
-            final double gearing = pickValueOrDefault(gearings_, i - 1, 1.0);
-            final double spread = pickValueOrDefault(spreads_, i - 1, 0.0);
+        final int n = schedule_.size() - 1;
+        QL.require(paymentDates_.isEmpty() || paymentDates_.size() == n,
+                "Expected the number of explicit payment dates (" + paymentDates_.size()
+                        + ") to equal the number of calculation periods (" + n + ")");
 
-            final OvernightIndexedCoupon coupon = new OvernightIndexedCoupon(paymentDate, nominal, startDate, endDate,
-                    overnightIndex_, gearing, spread, new Date(), new Date(), dc, telescopicValueDates_,
-                    averagingMethod_, lookbackDays_, lockoutDays_, applyObservationShift_,
-                    compoundSpreadDaily_, new Date() /* rateComputationStartDate */,
-                    new Date() /* rateComputationEndDate */, new Date() /* exCouponDate */, roundingPrecision_);
+        final Leg cashflows = new Leg();
+        for ( int i = 0; i < n; ++i ) {
+            final Date start = schedule_.date(i);
+            final Date end = schedule_.date(i + 1);
+            final Date paymentDate = paymentDates_.isEmpty()
+                    ? paymentCalendar.advance(end, paymentLag_, TimeUnit.Days, paymentAdjustment_, false)
+                    : paymentDates_.get(i);
+            final boolean irregular = schedule_.hasIsRegular() && !schedule_.isRegular(i + 1);
+            final Date refStart = i == 0 && irregular
+                    ? calendar.adjust(end.sub(schedule_.tenor()), paymentAdjustment_) : start;
+            final Date refEnd = i == n - 1 && irregular
+                    ? calendar.adjust(start.add(schedule_.tenor()), paymentAdjustment_) : end;
+
+            final double nominal = pickValueOrDefault(notionals_, i, 1.0);
+            final double gearing = pickValueOrDefault(gearings_, i, 1.0);
+            if ( Closeness.isCloseEnough(gearing, 0.0) ) {
+                cashflows.add(new FixedRateCoupon(nominal, paymentDate, effectiveFixedRate(i), paymentDayCounter_,
+                        start, end, refStart, refEnd));
+                continue;
+            }
+
+            final Date rateEnd = inArrears_ ? end : start;
+            final OvernightIndexedCoupon coupon = new OvernightIndexedCoupon(paymentDate, nominal, start, end,
+                    overnightIndex_, gearing, pickValueOrDefault(spreads_, i, 0.0), refStart, refEnd,
+                    paymentDayCounter_, telescopicValueDates_, averagingMethod_, lookbackDays_, lockoutDays_,
+                    applyObservationShift_, compoundSpreadDaily_, rateStart(i, rateEnd, calendar), rateEnd,
+                    new Date() /* exCouponDate */, roundingPrecision_);
             if ( couponPricer_ != null ) {
                 coupon.setPricer(couponPricer_);
             }
-            // Apply cap/floor wrapper if either is provided.
-            final double cap = pickValueOrDefault(caps_, i - 1, Constants.NULL_REAL);
-            final double floor = pickValueOrDefault(floors_, i - 1, Constants.NULL_REAL);
+            final double cap = pickValueOrDefault(caps_, i, Constants.NULL_REAL);
+            final double floor = pickValueOrDefault(floors_, i, Constants.NULL_REAL);
             if ( cap == Constants.NULL_REAL && floor == Constants.NULL_REAL ) {
                 cashflows.add(coupon);
             } else {
@@ -280,5 +324,41 @@ public class OvernightLeg {
             }
         }
         return cashflows;
+    }
+
+    /**
+     * First day of the observation: that of the period or of the one before it, or the start of the last recent period.
+     */
+    private Date rateStart(final int i, final Date rateEnd, final Calendar calendar) {
+        if ( lastRecentPeriod_ != null ) {
+            return (lastRecentPeriodCalendar_.empty() ? calendar : lastRecentPeriodCalendar_)
+                    .advance(rateEnd, lastRecentPeriod_.negative());
+        }
+        if ( inArrears_ ) {
+            return schedule_.date(i);
+        }
+        if ( i > 0 ) {
+            return schedule_.date(i - 1);
+        }
+        // there is no period before the first one: go back by the tenor or, without one, by as many days
+        final Date start = schedule_.date(0);
+        final Date previous = schedule_.hasTenor() && schedule_.tenor().length() != 0
+                ? start.sub(schedule_.tenor())
+                : start.sub((int) schedule_.date(1).sub(start));
+        return calendar.adjust(previous, BusinessDayConvention.Preceding);
+    }
+
+    /** The rate without the index: the spread within the cap and the floor. */
+    private double effectiveFixedRate(final int i) {
+        double result = pickValueOrDefault(spreads_, i, 0.0);
+        final double floor = pickValueOrDefault(floors_, i, Constants.NULL_REAL);
+        if ( floor != Constants.NULL_REAL ) {
+            result = Math.max(floor, result);
+        }
+        final double cap = pickValueOrDefault(caps_, i, Constants.NULL_REAL);
+        if ( cap != Constants.NULL_REAL ) {
+            result = Math.min(cap, result);
+        }
+        return result;
     }
 }

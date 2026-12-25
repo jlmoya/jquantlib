@@ -116,20 +116,9 @@ public class MultipleResetsLeg {
         }
     }
 
-    private static double pick(final List< Double > v, final int i, final double dflt) {
-        if ( v.isEmpty() )
-            return dflt;
-        if ( i < v.size() )
-            return v.get(i);
-        return dflt;
-    }
-
-    private static int pickInt(final List< Integer > v, final int i, final int dflt) {
-        if ( v.isEmpty() )
-            return dflt;
-        if ( i < v.size() )
-            return v.get(i);
-        return dflt;
+    /** The value of a coupon; the last one given holds for all later coupons. */
+    private static < V > V get(final List< V > v, final int i, final V defaultValue) {
+        return v.isEmpty() ? defaultValue : v.get(Math.min(i, v.size() - 1));
     }
 
     public MultipleResetsLeg withNotionals(final double notional) {
@@ -266,13 +255,11 @@ public class MultipleResetsLeg {
                         exCouponEndOfMonth_);
             }
 
-            final double notional = pick(notionals_, i, notionals_.get(notionals_.size() - 1));
-            final int couponFixingDays = fixingDays_.isEmpty()
-                    ? index_.fixingDays()
-                    : pickInt(fixingDays_, i, fixingDays_.get(fixingDays_.size() - 1));
-            final double gearing = pick(gearings_, i, 1.0);
-            final double couponSpread = pick(couponSpreads_, i, 0.0);
-            final double rateSpread = pick(rateSpreads_, i, 0.0);
+            final double notional = get(notionals_, i, 0.0);
+            final int couponFixingDays = get(fixingDays_, i, index_.fixingDays());
+            final double gearing = get(gearings_, i, 1.0);
+            final double couponSpread = get(couponSpreads_, i, 0.0);
+            final double rateSpread = get(rateSpreads_, i, 0.0);
 
             cashflows.add(
                     new MultipleResetsCoupon(paymentDate, notional, subSchedule, couponFixingDays, index_, gearing,

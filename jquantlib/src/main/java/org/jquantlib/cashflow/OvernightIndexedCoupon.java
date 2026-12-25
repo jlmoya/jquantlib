@@ -32,6 +32,7 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.OvernightIndex;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Rounding;
 import org.jquantlib.time.*;
@@ -246,7 +247,7 @@ public class OvernightIndexedCoupon extends FloatingRateCoupon {
             setPricer(new CompoundingOvernightIndexedCouponPricer());
             break;
         default:
-            throw new org.jquantlib.lang.exceptions.LibraryException("unknown compounding convention");
+            throw new LibraryException("unknown compounding convention");
         }
     }
 
@@ -340,6 +341,33 @@ public class OvernightIndexedCoupon extends FloatingRateCoupon {
     public boolean canApplyTelescopicFormula() {
         return fixingDays_ == index_.fixingDays() || (applyObservationShift_
                 && index_.fixingDays() == 0);
+    }
+
+    /**
+     * The spread, or the part of the rate it adds when it is compounded daily.
+     */
+    public double effectiveSpread() {
+        if ( !compoundSpreadDaily_ || averagingMethod_ == RateAveraging.Type.Simple ) {
+            return spread();
+        }
+        return compoundingPricer().effectiveSpread();
+    }
+
+    /**
+     * The compounded index rate without the spread.
+     */
+    public double effectiveIndexFixing() {
+        if ( averagingMethod_ == RateAveraging.Type.Simple ) {
+            throw new LibraryException("Average OIS Coupon does not have an effectiveIndexFixing");
+        }
+        return compoundingPricer().effectiveIndexFixing();
+    }
+
+    private CompoundingOvernightIndexedCouponPricer compoundingPricer() {
+        QL.require(pricer_ instanceof CompoundingOvernightIndexedCouponPricer,
+                "OvernightIndexedCoupon::effectiveSpread(): expected OvernightIndexedCouponPricer");
+        pricer_.initialize(this);
+        return (CompoundingOvernightIndexedCouponPricer) pricer_;
     }
 
     //

@@ -139,8 +139,7 @@ public class FloatingRateCoupon extends Coupon implements Observer {
         if ( d.le(accrualStartDate_) || d.gt(paymentDate_) ) {
             return 0.0;
         } else {
-            return nominal() * rate() * dayCounter().yearFraction(accrualStartDate_, Date.min(d, accrualEndDate_),
-                    refPeriodStart_, refPeriodEnd_);
+            return nominal() * rate() * accruedPeriod(d);
         }
     }
 

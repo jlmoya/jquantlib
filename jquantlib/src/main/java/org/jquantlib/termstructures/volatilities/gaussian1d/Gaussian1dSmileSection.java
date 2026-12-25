@@ -86,8 +86,8 @@ public class Gaussian1dSmileSection extends SmileSection {
         this.iborIndex_ = null;
         this.atm_ = model.swapRate(fixingDate, swapIndex.tenor(), null, 0.0, swapIndex);
         this.annuity_ = model.swapAnnuity(fixingDate, swapIndex.tenor(), null, 0.0, swapIndex);
-        // a Java SwapIndex has no discount curve of its own, so the engine gets none, as in C++ for such an index
-        this.engine_ = engine != null ? engine : new Gaussian1dSwaptionEngine(model, 64, 7.0, true, false);
+        this.engine_ = engine != null ? engine
+                : new Gaussian1dSwaptionEngine(model, 64, 7.0, true, false, swapIndex.discountingTermStructure());
     }
 
     /** Section of swaption volatilities with the default engine. */

@@ -1,0 +1,65 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "g2": 12.822879971816137,
+        "hull_white": 14.284564683205293
+      },
+      "inputs": {},
+      "name": "payer"
+    },
+    {
+      "expected": {
+        "g2": 1.7035539905750892,
+        "hull_white": 3.165218838014732
+      },
+      "inputs": {},
+      "name": "receiver"
+    },
+    {
+      "expected": {
+        "g2": 4.463393764485634,
+        "hull_white": 6.259375545416382
+      },
+      "inputs": {},
+      "name": "payer_one_curve"
+    },
+    {
+      "expected": {
+        "g2": 13.562513383449195,
+        "hull_white": 15.404339836609786
+      },
+      "inputs": {},
+      "name": "payer_bermudan"
+    },
+    {
+      "expected": {
+        "g2": 12.942364362263492,
+        "hull_white": 14.387761813151258
+      },
+      "inputs": {},
+      "name": "overnight_payer"
+    },
+    {
+      "expected": {
+        "g2": 1.6851893758856338,
+        "hull_white": 3.130968027359585
+      },
+      "inputs": {},
+      "name": "overnight_receiver"
+    },
+    {
+      "expected": {
+        "g2": "day counter of forward and discount curve must match",
+        "hull_white": "day counter of forward and discount curve must match"
+      },
+      "inputs": {},
+      "name": "other_day_counter"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T08:04:07Z",
+  "generated_by": "fd_swaption_two_curves_probe",
+  "test_group": "pricingengines/fd_swaption_two_curves"
+}

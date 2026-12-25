@@ -33,6 +33,7 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.RelinkableHandle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.*;
+import org.jquantlib.time.calendars.JointCalendar;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
@@ -96,7 +97,9 @@ public class BMASwapRateHelper extends RelativeDateRateHelper {
     @Override
     protected void initializeDates() {
 
-        earliestDate = calendar.advance(evaluationDate, new Period(settlementDays, TimeUnit.Days),
+        // if the evaluation date is not a business day then move to the next business day
+        final Date referenceDate = new JointCalendar(calendar, iborIndex.fixingCalendar()).adjust(evaluationDate);
+        earliestDate = calendar.advance(referenceDate, new Period(settlementDays, TimeUnit.Days),
                 BusinessDayConvention.Following);
 
         Date maturity = earliestDate.add(tenor);

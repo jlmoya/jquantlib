@@ -117,7 +117,7 @@ public abstract class BootstrapHelper< TS extends TermStructure >
     }
 
     public void setTermStructure(final TS c) {
-        QL.ensure(c != null, "TermStructure cannot be null");
+        QL.require(c != null, "null term structure given");
         this.termStructure = c;
     }
 

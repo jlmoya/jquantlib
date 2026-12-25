@@ -198,41 +198,6 @@ public class InterpolatedYoYInflationCurve< I extends Interpolator > extends YoY
         return interpolation.op(t, true);
     }
 
-    /**
-     * Mirror C++ {@code YoYInflationTermStructure::yoyRate(date, false)} which snaps the date to its inflation-period
-     * start before sampling the curve, permitting dates {@code >= baseDate} (which can predate the reference date by
-     * the observation lag).
-     *
-     * <p>Phase 2q D.2: applies seasonality if installed, mirroring the C++
-     * tail of {@code YoYInflationTermStructure::yoyRate}:
-     * <pre>
-     *   if (hasSeasonality())
-     *       yoyRate = seasonality()-&gt;correctYoYRate(d - useLag, yoyRate, *this);
-     * </pre>
-     * with {@code useLag = 0} for this overload — same pattern Track C applied to
-     * {@link InterpolatedZeroInflationCurve#zeroRate}.
-     */
-    @Override
-    public /*@Rate*/ double yoyRate(final Date d, final boolean extrapolate) {
-        final Pair< Date, Date > dd = org.jquantlib.termstructures.InflationTermStructure.inflationPeriod(d,
-                frequency());
-        QL.require(dd.first().ge(baseDate()), "date " + dd.first() + " before base date " + baseDate());
-        if ( !extrapolate && !allowsExtrapolation() ) {
-            QL.require(dd.first().le(maxDate()), "date " + dd.first() + " past max curve date " + maxDate());
-        }
-        double rate = yoyRateImpl(timeFromReference(dd.first()));
-        // Phase 2q L1 D.2: apply seasonality correction if installed.
-        if ( hasSeasonality() ) {
-            rate = seasonality().correctYoYRate(d, rate, this);
-        }
-        return rate;
-    }
-
-    @Override
-    public /*@Rate*/ double yoyRate(final Date d) {
-        return yoyRate(d, false);
-    }
-
     //
     // Inspectors (mirroring C++ template inline accessors)
     //
@@ -319,13 +284,5 @@ public class InterpolatedYoYInflationCurve< I extends Interpolator > extends YoY
     /** For bootstrap: optionally override the maxDate to a value beyond dates[end]. */
     protected void setMaxDate(final Date d) {
         this.maxDateOverride = d;
-    }
-
-    /**
-     * Override the base-rate slot. Used during bootstrap when the first helper is solved (the curve's base value comes
-     * from the bootstrap, not from construction).
-     */
-    protected void overrideBaseRate(final double r) {
-        this.setBaseRate(r);
     }
 }

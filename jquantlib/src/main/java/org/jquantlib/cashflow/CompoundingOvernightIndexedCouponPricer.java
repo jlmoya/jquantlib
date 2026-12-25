@@ -170,7 +170,7 @@ public class CompoundingOvernightIndexedCouponPricer extends OvernightIndexedCou
      * Mirror of C++ {@code CompoundingOvernightIndexedCouponPricer::compute}
      * (v1.43 overnightindexedcouponpricer.cpp:100-215).
      */
-    private double[] compute(final Date date) {
+    protected double[] compute(final Date date) {
         final Date today = new Settings().evaluationDate();
         final OvernightIndex index = coupon_.overnightIndex();
 
@@ -194,7 +194,7 @@ public class CompoundingOvernightIndexedCouponPricer extends OvernightIndexedCou
 
         // historical portion (fixing < today)
         while ( i < n && fixingDates.get(i).lt(today) ) {
-            final double fixing = index.fixing(fixingDates.get(i));
+            final double fixing = storedFixing(index, fixingDates.get(i));
             QL.require(fixing != Constants.NULL_REAL, "Missing " + index.name() + " fixing for " + fixingDates.get(i));
             final double[] g = growthFactor(fixing, i, date, interestDates, dt, dc, applyObservationShift,
                     compoundSpreadDaily, couponSpread);
@@ -205,17 +205,13 @@ public class CompoundingOvernightIndexedCouponPricer extends OvernightIndexedCou
 
         // today: might or might not have been fixed
         if ( i < n && fixingDates.get(i).equals(today) ) {
-            try {
-                final double fixing = index.fixing(fixingDates.get(i));
-                if ( fixing != Constants.NULL_REAL ) {
-                    final double[] g = growthFactor(fixing, i, date, interestDates, dt, dc, applyObservationShift,
-                            compoundSpreadDaily, couponSpread);
-                    compoundFactorWithoutSpread *= g[0];
-                    compoundFactor *= g[1];
-                    ++i;
-                }
-            } catch ( final Exception e ) {
-                // fall through and forecast
+            final double fixing = storedFixing(index, today);
+            if ( fixing != Constants.NULL_REAL ) {
+                final double[] g = growthFactor(fixing, i, date, interestDates, dt, dc, applyObservationShift,
+                        compoundSpreadDaily, couponSpread);
+                compoundFactorWithoutSpread *= g[0];
+                compoundFactor *= g[1];
+                ++i;
             }
         }
 

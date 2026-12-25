@@ -44,6 +44,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.annotation.Natural;
 import org.jquantlib.lang.annotation.Rate;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.inflation.Seasonality;
 import org.jquantlib.time.*;
@@ -198,6 +199,7 @@ public abstract class InflationTermStructure extends AbstractTermStructure {
     //
 
     public /*@Rate*/ double baseRate() {
+        QL.require(baseRate != Constants.NULL_REAL, "base rate not available");
         return baseRate;
     }
 
@@ -233,16 +235,18 @@ public abstract class InflationTermStructure extends AbstractTermStructure {
         return new Date(0);
     }
 
-    //! utility function giving the inflation period for a given date
-
-    // This next part is required for piecewise- constructors
-    // because, for inflation, they need more than just the
-    // instruments to build the term structure, since the rate at
-    // time 0-lag is non-zero, since we deal (effectively) with
-    // "forwards".
-    protected void setBaseRate(final @Rate double r) {
-        baseRate = r;
-
+    /** An inflation curve starts at its base date, which can be before the reference date. */
+    @Override
+    protected void checkRange(final Date d, final boolean extrapolate) {
+        QL.require(d.ge(baseDate()), "date (" + d + ") is before base date (" + baseDate() + ")");
+        QL.require(extrapolate || allowsExtrapolation() || d.le(maxDate()),
+                "date (" + d + ") is past max curve date (" + maxDate() + ")");
     }
 
+    @Override
+    protected void checkRange(final /*@Time*/ double t, final boolean extrapolate) {
+        QL.require(t >= timeFromReference(baseDate()), "time (" + t + ") is before base date");
+        QL.require(extrapolate || allowsExtrapolation() || t <= maxTime(),
+                "time (" + t + ") is past max curve time (" + maxTime() + ")");
+    }
 }

@@ -49,10 +49,11 @@ import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Schedule;
-import org.jquantlib.time.calendars.NullCalendar;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 /**
  * Swap with a fixed leg and a multiple-resets floating leg.
@@ -90,7 +91,7 @@ public class MultipleResetsSwap extends Swap {
             final double fixedRate, final DayCounter fixedDayCount, final Schedule fullResetSchedule,
             final IborIndex iborIndex, final int resetsPerCoupon) {
         this(type, nominal, fixedSchedule, fixedRate, fixedDayCount, fullResetSchedule, iborIndex, resetsPerCoupon, 0.0,
-                RateAveraging.Type.Compound, null /* default payment convention */, 0, new NullCalendar());
+                RateAveraging.Type.Compound, null, 0, new Calendar());
     }
 
     public MultipleResetsSwap(final VanillaSwap.Type type, final double nominal, final Schedule fixedSchedule,
@@ -103,23 +104,26 @@ public class MultipleResetsSwap extends Swap {
         this.nominal = nominal;
         this.fixedSchedule = fixedSchedule;
         this.fixedRate = fixedRate;
-        this.fixedDayCount = fixedDayCount;
+        this.fixedDayCount = fixedDayCount.empty() ? iborIndex.dayCounter() : fixedDayCount;
         this.fullResetSchedule = fullResetSchedule;
         this.iborIndex = iborIndex;
         this.resetsPerCoupon = resetsPerCoupon;
         this.spread = spread;
         this.averagingMethod = averagingMethod;
-        this.paymentConvention = (paymentConvention != null)
-                ? paymentConvention
-                : fixedSchedule.businessDayConvention();
 
         QL.require((fullResetSchedule.size() - 1) % resetsPerCoupon == 0,
                 "number of reset periods (" + (fullResetSchedule.size() - 1)
                         + ") is not a multiple of resetsPerCoupon (" + resetsPerCoupon + ")");
 
+        // the schedule of the floating coupons is made of dates only, so its convention is "unadjusted"
+        this.paymentConvention = (paymentConvention != null)
+                ? paymentConvention
+                : floatingSchedule().businessDayConvention();
+
         // fixed leg
-        final Leg fixedLeg = new FixedRateLeg(fixedSchedule, fixedDayCount).withNotionals(nominal)
-                .withCouponRates(fixedRate).withPaymentAdjustment(this.paymentConvention).Leg();
+        final Leg fixedLeg = new FixedRateLeg(fixedSchedule, this.fixedDayCount).withNotionals(nominal)
+                .withCouponRates(fixedRate).withPaymentAdjustment(this.paymentConvention).withPaymentLag(paymentLag)
+                .withPaymentCalendar(paymentCalendar.empty() ? fixedSchedule.calendar() : paymentCalendar).Leg();
 
         // floating multiple-resets leg
         final Calendar effPaymentCalendar = paymentCalendar.empty() ? fullResetSchedule.calendar() : paymentCalendar;
@@ -147,8 +151,39 @@ public class MultipleResetsSwap extends Swap {
         return type;
     }
 
+    /** The nominal, known only if both legs have the same number of coupons. */
     public double nominal() {
+        QL.require(hasConstantNominal(), "nominal is not constant");
         return nominal;
+    }
+
+    private boolean hasConstantNominal() {
+        return fixedNominals().length == floatingNominals().length;
+    }
+
+    public double[] fixedNominals() {
+        final double[] nominals = new double[fixedSchedule.size() - 1];
+        Arrays.fill(nominals, nominal);
+        return nominals;
+    }
+
+    public double[] floatingNominals() {
+        final double[] nominals = new double[(fullResetSchedule.size() - 1) / resetsPerCoupon];
+        Arrays.fill(nominals, nominal);
+        return nominals;
+    }
+
+    /** The dates at which the floating coupons start and end. */
+    public Schedule floatingSchedule() {
+        final List<Date> dates = new ArrayList<>();
+        for ( int i = 0; i < fullResetSchedule.size(); i += resetsPerCoupon ) {
+            dates.add(fullResetSchedule.date(i));
+        }
+        return new Schedule(dates);
+    }
+
+    public DayCounter floatingDayCount() {
+        return iborIndex.dayCounter();
     }
 
     public Schedule fixedSchedule() {
@@ -253,7 +288,7 @@ public class MultipleResetsSwap extends Swap {
         if ( arguments instanceof VanillaSwap.Arguments ) {
             final VanillaSwap.ArgumentsImpl a = (VanillaSwap.ArgumentsImpl) arguments;
             a.type = type;
-            a.nominal = nominal;
+            a.nominal = hasConstantNominal() ? nominal : Constants.NULL_REAL;
 
             final Leg fixedCoupons = fixedLeg();
             final int nFixed = fixedCoupons.size();

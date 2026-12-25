@@ -545,11 +545,7 @@ public class SabrSwaptionVolatilityCube extends SwaptionVolatilityCube {
     }
 
     private double atmVolShift(final double optionTime, final double swapLen) {
-        final SwaptionVolatilityStructure atm = atmVol_.currentLink();
-        if ( atm instanceof SwaptionVolatilityMatrix ) {
-            return ((SwaptionVolatilityMatrix) atm).shift(optionTime, swapLen, true);
-        }
-        return atm.shift();
+        return atmVol_.currentLink().shift(optionTime, swapLen);
     }
 
     //

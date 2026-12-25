@@ -137,10 +137,9 @@ public class YearOnYearInflationSwap extends Swap {
         final Leg fixedLeg = new FixedRateLeg(fixedSchedule, fixedDayCount).withNotionals(nominal)
                 .withCouponRates(fixedRate).withPaymentAdjustment(paymentConvention).Leg();
 
-        // Build YoY leg manually (yoyInflationLeg helper not yet ported —
-        // the leg structure is small enough to inline here without losing
-        // any C++ semantics for the swap path).
-        final Leg yoyLeg = buildYoyLeg();
+        final Leg yoyLeg = new YoYInflationLeg(yoySchedule, paymentCalendar, yoyIndex, observationLag, interpolation)
+                .withNotionals(nominal).withPaymentDayCounter(yoyDayCount).withPaymentAdjustment(paymentConvention)
+                .withSpreads(spread).leg();
 
         // Register coupons as observers (matches C++ registerWith loop).
         for ( final CashFlow cf : yoyLeg ) {
@@ -185,54 +184,6 @@ public class YearOnYearInflationSwap extends Swap {
         return new org.jquantlib.time.MakeSchedule(startDate, endDate, new Period(1, TimeUnit.Years), calendar,
                 org.jquantlib.time.BusinessDayConvention.Unadjusted).withTerminationDateConvention(
                 org.jquantlib.time.BusinessDayConvention.Unadjusted).backwards().schedule();
-    }
-
-    /**
-     * Build the YoY leg as a sequence of {@link YoYInflationCoupon}s, one per accrual period. Mirrors C++
-     * {@code yoyInflationLeg::operator Leg()} (cashflows/yoyinflationcoupon.cpp:146-232) for the simple-coupon path (no
-     * caps/floors, gearing=1.0). Cap/floor variants belong to Phase 2r.
-     */
-    private Leg buildYoyLeg() {
-        final int n = yoySchedule.size() - 1;
-        QL.require(n >= 1, "yoy schedule must have at least 2 dates");
-
-        final Leg leg = new Leg();
-        Date refStart, start, refEnd, end;
-
-        for ( int i = 0; i < n; ++i ) {
-            refStart = start = yoySchedule.date(i);
-            refEnd = end = yoySchedule.date(i + 1);
-            final Date paymentDate = paymentCalendar.adjust(end, paymentConvention);
-
-            // First/last period reference-date adjustment: mirrors C++
-            // schedule.hasIsRegular() / isRegular(i+1) check. The Java
-            // Schedule does not expose hasIsRegular(), but Schedule.isRegular
-            // is always populated for our usage here (MakeSchedule produces
-            // regular periods). We skip the irregular-period adjustment
-            // because the bootstrap helper always uses MakeSchedule with
-            // 1-Years tenor (regular by construction).
-            //
-            // For now, refStart=start and refEnd=end (regular case).
-
-            final YoYInflationCoupon coupon = new YoYInflationCoupon(nominal, paymentDate, start, end,
-                    /* fixingDays */ 0, yoyIndex, observationLag, interpolation, yoyDayCount,
-                    /* gearing */ 1.0,
-                    /* spread */ spread, refStart, refEnd);
-            leg.add(coupon);
-        }
-
-        // Standard YoY swaplet pricer (no nominal TS — discounting is handled
-        // by the swap engine, not the pricer; we follow C++ default
-        // YoYInflationCouponPricer which constructs with empty handles and
-        // uses swapletRate, never swapletPrice).
-        final YoYInflationCouponPricer pricer = new YoYInflationCouponPricer();
-        for ( final CashFlow cf : leg ) {
-            if ( cf instanceof YoYInflationCoupon ) {
-                ((YoYInflationCoupon) cf).setPricer(pricer);
-            }
-        }
-
-        return leg;
     }
 
     //

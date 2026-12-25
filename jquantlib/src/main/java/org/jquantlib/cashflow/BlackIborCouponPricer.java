@@ -95,7 +95,13 @@ public class BlackIborCouponPricer extends IborCouponPricer {
     /** Full constructor mirroring C++ v1.42.1 signature. */
     public BlackIborCouponPricer(final Handle< OptionletVolatilityStructure > capletVol,
             final TimingAdjustment timingAdjustment, final Handle< Quote > correlation) {
-        super(capletVol);
+        this(capletVol, timingAdjustment, correlation, null);
+    }
+
+    public BlackIborCouponPricer(final Handle< OptionletVolatilityStructure > capletVol,
+            final TimingAdjustment timingAdjustment, final Handle< Quote > correlation,
+            final Boolean useIndexedCoupon) {
+        super(capletVol, useIndexedCoupon);
         QL.require(
                 timingAdjustment == TimingAdjustment.Black76 || timingAdjustment == TimingAdjustment.BivariateLognormal,
                 unknown_timing_adjustment);

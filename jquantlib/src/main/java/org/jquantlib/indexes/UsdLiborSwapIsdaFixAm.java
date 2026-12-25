@@ -53,4 +53,13 @@ public class UsdLiborSwapIsdaFixAm extends SwapIndex {
 
         );
     }
+
+    public UsdLiborSwapIsdaFixAm(final Period tenor, final Handle< YieldTermStructure > forwarding,
+            final Handle< YieldTermStructure > discounting) {
+        super("UsdLiborSwapIsdaFixAm", tenor, 2, // settlement days
+                new USDCurrency(), new UnitedStates(UnitedStates.Market.GOVERNMENTBOND), new Period(6, TimeUnit.Months),
+                BusinessDayConvention.ModifiedFollowing, new Thirty360(Thirty360.Convention.BondBasis),
+                new USDLibor(new Period(3, TimeUnit.Months), forwarding),
+                discounting);
+    }
 }

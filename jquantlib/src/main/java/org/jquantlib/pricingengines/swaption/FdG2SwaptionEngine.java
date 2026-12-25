@@ -29,35 +29,25 @@
 package org.jquantlib.pricingengines.swaption;
 
 import org.jquantlib.QL;
-import org.jquantlib.cashflow.CashFlow;
-import org.jquantlib.cashflow.Coupon;
-import org.jquantlib.cashflow.Leg;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.Exercise;
-import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.Swaption;
-import org.jquantlib.instruments.VanillaSwap;
-import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
-import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesherComposite;
 import org.jquantlib.methods.finitedifferences.meshers.FdmSimpleProcess1dMesher;
-import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
 import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
 import org.jquantlib.methods.finitedifferences.solvers.FdmG2Solver;
 import org.jquantlib.methods.finitedifferences.solvers.FdmSolverDesc;
 import org.jquantlib.methods.finitedifferences.stepconditions.FdmStepConditionComposite;
-import org.jquantlib.methods.finitedifferences.utilities.FdmAffineModelTermStructure;
+import org.jquantlib.methods.finitedifferences.utilities.FdmAffineModelSwapInnerValue;
 import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet;
 import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator;
 import org.jquantlib.model.shortrate.twofactormodels.G2;
 import org.jquantlib.processes.OrnsteinUhlenbeckProcess;
 import org.jquantlib.quotes.Handle;
-import org.jquantlib.quotes.RelinkableHandle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
-import org.jquantlib.time.calendars.NullCalendar;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -80,22 +70,6 @@ import java.util.Map;
  *     {@link Swaption.EngineImpl}; the {@code G2} model is held as a
  *     private field and observed manually, mirroring
  *     {@link FdHullWhiteSwaptionEngine} (Phase 2h WI-2 precedent).</li>
- * <li>C++ uses the
- *     {@code FdmAffineModelSwapInnerValue<G2>} template specialisation
- *     which clones the swap with {@code iborIndex()->clone(fwdTs)}, rebinds
- *     a pair of {@code RelinkableHandle<YieldTermStructure>}s on every grid
- *     node, and re-prices the cloned legs through an
- *     {@link FdmAffineModelTermStructure}. The Java port mirrors this with
- *     the {@link G2SwapInnerValue} inner class — bypassing the framework
- *     {@code FdmAffineModelSwapInnerValue} which doesn't reproject the
- *     floating-leg cash flows through the model-implied curve. (Same fix
- *     pattern as Phase 2h WI-2 {@code HullWhiteSwapInnerValue}; the
- *     framework class is correct only when the floating leg is degenerate
- *     or negligible.)</li>
- * <li>The dual-curve {@code disModel}/{@code fwdModel} pair collapses to a
- *     single G2 model in the Java port. Both legs query the same
- *     {@link FdmAffineModelTermStructure}; this is adequate for the
- *     single-curve fixture used by the WI-3 fingerprint test.</li>
  * <li>{@code dampingSteps = 0} by default. Higher values trigger an
  *     implicit-Euler damping pre-roll; this is supported by the
  *     {@link FdmG2Solver} damping path.</li>
@@ -113,7 +87,7 @@ import java.util.Map;
  * @author Phase 2h WI-3 port
  * @see G2
  * @see FdmG2Solver
- * @see FdmAffineModelTermStructure
+ * @see FdmAffineModelSwapInnerValue
  */
 public class FdG2SwaptionEngine extends Swaption.EngineImpl {
 
@@ -208,19 +182,16 @@ public class FdG2SwaptionEngine extends Swaption.EngineImpl {
             t2d.put(t, exerciseDate);
         }
 
-        // C++ also builds a separate fwdModel for the floating leg. The
-        // Java port collapses to a single model (single-curve usage is
-        // structural here). Validate the forwarding/discount day-counter
-        // and reference-date parity, matching the C++ guards.
-        final VanillaSwap swap = args.swap;
-        final IborIndex iborIndex = swap.iborIndex();
-        final Handle< YieldTermStructure > fwdTs = iborIndex.termStructure();
-        QL.require(!fwdTs.empty(), "ibor index has no forwarding term structure set");
+        final Handle< YieldTermStructure > fwdTs = (args.ois != null
+                ? args.ois.overnightIndex() : args.swap.iborIndex()).termStructure();
+        QL.require(!fwdTs.empty(), "empty Handle cannot be dereferenced");
         QL.require(fwdTs.currentLink().dayCounter().equals(dc), "day counter of forward and discount curve must match");
         QL.require(fwdTs.currentLink().referenceDate().eq(referenceDate),
                 "reference date of forward and discount curve must match");
 
-        final FdmInnerValueCalculator calculator = new G2SwapInnerValue(model_, mesher, swap, t2d);
+        final G2 fwdModel = new G2(fwdTs, model_.a(), model_.sigma(), model_.b(), model_.eta(), model_.rho());
+        final FdmInnerValueCalculator calculator = FdmAffineModelSwapInnerValue.of(model_, fwdModel, args, t2d, mesher,
+                0);
 
         // 4. Step conditions (European with no dividends -> empty composite,
         //    matching C++ behaviour).
@@ -239,112 +210,5 @@ public class FdG2SwaptionEngine extends Swaption.EngineImpl {
         final FdmG2Solver solver = new FdmG2Solver(new Handle< G2 >(model_), solverDesc, schemeDesc_);
 
         results.value = solver.valueAt(0.0, 0.0);
-    }
-
-    /**
-     * G2-specialised inner-value calculator: at each mesh node {@code (t, x, y)} we set the affine factor vector to
-     * {@code [x, y]}, rebind a pair of {@link FdmAffineModelTermStructure}s (discount + forwarding) keyed at the
-     * corresponding exercise date, and compute the swap leg sum as
-     * {@code sum_j sign_j * sum_i amount_i * disTs.discount(payDate_i)} for {@code i} with
-     * {@code accrualStart_i >= exerciseDate}.
-     * <p>
-     * Mirrors C++ v1.42.1 {@code FdmAffineModelSwapInnerValue<G2>::innerValue} (template body in
-     * fdmaffinemodelswapinnervalue.hpp) plus the explicit {@code <G2>::getState} specialization in
-     * fdmaffinemodelswapinnervalue.cpp which uses {@code (mesher.location(iter,0), mesher.location(iter,1))}.
-     * <p>
-     * Bypasses the generic {@link org.jquantlib.methods.finitedifferences.utilities.FdmAffineModelSwapInnerValue}
-     * because the latter does not clone the swap with a re-linked {@code IborIndex}, so the floating-leg amounts are
-     * not reprojected through the model-implied curve at each grid node — yielding a dramatic NPV under-estimate on the
-     * WI-3 fixture (observed ~450x factor on the prior dispatch). Same workaround pattern as Phase 2h WI-2
-     * {@code HullWhiteSwapInnerValue}.
-     */
-    private static final class G2SwapInnerValue implements FdmInnerValueCalculator {
-
-        private final G2 model_;
-        private final FdmMesher mesher_;
-        private final VanillaSwap swap_;
-        private final Map< Double, Date > exerciseDates_;
-        private final RelinkableHandle< YieldTermStructure > disTsHandle_ = new RelinkableHandle< YieldTermStructure >();
-        private final RelinkableHandle< YieldTermStructure > fwdTsHandle_ = new RelinkableHandle< YieldTermStructure >();
-        private FdmAffineModelTermStructure disTs_;
-        private FdmAffineModelTermStructure fwdTs_;
-        private Date currentRefDate_;
-
-        G2SwapInnerValue(final G2 model, final FdmMesher mesher, final VanillaSwap swap,
-                final Map< Double, Date > exerciseTimes) {
-            this.model_ = model;
-            this.mesher_ = mesher;
-            // C++ clones the swap with iborIndex()->clone(fwdTs) so the
-            // floating coupons reproject through the affine-model term
-            // structure. Java port does the same.
-            final IborIndex clonedIndex = swap.iborIndex().clone(fwdTsHandle_).currentLink();
-            this.swap_ = new VanillaSwap(swap.type(), swap.nominal(), swap.fixedSchedule(), swap.fixedRate(),
-                    swap.fixedDayCount(), swap.floatingSchedule(), clonedIndex, swap.spread(), swap.floatingDayCount(),
-                    swap.paymentConvention());
-            this.exerciseDates_ = exerciseTimes;
-        }
-
-        @Override
-        public double innerValue(final FdmLinearOpIterator iter, final double t) {
-            final Date iterExerciseDate = exerciseDates_.get(t);
-            if ( iterExerciseDate == null ) {
-                throw new org.jquantlib.lang.exceptions.LibraryException("no exercise date found for grid time " + t);
-            }
-
-            // G2 state at the mesh node: (x, y) — no dynamics shift.
-            // C++: FdmAffineModelSwapInnerValue<G2>::getState returns
-            //      {mesher_->location(iter,0), mesher_->location(iter,1)}.
-            final double xLoc = mesher_.location(iter, 0);
-            final double yLoc = mesher_.location(iter, 1);
-            final Array factors = new Array(2);
-            factors.set(0, xLoc);
-            factors.set(1, yLoc);
-
-            final Handle< YieldTermStructure > baseTs = model_.termStructure();
-            final NullCalendar cal = new NullCalendar();
-            if ( disTs_ == null || !iterExerciseDate.eq(currentRefDate_) ) {
-                disTs_ = new FdmAffineModelTermStructure(factors, cal, baseTs.currentLink().dayCounter(),
-                        iterExerciseDate, baseTs.currentLink().referenceDate(), model_);
-                fwdTs_ = new FdmAffineModelTermStructure(factors, cal, baseTs.currentLink().dayCounter(),
-                        iterExerciseDate, baseTs.currentLink().referenceDate(), model_);
-                disTsHandle_.linkTo(disTs_);
-                fwdTsHandle_.linkTo(fwdTs_);
-                currentRefDate_ = iterExerciseDate;
-            } else {
-                disTs_.setVariable(factors);
-                fwdTs_.setVariable(factors);
-            }
-
-            // Sum legs: j=0 fixed (sign -1 for payer), j=1 floating (+1).
-            // The cloned swap's float coupons reproject through fwdTsHandle_
-            // (now linked to fwdTs_), so cf.amount() is recomputed on each
-            // call.
-            double npv = 0.0;
-            for ( int j = 0; j < 2; j++ ) {
-                final Leg leg = (j == 0) ? swap_.fixedLeg() : swap_.floatingLeg();
-                double legNpv = 0.0;
-                for ( final CashFlow cf : leg ) {
-                    if (!(cf instanceof Coupon coupon)) {
-                        continue;
-                    }
-                    if ( coupon.accrualStartDate().ge(iterExerciseDate) ) {
-                        legNpv += cf.amount() * disTs_.discount(cf.date());
-                    }
-                }
-                if ( j == 0 ) {
-                    legNpv = -legNpv;
-                }
-                npv += legNpv;
-            }
-            if ( swap_.type() == VanillaSwap.Type.Receiver ) {
-                npv = -npv;
-            }
-            return Math.max(0.0, npv);
-        }
-
-        @Override
-        public double avgInnerValue(final FdmLinearOpIterator iter, final double t) {
-            return innerValue(iter, t);
-        }
     }
 }

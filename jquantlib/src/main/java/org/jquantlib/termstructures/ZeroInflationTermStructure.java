@@ -83,9 +83,12 @@ public abstract class ZeroInflationTermStructure extends InflationTermStructure 
         return this.zeroRate(date, false);
     }
 
+    /** The rate of the inflation period that contains the date, with the seasonality if there is one. */
     public /*@Rate*/ double zeroRate(final Date date, final boolean extrapolate) {
-        this.checkRange(date, extrapolate);
-        return this.zeroRateImpl(timeFromReference(date));
+        final Date start = inflationPeriod(date, frequency()).first();
+        this.checkRange(start, extrapolate);
+        final double rate = this.zeroRateImpl(timeFromReference(start));
+        return hasSeasonality() ? seasonality().correctZeroRate(date, rate, this) : rate;
     }
 
     public /*@Rate*/ double zeroRate(final @Time double time) {

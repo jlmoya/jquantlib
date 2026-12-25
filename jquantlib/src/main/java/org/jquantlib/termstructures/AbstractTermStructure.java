@@ -43,7 +43,9 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.DefaultExtrapolator;
 import org.jquantlib.math.interpolations.Extrapolator;
 import org.jquantlib.time.Calendar;
@@ -187,7 +189,7 @@ public abstract class AbstractTermStructure implements TermStructure {
     public AbstractTermStructure(final DayCounter dc) {
         QL.require(dc != null, "day counter must be informed");
         this.calendar = null;
-        this.settlementDays = 0;
+        this.settlementDays = Constants.NULL_NATURAL;
         this.dayCounter = dc;
 
         // When Case 1 or Case 3
@@ -225,7 +227,7 @@ public abstract class AbstractTermStructure implements TermStructure {
         QL.require(calendar != null, "calendar must be informed");
         QL.require(dc != null, "day counter must be informed");
 
-        this.settlementDays = 0;
+        this.settlementDays = Constants.NULL_NATURAL;
         this.calendar = calendar;
         this.dayCounter = dc;
 
@@ -289,17 +291,24 @@ public abstract class AbstractTermStructure implements TermStructure {
      * This method performs date-range check
      */
     protected void checkRange(final Date d, final boolean extrapolate) /* @ReadOnly */ {
-        QL.require(d.ge(referenceDate()), "date before reference date");
-        QL.require(extrapolate || allowsExtrapolation() || d.le(maxDate()), "date is past max curve");
+        if (!d.ge(referenceDate())) {
+            throw new LibraryException("date (" + d + ") before reference date (" + referenceDate() + ")");
+        }
+        if (!(extrapolate || allowsExtrapolation() || d.le(maxDate()))) {
+            throw new LibraryException("date (" + d + ") is past max curve date (" + maxDate() + ")");
+        }
     }
 
     /**
      * This method performs date-range check
      */
     protected void checkRange(/*@Time*/ final double t, final boolean extrapolate) /* @ReadOnly */ {
-        QL.require(t >= 0.0, "negative time given");
-        QL.require(extrapolate || allowsExtrapolation() || t <= maxTime() || Closeness.isCloseEnough(t, maxTime()),
-                "time is past max curve");
+        if (!(t >= 0.0)) {
+            throw new LibraryException("negative time (" + t + ") given");
+        }
+        if (!(extrapolate || allowsExtrapolation() || t <= maxTime() || Closeness.isCloseEnough(t, maxTime()))) {
+            throw new LibraryException("time (" + t + ") is past max curve time (" + maxTime() + ")");
+        }
     }
 
     /* (non-Javadoc)
@@ -315,6 +324,7 @@ public abstract class AbstractTermStructure implements TermStructure {
      * @see org.jquantlib.termstructures.TermStructure#settlementDays()
      */
     public /*@Natural*/ int settlementDays() /* @ReadOnly */ {
+        QL.require(settlementDays != Constants.NULL_NATURAL, "settlement days not provided for this instance");
         return settlementDays;
     }
 

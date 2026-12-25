@@ -1,0 +1,252 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "cms": "",
+        "ibor": "",
+        "multiple_resets": "",
+        "overnight": "",
+        "overnight_averaged": "",
+        "range_accrual": "",
+        "spread": ""
+      },
+      "inputs": {},
+      "name": "cashflow"
+    },
+    {
+      "expected": {
+        "cms": "",
+        "ibor": "pricer not compatible with CMS coupon",
+        "multiple_resets": "pricer not compatible with CMS coupon",
+        "overnight": "pricer not compatible with CMS coupon",
+        "overnight_averaged": "pricer not compatible with CMS coupon",
+        "range_accrual": "pricer not compatible with CMS coupon",
+        "spread": "pricer not compatible with CMS coupon"
+      },
+      "inputs": {},
+      "name": "cms"
+    },
+    {
+      "expected": {
+        "cms": "",
+        "ibor": "pricer not compatible with CMS coupon",
+        "multiple_resets": "pricer not compatible with CMS coupon",
+        "overnight": "pricer not compatible with CMS coupon",
+        "overnight_averaged": "pricer not compatible with CMS coupon",
+        "range_accrual": "pricer not compatible with CMS coupon",
+        "spread": "pricer not compatible with CMS coupon"
+      },
+      "inputs": {},
+      "name": "cms_capped"
+    },
+    {
+      "expected": {
+        "cms": "",
+        "ibor": "pricer not compatible with CMS Coupon",
+        "multiple_resets": "pricer not compatible with CMS Coupon",
+        "overnight": "pricer not compatible with CMS Coupon",
+        "overnight_averaged": "pricer not compatible with CMS Coupon",
+        "range_accrual": "pricer not compatible with CMS Coupon",
+        "spread": "pricer not compatible with CMS Coupon"
+      },
+      "inputs": {},
+      "name": "cms_capped_direct"
+    },
+    {
+      "expected": {
+        "cms": "",
+        "ibor": "pricer not compatible with CMS coupon",
+        "multiple_resets": "pricer not compatible with CMS coupon",
+        "overnight": "pricer not compatible with CMS coupon",
+        "overnight_averaged": "pricer not compatible with CMS coupon",
+        "range_accrual": "pricer not compatible with CMS coupon",
+        "spread": "pricer not compatible with CMS coupon"
+      },
+      "inputs": {},
+      "name": "cms_digital"
+    },
+    {
+      "expected": {
+        "cms": "",
+        "ibor": "",
+        "multiple_resets": "",
+        "overnight": "",
+        "overnight_averaged": "",
+        "range_accrual": "",
+        "spread": ""
+      },
+      "inputs": {},
+      "name": "fixed"
+    },
+    {
+      "expected": {
+        "cms": "pricer not compatible with Ibor coupon",
+        "ibor": "",
+        "multiple_resets": "pricer not compatible with Ibor coupon",
+        "overnight": "pricer not compatible with Ibor coupon",
+        "overnight_averaged": "pricer not compatible with Ibor coupon",
+        "range_accrual": "pricer not compatible with Ibor coupon",
+        "spread": "pricer not compatible with Ibor coupon"
+      },
+      "inputs": {},
+      "name": "ibor"
+    },
+    {
+      "expected": {
+        "cms": "pricer not compatible with Ibor coupon",
+        "ibor": "",
+        "multiple_resets": "pricer not compatible with Ibor coupon",
+        "overnight": "pricer not compatible with Ibor coupon",
+        "overnight_averaged": "pricer not compatible with Ibor coupon",
+        "range_accrual": "pricer not compatible with Ibor coupon",
+        "spread": "pricer not compatible with Ibor coupon"
+      },
+      "inputs": {},
+      "name": "ibor_capped"
+    },
+    {
+      "expected": {
+        "cms": "pricer not compatible with Ibor Coupon",
+        "ibor": "",
+        "multiple_resets": "pricer not compatible with Ibor Coupon",
+        "overnight": "pricer not compatible with Ibor Coupon",
+        "overnight_averaged": "pricer not compatible with Ibor Coupon",
+        "range_accrual": "pricer not compatible with Ibor Coupon",
+        "spread": "pricer not compatible with Ibor Coupon"
+      },
+      "inputs": {},
+      "name": "ibor_capped_direct"
+    },
+    {
+      "expected": {
+        "cms": "pricer not compatible with Ibor coupon",
+        "ibor": "",
+        "multiple_resets": "pricer not compatible with Ibor coupon",
+        "overnight": "pricer not compatible with Ibor coupon",
+        "overnight_averaged": "pricer not compatible with Ibor coupon",
+        "range_accrual": "pricer not compatible with Ibor coupon",
+        "spread": "pricer not compatible with Ibor coupon"
+      },
+      "inputs": {},
+      "name": "ibor_digital"
+    },
+    {
+      "expected": {
+        "cms": "pricer not compatible with multiple-resets coupon",
+        "ibor": "pricer not compatible with multiple-resets coupon",
+        "multiple_resets": "",
+        "overnight": "pricer not compatible with multiple-resets coupon",
+        "overnight_averaged": "pricer not compatible with multiple-resets coupon",
+        "range_accrual": "pricer not compatible with multiple-resets coupon",
+        "spread": "pricer not compatible with multiple-resets coupon"
+      },
+      "inputs": {},
+      "name": "multiple_resets"
+    },
+    {
+      "expected": {
+        "cms": "pricer not compatible with overnight indexed coupon",
+        "ibor": "pricer not compatible with overnight indexed coupon",
+        "multiple_resets": "pricer not compatible with overnight indexed coupon",
+        "overnight": "",
+        "overnight_averaged": "pricer not compatible with overnight indexed coupon",
+        "range_accrual": "pricer not compatible with overnight indexed coupon",
+        "spread": "pricer not compatible with overnight indexed coupon"
+      },
+      "inputs": {},
+      "name": "overnight"
+    },
+    {
+      "expected": {
+        "cms": "pricer not compatible with arithmetic averaged overnight indexed coupon",
+        "ibor": "pricer not compatible with arithmetic averaged overnight indexed coupon",
+        "multiple_resets": "pricer not compatible with arithmetic averaged overnight indexed coupon",
+        "overnight": "pricer not compatible with arithmetic averaged overnight indexed coupon",
+        "overnight_averaged": "",
+        "range_accrual": "pricer not compatible with arithmetic averaged overnight indexed coupon",
+        "spread": "pricer not compatible with arithmetic averaged overnight indexed coupon"
+      },
+      "inputs": {},
+      "name": "overnight_averaged"
+    },
+    {
+      "expected": {
+        "cms": "pricer not compatible with range-accrual coupon",
+        "ibor": "pricer not compatible with range-accrual coupon",
+        "multiple_resets": "pricer not compatible with range-accrual coupon",
+        "overnight": "pricer not compatible with range-accrual coupon",
+        "overnight_averaged": "pricer not compatible with range-accrual coupon",
+        "range_accrual": "",
+        "spread": "pricer not compatible with range-accrual coupon"
+      },
+      "inputs": {},
+      "name": "range_accrual"
+    },
+    {
+      "expected": {
+        "cms": "pricer not compatible with CMS spread coupon",
+        "ibor": "pricer not compatible with CMS spread coupon",
+        "multiple_resets": "pricer not compatible with CMS spread coupon",
+        "overnight": "pricer not compatible with CMS spread coupon",
+        "overnight_averaged": "pricer not compatible with CMS spread coupon",
+        "range_accrual": "pricer not compatible with CMS spread coupon",
+        "spread": ""
+      },
+      "inputs": {},
+      "name": "spread"
+    },
+    {
+      "expected": {
+        "cms": "pricer not compatible with CMS spread coupon",
+        "ibor": "pricer not compatible with CMS spread coupon",
+        "multiple_resets": "pricer not compatible with CMS spread coupon",
+        "overnight": "pricer not compatible with CMS spread coupon",
+        "overnight_averaged": "pricer not compatible with CMS spread coupon",
+        "range_accrual": "pricer not compatible with CMS spread coupon",
+        "spread": ""
+      },
+      "inputs": {},
+      "name": "spread_capped"
+    },
+    {
+      "expected": {
+        "cms": "pricer not compatible with CMS spread Coupon",
+        "ibor": "pricer not compatible with CMS spread Coupon",
+        "multiple_resets": "pricer not compatible with CMS spread Coupon",
+        "overnight": "pricer not compatible with CMS spread Coupon",
+        "overnight_averaged": "pricer not compatible with CMS spread Coupon",
+        "range_accrual": "pricer not compatible with CMS spread Coupon",
+        "spread": ""
+      },
+      "inputs": {},
+      "name": "spread_capped_direct"
+    },
+    {
+      "expected": {
+        "cms": "pricer not compatible with CMS spread coupon",
+        "ibor": "pricer not compatible with CMS spread coupon",
+        "multiple_resets": "pricer not compatible with CMS spread coupon",
+        "overnight": "pricer not compatible with CMS spread coupon",
+        "overnight_averaged": "pricer not compatible with CMS spread coupon",
+        "range_accrual": "pricer not compatible with CMS spread coupon",
+        "spread": ""
+      },
+      "inputs": {},
+      "name": "spread_digital"
+    },
+    {
+      "expected": [
+        "ibor",
+        "overnight_averaged",
+        ""
+      ],
+      "inputs": {},
+      "name": "first_matching"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T06:52:31Z",
+  "generated_by": "coupon_pricer_setter_probe",
+  "test_group": "cashflows/coupon_pricer_setter"
+}

@@ -64,9 +64,6 @@ public class Gaussian1dSwaptionVolatility extends SwaptionVolatilityStructure {
 
     // ── fields (all before constructors so no forward-reference issue) ─────────
 
-    /** Stored bdc for {@link #businessDayConvention()} getter. */
-    private final BusinessDayConvention bdc_;
-
     private final SwapIndex indexBase_;
     private final Gaussian1dModel model_;
 
@@ -91,7 +88,6 @@ public class Gaussian1dSwaptionVolatility extends SwaptionVolatilityStructure {
         // C++: SwaptionVolatilityStructure(model->termStructure()->referenceDate(), cal, bdc, dc)
         super(model.termStructure().currentLink().referenceDate(), cal, dc, bdc);
 
-        this.bdc_ = bdc;
         this.indexBase_ = indexBase;
         this.model_ = model;
         this.engine_ = engine;
@@ -125,11 +121,6 @@ public class Gaussian1dSwaptionVolatility extends SwaptionVolatilityStructure {
     @Override
     public double maxStrike() {
         return Double.MAX_VALUE;
-    }
-
-    @Override
-    public BusinessDayConvention businessDayConvention() {
-        return bdc_;
     }
 
     // ── smileSectionImpl overloads ────────────────────────────────────────────
@@ -168,7 +159,7 @@ public class Gaussian1dSwaptionVolatility extends SwaptionVolatilityStructure {
     // ── volatilityImpl overloads ──────────────────────────────────────────────
 
     @Override
-    public double volatilityImpl(final double optionTime, final double swapLength, final double strike) {
+    protected double volatilityImpl(final double optionTime, final double swapLength, final double strike) {
         return smileSectionImpl(optionTime, swapLength).volatility(strike);
     }
 
@@ -179,16 +170,6 @@ public class Gaussian1dSwaptionVolatility extends SwaptionVolatilityStructure {
     @Override
     protected double volatilityImpl(final Date optionDate, final Period swapTenor, final double strike) {
         return smileSectionImpl(optionDate, swapTenor).volatility(strike);
-    }
-
-    // ── blackVariance ─────────────────────────────────────────────────────────
-
-    @Override
-    public double blackVariance(final double optionTime, final double swapLength, final double strike,
-            final boolean extrapolate) {
-        checkRange(optionTime, swapLength, strike, extrapolate);
-        final double vol = volatilityImpl(optionTime, swapLength, strike);
-        return vol * vol * optionTime;
     }
 
     // ── private helpers ───────────────────────────────────────────────────────

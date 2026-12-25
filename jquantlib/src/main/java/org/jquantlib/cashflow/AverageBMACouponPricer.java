@@ -54,7 +54,7 @@ public class AverageBMACouponPricer extends FloatingRateCouponPricer {
 
         QL.require(fixingDates.size() > 0, "fixing date list empty");
         QL.require(index.valueDate(fixingDates.get(0)).le(startDate), "first fixing date valid after period start");
-        QL.require(index.valueDate(fixingDates.get((fixingDates.size() - 1))).ge(startDate),
+        QL.require(index.valueDate(fixingDates.get((fixingDates.size() - 1))).ge(endDate),
                 "last fixing date valid before period end");
 
         @Rate
@@ -65,7 +65,7 @@ public class AverageBMACouponPricer extends FloatingRateCouponPricer {
             Date valueDate = index.valueDate(fixingDates.get(i));
             Date nextValueDate = index.valueDate(fixingDates.get(i + 1));
 
-            if ( fixingDates.get(i).ge(endDate) || valueDate.ge(valueDate) ) {
+            if ( fixingDates.get(i).ge(endDate) || valueDate.ge(endDate) ) {
                 break;
             }
 

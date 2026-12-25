@@ -151,7 +151,7 @@ public class InterestRate {
             break;
         case Continuous:
             // rate = log(compound)/t
-            rate = Math.log(c) / t;
+            rate = JQuantMath.log(c) / t;
             break;
         case SimpleThenCompounded:
             if ( t <= (1 / f) ) {
@@ -224,7 +224,7 @@ public class InterestRate {
             return JQuantMath.pow((1 + r / freq), (freq * t));
         } else if ( compound == Compounding.Continuous ) {
             // e^(r*t)
-            return Math.exp((r * t));
+            return JQuantMath.exp((r * t));
         } else if ( compound == Compounding.SimpleThenCompounded ) {
             if ( t <= (1 / (double) freq) ) {
                 // 1+r*t

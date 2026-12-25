@@ -41,6 +41,7 @@ import org.jquantlib.cashflow.Leg;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.instruments.OvernightIndexedSwap;
 import org.jquantlib.instruments.Settlement;
 import org.jquantlib.instruments.Swaption;
 import org.jquantlib.instruments.VanillaSwap;
@@ -98,7 +99,8 @@ import java.util.List;
  *     analogous note on {@link
  *     org.jquantlib.pricingengines.swaption.JamshidianSwaptionEngine}) — so
  *     fixed/floating coupon data are read from
- *     {@code args.swap.fixedLeg()} / {@code args.swap.floatingLeg()} rather
+ *     {@code args.swap.fixedLeg()} / {@code args.swap.floatingLeg()} (or the
+ *     legs of {@code args.ois}) rather
  *     than from the C++ {@code arguments_.fixedCoupons / fixedPayDates /
  *     floatingFixingDates / floatingPayDates / floatingAccrualTimes /
  *     floatingSpreads / nominal} projections that {@code FixedVsFloatingSwap}
@@ -291,7 +293,8 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
                 "cash settled (ParYieldCurve) swaptions not priced with " + "Gaussian1dSwaptionEngine");
 
         final VanillaSwap swap = args.swap;
-        final double nominal = swap.nominal();
+        final OvernightIndexedSwap ois = args.ois;
+        final double nominal = swap != null ? swap.nominal() : ois.nominal();
         QL.require(!Double.isNaN(nominal) && nominal != Constants.NULL_REAL,
                 "non-constant nominals are not supported yet");
 
@@ -318,10 +321,11 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
         // I.e. the lowest index whose exercise date is strictly after settlement.
         int minIdxAlive = upperBoundIndex(exerciseDates, settlement);
 
-        final Option.Type type = (swap.type() == VanillaSwap.Type.Payer) ? Option.Type.Call : Option.Type.Put;
+        final VanillaSwap.Type swapType = swap != null ? swap.type() : ois.type();
+        final Option.Type type = (swapType == VanillaSwap.Type.Payer) ? Option.Type.Call : Option.Type.Put;
 
-        final Schedule fixedSchedule = swap.fixedSchedule();
-        final Schedule floatSchedule = swap.floatingSchedule();
+        final Schedule fixedSchedule = swap != null ? swap.fixedSchedule() : ois.fixedSchedule();
+        final Schedule floatSchedule = swap != null ? swap.floatingSchedule() : ois.overnightSchedule();
         final List< Date > fixedDates = fixedSchedule.dates();
         final List< Date > floatDates = floatSchedule.dates();
 
@@ -329,8 +333,8 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
         // costs. Sized once: same as fixed/float cashflow counts (C++ uses
         // arguments_.fixedCoupons / floatingCoupons / floatingAccrualTimes /
         // floatingSpreads — Java pulls equivalents from the legs).
-        final Leg fixedLeg = swap.fixedLeg();
-        final Leg floatLeg = swap.floatingLeg();
+        final Leg fixedLeg = swap != null ? swap.fixedLeg() : ois.fixedLeg();
+        final Leg floatLeg = swap != null ? swap.floatingLeg() : ois.overnightLeg();
         final int nFixed = fixedLeg.size();
         final int nFloat = floatLeg.size();
         final double[] fixedAmounts = new double[nFixed];
@@ -344,20 +348,13 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
         final double[] floatSpreads = new double[nFloat];
         final Date[] floatFixingDates = new Date[nFloat];
         final Date[] floatPayDates = new Date[nFloat];
-        IborIndex iborIdx = null;
+        final IborIndex iborIdx = swap != null ? swap.iborIndex() : ois.overnightIndex();
         for ( int i = 0; i < nFloat; i++ ) {
             final FloatingRateCoupon c = (FloatingRateCoupon) floatLeg.get(i);
             floatAccrual[i] = c.accrualPeriod();
             floatSpreads[i] = c.spread();
             floatFixingDates[i] = c.fixingDate();
             floatPayDates[i] = c.date();
-            if ( iborIdx == null ) {
-                iborIdx = (IborIndex) c.index();
-            }
-        }
-        // Fall back to swap.iborIndex() if the leg yielded nothing useful.
-        if ( iborIdx == null ) {
-            iborIdx = swap.iborIndex();
         }
 
         // ── State-grid arrays ──

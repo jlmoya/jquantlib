@@ -70,7 +70,7 @@ public class SimpleQuote extends Quote {
      * @return the difference between the new value and the old value
      */
     public double setValue(final double value) {
-        final double diff = this.value - value;
+        final double diff = value - this.value;
         if ( diff != 0.0 ) {
             this.value = value;
             notifyObservers();
@@ -97,13 +97,13 @@ public class SimpleQuote extends Quote {
 
     @Override
     public final double value() /* @ReadOnly */ {
-        QL.require(isValid(), "invalid simple quote: no value available");
+        QL.ensure(isValid(), "invalid SimpleQuote");
         return value;
     }
 
     @Override
     public boolean isValid() /* @ReadOnly */ {
-        return !Double.isNaN(value);
+        return value != Constants.NULL_REAL;
     }
 
 }

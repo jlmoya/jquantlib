@@ -33,6 +33,7 @@ package org.jquantlib.cashflow;
 import org.jquantlib.QL;
 import org.jquantlib.indexes.Index;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.Observer;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
@@ -58,6 +59,8 @@ public class IndexedCashFlow extends CashFlow {
     // protected fields
     //
 
+    // kept in a field because the index holds its observers weakly
+    private final Observer indexObserver_ = this::notifyObservers;
     private final double notional_;
     private final Index index_;
     private final Date baseDate_;
@@ -83,14 +86,7 @@ public class IndexedCashFlow extends CashFlow {
         this.fixingDate_ = fixingDate.clone();
         this.paymentDate_ = paymentDate.clone();
         this.growthOnly_ = growthOnly;
-        // Java port mirrors C++ registerWith via the standard observer
-        // attachment used by other cashflows (see e.g. FloatingRateCoupon).
-        index_.addObserver(new org.jquantlib.util.Observer() {
-            @Override
-            public void update() {
-                notifyObservers();
-            }
-        });
+        index_.addObserver(indexObserver_);
     }
 
     //

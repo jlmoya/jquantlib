@@ -1,0 +1,147 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "constant_optionlet": {
+          "reference_date": 45303,
+          "settlement_days": "settlement days not provided for this instance",
+          "value": 0.2
+        },
+        "constant_swaption": {
+          "reference_date": 45303,
+          "settlement_days": "settlement days not provided for this instance",
+          "value": 0.2
+        },
+        "flat_forward": {
+          "reference_date": 45303,
+          "settlement_days": "settlement days not provided for this instance",
+          "value": 0.9558010641749546
+        },
+        "forward_spreaded": {
+          "reference_date": 45303,
+          "settlement_days": "settlement days not provided for this instance",
+          "value": 0.9415065512454748
+        },
+        "implied": {
+          "reference_date": 45366,
+          "settlement_days": "settlement days not provided for this instance",
+          "value": 0.960763116514576
+        },
+        "spreaded_optionlet": {
+          "reference_date": 45303,
+          "settlement_days": "settlement days not provided for this instance",
+          "value": 0.21000000000000002
+        },
+        "spreaded_swaption": {
+          "reference_date": 45303,
+          "settlement_days": "settlement days not provided for this instance",
+          "value": 0.21000000000000002
+        },
+        "zero_spreaded": {
+          "reference_date": 45303,
+          "settlement_days": "settlement days not provided for this instance",
+          "value": 0.9415065512454748
+        }
+      },
+      "inputs": {},
+      "name": "reference_date"
+    },
+    {
+      "expected": {
+        "constant_optionlet": {
+          "reference_date": 45303,
+          "settlement_days": 0,
+          "value": 0.2
+        },
+        "constant_swaption": {
+          "reference_date": 45303,
+          "settlement_days": 0,
+          "value": 0.2
+        },
+        "flat_forward": {
+          "reference_date": 45303,
+          "settlement_days": 0,
+          "value": 0.9558010641749546
+        },
+        "forward_spreaded": {
+          "reference_date": 45303,
+          "settlement_days": 0,
+          "value": 0.9415065512454748
+        },
+        "implied": {
+          "reference_date": 45366,
+          "settlement_days": 0,
+          "value": 0.960763116514576
+        },
+        "spreaded_optionlet": {
+          "reference_date": 45303,
+          "settlement_days": 0,
+          "value": 0.21000000000000002
+        },
+        "spreaded_swaption": {
+          "reference_date": 45303,
+          "settlement_days": 0,
+          "value": 0.21000000000000002
+        },
+        "zero_spreaded": {
+          "reference_date": 45303,
+          "settlement_days": 0,
+          "value": 0.9415065512454748
+        }
+      },
+      "inputs": {},
+      "name": "settlement_days_0"
+    },
+    {
+      "expected": {
+        "constant_optionlet": {
+          "reference_date": 45307,
+          "settlement_days": 2,
+          "value": 0.2
+        },
+        "constant_swaption": {
+          "reference_date": 45307,
+          "settlement_days": 2,
+          "value": 0.2
+        },
+        "flat_forward": {
+          "reference_date": 45307,
+          "settlement_days": 2,
+          "value": 0.9561153518021472
+        },
+        "forward_spreaded": {
+          "reference_date": 45307,
+          "settlement_days": 2,
+          "value": 0.9419193569173658
+        },
+        "implied": {
+          "reference_date": 45366,
+          "settlement_days": 2,
+          "value": 0.9607631165145759
+        },
+        "spreaded_optionlet": {
+          "reference_date": 45307,
+          "settlement_days": 2,
+          "value": 0.21000000000000002
+        },
+        "spreaded_swaption": {
+          "reference_date": 45307,
+          "settlement_days": 2,
+          "value": 0.21000000000000002
+        },
+        "zero_spreaded": {
+          "reference_date": 45307,
+          "settlement_days": 2,
+          "value": 0.9419193569173658
+        }
+      },
+      "inputs": {},
+      "name": "settlement_days_2"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T10:12:50Z",
+  "generated_by": "settlement_days_probe",
+  "test_group": "termstructures/settlement_days"
+}

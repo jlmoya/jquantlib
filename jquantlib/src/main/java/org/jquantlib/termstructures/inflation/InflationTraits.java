@@ -57,18 +57,20 @@ import org.jquantlib.time.Date;
  *
  * @see PiecewiseZeroInflationCurve
  */
-public final class InflationTraits {
+public final class InflationTraits implements InflationBootstrapTraits< ZeroInflationTermStructure > {
 
     public static final double AVG_INFLATION = 0.02;
     public static final double MAX_INFLATION = 0.5;
     public static final int MAX_ITERATIONS = 40;
 
     /** Start of curve data — the curve's base date. */
+    @Override
     public Date initialDate(final ZeroInflationTermStructure t) {
         return t.baseDate();
     }
 
     /** Value at reference date — overwritten during bootstrap. */
+    @Override
     public double initialValue(final ZeroInflationTermStructure t) {
         // C++: detail::avgInflation. Will be overwritten.
         return AVG_INFLATION;
@@ -78,6 +80,7 @@ public final class InflationTraits {
      * Iterative guess for node {@code i}. If the curve already holds valid data (a previous bootstrap iteration), reuse
      * {@code data[i]}; otherwise fall back to the average inflation constant.
      */
+    @Override
     public double guess(final int i, final double[] data, final boolean validData) {
         if ( validData ) {
             return data[i];
@@ -86,6 +89,7 @@ public final class InflationTraits {
     }
 
     /** Lower bound for node {@code i}'s value. Mirrors C++ minValueAfter. */
+    @Override
     public double minValueAfter(final int i, final double[] data, final boolean validData) {
         if ( validData ) {
             double r = data[0];
@@ -99,6 +103,7 @@ public final class InflationTraits {
     }
 
     /** Upper bound for node {@code i}'s value. Mirrors C++ maxValueAfter. */
+    @Override
     public double maxValueAfter(final int i, final double[] data, final boolean validData) {
         if ( validData ) {
             double r = data[0];
@@ -116,6 +121,7 @@ public final class InflationTraits {
      * propagates {@code level} to {@code data[0]} when {@code i == 1} (which sets the curve's base-rate once the first
      * helper has been solved).
      */
+    @Override
     public void updateGuess(final double[] data, final double level, final int i) {
         data[i] = level;
         if ( i == 1 ) {
@@ -124,6 +130,7 @@ public final class InflationTraits {
     }
 
     /** Upper bound for the convergence loop. Mirrors C++ {@code maxIterations}. */
+    @Override
     public int maxIterations() {
         return MAX_ITERATIONS;
     }

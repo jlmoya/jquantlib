@@ -77,11 +77,16 @@ public class PositiveConstraint extends Constraint {
         @Override
         public boolean test(final Array params) /* @ReadOnly */ {
             for ( int i = 0; i < params.size(); ++i ) {
-                if ( params.get(i) <= 0.0 ) {
+                if ( !(params.get(i) > 0.0) ) { // also refuses NaN
                     return false;
                 }
             }
             return true;
+        }
+
+        @Override
+        public Array lowerBound(final Array params) /* @ReadOnly */ {
+            return new Array(params.size());
         }
 
     }

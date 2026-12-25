@@ -158,9 +158,6 @@ public final class GlobalBootstrap {
         QL.require(EndCriteria.succeeded(endType),
                 "global bootstrap failed to minimize to required accuracy: " + endType);
         validCurve = true;
-
-        // Final data already mutated via cost-function side effects.
-        ts.overrideBaseRateForGlobalBootstrap(ts.data()[0]);
     }
 
     /** Finds the helpers in use and sets up the dates, times and first data of the curve. */

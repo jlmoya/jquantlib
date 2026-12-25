@@ -23,8 +23,10 @@ package org.jquantlib.cashflow;
 
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.indexes.OvernightIndexedSwapIndex;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.instruments.OvernightIndexedSwap;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
@@ -33,7 +35,7 @@ import org.jquantlib.math.integrals.GaussKronrodNonAdaptive;
 import org.jquantlib.math.integrals.Integrator;
 import org.jquantlib.math.solvers1D.Brent;
 import org.jquantlib.model.VolatilityType;
-import org.jquantlib.pricingengines.BlackFormula;
+
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.SwaptionVolatilityStructure;
@@ -92,7 +94,7 @@ public class LinearTsrPricer extends CmsCouponPricer implements MeanRevertingPri
     @SuppressWarnings( "unused" )
     private SwapIndex swapIndex_;
     @SuppressWarnings( "unused" )
-    private VanillaSwap swap_;
+
     private SmileSection smileSection_;
     private double adjustedLowerBound_;
     private double adjustedUpperBound_;
@@ -116,21 +118,6 @@ public class LinearTsrPricer extends CmsCouponPricer implements MeanRevertingPri
         }
     }
 
-    /**
-     * SmileSection vega evaluated via blackFormulaStdDevDerivative * sqrt(T) * 0.01, mirroring C++
-     * {@code SmileSection::vega} for ShiftedLognormal sections. (LinearTsrPricer only needs a vega ratio, so the 0.01
-     * factor cancels; we keep it here for parity.)
-     */
-    private static double vega(final SmileSection section, final double strike) {
-        QL.require(section.volatilityType() == VolatilityType.ShiftedLognormal,
-                "vega for normal smilesection not yet implemented");
-        final double atm = section.atmLevel();
-        QL.require(atm != Constants.NULL_REAL, "smile section must provide atm level to compute option vega");
-        final double stdDev = Math.sqrt(section.variance(strike));
-        // C++ blackFormulaVolDerivative = blackFormulaStdDevDerivative * sqrt(T)
-        return BlackFormula.blackFormulaStdDevDerivative(strike, atm, stdDev, 1.0, section.shift()) * Math.sqrt(
-                section.exerciseTime()) * 0.01;
-    }
 
     @Override
     public double meanReversion() {
@@ -185,9 +172,8 @@ public class LinearTsrPricer extends CmsCouponPricer implements MeanRevertingPri
         fixingDate_ = coupon_.fixingDate();
         paymentDate_ = coupon_.date();
         swapIndex_ = coupon_.swapIndex();
-        // Java SwapIndex unifies forwarding and discounting curves.
-        forwardCurve_ = coupon_.swapIndex().termStructure();
-        discountCurve_ = forwardCurve_;
+        forwardCurve_ = swapIndex_.forwardingTermStructure();
+        discountCurve_ = swapIndex_.exogenousDiscount() ? swapIndex_.discountingTermStructure() : forwardCurve_;
 
         today_ = new org.jquantlib.Settings().evaluationDate();
 
@@ -210,10 +196,18 @@ public class LinearTsrPricer extends CmsCouponPricer implements MeanRevertingPri
 
         if ( fixingDate_.gt(today_) ) {
             swapTenor_ = coupon_.swapIndex().tenor();
-            swap_ = coupon_.swapIndex().underlyingSwap(fixingDate_);
-            swapRateValue_ = swap_.fairRate();
-            annuity_ = 1.0e4 * Math.abs(swap_.fixedLegBPS());
-            final Leg swapFixedLeg = swap_.fixedLeg();
+            final Leg swapFixedLeg;
+            if ( swapIndex_ instanceof final OvernightIndexedSwapIndex on ) {
+                final OvernightIndexedSwap swap = on.underlyingOvernightIndexedSwap(fixingDate_);
+                swapRateValue_ = swap.fairRate();
+                annuity_ = 1.0e4 * Math.abs(swap.fixedLegBPS());
+                swapFixedLeg = swap.fixedLeg();
+            } else {
+                final VanillaSwap swap = swapIndex_.underlyingSwap(fixingDate_);
+                swapRateValue_ = swap.fairRate();
+                annuity_ = 1.0e4 * Math.abs(swap.fixedLegBPS());
+                swapFixedLeg = swap.fixedLeg();
+            }
 
             final SmileSection sectionTmp = swaptionVolatility().currentLink()
                     .smileSection(fixingDate_, swapTenor_, false);
@@ -277,15 +271,15 @@ public class LinearTsrPricer extends CmsCouponPricer implements MeanRevertingPri
             max = referenceStrike;
         }
 
-        final double targetVega = vega(smileSection_, swapRateValue_) * ratio;
+        final double targetVega = smileSection_.vega(swapRateValue_) * ratio;
         final Ops.DoubleOp h = new Ops.DoubleOp() {
             @Override
             public double op(final double strike) {
-                return vega(smileSection_, strike) - targetVega;
+                return smileSection_.vega(strike) - targetVega;
             }
         };
 
-        double k = (a + b) / 2.0;
+        double k = optionType == Option.Type.Call ? max : min;
         try {
             final Brent solver = new Brent();
             k = solver.solve(h, 1.0e-5, (a + b) / 2.0, a, b);
@@ -322,7 +316,7 @@ public class LinearTsrPricer extends CmsCouponPricer implements MeanRevertingPri
             }
         };
 
-        double k = swapRateValue_;
+        double k = optionType == Option.Type.Call ? max : min;
         try {
             final Brent solver = new Brent();
             k = solver.solve(h, 1.0e-5, swapRateValue_, a, b);

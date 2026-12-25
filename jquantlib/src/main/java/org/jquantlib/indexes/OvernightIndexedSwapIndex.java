@@ -29,7 +29,6 @@ import org.jquantlib.cashflow.RateAveraging;
 import org.jquantlib.currencies.Currency;
 import org.jquantlib.instruments.MakeOIS;
 import org.jquantlib.instruments.OvernightIndexedSwap;
-import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
@@ -116,7 +115,8 @@ public class OvernightIndexedSwapIndex extends SwapIndex {
     }
 
     /**
-     * Returns the underlying OIS for the given fixing date.
+     * Returns the underlying OIS for the given fixing date. C++ calls it {@code underlyingSwap} and hides the method of the
+     * base class with it; that one is not virtual there, so the fixing and the maturity date come from the vanilla swap.
      * <p>
      * <b>Warning:</b> relinking the term structure underlying the index will
      * not have effect on the returned swap.
@@ -133,28 +133,8 @@ public class OvernightIndexedSwapIndex extends SwapIndex {
                 .withTelescopicValueDates(telescopicValueDates_)
                 .withAveragingMethod(averagingMethod_)
                 .value();
-            this.lastFixingDate_ = fixingDate;
+            this.lastFixingDate_ = fixingDate.clone();
         }
         return lastSwap_;
-    }
-
-    /**
-     * SwapIndex#underlyingSwap returns a {@link VanillaSwap}; OIS indexes do
-     * not produce a VanillaSwap. C++ overloads the method by return type which
-     * is not legal in Java, so we expose the OIS via
-     * {@link #underlyingOvernightIndexedSwap(Date)} above and override
-     * {@code underlyingSwap} to throw — callers must use the OIS-typed accessor.
-     */
-    @Override
-    public VanillaSwap underlyingSwap(final Date fixingDate) {
-        throw new UnsupportedOperationException(
-                "OvernightIndexedSwapIndex does not expose a VanillaSwap; "
-                        + "use underlyingOvernightIndexedSwap(Date) instead");
-    }
-
-    @Override
-    public Date maturityDate(final Date valueDate) {
-        final Date fixDate = fixingDate(valueDate);
-        return underlyingOvernightIndexedSwap(fixDate).maturityDate();
     }
 }

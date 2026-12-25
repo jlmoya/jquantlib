@@ -95,8 +95,18 @@ public class VanillaSwap extends Swap {
     public VanillaSwap(final Type type, final /*@Real*/ double nominal, final Schedule fixedSchedule,
             final /*@Rate*/ double fixedRate, final DayCounter fixedDayCount, final Schedule floatSchedule,
             final IborIndex iborIndex, final /*@Spread*/ double spread, final DayCounter floatingDayCount,
-            final BusinessDayConvention paymentConvention
-            /*, final Array fixingDays*/) {
+            final BusinessDayConvention paymentConvention) {
+        this(type, nominal, fixedSchedule, fixedRate, fixedDayCount, floatSchedule, iborIndex, spread, floatingDayCount,
+                paymentConvention, null);
+    }
+
+    /**
+     * @param useIndexedCoupons see {@link IborLeg#withIndexedCoupons}
+     */
+    public VanillaSwap(final Type type, final /*@Real*/ double nominal, final Schedule fixedSchedule,
+            final /*@Rate*/ double fixedRate, final DayCounter fixedDayCount, final Schedule floatSchedule,
+            final IborIndex iborIndex, final /*@Spread*/ double spread, final DayCounter floatingDayCount,
+            final BusinessDayConvention paymentConvention, final Boolean useIndexedCoupons) {
         super(2);
         this.type = type;
         this.nominal = nominal;
@@ -116,7 +126,7 @@ public class VanillaSwap extends Swap {
 
         final Leg floatingLeg = new IborLeg(floatingSchedule, iborIndex).withNotionals(nominal)
                 .withPaymentDayCounter(floatingDayCount).withPaymentAdjustment(this.paymentConvention)
-                .withSpreads(spread)
+                .withSpreads(spread).withIndexedCoupons(useIndexedCoupons)
                 .Leg();
 
         for ( final CashFlow item : floatingLeg ) {

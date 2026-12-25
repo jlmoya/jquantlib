@@ -35,6 +35,7 @@ import org.jquantlib.util.Observer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.BiFunction;
 
 /**
  * Calibrated model class
@@ -108,16 +109,21 @@ public abstract class CalibratedModel implements Observer, Observable {
                 ? constraint_
                 : new CompositeConstraint(constraint_, additionalConstraint);
 
-        final boolean equalWeights = weights == null || weights.length == 0;
-        QL.require(equalWeights || weights.length == instruments.size(),
-                "mismatch between number of instruments (" + instruments.size() + ") and weights");
-        final double[] w = equalWeights ? ones(instruments.size()) : weights;
+        QL.require(weights == null || weights.length == 0 || weights.length == instruments.size(),
+                "mismatch between number of instruments (" + instruments.size() + ") and weights ("
+                        + (weights == null ? 0 : weights.length) + ")");
+
+        final double[] w = weights == null || weights.length == 0 ? new double[instruments.size()] : weights.clone();
+        if ( weights == null || weights.length == 0 ) {
+            Arrays.fill(w, 1.0);
+        }
 
         final Array prms = params();
-        final boolean allFree = fixParameters == null || fixParameters.length == 0;
-        QL.require(allFree || fixParameters.length == prms.size(),
-                "mismatch between number of parameters (" + prms.size() + ") and fixed-parameter specs");
-        final Projection proj = new Projection(prms, allFree ? new boolean[prms.size()] : fixParameters);
+        QL.require(fixParameters == null || fixParameters.length == 0 || fixParameters.length == prms.size(),
+                "mismatch between number of parameters (" + prms.size() + ") and fixed-parameter specs ("
+                        + (fixParameters == null ? 0 : fixParameters.length) + ")");
+        final Projection proj = new Projection(prms,
+                fixParameters == null || fixParameters.length == 0 ? new boolean[prms.size()] : fixParameters);
 
         final CalibrationFunction f = new CalibrationFunction(instruments, w, proj);
         final Problem prob = new Problem(f, new ProjectedConstraint(c, proj), proj.project(prms));
@@ -190,12 +196,12 @@ public abstract class CalibratedModel implements Observer, Observable {
         int pos = 0;
         for ( int i = 0; i < arguments_.size(); i++ ) {
             final double[] to = arguments_.get(i).params.$;
-            QL.require(pos + to.length <= params.size(), "parameter array too small");
+            QL.require(pos + to.length <= from.length, "parameter array too small");
             System.arraycopy(from, pos, to, 0, to.length);
             pos += to.length;
         }
 
-        QL.require(pos == params.size(), "parameter array too big");
+        QL.require(pos == params.size(), "parameter array too big!");
         update();
     }
 
@@ -368,6 +374,28 @@ public abstract class CalibratedModel implements Observer, Observable {
                         return false;
                 }
                 return true;
+            }
+
+            @Override
+            public Array upperBound(final Array params) /* @ReadOnly */ {
+                return bounds(params, Constraint::upperBound);
+            }
+
+            @Override
+            public Array lowerBound(final Array params) /* @ReadOnly */ {
+                return bounds(params, Constraint::lowerBound);
+            }
+
+            /** The bounds of each argument's own constraint, one after another. */
+            private Array bounds(final Array params, final BiFunction< Constraint, Array, Array > bound) {
+                final double[] result = new double[params.size()];
+                int k = 0;
+                for ( final Parameter argument : arguments_ ) {
+                    final double[] own = Arrays.copyOfRange(params.$, k, k + argument.size());
+                    System.arraycopy(bound.apply(argument.constraint, new Array(own)).$, 0, result, k, own.length);
+                    k += own.length;
+                }
+                return new Array(result);
             }
         }
     }

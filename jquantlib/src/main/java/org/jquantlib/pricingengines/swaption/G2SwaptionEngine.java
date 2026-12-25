@@ -102,7 +102,7 @@ public class G2SwaptionEngine extends Swaption.EngineImpl {
         // Adjust fixed rate for any floating-leg spread (G2 doesn't model the
         // spread itself); mirrors C++ g2swaptionengine.hpp:55-62.
         final VanillaSwap swap = args.swap;
-        swap.setPricingEngine(new DiscountingSwapEngine(model_.termStructure()));
+        swap.setPricingEngine(new DiscountingSwapEngine(model_.termStructure(), false));
         final double correction = swap.spread() * Math.abs(swap.floatingLegBPS() / swap.fixedLegBPS());
         final double fixedRate = swap.fixedRate() - correction;
 

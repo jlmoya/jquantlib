@@ -1,0 +1,257 @@
+{
+  "cases": [
+    {
+      "expected": [
+        {
+          "amount": 5068.356439311916,
+          "payment": 44756,
+          "rate": 0.020050640858816374,
+          "rate_end": 44756,
+          "rate_start": 44665,
+          "ref_end": 44756,
+          "ref_start": 44665
+        },
+        {
+          "amount": 5124.195121285035,
+          "payment": 44848,
+          "rate": 0.020051198300680577,
+          "rate_end": 44848,
+          "rate_start": 44756,
+          "ref_end": 44848,
+          "ref_start": 44756
+        },
+        {
+          "amount": 2614.523030715743,
+          "payment": 44895,
+          "rate": 0.020026133852290795,
+          "rate_end": 44895,
+          "rate_start": 44848,
+          "ref_end": 44943,
+          "ref_start": 44848
+        }
+      ],
+      "inputs": {},
+      "name": "short_last"
+    },
+    {
+      "expected": [
+        {
+          "amount": 5068.215535616526,
+          "payment": 44756,
+          "rate": 0.02005008343760384,
+          "rate_end": 44665,
+          "rate_start": 44575,
+          "ref_end": 44756,
+          "ref_start": 44665
+        },
+        {
+          "amount": 5124.05266391974,
+          "payment": 44848,
+          "rate": 0.020050640858816374,
+          "rate_end": 44756,
+          "rate_start": 44665,
+          "ref_end": 44848,
+          "ref_start": 44756
+        },
+        {
+          "amount": 2617.7953336999644,
+          "payment": 44895,
+          "rate": 0.020051198300680577,
+          "rate_end": 44848,
+          "rate_start": 44756,
+          "ref_end": 44943,
+          "ref_start": 44848
+        }
+      ],
+      "inputs": {},
+      "name": "in_advance"
+    },
+    {
+      "expected": [
+        {
+          "amount": 5068.356439311472,
+          "payment": 44756,
+          "rate": 0.020050640858814615,
+          "rate_end": 44665,
+          "rate_start": 44574,
+          "ref_end": 44756,
+          "ref_start": 44665
+        },
+        {
+          "amount": 5124.05266391974,
+          "payment": 44848,
+          "rate": 0.020050640858816374,
+          "rate_end": 44756,
+          "rate_start": 44665,
+          "ref_end": 44848,
+          "ref_start": 44756
+        }
+      ],
+      "inputs": {},
+      "name": "in_advance_dates_only"
+    },
+    {
+      "expected": [
+        {
+          "amount": 5056.538707688406,
+          "payment": 44756,
+          "rate": 0.02000388939305304,
+          "rate_end": 44665,
+          "rate_start": 44658,
+          "ref_end": 44756,
+          "ref_start": 44665
+        },
+        {
+          "amount": 5112.105067113554,
+          "payment": 44848,
+          "rate": 0.02000388939305304,
+          "rate_end": 44756,
+          "rate_start": 44749,
+          "ref_end": 44848,
+          "ref_start": 44756
+        },
+        {
+          "amount": 2611.6188929819245,
+          "payment": 44895,
+          "rate": 0.02000388939305304,
+          "rate_end": 44848,
+          "rate_start": 44841,
+          "ref_end": 44943,
+          "ref_start": 44848
+        }
+      ],
+      "inputs": {},
+      "name": "in_advance_last_week"
+    },
+    {
+      "expected": [
+        {
+          "amount": 5056.398241778096,
+          "payment": 44756,
+          "rate": 0.020003333703737525,
+          "rate_end": 44756,
+          "rate_start": 44750,
+          "ref_end": 44756,
+          "ref_start": 44665
+        },
+        {
+          "amount": 5112.105067113554,
+          "payment": 44848,
+          "rate": 0.02000388939305304,
+          "rate_end": 44848,
+          "rate_start": 44841,
+          "ref_end": 44848,
+          "ref_start": 44756
+        },
+        {
+          "amount": 2611.6188929819245,
+          "payment": 44895,
+          "rate": 0.02000388939305304,
+          "rate_end": 44895,
+          "rate_start": 44888,
+          "ref_end": 44943,
+          "ref_start": 44848
+        }
+      ],
+      "inputs": {},
+      "name": "last_days"
+    },
+    {
+      "expected": [
+        {
+          "amount": 5056.398241778096,
+          "payment": 44756,
+          "rate": 0.020003333703737525,
+          "rate_end": 44665,
+          "rate_start": 44659,
+          "ref_end": 44756,
+          "ref_start": 44665
+        },
+        {
+          "amount": 5111.9630576218115,
+          "payment": 44848,
+          "rate": 0.020003333703737525,
+          "rate_end": 44756,
+          "rate_start": 44750,
+          "ref_end": 44848,
+          "ref_start": 44756
+        },
+        {
+          "amount": 2611.4556683148326,
+          "payment": 44895,
+          "rate": 0.02000263916156042,
+          "rate_end": 44848,
+          "rate_start": 44844,
+          "ref_end": 44943,
+          "ref_start": 44848
+        }
+      ],
+      "inputs": {},
+      "name": "last_days_calendar"
+    },
+    {
+      "expected": [
+        {
+          "amount": 5068.356439311916,
+          "payment": 44762,
+          "rate": 0.020050640858816374,
+          "rate_end": 44756,
+          "rate_start": 44665,
+          "ref_end": 44756,
+          "ref_start": 44665
+        },
+        {
+          "amount": 5124.195121285035,
+          "payment": 44857,
+          "rate": 0.020051198300680577,
+          "rate_end": 44848,
+          "rate_start": 44756,
+          "ref_end": 44848,
+          "ref_start": 44756
+        }
+      ],
+      "inputs": {},
+      "name": "payment_dates"
+    },
+    {
+      "expected": [
+        {
+          "amount": 3791.666666666638,
+          "payment": 44756,
+          "rate": 0.015,
+          "ref_end": 44756,
+          "ref_start": 44665
+        },
+        {
+          "amount": 5111.111111111067,
+          "payment": 44848,
+          "rate": 0.02,
+          "ref_end": 44848,
+          "ref_start": 44756
+        }
+      ],
+      "inputs": {},
+      "name": "zero_gearing"
+    },
+    {
+      "expected": "Expected the number of explicit payment dates (1) to equal the number of calculation periods (2)",
+      "inputs": {},
+      "name": "error_payment_dates"
+    },
+    {
+      "expected": "Wrong coupon pricer provided, provide a CompoundingOvernightIndexedCouponPricer",
+      "inputs": {},
+      "name": "error_averaging_pricer"
+    },
+    {
+      "expected": "Wrong coupon pricer provided, provide a ArithmeticAveragedOvernightIndexedCouponPricer",
+      "inputs": {},
+      "name": "error_compounding_pricer"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T07:09:10Z",
+  "generated_by": "overnight_leg_dates_probe",
+  "test_group": "cashflows/overnight_leg_dates"
+}

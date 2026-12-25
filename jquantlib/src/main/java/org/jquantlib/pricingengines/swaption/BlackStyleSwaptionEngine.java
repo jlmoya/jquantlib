@@ -198,7 +198,7 @@ public class BlackStyleSwaptionEngine extends Swaption.EngineImpl {
         final Date exerciseDate = exercise.date(0);
 
         final FixedFloatView swap = buildView(args);
-        swap.setPricingEngine(new DiscountingSwapEngine(discountCurve_));
+        swap.setPricingEngine(new DiscountingSwapEngine(discountCurve_, false));
 
         double strike = swap.fixedRate();
         double atmForward = swap.fairRate();
@@ -260,7 +260,7 @@ public class BlackStyleSwaptionEngine extends Swaption.EngineImpl {
         // arg).
         final double effectiveDisplacement;
         if ( spec_.type() == VolatilityType.ShiftedLognormal ) {
-            final double volShift = vol_.currentLink().shift();
+            final double volShift = vol_.currentLink().shift(exerciseDate, swapLength);
             effectiveDisplacement = (volShift != 0.0) ? volShift : displacement_;
         } else {
             effectiveDisplacement = 0.0;

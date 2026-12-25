@@ -1,36 +1,25 @@
 package org.jquantlib.cashflow;
 
 import org.jquantlib.QL;
-import org.jquantlib.lang.annotation.QualityAssurance;
-import org.jquantlib.lang.annotation.QualityAssurance.Quality;
-import org.jquantlib.lang.annotation.QualityAssurance.Version;
-import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.experimental.coupons.CappedFlooredCmsSpreadCoupon;
+import org.jquantlib.experimental.coupons.CmsSpreadCoupon;
+import org.jquantlib.experimental.coupons.CmsSpreadCouponPricer;
+import org.jquantlib.experimental.coupons.DigitalCmsSpreadCoupon;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Coupon selector to PricerSetter
+ * Gives the coupons of a leg their pricer, and refuses a pricer of the wrong kind. Port of the anonymous class
+ * {@code PricerSetter} of {@code ql/cashflows/couponpricer.cpp}.
  *
  * @author Richard Gomes
  */
-@QualityAssurance( quality = Quality.Q0_UNFINISHED, version = Version.V097, reviewers = "Richard Gomes" )
-@SuppressWarnings("unchecked") // PolymorphicVisitor dispatch uses raw Visitor<?> -> Visitor<X> casts;
-                                // the Class<X> klass arg is the runtime witness ensuring type safety.
 public class PricerSetter implements PolymorphicVisitor {
 
-    private static final String INCOMPATIBLE_PRICER = "incompatible pricer";
-    private static final String UNKNOWN_VISITABLE = "unknown visitable";
-
-    //
-    // private fields
-    //
-
     private final FloatingRateCouponPricer pricer;
-
-    // private constructors
-    //
 
     public PricerSetter(final FloatingRateCouponPricer pricer) {
         this.pricer = pricer;
@@ -47,14 +36,50 @@ public class PricerSetter implements PolymorphicVisitor {
         }
     }
 
+    /**
+     * Gives the pricer to the inflation coupons of the leg.
+     */
+    static public void setCouponPricer(final Leg leg, final InflationCouponPricer pricer) {
+        for ( final CashFlow flow : leg ) {
+            if ( flow instanceof final InflationCoupon coupon ) {
+                coupon.setPricer(pricer);
+            }
+        }
+    }
+
+    /**
+     * One pricer for each cash flow; the last one serves the remaining cash flows.
+     */
     static public void setCouponPricers(final Leg leg, final List< FloatingRateCouponPricer > pricers) {
-        QL.require(leg.size() > 0, "no cashflows");
-        QL.require(leg.size() == pricers.size(), "mismatch between leg size and number of pricers");
         final int nCashFlows = leg.size();
+        QL.require(nCashFlows > 0, "no cashflows");
         final int nPricers = pricers.size();
+        QL.require(nCashFlows >= nPricers,
+                "mismatch between leg size (" + nCashFlows + ") and number of pricers (" + nPricers + ")");
         for ( int i = 0; i < nCashFlows; i++ ) {
-            final PricerSetter setter = new PricerSetter(i < nPricers ? pricers.get(i) : pricers.get(nPricers - 1));
-            leg.get(i).accept(setter);
+            leg.get(i).accept(new PricerSetter(pricers.get(Math.min(i, nPricers - 1))));
+        }
+    }
+
+    /**
+     * Gives each cash flow the first pricer that it takes. A cash flow that takes none stays as it is.
+     */
+    static public void setCouponPricers(final Leg leg, final FloatingRateCouponPricer p1,
+            final FloatingRateCouponPricer p2, final FloatingRateCouponPricer... others) {
+        final List< PricerSetter > setters = new ArrayList<>(List.of(new PricerSetter(p1),
+                new PricerSetter(p2)));
+        for ( final FloatingRateCouponPricer p : others ) {
+            setters.add(new PricerSetter(p));
+        }
+        for ( int i = 0; i < leg.size(); i++ ) {
+            for ( final PricerSetter setter : setters ) {
+                try {
+                    leg.get(i).accept(setter);
+                    break;
+                } catch ( final RuntimeException e ) {
+                    // not this one
+                }
+            }
         }
     }
 
@@ -62,164 +87,75 @@ public class PricerSetter implements PolymorphicVisitor {
     // implements PolymorphicVisitor
     //
 
+    /**
+     * One visitor for all cash flows: {@link #set} looks at the class, from the derived to the base classes.
+     */
     @Override
-    public < CashFlow > Visitor< CashFlow > visitor(Class< ? extends CashFlow > klass) {
-        // only floating-rate coupons take a pricer; redemptions, fixed coupons and the like are left alone
-        if ( org.jquantlib.cashflow.CashFlow.class.isAssignableFrom(klass)
-                && !FloatingRateCoupon.class.isAssignableFrom(klass) ) {
-            return (Visitor< CashFlow >) new CashFlowVisitor();
-        }
-        if ( klass == IborCoupon.class ) {
-            return (Visitor< CashFlow >) new IborCouponVisitor();
-        }
-        if ( klass == CmsCoupon.class ) {
-            return (Visitor< CashFlow >) new CmsCouponVisitor();
-        }
-        // Phase 5e.5b-CFC-d-31: mirror C++ v1.42.1
-        // PricerSetter::visit(CappedFlooredIborCoupon&) at
-        // ql/cashflows/couponpricer.cpp:332-338. Required by
-        // capflooredcoupon.cpp test helper setCouponPricer(iborLeg, pricer)
-        // where iborLeg has caps/floors and so contains
-        // CappedFlooredIborCoupon instances. CappedFlooredCoupon.setPricer
-        // already propagates the pricer to the underlying IborCoupon (see
-        // CappedFlooredCoupon.java:156-167) — same effect as C++.
-        if ( klass == CappedFlooredIborCoupon.class ) {
-            return (Visitor< CashFlow >) new CappedFlooredIborCouponVisitor();
-        }
-        //        if (klass == CappedFlooredCmsCoupon.class) {
-        //            return (Visitor<CashFlow>) new CappedFlooredCmsCouponVisitor();
-        //        }
-        //        if (klass == DigitalIborCoupon.class) {
-        //            return (Visitor<CashFlow>) new DigitalIborCouponVisitor();
-        //        }
-        //        if (klass == DigitalCmsCoupon.class) {
-        //            return (Visitor<CashFlow>) new DigitalCmsCouponVisitor();
-        //        }
-        //        if (klass == RangeAccrualFloatersCoupon.class) {
-        //            return (Visitor<CashFlow>) new RangeAccrualFloatersCouponVisitor();
-        //        }
-        //        if (klass == SubPeriodsCoupon.class) {
-        //            return (Visitor<CashFlow>) new SubPeriodsCouponVisitor();
-        //        }
-
-        throw new LibraryException(UNKNOWN_VISITABLE); // QA:[RG]::verified
+    @SuppressWarnings("unchecked") // only cash flows accept this visitor
+    public < T > Visitor< T > visitor(final Class< ? extends T > klass) {
+        return element -> set((CashFlow) element);
     }
 
     //
-    // private inner classes
+    // private methods
     //
 
-    private class CashFlowVisitor implements Visitor< CashFlow > {
-        @Override
-        public void visit(final CashFlow o) {
-            // nothing
-        }
-    }
-
-    private class IborCouponVisitor implements Visitor< CashFlow > {
-        @Override
-        public void visit(final CashFlow o) {
-            if ( IborCouponPricer.class.isAssignableFrom(pricer.getClass()) ) {
-                final IborCoupon c = (IborCoupon) o;
-                c.setPricer(pricer);
-            } else {
-                throw new LibraryException(INCOMPATIBLE_PRICER); // QA:[RG]::verified
+    private void set(final CashFlow cashFlow) {
+        switch (cashFlow) {
+            case final OvernightIndexedCoupon c -> set(c);
+            case final CappedFlooredOvernightIndexedCoupon c -> set(c);
+            case final IborCoupon c -> set(c, IborCouponPricer.class, "Ibor coupon");
+            case final CappedFlooredIborCoupon c -> set(c, IborCouponPricer.class, "Ibor coupon");
+            case final DigitalIborCoupon c -> set(c, IborCouponPricer.class, "Ibor coupon");
+            case final CmsCoupon c -> set(c, CmsCouponPricer.class, "CMS coupon");
+            case final CappedFlooredCmsCoupon c -> set(c, CmsCouponPricer.class, "CMS coupon");
+            case final DigitalCmsCoupon c -> set(c, CmsCouponPricer.class, "CMS coupon");
+            case final CmsSpreadCoupon c -> set(c, CmsSpreadCouponPricer.class, "CMS spread coupon");
+            case final CappedFlooredCmsSpreadCoupon c -> set(c, CmsSpreadCouponPricer.class, "CMS spread coupon");
+            case final DigitalCmsSpreadCoupon c -> set(c, CmsSpreadCouponPricer.class, "CMS spread coupon");
+            case final RangeAccrualFloatersCoupon c -> set(c, RangeAccrualPricer.class, "range-accrual coupon");
+            case final MultipleResetsCoupon c -> set(c, MultipleResetsPricer.class, "multiple-resets coupon");
+            case final CappedFlooredCoupon c -> set(c);
+            case final FloatingRateCoupon c -> c.setPricer(pricer);
+            default -> {
+                // nothing to do
             }
         }
     }
 
-    private class CmsCouponVisitor implements Visitor< CashFlow > {
-        @Override
-        public void visit(final CashFlow o) {
-            if ( CmsCouponPricer.class.isAssignableFrom(pricer.getClass()) ) {
-                final CmsCoupon c = (CmsCoupon) o;
-                c.setPricer(pricer);
-            } else {
-                throw new LibraryException(INCOMPATIBLE_PRICER); // QA:[RG]::verified
-            }
+    private void set(final FloatingRateCoupon c, final Class< ? extends FloatingRateCouponPricer > expected,
+            final String kind) {
+        QL.require(expected.isInstance(pricer), "pricer not compatible with " + kind);
+        c.setPricer(pricer);
+    }
+
+    private void set(final CappedFlooredCoupon c) {
+        // directly constructed, so the underlying tells the kind of pricer
+        switch (c.underlying()) {
+            case final IborCoupon u -> set(c, IborCouponPricer.class, "Ibor Coupon");
+            case final CmsCoupon u -> set(c, CmsCouponPricer.class, "CMS Coupon");
+            case final CmsSpreadCoupon u -> set(c, CmsSpreadCouponPricer.class, "CMS spread Coupon");
+            default -> c.setPricer(pricer);
         }
     }
 
-    // Phase 5e.5b-CFC-d-31: mirror C++ PricerSetter::visit(CappedFlooredIborCoupon&)
-    // at ql/cashflows/couponpricer.cpp:332-338. C++ casts the
-    // FloatingRateCouponPricer to IborCouponPricer (not a separate
-    // CappedFlooredIborCouponPricer class) and then calls c.setPricer(...).
-    // Java mirrors this exactly: CappedFlooredCoupon.setPricer propagates
-    // the pricer to the underlying IborCoupon.
-    private class CappedFlooredIborCouponVisitor implements Visitor< CashFlow > {
-        @Override
-        public void visit(final CashFlow o) {
-            if ( IborCouponPricer.class.isAssignableFrom(pricer.getClass()) ) {
-                final CappedFlooredIborCoupon c = (CappedFlooredIborCoupon) o;
-                c.setPricer(pricer);
-            } else {
-                throw new LibraryException(INCOMPATIBLE_PRICER); // QA:[RG]::verified
-            }
+    private void set(final OvernightIndexedCoupon c) {
+        if ( c.averagingMethod() == RateAveraging.Type.Compound ) {
+            set(c, CompoundingOvernightIndexedCouponPricer.class, "overnight indexed coupon");
+        } else {
+            set(c, ArithmeticAveragedOvernightIndexedCouponPricer.class,
+                    "arithmetic averaged overnight indexed coupon");
         }
     }
 
-    //
-    // TODO: Uncomment the following code as soon the corresponding classes become translated
-    //
-
-    //    private class CappedFlooredCmsCouponVisitor implements Visitor<Object> {
-    //        @Override
-    //        public void visit(final Object o) {
-    //            if (CappedFlooredCmsCouponPricer.class.isAssignableFrom(pricer.getClass())) {
-    //                final CappedFlooredCmsCoupon c = (CappedFlooredCmsCoupon) o;
-    //                c.setPricer((CappedFlooredCmsCouponPricer)pricer);
-    //            } else {
-    //                throw new LibraryException(INCOMPATIBLE_PRICER); // QA:[RG]::verified
-    //            }
-    //        }
-    //    }
-    //
-    //    private class DigitalIborCouponVisitor implements Visitor<CashFlow> {
-    //        @Override
-    //        public void visit(final CashFlow o) {
-    //            if (DigitalIborCouponPricer.class.isAssignableFrom(pricer.getClass())) {
-    //                final DigitalIborCoupon c = (DigitalIborCoupon) o;
-    //                c.setPricer((DigitalIborCouponPricer)pricer);
-    //            } else {
-    //                throw new LibraryException(INCOMPATIBLE_PRICER); // QA:[RG]::verified
-    //            }
-    //        }
-    //    }
-    //
-    //    private class DigitalCmsCouponVisitor implements Visitor<CashFlow> {
-    //        @Override
-    //        public void visit(final CashFlow o) {
-    //            if (DigitalCmsCouponPricer.class.isAssignableFrom(pricer.getClass())) {
-    //                final DigitalCmsCoupon c = (DigitalCmsCoupon) o;
-    //                c.setPricer((DigitalCmsCouponPricer)pricer);
-    //            } else {
-    //                throw new LibraryException(INCOMPATIBLE_PRICER); // QA:[RG]::verified
-    //            }
-    //        }
-    //    }
-    //
-    //    private class RangeAccrualFloatersCouponVisitor implements Visitor<CashFlow> {
-    //        @Override
-    //        public void visit(final CashFlow o) {
-    //            if (RangeAccrualFloatersCouponPricer.class.isAssignableFrom(pricer.getClass())) {
-    //                final RangeAccrualFloatersCoupon c = (RangeAccrualFloatersCoupon) o;
-    //                c.setPricer((RangeAccrualFloatersCouponPricer)pricer);
-    //            } else {
-    //                throw new LibraryException(INCOMPATIBLE_PRICER); // QA:[RG]::verified
-    //            }
-    //        }
-    //    }
-    //
-    //    private class SubPeriodsCouponVisitor implements Visitor<CashFlow> {
-    //        @Override
-    //        public void visit(final CashFlow o) {
-    //            if (SubPeriodsCouponPricer.class.isAssignableFrom(pricer.getClass())) {
-    //                final SubPeriodsCoupon c = (SubPeriodsCoupon) o;
-    //                c.setPricer((SubPeriodsCouponPricer)pricer);
-    //            } else {
-    //                throw new LibraryException(INCOMPATIBLE_PRICER); // QA:[RG]::verified
-    //            }
-    //        }
-    //	}
-
+    private void set(final CappedFlooredOvernightIndexedCoupon c) {
+        final String kind = "capped-floored overnight indexed coupon";
+        QL.require(pricer instanceof OvernightIndexedCouponPricer, "pricer not compatible with " + kind);
+        if ( c.averagingMethod() == RateAveraging.Type.Compound ) {
+            set(c, CompoundingOvernightIndexedCouponPricer.class, kind);
+        } else {
+            set(c, ArithmeticAveragedOvernightIndexedCouponPricer.class, "arithmetic averaged " + kind);
+        }
+        set(c.underlying());
+    }
 }

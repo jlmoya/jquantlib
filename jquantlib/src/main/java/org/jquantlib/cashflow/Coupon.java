@@ -80,8 +80,8 @@ public abstract class Coupon extends CashFlow {
         this.paymentDate_ = paymentDate.clone();
         this.accrualStartDate_ = accrualStartDate.clone();
         this.accrualEndDate_ = accrualEndDate.clone();
-        this.refPeriodStart_ = refPeriodStart.clone();
-        this.refPeriodEnd_ = refPeriodEnd.clone();
+        this.refPeriodStart_ = (refPeriodStart.isNull() ? accrualStartDate : refPeriodStart).clone();
+        this.refPeriodEnd_ = (refPeriodEnd.isNull() ? accrualEndDate : refPeriodEnd).clone();
         this.exCouponDate_ = exCouponDate == null ? new Date() : exCouponDate.clone();
     }
 

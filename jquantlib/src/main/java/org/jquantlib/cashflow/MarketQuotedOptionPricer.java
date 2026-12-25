@@ -64,12 +64,10 @@ public class MarketQuotedOptionPricer implements VanillaOptionPricer {
         final boolean isNormal = volatilityStructure.volatilityType() == VolatilityType.Normal;
         final boolean isZeroShiftLognormal =
                 volatilityStructure.volatilityType() == VolatilityType.ShiftedLognormal && Closeness.isCloseEnough(
-                        volatilityStructure.shift(), 0.0);
+                        volatilityStructure.shift(expiryDate, swapTenor), 0.0);
         QL.require(isNormal || isZeroShiftLognormal, MISSING_VOL);
 
-        // Java has no smileSection(Date, Period) without extrapolate flag;
-        // pass extrapolate=false to match the C++ default behaviour.
-        this.smile_ = volatilityStructure.smileSection(expiryDate, swapTenor, false);
+        this.smile_ = volatilityStructure.smileSection(expiryDate, swapTenor);
     }
 
     @Override

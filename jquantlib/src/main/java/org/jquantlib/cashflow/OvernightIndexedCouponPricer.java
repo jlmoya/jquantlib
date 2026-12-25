@@ -19,6 +19,7 @@
 package org.jquantlib.cashflow;
 
 import org.jquantlib.QL;
+import org.jquantlib.indexes.OvernightIndex;
 import org.jquantlib.math.Constants;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.volatilities.optionlet.OptionletVolatilityStructure;
@@ -124,6 +125,15 @@ public abstract class OvernightIndexedCouponPricer extends FloatingRateCouponPri
     // The Black* / Capped-Floored Black* subclasses provide actual Black-formula
     // implementations of capletRate / floorletRate (see BlackOvernightIndexedCouponPricer
     // and CappedFlooredBlackOvernightIndexedCouponPricer).
+
+    /**
+     * The stored fixing, or {@link Constants#NULL_REAL}. Unlike {@code index.fixing(date)} it never forecasts, so that
+     * a missing fixing of today joins the forward part of the coupon.
+     */
+    protected static double storedFixing(final OvernightIndex index, final Date date) {
+        final Double fixing = index.timeSeries().get(date);
+        return fixing == null ? Constants.NULL_REAL : fixing;
+    }
 
     /**
      * Helper: determine the number of fixings used up to {@code date}.

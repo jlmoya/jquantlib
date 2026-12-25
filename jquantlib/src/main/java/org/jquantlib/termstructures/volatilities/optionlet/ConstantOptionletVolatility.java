@@ -41,6 +41,7 @@ package org.jquantlib.termstructures.volatilities.optionlet;
 
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.math.Constants;
+import org.jquantlib.model.VolatilityType;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -58,43 +59,85 @@ import org.jquantlib.time.Date;
 public class ConstantOptionletVolatility extends OptionletVolatilityStructure {
 
     private final Handle< Quote > volatility_;
+    private final VolatilityType type_;
+    private final double displacement_;
+
+    /**
+     * floating reference date, floating market data, without displacement
+     */
+    public ConstantOptionletVolatility(final int settlementDays, final Calendar cal, final BusinessDayConvention bdc,
+            final Handle< Quote > vol, final DayCounter dc) {
+        this(settlementDays, cal, bdc, vol, dc, VolatilityType.ShiftedLognormal, 0.0);
+    }
 
     /**
      * floating reference date, floating market data
      */
     public ConstantOptionletVolatility(final int settlementDays, final Calendar cal, final BusinessDayConvention bdc,
-            final Handle< Quote > vol, final DayCounter dc) {
+            final Handle< Quote > vol, final DayCounter dc, final VolatilityType type, final double displacement) {
         super(settlementDays, cal, bdc, dc);
         this.volatility_ = vol;
         volatility_.addObserver(this);
+        this.type_ = type;
+        this.displacement_ = displacement;
+    }
+
+    /**
+     * fixed reference date, floating market data, without displacement
+     */
+    public ConstantOptionletVolatility(final Date referenceDate, final Calendar cal, final BusinessDayConvention bdc,
+            final Handle< Quote > vol, final DayCounter dc) {
+        this(referenceDate, cal, bdc, vol, dc, VolatilityType.ShiftedLognormal, 0.0);
     }
 
     /**
      * fixed reference date, floating market data
      */
     public ConstantOptionletVolatility(final Date referenceDate, final Calendar cal, final BusinessDayConvention bdc,
-            final Handle< Quote > vol, final DayCounter dc) {
+            final Handle< Quote > vol, final DayCounter dc, final VolatilityType type, final double displacement) {
         super(referenceDate, cal, bdc, dc);
         this.volatility_ = vol;
         volatility_.addObserver(this);
+        this.type_ = type;
+        this.displacement_ = displacement;
+    }
+
+    /**
+     * floating reference date, fixed market data, without displacement
+     */
+    public ConstantOptionletVolatility(final int settlementDays, final Calendar cal, final BusinessDayConvention bdc,
+            final double vol, final DayCounter dc) {
+        this(settlementDays, cal, bdc, vol, dc, VolatilityType.ShiftedLognormal, 0.0);
     }
 
     /**
      * floating reference date, fixed market data
      */
     public ConstantOptionletVolatility(final int settlementDays, final Calendar cal, final BusinessDayConvention bdc,
-            final double vol, final DayCounter dc) {
+            final double vol, final DayCounter dc, final VolatilityType type, final double displacement) {
         super(settlementDays, cal, bdc, dc);
         this.volatility_ = new Handle< Quote >(new SimpleQuote(vol));
+        this.type_ = type;
+        this.displacement_ = displacement;
+    }
+
+    /**
+     * fixed reference date, fixed market data, without displacement
+     */
+    public ConstantOptionletVolatility(final Date referenceDate, final Calendar cal, final BusinessDayConvention bdc,
+            final double vol, final DayCounter dc) {
+        this(referenceDate, cal, bdc, vol, dc, VolatilityType.ShiftedLognormal, 0.0);
     }
 
     /**
      * fixed reference date, fixed market data
      */
     public ConstantOptionletVolatility(final Date referenceDate, final Calendar cal, final BusinessDayConvention bdc,
-            final double vol, final DayCounter dc) {
+            final double vol, final DayCounter dc, final VolatilityType type, final double displacement) {
         super(referenceDate, cal, bdc, dc);
-        volatility_ = new Handle< Quote >(new SimpleQuote(vol));
+        this.volatility_ = new Handle< Quote >(new SimpleQuote(vol));
+        this.type_ = type;
+        this.displacement_ = displacement;
     }
 
     //
@@ -125,16 +168,27 @@ public class ConstantOptionletVolatility extends OptionletVolatilityStructure {
     //
 
     @Override
+    public VolatilityType volatilityType() {
+        return type_;
+    }
+
+    @Override
+    public double displacement() {
+        return displacement_;
+    }
+
+    @Override
     protected SmileSection smileSectionImpl(final Date d) {
 
         final double /* Volatility */atmVol = volatility_.currentLink().value();
-        return new FlatSmileSection(d, atmVol, dayCounter(), referenceDate());
+        return new FlatSmileSection(d, atmVol, dayCounter(), referenceDate(), Constants.NULL_REAL, type_,
+                displacement_);
     }
 
     @Override
     protected SmileSection smileSectionImpl(final double optionTime) {
         final double /* Volatility */atmVol = volatility_.currentLink().value();
-        return new FlatSmileSection(optionTime, atmVol, dayCounter());
+        return new FlatSmileSection(optionTime, atmVol, dayCounter(), Constants.NULL_REAL, type_, displacement_);
     }
 
     @Override

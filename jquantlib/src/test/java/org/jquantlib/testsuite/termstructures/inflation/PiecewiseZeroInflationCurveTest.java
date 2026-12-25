@@ -13,6 +13,7 @@ import java.util.List;
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.ActualActual;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.indexes.CPI;
 import org.jquantlib.indexes.inflation.UKRPI;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.quotes.Handle;
@@ -98,7 +99,7 @@ public class PiecewiseZeroInflationCurveTest {
             final var qh = new Handle<Quote>(new SimpleQuote(quoteRates[i]));
             final Date maturity = refDate.add(tenors[i]);
             helpers.add(new ZeroCouponInflationSwapHelper(qh, swapObsLag, maturity,
-                    cal, bdc, dc, ukRpi));
+                    cal, bdc, dc, ukRpi, CPI.InterpolationType.AsIndex));
         }
 
         final var curve = new PiecewiseZeroInflationCurve<Linear>(Linear.class, refDate, baseDate,
