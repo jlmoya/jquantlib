@@ -120,7 +120,7 @@ public class FdmZabrOp implements FdmLinearOpComposite {
         if ( direction == 1 ) {
             return dyMap_.getMap().apply(r);
         }
-        throw new LibraryException("direction too large: " + direction);
+        throw new LibraryException("direction too large");
     }
 
     @Override
@@ -131,7 +131,7 @@ public class FdmZabrOp implements FdmLinearOpComposite {
         if ( direction == 1 ) {
             return dyMap_.getMap().solveSplitting(r, a, 1.0);
         }
-        throw new LibraryException("direction too large: " + direction);
+        throw new LibraryException("direction too large");
     }
 
     @Override
