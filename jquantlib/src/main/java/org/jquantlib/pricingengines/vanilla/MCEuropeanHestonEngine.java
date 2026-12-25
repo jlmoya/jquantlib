@@ -40,50 +40,16 @@ import org.jquantlib.time.Date;
 import org.jquantlib.time.TimeGrid;
 
 /**
- * Monte Carlo Heston-model engine for European options.
+ * Monte Carlo engine for European options in the Heston model, driven by pseudo-random numbers.
  *
- * <p>Java port of QuantLib v1.42.1
- * {@code ql/pricingengines/vanilla/mceuropeanhestonengine.{hpp,cpp}} (Phase 5h.5-Bates-b; process-generalised in Phase
- * 5e.5b-CFC-d-235).
+ * <p>C++ takes the random numbers and the process as template arguments. Here
+ * {@link MCEuropeanHestonEngineLowDiscrepancy} is the engine with low-discrepancy numbers, and a constructor each accepts
+ * a {@link HestonProcess} and a {@link HestonStochasticLocalVolProcess}.
  *
- * <p>The C++ class is a template
- * {@code MCEuropeanHestonEngine<RNG=PseudoRandom, S=Statistics, P=HestonProcess>} inheriting from
- * {@code MCVanillaEngine<MultiVariate, RNG, S>}. Java's existing {@link MCVanillaEngine} is hard-wired for
- * single-variate {@code GeneralizedBlackScholesProcess}; rather than retro-fit a second template axis, this port
- * follows the {@link BatesEngine} pattern and stands the engine up directly on {@link OneAssetOption.EngineImpl} + an
- * embedded {@link McSimulation McSimulation&lt;MultiPath&gt;} delegate.
- *
- * <p>Specialised for {@code RNG = PseudoRandom} (Mersenne-Twister +
- * {@code InverseCumulativeNormal}) — quasi-random / low-discrepancy variants are deferred. Cross-validates against
- * {@link AnalyticHestonEngine}: convergence to the closed-form Heston price as N → ∞.
- *
- * <p><strong>Process generalisation (Phase 5e.5b-CFC-d-235):</strong> the
- * C++ template parameter {@code P} defaults to {@code HestonProcess} but the SLV test-suite
- * (test-suite/hestonslvmodel.cpp::testMonteCarloVsFdmPricing, testMonteCarloCalibration) exercises it with
- * {@code HestonSLVProcess} (Java {@link HestonStochasticLocalVolProcess}). The Java port now accepts either via
- * overloaded constructors — internally the engine stores the process as {@link StochasticProcess} (the common base) and
- * reaches the {@code riskFreeRate()} discount through an instance-typed dispatch helper. Two-factor variance dynamics
- * (Heston / SLV) and any subclass of {@code HestonProcess} (e.g. {@code BatesProcess}) work transparently — the path
- * pricer only inspects sub-path 0 (the spot trajectory), so the body is identical across process flavours.
- *
- * @author JQuantLib
- * @see EuropeanHestonPathPricer
- * @see MultiPathGenerator
- * @see HestonProcess
- * @see HestonStochasticLocalVolProcess
+ * @see MakeMCEuropeanHestonEngine
  */
 public class MCEuropeanHestonEngine extends OneAssetOption.EngineImpl {
 
-    //
-    // protected fields (mirror C++ MCVanillaEngine<MultiVariate,...>
-    // that this class would inherit from in the C++ template).
-    //
-
-    /**
-     * Underlying process — either a {@link HestonProcess} (or subclass such as {@code BatesProcess}) or a
-     * {@link HestonStochasticLocalVolProcess}. Stored as the common {@link StochasticProcess} base;
-     * {@link #riskFreeRate()} dispatches to the right accessor by instance type.
-     */
     protected final StochasticProcess process_;
     protected final int timeSteps_;
     protected final int timeStepsPerYear_;
@@ -93,20 +59,10 @@ public class MCEuropeanHestonEngine extends OneAssetOption.EngineImpl {
     protected final boolean antitheticVariate_;
     protected final long seed_;
 
-    /** Lazily-built delegate that owns the {@link MonteCarloModel}. */
     protected McSimulation< MultiPath > simulation_;
 
-    //
-    // constructors
-    //
-
     /**
-     * Mirrors C++
-     * {@code MCEuropeanHestonEngine(process, timeSteps, timeStepsPerYear, antitheticVariate, requiredSamples,
-     * requiredTolerance, maxSamples, seed)} for {@code P = HestonProcess}.
-     *
-     * <p>Pass {@link McSimulation#NULL_SAMPLES} ({@code Integer.MAX_VALUE})
-     * or {@link McSimulation#NULL_TOLERANCE} ({@code NaN}) for "not specified".
+     * Pass {@link McSimulation#NULL_SAMPLES} or {@link McSimulation#NULL_TOLERANCE} for what is not specified.
      */
     public MCEuropeanHestonEngine(final HestonProcess process, final int timeSteps, final int timeStepsPerYear,
             final boolean antitheticVariate, final int requiredSamples, final double requiredTolerance,
@@ -115,15 +71,6 @@ public class MCEuropeanHestonEngine extends OneAssetOption.EngineImpl {
                 requiredTolerance, maxSamples, seed);
     }
 
-    /**
-     * Mirrors C++ {@code MCEuropeanHestonEngine<...,P = HestonSLVProcess>} — the SLV specialisation exercised by
-     * {@code test-suite/hestonslvmodel.cpp::testMonteCarloVsFdmPricing} and {@code testMonteCarloCalibration}.
-     *
-     * <p>The generated multi-path's first sub-path is the (log-leverage-
-     * adjusted) spot trajectory; the second is the variance trajectory. The European path pricer
-     * ({@link EuropeanHestonPathPricer}) reads only the spot sub-path's terminal value, so the body is identical to the
-     * pure-Heston case once the process can produce paths.
-     */
     public MCEuropeanHestonEngine(final HestonStochasticLocalVolProcess process, final int timeSteps,
             final int timeStepsPerYear, final boolean antitheticVariate, final int requiredSamples,
             final double requiredTolerance, final int maxSamples, final long seed) {
@@ -131,10 +78,6 @@ public class MCEuropeanHestonEngine extends OneAssetOption.EngineImpl {
                 requiredTolerance, maxSamples, seed);
     }
 
-    /**
-     * Common ctor body shared by both public overloads. Package-private so the {@link MakeMCEuropeanHestonEngine}
-     * builder can also reach this generically.
-     */
     MCEuropeanHestonEngine(final StochasticProcess process, final int timeSteps, final int timeStepsPerYear,
             final boolean antitheticVariate, final int requiredSamples, final double requiredTolerance,
             final int maxSamples, final long seed) {
@@ -160,11 +103,6 @@ public class MCEuropeanHestonEngine extends OneAssetOption.EngineImpl {
         this.process_.addObserver(this);
     }
 
-    /**
-     * Risk-free curve accessor — dispatches by instance type. C++ uses a single template type {@code P} for which
-     * {@code riskFreeRate()} is resolved at compile-time; Java's lack of a shared {@code riskFreeRate()} on
-     * {@link StochasticProcess} forces an {@code instanceof} switch here.
-     */
     protected Handle< YieldTermStructure > riskFreeRate() {
         if (process_ instanceof HestonProcess hp) {
             return hp.riskFreeRate();
@@ -175,11 +113,6 @@ public class MCEuropeanHestonEngine extends OneAssetOption.EngineImpl {
         throw new IllegalStateException("unsupported process type: " + process_.getClass().getName());
     }
 
-    //
-    // McSimulation-shaped helpers
-    //
-
-    /** Mirrors C++ {@code MCVanillaEngine::timeGrid()}. */
     protected TimeGrid timeGrid() {
         final OneAssetOption.ArgumentsImpl a = (OneAssetOption.ArgumentsImpl) arguments_;
         final Date lastExerciseDate = a.exercise.lastDate();
@@ -194,10 +127,6 @@ public class MCEuropeanHestonEngine extends OneAssetOption.EngineImpl {
         }
     }
 
-    /**
-     * Builds a Gaussian-driven {@link MultiPathGenerator} for the underlying Heston-like process. Mirrors C++
-     * {@code MCVanillaEngine::pathGenerator()} specialised to {@code MC = MultiVariate, RNG = PseudoRandom}.
-     */
     protected MonteCarloModel.PathGeneratorAdapter< MultiPath > pathGenerator() {
         final TimeGrid grid = timeGrid();
         final int dimensions = process_.factors() * (grid.size() - 1);
@@ -210,10 +139,6 @@ public class MCEuropeanHestonEngine extends OneAssetOption.EngineImpl {
         return new MonteCarloModel.MultiPathGeneratorAdapterImpl(gen);
     }
 
-    /**
-     * Mirrors C++ {@code MCEuropeanHestonEngine::pathPricer()} — European plain-vanilla payoff applied to the asset
-     * trajectory (sub-path 0 of the multi-path).
-     */
     protected PathPricer< MultiPath > pathPricer() {
         final OneAssetOption.ArgumentsImpl a = (OneAssetOption.ArgumentsImpl) arguments_;
         final PlainVanillaPayoff payoff;
@@ -228,14 +153,11 @@ public class MCEuropeanHestonEngine extends OneAssetOption.EngineImpl {
         return new EuropeanHestonPathPricer(payoff.optionType(), payoff.strike(), discount);
     }
 
-    //
-    // PricingEngine
-    //
+    /** Whether the random numbers allow an estimate of the error. */
+    protected boolean allowsErrorEstimate() {
+        return true;
+    }
 
-    /**
-     * Mirrors C++ {@code MCVanillaEngine::calculate()}: drives the embedded {@link McSimulation} with the engine's
-     * stored tolerance / sample budget, then writes the mean (and error estimate) to the results.
-     */
     @Override
     public void calculate() /* @ReadOnly */ {
         final OneAssetOption.ResultsImpl r = (OneAssetOption.ResultsImpl) results_;
@@ -258,6 +180,8 @@ public class MCEuropeanHestonEngine extends OneAssetOption.EngineImpl {
         };
         this.simulation_.calculate(requiredTolerance_, requiredSamples_, maxSamples_);
         r.value = this.simulation_.sampleAccumulator().mean();
-        r.errorEstimate = this.simulation_.errorEstimate();
+        if ( allowsErrorEstimate() ) {
+            r.errorEstimate = this.simulation_.errorEstimate();
+        }
     }
 }

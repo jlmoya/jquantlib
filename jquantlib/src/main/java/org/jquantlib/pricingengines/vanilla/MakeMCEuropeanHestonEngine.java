@@ -29,20 +29,10 @@ import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.processes.StochasticProcess;
 
 /**
- * Fluent builder for {@link MCEuropeanHestonEngine}.
+ * Builder of {@link MCEuropeanHestonEngine}, for a {@link HestonProcess} or a {@link HestonStochasticLocalVolProcess}.
  *
- * <p>Java port of QuantLib v1.42.1 {@code MakeMCEuropeanHestonEngine}
- * (ql/pricingengines/vanilla/mceuropeanhestonengine.hpp). The C++ class is a template parameterised by an {@code RNG}
- * traits type (PseudoRandom or LowDiscrepancy), a {@code Statistics} accumulator, and a process type {@code P} (default
- * {@code HestonProcess}). The underlying Java {@link MCEuropeanHestonEngine} is specialised for the Mersenne-Twister +
- * InverseCumulativeNormal Pseudo-Random combination only (see {@code MCEuropeanHestonEngine} JavaDoc for the
- * rationale); the {@code P} axis is exposed via overloaded constructors and accepts {@link HestonProcess} (or subclass,
- * e.g. {@code BatesProcess}) or {@link HestonStochasticLocalVolProcess}.
- *
- * <p>Phase 5e.5b-CFC-d-129 port; HestonSLVProcess overload added in
- * Phase 5e.5b-CFC-d-235.
- *
- * @see MCEuropeanHestonEngine
+ * <p>The random numbers are pseudo-random unless {@link #withLowDiscrepancy()} is called; in C++ they are a template
+ * argument.
  */
 public class MakeMCEuropeanHestonEngine {
 
@@ -54,16 +44,13 @@ public class MakeMCEuropeanHestonEngine {
     private int maxSamples_ = McSimulation.NULL_SAMPLES;
     private double tolerance_ = McSimulation.NULL_TOLERANCE;
     private long seed_ = 0L;
+    private boolean lowDiscrepancy_ = false;
 
     public MakeMCEuropeanHestonEngine(final HestonProcess process) {
         QL.require(process != null, "null Heston process");
         this.process_ = process;
     }
 
-    /**
-     * SLV overload — mirrors C++ {@code MakeMCEuropeanHestonEngine<..., P=HestonSLVProcess>}
-     * (test-suite/hestonslvmodel.cpp::testMonteCarloVsFdmPricing).
-     */
     public MakeMCEuropeanHestonEngine(final HestonStochasticLocalVolProcess process) {
         QL.require(process != null, "null Heston-SLV process");
         this.process_ = process;
@@ -99,6 +86,7 @@ public class MakeMCEuropeanHestonEngine {
     public MakeMCEuropeanHestonEngine withAbsoluteTolerance(final double tolerance) {
         QL.require(samples_ == McSimulation.NULL_SAMPLES,
                 "number of samples and absolute tolerance are mutually exclusive");
+        QL.require(!lowDiscrepancy_, "chosen random generator policy does not allow an error estimate");
         this.tolerance_ = tolerance;
         return this;
     }
@@ -113,18 +101,29 @@ public class MakeMCEuropeanHestonEngine {
         return this;
     }
 
-    /**
-     * Build the configured {@link MCEuropeanHestonEngine}. At least one of {@link #withSteps(int)} /
-     * {@link #withStepsPerYear(int)} must have been called.
-     */
+    /** Uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random numbers. */
+    public MakeMCEuropeanHestonEngine withLowDiscrepancy() {
+        QL.require(Double.isNaN(tolerance_), "chosen random generator policy does not allow an error estimate");
+        this.lowDiscrepancy_ = true;
+        return this;
+    }
+
     public PricingEngine value() {
         QL.require(steps_ != McSimulation.NULL_SAMPLES || stepsPerYear_ != McSimulation.NULL_SAMPLES,
                 "no time steps provided");
         if (process_ instanceof HestonProcess hp) {
+            if ( lowDiscrepancy_ ) {
+                return new MCEuropeanHestonEngineLowDiscrepancy(hp, steps_, stepsPerYear_, antithetic_, samples_,
+                        maxSamples_, seed_);
+            }
             return new MCEuropeanHestonEngine(hp, steps_, stepsPerYear_, antithetic_, samples_,
                     tolerance_, maxSamples_, seed_);
         }
         if (process_ instanceof HestonStochasticLocalVolProcess hslvp) {
+            if ( lowDiscrepancy_ ) {
+                return new MCEuropeanHestonEngineLowDiscrepancy(hslvp, steps_, stepsPerYear_, antithetic_, samples_,
+                        maxSamples_, seed_);
+            }
             return new MCEuropeanHestonEngine(hslvp, steps_, stepsPerYear_,
                     antithetic_, samples_, tolerance_, maxSamples_, seed_);
         }
