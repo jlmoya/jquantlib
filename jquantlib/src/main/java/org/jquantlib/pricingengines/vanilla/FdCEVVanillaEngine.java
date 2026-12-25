@@ -96,7 +96,13 @@ public class FdCEVVanillaEngine extends VanillaOption.EngineImpl {
         this(f0, alpha, beta, discountCurve, tGrid, xGrid, dampingSteps, scalingFactor, eps, FdmSchemeDesc.Douglas());
     }
 
-    /** Full constructor mirroring C++ v1.42.1. */
+    /** Constructor with the grid and defaults for the rest. */
+    public FdCEVVanillaEngine(final double f0, final double alpha, final double beta,
+            final Handle< YieldTermStructure > discountCurve, final int tGrid, final int xGrid) {
+        this(f0, alpha, beta, discountCurve, tGrid, xGrid, 0, 1.0, 1e-4, FdmSchemeDesc.Douglas());
+    }
+
+    /** Full constructor. */
     public FdCEVVanillaEngine(final double f0, final double alpha, final double beta,
             final Handle< YieldTermStructure > discountCurve, final int tGrid, final int xGrid, final int dampingSteps,
             final double scalingFactor, final double eps, final FdmSchemeDesc schemeDesc) {
@@ -108,6 +114,7 @@ public class FdCEVVanillaEngine extends VanillaOption.EngineImpl {
         this.alpha_ = alpha;
         this.beta_ = beta;
         this.discountCurve_ = discountCurve;
+        this.discountCurve_.addObserver(this);
         this.tGrid_ = tGrid;
         this.xGrid_ = xGrid;
         this.dampingSteps_ = dampingSteps;

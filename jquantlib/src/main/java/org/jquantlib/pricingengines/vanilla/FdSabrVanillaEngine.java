@@ -114,6 +114,7 @@ public class FdSabrVanillaEngine extends VanillaOption.EngineImpl {
         this.nu_ = nu;
         this.rho_ = rho;
         this.rTS_ = rTS;
+        this.rTS_.addObserver(this);
         this.tGrid_ = tGrid;
         this.fGrid_ = fGrid;
         this.xGrid_ = xGrid;

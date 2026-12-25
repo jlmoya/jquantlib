@@ -69,6 +69,7 @@ public class AnalyticCEVEngine extends VanillaOption.EngineImpl {
         QL.require(discountCurve != null, "null discount curve");
         this.calculator_ = new CEVCalculator(f0, alpha, beta);
         this.discountCurve_ = discountCurve;
+        this.discountCurve_.addObserver(this);
 
         this.arguments = (Option.ArgumentsImpl) arguments_;
         this.results = (Instrument.ResultsImpl) results_;
