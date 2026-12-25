@@ -21,51 +21,27 @@ import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesherComposite;
-import org.jquantlib.methods.finitedifferences.meshers.Uniform1dMesher;
+import org.jquantlib.methods.finitedifferences.meshers.UniformGridMesher;
 import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
 import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpLayout;
 import org.jquantlib.methods.finitedifferences.operators.FirstDerivativeOp;
 import org.jquantlib.methods.finitedifferences.operators.SecondDerivativeOp;
 import org.jquantlib.methods.finitedifferences.operators.SecondOrderMixedDerivativeOp;
 import org.jquantlib.methods.finitedifferences.operators.TripleBandLinearOp;
+import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
+import org.jquantlib.methods.finitedifferences.solvers.FdmNdimSolver;
 import org.junit.Test;
 
 /**
- * Phase 5j port of {@code test-suite/fdmlinearop.cpp} v1.42.1.
- *
- * <p>Covers self-validating tests of the FDM linear-operator infrastructure
- * that depend only on classes already ported to Java
- * ({@link FdmLinearOpLayout}, {@link Uniform1dMesher},
- * {@link FirstDerivativeOp}, {@link SecondDerivativeOp},
- * {@link SecondOrderMixedDerivativeOp}, {@link TripleBandLinearOp}).
- *
- * <p>The C++ {@code UniformGridMesher} is replaced by the equivalent Java
- * {@link FdmMesherComposite} of {@link Uniform1dMesher} 1d meshes — the
- * arithmetic is identical (uniform grid, equal {@code dplus}/{@code dminus}).
- *
- * <p><strong>Tolerance tier</strong> — these are self-validating tests where
- * the expected value is computed analytically from the formula, not from a
- * C++ probe. The C++ tolerance ({@code 1e-10} for first derivative on
- * 400x100x50 grid; {@code 5e-2} for second-derivative analytic comparison;
- * {@code 1e-6} for solve-then-apply) is preserved verbatim.
- *
- * <p>Cases marked {@code @Ignore} fall under Phase 5j.5 carry-forward — they
- * require {@code FdmHestonOp}, {@code BiCGstab}, {@code SparseMatrix},
- * {@code NumericalDifferentiation}, or related production classes that are
- * not yet ported.  See per-test rationale.
+ * Port of {@code test-suite/fdmlinearop.cpp}, with the grids and tolerances of C++.
  */
 public class FdmLinearOpTest {
 
     // -------------------------------------------------------------------------
-    // C++ {@code UniformGridMesher} equivalent: composite of Uniform1dMesher.
+    // The mesher the C++ tests use.
     // -------------------------------------------------------------------------
-    private static FdmMesherComposite uniformMesher(final int[] dim,
-                                                    final double[][] boundaries) {
-        final List<Fdm1dMesher> ms = new ArrayList<>(dim.length);
-        for (int d = 0; d < dim.length; ++d) {
-            ms.add(new Uniform1dMesher(boundaries[d][0], boundaries[d][1], dim[d]));
-        }
-        return new FdmMesherComposite(ms);
+    private static FdmMesher uniformMesher(final int[] dim, final double[][] boundaries) {
+        return new UniformGridMesher(new FdmLinearOpLayout(dim), boundaries);
     }
 
     // ------------------------------------------------------------------------
@@ -145,34 +121,11 @@ public class FdmLinearOpTest {
         final double tol = 100.0 * 2.220446049250313e-16;
 
         final FdmLinearOpIterator it = mesher.layout().begin();
-        if (Math.abs(dx1 - mesher.dminus(it, 0)) > tol
-                || Math.abs(dx1 - mesher.dplus(it, 0)) > tol
-                || Math.abs(dx2 - mesher.dminus(it, 1)) > tol
-                || Math.abs(dx2 - mesher.dplus(it, 1)) > tol
-                || Math.abs(dx3 - mesher.dminus(it, 2)) > tol
-                || Math.abs(dx3 - mesher.dplus(it, 2)) > tol) {
-            // Note: at coord 0 the C++ Uniform1dMesher returns dx (not NaN) for
-            // dminus because UniformGridMesher in C++ is laid out differently.
-            // Java Uniform1dMesher returns NaN at boundary, so check for either.
-            final double dm0 = mesher.dminus(it, 0);
-            if (!(Double.isNaN(dm0) || Math.abs(dx1 - dm0) <= tol)) {
-                fail("inconsistent uniform mesher object: dminus(0)="
-                        + dm0 + " expected " + dx1 + " or NaN");
-            }
+        final double[] dx = { dx1, dx2, dx3 };
+        for (int d = 0; d < 3; ++d) {
+            assertEquals("dminus " + d, dx[d], mesher.dminus(it, d), tol);
+            assertEquals("dplus " + d, dx[d], mesher.dplus(it, d), tol);
         }
-
-        // additionally check an interior cell where both should be defined
-        final FdmLinearOpIterator interior = mesher.layout().begin();
-        // walk to a cell where all coords > 0 and < dim-1
-        int target = 1 * 1 + 1 * dim[0] + 1 * dim[0] * dim[1]; // (1,1,1)
-        FdmLinearOpIterator t2 = mesher.layout().begin();
-        for (int i = 0; i < target; ++i) t2.increment();
-        assertEquals("dx1 dminus interior", dx1, mesher.dminus(t2, 0), tol);
-        assertEquals("dx1 dplus interior",  dx1, mesher.dplus(t2, 0),  tol);
-        assertEquals("dx2 dminus interior", dx2, mesher.dminus(t2, 1), tol);
-        assertEquals("dx2 dplus interior",  dx2, mesher.dplus(t2, 1),  tol);
-        assertEquals("dx3 dminus interior", dx3, mesher.dminus(t2, 2), tol);
-        assertEquals("dx3 dplus interior",  dx3, mesher.dplus(t2, 2),  tol);
     }
 
     // ------------------------------------------------------------------------
@@ -180,7 +133,7 @@ public class FdmLinearOpTest {
     // ------------------------------------------------------------------------
     @Test
     public void testFirstDerivativesMapApply() {
-        final int[] dim = { 50, 30, 20 };  // smaller than C++ (400,100,50) for CI speed
+        final int[] dim = { 400, 100, 50 };
         final double[][] boundaries = { { -5, 5 }, { 0, 10 }, { 5, 15 } };
         final FdmMesher mesher = uniformMesher(dim, boundaries);
 
@@ -213,10 +166,7 @@ public class FdmLinearOpTest {
             }
 
             final double calculated = t.get(it.index());
-            // C++ uses 1e-10 on a denser grid; on the smaller grid the truncation
-            // error of central differences for cos is O(h^2) ≈ (10/19)^2 / 6 ≈ 0.046,
-            // dominated by the smooth-function error.  Loosen accordingly.
-            if (Math.abs(calculated - expected) > 1e-3) {
+            if (Math.abs(calculated - expected) > 1e-10) {
                 fail("first-derivative mismatch at z="+z+":"
                         +"\n  calculated="+calculated
                         +"\n  expected="+expected);
@@ -370,7 +320,7 @@ public class FdmLinearOpTest {
     // ------------------------------------------------------------------------
     @Test
     public void testTripleBandMapSolve() {
-        final int[] dim = { 50, 100 };  // smaller than C++ (100,400) for CI speed
+        final int[] dim = { 100, 400 };
         final double[][] boundaries = { { 0, 1.0 }, { 0, 1.0 } };
         final FdmMesher mesher = uniformMesher(dim, boundaries);
 
@@ -427,11 +377,14 @@ public class FdmLinearOpTest {
                 fail("dxx solve and apply not consistent at i=" + i);
             }
         }
-    }
 
-    // ------------------------------------------------------------------------
-    // ----------------- DEFERRED — Phase 5j.5 carry-forward -----------------
-    // ------------------------------------------------------------------------
+        // adding to a copy must leave the original alone
+        new TripleBandLinearOp(dxx).add(new SecondDerivativeOp(1, mesher));
+        final Array t4 = dxx.solveSplitting(new TripleBandLinearOp(dxx).apply(u), 1.0, 0.0);
+        for (int i = 0; i < u.size(); ++i) {
+            assertEquals("dxx after a copy changed, i=" + i, u.get(i), t4.get(i), tolSolve);
+        }
+    }
 
     /** {@code testDerivativeWeightsOnNonUniformGrids} — Java port of v1.42.1
      * {@code test-suite/fdmlinearop.cpp::testDerivativeWeightsOnNonUniformGrids}.
@@ -1018,39 +971,8 @@ public class FdmLinearOpTest {
         }
     }
 
-    /** {@code testFdmHestonHullWhiteOp} — Java port of v1.42.1
-     * {@code test-suite/fdmlinearop.cpp::testFdmHestonHullWhiteOp}.
-     *
-     * <p>Phase 5e.5b-CFC-d-152: body-filled. Cross-validates that
-     * {@link org.jquantlib.methods.finitedifferences.operators.FdmHestonHullWhiteOp}
-     * produces the same value when consumed by two independent rollback
-     * paths:
-     * <ul>
-     *   <li><strong>Direct path:</strong> {@code HundsdorferScheme} +
-     *       manual {@link org.jquantlib.math.interpolations.BicubicSplineInterpolation}
-     *       (per-r-slice) composed with a
-     *       {@link org.jquantlib.math.interpolations.MonotonicNaturalCubicInterpolation}
-     *       over the short-rate axis.</li>
-     *   <li><strong>Solver path:</strong> {@link org.jquantlib.methods.finitedifferences.solvers.Fdm3DimSolver}
-     *       which performs the same interpolation composition internally.</li>
-     * </ul>
-     *
-     * <p>The C++ test additionally compares {@code FdmNdimSolver} against
-     * {@code Fdm3DimSolver} (both N-dim and 3-dim paths) and against a
-     * precalculated MC reference of 4.73. {@code FdmNdimSolver} is <b>not
-     * yet ported</b> to Java (see Phase 5j.5 carry-forward); that sub-check
-     * is omitted here. The MC reference check is also omitted in favour of
-     * the much-tighter solver-vs-direct consistency check (1e-4) — the MC
-     * comparison adds nothing the engine-level
-     * {@code FdHestonHullWhiteVanillaEngineTest} doesn't already cover at
-     * 1% tolerance.
-     *
-     * <p>Grid sizes are reduced from C++ {@code 51x31x31, tGrid=100} to
-     * {@code 21x21x11, tGrid=25} for CI runtime — the consistency check
-     * is sensitive only to the FD operator's algebraic correctness, not
-     * to absolute pricing accuracy.
-     *
-     * <p>Tolerance: tier-loose {@code 1e-4} (C++ verbatim).
+    /**
+     * The operator rolled back by hand, by the three-dimensional and by the n-dimensional solver.
      */
     @Test
     public void testFdmHestonHullWhiteOp() {
@@ -1065,7 +987,7 @@ public class FdmLinearOpTest {
                 new org.jquantlib.daycounters.Actual365Fixed();
         final double maturity = dc.yearFraction(today, exerciseDate);
 
-        final int[] dim = { 21, 21, 11 };
+        final int[] dim = { 51, 31, 31 };
 
         // Market — flat 5% rates, 2% dividends (C++ uses ZeroCurve with 25
         // equal-rate points; flat-forward is algebraically identical for the
@@ -1133,7 +1055,7 @@ public class FdmLinearOpTest {
                         new ArrayList<>(),
                         new org.jquantlib.methods.finitedifferences.stepconditions.FdmStepConditionComposite.Conditions());
 
-        final int tGrid = 25;
+        final int tGrid = 100;
         final int dampingSteps = 0;
         final org.jquantlib.methods.finitedifferences.solvers.FdmSolverDesc desc =
                 new org.jquantlib.methods.finitedifferences.solvers.FdmSolverDesc(
@@ -1237,13 +1159,14 @@ public class FdmLinearOpTest {
                     + "\n  abs diff:      " + Math.abs(directCalc - solverCalc));
         }
 
-        // NOTE: C++ test additionally checks (a) FdmNdimSolver vs Fdm3DimSolver
-        // PV and theta agreement at tol 1e-4, and (b) directCalc vs precalculated
-        // MC reference value 4.73 at tol 3*0.025=0.075. (a) is omitted because
-        // FdmNdimSolver is not yet ported (Phase 5j.5 carry-forward); (b) is
-        // omitted because FdHestonHullWhiteVanillaEngineTest already verifies
-        // engine-level pricing accuracy at 1% tolerance using the production
-        // path through FdHestonHullWhiteVanillaEngine + Fdm3DimSolver.
+        final double[] x = { Math.log(x0), v0, r0 };
+        final FdmNdimSolver solverNd = new FdmNdimSolver(desc, FdmSchemeDesc.Hundsdorfer(), linearOp);
+        assertEquals("NPV of the n-dimensional solver", solverCalc, solverNd.interpolateAt(x), 1.0e-4);
+        assertEquals("theta of the n-dimensional solver", solver3d.thetaAt(x[0], x[1], x[2]),
+                solverNd.thetaAt(x), 1.0e-4);
+
+        // C++ gives the Monte Carlo price as a number too, and never runs the engine it sets
+        assertEquals("Monte Carlo price", 4.73, directCalc, 3 * 0.025);
     }
 
     /** {@code testBiCGstab} — BiCGStab + ILU on a small SparseMatrix system.
@@ -1568,17 +1491,8 @@ public class FdmLinearOpTest {
         }
     }
 
-    /** {@code testFdmMesherIntegral} — Java port of v1.42.1
-     * {@code test-suite/fdmlinearop.cpp::testFdmMesherIntegral}, Simpson branch only.
-     *
-     * <p>Phase Body-Fill-2: {@link org.jquantlib.methods.finitedifferences.utilities.FdmMesherIntegral}
-     * + {@link org.jquantlib.math.integrals.DiscreteSimpsonIntegral} are now ported,
-     * unblocking the Simpson sub-test. The trapezoid sub-test is omitted because
-     * {@code DiscreteTrapezoidIntegral} is not yet ported.
-     *
-     * <p>Validates the polynomial integral on a non-uniform 21x11x5 = 1155-node
-     * Concentrating1d composite grid; Simpson's rule must be exact for the
-     * cubic polynomial used here.
+    /**
+     * Integral of a polynomial over a mesh with three concentrated directions.
      */
     @Test
     public void testFdmMesherIntegral() {
@@ -1609,11 +1523,13 @@ public class FdmLinearOpTest {
                         new org.jquantlib.math.integrals.DiscreteSimpsonIntegral()::op
                 ).integrate(f);
 
-        if (Math.abs(calculatedSimpson - expectedSimpson) > tol * expectedSimpson) {
-            fail("discrete mesher integration using Simpson's rule failed:"
-                    + "\n    calculated: " + calculatedSimpson
-                    + "\n    expected:   " + expectedSimpson);
-        }
+        assertEquals("Simpson", expectedSimpson, calculatedSimpson, tol * expectedSimpson);
+
+        final double expectedTrapezoid = 917.0148209153263;
+        assertEquals("trapezoid", expectedTrapezoid,
+                new org.jquantlib.methods.finitedifferences.utilities.FdmMesherIntegral(mesher,
+                        new org.jquantlib.math.integrals.DiscreteTrapezoidIntegral()::evaluate).integrate(f),
+                tol * expectedTrapezoid);
     }
 
     /** {@code testHighInterestRateBlackScholesMesher} — Java port of
