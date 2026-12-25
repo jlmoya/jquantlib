@@ -36,13 +36,12 @@
 package org.jquantlib.termstructures.volatilities.gaussian1d;
 
 import org.jquantlib.daycounters.DayCounter;
-import org.jquantlib.indexes.EuriborSwapIsdaFixA;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.math.Rounding;
 import org.jquantlib.math.distributions.Derivative;
 import org.jquantlib.math.solvers1D.NewtonSafe;
 import org.jquantlib.model.shortrate.onefactormodels.gaussian1d.Gaussian1dModel;
-import org.jquantlib.pricingengines.PricingEngine;
+import org.jquantlib.pricingengines.swaption.gaussian1d.Gaussian1dSwaptionEngine;
 import org.jquantlib.termstructures.SwaptionVolatilityStructure;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.jquantlib.time.*;
@@ -50,17 +49,8 @@ import org.jquantlib.time.*;
 /**
  * Swaption volatility structure implied by a Gaussian 1d model.
  * <p>
- * Java port of QuantLib v1.42.1 {@code ql/termstructures/volatility/swaption/gaussian1dswaptionvolatility.{hpp,cpp}}
- * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}). Phase 2j WI-1.4.
- * <p>
- * Per-smile-section pricing uses {@link Gaussian1dSmileSection}. The {@link #smileSectionImpl(double, double)} overload
- * performs a {@code NewtonSafe} date inversion to convert {@code optionTime} back to a fixing {@link Date}, exactly as
- * in C++.
- * <p>
- * <strong>WI-1.4 scope:</strong> {@link #volatilityImpl(Date, Period, double)}
- * and {@link #volatilityImpl(double, double, double)} both delegate to {@link Gaussian1dSmileSection#volatilityImpl},
- * which in turn requires WI-2 swaption/cap-floor engines.  The structural plumbing (constructors,
- * {@code smileSectionImpl} routing, {@code maxDate}/{@code maxSwapTenor} etc.) is fully functional.
+ * Port of C++ {@code ql/termstructures/volatility/swaption/gaussian1dswaptionvolatility.{hpp,cpp}}. The volatilities
+ * come from a {@link Gaussian1dSmileSection} for each expiry and swap tenor.
  *
  * @author Peter Caspers (C++ original)
  * @author JQuantLib contributors (Java port)
@@ -80,10 +70,8 @@ public class Gaussian1dSwaptionVolatility extends SwaptionVolatilityStructure {
     private final SwapIndex indexBase_;
     private final Gaussian1dModel model_;
 
-    /**
-     * Optional pricing engine ({@code Gaussian1dSwaptionEngine}). {@code null} until WI-2 injects the engine.
-     */
-    private final PricingEngine engine_;
+    /** May be {@code null}: the smile sections then use their default engine. */
+    private final Gaussian1dSwaptionEngine engine_;
 
     // ── constructors ──────────────────────────────────────────────────────────
 
@@ -92,14 +80,13 @@ public class Gaussian1dSwaptionVolatility extends SwaptionVolatilityStructure {
      *
      * @param cal       fixing calendar (typically the swap index calendar)
      * @param bdc       business day convention for option dates
-     * @param indexBase swap-index template; the tenor will be overridden in {@link #smileSectionImpl(Date, Period)} via
-     *                  {@code cloneWithTenor(indexBase, tenor)}
+     * @param indexBase swap-index template; {@link #smileSectionImpl(Date, Period)} replaces its tenor
      * @param model     Gaussian 1d model (provides swap-rate/annuity)
      * @param dc        day counter
-     * @param engine    {@code Gaussian1dSwaptionEngine} — may be {@code null} (WI-1.4 partial port; WI-2 will inject)
+     * @param engine    prices the swaptions; may be {@code null}
      */
     public Gaussian1dSwaptionVolatility(final Calendar cal, final BusinessDayConvention bdc, final SwapIndex indexBase,
-            final Gaussian1dModel model, final DayCounter dc, final PricingEngine engine) {
+            final Gaussian1dModel model, final DayCounter dc, final Gaussian1dSwaptionEngine engine) {
 
         // C++: SwaptionVolatilityStructure(model->termStructure()->referenceDate(), cal, bdc, dc)
         super(model.termStructure().currentLink().referenceDate(), cal, dc, bdc);
@@ -153,12 +140,7 @@ public class Gaussian1dSwaptionVolatility extends SwaptionVolatilityStructure {
      */
     @Override
     protected SmileSection smileSectionImpl(final Date optionDate, final Period swapTenor) {
-        // C++: indexBase_->clone(tenor)
-        // Java SwapIndex has no generic clone(tenor). We replicate using EuriborSwapIsdaFixA
-        // with the same YTS. For other index types a proper clone() would be needed;
-        // this covers the standard Euribor case used in tests and WI-2 engines.
-        final SwapIndex tenorIdx = cloneWithTenor(indexBase_, swapTenor);
-        return new Gaussian1dSmileSection(optionDate, tenorIdx, model_, dayCounter(), engine_);
+        return new Gaussian1dSmileSection(optionDate, indexBase_.clone(swapTenor), model_, dayCounter(), engine_);
     }
 
     /**
@@ -210,18 +192,6 @@ public class Gaussian1dSwaptionVolatility extends SwaptionVolatilityStructure {
     }
 
     // ── private helpers ───────────────────────────────────────────────────────
-
-    /**
-     * Creates a SwapIndex with the same conventions as {@code base} but with a different tenor.  Currently only handles
-     * {@link EuriborSwapIsdaFixA}; other index types will fall back to the base index (which then uses the wrong tenor
-     * but will not fail).
-     */
-    private SwapIndex cloneWithTenor(final SwapIndex base, final Period tenor) {
-        // C++ calls indexBase_->clone(tenor) which is a virtual method.
-        // Java SwapIndex does not have clone(). We replicate by constructing
-        // an EuriborSwapIsdaFixA with the desired tenor and the same YTS.
-        return new EuriborSwapIsdaFixA(tenor, base.iborIndex().termStructure());
-    }
 
     /**
      * Inner functor implementing the {@link Derivative} interface for the NewtonSafe date inversion:
