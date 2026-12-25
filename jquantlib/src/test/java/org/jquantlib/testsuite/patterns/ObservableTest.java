@@ -41,6 +41,7 @@ import org.jquantlib.indexes.CPI;
 import org.jquantlib.indexes.Euribor;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.inflation.EUHICPXT;
+import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -547,35 +548,63 @@ public class ObservableTest {
     public void testAddAndDeleteObserverDuringNotifyObservers() {
         QL.info("Testing addition and deletion of observers during notifyObserver...");
 
-        final int testRuns = 100;
         final int nrInitialObserver = 20;
-
-        for (int t = 0; t < testRuns; t++) {
-            final SimpleQuote observable = new SimpleQuote(0.0);
-            final java.util.List<TestObserver> expected = new java.util.ArrayList<TestObserver>();
+        final MersenneTwisterUniformRng rng = new MersenneTwisterUniformRng(42);
+        for (int t = 0; t < 100; t++) {
+            final TestSetup setup = new TestSetup(rng);
             for (int i = 0; i < nrInitialObserver; i++) {
-                final TestObserver obs = new TestObserver();
-                observable.addObserver(obs);
-                expected.add(obs);
+                final boolean changes = i == nrInitialObserver / 3 || i == nrInitialObserver / 2;
+                final TestObserver obs = new TestObserver(changes ? setup : null);
+                setup.observable.addObserver(obs);
+                setup.expected.add(obs);
             }
-            // Trigger a notification round.
-            observable.setValue(observable.value() + 0.1);
-
-            for (final TestObserver obs : expected) {
-                if (obs.getUpdates() == 0) {
+            setup.observable.notifyObservers();
+            for (final TestObserver obs : setup.expected) {
+                if (obs.updates == 0) {
                     fail("missed observer update detected");
                 }
             }
         }
     }
 
-    /**
-     * Minimal observer counting the number of {@code update()} invocations.
-     */
+    private static final class TestSetup {
+        private final MersenneTwisterUniformRng rng;
+        private final SimpleQuote observable = new SimpleQuote(0.0);
+        private final List<TestObserver> expected = new ArrayList<TestObserver>();
+        private final List<TestObserver> additional = new ArrayList<TestObserver>();
+
+        private TestSetup(final MersenneTwisterUniformRng rng) {
+            this.rng = rng;
+        }
+    }
+
+    /** Counts its updates; with a setup, each update also adds 100 observers and drops up to five. */
     private static final class TestObserver implements Observer {
+        private final TestSetup setup;
         private int updates = 0;
-        @Override public void update() { ++updates; }
-        int getUpdates() { return updates; }
+
+        private TestObserver(final TestSetup setup) {
+            this.setup = setup;
+        }
+
+        @Override
+        public void update() {
+            ++updates;
+            if (setup == null) {
+                return;
+            }
+            for (int i = 0; i < 100; i++) {
+                final TestObserver obs = new TestObserver(null);
+                setup.observable.addObserver(obs);
+                setup.additional.add(obs);
+            }
+            for (int i = 0; i < 5; i++) {
+                final int j = (int) (setup.rng.nextInt32() % setup.expected.size());
+                if (setup.expected.get(j) != this) {
+                    setup.expected.remove(j);
+                }
+            }
+        }
     }
 
     /**
