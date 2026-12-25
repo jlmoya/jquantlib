@@ -49,6 +49,7 @@ import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.lang.annotation.PackagePrivate;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Closeness;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackCalculator;
@@ -134,9 +135,7 @@ public class BaroneAdesiWhaleyApproximationEngine extends VanillaOption.EngineIm
         double /*@Real*/ forwardSi = Si * dividendDiscount / riskFreeDiscount;
         double /*@Real*/ d1 = (Math.log(forwardSi / payoff.strike()) + 0.5 * variance) / Math.sqrt(variance);
         final CumulativeNormalDistribution cumNormalDist = new CumulativeNormalDistribution();
-        final double /*@Real*/ K = (riskFreeDiscount != 1.0
-                ? -2.0 * Math.log(riskFreeDiscount) / (variance * (1.0 - riskFreeDiscount))
-                : 0.0);
+        final double /*@Real*/ K = k(riskFreeDiscount, variance);
         final double /*@Real*/ temp =
                 BlackFormula.blackFormula(payoff.optionType(), payoff.strike(), forwardSi, Math.sqrt(variance))
                         * riskFreeDiscount;
@@ -189,6 +188,13 @@ public class BaroneAdesiWhaleyApproximationEngine extends VanillaOption.EngineIm
     //
     // private methods
     //
+
+    // as the interest rate goes to zero, the quotient tends to 2 / variance
+    private static double k(final double riskFreeDiscount, final double variance) {
+        return !Closeness.isClose(riskFreeDiscount, 1.0, 1000)
+                ? -2.0 * Math.log(riskFreeDiscount) / (variance * (1.0 - riskFreeDiscount))
+                : 2.0 / variance;
+    }
 
     @Override
     public void calculate() {
@@ -244,7 +250,7 @@ public class BaroneAdesiWhaleyApproximationEngine extends VanillaOption.EngineIm
             final double /*@Real*/ forwardSk = Sk * dividendDiscount / riskFreeDiscount;
             final double /*@Real*/ d1 = (Math.log(forwardSk / payoff.strike()) + 0.5 * variance) / Math.sqrt(variance);
             final double /*@Real*/ n = 2.0 * Math.log(dividendDiscount / riskFreeDiscount) / variance;
-            final double /*@Real*/ K = -2.0 * Math.log(riskFreeDiscount) / (variance * (1.0 - riskFreeDiscount));
+            final double /*@Real*/ K = k(riskFreeDiscount, variance);
             double /*@Real*/ Q, a;
             switch ( payoff.optionType() ) {
             case Call:
