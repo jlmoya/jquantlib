@@ -29,10 +29,10 @@
 
 package org.jquantlib.experimental.volatility;
 
-import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.math.interpolations.CubicInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
@@ -45,29 +45,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * ZABR smile section — Java port of QuantLib v1.42.1 {@code ql/termstructures/volatility/zabrsmilesection.{hpp,cpp}}
- * (template class with four evaluation tags).
- *
- * <p>The C++ class is a template parameterized over an evaluation tag
- * (one of {@code ZabrShortMaturityLognormal}, {@code ZabrShortMaturityNormal}, {@code ZabrLocalVolatility},
- * {@code ZabrFullFd}). This Java port collapses the four template specializations into a single class with an
- * {@link Evaluation enum} discriminator and runtime dispatch in {@link #init init} / {@link #optionPrice optionPrice} /
- * {@link #volatilityImpl volatilityImpl}.
- *
- * <h2>Phase history</h2>
- *
- * <ul>
- *   <li><b>Phase 4f.5</b> — {@link Evaluation#ShortMaturityLognormal} +
- *       {@link Evaluation#ShortMaturityNormal} flavors (closed-form vols).</li>
- *   <li><b>Phase 4f.5c</b> — {@link Evaluation#LocalVolatility} +
- *       {@link Evaluation#FullFd} flavors. The LocalVol path uses
- *       {@link ZabrModel#fdPrice(double)} (Dupire 1-D FD); the FullFd path
- *       uses {@link ZabrModel#fullFdPrice(double)} (FdmZabrOp 2-D FD).
- *       Both flavors build a strike grid (default 21-pt moneyness ×
- *       {@code fdRefinement} subgrid), evaluate FD prices on it, then
- *       interpolate via cubic spline with exponential right-tail extrapolation
- *       (matches C++ {@code init3(ZabrLocalVolatility)} / {@code init3(ZabrFullFd)}).</li>
- * </ul>
+ * ZABR smile section. What is an argument of the template in C++ is here one of the constructor: the formula or the
+ * finite differences that give the prices, see {@link Evaluation}.
  */
 public class ZabrSmileSection extends SmileSection {
 
@@ -110,8 +89,10 @@ public class ZabrSmileSection extends SmileSection {
     public ZabrSmileSection(final double timeToExpiry, final double forward, final double[] zabrParameters,
             final Evaluation evaluation, final double[] moneyness, final int fdRefinement) {
         super(timeToExpiry, null, VolatilityType.ShiftedLognormal, 0.0);
-        QL.require(zabrParameters != null && zabrParameters.length >= 5,
-                "zabrParameters must be length >= 5 (alpha, beta, nu, rho, gamma)");
+        if ( !(zabrParameters.length >= 5) ) {
+            throw new LibraryException("zabr expects 5 parameters (alpha,beta,nu,rho,gamma) but ("
+                    + zabrParameters.length + ") given");
+        }
         this.forward_ = forward;
         this.evaluation_ = evaluation;
         this.fdRefinement_ = fdRefinement;
@@ -142,8 +123,10 @@ public class ZabrSmileSection extends SmileSection {
     public ZabrSmileSection(final Date d, final double forward, final double[] zabrParameters, final DayCounter dc,
             final Evaluation evaluation, final double[] moneyness, final int fdRefinement) {
         super(d, dc == null ? new Actual365Fixed() : dc, new Date(), VolatilityType.ShiftedLognormal, 0.0);
-        QL.require(zabrParameters != null && zabrParameters.length >= 5,
-                "zabrParameters must be length >= 5 (alpha, beta, nu, rho, gamma)");
+        if ( !(zabrParameters.length >= 5) ) {
+            throw new LibraryException("zabr expects 5 parameters (alpha,beta,nu,rho,gamma) but ("
+                    + zabrParameters.length + ") given");
+        }
         this.forward_ = forward;
         this.evaluation_ = evaluation;
         this.fdRefinement_ = fdRefinement;
@@ -186,23 +169,11 @@ public class ZabrSmileSection extends SmileSection {
 
         // ----- init2() — fill callPrices_ (zabrsmilesection.hpp lines 209-221)
         final int nStrike = strikesList.size();
-        final double[] cp = new double[nStrike];
+        final double[] cp;
         if ( evaluation_ == Evaluation.LocalVolatility ) {
-            // C++ uses callPrices_ = model_->fdPrice(strikes_) which builds
-            // the FD grid once then evaluates the spline at every requested
-            // strike. The Java ZabrModel only exposes the scalar form, so we
-            // call it per strike (slower but element-by-element identical
-            // because the FD grid parameters depend only on the model + the
-            // single strike argument; calling it per-strike rebuilds the grid
-            // each time but produces the same value at the requested point).
-            for ( int i = 0; i < nStrike; ++i ) {
-                cp[i] = model_.fdPrice(strikesList.get(i));
-            }
-        } else { // FullFd
-            // C++ uses #pragma omp parallel for; Java port runs sequentially.
-            for ( int i = 0; i < nStrike; ++i ) {
-                cp[i] = model_.fullFdPrice(strikesList.get(i));
-            }
+            cp = model_.fdPrice(strikesList.stream().mapToDouble(Double::doubleValue).toArray());
+        } else {
+            cp = strikesList.stream().mapToDouble(model_::fullFdPrice).toArray();
         }
 
         // ----- init3() — insert (0, forward) at front + cubic spline
@@ -309,10 +280,8 @@ public class ZabrSmileSection extends SmileSection {
     public double optionPrice(final double strike, final Option.Type type, final double discount) {
         switch ( evaluation_ ) {
         case ShortMaturityNormal: {
-            final double k = CppMath.max(1.0e-6, strike);
-            final double normalVol = model_.normalVolatility(k);
-            return BlackFormula.bachelierBlackFormula(type, k, forward_, normalVol * Math.sqrt(exerciseTime()),
-                    discount);
+            return BlackFormula.bachelierBlackFormula(type, strike, forward_,
+                    model_.normalVolatility(strike) * Math.sqrt(exerciseTime()), discount);
         }
         case LocalVolatility:
         case FullFd: {
