@@ -40,6 +40,7 @@
 package org.jquantlib.termstructures.volatilities;
 
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.math.Constants;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -103,12 +104,12 @@ public class LocalConstantVol extends LocalVolTermStructure {
 
     @Override
     public final /*@Real*/ double minStrike() {
-        return Double.NEGATIVE_INFINITY;
+        return Constants.QL_MIN_REAL;
     }
 
     @Override
     public final /*@Real*/ double maxStrike() {
-        return Double.POSITIVE_INFINITY;
+        return Constants.QL_MAX_REAL;
     }
 
     @Override
