@@ -60,13 +60,6 @@ import org.jquantlib.time.calendars.NullCalendar;
  * them per a v1.42.1 reproduction; each test should call {@link #setup()}
  * (in {@code @Before}) before consuming the fields.
  *
- * <p>{@link #setup()} mirrors the C++ {@code _DEBUG} branch (the small
- * {@code paths_=127, trainingPaths_=31}) by default — Java tests run the
- * "debug" path-count to keep wall-time per test manageable; for the full
- * v1.42.1 release-build sweep ({@code paths_=32767, trainingPaths_=8191})
- * callers may set {@link #paths_} and {@link #trainingPaths_} manually
- * after {@code setup()}.
- *
  * <p>This is a faithful 1:1 line-mapping; no business-logic changes.
  */
 public final class MarketModelTestSetup {
@@ -135,7 +128,7 @@ public final class MarketModelTestSetup {
 
         // Times -----------------------------------------------------------
         calendar = new NullCalendar();
-        todaysDate = new Settings().evaluationDate();
+        todaysDate = new Settings().evaluationDate().clone();
         endDate = todaysDate.add(new Period(5, TimeUnit.Years));
         dates = new Schedule(todaysDate, endDate, new Period(Frequency.Semiannual),
                 calendar, BusinessDayConvention.Following, BusinessDayConvention.Following,
@@ -236,13 +229,8 @@ public final class MarketModelTestSetup {
         // Monte Carlo -----------------------------------------------------
         seed_ = 42L;
 
-        // C++ #ifdef _DEBUG branch — default to the "debug" small path-count
-        // to keep Java JUnit wall-time per test manageable. Tests requiring
-        // the full release-build path-count ({@code paths_=32767,
-        // trainingPaths_=8191}) may overwrite these fields after {@code
-        // setup()} returns. Mirrors cpp:261-267.
-        paths_ = 127;
-        trainingPaths_ = 31;
+        paths_ = 32767;
+        trainingPaths_ = 8191;
     }
 
     // ------------------------------------------------------------------
