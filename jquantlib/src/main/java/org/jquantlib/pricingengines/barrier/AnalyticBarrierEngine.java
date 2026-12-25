@@ -43,6 +43,7 @@
 package org.jquantlib.pricingengines.barrier;
 
 import org.jquantlib.QL;
+import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.BarrierOption;
 import org.jquantlib.instruments.BarrierType;
 import org.jquantlib.instruments.PlainVanillaPayoff;
@@ -51,7 +52,7 @@ import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.Compounding;
-import org.jquantlib.termstructures.InterestRate;
+import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Frequency;
 
 /**
@@ -108,7 +109,13 @@ public class AnalyticBarrierEngine extends BarrierOption.EngineImpl {
         this.payoff = (PlainVanillaPayoff) a.payoff;
         QL.require(payoff.strike() > 0.0, STRIKE_MUST_BE_POSITIVE);
 
+        QL.require(a.exercise.type() == Exercise.Type.European, "only european style option are supported");
+
         final double strike = payoff.strike();
+        final double spot = underlying();
+        QL.require(spot > 0.0, "negative or null underlying given");
+        QL.require(!triggered(spot), "barrier touched");
+
         final BarrierType barrierType = a.barrierType;
 
         switch ( payoff.optionType() ) {
@@ -194,16 +201,12 @@ public class AnalyticBarrierEngine extends BarrierOption.EngineImpl {
         return this.payoff.strike();
     }
 
-    private double /*@Time*/  residualTime() {
-        return this.process.time(a.exercise.lastDate());
-    }
-
     private double /*@Volatility*/  volatility() {
-        return this.process.blackVolatility().currentLink().blackVol(residualTime(), strike());
+        return this.process.blackVolatility().currentLink().blackVol(a.exercise.lastDate(), strike());
     }
 
     private double stdDeviation() {
-        return volatility() * Math.sqrt(residualTime());
+        return Math.sqrt(this.process.blackVolatility().currentLink().blackVariance(a.exercise.lastDate(), strike()));
     }
 
     private double barrier() {
@@ -215,23 +218,24 @@ public class AnalyticBarrierEngine extends BarrierOption.EngineImpl {
     }
 
     private double /*@Rate*/  riskFreeRate() {
-        final InterestRate rate = this.process.riskFreeRate().currentLink()
-                .zeroRate(residualTime(), Compounding.Continuous, Frequency.NoFrequency, false);
-        return rate.rate();
+        return zeroRate(this.process.riskFreeRate().currentLink());
     }
 
     private double /*@DiscountFactor*/  riskFreeDiscount() {
-        return this.process.riskFreeRate().currentLink().discount(residualTime());
+        return this.process.riskFreeRate().currentLink().discount(a.exercise.lastDate());
     }
 
     private double /*@Rate*/  dividendYield() {
-        final InterestRate yield = this.process.dividendYield().currentLink()
-                .zeroRate(residualTime(), Compounding.Continuous, Frequency.NoFrequency, false);
-        return yield.rate();
+        return zeroRate(this.process.dividendYield().currentLink());
+    }
+
+    private double /*@Rate*/  zeroRate(final YieldTermStructure curve) {
+        return curve.zeroRate(a.exercise.lastDate(), curve.dayCounter(), Compounding.Continuous, Frequency.NoFrequency)
+                .rate();
     }
 
     private double /*@DiscountFactor*/  dividendDiscount() {
-        return this.process.dividendYield().currentLink().discount(residualTime());
+        return this.process.dividendYield().currentLink().discount(a.exercise.lastDate());
     }
 
     private double /*@Rate*/  mu() {

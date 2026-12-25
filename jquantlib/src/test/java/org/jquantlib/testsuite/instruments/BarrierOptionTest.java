@@ -25,11 +25,13 @@ package org.jquantlib.testsuite.instruments;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import static org.junit.Assert.assertEquals;
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.FixedDividend;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
+import org.jquantlib.daycounters.Business252;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.exercise.Exercise;
@@ -38,6 +40,7 @@ import org.jquantlib.experimental.fx.DeltaVolQuote;
 import org.jquantlib.instruments.BarrierOption;
 import org.jquantlib.instruments.BarrierType;
 import org.jquantlib.instruments.DividendSchedule;
+import org.jquantlib.instruments.EuropeanOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
@@ -67,6 +70,9 @@ import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
 import org.jquantlib.math.interpolations.factories.Linear;
+import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
+import org.jquantlib.processes.BlackScholesProcess;
+import org.jquantlib.quotes.RelinkableHandle;
 import org.junit.Test;
 
 public class BarrierOptionTest {
@@ -1177,4 +1183,34 @@ public class BarrierOptionTest {
                 .testPerturbativeValues();
     }
 
+    /** Port of C++ {@code barrieroption.cpp}, {@code testParity}. */
+    @Test
+    public void testParity() {
+        QL.info("Testing that knock-in plus knock-out barrier options replicate a European option...");
+
+        final Date today = new Settings().evaluationDate();
+        final DayCounter dc = new Actual360();
+        final RelinkableHandle<BlackVolTermStructure> vol =
+                new RelinkableHandle<BlackVolTermStructure>(Utilities.flatVol(today, 0.20, dc));
+        final BlackScholesProcess process = new BlackScholesProcess(new Handle<Quote>(new SimpleQuote(100.0)),
+                new Handle<YieldTermStructure>(Utilities.flatRate(today, 0.01, dc)), vol);
+
+        final StrikedTypePayoff payoff = new PlainVanillaPayoff(Option.Type.Call, 100.0);
+        final Exercise exercise = new EuropeanExercise(today.add(new Period(6, TimeUnit.Months)));
+
+        final BarrierOption knockIn = new BarrierOption(BarrierType.DownIn, 90.0, 0.0, payoff, exercise);
+        final BarrierOption knockOut = new BarrierOption(BarrierType.DownOut, 90.0, 0.0, payoff, exercise);
+        final EuropeanOption european = new EuropeanOption(payoff, exercise);
+        final PricingEngine barrierEngine = new AnalyticBarrierEngine(process);
+        knockIn.setPricingEngine(barrierEngine);
+        knockOut.setPricingEngine(barrierEngine);
+        european.setPricingEngine(new AnalyticEuropeanEngine(process));
+
+        assertEquals("replicated European option", european.NPV(), knockIn.NPV() + knockOut.NPV(), 1e-7);
+
+        // try again with different day counters
+        vol.linkTo(Utilities.flatVol(today, 0.20, new Business252(new Target())));
+
+        assertEquals("replicated European option", european.NPV(), knockIn.NPV() + knockOut.NPV(), 1e-7);
+    }
 }
