@@ -1,0 +1,165 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "average_and_sigma": -8.988465674311579e+307,
+        "standard": -1.7976931348623157e+308
+      },
+      "inputs": {
+        "x": 0.0
+      },
+      "name": "point_0"
+    },
+    {
+      "expected": {
+        "average_and_sigma": -8.988465674311579e+307,
+        "standard": -1.7976931348623157e+308
+      },
+      "inputs": {
+        "x": -1.1102230246251565e-16
+      },
+      "name": "point_1"
+    },
+    {
+      "expected": {
+        "fails": true
+      },
+      "inputs": {
+        "x": -4.440892098500626e-16
+      },
+      "name": "point_2"
+    },
+    {
+      "expected": {
+        "fails": true
+      },
+      "inputs": {
+        "x": -0.1
+      },
+      "name": "point_3"
+    },
+    {
+      "expected": {
+        "average_and_sigma": -18.223548151472816,
+        "standard": -37.04709630294563
+      },
+      "inputs": {
+        "x": 1e-300
+      },
+      "name": "point_4"
+    },
+    {
+      "expected": {
+        "average_and_sigma": -4.331170045563097,
+        "standard": -9.262340091126193
+      },
+      "inputs": {
+        "x": 1e-20
+      },
+      "name": "point_5"
+    },
+    {
+      "expected": {
+        "average_and_sigma": -3.7629453289167927,
+        "standard": -8.125890657833585
+      },
+      "inputs": {
+        "x": 2.220446049250313e-16
+      },
+      "name": "point_6"
+    },
+    {
+      "expected": {
+        "average_and_sigma": -0.6864805245424357,
+        "standard": -1.9729610490848712
+      },
+      "inputs": {
+        "x": 0.02425
+      },
+      "name": "point_7"
+    },
+    {
+      "expected": {
+        "average_and_sigma": 0.3,
+        "standard": 0.0
+      },
+      "inputs": {
+        "x": 0.5
+      },
+      "name": "point_8"
+    },
+    {
+      "expected": {
+        "average_and_sigma": 1.2864805245424356,
+        "standard": 1.9729610490848712
+      },
+      "inputs": {
+        "x": 0.97575
+      },
+      "name": "point_9"
+    },
+    {
+      "expected": {
+        "average_and_sigma": 4.362945328916792,
+        "standard": 8.125890657833585
+      },
+      "inputs": {
+        "x": 0.9999999999999998
+      },
+      "name": "point_10"
+    },
+    {
+      "expected": {
+        "average_and_sigma": 8.988465674311579e+307,
+        "standard": 1.7976931348623157e+308
+      },
+      "inputs": {
+        "x": 1.0
+      },
+      "name": "point_11"
+    },
+    {
+      "expected": {
+        "average_and_sigma": 8.988465674311579e+307,
+        "standard": 1.7976931348623157e+308
+      },
+      "inputs": {
+        "x": 1.0000000000000002
+      },
+      "name": "point_12"
+    },
+    {
+      "expected": {
+        "average_and_sigma": 8.988465674311579e+307,
+        "standard": 1.7976931348623157e+308
+      },
+      "inputs": {
+        "x": 1.0000000000000089
+      },
+      "name": "point_13"
+    },
+    {
+      "expected": {
+        "fails": true
+      },
+      "inputs": {
+        "x": 1.000000000000011
+      },
+      "name": "point_14"
+    },
+    {
+      "expected": {
+        "fails": true
+      },
+      "inputs": {
+        "x": 1.1
+      },
+      "name": "point_15"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T08:28:05Z",
+  "generated_by": "math/distributions/inverse_cumulative_normal_ends_probe.cpp",
+  "test_group": "math/distributions/inverse_cumulative_normal_ends"
+}

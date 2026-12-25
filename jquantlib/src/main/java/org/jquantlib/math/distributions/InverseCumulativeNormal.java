@@ -120,20 +120,20 @@ public class InverseCumulativeNormal implements InverseCumulative {
      * @returns <code>average + z * sigma</code>
      */
     @Override
-    public double op(double x)/* @ReadOnly */ {
+    public double op(final double x)/* @ReadOnly */ {
         QL.require(sigma > 0.0, SIGMA_MUST_BE_POSITIVE);
 
         double z;
         double r;
 
-        if ( x < 0.0 || x > 1.0 ) {
+        if ( x <= 0.0 || x >= 1.0 ) {
             // try to recover if due to numerical error
             if ( Closeness.isCloseEnough(x, 1.0) ) {
-                x = 1.0;
+                return average + Constants.QL_MAX_REAL * sigma; // largest value available
             } else if ( Math.abs(x) < Constants.QL_EPSILON ) {
-                x = 0.0;
+                return average + Constants.QL_MIN_REAL * sigma; // largest negative value available
             } else {
-                throw new LibraryException(SIGMA_MUST_BE_POSITIVE); // QA:[RG]::verified
+                throw new LibraryException("InverseCumulativeNormal(" + x + ") undefined: must be 0 < x < 1");
             }
         }
 
