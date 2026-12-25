@@ -117,13 +117,9 @@ public class BlackIborCouponPricer extends IborCouponPricer {
 
         fixingDate_ = coupon_.fixingDate();
 
-        // Compute cached date helpers locally (C++ caches them on the
-        // coupon via initializeCachedData(); JQL keeps the IborCoupon
-        // surface unchanged and computes per-pricer-initialize).
-        fixingValueDate_ = iborIndex_.fixingCalendar()
-                .advance(fixingDate_, iborIndex_.fixingDays(), org.jquantlib.time.TimeUnit.Days);
-        fixingMaturityDate_ = iborIndex_.maturityDate(fixingValueDate_);
-        spanningTimeIndexMaturity_ = iborIndex_.dayCounter().yearFraction(fixingValueDate_, fixingMaturityDate_);
+        fixingValueDate_ = coupon_.fixingValueDate();
+        fixingMaturityDate_ = coupon_.fixingMaturityDate();
+        spanningTimeIndexMaturity_ = coupon_.spanningTimeIndexMaturity();
 
         final Handle< YieldTermStructure > rateCurve = iborIndex_.termStructure();
         if ( rateCurve == null || rateCurve.empty() ) {

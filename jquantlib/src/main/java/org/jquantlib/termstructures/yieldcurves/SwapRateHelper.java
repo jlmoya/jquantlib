@@ -23,9 +23,8 @@
 package org.jquantlib.termstructures.yieldcurves;
 
 import org.jquantlib.QL;
-import org.jquantlib.Settings;
-import org.jquantlib.cashflow.FloatingRateCoupon;
 import org.jquantlib.cashflow.FloatingRateCouponPricer;
+import org.jquantlib.cashflow.IborCoupon;
 import org.jquantlib.cashflow.PricerSetter;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
@@ -454,19 +453,10 @@ public class SwapRateHelper extends RelativeDateRateHelper {
         this.earliestDate = swap.startDate();
         this.maturityDate = swap.maturityDate();
 
-        // Usually...
+        // the last floating coupon can need the curve after the swap's maturity
         this.latestRelevantDate = this.maturityDate;
-
-        // ...but due to adjustments, the last floating coupon might need a later date for fixing.
-        // C++ reads IborCoupon::fixingEndDate(), which equals index.maturityDate(fixingValueDate)
-        // under indexed coupons and the (earlier) par-coupon approximation otherwise; Java's
-        // IborCoupon exposes no fixingEndDate(), so the indexed-coupon branch is reconstructed
-        // here and the par-coupon branch leaves latestRelevantDate at the maturity date.
-        if ( new Settings().isUseIndexedCoupon() ) {
-            final FloatingRateCoupon lastFloating = (FloatingRateCoupon) this.swap.floatingLeg().last();
-            final Date fixingValueDate = this.iborIndex.valueDate(lastFloating.fixingDate());
-            final Date endValueDate = this.iborIndex.maturityDate(fixingValueDate);
-            this.latestRelevantDate = Date.max(this.latestRelevantDate, endValueDate);
+        if ( this.swap.floatingLeg().last() instanceof final IborCoupon lastCoupon ) {
+            this.latestRelevantDate = Date.max(this.maturityDate, lastCoupon.fixingEndDate());
         }
 
         this.pillarDate = this.latestRelevantDate;

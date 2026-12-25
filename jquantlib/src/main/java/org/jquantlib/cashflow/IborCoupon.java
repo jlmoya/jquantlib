@@ -59,8 +59,6 @@ import org.jquantlib.util.Visitor;
  */
 public class IborCoupon extends FloatingRateCoupon {
 
-    private final static String NULL_TERM_STRUCTURE = "null term structure set to par coupon";
-
     public IborCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
             final int fixingDays, final IborIndex index) {
         // gearing default constructor
@@ -142,33 +140,54 @@ public class IborCoupon extends FloatingRateCoupon {
             return pastFixing;
         }
 
-        final org.jquantlib.Settings settings = new org.jquantlib.Settings();
-        if ( settings.isUseIndexedCoupon() )
-            return index_.fixing(fixingDate());
-        if ( isInArrears() )
-            return index_.fixing(fixingDate());
-        else {
-            final Handle< YieldTermStructure > termStructure = index_.termStructure();
-            QL.require(termStructure != null, NULL_TERM_STRUCTURE);  // QA:[RG]::verified
-            final Date fixing_date = fixingDate();
+        final Handle< YieldTermStructure > termStructure = index_.termStructure();
+        QL.require(termStructure != null && !termStructure.empty(),
+                "null term structure set to this instance of " + index_.name());
+        final Date valueDate = fixingValueDate();
+        final Date endDate = fixingEndDate();
+        return (termStructure.currentLink().discount(valueDate) / termStructure.currentLink().discount(endDate) - 1.0)
+                / spanningTime(valueDate, endDate);
+    }
 
-            // start discount
-            final Date fixingValueDate = index_.fixingCalendar()
-                    .advance(fixing_date, index_.fixingDays(), TimeUnit.Days);
-            final double startDiscount = termStructure.currentLink().discount(fixingValueDate);
+    /** Start of the deposit period underlying the index fixing. */
+    public Date fixingValueDate() {
+        return index_.fixingCalendar().advance(fixingDate(), index_.fixingDays(), TimeUnit.Days);
+    }
 
-            // end discount
-            final Date nextFixingDate = index_.fixingCalendar()
-                    .advance(accrualEndDate_, -(fixingDays()), TimeUnit.Days);
-            final Date nextFixingValueDate = index_.fixingCalendar()
-                    .advance(nextFixingDate, index_.fixingDays(), TimeUnit.Days);
-            final double endDiscount = termStructure.currentLink().discount(nextFixingValueDate);
+    /** End of the deposit period underlying the index fixing. */
+    public Date fixingMaturityDate() {
+        return index_.maturityDate(fixingValueDate());
+    }
 
-            // spanning time
-            final double spanningTime = index_.dayCounter().yearFraction(fixingValueDate, nextFixingValueDate);
-            // implied fixing
-            return (startDiscount / endDiscount - 1.0) / spanningTime;
+    /**
+     * End of the deposit period underlying the coupon fixing. For par coupons this can differ from
+     * {@link #fixingMaturityDate()}: it is the value date of the fixing that follows the accrual end.
+     */
+    public Date fixingEndDate() {
+        if ( new org.jquantlib.Settings().isUseIndexedCoupon() || isInArrears() ) {
+            return fixingMaturityDate();
         }
+        final Date nextFixingDate = index_.fixingCalendar().advance(accrualEndDate_, -fixingDays(), TimeUnit.Days);
+        final Date endDate = index_.fixingCalendar().advance(nextFixingDate, index_.fixingDays(), TimeUnit.Days);
+        // the period contains at least one day
+        return Date.max(endDate, fixingValueDate().add(1));
+    }
+
+    /** Period underlying the coupon fixing, as a year fraction. */
+    public /*@Time*/ double spanningTime() {
+        return spanningTime(fixingValueDate(), fixingEndDate());
+    }
+
+    /** Period underlying the index fixing, as a year fraction. */
+    public /*@Time*/ double spanningTimeIndexMaturity() {
+        return index_.dayCounter().yearFraction(fixingValueDate(), fixingMaturityDate());
+    }
+
+    private /*@Time*/ double spanningTime(final Date valueDate, final Date endDate) {
+        final double t = index_.dayCounter().yearFraction(valueDate, endDate);
+        QL.require(t > 0.0, "cannot calculate forward rate between " + valueDate + " and " + endDate
+                + ": non positive time (" + t + ") using " + index_.dayCounter().name() + " daycounter");
+        return t;
     }
 
     //
@@ -195,22 +214,13 @@ public class IborCoupon extends FloatingRateCoupon {
      *
      * <p>The C++ default depends on the compile-time flag
      * {@code QL_USE_INDEXED_COUPON}. v1.42.1 ships with that flag NOT set, so {@code usingAtParCoupons_ = true} by
-     * default. The Java port keeps the same default and honors {@link org.jquantlib.Settings#isUseIndexedCoupon()} for
-     * back-compat with the existing per-session flag.
+     * default. The value itself lives in {@link org.jquantlib.Settings#isUseIndexedCoupon()}.
      */
     public static final class Settings {
 
         private static volatile Settings instance = null;
 
-        private boolean usingAtParCoupons = true;
-
         private Settings() {
-            // mirrors C++ IborCoupon::Settings() = default; with the
-            // QL_USE_INDEXED_COUPON guard. Java reads the existing
-            // org.jquantlib.Settings#isUseIndexedCoupon() session flag at
-            // construction so legacy callers that flipped that flag continue
-            // to work.
-            this.usingAtParCoupons = !new org.jquantlib.Settings().isUseIndexedCoupon();
         }
 
         public static Settings getInstance() {
@@ -229,7 +239,6 @@ public class IborCoupon extends FloatingRateCoupon {
          * {@code IborCoupon::Settings::createAtParCoupons()}.
          */
         public void createAtParCoupons() {
-            this.usingAtParCoupons = true;
             new org.jquantlib.Settings().setUseIndexedCoupon(false);
         }
 
@@ -238,7 +247,6 @@ public class IborCoupon extends FloatingRateCoupon {
          * {@code IborCoupon::Settings::createIndexedCoupons()}.
          */
         public void createIndexedCoupons() {
-            this.usingAtParCoupons = false;
             new org.jquantlib.Settings().setUseIndexedCoupon(true);
         }
 
@@ -250,7 +258,7 @@ public class IborCoupon extends FloatingRateCoupon {
          * {@code IborCoupon::Settings::usingAtParCoupons() const}.
          */
         public boolean usingAtParCoupons() {
-            return this.usingAtParCoupons;
+            return !new org.jquantlib.Settings().isUseIndexedCoupon();
         }
     }
 
