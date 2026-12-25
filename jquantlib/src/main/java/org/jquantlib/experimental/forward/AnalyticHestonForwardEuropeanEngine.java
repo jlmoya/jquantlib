@@ -166,6 +166,20 @@ public class AnalyticHestonForwardEuropeanEngine extends ForwardVanillaOption.En
 
         final ForwardVanillaOption.ResultsImpl res = (ForwardVanillaOption.ResultsImpl) results_;
         res.value = value;
+
+        res.additionalResults().put("dcf", expiryDcf);
+        res.additionalResults().put("qf", expiryDividendDiscount);
+        res.additionalResults().put("expiryRatio", expiryRatio);
+        res.additionalResults().put("resetRatio", resetRatio);
+        res.additionalResults().put("moneyness", moneyness);
+        res.additionalResults().put("s0", s0_.currentLink().value());
+        res.additionalResults().put("fwd", F);
+        res.additionalResults().put("resetTime", resetTime);
+        res.additionalResults().put("expiryTime", expiryTime);
+        res.additionalResults().put("P1Hat", p1p2hat[0]);
+        res.additionalResults().put("P2Hat", p1p2hat[1]);
+        res.additionalResults().put("phiRightLimit", phiRightLimit);
+        res.additionalResults().put("nuRightLimit", nuRightLimit);
     }
 
     /**

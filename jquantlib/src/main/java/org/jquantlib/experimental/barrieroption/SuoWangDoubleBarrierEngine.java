@@ -157,11 +157,10 @@ public class SuoWangDoubleBarrierEngine extends DoubleBarrierOption.EngineImpl {
         } else {
             r.value = european - barrierOut;
         }
-        // additionalResults map: not modeled in JQuantLib (rebateIn unused — see C++ for parity)
-        // Touching the unused locals so static analyzers don't strip them; they document the C++ contract.
-        if ( false ) {
-            System.out.println(rebateIn);
-        }
+        r.additionalResults().put("vanilla", european);
+        r.additionalResults().put("barrierOut", barrierOut);
+        r.additionalResults().put("barrierIn", european - barrierOut);
+        r.additionalResults().put("rebateIn", rebateIn);
     }
 
     //

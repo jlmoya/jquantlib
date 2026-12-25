@@ -107,6 +107,13 @@ public class VannaVolgaBarrierEngine extends BarrierOption.EngineImpl {
 
         QL.require(!domesticTS.empty(), "domestic yield curve is not defined");
         QL.require(!foreignTS.empty(), "foreign yield curve is not defined");
+
+        atmVol_.addObserver(this);
+        vol25Put_.addObserver(this);
+        vol25Call_.addObserver(this);
+        spotFX_.addObserver(this);
+        domesticTS_.addObserver(this);
+        foreignTS_.addObserver(this);
     }
 
     @Override
@@ -162,22 +169,12 @@ public class VannaVolgaBarrierEngine extends BarrierOption.EngineImpl {
                 x0Quote.value() * foreignTS_.currentLink().discount(T_) / domesticTS_.currentLink().discount(T_);
         final double vanillaOption = BlackFormula.blackFormula(payoff.optionType(), payoff.strike(), forward,
                 strikeVol * Math.sqrt(T_), domesticTS_.currentLink().discount(T_));
+        r.additionalResults().put("Forward", forward);
+        r.additionalResults().put("StrikeVol", strikeVol);
 
-        // Already-touched short-circuits
-        if ( x0Quote.value() >= a.barrier && a.barrierType == BarrierType.UpOut ) {
-            r.value = 0.0;
-            return;
-        }
-        if ( x0Quote.value() >= a.barrier && a.barrierType == BarrierType.UpIn ) {
-            r.value = adaptVanDelta_ ? bsPriceWithSmile_ : vanillaOption;
-            return;
-        }
-        if ( x0Quote.value() <= a.barrier && a.barrierType == BarrierType.DownOut ) {
-            r.value = 0.0;
-            return;
-        }
-        if ( x0Quote.value() <= a.barrier && a.barrierType == BarrierType.DownIn ) {
-            r.value = adaptVanDelta_ ? bsPriceWithSmile_ : vanillaOption;
+        final boolean up = a.barrierType == BarrierType.UpIn || a.barrierType == BarrierType.UpOut;
+        if ( up ? x0Quote.value() >= a.barrier : x0Quote.value() <= a.barrier ) {
+            setTouched(r, a.barrierType == BarrierType.UpOut || a.barrierType == BarrierType.DownOut, vanillaOption);
             return;
         }
 
@@ -329,5 +326,18 @@ public class VannaVolgaBarrierEngine extends BarrierOption.EngineImpl {
         } else {
             r.value = inPrice;
         }
+        r.additionalResults().put("VanillaPrice", vanillaOption);
+        r.additionalResults().put("BarrierInPrice", inPrice);
+        r.additionalResults().put("BarrierOutPrice", outPrice);
+        r.additionalResults().put("lambda", lambda);
+    }
+
+    /** The results of an option with a barrier that is touched already: only the vanilla option is left. */
+    private void setTouched(final BarrierOption.ResultsImpl r, final boolean out, final double vanillaOption) {
+        final double vanilla = adaptVanDelta_ ? bsPriceWithSmile_ : vanillaOption;
+        r.value = out ? 0.0 : vanilla;
+        r.additionalResults().put("VanillaPrice", vanilla);
+        r.additionalResults().put("BarrierInPrice", vanilla);
+        r.additionalResults().put("BarrierOutPrice", 0.0);
     }
 }
