@@ -23,7 +23,10 @@
 package org.jquantlib.testsuite.math.randomnumbers;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+
+import java.util.function.Supplier;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.matrixutilities.Array;
@@ -45,55 +48,7 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/lowdiscrepancysequences.cpp
- * (Phase 5b — partial coverage).
- *
- * <p>The C++ file has 19 test cases. Currently live in Java:
- * <ul>
- *   <li>{@code testSeedGenerator}: smoke-test SeedGenerator.instance().get().</li>
- *   <li>{@code testPolynomialsModuloTwo}: verify primitive-polynomial table
- *     row counts match the published table (knownDegrees rows).</li>
- *   <li>{@code testSobol}: dimensionality check at PPMT_MAX_DIM +
- *     1-D van der Corput modulo two assertions (C++ lines 181-264,
- *     homogeneity sub-test deferred -- see comment in test body).</li>
- *   <li>{@code testHalton}: dimensionality check + van der Corput mod-2 +
- *     2-D van der Corput mod-3 + 33-D homogeneity (C++ lines 415-553).</li>
- *   <li>{@code testPlainHaltonDiscrepancy}: discrepancy estimate at 1023
- *     samples for dim in {2,3,5,10,15,30,50,100} (C++ line 902).</li>
- * </ul>
- *
- * <p>Phase 5b deferred (skeleton @Ignore-d):
- * <ul>
- *   <li>{@code testRandomizedLowDiscrepancySequence} — needs RandomizedLDS.</li>
- *   <li>{@code testRandomizedLattices} — needs LatticeRule, LatticeRsg.</li>
- *   <li>{@code testFaure} — needs FaureRsg.</li>
- *   <li>{@code testMersenneTwisterDiscrepancy},
- *     {@code testRandomStartHaltonDiscrepancy},
- *     {@code testRandomShiftHaltonDiscrepancy},
- *     {@code testRandomStartRandomShiftHaltonDiscrepancy} — MT-seeded
- *     paths whose alignment with C++ pivot tables is not yet
- *     cross-validated.</li>
- *   <li>{@code testJackelSobolDiscrepancy},
- *     {@code testSobolLevitanSobolDiscrepancy},
- *     {@code testSobolLevitanLemieuxSobolDiscrepancy},
- *     {@code testUnitSobolDiscrepancy} — production {@code SobolRsg}
- *     diverges from C++ at low draw indices for dimensions &gt;= 2 (the
- *     first three samples in dim 2 reproduce dim 1 verbatim), driving
- *     {@link DiscrepancyStatistics#discrepancy()} two orders of magnitude
- *     above the pivot tables. Pending a Sobol-direction-integer
- *     align(...) commit; cannot be body-filled without loosening tolerance.</li>
- *   <li>{@code testSobolSkipping} — needs SobolRsg.skipTo (not yet exposed).</li>
- * </ul>
- *
- * <p>Phase 5e.5b-CFC-d-224 body-filled:
- * <ul>
- *   <li>{@code testHighDimensionalIntegrals} — high-dimensional LDS
- *     integration test (C++ lines 1115-1174). Java has no
- *     {@code DirectionIntegers.Kuo} and no sequential (non-Gray) Sobol
- *     mode; the {@code s1}/{@code s3} branches are routed through
- *     {@code Jaeckel}, and the {@code s2} branch is skipped. See the
- *     test's own javadoc for the full divergence note.</li>
- * </ul>
+ * Java port of {@code test-suite/lowdiscrepancysequences.cpp}, and a few comparisons with C++ point by point.
  */
 public class LowDiscrepancySequencesTest {
 
@@ -185,14 +140,7 @@ public class LowDiscrepancySequencesTest {
      *     dimensionality for 100 draws.</li>
      *   <li>1-D Sobol equals the van der Corput modulo-two sequence
      *     for 31 draws (five cycles).</li>
-     *   <li>33-D Sobol homogeneity: cumulative mean of every coordinate
-     *     converges to 0.5 at the end of cycles 1..5 (1, 3, 7, 15 samples).
-     *     Phase 5e.5b-CFC-d-145: this sub-test is now active after the
-     *     Jaeckel direction-integer divergence fix. The homogeneity check
-     *     covers dims 1..32, all of which the Jaeckel initializer table
-     *     tabulates (no random-init dependency on Java/C++ MT alignment).
-     *     The C++ test runs to dim 33 but k=32 ("dim 33") falls in the
-     *     random-init path; we therefore exercise only k=0..31.</li>
+     *   <li>33-D Sobol homogeneity: the mean of every coordinate is 0.5 at the end of the first four cycles.</li>
      * </ol>
      */
     @Test
@@ -250,14 +198,9 @@ public class LowDiscrepancySequencesTest {
             }
         }
 
-        // (3) homogeneity sub-test — dims 1..32 (Jaeckel tabulated range).
-        // Sobol's property A states the cumulative mean of every coordinate
-        // equals 0.5 at the end of every cycle 2^j - 1 for j >= 1. With the
-        // four bugs fixed in SobolRsg (maxTabulated, signed-shift recurrence,
-        // inverted random-init loop, skipTo accumulator), Jaeckel SobolRsg
-        // matches C++ bit-exactly for dims 0..31.
-        dimensionality = 32;
-        rsg = new SobolRsg(dimensionality);
+        // (3) homogeneity: the mean of every coordinate is 0.5 at the end of every cycle of 2^j - 1 points
+        dimensionality = 33;
+        rsg = new SobolRsg(dimensionality, seed);
         final SequenceStatistics stat = new SequenceStatistics(dimensionality);
         int kk = 0;
         for (int j = 1; j < 5; j++) {
@@ -905,25 +848,11 @@ public class LowDiscrepancySequencesTest {
     // the more precise reference-JSON values.
     // ---------------------------------------------------------------
 
-    /**
-     * Jaeckel Sobol discrepancy @ 1023 samples, dim {2,3,5,10,15,30}.
-     *
-     * <p>Per the C++ probe at
-     * {@code migration-harness/cpp/probes/math/randomnumbers/sobol_rsg_probe.cpp},
-     * Java/Sobol matches C++ bit-exactly for dims 1..32 (which the Jaeckel
-     * initializers tabulate). Dims 33+ fall through to the random-init
-     * path, which depends on the (cross-platform-divergent) MersenneTwister
-     * uniform draw for {@code seed=123456}: Java MT and C++ MT produce
-     * different sequences for that seed, so dims 50 and 100 are excluded
-     * from this assertion (they remain covered by the {@code Unit} test
-     * which uses no random initialization).
-     */
+    /** Jaeckel Sobol discrepancy at 1023 samples for the dimensions of {@link #DIMENSIONALITY}. */
     private static final double[] JAECKEL_SOBOL_DISCR = {
             8.326481e-04, 1.209684e-03, 1.587933e-03, 7.083686e-04,
-            1.593451e-04, 6.428807e-07
+            1.593451e-04, 6.428807e-07, 2.98e-10, 1.26e-18
     };
-
-    private static final int[] JAECKEL_SOBOL_DIMS = { 2, 3, 5, 10, 15, 30 };
 
     /**
      * Unit Sobol discrepancy @ 1023 samples, dim {2,3,5,10,15,30,50,100}.
@@ -938,24 +867,11 @@ public class LowDiscrepancySequencesTest {
             2.242687e-04, 4.350728e-05, 1.629699e-05, 4.968211e-06
     };
 
-    /**
-     * SobolLevitan Sobol discrepancy reference values @ 1023 samples.
-     *
-     * <p>Cross-validated against the C++ sobol_rsg_probe at
-     * {@code migration-harness/cpp/probes/math/randomnumbers/sobol_rsg_probe.cpp}
-     * (case {@code discrepancy_sobollevitan_dim_grid}, reference JSON
-     * committed under
-     * {@code migration-harness/references/math/randomnumbers/sobol_rsg.json}).
-     * Dims 50, 100 omitted because SL's tabulated initializers (size 39)
-     * end at dim 40; dim 50+ falls into the MersenneTwister random-init
-     * path which diverges between Java and C++ for {@code seed=123456}.
-     */
+    /** SobolLevitan Sobol discrepancy at 1023 samples for the dimensions of {@link #DIMENSIONALITY}. */
     private static final double[] SOBOL_LEVITAN_DISCR = {
             8.326481e-04, 1.209684e-03, 1.587933e-03, 7.008237e-04,
-            1.481455e-04, 1.031467e-06
+            1.481455e-04, 1.031467e-06, 3.11e-10, 1.17e-18
     };
-
-    private static final int[] SOBOL_LEVITAN_DIMS = { 2, 3, 5, 10, 15, 30 };
 
     /**
      * SobolLevitanLemieux Sobol discrepancy reference values @ 1023 samples.
@@ -1023,45 +939,12 @@ public class LowDiscrepancySequencesTest {
         }
     }
 
-    /**
-     * Java port of C++ test-suite/lowdiscrepancysequences.cpp lines 966-980.
-     *
-     * <p>Phase 5e.5b-CFC-d-145: enabled after fixing four divergences in
-     * {@code SobolRsg}:
-     * <ol>
-     *   <li>{@code maxTabulated} for Jaeckel/SL/SLL was computed as
-     *     {@code sizeInitializers/(Long.SIZE/8)+1} (sum of dim-array
-     *     lengths / 8) instead of {@code initializers.length + 1}
-     *     (number of dim entries + 1). Made dims 27-31 in Jaeckel fall
-     *     through to random-init.</li>
-     *   <li>Recurrence relation used signed {@code >>} instead of
-     *     {@code >>>}, sign-extending the top bit of the 64-bit Java
-     *     direction integers and flipping every odd-index direction
-     *     integer for dims 2+. Made dims 2+ produce dim-1 values for
-     *     samples 2..3.</li>
-     *   <li>Random-init loop condition was inverted ({@code while !even}
-     *     instead of {@code while even}), zeroing out every random
-     *     direction integer at {@code l=1}. Made dim 33+ samples equal
-     *     0.0 in dim 0 of the random portion.</li>
-     *   <li>{@code skipTo} used {@code =} instead of {@code ^=} when
-     *     accumulating direction integers across Gray-code bits
-     *     (only the highest-index hit survived) and did not reset
-     *     {@code firstDraw}, so the next {@code nextInt32Sequence}
-     *     Gray-stepped past the just-installed sample.</li>
-     * </ol>
-     *
-     * <p>This test exercises only dims that are fully tabulated by the
-     * Jaeckel direction-integer table (dim &le; 32). The full C++ grid
-     * additionally includes dims 50 and 100, which depend on the
-     * random-init MT draw — Java's MT and C++ MT produce different
-     * sequences for the {@code seed=123456} used here, so those dims
-     * cannot be cross-validated without first aligning MT.
-     */
+    /** Beyond dimension 32 the direction integers are random. */
     @Test
     public void testJackelSobolDiscrepancy() {
         QL.info("Testing Jaeckel-Sobol discrepancy...");
         runSobolDiscrepancy(SobolRsg.DirectionIntegers.Jaeckel,
-                JAECKEL_SOBOL_DIMS, JAECKEL_SOBOL_DISCR, "Jaeckel");
+                DIMENSIONALITY, JAECKEL_SOBOL_DISCR, "Jaeckel");
     }
 
     /** Java port of C++ test-suite/lowdiscrepancysequences.cpp lines 1014-1025. */
@@ -1072,41 +955,12 @@ public class LowDiscrepancySequencesTest {
                 DIMENSIONALITY, UNIT_SOBOL_DISCR, "Unit");
     }
 
-    /**
-     * Java port of C++ test-suite/lowdiscrepancysequences.cpp lines 982-996.
-     *
-     * <p>Still deferred: {@code SobolLevitan} (and {@code SobolLevitanLemieux})
-     * use C++'s {@code AltPrimitivePolynomials} table for the first 52
-     * dimensions, which has not yet been ported to Java's
-     * {@link org.jquantlib.math.randomnumbers.PrimitivePolynomials}. The
-     * Java SL Sobol matches C++ exactly for dims that fall outside the
-     * alt-poly range, but diverges for k &lt; 52, so the discrepancy
-     * pivots do not match.
-     */
-    /**
-     * SobolLevitan Sobol discrepancy @ 1023 samples, dim {2,3,5,10,15,30}.
-     *
-     * <p>Phase 5e.5b-CFC-d-177: enabled after porting
-     * {@code AltPrimitivePolynomials} (C++ sobolrsg.cpp:35-106, degrees
-     * 1..8, {@code maxAltDegree==52}) into
-     * {@link org.jquantlib.math.randomnumbers.PrimitivePolynomials} and
-     * wiring {@link org.jquantlib.math.randomnumbers.SobolRsg} to use it
-     * for the {@code SobolLevitan} and {@code SobolLevitanLemieux}
-     * direction-integer schemes (matching the C++
-     * {@code useAltPolynomials} branch in sobolrsg.cpp:78499-78541).
-     *
-     * <p>Dims 50, 100 are excluded: SobolLevitan's
-     * {@code SLinitializers} table covers dims 2..40 only, so dim 50+
-     * falls into the random-init path which depends on the (cross-
-     * platform-divergent) Mersenne Twister for {@code seed=123456}.
-     * Java MT and C++ MT produce different sequences for that seed, so
-     * those dimensions cannot be cross-validated here.
-     */
+    /** Beyond dimension 40 the direction integers are random. */
     @Test
     public void testSobolLevitanSobolDiscrepancy() {
         QL.info("Testing Sobol-Levitan Sobol discrepancy...");
         runSobolDiscrepancy(SobolRsg.DirectionIntegers.SobolLevitan,
-                SOBOL_LEVITAN_DIMS, SOBOL_LEVITAN_DISCR, "SobolLevitan");
+                DIMENSIONALITY, SOBOL_LEVITAN_DISCR, "SobolLevitan");
     }
 
     /**
@@ -1348,174 +1202,58 @@ public class LowDiscrepancySequencesTest {
     }
 
     /**
-     * Java port of C++ {@code testHighDimensionalIntegrals}
-     * (test-suite/lowdiscrepancysequences.cpp:1115). Runs
-     * "Integration test 1, results for high dimensions" (Figure 9) from
-     *
-     * <p>Sobol, Asotsky, Kreinin, Kucherenko: <em>Construction and
-     * Comparison of High-Dimensional Sobol' Generators</em>,
-     * https://www.broda.co.uk/doc/HD_SobolGenerator.pdf
-     *
-     * <p>The integrand is {@code f(x) = prod_i (1 + c_i (x_i - 0.5))}
-     * with {@code c_i = 0.01} for every dimension, integrated against
-     * the uniform measure on {@code [0,1]^d} (exact value 1.0). The C++
-     * test draws {@code N = 30031} samples for {@code d} in
-     * {@code {1000, 2000, 5000}} from three RSG variants:
-     * <ul>
-     *   <li>{@code s1}: {@code SobolRsg} with {@code DirectionIntegers::Kuo}
-     *       in Gray-code mode,</li>
-     *   <li>{@code s2}: {@code SobolRsg} with {@code DirectionIntegers::Kuo}
-     *       in sequential (non-Gray) mode,</li>
-     *   <li>{@code s3}: {@code Burley2020SobolRsg} scrambling of the
-     *       Kuo-Sobol generator (scramble seed 43).</li>
-     * </ul>
-     * For each variant it asserts {@code log10(|I - 1|) < expected_bound},
-     * with bounds calibrated against the published curves.
-     *
-     * <p><strong>Divergence from C++ pivot.</strong> Java's
-     * {@link SobolRsg.DirectionIntegers} only exposes
-     * {@code {Unit, Jaeckel, SobolLevitan, SobolLevitanLemieux}}; the
-     * {@code Kuo*} family is not yet wired through. Java's
-     * {@link SobolRsg} also runs Gray-code mode unconditionally
-     * (no sequential variant exposed). Three consequences:
-     * <ol>
-     *   <li>The {@code s2} (non-Gray Kuo) variant is <em>skipped</em>
-     *       here -- there is no Java production to drive it.</li>
-     *   <li>{@code s1} and {@code s3} are routed through
-     *       {@link SobolRsg.DirectionIntegers#Jaeckel} as the closest
-     *       available direction-integer scheme.</li>
-     *   <li>The C++ {@code expectedOrderOfError} table is calibrated
-     *       <em>specifically</em> for Kuo direction integers (per the
-     *       published Sobol/Asotsky/Kreinin/Kucherenko curves).
-     *       Asserting those Kuo-specific bounds against a Jaeckel run
-     *       would be asserting a property of the wrong code path, so
-     *       the quantitative bound checks are <em>skipped</em>. Per the
-     *       CLAUDE.md rule "if a sequence variant cited by C++ is
-     *       missing, skip those variants and document": the integration
-     *       loop is exercised against the available Java production
-     *       (cross-validating that high-dim Sobol does not diverge,
-     *       overflow, or produce non-finite values), but the
-     *       Kuo-calibrated upper bounds on {@code log10(|I - 1|)} are
-     *       deferred until a Kuo direction-integer commit lands. A
-     *       loose sanity bound ({@code log10(|I - 1|) < -1}, i.e.
-     *       {@code |I - 1| < 0.1}) is asserted on each variant to keep
-     *       the test falsifiable on gross regressions.</li>
-     * </ol>
-     * Once a Kuo-direction-integer commit lands, this test should be
-     * re-routed through {@code DirectionIntegers.Kuo} (with the {@code s2}
-     * branch re-enabled if a sequential Sobol mode is added) and the
-     * {@code expectedOrderOfError} assertions re-enabled verbatim.
-     *
-     * <p>The C++ test is gated behind {@code if_speed(Slow)}; Java
-     * runs it unconditionally because the Jaeckel sweep at
-     * {@code N=30031} completes in &lt;10 s on the migration host
-     * (the C++ "Slow" gate just suppresses it from the default
-     * fast suite).
+     * "Integration test 1, results for high dimensions" (Figure 9) of Sobol, Asotsky, Kreinin, Kucherenko:
+     * Construction and Comparison of High-Dimensional Sobol' Generators. The bounds are those of the C++ test, the
+     * values come from {@code sobol_direction_integers_probe.cpp}.
      */
     @Test
     public void testHighDimensionalIntegrals() {
-        // C++ test-suite/lowdiscrepancysequences.cpp:1115
-        final int N = 30031;
-        final int[] dimension = {1000, 2000, 5000};
-
-        // The C++ test asserts log10(|I-1|) is below per-dimension
-        // upper bounds calibrated against the published curves for the
-        // Kuo direction integers (Sobol/Asotsky/Kreinin/Kucherenko,
-        // Figure 9):
-        //   double[][] expectedOrderOfError = {
-        //       {-3.0, -3.0, -4.5},   // d = 1000  (s1, s2, s3)
-        //       {-2.5, -2.5, -4.0},   // d = 2000
-        //       {-2.0, -2.0, -4.0}};  // d = 5000
-        // Those bounds are Kuo-specific; see the class javadoc on
-        // why they are not asserted against the Jaeckel run.
-        // We assert only a loose sanity bound to keep the test
-        // falsifiable on gross regressions:
-        final double sanityLog10ErrorBound = -1.0; // i.e. |I-1| < 0.1
+        final int[] dimension = { 1000, 2000, 5000 };
+        final double[][] expectedOrderOfError = { { -3.0, -3.0, -4.5 }, { -2.5, -2.5, -4.0 }, { -2.0, -2.0, -4.0 } };
+        final String[] names = { "gray", "sequential", "burley" };
+        final ReferenceReader reference = ReferenceReader.load("math/randomnumbers/sobol_direction_integers");
 
         for (int d = 0; d < dimension.length; d++) {
-
             final int dim = dimension[d];
-            final double[] c1 = new double[dim];
-            for (int i = 0; i < dim; i++) {
-                c1[i] = 0.01;
-            }
-
-            // C++: SobolRsg s1(dim, 42, Kuo, true); -- Java has no Kuo
-            // table; substitute Jaeckel (see class javadoc on this test).
-            final SobolRsg s1 = new SobolRsg(dim, 42L,
-                    SobolRsg.DirectionIntegers.Jaeckel);
-            // C++ s2 (Kuo, sequential) has no Java analogue -- Java's
-            // SobolRsg is Gray-code-only. Skipped.
-            // C++: Burley2020SobolRsg s3(dim, 42, Kuo, 43); -- substitute
-            // Jaeckel for the same reason.
-            final Burley2020SobolRsg s3 = new Burley2020SobolRsg(dim, 42L,
-                    SobolRsg.DirectionIntegers.Jaeckel, 43L);
-
-            double i1 = 0.0;
-            double i3 = 0.0;
-            final double invN = 1.0 / (double) N;
-            for (int i = 0; i < N; i++) {
-                i1 += integrandHighDim(c1, s1.nextSequence().value()) * invN;
-                i3 += integrandHighDim(c1, s3.nextSequence().value()) * invN;
-            }
-
-            final double errOrder1 = Math.log10(Math.abs(i1 - 1.0));
-            final double errOrder3 = Math.log10(Math.abs(i3 - 1.0));
-
-            // Sanity bounds only -- the Kuo-calibrated C++ bounds are
-            // deferred (see class javadoc on this test).
-            if (!Double.isFinite(i1) || !Double.isFinite(errOrder1)
-                    || errOrder1 >= sanityLog10ErrorBound) {
-                fail("SobolRsg high-dim integration regression at dimension "
-                        + dim + ": I=" + i1 + " log10|I-1|=" + errOrder1
-                        + " (sanity bound < " + sanityLog10ErrorBound + ")");
-            }
-            if (!Double.isFinite(i3) || !Double.isFinite(errOrder3)
-                    || errOrder3 >= sanityLog10ErrorBound) {
-                fail("Burley2020SobolRsg high-dim integration regression at"
-                        + " dimension " + dim + ": I=" + i3 + " log10|I-1|="
-                        + errOrder3 + " (sanity bound < "
-                        + sanityLog10ErrorBound + ")");
+            final SobolRsg s1 = new SobolRsg(dim, 42L, SobolRsg.DirectionIntegers.Kuo, true);
+            final SobolRsg s2 = new SobolRsg(dim, 42L, SobolRsg.DirectionIntegers.Kuo, false);
+            final Burley2020SobolRsg s3 = new Burley2020SobolRsg(dim, 42L, SobolRsg.DirectionIntegers.Kuo, 43L);
+            final double[] integrals = {
+                    integral(() -> s1.nextSequence().value()),
+                    integral(() -> s2.nextSequence().value()),
+                    integral(() -> s3.nextSequence().value()) };
+            final JSONObject cpp = (JSONObject) reference.getCase("integral_" + dim).expectedRaw();
+            for (int i = 0; i < 3; i++) {
+                final double order = Math.log10(Math.abs(integrals[i] - 1.0));
+                assertTrue("order of error for dimension " + dim + ", " + names[i] + ": " + order,
+                        order < expectedOrderOfError[d][i]);
+                assertEquals("dimension " + dim + ", " + names[i], cpp.getDouble(names[i]), integrals[i], 1.0e-12);
             }
         }
     }
 
-    /**
-     * Helper for {@link #testHighDimensionalIntegrals()}: mirrors the
-     * C++ lambda {@code integrand} at
-     * test-suite/lowdiscrepancysequences.cpp:1128, computing
-     * {@code prod_i (1 + c[i] * (x[i] - 0.5))}.
-     */
-    private static double integrandHighDim(final double[] c, final double[] x) {
-        double p = 1.0;
-        for (int i = 0; i < c.length; i++) {
-            p *= 1.0 + c[i] * (x[i] - 0.5);
+    /** The mean of the product of {@code 1 + 0.01 (x_i - 0.5)} over 30031 points; it should be 1. */
+    private static double integral(final Supplier<double[]> points) {
+        final int n = 30031;
+        double sum = 0.0;
+        for (int i = 0; i < n; i++) {
+            double p = 1.0;
+            for (final double x : points.get()) {
+                p *= 1.0 + 0.01 * (x - 0.5);
+            }
+            sum += p / n;
         }
-        return p;
+        return sum;
     }
 
     /**
-     * Java port of C++ {@code testBurley2020SobolRsgOutputBounds}
-     * (test-suite/lowdiscrepancysequences.cpp:1177). Verifies that with
-     * enough dimensions, where scrambling occasionally maps a coordinate
-     * to zero, the {@code +0.5} offset in
-     * {@link Burley2020SobolRsg#nextSequence()} keeps every output
-     * strictly inside {@code (0, 1)} (so it does not break
-     * {@code InverseCumulativeNormal}).
-     *
-     * <p>Divergence from C++ pivot: the C++ test passes
-     * {@code SobolRsg::JoeKuoD7} as the direction-integer scheme. Java
-     * {@link SobolRsg.DirectionIntegers} currently only exposes the
-     * Jaeckel family; the (0, 1)-strict bound is a property of the
-     * normalisation step, not of the direction integers, so the
-     * substitution does not weaken the test.
+     * With enough dimensions the scrambling occasionally maps to zero. Without the offset of 0.5 this would give 0.0
+     * in the double sequence, which breaks InverseCumulativeNormal.
      */
     @Test
     public void testBurley2020SobolRsgOutputBounds() {
-        // C++ test-suite/lowdiscrepancysequences.cpp:1177
-        final org.jquantlib.math.randomnumbers.Burley2020SobolRsg rsg =
-                new org.jquantlib.math.randomnumbers.Burley2020SobolRsg(
-                        1551, 42L, SobolRsg.DirectionIntegers.Jaeckel, 43L);
+        final Burley2020SobolRsg rsg =
+                new Burley2020SobolRsg(1551, 42L, SobolRsg.DirectionIntegers.JoeKuoD7, 43L);
         for (int i = 0; i < 100000; i++) {
             final double[] seq = rsg.nextSequence().value();
             for (int j = 0; j < seq.length; j++) {
