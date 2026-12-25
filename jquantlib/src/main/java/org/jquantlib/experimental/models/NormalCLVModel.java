@@ -34,6 +34,7 @@ import org.jquantlib.processes.OrnsteinUhlenbeckProcess;
 import org.jquantlib.time.Date;
 import org.jquantlib.util.LazyObject;
 
+import java.util.Arrays;
 import java.util.function.BiFunction;
 
 import static org.jquantlib.math.Constants.NULL_REAL;
@@ -70,12 +71,11 @@ public class NormalCLVModel extends LazyObject {
      * @param ouProcess     Ornstein-Uhlenbeck kernel process
      * @param maturityDates collocation dates (sorted ascending)
      * @param lagrangeOrder number of Gauss-Hermite quadrature points
-     * @param pMax          upper quantile (pass {@link Double#NaN} for none)
-     * @param pMin          lower quantile (pass {@link Double#NaN} for none)
+     * @param pMax          upper quantile (pass {@link org.jquantlib.math.Constants#NULL_REAL} for none)
+     * @param pMin          lower quantile, used when {@code pMax} is not given
      */
     public NormalCLVModel(final GeneralizedBlackScholesProcess bsProcess, final OrnsteinUhlenbeckProcess ouProcess,
             final Date[] maturityDates, final int lagrangeOrder, final double pMax, final double pMin) {
-        // Compute scaled Hermite nodes: x = sqrt(2) * GH_nodes
         final GaussHermiteIntegration ghInt = new GaussHermiteIntegration(lagrangeOrder);
         final int n = lagrangeOrder;
         x_ = new double[n];
@@ -83,14 +83,12 @@ public class NormalCLVModel extends LazyObject {
         for ( int i = 0; i < n; ++i ) {
             x_[i] = sqrt2 * ghInt.x(i);
         }
-        // Sort x_ ascending (GH nodes may not be sorted)
-        java.util.Arrays.sort(x_);
 
-        // Determine sigma scaling
+        // the nodes go down, so sigma is negative when one of the limits is given
         final InverseCumulativeNormal icn = new InverseCumulativeNormal();
-        if ( !Double.isNaN(pMax) && pMax != NULL_REAL ) {
+        if ( pMax != NULL_REAL ) {
             sigma_ = x_[n - 1] / icn.op(pMax);
-        } else if ( !Double.isNaN(pMin) && pMin != NULL_REAL ) {
+        } else if ( pMin != NULL_REAL ) {
             sigma_ = x_[0] / icn.op(pMin);
         } else {
             sigma_ = 1.0;
@@ -98,24 +96,28 @@ public class NormalCLVModel extends LazyObject {
 
         bsProcess_ = bsProcess;
         ouProcess_ = ouProcess;
-        maturityDates_ = maturityDates.clone();
+        maturityDates_ = Arrays.stream(maturityDates).map(Date::clone).toArray(Date[]::new);
         rndCalculator_ = new GBSMRNDCalculator(bsProcess);
         maturityTimes_ = new double[maturityDates.length];
 
         for ( int i = 0; i < maturityTimes_.length; ++i ) {
             maturityTimes_[i] = bsProcess_.time(maturityDates[i]);
             QL.require(i == 0 || maturityTimes_[i - 1] < maturityTimes_[i],
-                    "NormalCLVModel: maturity dates must be strictly ascending");
+                    "dates must be sorted");
         }
 
         bsProcess_.addObserver(this);
         ouProcess_.addObserver(this);
     }
 
-    /** Construct with no quantile clipping (pMax = pMin = NaN). */
     public NormalCLVModel(final GeneralizedBlackScholesProcess bsProcess, final OrnsteinUhlenbeckProcess ouProcess,
             final Date[] maturityDates, final int lagrangeOrder) {
-        this(bsProcess, ouProcess, maturityDates, lagrangeOrder, Double.NaN, Double.NaN);
+        this(bsProcess, ouProcess, maturityDates, lagrangeOrder, NULL_REAL);
+    }
+
+    public NormalCLVModel(final GeneralizedBlackScholesProcess bsProcess, final OrnsteinUhlenbeckProcess ouProcess,
+            final Date[] maturityDates, final int lagrangeOrder, final double pMax) {
+        this(bsProcess, ouProcess, maturityDates, lagrangeOrder, pMax, NULL_REAL);
     }
 
     /**
