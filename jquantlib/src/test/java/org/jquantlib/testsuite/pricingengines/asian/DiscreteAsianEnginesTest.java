@@ -26,6 +26,8 @@ import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.pricingengines.asian.AnalyticContinuousGeometricAveragePriceAsianEngine;
 import org.jquantlib.pricingengines.asian.AnalyticDiscreteGeometricAveragePriceAsianEngine;
+import org.jquantlib.pricingengines.asian.MakeMCDiscreteArithmeticAPEngine;
+import org.jquantlib.pricingengines.asian.MakeMCDiscreteGeometricAPEngine;
 import org.jquantlib.processes.BlackScholesMertonProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -49,6 +51,8 @@ public class DiscreteAsianEnginesTest {
 
     private static final ReferenceReader REFERENCE = ReferenceReader.load("pricingengines/asian/discrete_asian");
     private static final double TOLERANCE = 1.0e-12;
+    private static final int SAMPLES = 511;
+    private static final long SEED = 42;
 
     private final Date today = new Date(15, Month.May, 2025);
     private final DayCounter dc = new Actual360();
@@ -95,6 +99,33 @@ public class DiscreteAsianEnginesTest {
         check(name + " dividendRho", expected.getDouble("dividendRho"), option.dividendRho());
         check(name + " vega", expected.getDouble("vega"), option.vega());
         check(name + " strikeSensitivity", expected.getDouble("strikeSensitivity"), option.strikeSensitivity());
+    }
+
+    /** The option takes the past dates from the evaluation date and only as many values as it needs. */
+    @Test
+    public void testAllPastFixings() {
+        checkAnalytic("geometricAllFixings", new DiscreteAveragingAsianOption(AverageType.Geometric, monthly(-3, 12),
+                payoff, exercise, 95.0, 100.0, 104.0, 1000.0));
+
+        final DiscreteAveragingAsianOption tooFew = new DiscreteAveragingAsianOption(AverageType.Geometric,
+                monthly(-3, 12), payoff, exercise, 95.0, 100.0);
+        tooFew.setPricingEngine(new AnalyticDiscreteGeometricAveragePriceAsianEngine(process));
+        assertThrows(LibraryException.class, tooFew::NPV);
+    }
+
+    @Test
+    public void testAccumulatorIsIgnoredWithoutPastFixings() {
+        final JSONObject expected = (JSONObject) REFERENCE.getCase("accumulatorWithoutPastFixings").expectedRaw();
+        final DiscreteAveragingAsianOption geometric = new DiscreteAveragingAsianOption(AverageType.Geometric, 50.0, 0,
+                monthly(1, 12), payoff, exercise);
+        geometric.setPricingEngine(new MakeMCDiscreteGeometricAPEngine(process).withSamples(SAMPLES).withSeed(SEED)
+                .value());
+        check("geometric", expected.getDouble("geometric"), geometric.NPV());
+        final DiscreteAveragingAsianOption arithmetic = new DiscreteAveragingAsianOption(AverageType.Arithmetic, 50.0,
+                0, monthly(1, 12), payoff, exercise);
+        arithmetic.setPricingEngine(new MakeMCDiscreteArithmeticAPEngine(process).withSamples(SAMPLES).withSeed(SEED)
+                .value());
+        check("arithmetic", expected.getDouble("arithmetic"), arithmetic.NPV());
     }
 
     /** C++ does not price a continuous geometric average that has begun, and says so. */
