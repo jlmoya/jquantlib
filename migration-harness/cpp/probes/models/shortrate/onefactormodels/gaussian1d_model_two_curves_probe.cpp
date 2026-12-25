@@ -1,4 +1,4 @@
-// migration-harness/cpp/probes/models/shortrate/onefactormodels/gaussian1d_two_curves_probe.cpp
+// migration-harness/cpp/probes/models/shortrate/onefactormodels/gaussian1d_model_two_curves_probe.cpp
 // Swap rate, swap annuity and forward rate of a Gaussian1dModel when the index has no curve, the model's curve or another
 // curve. A swap index without its own discount curve is always discounted on the model's curve.
 
@@ -16,8 +16,8 @@ using namespace QuantLib;
 using namespace jqml_harness;
 
 int main() {
-    ReferenceWriter out("models/shortrate/onefactormodels/gaussian1d_two_curves", QL_VERSION,
-                        "gaussian1d_two_curves_probe");
+    ReferenceWriter out("models/shortrate/onefactormodels/gaussian1d_model_two_curves", QL_VERSION,
+                        "gaussian1d_model_two_curves_probe");
     const Date today(15, May, 2026);
     Settings::instance().evaluationDate() = today;
     const auto flat = [&](Rate r) {

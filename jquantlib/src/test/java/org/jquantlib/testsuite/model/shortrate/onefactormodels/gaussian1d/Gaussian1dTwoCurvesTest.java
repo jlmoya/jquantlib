@@ -36,13 +36,13 @@ import org.junit.runners.Parameterized.Parameters;
 
 /**
  * Swap rate, annuity and forward rate of a Gaussian 1d model whose index has no curve, the model's curve or another one.
- * Reference: {@code migration-harness/cpp/probes/models/shortrate/onefactormodels/gaussian1d_two_curves_probe.cpp}.
+ * Reference: {@code migration-harness/cpp/probes/models/shortrate/onefactormodels/gaussian1d_model_two_curves_probe.cpp}.
  */
 @RunWith(Parameterized.class)
 public class Gaussian1dTwoCurvesTest {
 
     private static final ReferenceReader REFERENCE = ReferenceReader.load(
-            "models/shortrate/onefactormodels/gaussian1d_two_curves");
+            "models/shortrate/onefactormodels/gaussian1d_model_two_curves");
     private static final Date TODAY = new Date(15, Month.May, 2026);
 
     private final Date savedEvaluationDate = new Settings().evaluationDate().clone();
