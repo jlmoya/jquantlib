@@ -74,6 +74,7 @@ import org.jquantlib.termstructures.BlackVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.testsuite.util.Utilities;
 import org.jquantlib.time.Date;
+import static org.junit.Assert.fail;
 import org.junit.Test;
 
 public class ExtendedTreesTest {
@@ -380,6 +381,7 @@ public class ExtendedTreesTest {
         sb.append("    calculated ").append(greekName).append(": ").append(calculated).append("\n");
         sb.append("    error:            ").append(error).append("\n");
         sb.append("    tolerance:        ").append(tolerance);
+        fail(sb.toString());
     }
 
 }

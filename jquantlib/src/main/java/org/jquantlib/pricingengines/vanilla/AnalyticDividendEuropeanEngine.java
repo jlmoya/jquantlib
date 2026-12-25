@@ -45,10 +45,12 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.DividendVanillaOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.StrikedTypePayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.Compounding;
+import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
 
@@ -125,6 +127,7 @@ public class AnalyticDividendEuropeanEngine extends DividendVanillaOption.Engine
         greeks.gamma = black.gamma(spot);
 
         final DayCounter rfdc = process.riskFreeRate().currentLink().dayCounter();
+        final DayCounter dydc = process.dividendYield().currentLink().dayCounter();
         final DayCounter voldc = process.blackVolatility().currentLink().dayCounter();
         /*@Time*/
         double t = voldc.yearFraction(process.blackVolatility().currentLink().referenceDate(), a.exercise.lastDate());
@@ -134,17 +137,21 @@ public class AnalyticDividendEuropeanEngine extends DividendVanillaOption.Engine
         for ( int i = 0; i < a.cashFlow.size(); i++ ) {
             final CashFlow cashflow = a.cashFlow.get(i);
             final Date d = cashflow.date();
-            if ( d.gt(settlementDate) ) {
-                delta_theta -= cashflow.amount() * process.riskFreeRate().currentLink()
-                        .zeroRate(d, rfdc, Compounding.Continuous, Frequency.Annual).rate() * process.riskFreeRate()
-                        .currentLink().discount(d);
-                delta_rho += cashflow.amount() * process.time(d) * process.riskFreeRate().currentLink().discount(t);
+            if ( d.ge(settlementDate) && d.le(a.exercise.lastDate()) ) {
+                final YieldTermStructure riskFree = process.riskFreeRate().currentLink();
+                final YieldTermStructure dividendYield = process.dividendYield().currentLink();
+                delta_theta -= cashflow.amount() * (
+                        riskFree.zeroRate(d, rfdc, Compounding.Continuous, Frequency.Annual).rate()
+                                - dividendYield.zeroRate(d, dydc, Compounding.Continuous, Frequency.Annual).rate())
+                        * riskFree.discount(d) / dividendYield.discount(d);
+                final /*@Time*/ double td = process.time(d);
+                delta_rho += cashflow.amount() * td * riskFree.discount(td) / dividendYield.discount(td);
             }
         }
         t = process.time(a.exercise.lastDate());
         try {
             greeks.theta = black.theta(spot, t) + delta_theta * black.delta(spot);
-        } catch ( final ArithmeticException e ) {
+        } catch ( final LibraryException e ) {
             greeks.theta = Constants.NULL_REAL;
         }
 
