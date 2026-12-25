@@ -129,3 +129,7 @@ Matched in both ports. Nothing is sent upstream without Jose's explicit yes.
 - `blackFormulaImpliedStdDev` and `...LiRS` add the displacement twice in their first guess.
 - Overnight coupons: with a spread compounded daily, the telescopic discount ratio leaves the spread out; the arithmetic average divides by 0
   for a coupon that trades ex-coupon at its end.
+- `PerturbativeBarrierOptionEngine`: the bivariate normal squares `1 - XS` for a correlation above 0.925 where Genz's code takes the square
+  root; the result is off by up to 2e-5.
+- `AnalyticBarrierEngine`: `mu` divides the rate by the variance per year although the two can have different day counters. Then knock-in plus
+  knock-out is not the European option; C++'s own `testParity` fails on 1038 of 1500 evaluation dates.
