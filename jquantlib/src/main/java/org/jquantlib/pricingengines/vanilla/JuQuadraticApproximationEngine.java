@@ -56,7 +56,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 /**
  * An Approximate Formula for Pricing American Options, Journal of Derivatives Winter 1999,  Ju, N.
  * <p>
- * Known issue, the case of zero interest rates causes a division by zero
+ * Known issue, the case of zero interest rates causes a division by zero: outside the exercise region the result is NaN
  *
  * @author <Richard Gomes>
  */
@@ -68,7 +68,6 @@ public class JuQuadraticApproximationEngine extends VanillaOption.EngineImpl {
     private static final String NON_STRIKE_PAYOFF_GIVEN = "non-striked payoff given";
     private static final String BLACK_SCHOLES_PROCESS_REQUIRED = "Black-Scholes process required";
     private static final String UNKNOWN_OPTION_TYPE = "unknown Option type";
-    private static final String DIVIDING_BY_ZERO_INTEREST_RATE = "dividing by zero interst rate";
 
     //
     // private final fields
@@ -169,8 +168,6 @@ public class JuQuadraticApproximationEngine extends VanillaOption.EngineImpl {
                 throw new LibraryException(UNKNOWN_OPTION_TYPE); // QA:[RG]::verified
             }
 
-            QL.ensure(h != 0.0, DIVIDING_BY_ZERO_INTEREST_RATE); // QA:[RG]::verified
-
             final double /* @Real */temp_root = Math.sqrt((beta - 1) * (beta - 1) + (4 * alpha) / h);
             final double /* @Real */lambda = (-(beta - 1) + phi * temp_root) / 2;
             final double /* @Real */lambda_prime = -phi * alpha / (h * h * temp_root);
@@ -199,23 +196,29 @@ public class JuQuadraticApproximationEngine extends VanillaOption.EngineImpl {
 
             if ( phi * (Sk - spot) > 0 ) {
                 r.value = black.value() + hA * JQuantMath.pow((spot / Sk), lambda) / (1 - chi);
+
+                final double /* @Real */temp_chi_prime = (2 * b / spot) * Math.log(spot / Sk);
+                final double /* @Real */chi_prime = temp_chi_prime + c / spot;
+                final double /* @Real */chi_double_prime =
+                        2 * b / (spot * spot) - temp_chi_prime / spot - c / (spot * spot);
+                final double /* @Real */d1_S =
+                        (Math.log(forwardPrice / payoff.strike()) + 0.5 * variance) / Math.sqrt(variance);
+                // There is a typo in the original paper from Ju-Zhong:
+                // the first term is the Black-Scholes delta/gamma.
+                greeks.delta = phi * dividendDiscount * cumNormalDist.op(phi * d1_S)
+                        + (lambda / (spot * (1 - chi)) + chi_prime / ((1 - chi) * (1 - chi))) * (
+                        phi * (Sk - payoff.strike()) - black_Sk) * JQuantMath.pow((spot / Sk), lambda);
+
+                greeks.gamma = dividendDiscount * normalDist.op(phi * d1_S) / (spot * Math.sqrt(variance)) +
+                        (2 * lambda * chi_prime / (spot * (1 - chi) * (1 - chi)) + 2 * chi_prime * chi_prime / ((1
+                                - chi) * (1 - chi) * (1 - chi)) + chi_double_prime / ((1 - chi) * (1 - chi))
+                                + lambda * (lambda - 1) / (spot * spot * (1 - chi))) * (phi * (Sk - payoff.strike())
+                                - black_Sk) * JQuantMath.pow((spot / Sk), lambda);
             } else {
                 r.value = phi * (spot - payoff.strike());
+                greeks.delta = phi;
+                greeks.gamma = 0;
             }
-
-            final double /* @Real */temp_chi_prime = (2 * b / spot) * Math.log(spot / Sk);
-            final double /* @Real */chi_prime = temp_chi_prime + c / spot;
-            final double /* @Real */chi_double_prime =
-                    2 * b / (spot * spot) - temp_chi_prime / spot - c / (spot * spot);
-            greeks.delta = phi * dividendDiscount * cumNormalDist.op(phi * d1_Sk)
-                    + (lambda / (spot * (1 - chi)) + chi_prime / ((1 - chi) * (1 - chi))) * (
-                    phi * (Sk - payoff.strike()) - black_Sk) * JQuantMath.pow((spot / Sk), lambda);
-
-            greeks.gamma = phi * dividendDiscount * normalDist.op(phi * d1_Sk) / (spot * Math.sqrt(variance)) +
-                    (2 * lambda * chi_prime / (spot * (1 - chi) * (1 - chi)) + 2 * chi_prime * chi_prime / ((1 - chi)
-                            * (1 - chi) * (1 - chi)) + chi_double_prime / ((1 - chi) * (1 - chi))
-                            + lambda * (1 - lambda) / (spot * spot * (1 - chi))) * (phi * (Sk - payoff.strike())
-                            - black_Sk) * JQuantMath.pow((spot / Sk), lambda);
         }
 
     } // end of "early exercise can be optimal"
