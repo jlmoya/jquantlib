@@ -17,6 +17,16 @@
         "plain": {
           "cap": 1.544605115177329,
           "floor": 1.529199468891713
+        },
+        "sobol": {
+          "cap": 1.518452333392454,
+          "error estimate": "error estimate not provided",
+          "floor": 1.5613843104621614,
+          "tolerance": "chosen random generator policy does not allow an error estimate"
+        },
+        "sobol bridge": {
+          "cap": 1.5209947595169182,
+          "floor": 1.5635278368455812
         }
       },
       "inputs": {
@@ -41,6 +51,16 @@
         "plain": {
           "cap": 1.1660084358566127,
           "floor": 0.9368933802326292
+        },
+        "sobol": {
+          "cap": 1.1326921957872675,
+          "error estimate": "error estimate not provided",
+          "floor": 0.9204298918382774,
+          "tolerance": "chosen random generator policy does not allow an error estimate"
+        },
+        "sobol bridge": {
+          "cap": 1.1321919535869667,
+          "floor": 0.9197816430894687
         }
       },
       "inputs": {
@@ -51,7 +71,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-25T09:18:38Z",
+  "generated_at": "2026-12-25T19:00:49Z",
   "generated_by": "mc_hull_white_capfloor_probe",
   "test_group": "pricingengines/capfloor/mc_hull_white_capfloor"
 }

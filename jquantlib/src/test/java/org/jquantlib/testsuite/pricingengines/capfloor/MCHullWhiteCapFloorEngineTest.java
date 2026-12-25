@@ -7,6 +7,7 @@
 package org.jquantlib.testsuite.pricingengines.capfloor;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 
 import java.util.List;
 
@@ -19,6 +20,7 @@ import org.jquantlib.indexes.Euribor6M;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.IndexManager;
 import org.jquantlib.instruments.CapFloor;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.model.shortrate.onefactormodels.HullWhite;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.capfloor.AnalyticCapFloorEngine;
@@ -96,6 +98,8 @@ public class MCHullWhiteCapFloorEngineTest {
             case "analytic" -> new AnalyticCapFloorEngine(model);
             case "bridge" -> maker.withBrownianBridge().value();
             case "antithetic" -> maker.withAntitheticVariate().value();
+            case "sobol" -> maker.withLowDiscrepancy().value();
+            case "sobol bridge" -> maker.withLowDiscrepancy().withBrownianBridge().value();
             default -> maker.value();
             };
             for (final CapFloor.Type type : new CapFloor.Type[] { CapFloor.Type.Cap, CapFloor.Type.Floor }) {
@@ -104,6 +108,13 @@ public class MCHullWhiteCapFloorEngineTest {
                 final double value = expected.getJSONObject(engineName)
                         .getDouble(type == CapFloor.Type.Cap ? "cap" : "floor");
                 assertEquals(name + ", " + engineName + ", " + type, value, option.NPV(), 1.0e-12 * value);
+                if (engineName.equals("sobol")) {
+                    assertEquals(expected.getJSONObject(engineName).getString("error estimate"),
+                            assertThrows(LibraryException.class, option::errorEstimate).getMessage());
+                    assertEquals(expected.getJSONObject(engineName).getString("tolerance"),
+                            assertThrows(LibraryException.class, () -> new MakeMCHullWhiteCapFloorEngine(model)
+                                    .withLowDiscrepancy().withAbsoluteTolerance(0.01)).getMessage());
+                }
             }
         }
     }

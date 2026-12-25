@@ -234,6 +234,20 @@ public class AnalyticDiscreteGeometricAveragePriceAsianHestonEngine extends Disc
 
         final DiscreteAveragingAsianOption.ResultsImpl res = (DiscreteAveragingAsianOption.ResultsImpl) results_;
         res.value = value;
+
+        final Map< String, Object > additionalResults = res.additionalResults();
+        additionalResults.put("dcf", expiryDcf);
+        additionalResults.put("s0", s0_.currentLink().value());
+        additionalResults.put("strike", strike);
+        additionalResults.put("expiryTime", expiryTime);
+        additionalResults.put("term1", term1);
+        additionalResults.put("term2", term2);
+        additionalResults.put("xiRightLimit", xiRightLimit_);
+        additionalResults.put("fixingTimes", fixingTimes);
+        additionalResults.put("tauK", tauK);
+        additionalResults.put("adjustedStrike", adjustedStrike);
+        additionalResults.put("prefactor", prefactor);
+        additionalResults.put("kStar", kStar);
     }
 
     private Complex F(final Complex z1, final Complex z2, final double tau) {

@@ -45,11 +45,26 @@ int main() {
             {"bridge", MakeMCHullWhiteCapFloorEngine<PseudoRandom>(model).withSamples(511).withSeed(42)
                            .withBrownianBridge()},
             {"antithetic", MakeMCHullWhiteCapFloorEngine<PseudoRandom>(model).withSamples(511).withSeed(42)
-                               .withAntitheticVariate()}};
+                               .withAntitheticVariate()},
+            {"sobol", MakeMCHullWhiteCapFloorEngine<LowDiscrepancy>(model).withSamples(511).withSeed(42)},
+            {"sobol bridge", MakeMCHullWhiteCapFloorEngine<LowDiscrepancy>(model).withSamples(511).withSeed(42)
+                                 .withBrownianBridge()}};
         for (const auto& e : engines) {
             cap.setPricingEngine(e.second);
             floor.setPricingEngine(e.second);
             values[e.first] = {{"cap", cap.NPV()}, {"floor", floor.NPV()}};
+            if (e.first == "sobol") {
+                try {
+                    cap.errorEstimate();
+                } catch (const std::exception& x) {
+                    values[e.first]["error estimate"] = x.what();
+                }
+                try {
+                    MakeMCHullWhiteCapFloorEngine<LowDiscrepancy>(model).withAbsoluteTolerance(0.01);
+                } catch (const std::exception& x) {
+                    values[e.first]["tolerance"] = x.what();
+                }
+            }
         }
         out.addCase(s.first, json{{"strike", 0.04}}, values);
     }

@@ -18,11 +18,10 @@ package org.jquantlib.pricingengines.capfloor;
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.CapFloor;
-import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.matrixutilities.Array;
-import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
-import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
-import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
+import org.jquantlib.math.randomnumbers.LowDiscrepancy;
+import org.jquantlib.math.randomnumbers.PseudoRandom;
+import org.jquantlib.math.randomnumbers.RandomSequenceGeneratorIntf;
 import org.jquantlib.methods.montecarlo.MonteCarloModel;
 import org.jquantlib.methods.montecarlo.Path;
 import org.jquantlib.methods.montecarlo.PathGenerator;
@@ -41,10 +40,9 @@ import java.util.List;
 /**
  * Monte Carlo Hull-White pricing engine for cap/floors.
  *
- * <p>Java port of {@code QuantLib v1.42.1
- * ql/pricingengines/capfloor/mchullwhiteengine.hpp} (Phase 2 L3-D). Specialised to {@code RNG = PseudoRandom}. Uses
- * the {@code Tb}-forward measure for which the short-rate diffuses under {@link HullWhiteForwardProcess}; the time
- * grid is the union of the future fixing times plus the terminal end date.
+ * <p>Mirrors C++ {@code ql/pricingengines/capfloor/mchullwhiteengine.hpp}. Uses the {@code Tb}-forward measure for
+ * which the short-rate diffuses under {@link HullWhiteForwardProcess}; the time grid is the union of the future fixing
+ * times plus the terminal end date.
  */
 public class MCHullWhiteCapFloorEngine extends CapFloor.Engine {
 
@@ -55,12 +53,23 @@ public class MCHullWhiteCapFloorEngine extends CapFloor.Engine {
     private final int maxSamples_;
     private final double requiredTolerance_;
     private final long seed_;
+    private final boolean lowDiscrepancy_;
 
     private McSimulation< Path > simulation_;
 
     public MCHullWhiteCapFloorEngine(final HullWhite model, final boolean brownianBridge,
             final boolean antitheticVariate, final int requiredSamples, final double requiredTolerance,
             final int maxSamples, final long seed) {
+        this(model, brownianBridge, antitheticVariate, requiredSamples, requiredTolerance, maxSamples, seed, false);
+    }
+
+    /**
+     * @param lowDiscrepancy whether to use a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random
+     *                       numbers
+     */
+    public MCHullWhiteCapFloorEngine(final HullWhite model, final boolean brownianBridge,
+            final boolean antitheticVariate, final int requiredSamples, final double requiredTolerance,
+            final int maxSamples, final long seed, final boolean lowDiscrepancy) {
         super();
         QL.require(model != null, "null Hull-White model");
         this.model_ = model;
@@ -70,6 +79,7 @@ public class MCHullWhiteCapFloorEngine extends CapFloor.Engine {
         this.maxSamples_ = maxSamples;
         this.requiredTolerance_ = requiredTolerance;
         this.seed_ = seed;
+        this.lowDiscrepancy_ = lowDiscrepancy;
         this.model_.addObserver(this);
     }
 
@@ -104,13 +114,12 @@ public class MCHullWhiteCapFloorEngine extends CapFloor.Engine {
         process.setForwardMeasureTime(forwardMeasureTime);
 
         final TimeGrid grid = timeGrid();
-        final int dimensions = process.factors() * (grid.size() - 1);
-        final RandomSequenceGenerator< MersenneTwisterUniformRng > uniformRsg = new RandomSequenceGenerator< MersenneTwisterUniformRng >(
-                MersenneTwisterUniformRng.class, dimensions, seed_);
-        final InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > gsg = new InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal >(
-                uniformRsg, new InverseCumulativeNormal());
-        final PathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > > gen = new PathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > >(
-                process, grid, gsg, brownianBridge_);
+        final int dimensions = grid.size() - 1;
+        final RandomSequenceGeneratorIntf generator = lowDiscrepancy_
+                ? LowDiscrepancy.makeSequenceGenerator(dimensions, seed_)
+                : PseudoRandom.makeSequenceGenerator(dimensions, seed_);
+        final PathGenerator< RandomSequenceGeneratorIntf > gen = new PathGenerator<>(process, grid, generator,
+                brownianBridge_);
         return new MonteCarloModel.PathGeneratorAdapterImpl(gen);
     }
 
@@ -145,6 +154,8 @@ public class MCHullWhiteCapFloorEngine extends CapFloor.Engine {
         };
         this.simulation_.calculate(requiredTolerance_, requiredSamples_, maxSamples_);
         r.value = this.simulation_.sampleAccumulator().mean();
-        r.errorEstimate = this.simulation_.errorEstimate();
+        if ( !lowDiscrepancy_ ) {
+            r.errorEstimate = this.simulation_.errorEstimate();
+        }
     }
 }
