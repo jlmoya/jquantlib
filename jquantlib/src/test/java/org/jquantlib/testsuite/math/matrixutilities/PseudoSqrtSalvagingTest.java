@@ -1,0 +1,91 @@
+/*
+ Copyright (C) 2026 Jose Moya
+
+ This source code is released under the BSD License.
+ JQuantLib is based on QuantLib. http://quantlib.org/
+ */
+package org.jquantlib.testsuite.math.matrixutilities;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
+
+import java.util.List;
+
+import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.matrixutilities.PseudoSqrt;
+import org.jquantlib.math.matrixutilities.PseudoSqrt.SalvagingAlgorithm;
+import org.jquantlib.testsuite.util.ReferenceReader;
+import org.jquantlib.testsuite.util.Tolerance;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.junit.runners.Parameterized;
+import org.junit.runners.Parameterized.Parameters;
+
+/**
+ * {@link PseudoSqrt} against C++ for every salvaging algorithm, on matrices with a negative eigenvalue and on one
+ * without. Reference: {@code migration-harness/cpp/probes/math/matrixutilities/pseudosqrt_salvaging_probe.cpp}.
+ */
+@RunWith(Parameterized.class)
+public class PseudoSqrtSalvagingTest {
+
+    private static final ReferenceReader REFERENCE =
+            ReferenceReader.load("math/matrixutilities/pseudosqrt_salvaging");
+
+    private final String name;
+
+    public PseudoSqrtSalvagingTest(final String name) {
+        this.name = name;
+    }
+
+    @Parameters(name = "{0}")
+    public static List<String> cases() {
+        return REFERENCE.caseNames();
+    }
+
+    private static Matrix matrix(final JSONArray rows) {
+        final double[][] values = new double[rows.length()][];
+        for (int i = 0; i < values.length; i++) {
+            final JSONArray row = rows.getJSONArray(i);
+            values[i] = new double[row.length()];
+            for (int j = 0; j < row.length(); j++) {
+                values[i][j] = row.getDouble(j);
+            }
+        }
+        return new Matrix(values);
+    }
+
+    private static Matrix compute(final JSONObject in) {
+        final Matrix m = matrix(in.getJSONArray("matrix"));
+        final SalvagingAlgorithm sa = SalvagingAlgorithm.valueOf(in.getString("algorithm"));
+        return in.getString("function").equals("pseudoSqrt")
+                ? PseudoSqrt.pseudoSqrt(m, sa)
+                : PseudoSqrt.rankReducedSqrt(m, in.getInt("maxRank"), in.getDouble("percentage"), sa);
+    }
+
+    @Test(timeout = 30_000)
+    public void matchesCpp() {
+        final JSONObject in = REFERENCE.getCase(name).inputs();
+        final JSONObject expected = (JSONObject) REFERENCE.getCase(name).expectedRaw();
+        if (expected.has("throws")) {
+            assertThrows(RuntimeException.class, () -> compute(in));
+            return;
+        }
+        final Matrix m = compute(in);
+        final Matrix cpp = matrix(expected.getJSONArray("matrix"));
+        assertEquals("rows", cpp.rows(), m.rows());
+        assertEquals("columns", cpp.cols(), m.cols());
+        // These two run an optimizer on a finite-difference gradient with a step of 1e-8, which magnifies rounding.
+        // C++ itself moves by up to 4e-10 when it is compiled without fused multiply-add.
+        final boolean optimized = name.startsWith("pseudoSqrt/Hypersphere/bad") || name.startsWith("pseudoSqrt/LowerDiagonal/bad");
+        for (int i = 0; i < cpp.rows(); i++) {
+            for (int j = 0; j < cpp.cols(); j++) {
+                final double actual = m.get(i, j);
+                assertTrue("[" + i + "][" + j + "]: expected " + cpp.get(i, j) + ", got " + actual,
+                        optimized ? Tolerance.loose(actual, cpp.get(i, j)) : Tolerance.tight(actual, cpp.get(i, j)));
+            }
+        }
+    }
+}

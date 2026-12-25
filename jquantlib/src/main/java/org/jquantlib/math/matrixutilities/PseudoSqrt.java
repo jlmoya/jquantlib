@@ -69,7 +69,7 @@ public class PseudoSqrt {
 
         \relates Matrix
      */
-    public static Matrix rankReducedSqrt(final Matrix matrix, final int maxRank, final int componentRetainedPercentage,
+    public static Matrix rankReducedSqrt(final Matrix matrix, final int maxRank, final double componentRetainedPercentage,
             final SalvagingAlgorithm sa) {
 
         QL.require(matrix.rows == matrix.columns(), Cells.MATRIX_MUST_BE_SQUARE); // QA:[RG]::verified
@@ -100,7 +100,7 @@ public class PseudoSqrt {
         case Higham:
             final int maxIterations = 40;
             final double tolerance = 1e-6;
-            final Matrix adjustedMatrix = null;//highamImplementation(matrix, maxIterations, tolerance);
+            final Matrix adjustedMatrix = highamImplementation(matrix, maxIterations, tolerance);
             jd = new SymmetricSchurDecomposition(adjustedMatrix);
             eigenValues = jd.eigenvalues();
             break;
@@ -325,222 +325,6 @@ public class PseudoSqrt {
         return v;
     }
 
-    /*
-    // Optimization function for hypersphere and lower-diagonal algorithm
-    public  Matrix hypersphereOptimize(final Matrix targetMatrix,
-                                            final Matrix currentRoot,
-                                            final boolean lowerDiagonal) {
-        int i,j,k;
-        int size = targetMatrix.rows();
-        Matrix result = currentRoot;
-        Array variance = new Array(size, 0);
-        for (i=0; i<size; i++){
-            variance.set(i, Math.sqrt(targetMatrix.get(i,i)));
-        }
-        if (lowerDiagonal) {
-            Matrix approxMatrix = new Matrix(result.operatorMultiply(result, result.transpose(result)));
-            result = new CholeskyDecomposition().CholeskyDecomposition(approxMatrix, true);
-            for (i=0; i<size; i++) {
-                for (j=0; j<size; j++) {
-                    result.set(i,j, result.get(i, j) / Math.sqrt(approxMatrix.get(i,i)));
-                }
-            }
-        } else {
-            for (i=0; i<size; i++) {
-                for (j=0; j<size; j++) {
-                    result.set(i,j, result.get(i, j)/ variance.get(i));
-                }
-            }
-        }
-
-        ConjugateGradient optimize = new ConjugateGradient();
-        EndCriteria endCriteria = new EndCriteria(100, 10, 1e-8, 1e-8, 1e-8);
-        HypersphereCostFunction costFunction(targetMatrix, variance,
-                                             lowerDiagonal);
-        NoConstraint constraint;
-
-        // hypersphere vector optimization
-
-        if (lowerDiagonal) {
-            Array theta(size * (size-1)/2);
-            const Real eps=1e-16;
-            for (i=1; i<size; i++) {
-                for (j=0; j<i; j++) {
-                    theta[i*(i-1)/2+j]=result[i][j];
-                    if (theta[i*(i-1)/2+j]>1-eps)
-                        theta[i*(i-1)/2+j]=1-eps;
-                    if (theta[i*(i-1)/2+j]<-1+eps)
-                        theta[i*(i-1)/2+j]=-1+eps;
-                    for (k=0; k<j; k++) {
-                        theta[i*(i-1)/2+j] /= std::sin(theta[i*(i-1)/2+k]);
-                        if (theta[i*(i-1)/2+j]>1-eps)
-                            theta[i*(i-1)/2+j]=1-eps;
-                        if (theta[i*(i-1)/2+j]<-1+eps)
-                            theta[i*(i-1)/2+j]=-1+eps;
-                    }
-                    theta[i*(i-1)/2+j] = std::acos(theta[i*(i-1)/2+j]);
-                    if (j==i-1) {
-                        if (result[i][i]<0)
-                            theta[i*(i-1)/2+j]=-theta[i*(i-1)/2+j];
-                    }
-                }
-            }
-            Problem p(costFunction, constraint, theta);
-            optimize.minimize(p, endCriteria);
-            theta = p.currentValue();
-            std::fill(result.begin(),result.end(),1.0);
-            for (i=0; i<size; i++) {
-                for (k=0; k<size; k++) {
-                    if (k>i) {
-                        result[i][k]=0;
-                    } else {
-                        for (j=0; j<=k; j++) {
-                            if (j == k && k!=i)
-                                result[i][k] *=
-                                    std::cos(theta[i*(i-1)/2+j]);
-                            else if (j!=i)
-                                result[i][k] *=
-                                    std::sin(theta[i*(i-1)/2+j]);
-                        }
-                    }
-                }
-            }
-        } else {
-            Array theta(size * (size-1));
-            const Real eps=1e-16;
-            for (i=0; i<size; i++) {
-                for (j=0; j<size-1; j++) {
-                    theta[j*size+i]=result[i][j];
-                    if (theta[j*size+i]>1-eps)
-                        theta[j*size+i]=1-eps;
-                    if (theta[j*size+i]<-1+eps)
-                        theta[j*size+i]=-1+eps;
-                    for (k=0;k<j;k++) {
-                        theta[j*size+i] /= std::sin(theta[k*size+i]);
-                        if (theta[j*size+i]>1-eps)
-                            theta[j*size+i]=1-eps;
-                        if (theta[j*size+i]<-1+eps)
-                            theta[j*size+i]=-1+eps;
-                    }
-                    theta[j*size+i] = std::acos(theta[j*size+i]);
-                    if (j==size-2) {
-                        if (result[i][j+1]<0)
-                            theta[j*size+i]=-theta[j*size+i];
-                    }
-                }
-            }
-            Problem p(costFunction, constraint, theta);
-            optimize.minimize(p, endCriteria);
-            theta=p.currentValue();
-            std::fill(result.begin(),result.end(),1.0);
-            for (i=0; i<size; i++) {
-                for (k=0; k<size; k++) {
-                    for (j=0; j<=k; j++) {
-                        if (j == k && k!=size-1)
-                            result[i][k] *= std::cos(theta[j*size+i]);
-                        else if (j!=size-1)
-                            result[i][k] *= std::sin(theta[j*size+i]);
-                    }
-                }
-            }
-        }
-
-        for (i=0; i<size; i++) {
-            for (j=0; j<size; j++) {
-                result[i][j]*=variance[i];
-            }
-        }
-        return result;
-    }
-/*
-    // Matrix infinity norm. See Golub and van Loan (2.3.10) or
-    // <http://en.wikipedia.org/wiki/Matrix_norm>
-    Real normInf(const Matrix& M) {
-        Size rows = M.rows();
-        Size cols = M.columns();
-        Real norm = 0.0;
-        for (Size i=0; i<rows; ++i) {
-            Real colSum = 0.0;
-            for (Size j=0; j<cols; ++j)
-                colSum += std::fabs(M[i][j]);
-            norm = std::max(norm, colSum);
-        }
-        return norm;
-    }
-
-    // Take a matrix and make all the diagonal entries 1.
-    const Disposable <Matrix>
-    projectToUnitDiagonalMatrix(const Matrix& M) {
-        Size size = M.rows();
-        QL_REQUIRE(size == M.columns(),
-                   "matrix not square");
-
-        Matrix result(M);
-        for (Size i=0; i<size; ++i)
-            result[i][i] = 1.0;
-
-        return result;
-    }
-
-    // Take a matrix and make all the eigenvalues non-negative
-    const Disposable <Matrix>
-    projectToPositiveSemidefiniteMatrix(Matrix& M) {
-        Size size = M.rows();
-        QL_REQUIRE(size == M.columns(),
-                   "matrix not square");
-
-        Matrix diagonal(size, size, 0.0);
-        SymmetricSchurDecomposition jd(M);
-        for (Size i=0; i<size; ++i)
-            diagonal[i][i] = std::max<Real>(jd.eigenvalues()[i], 0.0);
-
-        Matrix result =
-            jd.eigenvectors()*diagonal*transpose(jd.eigenvectors());
-        return result;
-    }
-
-    // implementation of the Higham algorithm to find the nearest
-    // correlation matrix.
-    const Disposable <Matrix>
-    highamImplementation(const Matrix& A,
-                         const Size maxIterations,
-                         const Real& tolerance) {
-
-        Size size = A.rows();
-        Matrix R, Y(A), X(A), deltaS(size, size, 0.0);
-
-        Matrix lastX(X);
-        Matrix lastY(Y);
-
-        for (Size i=0; i<maxIterations; ++i) {
-            R = Y - deltaS;
-            X = projectToPositiveSemidefiniteMatrix(R);
-            deltaS = X - R;
-            Y = projectToUnitDiagonalMatrix(X);
-
-            // convergence test
-            if (std::max(normInf(X-lastX)/normInf(X),
-                    std::max(normInf(Y-lastY)/normInf(Y),
-                            normInf(Y-X)/normInf(Y)))
-                    <= tolerance)
-            {
-                break;
-            }
-            lastX = X;
-            lastY = Y;
-        }
-
-        // ensure we return a symmetric matrix
-        for (Size i=0; i<size; ++i)
-            for (Size j=0; j<i; ++j)
-                Y[i][j] = Y[j][i];
-
-        return Y;
-    }
-
-}
-
-     */
     public static Matrix pseudoSqrt(final Matrix matrix, final SalvagingAlgorithm sa) {
 
         QL.require(matrix.rows() == matrix.columns(), Cells.MATRIX_MUST_BE_SQUARE); // QA:[RG]::verified
@@ -576,22 +360,20 @@ public class PseudoSqrt {
             break;
         case Hypersphere:
         case LowerDiagonal:
-            // Phase 3-D: full salvaging path requires hypersphereOptimize
-            // (C++ pseudosqrt.cpp:141-263) which combines a custom
-            // spherical-angle parameterisation with ConjugateGradient.
-            // The straightforward Java port is included below as
-            // hypersphereOptimize(), but on this JVM it does not
-            // converge reliably for ill-conditioned matrices — the
-            // ConjugateGradient line-search exhausts iterations and
-            // hangs the test JVM. Deferred until a hardened optimiser
-            // (or a Brent-backed line-search wrapper) is available.
-            // See Higham/Principal salvaging algorithms below as
-            // production-ready alternatives.
-            throw new UnsupportedOperationException(
-                    "PseudoSqrt.SalvagingAlgorithm." + sa + " not yet supported: "
-                            + "hypersphereOptimize port does not converge reliably on the current "
-                            + "Java ConjugateGradient implementation. Use Higham or Principal instead "
-                            + "(Phase3-D deferred; tracking under follow-up).");
+            // negative eigenvalues set to zero
+            negative = false;
+            for ( int i = 0; i < size; ++i ) {
+                diagonal.set(i, i, Math.sqrt(Math.max(jd.eigenvalues().get(i), 0.0)));
+                if ( jd.eigenvalues().get(i) < 0.0 ) {
+                    negative = true;
+                }
+            }
+            result = jd.eigenvectors().mul(diagonal);
+            normalizePseudoRoot(matrix, result);
+            if ( negative ) {
+                result = hypersphereOptimize(matrix, result, sa == SalvagingAlgorithm.LowerDiagonal);
+            }
+            break;
         case Higham: {
             // Phase 5e.5b-CFC-d-52 port of C++ pseudosqrt.cpp:415-420.
             final int maxIterations = 40;
@@ -757,94 +539,6 @@ public class PseudoSqrt {
     public Matrix pseudoSqrt(final Matrix matrix) {
         return pseudoSqrt(matrix, SalvagingAlgorithm.None);
     }
-
-    /*
-const Disposable<Matrix> rankReducedSqrt(const Matrix& matrix,
-                                         Size maxRank,
-                                         Real componentRetainedPercentage,
-                                         SalvagingAlgorithm::Type sa) {
-    Size size = matrix.rows();
-
-    #if defined(QL_EXTRA_SAFETY_CHECKS)
-    checkSymmetry(matrix);
-    #else
-    QL_REQUIRE(size == matrix.columns(),
-               "non square matrix: " << size << " rows, " <<
-               matrix.columns() << " columns");
-    #endif
-
-    QL_REQUIRE(componentRetainedPercentage>0.0,
-               "no eigenvalues retained");
-
-    QL_REQUIRE(componentRetainedPercentage<=1.0,
-               "percentage to be retained > 100%");
-
-    QL_REQUIRE(maxRank>=1,
-               "max rank required < 1");
-
-    // spectral (a.k.a Principal Component) analysis
-    SymmetricSchurDecomposition jd(matrix);
-    Array eigenValues = jd.eigenvalues();
-
-    // salvaging algorithm
-    switch (sa) {
-      case SalvagingAlgorithm::None:
-        // eigenvalues are sorted in decreasing order
-        QL_REQUIRE(eigenValues[size-1]>=-1e-16,
-                   "negative eigenvalue(s) ("
-                   << std::scientific << eigenValues[size-1]
-                   << ")");
-        break;
-      case SalvagingAlgorithm::Spectral:
-        // negative eigenvalues set to zero
-        for (Size i=0; i<size; ++i)
-            eigenValues[i] = std::max<Real>(eigenValues[i], 0.0);
-        break;
-      case SalvagingAlgorithm::Higham:
-          {
-              int maxIterations = 40;
-              Real tolerance = 1e-6;
-              Matrix adjustedMatrix = highamImplementation(matrix, maxIterations, tolerance);
-              jd = SymmetricSchurDecomposition(adjustedMatrix);
-              eigenValues = jd.eigenvalues();
-          }
-          break;
-      default:
-        QL_FAIL("unknown or invalid salvaging algorithm");
-    }
-
-    // factor reduction
-    Real enough = componentRetainedPercentage *
-                  std::accumulate(eigenValues.begin(),
-                                  eigenValues.end(), 0.0);
-    if (componentRetainedPercentage == 1.0) {
-        // numerical glitches might cause some factors to be discarded
-        enough *= 1.1;
-    }
-    // retain at least one factor
-    Real components = eigenValues[0];
-    Size retainedFactors = 1;
-    for (Size i=1; components<enough && i<size; ++i) {
-        components += eigenValues[i];
-        retainedFactors++;
-    }
-    // output is granted to have a rank<=maxRank
-    retainedFactors=std::min(retainedFactors, maxRank);
-
-    Matrix diagonal(size, retainedFactors, 0.0);
-    for (Size i=0; i<retainedFactors; ++i)
-        diagonal[i][i] = std::sqrt(eigenValues[i]);
-    Matrix result = jd.eigenvectors() * diagonal;
-
-    normalizePseudoRoot(matrix, result);
-    return result;
-}
-
-     */
-
-    //
-    // private methods
-    //
 
     public enum SalvagingAlgorithm {
         None, Spectral, Hypersphere, LowerDiagonal, Higham, Principal

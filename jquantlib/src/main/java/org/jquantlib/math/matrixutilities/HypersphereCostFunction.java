@@ -61,7 +61,7 @@ class HypersphereCostFunction extends CostFunction {
                     else
                         for ( j = 0; j <= k; j++ )
                             if ( j == k && k != i )
-                                currentRoot_.set(i, k, currentMatrix_.get(i, k) * Math.cos(x.get(i * (i - 1) / 2 + j)));
+                                currentRoot_.set(i, k, currentRoot_.get(i, k) * Math.cos(x.get(i * (i - 1) / 2 + j)));
                             else if ( j != i )
                                 currentRoot_.set(i, k, currentRoot_.get(i, k) * Math.sin(x.get(i * (i - 1) / 2 + j)));
         } else
@@ -71,7 +71,7 @@ class HypersphereCostFunction extends CostFunction {
                         if ( j == k && k != size_ - 1 )
                             currentRoot_.set(i, k, currentRoot_.get(i, k) * Math.cos(x.get(j * size_ + i)));
                         else if ( j != size_ - 1 )
-                            currentRoot_.set(i, k, currentRoot_.get(i, j) * Math.sin(x.get(j * size_ + i)));
+                            currentRoot_.set(i, k, currentRoot_.get(i, k) * Math.sin(x.get(j * size_ + i)));
         double temp, error = 0;
         tempMatrix_ = currentRoot_.transpose();
         currentMatrix_ = currentRoot_.mul(tempMatrix_);
