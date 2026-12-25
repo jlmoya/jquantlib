@@ -24,6 +24,7 @@
 
 package org.jquantlib.experimental.credit;
 
+import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Instrument;
 import org.jquantlib.math.Constants;
@@ -41,9 +42,6 @@ import org.jquantlib.time.calendars.NullCalendar;
  *
  * <p>Java port of QuantLib v1.42.1 {@code QuantLib::RiskyAssetSwap}
  * ({@code ql/experimental/credit/riskyassetswap.{hpp,cpp}}).
- *
- * <p>Phase 4m.5 work-item 12 (instrument only — {@code AssetSwapHelper}
- * for default-probability bootstrap deferred).
  */
 public class RiskyAssetSwap extends Instrument {
 
@@ -116,8 +114,8 @@ public class RiskyAssetSwap extends Instrument {
 
     @Override
     public boolean isExpired() {
-        return fixedSchedule.dates().get(fixedSchedule.size() - 1).compareTo(yieldTS.currentLink().referenceDate())
-                <= 0;
+        return new SimpleEvent(fixedSchedule.dates().get(fixedSchedule.size() - 1))
+                .hasOccurred(yieldTS.currentLink().referenceDate());
     }
 
     @Override
