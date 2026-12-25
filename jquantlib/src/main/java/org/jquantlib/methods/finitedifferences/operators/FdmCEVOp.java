@@ -93,7 +93,7 @@ public class FdmCEVOp implements FdmLinearOpComposite {
     public void setTime(final double t1, final double t2) {
         // C++: r = rTS_->forwardRate(t1, t2, Continuous).rate();
         //      mapT_.axpyb(Array(), dxxMap_, dxxMap_, Array(1, -r));
-        final double r = rTS_.forwardRate(t1, t2, Compounding.Continuous, Frequency.NoFrequency, true).rate();
+        final double r = rTS_.forwardRate(t1, t2, Compounding.Continuous, Frequency.NoFrequency).rate();
         mapT_.axpyb(new Array(0), dxxMap_, dxxMap_, new Array(1).fill(-r));
     }
 

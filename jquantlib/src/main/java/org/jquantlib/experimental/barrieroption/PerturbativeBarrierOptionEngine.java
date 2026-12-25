@@ -161,13 +161,13 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
 
         /** integr_adapter: \int_{t1}^{t2} r(s) ds = forwardRate(t1,t2) * (t2-t1). */
         double integR(final double t1, final double t2) {
-            return r.forwardRate(t1, t2, Compounding.Continuous, Frequency.NoFrequency, true).rate() * (t2 - t1);
+            return r.forwardRate(t1, t2, Compounding.Continuous, Frequency.NoFrequency).rate() * (t2 - t1);
         }
 
         /** integalpha_adapter: \int_{t1}^{t2} (r - q) ds. */
         double integAlpha(final double t1, final double t2) {
-            final double rr = r.forwardRate(t1, t2, Compounding.Continuous, Frequency.NoFrequency, true).rate();
-            final double qq = q.forwardRate(t1, t2, Compounding.Continuous, Frequency.NoFrequency, true).rate();
+            final double rr = r.forwardRate(t1, t2, Compounding.Continuous, Frequency.NoFrequency).rate();
+            final double qq = q.forwardRate(t1, t2, Compounding.Continuous, Frequency.NoFrequency).rate();
             return (rr - qq) * (t2 - t1);
         }
 
@@ -178,8 +178,8 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
 
         /** alpha_adapter: instantaneous (r - q) at t. */
         double alpha(final double t) {
-            final double rr = r.forwardRate(t, t, Compounding.Continuous, Frequency.NoFrequency, true).rate();
-            final double qq = q.forwardRate(t, t, Compounding.Continuous, Frequency.NoFrequency, true).rate();
+            final double rr = r.forwardRate(t, t, Compounding.Continuous, Frequency.NoFrequency).rate();
+            final double qq = q.forwardRate(t, t, Compounding.Continuous, Frequency.NoFrequency).rate();
             return rr - qq;
         }
 

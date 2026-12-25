@@ -136,8 +136,8 @@ public class FdmBlackScholesFwdOp implements FdmLinearOpComposite {
     @Override
     public void setTime(final double t1, final double t2) {
         // C++ uses InterestRate.rate() default compounding == Continuous.
-        final double r = rTS.forwardRate(t1, t2, Compounding.Continuous, Frequency.NoFrequency, true).rate();
-        final double q = qTS.forwardRate(t1, t2, Compounding.Continuous, Frequency.NoFrequency, true).rate();
+        final double r = rTS.forwardRate(t1, t2, Compounding.Continuous, Frequency.NoFrequency).rate();
+        final double q = qTS.forwardRate(t1, t2, Compounding.Continuous, Frequency.NoFrequency).rate();
 
         final int n = mesher.layout().size();
 
@@ -180,7 +180,7 @@ public class FdmBlackScholesFwdOp implements FdmLinearOpComposite {
             //      mapT_.axpyb(Array(1, - r + q + 0.5*v), dxMap_,
             //                  dxxMap_.mult(0.5*Array(layout.size(), v)),
             //                  Array(1, 0.0));
-            final double v = volTS.blackForwardVariance(t1, t2, strike, true) / (t2 - t1);
+            final double v = volTS.blackForwardVariance(t1, t2, strike) / (t2 - t1);
 
             final Array drift = new Array(1).fill(-r + q + 0.5 * v);
             final Array halfV = new Array(n).fill(0.5 * v);

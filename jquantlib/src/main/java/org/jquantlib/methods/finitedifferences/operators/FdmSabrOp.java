@@ -131,7 +131,7 @@ public final class FdmSabrOp implements FdmLinearOpComposite {
      */
     @Override
     public void setTime(final double t1, final double t2) {
-        final double r = rTS_.forwardRate(t1, t2, Compounding.Continuous, Frequency.NoFrequency, true).rate();
+        final double r = rTS_.forwardRate(t1, t2, Compounding.Continuous, Frequency.NoFrequency).rate();
         final double halfR = -0.5 * r;
 
         // mapF_ = dffMap_ + diag(-0.5*r)

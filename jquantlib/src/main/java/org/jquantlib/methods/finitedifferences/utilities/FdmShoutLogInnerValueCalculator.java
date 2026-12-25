@@ -84,7 +84,7 @@ public final class FdmShoutLogInnerValueCalculator implements FdmInnerValueCalcu
                 / escrowedDividendAdj.riskFreeRate().currentLink().discount(t);
 
         final double fwd = sT * qf / df;
-        final double stdDev = blackVolatility.currentLink().blackForwardVol(t, maturity, sT, true)
+        final double stdDev = blackVolatility.currentLink().blackForwardVol(t, maturity, sT)
                 * Math.sqrt(maturity - t);
 
         // Note: per C++ v1.42.1 fdmshoutloginnervaluecalculator.cpp the strike argument is s_t (the current

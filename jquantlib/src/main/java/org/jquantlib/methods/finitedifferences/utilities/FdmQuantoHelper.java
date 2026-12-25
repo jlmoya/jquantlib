@@ -81,7 +81,7 @@ public class FdmQuantoHelper implements Observable, Observer {
     public double quantoAdjustment(final double equityVol, final double t1, final double t2) {
         final double rDomestic = rTS_.forwardRate(t1, t2, Compounding.Continuous).rate();
         final double rForeign = fTS_.forwardRate(t1, t2, Compounding.Continuous).rate();
-        final double fxVol = fxVolTS_.blackForwardVol(t1, t2, exchRateATMlevel_, true);
+        final double fxVol = fxVolTS_.blackForwardVol(t1, t2, exchRateATMlevel_);
         return rDomestic - rForeign + equityVol * fxVol * equityFxCorrelation_;
     }
 
@@ -91,7 +91,7 @@ public class FdmQuantoHelper implements Observable, Observer {
     public Array quantoAdjustment(final Array equityVol, final double t1, final double t2) {
         final double rDomestic = rTS_.forwardRate(t1, t2, Compounding.Continuous).rate();
         final double rForeign = fTS_.forwardRate(t1, t2, Compounding.Continuous).rate();
-        final double fxVol = fxVolTS_.blackForwardVol(t1, t2, exchRateATMlevel_, true);
+        final double fxVol = fxVolTS_.blackForwardVol(t1, t2, exchRateATMlevel_);
         final int n = equityVol.size();
         final Array out = new Array(n);
         for ( int i = 0; i < n; ++i ) {

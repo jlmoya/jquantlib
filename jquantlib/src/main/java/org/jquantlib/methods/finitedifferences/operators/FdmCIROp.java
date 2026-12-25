@@ -176,7 +176,7 @@ public class FdmCIROp implements FdmLinearOpComposite {
 
         void setTime(final double t1, final double t2) {
             final double q = qTS.forwardRate(t1, t2, Compounding.Continuous, Frequency.NoFrequency).rate();
-            final double v = sigma1.blackForwardVariance(t1, t2, strike, true) / (t2 - t1);
+            final double v = sigma1.blackForwardVariance(t1, t2, strike) / (t2 - t1);
 
             // C++: mapT_.axpyb(mesher_->locations(1) - q - 0.5*v, dxMap_,
             //                  dxxMap_.mult(Array(layout.size(), v/2)),
@@ -261,7 +261,7 @@ public class FdmCIROp implements FdmLinearOpComposite {
         void setTime(final double t1, final double t2) {
             // C++: v = sqrt(blackForwardVariance(t1, t2, strike)/(t2 - t1))
             //      mapT_.swap(NinePointLinearOp(dyMap_.mult(Array(size, v))))
-            final double v = Math.sqrt(sigma1.blackForwardVariance(t1, t2, strike, true) / (t2 - t1));
+            final double v = Math.sqrt(sigma1.blackForwardVariance(t1, t2, strike) / (t2 - t1));
             final Array vArr = new Array(mesher.layout().size()).fill(v);
             // No swap method on Java NinePointLinearOp — simply rebuild.
             this.mapT = dyMap.mult(vArr);

@@ -95,9 +95,9 @@ public class FdmBlackScholesMultiStrikeMesher extends Fdm1dMesher {
         final double normInvEps = icn.op(1.0 - eps);
 
         final double sigmaSqrtTmin =
-                process.blackVolatility().currentLink().blackVol(maturity, minStrike, true) * Math.sqrt(maturity);
+                process.blackVolatility().currentLink().blackVol(maturity, minStrike) * Math.sqrt(maturity);
         final double sigmaSqrtTmax =
-                process.blackVolatility().currentLink().blackVol(maturity, maxStrike, true) * Math.sqrt(maturity);
+                process.blackVolatility().currentLink().blackVol(maturity, maxStrike) * Math.sqrt(maturity);
 
         final double xMin = Math.min(0.8 * JQuantMath.log(0.8 * spot * spot / maxStrike),
                 JQuantMath.log(Fmin) - sigmaSqrtTmin * normInvEps * scaleFactor - sigmaSqrtTmin * sigmaSqrtTmin / 2.0);

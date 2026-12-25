@@ -204,9 +204,9 @@ public class Fdm2dBlackScholesOp implements FdmLinearOpComposite {
             // product of forward Black volatilities sampled at the per-asset
             // spot strike.
             final double vol1 = p1.blackVolatility().currentLink()
-                    .blackForwardVol(t1, t2, p1.x0(), true);
+                    .blackForwardVol(t1, t2, p1.x0());
             final double vol2 = p2.blackVolatility().currentLink()
-                    .blackForwardVol(t1, t2, p2.x0(), true);
+                    .blackForwardVol(t1, t2, p2.x0());
 
             corrMapT = corrMapTemplate.mult(new Array(n).fill(vol1 * vol2));
         }

@@ -355,6 +355,16 @@ public abstract class BlackVolTermStructure extends VolatilityTermStructure impl
     }
 
     /**
+     * The overload without the last argument does not extrapolate.
+     *
+     * @see #blackForwardVol(double, double, double, boolean)
+     */
+    public final /*@Volatility*/ double blackForwardVol(final /*@Time*/ double time1, final /*@Time*/ double time2,
+            final /*@Real*/ double strike) {
+        return blackForwardVol(time1, time2, strike, false);
+    }
+
+    /**
      * Future (a.k.a. forward) volatility
      *
      * @param time1
@@ -415,6 +425,16 @@ public abstract class BlackVolTermStructure extends VolatilityTermStructure impl
         /*@Time*/
         final double time2 = timeFromReference(date2);
         return blackForwardVariance(time1, time2, strike, extrapolate);
+    }
+
+    /**
+     * The overload without the last argument does not extrapolate.
+     *
+     * @see #blackForwardVariance(double, double, double, boolean)
+     */
+    public final /*@Variance*/ double blackForwardVariance(final /*@Time*/ double time1, final /*@Time*/ double time2,
+            final /*@Real*/ double strike) {
+        return blackForwardVariance(time1, time2, strike, false);
     }
 
     /**
