@@ -87,6 +87,8 @@ public class MultiStepNothing extends MultiProductMultiStep {
 
     @Override
     public MarketModelMultiProduct clone() {
-        return new MultiStepNothing(this.evolution_, numberOfProducts_, doneIndex_);
+        final MultiStepNothing copy = new MultiStepNothing(this.evolution_, numberOfProducts_, doneIndex_);
+        copy.currentIndex_ = currentIndex_;
+        return copy;
     }
 }

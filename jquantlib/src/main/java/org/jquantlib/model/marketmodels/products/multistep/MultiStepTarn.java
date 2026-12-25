@@ -141,7 +141,10 @@ public class MultiStepTarn extends MultiProductMultiStep {
 
     @Override
     public MarketModelMultiProduct clone() {
-        return new MultiStepTarn(rateTimes_, accruals_, accrualsFloating_, paymentTimes_, paymentTimesFloating_,
+        final MultiStepTarn copy = new MultiStepTarn(rateTimes_, accruals_, accrualsFloating_, paymentTimes_, paymentTimesFloating_,
                 totalCoupon_, strikes_, multipliers_, floatingSpreads_);
+        copy.currentIndex_ = currentIndex_;
+        copy.couponPaid_ = couponPaid_;
+        return copy;
     }
 }

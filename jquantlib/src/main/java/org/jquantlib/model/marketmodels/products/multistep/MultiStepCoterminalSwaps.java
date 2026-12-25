@@ -101,6 +101,8 @@ public class MultiStepCoterminalSwaps extends MultiProductMultiStep {
 
     @Override
     public MarketModelMultiProduct clone() {
-        return new MultiStepCoterminalSwaps(rateTimes_, fixedAccruals_, floatingAccruals_, paymentTimes_, fixedRate_);
+        final MultiStepCoterminalSwaps copy = new MultiStepCoterminalSwaps(rateTimes_, fixedAccruals_, floatingAccruals_, paymentTimes_, fixedRate_);
+        copy.currentIndex_ = currentIndex_;
+        return copy;
     }
 }

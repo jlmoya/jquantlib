@@ -122,7 +122,10 @@ public class MultiStepRatchet extends MultiProductMultiStep {
 
     @Override
     public MarketModelMultiProduct clone() {
-        return new MultiStepRatchet(rateTimes_, accruals_, paymentTimes_, gearingOfFloor_, gearingOfFixing_,
+        final MultiStepRatchet copy = new MultiStepRatchet(rateTimes_, accruals_, paymentTimes_, gearingOfFloor_, gearingOfFixing_,
                 spreadOfFloor_, spreadOfFixing_, initialFloor_, payer_);
+        copy.currentIndex_ = currentIndex_;
+        copy.floor_ = floor_;
+        return copy;
     }
 }

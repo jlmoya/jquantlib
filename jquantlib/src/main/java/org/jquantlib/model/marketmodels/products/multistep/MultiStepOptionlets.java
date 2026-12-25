@@ -93,6 +93,8 @@ public class MultiStepOptionlets extends MultiProductMultiStep {
 
     @Override
     public MarketModelMultiProduct clone() {
-        return new MultiStepOptionlets(rateTimes_, accruals_, paymentTimes_, payoffs_);
+        final MultiStepOptionlets copy = new MultiStepOptionlets(rateTimes_, accruals_, paymentTimes_, payoffs_);
+        copy.currentIndex_ = currentIndex_;
+        return copy;
     }
 }

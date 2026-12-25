@@ -80,12 +80,18 @@ public class MarketModelPathwiseInverseFloater extends MarketModelPathwiseMultiP
         this.multiplier_ = payer ? -1.0 : 1.0;
         this.lastIndex_ = rateTimes.length - 1;
 
-        QL.require(fixedAccruals_.length == lastIndex_, "Incorrect number of fixedAccruals given");
-        QL.require(floatingAccruals.length == lastIndex_, "Incorrect number of floatingAccruals given");
-        QL.require(fixedStrikes.length == lastIndex_, "Incorrect number of fixedStrikes given");
-        QL.require(fixedMultipliers.length == lastIndex_, "Incorrect number of fixedMultipliers given");
-        QL.require(floatingSpreads.length == lastIndex_, "Incorrect number of floatingSpreads given");
-        QL.require(paymentTimes.length == lastIndex_, "Incorrect number of paymentTimes given");
+        QL.require(fixedAccruals_.length == lastIndex_, " Incorrect number of fixedAccruals given, should be " + lastIndex_
+                + " not " + fixedAccruals_.length);
+        QL.require(floatingAccruals_.length == lastIndex_, " Incorrect number of floatingAccruals given, should be " + lastIndex_
+                + " not " + floatingAccruals_.length);
+        QL.require(fixedStrikes_.length == lastIndex_, " Incorrect number of fixedStrikes given, should be " + lastIndex_
+                + " not " + fixedStrikes_.length);
+        QL.require(fixedMultipliers_.length == lastIndex_, " Incorrect number of fixedMultipliers given, should be " + lastIndex_
+                + " not " + fixedMultipliers_.length);
+        QL.require(floatingSpreads_.length == lastIndex_, " Incorrect number of floatingSpreads given, should be " + lastIndex_
+                + " not " + floatingSpreads_.length);
+        QL.require(paymentTimes_.length == lastIndex_, " Incorrect number of paymentTimes given, should be " + lastIndex_
+                + " not " + paymentTimes_.length);
 
         final double[] evolTimes = new double[lastIndex_];
         System.arraycopy(rateTimes_, 0, evolTimes, 0, lastIndex_);

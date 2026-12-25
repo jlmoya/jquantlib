@@ -62,7 +62,7 @@ public class MultiStepPeriodCapletSwaptions extends MultiProductMultiStep {
             final double[] swaptionPaymentTimes, final StrikedTypePayoff[] forwardPayOffs,
             final StrikedTypePayoff[] swapPayOffs, final int period, final int offset) {
         super(rateTimes);
-        QL.require(rateTimes.length >= 2, "we need at least two rate times in MultiStepPeriodCapletSwaptions");
+        QL.require(rateTimes.length >= 2, "we need at least two rate times in MultiStepPeriodCapletSwaptions ");
         Utilities.checkIncreasingTimes(forwardOptionPaymentTimes);
         Utilities.checkIncreasingTimes(swaptionPaymentTimes);
 
@@ -82,15 +82,17 @@ public class MultiStepPeriodCapletSwaptions extends MultiProductMultiStep {
         this.numberFRAs_ = rateTimes.length - 1;
         this.numberBigFRAs_ = (numberFRAs_ - offset_) / period_;
 
-        QL.require(offset_ < period_, "the offset must be less than the period in MultiStepPeriodCapletSwaptions");
-        QL.require(numberBigFRAs_ > 0, "we must have at least one FRA after the periodizing");
+        QL.require(offset_ < period_, "the offset must be less then the period in MultiStepPeriodCapletSwaptions ");
+        QL.require(numberBigFRAs_ > 0,
+                "we must have at least one FRA after the periodizing in  MultiStepPeriodCapletSwaptions ");
         QL.require(forwardOptionPaymentTimes_.length == numberBigFRAs_,
-                "we must have precisely one payment time for each forward option");
+                "we must have precisely one payment time for each forward option  MultiStepPeriodCapletSwaptions ");
         QL.require(forwardPayOffs_.length == numberBigFRAs_,
-                "we must have precisely one payoff for each forward option");
+                "we must have precisely one payoff  for each forward option  MultiStepPeriodCapletSwaptions ");
         QL.require(swaptionPaymentTimes_.length == numberBigFRAs_,
-                "we must have precisely one payment time for each swaption");
-        QL.require(swapPayOffs_.length == numberBigFRAs_, "we must have precisely one payoff for each swaption");
+                "we must have precisely one payment time for each swaption in MultiStepPeriodCapletSwaptions ");
+        QL.require(swapPayOffs_.length == numberBigFRAs_,
+                "we must have precisely one payoff  for each swaption in  MultiStepPeriodCapletSwaptions ");
     }
 
     @Override
@@ -165,7 +167,10 @@ public class MultiStepPeriodCapletSwaptions extends MultiProductMultiStep {
 
     @Override
     public MarketModelMultiProduct clone() {
-        return new MultiStepPeriodCapletSwaptions(rateTimes_, forwardOptionPaymentTimes_, swaptionPaymentTimes_,
+        final MultiStepPeriodCapletSwaptions copy = new MultiStepPeriodCapletSwaptions(rateTimes_, forwardOptionPaymentTimes_, swaptionPaymentTimes_,
                 forwardPayOffs_, swapPayOffs_, period_, offset_);
+        copy.currentIndex_ = currentIndex_;
+        copy.productIndex_ = productIndex_;
+        return copy;
     }
 }

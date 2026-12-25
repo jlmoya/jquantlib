@@ -68,6 +68,11 @@ public class MarketModelPathwiseSwap extends MarketModelPathwiseMultiProduct {
         this.numberRates_ = rateTimes.length - 1;
         this.multiplier_ = multiplier;
 
+        // evolution times = rateTimes minus the last entry
+        final double[] evolTimes = new double[numberRates_];
+        System.arraycopy(rateTimes_, 0, evolTimes, 0, numberRates_);
+        QL.require(evolTimes.length == numberRates_, "rateTimes.size()<> numberOfRates+1");
+
         // accruals: broadcast scalar to numberRates_
         if ( accruals.length == 1 ) {
             final double a0 = accruals[0];
@@ -87,11 +92,6 @@ public class MarketModelPathwiseSwap extends MarketModelPathwiseMultiProduct {
             this.strikes_ = strikes.clone();
         }
         QL.require(this.strikes_.length == numberRates_, "strikes.size() does not equal numberOfRates or 1");
-
-        // evolution times = rateTimes minus the last entry
-        final double[] evolTimes = new double[numberRates_];
-        System.arraycopy(rateTimes_, 0, evolTimes, 0, numberRates_);
-        QL.require(evolTimes.length == numberRates_, "rateTimes.size()<> numberOfRates+1");
 
         this.evolution_ = new EvolutionDescription(rateTimes_, evolTimes);
 
