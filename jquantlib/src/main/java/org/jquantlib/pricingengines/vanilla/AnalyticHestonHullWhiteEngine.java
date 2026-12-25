@@ -32,9 +32,7 @@ import org.jquantlib.model.shortrate.onefactormodels.HullWhite;
 /**
  * Analytic Heston engine including stochastic interest rates (Hull-White).
  *
- * <p>Phase 5h.5-HHW WI-3 port of {@code QuantLib::AnalyticHestonHullWhiteEngine}
- * (v1.42.1 ql/pricingengines/vanilla/analytichestonhullwhiteengine.{hpp,cpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Port of C++ {@code ql/pricingengines/vanilla/analytichestonhullwhiteengine.hpp}.
  *
  * <p>Prices a European option on the joint dynamics
  * <pre>
@@ -44,13 +42,8 @@ import org.jquantlib.model.shortrate.onefactormodels.HullWhite;
  *   dW1 dW2 = rho dt,   dW1 dW3 = 0,   dW2 dW3 = 0
  * </pre>
  *
- * <p>The engine extends {@link AnalyticHestonEngine} (Gauss-Laguerre /
- * Gatheral) and overrides {@link #addOnTerm} to inject the Hull-White convexity correction
- *
- * <p>{@code addOn(u, t, j) = (-m * u^2, u * (m - 2 m (j - 1)))}
- *
- * <p>where {@code m} is precomputed in {@link #calculate()} from the
- * Hull-White parameters and the integration cap-off as in Sepp 2003 / In't Hout-Bierkens-Ploeg-Panhuis.
+ * <p>The engine adds the term {@code (-m * u^2, u * (m - 2 m (j - 1)))} to the exponent of the Heston integrand, where
+ * {@code m} is half the variance of the integrated short rate.
  *
  * <p>References:
  * <ul>
@@ -68,9 +61,8 @@ public class AnalyticHestonHullWhiteEngine extends AnalyticHestonEngine {
 
     protected final HullWhite hullWhiteModel_;
 
-    /** Mutable: recomputed at each {@link #calculate()} call. */
+    /** Set by {@link #calculate()}. */
     private double m_;
-    /** Mutable: cached Hull-White parameters synced via {@link #setParameters()}. */
     private double a_;
     private double sigma_;
 
@@ -113,37 +105,25 @@ public class AnalyticHestonHullWhiteEngine extends AnalyticHestonEngine {
             m_ = sigma_ * sigma_ / (2.0 * a_ * a_) * (t + 2.0 / a_ * Math.exp(-a_ * t) - 1.0 / (2.0 * a_) * Math.exp(
                     -2.0 * a_ * t) - 3.0 / (2.0 * a_));
         } else {
-            // low-a algebraic limit (matches C++ verbatim)
+            // limit for small a
             m_ = 0.5 * sigma_ * sigma_ * t * t * t * (1.0 / 3.0 - 0.25 * a_ * t + 7.0 / 60.0 * a_ * a_ * t * t);
         }
         super.calculate();
     }
 
-    /**
-     * Hull-White correction term injected into the Gatheral integrand. Mirrors C++
-     * {@code AnalyticHestonHullWhiteEngine::addOnTerm}:
-     * <pre>
-     *   addOn(u, t, j) = (-m * u^2,  u * (m - 2 m (j-1)))
-     * </pre>
-     */
     @Override
     protected Complex addOnTerm(final double u, final double t, final int j) {
         return new Complex(-m_ * u * u, u * (m_ - 2.0 * m_ * (j - 1)));
     }
 
-    /** Hull-White {@code a} accessor (test hook). */
+    /** The mean reversion of the Hull-White model. */
     protected double aHW() {
         return a_;
     }
 
-    /** Hull-White {@code sigma} accessor (test hook). */
+    /** The volatility of the Hull-White model. */
     protected double sigmaHW() {
         return sigma_;
-    }
-
-    /** {@code m} precomputed at the most recent calculate() (test hook). */
-    protected double m() {
-        return m_;
     }
 
     private void setParameters() {
