@@ -56,8 +56,8 @@ public class XABRInterpolation< S extends XABRSpecs > {
             final double[] params, final boolean[] paramIsFixed, final boolean vegaWeighted,
             final EndCriteria endCriteria, final OptimizationMethod optMethod, final double errorAccept,
             final boolean useMaxError, final int maxGuesses, final double[] addParams, final S specs) {
-        this.impl_ = new XABRInterpolationImpl< S >(x, y, t, forward, params, paramIsFixed, vegaWeighted, endCriteria,
-                optMethod, errorAccept, useMaxError, maxGuesses, addParams, specs);
+        this.impl_ = new XABRInterpolationImpl< S >(new Array(x), new Array(y), t, forward, params, paramIsFixed,
+                vegaWeighted, endCriteria, optMethod, errorAccept, useMaxError, maxGuesses, addParams, specs);
     }
 
     /**

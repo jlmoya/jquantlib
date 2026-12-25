@@ -30,7 +30,6 @@
 
 package org.jquantlib.experimental.volatility;
 
-import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.AbstractInterpolation;
@@ -48,11 +47,8 @@ import org.jquantlib.pricingengines.BlackFormula;
  *
  * <p>Port of QuantLib v1.42.1
  * {@code ql/math/interpolations/zabrinterpolation.hpp}. The C++ class is a template
- * {@code ZabrInterpolation<Evaluation>}; this Java port pins the evaluation tag to
- * {@link ZabrSmileSection.Evaluation#ShortMaturityLognormal} (the only flavor exercised by the swaption-vol cube test
- * suite). Alternate kernels can be selected by constructing the cube with a different
- * {@link ZabrSmileSection.Evaluation} (the kernel only affects the smile- section evaluation, not the calibration which
- * is always Hagan-style).
+ * {@code ZabrInterpolation<Evaluation>}; here the evaluation is an argument of the constructor, by default
+ * {@link ZabrSmileSection.Evaluation#ShortMaturityLognormal}.
  *
  * <p>Backing infrastructure: holds an
  * {@link XABRInterpolationImpl}{@code <ZabrSpecs>}; calibration semantics are identical to {@code SABRInterpolation}
@@ -79,20 +75,24 @@ public class ZabrInterpolation extends AbstractInterpolation {
             final boolean betaIsFixed, final boolean nuIsFixed, final boolean rhoIsFixed, final boolean gammaIsFixed,
             final boolean vegaWeighted, final EndCriteria endCriteria, final OptimizationMethod optMethod,
             final double errorAccept, final boolean useMaxError, final int maxGuesses) {
+        this(vx, vy, t, forward, alpha, beta, nu, rho, gamma, alphaIsFixed, betaIsFixed, nuIsFixed, rhoIsFixed,
+                gammaIsFixed, vegaWeighted, endCriteria, optMethod, errorAccept, useMaxError, maxGuesses,
+                ZabrSmileSection.Evaluation.ShortMaturityLognormal);
+    }
 
-        final double[] xArr = new double[vx.size()];
-        final double[] yArr = new double[vy.size()];
-        for ( int i = 0; i < vx.size(); ++i )
-            xArr[i] = vx.get(i);
-        for ( int i = 0; i < vy.size(); ++i )
-            yArr[i] = vy.get(i);
+    public ZabrInterpolation(final Array vx, final Array vy, final double t, final double forward, final double alpha,
+            final double beta, final double nu, final double rho, final double gamma, final boolean alphaIsFixed,
+            final boolean betaIsFixed, final boolean nuIsFixed, final boolean rhoIsFixed, final boolean gammaIsFixed,
+            final boolean vegaWeighted, final EndCriteria endCriteria, final OptimizationMethod optMethod,
+            final double errorAccept, final boolean useMaxError, final int maxGuesses,
+            final ZabrSmileSection.Evaluation evaluation) {
 
         final double[] params = { alpha, beta, nu, rho, gamma };
         final boolean[] paramIsFixed = { alphaIsFixed, betaIsFixed, nuIsFixed, rhoIsFixed, gammaIsFixed };
 
-        this.xabrImpl_ = new XABRInterpolationImpl< ZabrSpecs >(xArr, yArr, t, forward, params, paramIsFixed,
+        this.xabrImpl_ = new XABRInterpolationImpl< ZabrSpecs >(vx, vy, t, forward, params, paramIsFixed,
                 vegaWeighted, endCriteria, optMethod, errorAccept, useMaxError, maxGuesses, new double[0],
-                new ZabrSpecs());
+                new ZabrSpecs(evaluation));
 
         impl = new ZabrInterpolationImpl(vx, vy);
     }
@@ -133,6 +133,10 @@ public class ZabrInterpolation extends AbstractInterpolation {
         return xabrImpl_.maxError_;
     }
 
+    public Array interpolationWeights() {
+        return new Array(xabrImpl_.weights_.clone());
+    }
+
     public EndCriteria.Type endCriteria() {
         return xabrImpl_.XABREndCriteria_;
     }
@@ -148,6 +152,12 @@ public class ZabrInterpolation extends AbstractInterpolation {
 
         private static final double EPS1 = 1e-7;
         private static final double EPS2 = 0.9999;
+
+        private final ZabrSmileSection.Evaluation evaluation_;
+
+        public ZabrSpecs(final ZabrSmileSection.Evaluation evaluation) {
+            this.evaluation_ = evaluation;
+        }
 
         @Override
         public int dimension() {
@@ -230,14 +240,9 @@ public class ZabrInterpolation extends AbstractInterpolation {
         }
 
         @Override
-        public double volatility(final double strike, final double forward, final double t, final double[] params) {
-            // C++ template routes this through ZabrSmileSection<Eval>::type
-            // (= ZabrModel::lognormalVolatility for the lognormal evaluation).
-            // For calibration we always use the lognormal flavor; the cube's
-            // smile section is constructed separately with the user-selected
-            // evaluation kernel after calibration.
-            final ZabrModel m = new ZabrModel(t, forward, params[0], params[1], params[2], params[3], params[4]);
-            return m.lognormalVolatility(Math.max(1e-6, strike));
+        public Model instance(final double t, final double forward, final double[] params, final double[] addParams) {
+            final ZabrSmileSection section = new ZabrSmileSection(t, forward, params, evaluation_);
+            return (strike, volatilityType) -> section.volatility(strike);
         }
 
         @Override
@@ -257,13 +262,11 @@ public class ZabrInterpolation extends AbstractInterpolation {
     private final class ZabrInterpolationImpl extends AbstractInterpolation.Impl {
 
         ZabrInterpolationImpl(final Array vx, final Array vy) {
-            super(vx, vy);
+            super(vx, vy, 1);
         }
 
         @Override
         public void update() {
-            QL.require(xabrImpl_.forward_ > 0.0,
-                    "at the money forward rate must be positive: " + xabrImpl_.forward_ + " not allowed");
             xabrImpl_.calculate();
         }
 

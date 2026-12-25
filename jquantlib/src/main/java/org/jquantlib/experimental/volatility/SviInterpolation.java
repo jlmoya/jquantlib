@@ -84,17 +84,10 @@ public class SviInterpolation extends AbstractInterpolation {
             final boolean vegaWeighted, final EndCriteria endCriteria, final OptimizationMethod optMethod,
             final double errorAccept, final boolean useMaxError, final int maxGuesses) {
 
-        final double[] xArr = new double[vx.size()];
-        final double[] yArr = new double[vy.size()];
-        for ( int i = 0; i < vx.size(); ++i )
-            xArr[i] = vx.get(i);
-        for ( int i = 0; i < vy.size(); ++i )
-            yArr[i] = vy.get(i);
-
         final double[] params = { a, b, sigma, rho, m };
         final boolean[] paramIsFixed = { aIsFixed, bIsFixed, sigmaIsFixed, rhoIsFixed, mIsFixed };
 
-        this.xabrImpl_ = new XABRInterpolationImpl< SviSpecs >(xArr, yArr, t, forward, params, paramIsFixed,
+        this.xabrImpl_ = new XABRInterpolationImpl< SviSpecs >(vx, vy, t, forward, params, paramIsFixed,
                 vegaWeighted, endCriteria, optMethod, errorAccept, useMaxError, maxGuesses, new double[0],
                 new SviSpecs());
 
@@ -268,13 +261,9 @@ public class SviInterpolation extends AbstractInterpolation {
         }
 
         @Override
-        public double volatility(final double strike, final double forward, final double t, final double[] params) {
-            // SviWrapper (= SviSmileSection) routes through volatilityImpl,
-            // which computes log-moneyness k and total variance, then sqrt(w/t).
-            // sviinterpolation.hpp inlines this via SviWrapper / SviSmileSection.
-            final double k = Math.log(Math.max(strike, 1.0e-6) / forward);
-            final double w = sviTotalVariance(params[0], params[1], params[2], params[3], params[4], k);
-            return Math.sqrt(Math.max(0.0, w / t));
+        public Model instance(final double t, final double forward, final double[] params, final double[] addParams) {
+            final SviSmileSection section = new SviSmileSection(t, forward, params);
+            return (strike, volatilityType) -> section.volatility(strike);
         }
 
         @Override
@@ -345,13 +334,11 @@ public class SviInterpolation extends AbstractInterpolation {
     private final class SviInterpolationImpl extends AbstractInterpolation.Impl {
 
         SviInterpolationImpl(final Array vx, final Array vy) {
-            super(vx, vy);
+            super(vx, vy, 1);
         }
 
         @Override
         public void update() {
-            QL.require(xabrImpl_.forward_ > 0.0,
-                    "at the money forward rate must be positive: " + xabrImpl_.forward_ + " not allowed");
             xabrImpl_.calculate();
         }
 

@@ -73,23 +73,15 @@ public interface XABRSpecs {
     Array direct(Array x, boolean[] paramIsFixed, double[] params, double forward);
 
     /**
-     * Volatility from a strike given calibrated params. The C++ template routes this through
-     * {@code Model::type::volatility}; the Java port passes {@code t} directly for cleaner plumbing.
+     * The model with the given parameters. Mirrors C++ {@code Model().instance(t, forward, params, addParams)}, which
+     * throws if the model does not allow them. Whether the model keeps {@code params} or a copy matters: only in the
+     * first case it follows later changes of the parameters.
      */
-    double volatility(double strike, double forward, double t, double[] params);
+    Model instance(double t, double forward, double[] params, double[] addParams);
 
-    /**
-     * Volatility from a strike, plus the {@code addParams} (shift, etc.) and the {@link VolatilityType} carried by the
-     * parent interpolator. Mirrors C++ {@code SABRWrapper::volatility(x, volatilityType)} which routes through
-     * {@code shiftedSabrVolatility(..., shift_, volatilityType)} (sabrinterpolation.hpp lines 53-56).
-     *
-     * <p>Default delegates to the 4-arg overload so existing specs that do
-     * not honour {@code volatilityType} continue to work unchanged. SABR (and other vol-type-aware specs) override this
-     * to dispatch on {@code vt}.
-     */
-    default double volatility(final double strike, final double forward, final double t, final double[] params,
-            final double[] addParams, final VolatilityType vt) {
-        return volatility(strike, forward, t, params);
+    /** What an interpolation reads: C++ {@code Model::type}. */
+    interface Model {
+        double volatility(double strike, VolatilityType volatilityType);
     }
 
     /** Constraint shape passed to the optimizer (typically {@code NoConstraint}). */

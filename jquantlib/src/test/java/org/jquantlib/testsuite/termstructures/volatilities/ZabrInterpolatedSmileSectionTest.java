@@ -8,6 +8,7 @@
 package org.jquantlib.testsuite.termstructures.volatilities;
 
 import org.jquantlib.QL;
+import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.experimental.volatility.ZabrInterpolation;
 import org.jquantlib.experimental.volatility.ZabrSmileSection;
@@ -15,8 +16,12 @@ import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.jquantlib.termstructures.volatilities.ZabrEvaluationTag;
 import org.jquantlib.termstructures.volatilities.ZabrInterpolatedSmileSection;
+import org.jquantlib.testsuite.util.CppCase;
+import org.jquantlib.testsuite.util.CppComparison;
+import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
+import org.json.JSONObject;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -117,20 +122,40 @@ public class ZabrInterpolatedSmileSectionTest {
         }
     }
 
+    /** Expected values: {@code migration-harness/cpp/probes/math/interpolations/xabr_model_instance_probe.cpp}. */
     @Test
     public void testInspectors() {
+        new Settings().setEvaluationDate(new Date(24, Month.December, 2026));
         final Date expiry = new Date(15, Month.January, 2030);
         final double[] strikes = {0.030, 0.040, 0.050, 0.060, 0.070};
         final double[] vols = {0.245, 0.215, 0.200, 0.215, 0.245};
-
+        final ReferenceReader reference = ReferenceReader.load("math/interpolations/xabr_model_instance");
+        final CppComparison comparison = new CppComparison();
+        for (final ZabrSmileSection.Evaluation evaluation : new ZabrSmileSection.Evaluation[] {
+                ZabrSmileSection.Evaluation.ShortMaturityLognormal, ZabrSmileSection.Evaluation.ShortMaturityNormal}) {
+            compare(comparison, reference, evaluation == ZabrSmileSection.Evaluation.ShortMaturityNormal
+                            ? "section_normal" : "section_fixed",
+                    new ZabrInterpolatedSmileSection(expiry, 0.05, strikes, false, 0.20, vols, 0.04, 0.6, 0.4, -0.1,
+                            1.2, true, true, true, true, true, true, null, null, new Actual365Fixed(), evaluation));
+        }
         final ZabrInterpolatedSmileSection sec = new ZabrInterpolatedSmileSection(expiry, 0.05, strikes, 0.20, vols);
-        assertEquals(0.030, sec.minStrike(), TOL_EXACT);
-        assertEquals(0.070, sec.maxStrike(), TOL_EXACT);
-        assertEquals(0.05, sec.atmLevel(), TOL_EXACT);
         assertEquals(ZabrSmileSection.Evaluation.ShortMaturityLognormal, sec.evaluation());
-        assertNotNull(sec.endCriteria());
-        assertTrue("rmsError ≥ 0", sec.rmsError() >= 0.0);
-        assertTrue("maxError ≥ 0", sec.maxError() >= 0.0);
+        compare(comparison, reference, "section_free", sec);
+        comparison.verify();
+    }
+
+    private static void compare(final CppComparison comparison, final ReferenceReader reference, final String name,
+            final ZabrInterpolatedSmileSection sec) {
+        final CppCase c = new CppCase(name, (JSONObject) reference.getCase(name).expectedRaw(), comparison);
+        c.tight("min_strike", sec::minStrike);
+        c.tight("max_strike", sec::maxStrike);
+        c.tight("atm_level", sec::atmLevel);
+        c.tight("rms_error", sec::rmsError);
+        c.tight("max_error", sec::maxError);
+        c.same("end_criteria", sec.endCriteria().ordinal());
+        comparison.tight(name + ": volatility",
+                new double[] {sec.volatility(0.035), sec.volatility(0.05), sec.volatility(0.08)},
+                CppComparison.numbers(c.cpp().getJSONArray("volatility")));
     }
 
     @Test

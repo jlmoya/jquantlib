@@ -22,6 +22,7 @@
 
 package org.jquantlib.math.interpolations;
 
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.*;
 import org.jquantlib.math.randomnumbers.HaltonRsg;
@@ -48,10 +49,10 @@ import org.jquantlib.model.VolatilityType;
 public class XABRInterpolationImpl< S extends XABRSpecs > extends XABRCoeffHolder< S > {
 
     /** Strikes (mirrors C++ {@code xBegin_..xEnd_}). */
-    protected final double[] xBegin_;
+    protected final Array xBegin_;
 
-    /** Vols (mirrors C++ {@code yBegin_..yEnd_}). */
-    protected final double[] yBegin_;
+    /** Vols (mirrors C++ {@code yBegin_..yEnd_}): the data of the caller, read again by each {@link #calculate()}. */
+    protected final Array yBegin_;
 
     protected final boolean vegaWeighted_;
     protected final double errorAccept_;
@@ -60,8 +61,7 @@ public class XABRInterpolationImpl< S extends XABRSpecs > extends XABRCoeffHolde
     /**
      * Volatility type carried by the parent interpolator (mirrors C++ {@code XABRInterpolationImpl::volatilityType_}
      * field at xabrinterpolation.hpp line 320). Defaults to {@link VolatilityType#ShiftedLognormal}; passed down to
-     * {@link XABRSpecs#volatility(double, double, double, double[], double[], VolatilityType)} by
-     * {@link #value(double)}.
+     * {@link XABRSpecs.Model#volatility(double, VolatilityType)} by {@link #value(double)}.
      */
     protected final VolatilityType volatilityType_;
     protected EndCriteria endCriteria_;
@@ -71,7 +71,7 @@ public class XABRInterpolationImpl< S extends XABRSpecs > extends XABRCoeffHolde
      * Backward-compatible constructor — defaults {@code volatilityType} to {@link VolatilityType#ShiftedLognormal}
      * (matching C++ default arg at xabrinterpolation.hpp line 118).
      */
-    public XABRInterpolationImpl(final double[] xBegin, final double[] yBegin, final double t, final double forward,
+    public XABRInterpolationImpl(final Array xBegin, final Array yBegin, final double t, final double forward,
             final double[] params, final boolean[] paramIsFixed, final boolean vegaWeighted,
             final EndCriteria endCriteria, final OptimizationMethod optMethod, final double errorAccept,
             final boolean useMaxError, final int maxGuesses, final double[] addParams, final S specs) {
@@ -83,14 +83,14 @@ public class XABRInterpolationImpl< S extends XABRSpecs > extends XABRCoeffHolde
      * Full-arity constructor with explicit {@link VolatilityType}. Mirrors C++ {@code XABRInterpolationImpl} ctor
      * (xabrinterpolation.hpp lines 105-135) including the {@code volatilityType} parameter (line 118).
      */
-    public XABRInterpolationImpl(final double[] xBegin, final double[] yBegin, final double t, final double forward,
+    public XABRInterpolationImpl(final Array xBegin, final Array yBegin, final double t, final double forward,
             final double[] params, final boolean[] paramIsFixed, final boolean vegaWeighted,
             final EndCriteria endCriteria, final OptimizationMethod optMethod, final double errorAccept,
             final boolean useMaxError, final int maxGuesses, final double[] addParams, final S specs,
             final VolatilityType volatilityType) {
         super(t, forward, params, paramIsFixed, addParams, specs);
-        this.xBegin_ = xBegin.clone();
-        this.yBegin_ = yBegin.clone();
+        this.xBegin_ = xBegin;
+        this.yBegin_ = yBegin;
         this.vegaWeighted_ = vegaWeighted;
         this.volatilityType_ = (volatilityType != null) ? volatilityType : VolatilityType.ShiftedLognormal;
         // C++ semantic (xabrinterpolation.hpp lines 125-133): the caller-
@@ -101,11 +101,8 @@ public class XABRInterpolationImpl< S extends XABRSpecs > extends XABRCoeffHolde
         this.errorAccept_ = errorAccept;
         this.useMaxError_ = useMaxError;
         this.maxGuesses_ = maxGuesses;
-        this.weights_ = new double[xBegin.length];
-        final double w = 1.0 / xBegin.length;
-        for ( int i = 0; i < xBegin.length; ++i ) {
-            this.weights_[i] = w;
-        }
+        this.weights_ = new double[xBegin.size()];
+        java.util.Arrays.fill(this.weights_, 1.0 / xBegin.size());
     }
 
     /**
@@ -114,14 +111,16 @@ public class XABRInterpolationImpl< S extends XABRSpecs > extends XABRCoeffHolde
      * {@link Interpolation} hierarchy.
      */
     public void calculate() {
+        updateModelInstance();
+
         // 1) Update vega weights if vegaWeighted_ (C++ lines 144-160).
         if ( vegaWeighted_ ) {
-            this.weights_ = new double[xBegin_.length];
+            this.weights_ = new double[xBegin_.size()];
             double weightsSum = 0.0;
-            for ( int i = 0; i < xBegin_.length; ++i ) {
-                final double y = yBegin_[i];
+            for ( int i = 0; i < xBegin_.size(); ++i ) {
+                final double y = yBegin_.get(i);
                 final double stdDev = Math.sqrt(y * y * t_);
-                weights_[i] = specs_.weight(xBegin_[i], forward_, stdDev, addParams_);
+                weights_[i] = specs_.weight(xBegin_.get(i), forward_, stdDev, addParams_);
                 weightsSum += weights_[i];
             }
             for ( int i = 0; i < weights_.length; ++i ) {
@@ -159,7 +158,7 @@ public class XABRInterpolationImpl< S extends XABRSpecs > extends XABRCoeffHolde
             if ( !f )
                 ++freeParameters;
         }
-        double bestError = Double.POSITIVE_INFINITY;
+        double bestError = Constants.QL_MAX_REAL;
         Array bestParameters = null;
         final HaltonRsg halton = new HaltonRsg(freeParameters, 42L, true, false);
         EndCriteria.Type tmpEndCriteria;
@@ -219,28 +218,16 @@ public class XABRInterpolationImpl< S extends XABRSpecs > extends XABRCoeffHolde
         maxError_ = interpolationMaxError();
     }
 
-    /**
-     * Volatility evaluation at a single strike (Java analogue of C++ {@code value(x)}).
-     *
-     * <p>For shifted XABR models (addParams_[0] = shift > 0), C++ routes through
-     * {@code shiftedSabrVolatility} which internally calls {@code sabrVolatility(strike+shift, forward+shift, ...)}.
-     * Java pre-applies the shift here so {@link XABRSpecs#volatility} always receives the shifted (positive) strike,
-     * matching C++ semantics (Phase 2o A.2).
-     */
+    /** Volatility of the model that was built last. Mirrors C++ {@code value(x)}. */
     public double value(final double x) {
-        final double shift = (addParams_ != null && addParams_.length > 0) ? addParams_[0] : 0.0;
-        // Phase 5e.5b-CFC-d-262: route volatilityType_ to the specs so SABR
-        // (and other vol-type-aware specs) can dispatch to the right formula
-        // (lognormal vs Normal). Default impl in XABRSpecs delegates to the
-        // 4-arg overload, so non-aware specs are unaffected.
-        return specs_.volatility(x + shift, forward_ + shift, t_, params_, addParams_, volatilityType_);
+        return modelInstance_.volatility(x, volatilityType_);
     }
 
     /** Total weighted squared error (C++ {@code interpolationSquaredError()} lines 245-255). */
     public double interpolationSquaredError() {
         double totalError = 0.0;
-        for ( int i = 0; i < xBegin_.length; ++i ) {
-            final double diff = value(xBegin_[i]) - yBegin_[i];
+        for ( int i = 0; i < xBegin_.size(); ++i ) {
+            final double diff = value(xBegin_.get(i)) - yBegin_.get(i);
             totalError += diff * diff * weights_[i];
         }
         return totalError;
@@ -248,16 +235,16 @@ public class XABRInterpolationImpl< S extends XABRSpecs > extends XABRCoeffHolde
 
     /** Per-strike weighted residual vector (C++ {@code interpolationErrors()} lines 258-268). */
     public Array interpolationErrors() {
-        final Array results = new Array(xBegin_.length);
-        for ( int i = 0; i < xBegin_.length; ++i ) {
-            results.set(i, (value(xBegin_[i]) - yBegin_[i]) * Math.sqrt(weights_[i]));
+        final Array results = new Array(xBegin_.size());
+        for ( int i = 0; i < xBegin_.size(); ++i ) {
+            results.set(i, (value(xBegin_.get(i)) - yBegin_.get(i)) * Math.sqrt(weights_[i]));
         }
         return results;
     }
 
     /** RMS error (C++ {@code interpolationError()} lines 270-274). */
     public double interpolationError() {
-        final int n = xBegin_.length;
+        final int n = xBegin_.size();
         final double squaredError = interpolationSquaredError();
         return Math.sqrt(n * squaredError / (n == 1 ? 1 : (n - 1)));
     }
@@ -265,8 +252,8 @@ public class XABRInterpolationImpl< S extends XABRSpecs > extends XABRCoeffHolde
     /** Max absolute error (C++ {@code interpolationMaxError()} lines 276-285). */
     public double interpolationMaxError() {
         double maxError = -Double.MAX_VALUE;
-        for ( int i = 0; i < xBegin_.length; ++i ) {
-            final double error = Math.abs(value(xBegin_[i]) - yBegin_[i]);
+        for ( int i = 0; i < xBegin_.size(); ++i ) {
+            final double error = Math.abs(value(xBegin_.get(i)) - yBegin_.get(i));
             if ( error > maxError )
                 maxError = error;
         }
@@ -306,6 +293,7 @@ public class XABRInterpolationImpl< S extends XABRSpecs > extends XABRCoeffHolde
             for ( int i = 0; i < xabr_.params_.length; ++i ) {
                 xabr_.params_[i] = y.get(i);
             }
+            xabr_.updateModelInstance();
         }
     }
 }
