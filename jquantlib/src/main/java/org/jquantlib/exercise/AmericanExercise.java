@@ -58,6 +58,20 @@ import org.jquantlib.time.Date;
 @QualityAssurance( quality = Quality.Q3_DOCUMENTATION, version = Version.V097, reviewers = { "Richard Gomes" } )
 public final class AmericanExercise extends EarlyExercise {
 
+    /** An option that can be exercised at any time up to the given date. */
+    public AmericanExercise(final Date latestDate) {
+        this(latestDate, false);
+    }
+
+    /**
+     * An option that can be exercised at any time up to the given date.
+     *
+     * @param payoffAtExpiry whether the payoff is paid at the latest date, not at the exercise date
+     */
+    public AmericanExercise(final Date latestDate, final boolean payoffAtExpiry) {
+        this(Date.minDate(), latestDate, payoffAtExpiry);
+    }
+
     /**
      * Constructs an AmericanExercise with two limiting dates define and a default payoff equals <code>false</code>,
      * which means there's no payoff at exercise Date.
