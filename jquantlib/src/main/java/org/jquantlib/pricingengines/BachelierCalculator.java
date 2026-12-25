@@ -426,7 +426,6 @@ public class BachelierCalculator {
     private static class Calculator implements PolymorphicVisitor {
 
         private static final String INVALID_OPTION_TYPE = "invalid option type";
-        private static final String INVALID_PAYOFF_TYPE = "invalid payoff type";
 
         private final BachelierCalculator bachelier;
         // --- PlainVanillaPayoff: nothing to refine ---
@@ -454,7 +453,10 @@ public class BachelierCalculator {
             } else if ( klass == GapPayoff.class ) {
                 return (Visitor< Payoff >) gapPayoffVisitor;
             } else {
-                throw new UnsupportedOperationException(INVALID_PAYOFF_TYPE + klass);
+                return p -> {
+                    throw new LibraryException(
+                            "unsupported payoff type: " + ((org.jquantlib.instruments.Payoff) p).name());
+                };
             }
         }
 
@@ -480,7 +482,7 @@ public class BachelierCalculator {
                     bachelier.beta = 1.0 - bachelier.cum_d;
                     bachelier.DbetaDd = -bachelier.n_d;
                 } else {
-                    throw new IllegalArgumentException(INVALID_OPTION_TYPE);
+                    throw new LibraryException(INVALID_OPTION_TYPE);
                 }
             }
         }
@@ -498,7 +500,7 @@ public class BachelierCalculator {
                     bachelier.alpha = 1.0 - bachelier.cum_d;
                     bachelier.DalphaDd = -bachelier.n_d;
                 } else {
-                    throw new IllegalArgumentException(INVALID_OPTION_TYPE);
+                    throw new LibraryException(INVALID_OPTION_TYPE);
                 }
             }
         }

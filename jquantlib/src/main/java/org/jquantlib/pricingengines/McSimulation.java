@@ -154,7 +154,7 @@ public abstract class McSimulation< PathType > {
     public double valueWithSamples(final int samples) {
         final int sampleNumber = mcModel_.sampleAccumulator().samples();
         if ( samples < sampleNumber ) {
-            throw new IllegalArgumentException(
+            throw new LibraryException(
                     "number of already simulated samples (" + sampleNumber + ") greater than requested samples ("
                             + samples + ")");
         }
@@ -179,17 +179,17 @@ public abstract class McSimulation< PathType > {
      */
     public void calculate(final double requiredTolerance, final int requiredSamples, final int maxSamples) {
         if ( Double.isNaN(requiredTolerance) && requiredSamples == NULL_SAMPLES ) {
-            throw new IllegalArgumentException("neither tolerance nor number of samples set");
+            throw new LibraryException("neither tolerance nor number of samples set");
         }
 
         if ( controlVariate_ ) {
             final double cvValue = controlVariateValue();
             if ( Double.isNaN(cvValue) ) {
-                throw new RuntimeException("engine does not provide control-variation price");
+                throw new LibraryException("engine does not provide control-variation price");
             }
             final PathPricer< PathType > controlPP = controlPathPricer();
             if ( controlPP == null ) {
-                throw new RuntimeException("engine does not provide control-variation path pricer");
+                throw new LibraryException("engine does not provide control-variation path pricer");
             }
             final MonteCarloModel.PathGeneratorAdapter< PathType > controlPG = controlPathGenerator();
             this.mcModel_ = new MonteCarloModel< PathType >(pathGenerator(), pathPricer(), new Statistics(),

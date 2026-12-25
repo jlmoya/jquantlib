@@ -29,6 +29,7 @@ package org.jquantlib.pricingengines.vanilla;
 
 import org.jquantlib.QL;
 import org.jquantlib.instruments.OneAssetOption;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
@@ -143,7 +144,7 @@ public abstract class MCVanillaEngine extends OneAssetOption.EngineImpl {
             final int steps = (int) (timeStepsPerYear_ * t);
             return new TimeGrid(t, Math.max(steps, 1));
         } else {
-            throw new RuntimeException("time steps not specified");
+            throw new LibraryException("time steps not specified");
         }
     }
 

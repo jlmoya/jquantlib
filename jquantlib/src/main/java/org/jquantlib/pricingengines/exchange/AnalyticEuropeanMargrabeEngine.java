@@ -57,7 +57,7 @@ public class AnalyticEuropeanMargrabeEngine extends MargrabeOption.EngineImpl {
     public void calculate() {
         QL.require(arguments_.exercise.type() == Exercise.Type.European, "not an European Option");
 
-        QL.require(arguments_.payoff instanceof NullPayoff, "not a Null Payoff type");
+        QL.require(arguments_.payoff instanceof NullPayoff, "non a Null Payoff type");
 
         final int Q1 = arguments_.Q1;
         final int Q2 = arguments_.Q2;

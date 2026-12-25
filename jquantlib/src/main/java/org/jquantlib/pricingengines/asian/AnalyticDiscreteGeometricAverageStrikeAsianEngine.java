@@ -155,7 +155,7 @@ public class AnalyticDiscreteGeometricAverageStrikeAsianEngine extends DiscreteA
             r.value = -underlying * Math.exp(-dividendRate * residualTime) * f.op(-y1)
                     + Math.exp(muG + variance / 2.0 - riskFreeRate * residualTime) * f.op(-y2);
         } else {
-            throw new IllegalArgumentException("invalid option type");
+            throw new LibraryException("invalid option type");
         }
     }
 }

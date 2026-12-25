@@ -92,7 +92,10 @@ public class AnalyticContinuousGeometricAveragePriceAsianEngine extends Continuo
         QL.require(a.averageType == AverageType.Geometric, "not a geometric average option");
         QL.require(a.exercise.type() == Exercise.Type.European, "not an European Option");
         QL.require(a.startDate == null || a.startDate.isNull(),
-                "seasoned continuous geometric Asian options not yet supported");
+                "seasoned continuous geometric Asian options not yet supported - "
+                        + "requires adjustment of forward price and variance based on "
+                        + "accumulated geometric average. This feature needs mathematical "
+                        + "review and implementation.");
         final Date exercise = a.exercise.lastDate();
 
         QL.require(a.payoff instanceof PlainVanillaPayoff, "non-plain payoff given");

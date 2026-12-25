@@ -26,6 +26,7 @@ import org.jquantlib.QL;
 import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.*;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.Compounding;
@@ -154,7 +155,7 @@ public class ReplicatingVarianceSwapEngine extends VarianceSwap.EngineImpl {
         final double multiplier = switch (a.position) {
             case Long -> +1.0;
             case Short -> -1.0;
-            default -> throw new RuntimeException("Unknown position");
+            default -> throw new LibraryException("Unknown position");
         };
         r.value = multiplier * riskFreeDiscount * a.notional * (r.variance - a.strike);
 
@@ -189,7 +190,7 @@ public class ReplicatingVarianceSwapEngine extends VarianceSwap.EngineImpl {
             strikes = append(strikes, Math.max(strikes[strikes.length - 1] - dk_, 0.0));
             break;
         default:
-            throw new RuntimeException("invalid option type");
+            throw new LibraryException("invalid option type");
         }
 
         // remove duplicates (post-sort)

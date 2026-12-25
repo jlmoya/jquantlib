@@ -31,6 +31,7 @@ package org.jquantlib.pricingengines.vanilla;
 import org.jquantlib.QL;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.methods.montecarlo.Path;
 import org.jquantlib.methods.montecarlo.PathPricer;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
@@ -64,7 +65,7 @@ public class MCEuropeanEngine extends MCVanillaEngine {
         try {
             payoff = (PlainVanillaPayoff) a.payoff;
         } catch ( final ClassCastException e ) {
-            throw new RuntimeException("non-plain payoff given");
+            throw new LibraryException("non-plain payoff given");
         }
         QL.require(payoff != null, "non-plain payoff given");
 

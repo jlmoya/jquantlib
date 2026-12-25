@@ -1,0 +1,259 @@
+{
+  "cases": [
+    {
+      "expected": 0.2499995140154989,
+      "inputs": {},
+      "name": "implied/displaced"
+    },
+    {
+      "expected": 0.2499997615814209,
+      "inputs": {},
+      "name": "implied/guess"
+    },
+    {
+      "expected": 0.24999999999977263,
+      "inputs": {},
+      "name": "implied/accuracy"
+    },
+    {
+      "expected": "maximum number of function evaluations (2) exceeded",
+      "inputs": {},
+      "name": "implied/iterations"
+    },
+    {
+      "expected": 0.31715412589703557,
+      "inputs": {},
+      "name": "implied/plain"
+    },
+    {
+      "expected": 0.40917474418042665,
+      "inputs": {},
+      "name": "implied/discounted"
+    },
+    {
+      "expected": "stdDev (-0.25) must be non-negative",
+      "inputs": {},
+      "name": "black/stdDev"
+    },
+    {
+      "expected": "discount (0) must be positive",
+      "inputs": {},
+      "name": "black/discount"
+    },
+    {
+      "expected": "stdDev (-0.25) must be non-negative",
+      "inputs": {},
+      "name": "bachelier/stdDev"
+    },
+    {
+      "expected": "option price (-0.0125) must be non-negative",
+      "inputs": {},
+      "name": "implied/price"
+    },
+    {
+      "expected": "discount (-1) must be positive",
+      "inputs": {},
+      "name": "implied/discount first"
+    },
+    {
+      "expected": "stdDev guess (-0.1) must be non-negative",
+      "inputs": {},
+      "name": "implied/negative guess"
+    },
+    {
+      "expected": "blackPrice (-0.5) must be non-negative",
+      "inputs": {},
+      "name": "approximation/price"
+    },
+    {
+      "expected": "blackAtmPrice (-0.5) must be non-negative",
+      "inputs": {},
+      "name": "chambers/atm price"
+    },
+    {
+      "expected": "blackPrice (-0.5) must be non-negative",
+      "inputs": {},
+      "name": "rs/price"
+    },
+    {
+      "expected": "strike + displacement (-0.04 + 0.01) must be non-negative",
+      "inputs": {},
+      "name": "rs/strike"
+    },
+    {
+      "expected": "option price (-0.5) must be non-negative",
+      "inputs": {},
+      "name": "lirs/price"
+    },
+    {
+      "expected": "normalized call price (-0.4) must be positive",
+      "inputs": {},
+      "name": "lirs/call price"
+    },
+    {
+      "expected": "max iterations exceeded",
+      "inputs": {},
+      "name": "lirs/iterations"
+    },
+    {
+      "expected": "unsupported payoff type: PercentageStrike",
+      "inputs": {},
+      "name": "calculator/percentage strike"
+    },
+    {
+      "expected": "unsupported payoff type: SuperShare",
+      "inputs": {},
+      "name": "calculator/super share"
+    },
+    {
+      "expected": "unsupported payoff type: PercentageStrike",
+      "inputs": {},
+      "name": "bachelier calculator/percentage strike"
+    },
+    {
+      "expected": "seasoned continuous geometric Asian options not yet supported - requires adjustment of forward price and variance based on accumulated geometric average. This feature needs mathematical review and implementation.",
+      "inputs": {},
+      "name": "asian/seasoned"
+    },
+    {
+      "expected": "This engine does not support 5 underlyings. Max number of underlyings is 4. Please change preprocessor constant PDE_MAX_SUPPORTED_DIM and recompile if a larger number of underlyings is needed.",
+      "inputs": {},
+      "name": "basket/five assets"
+    },
+    {
+      "expected": "1 iterations have been not enough to reach the required 1e-06 accuracy. The 1st addendum was 1 while the running sum was 2.01151",
+      "inputs": {},
+      "name": "jump diffusion/1"
+    },
+    {
+      "expected": "3 iterations have been not enough to reach the required 1e-06 accuracy. The 3rd addendum was 2.60343 while the running sum was 8.20398",
+      "inputs": {},
+      "name": "jump diffusion/3"
+    },
+    {
+      "expected": "maximum integraton order (192) exceeded",
+      "inputs": {},
+      "name": "heston/integration order"
+    },
+    {
+      "expected": [
+        "number of steps not given",
+        "number of steps overspecified",
+        "tolerance already set",
+        "number of samples already set"
+      ],
+      "inputs": {},
+      "name": "builder/european"
+    },
+    {
+      "expected": [
+        "number of steps not given",
+        "number of steps overspecified",
+        "tolerance already set",
+        "number of samples already set"
+      ],
+      "inputs": {},
+      "name": "builder/american"
+    },
+    {
+      "expected": [
+        "number of steps not given",
+        "number of steps overspecified",
+        "tolerance already set",
+        "number of samples already set"
+      ],
+      "inputs": {},
+      "name": "builder/digital"
+    },
+    {
+      "expected": [
+        "number of steps not given",
+        "number of steps already set",
+        "tolerance already set",
+        "number of samples already set"
+      ],
+      "inputs": {},
+      "name": "builder/heston"
+    },
+    {
+      "expected": [
+        "number of steps not given",
+        "number of steps already set",
+        "tolerance already set",
+        "number of samples already set"
+      ],
+      "inputs": {},
+      "name": "builder/garch"
+    },
+    {
+      "expected": [
+        "number of steps not given",
+        "number of steps overspecified",
+        "tolerance already set",
+        "number of samples already set"
+      ],
+      "inputs": {},
+      "name": "builder/barrier"
+    },
+    {
+      "expected": [
+        "number of steps not given",
+        "number of steps overspecified",
+        "tolerance already set",
+        "number of samples already set"
+      ],
+      "inputs": {},
+      "name": "builder/basket"
+    },
+    {
+      "expected": [
+        "number of steps not given",
+        "number of steps overspecified",
+        "tolerance already set",
+        "number of samples already set"
+      ],
+      "inputs": {},
+      "name": "builder/american basket"
+    },
+    {
+      "expected": [
+        "number of steps not given",
+        "number of steps overspecified - set EITHER steps OR stepsPerYear",
+        "tolerance already set",
+        "number of samples already set"
+      ],
+      "inputs": {},
+      "name": "builder/forward"
+    },
+    {
+      "expected": [
+        "number of steps not given",
+        "number of steps overspecified - set EITHER steps OR stepsPerYear",
+        "tolerance already set",
+        "number of samples already set"
+      ],
+      "inputs": {},
+      "name": "builder/forward heston"
+    },
+    {
+      "expected": "number of samples already set",
+      "inputs": {},
+      "name": "builder/performance"
+    },
+    {
+      "expected": "neither tolerance nor number of samples set",
+      "inputs": {},
+      "name": "simulation/neither"
+    },
+    {
+      "expected": "max number of samples (4000) reached, while error (0.21489) is still above tolerance (0.001)",
+      "inputs": {},
+      "name": "simulation/samples"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T17:43:25Z",
+  "generated_by": "engine_messages_probe",
+  "test_group": "pricingengines/engine_messages"
+}

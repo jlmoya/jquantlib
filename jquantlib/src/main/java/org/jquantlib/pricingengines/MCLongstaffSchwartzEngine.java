@@ -32,6 +32,7 @@ package org.jquantlib.pricingengines;
 import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.OneAssetOption;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
@@ -160,7 +161,7 @@ public abstract class MCLongstaffSchwartzEngine extends MCVanillaEngine {
             final int steps = (int) (timeStepsPerYear_ * back);
             return buildTimeGrid(requiredTimes, Math.max(steps, 1));
         } else {
-            throw new RuntimeException("time steps not specified");
+            throw new LibraryException("time steps not specified");
         }
     }
 

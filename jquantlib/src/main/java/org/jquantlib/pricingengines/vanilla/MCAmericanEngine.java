@@ -35,6 +35,7 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.methods.montecarlo.LongstaffSchwartzPathPricer;
 import org.jquantlib.methods.montecarlo.LsmBasisSystem;
@@ -125,7 +126,7 @@ public class MCAmericanEngine extends MCLongstaffSchwartzEngine {
         try {
             payoff = (StrikedTypePayoff) args.payoff;
         } catch ( final ClassCastException e ) {
-            throw new RuntimeException("StrikedTypePayoff needed for control variate");
+            throw new LibraryException("StrikedTypePayoff needed for control variate");
         }
         QL.require(payoff != null, "StrikedTypePayoff needed for control variate");
 
@@ -148,7 +149,7 @@ public class MCAmericanEngine extends MCLongstaffSchwartzEngine {
         try {
             payoff = (StrikedTypePayoff) args.payoff;
         } catch ( final ClassCastException e ) {
-            throw new RuntimeException("StrikedTypePayoff needed for control variate");
+            throw new LibraryException("StrikedTypePayoff needed for control variate");
         }
         if ( !(payoff instanceof PlainVanillaPayoff) ) {
             // AnalyticEuropeanEngine accepts only PlainVanilla payoffs in this port;

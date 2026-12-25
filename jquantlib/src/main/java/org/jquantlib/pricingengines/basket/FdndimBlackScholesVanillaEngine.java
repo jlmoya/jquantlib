@@ -128,7 +128,8 @@ public class FdndimBlackScholesVanillaEngine extends BasketOption.Engine {
     public void calculate() {
         QL.require(processes.size() <= MAX_SUPPORTED_DIM,
                 "This engine does not support " + processes.size() + " underlyings. " + "Max number of underlyings is "
-                        + MAX_SUPPORTED_DIM + ".");
+                        + MAX_SUPPORTED_DIM + ". Please change preprocessor constant PDE_MAX_SUPPORTED_DIM and recompile "
+                        + "if a larger number of underlyings is needed.");
 
         final Date maturityDate = arguments_.exercise.lastDate();
         final double maturity = processes.get(0).time(maturityDate);

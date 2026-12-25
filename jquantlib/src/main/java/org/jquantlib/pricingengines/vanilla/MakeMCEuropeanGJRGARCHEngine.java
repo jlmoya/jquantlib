@@ -66,14 +66,13 @@ public class MakeMCEuropeanGJRGARCHEngine {
     }
 
     public MakeMCEuropeanGJRGARCHEngine withSamples(final int samples) {
-        QL.require(Double.isNaN(tolerance_), "number of samples and absolute tolerance are mutually exclusive");
+        QL.require(Double.isNaN(tolerance_), "tolerance already set");
         this.samples_ = samples;
         return this;
     }
 
     public MakeMCEuropeanGJRGARCHEngine withAbsoluteTolerance(final double tolerance) {
-        QL.require(samples_ == McSimulation.NULL_SAMPLES,
-                "number of samples and absolute tolerance are mutually exclusive");
+        QL.require(samples_ == McSimulation.NULL_SAMPLES, "number of samples already set");
         this.tolerance_ = tolerance;
         return this;
     }
@@ -90,7 +89,7 @@ public class MakeMCEuropeanGJRGARCHEngine {
 
     public PricingEngine value() {
         QL.require(steps_ != McSimulation.NULL_SAMPLES || stepsPerYear_ != McSimulation.NULL_SAMPLES,
-                "no time steps provided");
+                "number of steps not given");
         return new MCEuropeanGjrGarchEngine(process_, steps_, stepsPerYear_, antithetic_, samples_,
                 tolerance_, maxSamples_, seed_);
     }

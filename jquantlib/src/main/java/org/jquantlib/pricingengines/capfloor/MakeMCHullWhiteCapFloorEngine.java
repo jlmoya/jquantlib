@@ -62,14 +62,13 @@ public class MakeMCHullWhiteCapFloorEngine {
     }
 
     public MakeMCHullWhiteCapFloorEngine withSamples(final int samples) {
-        QL.require(Double.isNaN(tolerance_), "number of samples and absolute tolerance are mutually exclusive");
+        QL.require(Double.isNaN(tolerance_), "tolerance already set");
         this.samples_ = samples;
         return this;
     }
 
     public MakeMCHullWhiteCapFloorEngine withAbsoluteTolerance(final double tolerance) {
-        QL.require(samples_ == McSimulation.NULL_SAMPLES,
-                "number of samples and absolute tolerance are mutually exclusive");
+        QL.require(samples_ == McSimulation.NULL_SAMPLES, "number of samples already set");
         this.tolerance_ = tolerance;
         return this;
     }

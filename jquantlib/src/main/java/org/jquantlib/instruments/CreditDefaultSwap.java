@@ -34,6 +34,7 @@ package org.jquantlib.instruments;
 import org.jquantlib.QL;
 import org.jquantlib.cashflow.*;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.solvers1D.Brent;
@@ -468,7 +469,7 @@ public class CreditDefaultSwap extends Instrument {
                     null, org.jquantlib.pricingengines.credit.IsdaCdsEngine.NumericalFix.Taylor,
                     org.jquantlib.pricingengines.credit.IsdaCdsEngine.AccrualBias.HalfDayBias,
                     org.jquantlib.pricingengines.credit.IsdaCdsEngine.ForwardsInCouponPeriod.Piecewise);
-            default -> throw new IllegalArgumentException("unknown CDS pricing model: " + model);
+            default -> throw new LibraryException("unknown CDS pricing model: " + model);
         };
 
         setupArguments(engine.getArguments());
@@ -515,7 +516,7 @@ public class CreditDefaultSwap extends Instrument {
                     discountCurve, null, org.jquantlib.pricingengines.credit.IsdaCdsEngine.NumericalFix.Taylor,
                     org.jquantlib.pricingengines.credit.IsdaCdsEngine.AccrualBias.HalfDayBias,
                     org.jquantlib.pricingengines.credit.IsdaCdsEngine.ForwardsInCouponPeriod.Piecewise);
-            default -> throw new IllegalArgumentException("unknown CDS pricing model: " + model);
+            default -> throw new LibraryException("unknown CDS pricing model: " + model);
         };
 
         setupArguments(engine.getArguments());

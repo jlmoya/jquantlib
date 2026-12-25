@@ -34,6 +34,7 @@ import org.jquantlib.exercise.AmericanExercise;
 import org.jquantlib.instruments.CashOrNothingPayoff;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
 import org.jquantlib.methods.montecarlo.Path;
@@ -79,7 +80,7 @@ public final class MCDigitalEngine extends MCVanillaEngine {
         try {
             payoff = (CashOrNothingPayoff) a.payoff;
         } catch ( final ClassCastException e ) {
-            throw new RuntimeException("wrong payoff given");
+            throw new LibraryException("wrong payoff given");
         }
         QL.require(payoff != null, "wrong payoff given");
 
@@ -87,7 +88,7 @@ public final class MCDigitalEngine extends MCVanillaEngine {
         try {
             exercise = (AmericanExercise) a.exercise;
         } catch ( final ClassCastException e ) {
-            throw new RuntimeException("wrong exercise given");
+            throw new LibraryException("wrong exercise given");
         }
         QL.require(exercise != null, "wrong exercise given");
 
@@ -174,7 +175,7 @@ public final class MCDigitalEngine extends MCVanillaEngine {
                     log_asset_price += x;
                 }
             } else {
-                throw new RuntimeException("unknown option type");
+                throw new LibraryException("unknown option type");
             }
 
             return 0.0;

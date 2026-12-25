@@ -20,6 +20,7 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.StrikedTypePayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.integrals.SimpsonIntegral;
@@ -75,7 +76,7 @@ public class AnalyticBlackVasicekEngine extends OneAssetOption.EngineImpl {
         try {
             payoff = (StrikedTypePayoff) a.payoff;
         } catch ( final ClassCastException e ) {
-            throw new RuntimeException("non-striked payoff given");
+            throw new LibraryException("non-striked payoff given");
         }
         QL.require(payoff != null, "non-striked payoff given");
 

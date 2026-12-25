@@ -48,13 +48,11 @@ public class MakeMCBarrierEngine {
     }
 
     public MakeMCBarrierEngine withSteps(final int steps) {
-        QL.require(stepsPerYear_ == McSimulation.NULL_SAMPLES, "number of steps per year already set");
         this.steps_ = steps;
         return this;
     }
 
     public MakeMCBarrierEngine withStepsPerYear(final int steps) {
-        QL.require(steps_ == McSimulation.NULL_SAMPLES, "number of steps already set");
         this.stepsPerYear_ = steps;
         return this;
     }
@@ -87,14 +85,13 @@ public class MakeMCBarrierEngine {
     }
 
     public MakeMCBarrierEngine withSamples(final int samples) {
-        QL.require(Double.isNaN(tolerance_), "number of samples and absolute tolerance are mutually exclusive");
+        QL.require(Double.isNaN(tolerance_), "tolerance already set");
         this.samples_ = samples;
         return this;
     }
 
     public MakeMCBarrierEngine withAbsoluteTolerance(final double tolerance) {
-        QL.require(samples_ == McSimulation.NULL_SAMPLES,
-                "number of samples and absolute tolerance are mutually exclusive");
+        QL.require(samples_ == McSimulation.NULL_SAMPLES, "number of samples already set");
         this.tolerance_ = tolerance;
         return this;
     }
@@ -111,7 +108,9 @@ public class MakeMCBarrierEngine {
 
     public PricingEngine value() {
         QL.require(steps_ != McSimulation.NULL_SAMPLES || stepsPerYear_ != McSimulation.NULL_SAMPLES,
-                "no time steps provided");
+                "number of steps not given");
+        QL.require(steps_ == McSimulation.NULL_SAMPLES || stepsPerYear_ == McSimulation.NULL_SAMPLES,
+                "number of steps overspecified");
         return new MCBarrierEngine(process_, steps_, stepsPerYear_, brownianBridge_, antithetic_, samples_,
                 tolerance_, maxSamples_, biased_, seed_);
     }

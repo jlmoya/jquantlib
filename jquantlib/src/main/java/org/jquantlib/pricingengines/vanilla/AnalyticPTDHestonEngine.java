@@ -231,7 +231,7 @@ public class AnalyticPTDHestonEngine extends
                 value = spotPrice * dividendDiscount * (p1 - 0.5) - strike * riskFreeDiscount * (p2 - 0.5);
                 break;
             default:
-                throw new IllegalArgumentException("unknown option type");
+                throw new LibraryException("unknown option type");
             }
             res.value = value;
             break;
@@ -314,13 +314,13 @@ public class AnalyticPTDHestonEngine extends
                 value = bsPrice + h_cv - riskFreeDiscount * (fwdPrice - strike);
                 break;
             default:
-                throw new IllegalArgumentException("unknown option type");
+                throw new LibraryException("unknown option type");
             }
             res.value = value;
             break;
         }
         default:
-            throw new IllegalStateException("unknown complex log formula: " + cpxLog_);
+            throw new LibraryException("unknown complex log formula: " + cpxLog_);
         }
     }
 

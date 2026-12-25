@@ -20,6 +20,7 @@ import org.jquantlib.QL;
 import org.jquantlib.instruments.BarrierType;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
 import org.jquantlib.methods.montecarlo.Path;
@@ -150,7 +151,7 @@ public class BarrierPathPricer extends PathPricer< Path > {
                 }
                 break;
             default:
-                throw new RuntimeException("unknown barrier type");
+                throw new LibraryException("unknown barrier type");
         }
 
         if ( isOptionActive ) {
@@ -159,7 +160,7 @@ public class BarrierPathPricer extends PathPricer< Path > {
         return switch ( barrierType_ ) {
             case UpIn, DownIn -> rebate_ * discounts_[discounts_.length - 1];
             case UpOut, DownOut -> rebate_ * discounts_[knockNode];
-            default -> throw new RuntimeException("unknown barrier type");
+            default -> throw new LibraryException("unknown barrier type");
         };
     }
 }

@@ -33,6 +33,7 @@ import org.jquantlib.exercise.EarlyExercise;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.BasketOption;
 import org.jquantlib.instruments.MultiAssetOption;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
@@ -170,7 +171,7 @@ public class MCAmericanBasketEngine extends BasketOption.Engine {
             final int steps = (int) (timeStepsPerYear_ * residualTime);
             return new TimeGrid(residualTime, Math.max(steps, 1));
         } else {
-            throw new RuntimeException("time steps not specified");
+            throw new LibraryException("time steps not specified");
         }
     }
 
@@ -196,7 +197,7 @@ public class MCAmericanBasketEngine extends BasketOption.Engine {
         // on processArray->process(0).
         final StochasticProcess1D first = processes_.process(0);
         if (!(first instanceof GeneralizedBlackScholesProcess process)) {
-            throw new RuntimeException("generalized Black-Scholes process required");
+            throw new LibraryException("generalized Black-Scholes process required");
         }
         final MultiAssetOption.ArgumentsImpl a = arguments_;
         final AmericanBasketPathPricer earlyPricer = new AmericanBasketPathPricer(processes_.size(), a.payoff,

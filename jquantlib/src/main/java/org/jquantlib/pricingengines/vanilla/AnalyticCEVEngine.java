@@ -28,6 +28,7 @@ import org.jquantlib.instruments.Instrument;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.BoostGamma;
 import org.jquantlib.math.distributions.BoostNonCentralChiSquared;
 import org.jquantlib.math.distributions.GammaDistribution;
@@ -145,7 +146,7 @@ public class AnalyticCEVEngine extends VanillaOption.EngineImpl {
                             + strike * (1.0 - new BoostNonCentralChiSquared(delta_, x0_ / t).cdf(kTilde / t));
                 }
             } else {
-                throw new IllegalArgumentException("unknown option type");
+                throw new LibraryException("unknown option type");
             }
         }
     }

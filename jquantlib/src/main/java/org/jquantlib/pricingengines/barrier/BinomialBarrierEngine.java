@@ -105,7 +105,7 @@ public class BinomialBarrierEngine< T extends Tree > extends BarrierOption.Engin
         try {
             payoff = (StrikedTypePayoff) args.payoff;
         } catch ( final ClassCastException e ) {
-            throw new RuntimeException("non-striked payoff given");
+            throw new LibraryException("non-striked payoff given");
         }
         QL.require(payoff != null, "non-striked payoff given");
         QL.require(payoff.strike() > 0.0, "strike must be positive");

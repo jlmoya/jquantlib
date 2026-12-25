@@ -23,6 +23,7 @@ package org.jquantlib.pricingengines.vanilla;
 
 import org.jquantlib.QL;
 import org.jquantlib.experimental.processes.HestonStochasticLocalVolProcess;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.processes.HestonProcess;
@@ -78,14 +79,13 @@ public class MakeMCEuropeanHestonEngine {
     }
 
     public MakeMCEuropeanHestonEngine withSamples(final int samples) {
-        QL.require(Double.isNaN(tolerance_), "number of samples and absolute tolerance are mutually exclusive");
+        QL.require(Double.isNaN(tolerance_), "tolerance already set");
         this.samples_ = samples;
         return this;
     }
 
     public MakeMCEuropeanHestonEngine withAbsoluteTolerance(final double tolerance) {
-        QL.require(samples_ == McSimulation.NULL_SAMPLES,
-                "number of samples and absolute tolerance are mutually exclusive");
+        QL.require(samples_ == McSimulation.NULL_SAMPLES, "number of samples already set");
         QL.require(!lowDiscrepancy_, "chosen random generator policy does not allow an error estimate");
         this.tolerance_ = tolerance;
         return this;
@@ -110,7 +110,7 @@ public class MakeMCEuropeanHestonEngine {
 
     public PricingEngine value() {
         QL.require(steps_ != McSimulation.NULL_SAMPLES || stepsPerYear_ != McSimulation.NULL_SAMPLES,
-                "no time steps provided");
+                "number of steps not given");
         if (process_ instanceof HestonProcess hp) {
             if ( lowDiscrepancy_ ) {
                 return new MCEuropeanHestonEngineLowDiscrepancy(hp, steps_, stepsPerYear_, antithetic_, samples_,
@@ -127,6 +127,6 @@ public class MakeMCEuropeanHestonEngine {
             return new MCEuropeanHestonEngine(hslvp, steps_, stepsPerYear_,
                     antithetic_, samples_, tolerance_, maxSamples_, seed_);
         }
-        throw new IllegalStateException("unsupported process type: " + process_.getClass().getName());
+        throw new LibraryException("unsupported process type: " + process_.getClass().getName());
     }
 }

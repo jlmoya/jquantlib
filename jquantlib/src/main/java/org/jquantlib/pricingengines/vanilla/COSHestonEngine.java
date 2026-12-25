@@ -32,6 +32,7 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Complex;
 import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.pricingengines.GenericModelEngine;
@@ -138,7 +139,7 @@ public class COSHestonEngine
             } else if ( payoff.optionType() == Option.Type.Call ) {
                 res.value = Math.max(spot * qf - k * df, 0.0);
             } else {
-                throw new IllegalStateException("unknown payoff type");
+                throw new LibraryException("unknown payoff type");
             }
             return;
         }
@@ -169,7 +170,7 @@ public class COSHestonEngine
         } else if ( payoff.optionType() == Option.Type.Call ) {
             res.value = spot * qf - k * df * (1.0 - s);
         } else {
-            throw new IllegalStateException("unknown payoff type");
+            throw new LibraryException("unknown payoff type");
         }
     }
 

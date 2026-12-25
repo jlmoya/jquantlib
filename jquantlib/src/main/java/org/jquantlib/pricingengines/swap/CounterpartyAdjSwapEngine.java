@@ -23,6 +23,7 @@ import org.jquantlib.instruments.MakeVanillaSwap;
 import org.jquantlib.instruments.Swap;
 import org.jquantlib.instruments.Swaption;
 import org.jquantlib.instruments.VanillaSwap;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.swaption.BlackSwaptionEngine;
 import org.jquantlib.quotes.Handle;
@@ -158,7 +159,7 @@ public class CounterpartyAdjSwapEngine extends VanillaSwap.EngineImpl {
         try {
             coupon = (FixedRateCoupon) args.legs.get(0).get(0);
         } catch ( final ClassCastException e ) {
-            throw new RuntimeException("dynamic cast of fixed leg coupon failed.");
+            throw new LibraryException("dynamic cast of fixed leg coupon failed.");
         }
         final double baseSwapRate = coupon.rate();
         final Swap.ResultsImpl vSResults = (Swap.ResultsImpl) baseEngine.getResults();
@@ -176,13 +177,13 @@ public class CounterpartyAdjSwapEngine extends VanillaSwap.EngineImpl {
             try {
                 floatCoupon = (FloatingRateCoupon) args.legs.get(1).get(0);
             } catch ( final ClassCastException e ) {
-                throw new RuntimeException("dynamic cast of floating leg coupon failed.");
+                throw new LibraryException("dynamic cast of floating leg coupon failed.");
             }
             final IborIndex swapIndex;
             try {
                 swapIndex = (IborIndex) floatCoupon.index();
             } catch ( final ClassCastException e ) {
-                throw new RuntimeException("dynamic cast of floating leg index failed.");
+                throw new LibraryException("dynamic cast of floating leg index failed.");
             }
 
             final Date lastFD = args.fixedPayDates.get(args.fixedPayDates.size() - 1);

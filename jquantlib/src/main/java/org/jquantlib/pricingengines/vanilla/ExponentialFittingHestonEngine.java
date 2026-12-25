@@ -21,6 +21,7 @@ import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.model.equity.HestonModel;
@@ -4411,7 +4412,7 @@ public class ExponentialFittingHestonEngine
             res.value = (cvValue + h_cv - (fwd - strike)) * rd;
             break;
         default:
-            throw new IllegalArgumentException("unknown option type");
+            throw new LibraryException("unknown option type");
         }
     }
 

@@ -19,6 +19,7 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.BarrierOption;
 import org.jquantlib.instruments.BarrierType;
 import org.jquantlib.instruments.DiscretizedAsset;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.pricingengines.vanilla.DiscretizedVanillaOption;
 import org.jquantlib.processes.StochasticProcess;
@@ -120,7 +121,7 @@ public class DiscretizedBarrierOption extends DiscretizedAsset {
                 }
                 break;
             default:
-                throw new RuntimeException("invalid option type");
+                throw new LibraryException("invalid option type");
         }
         final double barrier = arguments_.barrier;
         final double rebate = arguments_.rebate;
@@ -164,7 +165,7 @@ public class DiscretizedBarrierOption extends DiscretizedAsset {
                     }
                     break;
                 default:
-                    throw new RuntimeException("invalid barrier type");
+                    throw new LibraryException("invalid barrier type");
             }
         }
     }

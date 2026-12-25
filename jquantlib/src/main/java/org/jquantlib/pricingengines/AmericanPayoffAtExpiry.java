@@ -25,6 +25,7 @@ import org.jquantlib.instruments.AssetOrNothingPayoff;
 import org.jquantlib.instruments.CashOrNothingPayoff;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.StrikedTypePayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 
@@ -119,7 +120,7 @@ public class AmericanPayoffAtExpiry {
             }
             break;
         default:
-            throw new IllegalArgumentException("invalid option type");
+            throw new LibraryException("invalid option type");
         }
 
         if ( variance >= Constants.QL_EPSILON ) {
@@ -165,7 +166,7 @@ public class AmericanPayoffAtExpiry {
             }
             break;
         default:
-            throw new IllegalArgumentException("invalid option type");
+            throw new LibraryException("invalid option type");
         }
 
         this.inTheMoney = (type == Option.Type.Call && strike < spot) || (type == Option.Type.Put && strike > spot);

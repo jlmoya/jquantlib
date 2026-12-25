@@ -130,7 +130,7 @@ public class AmericanPayoffAtHit {
                 DbetaDd2 = 0.0;
             }
         } else {
-            throw new IllegalArgumentException("invalid option type");
+            throw new LibraryException("invalid option type");
         }
 
         muPlusLambda = mu + lambda;

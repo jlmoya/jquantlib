@@ -269,7 +269,7 @@ public class AnalyticHestonEngine
                 value = spot * dd * (p1 - 0.5) - strike * dr * (p2 - 0.5);
                 break;
             default:
-                throw new IllegalArgumentException("unknown option type");
+                throw new LibraryException("unknown option type");
             }
             break;
         }
@@ -310,13 +310,13 @@ public class AnalyticHestonEngine
                 value = (cvValue + h_cv - (fwd - strike)) * dr;
                 break;
             default:
-                throw new IllegalArgumentException("unknown option type");
+                throw new LibraryException("unknown option type");
             }
             break;
         }
 
         default:
-            throw new IllegalStateException("unknown complex log formula: " + cpxLog_);
+            throw new LibraryException("unknown complex log formula: " + cpxLog_);
         }
         return value;
     }
@@ -533,7 +533,7 @@ public class AnalyticHestonEngine
                 break;
             }
             default:
-                throw new IllegalArgumentException("AP_Helper: unknown control variate " + cpxLog);
+                throw new LibraryException("AP_Helper: unknown control variate " + cpxLog);
             }
         }
 
@@ -588,7 +588,7 @@ public class AnalyticHestonEngine
                 final Complex inner = expI.mul(phiBS.sub(engine_.chF(zPrime, term_))).div(z.mul(zPrime));
                 return inner.real() * s_alpha_;
             }
-            throw new IllegalStateException("AP_Helper: unknown control variate " + cpxLog_);
+            throw new LibraryException("AP_Helper: unknown control variate " + cpxLog_);
         }
 
         /**
@@ -624,7 +624,7 @@ public class AnalyticHestonEngine
                         ? fwd_
                         : 0.0) + 0.5 * ((alpha_ == -1.0) ? strike_ : 0.0);
             }
-            throw new IllegalStateException("AP_Helper.controlVariateValue: unknown control variate " + cpxLog_);
+            throw new LibraryException("AP_Helper.controlVariateValue: unknown control variate " + cpxLog_);
         }
     }
 
@@ -958,7 +958,7 @@ public class AnalyticHestonEngine
          * @param integrationOrder quadrature order, 1..192 (C++ guard).
          */
         public static Integration gaussLaguerre(final int integrationOrder) {
-            QL.require(integrationOrder <= 192, "maximum integration order (192) exceeded");
+            QL.require(integrationOrder <= 192, "maximum integraton order (192) exceeded");
             return new Integration(Algorithm.GaussLaguerre, null, new GaussLaguerreIntegration(integrationOrder), null);
         }
 
@@ -1143,7 +1143,7 @@ public class AnalyticHestonEngine
             } else if ( gaussLaguerre_ != null ) {
                 return gaussLaguerre_.order();
             } else {
-                throw new IllegalStateException("neither Integrator nor GaussianQuadrature given");
+                throw new LibraryException("neither Integrator nor GaussianQuadrature given");
             }
         }
 
@@ -1206,7 +1206,7 @@ public class AnalyticHestonEngine
                 return integrator_.op(discrete ? new Integrand3(c_inf, f) : new Integrand2(c_inf, f), 0.0, 1.0);
             }
             default:
-                throw new IllegalStateException("unknown integration algorithm: " + algo_);
+                throw new LibraryException("unknown integration algorithm: " + algo_);
             }
         }
 

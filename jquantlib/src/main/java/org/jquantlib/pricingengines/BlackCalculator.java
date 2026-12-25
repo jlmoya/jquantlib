@@ -551,7 +551,6 @@ public class BlackCalculator {
     private static class Calculator implements PolymorphicVisitor {
 
         private static final String INVALID_OPTION_TYPE = "invalid option type";
-        private static final String INVALID_PAYOFF_TYPE = "invalid payoff type";
 
         //
         // private fields
@@ -594,7 +593,10 @@ public class BlackCalculator {
             else if ( klass == GapPayoff.class )
                 return (Visitor< Payoff >) gapPayoffVisitor;
             else
-                throw new UnsupportedOperationException(INVALID_PAYOFF_TYPE + klass);
+                return p -> {
+                    throw new LibraryException(
+                            "unsupported payoff type: " + ((org.jquantlib.instruments.Payoff) p).name());
+                };
         }
 
         //
@@ -625,7 +627,7 @@ public class BlackCalculator {
                     black.beta = 1.0 - black.cum_d2;
                     black.dBeta_dD2 = -black.n_d2;
                 } else
-                    throw new IllegalArgumentException(INVALID_OPTION_TYPE);
+                    throw new LibraryException(INVALID_OPTION_TYPE);
             }
         }
 
@@ -647,7 +649,7 @@ public class BlackCalculator {
                     black.alpha = 1.0 - black.cum_d1;
                     black.dAlpha_dD1 = -black.n_d1;
                 } else
-                    throw new IllegalArgumentException(INVALID_OPTION_TYPE);
+                    throw new LibraryException(INVALID_OPTION_TYPE);
             }
         }
 

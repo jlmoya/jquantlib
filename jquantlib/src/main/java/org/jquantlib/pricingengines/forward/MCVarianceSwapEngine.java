@@ -23,6 +23,7 @@ package org.jquantlib.pricingengines.forward;
 
 import org.jquantlib.QL;
 import org.jquantlib.instruments.VarianceSwap;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.integrals.SegmentIntegral;
@@ -123,7 +124,7 @@ public class MCVarianceSwapEngine extends VarianceSwap.EngineImpl {
             final int steps = (int) (timeStepsPerYear_ * t);
             return new TimeGrid(t, Math.max(steps, 1));
         } else {
-            throw new RuntimeException("time steps not specified");
+            throw new LibraryException("time steps not specified");
         }
     }
 
@@ -181,7 +182,7 @@ public class MCVarianceSwapEngine extends VarianceSwap.EngineImpl {
         final double multiplier = switch (a.position) {
             case Long -> +1.0;
             case Short -> -1.0;
-            default -> throw new RuntimeException("Unknown position");
+            default -> throw new LibraryException("Unknown position");
         };
         final double m = multiplier * riskFreeDiscount * a.notional;
 

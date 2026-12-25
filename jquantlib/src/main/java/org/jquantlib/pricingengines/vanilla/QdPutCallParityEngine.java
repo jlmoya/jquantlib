@@ -24,6 +24,7 @@ import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.pricingengines.BlackCalculator;
@@ -86,7 +87,7 @@ abstract class QdPutCallParityEngine extends VanillaOption.EngineImpl {
         } else if (payoff.optionType() == Option.Type.Call) {
             value = calculatePutWithEdgeCases(K, S, qRate, rRate, vol, T);
         } else {
-            throw new IllegalStateException("unknown option type");
+            throw new LibraryException("unknown option type");
         }
         this.r.value = value;
     }

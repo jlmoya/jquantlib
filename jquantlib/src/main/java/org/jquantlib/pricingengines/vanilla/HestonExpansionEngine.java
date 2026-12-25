@@ -30,6 +30,7 @@ import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.pricingengines.GenericModelEngine;
@@ -109,7 +110,7 @@ public class HestonExpansionEngine
             break;
         }
         default:
-            throw new IllegalStateException("unknown expansion formula: " + formula_);
+            throw new LibraryException("unknown expansion formula: " + formula_);
         }
 
         final double price = BlackFormula.blackFormula(payoff, forward, vol * Math.sqrt(term),
