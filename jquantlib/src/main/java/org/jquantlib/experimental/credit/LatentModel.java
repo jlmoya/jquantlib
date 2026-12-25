@@ -23,6 +23,7 @@ package org.jquantlib.experimental.credit;
 
 import org.jquantlib.QL;
 import org.jquantlib.experimental.math.CopulaPolicy;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.util.DefaultObservable;
@@ -399,7 +400,7 @@ public class LatentModel< P extends CopulaPolicy > implements Observer, Observab
      * {@link LMIntegration} via the factory below) override.
      */
     protected LMIntegration integration() {
-        throw new UnsupportedOperationException("Integration not implemented in Latent model.");
+        throw new LibraryException("Integration non implemented in Latent model.");
     }
 
     /**

@@ -79,13 +79,9 @@ public class RecursiveLossModelSmokeTest {
         }
     }
 
+    /** C++ takes it too; the losses are not numbers then, see LossModelsReferenceTest. */
     @Test
-    public void recursiveLossModel_rejectsZeroBuckets() {
-        try {
-            new RecursiveLossModel<GaussianCopulaPolicy>(oneFactorCLLM(3), 0);
-            fail("expected exception for zero buckets");
-        } catch (RuntimeException e) {
-            // expected
-        }
+    public void recursiveLossModel_acceptsZeroBuckets() {
+        assertNotNull(new RecursiveLossModel<GaussianCopulaPolicy>(oneFactorCLLM(3), 0));
     }
 }

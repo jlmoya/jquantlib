@@ -25,7 +25,7 @@ import org.jquantlib.Settings;
 import org.jquantlib.experimental.math.CopulaPolicy;
 import org.jquantlib.time.Date;
 
-import java.util.LinkedHashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -64,7 +64,8 @@ public class RecursiveLossModel< P extends CopulaPolicy > extends DefaultLossMod
     private double attachAmount_;
     private double detachAmount_;
     private double lossUnit_;
-    private double[] wk_;
+    /** Never cleared, as in C++: a model that is used for a second basket still has the multiples of the first one. */
+    private final List< Double > wk_ = new ArrayList<>();
 
     /** Single-argument convenience constructor (one bucket). */
     public RecursiveLossModel(final ConstantLossLatentModel< P > model) {
@@ -73,7 +74,6 @@ public class RecursiveLossModel< P extends CopulaPolicy > extends DefaultLossMod
 
     public RecursiveLossModel(final ConstantLossLatentModel< P > model, final int nBuckets) {
         QL.require(model != null, "model must not be null");
-        QL.require(nBuckets > 0, "nBuckets must be positive");
         this.copula_ = model;
         this.nBuckets_ = nBuckets;
     }
@@ -102,9 +102,8 @@ public class RecursiveLossModel< P extends CopulaPolicy > extends DefaultLossMod
         }
         QL.require(minLgd != Double.POSITIVE_INFINITY, "all per-name LGDs are zero");
         lossUnit_ = minLgd / nBuckets_;
-        wk_ = new double[remainingBsktSize_];
         for ( int i = 0; i < remainingBsktSize_; ++i ) {
-            wk_[i] = Math.floor(lgds[i] / lossUnit_ + 0.5);
+            wk_.add(Math.floor(lgds[i] / lossUnit_ + 0.5));
         }
     }
 
@@ -224,10 +223,11 @@ public class RecursiveLossModel< P extends CopulaPolicy > extends DefaultLossMod
             }
             prev = e;
         }
-        // not found — return 0 to match C++ fallthrough
-        if ( itNxt == null || itDist == null ) {
-            return 0.0;
+        if ( itNxt == null ) {
+            return 0.0; // as in C++
         }
+        QL.require(itDist != null && !itNxt.getKey().equals(distrib.lastKey()), // C++ reads outside of the distribution
+                "expected shortfall undefined: percentile at an end of the loss distribution");
         double lossNxt = clampTranche(itNxt.getKey());
         double lossHere = clampTranche(itDist.getKey());
         final double val = lossNxt - (itNxt.getValue() - perctl) * (lossNxt - lossHere) / (itNxt.getValue() - itDist.getValue());
@@ -257,18 +257,16 @@ public class RecursiveLossModel< P extends CopulaPolicy > extends DefaultLossMod
      * probabilities. Mirrors C++ {@code conditionalLossDistribInvP}.
      */
     private Map< Double, Double > conditionalLossDistribInvP(final double[] invpDefDate, final double[] mktFactor) {
-        // Use LinkedHashMap to preserve insertion order — bucket keys are
-        // integer multiples of wk_[*], no float-equality lookup issues.
-        Map< Double, Double > pIndepDistrib = new LinkedHashMap<>();
+        Map< Double, Double > pIndepDistrib = new TreeMap<>();
         pIndepDistrib.put(0.0, 1.0);
         for ( int iName = 0; iName < remainingBsktSize_; ++iName ) {
             final double pDef = copula_.conditionalDefaultProbabilityInvP(invpDefDate[iName], iName, mktFactor);
-            final Map< Double, Double > pDistTemp = new LinkedHashMap<>();
+            final Map< Double, Double > pDistTemp = new TreeMap<>();
             for ( final Map.Entry< Double, Double > e : pIndepDistrib.entrySet() ) {
                 final double k = e.getKey();
                 final double v = e.getValue();
                 pDistTemp.merge(k, v * (1.0 - pDef), Double::sum);
-                pDistTemp.merge(k + wk_[iName], v * pDef, Double::sum);
+                pDistTemp.merge(k + wk_.get(iName), v * pDef, Double::sum);
             }
             pIndepDistrib = pDistTemp;
         }
@@ -280,16 +278,16 @@ public class RecursiveLossModel< P extends CopulaPolicy > extends DefaultLossMod
      * probabilities. Mirrors C++ {@code conditionalLossDistrib} (the slower variant — kept for parity).
      */
     private Map< Double, Double > conditionalLossDistrib(final double[] pDefDate, final double[] mktFactor) {
-        Map< Double, Double > pIndepDistrib = new LinkedHashMap<>();
+        Map< Double, Double > pIndepDistrib = new TreeMap<>();
         pIndepDistrib.put(0.0, 1.0);
         for ( int iName = 0; iName < remainingBsktSize_; ++iName ) {
             final double pDef = copula_.conditionalDefaultProbability(pDefDate[iName], iName, mktFactor);
-            final Map< Double, Double > pDistTemp = new LinkedHashMap<>();
+            final Map< Double, Double > pDistTemp = new TreeMap<>();
             for ( final Map.Entry< Double, Double > e : pIndepDistrib.entrySet() ) {
                 final double k = e.getKey();
                 final double v = e.getValue();
                 pDistTemp.merge(k, v * (1.0 - pDef), Double::sum);
-                pDistTemp.merge(k + wk_[iName], v * pDef, Double::sum);
+                pDistTemp.merge(k + wk_.get(iName), v * pDef, Double::sum);
             }
             pIndepDistrib = pDistTemp;
         }
