@@ -52,6 +52,7 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.DataFormatters;
 import org.jquantlib.util.Observer;
 
 /**
@@ -257,7 +258,7 @@ public class DiscountingConstNotionalCrossCurrencySwapEngine extends ConstNotion
                 r.endDiscounts[legNo] = maturityDate.ge(referenceDate) ? legDiscountCurve.discount(maturityDate)
                         : Constants.NULL_REAL;
             } catch ( final Exception e ) {
-                throw new LibraryException("leg #" + (legNo + 1) + ": " + e.getMessage(), e);
+                throw new LibraryException(DataFormatters.ordinal(legNo + 1) + " leg: " + e.getMessage(), e);
             }
 
             r.value += r.legNPV[legNo];

@@ -52,18 +52,20 @@ import org.jquantlib.time.Date;
  *
  * @see PiecewiseYoYInflationCurve
  */
-public final class YoYInflationTraits {
+public final class YoYInflationTraits implements InflationBootstrapTraits< YoYInflationTermStructure > {
 
     public static final double AVG_INFLATION = InflationTraits.AVG_INFLATION;
     public static final double MAX_INFLATION = InflationTraits.MAX_INFLATION;
     public static final int MAX_ITERATIONS = InflationTraits.MAX_ITERATIONS;
 
     /** Start of curve data — the curve's base date. */
+    @Override
     public Date initialDate(final YoYInflationTermStructure t) {
         return t.baseDate();
     }
 
     /** Value at reference date — the user-supplied base YoY rate. */
+    @Override
     public double initialValue(final YoYInflationTermStructure t) {
         return t.baseRate();
     }
@@ -72,6 +74,7 @@ public final class YoYInflationTraits {
      * Iterative guess for node {@code i}. If {@code validData}, reuse {@code data[i]}; otherwise fall back to the
      * average-inflation constant.
      */
+    @Override
     public double guess(final int i, final double[] data, final boolean validData) {
         if ( validData ) {
             return data[i];
@@ -80,6 +83,7 @@ public final class YoYInflationTraits {
     }
 
     /** Lower bound for node {@code i}'s value. Mirrors C++ minValueAfter. */
+    @Override
     public double minValueAfter(final int i, final double[] data, final boolean validData) {
         if ( validData ) {
             double r = data[0];
@@ -93,6 +97,7 @@ public final class YoYInflationTraits {
     }
 
     /** Upper bound for node {@code i}'s value. Mirrors C++ maxValueAfter. */
+    @Override
     public double maxValueAfter(final int i, final double[] data, final boolean validData) {
         if ( validData ) {
             double r = data[0];
@@ -109,11 +114,13 @@ public final class YoYInflationTraits {
      * Update data on a Newton step. Mirrors C++ {@code updateGuess}: assigns {@code data[i] = level} only — does NOT
      * propagate to {@code data[0]} (this is the key difference from zero-inflation traits).
      */
+    @Override
     public void updateGuess(final double[] data, final double level, final int i) {
         data[i] = level;
     }
 
     /** Upper bound for the convergence loop. */
+    @Override
     public int maxIterations() {
         return MAX_ITERATIONS;
     }
