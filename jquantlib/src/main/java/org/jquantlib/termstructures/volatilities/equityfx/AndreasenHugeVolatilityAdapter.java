@@ -27,10 +27,7 @@ import org.jquantlib.time.Date;
 /**
  * BlackVarianceTermStructure adapter backed by an AndreasenHugeVolatilityInterpl.
  *
- * <p>Java port of v1.42.1
- * ql/termstructures/volatility/equityfx/andreasenhugevolatilityadapter.{hpp,cpp}
- *
- * @author Phase 2m Track D port
+ * <p>Port of C++ {@code ql/termstructures/volatility/equityfx/andreasenhugevolatilityadapter.hpp}.
  */
 public class AndreasenHugeVolatilityAdapter extends BlackVarianceTermStructure {
 
@@ -96,12 +93,7 @@ public class AndreasenHugeVolatilityAdapter extends BlackVarianceTermStructure {
         return volInterpl_.riskFreeRate().currentLink().settlementDays();
     }
 
-    /**
-     * At-the-money level at time {@code t}. Mirrors C++ v1.43
-     * {@code AndreasenHugeVolatilityAdapter::atmLevel(Time t) const { return volInterpl_->fwd(t); }}
-     * ({@code andreasenhugevolatilityadapter.cpp}) — the same forward the adapter already uses to pick the
-     * option type in {@link #blackVarianceImpl(double, double)}.
-     */
+    /** The forward at time {@code t}. */
     @Override
     public double atmLevel(final double t) {
         return volInterpl_.fwd(t);

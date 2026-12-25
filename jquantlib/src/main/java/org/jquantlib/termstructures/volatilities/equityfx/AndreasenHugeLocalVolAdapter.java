@@ -25,10 +25,7 @@ import org.jquantlib.time.Date;
 /**
  * LocalVolTermStructure adapter backed by an AndreasenHugeVolatilityInterpl.
  *
- * <p>Java port of v1.42.1
- * ql/termstructures/volatility/equityfx/andreasenhugelocalvoladapter.{hpp,cpp}
- *
- * @author Phase 2m Track D port
+ * <p>Port of C++ {@code ql/termstructures/volatility/equityfx/andreasenhugelocalvoladapter.hpp}.
  */
 public class AndreasenHugeLocalVolAdapter extends LocalVolTermStructure {
 

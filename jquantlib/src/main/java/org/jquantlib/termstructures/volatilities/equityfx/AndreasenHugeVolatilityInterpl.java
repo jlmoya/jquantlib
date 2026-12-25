@@ -22,7 +22,9 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.math.Closeness;
 import org.jquantlib.math.interpolations.BackwardFlatInterpolation;
+import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.LinearInterpolation;
 import org.jquantlib.math.interpolations.MonotonicNaturalCubicInterpolation;
 import org.jquantlib.math.interpolations.NaturalCubicInterpolation;
@@ -50,10 +52,7 @@ import java.util.*;
  * <p>References: Andreasen J., Huge B., 2010. Volatility Interpolation
  * https://ssrn.com/abstract=1694972
  *
- * <p>Java port of v1.42.1
- * ql/termstructures/volatility/equityfx/andreasenhugevolatilityinterpl.{hpp,cpp}
- *
- * @author Phase 2m Track D port
+ * <p>Port of C++ {@code ql/termstructures/volatility/equityfx/andreasenhugevolatilityinterpl.hpp}.
  */
 public class AndreasenHugeVolatilityInterpl extends LazyObject {
 
@@ -144,7 +143,7 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
             final double strike = ((PlainVanillaPayoff) entry.option.payoff()).strike();
             int k = -1;
             for ( int j = 0; j < strikes.size(); ++j ) {
-                if ( Math.abs(strikes.get(j) - strike) < 1e-10 * strike ) {
+                if ( Closeness.isCloseEnough(strikes.get(j), strike) ) {
                     k = j;
                     break;
                 }
@@ -153,8 +152,6 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
                 calibrationMatrix[l][k] = i;
         }
 
-        // Register for change notifications
-        // (LazyObject.registerWith is commented out in Java; observe via notifyObservers pattern)
         spot.addObserver(this);
         rTS.addObserver(this);
         qTS.addObserver(this);
@@ -165,11 +162,32 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
         }
     }
 
-    /** Default-parameter convenience constructor (matches C++ default args). */
+    // The shorter constructors have the default arguments of C++.
+
     public AndreasenHugeVolatilityInterpl(final List< CalibrationEntry > calibrationSet, final Handle< Quote > spot,
             final Handle< YieldTermStructure > rTS, final Handle< YieldTermStructure > qTS) {
-        this(calibrationSet, spot, rTS, qTS, InterpolationType.CubicSpline, CalibrationType.Call, 500, Double.NaN,
-                Double.NaN, new LevenbergMarquardt(), new EndCriteria(500, 100, 1e-12, 1e-10, 1e-10));
+        this(calibrationSet, spot, rTS, qTS, InterpolationType.CubicSpline, CalibrationType.Call);
+    }
+
+    public AndreasenHugeVolatilityInterpl(final List< CalibrationEntry > calibrationSet, final Handle< Quote > spot,
+            final Handle< YieldTermStructure > rTS, final Handle< YieldTermStructure > qTS,
+            final InterpolationType interpolationType, final CalibrationType calibrationType) {
+        this(calibrationSet, spot, rTS, qTS, interpolationType, calibrationType, 500);
+    }
+
+    public AndreasenHugeVolatilityInterpl(final List< CalibrationEntry > calibrationSet, final Handle< Quote > spot,
+            final Handle< YieldTermStructure > rTS, final Handle< YieldTermStructure > qTS,
+            final InterpolationType interpolationType, final CalibrationType calibrationType, final int nGridPoints) {
+        this(calibrationSet, spot, rTS, qTS, interpolationType, calibrationType, nGridPoints, Double.NaN, Double.NaN,
+                new LevenbergMarquardt());
+    }
+
+    public AndreasenHugeVolatilityInterpl(final List< CalibrationEntry > calibrationSet, final Handle< Quote > spot,
+            final Handle< YieldTermStructure > rTS, final Handle< YieldTermStructure > qTS,
+            final InterpolationType interpolationType, final CalibrationType calibrationType, final int nGridPoints,
+            final double minStrike, final double maxStrike, final OptimizationMethod optimizationMethod) {
+        this(calibrationSet, spot, rTS, qTS, interpolationType, calibrationType, nGridPoints, minStrike, maxStrike,
+                optimizationMethod, new EndCriteria(500, 100, 1e-12, 1e-10, 1e-10));
     }
 
     // ------------------------------------------------------------------
@@ -202,8 +220,7 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
     }
 
     /**
-     * Returns the (undiscounted/fwd-normalized) option price for the given time and strike. Caches results by time. In
-     * case of CallPut, always returns the call-normalised price.
+     * Returns the option price for the given time and strike. The price slices are kept by time.
      */
     public double optionPrice(final double t, final double strike, final Option.Type optionType) {
         final CacheEntry cached = priceCache_.get(t);
@@ -302,8 +319,7 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
 
         mesher = new FdmMesherComposite(
                 new Concentrating1dMesher(Math.log(minStrike() / spotVal), Math.log(maxStrike() / spotVal), nGridPoints,
-                        0.0,   // cPoint = 0 (ATM in log-fwd space)
-                        0.025));// density (Track A constructor: no requireCPoint param)
+                        0.0, 0.025));
 
         final Array gridPointsArr = mesher.locations(0);
         gridPoints = toDoubleArray(gridPointsArr);
@@ -320,19 +336,13 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
         minError = Double.MAX_VALUE;
         maxError = 0.0;
 
-        // Initial boundary payoffs in log-fwd coordinates, normalized by spot.
-        // Mirrors C++ v1.42.1: npvPuts[i] = PlainVanillaPayoff(Put, strike)(1.0)
-        //                                = max(strike - 1.0, 0.0)
-        //                     npvCalls[i] = PlainVanillaPayoff(Call, strike)(1.0)
-        //                                 = max(1.0 - strike, 0.0)
-        // where strike = exp(gridPoint) is the fwd-normalized strike and the
-        // "underlying" is 1.0 (because everything is normalized by the forward).
+        // Payoffs in units of the forward.
         Array npvPuts = new Array(nGridPoints);
         Array npvCalls = new Array(nGridPoints);
         for ( int i = 0; i < nGridPoints; ++i ) {
-            final double strike = Math.exp(gridPoints[i]); // log-fwd strike
-            npvPuts.set(i, Math.max(strike - 1.0, 0.0)); // Put payoff at S=1
-            npvCalls.set(i, Math.max(1.0 - strike, 0.0)); // Call payoff at S=1
+            final double strike = Math.exp(gridPoints[i]);
+            npvPuts.set(i, Math.max(strike - 1.0, 0.0));
+            npvCalls.set(i, Math.max(1.0 - strike, 0.0));
         }
 
         for ( int i = 0; i < expiries.size(); ++i ) {
@@ -495,14 +505,12 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
         // localVol = sqrt(2 * dCdT / d2CdK2)
         final Array localVol = new Array(cAtJ.size());
         for ( int i = 0; i < localVol.size(); ++i ) {
-            final double ratio = 2.0 * dCdT.get(i) / d2CdK2.get(i);
-            localVol.set(i, Math.sqrt(Math.max(0.0, ratio)));
+            localVol.set(i, Math.sqrt(2.0 * dCdT.get(i) / d2CdK2.get(i)));
         }
 
-        // Sanitize boundaries and NaN/negative interior
+        // also where the quotient is negative and the root is not a number
         for ( int i = 1; i < localVol.size() - 1; ++i ) {
-            final double v = localVol.get(i);
-            if ( !Double.isFinite(v) || v < 0.0 ) {
+            if ( !Double.isFinite(localVol.get(i)) ) {
                 localVol.set(i, 0.25);
             }
         }
@@ -621,7 +629,6 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
 
             this.dxMap = new FirstDerivativeOp(0, mesher);
             this.dxxMap = new SecondDerivativeOp(0, mesher);
-            // d2CdK2 = dxMap * (-1) + dxxMap  (i.e. dxMap.mult(-1).add(dxxMap))
             final double[] minusOne = new double[nGridPoints];
             java.util.Arrays.fill(minusOne, -1.0);
             this.d2CdK2op = dxMap.mult(new Array(minusOne)).add(dxxMap);
@@ -633,31 +640,21 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
         }
 
         Array solveFor(final double dt, final Array sig, final Array b) {
-            // Build sigma interpolation on [lnMarketStrikes]
-            final double[] lnK = toDoubleArray(lnMarketStrikes);
+            final Interpolation sigInterpl = sigmaInterpolation(sig);
+            final double lowerStrike = lnMarketStrikes.first();
+            final double upperStrike = lnMarketStrikes.last();
 
-            // Build z: variance * 0.5 at each grid node
-            final double[] z = new double[nGridPoints];
-            int idx = 0;
+            final Array z = new Array(nGridPoints);
             for ( final FdmLinearOpIterator iter : mesher.layout() ) {
                 final double lnStrike = mesher.location(iter, 0);
-                final double clampedLn = Math.max(lnK[0], Math.min(lnK[lnK.length - 1], lnStrike));
-
-                final double vol = sigmaAt(sig, lnK, clampedLn);
-                z[idx++] = 0.5 * vol * vol;
+                final double vol = sigInterpl.op(Math.min(Math.max(lnStrike, lowerStrike), upperStrike), true);
+                z.set(iter.index(), 0.5 * vol * vol);
             }
 
-            final Array zArr = new Array(z);
-            // mapT = zArr * dxMap  -  dxxMap * zArr  (axpyb: a*x + y*b)
-            // C++ call: mapT_.axpyb(z, dxMap_, dxxMap_.mult(-z), Array())
-            // axpyb(a, x, y, b) sets this = a*x + y + b  where x,y are TripleBandLinearOp
-            mapT.axpyb(zArr, dxMap, dxxMap.mult(zArr.mul(-1.0)), new Array());
+            mapT.axpyb(z, dxMap, dxxMap.mult(z.mul(-1.0)), new Array());
 
             // solve: (I + dt * mapT) u = b
-            // Array(size, fill) does not exist — build from filled double[]
-            final double[] dtArr = new double[z.length];
-            java.util.Arrays.fill(dtArr, dt);
-            return mapT.mult(new Array(dtArr)).solveSplitting(b, 1.0);
+            return mapT.mult(new Array(z.size()).fill(dt)).solveSplitting(b, 1.0);
         }
 
         Array apply(final Array c) {
@@ -680,7 +677,6 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
         }
 
         Array vegaCalibrationError(final Array sig) {
-            // element-wise division: values(sig) / marketVegas
             final Array v = values(sig);
             final Array result = new Array(v.size());
             for ( int i = 0; i < v.size(); ++i ) {
@@ -695,47 +691,21 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
             return new Array(v);
         }
 
-        // Note: value(x) intentionally NOT overridden — defer to the base
-        // CostFunction implementation which returns sqrt(sum(v²)/N), matching
-        // C++ v1.42.1 (AndreasenHugeCostFunction in
-        // ql/termstructures/volatility/equityfx/andreasenhugevolatilityinterpl.cpp
-        // only overrides values()). The previous Java override returned
-        // sum-of-squares, which inflated gradient magnitudes by ~N (and
-        // squared the scale) — harmless for LM (uses values() directly) and
-        // tolerable for Simplex, but it made BFGS Armijo line-search step
-        // shrink to ~1e-94 on the AH SABR 20Y surface (Phase1-closure-A8-C).
-
-        // ---- helpers -------------------------------------------------------
-
-        private double sigmaAt(final Array sig, final double[] lnK, final double lnStrike) {
-            final double[] sigArr = toDoubleArray(sig);
-            switch ( interpType ) {
-            case CubicSpline: {
-                final NaturalCubicInterpolation interpl = new NaturalCubicInterpolation(new Array(lnK),
-                        new Array(sigArr));
-                interpl.enableExtrapolation();
-                return interpl.op(lnStrike);
-            }
-            case Linear: {
-                final LinearInterpolation interpl = new LinearInterpolation(new Array(lnK), new Array(sigArr));
-                interpl.enableExtrapolation();
-                return interpl.op(lnStrike);
-            }
-            case PiecewiseConstant: {
-                // midpoints between strikes, last = last strike
-                final double[] x = new double[lnK.length];
-                for ( int i = 0; i < lnK.length - 1; ++i ) {
-                    x[i] = 0.5 * (lnK[i] + lnK[i + 1]);
+        private Interpolation sigmaInterpolation(final Array sig) {
+            return switch ( interpType ) {
+                case CubicSpline -> new NaturalCubicInterpolation(lnMarketStrikes, sig);
+                case Linear -> new LinearInterpolation(lnMarketStrikes, sig);
+                case PiecewiseConstant -> {
+                    // the values change in the middle between two strikes
+                    final int n = lnMarketStrikes.size();
+                    final Array x = new Array(n);
+                    for ( int i = 0; i < n - 1; ++i ) {
+                        x.set(i, 0.5 * (lnMarketStrikes.get(i) + lnMarketStrikes.get(i + 1)));
+                    }
+                    x.set(n - 1, lnMarketStrikes.last());
+                    yield new BackwardFlatInterpolation(x, sig);
                 }
-                x[lnK.length - 1] = lnK[lnK.length - 1];
-                final BackwardFlatInterpolation interpl = new BackwardFlatInterpolation(new Array(x),
-                        new Array(sigArr));
-                interpl.enableExtrapolation();
-                return interpl.op(lnStrike);
-            }
-            default:
-                throw new IllegalArgumentException("unknown interpolation type");
-            }
+            };
         }
 
         private double[] toDoubleArray(final Array a) {
@@ -794,10 +764,5 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
                 throw new IllegalStateException("cost function not set");
             }
         }
-
-        // Note: value(x) intentionally NOT overridden — see AHCostFunction
-        // for the same alignment rationale (Phase1-closure-A8-C). The C++
-        // CombinedCostFunction in v1.42.1 also only overrides values(),
-        // letting the base class' RMS value() drive the scalar cost.
     }
 }
