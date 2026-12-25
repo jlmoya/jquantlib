@@ -208,7 +208,6 @@ ALLOWLIST = {
     # --- traits-folded: C++ traits/policy struct folded into Java generics/class ---
     "AffineHazardRate": "traits-folded -> experimental.credit.InterpolatedAffineHazardRateCurve",
     "InterpolatedCurve": "traits-folded -> termstructures.yieldcurves.Interpolated*Curve (own fields)",
-    "RelativeDateBootstrapHelper": "traits-folded -> termstructures.yieldcurves.RelativeDateRateHelper",
     "SwaptionVolCubeSabrModel": "traits-folded -> SabrSwaptionVolatilityCube (policy struct)",
     "SwaptionVolCubeZabrModel": "traits-folded -> ZabrSwaptionVolatilityCube (policy struct)",
     "XabrModelTraits": "traits-folded -> the 3 concrete swaption vol cubes",

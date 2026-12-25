@@ -75,7 +75,6 @@ processes,GJRGARCHProcess,allowlisted
 processes,HestonSLVProcess,allowlisted
 termstructures,InterpolatedCurve,allowlisted
 termstructures,PrivateObserver,allowlisted
-termstructures,RelativeDateBootstrapHelper,allowlisted
 termstructures,SingleStepCalibrationResult,allowlisted
 termstructures,SwaptionVolCubeSabrModel,allowlisted
 termstructures,SwaptionVolCubeZabrModel,allowlisted
