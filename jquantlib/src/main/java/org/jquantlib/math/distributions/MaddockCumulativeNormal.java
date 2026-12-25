@@ -17,37 +17,31 @@
  */
 package org.jquantlib.math.distributions;
 
+import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 
-/**
- * Maddock's cumulative normal distribution.
- *
- * <p>Java port of {@code QuantLib::MaddockCumulativeNormal} (v1.42.1
- * {@code ql/math/distributions/normaldistribution.{hpp,cpp}}, pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
- *
- * <p>The C++ implementation calls Boost.Math's CDF — i.e. a high-accuracy
- * polynomial approximation of {@code erf}. This Java port delegates to
- * {@link CumulativeNormalDistribution}, which already provides the
- * v1.42.1-equivalent CDF accurate to ~1e-15 (cf. {@code testInverseCumulativeNormal}
- * and related tests).
- *
- * <p>Phase 2 L1-D port.
- */
+/** Cumulative normal distribution as Boost computes it. */
 public class MaddockCumulativeNormal implements Ops.DoubleOp {
 
-    private final CumulativeNormalDistribution delegate_;
+    private final double average_;
+    private final double sigma_;
 
     public MaddockCumulativeNormal() {
         this(0.0, 1.0);
     }
 
     public MaddockCumulativeNormal(final double average, final double sigma) {
-        this.delegate_ = new CumulativeNormalDistribution(average, sigma);
+        QL.require(sigma > 0.0, "sigma must be greater than 0.0 (" + sigma + " not allowed)");
+        average_ = average;
+        sigma_ = sigma;
     }
 
     @Override
     public double op(final double x) {
-        return delegate_.op(x);
+        if (Double.isInfinite(x)) {
+            return x < 0.0 ? 0.0 : 1.0;
+        }
+        return BoostErf.erfc(-((x - average_) / (sigma_ * Constants.M_SQRT2))) / 2.0;
     }
 }

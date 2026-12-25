@@ -32,11 +32,9 @@ import org.jquantlib.QL;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
-import org.jquantlib.math.distributions.CumulativeNormalDistribution;
-import org.jquantlib.math.distributions.Derivative;
-import org.jquantlib.math.distributions.InverseCumulativeNormal;
+import org.jquantlib.math.distributions.MaddockCumulativeNormal;
+import org.jquantlib.math.distributions.MaddockInverseCumulativeNormal;
 import org.jquantlib.math.solvers1D.Brent;
-import org.jquantlib.math.solvers1D.NewtonSafe;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.pricingengines.BlackFormula;
@@ -63,14 +61,10 @@ public class KahaleSmileSection extends SmileSection {
     private static final double KAHALE_SMAX = 5.0;
     private static final double KAHALE_ACC = 1e-12;
 
-    // -------------------------------------------------------------------
-    // High-precision inverse normal (with Halley refinement)
-    // Mirrors boost::math::quantile(normal, x) precision used in C++ helpers.
-    // QL's rational approximation has max error 1.15e-9; one Halley step
-    // brings it to full machine precision.
-    // -------------------------------------------------------------------
-    private static final CumulativeNormalDistribution HP_PHI = new CumulativeNormalDistribution();
-    private static final InverseCumulativeNormal HP_INV = new InverseCumulativeNormal();
+    /** Boost's normal distribution, as in C++: in the left wing two nearly equal numbers are subtracted, and every bit counts. */
+    private static final MaddockCumulativeNormal CUMULATIVE = new MaddockCumulativeNormal();
+    private static final MaddockInverseCumulativeNormal INVERSE = new MaddockInverseCumulativeNormal();
+
     // -------------------------------------------------------------------
     // Fields
     // -------------------------------------------------------------------
@@ -143,36 +137,6 @@ public class KahaleSmileSection extends SmileSection {
                 Integer.MAX_VALUE);
     }
 
-    private static double invNormal(final double x) {
-        double z = HP_INV.op(x);
-        // One Halley iteration: r = (Phi(z)-x) / phi(z); z -= r/(1+0.5*z*r)
-        // phi(z) = exp(-0.5*z^2) / sqrt(2*pi)  →  1/phi(z) = sqrt(2*pi)*exp(0.5*z^2)
-        final double r = (HP_PHI.op(z) - x) * Constants.M_SQRT2 * Constants.M_SQRTPI * JQuantMath.exp(0.5 * z * z);
-        z -= r / (1.0 + 0.5 * z * r);
-        return z;
-    }
-
-    /**
-     * Mirrors C++ QuantLib v1.42.1 {@code blackFormulaImpliedStdDev} with {@code maxStdDev=24.0} and default
-     * {@code accuracy=1e-6}. Java's {@link BlackFormula#blackFormulaImpliedStdDev} uses maxStdDev=3.0, which produces a
-     * different bisection path and different terminal value.
-     */
-    private static double blackFormulaImpliedStdDevKahale(final Option.Type optionType, final double strike,
-            final double forward, final double blackPrice) {
-
-        // Approximation initial guess (Corrado-Miller extended moneyness)
-        final double guess = BlackFormula.blackFormulaImpliedStdDevApproximation(optionType, strike, forward,
-                blackPrice, 1.0, 0.0);
-
-        final BlackImpliedStdDevHelperLocal fHelper = new BlackImpliedStdDevHelperLocal(optionType, strike, forward,
-                blackPrice);
-        final NewtonSafe solver = new NewtonSafe();
-        solver.setMaxEvaluations(100);
-        // C++ hard-codes minStdDev=0.0, maxStdDev=24.0 (= 300% * sqrt(60))
-        final double minStdDev = 0.0, maxStdDev = 24.0;
-        return solver.solve(fHelper, 1e-6, guess, minStdDev, maxStdDev);
-    }
-
     // -------------------------------------------------------------------
     // Constructors
     // -------------------------------------------------------------------
@@ -201,19 +165,6 @@ public class KahaleSmileSection extends SmileSection {
     @Override
     public double atmLevel() {
         return f_;
-    }
-
-    /**
-     * Digital option price using the SOURCE section's optionPrice. Mirrors C++ calls like
-     * {@code source_->digitalOptionPrice(...)}. Used in compute() before cFunctions_ are populated.
-     */
-    private double sourceDigitalOptionPrice(final double strike, final Option.Type type, final double discount,
-            final double gapParam) {
-        final double m = -source_.shift();
-        final double kl = Math.max(strike - gapParam / 2.0, m);
-        final double kr = kl + gapParam;
-        return (type == Option.Type.Call ? 1.0 : -1.0) * (source_.optionPrice(kl, type, discount) - source_.optionPrice(
-                kr, type, discount)) / gapParam;
     }
 
     @Override
@@ -245,10 +196,7 @@ public class KahaleSmileSection extends SmileSection {
         try {
             final Option.Type type = shiftedStrike >= f_ ? Option.Type.Call : Option.Type.Put;
             final double price = (type == Option.Type.Put) ? strike - f_ + c : c;
-            // Use local implementation with maxStdDev=24.0 matching C++ QuantLib v1.42.1.
-            // Java's BlackFormula.blackFormulaImpliedStdDev uses maxStdDev=3.0 which produces
-            // a different bisection path than C++'s maxStdDev=24.0, causing ~1e-6 discrepancy.
-            vol = blackFormulaImpliedStdDevKahale(type, shiftedStrike, f_, price) / Math.sqrt(exerciseTime_);
+            vol = BlackFormula.blackFormulaImpliedStdDev(type, shiftedStrike, f_, price) / Math.sqrt(exerciseTime_);
         } catch ( final Exception ignored ) {
             // return 0 on numerical failure (mirrors C++ catch (...))
         }
@@ -305,7 +253,6 @@ public class KahaleSmileSection extends SmileSection {
             cFunctions_.add(null);
 
         final Brent brent = new Brent();
-        brent.setMaxEvaluations(10000);
 
         // ---------------------------------------------------------------
         // Extrapolation in the leftmost interval
@@ -324,8 +271,7 @@ public class KahaleSmileSection extends SmileSection {
                 if ( interpolate_ ) {
                     c1p = (secl + sec) / 2.0;
                 } else {
-                    // Use SOURCE's digital option price (mirrors C++ source_->digitalOptionPrice)
-                    c1p = -sourceDigitalOptionPrice(k1 - source_.shift() + gap_ / 2.0, Option.Type.Call, 1.0, gap_);
+                    c1p = -source_.digitalOptionPrice(k1 - source_.shift() + gap_ / 2.0, Option.Type.Call, 1.0, gap_);
                     QL.require(secl < c1p && c1p <= 0.0, "dummy");
                 }
 
@@ -415,8 +361,7 @@ public class KahaleSmileSection extends SmileSection {
                 if ( interpolate_ ) {
                     cp0local = 0.5 * (c_[rightIndex_] - c_[rightIndex_ - 1]) / (k_[rightIndex_] - k_[rightIndex_ - 1]);
                 } else {
-                    // Use SOURCE's digital option price (mirrors C++ source_->digitalOptionPrice)
-                    cp0local = -sourceDigitalOptionPrice(k0Local - shift() - gap_ / 2.0, Option.Type.Call, 1.0, gap_);
+                    cp0local = -source_.digitalOptionPrice(k0Local - shift() - gap_ / 2.0, Option.Type.Call, 1.0, gap_);
                 }
                 final CFunction cFct;
                 if ( exponentialExtrapolation_ ) {
@@ -479,20 +424,9 @@ public class KahaleSmileSection extends SmileSection {
             if ( s_ < Constants.QL_EPSILON ) {
                 return Math.max(f_ - k, 0.0) + a_ * k + b_;
             }
-            final CumulativeNormalDistribution phi = new CumulativeNormalDistribution();
             final double d1 = JQuantMath.log(f_ / k) / s_ + s_ / 2.0;
             final double d2 = d1 - s_;
-            // When d1 is very large (>~8.3), N(d1) == 1.0 in double precision
-            // (Boost::math and other implementations return exactly 1.0).
-            // Java's CumulativeNormalDistribution returns 1-eps, causing
-            // catastrophic cancellation in f_*N(d1)-f_ when b_=-f_.
-            // Use f_ directly when N(d1)==1.0 to match C++ Boost behaviour.
-            // When d1 is very large (>~8.3), Boost::math::cdf(normal, d1) == 1.0
-            // exactly in C++ (it saturates). Java's CumulativeNormalDistribution
-            // returns 1 - eps, causing catastrophic cancellation when f_ is huge
-            // (b_=-f_ in SHelper1). Match Boost's saturation behaviour.
-            final double nd1 = (d1 > 8.2) ? 1.0 : phi.op(d1);
-            return f_ * nd1 - k * phi.op(d2) + a_ * k + b_;
+            return f_ * CUMULATIVE.op(d1) - k * CUMULATIVE.op(d2) + a_ * k + b_;
         }
     }
 
@@ -518,8 +452,8 @@ public class KahaleSmileSection extends SmileSection {
 
         @Override
         public double op(final double a) {
-            final double d20 = invNormal(-c0p_ + a);
-            final double d21 = invNormal(-c1p_ + a);
+            final double d20 = INVERSE.op(-c0p_ + a);
+            final double d21 = INVERSE.op(-c1p_ + a);
             final double alpha = (d20 - d21) / (JQuantMath.log(k0_) - JQuantMath.log(k1_));
             final double beta = d20 - alpha * JQuantMath.log(k0_);
             s_ = -1.0 / alpha;
@@ -547,7 +481,7 @@ public class KahaleSmileSection extends SmileSection {
         @Override
         public double op(double s) {
             s = Math.max(s, 0.0);
-            final double d20 = invNormal(-c0p_);
+            final double d20 = INVERSE.op(-c0p_);
             f_ = k0_ * JQuantMath.exp(s * d20 + s * s / 2.0);
             QL.require(f_ < KAHALE_FMAX, "dummy");
             final CFunction c = new CFunction(f_, s, 0.0, 0.0);
@@ -575,7 +509,7 @@ public class KahaleSmileSection extends SmileSection {
         @Override
         public double op(double s) {
             s = Math.max(s, 0.0);
-            final double d21 = invNormal(-c1p_);
+            final double d21 = INVERSE.op(-c1p_);
             f_ = k1_ * JQuantMath.exp(s * d21 + s * s / 2.0);
             QL.require(f_ < KAHALE_FMAX, "dummy");
             b_ = c0_ - f_;
@@ -584,43 +518,4 @@ public class KahaleSmileSection extends SmileSection {
         }
     }
 
-    /**
-     * Mirrors C++ {@code BlackImpliedStdDevHelper} (inner class in blackformula.cpp). Used only for the local Kahale
-     * volatility inversion.
-     */
-    private static final class BlackImpliedStdDevHelperLocal implements Derivative {
-        private final double halfOptionType_;
-        private final double signedStrike_, signedForward_;
-        private final double undiscountedBlackPrice_, signedMoneyness_;
-        private final CumulativeNormalDistribution N_ = new CumulativeNormalDistribution();
-
-        BlackImpliedStdDevHelperLocal(final Option.Type optionType, final double strike, final double forward,
-                final double undiscountedBlackPrice) {
-            final int ot = optionType.toInteger();
-            halfOptionType_ = 0.5 * ot;
-            signedStrike_ = ot * strike;
-            signedForward_ = ot * forward;
-            undiscountedBlackPrice_ = undiscountedBlackPrice;
-            signedMoneyness_ = ot * Math.log(forward / strike);
-        }
-
-        @Override
-        public double op(final double stddev) {
-            if ( stddev == 0.0 ) {
-                return Math.max(signedForward_ - signedStrike_, 0.0) - undiscountedBlackPrice_;
-            }
-            final double temp = halfOptionType_ * stddev;
-            final double d = signedMoneyness_ / stddev;
-            final double sd1 = d + temp;
-            final double sd2 = d - temp;
-            final double result = signedForward_ * N_.op(sd1) - signedStrike_ * N_.op(sd2);
-            return Math.max(0.0, result) - undiscountedBlackPrice_;
-        }
-
-        @Override
-        public double derivative(final double stddev) {
-            final double sd1 = signedMoneyness_ / stddev + halfOptionType_ * stddev;
-            return signedForward_ * N_.derivative(sd1);
-        }
-    }
 }

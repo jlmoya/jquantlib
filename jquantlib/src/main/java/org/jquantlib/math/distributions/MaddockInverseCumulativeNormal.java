@@ -17,37 +17,28 @@
  */
 package org.jquantlib.math.distributions;
 
+import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 
-/**
- * Maddock's inverse cumulative normal distribution.
- *
- * <p>Java port of {@code QuantLib::MaddockInverseCumulativeNormal} (v1.42.1
- * {@code ql/math/distributions/normaldistribution.{hpp,cpp}}, pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
- *
- * <p>The C++ implementation calls Boost.Math's quantile (rational
- * approximation accurate to ~10^-19, refined by Halley iteration). This Java
- * port delegates to {@link InverseCumulativeNormal} (Acklam's rational
- * approximation), which provides equivalent accuracy in the same tier as
- * Boost for {@code double} precision.
- *
- * <p>Phase 2 L1-D port.
- */
+/** Inverse of the cumulative normal distribution as Boost computes it. */
 public class MaddockInverseCumulativeNormal implements Ops.DoubleOp {
 
-    private final InverseCumulativeNormal delegate_;
+    private final double average_;
+    private final double sigma_;
 
     public MaddockInverseCumulativeNormal() {
         this(0.0, 1.0);
     }
 
     public MaddockInverseCumulativeNormal(final double average, final double sigma) {
-        this.delegate_ = new InverseCumulativeNormal(average, sigma);
+        QL.require(sigma > 0.0, "sigma must be greater than 0.0 (" + sigma + " not allowed)");
+        average_ = average;
+        sigma_ = sigma;
     }
 
     @Override
     public double op(final double x) {
-        return delegate_.op(x);
+        return -BoostErf.erfcInv(2.0 * x) * (sigma_ * Constants.M_SQRT2) + average_;
     }
 }
