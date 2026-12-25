@@ -34,8 +34,7 @@ import org.jquantlib.pricingengines.GenericModelEngine;
 /**
  * Analytic engine for arbitrary European payoffs under the Heston model.
  *
- * <p>Java port of QuantLib v1.42.1
- * {@code ql/pricingengines/vanilla/analyticpdfhestonengine.{hpp,cpp}}.
+ * <p>Port of C++ {@code ql/pricingengines/vanilla/analyticpdfhestonengine.hpp}.
  *
  * <p>Reference: A. Dragulescu, V. Yakovenko, 2002. "Probability distribution
  * of returns in the Heston model with stochastic volatility."
@@ -44,8 +43,6 @@ import org.jquantlib.pricingengines.GenericModelEngine;
  * <p>Prices an arbitrary {@link Payoff} by integrating
  * {@code payoff(exp(x)) * pdf(x; t) * D_r(t)} over the log-spot grid using Gauss-Lobatto quadrature; pdf comes from
  * {@link HestonRNDCalculator}.
- *
- * @author Phase 5h.5-RND port
  */
 public class AnalyticPDFHestonEngine
         extends GenericModelEngine< HestonModel, OneAssetOption.Arguments, OneAssetOption.Results > {
