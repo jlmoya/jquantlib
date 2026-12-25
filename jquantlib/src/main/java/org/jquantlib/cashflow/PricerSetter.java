@@ -64,28 +64,16 @@ public class PricerSetter implements PolymorphicVisitor {
 
     @Override
     public < CashFlow > Visitor< CashFlow > visitor(Class< ? extends CashFlow > klass) {
-        if ( klass == org.jquantlib.cashflow.CashFlow.class ) {
+        // only floating-rate coupons take a pricer; redemptions, fixed coupons and the like are left alone
+        if ( org.jquantlib.cashflow.CashFlow.class.isAssignableFrom(klass)
+                && !FloatingRateCoupon.class.isAssignableFrom(klass) ) {
             return (Visitor< CashFlow >) new CashFlowVisitor();
-        }
-        if ( klass == SimpleCashFlow.class ) {
-            return (Visitor< CashFlow >) new SimpleCashFlowVisitor();
-        }
-        if ( klass == Coupon.class ) {
-            return (Visitor< CashFlow >) new CouponVisitor();
         }
         if ( klass == IborCoupon.class ) {
             return (Visitor< CashFlow >) new IborCouponVisitor();
         }
         if ( klass == CmsCoupon.class ) {
             return (Visitor< CashFlow >) new CmsCouponVisitor();
-        }
-        // Phase 5d.5-EQ: FloatingLeg replaces past-fixed coupons with
-        // FixedRateCoupon. PricerSetter must silently skip those — mirrors
-        // the C++ setCouponPricer behaviour, which dynamic_pointer_casts to
-        // FloatingRateCoupon and is a no-op for non-floating cashflows
-        // (ql/cashflows/couponpricer.cpp::setCouponPricer).
-        if ( klass == FixedRateCoupon.class ) {
-            return (Visitor< CashFlow >) new CashFlowVisitor();
         }
         // Phase 5e.5b-CFC-d-31: mirror C++ v1.42.1
         // PricerSetter::visit(CappedFlooredIborCoupon&) at
@@ -122,20 +110,6 @@ public class PricerSetter implements PolymorphicVisitor {
     //
 
     private class CashFlowVisitor implements Visitor< CashFlow > {
-        @Override
-        public void visit(final CashFlow o) {
-            // nothing
-        }
-    }
-
-    private class SimpleCashFlowVisitor implements Visitor< CashFlow > {
-        @Override
-        public void visit(final CashFlow o) {
-            // nothing
-        }
-    }
-
-    private class CouponVisitor implements Visitor< CashFlow > {
         @Override
         public void visit(final CashFlow o) {
             // nothing

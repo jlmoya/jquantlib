@@ -22,6 +22,7 @@
 
 package org.jquantlib.math.solvers1D;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.AbstractSolver1D;
 import org.jquantlib.math.distributions.Derivative;
 import org.jquantlib.math.distributions.SecondDerivative;
@@ -79,6 +80,6 @@ public class Halley extends AbstractSolver1D< SecondDerivative > {
                 return root;
             }
         }
-        throw new ArithmeticException("maximum number of function evaluations (" + getMaxEvaluations() + ") exceeded");
+        throw new LibraryException("maximum number of function evaluations (" + getMaxEvaluations() + ") exceeded");
     }
 }

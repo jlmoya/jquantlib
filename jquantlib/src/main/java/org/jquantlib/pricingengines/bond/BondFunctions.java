@@ -30,7 +30,7 @@ import org.jquantlib.cashflow.CashFlows;
 import org.jquantlib.cashflow.CashFlows.Duration;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Bond;
-import org.jquantlib.quotes.Handle;
+import org.jquantlib.instruments.Bond.Price;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.InterestRate;
 import org.jquantlib.termstructures.YieldTermStructure;
@@ -38,9 +38,8 @@ import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
 
 /**
- * Bond adapters of {@link CashFlows} functions. Faithful Java port of
- * {@code ql/pricingengines/bond/bondfunctions.{hpp,cpp}} v1.42.1 (sha
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * Bond adapters of {@link CashFlows} functions. Port of
+ * {@code ql/pricingengines/bond/bondfunctions.{hpp,cpp}}.
  *
  * <p>These adapters call into {@link CashFlows} passing as input the bond
  * cashflows, the dirty price (i.e. NPV) calculated from the clean price, the bond settlement date (unless another date
@@ -50,7 +49,7 @@ import org.jquantlib.time.Frequency;
  * <p>Prices are always clean, as per market convention.
  *
  * <p>The C++ {@code BondFunctions} struct is rendered as a Java class with
- * a private constructor and {@code static} methods. Phase 5e.5b-CFC-d-12.
+ * a private constructor and {@code static} methods.
  */
 public final class BondFunctions {
 
@@ -59,7 +58,7 @@ public final class BondFunctions {
     }
 
     public static Date startDate(final Bond bond) {
-        return CashFlows.getInstance().startDate(bond.cashflows());
+        return CashFlows.startDate(bond.cashflows());
     }
 
     //
@@ -67,7 +66,7 @@ public final class BondFunctions {
     //
 
     public static Date maturityDate(final Bond bond) {
-        return CashFlows.getInstance().maturityDate(bond.cashflows());
+        return CashFlows.maturityDate(bond.cashflows());
     }
 
     public static boolean isTradable(final Bond bond) {
@@ -75,58 +74,120 @@ public final class BondFunctions {
     }
 
     public static boolean isTradable(final Bond bond, Date settlement) {
-        if ( settlement == null || settlement.isNull() ) {
-            settlement = bond.settlementDate();
-        }
+        settlement = orSettlementDate(bond, settlement);
         return bond.notional(settlement) != 0.0;
+    }
+
+    private static Date orSettlementDate(final Bond bond, final Date date) {
+        return date == null || date.isNull() ? bond.settlementDate() : date;
+    }
+
+    private static void checkTradable(final Bond bond, final Date settlement) {
+        QL.require(isTradable(bond, settlement),
+                "non tradable at " + settlement + " (maturity being " + bond.maturityDate() + ")");
+    }
+
+    //
+    // Cash flow and coupon inspectors
+    //
+
+    public static Date previousCashFlowDate(final Bond bond, Date settlement) {
+        settlement = orSettlementDate(bond, settlement);
+        return CashFlows.previousCashFlowDate(bond.cashflows(), false, settlement);
+    }
+
+    public static Date nextCashFlowDate(final Bond bond, Date settlement) {
+        settlement = orSettlementDate(bond, settlement);
+        return CashFlows.nextCashFlowDate(bond.cashflows(), false, settlement);
+    }
+
+    public static double previousCashFlowAmount(final Bond bond, Date settlement) {
+        settlement = orSettlementDate(bond, settlement);
+        return CashFlows.previousCashFlowAmount(bond.cashflows(), false, settlement);
+    }
+
+    public static double nextCashFlowAmount(final Bond bond, Date settlement) {
+        settlement = orSettlementDate(bond, settlement);
+        return CashFlows.nextCashFlowAmount(bond.cashflows(), false, settlement);
+    }
+
+    public static double previousCouponRate(final Bond bond, Date settlement) {
+        settlement = orSettlementDate(bond, settlement);
+        return CashFlows.previousCouponRate(bond.cashflows(), false, settlement);
+    }
+
+    public static double nextCouponRate(final Bond bond, Date settlement) {
+        settlement = orSettlementDate(bond, settlement);
+        return CashFlows.nextCouponRate(bond.cashflows(), false, settlement);
     }
 
     public static double previousCouponRate(final Bond bond) {
         return previousCouponRate(bond, new Date());
     }
 
-    //
-    // Coupon inspectors
-    //
-
-    public static double previousCouponRate(final Bond bond, Date settlement) {
-        if ( settlement == null || settlement.isNull() ) {
-            settlement = bond.settlementDate();
-        }
-        return CashFlows.getInstance().previousCouponRate(bond.cashflows(), settlement);
-    }
-
     public static double nextCouponRate(final Bond bond) {
         return nextCouponRate(bond, new Date());
     }
 
-    public static double nextCouponRate(final Bond bond, Date settlement) {
-        if ( settlement == null || settlement.isNull() ) {
-            settlement = bond.settlementDate();
-        }
-        return CashFlows.getInstance().nextCouponRate(bond.cashflows(), settlement);
+    public static Date accrualStartDate(final Bond bond, Date settlement) {
+        settlement = orSettlementDate(bond, settlement);
+        checkTradable(bond, settlement);
+        return CashFlows.accrualStartDate(bond.cashflows(), false, settlement);
+    }
+
+    public static Date accrualEndDate(final Bond bond, Date settlement) {
+        settlement = orSettlementDate(bond, settlement);
+        checkTradable(bond, settlement);
+        return CashFlows.accrualEndDate(bond.cashflows(), false, settlement);
+    }
+
+    public static Date referencePeriodStart(final Bond bond, Date settlement) {
+        settlement = orSettlementDate(bond, settlement);
+        checkTradable(bond, settlement);
+        return CashFlows.referencePeriodStart(bond.cashflows(), false, settlement);
+    }
+
+    public static Date referencePeriodEnd(final Bond bond, Date settlement) {
+        settlement = orSettlementDate(bond, settlement);
+        checkTradable(bond, settlement);
+        return CashFlows.referencePeriodEnd(bond.cashflows(), false, settlement);
+    }
+
+    public static double accrualPeriod(final Bond bond, Date settlement) {
+        settlement = orSettlementDate(bond, settlement);
+        checkTradable(bond, settlement);
+        return CashFlows.accrualPeriod(bond.cashflows(), false, settlement);
+    }
+
+    public static long accrualDays(final Bond bond, Date settlement) {
+        settlement = orSettlementDate(bond, settlement);
+        checkTradable(bond, settlement);
+        return CashFlows.accrualDays(bond.cashflows(), false, settlement);
+    }
+
+    public static double accruedPeriod(final Bond bond, Date settlement) {
+        settlement = orSettlementDate(bond, settlement);
+        checkTradable(bond, settlement);
+        return CashFlows.accruedPeriod(bond.cashflows(), false, settlement);
+    }
+
+    public static long accruedDays(final Bond bond, Date settlement) {
+        settlement = orSettlementDate(bond, settlement);
+        checkTradable(bond, settlement);
+        return CashFlows.accruedDays(bond.cashflows(), false, settlement);
     }
 
     public static double accruedAmount(final Bond bond) {
         return accruedAmount(bond, new Date());
     }
 
-    /**
-     * Mirrors C++ {@code BondFunctions::accruedAmount} (bondfunctions.cpp:224). Returns 0 if the bond is not tradable;
-     * otherwise scales the underlying leg accrued amount to the bond notional. Delegates the per-coupon accrual
-     * aggregation to {@link Bond#accruedAmount(Date)} (which mirrors the C++ aggregation logic in
-     * {@code CashFlows::accruedAmount}).
-     */
+    /** Accrued amount per 100 of the notional, 0 if the bond is not tradable. */
     public static double accruedAmount(final Bond bond, Date settlement) {
-        if ( settlement == null || settlement.isNull() ) {
-            settlement = bond.settlementDate();
-        }
+        settlement = orSettlementDate(bond, settlement);
         if ( !isTradable(bond, settlement) ) {
             return 0.0;
         }
-        // Bond.accruedAmount already scales by 100/notional; matches the C++
-        // semantics of CashFlows::accruedAmount(...) * 100 / bond.notional().
-        return bond.accruedAmount(settlement);
+        return CashFlows.accruedAmount(bond.cashflows(), false, settlement) * 100.0 / bond.notional(settlement);
     }
 
     public static double cleanPrice(final Bond bond, final YieldTermStructure discountCurve) {
@@ -138,9 +199,7 @@ public final class BondFunctions {
     //
 
     public static double cleanPrice(final Bond bond, final YieldTermStructure discountCurve, Date settlement) {
-        if ( settlement == null || settlement.isNull() ) {
-            settlement = bond.settlementDate();
-        }
+        settlement = orSettlementDate(bond, settlement);
         return dirtyPrice(bond, discountCurve, settlement) - bond.accruedAmount(settlement);
     }
 
@@ -149,14 +208,10 @@ public final class BondFunctions {
     }
 
     public static double dirtyPrice(final Bond bond, final YieldTermStructure discountCurve, Date settlement) {
-        if ( settlement == null || settlement.isNull() ) {
-            settlement = bond.settlementDate();
-        }
-        QL.require(isTradable(bond, settlement),
-                "non tradable at " + settlement + " settlement date (maturity being " + bond.maturityDate() + ")");
-
-        final double npv = CashFlows.npv(bond.cashflows(), discountCurve, false, settlement, null);
-        return npv * 100.0 / bond.notional(settlement);
+        settlement = orSettlementDate(bond, settlement);
+        checkTradable(bond, settlement);
+        return CashFlows.npv(bond.cashflows(), discountCurve, false, settlement, null) * 100.0
+                / bond.notional(settlement);
     }
 
     public static double bps(final Bond bond, final YieldTermStructure discountCurve) {
@@ -164,14 +219,10 @@ public final class BondFunctions {
     }
 
     public static double bps(final Bond bond, final YieldTermStructure discountCurve, Date settlement) {
-        if ( settlement == null || settlement.isNull() ) {
-            settlement = bond.settlementDate();
-        }
-        QL.require(isTradable(bond, settlement),
-                "non tradable at " + settlement + " (maturity being " + bond.maturityDate() + ")");
-
-        final Handle< YieldTermStructure > handle = new Handle< YieldTermStructure >(discountCurve);
-        return CashFlows.getInstance().bps(bond.cashflows(), handle, settlement) * 100.0 / bond.notional(settlement);
+        settlement = orSettlementDate(bond, settlement);
+        checkTradable(bond, settlement);
+        return CashFlows.bps(bond.cashflows(), discountCurve, false, settlement, null) * 100.0
+                / bond.notional(settlement);
     }
 
     public static double atmRate(final Bond bond, final YieldTermStructure discountCurve) {
@@ -191,13 +242,9 @@ public final class BondFunctions {
      */
     public static double atmRate(final Bond bond, final YieldTermStructure discountCurve, Date settlement,
             final Price price) {
-        if ( settlement == null || settlement.isNull() ) {
-            settlement = bond.settlementDate();
-        }
-        QL.require(isTradable(bond, settlement),
-                "non tradable at " + settlement + " (maturity being " + bond.maturityDate() + ")");
-
-        double npv = 0.0;
+        settlement = orSettlementDate(bond, settlement);
+        checkTradable(bond, settlement);
+        Double npv = null;
         if ( price != null && price.isValid() ) {
             double dirty = price.amount();
             if ( price.type() == Price.Type.Clean ) {
@@ -206,8 +253,7 @@ public final class BondFunctions {
             final double currentNotional = bond.notional(settlement);
             npv = dirty / 100.0 * currentNotional;
         }
-        final Handle< YieldTermStructure > handle = new Handle< YieldTermStructure >(discountCurve);
-        return CashFlows.getInstance().atmRate(bond.cashflows(), handle, settlement, settlement, 0, npv);
+        return CashFlows.atmRate(bond.cashflows(), discountCurve, false, settlement, settlement, npv);
     }
 
     public static double cleanPrice(final Bond bond, final InterestRate yield) {
@@ -219,9 +265,7 @@ public final class BondFunctions {
     //
 
     public static double cleanPrice(final Bond bond, final InterestRate yield, Date settlement) {
-        if ( settlement == null || settlement.isNull() ) {
-            settlement = bond.settlementDate();
-        }
+        settlement = orSettlementDate(bond, settlement);
         return dirtyPrice(bond, yield, settlement) - bond.accruedAmount(settlement);
     }
 
@@ -240,12 +284,8 @@ public final class BondFunctions {
     }
 
     public static double dirtyPrice(final Bond bond, final InterestRate yield, Date settlement) {
-        if ( settlement == null || settlement.isNull() ) {
-            settlement = bond.settlementDate();
-        }
-        QL.require(isTradable(bond, settlement),
-                "non tradable at " + settlement + " (maturity being " + bond.maturityDate() + ")");
-
+        settlement = orSettlementDate(bond, settlement);
+        checkTradable(bond, settlement);
         return CashFlows.npv(bond.cashflows(), yield, false, settlement, settlement) * 100.0 / bond.notional(
                 settlement);
     }
@@ -260,12 +300,8 @@ public final class BondFunctions {
     }
 
     public static double bps(final Bond bond, final InterestRate yield, Date settlement) {
-        if ( settlement == null || settlement.isNull() ) {
-            settlement = bond.settlementDate();
-        }
-        QL.require(isTradable(bond, settlement),
-                "non tradable at " + settlement + " (maturity being " + bond.maturityDate() + ")");
-
+        settlement = orSettlementDate(bond, settlement);
+        checkTradable(bond, settlement);
         return CashFlows.bps(bond.cashflows(), yield, false, settlement, settlement) * 100.0 / bond.notional(
                 settlement);
     }
@@ -293,12 +329,8 @@ public final class BondFunctions {
     public static double yield(final Bond bond, final Price price, final DayCounter dayCounter,
             final Compounding compounding, final Frequency frequency, Date settlement, final double accuracy,
             final int maxIterations, final double guess) {
-        if ( settlement == null || settlement.isNull() ) {
-            settlement = bond.settlementDate();
-        }
-        QL.require(isTradable(bond, settlement),
-                "non tradable at " + settlement + " (maturity being " + bond.maturityDate() + ")");
-
+        settlement = orSettlementDate(bond, settlement);
+        checkTradable(bond, settlement);
         double amount = price.amount();
         if ( price.type() == Price.Type.Clean ) {
             amount += bond.accruedAmount(settlement);
@@ -318,12 +350,8 @@ public final class BondFunctions {
     }
 
     public static double duration(final Bond bond, final InterestRate yield, final Duration type, Date settlement) {
-        if ( settlement == null || settlement.isNull() ) {
-            settlement = bond.settlementDate();
-        }
-        QL.require(isTradable(bond, settlement),
-                "non tradable at " + settlement + " (maturity being " + bond.maturityDate() + ")");
-
+        settlement = orSettlementDate(bond, settlement);
+        checkTradable(bond, settlement);
         return CashFlows.duration(bond.cashflows(), yield, type, false, settlement, settlement);
     }
 
@@ -337,12 +365,8 @@ public final class BondFunctions {
     }
 
     public static double convexity(final Bond bond, final InterestRate yield, Date settlement) {
-        if ( settlement == null || settlement.isNull() ) {
-            settlement = bond.settlementDate();
-        }
-        QL.require(isTradable(bond, settlement),
-                "non tradable at " + settlement + " (maturity being " + bond.maturityDate() + ")");
-
+        settlement = orSettlementDate(bond, settlement);
+        checkTradable(bond, settlement);
         return CashFlows.convexity(bond.cashflows(), yield, false, settlement, settlement);
     }
 
@@ -360,12 +384,8 @@ public final class BondFunctions {
      * (bondfunctions.cpp:440).
      */
     public static double basisPointValue(final Bond bond, final InterestRate yield, Date settlement) {
-        if ( settlement == null || settlement.isNull() ) {
-            settlement = bond.settlementDate();
-        }
-        QL.require(isTradable(bond, settlement),
-                "non tradable at " + settlement + " (maturity being " + bond.maturityDate() + ")");
-
+        settlement = orSettlementDate(bond, settlement);
+        checkTradable(bond, settlement);
         return CashFlows.basisPointValue(bond.cashflows(), yield, false, settlement, settlement);
     }
 
@@ -379,12 +399,8 @@ public final class BondFunctions {
     }
 
     public static double yieldValueBasisPoint(final Bond bond, final InterestRate yield, Date settlement) {
-        if ( settlement == null || settlement.isNull() ) {
-            settlement = bond.settlementDate();
-        }
-        QL.require(isTradable(bond, settlement),
-                "non tradable at " + settlement + " (maturity being " + bond.maturityDate() + ")");
-
+        settlement = orSettlementDate(bond, settlement);
+        checkTradable(bond, settlement);
         return CashFlows.yieldValueBasisPoint(bond.cashflows(), yield, false, settlement, settlement);
     }
 
@@ -399,9 +415,7 @@ public final class BondFunctions {
      */
     public static double cleanPrice(final Bond bond, final YieldTermStructure discount, final double zSpread,
             final Compounding compounding, final Frequency frequency, Date settlement) {
-        if ( settlement == null || settlement.isNull() ) {
-            settlement = bond.settlementDate();
-        }
+        settlement = orSettlementDate(bond, settlement);
         return dirtyPrice(bond, discount, zSpread, compounding, frequency, settlement) - bond.accruedAmount(settlement);
     }
 
@@ -411,21 +425,14 @@ public final class BondFunctions {
 
     /**
      * Dirty price from a Z-spread. Mirrors C++
-     * {@code BondFunctions::dirtyPrice(bond, discount, zSpread, comp, freq, settlement)} (bondfunctions.cpp:510-528).
-     * Delegates to {@link Bond#dirtyPriceFromZSpread} for parity with the existing Java machinery (which already wraps
-     * the {@link DiscountingBondEngine}-driven z-spread NPV).
+     * {@code BondFunctions::dirtyPrice(bond, discount, zSpread, comp, freq, settlement)}.
      */
     public static double dirtyPrice(final Bond bond, final YieldTermStructure discount, final double zSpread,
             final Compounding compounding, final Frequency frequency, Date settlement) {
-        if ( settlement == null || settlement.isNull() ) {
-            settlement = bond.settlementDate();
-        }
-        QL.require(isTradable(bond, settlement),
-                "non tradable at " + settlement + " (maturity being " + bond.maturityDate() + ")");
-
-        // Use the existing Bond Z-spread plumbing, which mirrors C++
-        // dirtyPriceFromZSpreadFunction and divides by notional already.
-        return bond.dirtyPriceFromZSpread(zSpread, discount.dayCounter(), compounding, frequency, settlement);
+        settlement = orSettlementDate(bond, settlement);
+        checkTradable(bond, settlement);
+        return CashFlows.npv(bond.cashflows(), discount, zSpread, compounding, frequency, false, settlement, null)
+                * 100.0 / bond.notional(settlement);
     }
 
     /**
@@ -440,12 +447,8 @@ public final class BondFunctions {
     public static double zSpread(final Bond bond, final Price price, final YieldTermStructure discount,
             final Compounding compounding, final Frequency frequency, Date settlement, final double accuracy,
             final int maxIterations, final double guess) {
-        if ( settlement == null || settlement.isNull() ) {
-            settlement = bond.settlementDate();
-        }
-        QL.require(isTradable(bond, settlement),
-                "non tradable at " + settlement + " (maturity being " + bond.maturityDate() + ")");
-
+        settlement = orSettlementDate(bond, settlement);
+        checkTradable(bond, settlement);
         double dirty = price.amount();
         if ( price.type() == Price.Type.Clean ) {
             dirty += bond.accruedAmount(settlement);
@@ -465,39 +468,5 @@ public final class BondFunctions {
     public static double zSpread(final Bond bond, final Price price, final YieldTermStructure discount,
             final Compounding compounding, final Frequency frequency, final Date settlement) {
         return zSpread(bond, price, discount, compounding, frequency, settlement, 1.0e-10, 100, 0.0);
-    }
-
-    /**
-     * Bond price information. Mirrors C++ inner class {@code Bond::Price} (ql/instruments/bond.hpp:62-76).
-     */
-    public static final class Price {
-
-        private final double amount_;
-        private final Type type_;
-        /** Default-constructed price: invalid (no amount given). */
-        public Price() {
-            this.amount_ = Double.NaN;
-            this.type_ = Type.Clean;
-        }
-
-        public Price(final double amount, final Type type) {
-            this.amount_ = amount;
-            this.type_ = type;
-        }
-
-        public double amount() {
-            QL.require(!Double.isNaN(amount_), "no amount given");
-            return amount_;
-        }
-
-        public Type type() {
-            return type_;
-        }
-
-        public boolean isValid() {
-            return !Double.isNaN(amount_);
-        }
-
-        public enum Type {Dirty, Clean}
     }
 }

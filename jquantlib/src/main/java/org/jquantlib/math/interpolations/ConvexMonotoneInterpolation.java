@@ -33,6 +33,7 @@ import java.util.NavigableMap;
 import java.util.TreeMap;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 
 /**
@@ -651,12 +652,12 @@ public class ConvexMonotoneInterpolation extends AbstractInterpolation {
 
         @Override
         public double derivative(final double x) {
-            throw new UnsupportedOperationException("Convex-monotone spline derivative not implemented");
+            throw new LibraryException("Convex-monotone spline derivative not implemented");
         }
 
         @Override
         public double secondDerivative(final double x) {
-            throw new UnsupportedOperationException("Convex-monotone spline second derivative not implemented");
+            throw new LibraryException("Convex-monotone spline second derivative not implemented");
         }
     }
 }

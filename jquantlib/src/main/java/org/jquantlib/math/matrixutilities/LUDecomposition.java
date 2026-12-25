@@ -231,7 +231,7 @@ public class LUDecomposition {
             throw new LibraryException(MATRIX_IS_SINGULAR);
 
         // Copy right hand side with pivoting
-        final Matrix X = B.range(piv, 0, B.cols());
+        final Matrix X = B.range(piv, 0, B.cols()).clone();
 
         // Solve L*Y = B(piv,:)
         for ( int k = 0; k < n; k++ ) {

@@ -51,11 +51,6 @@ public class Settings {
     private static final String EXTRA_SAFETY_CHECKS = "EXTRA_SAFETY_CHECKS";
 
     /**
-     * Define this if payments occurring today should enter the NPV of an instrument.
-     */
-    private static final String TODAYS_PAYMENTS = "TODAYS_PAYMENTS";
-
-    /**
      * Define this to use indexed coupons instead of par coupons in floating legs.
      */
     private static final String USE_INDEXED_COUPON = "USE_INDEXED_COUPON";
@@ -110,15 +105,6 @@ public class Settings {
 
     public void setExtraSafetyChecks(final boolean extraSafetyChecks) {
         attrs.get().put(EXTRA_SAFETY_CHECKS, extraSafetyChecks);
-    }
-
-    public boolean isTodaysPayments() {
-        final Object var = attrs.get().get(TODAYS_PAYMENTS);
-        return var != null && (Boolean) var;
-    }
-
-    public void setTodaysPayments(final boolean todaysPayments) {
-        attrs.get().put(TODAYS_PAYMENTS, todaysPayments);
     }
 
     public boolean isUseIndexedCoupon() {
@@ -230,7 +216,6 @@ public class Settings {
             map.put(ENFORCES_TODAYS_HISTORIC_FIXINGS, false);
             map.put(NEGATIVE_RATES, false);
             map.put(EXTRA_SAFETY_CHECKS, true);
-            map.put(TODAYS_PAYMENTS, true);
             map.put(USE_INDEXED_COUPON, false);
             map.put(REFINE_TO_FULL_MACHINE_PRECISION_USING_HALLEYS_METHOD, false);
             map.put(EVALUATION_DATE, new DateProxy());

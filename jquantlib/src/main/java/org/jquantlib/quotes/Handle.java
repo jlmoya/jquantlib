@@ -40,6 +40,7 @@
 
 package org.jquantlib.quotes;
 
+import org.jquantlib.QL;
 import org.jquantlib.util.Observable;
 import org.jquantlib.util.Observer;
 import org.jquantlib.util.WeakReferenceObservable;
@@ -123,6 +124,7 @@ public class Handle< T extends Observable > implements Observable {
     }
 
     final public T currentLink() {
+        QL.require(this.observable != null, EMPTY_HANDLE);
         return this.observable;
     }
 
@@ -167,9 +169,7 @@ public class Handle< T extends Observable > implements Observable {
             if ( this.observable != null && this.isObserver ) {
                 this.observable.addObserver(link);
             }
-            if ( this.observable != null ) {
-                this.observable.notifyObservers();
-            }
+            link.notifyObservers();
         }
     }
 

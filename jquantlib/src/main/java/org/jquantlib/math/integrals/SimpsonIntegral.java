@@ -41,6 +41,7 @@
 
 package org.jquantlib.math.integrals;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 
 /**
@@ -91,7 +92,7 @@ public class SimpsonIntegral extends TrapezoidIntegral< TrapezoidIntegral.Defaul
             adjI = newAdjI;
             i++;
         } while ( i < maxEvaluations() );
-        throw new ArithmeticException("max number of iterations reached");
+        throw new LibraryException("max number of iterations reached");
     }
 
 }

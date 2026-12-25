@@ -39,15 +39,19 @@
 
 package org.jquantlib.instruments;
 
+import org.jquantlib.QL;
 import org.jquantlib.Settings;
+import org.jquantlib.cashflow.SimpleEvent;
+import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.InterestRate;
 import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.time.BusinessDayConvention;
+import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
-import org.jquantlib.time.TimeUnit;
 
 /**
  * Forward rate agreement (FRA) class
@@ -76,132 +80,160 @@ import org.jquantlib.time.TimeUnit;
  * @warning This class still needs to be rigorously tested
  * @category instruments
  */
-public class ForwardRateAgreement extends Forward {
+public class ForwardRateAgreement extends Instrument {
 
+    protected final Position fraType;
+    /** The market forward rate. */
     protected InterestRate forwardRate;
-    protected InterestRate strikeForwardRate;
-    protected Position fraType;
-    protected double notional;
-    protected IborIndex index;
+    /** The contract rate. */
+    protected final InterestRate strikeForwardRate;
+    protected final double notional;
+    protected final IborIndex index;
+    protected final boolean useIndexedCoupon;
+    protected final DayCounter dayCounter;
+    protected final Calendar calendar;
+    protected final BusinessDayConvention businessDayConvention;
+    /** The date the underlying index starts accruing and the agreement is settled. */
+    protected final Date valueDate;
+    /** The maturity of the underlying index, not the date the agreement is settled. */
+    protected final Date maturityDate;
+    protected final Handle< YieldTermStructure > discountCurve;
 
-    //
-    // public constructors
-    //
+    private double amount;
 
-    public ForwardRateAgreement(final Date valueDate, final Date maturityDate, final Position type,
-            final double strikeForwardRate, final double notionalAmount, final IborIndex index) {
-        this(valueDate, maturityDate, type, strikeForwardRate, notionalAmount, index,
-                new Handle< YieldTermStructure >());
-    }
-
-    public ForwardRateAgreement(final Date valueDate, final Date maturityDate, final Position type,
-            final double strikeForwardRate, final double notionalAmount, final IborIndex index,
-            final Handle< YieldTermStructure > discountCurve) {
-        super(index.dayCounter(), index.fixingCalendar(), index.businessDayConvention(), index.fixingDays(), null,
-                valueDate, maturityDate, discountCurve);
-        this.fraType = type;
-        this.notional = notionalAmount;
-        this.index = index;
-
-        // align(instruments.ForwardRateAgreement): match C++ v1.42.1 — defer the
-        // index.fixing() call to performCalculations(). The constructor must NOT
-        // dereference the discount/forecasting curve, so that an FRA can be
-        // constructed before its curve handle is linked (see
-        // test-suite/forwardrateagreement.cpp::testConstructionWithoutACurve).
-        this.strikeForwardRate = new InterestRate(strikeForwardRate, index.dayCounter(), Compounding.Simple,
-                Frequency.Once);
-        final double strike = notional * this.strikeForwardRate.compoundFactor(valueDate, maturityDate);
-        payoff = new ForwardTypePayoff(fraType, strike);
-
-        // income discount curve is irrelevant to a FRA
-        incomeDiscountCurve = discountCurve;
-        underlyingIncome = 0.0;
-
-        index.addObserver(this);
+    /**
+     * The forward rate will be forecast by the index. The value is discounted on the forwarding curve of the index.
+     */
+    public ForwardRateAgreement(final IborIndex index, final Date valueDate, final Position type,
+            final double strikeForwardRate, final double notionalAmount) {
+        this(index, valueDate, type, strikeForwardRate, notionalAmount, new Handle<>());
     }
 
     /**
-     * Curve-less / maturity-from-index constructor.
-     * <p>
-     * Mirrors the C++ v1.42.1 {@code ForwardRateAgreement(index, valueDate, type, strike, notional, discountCurve)}
-     * overload — maturity date is inferred from {@code index.maturityDate(valueDate)}.
+     * The forward rate will be forecast by the index.
      */
     public ForwardRateAgreement(final IborIndex index, final Date valueDate, final Position type,
             final double strikeForwardRate, final double notionalAmount,
             final Handle< YieldTermStructure > discountCurve) {
-        this(valueDate, index.maturityDate(valueDate), type, strikeForwardRate, notionalAmount, index, discountCurve);
+        this(index, valueDate, index.maturityDate(valueDate), type, strikeForwardRate, notionalAmount, discountCurve,
+                true);
     }
 
     /**
-     * Curve-less / maturity-from-index constructor with empty discount curve.
-     * <p>
-     * Mirrors the C++ v1.42.1 default-argument form (empty discount curve).
+     * A par-rate approximation will be used: the forward rate is forecast from value date to maturity date by the
+     * curve of the index. The value is discounted on the same curve.
      */
-    public ForwardRateAgreement(final IborIndex index, final Date valueDate, final Position type,
-            final double strikeForwardRate, final double notionalAmount) {
-        this(valueDate, index.maturityDate(valueDate), type, strikeForwardRate, notionalAmount, index,
-                new Handle< YieldTermStructure >());
+    public ForwardRateAgreement(final IborIndex index, final Date valueDate, final Date maturityDate,
+            final Position type, final double strikeForwardRate, final double notionalAmount) {
+        this(index, valueDate, maturityDate, type, strikeForwardRate, notionalAmount, new Handle<>());
     }
 
     /**
-     * Curve-less constructor with explicit maturity date.
-     * <p>
-     * Mirrors the C++ v1.42.1
-     * {@code ForwardRateAgreement(index, valueDate, maturityDate, type, strike, notional, discountCurve)} overload.
+     * A par-rate approximation will be used: the forward rate is forecast from value date to maturity date by the
+     * curve of the index.
      */
     public ForwardRateAgreement(final IborIndex index, final Date valueDate, final Date maturityDate,
             final Position type, final double strikeForwardRate, final double notionalAmount,
             final Handle< YieldTermStructure > discountCurve) {
-        this(valueDate, maturityDate, type, strikeForwardRate, notionalAmount, index, discountCurve);
+        this(index, valueDate, maturityDate, type, strikeForwardRate, notionalAmount, discountCurve, false);
     }
 
-    @Override
-    public Date settlementDate() {
-        return calendar.advance(new Settings().evaluationDate(), settlementDays, TimeUnit.Days);
+    private ForwardRateAgreement(final IborIndex index, final Date valueDate, final Date maturityDate,
+            final Position type, final double strikeForwardRate, final double notionalAmount,
+            final Handle< YieldTermStructure > discountCurve, final boolean useIndexedCoupon) {
+        this.fraType = type;
+        this.notional = notionalAmount;
+        this.index = index;
+        this.useIndexedCoupon = useIndexedCoupon;
+        this.dayCounter = index.dayCounter();
+        this.calendar = index.fixingCalendar();
+        this.businessDayConvention = index.businessDayConvention();
+        this.valueDate = valueDate.clone();
+        this.maturityDate = calendar.adjust(maturityDate, businessDayConvention);
+        this.discountCurve = discountCurve;
+
+        new Settings().evaluationDate().addObserver(this);
+        discountCurve.addObserver(this);
+
+        QL.require(notionalAmount > 0.0, "notionalAmount must be positive");
+        QL.require(this.valueDate.lt(this.maturityDate), "valueDate must be earlier than maturityDate");
+
+        this.strikeForwardRate = new InterestRate(strikeForwardRate, index.dayCounter(), Compounding.Simple,
+                Frequency.Once);
+        index.addObserver(this);
     }
 
+    /** The agreement expires, and settles, on the value date. */
     @Override
     public boolean isExpired() {
-        if ( new Settings().isTodaysPayments() ) {
-            return valueDate.lt(settlementDate());
-        }
-        return valueDate.le(settlementDate());
+        return new SimpleEvent(valueDate).hasOccurred();
     }
 
-    @Override
-    public double spotIncome(final Handle< YieldTermStructure > incomeDiscountCurve) {
-        // irrelevant for FRA
-        return 0;
-    }
-
-    // In theory, no need to implement this for a FRA (could directly
-    // supply a forwardValue). For the sake of keeping a consistent
-    // framework, we adhere to the concept of the forward contract as
-    // defined in the base class, with an underlying having a
-    // spotPrice (in this case, a loan or deposit with an NPV). Thus,
-    // spotValue() is defined here.
-
-    @Override
-    public double spotValue() {
+    /** The payoff on the value date. */
+    public double amount() {
         calculate();
-        final double compoundFactor = forwardRate.compoundFactor(valueDate, maturityDate);
-        final double discount = discountCurve.currentLink().discount(maturityDate);
-        return notional * compoundFactor * discount;
+        return amount;
     }
 
+    public Calendar calendar() {
+        return calendar;
+    }
+
+    public BusinessDayConvention businessDayConvention() {
+        return businessDayConvention;
+    }
+
+    public DayCounter dayCounter() {
+        return dayCounter;
+    }
+
+    public Handle< YieldTermStructure > discountCurve() {
+        return discountCurve;
+    }
+
+    public Date fixingDate() {
+        return index.fixingDate(valueDate);
+    }
+
+    /** The forward rate of the period of the agreement. */
     public InterestRate forwardRate() {
         calculate();
         return forwardRate;
     }
 
     @Override
-    public void performCalculations() {
-        final Date fixingDate = calendar.advance(valueDate, -1 * settlementDays, TimeUnit.Days);
-        forwardRate = new InterestRate(index.fixing(fixingDate), index.dayCounter(), Compounding.Simple,
-                Frequency.Once);
-        underlyingSpotValue = spotValue();
-        underlyingIncome = 0.0;
-        super.performCalculations();
+    protected void setupExpired() {
+        super.setupExpired();
+        calculateForwardRate();
     }
 
+    @Override
+    protected void performCalculations() {
+        calculateAmount();
+        final Handle< YieldTermStructure > discount =
+                discountCurve.empty() ? index.termStructure() : discountCurve;
+        NPV = amount * discount.currentLink().discount(valueDate);
+    }
+
+    private void calculateForwardRate() {
+        final double rate;
+        if ( useIndexedCoupon ) {
+            rate = index.fixing(fixingDate());
+        } else {
+            // par coupon approximation
+            final YieldTermStructure curve = index.termStructure().currentLink();
+            rate = (curve.discount(valueDate) / curve.discount(maturityDate) - 1.0)
+                    / index.dayCounter().yearFraction(valueDate, maturityDate);
+        }
+        forwardRate = new InterestRate(rate, index.dayCounter(), Compounding.Simple, Frequency.Once);
+    }
+
+    private void calculateAmount() {
+        calculateForwardRate();
+        final int sign = fraType == Position.Long ? 1 : -1;
+        final double f = forwardRate.rate();
+        final double k = strikeForwardRate.rate();
+        final double t = forwardRate.dayCounter().yearFraction(valueDate, maturityDate);
+        amount = notional * sign * (f - k) * t / (1.0 + f * t);
+    }
 }

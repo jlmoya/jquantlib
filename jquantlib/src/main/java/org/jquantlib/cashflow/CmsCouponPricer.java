@@ -49,7 +49,7 @@ public abstract class CmsCouponPricer extends FloatingRateCouponPricer {
         swaptionVol.currentLink().deleteObserver(this);
 
         this.swaptionVol_ = swaptionVol;
-        QL.require(swaptionVol_ != null && swaptionVol_.currentLink() != null,
+        QL.require(swaptionVol_ != null && !swaptionVol_.empty(),
                 no_adequate_swaptionVol_given);
 
         this.swaptionVol_.addObserver(this);

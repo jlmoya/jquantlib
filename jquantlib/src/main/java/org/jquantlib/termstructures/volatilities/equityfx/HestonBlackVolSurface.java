@@ -47,6 +47,7 @@ import org.jquantlib.pricingengines.vanilla.AnalyticHestonEngine;
 import org.jquantlib.pricingengines.vanilla.AnalyticHestonEngine.ComplexLogFormula;
 import org.jquantlib.pricingengines.vanilla.AnalyticHestonEngine.Integration;
 import org.jquantlib.processes.HestonProcess;
+import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.BlackVolTermStructure;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
@@ -62,10 +63,8 @@ import org.jquantlib.time.calendars.NullCalendar;
  * the implied volatility {@code sigma_BS(t, K)}. Variance is exposed via {@code sigma_BS^2 * t}.
  *
  * <p>Java port of QuantLib v1.42.1
- * {@code ql/termstructures/volatility/equityfx/hestonblackvolsurface.{hpp,cpp}} (170 LOC). The port mirrors the C++
- * implementation function-for-function; the only structural deviation is that the Java {@link AnalyticHestonEngine}
- * holds both {@link HestonModel} and {@link HestonProcess} (the C++ engine derives the process from the model), so the
- * surface accepts the model directly and forwards {@code model.process()} to the engine.
+ * {@code ql/termstructures/volatility/equityfx/hestonblackvolsurface.{hpp,cpp}} (170 LOC). C++ takes a
+ * handle to the model; the constructors from a model put it into a handle.
  *
  * <h3>Heston-only safeguards</h3>
  * <ul>
@@ -84,7 +83,7 @@ import org.jquantlib.time.calendars.NullCalendar;
  */
 public class HestonBlackVolSurface extends BlackVolTermStructure {
 
-    private final HestonModel hestonModel_;
+    private final Handle<HestonModel> hestonModel_;
     private final ComplexLogFormula cpxLogFormula_;
     private final Integration integration_;
 
@@ -105,8 +104,23 @@ public class HestonBlackVolSurface extends BlackVolTermStructure {
      */
     public HestonBlackVolSurface(final HestonModel hestonModel, final ComplexLogFormula cpxLogFormula,
             final Integration integration) {
-        super(hestonModel.process().riskFreeRate().currentLink().referenceDate(), new NullCalendar(),
-                BusinessDayConvention.Following, hestonModel.process().riskFreeRate().currentLink().dayCounter());
+        this(new Handle<HestonModel>(hestonModel), cpxLogFormula, integration);
+    }
+
+    /**
+     * Surface of a model that can be replaced, with {@link ComplexLogFormula#AngledContour} and a Gauss-Laguerre
+     * integration of order 160.
+     */
+    public HestonBlackVolSurface(final Handle<HestonModel> hestonModel) {
+        this(hestonModel, ComplexLogFormula.AngledContour, Integration.gaussLaguerre(160));
+    }
+
+    /** Surface of a model that can be replaced. */
+    public HestonBlackVolSurface(final Handle<HestonModel> hestonModel, final ComplexLogFormula cpxLogFormula,
+            final Integration integration) {
+        super(hestonModel.currentLink().process().riskFreeRate().currentLink().referenceDate(), new NullCalendar(),
+                BusinessDayConvention.Following,
+                hestonModel.currentLink().process().riskFreeRate().currentLink().dayCounter());
         this.hestonModel_ = hestonModel;
         this.cpxLogFormula_ = cpxLogFormula;
         this.integration_ = integration;
@@ -119,7 +133,7 @@ public class HestonBlackVolSurface extends BlackVolTermStructure {
 
     @Override
     public DayCounter dayCounter() {
-        return hestonModel_.process().riskFreeRate().currentLink().dayCounter();
+        return hestonModel_.currentLink().process().riskFreeRate().currentLink().dayCounter();
     }
 
     @Override
@@ -152,7 +166,7 @@ public class HestonBlackVolSurface extends BlackVolTermStructure {
      */
     @Override
     public double atmLevel(final double t) {
-        final HestonProcess process = hestonModel_.process();
+        final HestonProcess process = hestonModel_.currentLink().process();
         return process.s0().currentLink().value()
                 * process.dividendYield().currentLink().discount(t, true)
                 / process.riskFreeRate().currentLink().discount(t, true);
@@ -166,10 +180,10 @@ public class HestonBlackVolSurface extends BlackVolTermStructure {
 
     @Override
     protected double blackVolImpl(final double t, final double strike) {
-        final AnalyticHestonEngine hestonEngine = new AnalyticHestonEngine(hestonModel_,
+        final AnalyticHestonEngine hestonEngine = new AnalyticHestonEngine(hestonModel_.currentLink(),
                 cpxLogFormula_, integration_);
 
-        final HestonProcess process = hestonModel_.process();
+        final HestonProcess process = hestonModel_.currentLink().process();
 
         final double df = process.riskFreeRate().currentLink().discount(t, true);
         final double fwd =
@@ -180,7 +194,7 @@ public class HestonBlackVolSurface extends BlackVolTermStructure {
 
         final double npv = hestonEngine.priceVanillaPayoff(payoff, t);
 
-        final double theta = hestonModel_.theta();
+        final double theta = hestonModel_.currentLink().theta();
         if ( npv <= 0.0 ) {
             return Math.sqrt(theta);
         }

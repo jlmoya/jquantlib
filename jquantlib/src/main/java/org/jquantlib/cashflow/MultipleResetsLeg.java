@@ -248,15 +248,7 @@ public class MultipleResetsLeg {
         for ( int i = 0; i < n; ++i ) {
             final Date start = schedule_.date(i * resetsPerCoupon_);
             final Date end = schedule_.date((i + 1) * resetsPerCoupon_);
-            // Build sub-schedule by slicing the full reset schedule between
-            // index i*resetsPerCoupon_ and (i+1)*resetsPerCoupon_ inclusive.
-            // Equivalent to C++ schedule_.after(start).until(end).
-            final List< Date > subDates = new ArrayList<>(resetsPerCoupon_ + 1);
-            for ( int k = i * resetsPerCoupon_; k <= (i + 1) * resetsPerCoupon_; ++k ) {
-                subDates.add(schedule_.date(k));
-            }
-            final Schedule subSchedule = new Schedule(subDates, schedule_.calendar(),
-                    schedule_.businessDayConvention());
+            final Schedule subSchedule = schedule_.after(start).until(end);
 
             final Date paymentDate = paymentCalendar_.advance(end, paymentLag_, TimeUnit.Days, paymentAdjustment_,
                     false);

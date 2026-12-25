@@ -1,0 +1,39 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "another curve": [
+          1.2339970839929564,
+          107.90393845556514,
+          0.0260419236954548,
+          0.03566838116820759,
+          0
+        ],
+        "arguments 0": "error",
+        "arguments 1": "accepted",
+        "arguments 2": "error",
+        "before": [
+          1.214012846049869,
+          107.9072964996752,
+          0.0260419236954548,
+          0.03591682515392176,
+          0
+        ],
+        "updated": [
+          1.0515429507270142,
+          107.90393845556514,
+          0.0260419236954548,
+          0.03566838116820759,
+          0
+        ]
+      },
+      "inputs": {},
+      "name": "update"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T10:54:23Z",
+  "generated_by": "hybrid_process_update_probe",
+  "test_group": "processes/hybrid_process_update"
+}

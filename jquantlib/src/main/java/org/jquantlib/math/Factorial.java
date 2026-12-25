@@ -22,6 +22,7 @@
 
 package org.jquantlib.math;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.GammaFunction;
 
 /**
@@ -77,6 +78,6 @@ public class Factorial {
      */
     private void check(final int n) {
         if ( n < 0 )
-            throw new ArithmeticException("Factorial: expected n >= 0");
+            throw new LibraryException("Factorial: expected n >= 0");
     }
 }

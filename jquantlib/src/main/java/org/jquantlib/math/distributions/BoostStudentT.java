@@ -11,6 +11,7 @@
 package org.jquantlib.math.distributions;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
@@ -59,7 +60,7 @@ public final class BoostStudentT {
                 return p > 0.5 ? x : -x;
             }
         }
-        throw new ArithmeticException("no convergence in the quantile of Student's t distribution");
+        throw new LibraryException("no convergence in the quantile of Student's t distribution");
     }
 
     /** Probability of a value above x, for x from zero on. */
@@ -95,6 +96,6 @@ public final class BoostStudentT {
                 return front * f;
             }
         }
-        throw new ArithmeticException("no convergence in the incomplete beta function");
+        throw new LibraryException("no convergence in the incomplete beta function");
     }
 }

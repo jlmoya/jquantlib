@@ -809,7 +809,8 @@ public class CappedFlooredYoYInflationCouponTest {
                                 vol, 1.0, 0.0);
 
                         // capped coupon = swap(0) - cap
-                        final double capped = CashFlows.getInstance().npv(leg2, vars.nominalTS);
+                        final double capped = CashFlows.npv(leg2, vars.nominalTS.currentLink(), false,
+                                null, null);
                         final double diffCap = Math.abs(capped - (swap.NPV() - cap.NPV()));
                         assertTrue("capped coupon != swap(0) - cap"
                                 + ": pricer=" + whichPricer
@@ -822,7 +823,8 @@ public class CappedFlooredYoYInflationCouponTest {
                                 diffCap <= tolerance);
 
                         // floored coupon = swap(0) + floor
-                        final double floored = CashFlows.getInstance().npv(leg3, vars.nominalTS);
+                        final double floored = CashFlows.npv(leg3, vars.nominalTS.currentLink(), false,
+                                null, null);
                         final double diffFloor = Math.abs(floored - (swap.NPV() + floor.NPV()));
                         assertTrue("floored coupon != swap(0) + floor"
                                 + ": pricer=" + whichPricer

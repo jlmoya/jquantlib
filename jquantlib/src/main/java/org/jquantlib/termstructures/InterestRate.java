@@ -26,9 +26,11 @@ package org.jquantlib.termstructures;
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
+import java.util.Locale;
 
 /**
  * This class encapsulate the interest rate compounding algebra. It manages day-counting conventions, compounding
@@ -59,7 +61,7 @@ public class InterestRate {
      * @category constructors
      */
     public InterestRate() {
-        this.rate = 0.0;
+        this.rate = Constants.NULL_RATE;
     }
 
     /**
@@ -100,7 +102,8 @@ public class InterestRate {
         this.compound = comp;
         this.freqMakesSense = false;
 
-        if ( this.compound == Compounding.Compounded || this.compound == Compounding.SimpleThenCompounded ) {
+        if ( comp == Compounding.Compounded || comp == Compounding.SimpleThenCompounded
+                || comp == Compounding.CompoundedThenSimple ) {
             freqMakesSense = true;
             QL.require(freq != Frequency.Once && freq != Frequency.NoFrequency,
                     "frequency not allowed for this interest rate");
@@ -121,7 +124,6 @@ public class InterestRate {
     static public InterestRate impliedRate(final/* @CompoundFactor */double c, final/* @Time */double time,
             final DayCounter resultDC, final Compounding comp, final Frequency freq) {
 
-        /* @Time */
         final double t = time;
         final double f = freq.toInteger();
         QL.require(c > 0.0, "positive compound factor required");
@@ -137,7 +139,6 @@ public class InterestRate {
         }
         QL.require(t > 0.0, "positive time required");
 
-        /* @Rate */
         double rate;
         switch ( comp ) {
         case Simple:
@@ -158,6 +159,13 @@ public class InterestRate {
                 rate = (c - 1) / t;
             } else {
                 // rate = (compound^(1/(f*t))-1)*f
+                rate = (JQuantMath.pow(c, (1 / (f * t))) - 1) * f;
+            }
+            break;
+        case CompoundedThenSimple:
+            if ( t > (1 / f) ) {
+                rate = (c - 1) / t;
+            } else {
                 rate = (JQuantMath.pow(c, (1 / (f * t))) - 1) * f;
             }
             break;
@@ -185,9 +193,14 @@ public class InterestRate {
      */
     static public InterestRate impliedRate(final/* @CompoundFactor */double compound, final Date d1, final Date d2,
             final DayCounter resultDC, final Compounding comp, final Frequency freq) {
-        QL.require(d1.le(d2), "d1 later than or equal to d2");
-        /* @Time */
-        final double t = resultDC.yearFraction(d1, d2);
+        return impliedRate(compound, d1, d2, resultDC, comp, freq, new Date(), new Date());
+    }
+
+    static public InterestRate impliedRate(final/* @CompoundFactor */double compound, final Date d1, final Date d2,
+            final DayCounter resultDC, final Compounding comp, final Frequency freq, final Date refStart,
+            final Date refEnd) {
+        QL.require(d2.ge(d1), "d1 (" + d1 + ") later than d2 (" + d2 + ")");
+        final double t = resultDC.yearFraction(d1, d2, refStart, refEnd);
         return impliedRate(compound, t, resultDC, comp, freq);
     }
 
@@ -197,14 +210,10 @@ public class InterestRate {
      * @category inspectors
      */
     public final/* @CompoundFactor */double compoundFactor(final/* @Time */double time) {
-        /* @Time */
         final double t = time;
         QL.require(t >= 0.0, "negative time not allowed");
-        QL.require(!Double.isNaN(rate), "null interest rate");
+        QL.require(!isNull(), "null interest rate");
 
-        // if (rate<0.0) throw new IllegalArgumentException("null interest rate");
-
-        /* @Rate */
         final double r = rate;
 
         if ( compound == Compounding.Simple ) {
@@ -217,13 +226,15 @@ public class InterestRate {
             // e^(r*t)
             return Math.exp((r * t));
         } else if ( compound == Compounding.SimpleThenCompounded ) {
-            if ( t < (1 / (double) freq) ) {
+            if ( t <= (1 / (double) freq) ) {
                 // 1+r*t
                 return 1.0 + r * t;
             } else {
                 // (1+(r/f))^(f*t)
                 return JQuantMath.pow((1 + r / freq), (freq * t));
             }
+        } else if ( compound == Compounding.CompoundedThenSimple ) {
+            return t > 1 / (double) freq ? 1.0 + r * t : JQuantMath.pow(1 + r / freq, freq * t);
         } else {
             throw new LibraryException("unknown compounding convention");
         }
@@ -236,8 +247,8 @@ public class InterestRate {
     // --- discount/compound factor calculations
 
     public final double compoundFactor(final Date d1, final Date d2, final Date refStart, final Date refEnd) {
-        /* @Time */
-        double t = dc.yearFraction(d1, d2, refStart, refEnd);
+        QL.require(d2.ge(d1), "d1 (" + d1 + ") later than d2 (" + d2 + ")");
+        final double t = dc.yearFraction(d1, d2, refStart, refEnd);
         return compoundFactor(t);
     }
 
@@ -303,7 +314,7 @@ public class InterestRate {
      */
     public final/* @DiscountFactor */double discountFactor(final Date d1, final Date d2, final Date refStart,
             final Date refEnd) {
-        /* @Time */
+        QL.require(d2.ge(d1), "d1 (" + d1 + ") later than d2 (" + d2 + ")");
         final double t = this.dc.yearFraction(d1, d2, refStart, refEnd);
         return discountFactor(t);
     }
@@ -336,42 +347,51 @@ public class InterestRate {
      */
     public final InterestRate equivalentRate(final Date d1, final Date d2, final DayCounter resultDC,
             final Compounding comp, final Frequency freq) {
-        QL.require(d1.lt(d2), "d1 later than or equal to d2");
-        /* @Time */
-        final double t1 = this.dc.yearFraction(d1, d2);
-        /* @Time */
-        final double t2 = resultDC.yearFraction(d1, d2);
+        return equivalentRate(d1, d2, resultDC, comp, freq, new Date(), new Date());
+    }
+
+    public final InterestRate equivalentRate(final Date d1, final Date d2, final DayCounter resultDC,
+            final Compounding comp, final Frequency freq, final Date refStart, final Date refEnd) {
+        QL.require(d2.ge(d1), "d1 (" + d1 + ") later than d2 (" + d2 + ")");
+        final double t1 = this.dc.yearFraction(d1, d2, refStart, refEnd);
+        final double t2 = resultDC.yearFraction(d1, d2, refStart, refEnd);
         return impliedRate(compoundFactor(t1), t2, resultDC, comp, freq);
     }
 
     @Override
     public String toString() {
-        if ( rate == 0.0 ) {
+        if ( isNull() ) {
             return "null interest rate";
         }
 
         final StringBuilder sb = new StringBuilder();
-        sb.append(rate).append(' ').append(dc).append(' ');
-        if ( compound == Compounding.Simple ) {
+        sb.append(String.format(Locale.ROOT, "%.6f %%", 100.0 * rate)).append(' ').append(dc).append(' ');
+        switch ( compound ) {
+        case Simple:
             sb.append("simple compounding");
-        } else if ( compound == Compounding.Compounded ) {
-            if ( (freq == Frequency.NoFrequency.toInteger()) || (freq == Frequency.Once.toInteger()) ) {
-                throw new IllegalArgumentException(freq + " frequency not allowed for this interest rate");
-            } else {
-                sb.append(freq + " compounding");
-            }
-        } else if ( compound == Compounding.Continuous ) {
+            break;
+        case Compounded:
+            sb.append(frequency()).append(" compounding");
+            break;
+        case Continuous:
             sb.append("continuous compounding");
-        } else if ( compound == Compounding.SimpleThenCompounded ) {
-            if ( (freq == Frequency.NoFrequency.toInteger()) || (freq == Frequency.Once.toInteger()) ) {
-                throw new IllegalArgumentException(freq + " frequency not allowed for this interest rate");
-            } else {
-                sb.append("simple compounding up to " + (12 / freq) + " months, then " + freq + " compounding");
-            }
-        } else {
+            break;
+        case SimpleThenCompounded:
+            sb.append("simple compounding up to ").append(12 / freq).append(" months, then ").append(frequency())
+                    .append(" compounding");
+            break;
+        case CompoundedThenSimple:
+            sb.append("compounding up to ").append(12 / freq).append(" months, then ").append(frequency())
+                    .append(" simple compounding");
+            break;
+        default:
             throw new LibraryException("unknown compounding convention");
         }
         return sb.toString();
+    }
+
+    private boolean isNull() {
+        return Double.isNaN(rate) || rate == Constants.NULL_RATE;
     }
 
     public final/* @Rate */double rate() {

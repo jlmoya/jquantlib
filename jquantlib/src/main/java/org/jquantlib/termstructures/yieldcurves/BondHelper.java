@@ -38,8 +38,6 @@
 package org.jquantlib.termstructures.yieldcurves;
 
 import org.jquantlib.QL;
-import org.jquantlib.cashflow.CashFlow;
-import org.jquantlib.cashflow.CashFlows;
 import org.jquantlib.instruments.Bond;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.bond.DiscountingBondEngine;
@@ -98,10 +96,7 @@ public class BondHelper extends RateHelper {
         // bond's maturity date because of payment-day adjustment).
         this.latestDate = bond.cashflows().last().date();
         // Earliest date == bond's next cashflow date (as of bond settlement).
-        // QuantLib's C++ Bond exposes nextCashFlowDate(); Java does not, so
-        // we replicate using CashFlows.nextCashFlow(...).
-        final CashFlow next = CashFlows.getInstance().nextCashFlow(bond.cashflows(), bond.settlementDate());
-        this.earliestDate = (next == null) ? bond.cashflows().last().date() : next.date();
+        this.earliestDate = bond.nextCashFlowDate();
 
         final PricingEngine bondEngine = new DiscountingBondEngine(this.termStructureHandle);
         this.bond_.setPricingEngine(bondEngine);

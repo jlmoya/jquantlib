@@ -6,6 +6,7 @@ package org.jquantlib.testsuite.math.copulas;
 
 import static org.junit.Assert.assertEquals;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.copulas.PlackettCopula;
 import org.junit.Test;
 
@@ -21,12 +22,12 @@ public class PlackettCopulaTest {
                 new PlackettCopula(0.5).apply(0.3, 0.6), 1.0e-15);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = LibraryException.class)
     public void testThetaOneRejected() {
         new PlackettCopula(1.0);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = LibraryException.class)
     public void testNegativeThetaRejected() {
         new PlackettCopula(-1.0);
     }

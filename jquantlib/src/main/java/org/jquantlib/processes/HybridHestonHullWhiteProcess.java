@@ -22,6 +22,7 @@
 package org.jquantlib.processes;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
@@ -249,7 +250,7 @@ public class HybridHestonHullWhiteProcess extends StochasticProcess {
             final double vol = eta * Math.sqrt(dt) * dw0;
             retVal[0] = x0.get(0) * Math.exp(mu + vol);
         } else {
-            throw new IllegalStateException("unknown discretization scheme");
+            throw new LibraryException("unknown discretization scheme");
         }
 
         return new Array(retVal);
@@ -285,8 +286,8 @@ public class HybridHestonHullWhiteProcess extends StochasticProcess {
 
     @Override
     public void update() {
+        // observers are not told, as in C++
         this.endDiscount_ = hestonProcess_.riskFreeRate().currentLink().discount(T_);
-        super.update();
     }
 
     public enum Discretization {Euler, BSMHullWhite}

@@ -16,6 +16,7 @@
  */
 package org.jquantlib.processes;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.ModifiedBesselFunction;
@@ -242,7 +243,7 @@ public final class HestonHelpers {
             return s;
         }
         default:
-            throw new IllegalArgumentException("unknown integration method: " + discretization);
+            throw new LibraryException("unknown integration method: " + discretization);
         }
     }
 

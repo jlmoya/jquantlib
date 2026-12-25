@@ -1118,7 +1118,7 @@ public class AnalyticHestonEngine
                     }
                 }, Constants.QL_EPSILON * uHatMaxGuess, uHatMaxGuess, 0.001 * uHatMaxGuess);
                 return Math.max(uMax, uHatMax);
-            } catch ( final LibraryException | ArithmeticException e ) {
+            } catch ( final LibraryException e ) {
                 return uMax;
             }
         }

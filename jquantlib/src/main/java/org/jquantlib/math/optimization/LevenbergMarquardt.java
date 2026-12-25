@@ -23,6 +23,7 @@
 package org.jquantlib.math.optimization;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.optimization.EndCriteria.Type;
@@ -156,7 +157,7 @@ public class LevenbergMarquardt extends OptimizationMethod {
             ecType = Type.FunctionEpsilonTooSmall;
             break;
         default:
-            throw new IllegalStateException("unknown MINPACK info result: " + info[0]);
+            throw new LibraryException("unknown MINPACK info result: " + info[0]);
         }
 
         final Array finalX = new Array(xx);

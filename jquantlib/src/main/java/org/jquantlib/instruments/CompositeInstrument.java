@@ -85,6 +85,14 @@ public class CompositeInstrument extends Instrument {
     }
 
     @Override
+    public void deepUpdate() {
+        for (final Component component : components_) {
+            component.instrument.deepUpdate();
+        }
+        update();
+    }
+
+    @Override
     public boolean isExpired() {
         for (final Component component : components_) {
             if (!component.instrument.isExpired()) {

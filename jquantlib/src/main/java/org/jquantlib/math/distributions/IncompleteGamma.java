@@ -23,6 +23,7 @@
 package org.jquantlib.math.distributions;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 
 /**
@@ -88,7 +89,7 @@ public class IncompleteGamma {
             if ( Math.abs(del) < Math.abs(sum) * accuracy )
                 return sum * Math.exp(-x + a * Math.log(x) - gln);
         }
-        throw new ArithmeticException(ACCURACY_NOT_REACHED);
+        throw new LibraryException(ACCURACY_NOT_REACHED);
     }
 
     /**
@@ -130,7 +131,7 @@ public class IncompleteGamma {
                 return Math.exp(-x + a * Math.log(x) - gln) * h;
         }
 
-        throw new ArithmeticException(ACCURACY_NOT_REACHED);
+        throw new LibraryException(ACCURACY_NOT_REACHED);
     }
 
 }

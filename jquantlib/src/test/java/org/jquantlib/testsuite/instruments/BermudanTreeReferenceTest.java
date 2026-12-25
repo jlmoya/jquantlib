@@ -168,7 +168,9 @@ public class BermudanTreeReferenceTest {
             }
         }
 
-        final DiscretizedSwap swap = new DiscretizedSwap(atmSwap, today, dc);
+        final VanillaSwap.ArgumentsImpl swapArgs = new VanillaSwap.ArgumentsImpl();
+        atmSwap.setupArguments(swapArgs);
+        final DiscretizedSwap swap = new DiscretizedSwap(swapArgs, today, dc);
         swap.initialize(lattice, cpp.getDouble("last_payment"));
         swap.rollback(cpp.getDouble("exercise_time"));
         swap.preAdjustValues();
@@ -186,7 +188,7 @@ public class BermudanTreeReferenceTest {
         final VanillaSwap receiver = new VanillaSwap(VanillaSwap.Type.Receiver, 1000.0, atmSwap.fixedSchedule(), 0.04,
                 atmSwap.fixedDayCount(), atmSwap.floatingSchedule(), atmSwap.iborIndex(), 0.001,
                 atmSwap.floatingDayCount());
-        receiver.setPricingEngine(new TreeVanillaSwapEngine(receiver, model, TIME_STEPS, ts));
+        receiver.setPricingEngine(new TreeVanillaSwapEngine(model, TIME_STEPS, ts));
         check("swap", receiver.NPV(), cpp.getDouble("tree_swap_npv"));
     }
 

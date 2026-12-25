@@ -119,11 +119,11 @@ public class HaganIrregularSwaptionEngine extends IrregularSwaption.EngineImpl {
         // Find the fixed-coupon adjustment such that the swap NPV stays
         // constant after removing the floating-leg spread.
         final Leg fixedLeg = swap.fixedLeg();
-        final double fxdLgBPS = CashFlows.getInstance().bps(fixedLeg, termStructure_);
+        final double fxdLgBPS = CashFlows.bps(fixedLeg, termStructure_.currentLink(), true, null, null);
 
         final Leg floatLeg = swap.floatingLeg();
-        final double fltLgNPV = CashFlows.getInstance().npv(floatLeg, termStructure_);
-        final double fltLgBPS = CashFlows.getInstance().bps(floatLeg, termStructure_);
+        final double fltLgNPV = CashFlows.npv(floatLeg, termStructure_.currentLink(), true, null, null);
+        final double fltLgBPS = CashFlows.bps(floatLeg, termStructure_.currentLink(), true, null, null);
 
         final Leg floatCFS = new Leg();
         for ( final CashFlow cf : floatLeg ) {
@@ -141,7 +141,7 @@ public class HaganIrregularSwaptionEngine extends IrregularSwaption.EngineImpl {
             floatCFS.add(newCpn);
         }
 
-        final double sprdLgNPV = fltLgNPV - CashFlows.getInstance().npv(floatCFS, termStructure_);
+        final double sprdLgNPV = fltLgNPV - CashFlows.npv(floatCFS, termStructure_.currentLink(), true, null, null);
         final double avgSpread = sprdLgNPV / fltLgBPS / 10000.0;
         final double cpnAdjustment = avgSpread * fltLgBPS / fxdLgBPS;
 
@@ -248,7 +248,7 @@ public class HaganIrregularSwaptionEngine extends IrregularSwaption.EngineImpl {
 
                 fixedCFS.add(newCpn);
 
-                annuities_.add(10000.0 * CashFlows.getInstance().bps(fixedCFS, termStructure_));
+                annuities_.add(10000.0 * CashFlows.bps(fixedCFS, termStructure_.currentLink(), true, null, null));
 
                 final Leg floatCFS = new Leg();
                 for ( final CashFlow cf : floatLeg ) {
@@ -263,7 +263,7 @@ public class HaganIrregularSwaptionEngine extends IrregularSwaption.EngineImpl {
                     }
                 }
 
-                final double floatLegNPV = CashFlows.getInstance().npv(floatCFS, termStructure_);
+                final double floatLegNPV = CashFlows.npv(floatCFS, termStructure_.currentLink(), true, null, null);
                 fairRates_.add(floatLegNPV / annuities_.get(i));
             }
         }
@@ -342,7 +342,8 @@ public class HaganIrregularSwaptionEngine extends IrregularSwaption.EngineImpl {
                     .withEffectiveDate(swap_.startDate()).withTerminationDate(expiries_.get(i))
                     .withRule(DateGeneration.Rule.Backward).withDiscountingTermStructure(termStructure_).value();
 
-            final double stdAnnuity = 10000.0 * CashFlows.getInstance().bps(memberSwap.fixedLeg(), termStructure_);
+            final double stdAnnuity = 10000.0
+                    * CashFlows.bps(memberSwap.fixedLeg(), termStructure_.currentLink(), true, null, null);
 
             final double transformedRate = (fairRates_.get(i) + lambda_) * annuities_.get(i) / stdAnnuity;
 

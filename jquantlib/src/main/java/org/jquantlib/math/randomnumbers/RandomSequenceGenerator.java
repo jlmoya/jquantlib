@@ -91,7 +91,7 @@ public class RandomSequenceGenerator< RNG extends RandomNumberGenerator >
         this.classRNG = classRNG;
 
         if ( dimensionality < 1 )
-            throw new IllegalArgumentException("dimensionality must be greater than 0");
+            throw new LibraryException("dimensionality must be greater than 0");
         this.dimension = dimensionality;
         this.sequence = new double[this.dimension];
         this.int32Sequence = new long[this.dimension];

@@ -26,7 +26,6 @@ import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Iterator;
 import java.util.List;
 
 import org.jquantlib.QL;
@@ -92,16 +91,10 @@ public class ScheduleTest {
     }
 
     private void testDateAfter(final Schedule schedule) {
-        Iterator<Date> dates = schedule.getDatesAfter(startDate);
-        while (dates.hasNext()) {
-            assertTrue(startDate.lt(dates.next()));
+        final int first = schedule.lowerBound(startDate);
+        for (int i = 0; i < schedule.size(); ++i) {
+            assertEquals(i >= first, schedule.date(i).ge(startDate));
         }
-
-        dates = schedule.getDatesAfter(startDate);
-        while (dates.hasNext()) {
-            assertTrue(startDate.lt(dates.next()));
-        }
-
     }
 
     private void testNextAndPrevDate(final Schedule schedule) {

@@ -103,7 +103,7 @@ public class CEVRNDCalculator extends RiskNeutralDensityCalculator {
             brent.setMaxEvaluations(20);
             final double guess = invX(brent.solve(c -> sankaranApprox(c, t, x), 1.0e-8, y0, 0.02 * y0) * t);
             return new InvCDFHelper(this, guess, 1.0e-8, 100).inverseCDF(q, t);
-        } catch (final ArithmeticException | LibraryException e) {
+        } catch (final LibraryException e) {
             return new InvCDFHelper(this, f0_, 1.0e-8, 100).inverseCDF(q, t);
         }
     }

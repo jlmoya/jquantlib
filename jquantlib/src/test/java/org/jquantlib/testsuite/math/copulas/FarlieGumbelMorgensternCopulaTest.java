@@ -6,6 +6,7 @@ package org.jquantlib.testsuite.math.copulas;
 
 import static org.junit.Assert.assertEquals;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.copulas.FarlieGumbelMorgensternCopula;
 import org.junit.Test;
 
@@ -30,7 +31,7 @@ public class FarlieGumbelMorgensternCopulaTest {
         assertEquals(0.7, c.apply(1.0, 0.7), 1.0e-15);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = LibraryException.class)
     public void testThetaOutOfRange() {
         new FarlieGumbelMorgensternCopula(2.0);
     }

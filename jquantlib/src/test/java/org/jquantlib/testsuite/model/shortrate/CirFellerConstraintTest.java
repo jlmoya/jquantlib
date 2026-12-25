@@ -17,6 +17,7 @@ import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.Thirty360;
 import org.jquantlib.indexes.Euribor6M;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.LevenbergMarquardt;
@@ -92,7 +93,7 @@ public class CirFellerConstraintTest {
         } else if (cpp.getString("error").isEmpty()) {
             checkConstraint(model(in), in, cpp);
         } else {
-            assertThrows(cpp.getString("error"), IllegalArgumentException.class, () -> model(in));
+            assertThrows(cpp.getString("error"), LibraryException.class, () -> model(in));
         }
     }
 

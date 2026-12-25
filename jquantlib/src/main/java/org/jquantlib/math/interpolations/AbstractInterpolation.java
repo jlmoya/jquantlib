@@ -43,6 +43,7 @@ package org.jquantlib.math.interpolations;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 
 import static org.jquantlib.math.Closeness.isClose;
@@ -150,14 +151,14 @@ public abstract class AbstractInterpolation implements Interpolation {
      *
      * @param x
      * @param extrapolate
-     * @throws IllegalStateException    if extrapolation is not enabled.
-     * @throws IllegalArgumentException if <i>x</i> is out of range
+     * @throws LibraryException    if extrapolation is not enabled.
+     * @throws LibraryException if <i>x</i> is out of range
      */
     protected final void checkRange(final double x, final boolean extrapolate) /* @ReadOnly */ {
         if ( !(extrapolate || allowsExtrapolation() || impl.isInRange(x)) ) {
             final String sb =
                     "interpolation range is [" + xMin() + ", " + xMax() + "]: extrapolation at " + x + " not allowed";
-            throw new IllegalArgumentException(sb);
+            throw new LibraryException(sb);
         }
     }
 
@@ -328,7 +329,7 @@ public abstract class AbstractInterpolation implements Interpolation {
          */
         @Override
         public double primitive(final double x) /* @ReadOnly */ {
-            throw new UnsupportedOperationException("LogInterpolation primitive not implemented");
+            throw new LibraryException("LogInterpolation primitive not implemented");
         }
 
         @Override

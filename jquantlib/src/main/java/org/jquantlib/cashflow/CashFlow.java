@@ -113,18 +113,6 @@ public abstract class CashFlow extends Event implements Comparable< CashFlow > {
         return super.hasOccurred(refDate, includeRefDate);
     }
 
-    /** Overload — delegates to the {@link Boolean}-typed C++-aligned form. */
-    @Override
-    public boolean hasOccurred(final Date refDate) /* @ReadOnly */ {
-        return hasOccurred(refDate, null);
-    }
-
-    /** Overload — delegates to the {@link Boolean}-typed C++-aligned form. */
-    @Override
-    public boolean hasOccurred(final Date refDate, final boolean includeRefDate) /* @ReadOnly */ {
-        return hasOccurred(refDate, Boolean.valueOf(includeRefDate));
-    }
-
     //
     // implements Comparable
     //

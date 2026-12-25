@@ -577,14 +577,14 @@ public class Bonds { //implements Runnable {
 
         System.out.println( "Previous coupon "
     			+ " " + "N/A"  //zeroCouponBond
-    			+ " " + fixedRateBond.previousCoupon()
-    			+ " " + floatingRateBond.previousCoupon()
+    			+ " " + fixedRateBond.previousCouponRate()
+    			+ " " + floatingRateBond.previousCouponRate()
         		);
 
         System.out.println( "Next coupon     "
     			+ " " + "N/A"  //zeroCouponBond
-    			+ " " + fixedRateBond.nextCoupon()
-    			+ " " + floatingRateBond.nextCoupon()
+    			+ " " + fixedRateBond.nextCouponRate()
+    			+ " " + floatingRateBond.nextCouponRate()
         		);
         System.out.println( "Yield           "
     			+ " " + zeroCouponBond.yield(new Actual360(),Compounding.Compounded, Frequency.Annual)

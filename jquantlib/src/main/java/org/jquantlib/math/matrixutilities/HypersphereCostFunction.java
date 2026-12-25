@@ -22,6 +22,7 @@
  */
 package org.jquantlib.math.matrixutilities;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.optimization.CostFunction;
 
 class HypersphereCostFunction extends CostFunction {
@@ -45,7 +46,7 @@ class HypersphereCostFunction extends CostFunction {
 
     @Override
     public Array values(final Array array) {
-        throw new UnsupportedOperationException("values method not implemented");
+        throw new LibraryException("values method not implemented");
     }
 
     @Override

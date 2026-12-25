@@ -82,10 +82,7 @@ public class BlackImpliedStdDevReferenceTest {
         final JSONObject in = REFERENCE.getCase(name).inputs();
         final Object expected = REFERENCE.getCase(name).expectedRaw();
         if ("throws".equals(expected)) {
-            // the solvers of this library report too many evaluations with an exception of their own
-            final Class<? extends RuntimeException> type =
-                    in.optInt("max_iterations", 100) < 100 ? ArithmeticException.class : LibraryException.class;
-            assertThrows(type, () -> value(in));
+            assertThrows(LibraryException.class, () -> value(in));
             return;
         }
         final double java = value(in);

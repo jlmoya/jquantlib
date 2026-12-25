@@ -195,8 +195,7 @@ public class InflationCapFloor extends Instrument {
      * Mirrors C++ {@code atmRate(const YieldTermStructure&)}.
      */
     public double atmRate(final YieldTermStructure discountCurve) {
-        return CashFlows.getInstance()
-                .atmRate(yoyLeg_, new org.jquantlib.quotes.Handle< YieldTermStructure >(discountCurve));
+        return CashFlows.atmRate(yoyLeg_, discountCurve, false, discountCurve.referenceDate(), null, null);
     }
 
     @Override

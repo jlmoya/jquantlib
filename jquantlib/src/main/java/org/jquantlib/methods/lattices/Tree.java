@@ -44,7 +44,7 @@ public abstract class Tree {
 
     abstract public double probability(int i, int index, int branch);
 
-    protected final int columns() {
+    public final int columns() {
         return columns;
     }
 

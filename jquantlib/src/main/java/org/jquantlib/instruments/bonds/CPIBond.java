@@ -254,17 +254,11 @@ public class CPIBond extends Bond {
                             exCouponEndOfMonth);
                 }
 
-                // C++ short/long-stub adjustment for irregular first/last
-                // periods (cpicoupon.cpp:306-313). JQuantLib Schedule
-                // exposes hasIsRegular semantics through isRegular(i+1) /
-                // size() / fullInterface() — when fullInterface_ is false
-                // isRegular() returns true for all periods, so the branch
-                // is a no-op; matches C++ when hasIsRegular()==false.
-                if ( i == 0 && schedule.size() > 1 && !schedule.isRegular(i + 1) ) {
+                if ( i == 0 && schedule.hasIsRegular() && !schedule.isRegular(i + 1) ) {
                     final BusinessDayConvention bdc = schedule.businessDayConvention();
                     refStart = schedule.calendar().adjust(end.sub(schedule.tenor()), bdc);
                 }
-                if ( i == n - 1 && schedule.size() > 1 && !schedule.isRegular(i + 1) ) {
+                if ( i == n - 1 && schedule.hasIsRegular() && !schedule.isRegular(i + 1) ) {
                     final BusinessDayConvention bdc = schedule.businessDayConvention();
                     refEnd = schedule.calendar().adjust(start.add(schedule.tenor()), bdc);
                 }

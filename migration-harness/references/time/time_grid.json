@@ -1,0 +1,4641 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "mandatory": "error",
+        "steps 0": "error",
+        "steps 1": "error",
+        "steps 10": "error",
+        "steps 2": "error",
+        "steps 7": "error"
+      },
+      "inputs": {
+        "times": []
+      },
+      "name": "times 0"
+    },
+    {
+      "expected": {
+        "mandatory": {
+          "back": 0.0,
+          "dt": [],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 1.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.0
+          ],
+          "times": [
+            0.0
+          ]
+        },
+        "steps 0": "error",
+        "steps 1": {
+          "back": 0.0,
+          "dt": [],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 1.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.0
+          ],
+          "times": [
+            0.0
+          ]
+        },
+        "steps 10": {
+          "back": 0.0,
+          "dt": [],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 1.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.0
+          ],
+          "times": [
+            0.0
+          ]
+        },
+        "steps 2": {
+          "back": 0.0,
+          "dt": [],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 1.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.0
+          ],
+          "times": [
+            0.0
+          ]
+        },
+        "steps 7": {
+          "back": 0.0,
+          "dt": [],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 1.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.0
+          ],
+          "times": [
+            0.0
+          ]
+        }
+      },
+      "inputs": {
+        "times": [
+          0.0
+        ]
+      },
+      "name": "times 1"
+    },
+    {
+      "expected": {
+        "mandatory": {
+          "back": 1.0,
+          "dt": [
+            1.0
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 1.0,
+              "index": 1,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            1.0
+          ],
+          "times": [
+            0.0,
+            1.0
+          ]
+        },
+        "steps 0": {
+          "back": 1.0,
+          "dt": [
+            1.0
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 1.0,
+              "index": 1,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            1.0
+          ],
+          "times": [
+            0.0,
+            1.0
+          ]
+        },
+        "steps 1": {
+          "back": 1.0,
+          "dt": [
+            1.0
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 1.0,
+              "index": 1,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            1.0
+          ],
+          "times": [
+            0.0,
+            1.0
+          ]
+        },
+        "steps 10": {
+          "back": 1.0,
+          "dt": [
+            0.1,
+            0.1,
+            0.10000000000000003,
+            0.09999999999999998,
+            0.09999999999999998,
+            0.10000000000000009,
+            0.09999999999999998,
+            0.09999999999999998,
+            0.09999999999999998,
+            0.09999999999999998
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 5,
+              "closestTime": 0.5,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.0,
+              "index": 10,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            1.0
+          ],
+          "times": [
+            0.0,
+            0.1,
+            0.2,
+            0.30000000000000004,
+            0.4,
+            0.5,
+            0.6000000000000001,
+            0.7000000000000001,
+            0.8,
+            0.9,
+            1.0
+          ]
+        },
+        "steps 2": {
+          "back": 1.0,
+          "dt": [
+            0.5,
+            0.5
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.5,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": 2,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            1.0
+          ],
+          "times": [
+            0.0,
+            0.5,
+            1.0
+          ]
+        },
+        "steps 7": {
+          "back": 1.0,
+          "dt": [
+            0.14285714285714285,
+            0.14285714285714285,
+            0.14285714285714285,
+            0.14285714285714285,
+            0.1428571428571428,
+            0.1428571428571429,
+            0.1428571428571429
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.14285714285714285,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.14285714285714285,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 4,
+              "closestTime": 0.5714285714285714,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 7,
+              "closestTime": 1.0,
+              "index": 7,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 7,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 7,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 7,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            1.0
+          ],
+          "times": [
+            0.0,
+            0.14285714285714285,
+            0.2857142857142857,
+            0.42857142857142855,
+            0.5714285714285714,
+            0.7142857142857142,
+            0.8571428571428571,
+            1.0
+          ]
+        }
+      },
+      "inputs": {
+        "times": [
+          1.0
+        ]
+      },
+      "name": "times 2"
+    },
+    {
+      "expected": {
+        "mandatory": "error",
+        "steps 0": "error",
+        "steps 1": "error",
+        "steps 10": "error",
+        "steps 2": "error",
+        "steps 7": "error"
+      },
+      "inputs": {
+        "times": [
+          -0.5,
+          1.0
+        ]
+      },
+      "name": "times 3"
+    },
+    {
+      "expected": {
+        "mandatory": {
+          "back": 1.0,
+          "dt": [
+            0.1,
+            0.9
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": 2,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.1,
+            1.0
+          ],
+          "times": [
+            0.0,
+            0.1,
+            1.0
+          ]
+        },
+        "steps 0": {
+          "back": 1.0,
+          "dt": [
+            0.1,
+            0.1,
+            0.10000000000000003,
+            0.09999999999999998,
+            0.09999999999999998,
+            0.09999999999999998,
+            0.10000000000000009,
+            0.09999999999999998,
+            0.09999999999999998,
+            0.09999999999999998
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 6,
+              "closestTime": 0.6,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.0,
+              "index": 10,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.1,
+            1.0
+          ],
+          "times": [
+            0.0,
+            0.1,
+            0.2,
+            0.30000000000000004,
+            0.4,
+            0.5,
+            0.6,
+            0.7000000000000001,
+            0.8,
+            0.9,
+            1.0
+          ]
+        },
+        "steps 1": {
+          "back": 1.0,
+          "dt": [
+            0.1,
+            0.9
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": 2,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.1,
+            1.0
+          ],
+          "times": [
+            0.0,
+            0.1,
+            1.0
+          ]
+        },
+        "steps 10": {
+          "back": 1.0,
+          "dt": [
+            0.1,
+            0.1,
+            0.10000000000000003,
+            0.09999999999999998,
+            0.09999999999999998,
+            0.09999999999999998,
+            0.10000000000000009,
+            0.09999999999999998,
+            0.09999999999999998,
+            0.09999999999999998
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 6,
+              "closestTime": 0.6,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.0,
+              "index": 10,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.1,
+            1.0
+          ],
+          "times": [
+            0.0,
+            0.1,
+            0.2,
+            0.30000000000000004,
+            0.4,
+            0.5,
+            0.6,
+            0.7000000000000001,
+            0.8,
+            0.9,
+            1.0
+          ]
+        },
+        "steps 2": {
+          "back": 1.0,
+          "dt": [
+            0.1,
+            0.45000000000000007,
+            0.44999999999999996
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 0.55,
+              "index": 2,
+              "t": 0.55
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 1.0,
+              "index": 3,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.1,
+            1.0
+          ],
+          "times": [
+            0.0,
+            0.1,
+            0.55,
+            1.0
+          ]
+        },
+        "steps 7": {
+          "back": 0.9999999999999999,
+          "dt": [
+            0.1,
+            0.15,
+            0.15000000000000002,
+            0.1499999999999999,
+            0.15000000000000002,
+            0.15000000000000002,
+            0.1499999999999999
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 4,
+              "closestTime": 0.5499999999999999,
+              "index": 4,
+              "t": 0.55
+            },
+            {
+              "closestIndex": 7,
+              "closestTime": 0.9999999999999999,
+              "index": 7,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 7,
+              "closestTime": 0.9999999999999999,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 7,
+              "closestTime": 0.9999999999999999,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 7,
+              "closestTime": 0.9999999999999999,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.1,
+            1.0
+          ],
+          "times": [
+            0.0,
+            0.1,
+            0.25,
+            0.4,
+            0.5499999999999999,
+            0.7,
+            0.85,
+            0.9999999999999999
+          ]
+        }
+      },
+      "inputs": {
+        "times": [
+          0.1,
+          1.0
+        ]
+      },
+      "name": "times 4"
+    },
+    {
+      "expected": {
+        "mandatory": {
+          "back": 1.0,
+          "dt": [
+            0.1,
+            0.9
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": 2,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.1,
+            1.0
+          ],
+          "times": [
+            0.0,
+            0.1,
+            1.0
+          ]
+        },
+        "steps 0": {
+          "back": 1.0,
+          "dt": [
+            0.1,
+            0.1,
+            0.10000000000000003,
+            0.09999999999999998,
+            0.09999999999999998,
+            0.09999999999999998,
+            0.10000000000000009,
+            0.09999999999999998,
+            0.09999999999999998,
+            0.09999999999999998
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 6,
+              "closestTime": 0.6,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.0,
+              "index": 10,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.1,
+            1.0
+          ],
+          "times": [
+            0.0,
+            0.1,
+            0.2,
+            0.30000000000000004,
+            0.4,
+            0.5,
+            0.6,
+            0.7000000000000001,
+            0.8,
+            0.9,
+            1.0
+          ]
+        },
+        "steps 1": {
+          "back": 1.0,
+          "dt": [
+            0.1,
+            0.9
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": 2,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.1,
+            1.0
+          ],
+          "times": [
+            0.0,
+            0.1,
+            1.0
+          ]
+        },
+        "steps 10": {
+          "back": 1.0,
+          "dt": [
+            0.1,
+            0.1,
+            0.10000000000000003,
+            0.09999999999999998,
+            0.09999999999999998,
+            0.09999999999999998,
+            0.10000000000000009,
+            0.09999999999999998,
+            0.09999999999999998,
+            0.09999999999999998
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 6,
+              "closestTime": 0.6,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.0,
+              "index": 10,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.1,
+            1.0
+          ],
+          "times": [
+            0.0,
+            0.1,
+            0.2,
+            0.30000000000000004,
+            0.4,
+            0.5,
+            0.6,
+            0.7000000000000001,
+            0.8,
+            0.9,
+            1.0
+          ]
+        },
+        "steps 2": {
+          "back": 1.0,
+          "dt": [
+            0.1,
+            0.45000000000000007,
+            0.44999999999999996
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 0.55,
+              "index": 2,
+              "t": 0.55
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 1.0,
+              "index": 3,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.1,
+            1.0
+          ],
+          "times": [
+            0.0,
+            0.1,
+            0.55,
+            1.0
+          ]
+        },
+        "steps 7": {
+          "back": 0.9999999999999999,
+          "dt": [
+            0.1,
+            0.15,
+            0.15000000000000002,
+            0.1499999999999999,
+            0.15000000000000002,
+            0.15000000000000002,
+            0.1499999999999999
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 4,
+              "closestTime": 0.5499999999999999,
+              "index": 4,
+              "t": 0.55
+            },
+            {
+              "closestIndex": 7,
+              "closestTime": 0.9999999999999999,
+              "index": 7,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 7,
+              "closestTime": 0.9999999999999999,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 7,
+              "closestTime": 0.9999999999999999,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 7,
+              "closestTime": 0.9999999999999999,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.1,
+            1.0
+          ],
+          "times": [
+            0.0,
+            0.1,
+            0.25,
+            0.4,
+            0.5499999999999999,
+            0.7,
+            0.85,
+            0.9999999999999999
+          ]
+        }
+      },
+      "inputs": {
+        "times": [
+          1.0,
+          0.1
+        ]
+      },
+      "name": "times 5"
+    },
+    {
+      "expected": {
+        "mandatory": {
+          "back": 2.0,
+          "dt": [
+            0.1,
+            0.9,
+            1.0
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": 2,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": 3,
+              "t": 2.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.0,
+            0.1,
+            1.0,
+            2.0
+          ],
+          "times": [
+            0.0,
+            0.1,
+            1.0,
+            2.0
+          ]
+        },
+        "steps 0": {
+          "back": 2.0,
+          "dt": [
+            0.1,
+            0.1,
+            0.10000000000000003,
+            0.09999999999999998,
+            0.09999999999999998,
+            0.09999999999999998,
+            0.10000000000000009,
+            0.09999999999999998,
+            0.09999999999999998,
+            0.09999999999999998,
+            0.10000000000000009,
+            0.09999999999999987,
+            0.10000000000000009,
+            0.09999999999999987,
+            0.10000000000000009,
+            0.10000000000000009,
+            0.10000000000000009,
+            0.09999999999999987,
+            0.09999999999999987,
+            0.10000000000000009
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 6,
+              "closestTime": 0.6,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.0,
+              "index": 10,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 19,
+              "closestTime": 1.9,
+              "index": 19,
+              "t": 1.9
+            },
+            {
+              "closestIndex": 20,
+              "closestTime": 2.0,
+              "index": 20,
+              "t": 2.0
+            },
+            {
+              "closestIndex": 20,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.0,
+            0.1,
+            1.0,
+            2.0
+          ],
+          "times": [
+            0.0,
+            0.1,
+            0.2,
+            0.30000000000000004,
+            0.4,
+            0.5,
+            0.6,
+            0.7000000000000001,
+            0.8,
+            0.9,
+            1.0,
+            1.1,
+            1.2,
+            1.3,
+            1.4,
+            1.5,
+            1.6,
+            1.7000000000000002,
+            1.8,
+            1.9,
+            2.0
+          ]
+        },
+        "steps 1": {
+          "back": 2.0,
+          "dt": [
+            0.1,
+            0.9,
+            1.0
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": 2,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": 3,
+              "t": 2.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.0,
+            0.1,
+            1.0,
+            2.0
+          ],
+          "times": [
+            0.0,
+            0.1,
+            1.0,
+            2.0
+          ]
+        },
+        "steps 10": {
+          "back": 2.0,
+          "dt": [
+            0.1,
+            0.18000000000000002,
+            0.17999999999999994,
+            0.18000000000000005,
+            0.17999999999999994,
+            0.17999999999999994,
+            0.20000000000000007,
+            0.19999999999999996,
+            0.20000000000000018,
+            0.19999999999999996,
+            0.19999999999999996
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 4,
+              "closestTime": 0.64,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 6,
+              "closestTime": 0.9999999999999999,
+              "index": 6,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.8,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 11,
+              "closestTime": 2.0,
+              "index": 11,
+              "t": 2.0
+            },
+            {
+              "closestIndex": 11,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.0,
+            0.1,
+            1.0,
+            2.0
+          ],
+          "times": [
+            0.0,
+            0.1,
+            0.28,
+            0.45999999999999996,
+            0.64,
+            0.82,
+            0.9999999999999999,
+            1.2,
+            1.4,
+            1.6,
+            1.8,
+            2.0
+          ]
+        },
+        "steps 2": {
+          "back": 2.0,
+          "dt": [
+            0.1,
+            0.9,
+            1.0
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": 2,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": 3,
+              "t": 2.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.0,
+            0.1,
+            1.0,
+            2.0
+          ],
+          "times": [
+            0.0,
+            0.1,
+            1.0,
+            2.0
+          ]
+        },
+        "steps 7": {
+          "back": 2.0,
+          "dt": [
+            0.1,
+            0.30000000000000004,
+            0.29999999999999993,
+            0.29999999999999993,
+            0.2500000000000001,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.1,
+              "index": 1,
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 0.7,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 4,
+              "closestTime": 0.9999999999999999,
+              "index": 4,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 8,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 8,
+              "closestTime": 2.0,
+              "index": 8,
+              "t": 2.0
+            },
+            {
+              "closestIndex": 8,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.0,
+            0.1,
+            1.0,
+            2.0
+          ],
+          "times": [
+            0.0,
+            0.1,
+            0.4,
+            0.7,
+            0.9999999999999999,
+            1.25,
+            1.5,
+            1.75,
+            2.0
+          ]
+        }
+      },
+      "inputs": {
+        "times": [
+          0.0,
+          0.1,
+          1.0,
+          2.0
+        ]
+      },
+      "name": "times 6"
+    },
+    {
+      "expected": {
+        "mandatory": {
+          "back": 2.0,
+          "dt": [
+            0.5,
+            0.5,
+            1.0
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.5,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": 2,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": 3,
+              "t": 2.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.5,
+            1.0,
+            2.0
+          ],
+          "times": [
+            0.0,
+            0.5,
+            1.0,
+            2.0
+          ]
+        },
+        "steps 0": {
+          "back": 2.0,
+          "dt": [
+            0.5,
+            0.5,
+            0.5,
+            0.5
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.5,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": 2,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 4,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 4,
+              "closestTime": 2.0,
+              "index": 4,
+              "t": 2.0
+            },
+            {
+              "closestIndex": 4,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.5,
+            1.0,
+            2.0
+          ],
+          "times": [
+            0.0,
+            0.5,
+            1.0,
+            1.5,
+            2.0
+          ]
+        },
+        "steps 1": {
+          "back": 2.0,
+          "dt": [
+            0.5,
+            0.5,
+            1.0
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.5,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": 2,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": 3,
+              "t": 2.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.5,
+            1.0,
+            2.0
+          ],
+          "times": [
+            0.0,
+            0.5,
+            1.0,
+            2.0
+          ]
+        },
+        "steps 10": {
+          "back": 2.0,
+          "dt": [
+            0.16666666666666666,
+            0.16666666666666666,
+            0.16666666666666669,
+            0.16666666666666663,
+            0.16666666666666663,
+            0.16666666666666674,
+            0.19999999999999996,
+            0.19999999999999996,
+            0.20000000000000018,
+            0.19999999999999996,
+            0.19999999999999996
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.16666666666666666,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.16666666666666666,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 0.5,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 6,
+              "closestTime": 1.0,
+              "index": 6,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.8,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 11,
+              "closestTime": 2.0,
+              "index": 11,
+              "t": 2.0
+            },
+            {
+              "closestIndex": 11,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.5,
+            1.0,
+            2.0
+          ],
+          "times": [
+            0.0,
+            0.16666666666666666,
+            0.3333333333333333,
+            0.5,
+            0.6666666666666666,
+            0.8333333333333333,
+            1.0,
+            1.2,
+            1.4,
+            1.6,
+            1.8,
+            2.0
+          ]
+        },
+        "steps 2": {
+          "back": 2.0,
+          "dt": [
+            0.5,
+            0.5,
+            1.0
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.5,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 1.0,
+              "index": 2,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": 3,
+              "t": 2.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.5,
+            1.0,
+            2.0
+          ],
+          "times": [
+            0.0,
+            0.5,
+            1.0,
+            2.0
+          ]
+        },
+        "steps 7": {
+          "back": 2.0,
+          "dt": [
+            0.25,
+            0.25,
+            0.25,
+            0.25,
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 0.5,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 4,
+              "closestTime": 1.0,
+              "index": 4,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 8,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 8,
+              "closestTime": 2.0,
+              "index": 8,
+              "t": 2.0
+            },
+            {
+              "closestIndex": 8,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.5,
+            1.0,
+            2.0
+          ],
+          "times": [
+            0.0,
+            0.25,
+            0.5,
+            0.75,
+            1.0,
+            1.25,
+            1.5,
+            1.75,
+            2.0
+          ]
+        }
+      },
+      "inputs": {
+        "times": [
+          2.0,
+          0.5,
+          1.0,
+          0.5,
+          1.0
+        ]
+      },
+      "name": "times 7"
+    },
+    {
+      "expected": {
+        "mandatory": {
+          "back": 2.0,
+          "dt": [
+            1.0,
+            9.992007221626409e-15,
+            0.99999999999999
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 1.0,
+              "index": 1,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": 3,
+              "t": 2.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            1.0,
+            1.00000000000001,
+            2.0
+          ],
+          "times": [
+            0.0,
+            1.0,
+            1.00000000000001,
+            2.0
+          ]
+        },
+        "steps 1": {
+          "back": 2.0,
+          "dt": [
+            1.0,
+            9.992007221626409e-15,
+            0.99999999999999
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 1.0,
+              "index": 1,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": 3,
+              "t": 2.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            1.0,
+            1.00000000000001,
+            2.0
+          ],
+          "times": [
+            0.0,
+            1.0,
+            1.00000000000001,
+            2.0
+          ]
+        },
+        "steps 10": {
+          "back": 2.0,
+          "dt": [
+            0.2,
+            0.2,
+            0.20000000000000007,
+            0.19999999999999996,
+            0.19999999999999996,
+            9.992007221626409e-15,
+            0.19999999999999796,
+            0.19999999999999818,
+            0.19999999999999796,
+            0.19999999999999796,
+            0.19999999999999796
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 0.2,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 0.6000000000000001,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 5,
+              "closestTime": 1.0,
+              "index": 5,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 1.800000000000002,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 11,
+              "closestTime": 2.0,
+              "index": 11,
+              "t": 2.0
+            },
+            {
+              "closestIndex": 11,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            1.0,
+            1.00000000000001,
+            2.0
+          ],
+          "times": [
+            0.0,
+            0.2,
+            0.4,
+            0.6000000000000001,
+            0.8,
+            1.0,
+            1.00000000000001,
+            1.200000000000008,
+            1.4000000000000061,
+            1.600000000000004,
+            1.800000000000002,
+            2.0
+          ]
+        },
+        "steps 2": {
+          "back": 2.0,
+          "dt": [
+            1.0,
+            9.992007221626409e-15,
+            0.99999999999999
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 1.0,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 1,
+              "closestTime": 1.0,
+              "index": 1,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": 3,
+              "t": 2.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            1.0,
+            1.00000000000001,
+            2.0
+          ],
+          "times": [
+            0.0,
+            1.0,
+            1.00000000000001,
+            2.0
+          ]
+        },
+        "steps 7": {
+          "back": 2.0,
+          "dt": [
+            0.25,
+            0.25,
+            0.25,
+            0.25,
+            9.992007221626409e-15,
+            0.33333333333332993,
+            0.33333333333333015,
+            0.33333333333332993
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 0.5,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 4,
+              "closestTime": 1.0,
+              "index": 4,
+              "t": 1.0
+            },
+            {
+              "closestIndex": 8,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 8,
+              "closestTime": 2.0,
+              "index": 8,
+              "t": 2.0
+            },
+            {
+              "closestIndex": 8,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            1.0,
+            1.00000000000001,
+            2.0
+          ],
+          "times": [
+            0.0,
+            0.25,
+            0.5,
+            0.75,
+            1.0,
+            1.00000000000001,
+            1.33333333333334,
+            1.66666666666667,
+            2.0
+          ]
+        }
+      },
+      "inputs": {
+        "times": [
+          1.0,
+          1.000000000000002,
+          1.000000000000004,
+          1.000000000000006,
+          1.000000000000008,
+          1.00000000000001,
+          1.000000000000012,
+          2.0
+        ]
+      },
+      "name": "times 8"
+    },
+    {
+      "expected": {
+        "mandatory": {
+          "back": 0.0,
+          "dt": [],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 1.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.0
+          ],
+          "times": [
+            0.0
+          ]
+        },
+        "steps 0": "error",
+        "steps 1": {
+          "back": 0.0,
+          "dt": [],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 1.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.0
+          ],
+          "times": [
+            0.0
+          ]
+        },
+        "steps 10": {
+          "back": 0.0,
+          "dt": [],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 1.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.0
+          ],
+          "times": [
+            0.0
+          ]
+        },
+        "steps 2": {
+          "back": 0.0,
+          "dt": [],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 1.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.0
+          ],
+          "times": [
+            0.0
+          ]
+        },
+        "steps 7": {
+          "back": 0.0,
+          "dt": [],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 1.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 2.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.0
+          ],
+          "times": [
+            0.0
+          ]
+        }
+      },
+      "inputs": {
+        "times": [
+          0.0,
+          0.0
+        ]
+      },
+      "name": "times 9"
+    },
+    {
+      "expected": {
+        "mandatory": {
+          "back": 2.0,
+          "dt": [
+            0.3,
+            0.39999999999999997,
+            1.3
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 0.7,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 0.7,
+              "index": "error",
+              "t": 1.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": 3,
+              "t": 2.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.3,
+            0.7,
+            2.0
+          ],
+          "times": [
+            0.0,
+            0.3,
+            0.7,
+            2.0
+          ]
+        },
+        "steps 0": {
+          "back": 2.0,
+          "dt": [
+            0.3,
+            0.39999999999999997,
+            0.32499999999999996,
+            0.3250000000000002,
+            0.32499999999999996,
+            0.32499999999999996
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 0.7,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 1.025,
+              "index": "error",
+              "t": 1.0
+            },
+            {
+              "closestIndex": 6,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 6,
+              "closestTime": 2.0,
+              "index": 6,
+              "t": 2.0
+            },
+            {
+              "closestIndex": 6,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.3,
+            0.7,
+            2.0
+          ],
+          "times": [
+            0.0,
+            0.3,
+            0.7,
+            1.025,
+            1.35,
+            1.675,
+            2.0
+          ]
+        },
+        "steps 1": {
+          "back": 2.0,
+          "dt": [
+            0.3,
+            0.39999999999999997,
+            1.3
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 0.7,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 0.7,
+              "index": "error",
+              "t": 1.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": 3,
+              "t": 2.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.3,
+            0.7,
+            2.0
+          ],
+          "times": [
+            0.0,
+            0.3,
+            0.7,
+            2.0
+          ]
+        },
+        "steps 10": {
+          "back": 2.0,
+          "dt": [
+            0.3,
+            0.2,
+            0.19999999999999996,
+            0.18571428571428572,
+            0.18571428571428572,
+            0.18571428571428572,
+            0.18571428571428572,
+            0.18571428571428572,
+            0.18571428571428572,
+            0.18571428571428572
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 0.5,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 5,
+              "closestTime": 1.0714285714285714,
+              "index": "error",
+              "t": 1.0
+            },
+            {
+              "closestIndex": 9,
+              "closestTime": 1.8142857142857143,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 2.0,
+              "index": 10,
+              "t": 2.0
+            },
+            {
+              "closestIndex": 10,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.3,
+            0.7,
+            2.0
+          ],
+          "times": [
+            0.0,
+            0.3,
+            0.5,
+            0.7,
+            0.8857142857142857,
+            1.0714285714285714,
+            1.2571428571428571,
+            1.4428571428571428,
+            1.6285714285714286,
+            1.8142857142857143,
+            2.0
+          ]
+        },
+        "steps 2": {
+          "back": 2.0,
+          "dt": [
+            0.3,
+            0.39999999999999997,
+            1.3
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 0.7,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 0.7,
+              "index": "error",
+              "t": 1.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": 3,
+              "t": 2.0
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.3,
+            0.7,
+            2.0
+          ],
+          "times": [
+            0.0,
+            0.3,
+            0.7,
+            2.0
+          ]
+        },
+        "steps 7": {
+          "back": 2.0,
+          "dt": [
+            0.3,
+            0.39999999999999997,
+            0.26,
+            0.26,
+            0.26,
+            0.26,
+            0.26
+          ],
+          "front": 0.0,
+          "lookups": [
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": -0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": 0,
+              "t": 0.0
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.05
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1
+            },
+            {
+              "closestIndex": 0,
+              "closestTime": 0.0,
+              "index": "error",
+              "t": 0.1000000000000001
+            },
+            {
+              "closestIndex": 2,
+              "closestTime": 0.7,
+              "index": "error",
+              "t": 0.55
+            },
+            {
+              "closestIndex": 3,
+              "closestTime": 0.96,
+              "index": "error",
+              "t": 1.0
+            },
+            {
+              "closestIndex": 7,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 1.9
+            },
+            {
+              "closestIndex": 7,
+              "closestTime": 2.0,
+              "index": 7,
+              "t": 2.0
+            },
+            {
+              "closestIndex": 7,
+              "closestTime": 2.0,
+              "index": "error",
+              "t": 2.5
+            }
+          ],
+          "mandatoryTimes": [
+            0.3,
+            0.7,
+            2.0
+          ],
+          "times": [
+            0.0,
+            0.3,
+            0.7,
+            0.96,
+            1.22,
+            1.48,
+            1.74,
+            2.0
+          ]
+        }
+      },
+      "inputs": {
+        "times": [
+          0.3,
+          0.7,
+          2.0
+        ]
+      },
+      "name": "times 10"
+    },
+    {
+      "expected": "error",
+      "inputs": {
+        "end": -1.0,
+        "steps": 1
+      },
+      "name": "end -1 in 1"
+    },
+    {
+      "expected": "error",
+      "inputs": {
+        "end": -1.0,
+        "steps": 3
+      },
+      "name": "end -1 in 3"
+    },
+    {
+      "expected": "error",
+      "inputs": {
+        "end": 0.0,
+        "steps": 1
+      },
+      "name": "end 0 in 1"
+    },
+    {
+      "expected": "error",
+      "inputs": {
+        "end": 0.0,
+        "steps": 3
+      },
+      "name": "end 0 in 3"
+    },
+    {
+      "expected": {
+        "back": 2.0,
+        "dt": [
+          2.0
+        ],
+        "front": 0.0,
+        "lookups": [
+          {
+            "closestIndex": 0,
+            "closestTime": 0.0,
+            "index": "error",
+            "t": -0.1
+          },
+          {
+            "closestIndex": 0,
+            "closestTime": 0.0,
+            "index": 0,
+            "t": 0.0
+          },
+          {
+            "closestIndex": 0,
+            "closestTime": 0.0,
+            "index": "error",
+            "t": 0.05
+          },
+          {
+            "closestIndex": 0,
+            "closestTime": 0.0,
+            "index": "error",
+            "t": 0.1
+          },
+          {
+            "closestIndex": 0,
+            "closestTime": 0.0,
+            "index": "error",
+            "t": 0.1000000000000001
+          },
+          {
+            "closestIndex": 0,
+            "closestTime": 0.0,
+            "index": "error",
+            "t": 0.55
+          },
+          {
+            "closestIndex": 0,
+            "closestTime": 0.0,
+            "index": "error",
+            "t": 1.0
+          },
+          {
+            "closestIndex": 1,
+            "closestTime": 2.0,
+            "index": "error",
+            "t": 1.9
+          },
+          {
+            "closestIndex": 1,
+            "closestTime": 2.0,
+            "index": 1,
+            "t": 2.0
+          },
+          {
+            "closestIndex": 1,
+            "closestTime": 2.0,
+            "index": "error",
+            "t": 2.5
+          }
+        ],
+        "mandatoryTimes": [
+          2.0
+        ],
+        "times": [
+          0.0,
+          2.0
+        ]
+      },
+      "inputs": {
+        "end": 2.0,
+        "steps": 1
+      },
+      "name": "end 2 in 1"
+    },
+    {
+      "expected": {
+        "back": 2.0,
+        "dt": [
+          0.6666666666666666,
+          0.6666666666666666,
+          0.6666666666666666
+        ],
+        "front": 0.0,
+        "lookups": [
+          {
+            "closestIndex": 0,
+            "closestTime": 0.0,
+            "index": "error",
+            "t": -0.1
+          },
+          {
+            "closestIndex": 0,
+            "closestTime": 0.0,
+            "index": 0,
+            "t": 0.0
+          },
+          {
+            "closestIndex": 0,
+            "closestTime": 0.0,
+            "index": "error",
+            "t": 0.05
+          },
+          {
+            "closestIndex": 0,
+            "closestTime": 0.0,
+            "index": "error",
+            "t": 0.1
+          },
+          {
+            "closestIndex": 0,
+            "closestTime": 0.0,
+            "index": "error",
+            "t": 0.1000000000000001
+          },
+          {
+            "closestIndex": 1,
+            "closestTime": 0.6666666666666666,
+            "index": "error",
+            "t": 0.55
+          },
+          {
+            "closestIndex": 2,
+            "closestTime": 1.3333333333333333,
+            "index": "error",
+            "t": 1.0
+          },
+          {
+            "closestIndex": 3,
+            "closestTime": 2.0,
+            "index": "error",
+            "t": 1.9
+          },
+          {
+            "closestIndex": 3,
+            "closestTime": 2.0,
+            "index": 3,
+            "t": 2.0
+          },
+          {
+            "closestIndex": 3,
+            "closestTime": 2.0,
+            "index": "error",
+            "t": 2.5
+          }
+        ],
+        "mandatoryTimes": [
+          2.0
+        ],
+        "times": [
+          0.0,
+          0.6666666666666666,
+          1.3333333333333333,
+          2.0
+        ]
+      },
+      "inputs": {
+        "end": 2.0,
+        "steps": 3
+      },
+      "name": "end 2 in 3"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T09:42:29Z",
+  "generated_by": "time_grid_probe",
+  "test_group": "time/time_grid"
+}

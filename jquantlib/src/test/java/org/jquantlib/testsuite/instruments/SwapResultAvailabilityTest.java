@@ -295,7 +295,7 @@ public class SwapResultAvailabilityTest {
                 return over;
             }
             case "engine without leg results" -> instrument.setPricingEngine(new TreeVanillaSwapEngine(
-                    (VanillaSwap) instrument, new HullWhite(discount, 0.1, 0.01), 20, new Handle<>()));
+                    new HullWhite(discount, 0.1, 0.01), 20));
             case "first of two with one engine", "second of two with one engine" -> {
                 final VanillaSwap other = vanilla(VanillaSwap.Type.Receiver, 700.0, annual);
                 other.setPricingEngine(engine);

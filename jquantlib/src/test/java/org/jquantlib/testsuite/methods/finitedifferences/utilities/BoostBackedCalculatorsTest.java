@@ -97,7 +97,7 @@ public class BoostBackedCalculatorsTest {
             compare("invcdf", "u", u -> {
                 try {
                     return c.invcdf(u, t);
-                } catch (final LibraryException | ArithmeticException e) {
+                } catch (final LibraryException e) {
                     return Double.NaN;
                 }
             });

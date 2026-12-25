@@ -21,6 +21,7 @@
 package org.jquantlib.math.statistics;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 
 import java.util.ArrayList;
@@ -217,9 +218,9 @@ public final class Histogram {
                 break;
             }
             case None:
-                throw new IllegalStateException("a bin-partition algorithm is required");
+                throw new LibraryException("a bin-partition algorithm is required");
             default:
-                throw new IllegalStateException("unknown bin-partition algorithm");
+                throw new LibraryException("unknown bin-partition algorithm");
             }
             if ( bins_ < 1 )
                 bins_ = 1;

@@ -139,8 +139,8 @@ public class MakeCapFloor {
                 throw new LibraryException(
                         "cannot calculate ATM without a BlackCapFloorEngine or BachelierCapFloorEngine");
             }
-            s = CashFlows.getInstance().atmRate(leg, discountCurve, discountCurve.currentLink().referenceDate(),
-                    discountCurve.currentLink().referenceDate(), 0, 0.0);
+            s = CashFlows.atmRate(leg, discountCurve.currentLink(), false, discountCurve.currentLink().referenceDate(),
+                    null, null);
         }
         strikeVector.add(s);
 

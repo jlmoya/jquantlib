@@ -26,6 +26,8 @@
 
 package org.jquantlib.math.copulas;
 
+import org.jquantlib.lang.exceptions.LibraryException;
+
 /**
  * Clayton Archimedean copula.
  *
@@ -40,11 +42,11 @@ public final class ClaytonCopula implements Copula {
 
     public ClaytonCopula(final double theta) {
         if (theta < -1.0) {
-            throw new IllegalArgumentException(
+            throw new LibraryException(
                     "theta (" + theta + ") must be greater or equal to -1");
         }
         if (theta == 0.0) {
-            throw new IllegalArgumentException(
+            throw new LibraryException(
                     "theta (" + theta + ") must be different from 0");
         }
         this.theta = theta;
@@ -53,11 +55,11 @@ public final class ClaytonCopula implements Copula {
     @Override
     public double apply(final double u, final double v) {
         if (u < 0.0 || u > 1.0) {
-            throw new IllegalArgumentException(
+            throw new LibraryException(
                     "1st argument (" + u + ") must be in [0,1]");
         }
         if (v < 0.0 || v > 1.0) {
-            throw new IllegalArgumentException(
+            throw new LibraryException(
                     "2nd argument (" + v + ") must be in [0,1]");
         }
         return Math.max(

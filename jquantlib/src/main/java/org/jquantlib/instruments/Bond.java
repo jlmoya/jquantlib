@@ -47,22 +47,13 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.*;
 import org.jquantlib.daycounters.DayCounter;
-import org.jquantlib.lang.iterators.Iterables;
 import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
-import org.jquantlib.math.Ops.DoubleOp;
-import org.jquantlib.math.solvers1D.Brent;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
-import org.jquantlib.pricingengines.bond.DiscountingBondEngine;
-import org.jquantlib.quotes.Handle;
-import org.jquantlib.quotes.Quote;
-import org.jquantlib.quotes.SimpleQuote;
+import org.jquantlib.pricingengines.bond.BondFunctions;
 import org.jquantlib.termstructures.Compounding;
-import org.jquantlib.termstructures.InterestRate;
-import org.jquantlib.termstructures.YieldTermStructure;
-import org.jquantlib.termstructures.yieldcurves.ZeroSpreadedTermStructure;
 import org.jquantlib.time.*;
 import org.jquantlib.util.Observer;
 
@@ -115,21 +106,34 @@ public class Bond extends Instrument {
 
         this.settlementDays_ = settlementDays;
         this.calendar_ = calendar;
-        this.cashflows_ = coupons;
+        this.cashflows_ = (Leg) coupons.clone();
         this.issueDate_ = issueDate.clone();
+        this.maturityDate_ = new Date();
         this.notionals_ = new ArrayList<>();
         this.notionalSchedule_ = new ArrayList<>();
         this.redemptions_ = new Leg();
 
         if ( !coupons.isEmpty() ) {
             Collections.sort(cashflows_, new EarlierThanCashFlowComparator());
+            checkIssueDate();
             maturityDate_ = coupons.last().date();
             addRedemptionsToCashflows();
         }
 
-        // Current implementation of Settings appears to be thread based
-        final Date evaluationDate = new Settings().evaluationDate();
-        evaluationDate.addObserver(this);
+        registerWithCashFlowsAndEvaluationDate();
+    }
+
+    private void checkIssueDate() {
+        QL.require(issueDate_.isNull() || issueDate_.lt(cashflows_.first().date()),
+                "issue date (" + issueDate_ + ") must be earlier than first payment date ("
+                        + cashflows_.first().date() + ")");
+    }
+
+    private void registerWithCashFlowsAndEvaluationDate() {
+        new Settings().evaluationDate().addObserver(this);
+        for ( final CashFlow cf : cashflows_ ) {
+            cf.addObserver(this);
+        }
     }
 
     public Bond(final /* @Natural */int settlementDays, final Calendar calendar) {
@@ -156,7 +160,7 @@ public class Bond extends Instrument {
 
         this.settlementDays_ = settlementDays;
         this.calendar_ = calendar;
-        this.cashflows_ = cashflows;
+        this.cashflows_ = (Leg) cashflows.clone();
         this.maturityDate_ = maturityDate.clone();
         this.issueDate_ = issueDate.clone();
 
@@ -165,25 +169,23 @@ public class Bond extends Instrument {
         this.redemptions_ = new Leg();
 
         if ( !cashflows.isEmpty() ) {
+            // the redemption stays the last one
+            Collections.sort(cashflows_.subList(0, cashflows_.size() - 1), new EarlierThanCashFlowComparator());
+            if ( maturityDate_.isNull() ) {
+                maturityDate_ = CashFlows.maturityDate(cashflows);
+            }
+            checkIssueDate();
+
             notionalSchedule_.add(new Date());
             notionals_.add(faceAmount);
 
-            notionalSchedule_.add(maturityDate.clone());
+            notionalSchedule_.add(maturityDate_.clone());
             notionals_.add(0.0);
 
-            final CashFlow last = cashflows.last();
-            redemptions_.add(last);
-
-            // sort cashflows, except last one
-            cashflows.remove(last);
-            Collections.sort(cashflows, new EarlierThanCashFlowComparator());
-
-            //now add last cashflow back to the last position
-            cashflows.add(last);
+            redemptions_.add(cashflows.last());
         }
 
-        final Date evaluationDate = new Settings().evaluationDate();
-        evaluationDate.addObserver(this);
+        registerWithCashFlowsAndEvaluationDate();
     }
 
     protected Bond(final /* @Natural */int settlementDays, final Calendar calendar, final /* @Real */double faceAmount,
@@ -194,81 +196,6 @@ public class Bond extends Instrument {
     protected Bond(final /* @Natural */int settlementDays, final Calendar calendar, final /* @Real */double faceAmount,
             final Date maturityDate, final Date issueDate) {
         this(settlementDays, calendar, faceAmount, maturityDate, issueDate, new Leg());
-    }
-
-    // inline definitions
-
-    public static /* @Real */double dirtyPriceFromYield(final /*Real*/ double faceAmount, final Leg cashflows,
-            final /* @Rate */ double yield, final DayCounter dayCounter, final Compounding compounding,
-            Frequency frequency, final Date settlement) {
-        if ( frequency == Frequency.NoFrequency || frequency == Frequency.Once ) {
-            frequency = Frequency.Annual;
-        }
-
-        final InterestRate y = new InterestRate(yield, dayCounter, compounding, frequency);
-
-        /* @Real */
-        double price = 0.0;
-        /* @DiscountFactor */
-        double discount = 1.0;
-        Date lastDate = new Date();
-
-        for ( int i = 0; i < cashflows.size(); ++i ) {
-            if ( cashflows.get(i).hasOccurred(settlement) ) {
-                continue;
-            }
-
-            final Date couponDate = cashflows.get(i).date();
-            /* @Real */
-            final double amount = cashflows.get(i).amount();
-
-            if ( lastDate.isNull() ) {
-                // first not-expired coupon
-                if ( i > 0 ) {
-                    lastDate = cashflows.get(i - 1).date().clone();
-                } else {
-                    final Object cpnObj = cashflows.get(i);
-                    final Coupon coupon = Coupon.class.isAssignableFrom(cpnObj.getClass()) ? (Coupon) cpnObj : null;
-                    if ( coupon != null ) {
-                        lastDate = coupon.accrualStartDate().clone();
-                    } else {
-                        lastDate = couponDate.sub(new Period(1, TimeUnit.Years));
-                    }
-                }
-                discount *= y.discountFactor(settlement, couponDate, lastDate, couponDate);
-            } else {
-                discount *= y.discountFactor(lastDate, couponDate);
-            }
-            lastDate = couponDate.clone();
-
-            price += amount * discount;
-        }
-        return price / faceAmount * 100.0;
-    }
-
-    static/* @Real */double dirtyPriceFromZSpreadFunction(final /* @Real */double faceAmount, final Leg cashflows,
-            final /* @Spread */ double zSpread, final DayCounter dc, final Compounding comp, final Frequency freq,
-            final Date settlement, final Handle< YieldTermStructure > discountCurve) {
-
-        assert (freq != Frequency.NoFrequency && freq != Frequency.Once) : "invalid frequency:" + freq;
-
-        final Handle< Quote > zSpreadQuoteHandle = new Handle< Quote >(new SimpleQuote(zSpread));
-
-        final ZeroSpreadedTermStructure spreadedCurve = new ZeroSpreadedTermStructure(discountCurve, zSpreadQuoteHandle,
-                comp, freq, dc);
-        /* @Real */
-        double price = 0.0;
-        for ( int i = 0; i < cashflows.size(); ++i ) {
-            if ( cashflows.get(i).hasOccurred(settlement) ) {
-                continue;
-            }
-            final Date couponDate = cashflows.get(i).date();
-            /* @Real */
-            final double amount = cashflows.get(i).amount();
-            price += amount * spreadedCurve.discount(couponDate);
-        }
-        price /= spreadedCurve.discount(settlement);
-        return price / faceAmount * 100.0;
     }
 
     public  /*Natural*/ int settlementDays() {
@@ -295,13 +222,12 @@ public class Bond extends Instrument {
         return redemptions_;
     }
 
-    public Date maturityDate() {
-        return !maturityDate_.isNull() ? maturityDate_ : cashflows_.last().date();
+    public Date startDate() {
+        return BondFunctions.startDate(this);
+    }
 
-        //        if (!maturityDate_.isNull() )
-        //            return maturityDate_;
-        //        else
-        //            return cashflows_.last().date();
+    public Date maturityDate() {
+        return !maturityDate_.isNull() ? maturityDate_ : BondFunctions.maturityDate(this);
     }
 
     public Date issueDate() {
@@ -313,39 +239,27 @@ public class Bond extends Instrument {
         return notional(new Date());
     }
 
+    /** The notional at a date; a redemption on that date has already been paid. */
     public/* @Real */double notional(Date date) {
         if ( date.isNull() ) {
             date = settlementDate();
         }
-        if ( date.gt(notionalSchedule_.get(notionalSchedule_.size() - 1)) )
-            // after maturity
-            return 0.0;
-
-        // After the check above, d is between the schedule
-        // boundaries.  We search starting from the second notional
-        // date, since the first is null.  After the call to
-        // lower_bound, *i is the earliest date which is greater or
-        // equal than d.  Its index is greater or equal to 1.
-
-        int index = Collections.binarySearch(notionalSchedule_, date);
-        if ( index < 0 ) {
-            index = -(index + 1);
+        // the first date is null
+        for ( int i = 1; i < notionalSchedule_.size(); ++i ) {
+            if ( date.lt(notionalSchedule_.get(i)) ) {
+                return notionals_.get(i - 1);
+            }
         }
+        // on or after the last redemption
+        return 0.0;
+    }
 
-        if ( date.le(notionalSchedule_.get(index)) )
-            // no doubt about what to return
-            return notionals_.get(index - 1);
-        else {
-            // d is equal to a redemption date.
-            if ( new Settings().isTodaysPayments() )
-                // We consider today's payment as pending; the bond still
-                // has the previous notional
-                return notionals_.get(index - 1);
-            else
-                // today's payment has occurred; the bond already changed
-                // notional.
-                return notionals_.get(index);
-        }
+    public boolean isTradable() {
+        return isTradable(new Date());
+    }
+
+    public boolean isTradable(final Date date) {
+        return BondFunctions.isTradable(this, date);
     }
 
     public CashFlow redemption() {
@@ -388,7 +302,8 @@ public class Bond extends Instrument {
      * @return The dirty price of this bond.
      */
     public double dirtyPrice() {
-        return settlementValue() / notional(settlementDate()) * 100.0;
+        final double currentNotional = notional(settlementDate());
+        return currentNotional == 0.0 ? 0.0 : settlementValue() * 100.0 / currentNotional;
     }
 
     /**
@@ -415,43 +330,31 @@ public class Bond extends Instrument {
     }
 
     /**
-     * Theoretical bond yield /* The default bond settlement and theoretical price are used for calculation.
-     *
-     * @param dc
-     * @param comp
-     * @param freq
+     * Theoretical bond yield. The default bond settlement and the theoretical price of the given type are used.
      */
     public/* @Rate */double yield(final DayCounter dc, final Compounding comp, final Frequency freq,
-            final /* Real */double accuracy, final /* Size */int maxEvaluations) {
+            final /* Real */double accuracy, final /* Size */int maxEvaluations, final double guess,
+            final Price.Type priceType) {
+        if ( notional(settlementDate()) == 0.0 ) {
+            return 0.0;
+        }
+        final Price price = new Price(priceType == Price.Type.Clean ? cleanPrice() : dirtyPrice(), priceType);
+        return BondFunctions.yield(this, price, dc, comp, freq, settlementDate(), accuracy, maxEvaluations, guess);
+    }
 
-        final Brent solver = new Brent();
-        solver.setMaxEvaluations(maxEvaluations);
-        final YieldFinder objective = new YieldFinder(notional(settlementDate()), cashflows_, dirtyPrice(), dc, comp,
-                freq, settlementDate());
-        return solver.solve(objective, accuracy, 0.02, -0.1, 1.0);
+    public/* @Rate */double yield(final DayCounter dc, final Compounding comp, final Frequency freq,
+            final /* Real */double accuracy, final /* Size */int maxEvaluations) {
+        return this.yield(dc, comp, freq, accuracy, maxEvaluations, 0.05, Price.Type.Clean);
     }
 
     public/* @Rate */double yield(final DayCounter dc, final Compounding comp, final Frequency freq) {
-
         return this.yield(dc, comp, freq, 1.0e-8, 100);
     }
 
-    /**
-     * Clean price given a yield and settlement date The default bond settlement is used if no date is given.
-     *
-     * @param yield
-     * @param dc
-     * @param comp
-     * @param freq
-     * @param settlementDate
-     * @return clean price
-     */
+    /** Clean price given a yield and settlement date. The default bond settlement is used if no date is given. */
     public/* @Real */double cleanPrice(final /* @Rate */double yield, final DayCounter dc, final Compounding comp,
-            final Frequency freq, Date settlementDate) {
-        if ( settlementDate.isNull() ) {
-            settlementDate = settlementDate();
-        }
-        return dirtyPrice(yield, dc, comp, freq, settlementDate) - accruedAmount(settlementDate);
+            final Frequency freq, final Date settlementDate) {
+        return BondFunctions.cleanPrice(this, yield, dc, comp, freq, settlementDate);
     }
 
     public/* @Real */double cleanPrice(final /* @Rate */double yield, final DayCounter dc, final Compounding comp,
@@ -459,282 +362,117 @@ public class Bond extends Instrument {
         return cleanPrice(yield, dc, comp, freq, new Date());
     }
 
-    /**
-     * Dirty price given a yield and settlement date The default bond settlement is used if no date is given.
-     *
-     * @param yield
-     * @param dc
-     * @param comp
-     * @param freq
-     * @param settlementDate
-     * @return dirty price
-     */
+    /** Dirty price given a yield and settlement date. The default bond settlement is used if no date is given. */
     public/* @Real */double dirtyPrice(final /* @Rate */double yield, final DayCounter dc, final Compounding comp,
-            final Frequency freq, Date settlementDate) {
-        if ( settlementDate.isNull() ) {
-            settlementDate = settlementDate();
+            final Frequency freq, final Date settlementDate) {
+        if ( notional(settlementDate) == 0.0 ) {
+            return 0.0;
         }
-        return dirtyPriceFromYield(notional(settlementDate), this.cashflows_, yield, dc, comp, freq, settlementDate);
+        return BondFunctions.cleanPrice(this, yield, dc, comp, freq, settlementDate) + accruedAmount(settlementDate);
     }
 
-    /**
-     * see {@link #dirtyPrice()} Default null settlement date is used.
-     *
-     * @param yield
-     * @param dc
-     * @param comp
-     * @param freq
-     * @return dirty price
-     */
     public/* @Real */double dirtyPrice(final /* @Rate */double yield, final DayCounter dc, final Compounding comp,
             final Frequency freq) {
         return dirtyPrice(yield, dc, comp, freq, new Date());
     }
 
-    /**
-     * Yield given a (clean) price and settlement date The default bond settlement is used if no date is given.
-     *
-     * @param cleanPrice
-     * @param dc
-     * @param comp
-     * @param freq
-     * @param settlementDate
-     * @param accuracy
-     * @param maxEvaluations
-     * @return
-     */
-    public/* @Real */double yield(final /* @Real */ double cleanPrice, final DayCounter dc, final Compounding comp,
-            final Frequency freq, Date settlementDate, final /* @Real */ double accuracy,
-            final /* @Size */ int maxEvaluations) {
-        if ( settlementDate.isNull() ) {
-            settlementDate = settlementDate();
+    /** Yield given a price and settlement date. The default bond settlement is used if no date is given. */
+    public/* @Real */double yield(final Price price, final DayCounter dc, final Compounding comp,
+            final Frequency freq, final Date settlementDate, final /* @Real */ double accuracy,
+            final /* @Size */ int maxEvaluations, final double guess) {
+        if ( notional(settlementDate) == 0.0 ) {
+            return 0.0;
         }
-
-        final Brent solver = new Brent();
-        solver.setMaxEvaluations(maxEvaluations);
-        final double dirtyPrice = cleanPrice + accruedAmount(settlementDate);
-        final YieldFinder objective = new YieldFinder(notional(settlementDate), this.cashflows_, dirtyPrice, dc, comp,
-                freq, settlementDate);
-        return solver.solve(objective, accuracy, 0.02, 0.0, 1.0);
+        return BondFunctions.yield(this, price, dc, comp, freq, settlementDate, accuracy, maxEvaluations, guess);
     }
 
-    /**
-     * @param cleanPrice
-     * @param dc
-     * @param comp
-     * @param freq
-     * @return
-     * @see #yield(double, DayCounter, Compounding, Frequency, Date, double, int) using settlementDate = today, accuracy
-     * = 1.0e-8 and maxEvaluation = 100.
-     */
+    /** The yield for a clean price. */
+    public/* @Real */double yield(final /* @Real */ double cleanPrice, final DayCounter dc, final Compounding comp,
+            final Frequency freq, final Date settlementDate, final /* @Real */ double accuracy,
+            final /* @Size */ int maxEvaluations) {
+        return this.yield(new Price(cleanPrice, Price.Type.Clean), dc, comp, freq, settlementDate, accuracy,
+                maxEvaluations, 0.05);
+    }
+
     public/* @Real */double yield(final /* @Real */double cleanPrice, final DayCounter dc, final Compounding comp,
             final Frequency freq) {
-
         return this.yield(cleanPrice, dc, comp, freq, new Date(), 1.0e-8, 100);
     }
 
-    /**
-     * @param cleanPrice
-     * @param dc
-     * @param comp
-     * @param freq
-     * @param settlementDate
-     * @return
-     * @see #yield(double, DayCounter, Compounding, Frequency, Date, double, int) using accuracy = 1.0e-8 and
-     * maxEvaluation = 100.
-     */
     public/* @Real */double yield(final /* @Real */double cleanPrice, final DayCounter dc, final Compounding comp,
             final Frequency freq, final Date settlementDate) {
-
         return this.yield(cleanPrice, dc, comp, freq, settlementDate, 1.0e-8, 100);
     }
 
-    /**
-     * @param cleanPrice
-     * @param dc
-     * @param comp
-     * @param freq
-     * @param settlementDate
-     * @param accuracy
-     * @return
-     * @see #yield(double, DayCounter, Compounding, Frequency, Date, double, int) using maxEvaluation = 100.
-     */
     public/* @Real */double yield(final /* @Real */double cleanPrice, final DayCounter dc, final Compounding comp,
             final Frequency freq, final Date settlementDate, final /* @Real */double accuracy) {
-
         return this.yield(cleanPrice, dc, comp, freq, settlementDate, accuracy, 100);
     }
 
-    /**
-     * Clean price given Z-spread Z-spread compounding, frequency, daycount are taken into account The default bond
-     * settlement is used if no date is given. For details on Z-spread refer to: "Credit Spreads Explained", Lehman
-     * Brothers European Fixed Income Research - March 2004, D. O'Kane
-     *
-     * @param zSpread
-     * @param dc
-     * @param comp
-     * @param freq
-     * @param settlementDate
-     * @return
-     */
-
-    public/* @Real */double cleanPriceFromZSpread(final /* @Spread */double zSpread, final DayCounter dc,
-            final Compounding comp, final Frequency freq, final Date settlementDate) {
-
-        final /*@Real*/ double p = dirtyPriceFromZSpread(zSpread, dc, comp, freq, settlementDate);
-        return p - accruedAmount(settlementDate);
-    }
-
-    /**
-     * @param zSpread
-     * @param dc
-     * @param comp
-     * @param freq
-     * @return
-     * @see Bond#cleanPriceFromZSpread(double, DayCounter, Compounding, Frequency, Date) using default(null) settlement
-     * date.
-     */
-    public/* @Real */double cleanPriceFromZSpread(final /* @Spread */double zSpread, final DayCounter dc,
-            final Compounding comp, final Frequency freq) {
-        return cleanPriceFromZSpread(zSpread, dc, comp, freq, new Date());
-    }
-
-    /**
-     * Dirty price given Z-spread Z-spread compounding, frequency, daycount are taken into account The default bond
-     * settlement is used if no date is given. For details on Z-spread refer to: "Credit Spreads Explained", Lehman
-     * Brothers European Fixed Income Research - March 2004, D. O'Kane
-     *
-     * @param zSpread
-     * @param dc
-     * @param comp
-     * @param freq
-     * @param settlementDate
-     * @return
-     */
-    public/* @Real */double dirtyPriceFromZSpread(final /* @Spread */double zSpread, final DayCounter dc,
-            final Compounding comp, final Frequency freq, Date settlement) {
-
-        if ( settlement.isNull() ) {
-            settlement = settlementDate();
-        }
-        QL.require(engine != null, "null pricing engine");
-
-        QL.require(DiscountingBondEngine.class.isAssignableFrom(engine.getClass()),
-                ReflectConstants.WRONG_ARGUMENT_TYPE); // QA:[RG]::verified
-        final DiscountingBondEngine discountingBondEngine = (DiscountingBondEngine) engine;
-
-        return dirtyPriceFromZSpreadFunction(notional(settlement), cashflows_, zSpread, dc, comp, freq, settlement,
-                discountingBondEngine.discountCurve());
-    }
-
-    /**
-     * @param zSpread
-     * @param dc
-     * @param comp
-     * @param freq
-     * @return
-     * @see Bond#dirtyPriceFromZSpread(double, DayCounter, Compounding, Frequency, Date) using today's date as
-     * settlement date.
-     */
-    public/* @Real */double dirtyPriceFromZSpread(final /* @Spread */double zSpread, final DayCounter dc,
-            final Compounding comp, final Frequency freq) {
-        return dirtyPriceFromZSpread(zSpread, dc, comp, freq, new Date());
-    }
-
-    /**
-     * Accrued amount at a given date /* The default bond settlement is used if no date is given.
-     *
-     * @return The accrued amount. double
-     */
     public double accruedAmount() {
         return accruedAmount(new Date());
     }
 
-    public double accruedAmount(Date settlement) {
-        if ( settlement.isNull() ) {
-            settlement = settlementDate();
-        }
-        final CashFlow cf = CashFlows.getInstance().nextCashFlow(cashflows_, settlement);
-
-        if ( cf == null )
-            return 0.0;
-
-        final Date paymentDate = cf.date();
-        boolean firstCouponFound = false;
-        /*@Real*/
-        double nominal = Constants.NULL_REAL;
-        /*@Time*/
-        double accrualPeriod = Constants.NULL_REAL;
-        DayCounter dc = null;
-
-        /*@Rate*/
-        double result = 0.0;
-
-        // QL starts at the next cashflow and only continues to the one after to
-        // check that it isn't the same date. Also stop at the penultimate flow. The last flow
-        // is not a Coupon
-        final int startIndex = cashflows_.indexOf(cf);
-        for ( final CashFlow flow : Iterables.unmodifiableIterable(cashflows_.listIterator(startIndex)) ) {
-            if ( flow.date().ne(paymentDate) ) {
-                continue; //break;
-            }
-            final Coupon cp = Coupon.class.isAssignableFrom(flow.getClass()) ? (Coupon) flow : null;
-            if ( cp != null ) {
-                if ( firstCouponFound ) {
-                    QL.require(nominal == cp.nominal() && accrualPeriod == cp.accrualPeriod() && dc.equals(
-                            cp.dayCounter()), "cannot aggregate accrued amount of two " + "different coupons on "
-                            + paymentDate);
-                } else {
-                    firstCouponFound = true;
-                    nominal = cp.nominal();
-                    accrualPeriod = cp.accrualPeriod();
-                    dc = cp.dayCounter();
-                }
-                result += cp.accruedAmount(settlement);
-            }
-        }
-        return result / notional(settlement) * 100.0;
+    /** Accrued amount at a given date. The default bond settlement is used if no date is given. */
+    public double accruedAmount(final Date settlement) {
+        return notional(settlement) == 0.0 ? 0.0 : BondFunctions.accruedAmount(this, settlement);
     }
 
     @Override
     public boolean isExpired() {
-        return cashflows_.last().hasOccurred(settlementDate());
+        // the settings decide on the flows of the evaluation date
+        return CashFlows.isExpired(cashflows_, null);
     }
 
     /**
      * Expected next coupon: depending on (the bond and) the given date the coupon can be historic, deterministic or
      * expected in a stochastic sense. When the bond settlement date is used the coupon is the already-fixed
      * not-yet-paid one. The current bond settlement is used if no date is given.
-     *
-     * @return
      */
-    public /* @Rate */double nextCoupon(Date settlement) {
-        if ( settlement.isNull() ) {
-            settlement = settlementDate();
-        }
-        return CashFlows.getInstance().nextCouponRate(cashflows_, settlement);
+    public /* @Rate */double nextCouponRate(final Date settlement) {
+        return BondFunctions.nextCouponRate(this, settlement);
     }
 
-    public  /* @Rate */double nextCoupon() {
-        return nextCoupon(new Date());
+    public  /* @Rate */double nextCouponRate() {
+        return nextCouponRate(new Date());
     }
 
     /**
-     * Previous coupon already paid at a given date /* Expected previous coupon: depending on (the bond and) the given
-     * date the coupon can be historic, deterministic or expected in a stochastic sense. When the bond settlement date
-     * is used the coupon is the last paid one. The current bond settlement is used if no date is given.
-     *
-     * @return
+     * Previous coupon already paid at a given date. When the bond settlement date is used the coupon is the last paid
+     * one. The current bond settlement is used if no date is given.
      */
-    public /* @Rate */double previousCoupon(Date settlement) {
-        if ( settlement.isNull() ) {
-            settlement = settlementDate();
-        }
-        return CashFlows.getInstance().previousCouponRate(cashflows_, settlement);
+    public /* @Rate */double previousCouponRate(final Date settlement) {
+        return BondFunctions.previousCouponRate(this, settlement);
     }
 
-    public /* @Rate */double previousCoupon() {
-        return previousCoupon(new Date());
+    public /* @Rate */double previousCouponRate() {
+        return previousCouponRate(new Date());
+    }
+
+    public Date nextCashFlowDate(final Date settlement) {
+        return BondFunctions.nextCashFlowDate(this, settlement);
+    }
+
+    public Date nextCashFlowDate() {
+        return nextCashFlowDate(new Date());
+    }
+
+    public Date previousCashFlowDate(final Date settlement) {
+        return BondFunctions.previousCashFlowDate(this, settlement);
+    }
+
+    public Date previousCashFlowDate() {
+        return previousCashFlowDate(new Date());
+    }
+
+    @Override
+    public void deepUpdate() {
+        for ( final CashFlow cf : cashflows_ ) {
+            if ( cf instanceof final Observer o ) {
+                o.deepUpdate();
+            }
+        }
+        update();
     }
 
     @Override
@@ -786,7 +524,9 @@ public class Bond extends Instrument {
                     ? redemptions.get(i)
                     : !redemptions.isEmpty() ? redemptions.get(redemptions.size() - 1) : 100.0;
             final double amount = (R / 100.0) * (notionals_.get(i - 1) - notionals_.get(i));
-            final CashFlow redemption = new SimpleCashFlow(amount, notionalSchedule_.get(i));
+            final CashFlow redemption = i < notionalSchedule_.size() - 1
+                    ? new AmortizingPayment(amount, notionalSchedule_.get(i))
+                    : new Redemption(amount, notionalSchedule_.get(i));
             cashflows_.add(redemption);
             redemptions_.add(redemption);
         }
@@ -870,17 +610,22 @@ public class Bond extends Instrument {
      */
     protected void setSingleRedemption(final /*Real */double notional, final /*Real */double redemption,
             final Date date) {
+        setSingleRedemption(notional, new Redemption(notional * redemption / 100.0, date));
+    }
+
+    protected void setSingleRedemption(final /*Real */double notional, final CashFlow redemption) {
+        notionals_.clear();
+        notionalSchedule_.clear();
         redemptions_.clear();
 
         notionalSchedule_.add(new Date());
         notionals_.add(notional);
 
-        notionalSchedule_.add(date);
+        notionalSchedule_.add(redemption.date());
         notionals_.add(0.0);
 
-        final CashFlow redemptionCashflow = new SimpleCashFlow(notional * redemption / 100.0, date);
-        cashflows_.add(redemptionCashflow);
-        redemptions_.add(redemptionCashflow);
+        cashflows_.add(redemption);
+        redemptions_.add(redemption);
     }
 
     /**
@@ -911,76 +656,44 @@ public class Bond extends Instrument {
     public interface Engine extends PricingEngine, Observer { /* marking interface */
     }
 
-    /*
-     *         class YieldFinder {
-          public:
-            YieldFinder(
-                   Real faceAmount,
-                   const Leg& cashflows,
-                   Real dirtyPrice,
-                   const DayCounter& dayCounter,
-                   Compounding compounding,
-                   Frequency frequency,
-                   const Date& settlement)
-            : faceAmount_(faceAmount), cashflows_(cashflows),
-              dirtyPrice_(dirtyPrice),compounding_(compounding),
-              dayCounter_(dayCounter), frequency_(frequency),
-              settlement_(settlement) {}
-            Real operator()(Real yield) const {
-                return dirtyPrice_ - dirtyPriceFromYield(faceAmount_,
-                                                         cashflows_,
-                                                         yield,
-                                                         dayCounter_,
-                                                         compounding_,
-                                                         frequency_,
-                                                         settlement_);
-            }
-          private:
-            Real faceAmount_;
-            Leg cashflows_;
-            Real dirtyPrice_;
-            Compounding compounding_;
-            DayCounter dayCounter_;
-            Frequency frequency_;
-            Date settlement_;
-        };
-
-     */
-    public static class YieldFinder implements DoubleOp {
-        private final/* @Real */ double faceAmount_;
-        private final Leg cashflows_;
-        private final/* @Real */ double dirtyPrice_;
-        private final Compounding compounding_;
-        private final DayCounter dayCounter_;
-        private final Frequency frequency_;
-        private final Date settlement_;
-
-        public YieldFinder(final /* @Real */ double faceAmount, final Leg cashflows,
-                final /* @Real */ double dirtyPrice, final DayCounter dayCounter, final Compounding compounding,
-                final Frequency frequency, final Date settlement) {
-            this.faceAmount_ = faceAmount;
-            this.cashflows_ = cashflows;
-            this.dirtyPrice_ = dirtyPrice;
-            this.compounding_ = compounding;
-            this.dayCounter_ = dayCounter;
-            this.frequency_ = frequency;
-            this.settlement_ = settlement.clone();
-        }
-
-        /**
-         * This is equivalent to C++ assignment operator: double operator()(double yield)
-         */
-        @Override
-        public double op(final double yield) {
-            return dirtyPrice_ - dirtyPriceFromYield(faceAmount_, cashflows_, yield, dayCounter_, compounding_,
-                    frequency_, settlement_);
-        }
-
-    }
-
     //
     // inner classes
     //
+
+    /**
+     * Bond price information. A price, clean or dirty, per 100 of the notional.
+     */
+    public static final class Price {
+
+        private final double amount_;
+        private final Type type_;
+        /** Default-constructed price: invalid (no amount given). */
+        public Price() {
+            this.amount_ = Double.NaN;
+            this.type_ = Type.Clean;
+        }
+
+        public Price(final double amount, final Type type) {
+            this.amount_ = amount;
+            this.type_ = type;
+        }
+
+        public double amount() {
+            QL.require(!Double.isNaN(amount_), "no amount given");
+            return amount_;
+        }
+
+        public Type type() {
+            return type_;
+        }
+
+        public boolean isValid() {
+            return !Double.isNaN(amount_);
+        }
+
+        public enum Type {Dirty, Clean}
+    }
+
     static public class ArgumentsImpl implements Bond.Arguments {
 
         public Date settlementDate;

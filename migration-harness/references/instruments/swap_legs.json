@@ -1,0 +1,83 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "fewerPayers": "error",
+        "legNPV": [
+          -98.06270065173686,
+          79.88829723517354,
+          -38.23518505580282,
+          "error"
+        ],
+        "morePayers": "error",
+        "numberOfLegs": 3,
+        "payer": [
+          true,
+          false,
+          true,
+          "error"
+        ],
+        "sizes": [
+          2,
+          1,
+          1
+        ],
+        "startDateWithoutLegs": "error",
+        "twoLegs": 2,
+        "twoLegsPayer": [
+          true,
+          false
+        ]
+      },
+      "inputs": {},
+      "name": "legs"
+    },
+    {
+      "expected": [
+        {
+          "composite": -112.81917694473229,
+          "deepUpdates": 0,
+          "step": "first",
+          "swap": -56.409588472366146
+        },
+        {
+          "composite": -112.81917694473229,
+          "deepUpdates": 0,
+          "step": "new curve",
+          "swap": -56.409588472366146
+        },
+        {
+          "composite": -112.81917694473229,
+          "deepUpdates": 0,
+          "step": "composite updated",
+          "swap": -56.409588472366146
+        },
+        {
+          "composite": -108.16549829484818,
+          "deepUpdates": 1,
+          "step": "composite deeply updated",
+          "swap": -54.08274914742409
+        },
+        {
+          "composite": -108.16549829484818,
+          "deepUpdates": 1,
+          "step": "another curve",
+          "swap": -54.08274914742409
+        },
+        {
+          "composite": -108.16549829484818,
+          "deepUpdates": 2,
+          "step": "swap deeply updated",
+          "swap": -58.789616103685105
+        }
+      ],
+      "inputs": {},
+      "name": "deepUpdate"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T08:33:30Z",
+  "generated_by": "swap_legs_probe",
+  "test_group": "instruments/swap_legs"
+}

@@ -57,10 +57,6 @@ import org.jquantlib.time.TimeGrid;
  *     subclasses via the {@link #lattice()} accessor (the C++ field
  *     {@code lattice_} is protected; Java uses an accessor to avoid exposing a
  *     mutable protected reference).</li>
- * <li>The existing {@link org.jquantlib.pricingengines.swaption.TreeSwaptionEngine}
- *     (Phase 2e) was written before this base class existed; it intentionally
- *     extends {@code Swaption.EngineImpl} directly and replicates the
- *     lattice-build logic inline. Future tree engines should prefer this base.</li>
  * </ul>
  *
  * @param <A> instrument arguments type

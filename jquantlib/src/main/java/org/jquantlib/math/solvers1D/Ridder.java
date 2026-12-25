@@ -107,7 +107,7 @@ public class Ridder extends AbstractSolver1D< Ops.DoubleOp > {
                 return root;
             }
         }
-        throw new ArithmeticException("maximum number of function evaluations exceeded");
+        throw new LibraryException("maximum number of function evaluations exceeded");
     }
 
     private double sign(final double a, final double b) {

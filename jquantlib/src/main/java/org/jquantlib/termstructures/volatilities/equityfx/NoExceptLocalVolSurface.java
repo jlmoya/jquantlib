@@ -20,6 +20,7 @@
  */
 package org.jquantlib.termstructures.volatilities.equityfx;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.BlackVolTermStructure;
@@ -36,7 +37,7 @@ import org.jquantlib.termstructures.volatilities.LocalVolSurface;
  * grid and Dupire's denominator can occasionally turn negative on the coarse pre-calibration grid.
  *
  * <p><strong>Behavioural contract:</strong> mirrors the C++ override exactly —
- * if {@link LocalVolSurface#localVolImpl(double, double)} throws (any {@code RuntimeException} subclass; C++ catches
+ * if {@link LocalVolSurface#localVolImpl(double, double)} throws a {@link LibraryException} (C++ catches
  * {@code Error&}), this class returns {@code illegalLocalVolOverwrite} as the volatility. All other behaviour is
  * inherited unchanged.
  *
@@ -77,11 +78,7 @@ public class NoExceptLocalVolSurface extends LocalVolSurface {
     protected /*@Volatility*/ double localVolImpl(final /*@Time*/ double t, final /*@Real*/ double s) {
         try {
             return super.localVolImpl(t, s);
-        } catch ( final RuntimeException e ) {
-            // C++ catches Error&. Java QL.require/QL.ensure throw
-            // IllegalArgumentException / IllegalStateException
-            // (both RuntimeException). Match the C++ swallow-and-replace
-            // contract.
+        } catch ( final LibraryException e ) {
             return illegalLocalVolOverwrite;
         }
     }

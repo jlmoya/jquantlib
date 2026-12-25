@@ -23,6 +23,7 @@
 package org.jquantlib.math;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.GammaFunction;
 
 /**
@@ -97,7 +98,7 @@ public class RegularisedIncompleteBeta {
                 return result;
         }
 
-        throw new ArithmeticException("a or b too big, or maxIteration too small in betacf");
+        throw new LibraryException("a or b too big, or maxIteration too small in betacf");
 
     }
 
@@ -140,7 +141,7 @@ public class RegularisedIncompleteBeta {
      * Checks if <code>maxIterations</code> is >= 1.
      *
      * @param maxIterations
-     * @throws IllegalArgumentException if <code>maxIterations<1</code>
+     * @throws LibraryException if <code>maxIterations<1</code>
      */
     private void checkMaxIterations(final int maxIterations) {
         QL.require(maxIterations > 0, "Expected maxIterations must be greater 0");

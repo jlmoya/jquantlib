@@ -270,7 +270,7 @@ public class BlackCalculator {
         else if ( del > 0.0 )
             return Double.MAX_VALUE;
         else
-            return Double.MIN_VALUE;
+            return Constants.QL_MIN_REAL;
     }
 
     /**
@@ -286,7 +286,7 @@ public class BlackCalculator {
         else if ( del > 0.0 )
             return Double.MAX_VALUE;
         else
-            return Double.MIN_VALUE;
+            return Constants.QL_MIN_REAL;
     }
 
     /**

@@ -147,9 +147,7 @@ public class CreditDefaultSwapTest {
         // to C++; we toggle locally and restore in finally. Without this
         // toggle the June 9, 2006 coupon (= eval date) is double-counted in
         // Java but not in C++.
-        final boolean prevTodaysPayments = s.isTodaysPayments();
         try {
-            s.setTodaysPayments(false);
             s.setEvaluationDate(new Date(9, Month.June, 2006));
             final Date today = s.evaluationDate();
             final Calendar calendar = new Target();
@@ -200,7 +198,6 @@ public class CreditDefaultSwapTest {
             assertEquals("Integral 1w fair spread", expectedFairRate, cds.fairSpread(), 1.0e-5);
         } finally {
             s.setEvaluationDate(prevEval);
-            s.setTodaysPayments(prevTodaysPayments);
         }
     }
 
@@ -226,9 +223,7 @@ public class CreditDefaultSwapTest {
         // C++ creditdefaultswap.cpp:168-311.
         final Settings s = new Settings();
         final Date prevEval = s.evaluationDate();
-        final boolean prevTodaysPayments = s.isTodaysPayments();
         try {
-            s.setTodaysPayments(false);
             s.setEvaluationDate(new Date(9, Month.June, 2006));
             final Date evalDate = s.evaluationDate();
             final Calendar calendar = new UnitedStates(UnitedStates.Market.GOVERNMENTBOND);
@@ -345,7 +340,6 @@ public class CreditDefaultSwapTest {
             assertEquals("fair rate", expectedFairRate, cds.fairSpread(), 1.0e-9);
         } finally {
             s.setEvaluationDate(prevEval);
-            s.setTodaysPayments(prevTodaysPayments);
         }
     }
 
@@ -377,9 +371,7 @@ public class CreditDefaultSwapTest {
         // C++ creditdefaultswap.cpp:313-415.
         final Settings s = new Settings();
         final Date prevEval = s.evaluationDate();
-        final boolean prevTodaysPayments = s.isTodaysPayments();
         try {
-            s.setTodaysPayments(false);
             final Calendar calendar = new Target();
             final Date today = calendar.adjust(Date.todaysDate());
             s.setEvaluationDate(today);
@@ -460,7 +452,6 @@ public class CreditDefaultSwapTest {
             }
         } finally {
             s.setEvaluationDate(prevEval);
-            s.setTodaysPayments(prevTodaysPayments);
         }
     }
 
@@ -486,9 +477,7 @@ public class CreditDefaultSwapTest {
         // C++ creditdefaultswap.cpp:417-478.
         final Settings s = new Settings();
         final Date prevEval = s.evaluationDate();
-        final boolean prevTodaysPayments = s.isTodaysPayments();
         try {
-            s.setTodaysPayments(false);
             final Calendar calendar = new Target();
             final Date today = calendar.adjust(Date.todaysDate());
             s.setEvaluationDate(today);
@@ -537,7 +526,6 @@ public class CreditDefaultSwapTest {
                     + fairRate + ")", 0.0, fairNPV, 1.0e-9);
         } finally {
             s.setEvaluationDate(prevEval);
-            s.setTodaysPayments(prevTodaysPayments);
         }
     }
 
@@ -561,9 +549,7 @@ public class CreditDefaultSwapTest {
         // C++ creditdefaultswap.cpp:480-565.
         final Settings s = new Settings();
         final Date prevEval = s.evaluationDate();
-        final boolean prevTodaysPayments = s.isTodaysPayments();
         try {
-            s.setTodaysPayments(false);
             final Calendar calendar = new Target();
             final Date today = calendar.adjust(Date.todaysDate());
             s.setEvaluationDate(today);
@@ -637,7 +623,6 @@ public class CreditDefaultSwapTest {
                     + fairUpfront + ", null upfront start)", 0.0, fairNPV, 1.0e-9);
         } finally {
             s.setEvaluationDate(prevEval);
-            s.setTodaysPayments(prevTodaysPayments);
         }
     }
 

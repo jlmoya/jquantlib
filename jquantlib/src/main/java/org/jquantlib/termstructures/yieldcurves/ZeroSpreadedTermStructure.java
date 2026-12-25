@@ -45,7 +45,7 @@ public class ZeroSpreadedTermStructure extends ZeroYieldStructure {
      */
     public ZeroSpreadedTermStructure(final Handle< YieldTermStructure > h, final Handle< Quote > spread,
             final Compounding comp, final Frequency freq) {
-        this(h, spread, comp, freq, h.currentLink() != null
+        this(h, spread, comp, freq, !h.empty()
                 ? h.currentLink().dayCounter()
                 : new org.jquantlib.daycounters.Actual365Fixed());
     }

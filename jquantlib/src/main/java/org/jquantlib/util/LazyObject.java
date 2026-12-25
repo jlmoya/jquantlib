@@ -201,9 +201,11 @@ public abstract class LazyObject implements Observer, Observable {
      * This method reverts the effect of the <i><b>freeze</b></i> method, thus re-enabling recalculations.
      */
     public final void unfreeze() {
-        frozen = false;
-        // send notification, just in case we lost any
-        notifyObservers();
+        // send a notification, just in case we lost any, but only if it was frozen
+        if ( frozen ) {
+            frozen = false;
+            notifyObservers();
+        }
     }
 
     //

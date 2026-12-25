@@ -111,7 +111,7 @@ public class TrapezoidIntegral< T extends TrapezoidIntegral.IntegrationPolicy > 
             I = newI;
             i++;
         } while ( i < super.maxEvaluations() );
-        throw new ArithmeticException("max number of iterations reached");
+        throw new LibraryException("max number of iterations reached");
     }
 
     //

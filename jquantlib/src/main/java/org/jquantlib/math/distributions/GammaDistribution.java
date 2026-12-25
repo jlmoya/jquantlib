@@ -23,6 +23,7 @@
 package org.jquantlib.math.distributions;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 
@@ -60,7 +61,7 @@ public class GammaDistribution implements Ops.DoubleOp {
      * Intitializes <code>a_</code> and checks that <code>a_</code> is not smaller than 0.00.
      *
      * @param a
-     * @throws ArithmeticException if <code>a_</code> is smaller than 0.00
+     * @throws LibraryException if <code>a_</code> is smaller than 0.00
      */
     public GammaDistribution(final double a) {
         QL.require(a >= 0.0, "invalid parameter for gamma distribution");
@@ -126,7 +127,7 @@ public class GammaDistribution implements Ops.DoubleOp {
             }
         }
 
-        throw new ArithmeticException(ACCURACY_NOT_REACHED);
+        throw new LibraryException(ACCURACY_NOT_REACHED);
     }
 
 }

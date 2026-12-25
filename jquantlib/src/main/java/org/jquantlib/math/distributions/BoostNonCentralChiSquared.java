@@ -9,6 +9,7 @@
 package org.jquantlib.math.distributions;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
@@ -118,7 +119,7 @@ public final class BoostNonCentralChiSquared {
                 return x;
             }
         }
-        throw new ArithmeticException("no convergence in the quantile of the non-central chi-squared distribution");
+        throw new LibraryException("no convergence in the quantile of the non-central chi-squared distribution");
     }
 
     /** Pearson's approximation, or the first term of the series for very small values. */
@@ -256,7 +257,7 @@ public final class BoostNonCentralChiSquared {
 
     private static void checkConvergence(final long terms) {
         if (terms >= MAX_TERMS) {
-            throw new ArithmeticException("no convergence in the non-central chi-squared distribution");
+            throw new LibraryException("no convergence in the non-central chi-squared distribution");
         }
     }
 }

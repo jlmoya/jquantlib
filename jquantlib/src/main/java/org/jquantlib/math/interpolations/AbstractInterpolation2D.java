@@ -42,6 +42,7 @@ package org.jquantlib.math.interpolations;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 
@@ -138,14 +139,14 @@ public class AbstractInterpolation2D implements Interpolation2D {
      *
      * @param x
      * @param extrapolate
-     * @throws IllegalStateException    if extrapolation is not enabled.
-     * @throws IllegalArgumentException if <i>x</i> is out of range
+     * @throws LibraryException    if extrapolation is not enabled.
+     * @throws LibraryException if <i>x</i> is out of range
      */
     protected final void checkRange(final double x, final double y, final boolean extrapolate) /* @ReadOnly */ {
         if ( !(extrapolate || allowsExtrapolation() || isInRange(x, y)) ) {
             final String sb = "interpolation range is [" + xMin() + ", " + xMax() + "] x [" + yMin() + ", " + yMax()
                     + "]: extrapolation at (" + x + "," + y + ") not allowed";
-            throw new IllegalArgumentException(sb);
+            throw new LibraryException(sb);
         }
     }
 

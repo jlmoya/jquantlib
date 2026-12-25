@@ -107,7 +107,7 @@ public class ExtendedBlackVarianceSurface extends BlackVarianceTermStructure {
 
         // Register as observer of every quote.
         for ( final Handle< Quote > h : volatilities_ ) {
-            if ( h != null && h.currentLink() != null ) {
+            if ( h != null && !h.empty() ) {
                 h.currentLink().addObserver(new Observer() {
                     @Override
                     public void update() {

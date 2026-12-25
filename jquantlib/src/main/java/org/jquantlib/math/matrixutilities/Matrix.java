@@ -45,7 +45,6 @@ import org.jquantlib.lang.annotation.QualityAssurance;
 import org.jquantlib.lang.annotation.QualityAssurance.Quality;
 import org.jquantlib.lang.annotation.QualityAssurance.Version;
 import org.jquantlib.math.matrixutilities.internal.*;
-import org.jquantlib.math.matrixutilities.internal.Address.MatrixAddress.MatrixOffset;
 
 import java.util.Arrays;
 import java.util.EnumSet;
@@ -240,7 +239,8 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
      * @param $
      */
     public Matrix(final Matrix m) {
-        super(m.rows(), m.cols(), copyData(m), m.addr.clone());
+        super(m.rows(), m.cols(), copyData(m), null);
+        this.addr = new DirectMatrixAddress(this.$, 0, rows, null, 0, cols, m.flags(), true, rows, cols);
     }
 
     public Matrix(final int rows, final int cols, final double[] data, final Address.MatrixAddress addr) {
@@ -257,12 +257,11 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
         if ( m.addr.isContiguous() ) {
             System.arraycopy(m.$, 0, data, 0, size);
         } else {
-            // Non-contiguous source (sub-view) — copy row by row.
-            final MatrixOffset offset = m.addr.offset();
-            final int cols = m.cols();
-            for ( int row = 0; row < m.rows(); row++ ) {
-                System.arraycopy(m.$, offset.op(), data, row * cols, cols);
-                offset.nextRow();
+            int addr = 0;
+            for ( int row = m.offset(); row < m.rows() + m.offset(); row++ ) {
+                for ( int col = m.offset(); col < m.cols() + m.offset(); col++ ) {
+                    data[addr++] = m.$[m.addr.op(row, col)];
+                }
             }
         }
         return data;
@@ -331,17 +330,12 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
                 this.$[i] += another.$[i];
             }
         } else {
-            int addr = 0;
-            final Address.MatrixAddress.MatrixOffset toff = this.addr.offset();
-            final Address.MatrixAddress.MatrixOffset aoff = another.addr.offset();
+            final int offsetT = this.offset();
+            final int offsetA = another.offset();
             for ( int row = 0; row < rows(); row++ ) {
-                toff.setRow(row);
-                aoff.setRow(row);
                 for ( int col = 0; col < cols(); col++ ) {
-                    this.$[toff.op()] += another.$[aoff.op()];
-                    addr++;
-                    toff.nextCol();
-                    aoff.nextCol();
+                    this.$[this.addr.op(row + offsetT, col + offsetT)] +=
+                            another.$[another.addr.op(row + offsetA, col + offsetA)];
                 }
             }
         }
@@ -361,17 +355,12 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
                 this.$[i] -= another.$[i];
             }
         } else {
-            int addr = 0;
-            final Address.MatrixAddress.MatrixOffset toff = this.addr.offset();
-            final Address.MatrixAddress.MatrixOffset aoff = another.addr.offset();
+            final int offsetT = this.offset();
+            final int offsetA = another.offset();
             for ( int row = 0; row < rows(); row++ ) {
-                toff.setRow(row);
-                aoff.setRow(row);
                 for ( int col = 0; col < cols(); col++ ) {
-                    this.$[toff.op()] -= another.$[aoff.op()];
-                    addr++;
-                    toff.nextCol();
-                    aoff.nextCol();
+                    this.$[this.addr.op(row + offsetT, col + offsetT)] -=
+                            another.$[another.addr.op(row + offsetA, col + offsetA)];
                 }
             }
         }
@@ -390,12 +379,9 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
                 $[addr] *= scalar;
             }
         } else {
-            final Address.MatrixAddress.MatrixOffset dst = this.addr.offset();
-            for ( int row = 0; row < rows(); row++ ) {
-                dst.setRow(row);
-                for ( int col = 0; col < cols(); col++ ) {
-                    $[dst.op()] *= scalar;
-                    dst.nextCol();
+            for ( int row = offset(); row < rows() + offset(); row++ ) {
+                for ( int col = offset(); col < cols() + offset(); col++ ) {
+                    $[addr.op(row, col)] *= scalar;
                 }
             }
         }
@@ -414,12 +400,9 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
                 $[addr] /= scalar;
             }
         } else {
-            final Address.MatrixAddress.MatrixOffset dst = this.addr.offset();
-            for ( int row = 0; row < rows(); row++ ) {
-                dst.setRow(row);
-                for ( int col = 0; col < cols(); col++ ) {
-                    $[dst.op()] /= scalar;
-                    dst.nextCol();
+            for ( int row = offset(); row < rows() + offset(); row++ ) {
+                for ( int col = offset(); col < cols() + offset(); col++ ) {
+                    $[addr.op(row, col)] /= scalar;
                 }
             }
         }
@@ -453,16 +436,12 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
             }
         } else {
             int addr = 0;
-            final Address.MatrixAddress.MatrixOffset toff = this.addr.offset();
-            final Address.MatrixAddress.MatrixOffset aoff = another.addr.offset();
+            final int offsetT = this.offset();
+            final int offsetA = another.offset();
             for ( int row = 0; row < rows(); row++ ) {
-                toff.setRow(row);
-                aoff.setRow(row);
                 for ( int col = 0; col < cols(); col++ ) {
-                    result.$[addr] = this.$[toff.op()] + another.$[aoff.op()];
-                    addr++;
-                    toff.nextCol();
-                    aoff.nextCol();
+                    result.$[addr++] = this.$[this.addr.op(row + offsetT, col + offsetT)]
+                            + another.$[another.addr.op(row + offsetA, col + offsetA)];
                 }
             }
         }
@@ -484,16 +463,12 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
             }
         } else {
             int addr = 0;
-            final Address.MatrixAddress.MatrixOffset toff = this.addr.offset();
-            final Address.MatrixAddress.MatrixOffset aoff = another.addr.offset();
+            final int offsetT = this.offset();
+            final int offsetA = another.offset();
             for ( int row = 0; row < rows(); row++ ) {
-                toff.setRow(row);
-                aoff.setRow(row);
                 for ( int col = 0; col < cols(); col++ ) {
-                    result.$[addr] = this.$[toff.op()] - another.$[aoff.op()];
-                    addr++;
-                    toff.nextCol();
-                    aoff.nextCol();
+                    result.$[addr++] = this.$[this.addr.op(row + offsetT, col + offsetT)]
+                            - another.$[another.addr.op(row + offsetA, col + offsetA)];
                 }
             }
         }
@@ -523,13 +498,9 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
             }
         } else {
             int addr = 0;
-            final Address.MatrixAddress.MatrixOffset src = this.addr.offset();
-            for ( int row = 0; row < rows(); row++ ) {
-                src.setRow(row);
-                for ( int col = 0; col < cols(); col++ ) {
-                    result.$[addr] = this.$[src.op()] * scalar;
-                    addr++;
-                    src.nextCol();
+            for ( int row = offset(); row < rows() + offset(); row++ ) {
+                for ( int col = offset(); col < cols() + offset(); col++ ) {
+                    result.$[addr++] = this.$[this.addr.op(row, col)] * scalar;
                 }
             }
         }
@@ -550,13 +521,9 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
             }
         } else {
             int addr = 0;
-            final Address.MatrixAddress.MatrixOffset src = this.addr.offset();
-            for ( int row = 0; row < rows(); row++ ) {
-                src.setRow(row);
-                for ( int col = 0; col < cols(); col++ ) {
-                    result.$[addr] = this.$[src.op()] / scalar;
-                    addr++;
-                    src.nextCol();
+            for ( int row = offset(); row < rows() + offset(); row++ ) {
+                for ( int col = offset(); col < cols() + offset(); col++ ) {
+                    result.$[addr++] = this.$[this.addr.op(row, col)] / scalar;
                 }
             }
         }
@@ -761,10 +728,8 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
     public Array diagonal() {
         QL.require(rows() == cols(), MATRIX_MUST_BE_SQUARE); // QA:[RG]::verified
         final Array result = new Array(cols());
-        int addr = 0;
         for ( int i = 0; i < cols(); i++ ) {
-            result.$[i] = $[addr];
-            addr += cols() + 1;
+            result.$[i] = $[addr.op(i + offset(), i + offset())];
         }
         return result;
     }
@@ -844,20 +809,29 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
         QL.require(col0 >= offset && col0 < cols() + offset && col1 >= offset && col1 <= cols() + offset,
                 ArrayIndexOutOfBoundsException.class, Address.INVALID_COLUMN_INDEX);
         QL.require(col0 <= col1, ArrayIndexOutOfBoundsException.class, Address.INVALID_BACKWARD_INDEXING);
-        final boolean contiguous = super.cols() == (col1 - col0 + 1);
-        return new RangeMatrix(row0, row1, this.addr, col0, col1, contiguous, $, rows(), cols());
+        if ( addr instanceof MappedAddress )
+            return range(MappedAddress.indexes(row0, row1), MappedAddress.indexes(col0, col1));
+        return new RangeMatrix(row0, row1, this.addr, col0, col1, $, rows(), cols());
     }
 
     public Matrix range(final int[] ridx, final int col0, final int col1) {
-        return new RangeMatrix(ridx, this.addr, col0, col1, $, rows(), cols());
+        return range(ridx, MappedAddress.indexes(col0, col1));
     }
 
     public Matrix range(final int row0, final int row1, final int[] cidx) {
-        return new RangeMatrix(row0, row1, this.addr, cidx, $, rows(), cols());
+        return range(MappedAddress.indexes(row0, row1), cidx);
     }
 
     public Matrix range(final int[] ridx, final int[] cidx) {
+        checkIndexes(ridx, rows(), Address.INVALID_ROW_INDEX);
+        checkIndexes(cidx, cols(), Address.INVALID_COLUMN_INDEX);
         return new RangeMatrix(ridx, this.addr, cidx, $, rows(), cols());
+    }
+
+    private void checkIndexes(final int[] indexes, final int size, final String message) {
+        for ( final int index : indexes ) {
+            QL.require(index >= offset() && index < size + offset(), ArrayIndexOutOfBoundsException.class, message);
+        }
     }
 
     public Array constRangeRow(final int row) {
@@ -904,19 +878,22 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
         QL.require(col0 >= offset && col0 < cols() + offset && col1 >= offset && col1 <= cols() + offset,
                 ArrayIndexOutOfBoundsException.class, Address.INVALID_COLUMN_INDEX);
         QL.require(col0 <= col1, ArrayIndexOutOfBoundsException.class, Address.INVALID_BACKWARD_INDEXING);
-        final boolean contiguous = super.cols() == (col1 - col0 + 1);
-        return new ConstRangeMatrix(row0, row1, this.addr, col0, col1, contiguous, $, rows(), cols());
+        if ( addr instanceof MappedAddress )
+            return constRange(MappedAddress.indexes(row0, row1), MappedAddress.indexes(col0, col1));
+        return new ConstRangeMatrix(row0, row1, this.addr, col0, col1, $, rows(), cols());
     }
 
     public Matrix constRange(final int[] ridx, final int col0, final int col1) {
-        return new ConstRangeMatrix(ridx, this.addr, col0, col1, $, rows(), cols());
+        return constRange(ridx, MappedAddress.indexes(col0, col1));
     }
 
     public Matrix constRange(final int row0, final int row1, final int[] cidx) {
-        return new ConstRangeMatrix(row0, row1, this.addr, cidx, $, rows(), cols());
+        return constRange(MappedAddress.indexes(row0, row1), cidx);
     }
 
     public Matrix constRange(final int[] ridx, final int[] cidx) {
+        checkIndexes(ridx, rows(), Address.INVALID_ROW_INDEX);
+        checkIndexes(cidx, cols(), Address.INVALID_COLUMN_INDEX);
         return new ConstRangeMatrix(ridx, this.addr, cidx, $, rows(), cols());
     }
 
@@ -932,18 +909,25 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
     //
 
     public Matrix fill(final double scalar) {
-        QL.require(addr.isContiguous(), NON_CONTIGUOUS_DATA);
-        Arrays.fill($, addr.base(), this.size(), scalar);
+        for ( int row = offset(); row < rows() + offset(); row++ ) {
+            for ( int col = offset(); col < cols() + offset(); col++ ) {
+                $[addr.op(row, col)] = scalar;
+            }
+        }
         return this;
     }
 
     public Matrix fill(final Matrix another) {
-        QL.require(addr.isContiguous(), NON_CONTIGUOUS_DATA);
-        QL.require(another.addr.isContiguous(), NON_CONTIGUOUS_DATA);
         QL.require(this.rows() == another.rows() && this.cols() == another.cols() && this.size() == another.size(),
                 WRONG_BUFFER_LENGTH);
-        // copies data
-        System.arraycopy(another.$, another.addr.base(), this.$, this.addr.base(), this.size());
+        final int offsetT = this.offset();
+        final int offsetA = another.offset();
+        for ( int row = 0; row < rows(); row++ ) {
+            for ( int col = 0; col < cols(); col++ ) {
+                this.$[this.addr.op(row + offsetT, col + offsetT)] =
+                        another.$[another.addr.op(row + offsetA, col + offsetA)];
+            }
+        }
         return this;
     }
 
@@ -955,16 +939,8 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
      */
     public void fillRow(final int row, final Array array) {
         QL.require(cols() == array.size(), ARRAY_IS_INCOMPATIBLE);
-        if ( this.addr.isContiguous() && array.addr.isContiguous() ) {
-            System.arraycopy(array.$, 0, $, addr.op(row, 0), cols());
-        } else {
-            final Address.ArrayAddress.ArrayOffset src = array.addr.offset();
-            final Address.MatrixAddress.MatrixOffset dst = this.addr.offset(row, 0);
-            for ( int col = 0; col < cols(); col++ ) {
-                $[dst.op()] = array.$[src.op()];
-                src.nextIndex();
-                dst.nextCol();
-            }
+        for ( int col = 0; col < cols(); col++ ) {
+            $[addr.op(row, col + offset())] = array.get(array.begin() + col);
         }
     }
 
@@ -976,24 +952,21 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
      */
     public void fillCol(final int col, final Array array) {
         QL.require(rows() == array.size(), ARRAY_IS_INCOMPATIBLE); // QA:[RG]::verified
-        if ( this.addr.isContiguous() && array.addr.isContiguous() && cols() == 1 ) {
-            System.arraycopy(array.$, 0, $, 0, size());
-        } else {
-            final Address.ArrayAddress.ArrayOffset src = array.addr.offset();
-            final Address.MatrixAddress.MatrixOffset dst = this.addr.offset(0, col);
-            for ( int row = 0; row < rows(); row++ ) {
-                $[dst.op()] = array.$[src.op()];
-                src.nextIndex();
-                dst.nextRow();
-            }
+        for ( int row = 0; row < rows(); row++ ) {
+            $[addr.op(row + offset(), col)] = array.get(array.begin() + row);
         }
     }
 
     public Matrix swap(final Matrix another) {
-        QL.require(addr.isContiguous(), NON_CONTIGUOUS_DATA);
-        QL.require(another.addr.isContiguous(), NON_CONTIGUOUS_DATA);
         QL.require(this.rows() == another.rows() && this.cols() == another.cols() && this.size() == another.size(),
                 WRONG_BUFFER_LENGTH);
+        if ( !addr.isContiguous() || !another.addr.isContiguous() ) {
+            // a range exchanges its elements, so that its array or matrix sees them
+            final Matrix copy = clone();
+            fill(another);
+            another.fill(copy);
+            return this;
+        }
         // swaps data
         final double[] tdata;
         final Address.MatrixAddress taddr;
@@ -1007,8 +980,14 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
     }
 
     public Matrix sort() {
-        QL.require(addr.isContiguous(), NON_CONTIGUOUS_DATA);
-        Arrays.sort($, addr.base(), addr.last());
+        final double[] sorted = copyData(this);
+        Arrays.sort(sorted);
+        int next = 0;
+        for ( int row = offset(); row < rows() + offset(); row++ ) {
+            for ( int col = offset(); col < cols() + offset(); col++ ) {
+                $[addr.op(row, col)] = sorted[next++];
+            }
+        }
         return this;
     }
 
@@ -1076,7 +1055,7 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
         public RangeRow(final int row, final Address.MatrixAddress chain, final int col0, final int col1,
                 final double[] data, final int rows, final int cols) {
             super(1, col1 - col0, data,
-                    new DirectArrayRowAddress(data, row, chain, col0, col1, null, true, rows, cols));
+                    new DirectArrayRowAddress(data, row, chain, col0, col1, null, false, rows, cols));
         }
     }
 
@@ -1085,34 +1064,22 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
         public RangeCol(final int row0, final int row1, final Address.MatrixAddress chain, final int col,
                 final double[] data, final int rows, final int cols) {
             super(row1 - row0, 1, data,
-                    new DirectArrayColAddress(data, row0, row1, chain, col, null, true, rows, cols));
+                    new DirectArrayColAddress(data, row0, row1, chain, col, null, false, rows, cols));
         }
     }
 
     private static class RangeMatrix extends Matrix {
 
         public RangeMatrix(final int row0, final int row1, final Address.MatrixAddress chain, final int col0,
-                final int col1, final boolean contiguous, final double[] data, final int rows, final int cols) {
+                final int col1, final double[] data, final int rows, final int cols) {
             super(row1 - row0, col1 - col0, data,
-                    new DirectMatrixAddress(data, row0, row1, chain, col0, col1, null, true, rows, cols));
-        }
-
-        public RangeMatrix(final int[] ridx, final Address.MatrixAddress chain, final int col0, final int col1,
-                final double[] data, final int rows, final int cols) {
-            super(ridx.length, col1 - col0, data,
-                    new MappedMatrixAddress(data, ridx, chain, col0, col1, null, true, rows, cols));
-        }
-
-        public RangeMatrix(final int row0, final int row1, final Address.MatrixAddress chain, final int[] cidx,
-                final double[] data, final int rows, final int cols) {
-            super(row1 - row0, cidx.length, data,
-                    new MappedMatrixAddress(data, row0, row1, chain, cidx, null, true, rows, cols));
+                    new DirectMatrixAddress(data, row0, row1, chain, col0, col1, null, false, rows, cols));
         }
 
         public RangeMatrix(final int[] ridx, final Address.MatrixAddress chain, final int[] cidx, final double[] data,
                 final int rows, final int cols) {
             super(ridx.length, cidx.length, data,
-                    new MappedMatrixAddress(data, ridx, chain, cidx, null, true, rows, cols));
+                    new MappedMatrixAddress(ridx, chain, cidx));
         }
     }
 
@@ -1147,18 +1114,8 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
     private static class ConstRangeMatrix extends RangeMatrix {
 
         public ConstRangeMatrix(final int row0, final int row1, final Address.MatrixAddress chain, final int col0,
-                final int col1, final boolean contiguous, final double[] data, final int rows, final int cols) {
-            super(row0, row1, chain, col0, col1, contiguous, data, rows, cols);
-        }
-
-        public ConstRangeMatrix(final int[] ridx, final Address.MatrixAddress chain, final int col0, final int col1,
-                final double[] data, final int rows, final int cols) {
-            super(ridx, chain, col0, col1, data, rows, cols);
-        }
-
-        public ConstRangeMatrix(final int row0, final int row1, final Address.MatrixAddress chain, final int[] cidx,
-                final double[] data, final int rows, final int cols) {
-            super(row0, row1, chain, cidx, data, rows, cols);
+                final int col1, final double[] data, final int rows, final int cols) {
+            super(row0, row1, chain, col0, col1, data, rows, cols);
         }
 
         public ConstRangeMatrix(final int[] ridx, final Address.MatrixAddress chain, final int[] cidx,

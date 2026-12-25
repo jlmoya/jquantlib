@@ -1,0 +1,5784 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "calendar": "Null",
+        "convention": "Unadjusted",
+        "dates": [
+          46142,
+          46171,
+          46234,
+          46265,
+          46295
+        ],
+        "endDate": 46295,
+        "endOfMonth": "error",
+        "hasEndOfMonth": false,
+        "hasIsRegular": false,
+        "hasRule": false,
+        "hasTenor": false,
+        "hasTermination": false,
+        "isRegular": "error",
+        "isRegular1": "error",
+        "isRegular9": "error",
+        "nextDate": 46265,
+        "previousDate": 46234,
+        "rule": "error",
+        "startDate": 46142,
+        "tenor": "error",
+        "termination": "error"
+      },
+      "inputs": {},
+      "name": "dates only"
+    },
+    {
+      "expected": {
+        "calendar": "Null",
+        "convention": "Unadjusted",
+        "dates": [],
+        "endDate": "error",
+        "endOfMonth": "error",
+        "hasEndOfMonth": false,
+        "hasIsRegular": false,
+        "hasRule": false,
+        "hasTenor": false,
+        "hasTermination": false,
+        "isRegular": "error",
+        "isRegular1": "error",
+        "isRegular9": "error",
+        "nextDate": 0,
+        "previousDate": 0,
+        "rule": "error",
+        "startDate": "error",
+        "tenor": "error",
+        "termination": "error"
+      },
+      "inputs": {},
+      "name": "no dates"
+    },
+    {
+      "expected": {
+        "calendar": "TARGET",
+        "convention": "Following",
+        "dates": [
+          46142,
+          46171,
+          46234,
+          46265,
+          46295
+        ],
+        "endDate": 46295,
+        "endOfMonth": "error",
+        "hasEndOfMonth": false,
+        "hasIsRegular": false,
+        "hasRule": false,
+        "hasTenor": false,
+        "hasTermination": false,
+        "isRegular": "error",
+        "isRegular1": "error",
+        "isRegular9": "error",
+        "nextDate": 46265,
+        "previousDate": 46234,
+        "rule": "error",
+        "startDate": 46142,
+        "tenor": "error",
+        "termination": "error"
+      },
+      "inputs": {},
+      "name": "convention"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "error",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "error",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "error",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "error",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": false,
+          "hasTermination": false,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "error",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": -1,
+        "regular": [],
+        "tenor": "none"
+      },
+      "name": "none/none/-1"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "error",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "error",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "error",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "error",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "error",
+          "termination": "Unadjusted"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 0,
+        "regular": [],
+        "tenor": "none"
+      },
+      "name": "none/none/0"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": true,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46234,
+          "tenor": "error",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "Backward",
+          "startDate": 46249,
+          "tenor": "error",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": true,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "error",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "error",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": true,
+          "hasTenor": false,
+          "hasTermination": false,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "error",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 1,
+        "regular": [],
+        "tenor": "none"
+      },
+      "name": "none/none/1"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": [
+            true,
+            true
+          ],
+          "isRegular1": true,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "error",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "error",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "error",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "error",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": false,
+          "hasTermination": false,
+          "isRegular": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "error",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": -1,
+        "regular": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "tenor": "none"
+      },
+      "name": "none/four/-1"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": [
+            true,
+            true
+          ],
+          "isRegular1": true,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "error",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "error",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "error",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "error",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "error",
+          "termination": "Unadjusted"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 0,
+        "regular": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "tenor": "none"
+      },
+      "name": "none/four/0"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": [
+            true,
+            true
+          ],
+          "isRegular1": true,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46234,
+          "tenor": "error",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "Backward",
+          "startDate": 46249,
+          "tenor": "error",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "error",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": false,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "error",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": false,
+          "hasTermination": false,
+          "isRegular": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "error",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 1,
+        "regular": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "tenor": "none"
+      },
+      "name": "none/four/1"
+    },
+    {
+      "expected": "error",
+      "inputs": {
+        "endOfMonth": -1,
+        "regular": [
+          true,
+          true,
+          true
+        ],
+        "tenor": "none"
+      },
+      "name": "none/three/-1"
+    },
+    {
+      "expected": "error",
+      "inputs": {
+        "endOfMonth": 0,
+        "regular": [
+          true,
+          true,
+          true
+        ],
+        "tenor": "none"
+      },
+      "name": "none/three/0"
+    },
+    {
+      "expected": "error",
+      "inputs": {
+        "endOfMonth": 1,
+        "regular": [
+          true,
+          true,
+          true
+        ],
+        "tenor": "none"
+      },
+      "name": "none/three/1"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "1M",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "1M",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1M",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1M",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": false,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1M",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": -1,
+        "regular": [],
+        "tenor": "1M"
+      },
+      "name": "1M/none/-1"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "1M",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "1M",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1M",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1M",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1M",
+          "termination": "Unadjusted"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 0,
+        "regular": [],
+        "tenor": "1M"
+      },
+      "name": "1M/none/0"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46234,
+          "tenor": "1M",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "Backward",
+          "startDate": 46249,
+          "tenor": "1M",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "1M",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "1M",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": false,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "1M",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 1,
+        "regular": [],
+        "tenor": "1M"
+      },
+      "name": "1M/none/1"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            true,
+            true
+          ],
+          "isRegular1": true,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "1M",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "1M",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1M",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1M",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": false,
+          "isRegular": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1M",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": -1,
+        "regular": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "tenor": "1M"
+      },
+      "name": "1M/four/-1"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            true,
+            true
+          ],
+          "isRegular1": true,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "1M",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "1M",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1M",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1M",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1M",
+          "termination": "Unadjusted"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 0,
+        "regular": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "tenor": "1M"
+      },
+      "name": "1M/four/0"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            true,
+            true
+          ],
+          "isRegular1": true,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46234,
+          "tenor": "1M",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "Backward",
+          "startDate": 46249,
+          "tenor": "1M",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "1M",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "1M",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": false,
+          "isRegular": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "1M",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 1,
+        "regular": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "tenor": "1M"
+      },
+      "name": "1M/four/1"
+    },
+    {
+      "expected": "error",
+      "inputs": {
+        "endOfMonth": -1,
+        "regular": [
+          true,
+          true,
+          true
+        ],
+        "tenor": "1M"
+      },
+      "name": "1M/three/-1"
+    },
+    {
+      "expected": "error",
+      "inputs": {
+        "endOfMonth": 0,
+        "regular": [
+          true,
+          true,
+          true
+        ],
+        "tenor": "1M"
+      },
+      "name": "1M/three/0"
+    },
+    {
+      "expected": "error",
+      "inputs": {
+        "endOfMonth": 1,
+        "regular": [
+          true,
+          true,
+          true
+        ],
+        "tenor": "1M"
+      },
+      "name": "1M/three/1"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "1Y",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "1Y",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1Y",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1Y",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": false,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1Y",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": -1,
+        "regular": [],
+        "tenor": "1Y"
+      },
+      "name": "1Y/none/-1"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "1Y",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "1Y",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1Y",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1Y",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1Y",
+          "termination": "Unadjusted"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 0,
+        "regular": [],
+        "tenor": "1Y"
+      },
+      "name": "1Y/none/0"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46234,
+          "tenor": "1Y",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "Backward",
+          "startDate": 46249,
+          "tenor": "1Y",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "1Y",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "1Y",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": false,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "1Y",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 1,
+        "regular": [],
+        "tenor": "1Y"
+      },
+      "name": "1Y/none/1"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            true,
+            true
+          ],
+          "isRegular1": true,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "1Y",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "1Y",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1Y",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1Y",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": "error",
+          "hasEndOfMonth": false,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": false,
+          "isRegular": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1Y",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": -1,
+        "regular": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "tenor": "1Y"
+      },
+      "name": "1Y/four/-1"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            true,
+            true
+          ],
+          "isRegular1": true,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "1Y",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "1Y",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1Y",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1Y",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "1Y",
+          "termination": "Unadjusted"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 0,
+        "regular": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "tenor": "1Y"
+      },
+      "name": "1Y/four/0"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            true,
+            true
+          ],
+          "isRegular1": true,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46234,
+          "tenor": "1Y",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "Backward",
+          "startDate": 46249,
+          "tenor": "1Y",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "1Y",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "1Y",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": true,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": false,
+          "isRegular": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "1Y",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 1,
+        "regular": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "tenor": "1Y"
+      },
+      "name": "1Y/four/1"
+    },
+    {
+      "expected": "error",
+      "inputs": {
+        "endOfMonth": -1,
+        "regular": [
+          true,
+          true,
+          true
+        ],
+        "tenor": "1Y"
+      },
+      "name": "1Y/three/-1"
+    },
+    {
+      "expected": "error",
+      "inputs": {
+        "endOfMonth": 0,
+        "regular": [
+          true,
+          true,
+          true
+        ],
+        "tenor": "1Y"
+      },
+      "name": "1Y/three/0"
+    },
+    {
+      "expected": "error",
+      "inputs": {
+        "endOfMonth": 1,
+        "regular": [
+          true,
+          true,
+          true
+        ],
+        "tenor": "1Y"
+      },
+      "name": "1Y/three/1"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "4W",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "4W",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "4W",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "4W",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": false,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "4W",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": -1,
+        "regular": [],
+        "tenor": "4W"
+      },
+      "name": "4W/none/-1"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "4W",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "4W",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "4W",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "4W",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "4W",
+          "termination": "Unadjusted"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 0,
+        "regular": [],
+        "tenor": "4W"
+      },
+      "name": "4W/none/0"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46234,
+          "tenor": "4W",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "Backward",
+          "startDate": 46249,
+          "tenor": "4W",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "4W",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "4W",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": false,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "4W",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 1,
+        "regular": [],
+        "tenor": "4W"
+      },
+      "name": "4W/none/1"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            true,
+            true
+          ],
+          "isRegular1": true,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "4W",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "4W",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "4W",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "4W",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": false,
+          "isRegular": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "4W",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": -1,
+        "regular": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "tenor": "4W"
+      },
+      "name": "4W/four/-1"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            true,
+            true
+          ],
+          "isRegular1": true,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "4W",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "4W",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "4W",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "4W",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "4W",
+          "termination": "Unadjusted"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 0,
+        "regular": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "tenor": "4W"
+      },
+      "name": "4W/four/0"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            true,
+            true
+          ],
+          "isRegular1": true,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46234,
+          "tenor": "4W",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "Backward",
+          "startDate": 46249,
+          "tenor": "4W",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "4W",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "4W",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": false,
+          "isRegular": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "4W",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 1,
+        "regular": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "tenor": "4W"
+      },
+      "name": "4W/four/1"
+    },
+    {
+      "expected": "error",
+      "inputs": {
+        "endOfMonth": -1,
+        "regular": [
+          true,
+          true,
+          true
+        ],
+        "tenor": "4W"
+      },
+      "name": "4W/three/-1"
+    },
+    {
+      "expected": "error",
+      "inputs": {
+        "endOfMonth": 0,
+        "regular": [
+          true,
+          true,
+          true
+        ],
+        "tenor": "4W"
+      },
+      "name": "4W/three/0"
+    },
+    {
+      "expected": "error",
+      "inputs": {
+        "endOfMonth": 1,
+        "regular": [
+          true,
+          true,
+          true
+        ],
+        "tenor": "4W"
+      },
+      "name": "4W/three/1"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "30D",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "30D",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "30D",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "30D",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": false,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "30D",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": -1,
+        "regular": [],
+        "tenor": "30D"
+      },
+      "name": "30D/none/-1"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "30D",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "30D",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "30D",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "30D",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "30D",
+          "termination": "Unadjusted"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 0,
+        "regular": [],
+        "tenor": "30D"
+      },
+      "name": "30D/none/0"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46234,
+          "tenor": "30D",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "Backward",
+          "startDate": 46249,
+          "tenor": "30D",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "30D",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "30D",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": false,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "30D",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 1,
+        "regular": [],
+        "tenor": "30D"
+      },
+      "name": "30D/none/1"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            true,
+            true
+          ],
+          "isRegular1": true,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "30D",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "30D",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "30D",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "30D",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": false,
+          "isRegular": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "30D",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": -1,
+        "regular": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "tenor": "30D"
+      },
+      "name": "30D/four/-1"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            true,
+            true
+          ],
+          "isRegular1": true,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "30D",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "30D",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "30D",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "30D",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "30D",
+          "termination": "Unadjusted"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 0,
+        "regular": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "tenor": "30D"
+      },
+      "name": "30D/four/0"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            true,
+            true
+          ],
+          "isRegular1": true,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46234,
+          "tenor": "30D",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "Backward",
+          "startDate": 46249,
+          "tenor": "30D",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "30D",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "30D",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": false,
+          "isRegular": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "30D",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 1,
+        "regular": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "tenor": "30D"
+      },
+      "name": "30D/four/1"
+    },
+    {
+      "expected": "error",
+      "inputs": {
+        "endOfMonth": -1,
+        "regular": [
+          true,
+          true,
+          true
+        ],
+        "tenor": "30D"
+      },
+      "name": "30D/three/-1"
+    },
+    {
+      "expected": "error",
+      "inputs": {
+        "endOfMonth": 0,
+        "regular": [
+          true,
+          true,
+          true
+        ],
+        "tenor": "30D"
+      },
+      "name": "30D/three/0"
+    },
+    {
+      "expected": "error",
+      "inputs": {
+        "endOfMonth": 1,
+        "regular": [
+          true,
+          true,
+          true
+        ],
+        "tenor": "30D"
+      },
+      "name": "30D/three/1"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "0M",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "0M",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "0M",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "0M",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": false,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "0M",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": -1,
+        "regular": [],
+        "tenor": "0M"
+      },
+      "name": "0M/none/-1"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "0M",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "0M",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "0M",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "0M",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "0M",
+          "termination": "Unadjusted"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 0,
+        "regular": [],
+        "tenor": "0M"
+      },
+      "name": "0M/none/0"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46234,
+          "tenor": "0M",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "Backward",
+          "startDate": 46249,
+          "tenor": "0M",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "0M",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "0M",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": false,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": false,
+          "isRegular": "error",
+          "isRegular1": "error",
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "0M",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 1,
+        "regular": [],
+        "tenor": "0M"
+      },
+      "name": "0M/none/1"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            true,
+            true
+          ],
+          "isRegular1": true,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "0M",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "0M",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "0M",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "0M",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": false,
+          "isRegular": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "0M",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": -1,
+        "regular": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "tenor": "0M"
+      },
+      "name": "0M/four/-1"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            true,
+            true
+          ],
+          "isRegular1": true,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46234,
+          "tenor": "0M",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "error",
+          "startDate": 46249,
+          "tenor": "0M",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "0M",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "0M",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": false,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "error",
+          "startDate": 46142,
+          "tenor": "0M",
+          "termination": "Unadjusted"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 0,
+        "regular": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "tenor": "0M"
+      },
+      "name": "0M/four/0"
+    },
+    {
+      "expected": {
+        "after/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            true,
+            true
+          ],
+          "isRegular1": true,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46234,
+          "tenor": "0M",
+          "termination": "Modified Following"
+        },
+        "after/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46249,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 0,
+          "rule": "Backward",
+          "startDate": 46249,
+          "tenor": "0M",
+          "termination": "Unadjusted"
+        },
+        "until/46234": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234
+          ],
+          "endDate": 46234,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 0,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "0M",
+          "termination": "Modified Following"
+        },
+        "until/46249": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46249
+          ],
+          "endDate": 46249,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": true,
+          "isRegular": [
+            false,
+            true,
+            false
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46249,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "0M",
+          "termination": "Unadjusted"
+        },
+        "whole": {
+          "calendar": "TARGET",
+          "convention": "Modified Following",
+          "dates": [
+            46142,
+            46171,
+            46234,
+            46265,
+            46295
+          ],
+          "endDate": 46295,
+          "endOfMonth": false,
+          "hasEndOfMonth": true,
+          "hasIsRegular": true,
+          "hasRule": true,
+          "hasTenor": true,
+          "hasTermination": false,
+          "isRegular": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "isRegular1": false,
+          "isRegular9": "error",
+          "nextDate": 46265,
+          "previousDate": 46234,
+          "rule": "Backward",
+          "startDate": 46142,
+          "tenor": "0M",
+          "termination": "error"
+        }
+      },
+      "inputs": {
+        "endOfMonth": 1,
+        "regular": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "tenor": "0M"
+      },
+      "name": "0M/four/1"
+    },
+    {
+      "expected": "error",
+      "inputs": {
+        "endOfMonth": -1,
+        "regular": [
+          true,
+          true,
+          true
+        ],
+        "tenor": "0M"
+      },
+      "name": "0M/three/-1"
+    },
+    {
+      "expected": "error",
+      "inputs": {
+        "endOfMonth": 0,
+        "regular": [
+          true,
+          true,
+          true
+        ],
+        "tenor": "0M"
+      },
+      "name": "0M/three/0"
+    },
+    {
+      "expected": "error",
+      "inputs": {
+        "endOfMonth": 1,
+        "regular": [
+          true,
+          true,
+          true
+        ],
+        "tenor": "0M"
+      },
+      "name": "0M/three/1"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T07:20:43Z",
+  "generated_by": "schedule_from_dates_probe",
+  "test_group": "time/schedule_from_dates"
+}

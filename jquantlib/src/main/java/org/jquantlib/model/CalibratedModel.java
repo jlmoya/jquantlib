@@ -45,9 +45,6 @@ import java.util.List;
 @SuppressWarnings("deprecation")
 public abstract class CalibratedModel implements Observer, Observable {
 
-    private static final String parameter_array_to_small = "parameter array to small";
-    private static final String parameter_array_to_big = "parameter array to big";
-
     //
     // protected fields
     //
@@ -61,6 +58,8 @@ public abstract class CalibratedModel implements Observer, Observable {
     // public methods
     //
     protected EndCriteria.Type shortRateEndCriteria_;
+    protected Array problemValues_ = new Array(0);
+    protected int functionEvaluation_;
 
     public CalibratedModel(final int nArguments) {
         this.arguments_ = new ArrayList<>(nArguments);
@@ -76,60 +75,28 @@ public abstract class CalibratedModel implements Observer, Observable {
         this.shortRateEndCriteria_ = EndCriteria.Type.None;
     }
 
-    /**
-     * <p>Calibrate to a set of market instruments (caps/swaptions). </p>
-     * <p>An additional constraint can be passed which must be satisfied in addition to the constraints of the model.
-     * </p>
-     */
+    /** Calibrates to a set of market instruments with equal weights. */
+    public void calibrate(final List< CalibrationHelper > instruments, final OptimizationMethod method,
+            final EndCriteria endCriteria) {
+        calibrate(instruments, method, endCriteria, new NoConstraint());
+    }
+
+    public void calibrate(final List< CalibrationHelper > instruments, final OptimizationMethod method,
+            final EndCriteria endCriteria, final Constraint additionalConstraint) {
+        calibrate(instruments, method, endCriteria, additionalConstraint, null);
+    }
+
     public void calibrate(final List< CalibrationHelper > instruments, final OptimizationMethod method,
             final EndCriteria endCriteria, final Constraint additionalConstraint, final double[] weights) {
-
-        QL.require(weights == null || weights.length == instruments.size(),
-                "mismatch between number of instruments and weights");
-
-        Constraint c;
-        if ( additionalConstraint.empty() ) {
-            c = constraint_;
-        } else {
-            c = new CompositeConstraint(constraint_, additionalConstraint);
-        }
-
-        final double[] w = new double[instruments.size()];
-        if ( weights == null ) {
-            Arrays.fill(w, 1.0);
-        } else {
-            System.arraycopy(weights, 0, w, 0, w.length);
-        }
-
-        final CalibrationFunction f = new CalibrationFunction(this, instruments, w);
-
-        final Problem prob = new Problem(f, c, params());
-        shortRateEndCriteria_ = method.minimize(prob, endCriteria);
-        final Array result = new Array(prob.currentValue());
-        setParams(result);
-        final Array shortRateProblemValues_ = prob.values(result);
-
-        notifyObservers();
+        calibrate(instruments, method, endCriteria, additionalConstraint, weights, null);
     }
 
     /**
-     * Calibrate to a set of market instruments with a subset of parameters held fixed.
+     * Calibrates to a set of market instruments, usually caps or swaptions.
      *
-     * <p>Faithful port of QuantLib C++ v1.42.1
-     * {@code CalibratedModel::calibrate(..., const std::vector<bool>& fixParameters)} (see
-     * {@code ql/models/model.cpp}). The {@code fixParameters} mask is the same size as {@link #params()}; {@code true}
-     * marks a slot as fixed (excluded from optimization), {@code false} as free. Internally builds a {@link Projection}
-     * from the current parameter values + mask, then wraps the cost function and constraint in
-     * {@link org.jquantlib.math.optimization.ProjectedCostFunction} and {@link ProjectedConstraint}, exactly as C++
-     * does.
-     *
-     * <p>Used by the Hull-White {@code FixedReversion} test case (and any other
-     * partial-calibration workflow).
-     *
-     * @param fixParameters mask of length {@code params().size()}; may be {@code null} or empty to fall back to the
-     *                      unconstrained
-     *                      {@link #calibrate(List, OptimizationMethod, EndCriteria, Constraint, double[])} overload
-     *                      (matches the C++ default-vector behavior).
+     * @param additionalConstraint a constraint that must hold in addition to those of the model
+     * @param weights              one weight for each instrument; {@code null} or empty for equal weights
+     * @param fixParameters        which parameters stay as they are; {@code null} or empty for none
      */
     public void calibrate(final List< CalibrationHelper > instruments, final OptimizationMethod method,
             final EndCriteria endCriteria, final Constraint additionalConstraint, final double[] weights,
@@ -137,61 +104,54 @@ public abstract class CalibratedModel implements Observer, Observable {
 
         QL.require(!instruments.isEmpty(), "no instruments provided");
 
-        Constraint c;
-        if ( additionalConstraint.empty() ) {
-            c = constraint_;
-        } else {
-            c = new CompositeConstraint(constraint_, additionalConstraint);
-        }
+        final Constraint c = additionalConstraint.empty()
+                ? constraint_
+                : new CompositeConstraint(constraint_, additionalConstraint);
 
-        QL.require(weights == null || weights.length == instruments.size(),
-                "mismatch between number of instruments and weights");
-
-        final double[] w = new double[instruments.size()];
-        if ( weights == null ) {
-            Arrays.fill(w, 1.0);
-        } else {
-            System.arraycopy(weights, 0, w, 0, w.length);
-        }
+        final boolean equalWeights = weights == null || weights.length == 0;
+        QL.require(equalWeights || weights.length == instruments.size(),
+                "mismatch between number of instruments (" + instruments.size() + ") and weights");
+        final double[] w = equalWeights ? ones(instruments.size()) : weights;
 
         final Array prms = params();
-        QL.require(fixParameters == null || fixParameters.length == 0 || fixParameters.length == prms.size(),
-                "mismatch between number of parameters and fixed-parameter specs");
+        final boolean allFree = fixParameters == null || fixParameters.length == 0;
+        QL.require(allFree || fixParameters.length == prms.size(),
+                "mismatch between number of parameters (" + prms.size() + ") and fixed-parameter specs");
+        final Projection proj = new Projection(prms, allFree ? new boolean[prms.size()] : fixParameters);
 
-        final boolean[] mask;
-        if ( fixParameters == null || fixParameters.length == 0 ) {
-            mask = new boolean[prms.size()]; // all-false → all free
-        } else {
-            mask = fixParameters.clone();
-        }
-
-        final Projection proj = new Projection(prms, mask);
-        final CalibrationFunction baseFunction = new CalibrationFunction(this, instruments, w);
-        // ProjectedCostFunction wraps `baseFunction` so the optimizer sees only
-        // free parameters; the projection's mapFreeParameters/include round-trip
-        // expands free → full before delegating to baseFunction (which then
-        // calls model.setParams on the FULL vector).
-        final org.jquantlib.math.optimization.ProjectedCostFunction f = new org.jquantlib.math.optimization.ProjectedCostFunction(
-                baseFunction, proj);
-        final ProjectedConstraint pc = new ProjectedConstraint(c, proj);
-
-        final Problem prob = new Problem(f, pc, proj.project(prms));
+        final CalibrationFunction f = new CalibrationFunction(instruments, w, proj);
+        final Problem prob = new Problem(f, new ProjectedConstraint(c, proj), proj.project(prms));
         shortRateEndCriteria_ = method.minimize(prob, endCriteria);
         final Array result = new Array(prob.currentValue());
         setParams(proj.include(result));
+        problemValues_ = prob.values(result);
+        functionEvaluation_ = prob.functionEvaluation();
 
         notifyObservers();
     }
 
     public double value(final Array params, final List< CalibrationHelper > instruments) {
-        final double[] w = new double[instruments.size()];
-        Arrays.fill(w, 1.0);
-        final CalibrationFunction f = new CalibrationFunction(this, instruments, w);
-        return f.value(params);
+        return new CalibrationFunction(instruments, ones(instruments.size()), new Projection(params)).value(params);
+    }
+
+    private static double[] ones(final int n) {
+        final double[] result = new double[n];
+        Arrays.fill(result, 1.0);
+        return result;
     }
 
     public final Constraint constraint() /* @ReadOnly */ {
         return this.constraint_;
+    }
+
+    /** the weighted errors of the instruments after the last calibration */
+    public Array problemValues() {
+        return problemValues_;
+    }
+
+    /** how often the last calibration evaluated its function */
+    public int functionEvaluation() {
+        return functionEvaluation_;
     }
 
     /**
@@ -226,19 +186,11 @@ public abstract class CalibratedModel implements Observer, Observable {
 
     public void setParams(final Array params) {
 
-        // original C++ code:
-        //      Array::const_iterator p = params.begin();
-        //      for (Size i=0; i<arguments_.size(); ++i) {
-        //          for (Size j=0; j<arguments_[i].size(); ++j, ++p) {
-        //              QL_REQUIRE(p!=params.end(),"parameter array too small");
-        //              arguments_[i].setParam(j, *p);
-        //          }
-        //      }
-
         final double[] from = params.$;
         int pos = 0;
         for ( int i = 0; i < arguments_.size(); i++ ) {
             final double[] to = arguments_.get(i).params.$;
+            QL.require(pos + to.length <= params.size(), "parameter array too small");
             System.arraycopy(from, pos, to, 0, to.length);
             pos += to.length;
         }
@@ -315,20 +267,20 @@ public abstract class CalibratedModel implements Observer, Observable {
 
     private final class CalibrationFunction extends CostFunction {
 
-        private final CalibratedModel model;
         private final List< CalibrationHelper > instruments;
         private final double[] weights;
+        private final Projection projection;
 
-        public CalibrationFunction(final CalibratedModel model, final List< CalibrationHelper > instruments,
-                final double[] weights) {
-            this.model = model;
+        CalibrationFunction(final List< CalibrationHelper > instruments, final double[] weights,
+                final Projection projection) {
             this.instruments = instruments;
             this.weights = weights.clone();
+            this.projection = projection;
         }
 
         @Override
         public double value(final Array params) /* @ReadOnly */ {
-            model.setParams(params);
+            setParams(projection.include(params));
 
             double value = 0.0;
             for ( int i = 0; i < instruments.size(); i++ ) {
@@ -344,7 +296,7 @@ public abstract class CalibratedModel implements Observer, Observable {
          */
         @Override
         public Array values(final Array params) /* @ReadOnly */ {
-            model.setParams(params);
+            setParams(projection.include(params));
 
             final Array values = new Array(instruments.size());
             for ( int i = 0; i < instruments.size(); i++ ) {

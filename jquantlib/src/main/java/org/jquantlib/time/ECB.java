@@ -35,6 +35,7 @@ import java.util.TreeSet;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
+import org.jquantlib.lang.exceptions.LibraryException;
 
 /**
  * European Central Bank reserve maintenance dates.
@@ -318,7 +319,7 @@ public final class ECB {
                 return Month.valueOf(i + 1);
             }
         }
-        throw new IllegalArgumentException("invalid month code: " + upper);
+        throw new LibraryException("invalid month code: " + upper);
     }
 
     private static int toDigit(final char c) {

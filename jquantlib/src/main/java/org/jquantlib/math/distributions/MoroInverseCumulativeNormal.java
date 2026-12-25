@@ -22,6 +22,7 @@
 
 package org.jquantlib.math.distributions;
 
+import org.jquantlib.QL;
 import org.jquantlib.math.Ops;
 
 /**
@@ -76,11 +77,7 @@ public class MoroInverseCumulativeNormal extends NormalDistribution implements O
     public double op(final double x) /* Read-only */ {
         final double temp = x - 0.5;
 
-        // x has to be between 0.00 and 1.00
-        if ( x <= 0.0 )
-            return 0.00;
-        if ( x >= 1.0 )
-            return 1.00;
+        QL.require(x > 0.0 && x < 1.0, "Moro's inverse cumulative normal undefined: must be 0 < x < 1");
 
         double result;
         if ( Math.abs(temp) < 0.42 ) {

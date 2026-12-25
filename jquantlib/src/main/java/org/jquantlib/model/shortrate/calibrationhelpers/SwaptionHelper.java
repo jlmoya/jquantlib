@@ -23,6 +23,7 @@ import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.instruments.Swaption;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.lang.annotation.Time;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.model.BlackCalibrationHelper;
 import org.jquantlib.model.VolatilityType;
@@ -295,7 +296,7 @@ public class SwaptionHelper extends BlackCalibrationHelper {
             case Normal -> new Handle< SwaptionVolatilityStructure >(
                     new ConstantSwaptionVolatility(0, new NullCalendar(), BusinessDayConvention.Following, vol,
                             new Actual365Fixed(), VolatilityType.Normal, 0.0));
-            default -> throw new IllegalStateException("unknown volatility type");
+            default -> throw new LibraryException("unknown volatility type");
         };
         final PricingEngine engine = new BlackSwaptionEngine(termStructure_, volSurface);
         swaption_.setPricingEngine(engine);

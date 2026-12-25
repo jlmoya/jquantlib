@@ -94,9 +94,6 @@ public class ExtendedLeisenReimer extends ExtendedBinomialTree /*<T>*/ {
         final double pdash = BinomialDistribution.PeizerPrattMethod2Inversion(d2 + Math.sqrt(variance), oddSteps);
         up = ermqdt * pdash / pu;
         down = (ermqdt - pu * up) / (1.0 - pu);
-
-        QL.require(pu <= 1.0, NEGATIVE_PROBABILITY);
-        QL.require(pu >= 0.0, NEGATIVE_PROBABILITY);
     }
 
     @Override

@@ -202,6 +202,11 @@ public class HestonProcess extends StochasticProcess {
         return sigma_ * sigma_ * (1.0 - Math.exp(-kappa_ * dt)) / (4.0 * kappa_) * x;
     }
 
+    /** Joint probability density, with an accuracy of 1.0e-3 for the integration bound. */
+    public double pdf(final double x, final double v, final double t) {
+        return pdf(x, v, t, 1.0e-3);
+    }
+
     /**
      * Joint probability density of the logarithm of the spot and the variance.
      *

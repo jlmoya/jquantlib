@@ -142,10 +142,8 @@ public abstract class Gaussian1dModel extends LazyObject implements TermStructur
     protected Gaussian1dModel(final Handle< YieldTermStructure > yieldTermStructure) {
         super();
         this.termStructure_ = yieldTermStructure;
-        // Note: registers as observer of the term structure handle (matches HullWhite
-        // and BlackKarasinski). Settings.evaluationDate() observable registration is
-        // the responsibility of concrete subclasses — see Gsr constructor (WI-1.3).
         termStructure_.addObserver(this);
+        new Settings().evaluationDate().addObserver(this);
         this.calibratedDelegate_ = new CalibratedModelDelegate();
     }
 
@@ -290,7 +288,7 @@ public abstract class Gaussian1dModel extends LazyObject implements TermStructur
 
     @Override
     protected void performCalculations() {
-        evaluationDate_ = new Settings().evaluationDate();
+        evaluationDate_ = new Settings().evaluationDate().clone();
         enforcesTodaysHistoricFixings_ = new Settings().isEnforcesTodaysHistoricFixings();
     }
 
@@ -696,6 +694,16 @@ public abstract class Gaussian1dModel extends LazyObject implements TermStructur
     /** @return end-criteria result from the most recent {@link #calibrate} invocation. */
     public EndCriteria.Type endCriteria() {
         return calibratedDelegate_.endCriteria();
+    }
+
+    /** @see CalibratedModel#problemValues() */
+    public Array problemValues() {
+        return calibratedDelegate_.problemValues();
+    }
+
+    /** @see CalibratedModel#functionEvaluation() */
+    public int functionEvaluation() {
+        return calibratedDelegate_.functionEvaluation();
     }
 
     /**

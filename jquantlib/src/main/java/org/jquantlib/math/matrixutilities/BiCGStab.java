@@ -28,6 +28,7 @@
 package org.jquantlib.math.matrixutilities;
 
 import java.util.function.Function;
+import org.jquantlib.lang.exceptions.LibraryException;
 
 /**
  * Biconjugate Gradient STABilized (BiCGStab) iterative solver.
@@ -117,7 +118,7 @@ public class BiCGStab {
      * @param b  right-hand side vector
      * @param x0 initial guess, or {@code null} (or empty array) for zero start
      * @return solve result
-     * @throws IllegalStateException if max iterations exceeded or convergence failed
+     * @throws LibraryException if max iterations exceeded or convergence failed
      */
     public Result solve(final Array b, final Array x0) {
         final double bnorm2 = norm2(b);
@@ -183,10 +184,10 @@ public class BiCGStab {
         }
 
         if ( i >= maxIter_ ) {
-            throw new IllegalStateException("BiCGStab: max number of iterations exceeded");
+            throw new LibraryException("BiCGStab: max number of iterations exceeded");
         }
         if ( error >= relTol_ ) {
-            throw new IllegalStateException("BiCGStab: could not converge");
+            throw new LibraryException("BiCGStab: could not converge");
         }
 
         return new Result(i, error, x);
