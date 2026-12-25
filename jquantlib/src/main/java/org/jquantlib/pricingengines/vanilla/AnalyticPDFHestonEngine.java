@@ -55,7 +55,11 @@ public class AnalyticPDFHestonEngine
 
     /** Convenience constructor with C++ defaults: eps=1e-6, maxIter=10000. */
     public AnalyticPDFHestonEngine(final HestonModel model) {
-        this(model, 1.0e-6, 10000);
+        this(model, 1.0e-6);
+    }
+
+    public AnalyticPDFHestonEngine(final HestonModel model, final double integrationEps) {
+        this(model, integrationEps, 10000);
     }
 
     public AnalyticPDFHestonEngine(final HestonModel model, final double integrationEps,

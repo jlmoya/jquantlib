@@ -73,7 +73,12 @@ public class AnalyticHestonEngine
 
     public AnalyticHestonEngine(final HestonModel model, final ComplexLogFormula cpxLog,
             final Integration integration) {
-        this(model, cpxLog, integration, 1e-25, -0.5);
+        this(model, cpxLog, integration, 1e-25);
+    }
+
+    public AnalyticHestonEngine(final HestonModel model, final ComplexLogFormula cpxLog, final Integration integration,
+            final double andersenPiterbargEpsilon) {
+        this(model, cpxLog, integration, andersenPiterbargEpsilon, -0.5);
     }
 
     /**
