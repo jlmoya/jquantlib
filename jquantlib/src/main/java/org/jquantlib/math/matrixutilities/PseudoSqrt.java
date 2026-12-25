@@ -48,7 +48,7 @@ import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.Problem;
 
-import static org.jquantlib.util.DataFormatters.number;
+import static org.jquantlib.util.DataFormatters.scientific;
 
 /**
  * @author Ueli Hofstetter
@@ -73,7 +73,10 @@ public class PseudoSqrt {
     public static Matrix rankReducedSqrt(final Matrix matrix, final int maxRank, final double componentRetainedPercentage,
             final SalvagingAlgorithm sa) {
 
-        QL.require(matrix.rows == matrix.columns(), Cells.MATRIX_MUST_BE_SQUARE); // QA:[RG]::verified
+        if ( !(matrix.rows() == matrix.columns()) ) {
+            throw new LibraryException("non square matrix: " + matrix.rows() + " rows, " + matrix.columns()
+                    + " columns");
+        }
         QL.require(componentRetainedPercentage > 0.0, "no eigenvalues retained");
         QL.require(componentRetainedPercentage <= 1.0, "percentage to be retained > 100%");
         QL.require(maxRank >= 1, "max rank required < 1");
@@ -88,8 +91,9 @@ public class PseudoSqrt {
         switch ( sa ) {
         case None:
             // eigenvalues are sorted in decreasing order
-            if ( eigenValues.get(size - 1) < -1e-16 )
-                throw new LibraryException("negative eigenvalue(s) (" + number(eigenValues.get(size - 1)) + ")");
+            if ( !(eigenValues.get(size - 1) >= -1e-16) ) {
+                throw new LibraryException("negative eigenvalue(s) (" + scientific(eigenValues.get(size - 1)) + ")");
+            }
             break;
         case Spectral:
             // negative eigenvalues set to zero
@@ -327,7 +331,10 @@ public class PseudoSqrt {
 
     public static Matrix pseudoSqrt(final Matrix matrix, final SalvagingAlgorithm sa) {
 
-        QL.require(matrix.rows() == matrix.columns(), Cells.MATRIX_MUST_BE_SQUARE); // QA:[RG]::verified
+        if ( !(matrix.rows() == matrix.columns()) ) {
+            throw new LibraryException("non square matrix: " + matrix.rows() + " rows, " + matrix.columns()
+                    + " columns");
+        }
 
         final int size = matrix.rows;
 
@@ -341,9 +348,10 @@ public class PseudoSqrt {
         switch ( sa ) {
         case None:
             // eigenvalues are sorted in decreasing order
-            if ( jd.eigenvalues().get(size - 1) < -1e-16 )
-                throw new LibraryException("negative eigenvalue(s) ("
-                        + /*std::scientific*/ number(+jd.eigenvalues().get(size - 1)) + ")");
+            if ( !(jd.eigenvalues().get(size - 1) >= -1e-16) ) {
+                throw new LibraryException("negative eigenvalue(s) (" + scientific(jd.eigenvalues().get(size - 1))
+                        + ")");
+            }
             // Phase 5e.5b-CFC-d-52 align: C++ pseudosqrt.cpp:375 uses the
             // free function CholeskyDecomposition(matrix, true).
             result = CholeskyDecomposition.CholeskyDecomposition(matrix, true);
@@ -383,8 +391,9 @@ public class PseudoSqrt {
         }
         case Principal: {
             // Phase 5e.5b-CFC-d-52 port of C++ pseudosqrt.cpp:422-447.
-            if ( jd.eigenvalues().get(size - 1) < -10.0 * org.jquantlib.math.Constants.QL_EPSILON ) {
-                throw new LibraryException("negative eigenvalue(s) (" + number(jd.eigenvalues().get(size - 1)) + ")");
+            if ( !(jd.eigenvalues().get(size - 1) >= -10.0 * org.jquantlib.math.Constants.QL_EPSILON) ) {
+                throw new LibraryException("negative eigenvalue(s) (" + scientific(jd.eigenvalues().get(size - 1))
+                        + ")");
             }
             final double[] sqrtEv = new double[size];
             for ( int i = 0; i < size; ++i ) {
@@ -428,7 +437,7 @@ public class PseudoSqrt {
     /** Set all diagonal entries to 1. C++ pseudosqrt.cpp:282. */
     private static Matrix projectToUnitDiagonalMatrix(final Matrix M) {
         final int size = M.rows();
-        QL.require(size == M.cols(), Cells.MATRIX_MUST_BE_SQUARE);
+        QL.require(size == M.cols(), "matrix not square");
         final Matrix result = M.clone();
         for ( int i = 0; i < size; ++i ) {
             result.set(i, i, 1.0);
@@ -443,7 +452,7 @@ public class PseudoSqrt {
     /** Project to positive-semidefinite: V * diag(max(lambda_i, 0)) * V^T. C++ pseudosqrt.cpp:295. */
     private static Matrix projectToPositiveSemidefiniteMatrix(final Matrix M) {
         final int size = M.rows();
-        QL.require(size == M.cols(), Cells.MATRIX_MUST_BE_SQUARE);
+        QL.require(size == M.cols(), "matrix not square");
         final SymmetricSchurDecomposition jd = new SymmetricSchurDecomposition(M);
         final Matrix diag = new Matrix(size, size);
         for ( int i = 0; i < size; ++i ) {

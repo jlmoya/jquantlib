@@ -65,8 +65,7 @@ public class SparseILUPreconditioner {
      */
     public SparseILUPreconditioner(final SparseMatrix A, final int lfil) {
         if ( A.rows() != A.columns() ) {
-            throw new LibraryException(
-                    "SparseILUPreconditioner: requires square matrix (" + A.rows() + "x" + A.columns() + ")");
+            throw new LibraryException("sparse ILU preconditioner works only with square matrices");
         }
 
         final int n = A.rows();

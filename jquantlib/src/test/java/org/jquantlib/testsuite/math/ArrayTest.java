@@ -1450,6 +1450,12 @@ public class ArrayTest {
             assertEquals("element " + i + " of the copy", a3.get(i), a6.get(i), 0.0);
         }
 
+        // a copy keeps the way of counting, unless another one is asked for
+        final Array fortran = new Array(a3, fFlags);
+        assertEquals("first element, counted from one", a3.get(0), fortran.get(1), 0.0);
+        assertEquals("first element of its copy", a3.get(0), new Array(fortran).get(1), 0.0);
+        assertEquals("first element, counted from zero", a3.get(0), new Array(fortran, jFlags).get(0), 0.0);
+
         // transform
         final Array a10 = new Array(new double[] { 0, 1, 2, 3, 4 });
         a10.transform(x -> x * x);

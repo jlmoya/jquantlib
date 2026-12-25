@@ -42,6 +42,7 @@ import org.jquantlib.QL;
 import org.jquantlib.lang.annotation.QualityAssurance;
 import org.jquantlib.lang.annotation.QualityAssurance.Quality;
 import org.jquantlib.lang.annotation.QualityAssurance.Version;
+import org.jquantlib.lang.exceptions.LibraryException;
 
 /**
  * Symmetric threshold Jacobi algorithm
@@ -69,7 +70,8 @@ public class SymmetricSchurDecomposition {
     private final Array diag;
 
     public SymmetricSchurDecomposition(final Matrix m) {
-        QL.require(m.rows() == m.cols(), Matrix.MATRIX_MUST_BE_SQUARE); // QA:[RG]::verified
+        QL.require(m.rows() > 0 && m.cols() > 0, "null matrix given");
+        QL.require(m.rows() == m.cols(), "input matrix must be square");
 
         this.size = m.rows();
         this.A = new Matrix(m.rows(), m.cols(), m.flags());
@@ -164,7 +166,9 @@ public class SymmetricSchurDecomposition {
             }
         } while ( ++ite <= maxIterations && keeplooping );
 
-        QL.ensure(ite <= maxIterations, "Too many iterations reached");
+        if ( !(ite <= maxIterations) ) {
+            throw new LibraryException("Too many iterations (" + maxIterations + ") reached");
+        }
 
         // Phase 5e.5b-CFC-d-27 align: C++ symmetricschurdecomposition.cpp:115-138
         // performs an (eigenvalue, eigenvector) sort in descending eigenvalue order,

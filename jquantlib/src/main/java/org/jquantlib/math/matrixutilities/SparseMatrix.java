@@ -26,6 +26,7 @@
 
 package org.jquantlib.math.matrixutilities;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import java.util.Arrays;
 
 /**
@@ -81,7 +82,7 @@ public class SparseMatrix {
      */
     public SparseMatrix(final int rows, final int cols) {
         if ( rows < 0 || cols < 0 ) {
-            throw new IllegalArgumentException(
+            throw new LibraryException(
                     "SparseMatrix: dimensions must be non-negative (" + rows + "x" + cols + ")");
         }
         this.rows = rows;
@@ -259,7 +260,7 @@ public class SparseMatrix {
      */
     public SparseMatrix addAssign(final SparseMatrix other) {
         if ( rows != other.rows || cols != other.cols ) {
-            throw new IllegalArgumentException(
+            throw new LibraryException(
                     "SparseMatrix: shape mismatch in addAssign (" + rows + "x" + cols + " vs " + other.rows + "x"
                             + other.cols + ")");
         }
@@ -295,8 +296,8 @@ public class SparseMatrix {
      */
     public Array mul(final Array x) {
         if ( x.size() != cols ) {
-            throw new IllegalArgumentException(
-                    "SparseMatrix.mul: vector size " + x.size() + " != matrix columns " + cols);
+            throw new LibraryException("vectors and sparse matrices with different sizes (" + x.size() + ", " + rows
+                    + "x" + cols + ") cannot be multiplied");
         }
         final double[] y = new double[rows];
         for ( int i = 0; i < rows; i++ ) {
@@ -316,7 +317,7 @@ public class SparseMatrix {
 
     private void checkBounds(final int row, final int col) {
         if ( row < 0 || row >= rows || col < 0 || col >= cols ) {
-            throw new IndexOutOfBoundsException(
+            throw new LibraryException(
                     "SparseMatrix: index (" + row + "," + col + ") out of " + rows + "x" + cols + " bounds");
         }
     }

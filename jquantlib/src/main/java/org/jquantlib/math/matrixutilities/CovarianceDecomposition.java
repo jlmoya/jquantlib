@@ -30,6 +30,7 @@ import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 
 import static org.jquantlib.util.DataFormatters.number;
+import static org.jquantlib.util.DataFormatters.ordinal;
 
 /**
  * Covariance decomposition into correlation and variances.
@@ -54,7 +55,7 @@ public class CovarianceDecomposition {
     public CovarianceDecomposition(final Matrix cov, final double tolerance) {
         final int size = cov.rows();
         QL.require(size == cov.columns(),
-                "input covariance matrix must be square, it is [" + size + "x" + cov.columns() + "]");
+                "input covariance matrix must be square, it is [" + size + "x" + cov.rows() + "]");
 
         this.variances_ = new double[size];
         this.stdDevs_ = new double[size];
@@ -116,7 +117,7 @@ public class CovarianceDecomposition {
                 covariance.set(j, i, c);
             }
             if (!(Math.abs(correlation.get(i, i) - 1.0) <= tolerance)) {
-                throw new LibraryException("invalid correlation matrix, diagonal element of row " + (i + 1) + " is "
+                throw new LibraryException("invalid correlation matrix, diagonal element of the " + ordinal(i + 1) + " row is "
                         + number(correlation.get(i, i)) + " instead of 1.0");
             }
             covariance.set(i, i, stdDevs[i] * stdDevs[i]);

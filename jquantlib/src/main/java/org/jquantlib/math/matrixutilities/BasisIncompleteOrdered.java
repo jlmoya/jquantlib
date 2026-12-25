@@ -45,7 +45,7 @@ public class BasisIncompleteOrdered {
      */
     public boolean addVector(final double[] newVector1) {
         QL.require(newVector1.length == euclideanDimension_,
-                "missized vector passed to BasisIncompleteOrdered.addVector");
+                "missized vector passed to BasisIncompleteOrdered::addVector");
 
         if ( currentBasis_.size() == euclideanDimension_ ) {
             return false;

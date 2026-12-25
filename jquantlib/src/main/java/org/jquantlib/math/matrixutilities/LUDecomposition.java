@@ -46,7 +46,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 @SuppressWarnings("deprecation") // legitimate internal user of Cells.$ raw backing storage
 public class LUDecomposition {
 
-    private final static String MATRIX_IS_SINGULAR = "Matrix is singular";
+    private final static String MATRIX_IS_SINGULAR = "singular matrix given";
 
     //
     // private fields

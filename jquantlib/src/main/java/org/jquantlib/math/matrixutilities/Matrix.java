@@ -44,6 +44,7 @@ import org.jquantlib.QL;
 import org.jquantlib.lang.annotation.QualityAssurance;
 import org.jquantlib.lang.annotation.QualityAssurance.Quality;
 import org.jquantlib.lang.annotation.QualityAssurance.Version;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.internal.*;
 
 import java.util.Arrays;
@@ -305,6 +306,17 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
         this.$[addr.op(row, col)] = value;
     }
 
+    private static String differentSizes(final Matrix m1, final Matrix m2, final String operation) {
+        return "matrices with different sizes (" + m1.rows() + "x" + m1.cols() + ", " + m2.rows() + "x" + m2.cols()
+                + ") cannot be " + operation;
+    }
+
+    private static void sameSize(final Matrix m1, final Matrix m2, final String operation) {
+        if ( m1.rows() != m2.rows() || m1.cols() != m2.cols() ) {
+            throw new LibraryException(differentSizes(m1, m2, operation));
+        }
+    }
+
     //
     //	Assignment operations
     //
@@ -324,7 +336,7 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
      * @return this
      */
     public Matrix addAssign(final Matrix another) {
-        QL.require(rows() == another.rows() && cols() == another.cols(), MATRIX_IS_INCOMPATIBLE); // QA:[RG]::verified
+        sameSize(another, this, "added");
         if ( this.addr.isContiguous() && another.addr.isContiguous() ) {
             for ( int i = 0; i < size(); i++ ) {
                 this.$[i] += another.$[i];
@@ -349,7 +361,7 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
      * @return this
      */
     public Matrix subAssign(final Matrix another) {
-        QL.require(rows() == another.rows() && cols() == another.cols(), MATRIX_IS_INCOMPATIBLE); // QA:[RG]::verified
+        sameSize(another, this, "subtracted");
         if ( this.addr.isContiguous() && another.addr.isContiguous() ) {
             for ( int i = 0; i < size(); i++ ) {
                 this.$[i] -= another.$[i];
@@ -428,7 +440,7 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
      * @return a new instance
      */
     public Matrix add(final Matrix another) {
-        QL.require(rows() == another.rows() && cols() == another.cols(), MATRIX_IS_INCOMPATIBLE); // QA:[RG]::verified
+        sameSize(this, another, "added");
         final Matrix result = new Matrix(rows(), cols());
         if ( this.addr.isContiguous() && another.addr.isContiguous() ) {
             for ( int i = 0; i < size(); i++ ) {
@@ -455,7 +467,7 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
      * @return a new instance
      */
     public Matrix sub(final Matrix another) {
-        QL.require(rows() == another.rows() && cols() == another.cols(), MATRIX_IS_INCOMPATIBLE); // QA:[RG]::verified
+        sameSize(this, another, "subtracted");
         final Matrix result = new Matrix(rows(), cols());
         if ( this.addr.isContiguous() && another.addr.isContiguous() ) {
             for ( int addr = 0; addr < size(); addr++ ) {
@@ -546,7 +558,10 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
      * @return a new Array which contains the result
      */
     public Array mul(final Array array) {
-        QL.require(cols() == array.size(), ARRAY_IS_INCOMPATIBLE); // QA:[RG]::verified
+        if ( !(cols() == array.size()) ) {
+            throw new LibraryException("vectors and matrices with different sizes (" + array.size() + ", " + rows()
+                    + "x" + cols() + ") cannot be multiplied");
+        }
         final Array result = new Array(rows(), this.flags());
         final Address.MatrixAddress.MatrixOffset toff = this.addr.offset();
         final Address.ArrayAddress.ArrayOffset aoff = array.addr.offset();
@@ -576,7 +591,9 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
      * @return a new Matrix which contains the result
      */
     public Matrix mul(final Matrix another) {
-        QL.require(cols() == another.rows(), MATRIX_IS_INCOMPATIBLE); // QA:[RG]::verified
+        if ( !(cols() == another.rows()) ) {
+            throw new LibraryException(differentSizes(this, another, "multiplied"));
+        }
         final Matrix result = new Matrix(rows(), another.cols(), this.flags());
         final Address.MatrixAddress.MatrixOffset toff = this.addr.offset();
         final Address.MatrixAddress.MatrixOffset aoff = another.addr.offset();
@@ -741,6 +758,7 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
      * @throws IllegalArgumentException Matrix must be square
      */
     public double determinant() {
+        QL.require(this.rows == this.cols, "matrix is not square");
         return new LUDecomposition(this).det();
     }
 
