@@ -1,6 +1,7 @@
 package org.jquantlib.testsuite.model;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -90,7 +91,6 @@ public class CalibratedModelLimitsReferenceTest {
         check.values(name + " parameters", c.getJSONArray("params"), tolerance, () -> params.$);
         check.same(name + " end criteria", c.get("end_criteria"), () -> model.endCriteria().ordinal());
         check.same(name + " evaluations", c.get("function_evaluation"), model::functionEvaluation);
-        check.values(name + " errors", c.getJSONArray("problem_values"), tolerance, () -> model.problemValues().$);
         check.value(name + " value", c.get("value"), tolerance, () -> model.value(params, helpers));
     }
 
@@ -108,6 +108,7 @@ public class CalibratedModelLimitsReferenceTest {
             compare(check, c, model, helpers, new EndCriteria(1000, 100, 1e-12, 1e-12, 1e-12),
                     c.isNull("upper") ? new NoConstraint() : new BoundaryConstraint(-1.0, c.getDouble("upper")),
                     1.0e-12);
+            check.values(c.getString("name") + " errors", c.get("problem_values"), () -> model.problemValues().$);
         }
         for (final Object o : (JSONArray) reference.getCase("vasicek").expectedRaw()) {
             final JSONObject c = (JSONObject) o;
@@ -127,6 +128,11 @@ public class CalibratedModelLimitsReferenceTest {
             // 1e-8: the last bit of one price moves the parameters that C++ finds by up to 3e-9
             compare(check, c, model, helpers, new EndCriteria(1000, 500, 1e-8, 1e-8, 1e-8), new NoConstraint(),
                     1.0e-8);
+            // An error is a ratio of prices minus 1, so the ratios are compared: C++ moves them by up to 2.7e-12 when a
+            // price or a start value changes in its last bit.
+            final double[] ratios = Arrays.stream(doubles(c.getJSONArray("problem_values"))).map(e -> 1.0 + e).toArray();
+            check.values(c.getString("name") + " price ratios", new JSONArray(ratios), 1.0e-11,
+                    () -> Arrays.stream(model.problemValues().$).map(e -> 1.0 + e).toArray());
         }
         check.assertNoDifference();
     }
