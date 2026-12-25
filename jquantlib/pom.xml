@@ -81,6 +81,16 @@
 	</dependencies>
 
 	<build>
+		<!-- the binary and the source jar both carry the licences of the code they contain -->
+		<resources>
+			<resource>
+				<directory>${project.basedir}/..</directory>
+				<includes>
+					<include>LICENSE</include>
+				</includes>
+				<targetPath>META-INF</targetPath>
+			</resource>
+		</resources>
 		<sourceDirectory>src/main/java</sourceDirectory>
 		<plugins>
 			<plugin>
