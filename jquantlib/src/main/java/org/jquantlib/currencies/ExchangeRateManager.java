@@ -46,13 +46,12 @@ import org.jquantlib.currencies.America.PEICurrency;
 import org.jquantlib.currencies.America.PENCurrency;
 import org.jquantlib.currencies.Europe.*;
 import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.lang.iterators.Iterables;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
+import java.util.TreeMap;
 
 /**
  * Exchange rate Repository.
@@ -62,7 +61,8 @@ public class ExchangeRateManager {
     /** Singleton instance of the ExchangeRateManager. */
     private static volatile ExchangeRateManager instance = null;
     /** The HashMape containing all ExchangeRates. */
-    protected final HashMap< Object, List< Entry > > data_ = new HashMap<>();
+    /** In the order of the keys, which decides which way is taken when several lead to a currency. */
+    protected final TreeMap< Integer, List< Entry > > data_ = new TreeMap<>();
 
     /**
      * Constructs a new ExchangeRateManager and initialises the most used rates. Note: private; should only be accessed
@@ -130,7 +130,7 @@ public class ExchangeRateManager {
      * @return
      */
     public ExchangeRate lookup(final Currency source, final Currency target) {
-        return lookup(source, target, Date.todaysDate(), ExchangeRate.Type.Derived);
+        return lookup(source, target, new Date(), ExchangeRate.Type.Derived);
     }
 
     public ExchangeRate lookup(final Currency source, final Currency target, final Date date) {
@@ -155,7 +155,7 @@ public class ExchangeRateManager {
         if ( source.eq(target) )
             return new ExchangeRate(source, target, 1.0);
 
-        if ( date.isToday() ) {
+        if ( date.isNull() ) {
             date = new Settings().evaluationDate();
         }
 
@@ -281,10 +281,10 @@ public class ExchangeRateManager {
         System.arraycopy(temp, 0, forbidden, 0, temp.length);
         forbidden[forbidden.length - 1] = (source.numericCode());
 
-        for ( final Object key : Iterables.unmodifiableIterable(data_.keySet()) ) {
+        for ( final Integer key : data_.keySet() ) {
             // we look for exchange-rate data which involve our source
             // currency...
-            if ( hashes((Integer) key, source) && !(data_.get(key).isEmpty()) ) {
+            if ( hashes(key, source) && !(data_.get(key).isEmpty()) ) {
                 // ...whose other currency is not forbidden...
                 final Entry e = data_.get(key).get(0);
                 // C++ uses operator== on Currency (name-based); Java
@@ -309,7 +309,7 @@ public class ExchangeRateManager {
                             // ..we're done.
                             return ExchangeRate.chain(head, tail);
                         }
-                    } catch ( final Exception ex ) {
+                    } catch ( final LibraryException ex ) {
                         // fall through...
                         // otherwise, we just discard this rate.
                     }
@@ -318,7 +318,8 @@ public class ExchangeRateManager {
         }
 
         // if the loop completed, we have no way to return the requested rate.
-        throw new LibraryException("no conversion available");
+        throw new LibraryException(
+                "no conversion available from " + source.code() + " to " + target.code() + " for " + date);
     }
 
     /**
