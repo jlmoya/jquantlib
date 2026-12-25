@@ -21,7 +21,6 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.instruments.MakeMultipleResetsSwap;
 import org.jquantlib.instruments.MultipleResetsSwap;
-import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.RelinkableHandle;
@@ -130,9 +129,7 @@ public class MultipleResetsSwapRateHelper extends RelativeDateRateHelper {
         this.iborIndex_ = iborIndex.clone(termStructureHandle_).currentLink();
 
         this.iborIndex_.addObserver(this);
-        if ( !discountHandle_.empty() ) {
-            discountHandle_.currentLink().addObserver(this);
-        }
+        this.discountHandle_.addObserver(this);
         initializeDates();
     }
 
@@ -146,21 +143,6 @@ public class MultipleResetsSwapRateHelper extends RelativeDateRateHelper {
                 .withFixedLegConvention(fixedConvention_).withFloatingLegSpread(spread_)
                 .withAveragingMethod(averagingMethod_).withDiscountingTermStructure(discountRelinkableHandle_);
         swap_ = make.value();
-
-        // Discounting: exogenous if provided, otherwise use the bootstrap
-        // curve via termStructureHandle_ (relinked in setTermStructure).
-        // We always set the engine ourselves rather than relying solely on
-        // MakeMultipleResetsSwap.withDiscountingTermStructure — Java's
-        // Handle.empty() semantics mean a RelinkableHandle with a null link
-        // returns true from empty(), so MakeMultipleResetsSwap's engine
-        // creation may be a no-op when discountRelinkableHandle_ is not yet
-        // linked at construction time. Re-applying the engine here keeps
-        // the helper robust against that interaction.
-        if ( discountHandle_.empty() ) {
-            swap_.setPricingEngine(new DiscountingSwapEngine(termStructureHandle_));
-        } else {
-            swap_.setPricingEngine(new DiscountingSwapEngine(discountHandle_));
-        }
 
         // Port of C++ multipleresetsswaphelper.cpp:69-71:
         //   earliestDate_ = swap_->startDate();

@@ -69,7 +69,7 @@ public abstract class Instrument extends LazyObject {
     // private static final fields
     //
 
-    private static final String SHOULD_DEFINE_PRICING_ENGINE = "Should define pricing engine";
+    private static final String SHOULD_DEFINE_PRICING_ENGINE = "null pricing engine";
     private static final String SETUP_ARGUMENTS_NOT_IMPLEMENTED = "Instrument#setupArguments() not implemented";
 
     //

@@ -202,7 +202,7 @@ public class IborIndex extends InterestRateIndex {
 
     @Override
     protected double forecastFixing(final Date fixingDate) {
-        QL.require(!termStructure.empty(), "no forecasting term structure set to " + name());
+        QL.require(!termStructure.empty(), "null term structure set to this instance of " + name());
         final Date fixingValueDate = valueDate(fixingDate);
         final Date endValueDate = maturityDate(fixingValueDate);
         final double fixingDiscount = termStructure.currentLink().discount(fixingValueDate);

@@ -1,0 +1,5808 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "defaults": {
+          "fair_rate": 0.02472469019598251,
+          "fair_spread": 0.005173614789918942,
+          "fixed_day_count": "30/360 (Bond Basis)",
+          "fixed_leg": [
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.49444444444444446,
+              "accrual_start": 46034,
+              "amount": 1.4833333333333254,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46213,
+              "rate": 0.03,
+              "reference_end": 46213,
+              "reference_start": 46034
+            },
+            {
+              "accrual_end": 46398,
+              "accrual_period": 0.5027777777777778,
+              "accrual_start": 46213,
+              "amount": 1.5083333333333337,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46398,
+              "rate": 0.03,
+              "reference_end": 46398,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46580,
+              "accrual_period": 0.5027777777777778,
+              "accrual_start": 46398,
+              "amount": 1.5083333333333337,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46580,
+              "rate": 0.03,
+              "reference_end": 46580,
+              "reference_start": 46398
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.49444444444444446,
+              "accrual_start": 46580,
+              "amount": 1.4833333333333254,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46762,
+              "rate": 0.03,
+              "reference_end": 46762,
+              "reference_start": 46580
+            }
+          ],
+          "fixed_leg_bps": -0.019393821045627948,
+          "fixed_leg_npv": -5.81814631368837,
+          "fixed_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "fixed_rate": 0.03,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46122,
+              "accrual_period": 0.25,
+              "accrual_start": 46032,
+              "amount": 0.5389906098688169,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46030,
+                46059,
+                46087
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46122,
+              "rate": 0.021559624394752674,
+              "rate_spread": 0.0,
+              "reference_end": 46122,
+              "reference_start": 46032
+            },
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46122,
+              "amount": 0.5822249010775327,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46120,
+                46149,
+                46181
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46213,
+              "rate": 0.023033073009660635,
+              "rate_spread": 0.0,
+              "reference_end": 46213,
+              "reference_start": 46122
+            },
+            {
+              "accrual_end": 46305,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46213,
+              "amount": 0.626717728270143,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46211,
+                46240,
+                46273
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46305,
+              "rate": 0.02452373719317951,
+              "rate_spread": 0.0,
+              "reference_end": 46305,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46397,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46305,
+              "amount": 0.6625905789166664,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46303,
+                46332,
+                46364
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46397,
+              "rate": 0.025927457435869557,
+              "rate_spread": 0.0,
+              "reference_end": 46397,
+              "reference_start": 46305
+            },
+            {
+              "accrual_end": 46487,
+              "accrual_period": 0.25,
+              "accrual_start": 46397,
+              "amount": 0.609250703377251,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46394,
+                46426,
+                46454
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46487,
+              "rate": 0.02437002813509004,
+              "rate_spread": 0.0,
+              "reference_end": 46487,
+              "reference_start": 46397
+            },
+            {
+              "accrual_end": 46578,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46487,
+              "amount": 0.6222769040055809,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46485,
+                46513,
+                46546
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46578,
+              "rate": 0.024617547850770236,
+              "rate_spread": 0.0,
+              "reference_end": 46578,
+              "reference_start": 46487
+            },
+            {
+              "accrual_end": 46670,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46578,
+              "amount": 0.6354731829343763,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46576,
+                46605,
+                46638
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46670,
+              "rate": 0.024866341940910378,
+              "rate_spread": 0.0,
+              "reference_end": 46670,
+              "reference_start": 46578
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46670,
+              "amount": 0.6418206183133934,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46667,
+                46699,
+                46729
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46762,
+              "rate": 0.025114719847045833,
+              "rate_spread": 0.0,
+              "reference_end": 46762,
+              "reference_start": 46670
+            }
+          ],
+          "floating_leg_bps": 0.019775035145391022,
+          "floating_leg_npv": 4.795062170694751,
+          "floating_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "floating_schedule": [
+            46032,
+            46122,
+            46213,
+            46305,
+            46397,
+            46487,
+            46578,
+            46670,
+            46762
+          ],
+          "maturity_date": 46762,
+          "nominal": "nominal is not constant",
+          "npv": -1.0230841429936186,
+          "payment_convention": 4,
+          "start_date": 46032,
+          "type": "Payer"
+        },
+        "defaults_raw": {
+          "fair_rate": 0.024467172963400077,
+          "fair_spread": 0.005500407859603441,
+          "fixed_day_count": "Actual/360",
+          "fixed_leg": [
+            {
+              "accrual_end": 46397,
+              "accrual_period": 1.0138888888888888,
+              "accrual_start": 46032,
+              "amount": 3.041666666666676,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46397,
+              "rate": 0.03,
+              "reference_end": 46397,
+              "reference_start": 46032
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 1.0138888888888888,
+              "accrual_start": 46397,
+              "amount": 3.041666666666676,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46762,
+              "rate": 0.03,
+              "reference_end": 46762,
+              "reference_start": 46397
+            }
+          ],
+          "fixed_leg_bps": 0.019602400087433056,
+          "fixed_leg_npv": 5.880720026229934,
+          "fixed_nominals": [
+            100.0,
+            100.0
+          ],
+          "fixed_rate": 0.03,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.5027777777777778,
+              "accrual_start": 46032,
+              "amount": 1.124353648491483,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46030,
+                46059,
+                46087,
+                46120,
+                46149,
+                46181
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46213,
+              "rate": 0.022362834997620654,
+              "rate_spread": 0.0,
+              "reference_end": 46213,
+              "reference_start": 46032
+            },
+            {
+              "accrual_end": 46397,
+              "accrual_period": 0.5111111111111111,
+              "accrual_start": 46213,
+              "amount": 1.293460879810726,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46211,
+                46240,
+                46273,
+                46303,
+                46332,
+                46364
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46397,
+              "rate": 0.025306843300644644,
+              "rate_spread": 0.0,
+              "reference_end": 46397,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46578,
+              "accrual_period": 0.5027777777777778,
+              "accrual_start": 46397,
+              "amount": 1.2353188337974164,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46394,
+                46426,
+                46454,
+                46485,
+                46513,
+                46546
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46578,
+              "rate": 0.02456987735729668,
+              "rate_spread": 0.0,
+              "reference_end": 46578,
+              "reference_start": 46397
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.5111111111111111,
+              "accrual_start": 46578,
+              "amount": 1.281372399159686,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46576,
+                46605,
+                46638,
+                46667,
+                46699,
+                46729
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46762,
+              "rate": 0.025070329548776464,
+              "rate_spread": 0.0,
+              "reference_end": 46762,
+              "reference_start": 46578
+            }
+          ],
+          "floating_leg_bps": -0.01971793582482038,
+          "floating_leg_npv": -4.796153134369951,
+          "floating_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "floating_schedule": [
+            46032,
+            46213,
+            46397,
+            46578,
+            46762
+          ],
+          "maturity_date": 46762,
+          "nominal": "nominal is not constant",
+          "npv": 1.084566891859983,
+          "payment_convention": 4,
+          "start_date": 46032,
+          "type": "Receiver"
+        },
+        "lag_0_none_0": {
+          "fair_rate": 0.025394505425315295,
+          "fair_spread": 0.000607705198690072,
+          "fixed_day_count": "Actual/360",
+          "fixed_leg": [
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.49722222222222223,
+              "accrual_start": 46034,
+              "amount": 1.24305555555555,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46213,
+              "rate": 0.025,
+              "reference_end": 46213,
+              "reference_start": 46034
+            },
+            {
+              "accrual_end": 46398,
+              "accrual_period": 0.5138888888888888,
+              "accrual_start": 46213,
+              "amount": 1.2847222222222232,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46398,
+              "rate": 0.025,
+              "reference_end": 46398,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46580,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46398,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46580,
+              "rate": 0.025,
+              "reference_end": 46580,
+              "reference_start": 46398
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46580,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46762,
+              "rate": 0.025,
+              "reference_end": 46762,
+              "reference_start": 46580
+            }
+          ],
+          "fixed_leg_bps": 0.019662975156229973,
+          "fixed_leg_npv": 4.915743789057484,
+          "fixed_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "fixed_rate": 0.025,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46122,
+              "accrual_period": 0.25,
+              "accrual_start": 46032,
+              "amount": 0.5640823454045707,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46030,
+                46059,
+                46087
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46122,
+              "rate": 0.022563293816182828,
+              "rate_spread": 0.001,
+              "reference_end": 46122,
+              "reference_start": 46032
+            },
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46122,
+              "amount": 0.6076028213623852,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46120,
+                46149,
+                46181
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46213,
+              "rate": 0.024037034691259195,
+              "rate_spread": 0.001,
+              "reference_end": 46213,
+              "reference_start": 46122
+            },
+            {
+              "accrual_end": 46305,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46213,
+              "amount": 0.652382127374973,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46211,
+                46240,
+                46273
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46307,
+              "rate": 0.025527996288585902,
+              "rate_spread": 0.001,
+              "reference_end": 46305,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46397,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46305,
+              "amount": 0.6882610663156097,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46303,
+                46332,
+                46364
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46398,
+              "rate": 0.026931954768871686,
+              "rate_spread": 0.001,
+              "reference_end": 46397,
+              "reference_start": 46305
+            },
+            {
+              "accrual_end": 46487,
+              "accrual_period": 0.25,
+              "accrual_start": 46397,
+              "amount": 0.6343541146310416,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46394,
+                46426,
+                46454
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46489,
+              "rate": 0.025374164585241665,
+              "rate_spread": 0.001,
+              "reference_end": 46487,
+              "reference_start": 46397
+            },
+            {
+              "accrual_end": 46578,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46487,
+              "amount": 0.6476615600175872,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46485,
+                46513,
+                46546
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46580,
+              "rate": 0.02562177600069576,
+              "rate_spread": 0.001,
+              "reference_end": 46578,
+              "reference_start": 46487
+            },
+            {
+              "accrual_end": 46670,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46578,
+              "amount": 0.6611390604500222,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46576,
+                46605,
+                46638
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46671,
+              "rate": 0.025870658887174786,
+              "rate_spread": 0.001,
+              "reference_end": 46670,
+              "reference_start": 46578
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46670,
+              "amount": 0.6674875729141938,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46667,
+                46699,
+                46729
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46762,
+              "rate": 0.026119078940120628,
+              "rate_spread": 0.001,
+              "reference_end": 46762,
+              "reference_start": 46670
+            }
+          ],
+          "floating_leg_bps": -0.019773778166497002,
+          "floating_leg_npv": -4.9933152928272095,
+          "floating_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "floating_schedule": [
+            46032,
+            46122,
+            46213,
+            46305,
+            46397,
+            46487,
+            46578,
+            46670,
+            46762
+          ],
+          "maturity_date": 46762,
+          "nominal": "nominal is not constant",
+          "npv": -0.07757150376972533,
+          "payment_convention": 0,
+          "start_date": 46032,
+          "type": "Receiver"
+        },
+        "lag_0_none_1": {
+          "fair_rate": 0.025394505425315295,
+          "fair_spread": 0.000607705198690072,
+          "fixed_day_count": "Actual/360",
+          "fixed_leg": [
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.49722222222222223,
+              "accrual_start": 46034,
+              "amount": 1.24305555555555,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46213,
+              "rate": 0.025,
+              "reference_end": 46213,
+              "reference_start": 46034
+            },
+            {
+              "accrual_end": 46398,
+              "accrual_period": 0.5138888888888888,
+              "accrual_start": 46213,
+              "amount": 1.2847222222222232,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46398,
+              "rate": 0.025,
+              "reference_end": 46398,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46580,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46398,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46580,
+              "rate": 0.025,
+              "reference_end": 46580,
+              "reference_start": 46398
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46580,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46762,
+              "rate": 0.025,
+              "reference_end": 46762,
+              "reference_start": 46580
+            }
+          ],
+          "fixed_leg_bps": 0.019662975156229973,
+          "fixed_leg_npv": 4.915743789057484,
+          "fixed_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "fixed_rate": 0.025,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46122,
+              "accrual_period": 0.25,
+              "accrual_start": 46032,
+              "amount": 0.5640823454045707,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46030,
+                46059,
+                46087
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46122,
+              "rate": 0.022563293816182828,
+              "rate_spread": 0.001,
+              "reference_end": 46122,
+              "reference_start": 46032
+            },
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46122,
+              "amount": 0.6076028213623852,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46120,
+                46149,
+                46181
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46213,
+              "rate": 0.024037034691259195,
+              "rate_spread": 0.001,
+              "reference_end": 46213,
+              "reference_start": 46122
+            },
+            {
+              "accrual_end": 46305,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46213,
+              "amount": 0.652382127374973,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46211,
+                46240,
+                46273
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46307,
+              "rate": 0.025527996288585902,
+              "rate_spread": 0.001,
+              "reference_end": 46305,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46397,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46305,
+              "amount": 0.6882610663156097,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46303,
+                46332,
+                46364
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46398,
+              "rate": 0.026931954768871686,
+              "rate_spread": 0.001,
+              "reference_end": 46397,
+              "reference_start": 46305
+            },
+            {
+              "accrual_end": 46487,
+              "accrual_period": 0.25,
+              "accrual_start": 46397,
+              "amount": 0.6343541146310416,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46394,
+                46426,
+                46454
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46489,
+              "rate": 0.025374164585241665,
+              "rate_spread": 0.001,
+              "reference_end": 46487,
+              "reference_start": 46397
+            },
+            {
+              "accrual_end": 46578,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46487,
+              "amount": 0.6476615600175872,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46485,
+                46513,
+                46546
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46580,
+              "rate": 0.02562177600069576,
+              "rate_spread": 0.001,
+              "reference_end": 46578,
+              "reference_start": 46487
+            },
+            {
+              "accrual_end": 46670,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46578,
+              "amount": 0.6611390604500222,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46576,
+                46605,
+                46638
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46671,
+              "rate": 0.025870658887174786,
+              "rate_spread": 0.001,
+              "reference_end": 46670,
+              "reference_start": 46578
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46670,
+              "amount": 0.6674875729141938,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46667,
+                46699,
+                46729
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46762,
+              "rate": 0.026119078940120628,
+              "rate_spread": 0.001,
+              "reference_end": 46762,
+              "reference_start": 46670
+            }
+          ],
+          "floating_leg_bps": -0.019773778166497002,
+          "floating_leg_npv": -4.9933152928272095,
+          "floating_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "floating_schedule": [
+            46032,
+            46122,
+            46213,
+            46305,
+            46397,
+            46487,
+            46578,
+            46670,
+            46762
+          ],
+          "maturity_date": 46762,
+          "nominal": "nominal is not constant",
+          "npv": -0.07757150376972533,
+          "payment_convention": 1,
+          "start_date": 46032,
+          "type": "Receiver"
+        },
+        "lag_0_none_2": {
+          "fair_rate": 0.025397609942982152,
+          "fair_spread": 0.0006046652629366019,
+          "fixed_day_count": "Actual/360",
+          "fixed_leg": [
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.49722222222222223,
+              "accrual_start": 46034,
+              "amount": 1.24305555555555,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46213,
+              "rate": 0.025,
+              "reference_end": 46213,
+              "reference_start": 46034
+            },
+            {
+              "accrual_end": 46398,
+              "accrual_period": 0.5138888888888888,
+              "accrual_start": 46213,
+              "amount": 1.2847222222222232,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46398,
+              "rate": 0.025,
+              "reference_end": 46398,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46580,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46398,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46580,
+              "rate": 0.025,
+              "reference_end": 46580,
+              "reference_start": 46398
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46580,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46762,
+              "rate": 0.025,
+              "reference_end": 46762,
+              "reference_start": 46580
+            }
+          ],
+          "fixed_leg_bps": 0.019662975156229973,
+          "fixed_leg_npv": 4.915743789057484,
+          "fixed_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "fixed_rate": 0.025,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46122,
+              "accrual_period": 0.25,
+              "accrual_start": 46032,
+              "amount": 0.5640823454045707,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46030,
+                46059,
+                46087
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46122,
+              "rate": 0.022563293816182828,
+              "rate_spread": 0.001,
+              "reference_end": 46122,
+              "reference_start": 46032
+            },
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46122,
+              "amount": 0.6076028213623852,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46120,
+                46149,
+                46181
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46213,
+              "rate": 0.024037034691259195,
+              "rate_spread": 0.001,
+              "reference_end": 46213,
+              "reference_start": 46122
+            },
+            {
+              "accrual_end": 46305,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46213,
+              "amount": 0.652382127374973,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46211,
+                46240,
+                46273
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46304,
+              "rate": 0.025527996288585902,
+              "rate_spread": 0.001,
+              "reference_end": 46305,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46397,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46305,
+              "amount": 0.6882610663156097,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46303,
+                46332,
+                46364
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46395,
+              "rate": 0.026931954768871686,
+              "rate_spread": 0.001,
+              "reference_end": 46397,
+              "reference_start": 46305
+            },
+            {
+              "accrual_end": 46487,
+              "accrual_period": 0.25,
+              "accrual_start": 46397,
+              "amount": 0.6343541146310416,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46394,
+                46426,
+                46454
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46486,
+              "rate": 0.025374164585241665,
+              "rate_spread": 0.001,
+              "reference_end": 46487,
+              "reference_start": 46397
+            },
+            {
+              "accrual_end": 46578,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46487,
+              "amount": 0.6476615600175872,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46485,
+                46513,
+                46546
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46577,
+              "rate": 0.02562177600069576,
+              "rate_spread": 0.001,
+              "reference_end": 46578,
+              "reference_start": 46487
+            },
+            {
+              "accrual_end": 46670,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46578,
+              "amount": 0.6611390604500222,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46576,
+                46605,
+                46638
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46668,
+              "rate": 0.025870658887174786,
+              "rate_spread": 0.001,
+              "reference_end": 46670,
+              "reference_start": 46578
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46670,
+              "amount": 0.6674875729141938,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46667,
+                46699,
+                46729
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46762,
+              "rate": 0.026119078940120628,
+              "rate_spread": 0.001,
+              "reference_end": 46762,
+              "reference_start": 46670
+            }
+          ],
+          "floating_leg_bps": -0.019776138289295454,
+          "floating_leg_npv": -4.993925733364764,
+          "floating_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "floating_schedule": [
+            46032,
+            46122,
+            46213,
+            46305,
+            46397,
+            46487,
+            46578,
+            46670,
+            46762
+          ],
+          "maturity_date": 46762,
+          "nominal": "nominal is not constant",
+          "npv": -0.0781819443072802,
+          "payment_convention": 2,
+          "start_date": 46032,
+          "type": "Receiver"
+        },
+        "lag_0_us_0": {
+          "fair_rate": 0.025394087804218243,
+          "fair_spread": 0.0006081141473271663,
+          "fixed_day_count": "Actual/360",
+          "fixed_leg": [
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.49722222222222223,
+              "accrual_start": 46034,
+              "amount": 1.24305555555555,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46213,
+              "rate": 0.025,
+              "reference_end": 46213,
+              "reference_start": 46034
+            },
+            {
+              "accrual_end": 46398,
+              "accrual_period": 0.5138888888888888,
+              "accrual_start": 46213,
+              "amount": 1.2847222222222232,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46398,
+              "rate": 0.025,
+              "reference_end": 46398,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46580,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46398,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46580,
+              "rate": 0.025,
+              "reference_end": 46580,
+              "reference_start": 46398
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46580,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46762,
+              "rate": 0.025,
+              "reference_end": 46762,
+              "reference_start": 46580
+            }
+          ],
+          "fixed_leg_bps": -0.019662975156229973,
+          "fixed_leg_npv": -4.915743789057484,
+          "fixed_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "fixed_rate": 0.025,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46122,
+              "accrual_period": 0.25,
+              "accrual_start": 46032,
+              "amount": 0.5640823454045707,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46030,
+                46059,
+                46087
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46122,
+              "rate": 0.022563293816182828,
+              "rate_spread": 0.001,
+              "reference_end": 46122,
+              "reference_start": 46032
+            },
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46122,
+              "amount": 0.6076028213623852,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46120,
+                46149,
+                46181
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46213,
+              "rate": 0.024037034691259195,
+              "rate_spread": 0.001,
+              "reference_end": 46213,
+              "reference_start": 46122
+            },
+            {
+              "accrual_end": 46305,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46213,
+              "amount": 0.652382127374973,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46211,
+                46240,
+                46273
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46308,
+              "rate": 0.025527996288585902,
+              "rate_spread": 0.001,
+              "reference_end": 46305,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46397,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46305,
+              "amount": 0.6882610663156097,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46303,
+                46332,
+                46364
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46398,
+              "rate": 0.026931954768871686,
+              "rate_spread": 0.001,
+              "reference_end": 46397,
+              "reference_start": 46305
+            },
+            {
+              "accrual_end": 46487,
+              "accrual_period": 0.25,
+              "accrual_start": 46397,
+              "amount": 0.6343541146310416,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46394,
+                46426,
+                46454
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46489,
+              "rate": 0.025374164585241665,
+              "rate_spread": 0.001,
+              "reference_end": 46487,
+              "reference_start": 46397
+            },
+            {
+              "accrual_end": 46578,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46487,
+              "amount": 0.6476615600175872,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46485,
+                46513,
+                46546
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46580,
+              "rate": 0.02562177600069576,
+              "rate_spread": 0.001,
+              "reference_end": 46578,
+              "reference_start": 46487
+            },
+            {
+              "accrual_end": 46670,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46578,
+              "amount": 0.6611390604500222,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46576,
+                46605,
+                46638
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46672,
+              "rate": 0.025870658887174786,
+              "rate_spread": 0.001,
+              "reference_end": 46670,
+              "reference_start": 46578
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46670,
+              "amount": 0.6674875729141938,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46667,
+                46699,
+                46729
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46762,
+              "rate": 0.026119078940120628,
+              "rate_spread": 0.001,
+              "reference_end": 46762,
+              "reference_start": 46670
+            }
+          ],
+          "floating_leg_bps": 0.019773458650944715,
+          "floating_leg_npv": 4.993233176094649,
+          "floating_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "floating_schedule": [
+            46032,
+            46122,
+            46213,
+            46305,
+            46397,
+            46487,
+            46578,
+            46670,
+            46762
+          ],
+          "maturity_date": 46762,
+          "nominal": "nominal is not constant",
+          "npv": 0.0774893870371649,
+          "payment_convention": 0,
+          "start_date": 46032,
+          "type": "Payer"
+        },
+        "lag_0_us_1": {
+          "fair_rate": 0.025394087804218243,
+          "fair_spread": 0.0006081141473271663,
+          "fixed_day_count": "Actual/360",
+          "fixed_leg": [
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.49722222222222223,
+              "accrual_start": 46034,
+              "amount": 1.24305555555555,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46213,
+              "rate": 0.025,
+              "reference_end": 46213,
+              "reference_start": 46034
+            },
+            {
+              "accrual_end": 46398,
+              "accrual_period": 0.5138888888888888,
+              "accrual_start": 46213,
+              "amount": 1.2847222222222232,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46398,
+              "rate": 0.025,
+              "reference_end": 46398,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46580,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46398,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46580,
+              "rate": 0.025,
+              "reference_end": 46580,
+              "reference_start": 46398
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46580,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46762,
+              "rate": 0.025,
+              "reference_end": 46762,
+              "reference_start": 46580
+            }
+          ],
+          "fixed_leg_bps": -0.019662975156229973,
+          "fixed_leg_npv": -4.915743789057484,
+          "fixed_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "fixed_rate": 0.025,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46122,
+              "accrual_period": 0.25,
+              "accrual_start": 46032,
+              "amount": 0.5640823454045707,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46030,
+                46059,
+                46087
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46122,
+              "rate": 0.022563293816182828,
+              "rate_spread": 0.001,
+              "reference_end": 46122,
+              "reference_start": 46032
+            },
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46122,
+              "amount": 0.6076028213623852,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46120,
+                46149,
+                46181
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46213,
+              "rate": 0.024037034691259195,
+              "rate_spread": 0.001,
+              "reference_end": 46213,
+              "reference_start": 46122
+            },
+            {
+              "accrual_end": 46305,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46213,
+              "amount": 0.652382127374973,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46211,
+                46240,
+                46273
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46308,
+              "rate": 0.025527996288585902,
+              "rate_spread": 0.001,
+              "reference_end": 46305,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46397,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46305,
+              "amount": 0.6882610663156097,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46303,
+                46332,
+                46364
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46398,
+              "rate": 0.026931954768871686,
+              "rate_spread": 0.001,
+              "reference_end": 46397,
+              "reference_start": 46305
+            },
+            {
+              "accrual_end": 46487,
+              "accrual_period": 0.25,
+              "accrual_start": 46397,
+              "amount": 0.6343541146310416,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46394,
+                46426,
+                46454
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46489,
+              "rate": 0.025374164585241665,
+              "rate_spread": 0.001,
+              "reference_end": 46487,
+              "reference_start": 46397
+            },
+            {
+              "accrual_end": 46578,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46487,
+              "amount": 0.6476615600175872,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46485,
+                46513,
+                46546
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46580,
+              "rate": 0.02562177600069576,
+              "rate_spread": 0.001,
+              "reference_end": 46578,
+              "reference_start": 46487
+            },
+            {
+              "accrual_end": 46670,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46578,
+              "amount": 0.6611390604500222,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46576,
+                46605,
+                46638
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46672,
+              "rate": 0.025870658887174786,
+              "rate_spread": 0.001,
+              "reference_end": 46670,
+              "reference_start": 46578
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46670,
+              "amount": 0.6674875729141938,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46667,
+                46699,
+                46729
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46762,
+              "rate": 0.026119078940120628,
+              "rate_spread": 0.001,
+              "reference_end": 46762,
+              "reference_start": 46670
+            }
+          ],
+          "floating_leg_bps": 0.019773458650944715,
+          "floating_leg_npv": 4.993233176094649,
+          "floating_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "floating_schedule": [
+            46032,
+            46122,
+            46213,
+            46305,
+            46397,
+            46487,
+            46578,
+            46670,
+            46762
+          ],
+          "maturity_date": 46762,
+          "nominal": "nominal is not constant",
+          "npv": 0.0774893870371649,
+          "payment_convention": 1,
+          "start_date": 46032,
+          "type": "Payer"
+        },
+        "lag_0_us_2": {
+          "fair_rate": 0.025397609942982152,
+          "fair_spread": 0.0006046652629366019,
+          "fixed_day_count": "Actual/360",
+          "fixed_leg": [
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.49722222222222223,
+              "accrual_start": 46034,
+              "amount": 1.24305555555555,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46213,
+              "rate": 0.025,
+              "reference_end": 46213,
+              "reference_start": 46034
+            },
+            {
+              "accrual_end": 46398,
+              "accrual_period": 0.5138888888888888,
+              "accrual_start": 46213,
+              "amount": 1.2847222222222232,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46398,
+              "rate": 0.025,
+              "reference_end": 46398,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46580,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46398,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46580,
+              "rate": 0.025,
+              "reference_end": 46580,
+              "reference_start": 46398
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46580,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46762,
+              "rate": 0.025,
+              "reference_end": 46762,
+              "reference_start": 46580
+            }
+          ],
+          "fixed_leg_bps": -0.019662975156229973,
+          "fixed_leg_npv": -4.915743789057484,
+          "fixed_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "fixed_rate": 0.025,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46122,
+              "accrual_period": 0.25,
+              "accrual_start": 46032,
+              "amount": 0.5640823454045707,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46030,
+                46059,
+                46087
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46122,
+              "rate": 0.022563293816182828,
+              "rate_spread": 0.001,
+              "reference_end": 46122,
+              "reference_start": 46032
+            },
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46122,
+              "amount": 0.6076028213623852,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46120,
+                46149,
+                46181
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46213,
+              "rate": 0.024037034691259195,
+              "rate_spread": 0.001,
+              "reference_end": 46213,
+              "reference_start": 46122
+            },
+            {
+              "accrual_end": 46305,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46213,
+              "amount": 0.652382127374973,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46211,
+                46240,
+                46273
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46304,
+              "rate": 0.025527996288585902,
+              "rate_spread": 0.001,
+              "reference_end": 46305,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46397,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46305,
+              "amount": 0.6882610663156097,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46303,
+                46332,
+                46364
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46395,
+              "rate": 0.026931954768871686,
+              "rate_spread": 0.001,
+              "reference_end": 46397,
+              "reference_start": 46305
+            },
+            {
+              "accrual_end": 46487,
+              "accrual_period": 0.25,
+              "accrual_start": 46397,
+              "amount": 0.6343541146310416,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46394,
+                46426,
+                46454
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46486,
+              "rate": 0.025374164585241665,
+              "rate_spread": 0.001,
+              "reference_end": 46487,
+              "reference_start": 46397
+            },
+            {
+              "accrual_end": 46578,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46487,
+              "amount": 0.6476615600175872,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46485,
+                46513,
+                46546
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46577,
+              "rate": 0.02562177600069576,
+              "rate_spread": 0.001,
+              "reference_end": 46578,
+              "reference_start": 46487
+            },
+            {
+              "accrual_end": 46670,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46578,
+              "amount": 0.6611390604500222,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46576,
+                46605,
+                46638
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46668,
+              "rate": 0.025870658887174786,
+              "rate_spread": 0.001,
+              "reference_end": 46670,
+              "reference_start": 46578
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46670,
+              "amount": 0.6674875729141938,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46667,
+                46699,
+                46729
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46762,
+              "rate": 0.026119078940120628,
+              "rate_spread": 0.001,
+              "reference_end": 46762,
+              "reference_start": 46670
+            }
+          ],
+          "floating_leg_bps": 0.019776138289295454,
+          "floating_leg_npv": 4.993925733364764,
+          "floating_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "floating_schedule": [
+            46032,
+            46122,
+            46213,
+            46305,
+            46397,
+            46487,
+            46578,
+            46670,
+            46762
+          ],
+          "maturity_date": 46762,
+          "nominal": "nominal is not constant",
+          "npv": 0.0781819443072802,
+          "payment_convention": 2,
+          "start_date": 46032,
+          "type": "Payer"
+        },
+        "lag_2_none_0": {
+          "fair_rate": 0.02534148516434772,
+          "fair_spread": 0.0006604423638292664,
+          "fixed_day_count": "Actual/360",
+          "fixed_leg": [
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.49722222222222223,
+              "accrual_start": 46034,
+              "amount": 1.24305555555555,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46217,
+              "rate": 0.025,
+              "reference_end": 46213,
+              "reference_start": 46034
+            },
+            {
+              "accrual_end": 46398,
+              "accrual_period": 0.5138888888888888,
+              "accrual_start": 46213,
+              "amount": 1.2847222222222232,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46400,
+              "rate": 0.025,
+              "reference_end": 46398,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46580,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46398,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46582,
+              "rate": 0.025,
+              "reference_end": 46580,
+              "reference_start": 46398
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46580,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46764,
+              "rate": 0.025,
+              "reference_end": 46762,
+              "reference_start": 46580
+            }
+          ],
+          "fixed_leg_bps": 0.01965988816263705,
+          "fixed_leg_npv": 4.914972040659254,
+          "fixed_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "fixed_rate": 0.025,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46122,
+              "accrual_period": 0.25,
+              "accrual_start": 46032,
+              "amount": 0.5630263759367399,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46030,
+                46059,
+                46087
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46126,
+              "rate": 0.022521055037469595,
+              "rate_spread": 0.001,
+              "reference_end": 46122,
+              "reference_start": 46032
+            },
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46122,
+              "amount": 0.6063766742367246,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46120,
+                46149,
+                46181
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46217,
+              "rate": 0.02398852777200229,
+              "rate_spread": 0.001,
+              "reference_end": 46213,
+              "reference_start": 46122
+            },
+            {
+              "accrual_end": 46305,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46213,
+              "amount": 0.6509686203524745,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46211,
+                46240,
+                46273
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46308,
+              "rate": 0.025472685144227264,
+              "rate_spread": 0.001,
+              "reference_end": 46305,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46397,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46305,
+              "amount": 0.6866882781652509,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46303,
+                46332,
+                46364
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46399,
+              "rate": 0.026870410884727212,
+              "rate_spread": 0.001,
+              "reference_end": 46397,
+              "reference_start": 46305
+            },
+            {
+              "accrual_end": 46487,
+              "accrual_period": 0.25,
+              "accrual_start": 46397,
+              "amount": 0.6330189640808085,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46394,
+                46426,
+                46454
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46490,
+              "rate": 0.02532075856323234,
+              "rate_spread": 0.001,
+              "reference_end": 46487,
+              "reference_start": 46397
+            },
+            {
+              "accrual_end": 46578,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46487,
+              "amount": 0.6462685218210551,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46485,
+                46513,
+                46546
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46581,
+              "rate": 0.025566666797316468,
+              "rate_spread": 0.001,
+              "reference_end": 46578,
+              "reference_start": 46487
+            },
+            {
+              "accrual_end": 46670,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46578,
+              "amount": 0.6596874986547595,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46576,
+                46605,
+                46638
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46672,
+              "rate": 0.025813858643012333,
+              "rate_spread": 0.001,
+              "reference_end": 46670,
+              "reference_start": 46578
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46670,
+              "amount": 0.6660081036728873,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46667,
+                46699,
+                46729
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46764,
+              "rate": 0.02606118666546081,
+              "rate_spread": 0.001,
+              "reference_end": 46762,
+              "reference_start": 46670
+            }
+          ],
+          "floating_leg_bps": -0.01977148921162902,
+          "floating_leg_npv": -4.982107642062013,
+          "floating_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "floating_schedule": [
+            46032,
+            46122,
+            46213,
+            46305,
+            46397,
+            46487,
+            46578,
+            46670,
+            46762
+          ],
+          "maturity_date": 46762,
+          "nominal": "nominal is not constant",
+          "npv": -0.06713560140275909,
+          "payment_convention": 0,
+          "start_date": 46032,
+          "type": "Receiver"
+        },
+        "lag_2_none_1": {
+          "fair_rate": 0.02534148516434772,
+          "fair_spread": 0.0006604423638292664,
+          "fixed_day_count": "Actual/360",
+          "fixed_leg": [
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.49722222222222223,
+              "accrual_start": 46034,
+              "amount": 1.24305555555555,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46217,
+              "rate": 0.025,
+              "reference_end": 46213,
+              "reference_start": 46034
+            },
+            {
+              "accrual_end": 46398,
+              "accrual_period": 0.5138888888888888,
+              "accrual_start": 46213,
+              "amount": 1.2847222222222232,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46400,
+              "rate": 0.025,
+              "reference_end": 46398,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46580,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46398,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46582,
+              "rate": 0.025,
+              "reference_end": 46580,
+              "reference_start": 46398
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46580,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46764,
+              "rate": 0.025,
+              "reference_end": 46762,
+              "reference_start": 46580
+            }
+          ],
+          "fixed_leg_bps": 0.01965988816263705,
+          "fixed_leg_npv": 4.914972040659254,
+          "fixed_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "fixed_rate": 0.025,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46122,
+              "accrual_period": 0.25,
+              "accrual_start": 46032,
+              "amount": 0.5630263759367399,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46030,
+                46059,
+                46087
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46126,
+              "rate": 0.022521055037469595,
+              "rate_spread": 0.001,
+              "reference_end": 46122,
+              "reference_start": 46032
+            },
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46122,
+              "amount": 0.6063766742367246,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46120,
+                46149,
+                46181
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46217,
+              "rate": 0.02398852777200229,
+              "rate_spread": 0.001,
+              "reference_end": 46213,
+              "reference_start": 46122
+            },
+            {
+              "accrual_end": 46305,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46213,
+              "amount": 0.6509686203524745,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46211,
+                46240,
+                46273
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46308,
+              "rate": 0.025472685144227264,
+              "rate_spread": 0.001,
+              "reference_end": 46305,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46397,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46305,
+              "amount": 0.6866882781652509,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46303,
+                46332,
+                46364
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46399,
+              "rate": 0.026870410884727212,
+              "rate_spread": 0.001,
+              "reference_end": 46397,
+              "reference_start": 46305
+            },
+            {
+              "accrual_end": 46487,
+              "accrual_period": 0.25,
+              "accrual_start": 46397,
+              "amount": 0.6330189640808085,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46394,
+                46426,
+                46454
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46490,
+              "rate": 0.02532075856323234,
+              "rate_spread": 0.001,
+              "reference_end": 46487,
+              "reference_start": 46397
+            },
+            {
+              "accrual_end": 46578,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46487,
+              "amount": 0.6462685218210551,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46485,
+                46513,
+                46546
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46581,
+              "rate": 0.025566666797316468,
+              "rate_spread": 0.001,
+              "reference_end": 46578,
+              "reference_start": 46487
+            },
+            {
+              "accrual_end": 46670,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46578,
+              "amount": 0.6596874986547595,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46576,
+                46605,
+                46638
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46672,
+              "rate": 0.025813858643012333,
+              "rate_spread": 0.001,
+              "reference_end": 46670,
+              "reference_start": 46578
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46670,
+              "amount": 0.6660081036728873,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46667,
+                46699,
+                46729
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46764,
+              "rate": 0.02606118666546081,
+              "rate_spread": 0.001,
+              "reference_end": 46762,
+              "reference_start": 46670
+            }
+          ],
+          "floating_leg_bps": -0.01977148921162902,
+          "floating_leg_npv": -4.982107642062013,
+          "floating_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "floating_schedule": [
+            46032,
+            46122,
+            46213,
+            46305,
+            46397,
+            46487,
+            46578,
+            46670,
+            46762
+          ],
+          "maturity_date": 46762,
+          "nominal": "nominal is not constant",
+          "npv": -0.06713560140275909,
+          "payment_convention": 1,
+          "start_date": 46032,
+          "type": "Receiver"
+        },
+        "lag_2_none_2": {
+          "fair_rate": 0.02534148516434772,
+          "fair_spread": 0.0006604423638292664,
+          "fixed_day_count": "Actual/360",
+          "fixed_leg": [
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.49722222222222223,
+              "accrual_start": 46034,
+              "amount": 1.24305555555555,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46217,
+              "rate": 0.025,
+              "reference_end": 46213,
+              "reference_start": 46034
+            },
+            {
+              "accrual_end": 46398,
+              "accrual_period": 0.5138888888888888,
+              "accrual_start": 46213,
+              "amount": 1.2847222222222232,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46400,
+              "rate": 0.025,
+              "reference_end": 46398,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46580,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46398,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46582,
+              "rate": 0.025,
+              "reference_end": 46580,
+              "reference_start": 46398
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46580,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46764,
+              "rate": 0.025,
+              "reference_end": 46762,
+              "reference_start": 46580
+            }
+          ],
+          "fixed_leg_bps": 0.01965988816263705,
+          "fixed_leg_npv": 4.914972040659254,
+          "fixed_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "fixed_rate": 0.025,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46122,
+              "accrual_period": 0.25,
+              "accrual_start": 46032,
+              "amount": 0.5630263759367399,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46030,
+                46059,
+                46087
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46126,
+              "rate": 0.022521055037469595,
+              "rate_spread": 0.001,
+              "reference_end": 46122,
+              "reference_start": 46032
+            },
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46122,
+              "amount": 0.6063766742367246,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46120,
+                46149,
+                46181
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46217,
+              "rate": 0.02398852777200229,
+              "rate_spread": 0.001,
+              "reference_end": 46213,
+              "reference_start": 46122
+            },
+            {
+              "accrual_end": 46305,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46213,
+              "amount": 0.6509686203524745,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46211,
+                46240,
+                46273
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46308,
+              "rate": 0.025472685144227264,
+              "rate_spread": 0.001,
+              "reference_end": 46305,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46397,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46305,
+              "amount": 0.6866882781652509,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46303,
+                46332,
+                46364
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46399,
+              "rate": 0.026870410884727212,
+              "rate_spread": 0.001,
+              "reference_end": 46397,
+              "reference_start": 46305
+            },
+            {
+              "accrual_end": 46487,
+              "accrual_period": 0.25,
+              "accrual_start": 46397,
+              "amount": 0.6330189640808085,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46394,
+                46426,
+                46454
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46490,
+              "rate": 0.02532075856323234,
+              "rate_spread": 0.001,
+              "reference_end": 46487,
+              "reference_start": 46397
+            },
+            {
+              "accrual_end": 46578,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46487,
+              "amount": 0.6462685218210551,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46485,
+                46513,
+                46546
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46581,
+              "rate": 0.025566666797316468,
+              "rate_spread": 0.001,
+              "reference_end": 46578,
+              "reference_start": 46487
+            },
+            {
+              "accrual_end": 46670,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46578,
+              "amount": 0.6596874986547595,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46576,
+                46605,
+                46638
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46672,
+              "rate": 0.025813858643012333,
+              "rate_spread": 0.001,
+              "reference_end": 46670,
+              "reference_start": 46578
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46670,
+              "amount": 0.6660081036728873,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46667,
+                46699,
+                46729
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46764,
+              "rate": 0.02606118666546081,
+              "rate_spread": 0.001,
+              "reference_end": 46762,
+              "reference_start": 46670
+            }
+          ],
+          "floating_leg_bps": -0.01977148921162902,
+          "floating_leg_npv": -4.982107642062013,
+          "floating_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "floating_schedule": [
+            46032,
+            46122,
+            46213,
+            46305,
+            46397,
+            46487,
+            46578,
+            46670,
+            46762
+          ],
+          "maturity_date": 46762,
+          "nominal": "nominal is not constant",
+          "npv": -0.06713560140275909,
+          "payment_convention": 2,
+          "start_date": 46032,
+          "type": "Receiver"
+        },
+        "lag_2_raw": {
+          "fair_rate": 0.024463508115240666,
+          "fair_spread": 0.000532317844814693,
+          "fixed_day_count": "Actual/360",
+          "fixed_leg": [
+            {
+              "accrual_end": 46397,
+              "accrual_period": 1.0138888888888888,
+              "accrual_start": 46032,
+              "amount": 2.5347222222222188,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46399,
+              "rate": 0.025,
+              "reference_end": 46397,
+              "reference_start": 46032
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 1.0138888888888888,
+              "accrual_start": 46397,
+              "amount": 2.5347222222222188,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46764,
+              "rate": 0.025,
+              "reference_end": 46762,
+              "reference_start": 46397
+            }
+          ],
+          "fixed_leg_bps": -0.019599875397680037,
+          "fixed_leg_npv": -4.899968849420003,
+          "fixed_nominals": [
+            100.0,
+            100.0
+          ],
+          "fixed_rate": 0.025,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46152,
+              "accrual_period": 0.3333333333333333,
+              "accrual_start": 46032,
+              "amount": 0.7274443599510683,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46030,
+                46059,
+                46087,
+                46120
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46154,
+              "rate": 0.021823330798532048,
+              "rate_spread": 0.0,
+              "reference_end": 46152,
+              "reference_start": 46032
+            },
+            {
+              "accrual_end": 46275,
+              "accrual_period": 0.3416666666666667,
+              "accrual_start": 46152,
+              "amount": 0.8133041312490707,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46149,
+                46181,
+                46211,
+                46240
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46277,
+              "rate": 0.02380402335363134,
+              "rate_spread": 0.0,
+              "reference_end": 46275,
+              "reference_start": 46152
+            },
+            {
+              "accrual_end": 46397,
+              "accrual_period": 0.3388888888888889,
+              "accrual_start": 46275,
+              "amount": 0.8722027239197239,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46273,
+                46303,
+                46332,
+                46364
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46399,
+              "rate": 0.02573712955828693,
+              "rate_spread": 0.0,
+              "reference_end": 46397,
+              "reference_start": 46275
+            },
+            {
+              "accrual_end": 46517,
+              "accrual_period": 0.3333333333333333,
+              "accrual_start": 46397,
+              "amount": 0.8145441481602678,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46394,
+                46426,
+                46454,
+                46485
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46519,
+              "rate": 0.024436324444808033,
+              "rate_spread": 0.0,
+              "reference_end": 46517,
+              "reference_start": 46397
+            },
+            {
+              "accrual_end": 46640,
+              "accrual_period": 0.3416666666666667,
+              "accrual_start": 46517,
+              "amount": 0.8462710443273513,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46513,
+                46546,
+                46576,
+                46605
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46642,
+              "rate": 0.024768908614459063,
+              "rate_spread": 0.0,
+              "reference_end": 46640,
+              "reference_start": 46517
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.3388888888888889,
+              "accrual_start": 46640,
+              "amount": 0.8506258644126685,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46638,
+                46667,
+                46699,
+                46729
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46764,
+              "rate": 0.025100435343324644,
+              "rate_spread": 0.0,
+              "reference_end": 46762,
+              "reference_start": 46640
+            }
+          ],
+          "floating_leg_bps": 0.019753563017993466,
+          "floating_leg_npv": 4.794817108488508,
+          "floating_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "floating_schedule": [
+            46032,
+            46152,
+            46275,
+            46397,
+            46517,
+            46640,
+            46762
+          ],
+          "maturity_date": 46762,
+          "nominal": "nominal is not constant",
+          "npv": -0.10515174093149504,
+          "payment_convention": 0,
+          "start_date": 46032,
+          "type": "Payer"
+        },
+        "lag_2_us_0": {
+          "fair_rate": 0.02534106828151503,
+          "fair_spread": 0.0006608514113488447,
+          "fixed_day_count": "Actual/360",
+          "fixed_leg": [
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.49722222222222223,
+              "accrual_start": 46034,
+              "amount": 1.24305555555555,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46217,
+              "rate": 0.025,
+              "reference_end": 46213,
+              "reference_start": 46034
+            },
+            {
+              "accrual_end": 46398,
+              "accrual_period": 0.5138888888888888,
+              "accrual_start": 46213,
+              "amount": 1.2847222222222232,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46400,
+              "rate": 0.025,
+              "reference_end": 46398,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46580,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46398,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46582,
+              "rate": 0.025,
+              "reference_end": 46580,
+              "reference_start": 46398
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46580,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46764,
+              "rate": 0.025,
+              "reference_end": 46762,
+              "reference_start": 46580
+            }
+          ],
+          "fixed_leg_bps": -0.01965988816263705,
+          "fixed_leg_npv": -4.914972040659254,
+          "fixed_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "fixed_rate": 0.025,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46122,
+              "accrual_period": 0.25,
+              "accrual_start": 46032,
+              "amount": 0.5630263759367399,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46030,
+                46059,
+                46087
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46126,
+              "rate": 0.022521055037469595,
+              "rate_spread": 0.001,
+              "reference_end": 46122,
+              "reference_start": 46032
+            },
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46122,
+              "amount": 0.6063766742367246,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46120,
+                46149,
+                46181
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46217,
+              "rate": 0.02398852777200229,
+              "rate_spread": 0.001,
+              "reference_end": 46213,
+              "reference_start": 46122
+            },
+            {
+              "accrual_end": 46305,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46213,
+              "amount": 0.6509686203524745,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46211,
+                46240,
+                46273
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46309,
+              "rate": 0.025472685144227264,
+              "rate_spread": 0.001,
+              "reference_end": 46305,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46397,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46305,
+              "amount": 0.6866882781652509,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46303,
+                46332,
+                46364
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46399,
+              "rate": 0.026870410884727212,
+              "rate_spread": 0.001,
+              "reference_end": 46397,
+              "reference_start": 46305
+            },
+            {
+              "accrual_end": 46487,
+              "accrual_period": 0.25,
+              "accrual_start": 46397,
+              "amount": 0.6330189640808085,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46394,
+                46426,
+                46454
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46490,
+              "rate": 0.02532075856323234,
+              "rate_spread": 0.001,
+              "reference_end": 46487,
+              "reference_start": 46397
+            },
+            {
+              "accrual_end": 46578,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46487,
+              "amount": 0.6462685218210551,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46485,
+                46513,
+                46546
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46581,
+              "rate": 0.025566666797316468,
+              "rate_spread": 0.001,
+              "reference_end": 46578,
+              "reference_start": 46487
+            },
+            {
+              "accrual_end": 46670,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46578,
+              "amount": 0.6596874986547595,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46576,
+                46605,
+                46638
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46673,
+              "rate": 0.025813858643012333,
+              "rate_spread": 0.001,
+              "reference_end": 46670,
+              "reference_start": 46578
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46670,
+              "amount": 0.6660081036728873,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46667,
+                46699,
+                46729
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46764,
+              "rate": 0.02606118666546081,
+              "rate_spread": 0.001,
+              "reference_end": 46762,
+              "reference_start": 46670
+            }
+          ],
+          "floating_leg_bps": 0.01977116961352123,
+          "floating_leg_npv": 4.982025683363338,
+          "floating_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "floating_schedule": [
+            46032,
+            46122,
+            46213,
+            46305,
+            46397,
+            46487,
+            46578,
+            46670,
+            46762
+          ],
+          "maturity_date": 46762,
+          "nominal": "nominal is not constant",
+          "npv": 0.06705364270408332,
+          "payment_convention": 0,
+          "start_date": 46032,
+          "type": "Payer"
+        },
+        "lag_2_us_1": {
+          "fair_rate": 0.02534106828151503,
+          "fair_spread": 0.0006608514113488447,
+          "fixed_day_count": "Actual/360",
+          "fixed_leg": [
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.49722222222222223,
+              "accrual_start": 46034,
+              "amount": 1.24305555555555,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46217,
+              "rate": 0.025,
+              "reference_end": 46213,
+              "reference_start": 46034
+            },
+            {
+              "accrual_end": 46398,
+              "accrual_period": 0.5138888888888888,
+              "accrual_start": 46213,
+              "amount": 1.2847222222222232,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46400,
+              "rate": 0.025,
+              "reference_end": 46398,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46580,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46398,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46582,
+              "rate": 0.025,
+              "reference_end": 46580,
+              "reference_start": 46398
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46580,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46764,
+              "rate": 0.025,
+              "reference_end": 46762,
+              "reference_start": 46580
+            }
+          ],
+          "fixed_leg_bps": -0.01965988816263705,
+          "fixed_leg_npv": -4.914972040659254,
+          "fixed_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "fixed_rate": 0.025,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46122,
+              "accrual_period": 0.25,
+              "accrual_start": 46032,
+              "amount": 0.5630263759367399,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46030,
+                46059,
+                46087
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46126,
+              "rate": 0.022521055037469595,
+              "rate_spread": 0.001,
+              "reference_end": 46122,
+              "reference_start": 46032
+            },
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46122,
+              "amount": 0.6063766742367246,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46120,
+                46149,
+                46181
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46217,
+              "rate": 0.02398852777200229,
+              "rate_spread": 0.001,
+              "reference_end": 46213,
+              "reference_start": 46122
+            },
+            {
+              "accrual_end": 46305,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46213,
+              "amount": 0.6509686203524745,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46211,
+                46240,
+                46273
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46309,
+              "rate": 0.025472685144227264,
+              "rate_spread": 0.001,
+              "reference_end": 46305,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46397,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46305,
+              "amount": 0.6866882781652509,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46303,
+                46332,
+                46364
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46399,
+              "rate": 0.026870410884727212,
+              "rate_spread": 0.001,
+              "reference_end": 46397,
+              "reference_start": 46305
+            },
+            {
+              "accrual_end": 46487,
+              "accrual_period": 0.25,
+              "accrual_start": 46397,
+              "amount": 0.6330189640808085,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46394,
+                46426,
+                46454
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46490,
+              "rate": 0.02532075856323234,
+              "rate_spread": 0.001,
+              "reference_end": 46487,
+              "reference_start": 46397
+            },
+            {
+              "accrual_end": 46578,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46487,
+              "amount": 0.6462685218210551,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46485,
+                46513,
+                46546
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46581,
+              "rate": 0.025566666797316468,
+              "rate_spread": 0.001,
+              "reference_end": 46578,
+              "reference_start": 46487
+            },
+            {
+              "accrual_end": 46670,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46578,
+              "amount": 0.6596874986547595,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46576,
+                46605,
+                46638
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46673,
+              "rate": 0.025813858643012333,
+              "rate_spread": 0.001,
+              "reference_end": 46670,
+              "reference_start": 46578
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46670,
+              "amount": 0.6660081036728873,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46667,
+                46699,
+                46729
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46764,
+              "rate": 0.02606118666546081,
+              "rate_spread": 0.001,
+              "reference_end": 46762,
+              "reference_start": 46670
+            }
+          ],
+          "floating_leg_bps": 0.01977116961352123,
+          "floating_leg_npv": 4.982025683363338,
+          "floating_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "floating_schedule": [
+            46032,
+            46122,
+            46213,
+            46305,
+            46397,
+            46487,
+            46578,
+            46670,
+            46762
+          ],
+          "maturity_date": 46762,
+          "nominal": "nominal is not constant",
+          "npv": 0.06705364270408332,
+          "payment_convention": 1,
+          "start_date": 46032,
+          "type": "Payer"
+        },
+        "lag_2_us_2": {
+          "fair_rate": 0.02534106828151503,
+          "fair_spread": 0.0006608514113488447,
+          "fixed_day_count": "Actual/360",
+          "fixed_leg": [
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.49722222222222223,
+              "accrual_start": 46034,
+              "amount": 1.24305555555555,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46217,
+              "rate": 0.025,
+              "reference_end": 46213,
+              "reference_start": 46034
+            },
+            {
+              "accrual_end": 46398,
+              "accrual_period": 0.5138888888888888,
+              "accrual_start": 46213,
+              "amount": 1.2847222222222232,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46400,
+              "rate": 0.025,
+              "reference_end": 46398,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46580,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46398,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46582,
+              "rate": 0.025,
+              "reference_end": 46580,
+              "reference_start": 46398
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46580,
+              "amount": 1.2638888888888866,
+              "ex_coupon_date": null,
+              "nominal": 100.0,
+              "payment_date": 46764,
+              "rate": 0.025,
+              "reference_end": 46762,
+              "reference_start": 46580
+            }
+          ],
+          "fixed_leg_bps": -0.01965988816263705,
+          "fixed_leg_npv": -4.914972040659254,
+          "fixed_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "fixed_rate": 0.025,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46122,
+              "accrual_period": 0.25,
+              "accrual_start": 46032,
+              "amount": 0.5630263759367399,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46030,
+                46059,
+                46087
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46126,
+              "rate": 0.022521055037469595,
+              "rate_spread": 0.001,
+              "reference_end": 46122,
+              "reference_start": 46032
+            },
+            {
+              "accrual_end": 46213,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46122,
+              "amount": 0.6063766742367246,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46120,
+                46149,
+                46181
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46217,
+              "rate": 0.02398852777200229,
+              "rate_spread": 0.001,
+              "reference_end": 46213,
+              "reference_start": 46122
+            },
+            {
+              "accrual_end": 46305,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46213,
+              "amount": 0.6509686203524745,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46211,
+                46240,
+                46273
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46309,
+              "rate": 0.025472685144227264,
+              "rate_spread": 0.001,
+              "reference_end": 46305,
+              "reference_start": 46213
+            },
+            {
+              "accrual_end": 46397,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46305,
+              "amount": 0.6866882781652509,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46303,
+                46332,
+                46364
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46399,
+              "rate": 0.026870410884727212,
+              "rate_spread": 0.001,
+              "reference_end": 46397,
+              "reference_start": 46305
+            },
+            {
+              "accrual_end": 46487,
+              "accrual_period": 0.25,
+              "accrual_start": 46397,
+              "amount": 0.6330189640808085,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46394,
+                46426,
+                46454
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46490,
+              "rate": 0.02532075856323234,
+              "rate_spread": 0.001,
+              "reference_end": 46487,
+              "reference_start": 46397
+            },
+            {
+              "accrual_end": 46578,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46487,
+              "amount": 0.6462685218210551,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46485,
+                46513,
+                46546
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46581,
+              "rate": 0.025566666797316468,
+              "rate_spread": 0.001,
+              "reference_end": 46578,
+              "reference_start": 46487
+            },
+            {
+              "accrual_end": 46670,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46578,
+              "amount": 0.6596874986547595,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46576,
+                46605,
+                46638
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46673,
+              "rate": 0.025813858643012333,
+              "rate_spread": 0.001,
+              "reference_end": 46670,
+              "reference_start": 46578
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46670,
+              "amount": 0.6660081036728873,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46667,
+                46699,
+                46729
+              ],
+              "gearing": 1.0,
+              "nominal": 100.0,
+              "payment_date": 46764,
+              "rate": 0.02606118666546081,
+              "rate_spread": 0.001,
+              "reference_end": 46762,
+              "reference_start": 46670
+            }
+          ],
+          "floating_leg_bps": 0.01977116961352123,
+          "floating_leg_npv": 4.982025683363338,
+          "floating_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "floating_schedule": [
+            46032,
+            46122,
+            46213,
+            46305,
+            46397,
+            46487,
+            46578,
+            46670,
+            46762
+          ],
+          "maturity_date": 46762,
+          "nominal": "nominal is not constant",
+          "npv": 0.06705364270408332,
+          "payment_convention": 2,
+          "start_date": 46032,
+          "type": "Payer"
+        },
+        "not_a_multiple": "number of reset periods (24) is not a multiple of resetsPerCoupon (5)"
+      },
+      "inputs": {},
+      "name": "swaps"
+    },
+    {
+      "expected": {
+        "ex_coupon_calendar": [
+          {
+            "accrual_end": 46213,
+            "accrual_period": 0.5027777777777778,
+            "accrual_start": 46032,
+            "amount": 1.1191252723956868,
+            "coupon_spread": 0.0,
+            "ex_coupon_date": 46184,
+            "fixing_dates": [
+              46030,
+              46059,
+              46087,
+              46120,
+              46149,
+              46181
+            ],
+            "gearing": 1.0,
+            "nominal": 100.0,
+            "payment_date": 46214,
+            "rate": 0.02225884519682029,
+            "rate_spread": 0.0,
+            "reference_end": 46213,
+            "reference_start": 46032
+          },
+          {
+            "accrual_end": 46397,
+            "accrual_period": 0.5111111111111111,
+            "accrual_start": 46213,
+            "amount": 1.2865457874066142,
+            "coupon_spread": 0.0,
+            "ex_coupon_date": 46367,
+            "fixing_dates": [
+              46211,
+              46240,
+              46273,
+              46303,
+              46332,
+              46364
+            ],
+            "gearing": 1.0,
+            "nominal": 100.0,
+            "payment_date": 46398,
+            "rate": 0.025171548014477237,
+            "rate_spread": 0.0,
+            "reference_end": 46397,
+            "reference_start": 46213
+          },
+          {
+            "accrual_end": 46578,
+            "accrual_period": 0.5027777777777778,
+            "accrual_start": 46397,
+            "amount": 1.2290097081240858,
+            "coupon_spread": 0.0,
+            "ex_coupon_date": 46549,
+            "fixing_dates": [
+              46394,
+              46426,
+              46454,
+              46485,
+              46513,
+              46546
+            ],
+            "gearing": 1.0,
+            "nominal": 100.0,
+            "payment_date": 46579,
+            "rate": 0.02444439198478845,
+            "rate_spread": 0.0,
+            "reference_end": 46578,
+            "reference_start": 46397
+          },
+          {
+            "accrual_end": 46762,
+            "accrual_period": 0.5111111111111111,
+            "accrual_start": 46578,
+            "amount": 1.2745844912165356,
+            "coupon_spread": 0.0,
+            "ex_coupon_date": 46732,
+            "fixing_dates": [
+              46576,
+              46605,
+              46638,
+              46667,
+              46699,
+              46729
+            ],
+            "gearing": 1.0,
+            "nominal": 100.0,
+            "payment_date": 46763,
+            "rate": 0.024937522654236568,
+            "rate_spread": 0.0,
+            "reference_end": 46762,
+            "reference_start": 46578
+          }
+        ],
+        "no_notional": "no notional given",
+        "vectors": [
+          {
+            "accrual_end": 46213,
+            "accrual_period": 0.5,
+            "accrual_start": 46032,
+            "amount": 0.8538907323135858,
+            "coupon_spread": 0.001,
+            "ex_coupon_date": 46206,
+            "fixing_dates": [
+              46029,
+              46058,
+              46086,
+              46119,
+              46148,
+              46178
+            ],
+            "gearing": 0.7,
+            "nominal": 100.0,
+            "payment_date": 46213,
+            "rate": 0.017077814646271717,
+            "rate_spread": 0.0005,
+            "reference_end": 46213,
+            "reference_start": 46032
+          },
+          {
+            "accrual_end": 46397,
+            "accrual_period": 0.5,
+            "accrual_start": 46213,
+            "amount": 1.0479667486086568,
+            "coupon_spread": 0.002,
+            "ex_coupon_date": 46391,
+            "fixing_dates": [
+              46212,
+              46241,
+              46274,
+              46304,
+              46335,
+              46365
+            ],
+            "gearing": 0.8,
+            "nominal": 90.0,
+            "payment_date": 46398,
+            "rate": 0.02328814996908126,
+            "rate_spread": 0.0007,
+            "reference_end": 46397,
+            "reference_start": 46213
+          },
+          {
+            "accrual_end": 46578,
+            "accrual_period": 0.5,
+            "accrual_start": 46397,
+            "amount": 1.1194940798561288,
+            "coupon_spread": 0.002,
+            "ex_coupon_date": 46573,
+            "fixing_dates": [
+              46395,
+              46427,
+              46455,
+              46486,
+              46514,
+              46547
+            ],
+            "gearing": 0.9,
+            "nominal": 90.0,
+            "payment_date": 46580,
+            "rate": 0.024877646219025086,
+            "rate_spread": 0.0007,
+            "reference_end": 46578,
+            "reference_start": 46397
+          },
+          {
+            "accrual_end": 46762,
+            "accrual_period": 0.5,
+            "accrual_start": 46578,
+            "amount": 1.1574398698369464,
+            "coupon_spread": 0.002,
+            "ex_coupon_date": 46755,
+            "fixing_dates": [
+              46577,
+              46608,
+              46639,
+              46668,
+              46700,
+              46730
+            ],
+            "gearing": 0.9,
+            "nominal": 90.0,
+            "payment_date": 46762,
+            "rate": 0.025720885996376584,
+            "rate_spread": 0.0007,
+            "reference_end": 46762,
+            "reference_start": 46578
+          }
+        ]
+      },
+      "inputs": {},
+      "name": "legs"
+    },
+    {
+      "expected": {
+        "backward_start": {
+          "fair_rate": 0.024293857194998478,
+          "fair_spread": -0.004293857194998478,
+          "fixed_day_count": "Actual/360",
+          "fixed_leg": [
+            {
+              "accrual_end": 46209,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46027,
+              "amount": 0.010111111111111182,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46209,
+              "rate": 0.02,
+              "reference_end": 46209,
+              "reference_start": 46027
+            },
+            {
+              "accrual_end": 46392,
+              "accrual_period": 0.5083333333333333,
+              "accrual_start": 46209,
+              "amount": 0.010166666666666657,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46392,
+              "rate": 0.02,
+              "reference_end": 46392,
+              "reference_start": 46209
+            },
+            {
+              "accrual_end": 46573,
+              "accrual_period": 0.5027777777777778,
+              "accrual_start": 46392,
+              "amount": 0.010055555555555484,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46573,
+              "rate": 0.02,
+              "reference_end": 46573,
+              "reference_start": 46392
+            },
+            {
+              "accrual_end": 46757,
+              "accrual_period": 0.5111111111111111,
+              "accrual_start": 46573,
+              "amount": 0.010222222222222133,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46757,
+              "rate": 0.02,
+              "reference_end": 46757,
+              "reference_start": 46573
+            }
+          ],
+          "fixed_leg_bps": -0.0001972422946133266,
+          "fixed_leg_npv": -0.03944845892266522,
+          "fixed_nominals": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "fixed_rate": 0.02,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46209,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46027,
+              "amount": 0.011269922813733624,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46022,
+                46113
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46209,
+              "rate": 0.022292155016176398,
+              "rate_spread": 0.0,
+              "reference_end": 46209,
+              "reference_start": 46027
+            },
+            {
+              "accrual_end": 46392,
+              "accrual_period": 0.5083333333333333,
+              "accrual_start": 46209,
+              "amount": 0.01285051227021583,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46205,
+                46296
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46392,
+              "rate": 0.025279696269277046,
+              "rate_spread": 0.0,
+              "reference_end": 46392,
+              "reference_start": 46209
+            },
+            {
+              "accrual_end": 46573,
+              "accrual_period": 0.5027777777777778,
+              "accrual_start": 46392,
+              "amount": 0.012358669866024963,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46387,
+                46478
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46573,
+              "rate": 0.02458077984402755,
+              "rate_spread": 0.0,
+              "reference_end": 46573,
+              "reference_start": 46392
+            },
+            {
+              "accrual_end": 46757,
+              "accrual_period": 0.5111111111111111,
+              "accrual_start": 46573,
+              "amount": 0.012805841770229476,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46569,
+                46661
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46757,
+              "rate": 0.02505490781131854,
+              "rate_spread": 0.0,
+              "reference_end": 46757,
+              "reference_start": 46573
+            }
+          ],
+          "floating_leg_bps": 0.0001972422946133266,
+          "floating_leg_npv": 0.04791776138149964,
+          "floating_nominals": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "floating_schedule": [
+            46027,
+            46209,
+            46392,
+            46573,
+            46757
+          ],
+          "maturity_date": 46757,
+          "nominal": 1.0,
+          "npv": 0.00846930245883442,
+          "payment_convention": 4,
+          "start_date": 46027,
+          "type": "Payer"
+        },
+        "both_starts": "withEffectiveDate and withSettlementDays are mutually exclusive",
+        "dates": {
+          "fair_rate": 0.024375097046458117,
+          "fair_spread": -3.508110680976671e-17,
+          "fixed_day_count": "Actual/360",
+          "fixed_leg": [
+            {
+              "accrual_end": 46279,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46097,
+              "amount": 0.012322965729042679,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46279,
+              "rate": 0.024375097046458082,
+              "reference_end": 46279,
+              "reference_start": 46097
+            },
+            {
+              "accrual_end": 46461,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46279,
+              "amount": 0.012322965729042679,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46461,
+              "rate": 0.024375097046458082,
+              "reference_end": 46461,
+              "reference_start": 46279
+            }
+          ],
+          "fixed_leg_bps": -9.889787602105265e-05,
+          "fixed_leg_npv": -0.024106453257017345,
+          "fixed_nominals": [
+            1.0,
+            1.0
+          ],
+          "fixed_rate": 0.024375097046458082,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46279,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46097,
+              "amount": 0.01184624923956612,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46093,
+                46122,
+                46154,
+                46184,
+                46213,
+                46246
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46279,
+              "rate": 0.02343214135298793,
+              "rate_spread": 0.0,
+              "reference_end": 46279,
+              "reference_start": 46097
+            },
+            {
+              "accrual_end": 46461,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46279,
+              "amount": 0.012805786268509589,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46275,
+                46307,
+                46338,
+                46366,
+                46399,
+                46429
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46461,
+              "rate": 0.025330126684964024,
+              "rate_spread": 0.0,
+              "reference_end": 46461,
+              "reference_start": 46279
+            }
+          ],
+          "floating_leg_bps": 9.889787602105265e-05,
+          "floating_leg_npv": 0.02410645325701738,
+          "floating_nominals": [
+            1.0,
+            1.0
+          ],
+          "floating_schedule": [
+            46097,
+            46279,
+            46461
+          ],
+          "maturity_date": 46461,
+          "nominal": 1.0,
+          "npv": 3.469446951953614e-17,
+          "payment_convention": 4,
+          "start_date": 46097,
+          "type": "Payer"
+        },
+        "defaults": {
+          "fair_rate": 0.024803317906027245,
+          "fair_spread": 9.516046678991504e-18,
+          "fixed_day_count": "Actual/360",
+          "fixed_leg": [
+            {
+              "accrual_end": 46212,
+              "accrual_period": 0.5027777777777778,
+              "accrual_start": 46031,
+              "amount": 0.01247055705830813,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46212,
+              "rate": 0.024803317906027255,
+              "reference_end": 46212,
+              "reference_start": 46031
+            },
+            {
+              "accrual_end": 46398,
+              "accrual_period": 0.5166666666666667,
+              "accrual_start": 46212,
+              "amount": 0.012815047584780803,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46398,
+              "rate": 0.024803317906027255,
+              "reference_end": 46398,
+              "reference_start": 46212
+            },
+            {
+              "accrual_end": 46577,
+              "accrual_period": 0.49722222222222223,
+              "accrual_start": 46398,
+              "amount": 0.01233276084771906,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46577,
+              "rate": 0.024803317906027255,
+              "reference_end": 46577,
+              "reference_start": 46398
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.5138888888888888,
+              "accrual_start": 46577,
+              "amount": 0.012746149479486268,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46762,
+              "rate": 0.024803317906027255,
+              "reference_end": 46762,
+              "reference_start": 46577
+            },
+            {
+              "accrual_end": 46944,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46762,
+              "amount": 0.012539455163602664,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46944,
+              "rate": 0.024803317906027255,
+              "reference_end": 46944,
+              "reference_start": 46762
+            },
+            {
+              "accrual_end": 47127,
+              "accrual_period": 0.5083333333333333,
+              "accrual_start": 46944,
+              "amount": 0.012608353268897199,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 47127,
+              "rate": 0.024803317906027255,
+              "reference_end": 47127,
+              "reference_start": 46944
+            }
+          ],
+          "fixed_leg_bps": -0.00029167128485093144,
+          "fixed_leg_npv": -0.07234415602217087,
+          "fixed_nominals": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "fixed_rate": 0.024803317906027255,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46212,
+              "accrual_period": 0.5027777777777778,
+              "accrual_start": 46031,
+              "amount": 0.01123031558841947,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46029,
+                46119
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46212,
+              "rate": 0.02233653929188403,
+              "rate_spread": 0.0,
+              "reference_end": 46212,
+              "reference_start": 46031
+            },
+            {
+              "accrual_end": 46398,
+              "accrual_period": 0.5166666666666667,
+              "accrual_start": 46212,
+              "amount": 0.013070346985318837,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46210,
+                46302
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46398,
+              "rate": 0.025297445778036456,
+              "rate_spread": 0.0,
+              "reference_end": 46398,
+              "reference_start": 46212
+            },
+            {
+              "accrual_end": 46577,
+              "accrual_period": 0.49722222222222223,
+              "accrual_start": 46398,
+              "amount": 0.012216044495584777,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46394,
+                46484
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46577,
+              "rate": 0.024568581108438656,
+              "rate_spread": 0.0,
+              "reference_end": 46577,
+              "reference_start": 46398
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.5138888888888888,
+              "accrual_start": 46577,
+              "amount": 0.01288277798910653,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46575,
+                46667
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46762,
+              "rate": 0.025069189600423522,
+              "rate_spread": 0.0,
+              "reference_end": 46762,
+              "reference_start": 46577
+            },
+            {
+              "accrual_end": 46944,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46762,
+              "amount": 0.012925707002741094,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46758,
+                46849
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46944,
+              "rate": 0.025567332532894473,
+              "rate_spread": 0.0,
+              "reference_end": 46944,
+              "reference_start": 46762
+            },
+            {
+              "accrual_end": 47127,
+              "accrual_period": 0.5083333333333333,
+              "accrual_start": 46944,
+              "amount": 0.01325156963925278,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46940,
+                47031
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 47127,
+              "rate": 0.026068661585415306,
+              "rate_spread": 0.0,
+              "reference_end": 47127,
+              "reference_start": 46944
+            }
+          ],
+          "floating_leg_bps": 0.00029167128485093144,
+          "floating_leg_npv": 0.07234415602217084,
+          "floating_nominals": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "floating_schedule": [
+            46031,
+            46212,
+            46398,
+            46577,
+            46762,
+            46944,
+            47127
+          ],
+          "maturity_date": 47127,
+          "nominal": 1.0,
+          "npv": -2.7755575615628914e-17,
+          "payment_convention": 4,
+          "start_date": 46031,
+          "type": "Payer"
+        },
+        "ends_on_holiday": "number of reset periods (5) is not a multiple of resetsPerCoupon (2)",
+        "everything": {
+          "fair_rate": 0.027607847061960115,
+          "fair_spread": 0.002000000000000083,
+          "fixed_day_count": "30/360 (Bond Basis)",
+          "fixed_leg": [
+            {
+              "accrual_end": 46458,
+              "accrual_period": 1.0,
+              "accrual_start": 46093,
+              "amount": 27.60784706196029,
+              "ex_coupon_date": null,
+              "nominal": 1000.0,
+              "payment_date": 46458,
+              "rate": 0.0276078470619602,
+              "reference_end": 46458,
+              "reference_start": 46093
+            },
+            {
+              "accrual_end": 46824,
+              "accrual_period": 1.0,
+              "accrual_start": 46458,
+              "amount": 27.60784706196029,
+              "ex_coupon_date": null,
+              "nominal": 1000.0,
+              "payment_date": 46824,
+              "rate": 0.0276078470619602,
+              "reference_end": 46824,
+              "reference_start": 46458
+            },
+            {
+              "accrual_end": 47189,
+              "accrual_period": 1.0,
+              "accrual_start": 46824,
+              "amount": 27.60784706196029,
+              "ex_coupon_date": null,
+              "nominal": 1000.0,
+              "payment_date": 47189,
+              "rate": 0.0276078470619602,
+              "reference_end": 47189,
+              "reference_start": 46824
+            }
+          ],
+          "fixed_leg_bps": 0.2853349414488015,
+          "fixed_leg_npv": 78.77483424951905,
+          "fixed_nominals": [
+            1000.0,
+            1000.0,
+            1000.0
+          ],
+          "fixed_rate": 0.0276078470619602,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46185,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46093,
+              "amount": 6.266263149802688,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46091,
+                46121,
+                46150
+              ],
+              "gearing": 1.0,
+              "nominal": 1000.0,
+              "payment_date": 46185,
+              "rate": 0.024520160151401824,
+              "rate_spread": 0.002,
+              "reference_end": 46185,
+              "reference_start": 46093
+            },
+            {
+              "accrual_end": 46279,
+              "accrual_period": 0.2611111111111111,
+              "accrual_start": 46185,
+              "amount": 6.797143541340901,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46183,
+                46212,
+                46244
+              ],
+              "gearing": 1.0,
+              "nominal": 1000.0,
+              "payment_date": 46279,
+              "rate": 0.026031613562582174,
+              "rate_spread": 0.002,
+              "reference_end": 46279,
+              "reference_start": 46185
+            },
+            {
+              "accrual_end": 46370,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46279,
+              "amount": 6.960593799300552,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46275,
+                46303,
+                46336
+              ],
+              "gearing": 1.0,
+              "nominal": 1000.0,
+              "payment_date": 46370,
+              "rate": 0.027536415030199986,
+              "rate_spread": 0.002,
+              "reference_end": 46370,
+              "reference_start": 46279
+            },
+            {
+              "accrual_end": 46458,
+              "accrual_period": 0.24444444444444444,
+              "accrual_start": 46370,
+              "amount": 6.5590574433456235,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46366,
+                46395,
+                46428
+              ],
+              "gearing": 1.0,
+              "nominal": 1000.0,
+              "payment_date": 46458,
+              "rate": 0.02683250772277755,
+              "rate_spread": 0.002,
+              "reference_end": 46458,
+              "reference_start": 46370
+            },
+            {
+              "accrual_end": 46552,
+              "accrual_period": 0.2611111111111111,
+              "accrual_start": 46458,
+              "amount": 6.916805473540808,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46456,
+                46485,
+                46517
+              ],
+              "gearing": 1.0,
+              "nominal": 1000.0,
+              "payment_date": 46552,
+              "rate": 0.026489893302922243,
+              "rate_spread": 0.002,
+              "reference_end": 46552,
+              "reference_start": 46458
+            },
+            {
+              "accrual_end": 46643,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46552,
+              "amount": 6.75946876971301,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46548,
+                46576,
+                46609
+              ],
+              "gearing": 1.0,
+              "nominal": 1000.0,
+              "payment_date": 46643,
+              "rate": 0.02674075557249103,
+              "rate_spread": 0.002,
+              "reference_end": 46643,
+              "reference_start": 46552
+            },
+            {
+              "accrual_end": 46734,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46643,
+              "amount": 6.8215360335432935,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46639,
+                46668,
+                46701
+              ],
+              "gearing": 1.0,
+              "nominal": 1000.0,
+              "payment_date": 46734,
+              "rate": 0.02698629639643501,
+              "rate_spread": 0.002,
+              "reference_end": 46734,
+              "reference_start": 46643
+            },
+            {
+              "accrual_end": 46825,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46734,
+              "amount": 6.883987787208966,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46730,
+                46762,
+                46793
+              ],
+              "gearing": 1.0,
+              "nominal": 1000.0,
+              "payment_date": 46825,
+              "rate": 0.027233358279068438,
+              "rate_spread": 0.002,
+              "reference_end": 46825,
+              "reference_start": 46734
+            },
+            {
+              "accrual_end": 46916,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46825,
+              "amount": 6.9460349090723,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46821,
+                46853,
+                46883
+              ],
+              "gearing": 1.0,
+              "nominal": 1000.0,
+              "payment_date": 46916,
+              "rate": 0.027478819420505805,
+              "rate_spread": 0.002,
+              "reference_end": 46916,
+              "reference_start": 46825
+            },
+            {
+              "accrual_end": 47008,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46916,
+              "amount": 7.085919550378535,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46912,
+                46944,
+                46975
+              ],
+              "gearing": 1.0,
+              "nominal": 1000.0,
+              "payment_date": 47008,
+              "rate": 0.02772751128408992,
+              "rate_spread": 0.002,
+              "reference_end": 47008,
+              "reference_start": 46916
+            },
+            {
+              "accrual_end": 47099,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 47008,
+              "amount": 7.071226244818518,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                47004,
+                47036,
+                47066
+              ],
+              "gearing": 1.0,
+              "nominal": 1000.0,
+              "payment_date": 47099,
+              "rate": 0.027974081847633697,
+              "rate_spread": 0.002,
+              "reference_end": 47099,
+              "reference_start": 47008
+            },
+            {
+              "accrual_end": 47189,
+              "accrual_period": 0.25,
+              "accrual_start": 47099,
+              "amount": 7.054490689042902,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                47095,
+                47128,
+                47157
+              ],
+              "gearing": 1.0,
+              "nominal": 1000.0,
+              "payment_date": 47189,
+              "rate": 0.028217962756171607,
+              "rate_spread": 0.002,
+              "reference_end": 47189,
+              "reference_start": 47099
+            }
+          ],
+          "floating_leg_bps": -0.2922112107742512,
+          "floating_leg_npv": -78.7748342495188,
+          "floating_nominals": [
+            1000.0,
+            1000.0,
+            1000.0,
+            1000.0,
+            1000.0,
+            1000.0,
+            1000.0,
+            1000.0,
+            1000.0,
+            1000.0,
+            1000.0,
+            1000.0
+          ],
+          "floating_schedule": [
+            46093,
+            46185,
+            46279,
+            46370,
+            46458,
+            46552,
+            46643,
+            46734,
+            46825,
+            46916,
+            47008,
+            47099,
+            47189
+          ],
+          "maturity_date": 47189,
+          "nominal": "nominal is not constant",
+          "npv": 2.4158453015843406e-13,
+          "payment_convention": 4,
+          "start_date": 46093,
+          "type": "Receiver"
+        },
+        "no_curve": "null term structure set to this instance of Euribor3M Actual/360",
+        "no_curve_rate": {
+          "fair_rate": "null pricing engine",
+          "fair_spread": "null pricing engine",
+          "fixed_day_count": "Actual/360",
+          "fixed_leg": [
+            {
+              "accrual_end": 46212,
+              "accrual_period": 0.5027777777777778,
+              "accrual_start": 46031,
+              "amount": 0.010055555555555484,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46212,
+              "rate": 0.02,
+              "reference_end": 46212,
+              "reference_start": 46031
+            },
+            {
+              "accrual_end": 46398,
+              "accrual_period": 0.5166666666666667,
+              "accrual_start": 46212,
+              "amount": 0.010333333333333306,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46398,
+              "rate": 0.02,
+              "reference_end": 46398,
+              "reference_start": 46212
+            },
+            {
+              "accrual_end": 46577,
+              "accrual_period": 0.49722222222222223,
+              "accrual_start": 46398,
+              "amount": 0.009944444444444533,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46577,
+              "rate": 0.02,
+              "reference_end": 46577,
+              "reference_start": 46398
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.5138888888888888,
+              "accrual_start": 46577,
+              "amount": 0.01027777777777783,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46762,
+              "rate": 0.02,
+              "reference_end": 46762,
+              "reference_start": 46577
+            },
+            {
+              "accrual_end": 46944,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46762,
+              "amount": 0.010111111111111182,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46944,
+              "rate": 0.02,
+              "reference_end": 46944,
+              "reference_start": 46762
+            },
+            {
+              "accrual_end": 47127,
+              "accrual_period": 0.5083333333333333,
+              "accrual_start": 46944,
+              "amount": 0.010166666666666657,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 47127,
+              "rate": 0.02,
+              "reference_end": 47127,
+              "reference_start": 46944
+            }
+          ],
+          "fixed_leg_bps": "null pricing engine",
+          "fixed_leg_npv": "null pricing engine",
+          "fixed_nominals": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "fixed_rate": 0.02,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46212,
+              "accrual_period": 0.5027777777777778,
+              "accrual_start": 46031,
+              "amount": "null term structure set to this instance of Euribor3M Actual/360",
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46029,
+                46119
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46212,
+              "rate": "null term structure set to this instance of Euribor3M Actual/360",
+              "rate_spread": 0.0,
+              "reference_end": 46212,
+              "reference_start": 46031
+            },
+            {
+              "accrual_end": 46398,
+              "accrual_period": 0.5166666666666667,
+              "accrual_start": 46212,
+              "amount": "null term structure set to this instance of Euribor3M Actual/360",
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46210,
+                46302
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46398,
+              "rate": "null term structure set to this instance of Euribor3M Actual/360",
+              "rate_spread": 0.0,
+              "reference_end": 46398,
+              "reference_start": 46212
+            },
+            {
+              "accrual_end": 46577,
+              "accrual_period": 0.49722222222222223,
+              "accrual_start": 46398,
+              "amount": "null term structure set to this instance of Euribor3M Actual/360",
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46394,
+                46484
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46577,
+              "rate": "null term structure set to this instance of Euribor3M Actual/360",
+              "rate_spread": 0.0,
+              "reference_end": 46577,
+              "reference_start": 46398
+            },
+            {
+              "accrual_end": 46762,
+              "accrual_period": 0.5138888888888888,
+              "accrual_start": 46577,
+              "amount": "null term structure set to this instance of Euribor3M Actual/360",
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46575,
+                46667
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46762,
+              "rate": "null term structure set to this instance of Euribor3M Actual/360",
+              "rate_spread": 0.0,
+              "reference_end": 46762,
+              "reference_start": 46577
+            },
+            {
+              "accrual_end": 46944,
+              "accrual_period": 0.5055555555555555,
+              "accrual_start": 46762,
+              "amount": "null term structure set to this instance of Euribor3M Actual/360",
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46758,
+                46849
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46944,
+              "rate": "null term structure set to this instance of Euribor3M Actual/360",
+              "rate_spread": 0.0,
+              "reference_end": 46944,
+              "reference_start": 46762
+            },
+            {
+              "accrual_end": 47127,
+              "accrual_period": 0.5083333333333333,
+              "accrual_start": 46944,
+              "amount": "null term structure set to this instance of Euribor3M Actual/360",
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46940,
+                47031
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 47127,
+              "rate": "null term structure set to this instance of Euribor3M Actual/360",
+              "rate_spread": 0.0,
+              "reference_end": 47127,
+              "reference_start": 46944
+            }
+          ],
+          "floating_leg_bps": "null pricing engine",
+          "floating_leg_npv": "null pricing engine",
+          "floating_nominals": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "floating_schedule": [
+            46031,
+            46212,
+            46398,
+            46577,
+            46762,
+            46944,
+            47127
+          ],
+          "maturity_date": 47127,
+          "nominal": 1.0,
+          "npv": "null pricing engine",
+          "payment_convention": 4,
+          "start_date": 46031,
+          "type": "Payer"
+        },
+        "paid_today": {
+          "fair_rate": 0.02323315660491107,
+          "fair_spread": 0.00676684339508893,
+          "fixed_day_count": "Actual/360",
+          "fixed_leg": [
+            {
+              "accrual_end": 46029,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 45937,
+              "amount": 0.0076666666666667105,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46029,
+              "rate": 0.03,
+              "reference_end": 46029,
+              "reference_start": 45937
+            },
+            {
+              "accrual_end": 46119,
+              "accrual_period": 0.25,
+              "accrual_start": 46029,
+              "amount": 0.007500000000000062,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46119,
+              "rate": 0.03,
+              "reference_end": 46119,
+              "reference_start": 46029
+            },
+            {
+              "accrual_end": 46210,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46119,
+              "amount": 0.007583333333333275,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46210,
+              "rate": 0.03,
+              "reference_end": 46210,
+              "reference_start": 46119
+            },
+            {
+              "accrual_end": 46302,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46210,
+              "amount": 0.0076666666666667105,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46302,
+              "rate": 0.03,
+              "reference_end": 46302,
+              "reference_start": 46210
+            }
+          ],
+          "fixed_leg_bps": -7.497891602778563e-05,
+          "fixed_leg_npv": -0.022493674808335737,
+          "fixed_nominals": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "fixed_rate": 0.03,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46029,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 45937,
+              "amount": 0.0053734816355710535,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                45933,
+                45966,
+                45995
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46029,
+              "rate": 0.021026667269625862,
+              "rate_spread": 0.0,
+              "reference_end": 46029,
+              "reference_start": 45937
+            },
+            {
+              "accrual_end": 46119,
+              "accrual_period": 0.25,
+              "accrual_start": 46029,
+              "amount": 0.005560256749410852,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46027,
+                46058,
+                46086
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46119,
+              "rate": 0.02224102699764341,
+              "rate_spread": 0.0,
+              "reference_end": 46119,
+              "reference_start": 46029
+            },
+            {
+              "accrual_end": 46210,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46119,
+              "amount": 0.005808458555449647,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46113,
+                46147,
+                46177
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46210,
+              "rate": 0.022978517362218384,
+              "rate_spread": 0.0,
+              "reference_end": 46210,
+              "reference_start": 46119
+            },
+            {
+              "accrual_end": 46302,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46210,
+              "amount": 0.0062531647884687125,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46206,
+                46239,
+                46268
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46302,
+              "rate": 0.024468905694008006,
+              "rate_spread": 0.0,
+              "reference_end": 46302,
+              "reference_start": 46210
+            }
+          ],
+          "floating_leg_bps": 7.497891602778563e-05,
+          "floating_leg_npv": 0.01741996898140025,
+          "floating_nominals": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "floating_schedule": [
+            45937,
+            46029,
+            46119,
+            46210,
+            46302
+          ],
+          "maturity_date": 46302,
+          "nominal": 1.0,
+          "npv": -0.005073705826935487,
+          "payment_convention": 4,
+          "start_date": 45937,
+          "type": "Payer"
+        },
+        "paid_today_fair": {
+          "fair_rate": 0.023233533668838145,
+          "fair_spread": 1.202133065069817e-16,
+          "fixed_day_count": "Actual/360",
+          "fixed_leg": [
+            {
+              "accrual_end": 46029,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 45937,
+              "amount": 0.00593745860425865,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46029,
+              "rate": 0.023233533668838267,
+              "reference_end": 46029,
+              "reference_start": 45937
+            },
+            {
+              "accrual_end": 46119,
+              "accrual_period": 0.25,
+              "accrual_start": 46029,
+              "amount": 0.005808383417209573,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46119,
+              "rate": 0.023233533668838267,
+              "reference_end": 46119,
+              "reference_start": 46029
+            },
+            {
+              "accrual_end": 46210,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46119,
+              "amount": 0.005872921010734222,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46210,
+              "rate": 0.023233533668838267,
+              "reference_end": 46210,
+              "reference_start": 46119
+            },
+            {
+              "accrual_end": 46302,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46210,
+              "amount": 0.00593745860425865,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46302,
+              "rate": 0.023233533668838267,
+              "reference_end": 46302,
+              "reference_start": 46210
+            }
+          ],
+          "fixed_leg_bps": -7.503796657115911e-05,
+          "fixed_leg_npv": -0.017433971227721945,
+          "fixed_nominals": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "fixed_rate": 0.023233533668838267,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46029,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 45937,
+              "amount": 0.0053734816355710535,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                45933,
+                45966,
+                45995
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46029,
+              "rate": 0.021026667269625862,
+              "rate_spread": 0.0,
+              "reference_end": 46029,
+              "reference_start": 45937
+            },
+            {
+              "accrual_end": 46119,
+              "accrual_period": 0.25,
+              "accrual_start": 46029,
+              "amount": 0.005560256749410852,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46027,
+                46058,
+                46086
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46119,
+              "rate": 0.02224102699764341,
+              "rate_spread": 0.0,
+              "reference_end": 46119,
+              "reference_start": 46029
+            },
+            {
+              "accrual_end": 46210,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46119,
+              "amount": 0.005808458555449647,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46113,
+                46147,
+                46177
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46210,
+              "rate": 0.022978517362218384,
+              "rate_spread": 0.0,
+              "reference_end": 46210,
+              "reference_start": 46119
+            },
+            {
+              "accrual_end": 46302,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46210,
+              "amount": 0.0062531647884687125,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46206,
+                46239,
+                46268
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46302,
+              "rate": 0.024468905694008006,
+              "rate_spread": 0.0,
+              "reference_end": 46302,
+              "reference_start": 46210
+            }
+          ],
+          "floating_leg_bps": 7.503796657115911e-05,
+          "floating_leg_npv": 0.017433971227721855,
+          "floating_nominals": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "floating_schedule": [
+            45937,
+            46029,
+            46119,
+            46210,
+            46302
+          ],
+          "maturity_date": 46302,
+          "nominal": 1.0,
+          "npv": -9.020562075079397e-17,
+          "payment_convention": 4,
+          "start_date": 45937,
+          "type": "Payer"
+        },
+        "paid_today_included": {
+          "fair_rate": 0.02323315660491107,
+          "fair_spread": 0.00676684339508893,
+          "fixed_day_count": "Actual/360",
+          "fixed_leg": [
+            {
+              "accrual_end": 46029,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 45937,
+              "amount": 0.0076666666666667105,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46029,
+              "rate": 0.03,
+              "reference_end": 46029,
+              "reference_start": 45937
+            },
+            {
+              "accrual_end": 46119,
+              "accrual_period": 0.25,
+              "accrual_start": 46029,
+              "amount": 0.007500000000000062,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46119,
+              "rate": 0.03,
+              "reference_end": 46119,
+              "reference_start": 46029
+            },
+            {
+              "accrual_end": 46210,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46119,
+              "amount": 0.007583333333333275,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46210,
+              "rate": 0.03,
+              "reference_end": 46210,
+              "reference_start": 46119
+            },
+            {
+              "accrual_end": 46302,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46210,
+              "amount": 0.0076666666666667105,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46302,
+              "rate": 0.03,
+              "reference_end": 46302,
+              "reference_start": 46210
+            }
+          ],
+          "fixed_leg_bps": -7.497891602778563e-05,
+          "fixed_leg_npv": -0.022493674808335737,
+          "fixed_nominals": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "fixed_rate": 0.03,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46029,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 45937,
+              "amount": 0.0053734816355710535,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                45933,
+                45966,
+                45995
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46029,
+              "rate": 0.021026667269625862,
+              "rate_spread": 0.0,
+              "reference_end": 46029,
+              "reference_start": 45937
+            },
+            {
+              "accrual_end": 46119,
+              "accrual_period": 0.25,
+              "accrual_start": 46029,
+              "amount": 0.005560256749410852,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46027,
+                46058,
+                46086
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46119,
+              "rate": 0.02224102699764341,
+              "rate_spread": 0.0,
+              "reference_end": 46119,
+              "reference_start": 46029
+            },
+            {
+              "accrual_end": 46210,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46119,
+              "amount": 0.005808458555449647,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46113,
+                46147,
+                46177
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46210,
+              "rate": 0.022978517362218384,
+              "rate_spread": 0.0,
+              "reference_end": 46210,
+              "reference_start": 46119
+            },
+            {
+              "accrual_end": 46302,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46210,
+              "amount": 0.0062531647884687125,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46206,
+                46239,
+                46268
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46302,
+              "rate": 0.024468905694008006,
+              "rate_spread": 0.0,
+              "reference_end": 46302,
+              "reference_start": 46210
+            }
+          ],
+          "floating_leg_bps": 7.497891602778563e-05,
+          "floating_leg_npv": 0.01741996898140025,
+          "floating_nominals": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "floating_schedule": [
+            45937,
+            46029,
+            46119,
+            46210,
+            46302
+          ],
+          "maturity_date": 46302,
+          "nominal": 1.0,
+          "npv": -0.005073705826935487,
+          "payment_convention": 4,
+          "start_date": 45937,
+          "type": "Payer"
+        },
+        "paid_today_included_fair": {
+          "fair_rate": 0.023233533668838145,
+          "fair_spread": 1.202133065069817e-16,
+          "fixed_day_count": "Actual/360",
+          "fixed_leg": [
+            {
+              "accrual_end": 46029,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 45937,
+              "amount": 0.00593745860425865,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46029,
+              "rate": 0.023233533668838267,
+              "reference_end": 46029,
+              "reference_start": 45937
+            },
+            {
+              "accrual_end": 46119,
+              "accrual_period": 0.25,
+              "accrual_start": 46029,
+              "amount": 0.005808383417209573,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46119,
+              "rate": 0.023233533668838267,
+              "reference_end": 46119,
+              "reference_start": 46029
+            },
+            {
+              "accrual_end": 46210,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46119,
+              "amount": 0.005872921010734222,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46210,
+              "rate": 0.023233533668838267,
+              "reference_end": 46210,
+              "reference_start": 46119
+            },
+            {
+              "accrual_end": 46302,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46210,
+              "amount": 0.00593745860425865,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46302,
+              "rate": 0.023233533668838267,
+              "reference_end": 46302,
+              "reference_start": 46210
+            }
+          ],
+          "fixed_leg_bps": -7.503796657115911e-05,
+          "fixed_leg_npv": -0.017433971227721945,
+          "fixed_nominals": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "fixed_rate": 0.023233533668838267,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46029,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 45937,
+              "amount": 0.0053734816355710535,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                45933,
+                45966,
+                45995
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46029,
+              "rate": 0.021026667269625862,
+              "rate_spread": 0.0,
+              "reference_end": 46029,
+              "reference_start": 45937
+            },
+            {
+              "accrual_end": 46119,
+              "accrual_period": 0.25,
+              "accrual_start": 46029,
+              "amount": 0.005560256749410852,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46027,
+                46058,
+                46086
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46119,
+              "rate": 0.02224102699764341,
+              "rate_spread": 0.0,
+              "reference_end": 46119,
+              "reference_start": 46029
+            },
+            {
+              "accrual_end": 46210,
+              "accrual_period": 0.25277777777777777,
+              "accrual_start": 46119,
+              "amount": 0.005808458555449647,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46113,
+                46147,
+                46177
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46210,
+              "rate": 0.022978517362218384,
+              "rate_spread": 0.0,
+              "reference_end": 46210,
+              "reference_start": 46119
+            },
+            {
+              "accrual_end": 46302,
+              "accrual_period": 0.25555555555555554,
+              "accrual_start": 46210,
+              "amount": 0.0062531647884687125,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46206,
+                46239,
+                46268
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46302,
+              "rate": 0.024468905694008006,
+              "rate_spread": 0.0,
+              "reference_end": 46302,
+              "reference_start": 46210
+            }
+          ],
+          "floating_leg_bps": 7.503796657115911e-05,
+          "floating_leg_npv": 0.017433971227721855,
+          "floating_nominals": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "floating_schedule": [
+            45937,
+            46029,
+            46119,
+            46210,
+            46302
+          ],
+          "maturity_date": 46302,
+          "nominal": 1.0,
+          "npv": -9.020562075079397e-17,
+          "payment_convention": 4,
+          "start_date": 45937,
+          "type": "Payer"
+        }
+      },
+      "inputs": {},
+      "name": "makers"
+    },
+    {
+      "expected": {
+        "exogenous": {
+          "fitted": [
+            {
+              "date": 46029,
+              "discount": 1.0
+            },
+            {
+              "date": 47126,
+              "discount": 0.9372403349324918
+            },
+            {
+              "date": 47491,
+              "discount": 0.9142606597100983
+            },
+            {
+              "date": 47856,
+              "discount": 0.891297255284463
+            },
+            {
+              "date": 49682,
+              "discount": 0.7707787399897121
+            },
+            {
+              "date": 51509,
+              "discount": 0.6582503562816534
+            }
+          ],
+          "given_curve": [
+            {
+              "earliest_date": 46030,
+              "implied_quote": 0.0262701807109875,
+              "latest_date": 47126,
+              "latest_relevant_date": 47126,
+              "maturity_date": 47126,
+              "pillar_date": 47126
+            },
+            {
+              "earliest_date": 46030,
+              "implied_quote": 0.02676585905302247,
+              "latest_date": 47491,
+              "latest_relevant_date": 47491,
+              "maturity_date": 47491,
+              "pillar_date": 47491
+            },
+            {
+              "earliest_date": 46030,
+              "implied_quote": 0.027255528160358294,
+              "latest_date": 47856,
+              "latest_relevant_date": 47856,
+              "maturity_date": 47856,
+              "pillar_date": 47856
+            },
+            {
+              "earliest_date": 46030,
+              "implied_quote": 0.027957314320683015,
+              "latest_date": 49682,
+              "latest_relevant_date": 49682,
+              "maturity_date": 49682,
+              "pillar_date": 49682
+            },
+            {
+              "earliest_date": 46030,
+              "implied_quote": 0.028617480689529583,
+              "latest_date": 51509,
+              "latest_relevant_date": 51509,
+              "maturity_date": 51509,
+              "pillar_date": 51509
+            }
+          ]
+        },
+        "moved": [
+          {
+            "earliest_date": 46036,
+            "latest_date": 47862,
+            "latest_relevant_date": 47862,
+            "maturity_date": 47862,
+            "pillar_date": 47862,
+            "today": 46032
+          },
+          {
+            "earliest_date": 46121,
+            "latest_date": 47947,
+            "latest_relevant_date": 47947,
+            "maturity_date": 47947,
+            "pillar_date": 47947,
+            "today": 46115
+          }
+        ],
+        "no_curve": "term structure not set",
+        "own_curve": {
+          "fitted": [
+            {
+              "date": 46029,
+              "discount": 1.0
+            },
+            {
+              "date": 47127,
+              "discount": 0.9331961293856895
+            },
+            {
+              "date": 47492,
+              "discount": 0.9089630511436556
+            },
+            {
+              "date": 47857,
+              "discount": 0.884795055890581
+            },
+            {
+              "date": 49683,
+              "discount": 0.7591050131344366
+            },
+            {
+              "date": 51510,
+              "discount": 0.6426479027053699
+            }
+          ],
+          "given_curve": [
+            {
+              "earliest_date": 46031,
+              "implied_quote": 0.024803317906027255,
+              "latest_date": 47127,
+              "latest_relevant_date": 47127,
+              "maturity_date": 47127,
+              "pillar_date": 47127
+            },
+            {
+              "earliest_date": 46031,
+              "implied_quote": 0.02528639856711912,
+              "latest_date": 47492,
+              "latest_relevant_date": 47492,
+              "maturity_date": 47492,
+              "pillar_date": 47492
+            },
+            {
+              "earliest_date": 46031,
+              "implied_quote": 0.025763177173861777,
+              "latest_date": 47857,
+              "latest_relevant_date": 47857,
+              "maturity_date": 47857,
+              "pillar_date": 47857
+            },
+            {
+              "earliest_date": 46031,
+              "implied_quote": 0.026444576442605554,
+              "latest_date": 49683,
+              "latest_relevant_date": 49683,
+              "maturity_date": 49683,
+              "pillar_date": 49683
+            },
+            {
+              "earliest_date": 46031,
+              "implied_quote": 0.027081341743727488,
+              "latest_date": 51510,
+              "latest_relevant_date": 51510,
+              "maturity_date": 51510,
+              "pillar_date": 51510
+            }
+          ]
+        },
+        "rates": [
+          0.0228,
+          0.0236,
+          0.0242,
+          0.0271,
+          0.0288
+        ],
+        "years": [
+          3,
+          4,
+          5,
+          10,
+          15
+        ]
+      },
+      "inputs": {},
+      "name": "helpers"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T11:51:51Z",
+  "generated_by": "multiple_resets_swap_probe",
+  "test_group": "instruments/multiple_resets_swap"
+}
