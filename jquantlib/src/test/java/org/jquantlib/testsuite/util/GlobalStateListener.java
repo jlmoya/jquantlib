@@ -23,11 +23,15 @@
 package org.jquantlib.testsuite.util;
 
 import java.time.LocalDate;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Set;
 
 import org.jquantlib.Settings;
 import org.jquantlib.currencies.ExchangeRateManager;
 import org.jquantlib.indexes.IndexManager;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.Observer;
 import org.junit.runner.Description;
 import org.junit.runner.notification.RunListener;
 
@@ -41,6 +45,13 @@ import org.junit.runner.notification.RunListener;
 public class GlobalStateListener extends RunListener {
 
     private Runnable restoreSettings;
+    private final Set<Observer> existing = Collections.newSetFromMap(new IdentityHashMap<>());
+
+    @Override
+    public void testStarted(final Description description) {
+        existing.clear();
+        existing.addAll(new Settings().evaluationDate().getObservers());
+    }
 
     @Override
     public void testRunStarted(final Description description) {
@@ -81,6 +92,16 @@ public class GlobalStateListener extends RunListener {
 
     @Override
     public void testFinished(final Description description) {
+        // C++ destroys the local fixtures before restoring the evaluation date. A weak reference
+        // can survive until the next collection in Java. Detach just this test's subscriptions
+        // after its teardown, keeping any observers that were present when the test started.
+        final Date today = new Settings().evaluationDate();
+        for (final Observer observer : today.getObservers()) {
+            if (!existing.contains(observer)) {
+                today.deleteObserver(observer);
+            }
+        }
+        existing.clear();
         IndexManager.getInstance().clearHistories();
         ExchangeRateManager.getInstance().clear();
         try {
