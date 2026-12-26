@@ -521,7 +521,7 @@ public class InflationCapFloorTest {
             sum += optionlet.NPV();
         }
         assertEquals(option.type() + " optionlets, pricer " + whichPricer + ", length " + length
-                + ", vol " + vol, option.NPV(), sum, 1e-6);
+                + ", vol " + vol, option.NPV(), sum, 0.0);
     }
 
     // ===================================================================

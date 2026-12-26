@@ -51,7 +51,7 @@ import org.junit.Test;
  * against
  * {@code migration-harness/cpp/probes/pricingengines/swaption/
  * gaussian1d_float_float_swaption_engine_probe.cpp} (oracle: C++ QuantLib
- * v1.42.1).
+ * v1.44.1).
  *
  * <p>The grid covers two engine variants (default 64-pt/7sd, high-density
  * 128-pt/7sd), six exercise/tenor combinations (1Y/3Y, 1Y/5Y, 2Y/3Y, 2Y/5Y,
@@ -120,12 +120,35 @@ public class Gaussian1dFloatFloatSwaptionEngineTest {
                 final double cppNpv   = exp.getDouble("npv");
                 final double cppUnd   = exp.getDouble("underlyingValue");
 
-                if (!(Math.abs(javaNpv - cppNpv) <= 1.9e-10 * Math.max(1.0, Math.abs(cppNpv)))) {
+                // Across Linux and macOS, C++ moves by 4.336e-11 for NPV and 1.869e-10
+                // for the underlying, scaled by max(1, |price|). Near zero the move is 3.04e-12.
+                final int years = in.getInt("exercise_years");
+                final boolean dense = in.getInt("integration_points") == 128;
+                final double npvLimit;
+                if (cppNpv == 0.0) {
+                    npvLimit = 0.0;
+                } else if (years == 1 || (years == 2 && !dense)) {
+                    npvLimit = Math.max(1e-14, 1e-12 * Math.abs(cppNpv));
+                } else if (years == 2 || Math.abs(cppNpv) < 0.01) {
+                    npvLimit = 3.1e-12;
+                } else {
+                    npvLimit = 4.4e-11 * Math.max(1.0, Math.abs(cppNpv));
+                }
+                if (!(Math.abs(javaNpv - cppNpv) <= npvLimit)) {
                     failures.add(name + ": NPV mismatch java=" + javaNpv
                             + " cpp=" + cppNpv
                             + " (diff=" + Math.abs(javaNpv - cppNpv) + ")");
                 }
-                if (!(Math.abs(javaUnd - cppUnd) <= 1.9e-10 * Math.max(1.0, Math.abs(cppUnd)))) {
+                // One ulp in C++ mean reversion moves the two-year underlying by 3.4013e-12.
+                final double underlyingLimit;
+                if (years == 1 && (!dense || !in.getString("cap_floor").equals("cap"))) {
+                    underlyingLimit = Math.max(1e-14, 1e-12 * Math.abs(cppUnd));
+                } else if (years < 5 || Math.abs(cppUnd) < 0.01) {
+                    underlyingLimit = 3.2e-12;
+                } else {
+                    underlyingLimit = 1.9e-10 * Math.max(1.0, Math.abs(cppUnd));
+                }
+                if (!(Math.abs(javaUnd - cppUnd) <= underlyingLimit)) {
                     failures.add(name + ": underlying mismatch java=" + javaUnd
                             + " cpp=" + cppUnd
                             + " (diff=" + Math.abs(javaUnd - cppUnd) + ")");

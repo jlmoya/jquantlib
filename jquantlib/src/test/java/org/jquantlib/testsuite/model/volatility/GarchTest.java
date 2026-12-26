@@ -49,7 +49,7 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/garch.cpp.
+ * Java port of QuantLib v1.44.1 test-suite/garch.cpp.
  *
  * <p>The C++ file has two test cases:
  * <ol>
@@ -101,13 +101,19 @@ public class GarchTest {
             // With one ulp in the returns, the C++ LM fit moves by 1.1461e-10.
             tolerance = 1.15e-10;
         } else {
-            // The C++ simplex moves by 3e-8 with and without fused multiply-add.
+            // One-ulp changes to returns move C++ simplex parameters by up to 1.175e-7,
+            // but the fitted log likelihood by only 1.11e-16.
             tolerance = 3.1e-8;
         }
         for (int i = 0; i < fields.length; ++i) {
             final String what = caseName + " " + fields[i];
             org.junit.Assert.assertEquals(what, rounded[i], values[i], 1.0e-6);
-            org.junit.Assert.assertEquals(what + " probe", expected.getDouble(fields[i]), values[i], tolerance);
+            final double cpp = expected.getDouble(fields[i]);
+            final boolean tightLikelihood = fields[i].equals("logLikelihood")
+                    && !caseName.equals("m1_dummy") && !caseName.equals("levenberg_marquardt");
+            final boolean tightOmega = fields[i].equals("omega") && caseName.equals("m2_dummy");
+            final double limit = tightLikelihood || tightOmega ? Math.max(1e-14, 1e-12 * Math.abs(cpp)) : tolerance;
+            org.junit.Assert.assertEquals(what + " probe", cpp, values[i], limit);
         }
     }
 

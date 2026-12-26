@@ -89,9 +89,12 @@ public class Gaussian1dSwaptionEngineTest {
             swaption.setPricingEngine(new Gaussian1dSwaptionEngine(gsr, in.getInt("integration_points"),
                     in.getDouble("stddevs"), in.getBoolean("extrapolate_payoff"),
                     in.getBoolean("flat_payoff_extrapolation"), new Handle<>(), Probabilities.None));
-            // C++ swaption NPVs move by 2.40e-10 relative across Linux and macOS.
+            // C++ payer NPVs move by 3.294e-11 (three years) and 2.40e-10 (five years)
+            // relative across Linux and macOS.
             final double expected = ((JSONObject) reference.getCase(name).expectedRaw()).getDouble("npv");
-            assertEquals(name, expected, swaption.NPV(), 2.5e-10 * expected);
+            final boolean sensitive = in.getString("type").equals("Payer") && in.getInt("exercise_years") > 1;
+            final double relative = !sensitive ? 1e-12 : in.getInt("exercise_years") == 3 ? 3.3e-11 : 2.5e-10;
+            assertEquals(name, expected, swaption.NPV(), relative * expected);
         }
     }
 

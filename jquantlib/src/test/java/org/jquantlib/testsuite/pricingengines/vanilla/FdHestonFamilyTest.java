@@ -265,8 +265,17 @@ public class FdHestonFamilyTest {
         check(step + "delta", expected.getDouble("delta"), option.delta());
         check(step + "gamma", expected.getDouble("gamma"), option.gamma());
         // Theta is the difference of two values divided by 0.99/365, so it carries their rounding 369 times.
-        // C++'s own theta moves by up to 3.9e-12 when v0 changes in its last bit.
-        assertEquals(name + " " + step + "theta", expected.getDouble("theta"), option.theta(), 4.0e-12);
+        // One ulp in v0 moves C++ theta by up to 3.93e-12 absolute, and by 1.6373e-13 for rebates.
+        final double theta = expected.getDouble("theta");
+        final double thetaLimit;
+        if (name.startsWith("rebate/")) {
+            thetaLimit = 1.64e-13;
+        } else if (name.startsWith("strikes/") || name.startsWith("cir/")) {
+            thetaLimit = 2.62e-12;
+        } else {
+            thetaLimit = Math.min(4e-12, Math.max(1e-14, 1e-12 * Math.abs(theta)));
+        }
+        assertEquals(name + " " + step + "theta", theta, option.theta(), thetaLimit);
     }
 
     private void check(final String what, final double expected, final double actual) {

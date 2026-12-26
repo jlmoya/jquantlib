@@ -42,8 +42,8 @@ public class CoxIngersollRossCalibrationTest {
                         + expDiscount + " got=" + gotDiscount);
             }
 
-            // QuantLib bond option prices move by up to 4.741e-14 between macOS and Linux.
-            final double optionTol = 4.8e-14;
+            // At T=1 the C++ call and put move by 4.3632e-14 and 4.7407e-14 across macOS and Linux.
+            final double optionTol = T == 1.0 ? 4.8e-14 : 1.0e-14;
             final double expCall = s.getDouble("discountBondOptionCall");
             final double gotCall = model.discountBondOption(Option.Type.Call, strike, t, T);
             if (!Double.isFinite(gotCall) || Math.abs(gotCall - expCall) > optionTol) {

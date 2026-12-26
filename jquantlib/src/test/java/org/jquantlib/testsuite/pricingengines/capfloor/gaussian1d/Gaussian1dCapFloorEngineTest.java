@@ -83,8 +83,10 @@ public class Gaussian1dCapFloorEngineTest {
                     in.getDouble("stddevs"), in.getBoolean("extrapolate_payoff"),
                     in.getBoolean("flat_payoff_extrapolation"), new Handle<>()));
             final double expected = ((JSONObject) reference.getCase(name).expectedRaw()).getDouble("npv");
-            // C++ cap and floor NPVs move by 1.553e-11 relative across Linux and macOS.
-            assertEquals(name, expected, option.NPV(), 1.6e-11 * expected);
+            // C++ extrapolated cap NPVs move by 1.553e-11 relative across Linux and macOS.
+            final boolean sensitive = in.getString("type").equals("Cap") && in.getBoolean("extrapolate_payoff")
+                    && in.getInt("tenor_years") > 2;
+            assertEquals(name, expected, option.NPV(), (sensitive ? 1.6e-11 : 1e-12) * expected);
         }
     }
 

@@ -494,6 +494,15 @@ public class CmsNormalTest {
         // v1.44.1 cms_normal.cpp:363-375 with an explicit ten-day forward start.
         // At zero mean reversion both shift models give the same analytic NPVs.
         final int[] years = { 1, 5, 6, 10 };
+        // QuantLib v1.44.1 with the ten-day start, Standard and ExactYield respectively.
+        final double[][] numeric = {
+            { -0.00061419726279226053, -0.0062471592633709244, -0.0081580946528708592, -0.016825951477360879 },
+            { -0.0006142568181931353, -0.0062476396324050582, -0.0081594131428115169, -0.016827754904539055 }
+        };
+        final double[][] analytic = {
+            { -0.00061427690007777314, -0.0062508819105885349, -0.0081642500552132485, -0.016842816275910083 },
+            { -0.00061428307933705795, -0.0062506882413639192, -0.0081641432675060716, -0.016842386678827231 }
+        };
         final double[] shiftedAnalytic = {
             -0.00061517518568179885, -0.006271475097846535, -0.0081925136436812873, -0.016906672354289248
         };
@@ -519,6 +528,8 @@ public class CmsNormalTest {
                     final double priceNum = swap.NPV();
                     CashFlows.setCouponPricer(swap.leg(0), vars.analyticPricers.get(j));
                     final double priceAn = swap.NPV();
+                    assertEquals(numeric[j][i], priceNum, 1.0e-14);
+                    assertEquals(analytic[j][i], priceAn, 1.0e-14);
                     checkRoundedExcess(Math.abs(priceNum - priceAn), 2.0e-4);
                     assertEquals(priceNum, priceAn, 2.0e-4);
                 }
