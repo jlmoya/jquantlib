@@ -32,6 +32,53 @@ public class NonCentralCumulativeChiSquareDistributionTest {
     }
 
     @Test
+    public void boostRejectsNonPositiveDegreesOfFreedom() {
+        assertBoostDegreesError(0.0, 1.0, "0");
+        assertBoostDegreesError(-0.0, 1.0, "-0");
+        assertBoostDegreesError(-0.1, 1.0, "-0.10000000000000001");
+    }
+
+    @Test
+    public void boostRejectsNonFiniteDegreesOfFreedom() {
+        assertBoostDegreesError(Double.POSITIVE_INFINITY, 1.0, "inf");
+        assertBoostDegreesError(Double.NEGATIVE_INFINITY, 1.0, "-inf");
+        assertBoostDegreesError(Double.NaN, 1.0, "nan");
+    }
+
+    @Test
+    public void boostChecksDegreesOfFreedomBeforeNonCentrality() {
+        assertBoostDegreesError(0.0, -1.0, "0");
+        assertBoostDegreesError(Double.POSITIVE_INFINITY, 1.0e20, "inf");
+    }
+
+    private static void assertBoostDegreesError(final double df, final double ncp, final String value) {
+        final LibraryException error = assertThrows(LibraryException.class,
+                () -> new BoostNonCentralChiSquared(df, ncp));
+        assertEquals("Error in function boost::math::non_central_chi_squared_distribution<double>"
+                + "::non_central_chi_squared_distribution(double,double): Degrees of freedom argument is "
+                + value + ", but must be > 0 !", error.getMessage());
+    }
+
+    @Test
+    public void boostRejectsNegativeNonCentrality() {
+        assertBoostNonCentralityError(-1.0, "-1");
+        assertBoostNonCentralityError(-0.1, "-0.10000000000000001");
+    }
+
+    @Test
+    public void boostRejectsNonFiniteNonCentrality() {
+        assertBoostNonCentralityError(Double.POSITIVE_INFINITY, "inf");
+        assertBoostNonCentralityError(Double.NEGATIVE_INFINITY, "-inf");
+        assertBoostNonCentralityError(Double.NaN, "nan");
+    }
+
+    @Test
+    public void boostAcceptsZeroNonCentrality() {
+        new BoostNonCentralChiSquared(1.0, 0.0);
+        new BoostNonCentralChiSquared(1.0, -0.0);
+    }
+
+    @Test
     public void boostRejectsLargeFiniteNonCentrality() {
         assertBoostNonCentralityError(1.0e20, "1e+20");
     }

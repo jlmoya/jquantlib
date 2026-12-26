@@ -23,6 +23,9 @@ public final class BoostNonCentralChiSquared {
     private static final int MAX_TERMS = 1000000;
     // Boost 1.92 check_non_centrality: double(LLONG_MAX) minus 200 root iterations rounds to 2^63.
     private static final double MAX_NON_CENTRALITY = 0x1.0p63;
+    private static final String CONSTRUCTOR_ERROR =
+            "Error in function boost::math::non_central_chi_squared_distribution<double>"
+            + "::non_central_chi_squared_distribution(double,double): ";
 
     private final double k;
     private final double l;
@@ -32,11 +35,12 @@ public final class BoostNonCentralChiSquared {
      * @param ncp non-centrality
      */
     public BoostNonCentralChiSquared(final double df, final double ncp) {
-        QL.require(df > 0.0 && df < Double.POSITIVE_INFINITY, "degrees of freedom must be positive");
-        QL.require(ncp >= 0.0 && ncp < Double.POSITIVE_INFINITY, "non-centrality must not be negative");
-        if (ncp > MAX_NON_CENTRALITY) {
-            throw new LibraryException("Error in function boost::math::non_central_chi_squared_distribution<double>"
-                    + "::non_central_chi_squared_distribution(double,double): Non centrality parameter is "
+        if (!(df > 0.0 && df < Double.POSITIVE_INFINITY)) {
+            throw new LibraryException(CONSTRUCTOR_ERROR + "Degrees of freedom argument is "
+                    + DataFormatters.number(df, 17) + ", but must be > 0 !");
+        }
+        if (!(ncp >= 0.0 && ncp <= MAX_NON_CENTRALITY)) {
+            throw new LibraryException(CONSTRUCTOR_ERROR + "Non centrality parameter is "
                     + DataFormatters.number(ncp, 17) + ", but must be > 0, and a countable value such that x+1 != x");
         }
         this.k = df;
