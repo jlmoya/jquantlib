@@ -1,5 +1,7 @@
 package org.jquantlib.testsuite.helpers;
 
+import static org.junit.Assert.assertEquals;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -64,6 +66,14 @@ public class FDDividendOptionTest implements Runnable {
         }
     }
 
+    // QuantLib v1.44.1 Crank-Nicolson rollback (finitedifferencemodel.hpp:79-87)
+    // with 100 points and 100 steps per interval. The legacy price and payoff
+    // grids share the first dividend rescaling before the payoff is regridded.
+    // Implied vol uses VanillaOption (vanillaoption.cpp:49-91) at 110% of NPV.
+    private static void check(final String field, final double expected, final double actual) {
+        assertEquals(field, expected, actual, Math.max(1.0e-14, 1.0e-12 * Math.abs(expected)));
+    }
+
     public void run() {
         testEuropeanFDDividendOption();
         testAmericanFDDividendOption();
@@ -90,8 +100,19 @@ public class FDDividendOptionTest implements Runnable {
         final double vega   = option.vega();
         final double rho    = option.rho();
 
+        check("NPV", 8.084115674976765, value);
+        check("delta", -0.6649699798141108, delta);
+        check("gamma", 0.023780048621289365, gamma);
+        assertEquals("theta", 0.0, theta, 0.0);
+        // Raising spot by one ulp in C++ moves the central differences by
+        // 1.46e-9 (vega) and 3.99e-9 (rho) for this European put.
+        assertEquals("vega", 7.129247696591178, vega, 1.46e-9);
+        assertEquals("rho", -36.29319941704049, rho, 3.99e-9);
+
         // market price: simply guess something 10% higher than theoretical
         final double ivol = option.impliedVolatility(value*1.10);
+
+        check("implied volatility", 0.29393883725734404, ivol);
 
         if (!quiet) {
             QL.info(String.format("value       = %13.9f", value));
@@ -126,8 +147,19 @@ public class FDDividendOptionTest implements Runnable {
         final double vega  = option.vega();
         final double rho   = option.rho();
 
+        check("NPV", 8.459969009854959, value);
+        check("delta", -0.6835669939472446, delta);
+        check("gamma", 0.02217725055735776, gamma);
+        assertEquals("theta", 0.0, theta, 0.0);
+        // Raising spot by one ulp in C++ moves the central differences by
+        // 1.42e-9 (vega) and 3.40e-9 (rho) for this American put.
+        assertEquals("vega", 6.169119243049081, vega, 1.42e-9);
+        assertEquals("rho", -30.70478880025836, rho, 3.40e-9);
+
         // market price: simply guess something 10% higher than theoretical
         final double ivol = option.impliedVolatility(value*1.10);
+
+        check("implied volatility", 0.27515955674606135, ivol);
 
         if (!quiet) {
             QL.info(String.format("value       = %13.9f", value));
