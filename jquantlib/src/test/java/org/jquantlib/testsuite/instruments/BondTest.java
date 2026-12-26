@@ -64,7 +64,6 @@ import org.jquantlib.cashflow.FixedRateLeg;
 import org.jquantlib.cashflow.IborCouponPricer;
 import org.jquantlib.cashflow.Leg;
 import org.jquantlib.cashflow.PricerSetter;
-import org.jquantlib.cashflow.SimpleCashFlow;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.ActualActual;
 import org.jquantlib.daycounters.Business252;
@@ -78,6 +77,7 @@ import org.jquantlib.instruments.bonds.FloatingRateBond;
 import org.jquantlib.instruments.bonds.ZeroCouponBond;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.pricingengines.PricingEngine;
+import org.jquantlib.pricingengines.bond.BondFunctions;
 import org.jquantlib.pricingengines.bond.DiscountingBondEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.SimpleQuote;
@@ -119,183 +119,132 @@ public class BondTest {
             new Settings().setEvaluationDate(today);
             faceAmount = 1000000.0;
         }
+
+        FixedRateBond fixedRateBond(final Date issue, final Date maturity, final Frequency frequency,
+                final double coupon, final DayCounter dayCounter) {
+            final Schedule schedule = new Schedule(issue, maturity, new Period(frequency), calendar,
+                    BusinessDayConvention.Unadjusted, BusinessDayConvention.Unadjusted, DateGeneration.Rule.Backward,
+                    false);
+            return new FixedRateBond(3, faceAmount, schedule, new double[] { coupon }, dayCounter,
+                    BusinessDayConvention.ModifiedFollowing, 100.0, issue);
+        }
     }
+
+    private static final double[] YIELDS = { 0.03, 0.04, 0.05, 0.06, 0.07 };
 
     public BondTest() {
 		QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
 	}
 
 
-	@Test
-	public void testYield() {
-		QL.info("Testing consistency of bond price/yield calculation....");
+    @Test
+    public void testYield() {
+        QL.info("Testing consistency of bond price/yield calculation...");
 
-        final Calendar calendar = new org.jquantlib.time.calendars.Target();
-        final Date today = calendar.adjust(Date.todaysDate());
-        final double faceAmount = 1000000.0;
+        final CommonVars vars = new CommonVars();
+        final double tolerance = 1.0e-7;
+        final int maxEvaluations = 100;
 
-		final double tolerance = 1.0e-7;
-		final int maxEvaluations = 100;
+        final DayCounter bondDayCount = new Thirty360(Thirty360.Convention.BondBasis);
+        for (final int issueMonth : new int[] { -24, -18, -12, -6, 0, 6, 12, 18, 24 }) {
+            for (final int length : new int[] { 3, 5, 10, 15, 20 }) {
+                for (final double coupon : new double[] { 0.02, 0.05, 0.08 }) {
+                    for (final Frequency frequency : new Frequency[] { Frequency.Semiannual, Frequency.Annual }) {
+                        final Date issue = vars.calendar.advance(vars.today, issueMonth, TimeUnit.Months);
+                        final Date maturity = vars.calendar.advance(issue, length, TimeUnit.Years);
+                        final FixedRateBond bond = vars.fixedRateBond(issue, maturity, frequency, coupon, bondDayCount);
 
-		final int issueMonths[] = { -24, -18, -12, -6, 0, 6, 12, 18, 24 };
-		final int lengths[] = { 3, 5, 10, 15, 20 };
-		final int settlementDays = 3;
-		final double coupons[] = { 0.02, 0.05, 0.08 };
-		final Frequency frequencies[] = { Frequency.Semiannual, Frequency.Annual };
-		final DayCounter bondDayCount = new Thirty360();
-		final BusinessDayConvention accrualConvention = BusinessDayConvention.Unadjusted;
-		final BusinessDayConvention paymentConvention = BusinessDayConvention.ModifiedFollowing;
-		final double redemption = 100.0;
+                        for (final Compounding compounding : new Compounding[] { Compounding.Compounded,
+                                Compounding.Continuous }) {
+                            for (final double yield : YIELDS) {
+                                final Bond.Price clean = new Bond.Price(
+                                        BondFunctions.cleanPrice(bond, yield, bondDayCount, compounding, frequency),
+                                        Bond.Price.Type.Clean);
+                                final Bond.Price dirty = new Bond.Price(
+                                        BondFunctions.dirtyPrice(bond, yield, bondDayCount, compounding, frequency),
+                                        Bond.Price.Type.Dirty);
+                                for (final Bond.Price price : new Bond.Price[] { clean, dirty }) {
+                                    final double calculated = BondFunctions.yield(bond, price, bondDayCount,
+                                            compounding, frequency, new Date(), tolerance, maxEvaluations, 0.05);
+                                    if (Math.abs(yield - calculated) <= tolerance) {
+                                        continue;
+                                    }
+                                    // the difference might not matter
+                                    final double price2 = price.type() == Bond.Price.Type.Clean
+                                            ? BondFunctions.cleanPrice(bond, calculated, bondDayCount, compounding,
+                                                    frequency)
+                                            : BondFunctions.dirtyPrice(bond, calculated, bondDayCount, compounding,
+                                                    frequency);
+                                    if (!(Math.abs(price.amount() - price2) / price.amount() <= tolerance)) {
+                                        fail("yield recalculation failed:"
+                                                + "\n    issue:     " + issue
+                                                + "\n    maturity:  " + maturity
+                                                + "\n    coupon:    " + coupon
+                                                + "\n    frequency: " + frequency
+                                                + "\n    yield:     " + yield + " " + compounding
+                                                + "\n    price:     " + price.amount() + " " + price.type()
+                                                + "\n    yield':    " + calculated
+                                                + "\n    price':    " + price2);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
-		final double yields[] = { 0.03, 0.04, 0.05, 0.06, 0.07 };
-		final Compounding compounding[] = { Compounding.Compounded, Compounding.Continuous };
+    @Test
+    public void testTheoretical() {
+        QL.info("Testing theoretical bond price/yield calculation...");
 
-		for (int i = 0; i < (issueMonths).length; i++) {
-			for (int j = 0; j < (lengths).length; j++) {
-				for (int k = 0; k < (coupons).length; k++) {
-					for (int l = 0; l < (frequencies).length; l++) {
-						for (int n = 0; n < (compounding).length; n++) {
-							final Date dated = calendar.advance(today, issueMonths[i], TimeUnit.Months);
-							final Date issue = dated;
-							final Date maturity = calendar.advance(issue, lengths[j], TimeUnit.Years);
+        final CommonVars vars = new CommonVars();
+        final double tolerance = 1.0e-7;
+        final int maxEvaluations = 100;
 
-							final Schedule sch = new Schedule(
-							        dated,
-									maturity,
-									new Period(frequencies[l]),
-									calendar,
-									accrualConvention,
-									accrualConvention,
-									DateGeneration.Rule.Backward,
-									false,
-									new Date(),
-									new Date());
+        final DayCounter bondDayCount = new Actual360();
+        final Compounding continuous = Compounding.Continuous;
+        for (final int length : new int[] { 3, 5, 10, 15, 20 }) {
+            for (final double coupon : new double[] { 0.02, 0.05, 0.08 }) {
+                for (final Frequency frequency : new Frequency[] { Frequency.Semiannual, Frequency.Annual }) {
+                    final Date issue = vars.today;
+                    final Date maturity = vars.calendar.advance(issue, length, TimeUnit.Years);
+                    final SimpleQuote rate = new SimpleQuote(0.0);
+                    final Handle<YieldTermStructure> discountCurve =
+                            new Handle<YieldTermStructure>(Utilities.flatRate(vars.today, rate, bondDayCount));
+                    final FixedRateBond bond = vars.fixedRateBond(issue, maturity, frequency, coupon, bondDayCount);
+                    bond.setPricingEngine(new DiscountingBondEngine(discountCurve));
 
-							final FixedRateBond bond = new FixedRateBond(
-							        settlementDays,
-							        faceAmount,
-							        sch,
-									new double[] { coupons[k] }, bondDayCount, paymentConvention, redemption, issue);
+                    for (final double yield : YIELDS) {
+                        rate.setValue(yield);
+                        final String name = "issue " + issue + ", maturity " + maturity + ", coupon " + coupon + ", "
+                                + frequency + ", yield " + yield;
 
-							for (int m = 0; m < (yields).length; m++) {
-								final double price = bond.cleanPrice(yields[m], bondDayCount, compounding[n], frequencies[l]);
-								final double calculated = bond.yield(
-								        price,
-								        bondDayCount,
-								        compounding[n],
-								        frequencies[l],
-								        new Date(),
-								        tolerance,
-								        maxEvaluations);
+                        final double cleanPrice = bond.cleanPrice();
+                        assertEquals("clean price, " + name,
+                                BondFunctions.cleanPrice(bond, yield, bondDayCount, continuous, frequency), cleanPrice,
+                                tolerance);
+                        assertEquals("yield of the clean price, " + name, yield,
+                                BondFunctions.yield(bond, new Bond.Price(cleanPrice, Bond.Price.Type.Clean),
+                                        bondDayCount, continuous, frequency, bond.settlementDate(), tolerance,
+                                        maxEvaluations),
+                                tolerance);
 
-								if (Math.abs(yields[m] - calculated) > tolerance) {
-									// the difference might not matter
-									final double price2 = bond.cleanPrice(calculated, bondDayCount, compounding[n], frequencies[l]);
-									if (Math.abs(price - price2) / price > tolerance) {
-			                            fail(
-										        "yield recalculation failed:\n" + "    issue:     " + issue + "\n"
-												+ "    maturity:  " + maturity + "\n" + "    coupon:    " + coupons[k] + "\n"
-												+ "    frequency: " + frequencies[l] + "\n\n" + "    yield:  " + yields[m] + " "
-												+ (compounding[n] == Compounding.Continuous ? "compounded" : "continuous") + "\n"
-												+ "    price:  " + price + "\n" + "    yield': " + (calculated) + "\n"
-												+ "    price': " + price2);
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-
-	@Test
-	public void testTheoretical() {
-		QL.info("Testing theoretical bond price/yield calculation...");
-
-        final Calendar calendar = new org.jquantlib.time.calendars.Target();
-        final Date today = calendar.adjust(Date.todaysDate());
-        final double faceAmount = 1000000.0;
-
-		final double tolerance = 1.0e-7;
-		final int maxEvaluations = 100;
-
-		final int lengths[] = { 3, 5, 10, 15, 20 };
-		final int settlementDays = 3;
-		final double coupons[] = { 0.02, 0.05, 0.08 };
-		final Frequency frequencies[] = { Frequency.Semiannual, Frequency.Annual };
-		final DayCounter bondDayCount = new Actual360();
-		final BusinessDayConvention accrualConvention = BusinessDayConvention.Unadjusted;
-		final BusinessDayConvention paymentConvention = BusinessDayConvention.ModifiedFollowing;
-		final double redemption = 100.0;
-
-		final double yields[] = { 0.03, 0.04, 0.05, 0.06, 0.07 };
-
-		for (final int length : lengths) {
-			for (final double coupon : coupons) {
-				for (final Frequency frequency : frequencies) {
-
-					final Date dated = today;
-					final Date issue = dated;
-					final Date maturity = calendar.advance(issue, length, TimeUnit.Years);
-
-					final SimpleQuote rate = new SimpleQuote(0.0);
-					final Handle<YieldTermStructure> discountCurve = new Handle<YieldTermStructure>(Utilities.flatRate(today, rate, bondDayCount));
-
-					final Schedule sch = new Schedule(
-					        dated, maturity,
-							new Period(frequency), calendar,
-							accrualConvention, accrualConvention,
-							Rule.Backward, false);
-
-					final FixedRateBond bond = new FixedRateBond(
-					        settlementDays, faceAmount, sch,
-							new double[] { coupon },
-							bondDayCount, paymentConvention,
-							redemption, issue);
-
-					final PricingEngine bondEngine = new DiscountingBondEngine(discountCurve);
-					bond.setPricingEngine(bondEngine);
-
-					for (final double yield : yields) {
-
-						rate.setValue(yield);
-
-						final double price = bond.cleanPrice(yield, bondDayCount, Compounding.Continuous, frequency);
-						final double calculatedPrice = bond.cleanPrice();
-
-						if (Math.abs(price-calculatedPrice) > tolerance) {
-							fail(
-									"price calculation failed:"
-									+ "\n    issue:     " + issue
-									+ "\n    maturity:  " + maturity
-									+ "\n    coupon:    " + coupon
-									+ "\n    frequency: " + frequency + "\n"
-									+ "\n    yield:  " + yield
-									+ "\n    expected:    " + price
-									+ "\n    calculated': " + calculatedPrice
-									+ "\n    error':      " + (price-calculatedPrice));
-						}
-
-						final double calculatedYield = bond.yield(
-								bondDayCount, Compounding.Continuous, frequency,
-								tolerance, maxEvaluations);
-						if (Math.abs(yield-calculatedYield) > tolerance) {
-                            fail(
-									"yield calculation failed:"
-									+ "\n    issue:     " + issue
-									+ "\n    maturity:  " + maturity
-									+ "\n    coupon:    " + coupon
-									+ "\n    frequency: " + frequency + "\n"
-									+ "\n    yield:  " + yield
-									+ "\n    price:    " + price
-									+ "\n    yield': " + calculatedYield);
-						}
-					}
-				}
-			}
-		}
-	}
+                        final double dirtyPrice = bond.dirtyPrice();
+                        assertEquals("dirty price, " + name,
+                                BondFunctions.dirtyPrice(bond, yield, bondDayCount, continuous, frequency), dirtyPrice,
+                                tolerance);
+                        assertEquals("yield of the dirty price, " + name, yield,
+                                BondFunctions.yield(bond, new Bond.Price(dirtyPrice, Bond.Price.Type.Dirty),
+                                        bondDayCount, continuous, frequency, bond.settlementDate(), tolerance,
+                                        maxEvaluations, 0.05),
+                                tolerance);
+                    }
+                }
+            }
+        }
+    }
 
 	@Test
 	public void testCached() {
@@ -670,96 +619,46 @@ public class BondTest {
 	    assertEquals("cached price 4", cachedPrice4, bond4.cleanPrice(), tolerance);
 	}
 
-	@Test
-	public void testBrazilianCached() {
+    /** NTN-F bonds against the prices of Andima; the limit is high because Andima truncates the yields. */
+    @Test
+    public void testBrazilianCached() {
+        QL.info("Testing Brazilian public bond prices against Andima cached values...");
 
-	    QL.info("Testing Brazilian public bond prices against cached values...");
-
-        final Calendar calendar = new Target();
-        // final Date today = calendar.adjust(Date.todaysDate());
-	    final Date today = calendar.adjust(new Date(6,Month.June,2007));
-	    final Settings settings = new Settings();
-	    settings.setEvaluationDate(today);
-
-        //final double faceAmount = 1000000.0;
-        final double faceAmount = 1000.0;
         final int settlementDays = 1;
+        final double faceAmount = 1000.0;
+        final Date today = new Date(6, Month.June, 2007);
+        final Date issueDate = new Date(1, Month.January, 2007);
+        final double tolerance = 1.0e-4;
+        new Settings().setEvaluationDate(today);
 
-	    // NTN-F maturity dates
-	    final Date [] maturityDates = new Date[6];
-	    maturityDates[0] = new Date(1,Month.January,2008);
-	    maturityDates[1] = new Date(1,Month.January,2010);
-	    maturityDates[2] = new Date(1,Month.July,2010);
-	    maturityDates[3] = new Date(1,Month.January,2012);
-	    maturityDates[4] = new Date(1,Month.January,2014);
-	    maturityDates[5] = new Date(1,Month.January,2017);
+        final Date[] maturityDates = { new Date(1, Month.January, 2008), new Date(1, Month.January, 2010),
+                new Date(1, Month.July, 2010), new Date(1, Month.January, 2012), new Date(1, Month.January, 2014),
+                new Date(1, Month.January, 2017) };
+        final double[] yields = { 0.114614, 0.105726, 0.105328, 0.104283, 0.103218, 0.102948 };
+        final double[] prices = { 1034.63031372, 1030.09919487, 1029.98307160, 1028.13585068, 1028.33383817,
+                1026.19716497 };
 
-	    // NTN-F yields
-	    final double [] yields = new double[6];
-	    yields[0] = 0.114614;
-	    yields[1] = 0.105726;
-	    yields[2] = 0.105328;
-	    yields[3] = 0.104283;
-	    yields[4] = 0.103218;
-	    yields[5] = 0.102948;
+        final InterestRate[] couponRates = { new InterestRate(0.1, new Thirty360(Thirty360.Convention.BondBasis),
+                Compounding.Compounded, Frequency.Annual) };
 
-	    // NTN-F prices
-	    final double [] prices = new double[6];
-	    prices[0] = 1034.63031372;
-	    prices[1] = 1030.09919487;
-	    prices[2] = 1029.98307160;
-	    prices[3] = 1028.13585068;
-	    prices[4] = 1028.33383817;
-	    prices[5] = 1026.19716497;
+        for (int i = 0; i < maturityDates.length; i++) {
+            final InterestRate yield = new InterestRate(yields[i], new Business252(new Brazil()),
+                    Compounding.Compounded, Frequency.Annual);
+            final Schedule schedule = new Schedule(new Date(1, Month.January, 2007), maturityDates[i],
+                    new Period(Frequency.Semiannual), new Brazil(Brazil.Market.SETTLEMENT),
+                    BusinessDayConvention.Unadjusted, BusinessDayConvention.Unadjusted, DateGeneration.Rule.Backward,
+                    false);
+            final Leg coupons = new FixedRateLeg(schedule)
+                    .withNotionals(faceAmount)
+                    .withCouponRates(couponRates)
+                    .withPaymentAdjustment(BusinessDayConvention.Following)
+                    .Leg();
+            final Bond bond = new Bond(settlementDays, schedule.calendar(), issueDate, coupons);
 
-
-	    // The tolerance is high because Andima truncate yields
-	    final double tolerance = 1.0e-4;
-
-	    final InterestRate [] couponRates = new InterestRate[1];
-	    couponRates[0] = new InterestRate(0.1,new Thirty360(),Compounding.Compounded,Frequency.Annual);
-
-	    for (int bondIndex = 0; bondIndex < maturityDates.length; bondIndex++) {
-
-	        // plain
-	        final InterestRate yield = new InterestRate(yields[bondIndex],
-	                           new Business252(new Brazil()),
-	                           Compounding.Compounded, Frequency.Annual);
-
-	        final Schedule schedule = new Schedule(new Date(1,Month.January,2007),
-	                          maturityDates[bondIndex], new Period(Frequency.Semiannual),
-	                          new Brazil(Brazil.Market.SETTLEMENT),
-	                          BusinessDayConvention.Unadjusted, BusinessDayConvention.Unadjusted,
-	                          DateGeneration.Rule.Backward, false);
-
-	        // fixed coupons
-	        final Leg cashflows =
-	            new FixedRateLeg(schedule, new Actual360())
-	            .withNotionals(faceAmount)
-	            .withCouponRates(couponRates)
-	            .withPaymentAdjustment(BusinessDayConvention.ModifiedFollowing).Leg();
-	        // redemption
-	        cashflows.add(new SimpleCashFlow(faceAmount, cashflows.last().date()));
-
-	        final Bond bond = new Bond(settlementDays, new Brazil(Brazil.Market.SETTLEMENT),
-	                  faceAmount, cashflows.last().date(),
-	                  new Date(1,Month.January,2007), cashflows);
-
-	        final double cachedPrice = prices[bondIndex];
-
-	        final double price = faceAmount*bond.dirtyPrice(yield.rate(),
-	                                                     yield.dayCounter(),
-	                                                     yield.compounding(),
-	                                                     yield.frequency(),
-	                                                     today)/100;
-	        if (Math.abs(price-cachedPrice) > tolerance) {
-	            fail("failed to reproduce cached price:\n"
-	                        + "    calculated: " + price + "\n"
-	                        + "    expected:   " + cachedPrice + "\n"
-	                        + "    error:      " + (price-cachedPrice)  + "\n"
-	                        );
-	        }
-	    }
-	}
+            final double price = faceAmount * (BondFunctions.cleanPrice(bond, yield.rate(), yield.dayCounter(),
+                    yield.compounding(), yield.frequency(), today) + bond.accruedAmount(today)) / 100.0;
+            assertEquals("maturity " + maturityDates[i], prices[i], price, tolerance);
+        }
+    }
 
 }
