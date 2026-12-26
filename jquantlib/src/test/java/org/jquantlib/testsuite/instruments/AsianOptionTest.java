@@ -79,6 +79,7 @@ import org.junit.Test;
 /**
  * @author <Richard Gomes>
  */
+// The cases of C++'s test-suite/asianoptions.cpp; others are in AsianOptionsAdditionalTest
 public class AsianOptionTest {
 
     public AsianOptionTest() {
