@@ -87,6 +87,8 @@ import org.jquantlib.termstructures.BlackVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.equityfx.HestonBlackVolSurface;
 import org.jquantlib.termstructures.yieldcurves.InterpolatedZeroCurve;
+import org.jquantlib.testsuite.util.ReferenceCheck;
+import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.testsuite.util.Utilities;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
@@ -96,6 +98,7 @@ import org.jquantlib.time.TimeGrid;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.time.calendars.Target;
+import org.json.JSONArray;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -821,16 +824,25 @@ public class HestonModelTest {
 
     private static final int NO_COUNT = -1;
 
-    private static void reportOnIntegrationMethodTest(final VanillaOption option, final HestonModel model,
+    /** cpp/probes/pricingengines/vanilla/heston_integration_methods_probe.cpp */
+    private static final ReferenceReader INTEGRATION_METHODS = ReferenceReader
+            .load("pricingengines/vanilla/heston_integration_methods");
+
+    /** Formula, value and number of evaluations of each integration, in the order of the calls. */
+    private final List<double[]> integrated = new ArrayList<>();
+
+    private void reportOnIntegrationMethodTest(final VanillaOption option, final HestonModel model,
             final Integration integration, final ComplexLogFormula formula, final boolean isAdaptive,
             final double expected, final double tol, final int valuations, final String method) {
         assertEquals(method + " is adaptive", isAdaptive, integration.isAdaptiveIntegration());
 
         final AnalyticHestonEngine engine = new AnalyticHestonEngine(model, formula, integration, 1e-9);
-        assertEquals(method, expected, npv(option, engine), tol);
+        final double calculated = npv(option, engine);
+        assertEquals(method, expected, calculated, tol);
         if (valuations != NO_COUNT) {
             assertEquals(method + ", number of function evaluations", valuations, engine.numberOfEvaluations());
         }
+        integrated.add(new double[] { formula.ordinal(), calculated, engine.numberOfEvaluations() });
     }
 
     @Test
@@ -916,6 +928,21 @@ public class HestonModelTest {
                 "Angled contour shift integral without control variate");
         reportOnIntegrationMethodTest(option, model, Integration.expSinh(), ComplexLogFormula.AngledContour, true,
                 expected, 1e-8, NO_COUNT, "exp-sinh integration with angled contour shift integral");
+        reportOnIntegrationMethodTest(option, model, Integration.tanhSinh(), ComplexLogFormula.AngledContour, true,
+                expected, 1e-8, NO_COUNT, "tanh-sinh integration with angled contour shift integral");
+
+        // the digits of C++ for the same calls
+        final ReferenceCheck check = new ReferenceCheck();
+        final JSONArray cpp = (JSONArray) INTEGRATION_METHODS.getCase("all integration methods").expectedRaw();
+        check.same("integrations", cpp.length(), integrated::size);
+        for (int i = 0; i < integrated.size(); ++i) {
+            final double[] row = integrated.get(i);
+            final String what = i + ": " + cpp.getJSONArray(i).getString(0);
+            check.same(what + ", formula", cpp.getJSONArray(i).get(1), () -> row[0]);
+            check.value(what, cpp.getJSONArray(i).get(2), () -> row[1]);
+            check.same(what + ", evaluations", cpp.getJSONArray(i).get(3), () -> row[2]);
+        }
+        check.assertNoDifference();
     }
 
     /** The n-th cumulant from the numerical derivative of the logarithm of the characteristic function. */
