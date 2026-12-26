@@ -35,7 +35,7 @@ import java.util.Map;
 /**
  * Commodity type.
  * <p>
- * Java port of QuantLib v1.42.1 {@code ql/experimental/commodities/commoditytype.hpp}.
+ * C++ v1.44.1: {@code ql/experimental/commodities/commoditytype.hpp}.
  * <p>
  * Default-constructed instances have undefined behaviour and act only as placeholders until reassigned.
  */
@@ -53,12 +53,12 @@ public class CommodityType {
     }
 
     /**
-     * Construct or look up a commodity type by code.
+     * Construct or look up a commodity type by code. The first name that comes with a code stays.
      *
-     * @param code commodity code, e.g. "HO"
      * @param name commodity name, e.g. "Heating Oil"
+     * @param code commodity code, e.g. "HO"
      */
-    public CommodityType(final String code, final String name) {
+    public CommodityType(final String name, final String code) {
         // C++ keys by code (see commoditytype.cpp)
         final Data existing = commodityTypes_.get(code);
         if ( existing != null ) {

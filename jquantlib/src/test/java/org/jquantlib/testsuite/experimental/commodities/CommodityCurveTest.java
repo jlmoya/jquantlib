@@ -58,7 +58,7 @@ public class CommodityCurveTest {
     @Test
     public void commodityCurve_construction_basics() {
         final CommodityCurve c = new CommodityCurve("WTI",
-                new CommodityType("WTI", "WTI Crude Oil"),
+                new CommodityType("WTI Crude Oil", "WTI"),
                 new America.USDCurrency(),
                 new BarrelUnitOfMeasure(),
                 new NullCalendar(),
