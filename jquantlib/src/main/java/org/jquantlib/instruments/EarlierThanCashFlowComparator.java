@@ -15,9 +15,7 @@ import java.util.Comparator;
  * <p>Java {@link Comparator} semantics are equivalent to C++'s
  * {@code std::sort} comparator: it must return a negative number for "less than", positive for "greater than", and
  * {@code 0} for "equal". Equal dates must yield {@code 0} so {@link java.util.Collections#sort Collections.sort}
- * remains stable. The pre-Phase 5d.5-Bonds-b implementation returned {@code -1} for equal dates (because of an early
- * {@code le} check covering both {@code <} and {@code ==}), violating the comparator contract and corrupting bond
- * cash-flow ordering when multiple coupons / redemptions share a date.
+ * remains stable when coupons and redemptions share a date.
  *
  * @author Ueli Hofstetter
  */

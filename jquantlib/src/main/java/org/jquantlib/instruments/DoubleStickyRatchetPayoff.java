@@ -46,7 +46,7 @@ import org.jquantlib.util.Visitor;
  *
  * <p>JDK 25 sealed (JEP 409) — permits the six concrete v1.42.1 sticky/ratchet payoffs.
  *
- * @author JQuantLib migration team (Phase 2 L3-A)
+ * @author JQuantLib migration team
  */
 public sealed class DoubleStickyRatchetPayoff extends Payoff
         permits RatchetPayoff, StickyPayoff,

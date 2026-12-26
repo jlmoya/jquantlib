@@ -71,7 +71,7 @@ import org.jquantlib.time.Period;
  * <p>Mirrors C++ {@code QuantLib::ZeroCouponInflationSwap} at v1.42.1
  * (instruments/zerocouponinflationswap.{hpp,cpp}).
  *
- * @author JQuantLib migration team (Phase 2p A.3)
+ * @author JQuantLib migration team
  */
 public class ZeroCouponInflationSwap extends Swap {
 

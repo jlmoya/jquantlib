@@ -99,7 +99,7 @@ public class MakeCreditDefaultSwap {
     private Date upfrontDate_;           // null sentinel
     private Claim claim_;                // null = use FaceValueClaim
     /**
-     * C++ defaults to {@code Actual360(true)} ("Actual/360 (inc)"). Java now matches as of Phase 3d L0 A.2.
+     * C++ defaults to {@code Actual360(true)} ("Actual/360 (inc)").
      */
     private DayCounter lastPeriodDayCounter_ = new Actual360(true);
     private boolean rebatesAccrual_ = true;

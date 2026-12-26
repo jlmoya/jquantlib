@@ -49,7 +49,7 @@ import static org.jquantlib.util.DataFormatters.number;
  *
  * <p>Always a Call from a payoff-type perspective.
  *
- * @author JQuantLib migration team (Phase 2 L3-A)
+ * @author JQuantLib migration team
  */
 public final class SuperFundPayoff extends StrikedTypePayoff {
 

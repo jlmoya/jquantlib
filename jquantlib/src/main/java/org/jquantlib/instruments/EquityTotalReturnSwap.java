@@ -55,7 +55,7 @@ import org.jquantlib.time.*;
  * <p>Mirrors C++ {@code QuantLib::EquityTotalReturnSwap} at v1.42.1
  * ({@code ql/instruments/equitytotalreturnswap.{hpp,cpp}}).
  *
- * @author JQuantLib migration team (Phase 5d.5-EQ)
+ * @author JQuantLib migration team
  */
 public class EquityTotalReturnSwap extends Swap {
 

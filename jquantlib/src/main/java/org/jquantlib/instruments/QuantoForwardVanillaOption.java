@@ -27,7 +27,7 @@ import org.jquantlib.time.Date;
 /**
  * Quanto version of a forward vanilla option.
  *
- * <p>Phase 5i.5-MGR port of {@code QuantLib::QuantoForwardVanillaOption}
+ * <p>Port of {@code QuantLib::QuantoForwardVanillaOption}
  * (v1.42.1 ql/instruments/quantoforwardvanillaoption.{hpp,cpp}).
  */
 public class QuantoForwardVanillaOption extends ForwardVanillaOption {

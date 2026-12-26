@@ -43,7 +43,6 @@ import org.jquantlib.pricingengines.PricingEngine;
  * lives entirely inside the engine's step condition; the instrument carries only the contract envelope (Bermudan dates
  * + capacity/load/changeRate).</p>
  *
- * @author Phase 5e.5b-CFC-d-215 port
  */
 public class VanillaStorageOption extends OneAssetOption {
 

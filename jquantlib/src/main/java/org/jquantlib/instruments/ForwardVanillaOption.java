@@ -29,7 +29,7 @@ import org.jquantlib.time.Dates;
 /**
  * Forward (strike-resetting) version of a vanilla option.
  *
- * <p>Phase 4a.5 A.5.3 port of {@code QuantLib::ForwardVanillaOption}
+ * <p>Port of {@code QuantLib::ForwardVanillaOption}
  * (v1.42.1 ql/instruments/forwardvanillaoption.{hpp,cpp}). Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *
