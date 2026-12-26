@@ -102,11 +102,16 @@ public class MTBrownianGeneratorTest {
 
     @Test
     public void statisticalSanity_meanNearZero_varianceNearOne() {
+        checkSample(0L);
+        checkSample(42L);
+    }
+
+    private static void checkSample(final long seed) {
         // Draw 10 000 paths × 4 steps × 3 factors = 120 000 Gaussian variates.
         // Sample mean should be near 0 and variance near 1.
         // Standard error of mean ≈ 1/sqrt(N) ≈ 0.0029, so 4 SE ≈ 0.012.
         final int factors = 3, steps = 4, paths = 10_000;
-        final MTBrownianGenerator gen = new MTBrownianGenerator(factors, steps, 0L);
+        final MTBrownianGenerator gen = new MTBrownianGenerator(factors, steps, seed);
         final double[] out = new double[factors];
         long n = 0;
         double sum = 0.0, sumSq = 0.0;
@@ -125,6 +130,10 @@ public class MTBrownianGeneratorTest {
         final double variance = sumSq / n - mean * mean;
         assertEquals("sample mean ≈ 0", 0.0, mean, 0.02);
         assertEquals("sample variance ≈ 1", 1.0, variance, 0.02);
+        if (seed == 42L) {
+            assertEquals("C++ sample mean", 0.0011232280263452218, mean, 1e-14);
+            assertEquals("C++ sample variance", 0.99706679864740566, variance, 1e-12);
+        }
     }
 
     @Test

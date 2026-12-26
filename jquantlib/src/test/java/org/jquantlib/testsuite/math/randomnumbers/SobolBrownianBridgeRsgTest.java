@@ -195,6 +195,8 @@ public class SobolBrownianBridgeRsgTest {
         final double variance = sumSq / n - mean * mean;
         assertEquals("sample mean ≈ 0", 0.0, mean, 0.05);
         assertEquals("sample variance ≈ 1", 1.0, variance, 0.10);
+        assertEquals("C++ sample mean", -0.00012775408455520027, mean, 1e-14);
+        assertEquals("C++ sample variance", 0.99820570468118719, variance, 1e-12);
     }
 
     /** The default arguments: diagonal ordering, seed 0 and the direction integers JoeKuoD7. */

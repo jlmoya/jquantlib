@@ -197,6 +197,8 @@ public class SobolBrownianGeneratorTest {
         // is generous (typical |mean| < 0.01 for this configuration).
         assertEquals("sample mean ≈ 0", 0.0, mean, 0.05);
         assertEquals("sample variance ≈ 1", 1.0, variance, 0.20);
+        assertEquals("C++ sample mean", -0.00023406375956759967, mean, 1e-14);
+        assertEquals("C++ sample variance", 0.99665950253308, variance, 1e-12);
     }
 
     @Test
