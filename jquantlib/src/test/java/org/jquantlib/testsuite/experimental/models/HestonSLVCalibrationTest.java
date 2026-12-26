@@ -123,13 +123,16 @@ public class HestonSLVCalibrationTest {
         for (int i = 0; i < prob.length(); ++i) {
             maxProb = Math.max(maxProb, prob.getDouble(i));
         }
+        // One ulp in 1 - vUpperEps (QuantLib 1.44.1 hestonslvfdmmodel.cpp:71).
+        // Largest changes as fractions of the sampled peak and of each density, respectively:
+        // power 1.34708e-9 / 3.14597e-8, plain 1.38199e-12 / 2.64867e-10, log 1.93206e-13 / 4.65362e-11.
+        final boolean plain = name.equals("fdm_plain");
+        final double peakLimit = maxProb * (power ? 1.35e-9 : 1.94e-13);
+        final double relative = power ? 3.15e-8 : plain ? 2.65e-10 : 4.66e-11;
         for (int i = 0; i < prob.length(); ++i) {
-            // Moving the upper variance quantile by one ulp changes the C++ density by
-            // 1.3e-9 of peak on the power grid and 2.6e-10 relative on the plain grid.
             final double expectedDensity = prob.getDouble(i);
-            final double error = power ? 1.4e-9 * maxProb
-                    : name.equals("fdm_plain") ? 2.7e-10 * Math.abs(expectedDensity) + Tolerance.TIGHT_ABS
-                    : Tolerance.TIGHT_REL * maxProb;
+            final double pointLimit = relative * Math.abs(expectedDensity) + Tolerance.TIGHT_ABS;
+            final double error = plain ? pointLimit : Math.min(peakLimit, pointLimit);
             assertEquals(name + ", density " + 37 * i, expectedDensity, last.prob.get(37 * i), error);
         }
     }

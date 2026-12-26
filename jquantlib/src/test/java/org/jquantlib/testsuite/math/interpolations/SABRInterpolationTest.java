@@ -233,7 +233,9 @@ public class SABRInterpolationTest {
             case "rho":   tol = 1.71e-8; break;
             default: throw new IllegalArgumentException(label);
         }
-        if (!(Math.abs(got - expected) <= tol)) {
+        // The fixture uses a1, b1, n1 and r1 for parameters excluded from the fit.
+        final boolean fixed = key.contains("_" + label.charAt(0) + "1");
+        if (!(Math.abs(got - expected) <= (fixed ? 0.0 : tol))) {
             fail("[" + key + "] " + label + ": Java=" + got + " Cpp=" + expected);
         }
     }

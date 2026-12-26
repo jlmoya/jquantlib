@@ -97,15 +97,14 @@ public class VannaVolgaInterpolationCrossValidationTest {
             assertEquals(caseName + " row " + r + " k=" + k,
                     expected, interp.op(k, true), REL * Math.abs(expected));
 
-            // At the three quoted strikes the smile must return the quote it
-            // was built from. C++ only reproduces it to the implied-vol
-            // solver's own 1e-6 accuracy, so that is the bound here — this
-            // assertion is about the construction being right, and the row
-            // above already pins the exact number.
+            // QuantLib 1.44.1 solves for standard deviation, then divides by sqrt(T).
+            // The C++ quote residual reaches 1.69233e-6 in fx_short_1m. Use each row's own residual.
             if (row.has("quotedVol")) {
+                final double quoted = row.getDouble("quotedVol");
+                final double limit = Math.abs(expected - quoted) + REL * Math.abs(expected);
                 assertEquals(caseName + " row " + r + ": quoted strike k=" + k
-                        + " must reproduce its quote", row.getDouble("quotedVol"),
-                        interp.op(k, true), 1.0e-5);
+                        + " must reproduce its quote", quoted,
+                        interp.op(k, true), Math.min(1.0e-5, limit));
             }
         }
     }

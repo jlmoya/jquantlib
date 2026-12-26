@@ -102,7 +102,7 @@ public class PsoFireflyVariantsCrossValTest {
             inertia.setValues();
             assertEquals("inertia after call " + (k + 1), expected[k], inertia.currentInertia(), 0.0);
             // V_ was multiplied by the coefficient (V reset to 1.0 before each call).
-            assertEquals("V after call " + (k + 1), expected[k], pso.V_[0].get(0), TIGHT);
+            assertEquals("V after call " + (k + 1), expected[k], pso.V_[0].get(0), 0.0);
         }
     }
 
@@ -133,7 +133,7 @@ public class PsoFireflyVariantsCrossValTest {
         inertia.setValues();
         assertEquals("inertia after underflow must be HALVED (C++ unsigned wrap)",
                 0.5, inertia.currentInertia(), 0.0);
-        assertEquals("V after underflow", 0.5, pso.V_[0].get(0), TIGHT);
+        assertEquals("V after underflow", 0.5, pso.V_[0].get(0), 0.0);
     }
 
     @Test
@@ -248,7 +248,7 @@ public class PsoFireflyVariantsCrossValTest {
         for (int i = 0; i < M; ++i) {
             final double u = ref.next().value();
             final double expected = c0 * (threshold + (1.0 - threshold) * u);
-            assertEquals("V_[" + i + "]", expected, pso.V_[i].get(0), TIGHT);
+            assertEquals("V_[" + i + "]", expected, pso.V_[i].get(0), 0.0);
             // Drawn value lies in (threshold, 1) scaled by c0.
             assertTrue(pso.V_[i].get(0) >= c0 * threshold && pso.V_[i].get(0) <= c0);
         }
@@ -276,7 +276,7 @@ public class PsoFireflyVariantsCrossValTest {
         final MersenneTwisterUniformRng ref = new MersenneTwisterUniformRng(seed);
         inertia.setValues();
         final double u0 = ref.next().value();
-        assertEquals(c0 * (0.5 + 0.5 * u0), pso.V_[0].get(0), TIGHT);
+        assertEquals(c0 * (0.5 + 0.5 * u0), pso.V_[0].get(0), 0.0);
     }
 
     @Test
@@ -346,11 +346,11 @@ public class PsoFireflyVariantsCrossValTest {
         walk.walk(); // 3 calls (n=1..3): no square
         assertEquals("after walk#1", 0.5, walk.currentDelta(), 0.0);
         walk.walk(); // n=4..6: squared once at n=4 -> 0.5^2
-        assertEquals("after walk#2", 0.25, walk.currentDelta(), TIGHT);
+        assertEquals("after walk#2", 0.25, walk.currentDelta(), 0.0);
         walk.walk(); // n=7..9: squared at n=8 -> 0.5^4
-        assertEquals("after walk#3", 0.0625, walk.currentDelta(), TIGHT);
+        assertEquals("after walk#3", 0.0625, walk.currentDelta(), 0.0);
         walk.walk(); // n=10..12: squared at n=12 -> 0.5^8
-        assertEquals("after walk#4", 0.00390625, walk.currentDelta(), TIGHT);
+        assertEquals("after walk#4", 0.00390625, walk.currentDelta(), 0.0);
 
         // Re-init resets the decay (C++ DecreasingGaussianWalk::init).
         walk.init(fa);

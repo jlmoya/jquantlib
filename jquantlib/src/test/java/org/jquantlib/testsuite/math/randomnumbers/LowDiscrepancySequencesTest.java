@@ -1001,7 +1001,7 @@ public class LowDiscrepancySequencesTest {
             // reference; here we keep the inline pivot compact).
             if (i < expectedFirstThree.length) {
                 for (int d = 0; d < expectedFirstThree[i].length; d++) {
-                    if (Math.abs(s[d] - expectedFirstThree[i][d]) > 1e-15) {
+                    if (s[d] != expectedFirstThree[i][d]) {
                         fail("JoeKuoD7 sample " + (i + 1) + " dim " + d
                                 + ": got " + s[d] + " expected "
                                 + expectedFirstThree[i][d]);

@@ -104,7 +104,7 @@ public class CumulativeNormalDistributionTest {
 
 		z = 40;
 		// assertEquals(1.0, cnd.evaluate(z),1.0e-15);
-		if (Math.abs(1.0-(cnd.op(z)))>0.0) {
+		if (cnd.op(z) != 1.0) {
 			fail("expected: 1.0" + " but is: " + cnd.op(z));
 		}
 	}
