@@ -728,9 +728,7 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
         sequenceCounter = source.sequenceCounter;
         firstDraw = source.firstDraw;
         useGrayCode = source.useGrayCode;
-        if (source.sequence != null) {
-            sequence = new Sample<>(source.sequence.value().clone(), source.sequence.weight());
-        }
+        sequence = new Sample<>(source.sequence.value().clone(), source.sequence.weight());
     }
 
     @Override
@@ -781,6 +779,7 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
 
         this.directionIntegers = new long[this.dimensionality][BITS];
         this.integerSequence = new long[this.dimensionality];
+        this.sequence = new Sample<>(new double[dimensionality], 1.0);
 
         // initializes coefficient array of the k-th primitive polynomial
         // and degree of the k-th primitive polynomial
