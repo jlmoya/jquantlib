@@ -59,8 +59,8 @@ import org.jquantlib.util.Observer;
  * Discounting engine for cross-currency swaps whose legs involve exactly two currencies. The NPV is expressed in
  * {@code domesticCcy}; the evaluation date is the reference date of either discount curve, which must agree.
  * <p>
- * Ported from C++ QuantLib v1.43 {@code ql/pricingengines/swap/discountingconstnotionalcrosscurrencyswapengine.{hpp,cpp}}
- * — new in that release.
+ * Port of C++ QuantLib v1.44.1
+ * {@code ql/pricingengines/swap/discountingconstnotionalcrosscurrencyswapengine.{hpp,cpp}}.
  *
  * @author Jose Moya
  * @category pricingengines
