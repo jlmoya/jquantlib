@@ -89,7 +89,7 @@ public class MakeSchedule implements Cloneable {
         this.calendar_ = calendar;
         this.effectiveDate_ = effectiveDate.clone();
         this.terminationDate_ = terminationDate.clone();
-        this.tenor_ = tenor;
+        this.tenor_ = tenor == null ? null : tenor.clone();
         this.convention_ = convention;
         this.terminationDateConvention_ = convention;
         this.rule_ = DateGeneration.Rule.Backward;
@@ -120,7 +120,7 @@ public class MakeSchedule implements Cloneable {
      * Mirror of C++ {@code MakeSchedule::withTenor} (schedule.cpp:541-544).
      */
     public MakeSchedule withTenor(final Period tenor) {
-        this.tenor_ = tenor;
+        this.tenor_ = tenor == null ? null : tenor.clone();
         return this;
     }
 
@@ -248,7 +248,7 @@ public class MakeSchedule implements Cloneable {
         c.calendar_ = calendar_;
         c.effectiveDate_ = effectiveDate_ == null ? new Date() : effectiveDate_.clone();
         c.terminationDate_ = terminationDate_ == null ? new Date() : terminationDate_.clone();
-        c.tenor_ = tenor_;
+        c.tenor_ = tenor_ == null ? null : tenor_.clone();
         c.convention_ = convention_;
         c.terminationDateConvention_ = terminationDateConvention_;
         c.rule_ = rule_;
