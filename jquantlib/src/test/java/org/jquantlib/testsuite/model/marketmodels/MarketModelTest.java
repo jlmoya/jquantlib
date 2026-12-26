@@ -111,6 +111,7 @@ import org.jquantlib.termstructures.volatility.AbcdCalibration;
 import org.jquantlib.termstructures.volatility.AbcdFunction;
 import org.jquantlib.termstructures.volatility.AbcdSquared;
 import org.jquantlib.testsuite.util.CppEvaluationDate;
+import org.jquantlib.testsuite.util.ReferenceCheck;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -794,6 +795,21 @@ public class MarketModelTest {
         }
     }
 
+    private static void checkParameters(final String name, final List<double[]> parameters) {
+        final ReferenceReader.Case reference = REFERENCE.getCase(name);
+        assertEquals(name + " training paths", reference.inputs().getInt("training_paths"),
+                MarketModelTestSetup.trainingPaths_);
+        assertEquals(name + " paths", reference.inputs().getInt("paths"), MarketModelTestSetup.paths_);
+        final JSONArray expected = ((JSONObject) reference.expectedRaw()).getJSONArray("parameters");
+        assertEquals(name + " exercise dates", expected.length(), parameters.size());
+        final ReferenceCheck check = new ReferenceCheck();
+        for (int i = 0; i < expected.length(); ++i) {
+            final double[] row = parameters.get(i);
+            check.values(name + " parameters[" + i + "]", expected.get(i), () -> row);
+        }
+        check.assertNoDifference();
+    }
+
     private static String caseName(final String strategy, final MarketModelTestSetup.MarketModelType model,
             final int factors, final MarketModelTestSetup.EvolverType evolver) {
         return strategy + "/" + (model == ExponentialCorrelationFlatVolatility ? "Flat" : "Abcd") + "/" + factors + "/"
@@ -1029,8 +1045,14 @@ public class MarketModelTest {
                     final double initialNumeraireValue = MarketModelTestSetup.todaysDiscounts[initialNumeraire];
 
                     final List<double[]> parameters = new ArrayList<>();
-                    GenericEarlyExercise.optimize(collectedData, parametricForm, parameters, ec, om);
-                    // C++: firstPassValue * initialNumeraireValue  (only printed)
+                    final double firstPass = GenericEarlyExercise.optimize(
+                            collectedData, parametricForm, parameters, ec, om) * initialNumeraireValue;
+                    final String name = caseName("Anderson", marketModelType, factors, evolvers[i]);
+                    checkParameters(name, parameters);
+                    final JSONObject expected = (JSONObject) REFERENCE.getCase(name).expectedRaw();
+                    final ReferenceCheck check = new ReferenceCheck();
+                    check.value(name + " first pass", expected.get("first_pass_value"), () -> firstPass);
+                    check.assertNoDifference();
 
                     final ParametricExerciseAdapter exerciseStrategy = new ParametricExerciseAdapter(
                             parametricForm, parameters);
@@ -1072,7 +1094,7 @@ public class MarketModelTest {
                             exerciseStrategy, initialNumeraireValue);
                     final Statistics uStats = new Statistics();
                     uEngine.multiplePathValues(uStats, 255, 256);
-                    checkReference(caseName("Anderson", marketModelType, factors, evolvers[i]), stats, uStats, 1e-12);
+                    checkReference(name, stats, uStats, 1e-12);
                 }
             }
         }
@@ -1166,6 +1188,8 @@ public class MarketModelTest {
                         for (final double[] c : basisCoefficientsArr) {
                             basisCoefficients.add(c);
                         }
+                        final String name = caseName("LS", mmType, factors, evolvers[i]);
+                        checkParameters(name, basisCoefficients);
                         final LongstaffSchwartzExerciseStrategy exerciseStrategy =
                                 new LongstaffSchwartzExerciseStrategy(basisSystem, basisCoefficients,
                                         evolution, numeraires, nullRebate, control);
@@ -1213,7 +1237,7 @@ public class MarketModelTest {
                                 exerciseStrategy, initialNumeraireValue);
                         final Statistics uStats = new Statistics();
                         uEngine.multiplePathValues(uStats, 255, 256);
-                        checkReference(caseName("LS", mmType, factors, evolvers[i]), stats, uStats, 1e-12);
+                        checkReference(name, stats, uStats, 1e-12);
                     }
                 }
             }
