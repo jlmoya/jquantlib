@@ -25,6 +25,7 @@ package org.jquantlib.testsuite;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -37,6 +38,8 @@ import org.jquantlib.testsuite.util.Flag;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
+import org.jquantlib.time.Period;
+import org.jquantlib.time.TimeUnit;
 import org.jquantlib.util.Observer;
 import org.json.JSONObject;
 import org.junit.Test;
@@ -114,6 +117,46 @@ public class SettingsTest {
         assertEquals(first, kept);
         assertEquals(first, returned);
         assertEquals(second, new Settings().evaluationDate());
+    }
+
+    @Test
+    public void changingADateCopyDoesNotNotifyEvaluationDateObservers() {
+        final Settings settings = new Settings();
+        try (SavedSettings saved = new SavedSettings()) {
+            final Date original = new Date(4, Month.January, 2025, 23, 30, 0, 123, 456);
+            final Date returned = settings.setEvaluationDate(original);
+            final Date copy = settings.evaluationDate();
+            final AtomicInteger updates = new AtomicInteger();
+            final Observer counter = updates::incrementAndGet;
+            returned.addObserver(counter);
+            try {
+                assertSame(copy, copy.addAssign(1));
+                assertTrue(copy.equalsExact(original.add(1)));
+                assertTrue(settings.evaluationDate().equalsExact(original));
+                assertEquals(0, updates.get());
+
+                copy.subAssign(1);
+                final Period hour = new Period(1, TimeUnit.Hours);
+                returned.addAssign(hour);
+                assertTrue(returned.equalsExact(original.add(hour)));
+                returned.subAssign(hour);
+                assertTrue(returned.equalsExact(original));
+                assertTrue(copy.equalsExact(original));
+                final Date clone = copy.clone();
+                assertTrue(clone.equalsExact(original));
+                clone.addAssign(1);
+                assertTrue(settings.evaluationDate().equalsExact(original));
+                assertEquals(0, updates.get());
+
+                settings.setEvaluationDate(clone);
+                assertEquals(1, updates.get());
+                copy.deleteObserver(counter);
+                settings.setEvaluationDate(original);
+                assertEquals(1, updates.get());
+            } finally {
+                returned.deleteObserver(counter);
+            }
+        }
     }
 
     @Test

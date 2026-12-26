@@ -22,16 +22,23 @@
 
 package org.jquantlib.testsuite.patterns;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
 import org.jquantlib.instruments.Instrument;
 import org.jquantlib.instruments.Stock;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.testsuite.util.Flag;
 import org.jquantlib.util.LazyObject;
+import org.jquantlib.util.Observer;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -308,6 +315,70 @@ public class LazyObjectTest {
         if (f.isUp()) {
             fail("Observer was notified of second change without recalculation");
         }
+    }
+
+    private static final class FailOnce extends LazyObject {
+        private final AssertionError failure = new AssertionError("refused");
+        private int attempts;
+
+        void read() {
+            calculate();
+        }
+
+        @Override
+        protected void performCalculations() {
+            if (++attempts == 1) {
+                throw failure;
+            }
+        }
+    }
+
+    @Test
+    public void retryAfterAnErrorRecalculatesOnce() {
+        final FailOnce cache = new FailOnce();
+        assertSame(cache.failure, assertThrows(AssertionError.class, cache::read));
+        assertFalse(cache.isCalculated());
+        cache.read();
+        assertTrue(cache.isCalculated());
+        cache.read();
+        assertEquals(2, cache.attempts);
+    }
+
+    @Test
+    public void firstUpdateAfterAnErrorConsumesTheFailure() {
+        final FailOnce cache = new FailOnce();
+        cache.forwardFirstNotificationOnly();
+        final Flag flag = new Flag();
+        cache.addObserver(flag);
+        assertThrows(AssertionError.class, cache::read);
+        assertFalse(flag.isUp());
+        assertFalse(cache.isCalculated());
+        cache.update();
+        assertTrue(flag.isUp());
+        flag.lower();
+        cache.update();
+        assertFalse(flag.isUp());
+        cache.read();
+        assertEquals(2, cache.attempts);
+        assertTrue(cache.isCalculated());
+        cache.update();
+        assertTrue(flag.isUp());
+    }
+
+    @Test
+    public void rejectedUpdateStillConsumesTheFailureAndReleasesTheGuard() {
+        final FailOnce cache = new FailOnce();
+        cache.forwardFirstNotificationOnly();
+        final Observer refusing = () -> {
+            throw new IllegalStateException("refused");
+        };
+        cache.addObserver(refusing);
+        assertThrows(AssertionError.class, cache::read);
+        assertThrows(LibraryException.class, cache::update);
+        cache.update();
+        cache.read();
+        assertThrows(LibraryException.class, cache::update);
+        cache.deleteObserver(refusing);
     }
 
     /**

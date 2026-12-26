@@ -224,15 +224,8 @@ public abstract class LazyObject implements Observer, Observable {
                 // needed when calculate() is called directly after a
                 // prior failure - mirrors C++ failed_ = false
                 failed = false;
-            } catch ( final ArithmeticException e ) {
-                calculated = false;
-                failed = true;
-                throw e;
-            } catch ( final RuntimeException e ) {
-                // Java performCalculations() signature only declares
-                // ArithmeticException, but in practice many subclasses
-                // throw plain RuntimeException; mirror C++ catch-all so
-                // failed_ semantics work for any thrown error.
+            } catch ( final Throwable e ) {
+                // v1.44.1 patterns/lazyobject.hpp:256-270 rolls back on every failed calculation.
                 calculated = false;
                 failed = true;
                 throw e;

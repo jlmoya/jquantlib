@@ -22,8 +22,8 @@
 
 package org.jquantlib;
 
-import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Period;
 
 import java.lang.reflect.Field;
 import java.util.Map;
@@ -273,40 +273,56 @@ public class Settings {
 
         /** A copy of the date; who registers with the copy is told when another evaluation date is set. */
         private Date value() /* @ReadOnly */ {
-            final DateProxy copy = (DateProxy) clone();
+            final DateProxy copy = (DateProxy) super.clone();
             if ( isNull() ) {
                 copy.assign(todaysSerialNumber());
             }
             return copy;
         }
 
-        private void assign(final Date date) {
-            // Align with C++ QuantLib (settings.hpp:136-140):
-            // 'if (value() != d) ObservableValue<Date>::operator=(d);'
-            // — suppress notifications when assigning the same date.
-            //
-            // also propagate the intraday
-            // timeOfDayNanos payload so that QL_HIGH_RESOLUTION_DATE
-            // semantics are preserved across re-anchors. Identity on the
-            // C++ side is full date-time (day + hh:mm:ss.SSSS), so the
-            // notification guard must compare both components.
-            final long newSerial = date.serialNumber();
-            final long newTimeOfDay = date.timeOfDayNanos();
-            if ( super.serialNumber() == newSerial && super.timeOfDayNanos() == newTimeOfDay ) {
-                return;
-            }
-            super.assign(newSerial);
+        // Only the evaluation-date view shares the proxy's registrations. An explicit
+        // copy is a plain Date with its own observers (v1.44.1 settings.cpp:30-42).
+        @Override
+        public Date clone() {
+            return isNull() ? new Date() : add(0);
+        }
+
+        // Arithmetic changes the local date, never the observable setting.
+        @Override
+        public Date addAssign(final int days) {
+            return setValue(add(days));
+        }
+
+        @Override
+        public Date subAssign(final int days) {
+            return setValue(sub(days));
+        }
+
+        @Override
+        public Date addAssign(final Period period) {
+            return setValue(add(period));
+        }
+
+        @Override
+        public Date subAssign(final Period period) {
+            return setValue(sub(period));
+        }
+
+        private Date setValue(final Date date) {
+            super.assign(date.serialNumber());
             try {
-                TIME_OF_DAY_NANOS_FIELD.setLong(this, newTimeOfDay);
+                TIME_OF_DAY_NANOS_FIELD.setLong(this, date.timeOfDayNanos());
             } catch (final IllegalAccessException e) {
                 throw new RuntimeException(e);
             }
-            try {
+            return this;
+        }
+
+        private void assign(final Date date) {
+            // v1.44.1 settings.hpp:136-140 compares the full date including intraday time.
+            if ( !equalsExact(date) ) {
+                setValue(date);
                 super.notifyObservers();
-            } catch (final LibraryException e) {
-                // C++ throws. Here an object that nobody uses any more, or whose constructor failed, stays registered
-                // until it is garbage-collected, and it must not make every later change of the date fail.
-                QL.warn(e.getMessage());
             }
         }
 

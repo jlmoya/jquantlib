@@ -41,15 +41,15 @@ package org.jquantlib.util;
 
 import java.util.List;
 
+import org.jquantlib.time.Date;
+
 /**
  * Observable and assignable proxy to concrete value
  * <p>
- * Observers can be registered with instances of this class so that they are notified when a different value is assigned
- * to such instances. Client code can copy the contained value or pass it to functions via implicit conversion.
+ * Observers are notified on every assignment. Dates are copied on input and output so that
+ * changes to a local date cannot bypass assignment (v1.44.1 utilities/observablevalue.hpp:32-40,75-118).
  *
  * @author Srinivas Hasti
- * @note it is not possible to call non-const method on the returned value. This is by design, as this possibility would
- * necessarily bypass the notification code; client code should modify the value via re-assignment instead.
  */
 
 public class ObservableValue< T > implements Observable {
@@ -73,25 +73,33 @@ public class ObservableValue< T > implements Observable {
     private T value;
 
     public ObservableValue(final T value) {
-        this.value = value;
+        this.value = copy(value);
     }
 
-    //
-    // public methods
-    //
-
     public ObservableValue(final ObservableValue< T > observable) {
-        this.value = observable.value;
+        this(observable.value);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> T copy(final T value) {
+        if ( value instanceof Date date ) {
+            // A plain Date.clone() shares observers. Adding zero keeps the time of
+            // day and creates a new delegate. Subclasses control their own copies.
+            if ( date.getClass() != Date.class ) {
+                return (T) date.clone();
+            }
+            return (T) (date.isNull() ? new Date() : date.add(0));
+        }
+        return value;
     }
 
     public void assign(final T value) {
-        this.value = value;
+        this.value = copy(value);
         delegatedObservable.notifyObservers();
     }
 
     public void assign(final ObservableValue< T > observable) {
-        this.value = observable.value;
-        delegatedObservable.notifyObservers();
+        assign(observable.value);
     }
 
     //
@@ -99,7 +107,7 @@ public class ObservableValue< T > implements Observable {
     //
 
     public T value() {
-        return value;
+        return copy(value);
     }
 
     @Override
