@@ -313,25 +313,21 @@ public class FloatFloatSwapTest {
             }
         }
 
-        // ── Groups J/K: Cap/floor — skipped due to pre-existing infrastructure bug ──
-        // CappedFlooredCoupon(FloatingRateCoupon, cap, floor) uses Double.isNaN to
-        // detect "absent" cap/floor, but the rest of the system uses NULL_REAL
-        // (= Double.MAX_VALUE) as sentinel.  When only cap or only floor is set,
-        // the IborLeg builder passes NULL_REAL for the absent one, which is not NaN,
-        // so CappedFlooredCoupon treats it as a real value and asserts cap >= floor,
-        // throwing for cases like cap=0.06, floor=Double.MAX_VALUE.
-        // This is a pre-existing Java infrastructure bug (not introduced here).
-        // The FloatFloatSwap instrument delegates correctly to IborLeg; the cap/floor
-        // rates are stored in ArgumentsImpl.leg1CappedRates/leg1FlooredRates for
-        // the Gaussian1d engine (which never calls coupon.amount()).
-        // Reference cases capfloor_leg1_struct_* and capfloor_leg2_struct_* are
-        // therefore skipped here. Fix: align CappedFlooredCoupon to use NULL_REAL
-        // sentinel (tracked separately, not part of B.1 scope).
-        //
-        // Justification per CLAUDE.md operational rules: this is a pre-existing
-        // infrastructure gap, not a tolerance loosening.  The FloatFloatSwap port
-        // is correct — caps/floors are stored in Arguments fields and passed
-        // through to the engine.  No A-trigger applies.
+        // ── Groups J/K: Cap/floor ────────────────────────────────────────────
+        final double none = FloatFloatSwap.NULL_REAL;
+        final double[][] capsAndFloors = {{0.06, none}, {none, 0.02}, {0.07, 0.02}};
+        for (int i = 0; i < capsAndFloors.length; ++i) {
+            final double cap = capsAndFloors[i][0];
+            final double floor = capsAndFloors[i][1];
+            final Schedule sch1 = makeSch(cal, start, 3, 3, TimeUnit.Months);
+            final Schedule sch2 = makeSch(cal, start, 3, 3, TimeUnit.Months);
+            checkStruct(failures, reader, "capfloor_leg1_struct_" + i, new FloatFloatSwap(
+                    VanillaSwap.Type.Payer, 100.0, 100.0, sch1, idx3m, dc, sch2, idx3m, dc, false, false,
+                    1.0, 0.0, cap, floor, 1.0, 0.0, none, none));
+            checkStruct(failures, reader, "capfloor_leg2_struct_" + i, new FloatFloatSwap(
+                    VanillaSwap.Type.Receiver, 100.0, 100.0, sch1, idx3m, dc, sch2, idx3m, dc, false, false,
+                    1.0, 0.0, none, none, 1.0, 0.0, cap, floor));
+        }
 
         // ── Final report ──────────────────────────────────────────────────────
         if (!failures.isEmpty()) {
