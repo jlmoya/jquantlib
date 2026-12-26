@@ -34,8 +34,8 @@ import java.util.Arrays;
  */
 public final class FdmLinearOpIterator {
 
-    private final int[] dim;
-    private final int[] coordinates;
+    private int[] dim;
+    private int[] coordinates;
     private int index;
 
     /**
@@ -81,6 +81,19 @@ public final class FdmLinearOpIterator {
             }
         }
         return this;
+    }
+
+    /** Exchange the full traversal state in place, as in fdmlinearopiterator.hpp. */
+    public void swap(final FdmLinearOpIterator other) {
+        final int oldIndex = index;
+        final int[] oldDim = dim;
+        final int[] oldCoordinates = coordinates;
+        index = other.index;
+        dim = other.dim;
+        coordinates = other.coordinates;
+        other.index = oldIndex;
+        other.dim = oldDim;
+        other.coordinates = oldCoordinates;
     }
 
     /** Flat-index accessor. */

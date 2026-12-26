@@ -218,8 +218,6 @@ EXCEPTIONS = {
         "declaration only at line 61, runMultiCurveBootstrap sets validity directly",
     ("math/interpolations/multicubicspline.hpp", "Data", "swap"):
         "C++ recursive storage. MultiCubicSpline uses flat arrays and Java reference assignment",
-    ("methods/finitedifferences/operators/fdmlinearopiterator.hpp", "FdmLinearOpIterator", "swap"):
-        "C++ iterator value exchange. Java exchanges iterator references",
 }
 
 

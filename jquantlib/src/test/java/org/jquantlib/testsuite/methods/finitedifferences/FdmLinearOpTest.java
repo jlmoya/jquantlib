@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.methods.finitedifferences;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
@@ -51,6 +52,25 @@ public class FdmLinearOpTest {
     // -------------------------------------------------------------------------
     private static FdmMesher uniformMesher(final int[] dim, final double[][] boundaries) {
         return new UniformGridMesher(new FdmLinearOpLayout(dim), boundaries);
+    }
+
+    @Test
+    public void testIteratorSwapExchangesStateIncludingDimensions() {
+        // QuantLib v1.44.1 fdmlinearopiterator.hpp:82-86. Retain the original references.
+        final FdmLinearOpIterator a = new FdmLinearOpIterator(new int[] {3, 4}, new int[] {2, 1}, 5);
+        final FdmLinearOpIterator b = new FdmLinearOpIterator(new int[] {5, 3}, new int[] {1, 2}, 11);
+        a.swap(b);
+        assertEquals(11, a.index());
+        assertArrayEquals(new int[] {1, 2}, a.coordinates());
+        assertEquals(5, b.index());
+        assertArrayEquals(new int[] {2, 1}, b.coordinates());
+        b.increment();
+        assertArrayEquals(new int[] {0, 2}, b.coordinates());
+        a.increment().increment();
+        assertArrayEquals(new int[] {3, 2}, a.coordinates());
+        a.swap(a);
+        assertEquals(13, a.index());
+        assertArrayEquals(new int[] {3, 2}, a.coordinates());
     }
 
     // ------------------------------------------------------------------------
