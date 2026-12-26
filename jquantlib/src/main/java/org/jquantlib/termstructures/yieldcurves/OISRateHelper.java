@@ -21,6 +21,7 @@ import org.jquantlib.cashflow.Leg;
 import org.jquantlib.cashflow.OvernightIndexedCoupon;
 import org.jquantlib.cashflow.PricerSetter;
 import org.jquantlib.cashflow.RateAveraging;
+import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.OvernightIndex;
 import org.jquantlib.instruments.MakeOIS;
 import org.jquantlib.instruments.OvernightIndexedSwap;
@@ -74,6 +75,7 @@ public class OISRateHelper extends RelativeDateRateHelper {
     protected final Calendar fixedCalendar_;
     protected final Calendar overnightCalendar_;
     protected final BusinessDayConvention convention_;
+    protected final DayCounter fixedDayCount_;
     protected final int lookbackDays_;
     protected final int lockoutDays_;
     protected final boolean applyObservationShift_;
@@ -103,7 +105,25 @@ public class OISRateHelper extends RelativeDateRateHelper {
         this(settlementDays, tenor, fixedRate, overnightIndex, discountingCurve, telescopicValueDates, paymentLag,
                 paymentConvention, paymentFrequency, paymentCalendar, forwardStart, overnightSpread, pillar,
                 customPillarDate, averagingMethod, null, null, new Calendar(), Constants.NULL_NATURAL, 0, false, null,
-                DateGeneration.Rule.Backward, new Calendar(), BusinessDayConvention.ModifiedFollowing);
+                DateGeneration.Rule.Backward, new Calendar(), BusinessDayConvention.ModifiedFollowing,
+                new DayCounter());
+    }
+
+    /** With the day counter of the index on the fixed leg. */
+    public OISRateHelper(final int settlementDays, final Period tenor, final Handle< Quote > fixedRate,
+            final OvernightIndex overnightIndex, final Handle< YieldTermStructure > discountingCurve,
+            final boolean telescopicValueDates, final int paymentLag, final BusinessDayConvention paymentConvention,
+            final Frequency paymentFrequency, final Calendar paymentCalendar, final Period forwardStart,
+            final Handle< Quote > overnightSpread, final Pillar.Choice pillar, final Date customPillarDate,
+            final RateAveraging.Type averagingMethod, final Boolean endOfMonth,
+            final Frequency fixedPaymentFrequency, final Calendar fixedCalendar, final int lookbackDays,
+            final int lockoutDays, final boolean applyObservationShift, final FloatingRateCouponPricer pricer,
+            final DateGeneration.Rule rule, final Calendar overnightCalendar,
+            final BusinessDayConvention convention) {
+        this(settlementDays, tenor, fixedRate, overnightIndex, discountingCurve, telescopicValueDates, paymentLag,
+                paymentConvention, paymentFrequency, paymentCalendar, forwardStart, overnightSpread, pillar,
+                customPillarDate, averagingMethod, endOfMonth, fixedPaymentFrequency, fixedCalendar, lookbackDays,
+                lockoutDays, applyObservationShift, pricer, rule, overnightCalendar, convention, new DayCounter());
     }
 
     /**
@@ -120,6 +140,7 @@ public class OISRateHelper extends RelativeDateRateHelper {
      * @param pricer                null: the default one of the coupons
      * @param overnightCalendar     empty: that of the index
      * @param convention            of both schedules
+     * @param fixedDayCount         empty: that of the index
      */
     public OISRateHelper(final int settlementDays, final Period tenor, final Handle< Quote > fixedRate,
             final OvernightIndex overnightIndex, final Handle< YieldTermStructure > discountingCurve,
@@ -130,7 +151,7 @@ public class OISRateHelper extends RelativeDateRateHelper {
             final Frequency fixedPaymentFrequency, final Calendar fixedCalendar, final int lookbackDays,
             final int lockoutDays, final boolean applyObservationShift, final FloatingRateCouponPricer pricer,
             final DateGeneration.Rule rule, final Calendar overnightCalendar,
-            final BusinessDayConvention convention) {
+            final BusinessDayConvention convention, final DayCounter fixedDayCount) {
         super(fixedRate);
         this.settlementDays_ = settlementDays;
         this.tenor_ = tenor;
@@ -157,6 +178,7 @@ public class OISRateHelper extends RelativeDateRateHelper {
         this.rule_ = rule;
         this.overnightCalendar_ = overnightCalendar;
         this.convention_ = convention;
+        this.fixedDayCount_ = fixedDayCount;
         initialize(customPillarDate);
     }
 
@@ -176,7 +198,25 @@ public class OISRateHelper extends RelativeDateRateHelper {
         this(startDate, endDate, fixedRate, overnightIndex, discountingCurve, telescopicValueDates, paymentLag,
                 paymentConvention, paymentFrequency, paymentCalendar, overnightSpread, pillar,
                 customPillarDate, averagingMethod, null, null, new Calendar(), Constants.NULL_NATURAL, 0, false, null,
-                DateGeneration.Rule.Backward, new Calendar(), BusinessDayConvention.ModifiedFollowing);
+                DateGeneration.Rule.Backward, new Calendar(), BusinessDayConvention.ModifiedFollowing,
+                new DayCounter());
+    }
+
+    /** With the day counter of the index on the fixed leg. */
+    public OISRateHelper(final Date startDate, final Date endDate, final Handle< Quote > fixedRate,
+            final OvernightIndex overnightIndex, final Handle< YieldTermStructure > discountingCurve,
+            final boolean telescopicValueDates, final int paymentLag, final BusinessDayConvention paymentConvention,
+            final Frequency paymentFrequency, final Calendar paymentCalendar,
+            final Handle< Quote > overnightSpread, final Pillar.Choice pillar, final Date customPillarDate,
+            final RateAveraging.Type averagingMethod, final Boolean endOfMonth,
+            final Frequency fixedPaymentFrequency, final Calendar fixedCalendar, final int lookbackDays,
+            final int lockoutDays, final boolean applyObservationShift, final FloatingRateCouponPricer pricer,
+            final DateGeneration.Rule rule, final Calendar overnightCalendar,
+            final BusinessDayConvention convention) {
+        this(startDate, endDate, fixedRate, overnightIndex, discountingCurve, telescopicValueDates, paymentLag,
+                paymentConvention, paymentFrequency, paymentCalendar, overnightSpread, pillar,
+                customPillarDate, averagingMethod, endOfMonth, fixedPaymentFrequency, fixedCalendar, lookbackDays,
+                lockoutDays, applyObservationShift, pricer, rule, overnightCalendar, convention, new DayCounter());
     }
 
     /**
@@ -192,7 +232,7 @@ public class OISRateHelper extends RelativeDateRateHelper {
             final Frequency fixedPaymentFrequency, final Calendar fixedCalendar, final int lookbackDays,
             final int lockoutDays, final boolean applyObservationShift, final FloatingRateCouponPricer pricer,
             final DateGeneration.Rule rule, final Calendar overnightCalendar,
-            final BusinessDayConvention convention) {
+            final BusinessDayConvention convention, final DayCounter fixedDayCount) {
         super(fixedRate, false);
         this.settlementDays_ = Constants.NULL_NATURAL;
         this.tenor_ = new Period();
@@ -219,6 +259,7 @@ public class OISRateHelper extends RelativeDateRateHelper {
         this.rule_ = rule;
         this.overnightCalendar_ = overnightCalendar;
         this.convention_ = convention;
+        this.fixedDayCount_ = fixedDayCount;
         initialize(customPillarDate);
     }
 
@@ -261,6 +302,9 @@ public class OISRateHelper extends RelativeDateRateHelper {
         }
         if ( !fixedCalendar_.empty() ) {
             make.withFixedLegCalendar(fixedCalendar_);
+        }
+        if ( !fixedDayCount_.empty() ) {
+            make.withFixedLegDayCount(fixedDayCount_);
         }
         if ( !overnightCalendar_.empty() ) {
             make.withOvernightLegCalendar(overnightCalendar_);
