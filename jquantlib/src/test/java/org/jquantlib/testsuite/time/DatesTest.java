@@ -35,6 +35,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.TimeZone;
 
 import org.jquantlib.QL;
@@ -846,5 +847,28 @@ public class DatesTest {
         assertFalse(ECB.isECBcode("JAN２５"));
         assertFalse(ECB.isECBcode("JAN2５"));
         assertFalse(ECB.isECBcode("JAN２5"));
+    }
+
+    @Test
+    public void ecbCodesRoundTripWithArabicFormatting() {
+        final Locale previous = Locale.getDefault(Locale.Category.FORMAT);
+        try {
+            Locale.setDefault(Locale.Category.FORMAT, Locale.forLanguageTag("ar-EG"));
+            final Date ref = new Date(16, Month.September, 2015);
+            final Date september = new Date(12, Month.September, 2012);
+            final String code = ECB.code(september);
+            assertEquals("SEP12", code);
+            assertTrue(ECB.isECBcode(code));
+            assertEquals(september, ECB.date(code, ref));
+            assertEquals("OCT12", ECB.nextCode(code));
+
+            final Date january = new Date(19, Month.January, 2005);
+            final String next = ECB.nextCode(january.sub(1));
+            assertEquals("JAN05", next);
+            assertEquals(january, ECB.date(next, ref));
+            assertFalse(ECB.isECBcode("SEP\u0661\u0662"));
+        } finally {
+            Locale.setDefault(Locale.Category.FORMAT, previous);
+        }
     }
 }
