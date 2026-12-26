@@ -22,21 +22,19 @@
 
 package org.jquantlib.samples.util;
 
+import java.util.Locale;
 
-
+import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
-import org.jquantlib.math.distributions.InverseCumulativeNormal;
-import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
-import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.math.randomnumbers.PseudoRandom;
-import org.jquantlib.math.randomnumbers.RandomNumberGenerator;
-import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
 import org.jquantlib.math.statistics.Statistics;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.montecarlo.MonteCarloModel;
 import org.jquantlib.methods.montecarlo.Path;
+import org.jquantlib.methods.montecarlo.PathGenerator;
 import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.processes.BlackScholesMertonProcess;
 import org.jquantlib.processes.StochasticProcess1D;
@@ -47,104 +45,81 @@ import org.jquantlib.termstructures.BlackVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.BlackConstantVol;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
-import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.calendars.Target;
 
-@SuppressWarnings("unchecked")
+/**
+ * Carries out Monte Carlo simulations to evaluate the outcome (the replication error) of the discrete hedging strategy
+ * over different, randomly generated scenarios of future stock price evolution.
+ */
 public class ReplicationError {
 
-    private final /* @Time */Number maturity_;
-    private final PlainVanillaPayoff payoff_;
-    private final /* @Real */Number s0_;
-    private final /* @Volatility */Number sigma_;
-    private final /* @Rate */Number r_;
-    private final /* @Real */Number vega_;
+    private final double maturity;
+    private final PlainVanillaPayoff payoff;
+    private final double s0;
+    private final double sigma;
+    private final double r;
+    private final double vega;
 
-    public ReplicationError(final Option.Type type, final/* @Time */Number maturity,
-            final/* @Real */Number strike, final/* @Real */Number s0,
-            final/* @Volatility */Number sigma, final/* @Rate */Number r)
-    {
-        if (System.getProperty("EXPERIMENTAL") == null)
-            throw new UnsupportedOperationException("Work in progress");
+    public ReplicationError(final Option.Type type, final double maturity, final double strike, final double s0,
+            final double sigma, final double r) {
+        this.maturity = maturity;
+        this.payoff = new PlainVanillaPayoff(type, strike);
+        this.s0 = s0;
+        this.sigma = sigma;
+        this.r = r;
 
+        // value of the option
+        final double discount = JQuantMath.exp(-r * maturity);
+        final BlackCalculator black = new BlackCalculator(payoff, s0 / discount, Math.sqrt(sigma * sigma * maturity),
+                discount);
+        System.out.println(String.format(Locale.ROOT, "Option value: %.5f", black.value()));
 
-        this.maturity_ = maturity;
-        payoff_ = new PlainVanillaPayoff(type, strike.doubleValue());
-        this.s0_ = s0;
-        this.sigma_ = sigma;
-        this.r_ = r;
+        // Derman and Kamal's formula needs the vega of the option
+        this.vega = black.vega(maturity);
 
-        final double rDiscount = Math.exp(- (r.doubleValue()) * maturity_.doubleValue());
-        final double qDiscount = 1.0;
-        final double forward = s0_.doubleValue() * qDiscount/rDiscount;
-        final double stdDev = Math.sqrt(sigma_.doubleValue() * sigma_.doubleValue() * maturity_.doubleValue());
-        //TODO:boost::shared_ptr<StrikedTypePayoff> payoff(new PlainVanillaPayoff(payoff_));
-        final BlackCalculator black = new BlackCalculator(payoff_,forward,stdDev,rDiscount);
-
-        System.out.println("Option value: " + black.value());
-        // store option's vega, since Derman and Kamal's formula needs it
-        vega_ = black.vega(maturity.doubleValue());
-        System.out.println("Vega: " + vega_);
+        final String fmt = "%8s | %8s | %8s | %8s | %12s | %8s | %8s";
+        System.out.println();
+        System.out.println(String.format(fmt, "", "", "P&L", "P&L", "Derman&Kamal", "P&L", "P&L"));
+        System.out.println(
+                String.format(fmt, "samples", "trades", "mean", "std.dev.", "formula", "skewness", "kurtosis"));
+        System.out.println("-".repeat(78));
     }
 
-
-
-    public void compute(final int nTimeSteps, final int nSamples) {
-
-        if (System.getProperty("EXPERIMENTAL") == null)
-            throw new UnsupportedOperationException("Work in progress");
-
-        final Calendar calendar = new Target();
-        final Date today = Date.todaysDate();
-        final DayCounter dayCount = new Actual365Fixed();
-        final Handle<Quote> stateVariable = new Handle(new SimpleQuote(s0_.doubleValue()));
-        final Handle<YieldTermStructure> riskFreeRate = new Handle(new FlatForward(today, r_.doubleValue(), dayCount));
-
-        final Handle<YieldTermStructure> dividendYield = new Handle(new FlatForward(today, 0.0, dayCount));
-
-        final Handle<BlackVolTermStructure> volatility = new Handle(new BlackConstantVol(today, calendar, sigma_.doubleValue(),dayCount));
-
-        final StochasticProcess1D diffusion = new BlackScholesMertonProcess(
-                stateVariable, dividendYield, riskFreeRate, volatility);
-
-
-        // Black Scholes equation rules the path generator:
-        // at each step the log of the stock
-        // will have drift and sigma^2 variance
-        final InverseCumulativeRsg<RandomSequenceGenerator<MersenneTwisterUniformRng>, InverseCumulativeNormal> rsg = 
-        	PseudoRandom.makeSequenceGenerator(nTimeSteps, 0L);
-
-        final boolean brownianBridge = false;
-
-        final MonteCarloModel<Path> MCSimulation = new MonteCarloModel<Path>(null, null, new Statistics(), false);
-
-        // the model simulates nSamples paths
-        MCSimulation.addSamples(nSamples);
-
-        // the sampleAccumulator method
-        // gives access to all the methods of statisticsAccumulator
-        final Statistics s = MCSimulation.sampleAccumulator();
-
-        /* @Real */final double PLMean = s.mean();
-        /* @Real */final double PLStDev = MCSimulation.sampleAccumulator()
-        .standardDeviation();
-        /* @Real */final double PLSkew = MCSimulation.sampleAccumulator().skewness();
-        /* @Real */final double PLKurt = MCSimulation.sampleAccumulator().kurtosis();
+    /** The distribution of the profit and loss over a number of paths, with another seed at each run. */
+    public void compute(final int timeSteps, final int samples) {
+        final Statistics s = simulate(timeSteps, samples, 0);
 
         // Derman and Kamal's formula
-        /* @Real */final double theorStD = Math.sqrt((Math.PI / 4 / nTimeSteps)
-                * vega_.doubleValue() * sigma_.doubleValue());
+        final double theoretical = Math.sqrt(Math.PI / 4 / timeSteps) * vega * sigma;
+        System.out.println(String.format(Locale.ROOT, "%8d | %8d | %8.3f | %8.2f | %12.2f | %8.2f | %8.2f", samples,
+                timeSteps, s.mean(), s.standardDeviation(), theoretical, s.skewness(), s.kurtosis()));
+    }
 
-        final StringBuffer sb = new StringBuffer();
-        sb.append(nSamples).append(" | ");
-        sb.append(nTimeSteps).append(" | ");
-        sb.append(PLMean).append(" | ");
-        sb.append(PLStDev).append(" | ");
-        sb.append(theorStD).append(" | ");
-        sb.append(PLSkew).append(" | ");
-        sb.append(PLKurt).append(" \n");
+    /** @param seed 0 takes one from the clock */
+    Statistics simulate(final int timeSteps, final int samples, final long seed) {
+        QL.require(timeSteps > 0, "the number of steps must be > 0");
 
-        System.out.println(sb.toString());
+        // Black-Scholes framework: the underlying stock price evolves lognormally with a fixed known volatility that
+        // stays constant throughout time.
+        final Date today = Date.todaysDate();
+        final DayCounter dayCount = new Actual365Fixed();
+        final StochasticProcess1D diffusion = new BlackScholesMertonProcess(new Handle<Quote>(new SimpleQuote(s0)),
+                new Handle<YieldTermStructure>(new FlatForward(today, 0.0, dayCount)),
+                new Handle<YieldTermStructure>(new FlatForward(today, r, dayCount)),
+                new Handle<BlackVolTermStructure>(new BlackConstantVol(today, new Target(), sigma, dayCount)));
+
+        // at each step the log of the stock will have drift and sigma^2 variance
+        final PathGenerator<?> generator = new PathGenerator<>(diffusion, maturity, timeSteps,
+                PseudoRandom.makeSequenceGenerator(timeSteps, seed), false);
+
+        // The model generates paths, the path pricer finds the profit and loss of the replication strategy on each one,
+        // and the statistics collect them.
+        final MonteCarloModel<Path> model = new MonteCarloModel<Path>(
+                new MonteCarloModel.PathGeneratorAdapterImpl(generator),
+                new ReplicationPathPricer(payoff.optionType(), payoff.strike(), r, maturity, sigma), new Statistics(),
+                false);
+        model.addSamples(samples);
+        return model.sampleAccumulator();
     }
 }

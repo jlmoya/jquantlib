@@ -1,0 +1,29 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "kurtosis": 1.3931227031032178,
+        "mean": -0.0013413321109493385,
+        "skewness": -0.29379104750898005,
+        "standard deviation": 0.4220863180885615
+      },
+      "inputs": {},
+      "name": "21 trades"
+    },
+    {
+      "expected": {
+        "kurtosis": 1.2859627823159934,
+        "mean": 0.002137879644427717,
+        "skewness": -0.20884195883011508,
+        "standard deviation": 0.21618534743509552
+      },
+      "inputs": {},
+      "name": "84 trades"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-26T04:58:28Z",
+  "generated_by": "discrete_hedging_probe",
+  "test_group": "samples/discrete_hedging"
+}
