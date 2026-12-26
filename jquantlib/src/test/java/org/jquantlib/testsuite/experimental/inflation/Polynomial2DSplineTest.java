@@ -218,6 +218,14 @@ public class Polynomial2DSplineTest {
     }
 
     @Test
+    public void columnCountMismatchIsRejectedOnlyOnEvaluation() {
+        final Array axis = new Array(new double[]{0, 1, 2, 3});
+        final Matrix z = new Matrix(4, 3).fill(1.0);
+        final Polynomial2DSpline spline = new Polynomial2DSpline(axis, axis, z);
+        assertSizeMismatch(spline);
+    }
+
+    @Test
     public void repeatedUpdatesFailOnEvaluationOnly() {
         final Array axis = new Array(new double[]{0, 1, 2, 3});
         final Matrix z = linearGrid(4);
