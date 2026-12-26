@@ -31,8 +31,8 @@ package org.jquantlib.experimental.basismodels;
 import org.jquantlib.cashflow.*;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.instruments.FixedVsFloatingSwap;
 import org.jquantlib.instruments.Swaption;
-import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
@@ -106,7 +106,8 @@ public class SwaptionCashFlows {
         swaption_ = swaption;
         exerciseTimes_ = new ArrayList<>();
 
-        initSwap(swaption.underlying(), discountCurve, contTenorSpread);
+        initSwap(swaption.underlying() != null ? swaption.underlying() : swaption.underlyingOis(), discountCurve,
+                contTenorSpread);
 
         DayCounter dc = new Actual365Fixed();
         List< Date > exerciseDates = swaption.exercise().dates();
@@ -202,11 +203,11 @@ public class SwaptionCashFlows {
     /**
      * Builds swap cash flows on top of ibor-leg cash flows.
      *
-     * @param swap            underlying fixed-vs-floating swap (VanillaSwap)
+     * @param swap            underlying fixed-vs-floating swap
      * @param discountCurve   discount curve
      * @param contTenorSpread continuous tenor spread convention
      */
-    protected void initSwap(final VanillaSwap swap, final Handle< YieldTermStructure > discountCurve,
+    protected void initSwap(final FixedVsFloatingSwap swap, final Handle< YieldTermStructure > discountCurve,
             final boolean contTenorSpread) {
 
         initIborLeg(swap.floatingLeg(), discountCurve, contTenorSpread);
