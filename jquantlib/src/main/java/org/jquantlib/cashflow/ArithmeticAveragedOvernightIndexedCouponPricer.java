@@ -27,6 +27,7 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.optionlet.OptionletVolatilityStructure;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.TimeSeries;
 
 import java.util.List;
 
@@ -108,6 +109,8 @@ public class ArithmeticAveragedOvernightIndexedCouponPricer extends OvernightInd
     @Override
     public double averageRate(final Date date) {
         final OvernightIndex index = coupon_.overnightIndex();
+        // Plain coupons use the stored series even when the index overrides pastFixing.
+        final TimeSeries< Double > history = index.timeSeries();
         final List< Date > fixingDates = coupon_.fixingDates_;
         final List< Date > interestDates = coupon_.interestDates_;
         final List< Date > valueDates = coupon_.valueDates_;
@@ -121,8 +124,8 @@ public class ArithmeticAveragedOvernightIndexedCouponPricer extends OvernightInd
 
         // historical portion
         while ( i < n && fixingDates.get(i).lt(today) ) {
-            final double pastFixing = index.pastFixing(fixingDates.get(i));
-            QL.require(pastFixing != Constants.NULL_REAL,
+            final Double pastFixing = history.get(fixingDates.get(i));
+            QL.require(pastFixing != null && pastFixing != Constants.NULL_REAL,
                     "Missing " + index.name() + " fixing for " + fixingDates.get(i));
             final double span = !date.lt(interestDates.get(i + 1))
                     ? dt[i]
@@ -133,8 +136,8 @@ public class ArithmeticAveragedOvernightIndexedCouponPricer extends OvernightInd
 
         // today edge case
         if ( i < n && fixingDates.get(i).equals(today) ) {
-            final double pastFixing = index.pastFixing(today);
-            if ( pastFixing != Constants.NULL_REAL ) {
+            final Double pastFixing = history.get(today);
+            if ( pastFixing != null && pastFixing != Constants.NULL_REAL ) {
                 final double span = !date.lt(interestDates.get(i + 1))
                         ? dt[i]
                         : index.dayCounter().yearFraction(interestDates.get(i), date);
