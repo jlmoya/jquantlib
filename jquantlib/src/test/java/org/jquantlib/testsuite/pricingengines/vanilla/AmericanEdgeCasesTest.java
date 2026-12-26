@@ -111,4 +111,9 @@ public class AmericanEdgeCasesTest {
     public void juQuadratic() {
         check("ju");
     }
+
+    @Test
+    public void bjerksundStensland() {
+        check("bjerksund");
+    }
 }

@@ -64,7 +64,7 @@ import org.jquantlib.time.TimeUnit;
 /**
  * Bjerksund and Stensland approximation engine.
  * <p>
- * Java port of v1.42.1 {@code ql/pricingengines/vanilla/bjerksundstenslandengine.{hpp,cpp}}
+ * Java port of v1.44.1 {@code ql/pricingengines/vanilla/bjerksundstenslandengine.{hpp,cpp}}
  * — the Spanderen 2023 rewrite that adds analytical Greeks
  * (phi_S, phi_SS, phi_gamma, phi_H, phi_I, phi_rt, phi_bt, phi_v)
  * and put-call symmetry Greek correction.
@@ -148,7 +148,7 @@ public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineI
 
     // -----------------------------------------------------------------------
     // phi family — port of C++ phi, phi_S, phi_SS, phi_gamma, phi_H, phi_I,
-    // phi_rt, phi_bt, phi_v from v1.42.1 bjerksundstenslandengine.cpp:36-110.
+    // phi_rt, phi_bt, phi_v from v1.44.1 bjerksundstenslandengine.cpp:36-110.
     // -----------------------------------------------------------------------
 
     private double phi(final double S, final double gamma, final double H, final double I,
@@ -376,14 +376,22 @@ public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineI
         final double bT = JQuantMath.log(dD / rfD);
         final double rT = JQuantMath.log(1.0 / rfD);
 
+        // Without dividends the radicand is a perfect square, so rounding can take it just below zero where
+        // r = -variance / 2.
         final double beta = (0.5 - bT / variance)
-                + Math.sqrt(squared(bT / variance - 0.5) + 2.0 * rT / variance);
+                + Math.sqrt(CppMath.max(0.0, squared(bT / variance - 0.5) + 2.0 * rT / variance));
 
         final double BInfinity = beta / (beta - 1.0) * X;
         final double B0 = (bT == rT) ? X : Math.max(X, rT / (rT - bT) * X);
         final double ht = -(bT + 2.0 * Math.sqrt(variance)) * B0 / (BInfinity - B0);
 
-        final double I = B0 + (BInfinity - B0) * (1 - JQuantMath.exp(ht));
+        // As beta tends to 1 the perpetual boundary runs to infinity, and I and its derivatives tend to limits in
+        // rise = (bT + 2 sqrt(variance)) * B0.
+        final boolean infiniteBoundary = Math.abs(beta - 1.0) < 1e-8;
+        final double rise = (bT + 2.0 * Math.sqrt(variance)) * B0;
+        final double I = infiniteBoundary
+                ? B0 + rise
+                : B0 + (BInfinity - B0) * (1 - JQuantMath.exp(ht));
 
         final double fwd = S * dD / rfD;
         final double q = JQuantMath.log(I / fwd) / Math.sqrt(variance);
@@ -435,8 +443,10 @@ public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineI
                     - (bT + 2.0 * Math.sqrt(variance))
                             * (B0Dq * (BInfinity - B0) - B0 * (BInfinityDq - B0Dq))
                             / squared(BInfinity - B0);
-            final double IDq = B0Dq + (BInfinityDq - B0Dq) * (1 - JQuantMath.exp(ht))
-                    - (BInfinity - B0) * JQuantMath.exp(ht) * htDq;
+            final double IDq = infiniteBoundary
+                    ? B0Dq - tq * B0 + (bT + 2.0 * Math.sqrt(variance)) * B0Dq - squared(rise) * betaDq / (2 * X)
+                    : B0Dq + (BInfinityDq - B0Dq) * (1 - JQuantMath.exp(ht))
+                            - (BInfinity - B0) * JQuantMath.exp(ht) * htDq;
 
             final double phi_H_S_beta_I_I_rT_bT_v = phi_H(S, beta, I, I, rT, bT, variance);
             final double phi_I_S_beta_I_I_rT_bT_v = phi_I(S, beta, I, I, rT, bT, variance);
@@ -486,8 +496,10 @@ public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineI
                     - (bT + 2.0 * Math.sqrt(variance))
                             * (B0Dr * (BInfinity - B0) - B0 * (BInfinityDr - B0Dr))
                             / squared(BInfinity - B0);
-            final double IDr = B0Dr + (BInfinityDr - B0Dr) * (1 - JQuantMath.exp(ht))
-                    - (BInfinity - B0) * JQuantMath.exp(ht) * htDr;
+            final double IDr = infiniteBoundary
+                    ? B0Dr + tr * B0 + (bT + 2.0 * Math.sqrt(variance)) * B0Dr - squared(rise) * betaDr / (2 * X)
+                    : B0Dr + (BInfinityDr - B0Dr) * (1 - JQuantMath.exp(ht))
+                            - (BInfinity - B0) * JQuantMath.exp(ht) * htDr;
 
             results.rho =
                     (IDr * JQuantMath.pow(S / I, beta)
@@ -529,8 +541,10 @@ public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineI
             final double htDv = -1 / Math.sqrt(variance) * varianceDv * B0 / (BInfinity - B0)
                     + (bT + 2 * Math.sqrt(variance)) * B0 / squared(BInfinity - B0) * BInfinityDv;
 
-            final double IDv = BInfinityDv * (1 - JQuantMath.exp(ht))
-                    - (BInfinity - B0) * JQuantMath.exp(ht) * htDv;
+            final double IDv = infiniteBoundary
+                    ? varianceDv / Math.sqrt(variance) * B0 - squared(rise) * betaDv / (2 * X)
+                    : BInfinityDv * (1 - JQuantMath.exp(ht))
+                            - (BInfinity - B0) * JQuantMath.exp(ht) * htDv;
 
             results.vega =
                     (IDv * JQuantMath.pow(S / I, beta)

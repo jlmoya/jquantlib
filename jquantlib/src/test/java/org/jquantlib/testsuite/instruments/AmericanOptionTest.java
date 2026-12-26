@@ -60,7 +60,9 @@ import static org.junit.Assert.fail;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
+import java.util.function.ToDoubleFunction;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
@@ -438,6 +440,49 @@ public class AmericanOptionTest {
                 new DeepInTheMoney(Option.Type.Call, 60.0, 0.06, 0.04, 0.10, 10),
                 new DeepInTheMoney(Option.Type.Put, 140.0, 0.03, 0.04, 0.03, 10) },
                 List.of(JuQuadraticApproximationEngine::new));
+    }
+
+    /**
+     * C++ americanoption.cpp:621-694: a call with q = 0 and -v^2/2 <= r < 0, and by symmetry a put with r = 0 and
+     * -v^2/2 <= q < 0, has a beta of 1 and an infinite perpetual boundary. The results are those for a slightly
+     * different carry.
+     */
+    @Test
+    public void testBjerksundStenslandAtUnitBeta() {
+        QL.info("Testing Bjerksund-Stensland where beta is one...");
+
+        final Date today = new Date(15, Month.August, 2026);
+        new Settings().setEvaluationDate(today);
+        final Exercise exercise = new AmericanExercise(today, today.add(new Period(5, TimeUnit.Years)));
+
+        // type, r, q, r moved, q moved
+        final Object[][] cases = {
+                { Option.Type.Call, -0.005, 0.0, -0.005, 1.0e-6 },
+                { Option.Type.Put, 0.0, -0.005, 1.0e-6, -0.005 } };
+        for (final Object[] c : cases) {
+            final PlainVanillaPayoff payoff = new PlainVanillaPayoff((Option.Type) c[0], 100.0);
+            final VanillaOption option = new VanillaOption(payoff, exercise);
+            option.setPricingEngine(new BjerksundStenslandApproximationEngine(
+                    process(today, 100.0, (Double) c[2], (Double) c[1], 0.20, new Actual365Fixed())));
+            final VanillaOption moved = new VanillaOption(payoff, exercise);
+            moved.setPricingEngine(new BjerksundStenslandApproximationEngine(
+                    process(today, 100.0, (Double) c[4], (Double) c[3], 0.20, new Actual365Fixed())));
+
+            final Map<String, ToDoubleFunction<VanillaOption>> results = Map.of("value", VanillaOption::NPV,
+                    "delta", VanillaOption::delta, "gamma", VanillaOption::gamma, "rho", VanillaOption::rho,
+                    "dividend rho", VanillaOption::dividendRho, "vega", VanillaOption::vega);
+            results.forEach((name, result) -> {
+                final double expected = result.applyAsDouble(moved);
+                assertEquals(c[0] + ", " + name, expected, result.applyAsDouble(option),
+                        1.0e-3 * Math.max(1.0, Math.abs(expected)));
+            });
+        }
+
+        // where r is exactly -v^2/2, rounding can take the radicand of beta below zero
+        final VanillaOption kink = new VanillaOption(new PlainVanillaPayoff(Option.Type.Call, 100.0), exercise);
+        kink.setPricingEngine(new BjerksundStenslandApproximationEngine(
+                process(today, 100.0, 0.0, -0.02, 0.20, new Actual360())));
+        assertTrue(Double.isFinite(kink.NPV()));
     }
 
     @Test
