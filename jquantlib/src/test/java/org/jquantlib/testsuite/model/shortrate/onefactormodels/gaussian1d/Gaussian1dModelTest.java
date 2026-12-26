@@ -119,7 +119,7 @@ public class Gaussian1dModelTest {
             final double y = later ? 0.7 : 0.0;
             final Handle<YieldTermStructure> yts = in.getBoolean("own_curve") ? other : new Handle<>();
             final int tail = in.getInt("tail");
-            checkOption(name + " " + in, expected.getDouble("option"),
+            check(name + " " + in, expected.getDouble("option"),
                     gsr.zerobondOption(in.getBoolean("call") ? Option.Type.Call : Option.Type.Put, expiry, value,
                             maturity, in.getDouble("strike"), referenceDate, y, yts, 5.0, 24, tail > 0, tail > 1));
             check(name + ", bond", expected.getDouble("bond"), gsr.zerobond(maturity, referenceDate, y, yts));
@@ -128,10 +128,11 @@ public class Gaussian1dModelTest {
         }
 
         final JSONObject defaults = (JSONObject) reference.getCase("defaults").expectedRaw();
-        checkOption("call", defaults.getDouble("call"),
+        check("call", defaults.getDouble("call"),
                 gsr.zerobondOption(Option.Type.Call, expiry, value, maturity, 0.86));
-        checkOption("put", defaults.getDouble("put"),
-                gsr.zerobondOption(Option.Type.Put, expiry, value, maturity, 0.86));
+        // Only the default put moves beyond tight, by 6.931e-12 relative between C++ platforms.
+        final double put = defaults.getDouble("put");
+        assertEquals("put", put, gsr.zerobondOption(Option.Type.Put, expiry, value, maturity, 0.86), 7e-12 * put);
         check("bond", defaults.getDouble("bond"), gsr.zerobond(maturity));
         check("numeraire", defaults.getDouble("numeraire"), gsr.numeraire(midway, 0.0));
 
@@ -143,14 +144,6 @@ public class Gaussian1dModelTest {
                 check("grid " + i + ", point " + j, grids.getJSONArray(i).getDouble(j), actual[i].get(j));
             }
         }
-    }
-
-    /**
-     * The integral multiplies the rounding of erf: C++'s own prices move by up to 1.6e-11 when its erf changes by the
-     * last bit, and with the erf of {@code QuantLib::ErrorFunction}, which the port uses, they are the port's.
-     */
-    private static void checkOption(final String name, final double expected, final double actual) {
-        assertEquals(name, expected, actual, 1.7e-11 * expected);
     }
 
     private static void check(final String name, final double expected, final double actual) {
