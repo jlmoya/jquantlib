@@ -52,7 +52,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.*;
 
 /**
- * Helper class to instantiate {@link MultipleResetsSwap} with sensible defaults (mirrors C++ v1.42.1
+ * Helper class to instantiate {@link MultipleResetsSwap} with sensible defaults (mirrors C++ v1.44.1
  * {@code QuantLib::MakeMultipleResetsSwap} in {@code ql/instruments/makemultipleresetsswap.{hpp,cpp}}).
  *
  * <p>Phase 5d.5-MR.
@@ -104,7 +104,9 @@ public class MakeMultipleResetsSwap {
                     forwardStart_.length() < 0 ? BusinessDayConvention.Preceding : BusinessDayConvention.Following);
         }
 
-        final Date endDate = !terminationDate_.isNull() ? terminationDate_ : cal.advance(startDate, tenor_, bdc);
+        // Not adjusted: the schedules do that. Going backwards from an adjusted date would move all other dates and
+        // leave a stub at the start.
+        final Date endDate = !terminationDate_.isNull() ? terminationDate_ : startDate.add(tenor_);
 
         final Period resetTenor = iborIndex_.tenor();
         Frequency fixedFreq = fixedFrequency_;

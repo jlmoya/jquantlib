@@ -43,7 +43,7 @@ import org.jquantlib.time.*;
 /**
  * Future on a compounded (or simple-averaged) overnight index investment.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/instruments/overnightindexfuture.hpp/cpp}.
+ * Port of C++ QuantLib v1.44.1 {@code ql/instruments/overnightindexfuture.hpp/cpp}.
  *
  * <p>Compatible with SOFR futures and Sonia futures available on CME and ICE
  * exchanges. The price is quoted as {@code 100 * (1 - R)} where {@code R} is either the compounded or simple-averaged
@@ -78,9 +78,9 @@ public class OvernightIndexFuture extends Instrument {
         this.convexityAdjustment_ = (convexityAdjustment == null) ? new Handle< Quote >() : convexityAdjustment;
         this.averagingMethod_ = averagingMethod;
 
-        // Mirrors C++ overnightindexfuture.cpp:36-39 registerWith calls.
         overnightIndex_.addObserver(this);
         convexityAdjustment_.addObserver(this);
+        new Settings().evaluationDate().addObserver(this);
     }
 
     /**
@@ -171,8 +171,10 @@ public class OvernightIndexFuture extends Instrument {
                 if ( rBoxed != null && rBoxed != Constants.NULL_REAL ) {
                     final double r = rBoxed;
                     final Date tomorrow = calendar.advance(today, 1, TimeUnit.Days);
-                    prod *= 1.0 + r * dayCounter.yearFraction(today, tomorrow);
-                    forwardDiscountStart = tomorrow;
+                    // the maturity can be a holiday, and is then before the next business day
+                    final Date accrualEnd = tomorrow.lt(maturityDate_) ? tomorrow : maturityDate_;
+                    prod *= 1.0 + r * dayCounter.yearFraction(today, accrualEnd);
+                    forwardDiscountStart = accrualEnd;
                 }
             }
         }

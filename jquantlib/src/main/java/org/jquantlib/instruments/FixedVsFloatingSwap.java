@@ -81,6 +81,8 @@ public abstract class FixedVsFloatingSwap extends Swap {
     private final /*@Spread*/ double spread_;
     private final DayCounter floatingDayCount_;
     private final BusinessDayConvention paymentConvention_;
+    private final int paymentLag_;
+    private final Calendar paymentCalendar_;
 
     // results
     private /*@Rate*/ double fairRate_ = Constants.NULL_REAL;
@@ -121,12 +123,12 @@ public abstract class FixedVsFloatingSwap extends Swap {
         this.paymentConvention_ = paymentConvention != null
                 ? paymentConvention
                 : floatingSchedule.businessDayConvention();
+        this.paymentLag_ = paymentLag;
+        this.paymentCalendar_ = paymentCalendar == null ? new Calendar() : paymentCalendar;
 
         super.legs.add(new FixedRateLeg(fixedSchedule_, fixedDayCount_).withNotionals(fixedNominals_)
-                .withCouponRates(fixedRate_).withPaymentAdjustment(paymentConvention_).withPaymentLag(paymentLag)
-                .withPaymentCalendar(paymentCalendar == null || paymentCalendar.empty()
-                        ? fixedSchedule_.calendar()
-                        : paymentCalendar)
+                .withCouponRates(fixedRate_).withPaymentAdjustment(paymentConvention_).withPaymentLag(paymentLag_)
+                .withPaymentCalendar(paymentCalendar_.empty() ? fixedSchedule_.calendar() : paymentCalendar_)
                 .Leg());
         super.legs.add(new Leg());
 
@@ -240,6 +242,15 @@ public abstract class FixedVsFloatingSwap extends Swap {
 
     public BusinessDayConvention paymentConvention() /* @ReadOnly */ {
         return paymentConvention_;
+    }
+
+    public int paymentLag() /* @ReadOnly */ {
+        return paymentLag_;
+    }
+
+    /** The payment calendar given at construction; empty if the calendars of the schedules apply. */
+    public Calendar paymentCalendar() /* @ReadOnly */ {
+        return paymentCalendar_;
     }
 
     public Leg fixedLeg() /* @ReadOnly */ {

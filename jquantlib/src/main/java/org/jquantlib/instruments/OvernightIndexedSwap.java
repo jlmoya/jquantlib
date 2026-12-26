@@ -27,6 +27,7 @@
 
 package org.jquantlib.instruments;
 
+import org.jquantlib.QL;
 import org.jquantlib.cashflow.Leg;
 import org.jquantlib.cashflow.OvernightLeg;
 import org.jquantlib.cashflow.RateAveraging;
@@ -43,7 +44,7 @@ import java.util.Arrays;
 /**
  * Overnight-indexed swap: fixed leg vs compounded (or simple-averaged) overnight-rate leg.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/instruments/overnightindexedswap.hpp/cpp} {@code OvernightIndexedSwap}.
+ * Port of C++ QuantLib v1.44.1 {@code ql/instruments/overnightindexedswap.hpp/cpp} {@code OvernightIndexedSwap}.
  *
  * @author JQuantLib migration team
  * @category instruments
@@ -51,13 +52,13 @@ import java.util.Arrays;
 public class OvernightIndexedSwap extends FixedVsFloatingSwap {
 
     private final OvernightIndex overnightIndex_;
-    private final int paymentLag_;
-    private final Calendar paymentCalendar_;
     private final boolean telescopicValueDates_;
     private final RateAveraging.Type averagingMethod_;
     private final int lookbackDays_;
     private final int lockoutDays_;
     private final boolean applyObservationShift_;
+    /** {@code null} if the rates are not rounded. */
+    private final Integer roundingPrecision_;
 
     /** Single-schedule constructor: fixed and floating use the same schedule. */
     public OvernightIndexedSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
@@ -86,7 +87,7 @@ public class OvernightIndexedSwap extends FixedVsFloatingSwap {
                 false);
     }
 
-    /** Single-schedule constructor with every argument of C++. */
+    /** Single-schedule constructor with every argument of C++ but the rounding. */
     public OvernightIndexedSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
             final double fixedRate, final DayCounter fixedDC, final OvernightIndex overnightIndex,
             final double spread, final int paymentLag, final BusinessDayConvention paymentAdjustment,
@@ -156,7 +157,29 @@ public class OvernightIndexedSwap extends FixedVsFloatingSwap {
                 paymentCalendar, telescopicValueDates, averagingMethod, lookbackDays, lockoutDays, false);
     }
 
-    /** Single-schedule, multi-nominal constructor with every argument of C++. */
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final double fixedRate, final DayCounter fixedDC, final OvernightIndex overnightIndex,
+            final double spread, final int paymentLag, final BusinessDayConvention paymentAdjustment,
+            final Calendar paymentCalendar, final boolean telescopicValueDates,
+            final RateAveraging.Type averagingMethod, final int lookbackDays, final int lockoutDays,
+            final boolean applyObservationShift, final Integer roundingPrecision) {
+        this(type, new double[] { nominal }, schedule, fixedRate, fixedDC, overnightIndex, spread, paymentLag,
+                paymentAdjustment, paymentCalendar, telescopicValueDates, averagingMethod, lookbackDays, lockoutDays,
+                applyObservationShift, roundingPrecision);
+    }
+
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double[] nominals, final Schedule schedule,
+            final double fixedRate, final DayCounter fixedDC, final OvernightIndex overnightIndex,
+            final double spread, final int paymentLag, final BusinessDayConvention paymentAdjustment,
+            final Calendar paymentCalendar, final boolean telescopicValueDates,
+            final RateAveraging.Type averagingMethod, final int lookbackDays, final int lockoutDays,
+            final boolean applyObservationShift, final Integer roundingPrecision) {
+        this(type, nominals, schedule, fixedRate, fixedDC, nominals, schedule, overnightIndex, spread, paymentLag,
+                paymentAdjustment, paymentCalendar, telescopicValueDates, averagingMethod, lookbackDays, lockoutDays,
+                applyObservationShift, roundingPrecision);
+    }
+
+    /** Single-schedule, multi-nominal constructor with every argument of C++ but the rounding. */
     public OvernightIndexedSwap(final VanillaSwap.Type type, final double[] nominals, final Schedule schedule,
             final double fixedRate, final DayCounter fixedDC, final OvernightIndex overnightIndex,
             final double spread, final int paymentLag, final BusinessDayConvention paymentAdjustment,
@@ -236,6 +259,18 @@ public class OvernightIndexedSwap extends FixedVsFloatingSwap {
         this(type, new double[] { nominal }, fixedSchedule, fixedRate, fixedDC, new double[] { nominal },
                 overnightSchedule, overnightIndex, spread, paymentLag, paymentAdjustment, paymentCalendar,
                 telescopicValueDates, averagingMethod, Constants.NULL_NATURAL, 0, false);
+    }
+
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double nominal, final Schedule fixedSchedule,
+            final double fixedRate, final DayCounter fixedDC, final Schedule overnightSchedule,
+            final OvernightIndex overnightIndex, final double spread, final int paymentLag,
+            final BusinessDayConvention paymentAdjustment, final Calendar paymentCalendar,
+            final boolean telescopicValueDates, final RateAveraging.Type averagingMethod, final int lookbackDays,
+            final int lockoutDays, final boolean applyObservationShift, final Integer roundingPrecision) {
+        this(type, new double[] { nominal }, fixedSchedule, fixedRate, fixedDC, new double[] { nominal },
+                overnightSchedule, overnightIndex, spread, paymentLag, paymentAdjustment, paymentCalendar,
+                telescopicValueDates, averagingMethod, lookbackDays, lockoutDays, applyObservationShift,
+                roundingPrecision);
     }
 
     /**
@@ -339,34 +374,53 @@ public class OvernightIndexedSwap extends FixedVsFloatingSwap {
                 Constants.NULL_NATURAL, 0, false);
     }
 
-    /**
-     * Full constructor (separate fixed and overnight schedules + multi-nominal). Mirror of C++ private-delegated ctor
-     * (overnightindexedswap.cpp:128-170).
-     */
+    /** Constructor with every argument of C++ but the rounding. */
     public OvernightIndexedSwap(final VanillaSwap.Type type, final double[] fixedNominals, final Schedule fixedSchedule,
             final double fixedRate, final DayCounter fixedDC, final double[] overnightNominals,
             final Schedule overnightSchedule, final OvernightIndex overnightIndex, final double spread,
             final int paymentLag, final BusinessDayConvention paymentAdjustment, final Calendar paymentCalendar,
             final boolean telescopicValueDates, final RateAveraging.Type averagingMethod, final int lookbackDays,
             final int lockoutDays, final boolean applyObservationShift) {
+        this(type, fixedNominals, fixedSchedule, fixedRate, fixedDC, overnightNominals, overnightSchedule,
+                overnightIndex, spread, paymentLag, paymentAdjustment, paymentCalendar, telescopicValueDates,
+                averagingMethod, lookbackDays, lockoutDays, applyObservationShift, null);
+    }
+
+    /**
+     * Constructor with every argument of C++.
+     *
+     * @param roundingPrecision decimal places, at most 16, that the rate of an overnight coupon is rounded to before its
+     *                          amount is calculated; {@code null} for no rounding
+     */
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double[] fixedNominals, final Schedule fixedSchedule,
+            final double fixedRate, final DayCounter fixedDC, final double[] overnightNominals,
+            final Schedule overnightSchedule, final OvernightIndex overnightIndex, final double spread,
+            final int paymentLag, final BusinessDayConvention paymentAdjustment, final Calendar paymentCalendar,
+            final boolean telescopicValueDates, final RateAveraging.Type averagingMethod, final int lookbackDays,
+            final int lockoutDays, final boolean applyObservationShift, final Integer roundingPrecision) {
         super(type, fixedNominals, fixedSchedule, fixedRate, fixedDC, overnightNominals, overnightSchedule,
                 overnightIndex, spread, new DayCounter(), paymentAdjustment, paymentLag, paymentCalendar);
         this.overnightIndex_ = overnightIndex;
-        this.paymentLag_ = paymentLag;
-        this.paymentCalendar_ = paymentCalendar == null ? new Calendar() : paymentCalendar;
         this.telescopicValueDates_ = telescopicValueDates;
         this.averagingMethod_ = averagingMethod;
         this.lookbackDays_ = lookbackDays;
         this.lockoutDays_ = lockoutDays;
         this.applyObservationShift_ = applyObservationShift;
+        this.roundingPrecision_ = roundingPrecision;
 
-        setFloatingLeg(new OvernightLeg(floatingSchedule(), overnightIndex_)
+        final OvernightLeg leg = new OvernightLeg(floatingSchedule(), overnightIndex_)
                 .withNotionals(Arrays.stream(overnightNominals).boxed().toList()).withSpreads(spread)
                 .withTelescopicValueDates(telescopicValueDates).withPaymentLag(paymentLag)
                 .withPaymentAdjustment(paymentAdjustment)
-                .withPaymentCalendar(paymentCalendar_.empty() ? floatingSchedule().calendar() : paymentCalendar_)
+                .withPaymentCalendar(paymentCalendar().empty() ? floatingSchedule().calendar() : paymentCalendar())
                 .withAveragingMethod(averagingMethod_).withLookbackDays(lookbackDays_).withLockoutDays(lockoutDays_)
-                .withObservationShift(applyObservationShift_).leg());
+                .withObservationShift(applyObservationShift_);
+        if ( roundingPrecision_ != null ) {
+            QL.require(roundingPrecision_ >= 0 && roundingPrecision_ <= 16,
+                    "rounding precision (" + roundingPrecision_ + ") must be between 0 and 16");
+            leg.withRoundingPrecision(roundingPrecision_);
+        }
+        setFloatingLeg(leg.leg());
     }
 
     public OvernightIndexedSwap(final VanillaSwap.Type type, final double[] fixedNominals,
@@ -478,15 +532,6 @@ public class OvernightIndexedSwap extends FixedVsFloatingSwap {
         return floatingLeg();
     }
 
-    public int paymentLag() {
-        return paymentLag_;
-    }
-
-    /** The payment calendar given at construction; empty if the calendars of the schedules apply. */
-    public Calendar paymentCalendar() {
-        return paymentCalendar_;
-    }
-
     public boolean telescopicValueDates() {
         return telescopicValueDates_;
     }
@@ -505,6 +550,11 @@ public class OvernightIndexedSwap extends FixedVsFloatingSwap {
 
     public boolean applyObservationShift() {
         return applyObservationShift_;
+    }
+
+    /** Decimal places that the overnight rates are rounded to; {@code null} if they are not. */
+    public Integer roundingPrecision() {
+        return roundingPrecision_;
     }
 
     //

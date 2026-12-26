@@ -23,6 +23,7 @@
 package org.jquantlib.testsuite.instruments;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -38,8 +39,10 @@ import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.daycounters.SimpleDayCounter;
 import org.jquantlib.daycounters.Thirty360;
+import org.jquantlib.indexes.Euribor6M;
 import org.jquantlib.indexes.Euribor;
 import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.instruments.MakeVanillaSwap;
 import org.jquantlib.instruments.Swap;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.math.matrixutilities.Array;
@@ -61,7 +64,10 @@ import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.Schedule;
 import org.jquantlib.time.TimeUnit;
+import org.jquantlib.time.calendars.JointCalendar;
 import org.jquantlib.time.calendars.NullCalendar;
+import org.jquantlib.time.calendars.Target;
+import org.jquantlib.time.calendars.UnitedStates;
 import org.junit.Test;
 
 /** Port of {@code test-suite/swap.cpp}. */
@@ -754,6 +760,40 @@ public class SwapTest {
                     !swap3.startDate().isNull());
         } finally {
             new Settings().setEvaluationDate(savedDate);
+        }
+    }
+
+    @Test
+    public void testSpotDateFromNonBusinessEvaluationDate() {
+        final Date saved = new Settings().evaluationDate().clone();
+        try {
+            final Date today = new Date(20, Month.June, 2026); // Saturday
+            new Settings().setEvaluationDate(today);
+            final IborIndex index = new Euribor6M();
+            assertEquals(index.fixingCalendar().advance(today, 2, TimeUnit.Days),
+                    new MakeVanillaSwap(new Period(5, TimeUnit.Years), index).withFixedRate(0.03)
+                            .withSettlementDays(2).value().startDate());
+        } finally {
+            new Settings().setEvaluationDate(saved);
+        }
+    }
+
+    @Test
+    public void testSettlementCalendar() {
+        final Date saved = new Settings().evaluationDate().clone();
+        try {
+            // 3 July 2026 is a holiday in the United States only
+            final Date today = new Date(2, Month.July, 2026);
+            new Settings().setEvaluationDate(today);
+            final IborIndex index = new Euribor6M();
+            final Calendar settlementCalendar =
+                    new JointCalendar(new Target(), new UnitedStates(UnitedStates.Market.SETTLEMENT));
+            final Date expectedStart = settlementCalendar.advance(today, 2, TimeUnit.Days);
+            assertEquals(expectedStart, new MakeVanillaSwap(new Period(5, TimeUnit.Years), index).withFixedRate(0.03)
+                    .withSettlementDays(2).withSettlementCalendar(settlementCalendar).value().startDate());
+            assertNotEquals(index.fixingCalendar().advance(today, 2, TimeUnit.Days), expectedStart);
+        } finally {
+            new Settings().setEvaluationDate(saved);
         }
     }
 }

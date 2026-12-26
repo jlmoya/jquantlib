@@ -36,10 +36,10 @@ import java.util.List;
 /**
  * Helper class for instantiating standard market cap and floor.
  *
- * <p>Port of C++ QuantLib v1.42.1
+ * <p>Port of C++ QuantLib v1.44.1
  * {@code ql/instruments/makecapfloor.{hpp,cpp}}.
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++ v1.44.1</h3>
  * <ul>
  *  <li>{@code operator CapFloor()} / {@code operator shared_ptr<CapFloor>()}
  *      → {@link #value()} (matches the JQuantLib {@code MakeVanillaSwap}
@@ -57,8 +57,9 @@ public class MakeCapFloor {
 
     private final CapFloor.Type capFloorType_;
     private final MakeVanillaSwap makeVanillaSwap_;
-    private final double strike_;
-    private boolean firstCapletExcluded_;
+    /** The null rate asks for the strike at the money. */
+    private double strike_ = Constants.NULL_REAL;
+    private boolean firstCapletExcluded_ = true;
     private boolean asOptionlet_ = false;
     private PricingEngine engine_;
 
@@ -66,27 +67,27 @@ public class MakeCapFloor {
     // public constructors
     //
 
-    public MakeCapFloor(final CapFloor.Type capFloorType, final Period tenor, final IborIndex iborIndex,
-            final double strike, final Period forwardStart) {
+    public MakeCapFloor(final CapFloor.Type capFloorType, final Period tenor, final IborIndex iborIndex) {
         this.capFloorType_ = capFloorType;
-        this.strike_ = strike;
-        this.firstCapletExcluded_ = forwardStart.equals(new Period(0, TimeUnit.Days));
         // setting the fixed leg tenor avoids that MakeVanillaSwap throws
         // because of an unknown fixed leg default tenor for a currency,
         // notice that only the floating leg of the swap is used anyway
-        this.makeVanillaSwap_ = new MakeVanillaSwap(tenor, iborIndex, 0.0, forwardStart).withFixedLegTenor(
+        this.makeVanillaSwap_ = new MakeVanillaSwap(tenor, iborIndex).withFixedRate(0.0).withFixedLegTenor(
                 new Period(1, TimeUnit.Years)).withFixedLegDayCount(new Actual365Fixed());
     }
 
-    /** Convenience: ATM strike, immediate forward start. */
-    public MakeCapFloor(final CapFloor.Type capFloorType, final Period tenor, final IborIndex iborIndex) {
-        this(capFloorType, tenor, iborIndex, Constants.NULL_REAL, new Period(0, TimeUnit.Days));
-    }
-
-    /** Convenience: explicit strike, immediate forward start. */
+    /** C++ v1.44 deprecates this one in favour of {@link #withStrike(double)}. */
     public MakeCapFloor(final CapFloor.Type capFloorType, final Period tenor, final IborIndex iborIndex,
             final double strike) {
         this(capFloorType, tenor, iborIndex, strike, new Period(0, TimeUnit.Days));
+    }
+
+    /** C++ v1.44 deprecates this one in favour of {@link #withStrike(double)} and {@link #withForwardStart(Period)}. */
+    public MakeCapFloor(final CapFloor.Type capFloorType, final Period tenor, final IborIndex iborIndex,
+            final double strike, final Period forwardStart) {
+        this(capFloorType, tenor, iborIndex);
+        withStrike(strike);
+        withForwardStart(forwardStart);
     }
 
     //
@@ -147,6 +148,19 @@ public class MakeCapFloor {
 
     public MakeCapFloor withNominal(final double n) {
         makeVanillaSwap_.withNominal(n);
+        return this;
+    }
+
+    /** The null rate, which is the default, asks for the strike at the money. */
+    public MakeCapFloor withStrike(final double k) {
+        this.strike_ = k;
+        return this;
+    }
+
+    /** Time from the spot date to the start. Without one the first caplet, whose fixing is known, is left out. */
+    public MakeCapFloor withForwardStart(final Period f) {
+        makeVanillaSwap_.withForwardStart(f);
+        this.firstCapletExcluded_ = f.equals(new Period(0, TimeUnit.Days));
         return this;
     }
 

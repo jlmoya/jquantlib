@@ -40,10 +40,12 @@ public class MakeOIS {
 
     private Period swapTenor_;
     private final OvernightIndex overnightIndex_;
-    private final double fixedRate_;
-    private final Period forwardStart_;
+    private double fixedRate_ = Constants.NULL_REAL;
+    private Period forwardStart_ = new Period(0, TimeUnit.Days);
 
     private int settlementDays_ = Constants.NULL_NATURAL;
+    /** Empty for the calendar of the overnight leg. */
+    private Calendar settlementCalendar_ = new Calendar();
     private Date effectiveDate_ = new Date();
     private Date terminationDate_ = new Date();
     private Calendar fixedCalendar_;
@@ -80,24 +82,31 @@ public class MakeOIS {
     private int lookbackDays_ = Constants.NULL_NATURAL;
     private int lockoutDays_ = 0;
     private boolean applyObservationShift_ = false;
+    /** {@code null} if the overnight rates are not rounded. */
+    private Integer roundingPrecision_ = null;
 
     public MakeOIS(final Period swapTenor, final OvernightIndex overnightIndex) {
-        this(swapTenor, overnightIndex, Constants.NULL_REAL, new Period(0, TimeUnit.Days));
-    }
-
-    public MakeOIS(final Period swapTenor, final OvernightIndex overnightIndex, final double fixedRate) {
-        this(swapTenor, overnightIndex, fixedRate, new Period(0, TimeUnit.Days));
-    }
-
-    public MakeOIS(final Period swapTenor, final OvernightIndex overnightIndex, final double fixedRate,
-            final Period fwdStart) {
         this.swapTenor_ = swapTenor;
         this.overnightIndex_ = overnightIndex;
-        this.fixedRate_ = fixedRate;
-        this.forwardStart_ = fwdStart;
         this.fixedCalendar_ = overnightIndex.fixingCalendar();
         this.overnightCalendar_ = overnightIndex.fixingCalendar();
         this.fixedDayCount_ = overnightIndex.dayCounter();
+    }
+
+    /** C++ v1.44 deprecates this one in favour of {@link #withFixedRate(double)}. */
+    public MakeOIS(final Period swapTenor, final OvernightIndex overnightIndex, final double fixedRate) {
+        this(swapTenor, overnightIndex);
+        withFixedRate(fixedRate);
+    }
+
+    /**
+     * C++ v1.44 deprecates this one in favour of {@link #withFixedRate(double)} and {@link #withForwardStart(Period)}.
+     */
+    public MakeOIS(final Period swapTenor, final OvernightIndex overnightIndex, final double fixedRate,
+            final Period fwdStart) {
+        this(swapTenor, overnightIndex);
+        withFixedRate(fixedRate);
+        withForwardStart(fwdStart);
     }
 
     //
@@ -123,9 +132,30 @@ public class MakeOIS {
         return this;
     }
 
+    /** The null rate, which is the default, asks for the fair rate. */
+    public MakeOIS withFixedRate(final double k) {
+        this.fixedRate_ = k;
+        return this;
+    }
+
+    /** Time from the spot date to the start; not used with an effective date. */
+    public MakeOIS withForwardStart(final Period f) {
+        this.forwardStart_ = f;
+        return this;
+    }
+
     /** Excludes an effective date: {@link #value()} throws when both are set. */
     public MakeOIS withSettlementDays(final int settlementDays) {
         this.settlementDays_ = settlementDays;
+        return this;
+    }
+
+    /**
+     * The calendar that the settlement days are counted with, if it is not the one of the overnight leg. A forward
+     * start is still adjusted with that of the overnight leg.
+     */
+    public MakeOIS withSettlementCalendar(final Calendar cal) {
+        this.settlementCalendar_ = cal;
         return this;
     }
 
@@ -313,6 +343,15 @@ public class MakeOIS {
         return this;
     }
 
+    /**
+     * Rounds the rate of each overnight coupon to this number of decimal places, at most 16, before its amount is
+     * calculated; {@code null} for no rounding.
+     */
+    public MakeOIS withRoundingPrecision(final Integer roundingPrecision) {
+        this.roundingPrecision_ = roundingPrecision;
+        return this;
+    }
+
     public MakeOIS withPricingEngine(final PricingEngine engine) {
         this.engine_ = engine;
         return this;
@@ -344,7 +383,7 @@ public class MakeOIS {
         Date endDate = terminationDate_;
         if ( endDate.isNull() ) {
             endDate = startDate.add(swapTenor_);
-            if ( maturityEndOfMonth && allowsEndOfMonth(swapTenor_) && startsAtMonthEnd ) {
+            if ( maturityEndOfMonth && Schedule.allowsEndOfMonth(swapTenor_) && startsAtMonthEnd ) {
                 endDate = overnightCalendar_.endOfMonth(endDate);
             }
         }
@@ -360,7 +399,7 @@ public class MakeOIS {
             final OvernightIndexedSwap temp = new OvernightIndexedSwap(type_, nominal_, fixedSchedule, 0.0,
                     fixedDayCount_, overnightSchedule, overnightIndex_, overnightSpread_, paymentLag_,
                     paymentAdjustment_, paymentCalendar_, telescopicValueDates_, averagingMethod_, lookbackDays_,
-                    lockoutDays_, applyObservationShift_);
+                    lockoutDays_, applyObservationShift_, roundingPrecision_);
             if ( engine_ == null ) {
                 final Handle< YieldTermStructure > disc = overnightIndex_.termStructure();
                 QL.require(!disc.empty(), "null term structure set to this instance of " + overnightIndex_.name());
@@ -374,7 +413,7 @@ public class MakeOIS {
         final OvernightIndexedSwap ois = new OvernightIndexedSwap(type_, nominal_, fixedSchedule, usedFixedRate,
                 fixedDayCount_, overnightSchedule, overnightIndex_, overnightSpread_, paymentLag_, paymentAdjustment_,
                 paymentCalendar_, telescopicValueDates_, averagingMethod_, lookbackDays_, lockoutDays_,
-                applyObservationShift_);
+                applyObservationShift_, roundingPrecision_);
         ois.setPricingEngine(engine_ != null ? engine_ : discountingEngine(overnightIndex_.termStructure()));
         return ois;
     }
@@ -393,7 +432,8 @@ public class MakeOIS {
         }
 
         // counted from the evaluation date itself, also when it is not a business day
-        final Date spotDate = overnightCalendar_.advance(new Settings().evaluationDate(), settlementDays,
+        final Calendar settlementCalendar = settlementCalendar_.empty() ? overnightCalendar_ : settlementCalendar_;
+        final Date spotDate = settlementCalendar.advance(new Settings().evaluationDate(), settlementDays,
                 TimeUnit.Days);
         return overnightCalendar_.adjust(spotDate.add(forwardStart_),
                 forwardStart_.length() < 0 ? BusinessDayConvention.Preceding : BusinessDayConvention.Following);
@@ -404,15 +444,8 @@ public class MakeOIS {
             final BusinessDayConvention terminationDateConvention, final DateGeneration.Rule rule,
             final boolean endOfMonth) {
         final boolean once = frequency == Frequency.Once || rule == DateGeneration.Rule.Zero;
-        final Period tenor = new Period(once ? Frequency.Once : frequency);
-        // Schedule does not drop the flag itself for tenors in days or weeks, as it does in C++
-        return new Schedule(start, end, tenor, calendar, convention, terminationDateConvention,
-                once ? DateGeneration.Rule.Zero : rule, endOfMonth && allowsEndOfMonth(tenor));
-    }
-
-    /** An end of month only has a meaning for tenors of whole months or years. */
-    private static boolean allowsEndOfMonth(final Period tenor) {
-        return (tenor.units() == TimeUnit.Months || tenor.units() == TimeUnit.Years) && tenor.length() >= 1;
+        return new Schedule(start, end, new Period(once ? Frequency.Once : frequency), calendar, convention,
+                terminationDateConvention, once ? DateGeneration.Rule.Zero : rule, endOfMonth);
     }
 
     /** Leaves out what is paid on the settlement date, whatever the settings say. */

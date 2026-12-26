@@ -178,8 +178,9 @@ int main() {
             });
         };
         add("defaults", MakeMultipleResetsSwap(3 * Years, euribor3m, 2));
-        // the end of the first year is a Saturday; moving it leaves a period too many
+        // the end of the first year is a Saturday: the schedules have no stub
         add("ends_on_holiday", MakeMultipleResetsSwap(1 * Years, euribor3m, 2));
+        add("ends_on_holiday_one_reset", MakeMultipleResetsSwap(1 * Years, euribor3m, 1));
         add("no_curve", MakeMultipleResetsSwap(3 * Years, ext::make_shared<Euribor3M>(), 2));
         add("no_curve_rate", MakeMultipleResetsSwap(3 * Years, ext::make_shared<Euribor3M>(), 2).withFixedRate(0.02));
         add("everything", MakeMultipleResetsSwap(3 * Years, euribor1m, 3)
