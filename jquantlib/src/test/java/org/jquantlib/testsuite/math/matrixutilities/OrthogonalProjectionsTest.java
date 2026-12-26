@@ -26,6 +26,7 @@ import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.junit.Test;
 
 /** Tests for {@link OrthogonalProjections}; {@code testOrthogonalProjection} is the case of C++ v1.44.1. */
+// testOrthogonalProjection is the case of C++'s test-suite/matrices.cpp
 public class OrthogonalProjectionsTest {
 
     private static final double ERROR_ACCEPTABLE = 1e-11;
