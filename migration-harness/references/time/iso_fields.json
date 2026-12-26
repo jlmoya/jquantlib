@@ -1,0 +1,247 @@
+{
+  "cases": [
+    {
+      "expected": "invalid format",
+      "inputs": {
+        "text": ""
+      },
+      "name": "iso "
+    },
+    {
+      "expected": "invalid format",
+      "inputs": {
+        "text": "2024-1-1"
+      },
+      "name": "iso 2024-1-1"
+    },
+    {
+      "expected": "invalid format",
+      "inputs": {
+        "text": "2024-01-01 "
+      },
+      "name": "iso 2024-01-01 "
+    },
+    {
+      "expected": "invalid format",
+      "inputs": {
+        "text": "2024/01/01"
+      },
+      "name": "iso 2024/01/01"
+    },
+    {
+      "expected": "invalid format",
+      "inputs": {
+        "text": "2024-0101-"
+      },
+      "name": "iso 2024-0101-"
+    },
+    {
+      "expected": "invalid_argument",
+      "inputs": {
+        "text": "xxxx-xx-xx"
+      },
+      "name": "iso xxxx-xx-xx"
+    },
+    {
+      "expected": "invalid_argument",
+      "inputs": {
+        "text": "2024-xx-01"
+      },
+      "name": "iso 2024-xx-01"
+    },
+    {
+      "expected": "invalid_argument",
+      "inputs": {
+        "text": "2024-01-xx"
+      },
+      "name": "iso 2024-01-xx"
+    },
+    {
+      "expected": "invalid_argument",
+      "inputs": {
+        "text": "    -01-01"
+      },
+      "name": "iso     -01-01"
+    },
+    {
+      "expected": "invalid_argument",
+      "inputs": {
+        "text": "2024-  -01"
+      },
+      "name": "iso 2024-  -01"
+    },
+    {
+      "expected": "invalid format",
+      "inputs": {
+        "text": "2024---01"
+      },
+      "name": "iso 2024---01"
+    },
+    {
+      "expected": "month 0 outside January-December range [1,12]",
+      "inputs": {
+        "text": "2024-00-15"
+      },
+      "name": "iso 2024-00-15"
+    },
+    {
+      "expected": "month 13 outside January-December range [1,12]",
+      "inputs": {
+        "text": "2024-13-15"
+      },
+      "name": "iso 2024-13-15"
+    },
+    {
+      "expected": "year 1900 out of bound. It must be in [1901,2199]",
+      "inputs": {
+        "text": "1900-01-01"
+      },
+      "name": "iso 1900-01-01"
+    },
+    {
+      "expected": "year 2200 out of bound. It must be in [1901,2199]",
+      "inputs": {
+        "text": "2200-01-01"
+      },
+      "name": "iso 2200-01-01"
+    },
+    {
+      "expected": "year 1900 out of bound. It must be in [1901,2199]",
+      "inputs": {
+        "text": "1900-13-32"
+      },
+      "name": "iso 1900-13-32"
+    },
+    {
+      "expected": "year 24 out of bound. It must be in [1901,2199]",
+      "inputs": {
+        "text": "0024-01-01"
+      },
+      "name": "iso 0024-01-01"
+    },
+    {
+      "expected": "day outside month (2) day-range [1,29]",
+      "inputs": {
+        "text": "2024-02-30"
+      },
+      "name": "iso 2024-02-30"
+    },
+    {
+      "expected": "day outside month (2) day-range [1,28]",
+      "inputs": {
+        "text": "2023-02-29"
+      },
+      "name": "iso 2023-02-29"
+    },
+    {
+      "expected": "day outside month (1) day-range [1,31]",
+      "inputs": {
+        "text": "2024-01-00"
+      },
+      "name": "iso 2024-01-00"
+    },
+    {
+      "expected": "day outside month (1) day-range [1,31]",
+      "inputs": {
+        "text": "2024-01-32"
+      },
+      "name": "iso 2024-01-32"
+    },
+    {
+      "expected": "year -999 out of bound. It must be in [1901,2199]",
+      "inputs": {
+        "text": "-999-01-01"
+      },
+      "name": "iso -999-01-01"
+    },
+    {
+      "expected": "year 999 out of bound. It must be in [1901,2199]",
+      "inputs": {
+        "text": "+999-01-01"
+      },
+      "name": "iso +999-01-01"
+    },
+    {
+      "expected": 45293,
+      "inputs": {
+        "text": "2024-+1-+2"
+      },
+      "name": "iso 2024-+1-+2"
+    },
+    {
+      "expected": "month -1 outside January-December range [1,12]",
+      "inputs": {
+        "text": "2024--1-01"
+      },
+      "name": "iso 2024--1-01"
+    },
+    {
+      "expected": "day outside month (1) day-range [1,31]",
+      "inputs": {
+        "text": "2024-01--1"
+      },
+      "name": "iso 2024-01--1"
+    },
+    {
+      "expected": "year 999 out of bound. It must be in [1901,2199]",
+      "inputs": {
+        "text": " 999-01-01"
+      },
+      "name": "iso  999-01-01"
+    },
+    {
+      "expected": 45293,
+      "inputs": {
+        "text": "2024- 1- 2"
+      },
+      "name": "iso 2024- 1- 2"
+    },
+    {
+      "expected": 45293,
+      "inputs": {
+        "text": "2024-1x-2x"
+      },
+      "name": "iso 2024-1x-2x"
+    },
+    {
+      "expected": "year 20 out of bound. It must be in [1901,2199]",
+      "inputs": {
+        "text": "20x4-01-01"
+      },
+      "name": "iso 20x4-01-01"
+    },
+    {
+      "expected": 45292,
+      "inputs": {
+        "text": "2024-01-1 "
+      },
+      "name": "iso 2024-01-1 "
+    },
+    {
+      "expected": 45351,
+      "inputs": {
+        "text": "2024-\t2-29"
+      },
+      "name": "iso 2024-\t2-29"
+    },
+    {
+      "expected": "invalid_argument",
+      "inputs": {
+        "text": "2024-01-+x"
+      },
+      "name": "iso 2024-01-+x"
+    },
+    {
+      "expected": 45293,
+      "inputs": {
+        "text": "2024-01-02"
+      },
+      "name": "iso 2024-01-02"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T19:03:33Z",
+  "generated_by": "iso_fields_probe",
+  "test_group": "time/iso_fields"
+}

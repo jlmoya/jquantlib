@@ -24,6 +24,7 @@ package org.jquantlib.testsuite.util;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertThrows;
 
 import org.jquantlib.time.Date;
 import org.jquantlib.time.DateParser;
@@ -38,6 +39,25 @@ import org.junit.Test;
  * 
  */
 public class DateParserTest {
+
+    @Test
+    public void isoFieldsMatchCpp() {
+        final ReferenceReader reference = ReferenceReader.load("time/iso_fields");
+        final ReferenceCheck check = new ReferenceCheck();
+        for (final String name : reference.caseNames()) {
+            final ReferenceReader.Case c = reference.getCase(name);
+            final String text = c.inputs().getString("text");
+            final Object expected = c.expectedRaw();
+            if (expected instanceof Number) {
+                check.date(name, expected, () -> DateParser.parseISO(text));
+            } else if ("invalid_argument".equals(expected)) {
+                assertThrows(name, NumberFormatException.class, () -> DateParser.parseISO(text));
+            } else {
+                check.error(name, expected, () -> DateParser.parseISO(text));
+            }
+        }
+        check.assertNoDifference();
+    }
 
     @Before
     public void setUp() throws Exception {
