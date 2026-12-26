@@ -75,8 +75,7 @@ import java.util.Map;
  * <p>
  * The C++ class inherits both {@code TermStructureConsistentModel} and {@code LazyObject} via multiple inheritance.
  * Java has no multiple class inheritance, so this port extends {@link LazyObject} and holds the yield term structure as
- * a field, exposing {@link #termStructure()} to mirror the {@code TermStructureConsistentModel} accessor. (See decision
- * in {@code docs/migration/phase2j-design.md}.)
+ * a field exposed through {@link #termStructure()}.
  * <p>
  * <strong>CalibratedModel surface:</strong> C++ {@code MarkovFunctional}
  * inherits from BOTH {@code Gaussian1dModel} and {@code CalibratedModel} via multiple inheritance and thereby exposes
