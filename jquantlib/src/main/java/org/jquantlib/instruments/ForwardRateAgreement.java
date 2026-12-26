@@ -40,7 +40,6 @@
 package org.jquantlib.instruments;
 
 import org.jquantlib.QL;
-import org.jquantlib.Settings;
 import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
@@ -152,7 +151,6 @@ public class ForwardRateAgreement extends Instrument {
         this.maturityDate = calendar.adjust(maturityDate, businessDayConvention);
         this.discountCurve = discountCurve;
 
-        new Settings().evaluationDate().addObserver(this);
         discountCurve.addObserver(this);
 
         QL.require(notionalAmount > 0.0, "notionalAmount must be positive");

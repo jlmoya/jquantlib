@@ -26,6 +26,7 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.EuropeanOption;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Payoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.matrixutilities.Array;
@@ -143,7 +144,7 @@ public class MCHestonHullWhiteEngine extends OneAssetOption.EngineImpl {
             final int steps = (int) (timeStepsPerYear_ * t);
             return new TimeGrid(t, Math.max(steps, 1));
         } else {
-            throw new RuntimeException("time steps not specified");
+            throw new LibraryException("time steps not specified");
         }
     }
 

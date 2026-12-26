@@ -255,6 +255,33 @@ int main() {
         out.addCase(s.name, inputs, npv);
     }
 
+    // a cap whose lag is not the one of the surface
+    const std::vector<std::pair<std::string, CPI::InterpolationType> > interpolations = {
+        {"Flat", CPI::Flat}, {"Linear", CPI::Linear}, {"AsIndex", CPI::AsIndex}};
+    for (const auto& i : interpolations) {
+        for (Integer lag : {0, 1, 2, 3}) {
+            for (Option::Type type : {Option::Call, Option::Put}) {
+                const Rate strike = type == Option::Call ? 0.04 : 0.01;
+                json inputs = setup;
+                inputs["observation_interpolation"] = i.first;
+                inputs["type"] = type == Option::Call ? "Call" : "Put";
+                inputs["strike"] = strike;
+                inputs["maturity_years"] = 7;
+                inputs["lag_months"] = lag;
+                json expected;
+                try {
+                    CPICapFloor cap(type, nominal, startDate, baseCPI, startDate + 7 * Years, fixCalendar,
+                                    fixConvention, payCalendar, payConvention, strike, ii, lag * Months, i.second);
+                    cap.setPricingEngine(engine);
+                    expected = cap.NPV();
+                } catch (const std::exception& e) {
+                    expected = e.what();
+                }
+                out.addCase(i.first + "_" + std::to_string(lag) + "M_" + std::string(inputs["type"]), inputs, expected);
+            }
+        }
+    }
+
     out.write();
     return 0;
 }

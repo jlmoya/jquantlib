@@ -74,6 +74,14 @@ public class FdBlackScholesAsianEngine extends DiscreteAveragingAsianOption.Engi
         this.schemeDesc_ = (schemeDesc != null) ? schemeDesc : FdmSchemeDesc.Douglas();
     }
 
+    public FdBlackScholesAsianEngine(final GeneralizedBlackScholesProcess process, final int tGrid) {
+        this(process, tGrid, 100, 50, FdmSchemeDesc.Douglas());
+    }
+
+    public FdBlackScholesAsianEngine(final GeneralizedBlackScholesProcess process, final int tGrid, final int xGrid) {
+        this(process, tGrid, xGrid, 50, FdmSchemeDesc.Douglas());
+    }
+
     public FdBlackScholesAsianEngine(final GeneralizedBlackScholesProcess process) {
         this(process, 100, 100, 50, FdmSchemeDesc.Douglas());
     }

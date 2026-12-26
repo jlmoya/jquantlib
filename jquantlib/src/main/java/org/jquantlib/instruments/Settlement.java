@@ -56,7 +56,13 @@ public class Settlement {
      * Settlement type: how the swaption settles when exercised.
      */
     public enum Type {
-        Physical, Cash
+        Physical, Cash;
+
+        /** Physical settlement prints as "Delivery", as in C++. */
+        @Override
+        public String toString() {
+            return this == Physical ? "Delivery" : name();
+        }
     }
 
     /**

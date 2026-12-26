@@ -31,6 +31,7 @@ import org.jquantlib.QL;
 import org.jquantlib.instruments.BasketOption;
 import org.jquantlib.instruments.BasketPayoff;
 import org.jquantlib.instruments.MultiAssetOption;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
@@ -135,7 +136,7 @@ public class MCEuropeanBasketEngine extends BasketOption.Engine {
             final int steps = (int) (timeStepsPerYear_ * residualTime);
             return new TimeGrid(residualTime, Math.max(steps, 1));
         } else {
-            throw new RuntimeException("time steps not specified");
+            throw new LibraryException("time steps not specified");
         }
     }
 
@@ -166,13 +167,13 @@ public class MCEuropeanBasketEngine extends BasketOption.Engine {
         try {
             payoff = (BasketPayoff) a.payoff;
         } catch ( final ClassCastException e ) {
-            throw new RuntimeException("non-basket payoff given");
+            throw new LibraryException("non-basket payoff given");
         }
         QL.require(payoff != null, "non-basket payoff given");
 
         final StochasticProcess1D first = processes_.process(0);
         if (!(first instanceof GeneralizedBlackScholesProcess process)) {
-            throw new RuntimeException("Black-Scholes process required");
+            throw new LibraryException("Black-Scholes process required");
         }
         final double discount = process.riskFreeRate().currentLink().discount(a.exercise.lastDate());
         return new EuropeanMultiPathPricer(payoff, discount);

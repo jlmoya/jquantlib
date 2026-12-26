@@ -98,6 +98,20 @@ public class ZeroCouponSwap extends Swap {
         applyPayer();
     }
 
+    public ZeroCouponSwap(final VanillaSwap.Type type, final double baseNominal, final Date startDate,
+            final Date maturityDate, final double fixedPayment, final IborIndex iborIndex,
+            final Calendar paymentCalendar) {
+        this(type, baseNominal, startDate, maturityDate, fixedPayment, iborIndex, paymentCalendar,
+                BusinessDayConvention.Following, 0);
+    }
+
+    public ZeroCouponSwap(final VanillaSwap.Type type, final double baseNominal, final Date startDate,
+            final Date maturityDate, final double fixedPayment, final IborIndex iborIndex,
+            final Calendar paymentCalendar, final BusinessDayConvention paymentConvention) {
+        this(type, baseNominal, startDate, maturityDate, fixedPayment, iborIndex, paymentCalendar, paymentConvention,
+                0);
+    }
+
     /**
      * Construct a ZCS quoted by a fixed rate.
      */
@@ -136,6 +150,21 @@ public class ZeroCouponSwap extends Swap {
         applyPayer();
     }
 
+    public ZeroCouponSwap(final VanillaSwap.Type type, final double baseNominal, final Date startDate,
+            final Date maturityDate, final double fixedRate, final DayCounter fixedDayCounter,
+            final IborIndex iborIndex, final Calendar paymentCalendar) {
+        this(type, baseNominal, startDate, maturityDate, fixedRate, fixedDayCounter, iborIndex, paymentCalendar,
+                BusinessDayConvention.Following, 0);
+    }
+
+    public ZeroCouponSwap(final VanillaSwap.Type type, final double baseNominal, final Date startDate,
+            final Date maturityDate, final double fixedRate, final DayCounter fixedDayCounter,
+            final IborIndex iborIndex, final Calendar paymentCalendar,
+            final BusinessDayConvention paymentConvention) {
+        this(type, baseNominal, startDate, maturityDate, fixedRate, fixedDayCounter, iborIndex, paymentCalendar,
+                paymentConvention, 0);
+    }
+
     private Leg buildFloatingLeg() {
         // Mirrors C++ compoundedSubPeriodicCoupon():
         //   Schedule = MakeSchedule().from(start).to(end)
@@ -144,8 +173,6 @@ public class ZeroCouponSwap extends Swap {
         //              .withConvention(index.businessDayConvention())
         //              .backwards()
         //              .endOfMonth(index.endOfMonth());
-        // The Java MakeSchedule helper does not yet expose the fluent setters
-        // used in C++, so build the Schedule directly with equivalent inputs.
         final Schedule schedule = new Schedule(startDate_,                                 // effective
                 maturityDate_,                              // termination
                 iborIndex_.tenor(),                         // tenor

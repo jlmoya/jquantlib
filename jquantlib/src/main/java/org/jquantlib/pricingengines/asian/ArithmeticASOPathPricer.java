@@ -74,6 +74,10 @@ public final class ArithmeticASOPathPricer extends PathPricer< Path > {
         this.fixingCount_ = fixingCount;
     }
 
+    public ArithmeticASOPathPricer(final Option.Type type, final double discount, final double runningSum) {
+        this(type, discount, runningSum, 0, NULL_FIXING_COUNT);
+    }
+
     @Override
     public Double op(final Path path) {
         final int n = path.length();

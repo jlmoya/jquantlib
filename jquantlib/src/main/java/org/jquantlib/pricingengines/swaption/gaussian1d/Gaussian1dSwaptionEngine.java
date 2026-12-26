@@ -173,6 +173,16 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
         }
     }
 
+    public Gaussian1dSwaptionEngine(final Gaussian1dModel model, final int integrationPoints) {
+        this(model, integrationPoints, 7.0, true, false, new Handle< YieldTermStructure >(), Probabilities.None);
+    }
+
+    public Gaussian1dSwaptionEngine(final Gaussian1dModel model, final int integrationPoints, final double stddevs,
+            final boolean extrapolatePayoff) {
+        this(model, integrationPoints, stddevs, extrapolatePayoff, false, new Handle< YieldTermStructure >(),
+                Probabilities.None);
+    }
+
     /**
      * Mirrors {@code std::upper_bound(begin, end, value) - begin}: returns the lowest index {@code i} such that
      * {@code dates[i] > value}. When the value is &gt;= all elements, returns {@code dates.size()}.
@@ -194,37 +204,6 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
     //   Accessors
     // ──────────────────────────────────────────────────────────────────────
     //
-
-    /**
-     * Builds a natural cubic spline interpolation with Lagrange end conditions, matching the C++ engine's
-     * {@code CubicInterpolation(begin,end,begin,Spline,true,Lagrange,0.0, Lagrange,0.0)} construction.
-     * <p>
-     * The {@code monotonic=true} flag in the C++ ctor is preserved (Java {@link CubicInterpolation} treats it
-     * identically — it only triggers monotonicity adjustment for monotone source data).
-     */
-    private static CubicInterpolation newCubicSpline(final Array x, final Array y) {
-        return new CubicInterpolation(x, y, CubicInterpolation.DerivativeApprox.Spline, true,
-                CubicInterpolation.BoundaryCondition.Lagrange, 0.0, CubicInterpolation.BoundaryCondition.Lagrange, 0.0);
-    }
-
-    /** Convenience wrapper: constructs an Array view over a primitive double[]. */
-    private static Array npv1Array(final double[] data, final int size) {
-        final Array a = new Array(size);
-        for ( int i = 0; i < size; i++ ) {
-            a.set(i, data[i]);
-        }
-        return a;
-    }
-
-    /** Snapshots an Array into a primitive double[] for fast indexing. */
-    private static double[] arrayToDoubles(final Array a) {
-        final int n = a.size();
-        final double[] r = new double[n];
-        for ( int i = 0; i < n; i++ ) {
-            r[i] = a.get(i);
-        }
-        return r;
-    }
 
     public Gaussian1dModel model() {
         return model_;
@@ -335,12 +314,11 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
         }
 
         // ── State-grid arrays ──
-        final int gridSize = 2 * integrationPoints_ + 1;
+        final Gaussian1dGrid grid = new Gaussian1dGrid(model_, stddevs_, integrationPoints_, extrapolatePayoff_,
+                flatPayoffExtrapolation_, type);
+        final int gridSize = grid.size();
         final double[] npv0 = new double[gridSize];
         final double[] npv1 = new double[gridSize];
-        final Array z = model_.yGrid(stddevs_, integrationPoints_);
-        final double[] zArr = arrayToDoubles(z);
-        final double[] p = new double[gridSize];
         // one grid for each exercise date that is alive, the last one for no exercise at all
         final boolean withProbabilities = probabilities_ != Probabilities.None;
         final double[][] npvp0 = new double[withProbabilities ? idx - minIdxAlive + 2 : 0][gridSize];
@@ -368,20 +346,24 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
             final int k1 = upperBoundIndex(floatDates, justBefore);
 
             final boolean afterSettlement = expiry0.gt(settlement);
-            final long kMax = afterSettlement ? (long) gridSize : 1L;
+            final int kMax = afterSettlement ? gridSize : 1;
+            final CubicInterpolation later = grid.spline(npv1);
+            final CubicInterpolation[] laterp = new CubicInterpolation[npvp1.length];
+            for ( int m = 0; m < laterp.length; m++ ) {
+                laterp[m] = grid.spline(npvp1[m]);
+            }
 
-            for ( long kL = 0; kL < kMax; kL++ ) {
-                final int k = (int) kL;
+            for ( int k = 0; k < kMax; k++ ) {
+                final double zk = grid.state(k);
                 double price = 0.0;
 
                 // Continuation-value convolution from the previously-computed
                 // npv1 grid (only valid once we have an expiry1Time).
                 if ( !Double.isNaN(expiry1Time) ) {
-                    final Array yg = model_.yGrid(stddevs_, integrationPoints_, expiry1Time, expiry0Time,
-                            afterSettlement ? zArr[k] : 0.0);
-                    price = continuationValue(npv1, yg, z, zArr, p, type);
+                    final Array states = grid.statesFrom(afterSettlement ? zk : 0.0, expiry0Time, expiry1Time);
+                    price = grid.expectation(later, states, 1.0);
                     for ( int m = 0; m < npvp0.length; m++ ) {
-                        npvp0[m][k] = continuationValue(npvp1[m], yg, z, zArr, p, type);
+                        npvp0[m][k] = grid.expectation(laterp[m], states, 1.0);
                     }
                 }
 
@@ -391,25 +373,25 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
                     // Floating-leg NPV at state z[k].
                     double floatingLegNpv = 0.0;
                     for ( int l = k1; l < nFloat; l++ ) {
-                        final double fwd = model_.forwardRate(floatFixingDates[l], expiry0, zArr[k], iborIdx);
+                        final double fwd = model_.forwardRate(floatFixingDates[l], expiry0, zk, iborIdx);
                         floatingLegNpv +=
                                 nominal * floatAccrual[l] * (floatSpreads[l] + fwd) * model_.zerobond(floatPayDates[l],
-                                        expiry0, zArr[k], discountCurve_);
+                                        expiry0, zk, discountCurve_);
                     }
                     // Fixed-leg NPV at state z[k].
                     double fixedLegNpv = 0.0;
                     for ( int l = j1; l < nFixed; l++ ) {
                         fixedLegNpv +=
-                                fixedAmounts[l] * model_.zerobond(fixedPayDates[l], expiry0, zArr[k], discountCurve_);
+                                fixedAmounts[l] * model_.zerobond(fixedPayDates[l], expiry0, zk, discountCurve_);
                     }
                     final double exerciseValue =
                             (type == Option.Type.Call ? 1.0 : -1.0) * (floatingLegNpv - fixedLegNpv) / model_.numeraire(
-                                    expiry0Time, zArr[k], discountCurve_);
+                                    expiry0Time, zk, discountCurve_);
 
                     if ( withProbabilities ) {
                         final double exercised = probabilities_ == Probabilities.Naive ? 1.0
                                 : 1.0 / (model_.zerobond(expiry0Time, 0.0, 0.0, discountCurve_) * model_.numeraire(
-                                        expiry0Time, zArr[k], discountCurve_));
+                                        expiry0Time, zk, discountCurve_));
                         if ( idx == exerciseDates.size() - 1 ) {
                             npvp0[npvp0.length - 1][k] = exercised;
                         }
@@ -449,52 +431,6 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
             }
             results.additionalResults().put("probabilities", prob);
         }
-    }
-
-    /**
-     * Expectation, over the state at the later exercise date, of a value given on the grid.
-     *
-     * @param values the value on the grid {@code z} of the later date
-     * @param yg     that grid as seen from the state at the earlier date
-     * @param p      work space of the size of the grid
-     */
-    private double continuationValue(final double[] values, final Array yg, final Array z, final double[] zArr,
-            final double[] p, final Option.Type type) {
-        final int gridSize = zArr.length;
-        final CubicInterpolation payoff0 = newCubicSpline(z, npv1Array(values, gridSize));
-        payoff0.enableExtrapolation();
-        for ( int i = 0; i < yg.size(); i++ ) {
-            p[i] = payoff0.op(yg.get(i), true);
-        }
-        final CubicInterpolation payoff1 = newCubicSpline(z, new Array(p));
-        payoff1.enableExtrapolation();
-        final Array aCoef = payoff1.aCoefficients();
-        final Array bCoef = payoff1.bCoefficients();
-        final Array cCoef = payoff1.cCoefficients();
-        double price = 0.0;
-        for ( int i = 0; i < gridSize - 1; i++ ) {
-            price += Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, cCoef.get(i), bCoef.get(i), aCoef.get(i),
-                    p[i], zArr[i], zArr[i], zArr[i + 1]);
-        }
-        if ( extrapolatePayoff_ ) {
-            if ( flatPayoffExtrapolation_ ) {
-                price += Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, 0.0, 0.0, 0.0, p[gridSize - 2],
-                        zArr[gridSize - 2], zArr[gridSize - 1], 100.0);
-                price += Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, 0.0, 0.0, 0.0, p[0], zArr[0], -100.0,
-                        zArr[0]);
-            } else {
-                if ( type == Option.Type.Call ) {
-                    price += Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, cCoef.get(gridSize - 2),
-                            bCoef.get(gridSize - 2), aCoef.get(gridSize - 2), p[gridSize - 2], zArr[gridSize - 2],
-                            zArr[gridSize - 1], 100.0);
-                }
-                if ( type == Option.Type.Put ) {
-                    price += Gaussian1dModel.gaussianShiftedPolynomialIntegral(0.0, cCoef.get(0), bCoef.get(0),
-                            aCoef.get(0), p[0], zArr[0], -100.0, zArr[0]);
-                }
-            }
-        }
-        return price;
     }
 
     /**

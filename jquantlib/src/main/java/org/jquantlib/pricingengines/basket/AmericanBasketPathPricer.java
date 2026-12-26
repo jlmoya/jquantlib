@@ -31,6 +31,7 @@ import org.jquantlib.QL;
 import org.jquantlib.instruments.BasketPayoff;
 import org.jquantlib.instruments.Payoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.methods.montecarlo.EarlyExercisePathPricer;
@@ -124,7 +125,7 @@ public class AmericanBasketPathPricer implements EarlyExercisePathPricer< MultiP
                 || polynomialType == LsmBasisSystem.PolynomialType.Chebyshev2nd, "insufficient polynomial type");
 
         if (!(payoff instanceof BasketPayoff basketPayoff)) {
-            throw new RuntimeException("payoff not a basket payoff");
+            throw new LibraryException("payoff not a basket payoff");
         }
         this.assetNumber_ = assetNumber;
         this.payoff_ = payoff;
@@ -158,6 +159,10 @@ public class AmericanBasketPathPricer implements EarlyExercisePathPricer< MultiP
         });
     }
 
+    public AmericanBasketPathPricer(final int assetNumber, final Payoff payoff, final int polynomialOrder) {
+        this(assetNumber, payoff, polynomialOrder, LsmBasisSystem.PolynomialType.Monomial);
+    }
+
     //
     // EarlyExercisePathPricer<MultiPath, Array>
     //
@@ -169,7 +174,7 @@ public class AmericanBasketPathPricer implements EarlyExercisePathPricer< MultiP
     @Override
     public Array state(final MultiPath path, final int t) {
         if ( path.assetNumber() != assetNumber_ ) {
-            throw new RuntimeException("invalid multipath");
+            throw new LibraryException("invalid multipath");
         }
         final double[] tmp = new double[assetNumber_];
         for ( int i = 0; i < assetNumber_; ++i ) {

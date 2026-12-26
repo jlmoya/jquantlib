@@ -162,6 +162,26 @@ public class IsdaCdsEngine extends CreditDefaultSwap.Engine {
         if ( discountCurve_ != null )
             discountCurve_.addObserver(this);
     }
+
+    public IsdaCdsEngine(final Handle< DefaultProbabilityTermStructure > probability, final double recoveryRate,
+            final Handle< YieldTermStructure > discountCurve, final Boolean includeSettlementDateFlows) {
+        this(probability, recoveryRate, discountCurve, includeSettlementDateFlows, NumericalFix.Taylor,
+                AccrualBias.HalfDayBias, ForwardsInCouponPeriod.Piecewise);
+    }
+
+    public IsdaCdsEngine(final Handle< DefaultProbabilityTermStructure > probability, final double recoveryRate,
+            final Handle< YieldTermStructure > discountCurve, final Boolean includeSettlementDateFlows,
+            final NumericalFix numericalFix) {
+        this(probability, recoveryRate, discountCurve, includeSettlementDateFlows, numericalFix,
+                AccrualBias.HalfDayBias, ForwardsInCouponPeriod.Piecewise);
+    }
+
+    public IsdaCdsEngine(final Handle< DefaultProbabilityTermStructure > probability, final double recoveryRate,
+            final Handle< YieldTermStructure > discountCurve, final Boolean includeSettlementDateFlows,
+            final NumericalFix numericalFix, final AccrualBias accrualBias) {
+        this(probability, recoveryRate, discountCurve, includeSettlementDateFlows, numericalFix, accrualBias,
+                ForwardsInCouponPeriod.Piecewise);
+    }
     /**
      * Convenience overload with C++ default-argument values ({@link NumericalFix#Taylor},
      * {@link AccrualBias#HalfDayBias}, {@link ForwardsInCouponPeriod#Piecewise},

@@ -114,6 +114,64 @@ public class OvernightIndexedSwap extends Swap {
                 applyObservationShift);
     }
 
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final double fixedRate, final DayCounter fixedDC, final OvernightIndex overnightIndex,
+            final double spread, final int paymentLag) {
+        this(type, nominal, schedule, fixedRate, fixedDC, overnightIndex, spread, paymentLag,
+                BusinessDayConvention.Following, new Calendar(), false, RateAveraging.Type.Compound,
+                Constants.NULL_NATURAL, 0, false);
+    }
+
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final double fixedRate, final DayCounter fixedDC, final OvernightIndex overnightIndex,
+            final double spread, final int paymentLag, final BusinessDayConvention paymentAdjustment) {
+        this(type, nominal, schedule, fixedRate, fixedDC, overnightIndex, spread, paymentLag, paymentAdjustment,
+                new Calendar(), false, RateAveraging.Type.Compound, Constants.NULL_NATURAL, 0, false);
+    }
+
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final double fixedRate, final DayCounter fixedDC, final OvernightIndex overnightIndex,
+            final double spread, final int paymentLag, final BusinessDayConvention paymentAdjustment,
+            final Calendar paymentCalendar) {
+        this(type, nominal, schedule, fixedRate, fixedDC, overnightIndex, spread, paymentLag, paymentAdjustment,
+                paymentCalendar, false, RateAveraging.Type.Compound, Constants.NULL_NATURAL, 0, false);
+    }
+
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final double fixedRate, final DayCounter fixedDC, final OvernightIndex overnightIndex,
+            final double spread, final int paymentLag, final BusinessDayConvention paymentAdjustment,
+            final Calendar paymentCalendar, final boolean telescopicValueDates) {
+        this(type, nominal, schedule, fixedRate, fixedDC, overnightIndex, spread, paymentLag, paymentAdjustment,
+                paymentCalendar, telescopicValueDates, RateAveraging.Type.Compound, Constants.NULL_NATURAL, 0, false);
+    }
+
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final double fixedRate, final DayCounter fixedDC, final OvernightIndex overnightIndex,
+            final double spread, final int paymentLag, final BusinessDayConvention paymentAdjustment,
+            final Calendar paymentCalendar, final boolean telescopicValueDates,
+            final RateAveraging.Type averagingMethod) {
+        this(type, nominal, schedule, fixedRate, fixedDC, overnightIndex, spread, paymentLag, paymentAdjustment,
+                paymentCalendar, telescopicValueDates, averagingMethod, Constants.NULL_NATURAL, 0, false);
+    }
+
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final double fixedRate, final DayCounter fixedDC, final OvernightIndex overnightIndex,
+            final double spread, final int paymentLag, final BusinessDayConvention paymentAdjustment,
+            final Calendar paymentCalendar, final boolean telescopicValueDates,
+            final RateAveraging.Type averagingMethod, final int lookbackDays) {
+        this(type, nominal, schedule, fixedRate, fixedDC, overnightIndex, spread, paymentLag, paymentAdjustment,
+                paymentCalendar, telescopicValueDates, averagingMethod, lookbackDays, 0, false);
+    }
+
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final double fixedRate, final DayCounter fixedDC, final OvernightIndex overnightIndex,
+            final double spread, final int paymentLag, final BusinessDayConvention paymentAdjustment,
+            final Calendar paymentCalendar, final boolean telescopicValueDates,
+            final RateAveraging.Type averagingMethod, final int lookbackDays, final int lockoutDays) {
+        this(type, nominal, schedule, fixedRate, fixedDC, overnightIndex, spread, paymentLag, paymentAdjustment,
+                paymentCalendar, telescopicValueDates, averagingMethod, lookbackDays, lockoutDays, false);
+    }
+
     /** Single-schedule, multi-nominal constructor with every argument of C++. */
     public OvernightIndexedSwap(final VanillaSwap.Type type, final double[] nominals, final Schedule schedule,
             final double fixedRate, final DayCounter fixedDC, final OvernightIndex overnightIndex,
@@ -151,6 +209,78 @@ public class OvernightIndexedSwap extends Swap {
         this(type, new double[] { nominal }, fixedSchedule, fixedRate, fixedDC, new double[] { nominal },
                 overnightSchedule, overnightIndex, spread, paymentLag, paymentAdjustment, paymentCalendar,
                 telescopicValueDates, averagingMethod, lookbackDays, lockoutDays, applyObservationShift);
+    }
+
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double nominal, final Schedule fixedSchedule,
+            final double fixedRate, final DayCounter fixedDC, final Schedule overnightSchedule,
+            final OvernightIndex overnightIndex) {
+        this(type, nominal, fixedSchedule, fixedRate, fixedDC, overnightSchedule, overnightIndex, 0.0, 0,
+                BusinessDayConvention.Following, new Calendar(), false, RateAveraging.Type.Compound,
+                Constants.NULL_NATURAL, 0, false);
+    }
+
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double nominal, final Schedule fixedSchedule,
+            final double fixedRate, final DayCounter fixedDC, final Schedule overnightSchedule,
+            final OvernightIndex overnightIndex, final double spread) {
+        this(type, nominal, fixedSchedule, fixedRate, fixedDC, overnightSchedule, overnightIndex, spread, 0,
+                BusinessDayConvention.Following, new Calendar(), false, RateAveraging.Type.Compound,
+                Constants.NULL_NATURAL, 0, false);
+    }
+
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double nominal, final Schedule fixedSchedule,
+            final double fixedRate, final DayCounter fixedDC, final Schedule overnightSchedule,
+            final OvernightIndex overnightIndex, final double spread, final int paymentLag) {
+        this(type, nominal, fixedSchedule, fixedRate, fixedDC, overnightSchedule, overnightIndex, spread, paymentLag,
+                BusinessDayConvention.Following, new Calendar(), false, RateAveraging.Type.Compound,
+                Constants.NULL_NATURAL, 0, false);
+    }
+
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double nominal, final Schedule fixedSchedule,
+            final double fixedRate, final DayCounter fixedDC, final Schedule overnightSchedule,
+            final OvernightIndex overnightIndex, final double spread, final int paymentLag,
+            final BusinessDayConvention paymentAdjustment) {
+        this(type, nominal, fixedSchedule, fixedRate, fixedDC, overnightSchedule, overnightIndex, spread, paymentLag,
+                paymentAdjustment, new Calendar(), false, RateAveraging.Type.Compound, Constants.NULL_NATURAL, 0,
+                false);
+    }
+
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double nominal, final Schedule fixedSchedule,
+            final double fixedRate, final DayCounter fixedDC, final Schedule overnightSchedule,
+            final OvernightIndex overnightIndex, final double spread, final int paymentLag,
+            final BusinessDayConvention paymentAdjustment, final Calendar paymentCalendar) {
+        this(type, nominal, fixedSchedule, fixedRate, fixedDC, overnightSchedule, overnightIndex, spread, paymentLag,
+                paymentAdjustment, paymentCalendar, false, RateAveraging.Type.Compound, Constants.NULL_NATURAL, 0,
+                false);
+    }
+
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double nominal, final Schedule fixedSchedule,
+            final double fixedRate, final DayCounter fixedDC, final Schedule overnightSchedule,
+            final OvernightIndex overnightIndex, final double spread, final int paymentLag,
+            final BusinessDayConvention paymentAdjustment, final Calendar paymentCalendar,
+            final boolean telescopicValueDates) {
+        this(type, nominal, fixedSchedule, fixedRate, fixedDC, overnightSchedule, overnightIndex, spread, paymentLag,
+                paymentAdjustment, paymentCalendar, telescopicValueDates, RateAveraging.Type.Compound,
+                Constants.NULL_NATURAL, 0, false);
+    }
+
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double nominal, final Schedule fixedSchedule,
+            final double fixedRate, final DayCounter fixedDC, final Schedule overnightSchedule,
+            final OvernightIndex overnightIndex, final double spread, final int paymentLag,
+            final BusinessDayConvention paymentAdjustment, final Calendar paymentCalendar,
+            final boolean telescopicValueDates, final RateAveraging.Type averagingMethod, final int lookbackDays) {
+        this(type, nominal, fixedSchedule, fixedRate, fixedDC, overnightSchedule, overnightIndex, spread, paymentLag,
+                paymentAdjustment, paymentCalendar, telescopicValueDates, averagingMethod, lookbackDays, 0, false);
+    }
+
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double nominal, final Schedule fixedSchedule,
+            final double fixedRate, final DayCounter fixedDC, final Schedule overnightSchedule,
+            final OvernightIndex overnightIndex, final double spread, final int paymentLag,
+            final BusinessDayConvention paymentAdjustment, final Calendar paymentCalendar,
+            final boolean telescopicValueDates, final RateAveraging.Type averagingMethod, final int lookbackDays,
+            final int lockoutDays) {
+        this(type, nominal, fixedSchedule, fixedRate, fixedDC, overnightSchedule, overnightIndex, spread, paymentLag,
+                paymentAdjustment, paymentCalendar, telescopicValueDates, averagingMethod, lookbackDays, lockoutDays,
+                false);
     }
 
     /**
@@ -233,6 +363,86 @@ public class OvernightIndexedSwap extends Swap {
         }
     }
 
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double[] fixedNominals,
+            final Schedule fixedSchedule, final double fixedRate, final DayCounter fixedDC,
+            final double[] overnightNominals, final Schedule overnightSchedule, final OvernightIndex overnightIndex,
+            final double spread) {
+        this(type, fixedNominals, fixedSchedule, fixedRate, fixedDC, overnightNominals, overnightSchedule,
+                overnightIndex, spread, 0, BusinessDayConvention.Following, (Calendar) null, false,
+                RateAveraging.Type.Compound, Constants.NULL_NATURAL, 0, false);
+    }
+
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double[] fixedNominals,
+            final Schedule fixedSchedule, final double fixedRate, final DayCounter fixedDC,
+            final double[] overnightNominals, final Schedule overnightSchedule, final OvernightIndex overnightIndex,
+            final double spread, final int paymentLag) {
+        this(type, fixedNominals, fixedSchedule, fixedRate, fixedDC, overnightNominals, overnightSchedule,
+                overnightIndex, spread, paymentLag, BusinessDayConvention.Following, (Calendar) null, false,
+                RateAveraging.Type.Compound, Constants.NULL_NATURAL, 0, false);
+    }
+
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double[] fixedNominals,
+            final Schedule fixedSchedule, final double fixedRate, final DayCounter fixedDC,
+            final double[] overnightNominals, final Schedule overnightSchedule, final OvernightIndex overnightIndex,
+            final double spread, final int paymentLag, final BusinessDayConvention paymentAdjustment) {
+        this(type, fixedNominals, fixedSchedule, fixedRate, fixedDC, overnightNominals, overnightSchedule,
+                overnightIndex, spread, paymentLag, paymentAdjustment, (Calendar) null, false,
+                RateAveraging.Type.Compound, Constants.NULL_NATURAL, 0, false);
+    }
+
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double[] fixedNominals,
+            final Schedule fixedSchedule, final double fixedRate, final DayCounter fixedDC,
+            final double[] overnightNominals, final Schedule overnightSchedule, final OvernightIndex overnightIndex,
+            final double spread, final int paymentLag, final BusinessDayConvention paymentAdjustment,
+            final Calendar paymentCalendar) {
+        this(type, fixedNominals, fixedSchedule, fixedRate, fixedDC, overnightNominals, overnightSchedule,
+                overnightIndex, spread, paymentLag, paymentAdjustment, paymentCalendar, false,
+                RateAveraging.Type.Compound, Constants.NULL_NATURAL, 0, false);
+    }
+
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double[] fixedNominals,
+            final Schedule fixedSchedule, final double fixedRate, final DayCounter fixedDC,
+            final double[] overnightNominals, final Schedule overnightSchedule, final OvernightIndex overnightIndex,
+            final double spread, final int paymentLag, final BusinessDayConvention paymentAdjustment,
+            final Calendar paymentCalendar, final boolean telescopicValueDates) {
+        this(type, fixedNominals, fixedSchedule, fixedRate, fixedDC, overnightNominals, overnightSchedule,
+                overnightIndex, spread, paymentLag, paymentAdjustment, paymentCalendar, telescopicValueDates,
+                RateAveraging.Type.Compound, Constants.NULL_NATURAL, 0, false);
+    }
+
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double[] fixedNominals,
+            final Schedule fixedSchedule, final double fixedRate, final DayCounter fixedDC,
+            final double[] overnightNominals, final Schedule overnightSchedule, final OvernightIndex overnightIndex,
+            final double spread, final int paymentLag, final BusinessDayConvention paymentAdjustment,
+            final Calendar paymentCalendar, final boolean telescopicValueDates,
+            final RateAveraging.Type averagingMethod) {
+        this(type, fixedNominals, fixedSchedule, fixedRate, fixedDC, overnightNominals, overnightSchedule,
+                overnightIndex, spread, paymentLag, paymentAdjustment, paymentCalendar, telescopicValueDates,
+                averagingMethod, Constants.NULL_NATURAL, 0, false);
+    }
+
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double[] fixedNominals,
+            final Schedule fixedSchedule, final double fixedRate, final DayCounter fixedDC,
+            final double[] overnightNominals, final Schedule overnightSchedule, final OvernightIndex overnightIndex,
+            final double spread, final int paymentLag, final BusinessDayConvention paymentAdjustment,
+            final Calendar paymentCalendar, final boolean telescopicValueDates,
+            final RateAveraging.Type averagingMethod, final int lookbackDays) {
+        this(type, fixedNominals, fixedSchedule, fixedRate, fixedDC, overnightNominals, overnightSchedule,
+                overnightIndex, spread, paymentLag, paymentAdjustment, paymentCalendar, telescopicValueDates,
+                averagingMethod, lookbackDays, 0, false);
+    }
+
+    public OvernightIndexedSwap(final VanillaSwap.Type type, final double[] fixedNominals,
+            final Schedule fixedSchedule, final double fixedRate, final DayCounter fixedDC,
+            final double[] overnightNominals, final Schedule overnightSchedule, final OvernightIndex overnightIndex,
+            final double spread, final int paymentLag, final BusinessDayConvention paymentAdjustment,
+            final Calendar paymentCalendar, final boolean telescopicValueDates,
+            final RateAveraging.Type averagingMethod, final int lookbackDays, final int lockoutDays) {
+        this(type, fixedNominals, fixedSchedule, fixedRate, fixedDC, overnightNominals, overnightSchedule,
+                overnightIndex, spread, paymentLag, paymentAdjustment, paymentCalendar, telescopicValueDates,
+                averagingMethod, lookbackDays, lockoutDays, false);
+    }
+
     //
     // public inspectors
     //
@@ -242,12 +452,12 @@ public class OvernightIndexedSwap extends Swap {
     }
 
     /**
-     * Returns the (single) nominal, throwing if the swap is amortizing. Mirror of C++
+     * Returns the nominal, which must be the same for all coupons. Mirror of C++
      * {@code FixedVsFloatingSwap::nominal()} guard (fixedvsfloatingswap.cpp).
      */
     public double nominal() {
-        QL.require(fixedNominals_.length == 1 && (overnightNominals_.length == 1)
-                && fixedNominals_[0] == overnightNominals_[0], "nominal is not constant");
+        QL.require(Arrays.equals(fixedNominals_, overnightNominals_)
+                && Arrays.stream(fixedNominals_).allMatch(n -> n == fixedNominals_[0]), "nominal is not constant");
         return fixedNominals_[0];
     }
 

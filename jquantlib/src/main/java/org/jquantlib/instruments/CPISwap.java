@@ -110,7 +110,7 @@ public class CPISwap extends Swap {
             final BusinessDayConvention fixedRoll, final Period observationLag, final ZeroInflationIndex fixedIndex) {
         this(type, nominal, subtractInflationNominal, spread, floatDayCount, floatSchedule, floatRoll, fixingDays,
                 floatIndex, fixedRate, baseCPI, fixedDayCount, fixedSchedule, fixedRoll, observationLag, fixedIndex,
-                CPI.InterpolationType.AsIndex, Constants.NULL_REAL);
+                CPI.InterpolationType.Flat, Constants.NULL_REAL);
     }
 
     //
@@ -174,9 +174,11 @@ public class CPISwap extends Swap {
             floatingLeg.add(new SimpleCashFlow(floatAmount, payNotional));
         }
 
-        // Build CPI leg inline (replicates C++ CPILeg::operator Leg() for the
-        // simple swaplet path — no caps/floors, fixedRate != 0).
-        final Leg cpiLeg = buildCpiLeg();
+        // a CPILeg knows about zero legs and the inclusion of the base inflation notional
+        final Leg cpiLeg = new CPILeg(fixedSchedule_, fixedIndex_, baseCPI_, observationLag_)
+                .withNotionals(inflationNominal_).withFixedRates(fixedRate_).withPaymentDayCounter(fixedDayCount_)
+                .withPaymentAdjustment(fixedPaymentRoll_).withObservationInterpolation(observationInterpolation_)
+                .withSubtractInflationNominal(subtractInflationNominal_).Leg();
 
         // register coupons as observers
         for ( final CashFlow cf : cpiLeg ) {
@@ -198,53 +200,15 @@ public class CPISwap extends Swap {
         }
     }
 
-    /**
-     * Build the CPI leg (mirrors C++ {@code CPILeg::operator Leg()} for the simple path: no caps/floors, fixedRate !=
-     * 0, plus a terminal CPICashFlow notional flow).
-     */
-    private Leg buildCpiLeg() {
-        final int n = fixedSchedule_.size() - 1;
-        QL.require(n >= 0, "fixed schedule must have at least 1 date");
-
-        final Leg leg = new Leg();
-        Date baseDate = new Date(); // default-constructed null date
-        // Note: CPILeg also has withBaseDate; for simple constructor here we
-        // leave baseDate as null and rely on the supplied baseCPI_.
-
-        for ( int i = 0; i < n; ++i ) {
-            final Date start = fixedSchedule_.date(i);
-            final Date end = fixedSchedule_.date(i + 1);
-            final Date paymentDate = fixedSchedule_.calendar().adjust(end, fixedPaymentRoll_);
-
-            if ( fixedRate_ == 0.0 ) {
-                // fixed coupon path (C++ optimization) — produce a FixedRateCoupon.
-                // Caps/floors not implemented here.
-                throw new LibraryException("fixedRate=0.0 path (FixedRateCoupon optimization) not yet ported");
-            }
-            // simple swaplet path — CPICoupon
-            final CPICoupon coupon = new CPICoupon(baseCPI_, baseDate, paymentDate, inflationNominal_, start, end,
-                    fixedIndex_, observationLag_, observationInterpolation_, fixedDayCount_, fixedRate_,
-                    /* refPeriodStart */ start,
-                    /* refPeriodEnd   */ end,
-                    /* exCouponDate   */ new Date());
-            leg.add(coupon);
-        }
-
-        // Terminal notional cash flow (always present in CPI legs, per C++).
-        final Date payDate = fixedSchedule_.calendar().adjust(fixedSchedule_.date(n), fixedPaymentRoll_);
-        final CPICashFlow notionalFlow = new CPICashFlow(inflationNominal_, fixedIndex_, baseDate, baseCPI_,
-                fixedSchedule_.date(n), observationLag_, observationInterpolation_, payDate, subtractInflationNominal_);
-        leg.add(notionalFlow);
-
-        // attach default CPICouponPricer (no nominal TS — discounting handled by
-        // the swap engine)
-        final CPICouponPricer pricer = new CPICouponPricer();
-        for ( final CashFlow cf : leg ) {
-            if ( cf instanceof CPICoupon ) {
-                ((CPICoupon) cf).setPricer(pricer);
-            }
-        }
-        return leg;
+    public CPISwap(final Type type, final double nominal, final boolean subtractInflationNominal, final double spread,
+            final DayCounter floatDayCount, final Schedule floatSchedule, final BusinessDayConvention floatRoll,
+            final int fixingDays, final IborIndex floatIndex, final double fixedRate, final double baseCPI,
+            final DayCounter fixedDayCount, final Schedule fixedSchedule, final BusinessDayConvention fixedRoll,
+            final Period observationLag, final ZeroInflationIndex fixedIndex,
+            final CPI.InterpolationType observationInterpolation) {
+        this(type, nominal, subtractInflationNominal, spread, floatDayCount, floatSchedule, floatRoll, fixingDays,
+                floatIndex, fixedRate, baseCPI, fixedDayCount, fixedSchedule, fixedRoll, observationLag, fixedIndex,
+                observationInterpolation, Constants.NULL_REAL);
     }
 
     public double floatLegNPV() {

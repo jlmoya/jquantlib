@@ -221,56 +221,54 @@ public class ConvertibleBonds implements Runnable {
         //         new FlatForward(today, new Handle<Quote>(rate), dayCounter));
 
         final ConvertibleFixedCouponBond europeanBond = new ConvertibleFixedCouponBond(
-                europeanExercise, conversionRatio, dividends, callability,
-                creditSpread, issueDate, settlementDays,
+                europeanExercise, conversionRatio, callability, issueDate, settlementDays,
                 coupons, bondDayCount, schedule, redemption);
 
         final ConvertibleFixedCouponBond americanBond = new ConvertibleFixedCouponBond(
-                americanExercise, conversionRatio, dividends, callability,
-                creditSpread, issueDate, settlementDays,
+                americanExercise, conversionRatio, callability, issueDate, settlementDays,
                 coupons, bondDayCount, schedule, redemption);
 
         String method;
         PricingEngine engine;
 
         method = "Jarrow-Rudd";
-        engine = new BinomialConvertibleEngine<JarrowRudd>(JarrowRudd.class, stochasticProcess, timeSteps);
+        engine = new BinomialConvertibleEngine<JarrowRudd>(JarrowRudd.class, stochasticProcess, timeSteps, creditSpread, dividends);
         europeanBond.setPricingEngine(engine);
         americanBond.setPricingEngine(engine);
         System.out.printf(fmt, method, europeanBond.NPV(), americanBond.NPV() );
 
         method = "Cox-Ross-Rubinstein";
-        engine = new BinomialConvertibleEngine<CoxRossRubinstein>(CoxRossRubinstein.class, stochasticProcess, timeSteps);
+        engine = new BinomialConvertibleEngine<CoxRossRubinstein>(CoxRossRubinstein.class, stochasticProcess, timeSteps, creditSpread, dividends);
         europeanBond.setPricingEngine(engine);
         americanBond.setPricingEngine(engine);
         System.out.printf(fmt, method, europeanBond.NPV(), americanBond.NPV() );
 
         method = "Additive equiprobabilities";
-        engine = new BinomialConvertibleEngine<AdditiveEQPBinomialTree>(AdditiveEQPBinomialTree.class, stochasticProcess, timeSteps);
+        engine = new BinomialConvertibleEngine<AdditiveEQPBinomialTree>(AdditiveEQPBinomialTree.class, stochasticProcess, timeSteps, creditSpread, dividends);
         europeanBond.setPricingEngine(engine);
         americanBond.setPricingEngine(engine);
         System.out.printf(fmt, method, europeanBond.NPV(), americanBond.NPV() );
 
         method = "Trigeorgis";
-        engine = new BinomialConvertibleEngine<Trigeorgis>(Trigeorgis.class, stochasticProcess, timeSteps);
+        engine = new BinomialConvertibleEngine<Trigeorgis>(Trigeorgis.class, stochasticProcess, timeSteps, creditSpread, dividends);
         europeanBond.setPricingEngine(engine);
         americanBond.setPricingEngine(engine);
         System.out.printf(fmt, method, europeanBond.NPV(), americanBond.NPV() );
 
         method = "Tian";
-        engine = new BinomialConvertibleEngine<Tian>(Tian.class, stochasticProcess, timeSteps);
+        engine = new BinomialConvertibleEngine<Tian>(Tian.class, stochasticProcess, timeSteps, creditSpread, dividends);
         europeanBond.setPricingEngine(engine);
         americanBond.setPricingEngine(engine);
         System.out.printf(fmt, method, europeanBond.NPV(), americanBond.NPV() );
 
         method = "Leisen-Reimer";
-        engine = new BinomialConvertibleEngine<LeisenReimer>(LeisenReimer.class, stochasticProcess, timeSteps);
+        engine = new BinomialConvertibleEngine<LeisenReimer>(LeisenReimer.class, stochasticProcess, timeSteps, creditSpread, dividends);
         europeanBond.setPricingEngine(engine);
         americanBond.setPricingEngine(engine);
         System.out.printf(fmt, method, europeanBond.NPV(), americanBond.NPV() );
 
         method = "Joshi";
-        engine = new BinomialConvertibleEngine<Joshi4>(Joshi4.class, stochasticProcess, timeSteps);
+        engine = new BinomialConvertibleEngine<Joshi4>(Joshi4.class, stochasticProcess, timeSteps, creditSpread, dividends);
         europeanBond.setPricingEngine(engine);
         americanBond.setPricingEngine(engine);
         System.out.printf(fmt, method, europeanBond.NPV(), americanBond.NPV() );

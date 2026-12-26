@@ -31,6 +31,8 @@ import org.jquantlib.math.solvers1D.NewtonSafe;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
+import org.jquantlib.pricingengines.swaption.BachelierSwaptionEngine;
+import org.jquantlib.pricingengines.swaption.BlackStyleSwaptionEngine;
 import org.jquantlib.pricingengines.swaption.BlackSwaptionEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -67,11 +69,8 @@ import org.jquantlib.termstructures.YieldTermStructure;
  *     {@link #underlyingOis()} for the {@code OvernightIndexedSwap} case).
  *     This mirrors the C++ {@code Swaption} class which retained a
  *     {@code vanilla_} field for backwards-compatible {@code underlyingSwap()}.
- *     Per the C++ class warning (swaption.hpp:60-68): only
- *     {@link BlackSwaptionEngine} / {@code FdHullWhiteSwaptionEngine} /
- *     {@code FdG2SwaptionEngine} fully support OIS underlyings; other engines
- *     will treat the OIS leg as a vanilla floating leg, which is at best a
- *     decent proxy.
+ *     Per the C++ class warning (swaption.hpp:60-68) only some engines are made for overnight swaps; the others take
+ *     the floating leg as a vanilla one.
  * </ul>
  *
  * @author Praneet Tiwari
@@ -108,11 +107,11 @@ public class Swaption extends Option {
     }
 
     /**
-     * Constructs a swaption with the given settlement type, defaulting the method to a value consistent with the type.
+     * Constructs a swaption with the given settlement type, with the method {@link Settlement.Method#PhysicalOTC}, which cash settlement
+     * does not accept.
      */
     public Swaption(final VanillaSwap swap, final Exercise exercise, final Settlement.Type delivery) {
-        this(swap, exercise, delivery,
-                delivery == Settlement.Type.Physical ? Settlement.Method.PhysicalOTC : Settlement.Method.ParYieldCurve);
+        this(swap, exercise, delivery, Settlement.Method.PhysicalOTC);
     }
 
     /**
@@ -121,16 +120,12 @@ public class Swaption extends Option {
     public Swaption(final VanillaSwap swap, final Exercise exercise, final Settlement.Type delivery,
             final Settlement.Method settlementMethod) {
         super(null /* payoff */, exercise);
-        Settlement.checkTypeAndMethodConsistency(delivery, settlementMethod);
         this.swap_ = swap;
         this.vanilla_ = swap;
         this.ois_ = null;
         this.settlementType_ = delivery;
         this.settlementMethod_ = settlementMethod;
-        this.swap_.addObserver(this);
-        // An expired swaption does not calculate its swap, which then would not pass on later notifications; a change
-        // of the evaluation date can bring the swaption back.
-        this.swap_.alwaysForwardNotifications();
+        observeSwap();
     }
 
     //
@@ -148,12 +143,11 @@ public class Swaption extends Option {
     }
 
     /**
-     * Constructs an OIS swaption with the given settlement type, defaulting the method to a value consistent with the
-     * type.
+     * Constructs an OIS swaption with the given settlement type, with the method
+     * {@link Settlement.Method#PhysicalOTC}, which cash settlement does not accept.
      */
     public Swaption(final OvernightIndexedSwap swap, final Exercise exercise, final Settlement.Type delivery) {
-        this(swap, exercise, delivery,
-                delivery == Settlement.Type.Physical ? Settlement.Method.PhysicalOTC : Settlement.Method.ParYieldCurve);
+        this(swap, exercise, delivery, Settlement.Method.PhysicalOTC);
     }
 
     /**
@@ -162,16 +156,12 @@ public class Swaption extends Option {
     public Swaption(final OvernightIndexedSwap swap, final Exercise exercise, final Settlement.Type delivery,
             final Settlement.Method settlementMethod) {
         super(null /* payoff */, exercise);
-        Settlement.checkTypeAndMethodConsistency(delivery, settlementMethod);
         this.swap_ = swap;
         this.vanilla_ = null;
         this.ois_ = swap;
         this.settlementType_ = delivery;
         this.settlementMethod_ = settlementMethod;
-        this.swap_.addObserver(this);
-        // An expired swaption does not calculate its swap, which then would not pass on later notifications; a change
-        // of the evaluation date can bring the swaption back.
-        this.swap_.alwaysForwardNotifications();
+        observeSwap();
     }
 
     //
@@ -179,23 +169,16 @@ public class Swaption extends Option {
     //
 
     /**
-     * Wraps a volatility quote into a {@link org.jquantlib.termstructures.SwaptionVolatilityStructure} handle
-     * compatible with {@link BlackSwaptionEngine}. Mirrors the implicit C++ vol-handle conversion in
-     * {@code ImpliedSwaptionVolHelper} (swaption.cpp:70-71) which constructs a {@code BlackSwaptionEngine} directly
-     * from {@code Handle<Quote>}.
-     *
-     * <p>Java's primary {@code BlackSwaptionEngine(Handle<YieldTermStructure>,
-     * Handle<Quote>)} factory does not accept a per-call displacement; we construct a
-     * {@link org.jquantlib.termstructures.volatilities.swaption.ConstantSwaptionVolatility} here so the displacement
-     * flows in via the surface's {@code shift()} accessor (matching the path the engine takes at calculate() time).
+     * The swap of an expired swaption is not calculated again, and would keep later notifications for itself. The
+     * swaption would then not hear that it is alive again when the evaluation date goes back.
      */
-    private static Handle< org.jquantlib.termstructures.SwaptionVolatilityStructure > wrapConstantVol(
-            final Handle< Quote > vol, final double displacement) {
-        return new Handle< org.jquantlib.termstructures.SwaptionVolatilityStructure >(
-                new org.jquantlib.termstructures.volatilities.swaption.ConstantSwaptionVolatility(0,
-                        new org.jquantlib.time.calendars.NullCalendar(),
-                        org.jquantlib.time.BusinessDayConvention.Following, vol, new Actual365Fixed(),
-                        VolatilityType.ShiftedLognormal, displacement));
+    private void observeSwap() {
+        swap_.addObserver(this);
+        swap_.alwaysForwardNotifications();
+    }
+
+    public VanillaSwap.Type type() {
+        return vanilla_ != null ? vanilla_.type() : ois_.type();
     }
 
     public Settlement.Type settlementType() {
@@ -278,10 +261,8 @@ public class Swaption extends Option {
      * {@link NewtonSafe} on the price-target residual until the engine NPV matches {@code targetValue} to within
      * {@code accuracy}.
      *
-     * <p>The {@link VolatilityType} parameter selects the formula: under
-     * {@link VolatilityType#ShiftedLognormal} the helper uses {@link BlackSwaptionEngine} with the supplied
-     * displacement; under {@link VolatilityType#Normal} a {@code BachelierSwaptionEngine} is required by C++ but is not
-     * yet ported on the Java side — passing {@code Normal} therefore throws {@link UnsupportedOperationException}.
+     * <p>The {@link VolatilityType} parameter selects the engine: {@link BlackSwaptionEngine} with the supplied
+     * displacement or {@link BachelierSwaptionEngine}.
      *
      * @param targetValue    target price (either spot NPV or forward price, selected by {@code priceType})
      * @param discountCurve  discount curve handle
@@ -315,6 +296,33 @@ public class Swaption extends Option {
         final NewtonSafe solver = new NewtonSafe();
         solver.setMaxEvaluations(maxEvaluations);
         return solver.solve(f, accuracy, guess, minVol, maxVol);
+    }
+
+    public double impliedVolatility(final double targetValue, final Handle< YieldTermStructure > discountCurve,
+            final double guess, final double accuracy) {
+        return impliedVolatility(targetValue, discountCurve, guess, accuracy, 100, 1.0e-7, 4.0,
+                VolatilityType.ShiftedLognormal, 0.0, PriceType.Spot);
+    }
+
+    public double impliedVolatility(final double targetValue, final Handle< YieldTermStructure > discountCurve,
+            final double guess, final double accuracy, final int maxEvaluations) {
+        return impliedVolatility(targetValue, discountCurve, guess, accuracy, maxEvaluations, 1.0e-7, 4.0,
+                VolatilityType.ShiftedLognormal, 0.0, PriceType.Spot);
+    }
+
+    public double impliedVolatility(final double targetValue, final Handle< YieldTermStructure > discountCurve,
+            final double guess, final double accuracy, final int maxEvaluations, final double minVol) {
+        return impliedVolatility(targetValue, discountCurve, guess, accuracy, maxEvaluations, minVol, 4.0,
+                VolatilityType.ShiftedLognormal, 0.0, PriceType.Spot);
+    }
+
+    /** Convenience overload: defaults displacement = 0, priceType = Spot. */
+    public /*@Volatility*/ double impliedVolatility(final /*@Real*/ double targetValue,
+            final Handle< YieldTermStructure > discountCurve, final /*@Volatility*/ double guess,
+            final /*@Real*/ double accuracy, final /*@NonNegative*/ int maxEvaluations,
+            final /*@Volatility*/ double minVol, final /*@Volatility*/ double maxVol, final VolatilityType type) {
+        return impliedVolatility(targetValue, discountCurve, guess, accuracy, maxEvaluations, minVol, maxVol, type,
+                0.0, PriceType.Spot);
     }
 
     /** Convenience overload: defaults priceType = Spot. */
@@ -381,15 +389,8 @@ public class Swaption extends Option {
     /**
      * Functor passed to the 1D solver inside {@link #impliedVolatility}.
      *
-     * <p>Mirrors the C++ anonymous-namespace {@code ImpliedSwaptionVolHelper}
-     * (swaption.cpp:38-103). The helper owns a {@link SimpleQuote} shared with an internal {@link BlackSwaptionEngine}
-     * (ShiftedLognormal); each call to {@link #op(double)} sets the quote to the trial volatility, triggers the engine,
-     * and returns {@code engineNPV - targetValue}.
-     *
-     * <h3>Derivative</h3>
-     * <p>C++ reads the analytical {@code vega} from
-     * {@code results.additionalResults["vega"]} (swaption.cpp:94-102). The Java {@link BlackSwaptionEngine} populates
-     * the same key (Phase 5e.5b-CFC-d-73), so we read it directly to mirror C++ verbatim.
+     * <p>C++ {@code ImpliedSwaptionVolHelper} (swaption.cpp:38-103): the engine has an own quote as volatility, which
+     * {@link #op(double)} sets, and the derivative is the {@code vega} of the engine.
      */
     private static final class ImpliedSwaptionVolHelper implements Derivative {
         private final PricingEngine engine_;
@@ -408,22 +409,12 @@ public class Swaption extends Option {
 
             switch ( type ) {
             case ShiftedLognormal:
-                // C++ uses BlackSwaptionEngine(disc, h, Actual365Fixed,
-                // displacement). Java's BlackSwaptionEngine builds an
-                // internal ConstantSwaptionVolatility with the supplied
-                // quote handle; displacement is propagated as the
-                // engine-level displacement (used when the surface's own
-                // shift is zero) — see BlackSwaptionEngine.calculate()
-                // effective-displacement branch.
-                this.engine_ = new BlackSwaptionEngine(discountCurve, wrapConstantVol(h, displacement));
+                this.engine_ = new BlackSwaptionEngine(discountCurve, h, new Actual365Fixed(), displacement,
+                        BlackStyleSwaptionEngine.CashAnnuityModel.DiscountCurve);
                 break;
             case Normal:
-                // BachelierSwaptionEngine is not yet ported on the Java
-                // side (see SwaptionAdditionalTest.testSwaptionDeltaIn
-                // BachelierModel). Mirror C++ swaption.cpp:77-79 fail
-                // path with a Java equivalent.
-                throw new UnsupportedOperationException(
-                        "Normal vol implied-vol path requires" + " BachelierSwaptionEngine (not yet ported)");
+                this.engine_ = BachelierSwaptionEngine.fromVolQuote(discountCurve, h);
+                break;
             default:
                 throw new LibraryException("unknown VolatilityType (" + type + ")");
             }

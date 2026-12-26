@@ -43,7 +43,6 @@ import org.jquantlib.QL;
 import org.jquantlib.math.Constants;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.Compounding;
@@ -75,7 +74,7 @@ public abstract class Option extends Instrument {
     @Override
     protected void setupArguments(final PricingEngine.Arguments a) /* @ReadOnly */ {
         QL.require(Option.ArgumentsImpl.class.isAssignableFrom(a.getClass()),
-                ReflectConstants.WRONG_ARGUMENT_TYPE); // QA:[RG]::verified
+                "wrong argument type");
         final Option.ArgumentsImpl arguments = (Option.ArgumentsImpl) a;
         arguments.payoff = payoff;
         arguments.exercise = exercise;
@@ -182,8 +181,8 @@ public abstract class Option extends Instrument {
 
         @Override
         public void validate() /*@ReadOnly*/ {
-            QL.require(payoff != null, "No payoff given");
-            QL.require(exercise != null, "No exercise given");
+            QL.require(payoff != null, "no payoff given");
+            QL.require(exercise != null, "no exercise given");
         }
 
     }

@@ -48,6 +48,7 @@ import org.jquantlib.QL;
 import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.indexes.SwapIndex;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.model.BlackCalibrationHelper;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
@@ -116,6 +117,10 @@ public class FloatFloatSwaption extends Option {
         this.swap_.alwaysForwardNotifications();
     }
 
+    public FloatFloatSwaption(final FloatFloatSwap swap, final Exercise exercise, final Settlement.Type delivery) {
+        this(swap, exercise, delivery, Settlement.Method.PhysicalOTC);
+    }
+
     // ── inspectors ────────────────────────────────────────────────────────────
 
     /** Mirrors C++ {@code FloatFloatSwaption::settlementType()}. */
@@ -165,15 +170,19 @@ public class FloatFloatSwaption extends Option {
             final SwaptionVolatilityStructure swaptionVolatility,
             final BasketGeneratingEngine.CalibrationBasketType basketType) {
 
-        QL.require(engine != null, "no pricing engine set — cannot generate calibration basket");
-        QL.require(engine instanceof Gaussian1dFloatFloatSwaptionEngine,
-                "calibrationBasket requires a Gaussian1dFloatFloatSwaptionEngine");
-
-        // Trigger setupArguments so engine's arguments_ are populated
+        if ( !(engine instanceof Gaussian1dFloatFloatSwaptionEngine generator) ) {
+            throw new LibraryException("engine is not a basket generating engine");
+        }
+        engine.reset();
         setupArguments(engine.getArguments());
+        engine.getArguments().validate();
+        return generator.calibrationBasket(exercise, standardSwapBase, swaptionVolatility, basketType);
+    }
 
-        return ((Gaussian1dFloatFloatSwaptionEngine) engine).calibrationBasket(exercise, standardSwapBase,
-                swaptionVolatility, basketType);
+    public List< BlackCalibrationHelper > calibrationBasket(final SwapIndex standardSwapBase,
+            final SwaptionVolatilityStructure swaptionVolatility) {
+        return calibrationBasket(standardSwapBase, swaptionVolatility,
+                BasketGeneratingEngine.CalibrationBasketType.MaturityStrikeByDeltaGamma);
     }
 
     // ── Instrument interface ──────────────────────────────────────────────────
@@ -241,7 +250,7 @@ public class FloatFloatSwaption extends Option {
         @Override
         public void validate() /* @ReadOnly */ {
             super.validate();
-            QL.require(swap != null, "underlying float-float swap not set");
+            QL.require(swap != null, "underlying cms swap not set");
             QL.require(exercise != null, "exercise not set");
             Settlement.checkTypeAndMethodConsistency(settlementType, settlementMethod);
         }

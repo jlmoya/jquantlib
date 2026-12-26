@@ -47,9 +47,7 @@ import org.jquantlib.lang.annotation.QualityAssurance.Quality;
 import org.jquantlib.lang.annotation.QualityAssurance.Version;
 import org.jquantlib.time.Date;
 
-import java.util.Arrays;
 import java.util.Collections;
-import java.util.List;
 
 /**
  * A Bermudan option can only be exercised at a set of fixed dates.
@@ -66,16 +64,8 @@ public non-sealed class BermudanExercise extends EarlyExercise {
     /**
      * Constructs a BermudanExercise with a list of exercise dates and the default payoff
      *
-     * @param dates is a list of exercise dates. If the list contains only one date, a BermundanExercise behaves like an
-     *              EuropeanExercise.
-     * @throws IllegalArgumentException if the list is null or empty
-     * @note In the very special case when the list of dates contains only one date, the BermudanExercise behaves like
-     * an EuropeanExercise.
-     * @note When there's a single expiry date, this constructor assumes that <i>there will be no payoff at expiry
-     * date</i>. If this is not the desired behavior, use {@link BermudanExercise#BermudanExercise(List, boolean)}
-     * instead.
-     * @see EuropeanExercise
-     * @see BermudanExercise#BermudanExercise(List, boolean)
+     * @param dates is a list of exercise dates, in any order
+     * @see BermudanExercise#BermudanExercise(Date[], boolean)
      */
     public BermudanExercise(final Date[] dates) {
         this(dates, false);
@@ -84,23 +74,16 @@ public non-sealed class BermudanExercise extends EarlyExercise {
     /**
      * Constructs a BermudanExercise with a list of exercise dates and the default payoff
      *
-     * @param dates          is a list of exercise dates. If the list contains only one date, a BermundanExercise
-     *                       behaves like an EuropeanExercise.
-     * @param payoffAtExpiry is <code>true</code> if payoffs are expected to happen on exercise dates
-     * @throws IllegalArgumentException if the list is null or empty
-     * @note In the very special case when the list of dates contains only one date, the BermudanExercise behaves like
-     * an EuropeanExercise.
-     * @see EuropeanExercise
+     * @param dates          is a list of exercise dates, in any order
+     * @param payoffAtExpiry is <code>true</code> if the payoff is paid at expiry and not at exercise
      */
     public BermudanExercise(final Date[] dates, final boolean payoffAtExpiry) {
         super(Exercise.Type.Bermudan, payoffAtExpiry);
-        QL.require(dates != null && dates.length > 0, "empty exercise dates");
-        if ( dates.length == 1 ) {
-            super.type = Exercise.Type.European;
-            super.payoffAtExpiry = false;
+        QL.require(dates != null && dates.length > 0, "no exercise date given");
+        for ( final Date d : dates ) {
+            super.dates.add(d.clone());
         }
-        Collections.addAll(super.dates, dates);
-        Arrays.sort(dates);
+        Collections.sort(super.dates);
     }
 
 }

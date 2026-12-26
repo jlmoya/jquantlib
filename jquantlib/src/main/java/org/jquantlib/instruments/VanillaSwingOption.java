@@ -26,7 +26,6 @@ package org.jquantlib.instruments;
 
 import org.jquantlib.QL;
 import org.jquantlib.cashflow.SimpleEvent;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.pricingengines.PricingEngine;
 
 /**
@@ -70,7 +69,7 @@ public class VanillaSwingOption extends OneAssetOption {
         // exercise, and exercise-rights bounds directly — it does NOT delegate
         // to the OneAssetOption / Option base setupArguments.
         QL.require(VanillaSwingOption.ArgumentsImpl.class.isAssignableFrom(args.getClass()),
-                ReflectConstants.WRONG_ARGUMENT_TYPE);
+                "wrong argument type");
         final VanillaSwingOption.ArgumentsImpl a = (VanillaSwingOption.ArgumentsImpl) args;
         a.payoff = (StrikedTypePayoff) payoff;
         a.exercise = (SwingExercise) exercise;

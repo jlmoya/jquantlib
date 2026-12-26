@@ -83,7 +83,6 @@ public class OvernightIndexFuture extends Instrument {
         if ( !convexityAdjustment_.empty() ) {
             convexityAdjustment_.addObserver(this);
         }
-        new Settings().evaluationDate().addObserver(this);
     }
 
     /**

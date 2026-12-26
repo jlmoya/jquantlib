@@ -34,6 +34,7 @@ package org.jquantlib.instruments;
 import org.jquantlib.QL;
 import org.jquantlib.cashflow.*;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.solvers1D.Brent;
@@ -120,6 +121,53 @@ public class CreditDefaultSwap extends Instrument {
         init(schedule, paymentConvention, dayCounter, lastPeriodDayCounter, rebatesAccrual, null);
     }
 
+    public CreditDefaultSwap(final Protection.Side side, final double notional, final double spread,
+            final Schedule schedule, final BusinessDayConvention paymentConvention, final DayCounter dayCounter,
+            final boolean settlesAccrual) {
+        this(side, notional, spread, schedule, paymentConvention, dayCounter, settlesAccrual, true, (Date) null,
+                (Claim) null, (DayCounter) null, true, (Date) null, 3);
+    }
+
+    public CreditDefaultSwap(final Protection.Side side, final double notional, final double spread,
+            final Schedule schedule, final BusinessDayConvention paymentConvention, final DayCounter dayCounter,
+            final boolean settlesAccrual, final boolean paysAtDefaultTime) {
+        this(side, notional, spread, schedule, paymentConvention, dayCounter, settlesAccrual, paysAtDefaultTime,
+                (Date) null, (Claim) null, (DayCounter) null, true, (Date) null, 3);
+    }
+
+    public CreditDefaultSwap(final Protection.Side side, final double notional, final double spread,
+            final Schedule schedule, final BusinessDayConvention paymentConvention, final DayCounter dayCounter,
+            final boolean settlesAccrual, final boolean paysAtDefaultTime, final Date protectionStart,
+            final Claim claim) {
+        this(side, notional, spread, schedule, paymentConvention, dayCounter, settlesAccrual, paysAtDefaultTime,
+                protectionStart, claim, (DayCounter) null, true, (Date) null, 3);
+    }
+
+    public CreditDefaultSwap(final Protection.Side side, final double notional, final double spread,
+            final Schedule schedule, final BusinessDayConvention paymentConvention, final DayCounter dayCounter,
+            final boolean settlesAccrual, final boolean paysAtDefaultTime, final Date protectionStart,
+            final Claim claim, final DayCounter lastPeriodDayCounter) {
+        this(side, notional, spread, schedule, paymentConvention, dayCounter, settlesAccrual, paysAtDefaultTime,
+                protectionStart, claim, lastPeriodDayCounter, true, (Date) null, 3);
+    }
+
+    public CreditDefaultSwap(final Protection.Side side, final double notional, final double spread,
+            final Schedule schedule, final BusinessDayConvention paymentConvention, final DayCounter dayCounter,
+            final boolean settlesAccrual, final boolean paysAtDefaultTime, final Date protectionStart,
+            final Claim claim, final DayCounter lastPeriodDayCounter, final boolean rebatesAccrual) {
+        this(side, notional, spread, schedule, paymentConvention, dayCounter, settlesAccrual, paysAtDefaultTime,
+                protectionStart, claim, lastPeriodDayCounter, rebatesAccrual, (Date) null, 3);
+    }
+
+    public CreditDefaultSwap(final Protection.Side side, final double notional, final double spread,
+            final Schedule schedule, final BusinessDayConvention paymentConvention, final DayCounter dayCounter,
+            final boolean settlesAccrual, final boolean paysAtDefaultTime, final Date protectionStart,
+            final Claim claim, final DayCounter lastPeriodDayCounter, final boolean rebatesAccrual,
+            final Date tradeDate) {
+        this(side, notional, spread, schedule, paymentConvention, dayCounter, settlesAccrual, paysAtDefaultTime,
+                protectionStart, claim, lastPeriodDayCounter, rebatesAccrual, tradeDate, 3);
+    }
+
     //
     // public constructors
     //
@@ -166,6 +214,73 @@ public class CreditDefaultSwap extends Instrument {
         this.cashSettlementDays_ = cashSettlementDays;
 
         init(schedule, paymentConvention, dayCounter, lastPeriodDayCounter, rebatesAccrual, upfrontDate);
+    }
+
+    public CreditDefaultSwap(final Protection.Side side, final double notional, final double upfront,
+            final double runningSpread, final Schedule schedule, final BusinessDayConvention paymentConvention,
+            final DayCounter dayCounter) {
+        this(side, notional, upfront, runningSpread, schedule, paymentConvention, dayCounter, true, true, new Date(),
+                new Date(), (Claim) null, (DayCounter) null, true, (Date) null, 3);
+    }
+
+    public CreditDefaultSwap(final Protection.Side side, final double notional, final double upfront,
+            final double runningSpread, final Schedule schedule, final BusinessDayConvention paymentConvention,
+            final DayCounter dayCounter, final boolean settlesAccrual) {
+        this(side, notional, upfront, runningSpread, schedule, paymentConvention, dayCounter, settlesAccrual, true,
+                new Date(), new Date(), (Claim) null, (DayCounter) null, true, (Date) null, 3);
+    }
+
+    public CreditDefaultSwap(final Protection.Side side, final double notional, final double upfront,
+            final double runningSpread, final Schedule schedule, final BusinessDayConvention paymentConvention,
+            final DayCounter dayCounter, final boolean settlesAccrual, final boolean paysAtDefaultTime) {
+        this(side, notional, upfront, runningSpread, schedule, paymentConvention, dayCounter, settlesAccrual,
+                paysAtDefaultTime, new Date(), new Date(), (Claim) null, (DayCounter) null, true, (Date) null, 3);
+    }
+
+    public CreditDefaultSwap(final Protection.Side side, final double notional, final double upfront,
+            final double runningSpread, final Schedule schedule, final BusinessDayConvention paymentConvention,
+            final DayCounter dayCounter, final boolean settlesAccrual, final boolean paysAtDefaultTime,
+            final Date protectionStart) {
+        this(side, notional, upfront, runningSpread, schedule, paymentConvention, dayCounter, settlesAccrual,
+                paysAtDefaultTime, protectionStart, new Date(), (Claim) null, (DayCounter) null, true, (Date) null,
+                3);
+    }
+
+    public CreditDefaultSwap(final Protection.Side side, final double notional, final double upfront,
+            final double runningSpread, final Schedule schedule, final BusinessDayConvention paymentConvention,
+            final DayCounter dayCounter, final boolean settlesAccrual, final boolean paysAtDefaultTime,
+            final Date protectionStart, final Date upfrontDate, final Claim claim) {
+        this(side, notional, upfront, runningSpread, schedule, paymentConvention, dayCounter, settlesAccrual,
+                paysAtDefaultTime, protectionStart, upfrontDate, claim, (DayCounter) null, true, (Date) null, 3);
+    }
+
+    public CreditDefaultSwap(final Protection.Side side, final double notional, final double upfront,
+            final double runningSpread, final Schedule schedule, final BusinessDayConvention paymentConvention,
+            final DayCounter dayCounter, final boolean settlesAccrual, final boolean paysAtDefaultTime,
+            final Date protectionStart, final Date upfrontDate, final Claim claim,
+            final DayCounter lastPeriodDayCounter) {
+        this(side, notional, upfront, runningSpread, schedule, paymentConvention, dayCounter, settlesAccrual,
+                paysAtDefaultTime, protectionStart, upfrontDate, claim, lastPeriodDayCounter, true, (Date) null, 3);
+    }
+
+    public CreditDefaultSwap(final Protection.Side side, final double notional, final double upfront,
+            final double runningSpread, final Schedule schedule, final BusinessDayConvention paymentConvention,
+            final DayCounter dayCounter, final boolean settlesAccrual, final boolean paysAtDefaultTime,
+            final Date protectionStart, final Date upfrontDate, final Claim claim,
+            final DayCounter lastPeriodDayCounter, final boolean rebatesAccrual) {
+        this(side, notional, upfront, runningSpread, schedule, paymentConvention, dayCounter, settlesAccrual,
+                paysAtDefaultTime, protectionStart, upfrontDate, claim, lastPeriodDayCounter, rebatesAccrual,
+                (Date) null, 3);
+    }
+
+    public CreditDefaultSwap(final Protection.Side side, final double notional, final double upfront,
+            final double runningSpread, final Schedule schedule, final BusinessDayConvention paymentConvention,
+            final DayCounter dayCounter, final boolean settlesAccrual, final boolean paysAtDefaultTime,
+            final Date protectionStart, final Date upfrontDate, final Claim claim,
+            final DayCounter lastPeriodDayCounter, final boolean rebatesAccrual, final Date tradeDate) {
+        this(side, notional, upfront, runningSpread, schedule, paymentConvention, dayCounter, settlesAccrual,
+                paysAtDefaultTime, protectionStart, upfrontDate, claim, lastPeriodDayCounter, rebatesAccrual,
+                tradeDate, 3);
     }
 
     /** Convenience overload: upfront + spread, default tail params. */
@@ -468,7 +583,7 @@ public class CreditDefaultSwap extends Instrument {
                     null, org.jquantlib.pricingengines.credit.IsdaCdsEngine.NumericalFix.Taylor,
                     org.jquantlib.pricingengines.credit.IsdaCdsEngine.AccrualBias.HalfDayBias,
                     org.jquantlib.pricingengines.credit.IsdaCdsEngine.ForwardsInCouponPeriod.Piecewise);
-            default -> throw new IllegalArgumentException("unknown CDS pricing model: " + model);
+            default -> throw new LibraryException("unknown CDS pricing model: " + model);
         };
 
         setupArguments(engine.getArguments());
@@ -487,6 +602,16 @@ public class CreditDefaultSwap extends Instrument {
         final double guess = runningSpread_ / (1.0 - recoveryRate) * 365.0 / 360.0;
         final double step = 0.1 * guess;
         return new Brent().solve(f, accuracy, guess, step);
+    }
+
+    public double impliedHazardRate(final double targetNPV, final Handle< YieldTermStructure > discountCurve,
+            final DayCounter dayCounter, final double recoveryRate) {
+        return impliedHazardRate(targetNPV, discountCurve, dayCounter, recoveryRate, 1.0e-8, PricingModel.Midpoint);
+    }
+
+    public double impliedHazardRate(final double targetNPV, final Handle< YieldTermStructure > discountCurve,
+            final DayCounter dayCounter, final double recoveryRate, final double accuracy) {
+        return impliedHazardRate(targetNPV, discountCurve, dayCounter, recoveryRate, accuracy, PricingModel.Midpoint);
     }
 
     /**
@@ -515,7 +640,7 @@ public class CreditDefaultSwap extends Instrument {
                     discountCurve, null, org.jquantlib.pricingengines.credit.IsdaCdsEngine.NumericalFix.Taylor,
                     org.jquantlib.pricingengines.credit.IsdaCdsEngine.AccrualBias.HalfDayBias,
                     org.jquantlib.pricingengines.credit.IsdaCdsEngine.ForwardsInCouponPeriod.Piecewise);
-            default -> throw new IllegalArgumentException("unknown CDS pricing model: " + model);
+            default -> throw new LibraryException("unknown CDS pricing model: " + model);
         };
 
         setupArguments(engine.getArguments());
@@ -577,7 +702,7 @@ public class CreditDefaultSwap extends Instrument {
         // delegate its CDS-arguments population through the underlying swap;
         // mirrors the C++ pattern where Instrument::setupArguments is public.
         QL.require(args instanceof CreditDefaultSwap.ArgumentsImpl,
-                "wrong argument type — expected CreditDefaultSwap.Arguments");
+                "wrong argument type");
         final CreditDefaultSwap.ArgumentsImpl a = (CreditDefaultSwap.ArgumentsImpl) args;
 
         a.side = side_;
@@ -598,7 +723,7 @@ public class CreditDefaultSwap extends Instrument {
     protected void fetchResults(final PricingEngine.Results r) {
         super.fetchResults(r);
         QL.require(r instanceof CreditDefaultSwap.ResultsImpl,
-                "wrong result type — expected CreditDefaultSwap.Results");
+                "wrong result type");
         final CreditDefaultSwap.ResultsImpl res = (CreditDefaultSwap.ResultsImpl) r;
 
         fairSpread_ = res.fairSpread;

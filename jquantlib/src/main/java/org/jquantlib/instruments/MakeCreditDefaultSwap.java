@@ -177,9 +177,17 @@ public class MakeCreditDefaultSwap {
         return this;
     }
 
+    public MakeCreditDefaultSwap settleAccrual() {
+        return settleAccrual(true);
+    }
+
     public MakeCreditDefaultSwap payAtDefaultTime(final boolean b) {
         this.paysAtDefaultTime_ = b;
         return this;
+    }
+
+    public MakeCreditDefaultSwap payAtDefaultTime() {
+        return payAtDefaultTime(true);
     }
 
     public MakeCreditDefaultSwap withProtectionStart(final Date d) {
@@ -205,6 +213,10 @@ public class MakeCreditDefaultSwap {
     public MakeCreditDefaultSwap rebateAccrual(final boolean b) {
         this.rebatesAccrual_ = b;
         return this;
+    }
+
+    public MakeCreditDefaultSwap rebateAccrual() {
+        return rebateAccrual(true);
     }
 
     public MakeCreditDefaultSwap withTradeDate(final Date tradeDate) {

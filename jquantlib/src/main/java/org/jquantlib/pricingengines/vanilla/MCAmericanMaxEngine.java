@@ -27,11 +27,8 @@
 package org.jquantlib.pricingengines.vanilla;
 
 import org.jquantlib.QL;
-import org.jquantlib.exercise.EarlyExercise;
-import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
-import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
@@ -39,6 +36,7 @@ import org.jquantlib.math.statistics.Statistics;
 import org.jquantlib.methods.montecarlo.*;
 import org.jquantlib.model.shortrate.StochasticProcessArray;
 import org.jquantlib.pricingengines.GenericEngine;
+import org.jquantlib.pricingengines.MCLongstaffSchwartzEngine;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.processes.StochasticProcess1D;
@@ -130,20 +128,9 @@ public class MCAmericanMaxEngine extends GenericEngine< OneAssetOption.Arguments
     // helpers
     //
 
-    /** Mirrors C++ {@code TimeGrid timeGrid()} for an American option. */
+    /** Mirrors C++ {@code TimeGrid timeGrid()}. */
     protected TimeGrid timeGrid() {
-        final OneAssetOption.ArgumentsImpl a = (OneAssetOption.ArgumentsImpl) arguments_;
-        final Exercise exercise = a.exercise;
-        QL.require(exercise instanceof EarlyExercise, "wrong exercise given");
-        final double residualTime = processes_.time(exercise.lastDate());
-        if ( timeSteps_ != McSimulation.NULL_SAMPLES ) {
-            return new TimeGrid(residualTime, timeSteps_);
-        } else if ( timeStepsPerYear_ != McSimulation.NULL_SAMPLES ) {
-            final int steps = (int) (timeStepsPerYear_ * residualTime);
-            return new TimeGrid(residualTime, Math.max(steps, 1));
-        } else {
-            throw new RuntimeException("time steps not specified");
-        }
+        return MCLongstaffSchwartzEngine.timeGrid(processes_, ((OneAssetOption.ArgumentsImpl) arguments_).exercise, timeSteps_, timeStepsPerYear_);
     }
 
     /** Build a Gaussian-driven {@link MultiPathGenerator} for the underlying processes. */
@@ -186,8 +173,8 @@ public class MCAmericanMaxEngine extends GenericEngine< OneAssetOption.Arguments
         // 1) calibration phase: build a pricer in calibration mode and
         //    drive it with N samples via a dedicated MC model.
         this.pathPricer_ = lsmPathPricer();
-        final long seedCal = (seed_ == 0) ? 0 : seed_ + 1768237423L;
-        final MonteCarloModel< MultiPath > mcModelCalibration = new MonteCarloModel< MultiPath >(pathGenerator(seedCal),
+        final MonteCarloModel< MultiPath > mcModelCalibration = new MonteCarloModel< MultiPath >(
+                pathGenerator(MCLongstaffSchwartzEngine.SEED_CALIBRATION_NOT_GIVEN),
                 this.pathPricer_, new Statistics(), antitheticVariate_);
         mcModelCalibration.addSamples(nCalibrationSamples_);
         this.pathPricer_.calibrate();
@@ -214,10 +201,7 @@ public class MCAmericanMaxEngine extends GenericEngine< OneAssetOption.Arguments
         };
         this.simulation_.calculate(requiredTolerance_, requiredSamples_, maxSamples_);
         r.value = this.simulation_.sampleAccumulator().mean();
+        r.additionalResults().put("exerciseProbability", pricer.exerciseProbability());
         r.errorEstimate = this.simulation_.errorEstimate();
-        // Suppress 'unused' warnings on Array import without changing
-        // public API or intent.
-        @SuppressWarnings( "unused" )
-        final Class< ? > arrayClass = Array.class;
     }
 }

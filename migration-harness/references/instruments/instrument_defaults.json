@@ -1,0 +1,53 @@
+{
+  "cases": [
+    {
+      "expected": [
+        42293,
+        42661,
+        43026
+      ],
+      "inputs": {},
+      "name": "CMS bond, fixing dates"
+    },
+    {
+      "expected": true,
+      "inputs": {},
+      "name": "CPI swap, interpolation is flat"
+    },
+    {
+      "expected": 44823,
+      "inputs": {},
+      "name": "inflation swap, no calendar"
+    },
+    {
+      "expected": 44821,
+      "inputs": {},
+      "name": "inflation swap, null calendar"
+    },
+    {
+      "expected": 44820,
+      "inputs": {},
+      "name": "inflation swap, following"
+    },
+    {
+      "expected": 44824,
+      "inputs": {},
+      "name": "inflation swap, modified following"
+    },
+    {
+      "expected": "no fixing calendar passed",
+      "inputs": {},
+      "name": "CPI cap, no fixing calendar"
+    },
+    {
+      "expected": "no payment calendar passed",
+      "inputs": {},
+      "name": "CPI cap, no payment calendar"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T22:27:21Z",
+  "generated_by": "instrument_defaults_probe",
+  "test_group": "instruments/instrument_defaults"
+}

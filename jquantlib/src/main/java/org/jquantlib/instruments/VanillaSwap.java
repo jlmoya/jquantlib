@@ -46,6 +46,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
+import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
@@ -460,7 +461,6 @@ public class VanillaSwap extends Swap {
         @Override
         public void validate() /* @ReadOnly */ {
             super.validate();
-            QL.require(!Double.isNaN(nominal), "nominal null or not set");
             QL.require(fixedResetDates.size() == fixedPayDates.size(),
                     "number of fixed start dates different from number of fixed payment dates");
             QL.require(fixedPayDates.size() == fixedCoupons.size(),
@@ -496,6 +496,13 @@ public class VanillaSwap extends Swap {
             fairSpread = Constants.NULL_REAL;
         }
 
+    }
+
+    public abstract static class EngineImpl extends GenericEngine< VanillaSwap.Arguments, VanillaSwap.Results > {
+
+        protected EngineImpl() {
+            super(new ArgumentsImpl(), new ResultsImpl());
+        }
     }
 
 }

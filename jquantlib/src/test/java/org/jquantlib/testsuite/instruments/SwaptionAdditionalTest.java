@@ -643,7 +643,7 @@ public class SwaptionAdditionalTest {
                                 BusinessDayConvention.Following,
                                 new Handle<Quote>(new SimpleQuote(vol)),
                                 new Actual365Fixed())),
-                BlackSwaptionEngine.CashAnnuityModel.DiscountCurve, 0.0);
+                BlackSwaptionEngine.CashAnnuityModel.DiscountCurve);
         final Swaption swaption = new Swaption(swap,
                 new org.jquantlib.exercise.EuropeanExercise(exerciseDate),
                 sType, sMethod);
@@ -684,7 +684,7 @@ public class SwaptionAdditionalTest {
                                     BusinessDayConvention.Following,
                                     new Handle<Quote>(new SimpleQuote(0.0)),
                                     new Actual365Fixed())),
-                    BlackSwaptionEngine.CashAnnuityModel.DiscountCurve, 0.0);
+                    BlackSwaptionEngine.CashAnnuityModel.DiscountCurve);
             swaption.setPricingEngine(zeroEngine);
             final double value2;
             if (priceType == Swaption.PriceType.Spot) {
@@ -723,7 +723,7 @@ public class SwaptionAdditionalTest {
                                     BusinessDayConvention.Following,
                                     new Handle<Quote>(new SimpleQuote(implVol)),
                                     new Actual365Fixed())),
-                    BlackSwaptionEngine.CashAnnuityModel.DiscountCurve, 0.0);
+                    BlackSwaptionEngine.CashAnnuityModel.DiscountCurve);
             swaption.setPricingEngine(implEngine);
             final double value2;
             if (priceType == Swaption.PriceType.Spot) {
@@ -1321,7 +1321,7 @@ public class SwaptionAdditionalTest {
                                     new Actual365Fixed()));
             final BlackSwaptionEngine engine = new BlackSwaptionEngine(
                     termStructure, surface,
-                    BlackSwaptionEngine.CashAnnuityModel.SwapRate, 0.0);
+                    BlackSwaptionEngine.CashAnnuityModel.SwapRate);
             final Swaption swaption = new Swaption(swap,
                     new org.jquantlib.exercise.EuropeanExercise(exercise),
                     sType, sMethod);

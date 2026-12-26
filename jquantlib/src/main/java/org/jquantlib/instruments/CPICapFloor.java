@@ -34,6 +34,7 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.indexes.CPI;
 import org.jquantlib.indexes.ZeroInflationIndex;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.BusinessDayConvention;
@@ -97,7 +98,7 @@ public class CPICapFloor extends Instrument {
             final Calendar payCalendar, final BusinessDayConvention payConvention, final double strike,
             final ZeroInflationIndex inflationIndex, final Period observationLag) {
         this(type, nominal, startDate, baseCPI, maturity, fixCalendar, fixConvention, payCalendar, payConvention,
-                strike, inflationIndex, observationLag, CPI.InterpolationType.AsIndex);
+                strike, inflationIndex, observationLag, CPI.InterpolationType.Flat);
     }
 
     public CPICapFloor(final Option.Type type, final double nominal, final Date startDate, final double baseCPI,
@@ -120,17 +121,23 @@ public class CPICapFloor extends Instrument {
         this.observationInterpolation_ = observationInterpolation;
 
         QL.require(index_ != null, "no inflation index passed");
-        QL.require(fixCalendar_ != null, "no fixing calendar passed");
-        QL.require(payCalendar_ != null, "no payment calendar passed");
+        QL.require(fixCalendar_ != null && !fixCalendar_.empty(), "no fixing calendar passed");
+        QL.require(payCalendar_ != null && !payCalendar_.empty(), "no payment calendar passed");
 
         if ( !isInterpolated(observationInterpolation_) ) {
-            QL.require(observationLag_.ge(index_.availabilityLag()),
-                    "CPI capfloor's observationLag must be at least availabilityLag of inflation index "
-                            + "when the observation is effectively flat");
+            if ( !(observationLag_.ge(index_.availabilityLag())) ) {
+                throw new LibraryException(
+                        "CPIcapfloor's observationLag must be at least availabilityLag of inflation index: "
+                                + "when the observation is effectively flat" + observationLag_ + " vs "
+                                + index_.availabilityLag());
+            }
         } else {
-            QL.require(observationLag_.gt(index_.availabilityLag()),
-                    "CPI capfloor's observationLag must be greater than availabilityLag of inflation index "
-                            + "when the observation is effectively linear");
+            if ( !(observationLag_.gt(index_.availabilityLag())) ) {
+                throw new LibraryException(
+                        "CPIcapfloor's observationLag must be greater than availabilityLag of inflation index: "
+                                + "when the observation is effectively linear" + observationLag_ + " vs "
+                                + index_.availabilityLag());
+            }
         }
     }
 
@@ -185,8 +192,8 @@ public class CPICapFloor extends Instrument {
 
     @Override
     protected void setupArguments(final PricingEngine.Arguments args) {
+        QL.require(args instanceof CPICapFloor.ArgumentsImpl, "wrong argument type, not CPICapFloor::arguments*");
         final CPICapFloor.ArgumentsImpl arguments = (CPICapFloor.ArgumentsImpl) args;
-        QL.require(arguments != null, "wrong argument type, not CPICapFloor::arguments*");
 
         arguments.type = type_;
         arguments.nominal = nominal_;

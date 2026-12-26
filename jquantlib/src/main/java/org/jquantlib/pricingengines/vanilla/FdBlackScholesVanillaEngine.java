@@ -230,6 +230,155 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
         }
     }
 
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final int tGrid) {
+        this(process, (DividendSchedule) null, (FdmQuantoHelper) null, tGrid, 100, 0, FdmSchemeDesc.Douglas(), false,
+                Double.NaN, CashDividendModel.Spot);
+    }
+
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final int tGrid,
+            final int xGrid) {
+        this(process, (DividendSchedule) null, (FdmQuantoHelper) null, tGrid, xGrid, 0, FdmSchemeDesc.Douglas(),
+                false, Double.NaN, CashDividendModel.Spot);
+    }
+
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final int tGrid, final int xGrid,
+            final int dampingSteps) {
+        this(process, (DividendSchedule) null, (FdmQuantoHelper) null, tGrid, xGrid, dampingSteps,
+                FdmSchemeDesc.Douglas(), false, Double.NaN, CashDividendModel.Spot);
+    }
+
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final int tGrid, final int xGrid,
+            final int dampingSteps, final FdmSchemeDesc schemeDesc, final boolean localVol) {
+        this(process, (DividendSchedule) null, (FdmQuantoHelper) null, tGrid, xGrid, dampingSteps, schemeDesc,
+                localVol, Double.NaN, CashDividendModel.Spot);
+    }
+
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final int tGrid, final int xGrid,
+            final int dampingSteps, final FdmSchemeDesc schemeDesc, final boolean localVol,
+            final double illegalLocalVolOverwrite, final CashDividendModel cashDividendModel) {
+        this(process, (DividendSchedule) null, (FdmQuantoHelper) null, tGrid, xGrid, dampingSteps, schemeDesc,
+                localVol, illegalLocalVolOverwrite, cashDividendModel);
+    }
+
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
+            final int tGrid) {
+        this(process, dividends, (FdmQuantoHelper) null, tGrid, 100, 0, FdmSchemeDesc.Douglas(), false, Double.NaN,
+                CashDividendModel.Spot);
+    }
+
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
+            final int tGrid, final int xGrid) {
+        this(process, dividends, (FdmQuantoHelper) null, tGrid, xGrid, 0, FdmSchemeDesc.Douglas(), false, Double.NaN,
+                CashDividendModel.Spot);
+    }
+
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
+            final int tGrid, final int xGrid, final int dampingSteps) {
+        this(process, dividends, (FdmQuantoHelper) null, tGrid, xGrid, dampingSteps, FdmSchemeDesc.Douglas(), false,
+                Double.NaN, CashDividendModel.Spot);
+    }
+
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
+            final int tGrid, final int xGrid, final int dampingSteps, final FdmSchemeDesc schemeDesc,
+            final boolean localVol) {
+        this(process, dividends, (FdmQuantoHelper) null, tGrid, xGrid, dampingSteps, schemeDesc, localVol, Double.NaN,
+                CashDividendModel.Spot);
+    }
+
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
+            final int tGrid, final int xGrid, final int dampingSteps, final FdmSchemeDesc schemeDesc,
+            final boolean localVol, final double illegalLocalVolOverwrite) {
+        this(process, dividends, (FdmQuantoHelper) null, tGrid, xGrid, dampingSteps, schemeDesc, localVol,
+                illegalLocalVolOverwrite, CashDividendModel.Spot);
+    }
+
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
+            final int tGrid, final int xGrid, final int dampingSteps, final FdmSchemeDesc schemeDesc,
+            final boolean localVol, final double illegalLocalVolOverwrite,
+            final CashDividendModel cashDividendModel) {
+        this(process, dividends, (FdmQuantoHelper) null, tGrid, xGrid, dampingSteps, schemeDesc, localVol,
+                illegalLocalVolOverwrite, cashDividendModel);
+    }
+
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process,
+            final FdmQuantoHelper quantoHelper) {
+        this(process, (DividendSchedule) null, quantoHelper, 100, 100, 0, FdmSchemeDesc.Douglas(), false, Double.NaN,
+                CashDividendModel.Spot);
+    }
+
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process,
+            final FdmQuantoHelper quantoHelper, final int tGrid) {
+        this(process, (DividendSchedule) null, quantoHelper, tGrid, 100, 0, FdmSchemeDesc.Douglas(), false,
+                Double.NaN, CashDividendModel.Spot);
+    }
+
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process,
+            final FdmQuantoHelper quantoHelper, final int tGrid, final int xGrid) {
+        this(process, (DividendSchedule) null, quantoHelper, tGrid, xGrid, 0, FdmSchemeDesc.Douglas(), false,
+                Double.NaN, CashDividendModel.Spot);
+    }
+
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process,
+            final FdmQuantoHelper quantoHelper, final int tGrid, final int xGrid, final int dampingSteps,
+            final FdmSchemeDesc schemeDesc, final boolean localVol) {
+        this(process, (DividendSchedule) null, quantoHelper, tGrid, xGrid, dampingSteps, schemeDesc, localVol,
+                Double.NaN, CashDividendModel.Spot);
+    }
+
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process,
+            final FdmQuantoHelper quantoHelper, final int tGrid, final int xGrid, final int dampingSteps,
+            final FdmSchemeDesc schemeDesc, final boolean localVol, final double illegalLocalVolOverwrite) {
+        this(process, (DividendSchedule) null, quantoHelper, tGrid, xGrid, dampingSteps, schemeDesc, localVol,
+                illegalLocalVolOverwrite, CashDividendModel.Spot);
+    }
+
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process,
+            final FdmQuantoHelper quantoHelper, final int tGrid, final int xGrid, final int dampingSteps,
+            final FdmSchemeDesc schemeDesc, final boolean localVol, final double illegalLocalVolOverwrite,
+            final CashDividendModel cashDividendModel) {
+        this(process, (DividendSchedule) null, quantoHelper, tGrid, xGrid, dampingSteps, schemeDesc, localVol,
+                illegalLocalVolOverwrite, cashDividendModel);
+    }
+
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
+            final FdmQuantoHelper quantoHelper) {
+        this(process, dividends, quantoHelper, 100, 100, 0, FdmSchemeDesc.Douglas(), false, Double.NaN,
+                CashDividendModel.Spot);
+    }
+
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
+            final FdmQuantoHelper quantoHelper, final int tGrid) {
+        this(process, dividends, quantoHelper, tGrid, 100, 0, FdmSchemeDesc.Douglas(), false, Double.NaN,
+                CashDividendModel.Spot);
+    }
+
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
+            final FdmQuantoHelper quantoHelper, final int tGrid, final int xGrid) {
+        this(process, dividends, quantoHelper, tGrid, xGrid, 0, FdmSchemeDesc.Douglas(), false, Double.NaN,
+                CashDividendModel.Spot);
+    }
+
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
+            final FdmQuantoHelper quantoHelper, final int tGrid, final int xGrid, final int dampingSteps,
+            final FdmSchemeDesc schemeDesc) {
+        this(process, dividends, quantoHelper, tGrid, xGrid, dampingSteps, schemeDesc, false, Double.NaN,
+                CashDividendModel.Spot);
+    }
+
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
+            final FdmQuantoHelper quantoHelper, final int tGrid, final int xGrid, final int dampingSteps,
+            final FdmSchemeDesc schemeDesc, final boolean localVol) {
+        this(process, dividends, quantoHelper, tGrid, xGrid, dampingSteps, schemeDesc, localVol, Double.NaN,
+                CashDividendModel.Spot);
+    }
+
+    public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
+            final FdmQuantoHelper quantoHelper, final int tGrid, final int xGrid, final int dampingSteps,
+            final FdmSchemeDesc schemeDesc, final boolean localVol, final double illegalLocalVolOverwrite) {
+        this(process, dividends, quantoHelper, tGrid, xGrid, dampingSteps, schemeDesc, localVol,
+                illegalLocalVolOverwrite, CashDividendModel.Spot);
+    }
+
     /**
      * Back-compat full constructor pre-dating the {@code localVol} parameters.
      */

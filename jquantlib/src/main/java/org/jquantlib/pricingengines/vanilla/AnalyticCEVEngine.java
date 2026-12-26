@@ -28,6 +28,7 @@ import org.jquantlib.instruments.Instrument;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.BoostGamma;
 import org.jquantlib.math.distributions.BoostNonCentralChiSquared;
 import org.jquantlib.math.distributions.GammaDistribution;
@@ -68,6 +69,7 @@ public class AnalyticCEVEngine extends VanillaOption.EngineImpl {
         QL.require(discountCurve != null, "null discount curve");
         this.calculator_ = new CEVCalculator(f0, alpha, beta);
         this.discountCurve_ = discountCurve;
+        this.discountCurve_.addObserver(this);
 
         this.arguments = (Option.ArgumentsImpl) arguments_;
         this.results = (Instrument.ResultsImpl) results_;
@@ -145,7 +147,7 @@ public class AnalyticCEVEngine extends VanillaOption.EngineImpl {
                             + strike * (1.0 - new BoostNonCentralChiSquared(delta_, x0_ / t).cdf(kTilde / t));
                 }
             } else {
-                throw new IllegalArgumentException("unknown option type");
+                throw new LibraryException("unknown option type");
             }
         }
     }

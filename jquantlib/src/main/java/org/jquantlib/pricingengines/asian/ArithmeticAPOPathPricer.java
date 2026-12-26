@@ -57,6 +57,11 @@ public final class ArithmeticAPOPathPricer extends PathPricer< Path > {
         this.pastFixings_ = pastFixings;
     }
 
+    public ArithmeticAPOPathPricer(final Option.Type type, final double strike, final double discount,
+            final double runningSum) {
+        this(type, strike, discount, runningSum, 0);
+    }
+
     @Override
     public Double op(final Path path) {
         final int n = path.length();

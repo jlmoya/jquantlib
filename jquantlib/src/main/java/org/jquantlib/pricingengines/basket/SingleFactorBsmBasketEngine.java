@@ -38,6 +38,7 @@ import org.jquantlib.instruments.AverageBasketPayoff;
 import org.jquantlib.instruments.BasketOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.CppMath;
@@ -281,7 +282,7 @@ public class SingleFactorBsmBasketEngine extends BasketOption.Engine {
                 case Newton -> new Newton().solve(this, xTol, xInit, 1.0);
                 case Ridder -> new Ridder().solve(this, xTol, xInit, 1.0);
                 case Halley -> new Halley().solve(this, xTol, xInit, 1.0);
-                default -> throw new IllegalArgumentException("unknown strategy type");
+                default -> throw new LibraryException("unknown strategy type");
             };
         }
 

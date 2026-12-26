@@ -104,6 +104,36 @@ public class FdCIRVanillaEngine extends OneAssetOption.EngineImpl {
         this.greeks = this.r.greeks();
     }
 
+    public FdCIRVanillaEngine(final CoxIngersollRossProcess cirProcess,
+            final GeneralizedBlackScholesProcess bsProcess, final int tGrid, final int xGrid, final int rGrid,
+            final int dampingSteps, final double rho) {
+        this(cirProcess, bsProcess, (DividendSchedule) null, tGrid, xGrid, rGrid, dampingSteps, rho,
+                FdmSchemeDesc.ModifiedHundsdorfer(), (FdmQuantoHelper) null);
+    }
+
+    public FdCIRVanillaEngine(final CoxIngersollRossProcess cirProcess,
+            final GeneralizedBlackScholesProcess bsProcess, final int tGrid, final int xGrid, final int rGrid,
+            final int dampingSteps, final double rho, final FdmSchemeDesc schemeDesc,
+            final FdmQuantoHelper quantoHelper) {
+        this(cirProcess, bsProcess, (DividendSchedule) null, tGrid, xGrid, rGrid, dampingSteps, rho, schemeDesc,
+                quantoHelper);
+    }
+
+    public FdCIRVanillaEngine(final CoxIngersollRossProcess cirProcess,
+            final GeneralizedBlackScholesProcess bsProcess, final DividendSchedule dividends, final int tGrid,
+            final int xGrid, final int rGrid, final int dampingSteps, final double rho) {
+        this(cirProcess, bsProcess, dividends, tGrid, xGrid, rGrid, dampingSteps, rho,
+                FdmSchemeDesc.ModifiedHundsdorfer(), (FdmQuantoHelper) null);
+    }
+
+    public FdCIRVanillaEngine(final CoxIngersollRossProcess cirProcess,
+            final GeneralizedBlackScholesProcess bsProcess, final DividendSchedule dividends, final int tGrid,
+            final int xGrid, final int rGrid, final int dampingSteps, final double rho,
+            final FdmSchemeDesc schemeDesc) {
+        this(cirProcess, bsProcess, dividends, tGrid, xGrid, rGrid, dampingSteps, rho, schemeDesc,
+                (FdmQuantoHelper) null);
+    }
+
     // ----------------------------------------------------------------
     // public solver descriptor (mirrors C++ getSolverDesc)
     // ----------------------------------------------------------------

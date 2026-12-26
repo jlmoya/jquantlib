@@ -47,6 +47,7 @@ import org.jquantlib.QL;
 import org.jquantlib.cashflow.*;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.pricingengines.GenericEngine;
@@ -73,7 +74,6 @@ public class NonstandardSwap extends Swap {
 
     // ── private fields (mirrors C++ member variables) ────────────────────────
 
-    private static final double QL_EPSILON = 2.220446049250313e-16;
     private final VanillaSwap.Type type_;
     private final Schedule fixedSchedule_;
     private final DayCounter fixedDayCount_;
@@ -177,6 +177,23 @@ public class NonstandardSwap extends Swap {
         init();
     }
 
+    public NonstandardSwap(final VanillaSwap.Type type, final double[] fixedNominal, final double[] floatingNominal,
+            final Schedule fixedSchedule, final double[] fixedRate, final DayCounter fixedDayCount,
+            final Schedule floatingSchedule, final IborIndex iborIndex, final double gearing, final double spread,
+            final DayCounter floatingDayCount) {
+        this(type, fixedNominal, floatingNominal, fixedSchedule, fixedRate, fixedDayCount, floatingSchedule,
+                iborIndex, gearing, spread, floatingDayCount, false, false, (BusinessDayConvention) null);
+    }
+
+    public NonstandardSwap(final VanillaSwap.Type type, final double[] fixedNominal, final double[] floatingNominal,
+            final Schedule fixedSchedule, final double[] fixedRate, final DayCounter fixedDayCount,
+            final Schedule floatingSchedule, final IborIndex iborIndex, final double gearing, final double spread,
+            final DayCounter floatingDayCount, final boolean intermediateCapitalExchange) {
+        this(type, fixedNominal, floatingNominal, fixedSchedule, fixedRate, fixedDayCount, floatingSchedule,
+                iborIndex, gearing, spread, floatingDayCount, intermediateCapitalExchange, false,
+                (BusinessDayConvention) null);
+    }
+
     /**
      * Construct with fully per-coupon gearings and spreads. Mirrors C++
      * {@code NonstandardSwap(Swap::Type, ..., vector<Real> gearing, vector<Spread> spread, ...)}.
@@ -240,18 +257,6 @@ public class NonstandardSwap extends Swap {
         return result;
     }
 
-    /**
-     * Mirrors C++ {@code QuantLib::close(Real x, Real y)} with default n = 42 epsilon multiples.
-     */
-    private static boolean close(final double x, final double y) {
-        final double diff = Math.abs(x - y);
-        if ( diff == 0.0 )
-            return true;
-        final double eps = QL_EPSILON;
-        final double relTol = 42.0 * eps;
-        return diff <= relTol * Math.abs(x) || diff <= relTol * Math.abs(y);
-    }
-
     /** Mirrors C++ {@code NonstandardSwap::type()}. */
     public VanillaSwap.Type type() {
         return type_;
@@ -297,7 +302,7 @@ public class NonstandardSwap extends Swap {
      * {@code NonstandardSwap::spread()}.
      */
     public double spread() {
-        QL.require(singleSpreadAndGearing_, "spread is a vector, use spreads() inspector instead");
+        QL.require(singleSpreadAndGearing_, "spread is a vector, use spreads inspector instead");
         return spread_[0];
     }
 
@@ -306,7 +311,7 @@ public class NonstandardSwap extends Swap {
      * {@code NonstandardSwap::gearing()}.
      */
     public double gearing() {
-        QL.require(singleSpreadAndGearing_, "gearing is a vector, use gearings() inspector instead");
+        QL.require(singleSpreadAndGearing_, "gearing is a vector, use gearings inspector instead");
         return gearing_[0];
     }
 
@@ -483,8 +488,8 @@ public class NonstandardSwap extends Swap {
         // C++ dirty trick: if gearing is zero, replace with QL_EPSILON so that
         // IborLeg does not produce fixed coupons, which confuse the engines.
         for ( int i = 0; i < gearing_.length; i++ ) {
-            if ( Math.abs(gearing_[i]) < QL_EPSILON ) {
-                gearing_[i] = QL_EPSILON;
+            if ( Closeness.isClose(gearing_[i], 0.0) ) {
+                gearing_[i] = Constants.QL_EPSILON;
             }
         }
 
@@ -503,10 +508,10 @@ public class NonstandardSwap extends Swap {
             int i = 0;
             while ( i < fixedLeg.size() - 1 ) {
                 final double cap = fixedNominal_[i] - fixedNominal_[i + 1];
-                if ( !close(cap, 0.0) ) {
+                if ( !Closeness.isClose(cap, 0.0) ) {
                     // Insert redemption after position i (at position i+1)
                     final Date payDate = fixedLeg.get(i).date();
-                    fixedLeg.add(i + 1, new SimpleCashFlow(cap, payDate));
+                    fixedLeg.add(i + 1, new Redemption(cap, payDate));
                     // Expand fixedNominal_ and fixedRate_
                     fixedNominal_ = insertDouble(fixedNominal_, i + 1, fixedNominal_[i]);
                     fixedRate_ = insertDouble(fixedRate_, i + 1, 0.0);
@@ -519,9 +524,9 @@ public class NonstandardSwap extends Swap {
             int j = 0;
             while ( j < floatingLeg.size() - 1 ) {
                 final double cap = floatingNominal_[j] - floatingNominal_[j + 1];
-                if ( !close(cap, 0.0) ) {
+                if ( !Closeness.isClose(cap, 0.0) ) {
                     final Date payDate = floatingLeg.get(j).date();
-                    floatingLeg.add(j + 1, new SimpleCashFlow(cap, payDate));
+                    floatingLeg.add(j + 1, new Redemption(cap, payDate));
                     floatingNominal_ = insertDouble(floatingNominal_, j + 1, floatingNominal_[j]);
                     j += 2;
                 } else {
@@ -535,13 +540,13 @@ public class NonstandardSwap extends Swap {
             // Fixed leg
             final double fixedFinalNom = fixedNominal_[fixedNominal_.length - 1];
             final Date fixedFinalDate = fixedLeg.get(fixedLeg.size() - 1).date();
-            fixedLeg.add(new SimpleCashFlow(fixedFinalNom, fixedFinalDate));
+            fixedLeg.add(new Redemption(fixedFinalNom, fixedFinalDate));
             fixedNominal_ = appendDouble(fixedNominal_, fixedFinalNom);
             fixedRate_ = appendDouble(fixedRate_, 0.0);
             // Floating leg
             final double floatFinalNom = floatingNominal_[floatingNominal_.length - 1];
             final Date floatFinalDate = floatingLeg.get(floatingLeg.size() - 1).date();
-            floatingLeg.add(new SimpleCashFlow(floatFinalNom, floatFinalDate));
+            floatingLeg.add(new Redemption(floatFinalNom, floatFinalDate));
             floatingNominal_ = appendDouble(floatingNominal_, floatFinalNom);
         }
 

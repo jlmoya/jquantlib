@@ -41,11 +41,11 @@
 package org.jquantlib.instruments;
 
 import org.jquantlib.QL;
+import org.jquantlib.Settings;
 import org.jquantlib.lang.annotation.QualityAssurance;
 import org.jquantlib.lang.annotation.QualityAssurance.Quality;
 import org.jquantlib.lang.annotation.QualityAssurance.Version;
 import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
@@ -114,6 +114,9 @@ public abstract class Instrument extends LazyObject {
         this.NPV = Double.NaN;
         this.errorEstimate = 0.0;
         this.valuationDate = new Date();
+        // An instrument must also hear of a new evaluation date when none of its inputs does, or when a lazy object
+        // between it and the date has already passed on its first notification.
+        new Settings().evaluationDate().addObserver(this);
     }
 
     /**
@@ -219,8 +222,7 @@ public abstract class Instrument extends LazyObject {
      * @see PricingEngine
      */
     protected void fetchResults(final PricingEngine.Results r) /* @ReadOnly */ {
-        QL.require(PricingEngine.Results.class.isAssignableFrom(r.getClass()),
-                ReflectConstants.WRONG_ARGUMENT_TYPE); // QA:[RG]::verified
+        QL.ensure(r instanceof Instrument.ResultsImpl, "no results returned from pricing engine");
         final Instrument.ResultsImpl results = (Instrument.ResultsImpl) r;
         NPV = results.value;
         errorEstimate = results.errorEstimate;

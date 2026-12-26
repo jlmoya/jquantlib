@@ -55,12 +55,6 @@ import org.jquantlib.time.*;
  * <p>Mirrors C++ {@code QuantLib::EquityTotalReturnSwap} at v1.42.1
  * ({@code ql/instruments/equitytotalreturnswap.{hpp,cpp}}).
  *
- * <p>Java port note: {@code IborLeg} in this codebase does not yet expose
- * {@code withPaymentCalendar} or {@code withPaymentLag}. For the IBOR variant the constructor records those fields for
- * inspection but the generated coupons pay on the schedule date with no extra delay (consistent with the default Java
- * IborCoupon path). The OvernightIndex variant honours both arguments via {@link OvernightLeg}. This deviation from C++
- * is documented and exercised by the {@code EquityTotalReturnSwapTest} cases that pass {@code paymentDelay=0}.
- *
  * @author JQuantLib migration team (Phase 5d.5-EQ)
  */
 public class EquityTotalReturnSwap extends Swap {
@@ -105,15 +99,43 @@ public class EquityTotalReturnSwap extends Swap {
         equityLeg.add(createEquityCashFlow());
         legs.add(equityLeg);
 
-        // Floating leg via IborLeg (paymentCalendar / paymentLag dropped —
-        // see class doc).
         final Leg floatingLeg = new IborLeg(schedule, interestRateIndex).withNotionals(nominal)
                 .withPaymentDayCounter(dayCounter).withSpreads(margin).withGearings(gearing)
-                .withPaymentAdjustment(paymentConvention).Leg();
+                .withPaymentCalendar(legCalendar()).withPaymentAdjustment(paymentConvention)
+                .withPaymentLag(paymentDelay).Leg();
         legs.add(floatingLeg);
 
         wirePayerSign();
         wireObservers();
+    }
+
+    public EquityTotalReturnSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final EquityIndex equityIndex, final IborIndex interestRateIndex, final DayCounter dayCounter,
+            final double margin) {
+        this(type, nominal, schedule, equityIndex, interestRateIndex, dayCounter, margin, 1.0, new Calendar(),
+                BusinessDayConvention.Unadjusted, 0);
+    }
+
+    public EquityTotalReturnSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final EquityIndex equityIndex, final IborIndex interestRateIndex, final DayCounter dayCounter,
+            final double margin, final double gearing) {
+        this(type, nominal, schedule, equityIndex, interestRateIndex, dayCounter, margin, gearing, new Calendar(),
+                BusinessDayConvention.Unadjusted, 0);
+    }
+
+    public EquityTotalReturnSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final EquityIndex equityIndex, final IborIndex interestRateIndex, final DayCounter dayCounter,
+            final double margin, final double gearing, final Calendar paymentCalendar) {
+        this(type, nominal, schedule, equityIndex, interestRateIndex, dayCounter, margin, gearing, paymentCalendar,
+                BusinessDayConvention.Unadjusted, 0);
+    }
+
+    public EquityTotalReturnSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final EquityIndex equityIndex, final IborIndex interestRateIndex, final DayCounter dayCounter,
+            final double margin, final double gearing, final Calendar paymentCalendar,
+            final BusinessDayConvention paymentConvention) {
+        this(type, nominal, schedule, equityIndex, interestRateIndex, dayCounter, margin, gearing, paymentCalendar,
+                paymentConvention, 0);
     }
 
     public EquityTotalReturnSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
@@ -141,12 +163,41 @@ public class EquityTotalReturnSwap extends Swap {
 
         final Leg floatingLeg = new OvernightLeg(schedule, interestRateIndex).withNotionals(nominal)
                 .withPaymentDayCounter(dayCounter).withSpreads(margin).withGearings(gearing)
-                .withPaymentCalendar(paymentCalendar).withPaymentAdjustment(paymentConvention)
+                .withPaymentCalendar(legCalendar()).withPaymentAdjustment(paymentConvention)
                 .withPaymentLag(paymentDelay).leg();
         legs.add(floatingLeg);
 
         wirePayerSign();
         wireObservers();
+    }
+
+    public EquityTotalReturnSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final EquityIndex equityIndex, final OvernightIndex interestRateIndex, final DayCounter dayCounter,
+            final double margin) {
+        this(type, nominal, schedule, equityIndex, interestRateIndex, dayCounter, margin, 1.0, new Calendar(),
+                BusinessDayConvention.Unadjusted, 0);
+    }
+
+    public EquityTotalReturnSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final EquityIndex equityIndex, final OvernightIndex interestRateIndex, final DayCounter dayCounter,
+            final double margin, final double gearing) {
+        this(type, nominal, schedule, equityIndex, interestRateIndex, dayCounter, margin, gearing, new Calendar(),
+                BusinessDayConvention.Unadjusted, 0);
+    }
+
+    public EquityTotalReturnSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final EquityIndex equityIndex, final OvernightIndex interestRateIndex, final DayCounter dayCounter,
+            final double margin, final double gearing, final Calendar paymentCalendar) {
+        this(type, nominal, schedule, equityIndex, interestRateIndex, dayCounter, margin, gearing, paymentCalendar,
+                BusinessDayConvention.Unadjusted, 0);
+    }
+
+    public EquityTotalReturnSwap(final VanillaSwap.Type type, final double nominal, final Schedule schedule,
+            final EquityIndex equityIndex, final OvernightIndex interestRateIndex, final DayCounter dayCounter,
+            final double margin, final double gearing, final Calendar paymentCalendar,
+            final BusinessDayConvention paymentConvention) {
+        this(type, nominal, schedule, equityIndex, interestRateIndex, dayCounter, margin, gearing, paymentCalendar,
+                paymentConvention, 0);
     }
 
     //
@@ -170,6 +221,10 @@ public class EquityTotalReturnSwap extends Swap {
         final Date paymentDate = cal.advance(endDate, paymentDelay_, TimeUnit.Days, paymentConvention_,
                 schedule_.endOfMonth());
         return new EquityCashFlow(nominal_, equityIndex_, startDate, endDate, paymentDate);
+    }
+
+    private Calendar legCalendar() {
+        return paymentCalendar_ == null || paymentCalendar_.empty() ? schedule_.calendar() : paymentCalendar_;
     }
 
     private void wirePayerSign() {

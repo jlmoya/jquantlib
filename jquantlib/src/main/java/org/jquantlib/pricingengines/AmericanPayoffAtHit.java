@@ -63,7 +63,7 @@ public class AmericanPayoffAtHit {
         QL.require(spot > 0.0, "positive spot value required");
         QL.require(discount > 0.0, "positive discount required");
         QL.require(dividendDiscount > 0.0, "positive dividend discount required");
-        QL.require(variance >= 0.0, "non-negative variance required");
+        QL.require(variance >= 0.0, "negative variance not allowed");
 
         this.spot = spot;
         this.variance = variance;
@@ -130,7 +130,7 @@ public class AmericanPayoffAtHit {
                 DbetaDd2 = 0.0;
             }
         } else {
-            throw new IllegalArgumentException("invalid option type");
+            throw new LibraryException("invalid option type");
         }
 
         muPlusLambda = mu + lambda;

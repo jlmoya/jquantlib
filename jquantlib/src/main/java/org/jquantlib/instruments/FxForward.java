@@ -182,6 +182,13 @@ public class FxForward extends Instrument {
                 : paymentCalendar;
     }
 
+    public FxForward(final double sourceNominal, final Currency sourceCurrency, final Currency targetCurrency,
+            final double forwardRate, final Date maturityDate, final boolean paySourceCurrency,
+            final int settlementDays) {
+        this(sourceNominal, sourceCurrency, targetCurrency, forwardRate, maturityDate, paySourceCurrency,
+                settlementDays, new NullCalendar());
+    }
+
     /**
      * Constructor for FX Forward using exchange rate, default Spot (2-day) settlement and a {@link NullCalendar}.
      */

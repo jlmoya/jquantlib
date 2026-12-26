@@ -34,6 +34,7 @@ import org.jquantlib.exercise.AmericanExercise;
 import org.jquantlib.instruments.CashOrNothingPayoff;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
 import org.jquantlib.methods.montecarlo.Path;
@@ -67,8 +68,20 @@ public final class MCDigitalEngine extends MCVanillaEngine {
     public MCDigitalEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
             final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,
             final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed) {
+        this(process, timeSteps, timeStepsPerYear, brownianBridge, antitheticVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, false);
+    }
+
+    /**
+     * @param lowDiscrepancy whether to use a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random
+     *            numbers; there is no error estimate then
+     */
+    public MCDigitalEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
+            final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final boolean lowDiscrepancy) {
         super(process, timeSteps, timeStepsPerYear, brownianBridge, antitheticVariate,
-                /* controlVariate=*/ false, requiredSamples, requiredTolerance, maxSamples, seed);
+                /* controlVariate=*/ false, requiredSamples, requiredTolerance, maxSamples, seed, lowDiscrepancy);
     }
 
     @Override
@@ -79,7 +92,7 @@ public final class MCDigitalEngine extends MCVanillaEngine {
         try {
             payoff = (CashOrNothingPayoff) a.payoff;
         } catch ( final ClassCastException e ) {
-            throw new RuntimeException("wrong payoff given");
+            throw new LibraryException("wrong payoff given");
         }
         QL.require(payoff != null, "wrong payoff given");
 
@@ -87,7 +100,7 @@ public final class MCDigitalEngine extends MCVanillaEngine {
         try {
             exercise = (AmericanExercise) a.exercise;
         } catch ( final ClassCastException e ) {
-            throw new RuntimeException("wrong exercise given");
+            throw new LibraryException("wrong exercise given");
         }
         QL.require(exercise != null, "wrong exercise given");
 
@@ -174,7 +187,7 @@ public final class MCDigitalEngine extends MCVanillaEngine {
                     log_asset_price += x;
                 }
             } else {
-                throw new RuntimeException("unknown option type");
+                throw new LibraryException("unknown option type");
             }
 
             return 0.0;

@@ -111,6 +111,11 @@ public class MakeCms {
     }
 
     public MakeCms(final Period swapTenor, final SwapIndex swapIndex, final IborIndex iborIndex,
+            final /*Spread*/ double iborSpread) {
+        this(swapTenor, swapIndex, iborIndex, iborSpread, new Period(0, TimeUnit.Days));
+    }
+
+    public MakeCms(final Period swapTenor, final SwapIndex swapIndex, final IborIndex iborIndex,
             final /*Spread*/ double iborSpread, final Period forwardStart) {
         this.swapTenor_ = swapTenor;
         this.swapIndex_ = swapIndex;
@@ -161,6 +166,10 @@ public class MakeCms {
      */
     public MakeCms(final Period swapTenor, final SwapIndex swapIndex) {
         this(swapTenor, swapIndex, swapIndex.iborIndex(), 0.0, new Period(0, TimeUnit.Days));
+    }
+
+    public MakeCms(final Period swapTenor, final SwapIndex swapIndex, final /*Spread*/ double iborSpread) {
+        this(swapTenor, swapIndex, iborSpread, new Period(0, TimeUnit.Days));
     }
 
     public MakeCms(final Period swapTenor, final SwapIndex swapIndex, final /*Spread*/ double iborSpread,
@@ -220,7 +229,7 @@ public class MakeCms {
             final double npv = temp.legNPV(0) + temp.legNPV(1);
             usedSpread = -npv / temp.legBPS(1) * 1.0e-4;
         } else {
-            QL.require(!Double.isNaN(usedSpread), "null spread set");
+            QL.require(usedSpread != Constants.NULL_REAL, "null spread set");
         }
 
         final Leg floatLeg = new IborLeg(floatSchedule, iborIndex_).withNotionals(nominal_)

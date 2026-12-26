@@ -111,11 +111,371 @@
         "type": "Put"
       },
       "name": "floor_15y_s002"
+    },
+    {
+      "expected": "CPIcapfloor's observationLag must be at least availabilityLag of inflation index: when the observation is effectively flat0M vs 1M",
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 0,
+        "maturity_years": 7,
+        "observation_interpolation": "Flat",
+        "strike": 0.04,
+        "surface_observation_lag_months": 2,
+        "type": "Call"
+      },
+      "name": "Flat_0M_Call"
+    },
+    {
+      "expected": "CPIcapfloor's observationLag must be at least availabilityLag of inflation index: when the observation is effectively flat0M vs 1M",
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 0,
+        "maturity_years": 7,
+        "observation_interpolation": "Flat",
+        "strike": 0.01,
+        "surface_observation_lag_months": 2,
+        "type": "Put"
+      },
+      "name": "Flat_0M_Put"
+    },
+    {
+      "expected": "InterpolatingCPICapFloorEngine: lag difference must be non-negative: -1M",
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 1,
+        "maturity_years": 7,
+        "observation_interpolation": "Flat",
+        "strike": 0.04,
+        "surface_observation_lag_months": 2,
+        "type": "Call"
+      },
+      "name": "Flat_1M_Call"
+    },
+    {
+      "expected": "InterpolatingCPICapFloorEngine: lag difference must be non-negative: -1M",
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 1,
+        "maturity_years": 7,
+        "observation_interpolation": "Flat",
+        "strike": 0.01,
+        "surface_observation_lag_months": 2,
+        "type": "Put"
+      },
+      "name": "Flat_1M_Put"
+    },
+    {
+      "expected": 0.017019,
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 2,
+        "maturity_years": 7,
+        "observation_interpolation": "Flat",
+        "strike": 0.04,
+        "surface_observation_lag_months": 2,
+        "type": "Call"
+      },
+      "name": "Flat_2M_Call"
+    },
+    {
+      "expected": 0.007704000000000001,
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 2,
+        "maturity_years": 7,
+        "observation_interpolation": "Flat",
+        "strike": 0.01,
+        "surface_observation_lag_months": 2,
+        "type": "Put"
+      },
+      "name": "Flat_2M_Put"
+    },
+    {
+      "expected": 0.016839412328767123,
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 3,
+        "maturity_years": 7,
+        "observation_interpolation": "Flat",
+        "strike": 0.04,
+        "surface_observation_lag_months": 2,
+        "type": "Call"
+      },
+      "name": "Flat_3M_Call"
+    },
+    {
+      "expected": 0.0076599205479452055,
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 3,
+        "maturity_years": 7,
+        "observation_interpolation": "Flat",
+        "strike": 0.01,
+        "surface_observation_lag_months": 2,
+        "type": "Put"
+      },
+      "name": "Flat_3M_Put"
+    },
+    {
+      "expected": "CPIcapfloor's observationLag must be greater than availabilityLag of inflation index: when the observation is effectively linear0M vs 1M",
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 0,
+        "maturity_years": 7,
+        "observation_interpolation": "Linear",
+        "strike": 0.04,
+        "surface_observation_lag_months": 2,
+        "type": "Call"
+      },
+      "name": "Linear_0M_Call"
+    },
+    {
+      "expected": "CPIcapfloor's observationLag must be greater than availabilityLag of inflation index: when the observation is effectively linear0M vs 1M",
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 0,
+        "maturity_years": 7,
+        "observation_interpolation": "Linear",
+        "strike": 0.01,
+        "surface_observation_lag_months": 2,
+        "type": "Put"
+      },
+      "name": "Linear_0M_Put"
+    },
+    {
+      "expected": "CPIcapfloor's observationLag must be greater than availabilityLag of inflation index: when the observation is effectively linear1M vs 1M",
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 1,
+        "maturity_years": 7,
+        "observation_interpolation": "Linear",
+        "strike": 0.04,
+        "surface_observation_lag_months": 2,
+        "type": "Call"
+      },
+      "name": "Linear_1M_Call"
+    },
+    {
+      "expected": "CPIcapfloor's observationLag must be greater than availabilityLag of inflation index: when the observation is effectively linear1M vs 1M",
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 1,
+        "maturity_years": 7,
+        "observation_interpolation": "Linear",
+        "strike": 0.01,
+        "surface_observation_lag_months": 2,
+        "type": "Put"
+      },
+      "name": "Linear_1M_Put"
+    },
+    {
+      "expected": 0.017019,
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 2,
+        "maturity_years": 7,
+        "observation_interpolation": "Linear",
+        "strike": 0.04,
+        "surface_observation_lag_months": 2,
+        "type": "Call"
+      },
+      "name": "Linear_2M_Call"
+    },
+    {
+      "expected": 0.007704000000000001,
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 2,
+        "maturity_years": 7,
+        "observation_interpolation": "Linear",
+        "strike": 0.01,
+        "surface_observation_lag_months": 2,
+        "type": "Put"
+      },
+      "name": "Linear_2M_Put"
+    },
+    {
+      "expected": 0.016839412328767123,
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 3,
+        "maturity_years": 7,
+        "observation_interpolation": "Linear",
+        "strike": 0.04,
+        "surface_observation_lag_months": 2,
+        "type": "Call"
+      },
+      "name": "Linear_3M_Call"
+    },
+    {
+      "expected": 0.0076599205479452055,
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 3,
+        "maturity_years": 7,
+        "observation_interpolation": "Linear",
+        "strike": 0.01,
+        "surface_observation_lag_months": 2,
+        "type": "Put"
+      },
+      "name": "Linear_3M_Put"
+    },
+    {
+      "expected": "CPIcapfloor's observationLag must be at least availabilityLag of inflation index: when the observation is effectively flat0M vs 1M",
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 0,
+        "maturity_years": 7,
+        "observation_interpolation": "AsIndex",
+        "strike": 0.04,
+        "surface_observation_lag_months": 2,
+        "type": "Call"
+      },
+      "name": "AsIndex_0M_Call"
+    },
+    {
+      "expected": "CPIcapfloor's observationLag must be at least availabilityLag of inflation index: when the observation is effectively flat0M vs 1M",
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 0,
+        "maturity_years": 7,
+        "observation_interpolation": "AsIndex",
+        "strike": 0.01,
+        "surface_observation_lag_months": 2,
+        "type": "Put"
+      },
+      "name": "AsIndex_0M_Put"
+    },
+    {
+      "expected": "InterpolatingCPICapFloorEngine: lag difference must be non-negative: -1M",
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 1,
+        "maturity_years": 7,
+        "observation_interpolation": "AsIndex",
+        "strike": 0.04,
+        "surface_observation_lag_months": 2,
+        "type": "Call"
+      },
+      "name": "AsIndex_1M_Call"
+    },
+    {
+      "expected": "InterpolatingCPICapFloorEngine: lag difference must be non-negative: -1M",
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 1,
+        "maturity_years": 7,
+        "observation_interpolation": "AsIndex",
+        "strike": 0.01,
+        "surface_observation_lag_months": 2,
+        "type": "Put"
+      },
+      "name": "AsIndex_1M_Put"
+    },
+    {
+      "expected": 0.017019,
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 2,
+        "maturity_years": 7,
+        "observation_interpolation": "AsIndex",
+        "strike": 0.04,
+        "surface_observation_lag_months": 2,
+        "type": "Call"
+      },
+      "name": "AsIndex_2M_Call"
+    },
+    {
+      "expected": 0.007704000000000001,
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 2,
+        "maturity_years": 7,
+        "observation_interpolation": "AsIndex",
+        "strike": 0.01,
+        "surface_observation_lag_months": 2,
+        "type": "Put"
+      },
+      "name": "AsIndex_2M_Put"
+    },
+    {
+      "expected": 0.016839412328767123,
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 3,
+        "maturity_years": 7,
+        "observation_interpolation": "AsIndex",
+        "strike": 0.04,
+        "surface_observation_lag_months": 2,
+        "type": "Call"
+      },
+      "name": "AsIndex_3M_Call"
+    },
+    {
+      "expected": 0.0076599205479452055,
+      "inputs": {
+        "baseCPI": 222.8,
+        "engine": "InterpolatingCPICapFloorEngine",
+        "evaluation_date": "2010-06-01",
+        "lag_months": 3,
+        "maturity_years": 7,
+        "observation_interpolation": "AsIndex",
+        "strike": 0.01,
+        "surface_observation_lag_months": 2,
+        "type": "Put"
+      },
+      "name": "AsIndex_3M_Put"
     }
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-07-29T16:03:51Z",
+  "generated_at": "2026-12-25T19:29:07Z",
   "generated_by": "cpi_cap_floor_engines_probe",
   "test_group": "experimental/inflation/cpi_cap_floor_engines"
 }

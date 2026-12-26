@@ -29,7 +29,6 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /**
@@ -116,9 +115,7 @@ public class MakeYoYInflationCapFloorTest {
                     .build();
             fail("expected exception when neither strike nor curve given");
         } catch (final RuntimeException e) {
-            assertTrue("error mentions strike or curve",
-                    e.getMessage().contains("strike") || e.getMessage().contains("curve")
-                            || e.getMessage().contains("nominal term structure"));
+            assertEquals("empty Handle cannot be dereferenced", e.getMessage());
         }
     }
 

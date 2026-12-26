@@ -19,10 +19,12 @@ package org.jquantlib.pricingengines.barrier;
 import org.jquantlib.QL;
 import org.jquantlib.instruments.BarrierOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
-import org.jquantlib.math.distributions.InverseCumulativeNormal;
-import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
+import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.randomnumbers.LowDiscrepancy;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
+import org.jquantlib.math.randomnumbers.PseudoRandom;
 import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
+import org.jquantlib.math.randomnumbers.RandomSequenceGeneratorIntf;
 import org.jquantlib.methods.montecarlo.MonteCarloModel;
 import org.jquantlib.methods.montecarlo.Path;
 import org.jquantlib.methods.montecarlo.PathGenerator;
@@ -56,6 +58,7 @@ public class MCBarrierEngine extends BarrierOption.EngineImpl {
     private final double requiredTolerance_;
     private final boolean isBiased_;
     private final long seed_;
+    private final boolean lowDiscrepancy_;
 
     private McSimulation< Path > simulation_;
 
@@ -63,6 +66,18 @@ public class MCBarrierEngine extends BarrierOption.EngineImpl {
             final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,
             final int requiredSamples, final double requiredTolerance, final int maxSamples, final boolean isBiased,
             final long seed) {
+        this(process, timeSteps, timeStepsPerYear, brownianBridge, antitheticVariate, requiredSamples,
+                requiredTolerance, maxSamples, isBiased, seed, false);
+    }
+
+    /**
+     * @param lowDiscrepancy whether to use a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random
+     *            numbers; there is no error estimate then
+     */
+    public MCBarrierEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
+            final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final boolean isBiased,
+            final long seed, final boolean lowDiscrepancy) {
         super();
         QL.require(process != null, "null GBS process");
         QL.require(timeSteps != McSimulation.NULL_SAMPLES || timeStepsPerYear != McSimulation.NULL_SAMPLES,
@@ -81,6 +96,7 @@ public class MCBarrierEngine extends BarrierOption.EngineImpl {
         this.requiredTolerance_ = requiredTolerance;
         this.isBiased_ = isBiased;
         this.seed_ = seed;
+        this.lowDiscrepancy_ = lowDiscrepancy;
         this.process_.addObserver(this);
     }
 
@@ -94,19 +110,18 @@ public class MCBarrierEngine extends BarrierOption.EngineImpl {
             final int steps = (int) (timeStepsPerYear_ * t);
             return new TimeGrid(t, Math.max(steps, 1));
         } else {
-            throw new RuntimeException("time steps not specified");
+            throw new LibraryException("time steps not specified");
         }
     }
 
     protected MonteCarloModel.PathGeneratorAdapter< Path > pathGenerator() {
         final TimeGrid grid = timeGrid();
         final int dimensions = process_.factors() * (grid.size() - 1);
-        final RandomSequenceGenerator< MersenneTwisterUniformRng > uniformRsg = new RandomSequenceGenerator< MersenneTwisterUniformRng >(
-                MersenneTwisterUniformRng.class, dimensions, seed_);
-        final InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > gsg = new InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal >(
-                uniformRsg, new InverseCumulativeNormal());
-        final PathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > > gen = new PathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > >(
-                process_, grid, gsg, brownianBridge_);
+        final RandomSequenceGeneratorIntf generator = lowDiscrepancy_
+                ? LowDiscrepancy.makeSequenceGenerator(dimensions, seed_)
+                : PseudoRandom.makeSequenceGenerator(dimensions, seed_);
+        final PathGenerator< RandomSequenceGeneratorIntf > gen = new PathGenerator<>(process_, grid, generator,
+                brownianBridge_);
         return new MonteCarloModel.PathGeneratorAdapterImpl(gen);
     }
 
@@ -116,7 +131,7 @@ public class MCBarrierEngine extends BarrierOption.EngineImpl {
         try {
             payoff = (PlainVanillaPayoff) args.payoff;
         } catch ( final ClassCastException e ) {
-            throw new RuntimeException("non-plain payoff given");
+            throw new LibraryException("non-plain payoff given");
         }
         QL.require(payoff != null, "non-plain payoff given");
 
@@ -162,6 +177,8 @@ public class MCBarrierEngine extends BarrierOption.EngineImpl {
         };
         this.simulation_.calculate(requiredTolerance_, requiredSamples_, maxSamples_);
         r.value = this.simulation_.sampleAccumulator().mean();
-        r.errorEstimate = this.simulation_.errorEstimate();
+        if ( !lowDiscrepancy_ ) {
+            r.errorEstimate = this.simulation_.errorEstimate();
+        }
     }
 }

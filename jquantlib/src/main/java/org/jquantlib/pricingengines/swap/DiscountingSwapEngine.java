@@ -44,6 +44,15 @@ public class DiscountingSwapEngine extends Swap.EngineImpl implements /* Swap.En
         this.discountCurve.addObserver(this);
     }
 
+    public DiscountingSwapEngine() {
+        this(new Handle<YieldTermStructure>(), (Boolean) null, new Date(), new Date());
+    }
+
+    public DiscountingSwapEngine(final Handle< YieldTermStructure > discountCurve,
+            final Boolean includeSettlementDateFlows, final Date settlementDate) {
+        this(discountCurve, includeSettlementDateFlows, settlementDate, new Date());
+    }
+
     public Handle< YieldTermStructure > discountCurve() /* @ReadOnly */ {
         return discountCurve;
     }

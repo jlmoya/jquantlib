@@ -120,9 +120,15 @@ public class BlackCalculator {
         if ( !(strike >= 0.0) ) {
             throw new LibraryException("strike (" + number(strike) + ") must be non-negative");
         }
-        QL.require(forward > 0.0, "positive forward value required");
-        QL.require(stdDev >= 0.0, "non-negative standard deviation required");
-        QL.require(discount > 0.0, "positive discount required");
+        if ( !(forward > 0.0) ) {
+            throw new LibraryException("forward (" + number(forward) + ") must be positive");
+        }
+        if ( !(stdDev >= 0.0) ) {
+            throw new LibraryException("stdDev (" + number(stdDev) + ") must be non-negative");
+        }
+        if ( !(discount > 0.0) ) {
+            throw new LibraryException("discount (" + number(discount) + ") must be positive");
+        }
 
         if ( stdDev >= Constants.QL_EPSILON ) {
             if ( strike == 0.0 ) {
@@ -208,12 +214,18 @@ public class BlackCalculator {
         return result;
     }
 
+    private static void requirePositiveSpot(final double spot) {
+        if ( !(spot > 0.0) ) {
+            throw new LibraryException("positive spot value required: " + number(spot) + " not allowed");
+        }
+    }
+
     /**
      * Sensitivity to change in the underlying spot price.
      */
     public/* @Real */double delta(final double spot) /* @ReadOnly */ {
 
-        QL.require(spot > 0.0, "positive spot value required");
+        requirePositiveSpot(spot);
 
         // Zero-volatility case (C++ v1.42.1 blackcalculator.cpp:202-235).
         if ( stdDev <= Constants.QL_EPSILON ) {
@@ -298,7 +310,7 @@ public class BlackCalculator {
      */
     public double gamma(final double spot) /* @ReadOnly */ {
 
-        QL.require(spot > 0.0, "positive spot value required");
+        requirePositiveSpot(spot);
 
         // Zero volatility ⇒ no convexity (C++ v1.42.1 blackcalculator.cpp:319-323).
         if ( stdDev <= Constants.QL_EPSILON ) {
@@ -345,7 +357,9 @@ public class BlackCalculator {
      */
     public double theta(final double spot, final/* @Time */double maturity) /* @ReadOnly */ {
 
-        QL.require(maturity >= 0.0, "negative maturity not allowed");
+        if ( !(maturity >= 0.0) ) {
+            throw new LibraryException("maturity (" + number(maturity) + ") must be non-negative");
+        }
         if ( Closeness.isClose(maturity, 0.0) )
             return 0.0;
 
@@ -508,7 +522,7 @@ public class BlackCalculator {
      * <p>Java port of C++ v1.42.1 {@code BlackCalculator::vanna}.
      */
     public double vanna(final double spot, final/* @Time */double maturity) /* @ReadOnly */ {
-        QL.require(spot > 0.0, "positive spot value required");
+        requirePositiveSpot(spot);
         QL.require(maturity >= 0.0, "negative maturity not allowed");
 
         if ( stdDev <= Constants.QL_EPSILON ) {
@@ -551,7 +565,6 @@ public class BlackCalculator {
     private static class Calculator implements PolymorphicVisitor {
 
         private static final String INVALID_OPTION_TYPE = "invalid option type";
-        private static final String INVALID_PAYOFF_TYPE = "invalid payoff type";
 
         //
         // private fields
@@ -594,7 +607,10 @@ public class BlackCalculator {
             else if ( klass == GapPayoff.class )
                 return (Visitor< Payoff >) gapPayoffVisitor;
             else
-                throw new UnsupportedOperationException(INVALID_PAYOFF_TYPE + klass);
+                return p -> {
+                    throw new LibraryException(
+                            "unsupported payoff type: " + ((org.jquantlib.instruments.Payoff) p).name());
+                };
         }
 
         //
@@ -625,7 +641,7 @@ public class BlackCalculator {
                     black.beta = 1.0 - black.cum_d2;
                     black.dBeta_dD2 = -black.n_d2;
                 } else
-                    throw new IllegalArgumentException(INVALID_OPTION_TYPE);
+                    throw new LibraryException(INVALID_OPTION_TYPE);
             }
         }
 
@@ -647,7 +663,7 @@ public class BlackCalculator {
                     black.alpha = 1.0 - black.cum_d1;
                     black.dAlpha_dD1 = -black.n_d1;
                 } else
-                    throw new IllegalArgumentException(INVALID_OPTION_TYPE);
+                    throw new LibraryException(INVALID_OPTION_TYPE);
             }
         }
 

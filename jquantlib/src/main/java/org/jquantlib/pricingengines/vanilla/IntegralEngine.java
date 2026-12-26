@@ -55,7 +55,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  */
 public class IntegralEngine extends OneAssetOption.EngineImpl {
 
-    private static final String NOT_AN_AMERICAN_OPTION = "not an American Option";
+    private static final String NOT_AN_EUROPEAN_OPTION = "not an European Option";
     private static final String NON_STRIKED_PAYOFF_GIVEN = "non-striked payoff given";
     private static final String BLACK_SCHOLES_PROCESS_REQUIRED = "Black-Scholes process required";
 
@@ -84,7 +84,7 @@ public class IntegralEngine extends OneAssetOption.EngineImpl {
 
     @Override
     public void calculate() {
-        QL.require(a.exercise.type() == Exercise.Type.European, NOT_AN_AMERICAN_OPTION);
+        QL.require(a.exercise.type() == Exercise.Type.European, NOT_AN_EUROPEAN_OPTION);
         QL.require(a.payoff instanceof StrikedTypePayoff, NON_STRIKED_PAYOFF_GIVEN);
         final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
 

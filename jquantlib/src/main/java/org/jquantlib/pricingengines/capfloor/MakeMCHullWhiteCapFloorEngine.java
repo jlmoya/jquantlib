@@ -23,12 +23,14 @@ import org.jquantlib.pricingengines.PricingEngine;
 /**
  * Fluent builder for {@link MCHullWhiteCapFloorEngine}.
  *
- * <p>Java port of QuantLib v1.42.1 {@code MakeMCHullWhiteCapFloorEngine}
- * (ql/pricingengines/capfloor/mchullwhiteengine.hpp). Phase 2 L3-D port.
+ * <p>Mirrors C++ {@code MakeMCHullWhiteCapFloorEngine} ({@code ql/pricingengines/capfloor/mchullwhiteengine.hpp}).
  *
  * @see MCHullWhiteCapFloorEngine
  */
 public class MakeMCHullWhiteCapFloorEngine {
+
+    private static final String NO_ERROR_ESTIMATE =
+            "chosen random generator policy does not allow an error estimate";
 
     private final HullWhite model_;
     private boolean antithetic_ = false;
@@ -37,6 +39,7 @@ public class MakeMCHullWhiteCapFloorEngine {
     private int maxSamples_ = McSimulation.NULL_SAMPLES;
     private double tolerance_ = McSimulation.NULL_TOLERANCE;
     private long seed_ = 0L;
+    private boolean lowDiscrepancy_ = false;
 
     public MakeMCHullWhiteCapFloorEngine(final HullWhite model) {
         QL.require(model != null, "null Hull-White model");
@@ -62,14 +65,14 @@ public class MakeMCHullWhiteCapFloorEngine {
     }
 
     public MakeMCHullWhiteCapFloorEngine withSamples(final int samples) {
-        QL.require(Double.isNaN(tolerance_), "number of samples and absolute tolerance are mutually exclusive");
+        QL.require(Double.isNaN(tolerance_), "tolerance already set");
         this.samples_ = samples;
         return this;
     }
 
     public MakeMCHullWhiteCapFloorEngine withAbsoluteTolerance(final double tolerance) {
-        QL.require(samples_ == McSimulation.NULL_SAMPLES,
-                "number of samples and absolute tolerance are mutually exclusive");
+        QL.require(samples_ == McSimulation.NULL_SAMPLES, "number of samples already set");
+        QL.require(!lowDiscrepancy_, NO_ERROR_ESTIMATE);
         this.tolerance_ = tolerance;
         return this;
     }
@@ -84,8 +87,15 @@ public class MakeMCHullWhiteCapFloorEngine {
         return this;
     }
 
+    /** Uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random numbers. */
+    public MakeMCHullWhiteCapFloorEngine withLowDiscrepancy() {
+        QL.require(Double.isNaN(tolerance_), NO_ERROR_ESTIMATE);
+        this.lowDiscrepancy_ = true;
+        return this;
+    }
+
     public PricingEngine value() {
         return new MCHullWhiteCapFloorEngine(model_, brownianBridge_, antithetic_, samples_, tolerance_, maxSamples_,
-                seed_);
+                seed_, lowDiscrepancy_);
     }
 }

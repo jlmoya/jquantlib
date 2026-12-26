@@ -95,6 +95,10 @@ public class ChoiAsianEngine extends DiscreteAveragingAsianOption.EngineImpl {
         process_.addObserver(this);
     }
 
+    public ChoiAsianEngine(final GeneralizedBlackScholesProcess process, final double lambda) {
+        this(process, lambda, 2L << 21);
+    }
+
     @Override
     public void calculate() /*@ReadOnly*/ {
         QL.require(a.averageType == AverageType.Arithmetic, "must be Average::Type Arithmetic ");

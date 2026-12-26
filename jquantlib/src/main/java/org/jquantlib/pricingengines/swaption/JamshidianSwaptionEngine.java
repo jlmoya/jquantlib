@@ -116,7 +116,7 @@ public class JamshidianSwaptionEngine extends Swaption.EngineImpl {
         this.model_ = model;
         this.termStructure_ = termStructure;
         this.model_.addObserver(this);
-        if ( this.termStructure_ != null && !this.termStructure_.empty() ) {
+        if ( this.termStructure_ != null ) {
             this.termStructure_.addObserver(this);
         }
     }
@@ -146,14 +146,13 @@ public class JamshidianSwaptionEngine extends Swaption.EngineImpl {
         QL.require(exercise.type() == Exercise.Type.European,
                 "cannot use the Jamshidian decomposition on exotic swaptions");
 
-        final VanillaSwap swap = args.swap;
+        final UnderlyingSwap swap = new UnderlyingSwap(args);
         if (!(swap.spread() == 0.0)) {
             throw new LibraryException("non zero spread (" + number(swap.spread()) + ") not allowed");
         }
 
-        final double nominal = swap.nominal();
-        QL.require(!Double.isNaN(nominal) && nominal != Constants.NULL_REAL,
-                "non-constant nominals are not supported yet");
+        final double nominal = swap.constantNominal();
+        QL.require(nominal != Constants.NULL_REAL, "non-constant nominals are not supported yet");
 
         // Reference date + day counter. C++ casts model to
         // TermStructureConsistentModel; Java mirrors via instanceof.
@@ -163,9 +162,6 @@ public class JamshidianSwaptionEngine extends Swaption.EngineImpl {
             referenceDate = tsm.termStructure().currentLink().referenceDate();
             dayCounter = tsm.termStructure().currentLink().dayCounter();
         } else {
-            QL.require(termStructure_ != null && !termStructure_.empty(),
-                    "no term structure available — model is not " + "TermStructureConsistentModel and no fallback "
-                            + "Handle<YieldTermStructure> was provided");
             referenceDate = termStructure_.currentLink().referenceDate();
             dayCounter = termStructure_.currentLink().dayCounter();
         }

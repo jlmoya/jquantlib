@@ -38,30 +38,18 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Bond;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.time.*;
-import org.jquantlib.time.calendars.NullCalendar;
 
 /**
  * Amortizing fixed-rate bond.
  *
  * Java port of QuantLib v1.42.1 {@code ql/instruments/bonds/amortizingfixedratebond.{hpp,cpp}}.
  *
- * The notional vector encodes both amortizations and (Phase 5d.5-Bonds-b) draw-downs once {@link FixedRateLeg} grows
- * {@code withPaymentCalendar} / {@code withPaymentLag} / {@code withExCouponPeriod}. The current Java surface mirrors
- * the simplest constructor — the four arguments needed by {@code testAmortizingFixedRateBond} (settlementDays,
- * notionals, schedule, coupons, accrualDayCounter) — and falls back to the existing {@link FixedRateLeg} builder.
- *
- * Phase 5d.5-Bonds (carry-forward from 5d). The full constructor surface (paymentConvention, issueDate, ex-coupon
- * period, redemptions vector, paymentLag) and the draw-down test live in Phase 5d.5-Bonds-b.
+ * The notional vector encodes both amortizations and draw-downs.
  *
  * @author Jose Moya
  */
 public class AmortizingFixedRateBond extends Bond {
 
-    // unused-import suppression
-    @SuppressWarnings( "unused" )
-    private static final TimeUnit _t = TimeUnit.Years;
-    @SuppressWarnings( "unused" )
-    private static final NullCalendar _nc = new NullCalendar();
     protected Frequency frequency_;
     protected DayCounter dayCounter_;
 
@@ -80,14 +68,26 @@ public class AmortizingFixedRateBond extends Bond {
                 new Date(), new double[] { 100.0 });
     }
 
-    /**
-     * Full Phase 5d.5-Bonds constructor (paymentConvention + issueDate + redemptions vector). The ex-coupon period and
-     * paymentLag arguments are deferred to Phase 5d.5-Bonds-b together with the corresponding {@link FixedRateLeg}
-     * builder additions.
-     */
+    public AmortizingFixedRateBond(final /* @Natural */ int settlementDays, final double[] notionals,
+            final Schedule schedule, final double[] coupons, final DayCounter accrualDayCounter,
+            final BusinessDayConvention paymentConvention, final Date issueDate) {
+        this(settlementDays, notionals, schedule, coupons, accrualDayCounter, paymentConvention, issueDate,
+                new double[] { 100.0 });
+    }
+
+    /** Without an ex-coupon period and a payment lag. */
     public AmortizingFixedRateBond(final /* @Natural */ int settlementDays, final double[] notionals,
             final Schedule schedule, final double[] coupons, final DayCounter accrualDayCounter,
             final BusinessDayConvention paymentConvention, final Date issueDate, final double[] redemptions) {
+        this(settlementDays, notionals, schedule, coupons, accrualDayCounter, paymentConvention, issueDate,
+                new Period(), new Calendar(), BusinessDayConvention.Unadjusted, false, redemptions, 0);
+    }
+
+    public AmortizingFixedRateBond(final /* @Natural */ int settlementDays, final double[] notionals,
+            final Schedule schedule, final double[] coupons, final DayCounter accrualDayCounter,
+            final BusinessDayConvention paymentConvention, final Date issueDate, final Period exCouponPeriod,
+            final Calendar exCouponCalendar, final BusinessDayConvention exCouponConvention,
+            final boolean exCouponEndOfMonth, final double[] redemptions, final int paymentLag) {
 
         super(settlementDays, schedule.calendar(), issueDate);
 
@@ -96,11 +96,59 @@ public class AmortizingFixedRateBond extends Bond {
         maturityDate_ = schedule.endDate().clone();
 
         cashflows_ = new FixedRateLeg(schedule, accrualDayCounter).withNotionals(notionals).withCouponRates(coupons)
-                .withPaymentAdjustment(paymentConvention).Leg();
+                .withPaymentAdjustment(paymentConvention)
+                .withExCouponPeriod(exCouponPeriod, exCouponCalendar, exCouponConvention, exCouponEndOfMonth)
+                .withPaymentLag(paymentLag).Leg();
 
         addRedemptionsToCashflows(redemptions);
 
         QL.ensure(!cashflows().isEmpty(), "bond with no cashflows!");
+    }
+
+    public AmortizingFixedRateBond(final int settlementDays, final double[] notionals, final Schedule schedule,
+            final double[] coupons, final DayCounter accrualDayCounter,
+            final BusinessDayConvention paymentConvention) {
+        this(settlementDays, notionals, schedule, coupons, accrualDayCounter, paymentConvention, new Date(),
+                new Period(), new Calendar(), BusinessDayConvention.Unadjusted, false, new double[] { 100.0 }, 0);
+    }
+
+    public AmortizingFixedRateBond(final int settlementDays, final double[] notionals, final Schedule schedule,
+            final double[] coupons, final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention,
+            final Date issueDate, final Period exCouponPeriod) {
+        this(settlementDays, notionals, schedule, coupons, accrualDayCounter, paymentConvention, issueDate,
+                exCouponPeriod, new Calendar(), BusinessDayConvention.Unadjusted, false, new double[] { 100.0 }, 0);
+    }
+
+    public AmortizingFixedRateBond(final int settlementDays, final double[] notionals, final Schedule schedule,
+            final double[] coupons, final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention,
+            final Date issueDate, final Period exCouponPeriod, final Calendar exCouponCalendar) {
+        this(settlementDays, notionals, schedule, coupons, accrualDayCounter, paymentConvention, issueDate,
+                exCouponPeriod, exCouponCalendar, BusinessDayConvention.Unadjusted, false, new double[] { 100.0 }, 0);
+    }
+
+    public AmortizingFixedRateBond(final int settlementDays, final double[] notionals, final Schedule schedule,
+            final double[] coupons, final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention,
+            final Date issueDate, final Period exCouponPeriod, final Calendar exCouponCalendar,
+            final BusinessDayConvention exCouponConvention) {
+        this(settlementDays, notionals, schedule, coupons, accrualDayCounter, paymentConvention, issueDate,
+                exCouponPeriod, exCouponCalendar, exCouponConvention, false, new double[] { 100.0 }, 0);
+    }
+
+    public AmortizingFixedRateBond(final int settlementDays, final double[] notionals, final Schedule schedule,
+            final double[] coupons, final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention,
+            final Date issueDate, final Period exCouponPeriod, final Calendar exCouponCalendar,
+            final BusinessDayConvention exCouponConvention, final boolean exCouponEndOfMonth) {
+        this(settlementDays, notionals, schedule, coupons, accrualDayCounter, paymentConvention, issueDate,
+                exCouponPeriod, exCouponCalendar, exCouponConvention, exCouponEndOfMonth, new double[] { 100.0 }, 0);
+    }
+
+    public AmortizingFixedRateBond(final int settlementDays, final double[] notionals, final Schedule schedule,
+            final double[] coupons, final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention,
+            final Date issueDate, final Period exCouponPeriod, final Calendar exCouponCalendar,
+            final BusinessDayConvention exCouponConvention, final boolean exCouponEndOfMonth,
+            final double[] redemptions) {
+        this(settlementDays, notionals, schedule, coupons, accrualDayCounter, paymentConvention, issueDate,
+                exCouponPeriod, exCouponCalendar, exCouponConvention, exCouponEndOfMonth, redemptions, 0);
     }
 
     /**

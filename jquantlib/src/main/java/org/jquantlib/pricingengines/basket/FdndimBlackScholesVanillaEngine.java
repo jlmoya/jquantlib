@@ -106,6 +106,16 @@ public class FdndimBlackScholesVanillaEngine extends BasketOption.Engine {
         }
     }
 
+    public FdndimBlackScholesVanillaEngine(final List< GeneralizedBlackScholesProcess > processes, final Matrix rho,
+            final int[] xGrids) {
+        this(processes, rho, xGrids, 50, 0, FdmSchemeDesc.Douglas());
+    }
+
+    public FdndimBlackScholesVanillaEngine(final List< GeneralizedBlackScholesProcess > processes, final Matrix rho,
+            final int[] xGrids, final int tGrid, final int dampingSteps) {
+        this(processes, rho, xGrids, tGrid, dampingSteps, FdmSchemeDesc.Douglas());
+    }
+
     /** Convenience: explicit per-asset grids; defaults tGrid=50, no damping, Douglas scheme. */
     public FdndimBlackScholesVanillaEngine(final List< GeneralizedBlackScholesProcess > processes, final Matrix rho,
             final int[] xGrids, final int tGrid) {
@@ -118,6 +128,16 @@ public class FdndimBlackScholesVanillaEngine extends BasketOption.Engine {
         this(processes, rho, new int[] { xGrid }, tGrid, dampingSteps, schemeDesc);
     }
 
+    public FdndimBlackScholesVanillaEngine(final List< GeneralizedBlackScholesProcess > processes, final Matrix rho,
+            final int xGrid) {
+        this(processes, rho, xGrid, 50, 0, FdmSchemeDesc.Douglas());
+    }
+
+    public FdndimBlackScholesVanillaEngine(final List< GeneralizedBlackScholesProcess > processes, final Matrix rho,
+            final int xGrid, final int tGrid, final int dampingSteps) {
+        this(processes, rho, xGrid, tGrid, dampingSteps, FdmSchemeDesc.Douglas());
+    }
+
     /** Auto-scaled grid sizing with default damping/scheme. */
     public FdndimBlackScholesVanillaEngine(final List< GeneralizedBlackScholesProcess > processes, final Matrix rho,
             final int xGrid, final int tGrid) {
@@ -128,7 +148,8 @@ public class FdndimBlackScholesVanillaEngine extends BasketOption.Engine {
     public void calculate() {
         QL.require(processes.size() <= MAX_SUPPORTED_DIM,
                 "This engine does not support " + processes.size() + " underlyings. " + "Max number of underlyings is "
-                        + MAX_SUPPORTED_DIM + ".");
+                        + MAX_SUPPORTED_DIM + ". Please change preprocessor constant PDE_MAX_SUPPORTED_DIM and recompile "
+                        + "if a larger number of underlyings is needed.");
 
         final Date maturityDate = arguments_.exercise.lastDate();
         final double maturity = processes.get(0).time(maturityDate);

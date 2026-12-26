@@ -64,6 +64,7 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.DataFormatters;
 import org.jquantlib.util.Observer;
 
 import java.util.ArrayList;
@@ -94,97 +95,80 @@ public class CapFloor extends Instrument {
     private final Type type_;
 
     private final Leg floatingLeg_;
-    private final Handle< YieldTermStructure > termStructure_;
-    private List</*@Rate*/ Double > capRates_;
-    private List</*@Rate*/ Double > floorRates_;
+    private final List</*@Rate*/ Double > capRates_;
+    private final List</*@Rate*/ Double > floorRates_;
 
     /** The rates of the last caplet or floorlet given are used for the ones that follow. */
     public CapFloor(final CapFloor.Type type, final Leg floatingLeg, final List</*@Rate*/ Double > capRates,
             final List</*@Rate*/ Double > floorRates) {
-        this(type, floatingLeg, capRates, floorRates, null, null);
+        this.type_ = type;
+        this.floatingLeg_ = floatingLeg;
+        this.capRates_ = capRates == null ? new ArrayList<>() : new ArrayList<>(capRates);
+        this.floorRates_ = floorRates == null ? new ArrayList<>() : new ArrayList<>(floorRates);
+
+        if ( type_ == Type.Cap || type_ == Type.Collar ) {
+            QL.require(!capRates_.isEmpty(), "no cap rates given");
+            fill(capRates_);
+        }
+        if ( type_ == Type.Floor || type_ == Type.Collar ) {
+            QL.require(!floorRates_.isEmpty(), "no floor rates given");
+            fill(floorRates_);
+        }
+        for ( final CashFlow cashFlow : floatingLeg_ ) {
+            cashFlow.addObserver(this);
+        }
     }
 
     /** A cap or a floor; a collar needs two lists of rates. */
     public CapFloor(final Type type, final Leg floatingLeg, final List</*@Rate*/ Double > strikes) {
-        this(type, floatingLeg, strikes, null, null);
+        this.type_ = type;
+        this.floatingLeg_ = floatingLeg;
+        this.capRates_ = new ArrayList<>();
+        this.floorRates_ = new ArrayList<>();
+
+        QL.require(!strikes.isEmpty(), "no strikes given");
+        if ( type_ == Type.Cap ) {
+            capRates_.addAll(strikes);
+            fill(capRates_);
+        } else if ( type_ == Type.Floor ) {
+            floorRates_.addAll(strikes);
+            fill(floorRates_);
+        } else {
+            throw new LibraryException("only Cap/Floor types allowed in this constructor");
+        }
+        for ( final CashFlow cashFlow : floatingLeg_ ) {
+            cashFlow.addObserver(this);
+        }
     }
 
+    /** C++ has no such constructor: the curve belongs to the engine. */
     public CapFloor(final CapFloor.Type type, final Leg floatingLeg, final List</*@Rate*/ Double > capRates,
             final List</*@Rate*/ Double > floorRates, final Handle< YieldTermStructure > termStructure,
             final PricingEngine engine) {
-
-        this.type_ = type;
-        this.floatingLeg_ = floatingLeg;
-        this.capRates_ = capRates == null ? null : new ArrayList<>(capRates);
-        this.floorRates_ = floorRates == null ? null : new ArrayList<>(floorRates);
-        this.termStructure_ = termStructure;
-
-        if ( engine != null ) {
-            setPricingEngine(engine);
-        }
-
-        if ( type_ == Type.Cap || type_ == Type.Collar ) {
-            QL.require(capRates_.size() > 0, "no cap rates given");
-            while ( capRates_.size() < floatingLeg_.size() ) {
-                capRates_.add(capRates_.get(capRates_.size() - 1));
-            }
-        }
-
-        if ( type_ == Type.Floor || type_ == Type.Collar ) {
-            QL.require(floorRates_.size() > 0, "no floor rates given");
-            while ( floorRates_.size() < floatingLeg_.size() ) {
-                floorRates_.add(floorRates_.get(floorRates_.size() - 1));
-            }
-        }
-
-        final Date evaluationDate = new Settings().evaluationDate();
-        for ( final CashFlow cashFlow : floatingLeg_ ) {
-            cashFlow.addObserver(this);
-        }
-
-        // termStructure may be empty when callers pass the curve through
-        // the engine instead (post-v1.42.1 style). Only register if non-null
-        // to preserve historical observation points.
-        if ( this.termStructure_ != null ) {
-            this.termStructure_.addObserver(this);
-        }
-        evaluationDate.addObserver(this);
+        this(type, floatingLeg, capRates, floorRates);
+        observe(termStructure, engine);
     }
 
+    /** C++ has no such constructor: the curve belongs to the engine. */
     public CapFloor(final Type type, final Leg floatingLeg, final List</*@Rate*/ Double > strikes,
             final Handle< YieldTermStructure > termStructure, final PricingEngine engine) {
+        this(type, floatingLeg, strikes);
+        observe(termStructure, engine);
+    }
 
-        this.type_ = type;
-        this.floatingLeg_ = floatingLeg;
-        this.termStructure_ = termStructure;
-
+    private void observe(final Handle< YieldTermStructure > termStructure, final PricingEngine engine) {
         if ( engine != null ) {
             setPricingEngine(engine);
         }
-
-        QL.require(strikes.size() > 0, "no strikes given");
-        if ( type_ == Type.Cap ) {
-            capRates_ = new ArrayList<>(strikes);
-            while ( capRates_.size() < floatingLeg_.size() ) {
-                capRates_.add(capRates_.get(capRates_.size() - 1));
-            }
-        } else if ( type_ == Type.Floor ) {
-            floorRates_ = new ArrayList<>(strikes);
-            while ( floorRates_.size() < floatingLeg_.size() ) {
-                floorRates_.add(floorRates_.get(floorRates_.size() - 1));
-            }
-        } else
-            throw new LibraryException("only Cap/Floor types allowed in this constructor");
-
-        final Date evaluationDate = new Settings().evaluationDate();
-        for ( final CashFlow cashFlow : floatingLeg_ ) {
-            cashFlow.addObserver(this);
+        if ( termStructure != null ) {
+            termStructure.addObserver(this);
         }
+    }
 
-        if ( this.termStructure_ != null ) {
-            this.termStructure_.addObserver(this);
+    private void fill(final List</*@Rate*/ Double > rates) {
+        while ( rates.size() < floatingLeg_.size() ) {
+            rates.add(rates.get(rates.size() - 1));
         }
-        evaluationDate.addObserver(this);
     }
 
     public Type type() {
@@ -201,10 +185,6 @@ public class CapFloor extends Instrument {
 
     public Leg floatingLeg() {
         return floatingLeg_;
-    }
-
-    public /*@Rate*/double atmRate() {
-        return atmRate(termStructure_.currentLink());
     }
 
     public /*@Rate*/double atmRate(final YieldTermStructure discountCurve) {
@@ -246,8 +226,10 @@ public class CapFloor extends Instrument {
 
     /** The i-th optionlet, counted from zero, as a cap, floor or collar with only one cash flow. */
     public CapFloor optionlet(final int i) {
-        QL.require(i >= 0 && i < floatingLeg_.size(),
-                "optionlet number " + (i + 1) + " does not exist, only " + floatingLeg_.size());
+        if ( !(i < floatingLeg_.size()) ) {
+            throw new LibraryException(
+                    DataFormatters.ordinal(i + 1) + " optionlet does not exist, only " + floatingLeg_.size());
+        }
         final Leg cf = new Leg();
         cf.add(floatingLeg_.get(i));
         final List< Double > cap = new ArrayList<>();
@@ -259,126 +241,6 @@ public class CapFloor extends Instrument {
             floor.add(floorRates_.get(i));
         }
         return new CapFloor(type_, cf, cap, floor);
-    }
-
-    public Date lastFixingDate() {
-        final CashFlow lastCoupon = floatingLeg_.get(floatingLeg_.size() - 1); // no linkedlist :-(
-        final FloatingRateCoupon lastFloatingCoupon = (FloatingRateCoupon) lastCoupon;
-        return lastFloatingCoupon.fixingDate();
-    }
-
-    /** Returns the cached engine results, casting to Instrument.ResultsImpl. */
-    private Instrument.ResultsImpl engineResults() {
-        NPV();
-        return (Instrument.ResultsImpl) engine.getResults();
-    }
-
-    //
-    // additional-result accessors for the per-optionlet vectors populated
-    // by BlackCapFloorEngine (and, when wired, BachelierCapFloorEngine).
-    //
-    // <p>C++ QuantLib v1.42.1 does NOT declare named accessors on
-    // {@code CapFloor}; callers read the named entries directly via the
-    // templated {@code Instrument::result<T>("optionletsPrice")} on the
-    // base class (e.g. test-suite/capfloor.cpp:615-616, 697-714). Java's
-    // {@link Instrument#fetchResults} does not copy the engine's
-    // {@code additionalResults} map up to the instrument level, so these
-    // accessors are the Java-idiomatic way to expose the per-optionlet
-    // vectors that the engine populates. Each accessor triggers
-    // {@link #NPV()} so the engine has run, then reads the result from
-    // {@code engine.getResults()}.
-    //
-    // <p>{@code optionletsBPS} is included for API symmetry with the
-    // higher-level QuantLib conventions; the in-tree engines do not yet
-    // populate it, so it returns {@code null} until a future engine adds it.
-    //
-
-    /**
-     * Returns the named additional-result entry as a {@code double[]} or {@code null} when the engine has not populated
-     * the key. Mirrors the C++ {@code cap->result<std::vector<Real>>(key)} idiom.
-     */
-    private double[] optionletsArray(final String key) {
-        final Object o = engineResults().additionalResults().get(key);
-        if ( o == null ) {
-            return null;
-        }
-        if ( o instanceof double[] ) {
-            return (double[]) o;
-        }
-        // Defensive: some engines may store the per-optionlet vector as an
-        // Array/Number[]; convert. (Current Black/Bachelier engines store
-        // raw double[].)
-        if (o instanceof org.jquantlib.math.matrixutilities.Array a) {
-            final double[] dst = new double[a.size()];
-            for ( int i = 0; i < dst.length; ++i ) {
-                dst[i] = a.get(i);
-            }
-            return dst;
-        }
-        if ( o instanceof Number[] ) {
-            final Number[] src = (Number[]) o;
-            final double[] dst = new double[src.length];
-            for ( int i = 0; i < src.length; ++i ) {
-                dst[i] = src[i].doubleValue();
-            }
-            return dst;
-        }
-        throw new LibraryException("unexpected type for additionalResults[\"" + key + "\"]: " + o.getClass().getName());
-    }
-
-    /**
-     * Per-optionlet NPVs (caplet/floorlet prices). Mirrors the C++
-     * {@code cap->result<std::vector<Real>>("optionletsPrice")} call site (test-suite/capfloor.cpp:615-616).
-     */
-    public double[] optionletsPrice() {
-        return optionletsArray("optionletsPrice");
-    }
-
-    /**
-     * Per-optionlet BPS. Not currently populated by the in-tree engines; returns {@code null}. Reserved for API
-     * symmetry.
-     */
-    public double[] optionletsBPS() {
-        return optionletsArray("optionletsBPS");
-    }
-
-    /**
-     * Per-optionlet analytic delta. Mirrors the C++ {@code cap->result<std::vector<Real>>("optionletsDelta")} call site
-     * (test-suite/capfloor.cpp:697-698).
-     */
-    public double[] optionletsDelta() {
-        return optionletsArray("optionletsDelta");
-    }
-
-    /**
-     * Per-optionlet vega. Mirrors C++ {@code "optionletsVega"} additional result populated by
-     * {@link BlackCapFloorEngine#calculate()}.
-     */
-    public double[] optionletsVega() {
-        return optionletsArray("optionletsVega");
-    }
-
-    /**
-     * Per-optionlet ATM forward (the forward rate used for each caplet pricing). Mirrors C++
-     * {@code "optionletsAtmForward"}.
-     */
-    public double[] optionletsAtmForward() {
-        return optionletsArray("optionletsAtmForward");
-    }
-
-    /**
-     * Per-optionlet Black standard deviation. Mirrors C++ {@code "optionletsStdDev"}; only populated when the cap/floor
-     * is not a collar (BlackCapFloorEngine.cpp:164-165).
-     */
-    public double[] optionletsStdDev() {
-        return optionletsArray("optionletsStdDev");
-    }
-
-    /**
-     * Per-optionlet discount factor at the payment date. Mirrors C++ {@code "optionletsDiscountFactor"}.
-     */
-    public double[] optionletsDiscountFactor() {
-        return optionletsArray("optionletsDiscountFactor");
     }
 
     /**
@@ -403,6 +265,30 @@ public class CapFloor extends Instrument {
         final NewtonSafe solver = new NewtonSafe();
         solver.setMaxEvaluations(maxEvaluations);
         return solver.solve(f, accuracy, guess, minVol, maxVol);
+    }
+
+    public double impliedVolatility(final double targetValue, final Handle< YieldTermStructure > d,
+            final double guess, final double accuracy) {
+        return impliedVolatility(targetValue, d, guess, accuracy, 100, 1.0e-7, 4.0, VolatilityType.ShiftedLognormal,
+                0.0);
+    }
+
+    public double impliedVolatility(final double targetValue, final Handle< YieldTermStructure > d,
+            final double guess, final double accuracy, final int maxEvaluations) {
+        return impliedVolatility(targetValue, d, guess, accuracy, maxEvaluations, 1.0e-7, 4.0,
+                VolatilityType.ShiftedLognormal, 0.0);
+    }
+
+    public double impliedVolatility(final double targetValue, final Handle< YieldTermStructure > d,
+            final double guess, final double accuracy, final int maxEvaluations, final double minVol) {
+        return impliedVolatility(targetValue, d, guess, accuracy, maxEvaluations, minVol, 4.0,
+                VolatilityType.ShiftedLognormal, 0.0);
+    }
+
+    public double impliedVolatility(final double targetValue, final Handle< YieldTermStructure > d,
+            final double guess, final double accuracy, final int maxEvaluations, final double minVol,
+            final double maxVol, final VolatilityType type) {
+        return impliedVolatility(targetValue, d, guess, accuracy, maxEvaluations, minVol, maxVol, type, 0.0);
     }
 
     //
@@ -433,8 +319,8 @@ public class CapFloor extends Instrument {
      */
     @Override
     protected void setupArguments(final PricingEngine.Arguments args) {
+        QL.require(args instanceof CapFloor.ArgumentsImpl, "wrong argument type");
         final CapFloor.ArgumentsImpl arguments = (CapFloor.ArgumentsImpl) args;
-        QL.require(arguments != null, "wrong argument type");
 
         final int n = floatingLeg_.size();
 
@@ -526,14 +412,8 @@ public class CapFloor extends Instrument {
      * <p>Mirrors the C++ anonymous-namespace {@code ImpliedCapVolHelper}
      * (capfloor.cpp:37-108). The helper owns a {@link SimpleQuote} shared with an internal {@link BlackCapFloorEngine}
      * (ShiftedLognormal) or {@link BachelierCapFloorEngine} (Normal); each call to {@link #op(double)} sets the quote
-     * to the trial volatility, triggers the engine, and returns {@code engineNPV - targetValue}.
-     *
-     * <h3>Derivative</h3>
-     * <p>C++ reads the analytical {@code vega} from
-     * {@code results.additionalResults["vega"]}. The Java {@link BlackCapFloorEngine} populates the same key (Phase
-     * 5e.5b-CFC-d-49), so we read it directly to mirror C++ verbatim. The Java {@link BachelierCapFloorEngine} does not
-     * yet populate {@code additionalResults}; when the cap is priced under {@link VolatilityType#Normal} we fall back
-     * to a central finite difference with a relative bump of {@code 1e-5}. Both branches feed {@link NewtonSafe}.
+     * to the trial volatility, triggers the engine, and returns {@code engineNPV - targetValue}. The derivative is the
+     * {@code vega} of the engine.
      */
     private static final class ImpliedCapVolHelper implements Derivative {
         private final PricingEngine engine_;
@@ -560,11 +440,7 @@ public class CapFloor extends Instrument {
                 throw new LibraryException("unknown VolatilityType (" + type + ")");
             }
 
-            // Mirrors C++ cap.setupArguments(engine_->getArguments()).
-            // CapFloor.setupArguments is protected on Instrument; this is
-            // a nested class of CapFloor so the call is permitted.
             cap.setupArguments(engine_.getArguments());
-            engine_.getArguments().validate();
             this.results_ = (Instrument.ResultsImpl) engine_.getResults();
         }
 
@@ -583,28 +459,14 @@ public class CapFloor extends Instrument {
                 vol_.setValue(x);
                 engine_.calculate();
             }
-            // Prefer the analytical vega populated by the engine (mirrors
-            // C++ capfloor.cpp:98-107). Fall back to a central finite
-            // difference when the engine has not populated the entry yet
-            // (e.g. BachelierCapFloorEngine pre-Phase-5g vega wiring).
             final Object vega = results_.additionalResults().get("vega");
-            if ( vega instanceof Number ) {
-                return ((Number) vega).doubleValue();
-            }
-            final double bump = Math.max(1.0e-7, 1.0e-5 * Math.abs(x));
-            final double fPlus = op(x + bump);
-            final double fMinus = op(x - bump);
-            // Restore engine state at x so subsequent op(x) is consistent.
-            op(x);
-            return (fPlus - fMinus) / (2.0 * bump);
+            QL.require(vega != null, "vega not provided");
+            return (Double) vega;
         }
     }
 
     /**
-     * Concrete arguments DTO populated by {@link CapFloor#setupArguments} and consumed by {@link Engine#calculate}.
-     * Mirrors C++ CapFloor::arguments fields verbatim (capfloor.hpp:138-154); all v1.42.1 fields including
-     * {@code indexes} and {@code spreads} are present and populated by setupArguments. Phase 2j WI-2.2 align:
-     * {@code indexes} array added (was declared in Javadoc but not present as a field).
+     * What {@link CapFloor#setupArguments} gives to the engine. Mirrors C++ {@code CapFloor::arguments}.
      */
     static public class ArgumentsImpl implements CapFloor.Arguments {
         public CapFloor.Type type;
@@ -627,17 +489,21 @@ public class CapFloor extends Instrument {
 
         @Override
         public void validate() {
-            QL.require(endDates.length == startDates.length, "number of start dates different from that of end dates");
-            QL.require(accrualTimes.length == startDates.length,
-                    "number of start dates different from that of accrual times");
-            QL.require(type == CapFloor.Type.Floor || capRates.length == startDates.length,
-                    "number of start dates different from that of cap rates");
-            QL.require(type == CapFloor.Type.Cap || floorRates.length == startDates.length,
-                    "number of start dates different from that of floor rates");
-            QL.require(gearings.length == startDates.length, "number of start dates different from that of gearings");
-            QL.require(spreads.length == startDates.length, "number of start dates different from that of spreads");
-            QL.require(nominals.length == startDates.length, "number of start dates different from that of nominals");
-            QL.require(forwards.length == startDates.length, "number of start dates different from that of forwards");
+            require(endDates.length == startDates.length, "end dates", endDates);
+            require(accrualTimes.length == startDates.length, "accrual times", accrualTimes);
+            require(type == CapFloor.Type.Floor || capRates.length == startDates.length, "cap rates", capRates);
+            require(type == CapFloor.Type.Cap || floorRates.length == startDates.length, "floor rates", floorRates);
+            require(gearings.length == startDates.length, "gearings", gearings);
+            require(spreads.length == startDates.length, "spreads", spreads);
+            require(nominals.length == startDates.length, "nominals", nominals);
+            require(forwards.length == startDates.length, "forwards", forwards);
+        }
+
+        private void require(final boolean condition, final String what, final Object array) {
+            if ( !condition ) {
+                throw new LibraryException("number of start dates (" + startDates.length
+                        + ") different from that of " + what + " (" + java.lang.reflect.Array.getLength(array) + ")");
+            }
         }
     }
 

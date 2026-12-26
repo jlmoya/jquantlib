@@ -97,6 +97,19 @@ public class FdBlackScholesShoutEngine extends OneAssetOption.EngineImpl {
         this(process, null, tGrid, xGrid, dampingSteps, schemeDesc);
     }
 
+    public FdBlackScholesShoutEngine(final GeneralizedBlackScholesProcess process, final int tGrid) {
+        this(process, tGrid, 100, 0, FdmSchemeDesc.Douglas());
+    }
+
+    public FdBlackScholesShoutEngine(final GeneralizedBlackScholesProcess process, final int tGrid, final int xGrid) {
+        this(process, tGrid, xGrid, 0, FdmSchemeDesc.Douglas());
+    }
+
+    public FdBlackScholesShoutEngine(final GeneralizedBlackScholesProcess process, final int tGrid, final int xGrid,
+            final int dampingSteps) {
+        this(process, tGrid, xGrid, dampingSteps, FdmSchemeDesc.Douglas());
+    }
+
     /**
      * Full ctor mirroring C++ v1.42.1 second constructor.
      *
@@ -121,6 +134,25 @@ public class FdBlackScholesShoutEngine extends OneAssetOption.EngineImpl {
         this.r = (OneAssetOption.ResultsImpl) results_;
         this.greeks = r.greeks();
         process.addObserver(this);
+    }
+
+    public FdBlackScholesShoutEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends) {
+        this(process, dividends, 100, 100, 0, FdmSchemeDesc.Douglas());
+    }
+
+    public FdBlackScholesShoutEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
+            final int tGrid) {
+        this(process, dividends, tGrid, 100, 0, FdmSchemeDesc.Douglas());
+    }
+
+    public FdBlackScholesShoutEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
+            final int tGrid, final int xGrid) {
+        this(process, dividends, tGrid, xGrid, 0, FdmSchemeDesc.Douglas());
+    }
+
+    public FdBlackScholesShoutEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
+            final int tGrid, final int xGrid, final int dampingSteps) {
+        this(process, dividends, tGrid, xGrid, dampingSteps, FdmSchemeDesc.Douglas());
     }
 
     @Override

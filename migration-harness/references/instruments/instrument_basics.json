@@ -1,0 +1,121 @@
+{
+  "cases": [
+    {
+      "expected": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "inputs": {},
+      "name": "notifications/stock"
+    },
+    {
+      "expected": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "inputs": {},
+      "name": "notifications/option"
+    },
+    {
+      "expected": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "inputs": {},
+      "name": "notifications/swap"
+    },
+    {
+      "expected": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "inputs": {},
+      "name": "notifications/composite"
+    },
+    {
+      "expected": {
+        "dates": [
+          42273
+        ],
+        "last": 42273,
+        "payoffAtExpiry": false,
+        "type": "Bermudan"
+      },
+      "inputs": {},
+      "name": "exercise/one date"
+    },
+    {
+      "expected": {
+        "dates": [
+          42273
+        ],
+        "last": 42273,
+        "payoffAtExpiry": true,
+        "type": "Bermudan"
+      },
+      "inputs": {},
+      "name": "exercise/one date at expiry"
+    },
+    {
+      "expected": {
+        "dates": [
+          42273,
+          42283,
+          42293
+        ],
+        "last": 42293,
+        "payoffAtExpiry": true,
+        "type": "Bermudan"
+      },
+      "inputs": {},
+      "name": "exercise/in disorder"
+    },
+    {
+      "expected": {
+        "NPV": -10.652368004287908,
+        "fairRate": 0.06059989974620741,
+        "fairSpread": -0.05279278771992109,
+        "fixedLegBPS": 0.017578194104115787,
+        "fixedLegNPV": 89.53469964416729,
+        "floatLegNPV": -100.1870676484552,
+        "flows": [
+          {
+            "amount": 0.0,
+            "date": 42447
+          },
+          {
+            "amount": 0.0,
+            "date": 42632
+          },
+          {
+            "amount": 0.0,
+            "date": 42814
+          },
+          {
+            "amount": 0.0,
+            "date": 42996
+          },
+          {
+            "amount": 93.204,
+            "date": 42996
+          }
+        ]
+      },
+      "inputs": {},
+      "name": "cpi swap without rate"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T17:04:43Z",
+  "generated_by": "instrument_basics_probe",
+  "test_group": "instruments/instrument_basics"
+}

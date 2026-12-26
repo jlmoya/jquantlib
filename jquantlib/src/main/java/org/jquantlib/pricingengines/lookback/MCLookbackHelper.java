@@ -25,6 +25,7 @@ package org.jquantlib.pricingengines.lookback;
 
 import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
@@ -60,7 +61,7 @@ final class MCLookbackHelper {
             final int steps = (int) (timeStepsPerYear * residualTime);
             return new TimeGrid(residualTime, Math.max(steps, 1));
         } else {
-            throw new RuntimeException("time steps not specified");
+            throw new LibraryException("time steps not specified");
         }
     }
 

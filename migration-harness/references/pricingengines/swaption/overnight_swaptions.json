@@ -1,0 +1,134 @@
+{
+  "cases": [
+    {
+      "expected": 16536.46792312999,
+      "inputs": {},
+      "name": "payer/tree european"
+    },
+    {
+      "expected": 24443.2560741054,
+      "inputs": {},
+      "name": "payer/tree bermudan"
+    },
+    {
+      "expected": 20637.946346262375,
+      "inputs": {},
+      "name": "payer/tree with the same nominals"
+    },
+    {
+      "expected": "nominal is not constant",
+      "inputs": {},
+      "name": "payer/tree amortizing"
+    },
+    {
+      "expected": 11603.963098871998,
+      "inputs": {},
+      "name": "payer/jamshidian"
+    },
+    {
+      "expected": "non zero spread (0.002) not allowed",
+      "inputs": {},
+      "name": "payer/jamshidian with spread"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "payer/jamshidian amortizing"
+    },
+    {
+      "expected": 11602.249600950487,
+      "inputs": {},
+      "name": "payer/gaussian jamshidian"
+    },
+    {
+      "expected": "non zero spread (0.002) not allowed",
+      "inputs": {},
+      "name": "payer/gaussian jamshidian with spread"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "payer/gaussian jamshidian amortizing"
+    },
+    {
+      "expected": 14831.61779824081,
+      "inputs": {},
+      "name": "payer/g2"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "payer/g2 amortizing"
+    },
+    {
+      "expected": 9798.333636587246,
+      "inputs": {},
+      "name": "receiver/tree european"
+    },
+    {
+      "expected": 14729.366011420443,
+      "inputs": {},
+      "name": "receiver/tree bermudan"
+    },
+    {
+      "expected": 18533.38160166982,
+      "inputs": {},
+      "name": "receiver/tree with the same nominals"
+    },
+    {
+      "expected": "nominal is not constant",
+      "inputs": {},
+      "name": "receiver/tree amortizing"
+    },
+    {
+      "expected": 13782.118297599847,
+      "inputs": {},
+      "name": "receiver/jamshidian"
+    },
+    {
+      "expected": "non zero spread (0.002) not allowed",
+      "inputs": {},
+      "name": "receiver/jamshidian with spread"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "receiver/jamshidian amortizing"
+    },
+    {
+      "expected": 13780.318984493115,
+      "inputs": {},
+      "name": "receiver/gaussian jamshidian"
+    },
+    {
+      "expected": "non zero spread (0.002) not allowed",
+      "inputs": {},
+      "name": "receiver/gaussian jamshidian with spread"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "receiver/gaussian jamshidian amortizing"
+    },
+    {
+      "expected": 8168.352956117932,
+      "inputs": {},
+      "name": "receiver/g2"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "receiver/g2 amortizing"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "discretized swap without nominal"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T17:24:12Z",
+  "generated_by": "overnight_swaptions_probe",
+  "test_group": "pricingengines/swaption/overnight_swaptions"
+}

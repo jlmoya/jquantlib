@@ -1,0 +1,554 @@
+{
+  "cases": [
+    {
+      "expected": 0.2499995140154989,
+      "inputs": {},
+      "name": "implied/displaced"
+    },
+    {
+      "expected": 0.2499997615814209,
+      "inputs": {},
+      "name": "implied/guess"
+    },
+    {
+      "expected": 0.24999999999977263,
+      "inputs": {},
+      "name": "implied/accuracy"
+    },
+    {
+      "expected": "maximum number of function evaluations (2) exceeded",
+      "inputs": {},
+      "name": "implied/iterations"
+    },
+    {
+      "expected": 0.31715412589703557,
+      "inputs": {},
+      "name": "implied/plain"
+    },
+    {
+      "expected": 0.40917474418042665,
+      "inputs": {},
+      "name": "implied/discounted"
+    },
+    {
+      "expected": "stdDev (-0.25) must be non-negative",
+      "inputs": {},
+      "name": "black/stdDev"
+    },
+    {
+      "expected": "discount (0) must be positive",
+      "inputs": {},
+      "name": "black/discount"
+    },
+    {
+      "expected": "stdDev (-0.25) must be non-negative",
+      "inputs": {},
+      "name": "bachelier/stdDev"
+    },
+    {
+      "expected": "option price (-0.0125) must be non-negative",
+      "inputs": {},
+      "name": "implied/price"
+    },
+    {
+      "expected": "discount (-1) must be positive",
+      "inputs": {},
+      "name": "implied/discount first"
+    },
+    {
+      "expected": "stdDev guess (-0.1) must be non-negative",
+      "inputs": {},
+      "name": "implied/negative guess"
+    },
+    {
+      "expected": "blackPrice (-0.5) must be non-negative",
+      "inputs": {},
+      "name": "approximation/price"
+    },
+    {
+      "expected": "blackAtmPrice (-0.5) must be non-negative",
+      "inputs": {},
+      "name": "chambers/atm price"
+    },
+    {
+      "expected": "blackPrice (-0.5) must be non-negative",
+      "inputs": {},
+      "name": "rs/price"
+    },
+    {
+      "expected": "strike + displacement (-0.04 + 0.01) must be non-negative",
+      "inputs": {},
+      "name": "rs/strike"
+    },
+    {
+      "expected": "option price (-0.5) must be non-negative",
+      "inputs": {},
+      "name": "lirs/price"
+    },
+    {
+      "expected": "normalized call price (-0.4) must be positive",
+      "inputs": {},
+      "name": "lirs/call price"
+    },
+    {
+      "expected": "max iterations exceeded",
+      "inputs": {},
+      "name": "lirs/iterations"
+    },
+    {
+      "expected": "unsupported payoff type: PercentageStrike",
+      "inputs": {},
+      "name": "calculator/percentage strike"
+    },
+    {
+      "expected": "unsupported payoff type: SuperShare",
+      "inputs": {},
+      "name": "calculator/super share"
+    },
+    {
+      "expected": "unsupported payoff type: PercentageStrike",
+      "inputs": {},
+      "name": "bachelier calculator/percentage strike"
+    },
+    {
+      "expected": "forward (-5.21053) must be positive",
+      "inputs": {},
+      "name": "black scholes calculator/spot"
+    },
+    {
+      "expected": "forward (0) must be positive",
+      "inputs": {},
+      "name": "black scholes calculator/no spot"
+    },
+    {
+      "expected": "forward (0) must be positive",
+      "inputs": {},
+      "name": "black scholes calculator/growth"
+    },
+    {
+      "expected": "forward (-5.5) must be positive",
+      "inputs": {},
+      "name": "black calculator/forward"
+    },
+    {
+      "expected": "stdDev (-0.25) must be non-negative",
+      "inputs": {},
+      "name": "black calculator/stdDev"
+    },
+    {
+      "expected": "discount (0) must be positive",
+      "inputs": {},
+      "name": "black calculator/discount"
+    },
+    {
+      "expected": "positive spot value required: -1.5 not allowed",
+      "inputs": {},
+      "name": "black calculator/delta"
+    },
+    {
+      "expected": "positive spot value required: 0 not allowed",
+      "inputs": {},
+      "name": "black calculator/gamma"
+    },
+    {
+      "expected": "negative maturity not allowed",
+      "inputs": {},
+      "name": "black calculator/vega"
+    },
+    {
+      "expected": "negative maturity not allowed",
+      "inputs": {},
+      "name": "black calculator/rho"
+    },
+    {
+      "expected": "positive spot value required: -1 not allowed",
+      "inputs": {},
+      "name": "black calculator/theta"
+    },
+    {
+      "expected": "negative variance not allowed",
+      "inputs": {},
+      "name": "american payoff/variance"
+    },
+    {
+      "expected": "seasoned continuous geometric Asian options not yet supported - requires adjustment of forward price and variance based on accumulated geometric average. This feature needs mathematical review and implementation.",
+      "inputs": {},
+      "name": "asian/seasoned"
+    },
+    {
+      "expected": "This engine does not support 5 underlyings. Max number of underlyings is 4. Please change preprocessor constant PDE_MAX_SUPPORTED_DIM and recompile if a larger number of underlyings is needed.",
+      "inputs": {},
+      "name": "basket/five assets"
+    },
+    {
+      "expected": "1 iterations have been not enough to reach the required 1e-06 accuracy. The 1st addendum was 1 while the running sum was 2.01151",
+      "inputs": {},
+      "name": "jump diffusion/1"
+    },
+    {
+      "expected": "3 iterations have been not enough to reach the required 1e-06 accuracy. The 3rd addendum was 2.60343 while the running sum was 8.20398",
+      "inputs": {},
+      "name": "jump diffusion/3"
+    },
+    {
+      "expected": "non negative running sum required: -2.5 not allowed",
+      "inputs": {},
+      "name": "asian/running sum"
+    },
+    {
+      "expected": "positive running product required: 0 not allowed",
+      "inputs": {},
+      "name": "asian/running product"
+    },
+    {
+      "expected": "null running product",
+      "inputs": {},
+      "name": "asian/no running product"
+    },
+    {
+      "expected": "no payoff given",
+      "inputs": {},
+      "name": "option/no payoff"
+    },
+    {
+      "expected": " no choosing date given",
+      "inputs": {},
+      "name": "chooser/no date"
+    },
+    {
+      "expected": " no choosing date given",
+      "inputs": {},
+      "name": "complex chooser/no date"
+    },
+    {
+      "expected": "payoff is only defined for two underlyings",
+      "inputs": {},
+      "name": "basket/spread of three"
+    },
+    {
+      "expected": 10.0,
+      "inputs": {},
+      "name": "basket/more assets than weights"
+    },
+    {
+      "expected": 14.934531332211428,
+      "inputs": {},
+      "name": "cap/payment today 0"
+    },
+    {
+      "expected": 30.267864665544764,
+      "inputs": {},
+      "name": "cap/payment today 1"
+    },
+    {
+      "expected": 30.267864665544764,
+      "inputs": {},
+      "name": "cap/payment today 2"
+    },
+    {
+      "expected": 30.267864665544764,
+      "inputs": {},
+      "name": "cap/payment today 3"
+    },
+    {
+      "expected": 14.934531332211428,
+      "inputs": {},
+      "name": "cap/payment today 4"
+    },
+    {
+      "expected": 14.934531332211428,
+      "inputs": {},
+      "name": "cap/payment today 5"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "cap/analytic without curve"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "cap/tree without curve"
+    },
+    {
+      "expected": 15.589658980602932,
+      "inputs": {},
+      "name": "cap/analytic with curve"
+    },
+    {
+      "expected": "stdDev (nan) must be non-negative",
+      "inputs": {},
+      "name": "cap/no volatility"
+    },
+    {
+      "expected": "stdDev (nan) must be non-negative",
+      "inputs": {},
+      "name": "cap/no normal volatility"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "swaption/jamshidian without curve"
+    },
+    {
+      "expected": 8826.320930112399,
+      "inputs": {},
+      "name": "currencies/value"
+    },
+    {
+      "expected": "Discounting term structure handle is empty.",
+      "inputs": {},
+      "name": "currencies/no curve"
+    },
+    {
+      "expected": "FX spot quote handle is empty.",
+      "inputs": {},
+      "name": "currencies/no quote"
+    },
+    {
+      "expected": "Term structures should have the same reference date.",
+      "inputs": {},
+      "name": "currencies/reference dates"
+    },
+    {
+      "expected": "Settlement date (September 15th, 2015) cannot be before discount curve reference date (September 16th, 2015)",
+      "inputs": {},
+      "name": "currencies/settlement"
+    },
+    {
+      "expected": "NPV date (September 14th, 2015) cannot be before discount curve reference date (September 16th, 2015)",
+      "inputs": {},
+      "name": "currencies/npv date"
+    },
+    {
+      "expected": "FX settlement date (September 13th, 2015) cannot be before discount curve reference date (September 16th, 2015)",
+      "inputs": {},
+      "name": "currencies/fx settlement"
+    },
+    {
+      "expected": "2nd leg: leg ccy (GBP) must be domesticCcy (USD) or foreignCcy (EUR)",
+      "inputs": {},
+      "name": "currencies/other currency"
+    },
+    {
+      "expected": "maximum integraton order (192) exceeded",
+      "inputs": {},
+      "name": "heston/integration order"
+    },
+    {
+      "expected": [
+        "number of steps not given",
+        "number of steps overspecified",
+        "tolerance already set",
+        "number of samples already set"
+      ],
+      "inputs": {},
+      "name": "builder/european"
+    },
+    {
+      "expected": [
+        "number of steps not given",
+        "number of steps overspecified",
+        "tolerance already set",
+        "number of samples already set"
+      ],
+      "inputs": {},
+      "name": "builder/american"
+    },
+    {
+      "expected": [
+        "number of steps not given",
+        "number of steps overspecified",
+        "tolerance already set",
+        "number of samples already set"
+      ],
+      "inputs": {},
+      "name": "builder/digital"
+    },
+    {
+      "expected": [
+        "number of steps not given",
+        "number of steps already set",
+        "tolerance already set",
+        "number of samples already set"
+      ],
+      "inputs": {},
+      "name": "builder/heston"
+    },
+    {
+      "expected": [
+        "number of steps not given",
+        "number of steps already set",
+        "tolerance already set",
+        "number of samples already set"
+      ],
+      "inputs": {},
+      "name": "builder/garch"
+    },
+    {
+      "expected": [
+        "number of steps not given",
+        "number of steps overspecified",
+        "tolerance already set",
+        "number of samples already set"
+      ],
+      "inputs": {},
+      "name": "builder/barrier"
+    },
+    {
+      "expected": [
+        "number of steps not given",
+        "number of steps overspecified",
+        "tolerance already set",
+        "number of samples already set"
+      ],
+      "inputs": {},
+      "name": "builder/basket"
+    },
+    {
+      "expected": [
+        "number of steps not given",
+        "number of steps overspecified",
+        "tolerance already set",
+        "number of samples already set"
+      ],
+      "inputs": {},
+      "name": "builder/american basket"
+    },
+    {
+      "expected": [
+        "number of steps not given",
+        "number of steps overspecified - set EITHER steps OR stepsPerYear",
+        "tolerance already set",
+        "number of samples already set"
+      ],
+      "inputs": {},
+      "name": "builder/forward"
+    },
+    {
+      "expected": [
+        "number of steps not given",
+        "number of steps overspecified - set EITHER steps OR stepsPerYear",
+        "tolerance already set",
+        "number of samples already set"
+      ],
+      "inputs": {},
+      "name": "builder/forward heston"
+    },
+    {
+      "expected": "number of samples already set",
+      "inputs": {},
+      "name": "builder/performance"
+    },
+    {
+      "expected": "neither tolerance nor number of samples set",
+      "inputs": {},
+      "name": "simulation/neither"
+    },
+    {
+      "expected": "max number of samples (4000) reached, while error (0.21489) is still above tolerance (0.001)",
+      "inputs": {},
+      "name": "simulation/samples"
+    },
+    {
+      "expected": "negative probability",
+      "inputs": {},
+      "name": "tree/vanilla"
+    },
+    {
+      "expected": "negative probability",
+      "inputs": {},
+      "name": "tree/barrier"
+    },
+    {
+      "expected": "not an European option",
+      "inputs": {},
+      "name": "not given/exercise, analytic"
+    },
+    {
+      "expected": "not an European Option",
+      "inputs": {},
+      "name": "not given/exercise, integral"
+    },
+    {
+      "expected": "not an European Option",
+      "inputs": {},
+      "name": "not given/exercise, stulz"
+    },
+    {
+      "expected": "unknown basket type",
+      "inputs": {},
+      "name": "not given/basket, stulz"
+    },
+    {
+      "expected": "no barrier given",
+      "inputs": {},
+      "name": "not given/barrier"
+    },
+    {
+      "expected": "no rebate given",
+      "inputs": {},
+      "name": "not given/rebate"
+    },
+    {
+      "expected": "no strike given",
+      "inputs": {},
+      "name": "not given/variance strike"
+    },
+    {
+      "expected": "negative or null strike given",
+      "inputs": {},
+      "name": "not given/variance strike zero"
+    },
+    {
+      "expected": "no notional given",
+      "inputs": {},
+      "name": "not given/variance notional"
+    },
+    {
+      "expected": "negative or null notional given",
+      "inputs": {},
+      "name": "not given/variance notional zero"
+    },
+    {
+      "expected": "null start date given",
+      "inputs": {},
+      "name": "not given/variance start"
+    },
+    {
+      "expected": "strike less than zero not allowed",
+      "inputs": {},
+      "name": "not given/heston strike"
+    },
+    {
+      "expected": "non tradable at September 16th, 2016 settlement date (maturity being September 15th, 2016)",
+      "inputs": {},
+      "name": "not given/bond price"
+    },
+    {
+      "expected": "non tradable at September 16th, 2016 (maturity being September 15th, 2016)",
+      "inputs": {},
+      "name": "not given/bond bps"
+    },
+    {
+      "expected": "no amount given",
+      "inputs": {},
+      "name": "not given/bond amount"
+    },
+    {
+      "expected": "no amount given",
+      "inputs": {},
+      "name": "not given/bond amount null"
+    },
+    {
+      "expected": "null spread set",
+      "inputs": {},
+      "name": "not given/cms spread"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T21:28:56Z",
+  "generated_by": "engine_messages_probe",
+  "test_group": "pricingengines/engine_messages"
+}

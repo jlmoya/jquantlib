@@ -22,6 +22,7 @@
 
 package org.jquantlib.pricingengines.asian;
 
+import org.jquantlib.math.Constants;
 import org.jquantlib.QL;
 import org.jquantlib.instruments.DiscreteAveragingAsianOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
@@ -51,6 +52,19 @@ public class MCDiscreteGeometricAPHestonEngine extends MCDiscreteAveragingAsianE
             final int timeSteps, final int timeStepsPerYear) {
         this(process, antitheticVariate, requiredSamples, requiredTolerance, maxSamples, seed, timeSteps,
                 timeStepsPerYear, false);
+    }
+
+    public MCDiscreteGeometricAPHestonEngine(final HestonProcess process, final boolean antitheticVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed) {
+        this(process, antitheticVariate, requiredSamples, requiredTolerance, maxSamples, seed, Constants.NULL_NATURAL,
+                Constants.NULL_NATURAL);
+    }
+
+    public MCDiscreteGeometricAPHestonEngine(final HestonProcess process, final boolean antitheticVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final int timeSteps) {
+        this(process, antitheticVariate, requiredSamples, requiredTolerance, maxSamples, seed, timeSteps,
+                Constants.NULL_NATURAL);
     }
 
     /**

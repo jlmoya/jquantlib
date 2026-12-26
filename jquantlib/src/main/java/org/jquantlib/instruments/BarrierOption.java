@@ -43,7 +43,6 @@ package org.jquantlib.instruments;
 import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
@@ -168,7 +167,7 @@ public class BarrierOption extends OneAssetOption {
     public void setupArguments(final PricingEngine.Arguments arguments) {
         super.setupArguments(arguments);
         QL.require(BarrierOption.Arguments.class.isAssignableFrom(arguments.getClass()),
-                ReflectConstants.WRONG_ARGUMENT_TYPE); // QA:[RG]::verified
+                "wrong argument type");
         final BarrierOption.ArgumentsImpl a = (BarrierOption.ArgumentsImpl) arguments;
         a.barrierType = barrierType;
         a.barrier = barrier;
@@ -258,8 +257,8 @@ public class BarrierOption extends OneAssetOption {
                 throw new LibraryException(UNKNOWN_TYPE); // QA:[RG]::verified
             }
 
-            QL.require(!Double.isNaN(barrier), "no barrier given");
-            QL.require(!Double.isNaN(rebate), "no rebate given");
+            QL.require(barrier != Constants.NULL_REAL, "no barrier given");
+            QL.require(rebate != Constants.NULL_REAL, "no rebate given");
         }
     }
 

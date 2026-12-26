@@ -26,6 +26,7 @@ import org.jquantlib.cashflow.CmsLeg;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.instruments.Bond;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
@@ -56,11 +57,70 @@ public class CmsRateBond extends Bond {
         index.addObserver(this);
     }
 
+    public CmsRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final SwapIndex index, final DayCounter paymentDayCounter,
+            final BusinessDayConvention paymentConvention) {
+        this(settlementDays, faceAmount, schedule, index, paymentDayCounter, paymentConvention,
+                Constants.NULL_NATURAL, new Array(1).fill(1.0), new Array(1).fill(0.0), new Array(0), new Array(0),
+                false, 100.0, new Date());
+    }
+
+    public CmsRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final SwapIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays) {
+        this(settlementDays, faceAmount, schedule, index, paymentDayCounter, paymentConvention, fixingDays,
+                new Array(1).fill(1.0), new Array(1).fill(0.0), new Array(0), new Array(0), false, 100.0, new Date());
+    }
+
+    public CmsRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final SwapIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings) {
+        this(settlementDays, faceAmount, schedule, index, paymentDayCounter, paymentConvention, fixingDays, gearings,
+                new Array(1).fill(0.0), new Array(0), new Array(0), false, 100.0, new Date());
+    }
+
+    public CmsRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final SwapIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads) {
+        this(settlementDays, faceAmount, schedule, index, paymentDayCounter, paymentConvention, fixingDays, gearings,
+                spreads, new Array(0), new Array(0), false, 100.0, new Date());
+    }
+
+    public CmsRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final SwapIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads, final Array caps) {
+        this(settlementDays, faceAmount, schedule, index, paymentDayCounter, paymentConvention, fixingDays, gearings,
+                spreads, caps, new Array(0), false, 100.0, new Date());
+    }
+
+    public CmsRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final SwapIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads, final Array caps, final Array floors) {
+        this(settlementDays, faceAmount, schedule, index, paymentDayCounter, paymentConvention, fixingDays, gearings,
+                spreads, caps, floors, false, 100.0, new Date());
+    }
+
+    public CmsRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final SwapIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads, final Array caps, final Array floors,
+            final boolean inArrears) {
+        this(settlementDays, faceAmount, schedule, index, paymentDayCounter, paymentConvention, fixingDays, gearings,
+                spreads, caps, floors, inArrears, 100.0, new Date());
+    }
+
+    public CmsRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final SwapIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads, final Array caps, final Array floors,
+            final boolean inArrears, final double redemption) {
+        this(settlementDays, faceAmount, schedule, index, paymentDayCounter, paymentConvention, fixingDays, gearings,
+                spreads, caps, floors, inArrears, redemption, new Date());
+    }
+
     public CmsRateBond(final /*Natural */ int settlementDays, final /*Real*/ double faceAmount, final Schedule schedule,
             final SwapIndex index, final DayCounter paymentDayCounter) {
 
         this(settlementDays, faceAmount, schedule, index, paymentDayCounter, BusinessDayConvention.Following, //default
-                0,                                //default fixing days
+                Constants.NULL_NATURAL,           //default fixing days: those of the index
                 new Array(1).fill(1.0),            //default gearings
                 new Array(1).fill(0.0),        //default spread
                 new Array(0),                    //default caps

@@ -1,0 +1,2697 @@
+{
+  "cases": [
+    {
+      "expected": [
+        4.105095482828076,
+        -0.2814734172315247,
+        0.015609379641571072,
+        -5.15572536748605
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Hundsdorfer",
+        "type": "DownOut"
+      },
+      "name": "heston/Hundsdorfer/DownOut"
+    },
+    {
+      "expected": [
+        4.36359485337672,
+        -0.3046137521937094,
+        0.01255437438469107,
+        -5.657709631942684
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Hundsdorfer",
+        "type": "DownOut"
+      },
+      "name": "black/Hundsdorfer/DownOut"
+    },
+    {
+      "expected": [
+        10.000000000000009,
+        8.999590391071823e-16,
+        2.9668662964428133e-16,
+        0.0
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Hundsdorfer",
+        "type": "DownOut"
+      },
+      "name": "rebate/Hundsdorfer/DownOut"
+    },
+    {
+      "expected": [
+        11.68462090455045,
+        -0.14466446487750256,
+        0.011748938715508148,
+        -6.240406493951649
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Hundsdorfer",
+        "type": "DownIn"
+      },
+      "name": "heston/Hundsdorfer/DownIn"
+    },
+    {
+      "expected": [
+        11.552707421073006,
+        -0.1671182045183443,
+        0.014424916657904848,
+        -6.483635205332325
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Hundsdorfer",
+        "type": "DownIn"
+      },
+      "name": "black/Hundsdorfer/DownIn"
+    },
+    {
+      "expected": [
+        10.000000000000009,
+        8.999590391071823e-16,
+        2.9668662964428133e-16,
+        0.0
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Hundsdorfer",
+        "type": "DownIn"
+      },
+      "name": "rebate/Hundsdorfer/DownIn"
+    },
+    {
+      "expected": [
+        8.462555990638199,
+        -0.06709316847235783,
+        0.04785646388376031,
+        -19.236605385791886
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Hundsdorfer",
+        "type": "UpOut"
+      },
+      "name": "heston/Hundsdorfer/UpOut"
+    },
+    {
+      "expected": [
+        8.923931494400215,
+        -0.16389048295193354,
+        0.04311950792016589,
+        -19.426605697897077
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Hundsdorfer",
+        "type": "UpOut"
+      },
+      "name": "black/Hundsdorfer/UpOut"
+    },
+    {
+      "expected": [
+        10.000000000000007,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Hundsdorfer",
+        "type": "UpOut"
+      },
+      "name": "rebate/Hundsdorfer/UpOut"
+    },
+    {
+      "expected": [
+        7.327160396740323,
+        -0.35904471363666834,
+        -0.020498145526680448,
+        7.840473524354188
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Hundsdorfer",
+        "type": "UpIn"
+      },
+      "name": "heston/Hundsdorfer/UpIn"
+    },
+    {
+      "expected": [
+        6.992370780049523,
+        -0.30784147376012116,
+        -0.01614021687757287,
+        7.285260860622069
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Hundsdorfer",
+        "type": "UpIn"
+      },
+      "name": "black/Hundsdorfer/UpIn"
+    },
+    {
+      "expected": [
+        10.000000000000007,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Hundsdorfer",
+        "type": "UpIn"
+      },
+      "name": "rebate/Hundsdorfer/UpIn"
+    },
+    {
+      "expected": [
+        4.110845812314107,
+        -0.28145217292537517,
+        0.015570429612842383,
+        -5.122925456392794
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "MethodOfLines",
+        "type": "DownOut"
+      },
+      "name": "heston/MethodOfLines/DownOut"
+    },
+    {
+      "expected": [
+        4.377579264605552,
+        -0.3048534086281097,
+        0.012459716236587648,
+        -5.614817756344843
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "MethodOfLines",
+        "type": "DownOut"
+      },
+      "name": "black/MethodOfLines/DownOut"
+    },
+    {
+      "expected": [
+        10.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "MethodOfLines",
+        "type": "DownOut"
+      },
+      "name": "rebate/MethodOfLines/DownOut"
+    },
+    {
+      "expected": [
+        11.678870533648713,
+        -0.1446851540622227,
+        0.011787787314588996,
+        -6.273225371999498
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "MethodOfLines",
+        "type": "DownIn"
+      },
+      "name": "heston/MethodOfLines/DownIn"
+    },
+    {
+      "expected": [
+        11.538719359570333,
+        -0.16687856638266213,
+        0.014519691817074309,
+        -6.526576930491466
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "MethodOfLines",
+        "type": "DownIn"
+      },
+      "name": "black/MethodOfLines/DownIn"
+    },
+    {
+      "expected": [
+        10.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "MethodOfLines",
+        "type": "DownIn"
+      },
+      "name": "rebate/MethodOfLines/DownIn"
+    },
+    {
+      "expected": [
+        8.458329900430845,
+        -0.06641589239949815,
+        0.048053127777049946,
+        -19.304241563529615
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "MethodOfLines",
+        "type": "UpOut"
+      },
+      "name": "heston/MethodOfLines/UpOut"
+    },
+    {
+      "expected": [
+        8.89845981092397,
+        -0.16402015552127294,
+        0.04335072434292884,
+        -19.5308941288251
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "MethodOfLines",
+        "type": "UpOut"
+      },
+      "name": "black/MethodOfLines/UpOut"
+    },
+    {
+      "expected": [
+        10.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "MethodOfLines",
+        "type": "UpOut"
+      },
+      "name": "rebate/MethodOfLines/UpOut"
+    },
+    {
+      "expected": [
+        7.331386445531974,
+        -0.35972143458809974,
+        -0.020694910849618567,
+        7.908090735137323
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "MethodOfLines",
+        "type": "UpIn"
+      },
+      "name": "heston/MethodOfLines/UpIn"
+    },
+    {
+      "expected": [
+        7.017838813251913,
+        -0.3077118194894989,
+        -0.01637131628926688,
+        7.389499441988791
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "MethodOfLines",
+        "type": "UpIn"
+      },
+      "name": "black/MethodOfLines/UpIn"
+    },
+    {
+      "expected": [
+        10.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "MethodOfLines",
+        "type": "UpIn"
+      },
+      "name": "rebate/MethodOfLines/UpIn"
+    },
+    {
+      "expected": [
+        4.105186490776609,
+        -0.2814544351438684,
+        0.015605336301663124,
+        -5.15106766868043
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CrankNicolson",
+        "type": "DownOut"
+      },
+      "name": "heston/CrankNicolson/DownOut"
+    },
+    {
+      "expected": [
+        4.364116527021377,
+        -0.30466857132768305,
+        0.01255915479168524,
+        -5.6598608263784085
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CrankNicolson",
+        "type": "DownOut"
+      },
+      "name": "black/CrankNicolson/DownOut"
+    },
+    {
+      "expected": [
+        10.000000000000005,
+        8.887692739207306e-16,
+        -3.8730969767003244e-16,
+        -6.549194407889813e-13
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CrankNicolson",
+        "type": "DownOut"
+      },
+      "name": "rebate/CrankNicolson/DownOut"
+    },
+    {
+      "expected": [
+        11.684547481089595,
+        -0.14468238073053324,
+        0.01175243633848754,
+        -6.24495400352376
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CrankNicolson",
+        "type": "DownIn"
+      },
+      "name": "heston/CrankNicolson/DownIn"
+    },
+    {
+      "expected": [
+        11.552255118186693,
+        -0.1670630367339897,
+        0.0144185578753854,
+        -6.480867459356861
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CrankNicolson",
+        "type": "DownIn"
+      },
+      "name": "black/CrankNicolson/DownIn"
+    },
+    {
+      "expected": [
+        10.000000000000005,
+        8.887692739207306e-16,
+        -3.8730969767003244e-16,
+        -6.549194407889813e-13
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CrankNicolson",
+        "type": "DownIn"
+      },
+      "name": "rebate/CrankNicolson/DownIn"
+    },
+    {
+      "expected": [
+        8.466152130565328,
+        -0.06665061010195612,
+        0.04787209053989258,
+        -19.247269124307035
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CrankNicolson",
+        "type": "UpOut"
+      },
+      "name": "heston/CrankNicolson/UpOut"
+    },
+    {
+      "expected": [
+        8.922722236890412,
+        -0.1639465758898849,
+        0.04312230450023626,
+        -19.428144015298486
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CrankNicolson",
+        "type": "UpOut"
+      },
+      "name": "black/CrankNicolson/UpOut"
+    },
+    {
+      "expected": [
+        10.000000000000005,
+        0.0,
+        0.0,
+        -6.549194407889813e-13
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CrankNicolson",
+        "type": "UpOut"
+      },
+      "name": "rebate/CrankNicolson/UpOut"
+    },
+    {
+      "expected": [
+        7.323581841300877,
+        -0.35948620577244556,
+        -0.020514317899741917,
+        7.851247452102845
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CrankNicolson",
+        "type": "UpIn"
+      },
+      "name": "heston/CrankNicolson/UpIn"
+    },
+    {
+      "expected": [
+        6.9936494083176655,
+        -0.307785032171787,
+        -0.016144591833165252,
+        7.287415729563216
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CrankNicolson",
+        "type": "UpIn"
+      },
+      "name": "black/CrankNicolson/UpIn"
+    },
+    {
+      "expected": [
+        10.000000000000005,
+        0.0,
+        0.0,
+        -6.549194407889813e-13
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CrankNicolson",
+        "type": "UpIn"
+      },
+      "name": "rebate/CrankNicolson/UpIn"
+    },
+    {
+      "expected": [
+        4.105134204466969,
+        -0.28147071161567067,
+        0.015616717133682437,
+        -5.15540366187018
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Douglas",
+        "type": "DownOut"
+      },
+      "name": "heston/Douglas/DownOut"
+    },
+    {
+      "expected": [
+        4.36364127214808,
+        -0.30460809469875916,
+        0.012553110277579587,
+        -5.657175950886856
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Douglas",
+        "type": "DownOut"
+      },
+      "name": "black/Douglas/DownOut"
+    },
+    {
+      "expected": [
+        10.000000000000005,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Douglas",
+        "type": "DownOut"
+      },
+      "name": "rebate/Douglas/DownOut"
+    },
+    {
+      "expected": [
+        11.68487022777425,
+        -0.14476800066775397,
+        0.011749697147797918,
+        -6.241710040101671
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Douglas",
+        "type": "DownIn"
+      },
+      "name": "heston/Douglas/DownIn"
+    },
+    {
+      "expected": [
+        11.552730373059994,
+        -0.16712351336291387,
+        0.014424602389492027,
+        -6.48355233484874
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Douglas",
+        "type": "DownIn"
+      },
+      "name": "black/Douglas/DownIn"
+    },
+    {
+      "expected": [
+        10.000000000000005,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Douglas",
+        "type": "DownIn"
+      },
+      "name": "rebate/Douglas/DownIn"
+    },
+    {
+      "expected": [
+        8.460273610154125,
+        -0.06746460584800472,
+        0.04799265411019747,
+        -19.235541521462846
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Douglas",
+        "type": "UpOut"
+      },
+      "name": "heston/Douglas/UpOut"
+    },
+    {
+      "expected": [
+        8.924087615350734,
+        -0.1638661525121082,
+        0.04311730691509829,
+        -19.425896910801143
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Douglas",
+        "type": "UpOut"
+      },
+      "name": "black/Douglas/UpOut"
+    },
+    {
+      "expected": [
+        10.0,
+        0.0,
+        0.0,
+        -6.549194407889813e-13
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Douglas",
+        "type": "UpOut"
+      },
+      "name": "rebate/Douglas/UpOut"
+    },
+    {
+      "expected": [
+        7.329730822087097,
+        -0.3587741064354205,
+        -0.020626239828717436,
+        7.83842781949034
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Douglas",
+        "type": "UpIn"
+      },
+      "name": "heston/Douglas/UpIn"
+    },
+    {
+      "expected": [
+        6.992284029857348,
+        -0.3078654555495648,
+        -0.016139594248026676,
+        7.285168625064891
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Douglas",
+        "type": "UpIn"
+      },
+      "name": "black/Douglas/UpIn"
+    },
+    {
+      "expected": [
+        10.0,
+        0.0,
+        0.0,
+        -6.549194407889813e-13
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "Douglas",
+        "type": "UpIn"
+      },
+      "name": "rebate/Douglas/UpIn"
+    },
+    {
+      "expected": [
+        4.105120890476652,
+        -0.2814721704220904,
+        0.015608671574406475,
+        -5.155639042282768
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CraigSneyd",
+        "type": "DownOut"
+      },
+      "name": "heston/CraigSneyd/DownOut"
+    },
+    {
+      "expected": [
+        4.36364127214808,
+        -0.30460809469875916,
+        0.012553110277579587,
+        -5.657175950886856
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CraigSneyd",
+        "type": "DownOut"
+      },
+      "name": "black/CraigSneyd/DownOut"
+    },
+    {
+      "expected": [
+        10.000000000000005,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CraigSneyd",
+        "type": "DownOut"
+      },
+      "name": "rebate/CraigSneyd/DownOut"
+    },
+    {
+      "expected": [
+        11.68461111557017,
+        -0.144664178992699,
+        0.011749054950640131,
+        -6.2403870295994945
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CraigSneyd",
+        "type": "DownIn"
+      },
+      "name": "heston/CraigSneyd/DownIn"
+    },
+    {
+      "expected": [
+        11.552730373059994,
+        -0.16712351336291387,
+        0.014424602389492027,
+        -6.48355233484874
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CraigSneyd",
+        "type": "DownIn"
+      },
+      "name": "black/CraigSneyd/DownIn"
+    },
+    {
+      "expected": [
+        10.000000000000005,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CraigSneyd",
+        "type": "DownIn"
+      },
+      "name": "rebate/CraigSneyd/DownIn"
+    },
+    {
+      "expected": [
+        8.462616364436647,
+        -0.06707478189329168,
+        0.04785238610298181,
+        -19.23661874199629
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CraigSneyd",
+        "type": "UpOut"
+      },
+      "name": "heston/CraigSneyd/UpOut"
+    },
+    {
+      "expected": [
+        8.924087615350734,
+        -0.1638661525121082,
+        0.04311730691509829,
+        -19.425896910801143
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CraigSneyd",
+        "type": "UpOut"
+      },
+      "name": "black/CraigSneyd/UpOut"
+    },
+    {
+      "expected": [
+        10.0,
+        0.0,
+        0.0,
+        -6.549194407889813e-13
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CraigSneyd",
+        "type": "UpOut"
+      },
+      "name": "rebate/CraigSneyd/UpOut"
+    },
+    {
+      "expected": [
+        7.327115641610179,
+        -0.3590615675214983,
+        -0.02049465957793552,
+        7.84059267011337
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CraigSneyd",
+        "type": "UpIn"
+      },
+      "name": "heston/CraigSneyd/UpIn"
+    },
+    {
+      "expected": [
+        6.992284029857348,
+        -0.3078654555495648,
+        -0.016139594248026676,
+        7.285168625064891
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CraigSneyd",
+        "type": "UpIn"
+      },
+      "name": "black/CraigSneyd/UpIn"
+    },
+    {
+      "expected": [
+        10.0,
+        0.0,
+        0.0,
+        -6.549194407889813e-13
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "CraigSneyd",
+        "type": "UpIn"
+      },
+      "name": "rebate/CraigSneyd/UpIn"
+    },
+    {
+      "expected": [
+        4.105118193857636,
+        -0.281473243455696,
+        0.015608835519439847,
+        -5.155703248051842
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "DownOut"
+      },
+      "name": "heston/ModifiedCraigSneyd/DownOut"
+    },
+    {
+      "expected": [
+        4.363621244638467,
+        -0.30461015047138146,
+        0.012553585342167913,
+        -5.657377923668843
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "DownOut"
+      },
+      "name": "black/ModifiedCraigSneyd/DownOut"
+    },
+    {
+      "expected": [
+        10.000000000000004,
+        1.0543976083792014e-15,
+        -2.6727101683294254e-16,
+        -6.549194407889813e-13
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "DownOut"
+      },
+      "name": "rebate/ModifiedCraigSneyd/DownOut"
+    },
+    {
+      "expected": [
+        11.684608668754137,
+        -0.14466320012640138,
+        0.011749042177354157,
+        -6.240367797878654
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "DownIn"
+      },
+      "name": "heston/ModifiedCraigSneyd/DownIn"
+    },
+    {
+      "expected": [
+        11.552726264415291,
+        -0.16712157888349233,
+        0.014424685659994696,
+        -6.48356961370656
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "DownIn"
+      },
+      "name": "black/ModifiedCraigSneyd/DownIn"
+    },
+    {
+      "expected": [
+        10.000000000000004,
+        1.0543976083792014e-15,
+        -2.6727101683294254e-16,
+        -6.549194407889813e-13
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "DownIn"
+      },
+      "name": "rebate/ModifiedCraigSneyd/DownIn"
+    },
+    {
+      "expected": [
+        8.46263981467975,
+        -0.06707435176351455,
+        0.047850397580278974,
+        -19.23651413152474
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "UpOut"
+      },
+      "name": "heston/ModifiedCraigSneyd/UpOut"
+    },
+    {
+      "expected": [
+        8.924037041105052,
+        -0.16387371963313999,
+        0.043118131620027735,
+        -19.426172639514217
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "UpOut"
+      },
+      "name": "black/ModifiedCraigSneyd/UpOut"
+    },
+    {
+      "expected": [
+        10.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "UpOut"
+      },
+      "name": "rebate/ModifiedCraigSneyd/UpOut"
+    },
+    {
+      "expected": [
+        7.327087047932029,
+        -0.35906209181858284,
+        -0.020492519883485515,
+        7.840443085592932
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "UpIn"
+      },
+      "name": "heston/ModifiedCraigSneyd/UpIn"
+    },
+    {
+      "expected": [
+        6.992310467948691,
+        -0.3078580097217338,
+        -0.016139860617865126,
+        7.285225102139469
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "UpIn"
+      },
+      "name": "black/ModifiedCraigSneyd/UpIn"
+    },
+    {
+      "expected": [
+        10.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "UpIn"
+      },
+      "name": "rebate/ModifiedCraigSneyd/UpIn"
+    },
+    {
+      "expected": [
+        4.1065181802196165,
+        -0.28181526619012276,
+        0.015641808324504892,
+        -5.1199495428044175
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ImplicitEuler",
+        "type": "DownOut"
+      },
+      "name": "heston/ImplicitEuler/DownOut"
+    },
+    {
+      "expected": [
+        4.370318286814302,
+        -0.3058512976065314,
+        0.012571098438918753,
+        -5.645944256116116
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ImplicitEuler",
+        "type": "DownOut"
+      },
+      "name": "black/ImplicitEuler/DownOut"
+    },
+    {
+      "expected": [
+        10.000000000000004,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ImplicitEuler",
+        "type": "DownOut"
+      },
+      "name": "rebate/ImplicitEuler/DownOut"
+    },
+    {
+      "expected": [
+        11.67545329178046,
+        -0.14443436267821858,
+        0.011824971401139524,
+        -6.2942503713955
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ImplicitEuler",
+        "type": "DownIn"
+      },
+      "name": "heston/ImplicitEuler/DownIn"
+    },
+    {
+      "expected": [
+        11.531296172279948,
+        -0.16595465521261782,
+        0.014613936196047181,
+        -6.55261467817824
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ImplicitEuler",
+        "type": "DownIn"
+      },
+      "name": "black/ImplicitEuler/DownIn"
+    },
+    {
+      "expected": [
+        10.000000000000004,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ImplicitEuler",
+        "type": "DownIn"
+      },
+      "name": "rebate/ImplicitEuler/DownIn"
+    },
+    {
+      "expected": [
+        8.444087372261516,
+        -0.06711141634592561,
+        0.04844715684433078,
+        -19.361693767371207
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ImplicitEuler",
+        "type": "UpOut"
+      },
+      "name": "heston/ImplicitEuler/UpOut"
+    },
+    {
+      "expected": [
+        8.851635932028607,
+        -0.16598276622379177,
+        0.04396957738179458,
+        -19.703374052695082
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ImplicitEuler",
+        "type": "UpOut"
+      },
+      "name": "black/ImplicitEuler/UpOut"
+    },
+    {
+      "expected": [
+        10.000000000000002,
+        0.0,
+        0.0,
+        -6.549194407889813e-13
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ImplicitEuler",
+        "type": "UpOut"
+      },
+      "name": "rebate/ImplicitEuler/UpOut"
+    },
+    {
+      "expected": [
+        7.337884099738561,
+        -0.35913821252241573,
+        -0.02098037711868636,
+        7.94749385317129
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ImplicitEuler",
+        "type": "UpIn"
+      },
+      "name": "heston/ImplicitEuler/UpIn"
+    },
+    {
+      "expected": [
+        7.049978527065646,
+        -0.3058231865953584,
+        -0.016784542746829407,
+        7.5048151184020355
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ImplicitEuler",
+        "type": "UpIn"
+      },
+      "name": "black/ImplicitEuler/UpIn"
+    },
+    {
+      "expected": [
+        10.000000000000002,
+        0.0,
+        0.0,
+        -6.549194407889813e-13
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "ImplicitEuler",
+        "type": "UpIn"
+      },
+      "name": "rebate/ImplicitEuler/UpIn"
+    },
+    {
+      "expected": [
+        4.102825247876202,
+        -0.28146249530518164,
+        0.015621196697857073,
+        -5.163926802905705
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "TrBDF2",
+        "type": "DownOut"
+      },
+      "name": "heston/TrBDF2/DownOut"
+    },
+    {
+      "expected": [
+        4.358359056502708,
+        -0.3045839365725631,
+        0.012600217258640306,
+        -5.678426616148325
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "TrBDF2",
+        "type": "DownOut"
+      },
+      "name": "black/TrBDF2/DownOut"
+    },
+    {
+      "expected": [
+        10.000000000000007,
+        -9.68107299828896e-16,
+        -4.783213099607935e-17,
+        0.0
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "TrBDF2",
+        "type": "DownOut"
+      },
+      "name": "rebate/TrBDF2/DownOut"
+    },
+    {
+      "expected": [
+        11.686899389056085,
+        -0.14467447583736875,
+        0.011736790592075682,
+        -6.232160576351182
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "TrBDF2",
+        "type": "DownIn"
+      },
+      "name": "heston/TrBDF2/DownIn"
+    },
+    {
+      "expected": [
+        11.557975167491628,
+        -0.1671478595425579,
+        0.014378362545934836,
+        -6.462642347426563
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "TrBDF2",
+        "type": "DownIn"
+      },
+      "name": "black/TrBDF2/DownIn"
+    },
+    {
+      "expected": [
+        10.000000000000007,
+        -9.68107299828896e-16,
+        -4.783213099607935e-17,
+        0.0
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "TrBDF2",
+        "type": "DownIn"
+      },
+      "name": "rebate/TrBDF2/DownIn"
+    },
+    {
+      "expected": [
+        8.468462663925918,
+        -0.06685851829629728,
+        0.0477947435380131,
+        -19.221356807043705
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "TrBDF2",
+        "type": "UpOut"
+      },
+      "name": "heston/TrBDF2/UpOut"
+    },
+    {
+      "expected": [
+        8.932895055749905,
+        -0.1639205378892958,
+        0.04302956042691398,
+        -19.38616553311344
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "TrBDF2",
+        "type": "UpOut"
+      },
+      "name": "black/TrBDF2/UpOut"
+    },
+    {
+      "expected": [
+        10.000000000000009,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "TrBDF2",
+        "type": "UpOut"
+      },
+      "name": "rebate/TrBDF2/UpOut"
+    },
+    {
+      "expected": [
+        7.32126197300636,
+        -0.3592784528462533,
+        -0.020436756248080164,
+        7.8252694277874735
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "TrBDF2",
+        "type": "UpIn"
+      },
+      "name": "heston/TrBDF2/UpIn"
+    },
+    {
+      "expected": [
+        6.9834391682444075,
+        -0.3078112582258241,
+        -0.016050980622329483,
+        7.245096569539864
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "TrBDF2",
+        "type": "UpIn"
+      },
+      "name": "black/TrBDF2/UpIn"
+    },
+    {
+      "expected": [
+        10.000000000000009,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inputs": {
+        "rate": 0.0,
+        "scheme": "TrBDF2",
+        "type": "UpIn"
+      },
+      "name": "rebate/TrBDF2/UpIn"
+    },
+    {
+      "expected": [
+        3.9715785232453293,
+        -0.2776602771183156,
+        0.01609657860185327,
+        -4.861859879585632
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Hundsdorfer",
+        "type": "DownOut"
+      },
+      "name": "heston/Hundsdorfer/DownOut/rates"
+    },
+    {
+      "expected": [
+        4.209813874725925,
+        -0.30227334797661487,
+        0.013446182009908646,
+        -5.286916456771509
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Hundsdorfer",
+        "type": "DownOut"
+      },
+      "name": "black/Hundsdorfer/DownOut/rates"
+    },
+    {
+      "expected": [
+        9.915327398185118,
+        -0.0018560883066687278,
+        0.0002596936817259731,
+        0.28371659336652827
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Hundsdorfer",
+        "type": "DownOut"
+      },
+      "name": "rebate/Hundsdorfer/DownOut/rates"
+    },
+    {
+      "expected": [
+        11.475732464746079,
+        -0.13507681304359553,
+        0.010937850566451114,
+        -5.167381752533876
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Hundsdorfer",
+        "type": "DownIn"
+      },
+      "name": "heston/Hundsdorfer/DownIn/rates"
+    },
+    {
+      "expected": [
+        11.3392188325697,
+        -0.15599963484229656,
+        0.013576322184124011,
+        -5.338610446860322
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Hundsdorfer",
+        "type": "DownIn"
+      },
+      "name": "black/Hundsdorfer/DownIn/rates"
+    },
+    {
+      "expected": [
+        9.915327398185118,
+        -0.0018560883066687278,
+        0.0002596936817259731,
+        0.28371659336652827
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Hundsdorfer",
+        "type": "DownIn"
+      },
+      "name": "rebate/Hundsdorfer/DownIn/rates"
+    },
+    {
+      "expected": [
+        8.31855822607493,
+        -0.04755487591093553,
+        0.04612791708663122,
+        -18.53541054227684
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Hundsdorfer",
+        "type": "UpOut"
+      },
+      "name": "heston/Hundsdorfer/UpOut/rates"
+    },
+    {
+      "expected": [
+        8.735464135891423,
+        -0.14467505903152847,
+        0.04246722408468401,
+        -18.49634966130913
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Hundsdorfer",
+        "type": "UpOut"
+      },
+      "name": "black/Hundsdorfer/UpOut/rates"
+    },
+    {
+      "expected": [
+        9.918929172359038,
+        0.0023763298789619826,
+        0.0002822963668739274,
+        0.26509369969405316
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Hundsdorfer",
+        "type": "UpOut"
+      },
+      "name": "rebate/Hundsdorfer/UpOut/rates"
+    },
+    {
+      "expected": [
+        7.128555158638271,
+        -0.36091245875438227,
+        -0.019003945768109955,
+        8.506148651841427
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Hundsdorfer",
+        "type": "UpIn"
+      },
+      "name": "heston/Hundsdorfer/UpIn/rates"
+    },
+    {
+      "expected": [
+        6.817175175550727,
+        -0.3093650632195706,
+        -0.01542149869875152,
+        7.852175254577707
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Hundsdorfer",
+        "type": "UpIn"
+      },
+      "name": "black/Hundsdorfer/UpIn/rates"
+    },
+    {
+      "expected": [
+        9.918929172359038,
+        0.0023763298789619826,
+        0.0002822963668739274,
+        0.26509369969405316
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Hundsdorfer",
+        "type": "UpIn"
+      },
+      "name": "rebate/Hundsdorfer/UpIn/rates"
+    },
+    {
+      "expected": [
+        3.976597410743629,
+        -0.27759703666982377,
+        0.016056354170557903,
+        -4.827797223067248
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "MethodOfLines",
+        "type": "DownOut"
+      },
+      "name": "heston/MethodOfLines/DownOut/rates"
+    },
+    {
+      "expected": [
+        4.222564582159405,
+        -0.3024557565871098,
+        0.013349549804461548,
+        -5.242325617110371
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "MethodOfLines",
+        "type": "DownOut"
+      },
+      "name": "black/MethodOfLines/DownOut/rates"
+    },
+    {
+      "expected": [
+        9.915061369511678,
+        -0.0018283042173743418,
+        0.00025741110934472347,
+        0.28465106466043577
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "MethodOfLines",
+        "type": "DownOut"
+      },
+      "name": "rebate/MethodOfLines/DownOut/rates"
+    },
+    {
+      "expected": [
+        11.470544681202316,
+        -0.13512672237650192,
+        0.010978885331763711,
+        -5.200879816804455
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "MethodOfLines",
+        "type": "DownIn"
+      },
+      "name": "heston/MethodOfLines/DownIn/rates"
+    },
+    {
+      "expected": [
+        11.326198740347076,
+        -0.15578942552487623,
+        0.013670830214451882,
+        -5.3823208218474345
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "MethodOfLines",
+        "type": "DownIn"
+      },
+      "name": "black/MethodOfLines/DownIn/rates"
+    },
+    {
+      "expected": [
+        9.915061369511678,
+        -0.0018283042173743418,
+        0.00025741110934472347,
+        0.28465106466043577
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "MethodOfLines",
+        "type": "DownIn"
+      },
+      "name": "rebate/MethodOfLines/DownIn/rates"
+    },
+    {
+      "expected": [
+        8.314436236529637,
+        -0.04684261554734933,
+        0.04631700563847039,
+        -18.602729307039358
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "MethodOfLines",
+        "type": "UpOut"
+      },
+      "name": "heston/MethodOfLines/UpOut/rates"
+    },
+    {
+      "expected": [
+        8.710333584046893,
+        -0.14471370579476864,
+        0.04269653996005016,
+        -18.600727962434227
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "MethodOfLines",
+        "type": "UpOut"
+      },
+      "name": "black/MethodOfLines/UpOut/rates"
+    },
+    {
+      "expected": [
+        9.918594980217229,
+        0.0023412836239616115,
+        0.00028020444800350885,
+        0.26608824324117064
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "MethodOfLines",
+        "type": "UpOut"
+      },
+      "name": "rebate/MethodOfLines/UpOut/rates"
+    },
+    {
+      "expected": [
+        7.132557649417137,
+        -0.3616356907871128,
+        -0.019193887025853274,
+        8.573739973275943
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "MethodOfLines",
+        "type": "UpIn"
+      },
+      "name": "heston/MethodOfLines/UpIn/rates"
+    },
+    {
+      "expected": [
+        6.841967563520424,
+        -0.3093612406242243,
+        -0.01565269867663698,
+        7.957507143685865
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "MethodOfLines",
+        "type": "UpIn"
+      },
+      "name": "black/MethodOfLines/UpIn/rates"
+    },
+    {
+      "expected": [
+        9.918594980217229,
+        0.0023412836239616115,
+        0.00028020444800350885,
+        0.26608824324117064
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "MethodOfLines",
+        "type": "UpIn"
+      },
+      "name": "rebate/MethodOfLines/UpIn/rates"
+    },
+    {
+      "expected": [
+        3.971406788561166,
+        -0.2776176140845039,
+        0.016091102974115718,
+        -4.856283350410868
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CrankNicolson",
+        "type": "DownOut"
+      },
+      "name": "heston/CrankNicolson/DownOut/rates"
+    },
+    {
+      "expected": [
+        4.209997568427214,
+        -0.3022875130291395,
+        0.01344727134886985,
+        -5.287388510816332
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CrankNicolson",
+        "type": "DownOut"
+      },
+      "name": "black/CrankNicolson/DownOut/rates"
+    },
+    {
+      "expected": [
+        9.915193237256393,
+        -0.0018421136731227574,
+        0.0002585687516717682,
+        0.2841795446153125
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CrankNicolson",
+        "type": "DownOut"
+      },
+      "name": "rebate/CrankNicolson/DownOut/rates"
+    },
+    {
+      "expected": [
+        11.47583697066057,
+        -0.1351119869389671,
+        0.010943222574345914,
+        -5.172559565474359
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CrankNicolson",
+        "type": "DownIn"
+      },
+      "name": "heston/CrankNicolson/DownIn/rates"
+    },
+    {
+      "expected": [
+        11.338970938376706,
+        -0.15597096485964224,
+        0.01357254511296457,
+        -5.337057511392408
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CrankNicolson",
+        "type": "DownIn"
+      },
+      "name": "black/CrankNicolson/DownIn/rates"
+    },
+    {
+      "expected": [
+        9.915193237256393,
+        -0.0018421136731227574,
+        0.0002585687516717682,
+        0.2841795446153125
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CrankNicolson",
+        "type": "DownIn"
+      },
+      "name": "rebate/CrankNicolson/DownIn/rates"
+    },
+    {
+      "expected": [
+        8.322420009080759,
+        -0.04711694247993009,
+        0.04613697791669083,
+        -18.544909699284446
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CrankNicolson",
+        "type": "UpOut"
+      },
+      "name": "heston/CrankNicolson/UpOut/rates"
+    },
+    {
+      "expected": [
+        8.73467629933884,
+        -0.14471420137108662,
+        0.042466649003154465,
+        -18.496331421976908
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CrankNicolson",
+        "type": "UpOut"
+      },
+      "name": "black/CrankNicolson/UpOut/rates"
+    },
+    {
+      "expected": [
+        9.918761012477646,
+        0.0023588101075947567,
+        0.00028126959425601886,
+        0.2655851117186879
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CrankNicolson",
+        "type": "UpOut"
+      },
+      "name": "rebate/CrankNicolson/UpOut/rates"
+    },
+    {
+      "expected": [
+        7.124651124757724,
+        -0.3613551436209719,
+        -0.019013889492912085,
+        8.515898234835634
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CrankNicolson",
+        "type": "UpIn"
+      },
+      "name": "heston/CrankNicolson/UpIn/rates"
+    },
+    {
+      "expected": [
+        6.817864616964336,
+        -0.30934283262422846,
+        -0.015423496188828493,
+        7.85327034172478
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CrankNicolson",
+        "type": "UpIn"
+      },
+      "name": "black/CrankNicolson/UpIn/rates"
+    },
+    {
+      "expected": [
+        9.918761012477646,
+        0.0023588101075947567,
+        0.00028126959425601886,
+        0.2655851117186879
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CrankNicolson",
+        "type": "UpIn"
+      },
+      "name": "rebate/CrankNicolson/UpIn/rates"
+    },
+    {
+      "expected": [
+        3.971504486413411,
+        -0.2776541435597858,
+        0.01610364349915879,
+        -4.861639452137844
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Douglas",
+        "type": "DownOut"
+      },
+      "name": "heston/Douglas/DownOut/rates"
+    },
+    {
+      "expected": [
+        4.209870276195706,
+        -0.3022675208580136,
+        0.013444883372600927,
+        -5.286372560322194
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Douglas",
+        "type": "DownOut"
+      },
+      "name": "black/Douglas/DownOut/rates"
+    },
+    {
+      "expected": [
+        9.915326997120086,
+        -0.001856049271648217,
+        0.00025970174356603783,
+        0.2837137876523488
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Douglas",
+        "type": "DownOut"
+      },
+      "name": "rebate/Douglas/DownOut/rates"
+    },
+    {
+      "expected": [
+        11.475925744477271,
+        -0.13517291466737802,
+        0.010938705938173345,
+        -5.1683496754774865
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Douglas",
+        "type": "DownIn"
+      },
+      "name": "heston/Douglas/DownIn/rates"
+    },
+    {
+      "expected": [
+        11.339231891009991,
+        -0.15600491533052613,
+        0.013576050134508404,
+        -5.338538314753851
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Douglas",
+        "type": "DownIn"
+      },
+      "name": "black/Douglas/DownIn/rates"
+    },
+    {
+      "expected": [
+        9.915326997120086,
+        -0.001856049271648217,
+        0.00025970174356603783,
+        0.2837137876523488
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Douglas",
+        "type": "DownIn"
+      },
+      "name": "rebate/Douglas/DownIn/rates"
+    },
+    {
+      "expected": [
+        8.315919598777723,
+        -0.0478687690498143,
+        0.046268022153904985,
+        -18.53519202470054
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Douglas",
+        "type": "UpOut"
+      },
+      "name": "heston/Douglas/UpOut/rates"
+    },
+    {
+      "expected": [
+        8.735609418109128,
+        -0.14465326166461165,
+        0.04246473197889498,
+        -18.495553796043136
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Douglas",
+        "type": "UpOut"
+      },
+      "name": "black/Douglas/UpOut/rates"
+    },
+    {
+      "expected": [
+        9.918928072119392,
+        0.0023762646799092685,
+        0.0002823075990921406,
+        0.2650897247561256
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Douglas",
+        "type": "UpOut"
+      },
+      "name": "rebate/Douglas/UpOut/rates"
+    },
+    {
+      "expected": [
+        7.131333819048701,
+        -0.3606908838706927,
+        -0.019136375135034432,
+        8.505250828156935
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Douglas",
+        "type": "UpIn"
+      },
+      "name": "heston/Douglas/UpIn/rates"
+    },
+    {
+      "expected": [
+        6.817098645878389,
+        -0.30938641746031426,
+        -0.015420574082511577,
+        7.8519942314593205
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Douglas",
+        "type": "UpIn"
+      },
+      "name": "black/Douglas/UpIn/rates"
+    },
+    {
+      "expected": [
+        9.918928072119392,
+        0.0023762646799092685,
+        0.0002823075990921406,
+        0.2650897247561256
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "Douglas",
+        "type": "UpIn"
+      },
+      "name": "rebate/Douglas/UpIn/rates"
+    },
+    {
+      "expected": [
+        3.971605925417807,
+        -0.2776590699451294,
+        0.01609590548701866,
+        -4.8617683738862345
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CraigSneyd",
+        "type": "DownOut"
+      },
+      "name": "heston/CraigSneyd/DownOut/rates"
+    },
+    {
+      "expected": [
+        4.209870276195706,
+        -0.3022675208580136,
+        0.013444883372600927,
+        -5.286372560322194
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CraigSneyd",
+        "type": "DownOut"
+      },
+      "name": "black/CraigSneyd/DownOut/rates"
+    },
+    {
+      "expected": [
+        9.915326997120086,
+        -0.001856049271648217,
+        0.00025970174356603783,
+        0.2837137876523488
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CraigSneyd",
+        "type": "DownOut"
+      },
+      "name": "rebate/CraigSneyd/DownOut/rates"
+    },
+    {
+      "expected": [
+        11.475720991161038,
+        -0.1350765542047812,
+        0.010937963449416166,
+        -5.167365946722664
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CraigSneyd",
+        "type": "DownIn"
+      },
+      "name": "heston/CraigSneyd/DownIn/rates"
+    },
+    {
+      "expected": [
+        11.339231891009991,
+        -0.15600491533052613,
+        0.013576050134508404,
+        -5.338538314753851
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CraigSneyd",
+        "type": "DownIn"
+      },
+      "name": "black/CraigSneyd/DownIn/rates"
+    },
+    {
+      "expected": [
+        9.915326997120086,
+        -0.001856049271648217,
+        0.00025970174356603783,
+        0.2837137876523488
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CraigSneyd",
+        "type": "DownIn"
+      },
+      "name": "rebate/CraigSneyd/DownIn/rates"
+    },
+    {
+      "expected": [
+        8.318621428371623,
+        -0.047538342981150325,
+        0.04612353729164878,
+        -18.535371991047793
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CraigSneyd",
+        "type": "UpOut"
+      },
+      "name": "heston/CraigSneyd/UpOut/rates"
+    },
+    {
+      "expected": [
+        8.735609418109128,
+        -0.14465326166461165,
+        0.04246473197889498,
+        -18.495553796043136
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CraigSneyd",
+        "type": "UpOut"
+      },
+      "name": "black/CraigSneyd/UpOut/rates"
+    },
+    {
+      "expected": [
+        9.918928072119392,
+        0.0023762646799092685,
+        0.0002823075990921406,
+        0.2650897247561256
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CraigSneyd",
+        "type": "UpOut"
+      },
+      "name": "rebate/CraigSneyd/UpOut/rates"
+    },
+    {
+      "expected": [
+        7.128507770195231,
+        -0.3609275241712685,
+        -0.019000115391950234,
+        8.506215777255449
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CraigSneyd",
+        "type": "UpIn"
+      },
+      "name": "heston/CraigSneyd/UpIn/rates"
+    },
+    {
+      "expected": [
+        6.817098645878389,
+        -0.30938641746031426,
+        -0.015420574082511577,
+        7.8519942314593205
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CraigSneyd",
+        "type": "UpIn"
+      },
+      "name": "black/CraigSneyd/UpIn/rates"
+    },
+    {
+      "expected": [
+        9.918928072119392,
+        0.0023762646799092685,
+        0.0002823075990921406,
+        0.2650897247561256
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "CraigSneyd",
+        "type": "UpIn"
+      },
+      "name": "rebate/CraigSneyd/UpIn/rates"
+    },
+    {
+      "expected": [
+        3.971602968651683,
+        -0.2776601805544177,
+        0.01609611121032015,
+        -4.861830318996687
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "DownOut"
+      },
+      "name": "heston/ModifiedCraigSneyd/DownOut/rates"
+    },
+    {
+      "expected": [
+        4.209849170024411,
+        -0.3022696416509989,
+        0.013445358171792697,
+        -5.286572380333223
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "DownOut"
+      },
+      "name": "black/ModifiedCraigSneyd/DownOut/rates"
+    },
+    {
+      "expected": [
+        9.91532718308643,
+        -0.001856067187893142,
+        0.00025969912376236235,
+        0.28371470029372314
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "DownOut"
+      },
+      "name": "rebate/ModifiedCraigSneyd/DownOut/rates"
+    },
+    {
+      "expected": [
+        11.475718743337985,
+        -0.13507559328488322,
+        0.010937941672708899,
+        -5.167348071621766
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "DownIn"
+      },
+      "name": "heston/ModifiedCraigSneyd/DownIn/rates"
+    },
+    {
+      "expected": [
+        11.339228880033637,
+        -0.1560029890703531,
+        0.013576131153744219,
+        -5.338557631810041
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "DownIn"
+      },
+      "name": "black/ModifiedCraigSneyd/DownIn/rates"
+    },
+    {
+      "expected": [
+        9.91532718308643,
+        -0.001856067187893142,
+        0.00025969912376236235,
+        0.28371470029372314
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "DownIn"
+      },
+      "name": "rebate/ModifiedCraigSneyd/DownIn/rates"
+    },
+    {
+      "expected": [
+        8.318645894511151,
+        -0.04753858059213025,
+        0.04612158013255364,
+        -18.535255426391288
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "UpOut"
+      },
+      "name": "heston/ModifiedCraigSneyd/UpOut/rates"
+    },
+    {
+      "expected": [
+        8.735560330197522,
+        -0.1446604232930898,
+        0.042465633561417145,
+        -18.49584956353657
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "UpOut"
+      },
+      "name": "black/ModifiedCraigSneyd/UpOut/rates"
+    },
+    {
+      "expected": [
+        9.918928393160412,
+        0.0023762835461208862,
+        0.0002823037191746091,
+        0.26509111050148015
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "UpOut"
+      },
+      "name": "rebate/ModifiedCraigSneyd/UpOut/rates"
+    },
+    {
+      "expected": [
+        7.128478059876345,
+        -0.360927395974631,
+        -0.018997973559549325,
+        8.506054311992393
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "UpIn"
+      },
+      "name": "heston/ModifiedCraigSneyd/UpIn/rates"
+    },
+    {
+      "expected": [
+        6.817123753199153,
+        -0.3093794138159919,
+        -0.015420921110384702,
+        7.852071338101037
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "UpIn"
+      },
+      "name": "black/ModifiedCraigSneyd/UpIn/rates"
+    },
+    {
+      "expected": [
+        9.918928393160412,
+        0.0023762835461208862,
+        0.0002823037191746091,
+        0.26509111050148015
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ModifiedCraigSneyd",
+        "type": "UpIn"
+      },
+      "name": "rebate/ModifiedCraigSneyd/UpIn/rates"
+    },
+    {
+      "expected": [
+        3.972022863032065,
+        -0.27791459070108665,
+        0.016122824943225613,
+        -4.82232942228381
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ImplicitEuler",
+        "type": "DownOut"
+      },
+      "name": "heston/ImplicitEuler/DownOut/rates"
+    },
+    {
+      "expected": [
+        4.215205683572906,
+        -0.3033761631201154,
+        0.013449794301250791,
+        -5.268407759628075
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ImplicitEuler",
+        "type": "DownOut"
+      },
+      "name": "black/ImplicitEuler/DownOut/rates"
+    },
+    {
+      "expected": [
+        9.915041390638308,
+        -0.001803110431008559,
+        0.0002531849394728956,
+        0.28590087036981154
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ImplicitEuler",
+        "type": "DownOut"
+      },
+      "name": "rebate/ImplicitEuler/DownOut/rates"
+    },
+    {
+      "expected": [
+        11.467272210597782,
+        -0.13492723364848325,
+        0.011021430450682695,
+        -5.22371160408575
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ImplicitEuler",
+        "type": "DownIn"
+      },
+      "name": "heston/ImplicitEuler/DownIn/rates"
+    },
+    {
+      "expected": [
+        11.31859934621742,
+        -0.1549525238663801,
+        0.01377233264756404,
+        -5.412182180150338
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ImplicitEuler",
+        "type": "DownIn"
+      },
+      "name": "black/ImplicitEuler/DownIn/rates"
+    },
+    {
+      "expected": [
+        9.915041390638308,
+        -0.001803110431008559,
+        0.0002531849394728956,
+        0.28590087036981154
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ImplicitEuler",
+        "type": "DownIn"
+      },
+      "name": "rebate/ImplicitEuler/DownIn/rates"
+    },
+    {
+      "expected": [
+        8.300338845605966,
+        -0.047537213261174036,
+        0.046717721774579994,
+        -18.659685540502394
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ImplicitEuler",
+        "type": "UpOut"
+      },
+      "name": "heston/ImplicitEuler/UpOut/rates"
+    },
+    {
+      "expected": [
+        8.663757325082768,
+        -0.1466005573137884,
+        0.04332851014391884,
+        -18.775744941682326
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ImplicitEuler",
+        "type": "UpOut"
+      },
+      "name": "black/ImplicitEuler/UpOut/rates"
+    },
+    {
+      "expected": [
+        9.918491206017896,
+        0.002305530470916136,
+        0.0002759682948935891,
+        0.267513320291009
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ImplicitEuler",
+        "type": "UpOut"
+      },
+      "name": "rebate/ImplicitEuler/UpOut/rates"
+    },
+    {
+      "expected": [
+        7.138863582021957,
+        -0.3610822700681364,
+        -0.01948791372866576,
+        8.61302649874696
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ImplicitEuler",
+        "type": "UpIn"
+      },
+      "name": "heston/ImplicitEuler/UpIn/rates"
+    },
+    {
+      "expected": [
+        6.873501154152928,
+        -0.3076188053701976,
+        -0.016082908939877277,
+        8.076767830692077
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ImplicitEuler",
+        "type": "UpIn"
+      },
+      "name": "black/ImplicitEuler/UpIn/rates"
+    },
+    {
+      "expected": [
+        9.918491206017896,
+        0.002305530470916136,
+        0.0002759682948935891,
+        0.267513320291009
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "ImplicitEuler",
+        "type": "UpIn"
+      },
+      "name": "rebate/ImplicitEuler/UpIn/rates"
+    },
+    {
+      "expected": [
+        3.9693056432841254,
+        -0.2776391530259362,
+        0.016107344708343692,
+        -4.86949136568084
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "TrBDF2",
+        "type": "DownOut"
+      },
+      "name": "heston/TrBDF2/DownOut/rates"
+    },
+    {
+      "expected": [
+        4.204705613198762,
+        -0.30222014757349935,
+        0.013488433714098809,
+        -5.306331122025984
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "TrBDF2",
+        "type": "DownOut"
+      },
+      "name": "black/TrBDF2/DownOut/rates"
+    },
+    {
+      "expected": [
+        9.915281577971344,
+        -0.0018512998648086885,
+        0.0002593048135084623,
+        0.2838759719203486
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "TrBDF2",
+        "type": "DownOut"
+      },
+      "name": "rebate/TrBDF2/DownOut/rates"
+    },
+    {
+      "expected": [
+        11.47798272223224,
+        -0.13509513107233223,
+        0.010926992705725096,
+        -5.159609957849755
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "TrBDF2",
+        "type": "DownIn"
+      },
+      "name": "heston/TrBDF2/DownIn/rates"
+    },
+    {
+      "expected": [
+        11.344313487280523,
+        -0.15604780325310535,
+        0.01353297723427795,
+        -5.318760105236226
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "TrBDF2",
+        "type": "DownIn"
+      },
+      "name": "black/TrBDF2/DownIn/rates"
+    },
+    {
+      "expected": [
+        9.915281577971344,
+        -0.0018512998648086885,
+        0.0002593048135084623,
+        0.2838759719203486
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "TrBDF2",
+        "type": "DownIn"
+      },
+      "name": "rebate/TrBDF2/DownIn/rates"
+    },
+    {
+      "expected": [
+        8.32474677940814,
+        -0.04734004734055077,
+        0.04606135280711322,
+        -18.518979151563713
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "TrBDF2",
+        "type": "UpOut"
+      },
+      "name": "heston/TrBDF2/UpOut/rates"
+    },
+    {
+      "expected": [
+        8.74479531471369,
+        -0.14472214218107593,
+        0.04237415649824633,
+        -18.454034549711558
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "TrBDF2",
+        "type": "UpOut"
+      },
+      "name": "black/TrBDF2/UpOut/rates"
+    },
+    {
+      "expected": [
+        9.91887137059228,
+        0.002370290973842133,
+        0.00028194282627731006,
+        0.26526242220424306
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "TrBDF2",
+        "type": "UpOut"
+      },
+      "name": "rebate/TrBDF2/UpOut/rates"
+    },
+    {
+      "expected": [
+        7.122356118424333,
+        -0.3611290298731208,
+        -0.018937808367094716,
+        8.489819928638227
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "TrBDF2",
+        "type": "UpIn"
+      },
+      "name": "heston/TrBDF2/UpIn/rates"
+    },
+    {
+      "expected": [
+        6.807818345366821,
+        -0.3093237384084255,
+        -0.015329479807454638,
+        7.810307182699793
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "TrBDF2",
+        "type": "UpIn"
+      },
+      "name": "black/TrBDF2/UpIn/rates"
+    },
+    {
+      "expected": [
+        9.91887137059228,
+        0.002370290973842133,
+        0.00028194282627731006,
+        0.26526242220424306
+      ],
+      "inputs": {
+        "rate": 0.04,
+        "scheme": "TrBDF2",
+        "type": "UpIn"
+      },
+      "name": "rebate/TrBDF2/UpIn/rates"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T20:19:24Z",
+  "generated_by": "fd_barrier_schemes_probe",
+  "test_group": "pricingengines/barrier/fd_barrier_schemes"
+}

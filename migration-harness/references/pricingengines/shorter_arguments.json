@@ -1,0 +1,272 @@
+{
+  "cases": [
+    {
+      "expected": 11.282139459590162,
+      "inputs": {},
+      "name": "fd bs 2"
+    },
+    {
+      "expected": 11.27516551996619,
+      "inputs": {},
+      "name": "fd bs 4"
+    },
+    {
+      "expected": 12.941906476976525,
+      "inputs": {},
+      "name": "fd bs dividends 3"
+    },
+    {
+      "expected": 9.992391320040912,
+      "inputs": {},
+      "name": "fd heston 3"
+    },
+    {
+      "expected": 11.57602889000775,
+      "inputs": {},
+      "name": "fd heston dividends 4"
+    },
+    {
+      "expected": 9.85217710908736,
+      "inputs": {},
+      "name": "fd bates 3"
+    },
+    {
+      "expected": 9.53768400600552,
+      "inputs": {},
+      "name": "fd heston hw 6"
+    },
+    {
+      "expected": 11.551048187096926,
+      "inputs": {},
+      "name": "fd cir 7"
+    },
+    {
+      "expected": 14.280260197206953,
+      "inputs": {},
+      "name": "fd shout 2"
+    },
+    {
+      "expected": 9.489706441859592,
+      "inputs": {},
+      "name": "cos 2"
+    },
+    {
+      "expected": 0.09320846851973906,
+      "inputs": {},
+      "name": "fd cev 5"
+    },
+    {
+      "expected": 0.09260379180245419,
+      "inputs": {},
+      "name": "fd sabr 7"
+    },
+    {
+      "expected": 2.905460247314338,
+      "inputs": {},
+      "name": "fd barrier 2"
+    },
+    {
+      "expected": 2.9292657459236695,
+      "inputs": {},
+      "name": "fd barrier dividends 3"
+    },
+    {
+      "expected": 1.9209834673889263,
+      "inputs": {},
+      "name": "fd rebate 3"
+    },
+    {
+      "expected": 2.4126482476644546,
+      "inputs": {},
+      "name": "fd heston barrier 3"
+    },
+    {
+      "expected": 1.9208178512223997,
+      "inputs": {},
+      "name": "fd heston rebate 3"
+    },
+    {
+      "expected": 4.0595517373471175,
+      "inputs": {},
+      "name": "fd heston double barrier 3"
+    },
+    {
+      "expected": 8.281948176796062,
+      "inputs": {},
+      "name": "choi asian 2"
+    },
+    {
+      "expected": 8.276564406154364,
+      "inputs": {},
+      "name": "fd asian 3"
+    },
+    {
+      "expected": 8.963344044283497,
+      "inputs": {},
+      "name": "choi basket 2"
+    },
+    {
+      "expected": 8.947138421723102,
+      "inputs": {},
+      "name": "fd 2d 5"
+    },
+    {
+      "expected": 8.953698312033024,
+      "inputs": {},
+      "name": "fd n-dim 3"
+    },
+    {
+      "expected": 0.005422557639032684,
+      "inputs": {},
+      "name": "fd g2 2"
+    },
+    {
+      "expected": 0.006272312042801987,
+      "inputs": {},
+      "name": "fd hull-white 2"
+    },
+    {
+      "expected": 0.006819046737201458,
+      "inputs": {},
+      "name": "black swaption 3"
+    },
+    {
+      "expected": 0.003502020938399464,
+      "inputs": {},
+      "name": "discounting swap 3"
+    },
+    {
+      "expected": 4.461511048582112,
+      "inputs": {},
+      "name": "ois 8"
+    },
+    {
+      "expected": 4.461511048582112,
+      "inputs": {},
+      "name": "ois 11"
+    },
+    {
+      "expected": -2.185961797340717,
+      "inputs": {},
+      "name": "float-float 9"
+    },
+    {
+      "expected": 2.913398657102002,
+      "inputs": {},
+      "name": "nonstandard 12"
+    },
+    {
+      "expected": 2.0030429891393666,
+      "inputs": {},
+      "name": "zero-coupon 7"
+    },
+    {
+      "expected": 0.5744565193666311,
+      "inputs": {},
+      "name": "zero-coupon 8"
+    },
+    {
+      "expected": 0.6200150243622069,
+      "inputs": {},
+      "name": "cds 7"
+    },
+    {
+      "expected": 0.6088681989480778,
+      "inputs": {},
+      "name": "cds upfront 7"
+    },
+    {
+      "expected": 0.6083735489956998,
+      "inputs": {},
+      "name": "isda 4"
+    },
+    {
+      "expected": 0.01839558521947314,
+      "inputs": {},
+      "name": "implied hazard rate 4"
+    },
+    {
+      "expected": 96.54686266394428,
+      "inputs": {},
+      "name": "fixed-rate bond 9"
+    },
+    {
+      "expected": 102.06499131744962,
+      "inputs": {},
+      "name": "floater 9"
+    },
+    {
+      "expected": [
+        0.0,
+        0.0,
+        2.0000000000000018,
+        0.5,
+        180.0,
+        0.4083333333333333,
+        147.0,
+        100.8396101756032,
+        94.21232276626247,
+        95.8456560995958,
+        0.03692349980084153,
+        0.04870049181233584,
+        3.25613153162798,
+        3.3293944910896096,
+        12.770018967072321,
+        -0.03283463904679881,
+        -3.0455581913232887e-05,
+        -0.001969939873634549,
+        0.04870049181233584,
+        0.04870049181233584
+      ],
+      "inputs": {},
+      "name": "bond functions"
+    },
+    {
+      "expected": [
+        42480,
+        42297,
+        42480,
+        42297,
+        42480
+      ],
+      "inputs": {},
+      "name": "bond dates"
+    },
+    {
+      "expected": [
+        0.6918854176337346,
+        0.6226968758703612,
+        0.6918854176337346,
+        0.6226968758703612,
+        0.29999999899193847,
+        0.29999999899193847,
+        0.29999999899193847,
+        0.29999999899193847,
+        0.29911818367685156,
+        0.29911818367685156,
+        0.29911818367685156,
+        0.29911818367685156,
+        0.3000000000156625,
+        0.3000006365161898,
+        0.3000006365161898,
+        0.3000000000156625,
+        0.5797295762391528,
+        0.6918854176337346,
+        0.022391825637279487,
+        0.0059136413231878834,
+        0.005322277190869096,
+        0.6914624612740132,
+        0.6914624612740132,
+        0.3520653267642994,
+        0.3520653267642994
+      ],
+      "inputs": {},
+      "name": "black formulas"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T23:01:25Z",
+  "generated_by": "shorter_arguments_probe",
+  "test_group": "pricingengines/shorter_arguments"
+}

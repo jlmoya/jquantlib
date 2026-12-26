@@ -49,8 +49,7 @@ import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.time.Date;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Map;
 
 /**
  * Turnbull-Wakeman two moment-matching analytical pricing engine for discrete-time arithmetic average-rate Asian
@@ -89,7 +88,7 @@ public class TurnbullWakemanAsianEngine extends DiscreteAveragingAsianOption.Eng
 
         // Enforce required preconditions
         QL.require(a.exercise.type() == Exercise.Type.European, "not a European Option");
-        QL.require(a.averageType == AverageType.Arithmetic, "must be Arithmetic AverageType");
+        QL.require(a.averageType == AverageType.Arithmetic, "must be Arithmetic Average::Type");
 
         // Calculate the accrued portion
         final int pastFixings = a.pastFixings;
@@ -98,14 +97,19 @@ public class TurnbullWakemanAsianEngine extends DiscreteAveragingAsianOption.Eng
         if ( pastFixings != 0 ) {
             accruedAverage = a.runningAccumulator / (pastFixings + futureFixings);
         }
+        final Map< String, Object > additionalResults = r.additionalResults();
+        additionalResults.put("accrued", accruedAverage);
 
         final double discount = process.riskFreeRate().currentLink().discount(a.exercise.lastDate());
+        additionalResults.put("discount", discount);
 
         QL.require(a.payoff instanceof PlainVanillaPayoff, "non-plain payoff given");
         final PlainVanillaPayoff payoff = (PlainVanillaPayoff) a.payoff;
 
         // We will read the volatility off the surface at the effective strike
         final double effectiveStrike = payoff.strike() - accruedAverage;
+        additionalResults.put("strike", payoff.strike());
+        additionalResults.put("effective_strike", effectiveStrike);
 
         // If the effective strike is negative, exercise resp. permanent OTM is
         // guaranteed and the valuation is made easy
@@ -135,41 +139,41 @@ public class TurnbullWakemanAsianEngine extends DiscreteAveragingAsianOption.Eng
         // Expected value of the non-accrued portion of the average prices
         // In general, m will equal n below if there is no accrued. If accrued, m > n.
         double EA = 0.0;
-        final List< Double > forwards = new ArrayList<>();
-        final List< Double > times = new ArrayList<>();
-        final List< Double > spotVars = new ArrayList<>();
+        final int n = a.fixingDates.size();
+        final double[] forwards = new double[n];
+        final double[] times = new double[n];
+        final double[] spotVars = new double[n];
+        final double[] spotVols = new double[n];
         final double spot = process.stateVariable().currentLink().value();
 
-        for ( final Date fd : a.fixingDates ) {
+        for ( int i = 0; i < n; ++i ) {
+            final Date fd = a.fixingDates.get(i);
             final double dividendDiscount = process.dividendYield().currentLink().discount(fd);
             final double riskFreeDiscountForFwdEstimation = process.riskFreeRate().currentLink().discount(fd);
 
-            final double fwd = spot * dividendDiscount / riskFreeDiscountForFwdEstimation;
-            forwards.add(fwd);
-            final double t = process.blackVolatility().currentLink().timeFromReference(fd);
-            times.add(t);
-            spotVars.add(process.blackVolatility().currentLink().blackVariance(t, effectiveStrike));
+            forwards[i] = spot * dividendDiscount / riskFreeDiscountForFwdEstimation;
+            times[i] = process.blackVolatility().currentLink().timeFromReference(fd);
+            spotVars[i] = process.blackVolatility().currentLink().blackVariance(times[i], effectiveStrike);
+            spotVols[i] = Math.sqrt(spotVars[i] / times[i]);
 
-            EA += fwd;
+            EA += forwards[i];
         }
         EA /= m;
 
         // Expected value of A^2.
         double EA2 = 0.0;
-        final int n = forwards.size();
 
         for ( int i = 0; i < n; ++i ) {
-            final double fi = forwards.get(i);
-            EA2 += fi * fi * Math.exp(spotVars.get(i));
+            EA2 += forwards[i] * forwards[i] * Math.exp(spotVars[i]);
             for ( int j = 0; j < i; ++j ) {
-                EA2 += 2.0 * fi * forwards.get(j) * Math.exp(spotVars.get(j));
+                EA2 += 2.0 * forwards[i] * forwards[j] * Math.exp(spotVars[j]);
             }
         }
 
         EA2 /= (double) m * (double) m;
 
         // Calculate value
-        final double tn = times.get(times.size() - 1);
+        final double tn = times[n - 1];
         final double sigma = Math.sqrt(Math.log(EA2 / (EA * EA)) / tn);
 
         // Populate results
@@ -179,5 +183,13 @@ public class TurnbullWakemanAsianEngine extends DiscreteAveragingAsianOption.Eng
         r.value = black.value();
         greeks.delta = black.delta(spot);
         greeks.gamma = black.gamma(spot);
+
+        additionalResults.put("forward", EA);
+        additionalResults.put("exp_A_2", EA2);
+        additionalResults.put("tte", tn);
+        additionalResults.put("sigma", sigma);
+        additionalResults.put("times", times);
+        additionalResults.put("spotVols", spotVols);
+        additionalResults.put("forwards", forwards);
     }
 }

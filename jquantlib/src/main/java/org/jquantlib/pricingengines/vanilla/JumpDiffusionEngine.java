@@ -62,6 +62,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.PoissonDistribution;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
@@ -76,6 +77,9 @@ import org.jquantlib.termstructures.volatilities.BlackConstantVol;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+
+import static org.jquantlib.util.DataFormatters.number;
+import static org.jquantlib.util.DataFormatters.ordinal;
 
 /**
  * Jump-diffusion engine for vanilla options
@@ -232,7 +236,11 @@ public class JumpDiffusionEngine extends VanillaOption.EngineImpl {
             lastContribution *= weight;
         }
 
-        QL.ensure(i < maxIterations, "accuracy not reached");
+        if ( !(i < maxIterations) ) {
+            throw new LibraryException(i + " iterations have been not enough to reach the required "
+                    + number(relativeAccuracy) + " accuracy. The " + ordinal(i) + " addendum was "
+                    + number(lastContribution) + " while the running sum was " + number(R.value));
+        }
     }
 
 }

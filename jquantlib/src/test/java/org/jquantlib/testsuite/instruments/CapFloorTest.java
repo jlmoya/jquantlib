@@ -355,7 +355,7 @@ public class CapFloorTest {
             }
             final CapFloor[] options = cachedCapFloor();
             for (int i = 0; i < options.length; ++i) {
-                final double[] prices = options[i].optionletsPrice();
+                final double[] prices = (double[]) options[i].result("optionletsPrice");
                 assertEquals("number of optionlets", 40, prices.length);
                 double sum = 0.0;
                 for (final double price : prices) {
@@ -392,16 +392,16 @@ public class CapFloorTest {
             final CapFloor option = new CapFloor(type, leg, List.of(0.05));
             option.setPricingEngine(engine);
             spread.setValue(0.0);
-            final double[] analytic = option.optionletsDelta().clone();
+            final double[] analytic = ((double[]) option.result("optionletsDelta")).clone();
 
             // prices undiscounted, so that only the forward rate moves
             final double[][] prices = new double[2][];
             final double[][] forwards = new double[2][];
             for (int k = 0; k < 2; ++k) {
                 spread.setValue(k == 0 ? eps : -eps);
-                prices[k] = option.optionletsPrice().clone();
-                forwards[k] = option.optionletsAtmForward().clone();
-                final double[] discounts = option.optionletsDiscountFactor();
+                prices[k] = ((double[]) option.result("optionletsPrice")).clone();
+                forwards[k] = ((double[]) option.result("optionletsAtmForward")).clone();
+                final double[] discounts = (double[]) option.result("optionletsDiscountFactor");
                 for (int n = 0; n < prices[k].length; ++n) {
                     prices[k][n] /= discounts[n];
                 }

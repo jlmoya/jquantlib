@@ -126,6 +126,30 @@ public class DiscountingConstNotionalCrossCurrencySwapEngine extends ConstNotion
         this.spotFX.addObserver(this);
     }
 
+    public DiscountingConstNotionalCrossCurrencySwapEngine(final Currency domesticCcy,
+            final Handle< YieldTermStructure > domesticCcyDiscountCurve, final Currency foreignCcy,
+            final Handle< YieldTermStructure > foreignCcyDiscountCurve, final Handle< Quote > spotFX,
+            final Boolean includeSettlementDateFlows) {
+        this(domesticCcy, domesticCcyDiscountCurve, foreignCcy, foreignCcyDiscountCurve, spotFX,
+                includeSettlementDateFlows, new Date(), new Date(), new Date());
+    }
+
+    public DiscountingConstNotionalCrossCurrencySwapEngine(final Currency domesticCcy,
+            final Handle< YieldTermStructure > domesticCcyDiscountCurve, final Currency foreignCcy,
+            final Handle< YieldTermStructure > foreignCcyDiscountCurve, final Handle< Quote > spotFX,
+            final Boolean includeSettlementDateFlows, final Date settlementDate) {
+        this(domesticCcy, domesticCcyDiscountCurve, foreignCcy, foreignCcyDiscountCurve, spotFX,
+                includeSettlementDateFlows, settlementDate, new Date(), new Date());
+    }
+
+    public DiscountingConstNotionalCrossCurrencySwapEngine(final Currency domesticCcy,
+            final Handle< YieldTermStructure > domesticCcyDiscountCurve, final Currency foreignCcy,
+            final Handle< YieldTermStructure > foreignCcyDiscountCurve, final Handle< Quote > spotFX,
+            final Boolean includeSettlementDateFlows, final Date settlementDate, final Date npvDate) {
+        this(domesticCcy, domesticCcyDiscountCurve, foreignCcy, foreignCcyDiscountCurve, spotFX,
+                includeSettlementDateFlows, settlementDate, npvDate, new Date());
+    }
+
     //
     // public methods
     //
@@ -157,13 +181,13 @@ public class DiscountingConstNotionalCrossCurrencySwapEngine extends ConstNotion
     @Override
     public void calculate() /* @ReadOnly */ {
         QL.require(!domesticCcyDiscountcurve.empty() && !foreignCcyDiscountcurve.empty(),
-                "discounting term structure handle is empty");
-        QL.require(!spotFX.empty(), "FX spot quote handle is empty");
+                "Discounting term structure handle is empty.");
+        QL.require(!spotFX.empty(), "FX spot quote handle is empty.");
 
         final YieldTermStructure domCurve = domesticCcyDiscountcurve.currentLink();
         final YieldTermStructure forCurve = foreignCcyDiscountcurve.currentLink();
         QL.require(domCurve.referenceDate().eq(forCurve.referenceDate()),
-                "term structures should have the same reference date");
+                "Term structures should have the same reference date.");
 
         final Date referenceDate = domCurve.referenceDate();
 
@@ -171,7 +195,7 @@ public class DiscountingConstNotionalCrossCurrencySwapEngine extends ConstNotion
         if ( settlementDate == null || settlementDate.isNull() ) {
             settlement = referenceDate;
         } else {
-            QL.require(settlementDate.ge(referenceDate), "settlement date (" + settlementDate
+            QL.require(settlementDate.ge(referenceDate), "Settlement date (" + settlementDate
                     + ") cannot be before discount curve reference date (" + referenceDate + ")");
             settlement = settlementDate;
         }
@@ -242,7 +266,7 @@ public class DiscountingConstNotionalCrossCurrencySwapEngine extends ConstNotion
                     if ( !fxSettle.eq(referenceDate) ) {
                         final double domesticCcyDF = domCurve.discount(fxSettle);
                         final double foreignCcyDF = forCurve.discount(fxSettle);
-                        QL.require(foreignCcyDF != 0.0, "discount factor associated with currency " + foreignCcy
+                        QL.require(foreignCcyDF != 0.0, "Discount Factor associated with currency " + foreignCcy
                                 + " at maturity " + fxSettle + " cannot be zero");
                         spotFXRate *= domesticCcyDF / foreignCcyDF;
                     }

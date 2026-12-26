@@ -61,6 +61,7 @@ import org.jquantlib.math.distributions.MaddockCumulativeNormal;
 import org.jquantlib.math.distributions.MaddockInverseCumulativeNormal;
 import org.jquantlib.math.distributions.NormalDistribution;
 import org.jquantlib.math.solvers1D.NewtonSafe;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -87,6 +88,18 @@ public class BlackFormula {
         if ( !(forward + displacement > 0.0) ) {
             throw new LibraryException("forward + displacement (" + number(forward) + " + " + number(displacement)
                     + ") must be positive");
+        }
+    }
+
+    private static void requireNonNegative(final String name, final double value) {
+        if ( !(value >= 0.0) ) {
+            throw new LibraryException(name + " (" + number(value) + ") must be non-negative");
+        }
+    }
+
+    private static void requirePositive(final String name, final double value) {
+        if ( !(value > 0.0) ) {
+            throw new LibraryException(name + " (" + number(value) + ") must be positive");
         }
     }
 
@@ -126,8 +139,8 @@ public class BlackFormula {
             @StdDev final double stddev, @DiscountFactor final double discount, @Real final double displacement) {
 
         checkParameters(strike, forward, displacement);
-        QL.require(stddev >= 0.0, "stddev must be non-negative");
-        QL.require(discount > 0.0, "discount must be positive");
+        requireNonNegative("stdDev", stddev);
+        requirePositive("discount", discount);
 
         // Note: zero-stdDev intrinsic uses unshifted (forward - strike) per C++ blackFormula:75
         if ( stddev == 0.0 )
@@ -139,7 +152,7 @@ public class BlackFormula {
             return (optionType == Option.Type.Call ? forward * discount : 0.0);
 
         @Real
-        final double d1 = Math.log(forward / strike) / stddev + 0.5 * stddev;
+        final double d1 = JQuantMath.log(forward / strike) / stddev + 0.5 * stddev;
         @Real
         final double d2 = d1 - stddev;
 
@@ -236,8 +249,8 @@ public class BlackFormula {
             @DiscountFactor final double discount, @Real final double displacement) {
 
         checkParameters(strike, forward, displacement);
-        QL.require(blackPrice >= 0.0, "blackPrice must be non-negative");
-        QL.require(discount > 0.0, "discount must be positive");
+        requireNonNegative("blackPrice", blackPrice);
+        requirePositive("discount", discount);
 
         double stddev;
         forward = forward + displacement;
@@ -374,8 +387,10 @@ public class BlackFormula {
     }
 
     /**
-     * Black 1976 implied standard deviation, i.e. volatility*sqrt(timeToMaturity)
+     * Black 1976 implied standard deviation, i.e. volatility*sqrt(timeToMaturity). In C++ the displacement comes
+     * before the guess and the accuracy.
      *
+     * @param guess         {@code NaN} for an approximation
      * @param maxIterations the most function evaluations the search may use
      */
     public static /*@Real*/ double blackFormulaImpliedStdDev(final Option.Type optionType, @Real double strike,
@@ -384,8 +399,8 @@ public class BlackFormula {
             final int maxIterations) {
 
         checkParameters(strike, forward, displacement);
-        QL.require(blackPrice >= 0.0, "blackPrice must be non-negative");
-        QL.require(discount > 0.0, "discount must be positive");
+        requirePositive("discount", discount);
+        requireNonNegative("option price", blackPrice);
 
         // C++ blackformula.cpp:
         //   Real otherOptionPrice = blackPrice - Integer(optionType) * (forward-strike)*discount;
@@ -445,43 +460,48 @@ public class BlackFormula {
         return stddev;
     }
 
-    /**
-     * Black 1976 implied standard deviation, i.e. volatility*sqrt(timeToMaturity)
-     */
-    public static /*@Real*/ double blackFormulaImpliedStdDev(final PlainVanillaPayoff payoff, @Real final double strike,
-            @Real final double forward, @Real final double blackPrice) {
+    /** The discount factor is 1. */
+    public static double blackFormulaImpliedStdDev(final PlainVanillaPayoff payoff, final double forward,
+            final double blackPrice) {
+        return blackFormulaImpliedStdDev(payoff, forward, blackPrice, 1.0);
+    }
 
-        return blackFormulaImpliedStdDev(payoff, strike, forward, blackPrice, 1.0, Double.NaN, 1.0e-6, 0.0);
+    /** The displacement is 0. */
+    public static double blackFormulaImpliedStdDev(final PlainVanillaPayoff payoff, final double forward,
+            final double blackPrice, final double discount) {
+        return blackFormulaImpliedStdDev(payoff, forward, blackPrice, discount, 0.0);
+    }
+
+    /** The guess is an approximation. */
+    public static double blackFormulaImpliedStdDev(final PlainVanillaPayoff payoff, final double forward,
+            final double blackPrice, final double discount, final double displacement) {
+        return blackFormulaImpliedStdDev(payoff, forward, blackPrice, discount, displacement, Double.NaN);
+    }
+
+    /** The accuracy is 1.0e-6. */
+    public static double blackFormulaImpliedStdDev(final PlainVanillaPayoff payoff, final double forward,
+            final double blackPrice, final double discount, final double displacement, final double guess) {
+        return blackFormulaImpliedStdDev(payoff, forward, blackPrice, discount, displacement, guess, 1.0e-6);
+    }
+
+    /** The number of iterations is at most 100. */
+    public static double blackFormulaImpliedStdDev(final PlainVanillaPayoff payoff, final double forward,
+            final double blackPrice, final double discount, final double displacement, final double guess,
+            final double accuracy) {
+        return blackFormulaImpliedStdDev(payoff, forward, blackPrice, discount, displacement, guess, accuracy, 100);
     }
 
     /**
-     * Black 1976 implied standard deviation, i.e. volatility*sqrt(timeToMaturity)
+     * Black 1976 implied standard deviation, i.e. volatility*sqrt(timeToMaturity), of an option with this payoff. The
+     * arguments have the order of C++, unlike those of the method that takes the type and the strike.
+     *
+     * @param guess {@code NaN} for an approximation
      */
-    public static /*@Real*/ double blackFormulaImpliedStdDev(final PlainVanillaPayoff payoff, @Real final double strike,
-            @Real final double forward, @Real final double blackPrice, @DiscountFactor final double discount) {
-
-        return blackFormulaImpliedStdDev(payoff, strike, forward, blackPrice, discount, Double.NaN, 1.0e-6, 0.0);
-    }
-
-    /**
-     * Black 1976 implied standard deviation, i.e. volatility*sqrt(timeToMaturity)
-     */
-    public static /*@Real*/ double blackFormulaImpliedStdDev(final PlainVanillaPayoff payoff, @Real final double strike,
-            @Real final double forward, @Real final double blackPrice, @DiscountFactor final double discount,
-            @Real final double guess) {
-
-        return blackFormulaImpliedStdDev(payoff, strike, forward, blackPrice, discount, guess, 1.0e-6, 0.0);
-    }
-
-    /**
-     * Black 1976 implied standard deviation, i.e. volatility*sqrt(timeToMaturity)
-     */
-    public static /*@Real*/ double blackFormulaImpliedStdDev(final PlainVanillaPayoff payoff, @Real final double strike,
-            @Real final double forward, @Real final double blackPrice, @DiscountFactor final double discount,
-            @Real final double guess, @Real final double accuracy) {
-
-        return blackFormulaImpliedStdDev(payoff.optionType(), strike, forward, blackPrice, discount, guess, accuracy,
-                0.0);
+    public static double blackFormulaImpliedStdDev(final PlainVanillaPayoff payoff, final double forward,
+            final double blackPrice, final double discount, final double displacement, final double guess,
+            final double accuracy, final int maxIterations) {
+        return blackFormulaImpliedStdDev(payoff.optionType(), payoff.strike(), forward, blackPrice, discount, guess,
+                accuracy, displacement, maxIterations);
     }
 
     // -----------------------------------------------------------------------
@@ -489,17 +509,6 @@ public class BlackFormula {
     // Port of C++ blackFormulaImpliedStdDevLiRS (v1.42.1 blackformula.cpp).
     // Uses a fixed-point iteration based on the F/G functions from the paper.
     // -----------------------------------------------------------------------
-
-    /**
-     * Black 1976 implied standard deviation, i.e. volatility*sqrt(timeToMaturity)
-     */
-    public static /*@Real*/ double blackFormulaImpliedStdDev(final PlainVanillaPayoff payoff, @Real final double strike,
-            @Real final double forward, @Real final double blackPrice, @DiscountFactor final double discount,
-            @Real final double guess, @Real final double accuracy, @Real final double displacement) {
-
-        return blackFormulaImpliedStdDev(payoff.optionType(), strike, forward, blackPrice, discount, guess, accuracy,
-                displacement);
-    }
 
     // --- LiRS helpers ---------------------------------------------------------
 
@@ -524,8 +533,8 @@ public class BlackFormula {
             final double blackPrice, final double discount, final double displacement, double guess, final double w,
             final double accuracy, final int maxIterations) {
 
-        QL.require(discount > 0.0, "discount must be positive");
-        QL.require(blackPrice >= 0.0, "option price must be non-negative");
+        requirePositive("discount", discount);
+        requireNonNegative("option price", blackPrice);
 
         strike = strike + displacement;
         forward = forward + displacement;
@@ -535,14 +544,16 @@ public class BlackFormula {
             guess = blackFormulaImpliedStdDevApproximationRS(optionType, strike, forward, blackPrice, discount,
                     displacement);
         } else {
-            QL.require(guess >= 0.0, "stdDev guess must be non-negative");
+            requireNonNegative("stdDev guess", guess);
         }
 
-        double x = Math.log(forward / strike);
+        double x = JQuantMath.log(forward / strike);
         double cs = (optionType == Option.Type.Call)
                 ? blackPrice / (forward * discount)
                 : (blackPrice / (forward * discount) + 1.0 - strike / forward);
-        QL.require(cs >= 0.0, "normalized call price must be non-negative");
+        if ( !(cs >= 0.0) ) {
+            throw new LibraryException("normalized call price (" + number(cs) + ") must be positive");
+        }
 
         if ( x > 0.0 ) {
             // use in-out duality
@@ -565,10 +576,29 @@ public class BlackFormula {
             dv = Math.abs(vkp1 - vk);
         } while ( dv > accuracy && ++nIter < maxIterations );
 
-        QL.require(dv <= accuracy, "max iterations exceeded in LiRS solver");
-        QL.require(vk >= 0.0, "stdDev must be non-negative");
+        QL.require(dv <= accuracy, "max iterations exceeded");
+        requireNonNegative("stdDev", vk);
 
         return vk;
+    }
+
+    public static double blackFormulaImpliedStdDevLiRS(final Option.Type optionType, double strike, double forward,
+            final double blackPrice, final double discount, final double displacement, double guess) {
+        return blackFormulaImpliedStdDevLiRS(optionType, strike, forward, blackPrice, discount, displacement, guess,
+                1.0, 1.0e-6, 100);
+    }
+
+    public static double blackFormulaImpliedStdDevLiRS(final Option.Type optionType, double strike, double forward,
+            final double blackPrice, final double discount, final double displacement, double guess, final double w) {
+        return blackFormulaImpliedStdDevLiRS(optionType, strike, forward, blackPrice, discount, displacement, guess,
+                w, 1.0e-6, 100);
+    }
+
+    public static double blackFormulaImpliedStdDevLiRS(final Option.Type optionType, double strike, double forward,
+            final double blackPrice, final double discount, final double displacement, double guess, final double w,
+            final double accuracy) {
+        return blackFormulaImpliedStdDevLiRS(optionType, strike, forward, blackPrice, discount, displacement, guess,
+                w, accuracy, 100);
     }
 
     /** The same with one as omega, an accuracy of 1.0e-6, at most 100 iterations and no guess. */
@@ -598,6 +628,43 @@ public class BlackFormula {
                 displacement, guess, w, accuracy, maxIterations);
     }
 
+    public static double blackFormulaImpliedStdDevLiRS(final PlainVanillaPayoff payoff, final double forward,
+            final double blackPrice) {
+        return blackFormulaImpliedStdDevLiRS(payoff, forward, blackPrice, 1.0, 0.0, Double.NaN, 1.0, 1.0e-6, 100);
+    }
+
+    public static double blackFormulaImpliedStdDevLiRS(final PlainVanillaPayoff payoff, final double forward,
+            final double blackPrice, final double discount) {
+        return blackFormulaImpliedStdDevLiRS(payoff, forward, blackPrice, discount, 0.0, Double.NaN, 1.0, 1.0e-6,
+                100);
+    }
+
+    public static double blackFormulaImpliedStdDevLiRS(final PlainVanillaPayoff payoff, final double forward,
+            final double blackPrice, final double discount, final double displacement) {
+        return blackFormulaImpliedStdDevLiRS(payoff, forward, blackPrice, discount, displacement, Double.NaN, 1.0,
+                1.0e-6, 100);
+    }
+
+    public static double blackFormulaImpliedStdDevLiRS(final PlainVanillaPayoff payoff, final double forward,
+            final double blackPrice, final double discount, final double displacement, final double guess) {
+        return blackFormulaImpliedStdDevLiRS(payoff, forward, blackPrice, discount, displacement, guess, 1.0, 1.0e-6,
+                100);
+    }
+
+    public static double blackFormulaImpliedStdDevLiRS(final PlainVanillaPayoff payoff, final double forward,
+            final double blackPrice, final double discount, final double displacement, final double guess,
+            final double w) {
+        return blackFormulaImpliedStdDevLiRS(payoff, forward, blackPrice, discount, displacement, guess, w, 1.0e-6,
+                100);
+    }
+
+    public static double blackFormulaImpliedStdDevLiRS(final PlainVanillaPayoff payoff, final double forward,
+            final double blackPrice, final double discount, final double displacement, final double guess,
+            final double w, final double accuracy) {
+        return blackFormulaImpliedStdDevLiRS(payoff, forward, blackPrice, discount, displacement, guess, w, accuracy,
+                100);
+    }
+
     private static double lirsPhi(final double x, final double v) {
         final double ax = 2.0 * Math.abs(x);
         final double v2 = v * v;
@@ -609,7 +676,7 @@ public class BlackFormula {
     }
 
     private static double lirsNm(final double x, final double v, final CumulativeNormalDistribution N) {
-        return Math.exp(-x) * N.op(x / v - 0.5 * v);
+        return JQuantMath.exp(-x) * N.op(x / v - 0.5 * v);
     }
 
     private static double lirsF(final double v, final double x, final double cs, final double w,
@@ -664,7 +731,7 @@ public class BlackFormula {
         strike = strike + displacement;
         if ( strike == 0.0 )
             return (optionType == Option.Type.Call ? 1.0 : 0.0);
-        final double d2 = Math.log(forward / strike) / stddev - 0.5 * stddev;
+        final double d2 = JQuantMath.log(forward / strike) / stddev - 0.5 * stddev;
         return new CumulativeNormalDistribution().op(sign * d2);
     }
 
@@ -683,6 +750,11 @@ public class BlackFormula {
             @Real final double displacement) {
 
         return blackFormulaCashItmProbability(payoff.optionType(), payoff.strike(), forward, stddev, displacement);
+    }
+
+    public static double blackFormulaCashItmProbability(final PlainVanillaPayoff payoff, @Real final double forward,
+            @StdDev final double stddev) {
+        return blackFormulaCashItmProbability(payoff, forward, stddev, 0.0);
     }
 
     /**
@@ -723,7 +795,7 @@ public class BlackFormula {
         if ( kShifted == 0.0 ) {
             return (optionType == Option.Type.Call) ? 1.0 : 0.0;
         }
-        final double d1 = Math.log(fShifted / kShifted) / stddev + 0.5 * stddev;
+        final double d1 = JQuantMath.log(fShifted / kShifted) / stddev + 0.5 * stddev;
         final CumulativeNormalDistribution phi = new CumulativeNormalDistribution();
         return phi.op(sign * d1);
     }
@@ -740,6 +812,11 @@ public class BlackFormula {
             @Real final double forward, @StdDev final double stddev, @Real final double displacement) {
 
         return blackFormulaAssetItmProbability(payoff.optionType(), payoff.strike(), forward, stddev, displacement);
+    }
+
+    public static double blackFormulaAssetItmProbability(final PlainVanillaPayoff payoff, @Real final double forward,
+            @StdDev final double stddev) {
+        return blackFormulaAssetItmProbability(payoff, forward, stddev, 0.0);
     }
 
     /**
@@ -786,8 +863,8 @@ public class BlackFormula {
             @StdDev final double stddev, @DiscountFactor final double discount, @Real final double displacement) {
 
         checkParameters(strike, forward, displacement);
-        QL.require(stddev >= 0.0, "stdDev must be non-negative");
-        QL.require(discount > 0.0, "discount must be positive");
+        requireNonNegative("stdDev", stddev);
+        requirePositive("discount", discount);
 
         forward = forward + displacement;
         strike = strike + displacement;
@@ -795,7 +872,7 @@ public class BlackFormula {
         if ( stddev == 0.0 || strike == 0.0 )
             return 0.0;
 
-        final double d1 = Math.log(forward / strike) / stddev + .5 * stddev;
+        final double d1 = JQuantMath.log(forward / strike) / stddev + .5 * stddev;
 
         final CumulativeNormalDistribution cdf = new CumulativeNormalDistribution();
         return discount * forward * cdf.derivative(d1);
@@ -815,6 +892,11 @@ public class BlackFormula {
     public static double blackFormulaVolDerivative(final double strike, final double forward, final double stdDev,
             final double expiry, final double discount, final double displacement) {
         return blackFormulaStdDevDerivative(strike, forward, stdDev, discount, displacement) * Math.sqrt(expiry);
+    }
+
+    public static double blackFormulaVolDerivative(final double strike, final double forward, final double stdDev,
+            final double expiry, final double discount) {
+        return blackFormulaVolDerivative(strike, forward, stdDev, expiry, discount, 0.0);
     }
 
     /**
@@ -889,8 +971,8 @@ public class BlackFormula {
     public static /*@Real*/ double bachelierBlackFormula(final Option.Type optionType, @Real final double strike,
             @Real final double forward, @StdDev final double stddev, final @DiscountFactor double discount) {
 
-        QL.require(stddev >= 0.0, "stdDev must be non-negative");
-        QL.require(discount > 0.0, "discount must be positive");
+        requireNonNegative("stdDev", stddev);
+        requirePositive("discount", discount);
 
         // Mirrors C++ v1.42.1 blackformula.cpp lines 705-727.
         // optionType.toInteger() returns ±1 (Call=+1, Put=-1); the
@@ -1072,7 +1154,7 @@ public class BlackFormula {
 
     /** Standard normal pdf {@code phi(x)}. */
     private static double phi(final double x) {
-        return Math.exp(-0.5 * x * x) * BACHELIER_PHI_AT_ZERO;
+        return JQuantMath.exp(-0.5 * x * x) * BACHELIER_PHI_AT_ZERO;
     }
 
     /** Standard normal cdf {@code Phi(x)}, accurate in the tail too. */
@@ -1102,7 +1184,7 @@ public class BlackFormula {
                             - g2 * (0.6635646938 - g2 * (0.14528712196 - 0.010472855461 * g2)));
             xbar = g * (0.3989422804014326 + xibar * g2);
         } else {
-            final double h = Math.sqrt(-Math.log(-phiTildeStar));
+            final double h = Math.sqrt(-JQuantMath.log(-phiTildeStar));
             xbar = (9.4883409779 - h * (9.6320903635 - h * (0.58556997323 + 2.1464093351 * h))) / (1.0 - h * (
                     0.65174820867 + h * (1.5120247828 + 6.6437847132E-5 * h)));
         }
@@ -1127,16 +1209,16 @@ public class BlackFormula {
     public static double blackFormulaStdDevSecondDerivative(final double strike, final double forward,
             final double stdDev, final double discount, final double displacement) {
         checkParameters(strike, forward, displacement);
-        QL.require(stdDev >= 0.0, "stdDev must be non-negative");
-        QL.require(discount > 0.0, "discount must be positive");
+        requireNonNegative("stdDev", stdDev);
+        requirePositive("discount", discount);
 
         final double f = forward + displacement;
         final double k = strike + displacement;
         if ( stdDev == 0.0 || k == 0.0 ) {
             return 0.0;
         }
-        final double d1 = Math.log(f / k) / stdDev + 0.5 * stdDev;
-        final double d1p = -Math.log(f / k) / (stdDev * stdDev) + 0.5;
+        final double d1 = JQuantMath.log(f / k) / stdDev + 0.5 * stdDev;
+        final double d1p = -JQuantMath.log(f / k) / (stdDev * stdDev) + 0.5;
         return discount * f * new NormalDistribution().derivative(d1) * d1p;
     }
 
@@ -1146,6 +1228,16 @@ public class BlackFormula {
         return blackFormulaStdDevSecondDerivative(payoff.strike(), forward, stdDev, discount, displacement);
     }
 
+    public static double blackFormulaStdDevSecondDerivative(final PlainVanillaPayoff payoff, final double forward,
+            final double stdDev) {
+        return blackFormulaStdDevSecondDerivative(payoff, forward, stdDev, 1.0, 0.0);
+    }
+
+    public static double blackFormulaStdDevSecondDerivative(final PlainVanillaPayoff payoff, final double forward,
+            final double stdDev, final double discount) {
+        return blackFormulaStdDevSecondDerivative(payoff, forward, stdDev, discount, 0.0);
+    }
+
     /**
      * Black/Bachelier-style derivative of price w.r.t. forward. Mirrors C++ {@code blackFormulaForwardDerivative}
      * (blackformula.cpp:109-136).
@@ -1153,8 +1245,8 @@ public class BlackFormula {
     public static double blackFormulaForwardDerivative(final Option.Type optionType, final double strikeIn,
             final double forwardIn, final double stdDev, final double discount, final double displacement) {
         checkParameters(strikeIn, forwardIn, displacement);
-        QL.require(stdDev >= 0.0, "stdDev must be non-negative");
-        QL.require(discount > 0.0, "discount must be positive");
+        requireNonNegative("stdDev", stdDev);
+        requirePositive("discount", discount);
 
         final int sign = (optionType == Option.Type.Call) ? 1 : -1;
         if ( stdDev == 0.0 ) {
@@ -1168,9 +1260,19 @@ public class BlackFormula {
         if ( k == 0.0 ) {
             return (optionType == Option.Type.Call) ? discount : 0.0;
         }
-        final double d1 = Math.log(f / k) / stdDev + 0.5 * stdDev;
+        final double d1 = JQuantMath.log(f / k) / stdDev + 0.5 * stdDev;
         final CumulativeNormalDistribution phi = new CumulativeNormalDistribution();
         return sign * phi.op(sign * d1) * discount;
+    }
+
+    public static double blackFormulaForwardDerivative(final Option.Type optionType, final double strikeIn,
+            final double forwardIn, final double stdDev) {
+        return blackFormulaForwardDerivative(optionType, strikeIn, forwardIn, stdDev, 1.0, 0.0);
+    }
+
+    public static double blackFormulaForwardDerivative(final Option.Type optionType, final double strikeIn,
+            final double forwardIn, final double stdDev, final double discount) {
+        return blackFormulaForwardDerivative(optionType, strikeIn, forwardIn, stdDev, discount, 0.0);
     }
 
     /** PlainVanillaPayoff overload of {@link #blackFormulaForwardDerivative}. */
@@ -1180,14 +1282,24 @@ public class BlackFormula {
                 displacement);
     }
 
+    public static double blackFormulaForwardDerivative(final PlainVanillaPayoff payoff, final double forward,
+            final double stdDev) {
+        return blackFormulaForwardDerivative(payoff, forward, stdDev, 1.0, 0.0);
+    }
+
+    public static double blackFormulaForwardDerivative(final PlainVanillaPayoff payoff, final double forward,
+            final double stdDev, final double discount) {
+        return blackFormulaForwardDerivative(payoff, forward, stdDev, discount, 0.0);
+    }
+
     /**
      * Bachelier-style derivative of price w.r.t. forward. Mirrors C++ {@code bachelierBlackFormulaForwardDerivative}
      * (blackformula.cpp:738-751).
      */
     public static double bachelierBlackFormulaForwardDerivative(final Option.Type optionType, final double strike,
             final double forward, final double stdDev, final double discount) {
-        QL.require(stdDev >= 0.0, "stdDev must be non-negative");
-        QL.require(discount > 0.0, "discount must be positive");
+        requireNonNegative("stdDev", stdDev);
+        requirePositive("discount", discount);
         final int sign = (optionType == Option.Type.Call) ? 1 : -1;
         if ( stdDev == 0.0 ) {
             final double diff = (forward - strike) * sign;
@@ -1200,10 +1312,20 @@ public class BlackFormula {
         return sign * phi.op(h) * discount;
     }
 
+    public static double bachelierBlackFormulaForwardDerivative(final Option.Type optionType, final double strike,
+            final double forward, final double stdDev) {
+        return bachelierBlackFormulaForwardDerivative(optionType, strike, forward, stdDev, 1.0);
+    }
+
     /** PlainVanillaPayoff overload of {@link #bachelierBlackFormulaForwardDerivative}. */
     public static double bachelierBlackFormulaForwardDerivative(final PlainVanillaPayoff payoff, final double forward,
             final double stdDev, final double discount) {
         return bachelierBlackFormulaForwardDerivative(payoff.optionType(), payoff.strike(), forward, stdDev, discount);
+    }
+
+    public static double bachelierBlackFormulaForwardDerivative(final PlainVanillaPayoff payoff, final double forward,
+            final double stdDev) {
+        return bachelierBlackFormulaForwardDerivative(payoff, forward, stdDev, 1.0);
     }
 
     /**
@@ -1215,8 +1337,8 @@ public class BlackFormula {
      */
     public static double bachelierBlackFormulaStdDevDerivative(final double strike, final double forward,
             final double stdDev, final double discount) {
-        QL.require(stdDev >= 0.0, "stdDev must be non-negative");
-        QL.require(discount > 0.0, "discount must be positive");
+        requireNonNegative("stdDev", stdDev);
+        requirePositive("discount", discount);
         if ( stdDev == 0.0 ) {
             return 0.0;
         }
@@ -1225,10 +1347,20 @@ public class BlackFormula {
         return discount * phi.derivative(d1);
     }
 
+    public static double bachelierBlackFormulaStdDevDerivative(final double strike, final double forward,
+            final double stdDev) {
+        return bachelierBlackFormulaStdDevDerivative(strike, forward, stdDev, 1.0);
+    }
+
     /** PlainVanillaPayoff overload of {@link #bachelierBlackFormulaStdDevDerivative}. */
     public static double bachelierBlackFormulaStdDevDerivative(final PlainVanillaPayoff payoff, final double forward,
             final double stdDev, final double discount) {
         return bachelierBlackFormulaStdDevDerivative(payoff.strike(), forward, stdDev, discount);
+    }
+
+    public static double bachelierBlackFormulaStdDevDerivative(final PlainVanillaPayoff payoff, final double forward,
+            final double stdDev) {
+        return bachelierBlackFormulaStdDevDerivative(payoff, forward, stdDev, 1.0);
     }
 
     /**
@@ -1240,7 +1372,7 @@ public class BlackFormula {
      */
     public static double bachelierBlackFormulaAssetItmProbability(final Option.Type optionType, final double strike,
             final double forward, final double stdDev) {
-        QL.require(stdDev >= 0.0, "stdDev must be non-negative");
+        requireNonNegative("stdDev", stdDev);
         final int sign = (optionType == Option.Type.Call) ? 1 : -1;
         final double d = (forward - strike) * sign;
         if ( stdDev == 0.0 ) {
@@ -1263,33 +1395,31 @@ public class BlackFormula {
      */
     public static double blackFormulaImpliedStdDevApproximationRS(final Option.Type type, final double kIn,
             final double fIn, final double marketValue, final double df, final double displacement) {
-        QL.require(displacement >= 0.0, "displacement must be non-negative");
-        QL.require(kIn + displacement >= 0.0, "strike+displacement must be non-negative");
-        QL.require(fIn + displacement > 0.0, "forward+displacement must be positive");
-        QL.require(marketValue >= 0.0, "marketValue must be non-negative");
-        QL.require(df > 0.0, "discount must be positive");
+        checkParameters(kIn, fIn, displacement);
+        requireNonNegative("blackPrice", marketValue);
+        requirePositive("discount", df);
 
         final double F = fIn + displacement;
         final double K = kIn + displacement;
         final double ey = F / K;
         final double ey2 = ey * ey;
-        final double y = Math.log(ey);
+        final double y = JQuantMath.log(ey);
         final double alpha = marketValue / (K * df);
         final double R = 2.0 * alpha + ((type == Option.Type.Call) ? -ey + 1.0 : ey - 1.0);
         final double R2 = R * R;
 
         final double TWO_OVER_PI = 2.0 / Math.PI;
-        final double a = Math.exp((1.0 - TWO_OVER_PI) * y);
+        final double a = JQuantMath.exp((1.0 - TWO_OVER_PI) * y);
         final double aDiff = a - 1.0 / a;
         final double A = aDiff * aDiff;
-        final double b = Math.exp(TWO_OVER_PI * y);
+        final double b = JQuantMath.exp(TWO_OVER_PI * y);
         final double yPlus1 = ey + 1.0;
         final double yMinus1 = ey - 1.0;
         final double B = 4.0 * (b + 1.0 / b) - 2.0 * K / F * (a + 1.0 / a) * (ey2 + 1.0 - R2);
         final double C = (R2 - yMinus1 * yMinus1) * (yPlus1 * yPlus1 - R2) / ey2;
 
         final double beta = 2.0 * C / (B + Math.sqrt(B * B + 4.0 * A * C));
-        final double gamma = -Math.PI / 2.0 * Math.log(beta);
+        final double gamma = -Math.PI / 2.0 * JQuantMath.log(beta);
 
         if ( y >= 0.0 ) {
             final double M0 = K * df * ((type == Option.Type.Call)
@@ -1308,6 +1438,16 @@ public class BlackFormula {
         }
     }
 
+    public static double blackFormulaImpliedStdDevApproximationRS(final Option.Type type, final double kIn,
+            final double fIn, final double marketValue) {
+        return blackFormulaImpliedStdDevApproximationRS(type, kIn, fIn, marketValue, 1.0, 0.0);
+    }
+
+    public static double blackFormulaImpliedStdDevApproximationRS(final Option.Type type, final double kIn,
+            final double fIn, final double marketValue, final double df) {
+        return blackFormulaImpliedStdDevApproximationRS(type, kIn, fIn, marketValue, df, 0.0);
+    }
+
     /** PlainVanillaPayoff overload of {@link #blackFormulaImpliedStdDevApproximationRS}. */
     public static double blackFormulaImpliedStdDevApproximationRS(final PlainVanillaPayoff payoff, final double F,
             final double marketValue, final double df, final double displacement) {
@@ -1315,10 +1455,20 @@ public class BlackFormula {
                 displacement);
     }
 
+    public static double blackFormulaImpliedStdDevApproximationRS(final PlainVanillaPayoff payoff, final double F,
+            final double marketValue) {
+        return blackFormulaImpliedStdDevApproximationRS(payoff, F, marketValue, 1.0, 0.0);
+    }
+
+    public static double blackFormulaImpliedStdDevApproximationRS(final PlainVanillaPayoff payoff, final double F,
+            final double marketValue, final double df) {
+        return blackFormulaImpliedStdDevApproximationRS(payoff, F, marketValue, df, 0.0);
+    }
+
     /** Internal helper Af(x) used by {@link #blackFormulaImpliedStdDevApproximationRS}. */
     private static double af(final double x) {
         final double sign = (x > 0.0) ? 1.0 : (x < 0.0 ? -1.0 : 0.0);
-        return 0.5 * (1.0 + sign * Math.sqrt(1.0 - Math.exp(-2.0 / Math.PI * x * x)));
+        return 0.5 * (1.0 + sign * Math.sqrt(1.0 - JQuantMath.exp(-2.0 / Math.PI * x * x)));
     }
 
     /**
@@ -1329,12 +1479,10 @@ public class BlackFormula {
     public static double blackFormulaImpliedStdDevChambers(final Option.Type optionType, final double strikeIn,
             final double forwardIn, final double blackPriceIn, final double blackAtmPriceIn, final double discount,
             final double displacement) {
-        QL.require(displacement >= 0.0, "displacement must be non-negative");
-        QL.require(strikeIn + displacement >= 0.0, "strike+displacement must be non-negative");
-        QL.require(forwardIn + displacement > 0.0, "forward+displacement must be positive");
-        QL.require(blackPriceIn >= 0.0, "blackPrice must be non-negative");
-        QL.require(blackAtmPriceIn >= 0.0, "blackAtmPrice must be non-negative");
-        QL.require(discount > 0.0, "discount must be positive");
+        checkParameters(strikeIn, forwardIn, displacement);
+        requireNonNegative("blackPrice", blackPriceIn);
+        requireNonNegative("blackAtmPrice", blackAtmPriceIn);
+        requirePositive("discount", discount);
 
         final double forward = forwardIn + displacement;
         final double strike = strikeIn + displacement;
@@ -1365,11 +1513,33 @@ public class BlackFormula {
         return stdDev;
     }
 
+    public static double blackFormulaImpliedStdDevChambers(final Option.Type optionType, final double strikeIn,
+            final double forwardIn, final double blackPriceIn, final double blackAtmPriceIn) {
+        return blackFormulaImpliedStdDevChambers(optionType, strikeIn, forwardIn, blackPriceIn, blackAtmPriceIn, 1.0,
+                0.0);
+    }
+
+    public static double blackFormulaImpliedStdDevChambers(final Option.Type optionType, final double strikeIn,
+            final double forwardIn, final double blackPriceIn, final double blackAtmPriceIn, final double discount) {
+        return blackFormulaImpliedStdDevChambers(optionType, strikeIn, forwardIn, blackPriceIn, blackAtmPriceIn,
+                discount, 0.0);
+    }
+
     /** PlainVanillaPayoff overload of {@link #blackFormulaImpliedStdDevChambers}. */
     public static double blackFormulaImpliedStdDevChambers(final PlainVanillaPayoff payoff, final double forward,
             final double blackPrice, final double blackAtmPrice, final double discount, final double displacement) {
         return blackFormulaImpliedStdDevChambers(payoff.optionType(), payoff.strike(), forward, blackPrice,
                 blackAtmPrice, discount, displacement);
+    }
+
+    public static double blackFormulaImpliedStdDevChambers(final PlainVanillaPayoff payoff, final double forward,
+            final double blackPrice, final double blackAtmPrice) {
+        return blackFormulaImpliedStdDevChambers(payoff, forward, blackPrice, blackAtmPrice, 1.0, 0.0);
+    }
+
+    public static double blackFormulaImpliedStdDevChambers(final PlainVanillaPayoff payoff, final double forward,
+            final double blackPrice, final double blackAtmPrice, final double discount) {
+        return blackFormulaImpliedStdDevChambers(payoff, forward, blackPrice, blackAtmPrice, discount, 0.0);
     }
 
     private static class BlackImpliedStdDevHelper implements Derivative {
@@ -1387,22 +1557,20 @@ public class BlackFormula {
         public BlackImpliedStdDevHelper(final Option.Type optionType, final double strike, final double forward,
                 final double undiscountedBlackPrice, final double displacement) {
 
-            QL.require(strike >= 0.0, "strike must be non-negative");
-            QL.require(forward > 0.0, "forward must be positive");
-            QL.require(displacement >= 0.0, "displacement must be non-negative");
-            QL.require(undiscountedBlackPrice >= 0.0, "undiscounted Black price must be non-negative");
+            checkParameters(strike, forward, displacement);
+            requireNonNegative("undiscounted Black price", undiscountedBlackPrice);
 
             this.halfOptionType_ = (0.5 * optionType.toInteger());
             this.signedStrike_ = (optionType.toInteger() * (strike + displacement));
             this.signedForward_ = (optionType.toInteger() * (forward + displacement));
             this.undiscountedBlackPrice_ = (undiscountedBlackPrice);
-            signedMoneyness_ = optionType.toInteger() * Math.log((forward + displacement) / (strike + displacement));
+            signedMoneyness_ = optionType.toInteger() * JQuantMath.log((forward + displacement) / (strike + displacement));
 
             this.N_ = new CumulativeNormalDistribution();
         }
 
         public double op(@NonNegative final double stddev) {
-            QL.require(stddev >= 0.0, "stddev must be non-negative");
+            requireNonNegative("stdDev", stddev);
             if ( stddev == 0.0 )
                 return Math.max(signedForward_ - signedStrike_, 0.0d) - undiscountedBlackPrice_;
 
@@ -1416,7 +1584,7 @@ public class BlackFormula {
         }
 
         public double derivative(@NonNegative final double stddev) {
-            QL.require(stddev >= 0.0, "stddev must be non-negative");
+            requireNonNegative("stdDev", stddev);
 
             final double signedD1 = signedMoneyness_ / stddev + halfOptionType_ * stddev;
             return signedForward_ * N_.derivative(signedD1);

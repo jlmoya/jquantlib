@@ -67,6 +67,11 @@ public class FdHestonBarrierEngine extends BarrierOption.EngineImpl {
         this(model, 100, 100, 50, 0, FdmSchemeDesc.Hundsdorfer());
     }
 
+    /** No damping and the Hundsdorfer scheme. */
+    public FdHestonBarrierEngine(final HestonModel model, final int tGrid, final int xGrid, final int vGrid) {
+        this(model, tGrid, xGrid, vGrid, 0, FdmSchemeDesc.Hundsdorfer());
+    }
+
     public FdHestonBarrierEngine(final HestonModel model, final int tGrid, final int xGrid, final int vGrid,
             final int dampingSteps, final FdmSchemeDesc schemeDesc) {
         this(model, tGrid, xGrid, vGrid, dampingSteps, schemeDesc, null, 1.0);
@@ -76,6 +81,25 @@ public class FdHestonBarrierEngine extends BarrierOption.EngineImpl {
             final int dampingSteps, final FdmSchemeDesc schemeDesc, final LocalVolTermStructure leverageFct,
             final double mixingFactor) {
         this(model, null, tGrid, xGrid, vGrid, dampingSteps, schemeDesc, leverageFct, mixingFactor);
+    }
+
+    public FdHestonBarrierEngine(final HestonModel model, final int tGrid) {
+        this(model, tGrid, 100, 50, 0, FdmSchemeDesc.Hundsdorfer(), (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonBarrierEngine(final HestonModel model, final int tGrid, final int xGrid) {
+        this(model, tGrid, xGrid, 50, 0, FdmSchemeDesc.Hundsdorfer(), (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonBarrierEngine(final HestonModel model, final int tGrid, final int xGrid, final int vGrid,
+            final int dampingSteps) {
+        this(model, tGrid, xGrid, vGrid, dampingSteps, FdmSchemeDesc.Hundsdorfer(), (LocalVolTermStructure) null,
+                1.0);
+    }
+
+    public FdHestonBarrierEngine(final HestonModel model, final int tGrid, final int xGrid, final int vGrid,
+            final int dampingSteps, final FdmSchemeDesc schemeDesc, final LocalVolTermStructure leverageFct) {
+        this(model, tGrid, xGrid, vGrid, dampingSteps, schemeDesc, leverageFct, 1.0);
     }
 
     public FdHestonBarrierEngine(final HestonModel model, final DividendSchedule dividends, final int tGrid,
@@ -101,6 +125,37 @@ public class FdHestonBarrierEngine extends BarrierOption.EngineImpl {
         this.leverageFct = leverageFct;
         this.mixingFactor = mixingFactor;
         model.addObserver(this);
+    }
+
+    public FdHestonBarrierEngine(final HestonModel model, final DividendSchedule dividends) {
+        this(model, dividends, 100, 100, 50, 0, FdmSchemeDesc.Hundsdorfer(), (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonBarrierEngine(final HestonModel model, final DividendSchedule dividends, final int tGrid) {
+        this(model, dividends, tGrid, 100, 50, 0, FdmSchemeDesc.Hundsdorfer(), (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonBarrierEngine(final HestonModel model, final DividendSchedule dividends, final int tGrid,
+            final int xGrid) {
+        this(model, dividends, tGrid, xGrid, 50, 0, FdmSchemeDesc.Hundsdorfer(), (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonBarrierEngine(final HestonModel model, final DividendSchedule dividends, final int tGrid,
+            final int xGrid, final int vGrid) {
+        this(model, dividends, tGrid, xGrid, vGrid, 0, FdmSchemeDesc.Hundsdorfer(), (LocalVolTermStructure) null,
+                1.0);
+    }
+
+    public FdHestonBarrierEngine(final HestonModel model, final DividendSchedule dividends, final int tGrid,
+            final int xGrid, final int vGrid, final int dampingSteps) {
+        this(model, dividends, tGrid, xGrid, vGrid, dampingSteps, FdmSchemeDesc.Hundsdorfer(),
+                (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonBarrierEngine(final HestonModel model, final DividendSchedule dividends, final int tGrid,
+            final int xGrid, final int vGrid, final int dampingSteps, final FdmSchemeDesc schemeDesc,
+            final LocalVolTermStructure leverageFct) {
+        this(model, dividends, tGrid, xGrid, vGrid, dampingSteps, schemeDesc, leverageFct, 1.0);
     }
 
     @Override

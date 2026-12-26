@@ -38,19 +38,24 @@
 package org.jquantlib.pricingengines.hybrid;
 
 import org.jquantlib.cashflow.Callability;
+import org.jquantlib.cashflow.CashFlow;
 import org.jquantlib.cashflow.Dividend;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.DiscretizedAsset;
-import org.jquantlib.instruments.bonds.ConvertibleBondOption;
+import org.jquantlib.instruments.DividendSchedule;
+import org.jquantlib.instruments.bonds.ConvertibleBond;
 import org.jquantlib.lang.annotation.QualityAssurance;
 import org.jquantlib.lang.annotation.QualityAssurance.Quality;
 import org.jquantlib.lang.annotation.QualityAssurance.Version;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
+import org.jquantlib.quotes.Handle;
+import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
@@ -73,7 +78,7 @@ public class DiscretizedConvertible extends DiscretizedAsset {
     // protected fields
     //
 
-    private final ConvertibleBondOption.ArgumentsImpl arguments;
+    private final ConvertibleBond.ArgumentsImpl arguments;
     private final GeneralizedBlackScholesProcess process;
     private final List< /* @Time */ Double > stoppingTimes;
 
@@ -82,7 +87,10 @@ public class DiscretizedConvertible extends DiscretizedAsset {
     //
     private final List< /* @Time */ Double > callabilityTimes;
     private final List< /* @Time */ Double > couponTimes;
+    private final List< Double > couponAmounts;
     private final List< /* @Time */ Double > dividendTimes;
+    private final List< Dividend > dividends;
+    private final Handle< Quote > creditSpread;
     protected Array conversionProbability;
     protected Array spreadAdjustedRate;
     protected Array dividendValues;
@@ -91,20 +99,27 @@ public class DiscretizedConvertible extends DiscretizedAsset {
     // public constructors
     //
 
-    public DiscretizedConvertible(final ConvertibleBondOption.ArgumentsImpl arguments,
-            final GeneralizedBlackScholesProcess process, final TimeGrid grid) {
+    public DiscretizedConvertible(final ConvertibleBond.ArgumentsImpl arguments,
+            final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
+            final Handle< Quote > creditSpread, final TimeGrid grid) {
         this.arguments = arguments;
         this.process = process;
+        this.creditSpread = creditSpread;
+        this.dividends = new ArrayList<>();
+        for ( final Dividend dividend : dividends ) {
+            if ( !dividend.hasOccurred(this.arguments.settlementDate, false) ) {
+                this.dividends.add(dividend);
+            }
+        }
 
-        dividendValues = new Array(this.arguments.dividends.size()).fill(0.0);
+        dividendValues = new Array(this.dividends.size()).fill(0.0);
 
         final Date settlementDate = this.process.riskFreeRate().currentLink().referenceDate();
-        for ( int i = 0; i < this.arguments.dividends.size(); i++ ) {
-            if ( this.arguments.dividends.get(i).date().ge(settlementDate) ) {
-                final double value =
-                        this.arguments.dividends.get(i).amount() * this.process.riskFreeRate().currentLink()
-                                .discount(this.arguments.dividends.get(i).date());
-                dividendValues.set(i, value);
+        // as in C++, taken from the complete list: past dividends shift the values
+        for ( int i = 0; i < this.dividends.size(); i++ ) {
+            if ( dividends.get(i).date().ge(settlementDate) ) {
+                dividendValues.set(i, dividends.get(i).amount()
+                        * this.process.riskFreeRate().currentLink().discount(dividends.get(i).date()));
             }
         }
 
@@ -119,13 +134,19 @@ public class DiscretizedConvertible extends DiscretizedAsset {
         for ( int i = 0; i < this.arguments.callabilityDates.size(); ++i )
             callabilityTimes.add(dayCounter.yearFraction(bondSettlement, this.arguments.callabilityDates.get(i)));
 
-        couponTimes = new ArrayList<>(this.arguments.couponDates.size());
-        for ( int i = 0; i < this.arguments.couponDates.size(); ++i )
-            couponTimes.add(dayCounter.yearFraction(bondSettlement, this.arguments.couponDates.get(i)));
+        couponTimes = new ArrayList<>();
+        couponAmounts = new ArrayList<>();
+        for ( int i = 0; i < this.arguments.cashflows.size() - 1; ++i ) {
+            final CashFlow cashflow = this.arguments.cashflows.get(i);
+            if ( !cashflow.hasOccurred(bondSettlement, false) ) {
+                couponTimes.add(dayCounter.yearFraction(bondSettlement, cashflow.date()));
+                couponAmounts.add(cashflow.amount());
+            }
+        }
 
-        dividendTimes = new ArrayList<>(this.arguments.dividendDates.size());
-        for ( int i = 0; i < this.arguments.dividendDates.size(); ++i )
-            dividendTimes.add(dayCounter.yearFraction(bondSettlement, this.arguments.dividendDates.get(i)));
+        dividendTimes = new ArrayList<>(this.dividends.size());
+        for ( final Dividend dividend : this.dividends )
+            dividendTimes.add(dayCounter.yearFraction(bondSettlement, dividend.date()));
 
         if ( !grid.empty() ) {
             // adjust times to grid
@@ -207,25 +228,25 @@ public class DiscretizedConvertible extends DiscretizedAsset {
                     // the callability is conditioned by the trigger...
                     if ( grid.get(j) >= trigger ) {
                         // ...and might trigger conversion
-                        values_.set(j, Math.min(Math.max(this.arguments.callabilityPrices.get(i),
+                        values_.set(j, CppMath.min(CppMath.max(this.arguments.callabilityPrices.get(i),
                                 this.arguments.conversionRatio * grid.get(j)), values_.get(j)));
                     }
                 }
             } else if ( convertible ) {
                 for ( j = 0; j < values_.size(); j++ ) {
                     // exercising the callability might trigger conversion
-                    values_.set(j, Math.min(Math.max(this.arguments.callabilityPrices.get(i),
+                    values_.set(j, CppMath.min(CppMath.max(this.arguments.callabilityPrices.get(i),
                             this.arguments.conversionRatio * grid.get(j)), values_.get(j)));
                 }
             } else {
                 for ( j = 0; j < values_.size(); j++ ) {
-                    values_.set(j, Math.min(this.arguments.callabilityPrices.get(j), values_.get(j)));
+                    values_.set(j, CppMath.min(this.arguments.callabilityPrices.get(i), values_.get(j)));
                 }
             }
             break;
         case Put:
             for ( j = 0; j < values_.size(); j++ ) {
-                values_.set(j, Math.max(values_.get(j), this.arguments.callabilityPrices.get(i)));
+                values_.set(j, CppMath.max(values_.get(j), this.arguments.callabilityPrices.get(i)));
             }
             break;
         default:
@@ -234,21 +255,21 @@ public class DiscretizedConvertible extends DiscretizedAsset {
     }
 
     public void addCoupon(final int i) {
-        values_.addAssign(this.arguments.couponAmounts.get(i));
+        values_.addAssign(couponAmounts.get(i));
     }
 
     public Array adjustedGrid() {
         final double t = time();
         final Array grid = method().grid(t);
         // add back all dividend amounts in the future
-        for ( int i = 0; i < this.arguments.dividends.size(); i++ ) {
+        for ( int i = 0; i < this.dividends.size(); i++ ) {
             final double dividendTime = dividendTimes.get(i);
-            if ( dividendTime >= t || Closeness.isCloseEnough(dividendTime, t) ) {
-                final Dividend d = this.arguments.dividends.get(i);
+            if ( dividendTime >= t || Closeness.isClose(dividendTime, t) ) {
+                final Dividend d = this.dividends.get(i);
+                final double dividendDiscount = this.process.riskFreeRate().currentLink().discount(dividendTime)
+                        / this.process.riskFreeRate().currentLink().discount(t);
                 for ( int j = 0; j < grid.size(); j++ ) {
-                    double v = grid.get(j);
-                    v += d.amount(v);
-                    grid.set(j, v);// += d->amount(grid[j]);
+                    grid.set(j, grid.get(j) + d.amount(grid.get(j)) * dividendDiscount);
                 }
             }
         }
@@ -279,7 +300,7 @@ public class DiscretizedConvertible extends DiscretizedAsset {
         // this takes care of convertibility and conversion probabilities
         adjustValues();
 
-        final double creditSpread = this.arguments.creditSpread.currentLink().value();
+        final double creditSpread = this.creditSpread.currentLink().value();
 
         final Date exercise = this.arguments.exercise.lastDate();
 

@@ -156,6 +156,10 @@ public class MakeMultipleResetsSwap {
         return this;
     }
 
+    public MakeMultipleResetsSwap receiveFixed() {
+        return receiveFixed(true);
+    }
+
     public MakeMultipleResetsSwap withType(final VanillaSwap.Type type) {
         this.type_ = type;
         return this;

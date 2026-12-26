@@ -45,15 +45,6 @@ import org.junit.Test;
  * Cross-validated tests for {@link EquityTotalReturnSwap} ported from
  * {@code test-suite/equitytotalreturnswap.cpp} v1.42.1 ({@code 099987f0ca}).
  *
- * <p>Phase 5d.5-EQ — un-ignores the 5 skeleton cases now that the
- * {@code EquityTotalReturnSwap} family exists.
- *
- * <p><strong>Phase 5d.5-EQb carry-forward:</strong> the C++ test exercises
- * cases with {@code paymentDelay=2}; the Java IborLeg builder lacks
- * {@code withPaymentLag}/{@code withPaymentCalendar} so those sub-cases
- * are skipped here for the IBOR variant. The OvernightLeg variant
- * (which does support paymentLag/paymentCalendar) still runs all cases.
- *
  * <p>Tier: TIGHT for fairMargin / equityLegNPV (1e-8 abs); 1e-2 abs for
  * full TRS NPV consistency (mirrors C++ test tolerance for floating-leg
  * compounding noise).
@@ -230,8 +221,7 @@ public class EquityTotalReturnSwapTest {
 
     @Test
     public void testFairMargin() {
-        // TRS vs Libor-type index — only paymentDelay=0 cases (IborLeg lacks
-        // withPaymentLag in Java; see class doc).
+        // TRS vs Libor-type index.
         checkFairMarginCalculation(VanillaSwap.Type.Receiver,
                 new Date(5, Month.January, 2023), new Date(5, Month.April, 2023),
                 false, 0.0, 1.0, 0);
@@ -241,8 +231,11 @@ public class EquityTotalReturnSwapTest {
         checkFairMarginCalculation(VanillaSwap.Type.Payer,
                 new Date(5, Month.January, 2023), new Date(5, Month.April, 2023),
                 false, 0.0, 0.0, 0);
+        checkFairMarginCalculation(VanillaSwap.Type.Receiver,
+                new Date(31, Month.January, 2023), new Date(30, Month.April, 2023),
+                false, -0.005, 1.0, 2);
 
-        // TRS vs overnight index — exercises full set including paymentDelay=2.
+        // TRS vs overnight index.
         checkFairMarginCalculation(VanillaSwap.Type.Receiver,
                 new Date(5, Month.January, 2023), new Date(5, Month.April, 2023),
                 true, 0.0, 1.0, 0);
@@ -311,7 +304,7 @@ public class EquityTotalReturnSwapTest {
 
     @Test
     public void testTRSNPV() {
-        // TRS vs Libor-type index — only paymentDelay=0 cases.
+        // TRS vs Libor-type index.
         checkNPVCalculation(VanillaSwap.Type.Receiver,
                 new Date(5, Month.January, 2023), new Date(5, Month.April, 2023),
                 false, 0.0, 1.0, 0);
@@ -321,6 +314,9 @@ public class EquityTotalReturnSwapTest {
         checkNPVCalculation(VanillaSwap.Type.Payer,
                 new Date(5, Month.January, 2023), new Date(5, Month.April, 2023),
                 false, 0.0, 0.0, 0);
+        checkNPVCalculation(VanillaSwap.Type.Receiver,
+                new Date(31, Month.January, 2023), new Date(30, Month.April, 2023),
+                false, -0.005, 1.0, 2);
 
         // TRS vs overnight index.
         checkNPVCalculation(VanillaSwap.Type.Receiver,

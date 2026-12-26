@@ -69,6 +69,18 @@ public class PearsonSpreadEngine extends SpreadBlackScholesVanillaEngine {
         this.nStd = nStd;
     }
 
+    public PearsonSpreadEngine(final GeneralizedBlackScholesProcess process1,
+            final GeneralizedBlackScholesProcess process2, final double correlation,
+            final double integrationTolerance) {
+        this(process1, process2, correlation, integrationTolerance, 10000, 8.0);
+    }
+
+    public PearsonSpreadEngine(final GeneralizedBlackScholesProcess process1,
+            final GeneralizedBlackScholesProcess process2, final double correlation,
+            final double integrationTolerance, final int maxIntegrationIterations) {
+        this(process1, process2, correlation, integrationTolerance, maxIntegrationIterations, 8.0);
+    }
+
     @Override
     protected double calculateSpread(final double f1, final double f2, final double strike,
             final Option.Type optionType, final double variance1, final double variance2, final double df) {

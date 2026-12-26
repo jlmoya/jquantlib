@@ -35,10 +35,11 @@
 
 package org.jquantlib.pricingengines;
 
-import org.jquantlib.QL;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.util.DataFormatters;
 
 /**
  * Black-Scholes 1973 calculator class.
@@ -59,8 +60,12 @@ public class BlackScholesCalculator extends BlackCalculator {
         super(payoff, spot * growth / discount, stdDev, discount);
         this.spot = spot;
         this.growth = growth;
-        QL.require(spot > 0.0, "spot must be positive");
-        QL.require(growth > 0.0, "growth must be positive");
+        if ( !(spot > 0.0) ) {
+            throw new LibraryException("spot (" + DataFormatters.number(spot) + ") must be positive");
+        }
+        if ( !(growth > 0.0) ) {
+            throw new LibraryException("growth (" + DataFormatters.number(growth) + ") must be positive");
+        }
     }
 
     public BlackScholesCalculator(final Option.Type type, final double strike, final double spot, final double growth,

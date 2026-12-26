@@ -90,7 +90,7 @@ public class ComplexChooserOption extends OneAssetOption {
         @Override
         public void validate() {
             super.validate();
-            QL.require(choosingDate != null && !choosingDate.isNull(), "no choosing date given");
+            QL.require(choosingDate != null && !choosingDate.isNull(), " no choosing date given");
             QL.require(choosingDate.lt(exerciseCall.lastDate()),
                     "choosing date later than or equal to Call maturity date");
             QL.require(choosingDate.lt(exercisePut.lastDate()),

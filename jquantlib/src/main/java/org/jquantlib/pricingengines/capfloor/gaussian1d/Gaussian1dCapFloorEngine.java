@@ -138,6 +138,15 @@ public class Gaussian1dCapFloorEngine extends CapFloor.Engine {
         }
     }
 
+    public Gaussian1dCapFloorEngine(final Gaussian1dModel model, final int integrationPoints) {
+        this(model, integrationPoints, 7.0, true, false, new Handle< YieldTermStructure >());
+    }
+
+    public Gaussian1dCapFloorEngine(final Gaussian1dModel model, final int integrationPoints, final double stddevs,
+            final boolean extrapolatePayoff) {
+        this(model, integrationPoints, stddevs, extrapolatePayoff, false, new Handle< YieldTermStructure >());
+    }
+
     // ──────────────────────────────────────────────────────────────────────
     //   Accessors
     // ──────────────────────────────────────────────────────────────────────

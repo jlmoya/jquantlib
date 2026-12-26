@@ -8,6 +8,7 @@
  */
 package org.jquantlib.pricingengines;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 
 import static org.jquantlib.util.DataFormatters.number;
@@ -65,6 +66,7 @@ public final class LetsBeRational {
     // numerical constants
     //
 
+    private static final double DBL_MIN         = 2.2250738585072014e-308;
     /** {@code sqrt(2*pi)} */
     private static final double TWO_PI_SQRT     = Math.sqrt(2.0 * Math.PI);
     /** {@code sqrt(pi/2)} */
@@ -82,7 +84,7 @@ public final class LetsBeRational {
      * conservative regime split in the published reference. */
     private static final double ASYMPTOTIC_EXPANSION_ACCURACY_THRESHOLD = -10.0;
     /** Cutoff for small-{@code |t|} expansion of {@code Phi(s/2)-Phi(-s/2)}. */
-    private static final double SMALL_T_EXPANSION_OF_NORMALISED_BLACK_THRESHOLD = 2.0 * Math.pow(Double.MIN_VALUE, 1.0 / 16.0);
+    private static final double SMALL_T_EXPANSION_OF_NORMALISED_BLACK_THRESHOLD = 2.0 * Math.pow(DBL_MIN, 1.0 / 16.0);
 
     private static final CumulativeNormalDistribution PHI = new CumulativeNormalDistribution();
 
@@ -94,7 +96,6 @@ public final class LetsBeRational {
     public static final double IMPLIED_VOLATILITY_MAXIMUM_ITERATIONS = 2.0;
     /** Tolerance for one-shot Householder convergence target (~ machine eps). */
     private static final double DBL_EPSILON     = 2.2204460492503131e-16;
-    private static final double DBL_MIN         = 2.2250738585072014e-308;
 
     //
     // public API
@@ -117,17 +118,17 @@ public final class LetsBeRational {
                                                      final double T,
                                                      final double q) {
         if (F <= 0.0) {
-            throw new IllegalArgumentException("forward must be positive: " + number(F));
+            throw new LibraryException("forward must be positive: " + number(F));
         }
         if (K <= 0.0) {
-            throw new IllegalArgumentException("strike must be positive: " + number(K));
+            throw new LibraryException("strike must be positive: " + number(K));
         }
         if (T <= 0.0) {
-            throw new IllegalArgumentException("time-to-maturity must be positive: " + number(T));
+            throw new LibraryException("time-to-maturity must be positive: " + number(T));
         }
         final double intrinsic = Math.abs(Math.max(q < 0.0 ? K - F : F - K, 0.0));
         if (price < intrinsic) {
-            throw new IllegalArgumentException("price below intrinsic: " + number(price) + " < " + number(intrinsic));
+            throw new LibraryException("price below intrinsic: " + number(price) + " < " + number(intrinsic));
         }
         final double maxPrice = q < 0.0 ? K : F;
         if (price >= maxPrice) {
@@ -154,11 +155,11 @@ public final class LetsBeRational {
                                        final double K,
                                        final double price) {
         if (F <= 0.0 || K <= 0.0) {
-            throw new IllegalArgumentException("forward and strike must be positive");
+            throw new LibraryException("forward and strike must be positive");
         }
         final double intrinsic = Math.abs(Math.max(q < 0.0 ? K - F : F - K, 0.0));
         if (price < intrinsic) {
-            throw new IllegalArgumentException("price below intrinsic");
+            throw new LibraryException("price below intrinsic");
         }
         final double maxPrice = q < 0.0 ? K : F;
         if (price >= maxPrice) {

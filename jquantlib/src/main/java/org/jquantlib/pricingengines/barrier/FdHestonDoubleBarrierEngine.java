@@ -83,6 +83,29 @@ public class FdHestonDoubleBarrierEngine extends DoubleBarrierOption.EngineImpl 
         model.addObserver(this);
     }
 
+    public FdHestonDoubleBarrierEngine(final HestonModel model, final int tGrid) {
+        this(model, tGrid, 100, 50, 0, FdmSchemeDesc.Hundsdorfer(), (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonDoubleBarrierEngine(final HestonModel model, final int tGrid, final int xGrid) {
+        this(model, tGrid, xGrid, 50, 0, FdmSchemeDesc.Hundsdorfer(), (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonDoubleBarrierEngine(final HestonModel model, final int tGrid, final int xGrid, final int vGrid) {
+        this(model, tGrid, xGrid, vGrid, 0, FdmSchemeDesc.Hundsdorfer(), (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonDoubleBarrierEngine(final HestonModel model, final int tGrid, final int xGrid, final int vGrid,
+            final int dampingSteps) {
+        this(model, tGrid, xGrid, vGrid, dampingSteps, FdmSchemeDesc.Hundsdorfer(), (LocalVolTermStructure) null,
+                1.0);
+    }
+
+    public FdHestonDoubleBarrierEngine(final HestonModel model, final int tGrid, final int xGrid, final int vGrid,
+            final int dampingSteps, final FdmSchemeDesc schemeDesc, final LocalVolTermStructure leverageFct) {
+        this(model, tGrid, xGrid, vGrid, dampingSteps, schemeDesc, leverageFct, 1.0);
+    }
+
     @Override
     public void calculate() {
         final DoubleBarrierOption.ArgumentsImpl args = args();

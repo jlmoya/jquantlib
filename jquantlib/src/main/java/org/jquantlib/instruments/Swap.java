@@ -46,6 +46,7 @@ import org.jquantlib.Settings;
 import org.jquantlib.cashflow.CashFlow;
 import org.jquantlib.cashflow.CashFlows;
 import org.jquantlib.cashflow.Leg;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
@@ -159,11 +160,17 @@ public class Swap extends Instrument {
     // public methods
     //
 
+    private void requireLeg(final int j) {
+        if ( !(j >= 0 && j < legs.size()) ) {
+            throw new LibraryException("leg# " + j + " doesn't exist!");
+        }
+    }
+
     /**
      * Returns the BPS of leg {@code j}. Mirrors C++ v1.42.1 ql/instruments/swap.hpp Swap::legBPS(Size j) const.
      */
     public /*@Real*/ double legBPS(final int j) /* @ReadOnly */ {
-        QL.require(j < legs.size(), "leg index out of range");
+        requireLeg(j);
         calculate();
         QL.require(legBPS[j] != Constants.NULL_REAL, "result not available");
         return legBPS[j];
@@ -173,7 +180,7 @@ public class Swap extends Instrument {
      * Returns the NPV of leg {@code j}. Mirrors C++ v1.42.1 ql/instruments/swap.hpp Swap::legNPV(Size j) const.
      */
     public /*@Real*/ double legNPV(final int j) /* @ReadOnly */ {
-        QL.require(j < legs.size(), "leg index out of range");
+        requireLeg(j);
         calculate();
         QL.require(legNPV[j] != Constants.NULL_REAL, "result not available");
         return legNPV[j];
@@ -186,7 +193,7 @@ public class Swap extends Instrument {
      * <p>Phase 2q L0 A.2 align.
      */
     public /*@DiscountFactor*/ double startDiscounts(final int j) /* @ReadOnly */ {
-        QL.require(j < legs.size(), "leg index out of range");
+        requireLeg(j);
         calculate();
         QL.require(startDiscounts[j] != Constants.NULL_REAL, "result not available");
         return startDiscounts[j];
@@ -199,7 +206,7 @@ public class Swap extends Instrument {
      * <p>Phase 2q L0 A.2 align.
      */
     public /*@DiscountFactor*/ double endDiscounts(final int j) /* @ReadOnly */ {
-        QL.require(j < legs.size(), "leg index out of range");
+        requireLeg(j);
         calculate();
         QL.require(endDiscounts[j] != Constants.NULL_REAL, "result not available");
         return endDiscounts[j];
@@ -235,7 +242,7 @@ public class Swap extends Instrument {
      * ({@code ql/instruments/swap.hpp:160}).
      */
     public Leg leg(final int j) /* @ReadOnly */ {
-        QL.require(j < legs.size(), "leg index out of range");
+        requireLeg(j);
         return legs.get(j);
     }
 
@@ -298,6 +305,7 @@ public class Swap extends Instrument {
 
     @Override
     public void setupArguments(final PricingEngine.Arguments arguments) /* @ReadOnly */ {
+        QL.require(arguments instanceof Swap.ArgumentsImpl, "wrong argument type");
         final Swap.ArgumentsImpl a = (Swap.ArgumentsImpl) arguments;
         a.legs = legs;
         a.payer = payer;
@@ -307,6 +315,7 @@ public class Swap extends Instrument {
     public void fetchResults(final PricingEngine.Results results) /* @ReadOnly */ {
         super.fetchResults(results);
 
+        QL.require(results instanceof Swap.ResultsImpl, "wrong result type");
         final Swap.ResultsImpl r = (Swap.ResultsImpl) results;
         // copies, because the engine keeps its results and uses them again for its next swap
         if ( r.legNPV.length > 0 ) {
@@ -324,14 +333,14 @@ public class Swap extends Instrument {
         }
 
         if ( r.startDiscounts.length > 0 ) {
-            QL.require(r.startDiscounts.length == startDiscounts.length, "wrong number of leg startDiscounts returned");
+            QL.require(r.startDiscounts.length == startDiscounts.length, "wrong number of leg start discounts returned");
             startDiscounts = r.startDiscounts.clone();
         } else {
             Arrays.fill(startDiscounts, Constants.NULL_REAL);
         }
 
         if ( r.endDiscounts.length > 0 ) {
-            QL.require(r.endDiscounts.length == endDiscounts.length, "wrong number of leg endDiscounts returned");
+            QL.require(r.endDiscounts.length == endDiscounts.length, "wrong number of leg end discounts returned");
             endDiscounts = r.endDiscounts.clone();
         } else {
             Arrays.fill(endDiscounts, Constants.NULL_REAL);

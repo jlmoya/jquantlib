@@ -48,6 +48,7 @@ import org.jquantlib.QL;
 import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.indexes.SwapIndex;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.model.BlackCalibrationHelper;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
@@ -124,6 +125,10 @@ public class NonstandardSwaption extends Option {
         this.swap_.alwaysForwardNotifications();
     }
 
+    public NonstandardSwaption(final NonstandardSwap swap, final Exercise exercise, final Settlement.Type delivery) {
+        this(swap, exercise, delivery, Settlement.Method.PhysicalOTC);
+    }
+
     // ── inspectors ────────────────────────────────────────────────────────────
 
     /** Mirrors C++ {@code NonstandardSwaption::settlementType()}. */
@@ -174,15 +179,19 @@ public class NonstandardSwaption extends Option {
             final SwaptionVolatilityStructure swaptionVolatility,
             final BasketGeneratingEngine.CalibrationBasketType basketType) {
 
-        QL.require(engine != null, "no pricing engine set — cannot generate calibration basket");
-        QL.require(engine instanceof Gaussian1dNonstandardSwaptionEngine,
-                "calibrationBasket requires a Gaussian1dNonstandardSwaptionEngine");
-
-        // Trigger setupArguments so engine's arguments_ are populated
+        if ( !(engine instanceof Gaussian1dNonstandardSwaptionEngine generator) ) {
+            throw new LibraryException("engine is not a basket generating engine");
+        }
+        engine.reset();
         setupArguments(engine.getArguments());
+        engine.getArguments().validate();
+        return generator.calibrationBasket(exercise, standardSwapBase, swaptionVolatility, basketType);
+    }
 
-        return ((Gaussian1dNonstandardSwaptionEngine) engine).calibrationBasket(exercise, standardSwapBase,
-                swaptionVolatility, basketType);
+    public List< BlackCalibrationHelper > calibrationBasket(final SwapIndex standardSwapBase,
+            final SwaptionVolatilityStructure swaptionVolatility) {
+        return calibrationBasket(standardSwapBase, swaptionVolatility,
+                BasketGeneratingEngine.CalibrationBasketType.MaturityStrikeByDeltaGamma);
     }
 
     // ── Instrument interface ──────────────────────────────────────────────────
@@ -205,7 +214,7 @@ public class NonstandardSwaption extends Option {
         // Populate NonstandardSwap-level fields (legs, payer, type, nominals, …).
         swap_.setupArguments(args);
 
-        QL.require(args instanceof NonstandardSwaption.ArgumentsImpl, "wrong argument type");
+        QL.require(args instanceof NonstandardSwaption.ArgumentsImpl, "argument types do not match");
         final NonstandardSwaption.ArgumentsImpl a = (NonstandardSwaption.ArgumentsImpl) args;
 
         a.swap = swap_;

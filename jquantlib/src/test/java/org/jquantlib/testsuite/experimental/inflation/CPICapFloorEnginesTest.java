@@ -9,6 +9,7 @@ package org.jquantlib.testsuite.experimental.inflation;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.ActualActual;
@@ -19,10 +20,11 @@ import org.jquantlib.indexes.CPI;
 import org.jquantlib.indexes.inflation.UKRPI;
 import org.jquantlib.instruments.CPICapFloor;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.interpolations.factories.Bilinear;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Matrix;
-import org.jquantlib.pricingengines.inflation.InterpolatingCPICapFloorEngine;
+import org.jquantlib.experimental.inflation.InterpolatingCPICapFloorEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -47,6 +49,7 @@ import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.UnitedKingdom;
 import org.junit.Test;
 
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.fail;
 
 /**
@@ -201,11 +204,24 @@ public class CPICapFloorEnginesTest {
                 final Option.Type type = "Call".equals(typeStr)
                         ? Option.Type.Call : Option.Type.Put;
                 final Date maturity = startDate.add(new Period(matYears, TimeUnit.Years));
-                final CPICapFloor cap = new CPICapFloor(type,
+                final Supplier<CPICapFloor> made = () -> new CPICapFloor(type,
                         1.0, startDate, baseCPI, maturity,
                         fixCalendar, fixConvention,
                         payCalendar, payConvention,
-                        strike, ii2, observationLag, observationInterpolation);
+                        strike, ii2, new Period(c.inputs().optInt("lag_months", 2), TimeUnit.Months),
+                        CPI.InterpolationType.valueOf(c.inputs().getString("observation_interpolation")));
+                if (c.expectedRaw() instanceof String) {
+                    final String message = assertThrows(LibraryException.class, () -> {
+                        final CPICapFloor refused = made.get();
+                        refused.setPricingEngine(engine);
+                        refused.NPV();
+                    }).getMessage();
+                    if (!message.equals(c.expectedRaw())) {
+                        mismatches.add(name + ": " + message + ", C++ " + c.expectedRaw());
+                    }
+                    continue;
+                }
+                final CPICapFloor cap = made.get();
                 cap.setPricingEngine(engine);
                 final double cpp = c.expectedDouble();
                 final double java = cap.NPV();

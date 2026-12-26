@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.instruments;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
@@ -17,8 +18,8 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.AmericanExercise;
 import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.exercise.Exercise;
-import org.jquantlib.experimental.barrieroption.DoubleBarrierOption;
 import org.jquantlib.experimental.barrieroption.DoubleBarrierType;
+import org.jquantlib.experimental.barrieroption.QuantoDoubleBarrierOption;
 import org.jquantlib.instruments.BarrierType;
 import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.Option;
@@ -28,75 +29,39 @@ import org.jquantlib.instruments.QuantoForwardVanillaOption;
 import org.jquantlib.instruments.QuantoVanillaOption;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.math.distributions.InverseCumulativeNormal;
+import org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMesher;
 import org.jquantlib.methods.finitedifferences.utilities.FdmQuantoHelper;
 import org.jquantlib.pricingengines.PricingEngine;
-import org.jquantlib.pricingengines.barrier.AnalyticDoubleBarrierEngine;
 import org.jquantlib.pricingengines.quanto.QuantoBarrierEngine;
+import org.jquantlib.pricingengines.quanto.QuantoDoubleBarrierEngine;
 import org.jquantlib.pricingengines.quanto.QuantoForwardPerformanceVanillaEngine;
 import org.jquantlib.pricingengines.quanto.QuantoForwardVanillaEngine;
 import org.jquantlib.pricingengines.quanto.QuantoVanillaEngine;
 import org.jquantlib.pricingengines.vanilla.FdBlackScholesVanillaEngine;
 import org.jquantlib.processes.BlackScholesMertonProcess;
-import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.BlackVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
-import org.jquantlib.termstructures.yieldcurves.QuantoTermStructure;
 import org.jquantlib.testsuite.util.Utilities;
 import org.jquantlib.time.Date;
+import org.jquantlib.model.equity.HestonModel;
+import org.jquantlib.processes.HestonProcess;
+import org.jquantlib.pricingengines.vanilla.FdHestonVanillaEngine;
+import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
+import org.jquantlib.termstructures.volatilities.LocalConstantVol;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.junit.Test;
 
 /**
- * Phase 5i skeleton port of {@code test-suite/quantooption.cpp} v1.42.1
- * (1,345 LOC, 10 cases).
- *
- * <p>Exercises quanto-adjusted vanilla, forward, barrier, and double-barrier
- * options under both analytic and FD engines, plus the {@code FdmQuantoHelper}
- * utility and the American quanto path.
- *
- * <p><strong>All 10 cases deferred to Phase 5i.5</strong> — Java has no
- * equivalent for the quanto vanilla / forward families:
- * <ul>
- *   <li>No {@code QuantoVanillaOption} instrument (only
- *       {@code experimental.barrieroption.QuantoDoubleBarrierOption} exists);
- *   <li>No {@code QuantoEngine} / {@code QuantoForwardEngine} /
- *       {@code QuantoBarrierEngine} ports;
- *   <li>No {@code FdmQuantoHelper} port (used for FD quanto adjustments
- *       in the Phase 2m FD vanilla framework);
- *   <li>No FD quanto vanilla engine ({@code FdBlackScholesVanillaEngine}
- *       in Java does not yet expose the quanto-helper hook).
- * </ul>
- *
- * <p>Source: {@code test-suite/quantooption.cpp} v1.42.1 @ {@code 099987f0ca}.
+ * Quanto-adjusted vanilla, forward, barrier and double-barrier options with analytic and finite difference engines, as in
+ * {@code test-suite/quantooption.cpp}.
  */
 public class QuantoOptionTest {
-
-    private static final String REASON_VANILLA =
-            "Phase 5i.5: QuantoVanillaOption + QuantoVanillaEngine now ported "
-          + "(see org.jquantlib.instruments.QuantoVanillaOption + "
-          + "org.jquantlib.pricingengines.quanto.QuantoVanillaEngine); "
-          + "test body is `fail(\"not implemented\")` — needs full port from C++ quantooption.cpp.";
-
-    private static final String REASON_FORWARD =
-            "Phase 5i.5: QuantoForwardVanillaOption now ported (Phase 5i.5-MGR commit); "
-          + "test body is `fail(\"not implemented\")` — needs full port from C++ quantooption.cpp.";
-
-    private static final String REASON_BARRIER =
-            "Phase 5i.5 — requires QuantoBarrierOption + QuantoBarrierEngine "
-          + "port (Java has only QuantoDoubleBarrierOption under experimental)";
-
-    private static final String REASON_FDM_HELPER =
-            "Phase 5i.5 — requires FdmQuantoHelper port + FD vanilla engine "
-          + "quanto-helper hook (Phase 2m FD framework prereq)";
-
-    private static final String REASON_AMERICAN =
-            "Phase 5i.5 — requires American FD quanto engine path "
-          + "(FdBlackScholesVanillaEngine + quanto helper)";
 
     /** C++ test-suite helper {@code timeToDays(Time t, Integer daysPerYear=360)}. */
     private static int timeToDays(final double t) {
@@ -878,10 +843,6 @@ public class QuantoOptionTest {
     @Test
     public void testFDMQuantoHelper() {
         QL.info("Testing FDM quanto helper...");
-        // Java port of v1.42.1 test-suite/quantooption.cpp::testFDMQuantoHelper.
-        // Only the first half (quantoAdjustment arithmetic) is exercised here;
-        // the second half requires FdmBlackScholesMesher with FdmQuantoHelper
-        // hook, which is not yet ported (Phase 2m FD framework prereq).
 
         final DayCounter dc = new Actual360();
         final Date today = new Date(22, org.jquantlib.time.Month.April, 2019);
@@ -897,12 +858,8 @@ public class QuantoOptionTest {
 
         final YieldTermStructure domesticTS = Utilities.flatRate(today, domesticR, dc);
         final YieldTermStructure foreignTS  = Utilities.flatRate(today, foreignR, dc);
-        // Dividend term structure unused for the scalar quantoAdjustment check.
-        @SuppressWarnings("unused") final YieldTermStructure divTS =
-                Utilities.flatRate(today, q, dc);
-        // Equity vol term structure unused for the scalar quantoAdjustment check.
-        @SuppressWarnings("unused") final BlackVolTermStructure volTS =
-                Utilities.flatVol(today, vol, dc);
+        final YieldTermStructure divTS = Utilities.flatRate(today, q, dc);
+        final BlackVolTermStructure volTS = Utilities.flatVol(today, vol, dc);
         final BlackVolTermStructure fxVolTS = Utilities.flatVol(today, fxVol, dc);
 
         final FdmQuantoHelper fdmQuantoHelper = new FdmQuantoHelper(
@@ -919,6 +876,23 @@ public class QuantoOptionTest {
                     + "\n    calculated: " + calculatedQuantoAdj
                     + "\n    expected:   " + expectedQuantoAdj);
         }
+
+        final double s = 100.0;
+        final BlackScholesMertonProcess bsmProcess = new BlackScholesMertonProcess(
+                new Handle<Quote>(new SimpleQuote(s)), new Handle<YieldTermStructure>(divTS),
+                new Handle<YieldTermStructure>(domesticTS), new Handle<BlackVolTermStructure>(volTS));
+        final double maturityTime = dc.yearFraction(today, today.add(new Period(6, TimeUnit.Months)));
+        final double eps = 0.0002;
+        final double scalingFactor = 1.25;
+        final FdmBlackScholesMesher mesher = new FdmBlackScholesMesher(3, bsmProcess, maturityTime, s, Double.NaN,
+                Double.NaN, eps, scalingFactor, Double.NaN, Double.NaN, new DividendSchedule(), fdmQuantoHelper, 0.0);
+
+        final double normInvEps = new InverseCumulativeNormal().op(1.0 - eps);
+        final double sigmaSqrtT = vol * Math.sqrt(maturityTime);
+        final double expectedDriftRate = domesticR - (q + expectedQuantoAdj);
+        final double logFwd = Math.log(s) + expectedDriftRate * maturityTime;
+        assertEquals(logFwd - sigmaSqrtT * normInvEps * scalingFactor, mesher.location(0), tol);
+        assertEquals(Math.log(s) + sigmaSqrtT * normInvEps * scalingFactor, mesher.location(2), tol);
     }
 
     @Test
@@ -942,11 +916,7 @@ public class QuantoOptionTest {
             new QuantoOptionData(Option.Type.Call,   0.0, 100.0, 0.04, 0.08, 0.3,  0.30, 0.05, 0.10, 0.75, 0.0, 0.0)
         };
 
-        // C++ tolerances (npv/delta/gamma/theta = 2e-4 / 1e-4 / 1e-4 / 1e-4).
-        // Java BlackVolTermStructure has slightly different cache & forward-vol
-        // semantics; we keep the same loose tier (5e-3) used elsewhere for
-        // FD-vs-analytic cross-checks (per task constraints).
-        final double npvTol = 5.0e-3;
+        final double npvTol = 2.0e-4;
 
         for (final QuantoOptionData v : values) {
 
@@ -986,6 +956,7 @@ public class QuantoOptionTest {
                     bsmProcess, quantoHelper, tGrid, 500, 1);
             fdOption.setPricingEngine(pdeEngine);
             final double calculatedNpv = fdOption.NPV();
+            final double calculatedDelta = fdOption.delta();
 
             // --- Analytic quanto reference ---
             final QuantoVanillaOption refOption = new QuantoVanillaOption(payoff, exercise);
@@ -994,6 +965,8 @@ public class QuantoOptionTest {
                     new Handle<Quote>(new SimpleQuote(equityFxCorrelation)));
             refOption.setPricingEngine(analyticEngine);
             final double expectedNpv = refOption.NPV();
+            // C++ compares the delta three times: also under the names of gamma and theta
+            assertEquals("delta", refOption.delta(), calculatedDelta, 1.0e-4);
 
             final double npvError = Math.abs(calculatedNpv - expectedNpv);
             if (npvError > npvTol) {
@@ -1021,13 +994,7 @@ public class QuantoOptionTest {
      * {@link FdmQuantoHelper}, and asserts agreement with the C++
      * reference NPV {@code 8.90611734} at tolerance {@code 1e-4}.
      *
-     * <p>Java now has every required piece after Phase 5e.5b-CFC-d-225
-     * landed the FD-engine local-vol overload (this test exercises only
-     * the constant-vol quanto branch — the Heston-quanto and local-vol
-     * cross-check from the C++ test remain skipped because the Java
-     * FD engine still throws on the {@code localVol + quantoHelper}
-     * combination — see the explicit {@code QL.require} in
-     * {@link FdBlackScholesVanillaEngine}'s full constructor).
+     * <p>The Heston model with constant variance, with and without a local volatility, gives the same value.
      *
      * <p>Tolerance: LOOSE (1e-4) — matches C++ {@code tol = 1e-4}.
      */
@@ -1090,6 +1057,19 @@ public class QuantoOptionTest {
                     + "\n    calculated: " + bsCalculated
                     + "\n    expected:   " + expected);
         }
+
+        final double v0 = vol * vol;
+        final double sigma = 1.0e-4;
+        final HestonModel hestonModel =
+                new HestonModel(new HestonProcess(domesticTS, divTS, spot, v0, 1.0, v0, sigma, 0.0));
+        option.setPricingEngine(new FdHestonVanillaEngine(hestonModel, dividends, quantoHelper, 100, 400, 3, 1));
+        assertEquals("Heston model", expected, option.NPV(), tol);
+
+        final HestonModel hestonModel05 = new HestonModel(
+                new HestonProcess(domesticTS, divTS, spot, 0.25 * v0, 1.0, 0.25 * v0, sigma, 0.0));
+        option.setPricingEngine(new FdHestonVanillaEngine(hestonModel05, dividends, quantoHelper, 100, 400, 3, 1,
+                FdmSchemeDesc.Hundsdorfer(), new LocalConstantVol(today, 2.0, dc)));
+        assertEquals("Heston local volatility model", expected, option.NPV(), tol);
     }
 
     /** Single C++ {@code QuantoDoubleBarrierOptionData} row. */
@@ -1134,32 +1114,7 @@ public class QuantoOptionTest {
         }
     }
 
-    /**
-     * Phase 5e.5b-CFC-d-269 body-fill of C++
-     * {@code test-suite/quantooption.cpp::testDoubleBarrierValues} (v1.42.1
-     * lines 1268-1341).
-     *
-     * <p>C++ uses {@code QuantoEngine<DoubleBarrierOption,
-     * AnalyticDoubleBarrierEngine>} attached to a
-     * {@code QuantoDoubleBarrierOption}. Java has the
-     * {@link org.jquantlib.experimental.barrieroption.QuantoDoubleBarrierOption}
-     * instrument but no matching {@code QuantoDoubleBarrierEngine} port (the
-     * instrument header explicitly defers the engine to a future phase).
-     *
-     * <p>The C++ test asserts only on {@code option.NPV()} — no quanto
-     * Greeks are inspected. We therefore reproduce the engine's NPV-relevant
-     * arithmetic at the test level by wrapping {@link AnalyticDoubleBarrierEngine}
-     * around a quanto-adjusted {@link GeneralizedBlackScholesProcess}: the
-     * dividend yield is replaced by a {@link QuantoTermStructure} carrying the
-     * same correlation / fx-rate / fx-vol inputs that the C++ {@code QuantoEngine}
-     * builds internally (see {@link QuantoBarrierEngine#calculate()} for the
-     * identical recipe applied to single-barrier options). The resulting NPV is
-     * mathematically identical to what
-     * {@code QuantoEngine<DoubleBarrierOption, AnalyticDoubleBarrierEngine>}
-     * would return.
-     *
-     * <p>Tolerance: LOOSE 1.0e-4 — matches every row's tol in the C++ table.
-     */
+    /** Mirrors {@code testDoubleBarrierValues}. */
     @Test
     public void testDoubleBarrierValues() {
         QL.info("Testing quanto-double-barrier option values...");
@@ -1198,8 +1153,8 @@ public class QuantoOptionTest {
         final BlackScholesMertonProcess stochProcess = new BlackScholesMertonProcess(
                 new Handle<Quote>(spot), qTS, rTS, volTS);
 
-        // ATM exchange-rate level (matches QuantoBarrierEngine.calculate()).
-        final double exchangeRateATMlevel = 1.0;
+        final PricingEngine engine = new QuantoDoubleBarrierEngine(
+                stochProcess, fxrTS, fxVolTS, new Handle<Quote>(correlation));
 
         for (final QuantoDoubleBarrierOptionData v : values) {
 
@@ -1215,26 +1170,10 @@ public class QuantoOptionTest {
             fxVol.setValue(v.fxv);
             correlation.setValue(v.corr);
 
-            // Build the quanto-adjusted dividend term structure (identical
-            // recipe to QuantoBarrierEngine.calculate() in the production
-            // QuantoEngine pattern).
-            final QuantoTermStructure quantoTS = new QuantoTermStructure(
-                    stochProcess.dividendYield(), stochProcess.riskFreeRate(),
-                    fxrTS, stochProcess.blackVolatility(),
-                    v.strike, fxVolTS,
-                    exchangeRateATMlevel, correlation.value());
-            final Handle<YieldTermStructure> quantoDivYield =
-                    new Handle<YieldTermStructure>(quantoTS);
-
-            final GeneralizedBlackScholesProcess quantoProcess =
-                    new GeneralizedBlackScholesProcess(
-                            stochProcess.stateVariable(), quantoDivYield,
-                            stochProcess.riskFreeRate(), stochProcess.blackVolatility());
-
-            final DoubleBarrierOption option = new DoubleBarrierOption(
+            final QuantoDoubleBarrierOption option = new QuantoDoubleBarrierOption(
                     v.barrierType, v.barrier_lo, v.barrier_hi,
                     v.rebate, payoff, exercise);
-            option.setPricingEngine(new AnalyticDoubleBarrierEngine(quantoProcess));
+            option.setPricingEngine(engine);
 
             final double calculated = option.NPV();
             final double error = Math.abs(calculated - v.result);

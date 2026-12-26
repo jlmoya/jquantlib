@@ -87,6 +87,15 @@ public class CCTEU extends FloatingRateBond {
               issueDate);
     }
 
+    public CCTEU(final Date maturityDate, final double spread, final Handle< YieldTermStructure > fwdCurve) {
+        this(maturityDate, spread, fwdCurve, new Date(), new Date());
+    }
+
+    public CCTEU(final Date maturityDate, final double spread, final Handle< YieldTermStructure > fwdCurve,
+            final Date startDate) {
+        this(maturityDate, spread, fwdCurve, startDate, new Date());
+    }
+
     /** Convenience: empty forward curve. */
     public CCTEU(final Date maturityDate, final /* @Spread */ double spread, final Date startDate,
             final Date issueDate) {

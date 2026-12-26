@@ -20,6 +20,7 @@ package org.jquantlib.instruments;
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.exercise.Exercise;
+import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
@@ -91,7 +92,7 @@ public class ForwardVanillaOption extends OneAssetOption {
      */
     public static class ArgumentsImpl extends OneAssetOption.ArgumentsImpl implements ForwardVanillaOption.Arguments {
 
-        public double moneyness = Double.NaN;
+        public double moneyness = Constants.NULL_REAL;
         public Date resetDate;
 
         public ArgumentsImpl() {
@@ -101,9 +102,9 @@ public class ForwardVanillaOption extends OneAssetOption {
         @Override
         public void validate() {
             super.validate();
-            QL.require(!Double.isNaN(moneyness), "null moneyness given");
+            QL.require(moneyness != Constants.NULL_REAL, "null moneyness given");
             QL.require(moneyness > 0.0, "negative or zero moneyness given");
-            QL.require(resetDate != null, "null reset date given");
+            QL.require(resetDate != null && !resetDate.isNull(), "null reset date given");
             QL.require(!resetDate.lt(new Settings().evaluationDate()), "reset date in the past");
             QL.require(exercise.lastDate().gt(resetDate), "reset date later or equal to maturity");
         }

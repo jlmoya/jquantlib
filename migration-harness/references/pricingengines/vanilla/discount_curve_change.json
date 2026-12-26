@@ -1,0 +1,33 @@
+{
+  "cases": [
+    {
+      "expected": [
+        0.09508581627071815,
+        0.08865742745153005
+      ],
+      "inputs": {},
+      "name": "analytic cev"
+    },
+    {
+      "expected": [
+        0.09523267666567746,
+        0.08879565701316705
+      ],
+      "inputs": {},
+      "name": "fd cev"
+    },
+    {
+      "expected": [
+        0.09555575940410432,
+        0.08909640565076048
+      ],
+      "inputs": {},
+      "name": "fd sabr"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T22:00:12Z",
+  "generated_by": "discount_curve_change_probe",
+  "test_group": "pricingengines/vanilla/discount_curve_change"
+}

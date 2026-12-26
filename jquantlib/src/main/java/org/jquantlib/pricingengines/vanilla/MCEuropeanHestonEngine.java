@@ -26,6 +26,7 @@ import org.jquantlib.QL;
 import org.jquantlib.experimental.processes.HestonStochasticLocalVolProcess;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
@@ -110,7 +111,7 @@ public class MCEuropeanHestonEngine extends OneAssetOption.EngineImpl {
         if (process_ instanceof HestonStochasticLocalVolProcess hslvp) {
             return hslvp.riskFreeRate();
         }
-        throw new IllegalStateException("unsupported process type: " + process_.getClass().getName());
+        throw new LibraryException("unsupported process type: " + process_.getClass().getName());
     }
 
     protected TimeGrid timeGrid() {
@@ -123,7 +124,7 @@ public class MCEuropeanHestonEngine extends OneAssetOption.EngineImpl {
             final int steps = (int) (timeStepsPerYear_ * t);
             return new TimeGrid(t, Math.max(steps, 1));
         } else {
-            throw new RuntimeException("time steps not specified");
+            throw new LibraryException("time steps not specified");
         }
     }
 
@@ -145,7 +146,7 @@ public class MCEuropeanHestonEngine extends OneAssetOption.EngineImpl {
         try {
             payoff = (PlainVanillaPayoff) a.payoff;
         } catch ( final ClassCastException e ) {
-            throw new RuntimeException("non-plain payoff given");
+            throw new LibraryException("non-plain payoff given");
         }
         QL.require(payoff != null, "non-plain payoff given");
 

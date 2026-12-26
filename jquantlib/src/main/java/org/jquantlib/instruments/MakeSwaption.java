@@ -156,9 +156,17 @@ public class MakeSwaption {
         return this;
     }
 
+    public MakeSwaption withIndexedCoupons() {
+        return withIndexedCoupons(true);
+    }
+
     public MakeSwaption withAtParCoupons(final boolean b) {
         this.useIndexedCoupons_ = !b;
         return this;
+    }
+
+    public MakeSwaption withAtParCoupons() {
+        return withAtParCoupons(true);
     }
 
     public MakeSwaption withPricingEngine(final PricingEngine engine) {

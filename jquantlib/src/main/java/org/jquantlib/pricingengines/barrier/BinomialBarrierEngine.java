@@ -39,6 +39,7 @@ import org.jquantlib.time.Frequency;
 import org.jquantlib.time.TimeGrid;
 
 import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
 
 /**
  * Pricing engine for barrier options using binomial trees.
@@ -105,7 +106,7 @@ public class BinomialBarrierEngine< T extends Tree > extends BarrierOption.Engin
         try {
             payoff = (StrikedTypePayoff) args.payoff;
         } catch ( final ClassCastException e ) {
-            throw new RuntimeException("non-striked payoff given");
+            throw new LibraryException("non-striked payoff given");
         }
         QL.require(payoff != null, "non-striked payoff given");
         QL.require(payoff.strike() > 0.0, "strike must be positive");
@@ -170,7 +171,7 @@ public class BinomialBarrierEngine< T extends Tree > extends BarrierOption.Engin
         // Partial derivatives — see Hull, Options/Futures/.../, 6th ed., pp. 397/398.
         option.rollback(grid.at(2));
         final Array va2 = option.values();
-        QL.ensure(va2.size() == 3, "expect 3 nodes in grid at second step");
+        QL.ensure(va2.size() == 3, "Expect 3 nodes in grid at second step");
         final double p2u = va2.get(2);
         final double p2m = va2.get(1);
         final double p2d = va2.get(0);
@@ -184,7 +185,7 @@ public class BinomialBarrierEngine< T extends Tree > extends BarrierOption.Engin
 
         option.rollback(grid.at(1));
         final Array va = option.values();
-        QL.ensure(va.size() == 2, "expect 2 nodes in grid at first step");
+        QL.ensure(va.size() == 2, "Expect 2 nodes in grid at first step");
         final double p1u = va.get(1);
         final double p1d = va.get(0);
         final double s1u = lattice.underlying(1, 1);
@@ -208,6 +209,8 @@ public class BinomialBarrierEngine< T extends Tree > extends BarrierOption.Engin
             final Constructor< ? extends Tree > c = classT_.getConstructor(StochasticProcess1D.class, double.class,
                     int.class, double.class);
             return (T) c.newInstance(bs, maturity, steps, strike);
+        } catch ( final InvocationTargetException e ) {
+            throw e.getCause() instanceof final LibraryException refused ? refused : new LibraryException(e);
         } catch ( final Exception e ) {
             throw new LibraryException(e);
         }
@@ -219,6 +222,8 @@ public class BinomialBarrierEngine< T extends Tree > extends BarrierOption.Engin
             final Constructor< ? extends DiscretizedAsset > c = classD_.getConstructor(BarrierOption.ArgumentsImpl.class,
                     org.jquantlib.processes.StochasticProcess.class, TimeGrid.class);
             return c.newInstance(args, bs, grid);
+        } catch ( final InvocationTargetException e ) {
+            throw e.getCause() instanceof final LibraryException refused ? refused : new LibraryException(e);
         } catch ( final Exception e ) {
             throw new LibraryException(e);
         }

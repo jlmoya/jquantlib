@@ -47,7 +47,6 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.*;
 import org.jquantlib.daycounters.DayCounter;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
@@ -120,7 +119,7 @@ public class Bond extends Instrument {
             addRedemptionsToCashflows();
         }
 
-        registerWithCashFlowsAndEvaluationDate();
+        registerWithCashFlows();
     }
 
     /** Copy; as with the copy constructor of C++, that of a derived class is a plain bond with the same cash flows. */
@@ -134,7 +133,7 @@ public class Bond extends Instrument {
         maturityDate_ = bond.maturityDate_.clone();
         issueDate_ = bond.issueDate_.clone();
         setPricingEngine(bond.engine);
-        registerWithCashFlowsAndEvaluationDate();
+        registerWithCashFlows();
     }
 
     private void checkIssueDate() {
@@ -143,8 +142,7 @@ public class Bond extends Instrument {
                         + cashflows_.first().date() + ")");
     }
 
-    private void registerWithCashFlowsAndEvaluationDate() {
-        new Settings().evaluationDate().addObserver(this);
+    private void registerWithCashFlows() {
         for ( final CashFlow cf : cashflows_ ) {
             cf.addObserver(this);
         }
@@ -199,7 +197,7 @@ public class Bond extends Instrument {
             redemptions_.add(cashflows.last());
         }
 
-        registerWithCashFlowsAndEvaluationDate();
+        registerWithCashFlows();
     }
 
     protected Bond(final /* @Natural */int settlementDays, final Calendar calendar, final /* @Real */double faceAmount,
@@ -356,6 +354,15 @@ public class Bond extends Instrument {
         return BondFunctions.yield(this, price, dc, comp, freq, settlementDate(), accuracy, maxEvaluations, guess);
     }
 
+    public double yield(final DayCounter dc, final Compounding comp, final Frequency freq, final double accuracy) {
+        return this.yield(dc, comp, freq, accuracy, 100, 0.05, Price.Type.Clean);
+    }
+
+    public double yield(final DayCounter dc, final Compounding comp, final Frequency freq, final double accuracy,
+            final int maxEvaluations, final double guess) {
+        return this.yield(dc, comp, freq, accuracy, maxEvaluations, guess, Price.Type.Clean);
+    }
+
     public/* @Rate */double yield(final DayCounter dc, final Compounding comp, final Frequency freq,
             final /* Real */double accuracy, final /* Size */int maxEvaluations) {
         return this.yield(dc, comp, freq, accuracy, maxEvaluations, 0.05, Price.Type.Clean);
@@ -398,6 +405,25 @@ public class Bond extends Instrument {
             return 0.0;
         }
         return BondFunctions.yield(this, price, dc, comp, freq, settlementDate, accuracy, maxEvaluations, guess);
+    }
+
+    public double yield(final Price price, final DayCounter dc, final Compounding comp, final Frequency freq) {
+        return this.yield(price, dc, comp, freq, new Date(), 1.0e-8, 100, 0.05);
+    }
+
+    public double yield(final Price price, final DayCounter dc, final Compounding comp, final Frequency freq,
+            final Date settlementDate) {
+        return this.yield(price, dc, comp, freq, settlementDate, 1.0e-8, 100, 0.05);
+    }
+
+    public double yield(final Price price, final DayCounter dc, final Compounding comp, final Frequency freq,
+            final Date settlementDate, final double accuracy) {
+        return this.yield(price, dc, comp, freq, settlementDate, accuracy, 100, 0.05);
+    }
+
+    public double yield(final Price price, final DayCounter dc, final Compounding comp, final Frequency freq,
+            final Date settlementDate, final double accuracy, final int maxEvaluations) {
+        return this.yield(price, dc, comp, freq, settlementDate, accuracy, maxEvaluations, 0.05);
     }
 
     /** The yield for a clean price. */
@@ -497,8 +523,7 @@ public class Bond extends Instrument {
 
     @Override
     protected void setupArguments(final PricingEngine.Arguments args) {
-        QL.require(args != null, "Null arguments passed");
-        QL.require(Bond.ArgumentsImpl.class.isAssignableFrom(args.getClass()), ReflectConstants.WRONG_ARGUMENT_TYPE);
+        QL.require(args instanceof Bond.ArgumentsImpl, "wrong argument type");
         final Bond.ArgumentsImpl arguments = (Bond.ArgumentsImpl) args;
 
         arguments.settlementDate = settlementDate();
@@ -508,10 +533,9 @@ public class Bond extends Instrument {
 
     @Override
     protected void fetchResults(final PricingEngine.Results r) {
-        QL.require(r != null, "Null arguments passed");
         super.fetchResults(r);
 
-        QL.require(Bond.ResultsImpl.class.isAssignableFrom(r.getClass()), ReflectConstants.WRONG_ARGUMENT_TYPE);
+        QL.ensure(r instanceof Bond.ResultsImpl, "wrong result type");
         final Bond.ResultsImpl results = (Bond.ResultsImpl) r;
 
         settlementValue_ = results.settlementValue;
@@ -683,7 +707,7 @@ public class Bond extends Instrument {
         private final Type type_;
         /** Default-constructed price: invalid (no amount given). */
         public Price() {
-            this.amount_ = Double.NaN;
+            this.amount_ = Constants.NULL_REAL;
             this.type_ = Type.Clean;
         }
 
@@ -693,7 +717,7 @@ public class Bond extends Instrument {
         }
 
         public double amount() {
-            QL.require(!Double.isNaN(amount_), "no amount given");
+            QL.require(amount_ != Constants.NULL_REAL, "no amount given");
             return amount_;
         }
 
@@ -702,7 +726,7 @@ public class Bond extends Instrument {
         }
 
         public boolean isValid() {
-            return !Double.isNaN(amount_);
+            return amount_ != Constants.NULL_REAL;
         }
 
         public enum Type {Dirty, Clean}

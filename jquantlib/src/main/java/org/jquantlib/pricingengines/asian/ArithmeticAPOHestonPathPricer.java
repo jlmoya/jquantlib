@@ -57,6 +57,11 @@ public final class ArithmeticAPOHestonPathPricer extends PathPricer< MultiPath >
         this.pastFixings_ = pastFixings;
     }
 
+    public ArithmeticAPOHestonPathPricer(final Option.Type type, final double strike, final double discount,
+            final int[] fixingIndices, final double runningSum) {
+        this(type, strike, discount, fixingIndices, runningSum, 0);
+    }
+
     @Override
     public Double op(final MultiPath multiPath) {
         final Path path = multiPath.get(0);

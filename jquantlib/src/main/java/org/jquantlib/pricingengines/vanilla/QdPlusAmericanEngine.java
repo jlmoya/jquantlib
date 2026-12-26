@@ -137,7 +137,7 @@ public class QdPlusAmericanEngine extends QdPutCallParityEngine {
         } else if (r < 0.0 && r <= q && q < 0.0) {
             return 0.0; // European case
         } else {
-            throw new IllegalStateException("internal error in QdPlusAmericanEngine.xMax");
+            throw new LibraryException("internal error in QdPlusAmericanEngine.xMax");
         }
     }
 
@@ -190,7 +190,7 @@ public class QdPlusAmericanEngine extends QdPutCallParityEngine {
             break;
         }
         default:
-            throw new IllegalStateException("unknown solver type");
+            throw new LibraryException("unknown solver type");
         }
 
         return new double[]{eval.evaluations(), x};

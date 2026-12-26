@@ -29,12 +29,14 @@
 
 package org.jquantlib.pricingengines.vanilla;
 
+import org.jquantlib.math.Constants;
 import org.jquantlib.QL;
 import org.jquantlib.exercise.EarlyExercise;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.methods.montecarlo.LongstaffSchwartzPathPricer;
 import org.jquantlib.methods.montecarlo.LsmBasisSystem;
@@ -87,6 +89,35 @@ public class MCAmericanEngine extends MCLongstaffSchwartzEngine {
         this.polynomialType_ = polynomialType;
     }
 
+    public MCAmericanEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
+            final int timeStepsPerYear, final boolean antitheticVariate, final boolean controlVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final int polynomialOrder, final LsmBasisSystem.PolynomialType polynomialType) {
+        this(process, timeSteps, timeStepsPerYear, antitheticVariate, controlVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, polynomialOrder, polynomialType, Constants.NULL_NATURAL,
+                (Boolean) null, Constants.NULL_NATURAL);
+    }
+
+    public MCAmericanEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
+            final int timeStepsPerYear, final boolean antitheticVariate, final boolean controlVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final int polynomialOrder, final LsmBasisSystem.PolynomialType polynomialType,
+            final int nCalibrationSamples) {
+        this(process, timeSteps, timeStepsPerYear, antitheticVariate, controlVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, polynomialOrder, polynomialType, nCalibrationSamples,
+                (Boolean) null, Constants.NULL_NATURAL);
+    }
+
+    public MCAmericanEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
+            final int timeStepsPerYear, final boolean antitheticVariate, final boolean controlVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final int polynomialOrder, final LsmBasisSystem.PolynomialType polynomialType,
+            final int nCalibrationSamples, final Boolean antitheticVariateCalibration) {
+        this(process, timeSteps, timeStepsPerYear, antitheticVariate, controlVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, polynomialOrder, polynomialType, nCalibrationSamples,
+                antitheticVariateCalibration, Constants.NULL_NATURAL);
+    }
+
     /**
      * Mirrors C++ {@code MCAmericanEngine::calculate()}: clamps the control-variate output to be non-negative.
      */
@@ -125,7 +156,7 @@ public class MCAmericanEngine extends MCLongstaffSchwartzEngine {
         try {
             payoff = (StrikedTypePayoff) args.payoff;
         } catch ( final ClassCastException e ) {
-            throw new RuntimeException("StrikedTypePayoff needed for control variate");
+            throw new LibraryException("StrikedTypePayoff needed for control variate");
         }
         QL.require(payoff != null, "StrikedTypePayoff needed for control variate");
 
@@ -148,7 +179,7 @@ public class MCAmericanEngine extends MCLongstaffSchwartzEngine {
         try {
             payoff = (StrikedTypePayoff) args.payoff;
         } catch ( final ClassCastException e ) {
-            throw new RuntimeException("StrikedTypePayoff needed for control variate");
+            throw new LibraryException("StrikedTypePayoff needed for control variate");
         }
         if ( !(payoff instanceof PlainVanillaPayoff) ) {
             // AnalyticEuropeanEngine accepts only PlainVanilla payoffs in this port;

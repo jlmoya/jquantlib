@@ -22,9 +22,10 @@
 package org.jquantlib.pricingengines;
 
 import org.jquantlib.QL;
+import org.jquantlib.cashflow.Dividend;
 import org.jquantlib.daycounters.DayCounter;
-import org.jquantlib.instruments.PlainVanillaPayoff;
-import org.jquantlib.instruments.bonds.ConvertibleBondOption;
+import org.jquantlib.instruments.DividendSchedule;
+import org.jquantlib.instruments.bonds.ConvertibleBond;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.methods.lattices.BinomialTree;
 import org.jquantlib.methods.lattices.Lattice;
@@ -46,6 +47,7 @@ import org.jquantlib.time.Frequency;
 import org.jquantlib.time.TimeGrid;
 
 import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
 
 /**
  * Binomial Tsiveriotis-Fernandes engine for convertible bonds
@@ -57,7 +59,7 @@ import java.lang.reflect.Constructor;
  */
 // Temp hack to pass class of T
 
-public class BinomialConvertibleEngine< T extends BinomialTree > extends ConvertibleBondOption.EngineImpl {
+public class BinomialConvertibleEngine< T extends BinomialTree > extends ConvertibleBond.Engine {
 
     //
     // private fields
@@ -65,8 +67,8 @@ public class BinomialConvertibleEngine< T extends BinomialTree > extends Convert
 
     private final int timeSteps_;
     private final GeneralizedBlackScholesProcess process_;
-    private final ConvertibleBondOption.ArgumentsImpl a;
-    private final ConvertibleBondOption.ResultsImpl r;
+    private final Handle< Quote > creditSpread_;
+    private final DividendSchedule dividends_;
 
     private final Class< T > typeT;
 
@@ -75,14 +77,28 @@ public class BinomialConvertibleEngine< T extends BinomialTree > extends Convert
     //
 
     public BinomialConvertibleEngine(final Class< T > typeT, final GeneralizedBlackScholesProcess process,
-            final int timeSteps) {
+            final int timeSteps, final Handle< Quote > creditSpread) {
+        this(typeT, process, timeSteps, creditSpread, new DividendSchedule());
+    }
+
+    public BinomialConvertibleEngine(final Class< T > typeT, final GeneralizedBlackScholesProcess process,
+            final int timeSteps, final Handle< Quote > creditSpread, final DividendSchedule dividends) {
         this.typeT = typeT;
-        this.a = this.arguments_;
-        this.r = this.results_;
         this.process_ = process;
         this.timeSteps_ = timeSteps;
+        this.creditSpread_ = creditSpread;
+        this.dividends_ = (DividendSchedule) dividends.clone();
         QL.require(timeSteps > 0, "timeSteps must be positive, " + timeSteps + " not allowed");
         this.process_.addObserver(this);
+        this.creditSpread_.addObserver(this);
+    }
+
+    public Handle< Quote > creditSpread() {
+        return creditSpread_;
+    }
+
+    public DividendSchedule dividends() {
+        return dividends_;
     }
 
     @Override
@@ -93,11 +109,11 @@ public class BinomialConvertibleEngine< T extends BinomialTree > extends Convert
         final DayCounter voldc = process_.blackVolatility().currentLink().dayCounter();
         final Calendar volcal = process_.blackVolatility().currentLink().calendar();
 
-        Double s0 = process_.x0();
+        double s0 = process_.x0();
         QL.require(s0 > 0.0, "negative or null underlying");
         final double /*Volatility*/ v = process_.blackVolatility().currentLink()
-                .blackVol(this.a.exercise.lastDate(), s0);
-        final Date maturityDate = this.a.exercise.lastDate();
+                .blackVol(arguments_.exercise.lastDate(), s0);
+        final Date maturityDate = arguments_.exercise.lastDate();
         final double /*Rate*/ riskFreeRate = process_.riskFreeRate().currentLink()
                 .zeroRate(maturityDate, rfdc, Compounding.Continuous, Frequency.NoFrequency).rate();
         final double q = process_.dividendYield().currentLink()
@@ -105,11 +121,10 @@ public class BinomialConvertibleEngine< T extends BinomialTree > extends Convert
         final Date referenceDate = process_.riskFreeRate().currentLink().referenceDate();
 
         // subtract dividends
-        int i;
-        for ( i = 0; i < this.a.dividends.size(); i++ ) {
-            if ( this.a.dividends.get(i).date().gt(referenceDate) )
-                s0 -= this.a.dividends.get(i).amount() * process_.riskFreeRate().currentLink()
-                        .discount(this.a.dividends.get(i).date());
+        for ( final Dividend dividend : dividends_ ) {
+            if ( dividend.date().ge(referenceDate) ) {
+                s0 -= dividend.amount() * process_.riskFreeRate().currentLink().discount(dividend.date());
+            }
         }
         QL.require(s0 > 0.0, "negative value after subtracting dividends");
 
@@ -122,41 +137,34 @@ public class BinomialConvertibleEngine< T extends BinomialTree > extends Convert
         final Handle< BlackVolTermStructure > flatVol = new Handle< BlackVolTermStructure >(
                 new BlackConstantVol(referenceDate, volcal, v, voldc));
 
-        final PlainVanillaPayoff payoff = (PlainVanillaPayoff) (this.a.payoff);
-        QL.require(payoff != null, "non-plain payoff given");
-
-        final double maturity = rfdc.yearFraction(this.a.settlementDate, maturityDate);
+        final double maturity = rfdc.yearFraction(arguments_.settlementDate, maturityDate);
+        final double strike = arguments_.redemption / arguments_.conversionRatio;
 
         final GeneralizedBlackScholesProcess bs = new GeneralizedBlackScholesProcess(underlying, flatDividends,
                 flatRiskFree, flatVol);
-        // final T tree = new T(bs, maturity, timeSteps_, payoff.strike());
         final T tree;
         try {
             final Constructor< T > c = typeT.getConstructor(StochasticProcess1D.class, double.class, int.class,
                     double.class);
-            tree = typeT.cast(c.newInstance(bs, maturity, timeSteps_, payoff.strike()));
+            tree = typeT.cast(c.newInstance(bs, maturity, timeSteps_, strike));
+        } catch ( final InvocationTargetException e ) {
+            throw e.getCause() instanceof final LibraryException refused ? refused : new LibraryException(e);
         } catch ( final Exception e ) {
             throw new LibraryException(e); // QA:[RG]::verified
         }
 
-        final double creditSpread = this.a.creditSpread.currentLink().value();
+        final double creditSpread = creditSpread_.currentLink().value();
 
         final Lattice lattice = new TsiveriotisFernandesLattice< T >(tree, riskFreeRate, maturity, timeSteps_,
                 creditSpread, v, q);
 
-        final DiscretizedConvertible convertible = new DiscretizedConvertible(this.a, bs,
-                new TimeGrid(maturity, timeSteps_));
+        final DiscretizedConvertible convertible = new DiscretizedConvertible(arguments_, bs, dividends_,
+                creditSpread_, new TimeGrid(maturity, timeSteps_));
 
         convertible.initialize(lattice, maturity);
         convertible.rollback(0.0);
-        this.r.value = convertible.presentValue();
-        // Phase 5e.5b align: v1.42.1 BinomialConvertibleEngine::calculate()
-        // guards against floating-point overflow on the tree grid
-        // (binomialconvertibleengine.hpp:129-130). Mirrors the regression
-        // case in test-suite/convertiblebonds.cpp::testRegression which
-        // expects an Error when a pathological volatility blows up the
-        // recursive value/rate accumulation into INF.
-        QL.ensure(this.r.value < Double.MAX_VALUE, "floating-point overflow on tree grid");
+        results_.value = results_.settlementValue = convertible.presentValue();
+        QL.ensure(results_.value < Double.MAX_VALUE, "floating-point overflow on tree grid");
     }
 
 }

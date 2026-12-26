@@ -147,6 +147,38 @@ public class MultipleResetsSwap extends Swap {
         }
     }
 
+    public MultipleResetsSwap(final VanillaSwap.Type type, final double nominal, final Schedule fixedSchedule,
+            final double fixedRate, final DayCounter fixedDayCount, final Schedule fullResetSchedule,
+            final IborIndex iborIndex, final int resetsPerCoupon, final double spread) {
+        this(type, nominal, fixedSchedule, fixedRate, fixedDayCount, fullResetSchedule, iborIndex, resetsPerCoupon,
+                spread, RateAveraging.Type.Compound, (BusinessDayConvention) null, 0, new Calendar());
+    }
+
+    public MultipleResetsSwap(final VanillaSwap.Type type, final double nominal, final Schedule fixedSchedule,
+            final double fixedRate, final DayCounter fixedDayCount, final Schedule fullResetSchedule,
+            final IborIndex iborIndex, final int resetsPerCoupon, final double spread,
+            final RateAveraging.Type averagingMethod) {
+        this(type, nominal, fixedSchedule, fixedRate, fixedDayCount, fullResetSchedule, iborIndex, resetsPerCoupon,
+                spread, averagingMethod, (BusinessDayConvention) null, 0, new Calendar());
+    }
+
+    public MultipleResetsSwap(final VanillaSwap.Type type, final double nominal, final Schedule fixedSchedule,
+            final double fixedRate, final DayCounter fixedDayCount, final Schedule fullResetSchedule,
+            final IborIndex iborIndex, final int resetsPerCoupon, final double spread,
+            final RateAveraging.Type averagingMethod, final BusinessDayConvention paymentConvention) {
+        this(type, nominal, fixedSchedule, fixedRate, fixedDayCount, fullResetSchedule, iborIndex, resetsPerCoupon,
+                spread, averagingMethod, paymentConvention, 0, new Calendar());
+    }
+
+    public MultipleResetsSwap(final VanillaSwap.Type type, final double nominal, final Schedule fixedSchedule,
+            final double fixedRate, final DayCounter fixedDayCount, final Schedule fullResetSchedule,
+            final IborIndex iborIndex, final int resetsPerCoupon, final double spread,
+            final RateAveraging.Type averagingMethod, final BusinessDayConvention paymentConvention,
+            final int paymentLag) {
+        this(type, nominal, fixedSchedule, fixedRate, fixedDayCount, fullResetSchedule, iborIndex, resetsPerCoupon,
+                spread, averagingMethod, paymentConvention, paymentLag, new Calendar());
+    }
+
     public VanillaSwap.Type type() {
         return type;
     }

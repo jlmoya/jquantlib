@@ -47,26 +47,8 @@ import java.util.List;
 /**
  * Bullet bond vs %Libor swap (asset swap).
  *
- * <p>Phase 5e.5-ASW port. Mirrors C++ v1.42.1
- * {@code ql/instruments/assetswap.{hpp,cpp}}.
- *
  * <p>For mechanics of par asset swap and market asset swap, refer to
  * "Introduction to Asset Swap", Lehman Brothers European Fixed Income Research - January 2000, D. O'Kane.
- *
- * <p><b>Carry-forwards (Phase 5e.5b):</b>
- * <ul>
- *   <li>{@code Schedule.until()} is not yet ported, so a non-trivial
- *       {@code dealMaturity} (i.e. one earlier than {@code schedule.endDate()})
- *       is rejected. The most common asset-swap usage —
- *       {@code dealMaturity = bond.maturityDate()} — is fully supported.
- *   </li>
- *   <li>{@code npvDateDiscount} is currently approximated as {@code 1.0} in
- *       {@link #fairCleanPrice()} / {@link #fairNonParRepayment()} (exact when
- *       the discount curve's reference date equals the npv date, which is the
- *       common case). Wiring through Java's {@code Swap.results} is a Phase
- *       5e.5b align task.
- *   </li>
- * </ul>
  *
  * <p>Warning: bondCleanPrice must be the (forward) price at the
  * floatSchedule start date.
@@ -176,14 +158,11 @@ public class AssetSwap extends Swap {
         QL.require(dealMaturity.gt(schedule.startDate()),
                 "deal maturity " + dealMaturity + " must be later than swap start date " + schedule.startDate());
 
-        // Phase 5e.5-ASW carry-forward: Schedule.until() not ported.
-        QL.require(dealMaturity.eq(schedule.endDate()), "Phase 5e.5-ASW: dealMaturity != schedule.endDate() requires"
-                + " Schedule.until() truncation, deferred to Phase 5e.5b.");
-
         // the following might become an input parameter
         final BusinessDayConvention paymentAdjustment = BusinessDayConvention.Following;
 
         final Date finalDate = schedule.calendar().adjust(dealMaturity, paymentAdjustment);
+        schedule = schedule.until(finalDate);
 
         // bondCleanPrice must be the (forward) clean price at the
         // floating schedule start date.
@@ -287,6 +266,33 @@ public class AssetSwap extends Swap {
         this.fairSpread_ = Constants.NULL_REAL;
         this.fairCleanPrice_ = Constants.NULL_REAL;
         this.fairNonParRepayment_ = Constants.NULL_REAL;
+    }
+
+    public AssetSwap(final boolean payBondCoupon, final Bond bond, final double bondCleanPrice,
+            final IborIndex iborIndex, final double spread, Schedule floatSchedule) {
+        this(payBondCoupon, bond, bondCleanPrice, iborIndex, spread, floatSchedule, new DayCounter(), true, 1.0,
+                Constants.NULL_REAL, new Date());
+    }
+
+    public AssetSwap(final boolean payBondCoupon, final Bond bond, final double bondCleanPrice,
+            final IborIndex iborIndex, final double spread, Schedule floatSchedule,
+            final DayCounter floatingDayCount) {
+        this(payBondCoupon, bond, bondCleanPrice, iborIndex, spread, floatSchedule, floatingDayCount, true, 1.0,
+                Constants.NULL_REAL, new Date());
+    }
+
+    public AssetSwap(final boolean payBondCoupon, final Bond bond, final double bondCleanPrice,
+            final IborIndex iborIndex, final double spread, Schedule floatSchedule, final DayCounter floatingDayCount,
+            final boolean parAssetSwap, final double gearing) {
+        this(payBondCoupon, bond, bondCleanPrice, iborIndex, spread, floatSchedule, floatingDayCount, parAssetSwap,
+                gearing, Constants.NULL_REAL, new Date());
+    }
+
+    public AssetSwap(final boolean payBondCoupon, final Bond bond, final double bondCleanPrice,
+            final IborIndex iborIndex, final double spread, Schedule floatSchedule, final DayCounter floatingDayCount,
+            final boolean parAssetSwap, final double gearing, double nonParRepayment) {
+        this(payBondCoupon, bond, bondCleanPrice, iborIndex, spread, floatSchedule, floatingDayCount, parAssetSwap,
+                gearing, nonParRepayment, new Date());
     }
 
     //

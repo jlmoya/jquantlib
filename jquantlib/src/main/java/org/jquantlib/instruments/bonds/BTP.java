@@ -74,6 +74,10 @@ public class BTP extends FixedRateBond {
         this(maturityDate, fixedRate, 100.0, startDate, issueDate);
     }
 
+    public BTP(final Date maturityDate, final double fixedRate, final Date startDate) {
+        this(maturityDate, fixedRate, startDate, new Date());
+    }
+
     /**
      * Legacy non-par redemption BTP — needed for IT123456789012 (redeems 99.999 on xx-may-2037).
      *
@@ -97,6 +101,14 @@ public class BTP extends FixedRateBond {
               /* exCouponCalendar */ null,
               /* exCouponConvention */ BusinessDayConvention.Following,
               /* exCouponEndOfMonth */ false);
+    }
+
+    public BTP(final Date maturityDate, final double fixedRate, final double redemption) {
+        this(maturityDate, fixedRate, redemption, new Date(), new Date());
+    }
+
+    public BTP(final Date maturityDate, final double fixedRate, final double redemption, final Date startDate) {
+        this(maturityDate, fixedRate, redemption, startDate, new Date());
     }
 
     /** Convenience: par redemption + default empty start/issue dates. */
@@ -133,6 +145,14 @@ public class BTP extends FixedRateBond {
                 Compounding.Compounded, Frequency.Annual,
                 (settlementDate == null) ? new Date() : settlementDate,
                 accuracy, maxEvaluations, /* guess */ 0.05);
+    }
+
+    public double yield(final double cleanPrice, final Date settlementDate) {
+        return this.yield(cleanPrice, settlementDate, 1.0e-8, 100);
+    }
+
+    public double yield(final double cleanPrice, final Date settlementDate, final double accuracy) {
+        return this.yield(cleanPrice, settlementDate, accuracy, 100);
     }
 
     /** Convenience overload mirroring C++ defaults: accuracy=1e-8, maxEvaluations=100, settlementDate=Date(). */

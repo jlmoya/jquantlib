@@ -78,6 +78,29 @@ public class FdHestonVanillaEngine
         this(model, null, null, tGrid, xGrid, vGrid, dampingSteps, schemeDesc, leverageFct, mixingFactor);
     }
 
+    public FdHestonVanillaEngine(final HestonModel model, final int tGrid) {
+        this(model, tGrid, 100, 50, 0, FdmSchemeDesc.Hundsdorfer(), (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonVanillaEngine(final HestonModel model, final int tGrid, final int xGrid) {
+        this(model, tGrid, xGrid, 50, 0, FdmSchemeDesc.Hundsdorfer(), (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonVanillaEngine(final HestonModel model, final int tGrid, final int xGrid, final int vGrid) {
+        this(model, tGrid, xGrid, vGrid, 0, FdmSchemeDesc.Hundsdorfer(), (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonVanillaEngine(final HestonModel model, final int tGrid, final int xGrid, final int vGrid,
+            final int dampingSteps) {
+        this(model, tGrid, xGrid, vGrid, dampingSteps, FdmSchemeDesc.Hundsdorfer(), (LocalVolTermStructure) null,
+                1.0);
+    }
+
+    public FdHestonVanillaEngine(final HestonModel model, final int tGrid, final int xGrid, final int vGrid,
+            final int dampingSteps, final FdmSchemeDesc schemeDesc, final LocalVolTermStructure leverageFct) {
+        this(model, tGrid, xGrid, vGrid, dampingSteps, schemeDesc, leverageFct, 1.0);
+    }
+
     public FdHestonVanillaEngine(final HestonModel model, final DividendSchedule dividends, final int tGrid,
             final int xGrid, final int vGrid, final int dampingSteps, final FdmSchemeDesc schemeDesc) {
         this(model, dividends, null, tGrid, xGrid, vGrid, dampingSteps, schemeDesc, null, 1.0);
@@ -89,10 +112,78 @@ public class FdHestonVanillaEngine
         this(model, dividends, null, tGrid, xGrid, vGrid, dampingSteps, schemeDesc, leverageFct, mixingFactor);
     }
 
+    public FdHestonVanillaEngine(final HestonModel model, final DividendSchedule dividends) {
+        this(model, dividends, 100, 100, 50, 0, FdmSchemeDesc.Hundsdorfer(), (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonVanillaEngine(final HestonModel model, final DividendSchedule dividends, final int tGrid) {
+        this(model, dividends, tGrid, 100, 50, 0, FdmSchemeDesc.Hundsdorfer(), (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonVanillaEngine(final HestonModel model, final DividendSchedule dividends, final int tGrid,
+            final int xGrid) {
+        this(model, dividends, tGrid, xGrid, 50, 0, FdmSchemeDesc.Hundsdorfer(), (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonVanillaEngine(final HestonModel model, final DividendSchedule dividends, final int tGrid,
+            final int xGrid, final int vGrid) {
+        this(model, dividends, tGrid, xGrid, vGrid, 0, FdmSchemeDesc.Hundsdorfer(), (LocalVolTermStructure) null,
+                1.0);
+    }
+
+    public FdHestonVanillaEngine(final HestonModel model, final DividendSchedule dividends, final int tGrid,
+            final int xGrid, final int vGrid, final int dampingSteps) {
+        this(model, dividends, tGrid, xGrid, vGrid, dampingSteps, FdmSchemeDesc.Hundsdorfer(),
+                (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonVanillaEngine(final HestonModel model, final DividendSchedule dividends, final int tGrid,
+            final int xGrid, final int vGrid, final int dampingSteps, final FdmSchemeDesc schemeDesc,
+            final LocalVolTermStructure leverageFct) {
+        this(model, dividends, tGrid, xGrid, vGrid, dampingSteps, schemeDesc, leverageFct, 1.0);
+    }
+
     public FdHestonVanillaEngine(final HestonModel model, final FdmQuantoHelper quantoHelper, final int tGrid,
             final int xGrid, final int vGrid, final int dampingSteps, final FdmSchemeDesc schemeDesc,
             final LocalVolTermStructure leverageFct, final double mixingFactor) {
         this(model, null, quantoHelper, tGrid, xGrid, vGrid, dampingSteps, schemeDesc, leverageFct, mixingFactor);
+    }
+
+    public FdHestonVanillaEngine(final HestonModel model, final FdmQuantoHelper quantoHelper) {
+        this(model, quantoHelper, 100, 100, 50, 0, FdmSchemeDesc.Hundsdorfer(), (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonVanillaEngine(final HestonModel model, final FdmQuantoHelper quantoHelper, final int tGrid) {
+        this(model, quantoHelper, tGrid, 100, 50, 0, FdmSchemeDesc.Hundsdorfer(), (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonVanillaEngine(final HestonModel model, final FdmQuantoHelper quantoHelper, final int tGrid,
+            final int xGrid) {
+        this(model, quantoHelper, tGrid, xGrid, 50, 0, FdmSchemeDesc.Hundsdorfer(), (LocalVolTermStructure) null,
+                1.0);
+    }
+
+    public FdHestonVanillaEngine(final HestonModel model, final FdmQuantoHelper quantoHelper, final int tGrid,
+            final int xGrid, final int vGrid) {
+        this(model, quantoHelper, tGrid, xGrid, vGrid, 0, FdmSchemeDesc.Hundsdorfer(), (LocalVolTermStructure) null,
+                1.0);
+    }
+
+    public FdHestonVanillaEngine(final HestonModel model, final FdmQuantoHelper quantoHelper, final int tGrid,
+            final int xGrid, final int vGrid, final int dampingSteps) {
+        this(model, quantoHelper, tGrid, xGrid, vGrid, dampingSteps, FdmSchemeDesc.Hundsdorfer(),
+                (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonVanillaEngine(final HestonModel model, final FdmQuantoHelper quantoHelper, final int tGrid,
+            final int xGrid, final int vGrid, final int dampingSteps, final FdmSchemeDesc schemeDesc) {
+        this(model, quantoHelper, tGrid, xGrid, vGrid, dampingSteps, schemeDesc, (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonVanillaEngine(final HestonModel model, final FdmQuantoHelper quantoHelper, final int tGrid,
+            final int xGrid, final int vGrid, final int dampingSteps, final FdmSchemeDesc schemeDesc,
+            final LocalVolTermStructure leverageFct) {
+        this(model, quantoHelper, tGrid, xGrid, vGrid, dampingSteps, schemeDesc, leverageFct, 1.0);
     }
 
     /**
@@ -115,6 +206,50 @@ public class FdHestonVanillaEngine
         this.schemeDesc = schemeDesc;
         this.leverageFct = leverageFct;
         this.mixingFactor = mixingFactor;
+    }
+
+    public FdHestonVanillaEngine(final HestonModel model, final DividendSchedule dividends,
+            final FdmQuantoHelper quantoHelper) {
+        this(model, dividends, quantoHelper, 100, 100, 50, 0, FdmSchemeDesc.Hundsdorfer(),
+                (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonVanillaEngine(final HestonModel model, final DividendSchedule dividends,
+            final FdmQuantoHelper quantoHelper, final int tGrid) {
+        this(model, dividends, quantoHelper, tGrid, 100, 50, 0, FdmSchemeDesc.Hundsdorfer(),
+                (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonVanillaEngine(final HestonModel model, final DividendSchedule dividends,
+            final FdmQuantoHelper quantoHelper, final int tGrid, final int xGrid) {
+        this(model, dividends, quantoHelper, tGrid, xGrid, 50, 0, FdmSchemeDesc.Hundsdorfer(),
+                (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonVanillaEngine(final HestonModel model, final DividendSchedule dividends,
+            final FdmQuantoHelper quantoHelper, final int tGrid, final int xGrid, final int vGrid) {
+        this(model, dividends, quantoHelper, tGrid, xGrid, vGrid, 0, FdmSchemeDesc.Hundsdorfer(),
+                (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonVanillaEngine(final HestonModel model, final DividendSchedule dividends,
+            final FdmQuantoHelper quantoHelper, final int tGrid, final int xGrid, final int vGrid,
+            final int dampingSteps) {
+        this(model, dividends, quantoHelper, tGrid, xGrid, vGrid, dampingSteps, FdmSchemeDesc.Hundsdorfer(),
+                (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonVanillaEngine(final HestonModel model, final DividendSchedule dividends,
+            final FdmQuantoHelper quantoHelper, final int tGrid, final int xGrid, final int vGrid,
+            final int dampingSteps, final FdmSchemeDesc schemeDesc) {
+        this(model, dividends, quantoHelper, tGrid, xGrid, vGrid, dampingSteps, schemeDesc,
+                (LocalVolTermStructure) null, 1.0);
+    }
+
+    public FdHestonVanillaEngine(final HestonModel model, final DividendSchedule dividends,
+            final FdmQuantoHelper quantoHelper, final int tGrid, final int xGrid, final int vGrid,
+            final int dampingSteps, final FdmSchemeDesc schemeDesc, final LocalVolTermStructure leverageFct) {
+        this(model, dividends, quantoHelper, tGrid, xGrid, vGrid, dampingSteps, schemeDesc, leverageFct, 1.0);
     }
 
     /**

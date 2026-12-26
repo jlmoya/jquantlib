@@ -1,0 +1,318 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "NPV": 4.647207285037115,
+        "additional": [],
+        "delta": 0.46010671415434445,
+        "deltaForward": "forward delta not provided",
+        "dividendRho": -22.94230739070976,
+        "elasticity": "elasticity not provided",
+        "gamma": 0.027155913205523668,
+        "itmCashProbability": "in-the-money cash probability not provided",
+        "qlambda": -0.4588461478141953,
+        "qrho": 22.94230739070976,
+        "qvega": -1.3765384434425856,
+        "rho": -2.317237605141795,
+        "strikeSensitivity": "strike sensitivity not provided",
+        "theta": -5.243448743963505,
+        "thetaPerDay": "theta per-day not provided",
+        "vega": 26.39324422159546
+      },
+      "inputs": {},
+      "name": "vanilla/call"
+    },
+    {
+      "expected": {
+        "NPV": 4.874421831993377,
+        "additional": [],
+        "delta": "delta not provided",
+        "deltaForward": "forward delta not provided",
+        "dividendRho": "dividend rho not provided",
+        "elasticity": "elasticity not provided",
+        "gamma": "gamma not provided",
+        "itmCashProbability": "in-the-money cash probability not provided",
+        "qlambda": "quanto correlation sensitivity calculation failed",
+        "qrho": "foreign interest rate rho calculation failed",
+        "qvega": "exchange rate vega calculation failed",
+        "rho": "rho not provided",
+        "strikeSensitivity": "strike sensitivity not provided",
+        "theta": "theta not provided",
+        "thetaPerDay": "theta per-day not provided",
+        "vega": "vega not provided"
+      },
+      "inputs": {},
+      "name": "barrier/call"
+    },
+    {
+      "expected": {
+        "NPV": 3.1116118714147873,
+        "additional": [],
+        "delta": "delta not provided",
+        "deltaForward": "forward delta not provided",
+        "dividendRho": "dividend rho not provided",
+        "elasticity": "elasticity not provided",
+        "gamma": "gamma not provided",
+        "itmCashProbability": "in-the-money cash probability not provided",
+        "qlambda": "quanto correlation sensitivity calculation failed",
+        "qrho": "foreign interest rate rho calculation failed",
+        "qvega": "exchange rate vega calculation failed",
+        "rho": "rho not provided",
+        "strikeSensitivity": "strike sensitivity not provided",
+        "theta": "theta not provided",
+        "thetaPerDay": "theta per-day not provided",
+        "vega": "vega not provided"
+      },
+      "inputs": {},
+      "name": "double barrier/call"
+    },
+    {
+      "expected": {
+        "NPV": 2.5843410281032657,
+        "additional": [],
+        "delta": 0.02584341028103323,
+        "deltaForward": "forward delta not provided",
+        "dividendRho": -12.081080175296865,
+        "elasticity": "elasticity not provided",
+        "gamma": 0.0,
+        "itmCashProbability": "in-the-money cash probability not provided",
+        "qlambda": -0.24162160350593734,
+        "qrho": 12.081080175296865,
+        "qvega": -0.7248648105178119,
+        "rho": -1.2886303208624525,
+        "strikeSensitivity": "strike sensitivity not provided",
+        "theta": 0.19640991813584802,
+        "thetaPerDay": "theta per-day not provided",
+        "vega": 20.506071419252745
+      },
+      "inputs": {},
+      "name": "forward/call"
+    },
+    {
+      "expected": {
+        "NPV": 0.025826422939216123,
+        "additional": [],
+        "delta": 0.0,
+        "deltaForward": "forward delta not provided",
+        "dividendRho": -0.11648595123682096,
+        "elasticity": "elasticity not provided",
+        "gamma": 0.0,
+        "itmCashProbability": "in-the-money cash probability not provided",
+        "qlambda": -0.0023297190247364196,
+        "qrho": 0.11648595123682096,
+        "qvega": -0.006989157074209257,
+        "rho": -0.012877832808047496,
+        "strikeSensitivity": "strike sensitivity not provided",
+        "theta": 0.002066113835137297,
+        "thetaPerDay": "theta per-day not provided",
+        "vega": 0.20505328725135402
+      },
+      "inputs": {},
+      "name": "performance/call"
+    },
+    {
+      "expected": {
+        "NPV": 3.0475248033596847,
+        "additional": [],
+        "delta": 0.030475248033597413,
+        "deltaForward": "forward delta not provided",
+        "dividendRho": -13.668001697232214,
+        "elasticity": "elasticity not provided",
+        "gamma": 0.0,
+        "itmCashProbability": "in-the-money cash probability not provided",
+        "rho": 12.148413987063822,
+        "strikeSensitivity": "strike sensitivity not provided",
+        "theta": 0.12190099213438847,
+        "thetaPerDay": "theta per-day not provided",
+        "vega": 21.921509864922957
+      },
+      "inputs": {},
+      "name": "plain forward/call"
+    },
+    {
+      "expected": {
+        "NPV": 0.03027552020010411,
+        "additional": [],
+        "delta": 0.0,
+        "deltaForward": "forward delta not provided",
+        "dividendRho": -0.13080744943504333,
+        "elasticity": "elasticity not provided",
+        "gamma": 0.0,
+        "itmCashProbability": "in-the-money cash probability not provided",
+        "rho": 0.11571116265033389,
+        "strikeSensitivity": "strike sensitivity not provided",
+        "theta": 0.0024220416160083374,
+        "thetaPerDay": "theta per-day not provided",
+        "vega": 0.21777841282886023
+      },
+      "inputs": {},
+      "name": "plain performance/call"
+    },
+    {
+      "expected": {
+        "NPV": 6.3771530746615905,
+        "additional": [],
+        "delta": -0.5027064596030068,
+        "deltaForward": "forward delta not provided",
+        "dividendRho": 25.066459081574596,
+        "elasticity": "elasticity not provided",
+        "gamma": 0.027155913205523668,
+        "itmCashProbability": "in-the-money cash probability not provided",
+        "qlambda": 0.501329181631492,
+        "qrho": -25.066459081574596,
+        "qvega": 1.5039875448944757,
+        "rho": -3.1798407112011198,
+        "strikeSensitivity": "strike sensitivity not provided",
+        "theta": -4.719927811290604,
+        "thetaPerDay": "theta per-day not provided",
+        "vega": 27.83350721576399
+      },
+      "inputs": {},
+      "name": "vanilla/put"
+    },
+    {
+      "expected": {
+        "NPV": 2.271799419953336,
+        "additional": [],
+        "delta": "delta not provided",
+        "deltaForward": "forward delta not provided",
+        "dividendRho": "dividend rho not provided",
+        "elasticity": "elasticity not provided",
+        "gamma": "gamma not provided",
+        "itmCashProbability": "in-the-money cash probability not provided",
+        "qlambda": "quanto correlation sensitivity calculation failed",
+        "qrho": "foreign interest rate rho calculation failed",
+        "qvega": "exchange rate vega calculation failed",
+        "rho": "rho not provided",
+        "strikeSensitivity": "strike sensitivity not provided",
+        "theta": "theta not provided",
+        "thetaPerDay": "theta per-day not provided",
+        "vega": "vega not provided"
+      },
+      "inputs": {},
+      "name": "barrier/put"
+    },
+    {
+      "expected": {
+        "NPV": 3.7466332353505862,
+        "additional": [],
+        "delta": "delta not provided",
+        "deltaForward": "forward delta not provided",
+        "dividendRho": "dividend rho not provided",
+        "elasticity": "elasticity not provided",
+        "gamma": "gamma not provided",
+        "itmCashProbability": "in-the-money cash probability not provided",
+        "qlambda": "quanto correlation sensitivity calculation failed",
+        "qrho": "foreign interest rate rho calculation failed",
+        "qvega": "exchange rate vega calculation failed",
+        "rho": "rho not provided",
+        "strikeSensitivity": "strike sensitivity not provided",
+        "theta": "theta not provided",
+        "thetaPerDay": "theta per-day not provided",
+        "vega": "vega not provided"
+      },
+      "inputs": {},
+      "name": "double barrier/put"
+    },
+    {
+      "expected": {
+        "NPV": 7.263334069740738,
+        "additional": [],
+        "delta": 0.072633340697408,
+        "deltaForward": "forward delta not provided",
+        "dividendRho": 19.331470885912562,
+        "elasticity": "elasticity not provided",
+        "gamma": 0.0,
+        "itmCashProbability": "in-the-money cash probability not provided",
+        "qlambda": 0.3866294177182513,
+        "qrho": -19.331470885912562,
+        "qvega": 1.1598882531547536,
+        "rho": -3.621717262172094,
+        "strikeSensitivity": "strike sensitivity not provided",
+        "theta": 0.5520133893002955,
+        "thetaPerDay": "theta per-day not provided",
+        "vega": 21.44844795108903
+      },
+      "inputs": {},
+      "name": "forward/put"
+    },
+    {
+      "expected": {
+        "NPV": 0.0725855974865739,
+        "additional": [],
+        "delta": 0.0,
+        "deltaForward": "forward delta not provided",
+        "dividendRho": 0.20511951863734637,
+        "elasticity": "elasticity not provided",
+        "gamma": 0.0,
+        "itmCashProbability": "in-the-money cash probability not provided",
+        "qlambda": 0.004102390372746928,
+        "qrho": -0.20511951863734637,
+        "qvega": 0.012307171118240782,
+        "rho": -0.03619336641796289,
+        "strikeSensitivity": "strike sensitivity not provided",
+        "theta": 0.005806847798925932,
+        "thetaPerDay": "theta per-day not provided",
+        "vega": 0.21470145134757904
+      },
+      "inputs": {},
+      "name": "performance/put"
+    },
+    {
+      "expected": {
+        "NPV": 6.5818318764355315,
+        "additional": [],
+        "delta": 0.06581831876435594,
+        "deltaForward": "forward delta not provided",
+        "dividendRho": 18.515616560328965,
+        "elasticity": "elasticity not provided",
+        "gamma": 0.0,
+        "itmCashProbability": "in-the-money cash probability not provided",
+        "rho": -21.797516290496816,
+        "strikeSensitivity": "strike sensitivity not provided",
+        "theta": 0.2632732750574236,
+        "thetaPerDay": "theta per-day not provided",
+        "vega": 21.921509864922957
+      },
+      "inputs": {},
+      "name": "plain forward/put"
+    },
+    {
+      "expected": {
+        "NPV": 0.06538696049627997,
+        "additional": [],
+        "delta": 0.0,
+        "deltaForward": "forward delta not provided",
+        "dividendRho": 0.19469123572308047,
+        "elasticity": "elasticity not provided",
+        "gamma": 0.0,
+        "itmCashProbability": "in-the-money cash probability not provided",
+        "rho": -0.22729514479245844,
+        "strikeSensitivity": "strike sensitivity not provided",
+        "theta": 0.005230956839702415,
+        "thetaPerDay": "theta per-day not provided",
+        "vega": 0.21777841282886023
+      },
+      "inputs": {},
+      "name": "plain performance/put"
+    },
+    {
+      "expected": {
+        "forward, late date": "reset date later or equal to maturity",
+        "forward, no spot": "negative or null underlying given",
+        "forward, null date": "null reset date given",
+        "forward, null moneyness": "null moneyness given",
+        "forward, past date": "reset date in the past",
+        "forward, zero moneyness": "negative or zero moneyness given",
+        "quanto, no spot": "negative or null underlying"
+      },
+      "inputs": {},
+      "name": "refusals"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T21:21:01Z",
+  "generated_by": "quanto_results_probe",
+  "test_group": "pricingengines/quanto/quanto_results"
+}

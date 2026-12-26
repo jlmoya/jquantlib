@@ -44,7 +44,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.math.interpolations.factories.Bilinear;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.pricingengines.PricingEngine;
-import org.jquantlib.pricingengines.inflation.InterpolatingCPICapFloorEngine;
+import org.jquantlib.experimental.inflation.InterpolatingCPICapFloorEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
