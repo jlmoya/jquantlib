@@ -111,3 +111,14 @@ Matched in both ports. Nothing is sent upstream without Jose's explicit yes.
 - `LognormalCmsSpreadPricer` (lognormalcmsspreadpricer.hpp:116): with an inherited normal volatility `shift1_` and `shift2_` have no value but are used on a cube.
 - Its own tests: assetswap.cpp:996 and 1028 compare the CMS bonds once more where the zero-coupon bonds are meant; andreasenhugevolatilityinterpl.cpp:253 compares `avgError` where its message prints `lvAvgError`;
   cms_normal.cpp rounds the excess over its limit before it compares; four consistency tests of defaultprobabilitycurves.cpp fail by 3.6e-4 on 20 March, June, September and December.
+
+## Findings verified at v1.44.1 on 26 December
+
+- The two American digital engines accept any striked payoff. For payment on hitting the strike,
+  `americanpayoffathit.cpp` sets `K_` only for cash-or-nothing and asset-or-nothing payoffs. Reading it for
+  plain or percentage payoffs gives indeterminate prices. The probe identifies these four combinations explicitly.
+  Java's field starts at zero. Its test requires exact zero in each case and compares both supported types with C++.
+- On quarterly CDS roll dates the C++ test computes maturity from the evaluation date while the helper uses protection
+  start. In a sweep of the 19th, 20th and 21st across eight quarters, 116 of 384 spreads missed the input by more
+  than 1e-6, all on the 20th. The largest difference fell from 3.671764364838199e-4 to 1.4901274658640773e-13 when
+  both schedules used protection start. The Java test checks both schedules against all 768 C++ results.
