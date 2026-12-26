@@ -144,6 +144,9 @@ public class RandomSequenceGenerator< RNG extends RandomNumberGenerator >
     /** Returns a new vector by value, as in QuantLib v1.44.1 randomsequencegenerator.hpp:79-84. */
     @Override
     public long[] nextInt32Sequence() /* @ReadOnly */ {
+        // Subclasses can override nextInt32() or next(bits).
+        if (rng.getClass() == MersenneTwisterUniformRng.class)
+            return ((MersenneTwisterUniformRng) rng).nextInt32Sequence(dimension);
         final long[] result = new long[dimension];
         for ( int i = 0; i < result.length; i++ )
             result[i] = rng.nextInt32();
