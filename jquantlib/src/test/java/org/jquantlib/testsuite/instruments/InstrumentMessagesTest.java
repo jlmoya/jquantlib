@@ -47,9 +47,11 @@ import org.jquantlib.instruments.BasketOption;
 import org.jquantlib.instruments.Bond;
 import org.jquantlib.instruments.CPICapFloor;
 import org.jquantlib.instruments.Cap;
+import org.jquantlib.instruments.CallabilitySchedule;
 import org.jquantlib.instruments.CapFloor;
 import org.jquantlib.instruments.Collar;
 import org.jquantlib.instruments.ConstNotionalCrossCurrencySwap;
+import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.DoubleStickyRatchetPayoff;
 import org.jquantlib.instruments.EuropeanOption;
 import org.jquantlib.instruments.Floor;
@@ -72,6 +74,8 @@ import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.instruments.YearOnYearInflationSwap;
 import org.jquantlib.instruments.YoYInflationCap;
 import org.jquantlib.instruments.bonds.BTP;
+import org.jquantlib.instruments.bonds.ConvertibleBondOption;
+import org.jquantlib.instruments.bonds.ConvertibleZeroCouponBond;
 import org.jquantlib.instruments.bonds.RendistatoBasket;
 import org.jquantlib.instruments.bonds.SoftCallability;
 import org.jquantlib.instruments.bonds.ZeroCouponBond;
@@ -550,6 +554,13 @@ public class InstrumentMessagesTest {
             });
             check.error(what, cpp.get(what), instrument::NPV);
         }
+        final Schedule yearly = schedule(TODAY.clone(), 1, TimeUnit.Years, new Target(), unadjusted);
+        final ConvertibleBondOption option = new ConvertibleBondOption(
+                new ConvertibleZeroCouponBond(exercise, 2.0, new CallabilitySchedule(), TODAY, 3, new Actual365Fixed(),
+                        yearly), exercise, 2.0, new DividendSchedule(), new CallabilitySchedule(),
+                new Handle<Quote>(new SimpleQuote(0.01)), new Leg(), new Actual365Fixed(), yearly, TODAY, 3, 100.0);
+        option.setPricingEngine(new Idle<>(new Option.ArgumentsImpl(), new OneAssetOption.ResultsImpl()));
+        check.error("option of a convertible bond", cpp.get("barrier, option arguments"), option::NPV);
         check.assertNoDifference();
     }
 

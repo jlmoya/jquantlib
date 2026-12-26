@@ -28,7 +28,6 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.*;
 import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
@@ -84,12 +83,8 @@ public class ConvertibleBondOption extends OneAssetOption {
 
         super.setupArguments(args);
 
-        QL.require(ConvertibleBondOption.ArgumentsImpl.class.isAssignableFrom(args.getClass()),
-                ReflectConstants.WRONG_ARGUMENT_TYPE); // QA:[RG]::verified
-        final ConvertibleBondOption.ArgumentsImpl moreArgs = args instanceof ConvertibleBondOption.ArgumentsImpl
-                ? (ConvertibleBondOption.ArgumentsImpl) args
-                : null;
-        QL.require(moreArgs != null, "wrong argument type");
+        QL.require(args instanceof ConvertibleBondOption.ArgumentsImpl, "wrong argument type");
+        final ConvertibleBondOption.ArgumentsImpl moreArgs = (ConvertibleBondOption.ArgumentsImpl) args;
 
         moreArgs.conversionRatio = conversionRatio_;
 
