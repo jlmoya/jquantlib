@@ -65,11 +65,6 @@ public class SharedDatesTest {
     private static final Set<String> SAME_DATES = Set.of("<init>", "copyOf", "of", "asList", "unmodifiableList",
             "unmodifiableSet", "unmodifiableMap", "keySet");
 
-    /** Places that share a date and may. */
-    private static final Set<String> ALLOWED = Set.of(
-            // the engines of the Gaussian short-rate model only read the list
-            "Gsr.<init> keeps its argument in volstepdates_");
-
     private final Map<String, Boolean> fields = new HashMap<>();
     private final Map<String, String> parents = new HashMap<>();
     private final Set<String> shared = new TreeSet<>();
@@ -104,7 +99,6 @@ public class SharedDatesTest {
             }
         }
         assertTrue(methods + " methods were read", methods > 10000);
-        shared.removeAll(ALLOWED);
         assertEquals(shared.size() + " places share a date", "", String.join("\n", shared));
     }
 
