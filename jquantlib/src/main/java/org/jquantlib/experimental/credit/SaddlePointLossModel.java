@@ -989,7 +989,7 @@ public class SaddlePointLossModel< P extends CopulaPolicy > extends DefaultLossM
         public SaddlePercObjFunction(final SaddlePointLossModel< ? > me, final double target, final Date date) {
             this.me_ = me;
             this.targetValue_ = 1.0 - target;
-            this.date_ = date;
+            this.date_ = date.clone();
         }
 
         @Override

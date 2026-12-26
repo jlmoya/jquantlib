@@ -43,9 +43,9 @@ public class ExchangeContract {
     public ExchangeContract(final String code, final Date expirationDate, final Date underlyingStartDate,
             final Date underlyingEndDate) {
         this.code_ = code;
-        this.expirationDate_ = expirationDate;
-        this.underlyingStartDate_ = underlyingStartDate;
-        this.underlyingEndDate_ = underlyingEndDate;
+        this.expirationDate_ = expirationDate.clone();
+        this.underlyingStartDate_ = underlyingStartDate.clone();
+        this.underlyingEndDate_ = underlyingEndDate.clone();
     }
 
     public String code() {
@@ -53,14 +53,14 @@ public class ExchangeContract {
     }
 
     public Date expirationDate() {
-        return expirationDate_;
+        return expirationDate_.clone();
     }
 
     public Date underlyingStartDate() {
-        return underlyingStartDate_;
+        return underlyingStartDate_.clone();
     }
 
     public Date underlyingEndDate() {
-        return underlyingEndDate_;
+        return underlyingEndDate_.clone();
     }
 }

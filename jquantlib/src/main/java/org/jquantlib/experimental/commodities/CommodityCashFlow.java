@@ -46,7 +46,7 @@ public class CommodityCashFlow extends CashFlow {
     public CommodityCashFlow(final Date date, final Money discountedAmount, final Money undiscountedAmount,
             final Money discountedPaymentAmount, final Money undiscountedPaymentAmount, final double discountFactor,
             final double paymentDiscountFactor, final boolean finalized) {
-        this.date_ = date;
+        this.date_ = date.clone();
         this.discountedAmount_ = discountedAmount;
         this.undiscountedAmount_ = undiscountedAmount;
         this.discountedPaymentAmount_ = discountedPaymentAmount;
@@ -58,7 +58,7 @@ public class CommodityCashFlow extends CashFlow {
 
     @Override
     public Date date() {
-        return date_;
+        return date_.clone();
     }
 
     @Override

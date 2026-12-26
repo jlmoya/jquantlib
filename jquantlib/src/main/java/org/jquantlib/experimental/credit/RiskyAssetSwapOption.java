@@ -53,7 +53,7 @@ public class RiskyAssetSwapOption extends Instrument {
     public RiskyAssetSwapOption(final RiskyAssetSwap asw, final Date expiry, final double marketSpread,
             final double spreadVolatility) {
         this.asw = asw;
-        this.expiry = expiry;
+        this.expiry = expiry.clone();
         this.marketSpread = marketSpread;
         this.spreadVolatility = spreadVolatility;
     }

@@ -109,7 +109,7 @@ public abstract sealed class Exercise
     }
 
     public final Date date(final int index) /* @ReadOnly */ {
-        return dates.get(index);
+        return dates.get(index).clone();
     }
 
     public final Date lastDate() /* @ReadOnly */ {

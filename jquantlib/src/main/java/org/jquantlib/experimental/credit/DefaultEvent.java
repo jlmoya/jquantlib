@@ -62,7 +62,7 @@ public class DefaultEvent extends Event {
     public DefaultEvent(final Date creditEventDate, final DefaultType atomicEvType, final Currency curr,
             final Seniority bondsSen, final Date settleDate, final Map< Seniority, Double > recoveryRates) {
         this.bondsCurrency = curr;
-        this.defaultDate = creditEventDate;
+        this.defaultDate = creditEventDate.clone();
         this.eventType = atomicEvType;
         this.bondsSeniority = bondsSen;
         final Map< Seniority, Double > effectiveMap = (recoveryRates == null || recoveryRates.isEmpty())
@@ -79,7 +79,7 @@ public class DefaultEvent extends Event {
     public DefaultEvent(final Date creditEventDate, final DefaultType atomicEvType, final Currency curr,
             final Seniority bondsSen, final Date settleDate, final double recoveryRate) {
         this.bondsCurrency = curr;
-        this.defaultDate = creditEventDate;
+        this.defaultDate = creditEventDate.clone();
         this.eventType = atomicEvType;
         this.bondsSeniority = bondsSen;
         this.defSettlement = new DefaultSettlement(settleDate, bondsSen, recoveryRate);
@@ -95,7 +95,7 @@ public class DefaultEvent extends Event {
 
     @Override
     public Date date() {
-        return defaultDate;
+        return defaultDate.clone();
     }
 
     public boolean isRestructuring() {
@@ -197,7 +197,7 @@ public class DefaultEvent extends Event {
         private final Map< Seniority, Double > recoveryRates;
 
         public DefaultSettlement(final Date date, final Map< Seniority, Double > recoveryRates) {
-            this.settlementDate = date;
+            this.settlementDate = date == null ? new Date() : date.clone();
             this.recoveryRates = new EnumMap<>(Seniority.class);
             this.recoveryRates.putAll(recoveryRates);
             QL.require(!recoveryRates.containsKey(Seniority.NoSeniority),
@@ -213,7 +213,7 @@ public class DefaultEvent extends Event {
         }
 
         public DefaultSettlement(final Date date, final Seniority seniority, final double recoveryRate) {
-            this.settlementDate = date;
+            this.settlementDate = date == null ? new Date() : date.clone();
             this.recoveryRates = RecoveryRateQuote.makeIsdaConvMap();
             if ( seniority == Seniority.NoSeniority ) {
                 for ( final Map.Entry< Seniority, Double > e : recoveryRates.entrySet() ) {
@@ -226,7 +226,7 @@ public class DefaultEvent extends Event {
 
         @Override
         public Date date() {
-            return settlementDate;
+            return settlementDate.clone();
         }
 
         /**

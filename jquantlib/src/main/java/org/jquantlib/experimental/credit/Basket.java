@@ -91,7 +91,7 @@ public class Basket extends LazyObject {
         this.claim = claim;
         this.attachmentRatio = attachmentRatio;
         this.detachmentRatio = detachmentRatio;
-        this.refDate = refDate;
+        this.refDate = refDate.clone();
         QL.require(!this.notionals.isEmpty(), "notionals empty");
         QL.require(attachmentRatio >= 0 && attachmentRatio <= detachmentRatio && detachmentRatio <= 1,
                 "invalid attachment/detachment ratio");
@@ -179,7 +179,7 @@ public class Basket extends LazyObject {
     }
 
     public Date refDate() {
-        return refDate;
+        return refDate.clone();
     }
 
     public double attachmentRatio() {

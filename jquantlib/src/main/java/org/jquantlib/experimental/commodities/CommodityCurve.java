@@ -71,7 +71,8 @@ public class CommodityCurve extends AbstractTermStructure {
         this.commodityType_ = commodityType;
         this.unitOfMeasure_ = unitOfMeasure;
         this.currency_ = currency;
-        this.dates_ = new ArrayList<>(dates);
+        this.dates_ = new ArrayList<>(dates.size());
+        dates.forEach(d -> this.dates_.add(d.clone()));
         this.data_ = new ArrayList<>(prices);
         this.basisOfCurveUomConversionFactor_ = 1.0;
         this.times_ = new ArrayList<>(dates_.size());
@@ -121,7 +122,7 @@ public class CommodityCurve extends AbstractTermStructure {
 
     @Override
     public Date maxDate() {
-        return dates_.get(dates_.size() - 1);
+        return dates_.get(dates_.size() - 1).clone();
     }
 
     public final List< Double > times() {
@@ -152,7 +153,7 @@ public class CommodityCurve extends AbstractTermStructure {
         dates_.clear();
         data_.clear();
         for ( final java.util.Map.Entry< Date, Double > e : prices.entrySet() ) {
-            dates_.add(e.getKey());
+            dates_.add(e.getKey().clone());
             data_.add(e.getValue());
         }
         times_ = new ArrayList<>(dates_.size());
@@ -208,7 +209,7 @@ public class CommodityCurve extends AbstractTermStructure {
             current = null;
         }
         if ( current == null ) {
-            return date;
+            return date.clone();
         }
         for ( int i = 0; i < nearbyOffset - 1; ++i ) {
             if ( !it.hasNext() ) {
