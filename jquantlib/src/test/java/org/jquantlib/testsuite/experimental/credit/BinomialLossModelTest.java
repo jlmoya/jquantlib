@@ -2,7 +2,7 @@
  Copyright (C) 2026 JQuantLib migration contributors.
 
  Cross-validation of BinomialLossModel.lossProbabilityKernel against
- C++ QuantLib v1.42.1 reference values produced by binomial_loss_probe.
+ C++ QuantLib v1.44.1 reference values produced by binomial_loss_probe.
 
  This file is part of JQuantLib, a free-software/open-source library
  for financial quantitative analysts and developers - http://jquantlib.org/
@@ -33,7 +33,7 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * Cross-validation of {@link BinomialLossModel#lossProbabilityKernel}
- * against C++ v1.42.1 references in
+ * against C++ v1.44.1 references in
  * {@code migration-harness/references/credit-loss-models/binomial_loss.json}.
  *
  * Comparisons use 1e-12 relative and 1e-14 absolute accuracy.
@@ -98,7 +98,7 @@ public class BinomialLossModelTest {
             for (int i = 0; i < actual.length; ++i) {
                 final double e = expectedArr.getDouble(i);
                 final double diff = Math.abs(actual[i] - e);
-                if (diff > Math.max(1.0e-14, TIGHT * Math.abs(e))) {
+                if (!Double.isFinite(diff) || diff > Math.max(1.0e-14, TIGHT * Math.abs(e))) {
                     failures.add(caseName + "[" + i + "] expected=" + e
                             + " actual=" + actual[i] + " diff=" + diff);
                 }

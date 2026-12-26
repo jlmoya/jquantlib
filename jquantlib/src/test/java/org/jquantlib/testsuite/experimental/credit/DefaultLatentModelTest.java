@@ -2,7 +2,7 @@
  Copyright (C) 2026 JQuantLib migration contributors.
 
  Cross-validation of DefaultLatentModel and ConstantLossLatentModel against
- C++ QuantLib v1.42.1 reference values produced by default_prob_latent_probe.
+ C++ QuantLib v1.44.1 reference values produced by default_prob_latent_probe.
 
  This file is part of JQuantLib, a free-software/open-source library
  for financial quantitative analysts and developers - http://jquantlib.org/
@@ -39,7 +39,7 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * Cross-validation of {@link DefaultLatentModel#conditionalDefaultProbabilityInvP}
- * against C++ v1.42.1 references in
+ * against C++ v1.44.1 references in
  * {@code migration-harness/references/credit-loss-models/default_prob_latent.json}.
  *
  * Comparisons use 1e-12 relative and 1e-14 absolute accuracy.
@@ -88,7 +88,7 @@ public class DefaultLatentModelTest {
             }
             final double expected = c.expectedDouble();
             final double actual = model.conditionalDefaultProbabilityInvP(invY, 0, m);
-            if (Math.abs(actual - expected) > 1.0e-14) {
+            if (!Double.isFinite(actual) || Math.abs(actual - expected) > 1.0e-14) {
                 failures.add(name + " expected=" + expected + " actual=" + actual
                         + " diff=" + Math.abs(actual - expected));
             }
@@ -121,7 +121,7 @@ public class DefaultLatentModelTest {
             }
             final double expected = c.expectedDouble();
             final double actual = model.conditionalDefaultProbabilityInvP(invY, 0, m);
-            if (Math.abs(actual - expected) > 1.0e-14) {
+            if (!Double.isFinite(actual) || Math.abs(actual - expected) > 1.0e-14) {
                 failures.add(name + " expected=" + expected + " actual=" + actual
                         + " diff=" + Math.abs(actual - expected));
             }

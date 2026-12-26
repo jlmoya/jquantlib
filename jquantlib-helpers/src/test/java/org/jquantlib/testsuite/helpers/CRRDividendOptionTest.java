@@ -1,5 +1,7 @@
 package org.jquantlib.testsuite.helpers;
 
+import static org.junit.Assert.assertEquals;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -64,6 +66,12 @@ public class CRRDividendOptionTest implements Runnable {
         }
     }
 
+    // QuantLib v1.44.1 BlackScholesLattice (bsmlattice.hpp:83-87) on the escrowed
+    // spot, with the helper's forward differences at the first two up nodes.
+    private static void check(final String field, final double expected, final double actual) {
+        assertEquals(field, expected, actual, Math.max(1.0e-14, 1.0e-12 * Math.abs(expected)));
+    }
+
     public void run() {
         testEuropeanDividendOption();
         testAmericanDividendOption();
@@ -89,6 +97,13 @@ public class CRRDividendOptionTest implements Runnable {
         final double theta  = option.theta();
         final double vega   = option.vega();
         final double rho    = option.rho();
+
+        check("NPV", 8.082408848496181, value);
+        check("delta", -0.8398250472769381, delta);
+        check("gamma", 0.03747956126680651, gamma);
+        check("theta", 1.327496404977154, theta);
+        check("vega", 6.8546868534191665, vega);
+        check("rho", -36.336109969041054, rho);
 
         if (!quiet) {
             QL.info(String.format("value       = %13.9f", value));
@@ -120,6 +135,13 @@ public class CRRDividendOptionTest implements Runnable {
         final double theta = option.theta();
         final double vega  = option.vega();
         final double rho   = option.rho();
+
+        check("NPV", 9.98353150491365, value);
+        assertEquals("delta", -1.0, delta, 0.0);
+        assertEquals("gamma", 0.0, gamma, 0.0);
+        check("theta", 2.7590118902766037, theta);
+        assertEquals("vega", 0.0, vega, 0.0);
+        check("rho", -3.214262530804035, rho);
 
         if (!quiet) {
             QL.info(String.format("value       = %13.9f", value));
