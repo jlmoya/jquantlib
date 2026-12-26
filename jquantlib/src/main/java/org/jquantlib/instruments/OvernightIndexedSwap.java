@@ -51,8 +51,6 @@ import java.util.Arrays;
 public class OvernightIndexedSwap extends FixedVsFloatingSwap {
 
     private final OvernightIndex overnightIndex_;
-    private final int paymentLag_;
-    private final Calendar paymentCalendar_;
     private final boolean telescopicValueDates_;
     private final RateAveraging.Type averagingMethod_;
     private final int lookbackDays_;
@@ -352,8 +350,6 @@ public class OvernightIndexedSwap extends FixedVsFloatingSwap {
         super(type, fixedNominals, fixedSchedule, fixedRate, fixedDC, overnightNominals, overnightSchedule,
                 overnightIndex, spread, new DayCounter(), paymentAdjustment, paymentLag, paymentCalendar);
         this.overnightIndex_ = overnightIndex;
-        this.paymentLag_ = paymentLag;
-        this.paymentCalendar_ = paymentCalendar == null ? new Calendar() : paymentCalendar;
         this.telescopicValueDates_ = telescopicValueDates;
         this.averagingMethod_ = averagingMethod;
         this.lookbackDays_ = lookbackDays;
@@ -364,7 +360,7 @@ public class OvernightIndexedSwap extends FixedVsFloatingSwap {
                 .withNotionals(Arrays.stream(overnightNominals).boxed().toList()).withSpreads(spread)
                 .withTelescopicValueDates(telescopicValueDates).withPaymentLag(paymentLag)
                 .withPaymentAdjustment(paymentAdjustment)
-                .withPaymentCalendar(paymentCalendar_.empty() ? floatingSchedule().calendar() : paymentCalendar_)
+                .withPaymentCalendar(paymentCalendar().empty() ? floatingSchedule().calendar() : paymentCalendar())
                 .withAveragingMethod(averagingMethod_).withLookbackDays(lookbackDays_).withLockoutDays(lockoutDays_)
                 .withObservationShift(applyObservationShift_).leg());
     }
@@ -476,15 +472,6 @@ public class OvernightIndexedSwap extends FixedVsFloatingSwap {
 
     public Leg overnightLeg() {
         return floatingLeg();
-    }
-
-    public int paymentLag() {
-        return paymentLag_;
-    }
-
-    /** The payment calendar given at construction; empty if the calendars of the schedules apply. */
-    public Calendar paymentCalendar() {
-        return paymentCalendar_;
     }
 
     public boolean telescopicValueDates() {

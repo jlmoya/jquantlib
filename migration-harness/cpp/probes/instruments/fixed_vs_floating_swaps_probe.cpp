@@ -97,6 +97,8 @@ namespace {
                     {"floating_day_counter", s.floatingDayCount().empty() ? "" : s.floatingDayCount().name()},
                     {"index", s.iborIndex()->name()},
                     {"payment_convention", (int)s.paymentConvention()},
+                    {"payment_lag", s.paymentLag()},
+                    {"payment_calendar", s.paymentCalendar().empty() ? "" : s.paymentCalendar().name()},
                     {"fixed_leg", coupons(s.fixedLeg())},
                     {"floating_leg", coupons(s.floatingLeg())}};
         FixedVsFloatingSwap::arguments a;
