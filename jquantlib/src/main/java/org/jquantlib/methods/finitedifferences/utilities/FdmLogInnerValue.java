@@ -117,7 +117,7 @@ public class FdmLogInnerValue implements FdmInnerValueCalculator {
         final double fb = payoff.get(JQuantMath.exp(b));
 
         try {
-            final double acc = ((fa != 0.0 || fb != 0.0) ? Math.abs((fa + fb) * 5e-5) : 1e-4);
+            final double acc = (fa != 0.0 || fb != 0.0) ? (fa + fb) * 5e-5 : 1e-4;
             final SimpsonIntegral simpson = new SimpsonIntegral(acc, 8);
             final Ops.DoubleOp f = x -> payoff.get(JQuantMath.exp(x));
             return simpson.op(f, a, b) / (b - a);
