@@ -56,6 +56,25 @@ public final class Burley2020SobolBrownianBridgeRsg implements RandomSequenceGen
     private final double[] permuted_;
     private final Sample< double[] > seq_;
 
+    private Burley2020SobolBrownianBridgeRsg(final Burley2020SobolBrownianBridgeRsg source) {
+        factors_ = source.factors_;
+        steps_ = source.steps_;
+        ordering_ = source.ordering_;
+        // The bridge and ordering are fixed. Each stream needs its own work arrays.
+        bridge_ = source.bridge_;
+        orderedIndices_ = source.orderedIndices_;
+        bridgedVariates_ = new double[factors_][steps_];
+        permuted_ = new double[steps_];
+        sobol_ = new Burley2020SobolRsg(source.sobol_);
+        icn_ = source.icn_.copy();
+        seq_ = new Sample<>(source.seq_.value().clone(), source.seq_.weight());
+    }
+
+    @Override
+    public Burley2020SobolBrownianBridgeRsg copy() {
+        return new Burley2020SobolBrownianBridgeRsg(this);
+    }
+
     public Burley2020SobolBrownianBridgeRsg(final int factors, final int steps) {
         this(factors, steps, SobolBrownianGenerator.Ordering.Diagonal, 42L,
                 SobolRsg.DirectionIntegers.JoeKuoD7, 43L);

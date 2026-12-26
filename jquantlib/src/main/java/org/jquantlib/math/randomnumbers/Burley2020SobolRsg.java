@@ -98,6 +98,17 @@ public class Burley2020SobolRsg {
     private Sample< double[] > sequence;
     private long nextSequenceCounter;
 
+    Burley2020SobolRsg(final Burley2020SobolRsg source) {
+        dimensionality = source.dimensionality;
+        seed = source.seed;
+        directionIntegers = source.directionIntegers;
+        group4Seeds = source.group4Seeds;
+        integerSequence = source.integerSequence.clone();
+        sobolRsg = source.sobolRsg.copy();
+        sequence = new Sample<>(source.sequence.value().clone(), source.sequence.weight());
+        nextSequenceCounter = source.nextSequenceCounter;
+    }
+
     //
     // public constructors
     //

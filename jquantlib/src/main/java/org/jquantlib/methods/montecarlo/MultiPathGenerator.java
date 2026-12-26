@@ -55,14 +55,14 @@ public class MultiPathGenerator< GSG extends RandomSequenceGeneratorIntf > {
 
     private final boolean brownianBridge_;
     private final StochasticProcess process_;
-    private final GSG generator_;
+    private final RandomSequenceGeneratorIntf generator_;
     private final Sample< MultiPath > next_;
 
     public MultiPathGenerator(final StochasticProcess process, final TimeGrid times, final GSG generator,
             final boolean brownianBridge) {
         this.brownianBridge_ = brownianBridge;
         this.process_ = process;
-        this.generator_ = generator;
+        this.generator_ = generator.copy();
         this.next_ = new Sample< MultiPath >(new MultiPath(process.size(), times), 1.0);
 
         if ( generator_.dimension() != process.factors() * (times.size() - 1) ) {
