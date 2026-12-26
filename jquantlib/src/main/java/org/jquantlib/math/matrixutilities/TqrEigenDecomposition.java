@@ -74,6 +74,13 @@ public class TqrEigenDecomposition {
      */
     public final double[][] ev;
 
+    private final int iterations;
+
+    /** Number of QR transformations, including steps that recover from underflow. */
+    public int iterations() {
+        return iterations;
+    }
+
     /**
      * Run the decomposition.
      *
@@ -103,6 +110,7 @@ public class TqrEigenDecomposition {
             ev[i][i] = 1.0;
         }
 
+        int steps = 0;
         for ( int k = n - 1; k >= 1; --k ) {
             while ( !offDiagIsZero(k, e) ) {
                 int l = k;
@@ -110,6 +118,7 @@ public class TqrEigenDecomposition {
                     // walk down to find first zero off-diagonal element
                 }
 
+                ++steps;
                 double q = d[l];
                 if ( strategy != ShiftStrategy.NoShift ) {
                     // eigenvalue of 2x2 sub matrix closer to d[k+1]
@@ -168,6 +177,8 @@ public class TqrEigenDecomposition {
                 }
             }
         }
+
+        iterations = steps;
 
         // Sort (eigenvalues, eigenvectors) descending by eigenvalue.
         // First eigenvector component is forced non-negative (matches C++).
