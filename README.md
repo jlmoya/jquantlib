@@ -6,7 +6,8 @@
 [![License](https://img.shields.io/badge/license-BSD--3--Clause-green)](LICENSE)
 
 A pure-Java port of [QuantLib](https://www.quantlib.org/), the open-source C++ library for quantitative finance. This version follows
-**C++ QuantLib v1.44.1**.
+**C++ QuantLib v1.44.1**. See the [upgrade notes](docs/migration/v1.44-release-notes.md) for API changes,
+pricing corrections and differences that can affect existing calculations.
 
 ```xml
 <dependency>
@@ -80,19 +81,19 @@ Run those classes individually for the full QuantLib sizes. `MarketModels.bermud
 
 ## How it is checked
 
-C++ is the source of truth: signatures, results, error messages and even known defects of QuantLib v1.44.1 are the same here.
+The tests use C++ QuantLib v1.44.1 as the reference for numerical results, error messages and public behavior.
+[Known differences and inherited defects](docs/migration/v1.44-analysis/h-open-findings.md) include cases in which
+C++ leaves a value undefined.
 
-- **Numbers.** Small C++ programs (`migration-harness/cpp/probes`) are built against the pinned QuantLib and write their results to JSON files
-  (`migration-harness/references`). The tests compare with these numbers. No expected value comes from the port itself.
-- **Limits.** A comparison is exact, or within 1e-12 relative or 1e-14 absolute. Where that is impossible, the limit is no wider than what C++'s own
-  result moves by when its inputs change in the last bit, and the measured number stands beside it.
-- **C++'s own tests.** The test suite of QuantLib is ported case by case.
-- **Completeness.** `migration-harness/check_coverage.py` compares the classes of both libraries, and `check_test_cases.py` the test cases. Both have to
-  find nothing missing.
-- **Systems.** All of it runs on Linux and macOS for every change.
-
-`java.lang.Math` may be off by one in the last digit, and differently on every platform. So `exp`, `log`, `pow`, `sin`, `cos`, `sinh`, `cosh` and `tanh`
-come from `JQuantMath`, a port of [CORE-MATH](https://core-math.gitlabpages.inria.fr/), which rounds correctly for every input.
+- **Reference data.** C++ programs in `migration-harness/cpp/probes` produce JSON files in `migration-harness/references`.
+  Each probe runs three times. Only the generation timestamp may change.
+- **Precision.** Tests use exact comparisons or a bound of 1e-14 plus 1e-12 times the absolute reference value.
+  The [upgrade notes](docs/migration/v1.44-release-notes.md) explain the larger measured differences.
+- **Coverage.** The migration checks compare class names, public method names, reviewed refusals and 1,564 C++ test
+  cases. The [case inventory](migration-harness/cases-without-a-test.csv) explains the three exceptions.
+  Numerical tests check behavior separately from the name checks.
+- **Platforms.** Migration builds run on Linux and macOS. `JQuantMath` supplies elementary functions based on
+  [CORE-MATH](https://core-math.gitlabpages.inria.fr/) to reduce platform-dependent rounding.
 
 ## The repository
 
@@ -110,7 +111,7 @@ come from `JQuantMath`, a port of [CORE-MATH](https://core-math.gitlabpages.inri
 ```bash
 git clone git@github.com:jlmoya/jquantlib.git
 cd jquantlib
-mvn -pl jquantlib test                                    # the whole suite
+mvn test                                                   # all modules
 mvn -pl jquantlib test -Dtest='EuropeanOptionTest'        # one class
 ```
 
