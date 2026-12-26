@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.instruments;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
@@ -245,5 +246,28 @@ public class MultipleResetsSwapTest {
                         + " tol=" + tolerance);
             }
         }
+    }
+
+    @Test
+    public void testMaturityOnHoliday() {
+        final CommonVars vars = new CommonVars();
+        final Period years = new Period(4, TimeUnit.Years);
+
+        // Four years from 15 January 2024 is Saturday, 15 January 2028: no stub
+        final MultipleResetsSwap swap = new MakeMultipleResetsSwap(years, vars.euribor3m, 2).withFixedRate(0.05)
+                .withSettlementDays(0).value();
+        assertEquals(8, swap.floatingLeg().size());
+        assertEquals(8, swap.fixedLeg().size());
+        assertEquals(vars.today, swap.fixedSchedule().startDate());
+        assertEquals(vars.today, swap.floatingSchedule().startDate());
+        assertEquals(new Date(17, Month.January, 2028), swap.maturityDate());
+
+        // With one reset per coupon no error is raised, so a stub would go unnoticed
+        final MultipleResetsSwap single = new MakeMultipleResetsSwap(years, vars.euribor3m, 1).withFixedRate(0.05)
+                .withSettlementDays(0).value();
+        assertEquals(16, single.floatingLeg().size());
+        assertEquals(16, single.fixedLeg().size());
+        assertEquals(vars.today, single.fixedSchedule().startDate());
+        assertEquals(new Date(15, Month.April, 2024), single.fixedSchedule().at(1));
     }
 }

@@ -165,6 +165,8 @@ public class MultipleResetsSwapReferenceTest {
         swap(compared, cpp, "defaults", () -> new MakeMultipleResetsSwap(years3, euribor3m, 2).value());
         swap(compared, cpp, "ends_on_holiday",
                 () -> new MakeMultipleResetsSwap(period(1, TimeUnit.Years), euribor3m, 2).value());
+        swap(compared, cpp, "ends_on_holiday_one_reset",
+                () -> new MakeMultipleResetsSwap(period(1, TimeUnit.Years), euribor3m, 1).value());
         final IborIndex without = new Euribor(period(3, TimeUnit.Months));
         swap(compared, cpp, "no_curve", () -> new MakeMultipleResetsSwap(years3, without, 2).value());
         swap(compared, cpp, "no_curve_rate",
