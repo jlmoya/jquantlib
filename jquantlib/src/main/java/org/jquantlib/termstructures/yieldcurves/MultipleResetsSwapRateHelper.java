@@ -15,7 +15,8 @@
 package org.jquantlib.termstructures.yieldcurves;
 
 import org.jquantlib.QL;
-import org.jquantlib.cashflow.Leg;
+import org.jquantlib.cashflow.CashFlow;
+import org.jquantlib.cashflow.MultipleResetsCoupon;
 import org.jquantlib.cashflow.RateAveraging;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
@@ -36,7 +37,7 @@ import org.jquantlib.util.Visitor;
 /**
  * Rate helper for bootstrapping over multiple-resets swap quotes.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/termstructures/yield/multipleresetsswaphelper.hpp/cpp}
+ * Port of C++ QuantLib v1.44.1 {@code ql/termstructures/yield/multipleresetsswaphelper.hpp/cpp}
  * {@code MultipleResetsSwapRateHelper}.
  *
  * <p>The helper builds an internal {@link MultipleResetsSwap} via
@@ -51,14 +52,9 @@ import org.jquantlib.util.Visitor;
  *       bootstrap iteration would cascade observer notifications).</li>
  *   <li>{@code discountingCurve} is optional — when empty, the bootstrap
  *       curve doubles as the discount curve.</li>
- *   <li>The pillar / latestRelevantDate is the max of the last fixed-leg
- *       cashflow date and the last floating-leg cashflow date (mirrors
- *       C++ {@code latestRelevantDate_ = latestDate_ =
- *       std::max(swap_->fixedLeg().back()->date(),
- *       swap_->floatingLeg().back()->date())}).</li>
+ *   <li>The pillar and the latest relevant date are the last of the payment dates of both legs and of the end of the
+ *       last fixing.</li>
  * </ul>
- *
- * <p>Phase 5e.5b-CFC-d-186 port.
  *
  * @author JQuantLib migration team
  * @category termstructures
@@ -130,8 +126,7 @@ public class MultipleResetsSwapRateHelper extends RelativeDateRateHelper {
 
     @Override
     protected void initializeDates() {
-        // Delegate swap construction to MakeMultipleResetsSwap to mirror C++
-        // exactly. Port of C++ multipleresetsswaphelper.cpp:57-65.
+        // C++ v1.44.1: multipleresetsswaphelper.cpp:58-86
         final MakeMultipleResetsSwap make = new MakeMultipleResetsSwap(tenor_, iborIndex_,
                 resetsPerCoupon_).withFixedRate(0.0).withSettlementDays(settlementDays_)
                 .withFixedLegFrequency(fixedFrequency_).withFixedLegDayCount(fixedDayCount_)
@@ -142,27 +137,25 @@ public class MultipleResetsSwapRateHelper extends RelativeDateRateHelper {
         // The coupons observe nothing: impliedQuote() calls deepUpdate(), and the bootstrap has less to notify.
         SimplifyNotificationGraph.simplifyNotificationGraph(swap_, true);
 
-        // Port of C++ multipleresetsswaphelper.cpp:69-71:
-        //   earliestDate_ = swap_->startDate();
-        //   latestRelevantDate_ = latestDate_ =
-        //       std::max(swap_->fixedLeg().back()->date(),
-        //                swap_->floatingLeg().back()->date());
         earliestDate = swap_.startDate();
-        final Leg fixedLeg = swap_.fixedLeg();
-        final Leg floatingLeg = swap_.floatingLeg();
-        final Date lastFixedDate = fixedLeg.get(fixedLeg.size() - 1).date();
-        final Date lastFloatDate = floatingLeg.get(floatingLeg.size() - 1).date();
-        latestDate = lastFixedDate.gt(lastFloatDate) ? lastFixedDate : lastFloatDate;
+        maturityDate = swap_.maturityDate();
+
+        // The last fixing forecasts the index until its own maturity, which can be later than the end of the swap if
+        // the last reset date was adjusted; the curve must extend at least that far.
+        final CashFlow lastFlow = swap_.floatingLeg().last();
+        QL.require(lastFlow instanceof MultipleResetsCoupon, "multiple-resets coupon expected");
+        final Date lastFixingDate = ((MultipleResetsCoupon) lastFlow).fixingDates().getLast();
+        final Date lastFixingEndDate = iborIndex_.maturityDate(iborIndex_.valueDate(lastFixingDate));
+
+        latestDate = Date.max(swap_.fixedLeg().last().date(), lastFlow.date(), lastFixingEndDate);
         latestRelevantDate = latestDate;
-        // pillarDate_ is left unset, so BootstrapHelper.pillarDate() falls back
-        // to latestDate() — exactly as in C++, where this helper exposes no
-        // Pillar::Choice.
+        // pillarDate is not set, so pillarDate() gives latestDate, as in C++
     }
 
     @Override
     public void setTermStructure(final YieldTermStructure t) {
         // Do not register as observer — bootstrap drives recalculation.
-        // Mirrors C++ multipleresetsswaphelper.cpp:74-83.
+        // Mirrors C++ multipleresetsswaphelper.cpp:88-97.
         termStructureHandle_.linkTo(t, false);
         if ( discountHandle_.empty() ) {
             discountRelinkableHandle_.linkTo(t, false);

@@ -21,10 +21,13 @@ import org.jquantlib.indexes.Euribor3M;
 import org.jquantlib.indexes.Euribor6M;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.OvernightIndex;
+import org.jquantlib.indexes.ibor.Corra;
 import org.jquantlib.indexes.ibor.Estr;
 import org.jquantlib.indexes.ibor.Sofr;
+import org.jquantlib.indexes.ibor.Sonia;
 import org.jquantlib.indexes.ibor.USDLibor;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -254,6 +257,23 @@ public class RateHelperDatesTest {
     }
 
     @Test
+    public void overnightIndexedSwapHelpersInAYear() {
+        year("ois/Estr", () -> ois(2, years(1), new Estr(), 0));
+        year("ois/Sofr", () -> ois(2, years(2), new Sofr(), 2));
+        year("ois/Sonia", () -> ois(Constants.NULL_NATURAL, months(6), new Sonia(), 0));
+        year("ois/Corra", () -> ois(Constants.NULL_NATURAL, months(3), new Corra(), 1));
+        check.assertNoDifference();
+    }
+
+    @Test
+    public void multipleResetsSwapHelpersInAYear() {
+        year("multiple_resets/Euribor3M/2Y", () -> resets(new Euribor3M(), years(2), 2));
+        year("multiple_resets/Euribor3M/5Y", () -> resets(new Euribor3M(), years(5), 4));
+        year("multiple_resets/USDLibor1M/1Y", () -> resets(new USDLibor(months(1)), years(1), 3));
+        check.assertNoDifference();
+    }
+
+    @Test
     public void withAndWithoutACurve() {
         new Settings().setEvaluationDate(new Date(16, 9, 2015));
         final YieldTermStructure flat = new FlatForward(new Date(16, 9, 2015), 0.03, new Actual365Fixed());
@@ -295,6 +315,8 @@ public class RateHelperDatesTest {
         refusedFuture("overnight future: pillar too late", start, end, end.add(1));
         refusedOis("ois: pillar too early", today);
         refusedOis("ois: pillar too late", today.add(years(2)));
+        check.error("multiple resets: odd number", error("multiple resets: odd number"),
+                () -> resets(new Euribor3M(), months(9), 2));
         check.assertNoDifference();
     }
 
