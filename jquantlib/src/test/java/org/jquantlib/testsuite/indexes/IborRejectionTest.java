@@ -8,18 +8,24 @@ import java.util.List;
 import java.util.function.Function;
 
 import org.jquantlib.Settings;
+import org.jquantlib.currencies.Europe.EURCurrency;
+import org.jquantlib.currencies.Europe.GBPCurrency;
+import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.indexes.Euribor365;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.IndexManager;
+import org.jquantlib.indexes.ibor.Libor;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
+import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
 
 public class IborRejectionTest {
     private static final String DAILY = "for daily tenors (1D) dedicated DailyTenor constructor must be used";
+    private static final String EUR_LIBOR = "for EUR Libor dedicated EurLibor constructor must be used";
 
     private static void assertRejected(final String name, final String message,
             final Function<Handle<YieldTermStructure>, IborIndex> construct) {
@@ -43,5 +49,25 @@ public class IborRejectionTest {
         assertTrue(new Settings().evaluationDate().getObservers().contains(accepted));
         assertTrue(IndexManager.getInstance().notifier(accepted.name()).getObservers().contains(accepted));
         assertTrue(curve.getObservers().contains(accepted));
+    }
+
+    @Test
+    public void liborRejectsDailyTenorsBeforeSubscribing() {
+        assertRejected("LiborSN Actual/360", DAILY, h -> new Libor("Libor", new Period(1, TimeUnit.Days),
+                2, new GBPCurrency(), new Target(), new Actual360(), h));
+    }
+
+    @Test
+    public void liborChecksUnitsAndDailyTenorsBeforeCurrency() {
+        assertRejected("Libor1H Actual/360", "invalid time units", h -> new Libor("Libor",
+                new Period(1, TimeUnit.Hours), 2, new EURCurrency(), new Target(), new Actual360(), h));
+        assertRejected("LiborSN Actual/360", DAILY, h -> new Libor("Libor", new Period(1, TimeUnit.Days),
+                2, new EURCurrency(), new Target(), new Actual360(), h));
+    }
+
+    @Test
+    public void liborRejectsEurosBeforeSubscribing() {
+        assertRejected("Libor6M Actual/360", EUR_LIBOR, h -> new Libor("Libor", new Period(6, TimeUnit.Months),
+                2, new EURCurrency(), new Target(), new Actual360(), h));
     }
 }
