@@ -34,13 +34,8 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.fail;
 
 /**
- * Smoke tests confirming {@link HomogeneousPoolLossModel} and
- * {@link InhomogeneousPoolLossModel} construct cleanly with a 1-factor
- * {@link ConstantLossLatentModel} and reject multifactor models.
- *
- * <p>End-to-end Basket-driven loss-distribution tests are deferred to
- * Phase 4m.7b once the existing Basket's {@code defaultKeys()} HashMap
- * ordering bug is fixed (orthogonal to this phase).
+ * {@link HomogeneousPoolLossModel} and {@link InhomogeneousPoolLossModel} can be built on a latent model with one
+ * factor and refuse models with more factors.
  */
 public class PoolLossModelSmokeTest {
 

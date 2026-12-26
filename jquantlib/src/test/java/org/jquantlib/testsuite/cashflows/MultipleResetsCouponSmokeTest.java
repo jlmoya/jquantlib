@@ -43,20 +43,8 @@ import org.jquantlib.time.calendars.UnitedStates;
 import org.junit.Test;
 
 /**
- * Phase 5d.5-MR cross-validation smoke tests for the multiple-resets coupon
- * family.
- *
- * <p>Drives every public knob of {@link MultipleResetsCoupon},
- * {@link CompoundingMultipleResetsPricer}, {@link AveragingMultipleResetsPricer},
- * {@link MultipleResetsLeg}, and {@link MultipleResetsSwap} against
- * reference values produced by
- * {@code migration-harness/cpp/probes/cashflows/multiple_resets_coupon_probe.cpp}
- * (QuantLib v1.42.1).
- *
- * <p>The five test-suite cases ported as skeletons in
- * {@link MultipleResetsCouponsTest} (Phase 5d) remain {@code @Ignore}'d —
- * full un-ignore is Phase 5d.5-MRb (needs ex-coupon date plumbing through
- * {@code FloatingRateCoupon} ctor).
+ * Coupons, pricers, leg and swap with several resets in a coupon compared with C++. The tests of C++ are in {@link
+ * MultipleResetsCouponsTest}.
  */
 public class MultipleResetsCouponSmokeTest {
 

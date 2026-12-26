@@ -1,11 +1,9 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
 
- Smoke tests for RangeAccrualFloatersCoupon construction (Phase 5e.7).
-
- The full BGM-based pricing path requires a SmileSection probe
- fixture that is not yet wired (deferred to Phase 5e.7b). These
- tests exercise the construction contracts that mirror C++
+ Smoke tests for RangeAccrualFloatersCoupon construction. The
+ prices are in RangeAccrualTest. These tests exercise the
+ construction contracts that mirror C++
  v1.42.1 ql/cashflows/rangeaccrual.cpp:
    - lower < upper trigger guard
    - observation schedule start/end alignment
@@ -14,7 +12,6 @@
 */
 package org.jquantlib.testsuite.cashflows;
 
-import java.util.List;
 
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.RangeAccrualFloatersCoupon;

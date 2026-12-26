@@ -27,14 +27,12 @@ import org.jquantlib.model.equity.BatesDetJumpModel;
 import org.jquantlib.model.equity.BatesDoubleExpModel;
 import org.jquantlib.model.equity.BatesDoubleExpModel.BatesDoubleExpDetJumpModel;
 import org.jquantlib.model.equity.BatesModel;
-import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.model.equity.HestonModelHelper;
 import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.vanilla.FdBatesVanillaEngine;
-import org.jquantlib.pricingengines.vanilla.AnalyticHestonEngine;
 import org.jquantlib.pricingengines.vanilla.BatesDetJumpEngine;
 import org.jquantlib.pricingengines.vanilla.BatesDoubleExpDetJumpEngine;
 import org.jquantlib.pricingengines.vanilla.BatesDoubleExpEngine;
@@ -64,28 +62,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 /**
- * Phase 5h port of {@code test-suite/batesmodel.cpp} v1.42.1 (513 LOC,
- * 4 test cases). All four cases are now body-filled and un-ignored:
- * {@code testAnalyticVsBlack} (Phase 5h.5),
- * {@code testAnalyticAndMcVsJumpDiffusion} +
- * {@code testAnalyticVsMCPricing} (Phase 5h.5-Bates-b/c MC carry),
- * {@code testDAXCalibration} (Phase 4n.5d — LevenbergMarquardt
- * calibration loop with {@link HestonModelHelper}).
- *
- * <p>Phase 5h.5-Bates-d adds {@code testDAXCalibrationDerivedEngines},
- * the deferred derived-engine accuracy block from C++
- * {@code testDAXCalibration:468-508}. C++ folds it into
- * {@code testDAXCalibration}; the Java port splits it out so the fast
- * calibration regression stays isolated from the slower 3 *
- * {@code getCalibrationError} re-pricing pass over 104 helpers.
- *
- * <p>The C++ source file does NOT contain a
- * {@code testFdmHestonBatesEquivalence} case (verified at v1.42.1 @
- * {@code 099987f0ca}, batesmodel.cpp 513 LOC, 4 BOOST_AUTO_TEST_CASE
- * declarations). The original Phase 5h brief that named it deferred was
- * working from a misremembered C++ inventory; nothing to port.
- *
- * <p>Source: {@code test-suite/batesmodel.cpp} v1.42.1 @ {@code 099987f0ca}.
+ * Port of {@code test-suite/batesmodel.cpp}. The derived engines at the end of the C++ {@code testDAXCalibration}
+ * have a test of their own.
  */
 public class BatesModelTest {
 
@@ -378,41 +356,8 @@ public class BatesModelTest {
     }
 
     /**
-     * Phase 4n.5d port of C++ {@code testDAXCalibration} (Phase 5h.5-Bates-c
-     * carry): Bates calibration to DAX implied-vol surface from A. Sepp
-     * (2003), "Pricing European-Style Options under Jump Diffusion Processes
-     * with Stochastic Volatility: Applications of Fourier Transform"
-     * — {@code http://math.ut.ee/~spartak/papers/stochjumpvols.pdf}.
-     *
-     * <p>Drives a {@link LevenbergMarquardt} loop over 13 strikes x
-     * 8 maturities = 104 vol points pinned through {@link HestonModelHelper}
-     * (each helper holds an {@link EuropeanOption} with a
-     * {@link BatesEngine} pricer). The calibration error metric mirrors
-     * C++ {@code getCalibrationError} verbatim:
-     * {@code SSE(option->calibrationError() * 100)}.
-     *
-     * <p><strong>Tolerance & runtime notes:</strong> the C++ test reports
-     * {@code expected = 36.6} with {@code tolerance = 2.5}. The Java port
-     * uses the same Gauss-Laguerre order, 64.
-     *
-     * <p><strong>Slow tag (Phase 5 META D8):</strong> this is a slow
-     * regression — 104 helpers * ~40 LM iterations * Gauss-Laguerre 64
-     * (forward + finite-difference Jacobian) ≈ 25-40s. It runs
-     * unconditionally on the standard JUnit profile (no @Ignore /
-     * conditional skip), but flagged as "slow" in the JavaDoc per the
-     * Phase 5 META D8 directive — splitting the suite into fast vs slow
-     * profiles is deferred to the Phase 5 testsuite-restructure.
-     *
-     * <p><strong>Derived-engines block omitted:</strong> the C++ test
-     * additionally repeats getCalibrationError against three derived
-     * engines ({@link BatesDetJumpEngine},
-     * {@link BatesDoubleExpEngine}, {@link BatesDoubleExpDetJumpEngine}).
-     * That block tests the derived-engine pricing accuracy, not the LM
-     * calibration; it is deferred to Phase 5h.5-Bates-d to keep this
-     * test under 60s wall-clock.
-     *
-     * <p>Source: {@code test-suite/batesmodel.cpp:362-509} v1.42.1
-     * @ {@code 099987f0ca}.
+     * Calibration of the Bates model to the volatilities of the DAX from A. Sepp (2003), "Pricing European-Style
+     * Options under Jump Diffusion Processes with Stochastic Volatility: Applications of Fourier Transform".
      */
     @Test
     public void testDAXCalibration() {
@@ -532,45 +477,11 @@ public class BatesModelTest {
     }
 
     /**
-     * Phase 5h.5-Bates-d port of C++ {@code testDAXCalibration:468-508}
-     * (the derived-engine accuracy block, deferred from Phase 5h.5-Bates-b
-     * to keep {@link #testDAXCalibration} under 60s wall-clock).
-     *
-     * <p>Replays the DAX implied-vol surface from
-     * {@link #testDAXCalibration} and, instead of running the LM
-     * calibration, prices the same 104 helpers under three derived
-     * engines:
-     * <ul>
-     *   <li>{@link BatesDetJumpEngine} backed by
-     *       {@link BatesDetJumpModel} (lambda, nu, delta from the
-     *       enclosing {@link BatesProcess}, defaults
-     *       {@code kappaLambda=1.0, thetaLambda=0.1});</li>
-     *   <li>{@link BatesDoubleExpEngine} backed by
-     *       {@link BatesDoubleExpModel} on a plain
-     *       {@link HestonProcess} with {@code lambda=1.0} and the C++
-     *       defaults {@code nuUp=nuDown=0.1, p=0.5};</li>
-     *   <li>{@link BatesDoubleExpDetJumpEngine} backed by
-     *       {@link BatesDoubleExpDetJumpModel} on the same
-     *       {@link HestonProcess} with the same jump triplet plus
-     *       {@code kappaLambda=1.0, thetaLambda=0.1}.</li>
-     * </ul>
-     *
-     * <p>Verifies each engine's SSE against the C++ reference values
-     * 5896.37, 5499.29, 6497.89.
-     *
-     * <p><strong>Slow tag (Phase 5 META D8):</strong> 104 helpers *
-     * 3 derived engines * Gauss-Laguerre 64 forward pass; no LM
-     * iterations (just 312 prices + 104 implied-vol root searches).
-     * Empirically ~5-15s.
-     *
-     * <p>Source: {@code test-suite/batesmodel.cpp:468-508} v1.42.1
-     * @ {@code 099987f0ca}.
+     * The last part of the C++ {@code testDAXCalibration}: the errors of the engines with a deterministic jump
+     * intensity and with double exponential jumps on the same volatilities.
      */
     @Test
     public void testDAXCalibrationDerivedEngines() {
-        // Same setup block as testDAXCalibration. Inlined verbatim
-        // (rather than factored to a private helper) to keep this test
-        // 1:1 readable against C++ batesmodel.cpp:362-509.
         final Date settlementDate = new Date(5, Month.July, 2002);
         new Settings().setEvaluationDate(settlementDate);
 

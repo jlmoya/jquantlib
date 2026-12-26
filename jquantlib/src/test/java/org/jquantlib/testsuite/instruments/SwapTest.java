@@ -64,56 +64,7 @@ import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
-/**
- * Java port of QuantLib v1.42.1 test-suite/swap.cpp (Phase 5e).
- *
- * <p>10 BOOST_AUTO_TEST_CASE methods exercising vanilla-swap pricing
- * via {@link org.jquantlib.instruments.VanillaSwap} and
- * {@link org.jquantlib.pricingengines.swap.DiscountingSwapEngine}.
- *
- * <h3>Phase 5e.5 carry-forward rationale</h3>
- *
- * <p>All methods are present as skeleton {@code @Test} stubs to mirror the
- * C++ test-suite topology. They are marked {@code @Ignore} pending the
- * following production-side prereqs:
- *
- * <ul>
- *   <li>{@code testFairRate}, {@code testFairSpread}, {@code testRateDependency},
- *       {@code testSpreadDependency}: existing JQuant {@link
- *       org.jquantlib.instruments.VanillaSwap} supports these, but the
- *       {@code makeSwap(length, fixedRate, spread, rule)} convenience that
- *       the C++ {@code CommonVars} fixture leans on differs from
- *       {@link org.jquantlib.instruments.MakeVanillaSwap}; need a
- *       {@code MakeVanillaSwap.withRule(DateGeneration.Rule)} overload to
- *       fully reproduce the C++ schedule generation. See WI-5e.5-SWAP-1.</li>
- *
- *   <li>{@code testInArrears}: requires
- *       {@code IborLeg.inArrears()} builder flag and
- *       {@code BlackIborCouponPricer} + {@code ConstantOptionletVolatility}
- *       to be wired to {@link org.jquantlib.cashflow.IborCoupon}. JQuant
- *       has the optionlet-vol scaffolding (Phase 2j) but the in-arrears
- *       path through {@code IborCouponPricer} setup is incomplete. See
- *       WI-5e.5-SWAP-2.</li>
- *
- *   <li>{@code testThirdWednesdayAdjustment},
- *       {@code testFixedTenorInferenceWithTerminationDate},
- *       {@code testSettlementDaysEffectiveDateConflict}: depend on
- *       {@link org.jquantlib.instruments.MakeVanillaSwap} convenience
- *       overloads that mirror the C++ {@code MakeVanillaSwap} fluent API
- *       (third-Wednesday end-of-month rule, fixed tenor inference, and
- *       conflicting settlement-days/effective-date error reporting). The
- *       Java {@code MakeVanillaSwap} stub exists but lacks these specific
- *       guard rails. See WI-5e.5-SWAP-4.</li>
- *
- *   <li>{@code testNotifications}: requires the {@link
- *       org.jquantlib.util.WeakReferenceObservable} batched-notification
- *       semantics (Phase 2x A.4) to fire after a curve relink. JQuant has
- *       the infrastructure but the swap-side observer plumbing for
- *       {@code DiscountingSwapEngine} needs to be confirmed against the
- *       C++ behavior (notification count after a single
- *       {@code RelinkableHandle} update). See WI-5e.5-SWAP-5.</li>
- * </ul>
- */
+/** Port of {@code test-suite/swap.cpp}. */
 public class SwapTest {
 
     public SwapTest() {

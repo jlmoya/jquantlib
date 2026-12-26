@@ -59,10 +59,7 @@ import org.junit.Test;
  *   <li>{@code NoArbSabrSwaptionVolatilityCube} — structural verification
  *       that the class extends {@link org.jquantlib.termstructures.volatilities.swaption.SabrSwaptionVolatilityCube}
  *       and overrides the {@code calibrateCell} / {@code buildSmileSection}
- *       hooks introduced in the base class. End-to-end calibration is
- *       deferred until a complete swaption-cube market-data harness is
- *       available (no sibling SABR-cube test exists in the suite to
- *       validate against).</li>
+ *       hooks of the base class.</li>
  * </ul>
  *
  * <p>Tolerances: TIGHT (1e-12) at exact grid points where the formula has
@@ -344,9 +341,7 @@ public class VolCubeInfrastructureTest {
         // Structural test: the class must extend SabrSwaptionVolatilityCube
         // and override calibrateCell / buildSmileSection. Smoke-level
         // verification that the class is loadable and the calibration hook
-        // dispatches to a NoArbSabrInterpolation path. The full SABR-vs-NoArb
-        // numerical contrast is deferred to a dedicated integration test
-        // (see SabrSwaptionVolatilityCubeTest for the inherited cube tests).
+        // dispatches to a NoArbSabrInterpolation path.
         try {
             final Class< ? > klass = Class.forName(
                     "org.jquantlib.experimental.volatility.NoArbSabrSwaptionVolatilityCube");

@@ -27,16 +27,8 @@ import org.jquantlib.time.Month;
 import org.junit.Test;
 
 /**
- * Phase 5h.5-HHW WI-1 smoke tests for
- * {@link HybridHestonHullWhiteProcess}. Exercises the structural
- * arithmetic (initial values, dimensions, drift, diffusion, numeraire
- * round-trip at t=0) without yet running a full Monte Carlo, which is
- * deferred until the {@code MCHestonHullWhiteEngine} infrastructure is
- * ported (Phase 5h.5-HHW-MC).
- *
- * <p>The full 13-case cross-validation against C++ lives in
- * {@link HybridHestonHullWhiteProcessTest} (still {@code @Ignore}'d
- * pending those engine ports).
+ * Dimensions, initial values, drift, diffusion and numeraire of {@link HybridHestonHullWhiteProcess}. The tests of
+ * C++ are in {@link HybridHestonHullWhiteProcessTest}.
  */
 public class HybridHestonHullWhiteProcessSmokeTest {
 

@@ -52,39 +52,7 @@ import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.junit.Test;
 
-/**
- * Java port of the C++ tests in test-suite/gaussianquadratures.cpp that have
- * no existing Java equivalent (Phase 5b).
- *
- * <p>The C++ file has 10 test cases. Java already covers the foundational
- * Hermite/Laguerre/Tabulated path:
- * <ul>
- *   <li>{@code testHermite} -> {@code GaussHermiteIntegrationTest} (extended
- *       cross-validation). A faithful name-aliased port now also lives
- *       in this class — Round A8-E-quad.</li>
- *   <li>{@code testLaguerre} (basic) -> {@code GaussLaguerreIntegrationTest}.
- *       Same: name-aliased port added in Round A8-E-quad.</li>
- *   <li>{@code testTabulated} -> {@code TabulatedGaussLegendreTest::testPolynomials}.
- *       Same: name-aliased port added in Round A8-E-quad.</li>
- * </ul>
- *
- * <p>Phase 5e.5b-CFC-d-90: un-ignored {@code testJacobi},
- * {@code testHyperbolic} and {@code testMomentBasedGaussianPolynomial}
- * — they only need the already-ported
- * {@code Gauss{Jacobi,Hyperbolic,Laguerre}Polynomial} and
- * {@code MomentBasedGaussianPolynomial}, no new production classes required.
- *
- * <p>Phase 5e.5b-CFC-d-168: un-ignored
- * {@code testGaussLaguerreCosinePolynomial},
- * {@code testNonCentralChiSquared},
- * {@code testNonCentralChiSquaredSumOfNodes} and
- * {@code testMultiDimensionalGaussIntegration} after porting
- * {@link GaussLaguerreCosinePolynomial},
- * {@link GaussLaguerreSinePolynomial} and
- * {@link MultiDimGaussianIntegration}, and wiring the existing
- * {@link GaussNonCentralChiSquaredPolynomial} into the Gaussian quadrature
- * test harness.
- */
+/** Port of {@code test-suite/gaussianquadratures.cpp}. */
 public class GaussianQuadraturesAdditionalTest {
 
     public GaussianQuadraturesAdditionalTest() {

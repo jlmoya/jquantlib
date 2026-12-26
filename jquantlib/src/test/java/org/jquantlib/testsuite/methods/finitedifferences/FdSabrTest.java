@@ -20,7 +20,6 @@ import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.RichardsonExtrapolation;
 import org.jquantlib.math.Closeness;
-import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.randomnumbers.SobolBrownianBridgeRsg;
 import org.jquantlib.methods.montecarlo.Sample;
 import org.jquantlib.math.statistics.GeneralStatistics;
@@ -156,15 +155,8 @@ public class FdSabrTest {
     }
 
     /**
-     * {@code testFdmSabrOp} — MC implied-vol comparison portion
-     * (C++ {@code fdsabr.cpp:208-233}).
-     *
-     * <p>Phase 5e.5b-CFC-d-178 body-fill: now that
-     * {@link SobolBrownianBridgeRsg} (Phase 4o.5 carry-forward) and
-     * {@link RichardsonExtrapolation} (Phase 5e.5b-CFC-d-91) are in
-     * place, we reproduce the C++ MC reference and compare the
-     * resulting Black implied vol against the FDM implied vol to
-     * within 5e-3 (matches C++ {@code volTol = 5e-3}).
+     * The last part of the C++ {@code testFdmSabrOp}: the volatility implied by the finite differences is within 5e-3
+     * of the one implied by a Monte Carlo simulation.
      */
     @Test
     public void testFdmSabrOp_mcImpliedVol() {

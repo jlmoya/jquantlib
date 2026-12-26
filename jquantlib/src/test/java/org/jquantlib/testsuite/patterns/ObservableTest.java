@@ -63,27 +63,8 @@ import org.junit.After;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/observable.cpp (Phase 5a).
- *
- * <p>5 BOOST_AUTO_TEST_CASE methods. Java equivalents:
- * <ul>
- *   <li>{@code testObservableSettings}: Phase 5e.5b-CFC-d-54 port via
- *       new {@link ObservableSettings} singleton.</li>
- *   <li>{@code testAsyncGarbagCollector} +
- *       {@code testMultiThreadingGlobalSettings}: Phase 5e.5b-CFC-d-307
- *       port as Java-idiomatic equivalents — exercise the JVM's actual
- *       GC + concurrent-modification + ObservableSettings paths against
- *       the same shape the C++ thread-safe variant stresses.</li>
- *   <li>{@code testDeepUpdate}: Phase 5a.5 carry-forward — requires
- *       {@code StrippedOptionletAdapter} interplay; the surface
- *       ({@code Observer.deepUpdate()}) is now present but the test
- *       body needs the full optionlet wiring (deferred).</li>
- *   <li>{@code testEmptyObserverList}: portable.</li>
- *   <li>{@code testAddAndDeleteObserverDuringNotifyObservers}: portable.</li>
- *   <li>{@code testDeferredObserverLifetime}: requires
- *       {@code ZeroCouponInflationSwapHelper} + Settings interplay;
- *       lifetime semantics are GC-dependent in Java.</li>
- * </ul>
+ * Port of {@code test-suite/observable.cpp}. The tests for the thread-safe observers use the threads and the garbage
+ * collection of Java.
  */
 public class ObservableTest {
 

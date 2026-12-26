@@ -30,13 +30,7 @@ import org.jquantlib.model.marketmodels.models.PiecewiseConstantVariance;
 import org.jquantlib.model.marketmodels.models.PseudoRootFacade;
 import org.junit.Test;
 
-/**
- * Smoke tests for {@link PseudoRootFacade} — Phase 3j A.6.
- *
- * <p>The raw-matrix constructor was forward-declared by Track B (commit
- * {@code 9d07ca8}); the {@link CTSMMCapletCalibration}-based constructor lands
- * here as A.6b.
- */
+/** A {@link PseudoRootFacade} gives back the matrices and rates it was built with. */
 public class PseudoRootFacadeTest {
 
     public PseudoRootFacadeTest() {

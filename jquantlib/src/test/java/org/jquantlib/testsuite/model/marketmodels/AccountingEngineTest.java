@@ -19,18 +19,7 @@ import org.jquantlib.model.marketmodels.MarketModelMultiProduct;
 import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
 import org.junit.Test;
 
-/**
- * Phase 3h B.8 — AccountingEngine tests.
- *
- * Cross-validates against C++ v1.42.1
- * {@code ql/models/marketmodels/accountingengine.cpp} via a minimal mock
- * evolver + product. Full evolver-driven MC integration is deferred to
- * Phase 3i (evolvers land there).
- *
- * Tolerance: tight for closed-form discounter checks, loose (1e-4) for the
- * end-to-end multi-path sum (per design P3H-8 — Monte Carlo noise) when
- * applicable.
- */
+/** The {@link AccountingEngine} with a small evolver and a small product whose values are known. */
 public class AccountingEngineTest {
 
     @Test

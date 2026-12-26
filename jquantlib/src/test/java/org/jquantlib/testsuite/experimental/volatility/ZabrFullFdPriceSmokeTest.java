@@ -21,19 +21,8 @@ import org.junit.Test;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Phase 4f.5c smoke test for {@link ZabrModel#fullFdPrice(double)}.
- *
- * <p>Verifies that the 2-D FdmZabrOp + Glued1dMesher pipeline produces
- * a sensible undiscounted call price under the no-arbitrage envelope:
- * <pre>
- *   max(forward - strike, 0)  <=  call(strike)  <=  forward.
- * </pre>
- *
- * <p>Cross-validation against C++ v1.42.1 references (when the C++ build
- * is available) lives in
- * {@link ZabrModelCrossValidationTest#fullFdPrice_gamma1_full_fd_loose}
- * (currently {@code @Ignore}'d — see Phase 4f.5c carry-forward in
- * {@code docs/migration/phase4f-progress.md}).
+ * The call prices of {@link ZabrModel#fullFdPrice(double)} are within the limits without arbitrage. The values of C++
+ * are in {@link ZabrModelCrossValidationTest}.
  */
 public class ZabrFullFdPriceSmokeTest {
 

@@ -34,13 +34,7 @@ import org.jquantlib.math.matrixutilities.PseudoSqrt.SalvagingAlgorithm;
 import org.jquantlib.math.statistics.SequenceStatistics;
 import org.junit.Test;
 
-/**
- * Java port of QuantLib v1.42.1 test-suite/covariance.cpp (Phase 5a).
- *
- * <p>3 BOOST_AUTO_TEST_CASE methods. {@code testRankReduction} requires
- * {@code rankReducedSqrt} (not in JQuantLib — Phase 5a.5 carry-forward).
- * {@code testSalvagingMatrix} and {@code testCovariance} are portable.
- */
+/** Port of {@code test-suite/covariance.cpp}. */
 public class CovarianceTest {
 
     public CovarianceTest() {
@@ -60,10 +54,6 @@ public class CovarianceTest {
     @Test
     public void testRankReduction() {
         QL.info("Testing matrix rank reduction salvaging algorithms...");
-
-        // Java port of C++ test-suite/covariance.cpp:testRankReduction
-        // (v1.42.1). Phase 5e.5b-CFC-d-90: un-ignored — production
-        // PseudoSqrt.rankReducedSqrt(...) is present (see PseudoSqrt.java).
 
         final int n = 3;
 

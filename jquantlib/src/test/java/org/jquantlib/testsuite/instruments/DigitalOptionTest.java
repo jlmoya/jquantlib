@@ -37,12 +37,7 @@ import org.jquantlib.testsuite.util.Utilities;
 import org.jquantlib.time.Date;
 import org.junit.Test;
 
-/**
- * Phase 5i skeleton port of {@code test-suite/digitaloption.cpp} v1.42.1.
- *
- * <p>Phase 5e.5b-CFC-d-53: 4 American value-validation cases body-filled
- * and un-ignored (cash/asset, at-hit/at-expiry, knock-in/knock-out).
- */
+/** Port of {@code test-suite/digitaloption.cpp}. */
 public class DigitalOptionTest {
 
     private static final class DigitalOptionData {

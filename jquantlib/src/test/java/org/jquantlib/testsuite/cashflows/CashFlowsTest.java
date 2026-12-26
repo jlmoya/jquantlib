@@ -51,34 +51,7 @@ import org.jquantlib.time.calendars.UnitedStates;
 import org.junit.Assume;
 import org.junit.Test;
 
-/**
- * Phase 5d skeleton port of {@code test-suite/cashflows.cpp} v1.42.1
- * (623 LOC, 11 cases).
- *
- * <p>Exercises the {@link org.jquantlib.cashflow.CashFlows} static
- * facade — settlement-date semantics, default-settlement-date logic,
- * NPV/duration/yield computations across legs, ex-coupon date treatment,
- * irregular first/last coupon reference dates (end-of-month and
- * end-of-calendar-month variants), partial-schedule leg construction,
- * fixed/IBOR coupon behavior without a forecast curve, and the
- * "IborCoupon knows when it has fixed" regression.
- *
- * <p><strong>Phase 5e.5b-CFC-d-21</strong> bodied {@code testSettings}
- * after porting {@link org.jquantlib.Settings#includeReferenceDateEvents()}
- * and {@link org.jquantlib.Settings#includeTodaysCashFlows()} accessors and
- * the C++-aligned {@code CashFlow.hasOccurred(Date, Boolean)} override
- * (cashflow.cpp v1.42.1 lines 27-49).
- *
- * <p><strong>Phase 5e.5b-CFC-d-63</strong> bodied
- * {@code testAccessViolation} (wide {@link FloatingRateCoupon} ctor +
- * {@link BlackIborCouponPricer}) and {@code testNullFixingDays}
- * ({@code Constants.NULL_NATURAL} sentinel into {@link IborLeg#withFixingDays(double)}
- * under the {@code IborCoupon.Settings.usingAtParCoupons()} precondition guard).
- *
- * <p>Remaining cases require production-side work tracked in the per-test
- * {@code @Ignore} reasons below. Source: {@code test-suite/cashflows.cpp}
- * v1.42.1 @ {@code 099987f0ca}.
- */
+/** Port of {@code test-suite/cashflows.cpp}. */
 public class CashFlowsTest {
 
     @Test
@@ -324,13 +297,6 @@ public class CashFlowsTest {
 
         final Settings settings = new Settings();
         final Date today = settings.evaluationDate().clone();
-        // C++ MakeSchedule().from(today-2*Months).to(today+4*Months)
-        //     .withFrequency(Semiannual).withCalendar(TARGET())
-        //     .withConvention(Following).backwards()
-        // Java MakeSchedule's constructor takes the same args directly;
-        // the fluent .from/.to/.withFrequency/.withCalendar/.withConvention
-        // wrappers are not yet ported (tracked in the @Ignore reasons
-        // below for the schedule-generator cases that need them).
         final Date from = today.sub(new Period(2, TimeUnit.Months));
         final Date to = today.add(new Period(4, TimeUnit.Months));
         final Schedule schedule = new Schedule(

@@ -34,16 +34,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
 
-/**
- * Cross-validated tests for {@link EquityCashFlow} and
- * {@link EquityQuantoCashFlowPricer} ported from
- * {@code test-suite/equitycashflow.cpp} v1.42.1 ({@code 099987f0ca}).
- *
- * <p>Phase 5d.5-EQ — un-ignores the 8 skeleton cases now that the
- * {@code EquityCashFlow} family exists.
- *
- * <p>Tier: TIGHT (1e-6 absolute, mirroring C++ test tolerance).
- */
+/** Port of {@code test-suite/equitycashflow.cpp}. */
 public class EquityCashFlowTest {
 
     private static final double TOL = 1.0e-6;

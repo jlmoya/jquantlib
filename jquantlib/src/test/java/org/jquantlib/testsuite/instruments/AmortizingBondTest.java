@@ -34,31 +34,8 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.time.calendars.UnitedStates;
 import org.junit.Test;
 
-/**
- * Phase 5d skeleton port of {@code test-suite/amortizingbond.cpp} v1.42.1
- * (285 LOC, 3 cases).
- *
- * <p>Exercises the {@code AmortizingFixedRateBond} instrument — fixed-rate
- * bonds with a notional schedule that decreases over time, including the
- * Brazilian convention (sinkable / amortizing schedule) and draw-down
- * support.
- *
- * <p>Phase 5e.5b-CFC-d-197 — body-fills both deferred cases. Both reduce
- * to a generic {@link Bond} built on a {@link FixedRateLeg} with a
- * per-period notional vector, so no new instrument is required; the
- * existing {@link Bond#addRedemptionsToCashflows()} produces a redemption
- * cash flow on every notional step (positive ⇒ amortization, negative ⇒
- * draw-down) and the Brazilian variant just needs the existing
- * {@link Brazil} settlement calendar with {@link Business252} day-count.
- *
- * <p>Source: {@code test-suite/amortizingbond.cpp} v1.42.1 @ {@code 099987f0ca}.
- */
+/** Port of {@code test-suite/amortizingbond.cpp}. */
 public class AmortizingBondTest {
-
-    private static final String REASON =
-            "Phase 5d.5: AmortizingFixedRateBond now ported (commit d303b8bc); "
-          + "test body is `fail(\"not implemented\")` — needs full port from "
-          + "C++ amortizingbond.cpp::testAmortizingFixedRateBond.";
 
     /**
      * Mirror of C++ {@code testAmortizingFixedRateBond} (amortizingbond.cpp:38-98).

@@ -47,9 +47,8 @@ import org.junit.Test;
  *       test mirrors the C++ source exactly and exercises both engines
  *       end-to-end.</li>
  *   <li>{@code testSingularityAtZero} — verifies the analytic VG engine
- *       handles the integrable singularity at strike == forward. Fully
- *       covered by the canonical {@link VarianceGammaEngineTest
- *       #testSingularityAtZero}; the placeholder below delegates to it.</li>
+ *       handles the integrable singularity at strike == forward. The case
+ *       is in {@link VarianceGammaEngineTest#testSingularityAtZero}.</li>
  * </ul>
  *
  * <p>Source: {@code test-suite/variancegamma.cpp} v1.42.1 @ {@code 099987f0ca}.

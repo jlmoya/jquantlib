@@ -36,21 +36,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-/**
- * Java port of QuantLib v1.42.1 test-suite/lazyobject.cpp (Phase 5a).
- *
- * <p>5 BOOST_AUTO_TEST_CASE methods. Phase 5e.5b-CFC-d-54: the global
- * {@link LazyObject.Defaults} singleton is now present, so the
- * "global default + per-instance opt-out" matrix is fully testable.
- *
- * <p>Cycle-detection ({@code QL_THROW_IN_CYCLES}) is Java-specific -
- * Java {@link LazyObject#update()} silently breaks recursive notification
- * loops via the {@code updating_} guard (matches C++ default behaviour
- * without {@code QL_THROW_IN_CYCLES}). The full cycle test
- * ({@code testNotificationLoop}) requires a Stock-Stock observer-cycle
- * setup that depends on Instrument's internal addObserver wiring and
- * is deferred.
- */
+/** Port of {@code test-suite/lazyobject.cpp}. */
 public class LazyObjectTest {
 
     public LazyObjectTest() {

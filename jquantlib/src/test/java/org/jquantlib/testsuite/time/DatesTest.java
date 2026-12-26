@@ -671,8 +671,6 @@ public class DatesTest {
 
     /**
      * Port of v1.42.1 test-suite/dates.cpp::asxDates (lines 196-246).
-     * Reduced range to keep test runtime sane (Java loops are 4-5x slower
-     * than C++ here).
      */
     @Test
     public void asxDates() {

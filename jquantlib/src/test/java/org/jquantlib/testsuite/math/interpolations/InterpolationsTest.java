@@ -70,34 +70,8 @@ import org.jquantlib.termstructures.volatilities.Sabr;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/interpolations.cpp (Phase 5g).
- *
- * <p>The C++ file has 38 test cases — the largest in Phase 5g — covering
- * cubic spline endpoint conditions, Hyman filter, multi-spline, functor
- * adapter, Fritsch-Butland, BackwardFlat / ForwardFlat, mixed
- * linear-cubic, SABR / NoArbSABR / FlochKennedy, Kernel, BicubicSpline,
- * Richardson extrapolation, Lagrange, B-Splines, Chebyshev,
- * LaplaceInterpolation, FlatExtrapolation.
- *
- * <p><b>Existing Java coverage</b> ({@link InterpolationTest} sibling class):
- * 11 tests already cover testSplineErrorOnGaussianValues, testSplineOnGaussianValues,
- * testSplineOnGenericValues, testSimmetricEndConditions,
- * testDerivativeEndConditions, testNonRestrictiveHymanFilter,
- * testMultiSpline, testAsFunctor, testBackwardFlat, testForwardFlat,
- * testSabrInterpolation. {@link FlatForwardInterpolationTest},
- * {@link LinearInterpolationTest}, {@link BackwardInterpolationTest},
- * {@link BilinearInterpolationTest} and the SABR-focused tests
- * ({@code SABRInterpolationTest}, {@code SABRInterpolationConstructionTest},
- * {@code XABRInterpolationImplTest}) provide additional coverage.
- *
- * <p>This class adds two Lagrange-interpolation tests that are not yet
- * covered (Java {@link LagrangeInterpolation} class is present but
- * untested), plus deferral markers for the C++ tests that require
- * production classes still missing in JQuantLib (BSpline,
- * ChebyshevInterpolation, LaplaceInterpolation, RichardsonExtrapolation,
- * KernelInterpolation, BicubicSpline, Fritsch-Butland,
- * FlochKennedy SABR, Mixed Linear-Cubic, NoArbSABR interpolation, and
- * the SABR transformations / single-cases tests).
+ * Port of {@code test-suite/interpolations.cpp}. The cases for splines, step functions and SABR are in {@link
+ * InterpolationTest}.
  */
 public class InterpolationsTest {
 

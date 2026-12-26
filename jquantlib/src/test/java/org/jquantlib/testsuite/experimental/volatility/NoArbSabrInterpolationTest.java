@@ -7,7 +7,6 @@
 package org.jquantlib.testsuite.experimental.volatility;
 
 import org.jquantlib.experimental.volatility.NoArbSabrInterpolation;
-import org.jquantlib.experimental.volatility.NoArbSabrModel;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.termstructures.volatilities.Sabr;
 import org.junit.Test;
@@ -15,14 +14,7 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-/**
- * Phase 4f integration tests for {@link NoArbSabrInterpolation}.
- *
- * <p>Demonstrates that the calibration loop runs end-to-end (Halton restarts,
- * Levenberg-Marquardt minimization on the SABR-bound parameter domain, with
- * Hagan SABR fallback as the smile evaluator while the absorption-table
- * dependent {@link NoArbSabrModel#optionPrice(double)} is deferred).
- */
+/** {@link NoArbSabrInterpolation} finds the parameters of a smile that was made with the SABR formula. */
 public class NoArbSabrInterpolationTest {
 
     private static final double VOL_TOL = 0.05; // calibration tolerance

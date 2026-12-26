@@ -231,14 +231,7 @@ public class TermStructuresTest {
 
 
     /**
-     * C++ ref: test-suite/termstructures.cpp BOOST_AUTO_TEST_CASE(testImpliedObs).
-     * Body-filled to match C++: build a {@link RelinkableHandle}, attach observer,
-     * then {@link RelinkableHandle#linkTo(Object)} and assert the observer fired.
-     * <p>
-     * Historical note: the prior in-tree {@code testImpliedObs} used a
-     * {@code FlatForward} placeholder because {@link PiecewiseYieldCurve} was not
-     * yet wired in. With the curve now bootstrapped in the constructor we follow
-     * the C++ code verbatim.
+     * Port of {@code testImpliedObs}: the implied curve notifies when its original curve is linked to another one.
      */
     @Test
     public void testImpliedObs() {

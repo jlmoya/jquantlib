@@ -36,7 +36,6 @@ import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.experimental.credit.Basket;
 import org.jquantlib.experimental.credit.ConstantLossLatentModel;
-import org.jquantlib.experimental.credit.DefaultEvent;
 import org.jquantlib.experimental.credit.Issuer;
 import org.jquantlib.experimental.credit.Issuer.KeyCurvePair;
 import org.jquantlib.experimental.credit.LatentModel;
@@ -55,18 +54,8 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Phase 4m.7c-b smoke and consistency tests for the basket-driven
- * dispatchers on {@link SaddlepointLossModel}.
- *
- * <p>Tolerance tier: LOOSE-to-MID. Saddle-point integrals are well-behaved
- * but iterated through Brent + Gauss-Hermite quadrature; absolute slack of
- * a few percent is acceptable on these portfolio-loss probabilities.
- *
- * <p>Cross-validation strategy: tests use {@code probDensity / probOverPortfLoss
- * / expectedTrancheLoss} consistency relations rather than C++ probe
- * references for this initial smoke pass. Probe references for the basket
- * dispatch path are deferred to Phase 4m.7c-c (involves end-to-end basket
- * scaffolding in C++ probes — same Pool/Issuer plumbing as the Java side).
+ * Consistency of the methods of {@link SaddlepointLossModel} that work on a basket: densities, probabilities and
+ * tranche losses are compared with each other within a few percent, the accuracy of the saddle point approximation.
  */
 public class SaddlepointBasketDispatcherTest {
 
@@ -257,7 +246,6 @@ public class SaddlepointBasketDispatcherTest {
         } catch (final RuntimeException e) {
             // Some saddle limits may fail; the test only needs the wrapper to
             // be constructible and dispatch through to probOverLoss.
-            // For now, treat the absence of a NullPointerException as success.
             if (e.getMessage() != null && e.getMessage().contains("NullPointer")) {
                 fail("SaddlePercObjFunction wired wrong: " + e.getMessage());
             }

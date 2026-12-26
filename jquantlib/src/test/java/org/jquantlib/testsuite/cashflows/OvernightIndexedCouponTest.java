@@ -59,42 +59,8 @@ import org.jquantlib.time.calendars.UnitedStates;
 import org.jquantlib.time.calendars.WeekendsOnly;
 import org.junit.Test;
 
-/**
- * Port of C++ {@code test-suite/overnightindexedcoupon.cpp} v1.42.1
- * (1,130 LOC, 35 cases).
- *
- * <p>Phase 5e.5b-CFC-d-65 body-fill — all 26 previously-ignored cases now
- * carry the C++-verbatim test body. Cases that depend on production features
- * still gated by the {@code OvernightIndexedCoupon} MVP guards (lookback,
- * lockout, observation-shift, accrued-amount override) remain @Ignored with
- * the body present so a future production-port commit auto-unblocks them.
- *
- * <p>Source: {@code test-suite/overnightindexedcoupon.cpp} v1.42.1 @
- * {@code 099987f0ca}, with the seven expectations that C++ v1.43 re-baselined
- * updated in place (see the inline notes in
- * {@code testFutureCouponRateWithLookbackAndObservationShift} and the two Black
- * caplet/floorlet tests). The v1.43-only cases live in
- * {@link OvernightCouponV143Test}.
- */
+/** Port of {@code test-suite/overnightindexedcoupon.cpp}. More cases are in {@link OvernightCouponV143Test}. */
 public class OvernightIndexedCouponTest {
-
-    private static final String REASON_ACCRUED =
-            "Phase 5d.5 follow-up: Java OvernightIndexedCoupon inherits the generic "
-          + "FloatingRateCoupon.accruedAmount (rate() * yearFraction[start, min(d,end)]); "
-          + "C++ overrides it to averageRate(min(d,end)) * accruedPeriod(d) so the "
-          + "compounded rate is computed over the truncated [start, d] sub-period. "
-          + "Mismatch is intrinsic; production-port deferred (OvernightIndexedCoupon.java "
-          + "off-limits this session).";
-
-    private static final String REASON_LOOKBACK =
-            "Phase 5d.5 follow-up: Java OvernightIndexedCoupon ctor guards (line 137/145) "
-          + "reject lookbackDays != 0 / lockoutDays != 0 as MVP-unsupported. Body present; "
-          + "production-port of lookback / lockout / observation-shift machinery unblocks "
-          + "these tests automatically.";
-
-    private static final String REASON_TELESCOPIC =
-            "Phase 5d.5 follow-up: needs lookback + observation-shift + telescopic "
-          + "production. Body present; production-port unblocks automatically.";
 
     /**
      * Mirror of C++ {@code CommonVars} struct (overnightindexedcoupon.cpp:46-136).
@@ -630,8 +596,7 @@ public class OvernightIndexedCouponTest {
     }
 
     // ---------------------------------------------------------------------
-    //  ACCRUED-AMOUNT TESTS — body present, @Ignored pending production
-    //  override of OvernightIndexedCoupon.accruedAmount (REASON_ACCRUED).
+    //  ACCRUED-AMOUNT TESTS
     // ---------------------------------------------------------------------
 
     /** Mirror of C++ {@code testAccruedAmountInThePast} (cpp:432-442). */
@@ -726,8 +691,7 @@ public class OvernightIndexedCouponTest {
     }
 
     // ---------------------------------------------------------------------
-    //  LOOKBACK / OBSERVATION-SHIFT / LOCKOUT TESTS — body present, mostly
-    //  @Ignored pending production-port of lookback/lockout machinery.
+    //  LOOKBACK / OBSERVATION-SHIFT / LOCKOUT TESTS
     // ---------------------------------------------------------------------
 
     /** Mirror of C++ {@code testPastCouponRateWithLookback} (cpp:515-530). */

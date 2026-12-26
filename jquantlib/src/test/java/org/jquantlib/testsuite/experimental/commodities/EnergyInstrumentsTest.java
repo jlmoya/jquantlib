@@ -25,7 +25,6 @@ import org.jquantlib.experimental.commodities.EnergyBasisSwap;
 import org.jquantlib.experimental.commodities.EnergyFuture;
 import org.jquantlib.experimental.commodities.EnergySwap;
 import org.jquantlib.experimental.commodities.EnergyVanillaSwap;
-import org.jquantlib.experimental.commodities.ExchangeContract;
 import org.jquantlib.experimental.commodities.PricingPeriod;
 import org.jquantlib.experimental.commodities.Quantity;
 import org.jquantlib.quotes.Handle;
@@ -36,11 +35,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Phase 4o Track D smoke tests for EnergySwap / EnergyVanillaSwap /
- * EnergyBasisSwap / EnergyFuture constructor + accessor APIs.
- * <p>
- * The pricing path ({@code performCalculations}) is deferred to Phase
- * 4o.5; tests here cover the construction surface only.
+ * Construction and accessors of the energy swaps and futures. Their prices are in {@link CommoditiesReferenceTest}.
  */
 public class EnergyInstrumentsTest {
 

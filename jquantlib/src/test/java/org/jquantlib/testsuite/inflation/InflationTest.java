@@ -84,50 +84,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
-/**
- * Faithful port of {@code migration-harness/cpp/quantlib/test-suite/inflation.cpp}
- * (QuantLib v1.42.1, 2,323 LOC). Phase 2t A.2 — first test-suite phase under
- * the rigor directive (2026-05-08).
- *
- * <p>Every C++ {@code BOOST_AUTO_TEST_CASE} is mirrored as a {@code @Test
- * public void} method with the same name. Tests that exercise classes,
- * constructors, or methods that the Java port does not yet provide are
- * marked {@code @Ignore} with a documented Phase 2u/2v/2x follow-up reason.
- *
- * <h3>Phase 2u/2v/2x seed list (capture)</h3>
- * <ul>
- *   <li><b>Missing inflation indices</b> — {@code AUCPI}, {@code UKHICP},
- *       {@code USCPI}, {@code EUHICPXT}: not yet ported. Phase 2u or 2v.</li>
- *   <li><b>{@code ZeroInflationIndex.lastFixingDate()}</b>: not yet on the
- *       Java surface (C++ inflationindex.cpp:186-191). Needed for fixing
- *       schedule tests. Phase 2x align (small).</li>
- *   <li><b>{@code ZeroCouponInflationSwapHelper(quote, lag, maturity, ...,
- *       interpolation)}</b> overload accepting {@link CPI.InterpolationType}:
- *       Java helper has only {@code CPI::AsIndex} semantics; tests that
- *       bootstrap with {@code CPI::Linear} or {@code CPI::Flat} cannot
- *       construct equivalent helpers. Phase 2x align.</li>
- *   <li><b>{@code ZeroCouponInflationSwapHelper(quote, lag, startDate,
- *       endDate, ...)}</b> dual-date overload (used by sub-annual helpers):
- *       not ported. Phase 2x align.</li>
- *   <li><b>{@code YoYInflationIndex(ZeroInflationIndex)}</b> ratio-style
- *       constructor: not on Java surface. Phase 2x align (~30 lines).</li>
- *   <li><b>{@code GlobalBootstrap} for inflation curves</b>: not ported.
- *       Phase 2v.</li>
- *   <li><b>UKRPI/EUHICP/YYUKRPI/YYEUHICP availability lag divergence</b>:
- *       Java versions use 2/3 months; C++ v1.42.1 uses 1 month. Phase 2x
- *       align (1-line edits).</li>
- *   <li><b>{@code PiecewiseZeroInflationCurve} lazy {@code baseDate}
- *       supplier overload</b>: not ported. Phase 2v.</li>
- *   <li><b>{@code ZeroInflationCashFlow} forecast-when-no-curve behavior</b>
- *       — exercised by {@code testZeroIndexFutureFixing}: relies on the
- *       index's {@code fixing(forecastTodaysFixing)} contract throwing
- *       {@code "empty Handle"}. Validated via {@code testNotifications}.</li>
- *   <li><b>{@code Schedule}'s fluent {@code MakeSchedule().from().to()}
- *       builder</b> in C++: Java's {@code MakeSchedule} requires the dates
- *       passed up-front. Tests that need the fluent builder use direct
- *       {@code Schedule} construction.</li>
- * </ul>
- */
+/** Port of {@code test-suite/inflation.cpp}. */
 public class InflationTest {
 
     // ===================================================================
