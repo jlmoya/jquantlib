@@ -1,4 +1,4 @@
-// migration-harness/cpp/probes/instruments/missing_values_probe.cpp
+// migration-harness/cpp/probes/instruments/instrument_missing_values_probe.cpp
 // What stands for a missing number and what does not: Null<Real> is missing, NaN is a value like any other. And what
 // instruments say when a number or a pricer is missing.
 
@@ -71,7 +71,7 @@ namespace {
 }
 
 int main() {
-    ReferenceWriter out("instruments/missing_values", QL_VERSION, "missing_values_probe");
+    ReferenceWriter out("instruments/missing_values", QL_VERSION, "instrument_missing_values_probe");
     const Date today(16, September, 2015);
     Settings::instance().evaluationDate() = today;
     const DayCounter dc = Actual365Fixed();
