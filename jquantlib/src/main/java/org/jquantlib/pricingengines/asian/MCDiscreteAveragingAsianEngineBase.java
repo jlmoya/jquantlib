@@ -47,8 +47,7 @@ import java.util.List;
  * Base class for Monte Carlo discrete-averaging Asian engines.
  *
  * <p>Java port of {@code QuantLib v1.42.1
- * ql/pricingengines/asian/mcdiscreteasianenginebase.hpp} {@code MCDiscreteAveragingAsianEngineBase} (Phase
- * 5e.5b-CFC-d-114).
+ * ql/pricingengines/asian/mcdiscreteasianenginebase.hpp} {@code MCDiscreteAveragingAsianEngineBase}.
  *
  * @param <PathType> {@code Path} for single-variate MC, {@code MultiPath} for multi-variate (Heston) MC.
  * @author JQuantLib

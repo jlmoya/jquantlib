@@ -71,7 +71,6 @@ import org.jquantlib.time.Period;
  * variant trades performance for accuracy when fine-grained default timing
  * matters (typical {@code integrationStep} is a day or week).
  *
- * <p><b>Phase 3c Track B.</b>
  *
  * @category pricingengines.credit
  * @see MidPointCdsEngine

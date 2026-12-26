@@ -23,7 +23,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * {@code s = sigma * sqrt(T)} directly from a normalised undiscounted call
  * price, without resorting to a generic 1-D root finder.
  *
- * <p><strong>Status (Phase 5e.5b-CFC-d-310 foundation):</strong> the
+ * <p>The
  * normalised Black call price and vega building blocks plus the
  * "transformed rational guess" for both regimes (small-{@code |x|}
  * asymptotic and large-{@code |x|} exponential tail) are operational. The

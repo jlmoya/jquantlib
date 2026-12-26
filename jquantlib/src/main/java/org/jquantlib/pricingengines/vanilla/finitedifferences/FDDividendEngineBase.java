@@ -57,8 +57,6 @@ import java.util.List;
  *
  * @author Srinivas Hasti
  * @author Richard Gomes
- * @todo The dividend class really needs to be made more sophisticated to distinguish between fixed dividends and
- * fractional dividends
  */
 public abstract class FDDividendEngineBase extends FDMultiPeriodEngine {
 

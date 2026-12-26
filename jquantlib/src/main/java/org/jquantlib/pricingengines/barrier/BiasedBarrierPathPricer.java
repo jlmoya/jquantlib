@@ -29,7 +29,7 @@ import org.jquantlib.methods.montecarlo.PathPricer;
  *
  * <p>Java port of {@code QuantLib v1.42.1
  * ql/pricingengines/barrier/mcbarrierengine.{hpp,cpp}}
- * {@code BiasedBarrierPathPricer} (Phase 2 L3-D). Checks the barrier crossing only at the discrete sampling instants of
+ * {@code BiasedBarrierPathPricer}. Checks the barrier crossing only at the discrete sampling instants of
  * the path — biased low for knock-in / biased high for knock-out compared to the corrected continuous-monitoring
  * {@link BarrierPathPricer} which applies the Brownian-bridge crossing correction (Beaglehole-Dybvig-Zhou 1997).
  *

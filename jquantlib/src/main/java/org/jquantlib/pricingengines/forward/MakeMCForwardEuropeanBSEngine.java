@@ -24,7 +24,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  * Fluent builder for {@link MCForwardEuropeanBSEngine}.
  *
  * <p>Java port of QuantLib v1.42.1 {@code MakeMCForwardEuropeanBSEngine}
- * (ql/pricingengines/forward/mcforwardeuropeanbsengine.hpp). Phase 2 L3-D port.
+ * (ql/pricingengines/forward/mcforwardeuropeanbsengine.hpp).
  *
  * @see MCForwardEuropeanBSEngine
  */

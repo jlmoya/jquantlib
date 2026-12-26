@@ -47,7 +47,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * American option engine based on the QD+ approximation to the exercise boundary.
  *
- * <p>Phase 1 closure A1 port of {@code QuantLib::QdPlusAmericanEngine}
+ * <p>Port of {@code QuantLib::QdPlusAmericanEngine}
  * (v1.42.1 ql/pricingengines/vanilla/qdplusamericanengine.{hpp,cpp}; pinned
  * commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
  *

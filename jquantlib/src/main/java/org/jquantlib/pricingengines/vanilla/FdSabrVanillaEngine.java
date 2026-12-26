@@ -59,7 +59,6 @@ import static org.jquantlib.util.DataFormatters.number;
  * <p>Java port of v1.42.1
  * {@code ql/pricingengines/vanilla/fdsabrvanillaengine.{hpp,cpp}}.
  *
- * @author Phase 2m Track C port
  */
 public class FdSabrVanillaEngine extends VanillaOption.EngineImpl {
 

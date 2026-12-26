@@ -72,7 +72,7 @@ import java.lang.reflect.InvocationTargetException;
  * @author Richard Gomes
  * @category vanillaengines
  * @test the correctness of the returned values is tested by checking it against analytic results.
- * @todo Greeks are not overly accurate. They could be improved by building a tree so that it has three points at the
+ * Greeks have limited accuracy. A more accurate estimate would use three points at the
  * current time. The value would be fetched from the middle one, while the two side points would be used for estimating
  * partial derivatives.
  */
@@ -121,7 +121,7 @@ public class BinomialVanillaEngine< T extends Tree > extends VanillaOption.Engin
     private Object getTreeInstance(final StochasticProcess1D bs, final /*@Date*/ double maturity, final int timeSteps,
             final /*@Real*/ double strike) {
         try {
-            // Phase 4a A.1: ExtendedTian aligned with C++ (4-arg ctor incl. unused strike),
+            // ExtendedTian aligned with C++ (4-arg ctor incl. unused strike),
             // so all extended-binomial trees share a single reflection path.
             final Constructor< T > c = (Constructor< T >) classT.getConstructor(StochasticProcess1D.class, double.class,
                     int.class, double.class);

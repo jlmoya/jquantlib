@@ -59,7 +59,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * <ul>
  * <li>C++ {@code rStarFinder::operator()(Rate)} is exposed in Java as the
  *     {@link Ops.DoubleOp#op(double)} contract on the {@link RStarFinder}
- *     inner class (Phase 2c precedent).
+ *     inner class.
  * <li>Only {@link OneFactorAffineModel}s that also implement
  *     {@link TermStructureConsistentModel} (e.g. {@link HullWhite}) are
  *     supported by the {@code referenceDate}/{@code dayCounter} discovery

@@ -91,7 +91,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * </ul>
  *
  * @see Gaussian1dModel#zerobondOption(Option.Type, Date, Date, Date, double)
- * @see JamshidianSwaptionEngine (Phase 1 / Hull-White specialisation)
+ * @see JamshidianSwaptionEngine
  */
 public class Gaussian1dJamshidianSwaptionEngine
         extends GenericModelEngine< Gaussian1dModel, Swaption.Arguments, Swaption.Results > {

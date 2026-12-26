@@ -22,7 +22,7 @@ import org.jquantlib.math.integrals.Integrator;
 /**
  * Iteration scheme strategy for the QD fixed-point American engine.
  *
- * <p>Phase 1 closure A1 port of {@code QuantLib::QdFpIterationScheme}
+ * <p>Port of {@code QuantLib::QdFpIterationScheme}
  * (v1.42.1 ql/pricingengines/vanilla/qdfpamericanengine.hpp; pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
  *

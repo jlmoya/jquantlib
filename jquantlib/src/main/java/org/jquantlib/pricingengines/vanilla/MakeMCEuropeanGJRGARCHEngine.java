@@ -25,7 +25,7 @@ import org.jquantlib.processes.GjrGarchProcess;
  * Fluent builder for {@link MCEuropeanGjrGarchEngine}.
  *
  * <p>Java port of QuantLib v1.42.1 {@code MakeMCEuropeanGJRGARCHEngine}
- * (ql/pricingengines/vanilla/mceuropeangjrgarchengine.hpp). Phase 2 L3-D port.
+ * (ql/pricingengines/vanilla/mceuropeangjrgarchengine.hpp).
  *
  * @see MCEuropeanGjrGarchEngine
  */

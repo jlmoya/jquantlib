@@ -24,7 +24,7 @@ import org.jquantlib.processes.HestonProcess;
  * Fluent builder for {@link MCForwardEuropeanHestonEngine}.
  *
  * <p>Java port of QuantLib v1.42.1 {@code MakeMCForwardEuropeanHestonEngine}
- * (ql/pricingengines/forward/mcforwardeuropeanhestonengine.hpp). Phase 2 L3-D port.
+ * (ql/pricingengines/forward/mcforwardeuropeanhestonengine.hpp).
  *
  * @see MCForwardEuropeanHestonEngine
  */

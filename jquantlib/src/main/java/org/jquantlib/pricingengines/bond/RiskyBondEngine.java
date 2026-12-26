@@ -60,7 +60,6 @@ import org.jquantlib.time.Date;
  * by {@code P(t, settlement)}. {@code results.valuationDate} is the
  * yield curve's reference date.
  *
- * <p>Phase 5e.5b-CFC-d-205.
  */
 public class RiskyBondEngine extends Bond.EngineImpl {
 

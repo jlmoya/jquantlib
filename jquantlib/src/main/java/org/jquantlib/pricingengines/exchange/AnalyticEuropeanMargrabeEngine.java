@@ -35,7 +35,7 @@ import org.jquantlib.time.Date;
  * <em>The Value of an Option to Exchange One Asset for Another</em>,
  * Journal of Finance, 33 (March 1978), 177-186.
  *
- * <p>Phase 5i.5-MGR port of {@code QuantLib::AnalyticEuropeanMargrabeEngine}
+ * <p>Port of {@code QuantLib::AnalyticEuropeanMargrabeEngine}
  * (v1.42.1 ql/pricingengines/exotic/analyticeuropeanmargrabeengine.{hpp,cpp}).
  */
 public class AnalyticEuropeanMargrabeEngine extends MargrabeOption.EngineImpl {

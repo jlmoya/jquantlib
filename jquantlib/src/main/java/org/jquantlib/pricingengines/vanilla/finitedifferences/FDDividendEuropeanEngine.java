@@ -54,8 +54,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  *   typedef FDEngineAdapter<FDDividendEngine, DividendVanillaOption::engine> FDDividendEuropeanEngine;
  *   typedef FDEngineAdapter<FDDividendEngineMerton73, DividendVanillaOption::engine> FDDividendEuropeanEngineMerton73;
  *   typedef FDEngineAdapter<FDDividendEngineShiftScale, DividendVanillaOption::engine> FDDividendEuropeanEngineShiftScale;
- * Java port currently materialises only the first; the Merton73 and ShiftScale
- * variants remain unported.
+ * This adapter selects FDDividendEngine.
  */
 public class FDDividendEuropeanEngine extends FDEngineAdapter< FDDividendEngine, DividendVanillaOption.Engine >
         implements DividendVanillaOption.Engine {

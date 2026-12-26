@@ -48,7 +48,6 @@ import org.jquantlib.time.calendars.NullCalendar;
  * {@link BlackCapFloorEngine} except that each optionlet is priced with {@link BlackFormula#bachelierBlackFormula}
  * (additive-normal Bachelier) rather than the lognormal Black-76 form.
  *
- * <p>Phase 2f WI-1.
  */
 public class BachelierCapFloorEngine extends CapFloor.Engine {
 
@@ -101,8 +100,7 @@ public class BachelierCapFloorEngine extends CapFloor.Engine {
      *
      * <p>Populates {@code results.value} plus the named additionalResults
      * (vega, optionletsPrice, optionletsVega, optionletsDelta, optionletsDiscountFactor, optionletsAtmForward,
-     * optionletsStdDev) exactly as C++ does — Phase 5e.5b-CFC-d-299 finished the port and unblocked
-     * {@code CapFloorTest.testBachelierOptionLetsDelta}.
+     * optionletsStdDev) as in C++.
      */
     @Override
     public void calculate() {
