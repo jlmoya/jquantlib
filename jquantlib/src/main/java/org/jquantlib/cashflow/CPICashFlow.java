@@ -48,7 +48,7 @@ import org.jquantlib.time.TimeUnit;
  * <p>Mirrors C++ {@code QuantLib::CPICashFlow} at v1.42.1
  * (cashflows/cpicoupon.{hpp,cpp}).
  *
- * @author JQuantLib migration team (Phase 2q C.1)
+ * @author JQuantLib migration team
  */
 public class CPICashFlow extends IndexedCashFlow {
 

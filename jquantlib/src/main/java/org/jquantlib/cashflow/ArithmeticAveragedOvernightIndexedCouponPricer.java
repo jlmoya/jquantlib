@@ -68,7 +68,7 @@ public class ArithmeticAveragedOvernightIndexedCouponPricer extends OvernightInd
      * {@code ArithmeticAveragedOvernightIndexedCouponPricer(meanReversion, volatility, byApprox, v,
      * effectiveVolatilityInput)}.
      * <p>
-     * Phase 5e.5b-CFC-b — added so {@link BlackAveragingOvernightIndexedCouponPricer} can supply the
+     * added so {@link BlackAveragingOvernightIndexedCouponPricer} can supply the
      * OptionletVolatilityStructure handle through the parent ctor (matches C++
      * overnightindexedcouponpricer.hpp:140-147).
      *

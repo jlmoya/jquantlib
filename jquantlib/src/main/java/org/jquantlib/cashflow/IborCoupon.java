@@ -42,7 +42,7 @@ package org.jquantlib.cashflow;
 
 import org.jquantlib.QL;
 // NOTE: qualify org.jquantlib.Settings explicitly to avoid name clash
-// with the nested IborCoupon.Settings class (Phase 2x A.3).
+// with the nested IborCoupon.Settings class.
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.lang.exceptions.LibraryException;

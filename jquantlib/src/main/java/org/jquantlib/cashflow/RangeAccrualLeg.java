@@ -52,7 +52,7 @@ import java.util.List;
  * <p>Fluent builder API: configure with {@code withXxx(...)} setters, then
  * call {@link #Leg()} to materialise the leg.</p>
  *
- * @author JQuantLib Phase 5e.7 port
+ * @author JQuantLib
  */
 public class RangeAccrualLeg {
 

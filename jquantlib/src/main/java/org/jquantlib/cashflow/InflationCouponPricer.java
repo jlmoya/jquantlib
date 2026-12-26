@@ -56,7 +56,7 @@ import java.util.Set;
  * <p>Mirrors C++ {@code QuantLib::InflationCouponPricer} at v1.42.1
  * (cashflows/inflationcouponpricer.{hpp,cpp}).
  *
- * @author JQuantLib migration team (Phase 2p A.2)
+ * @author JQuantLib migration team
  */
 public abstract class InflationCouponPricer implements Observer, Observable {
 
@@ -64,7 +64,7 @@ public abstract class InflationCouponPricer implements Observer, Observable {
     // protected fields
     //
 
-    // Phase 2x A.4: WeakReferenceObservable to break cumulative
+    // WeakReferenceObservable to break cumulative
     // observer-list bleed across tests.
     private final DefaultObservable delegatedObservable = new org.jquantlib.util.WeakReferenceObservable(this);
     /**
