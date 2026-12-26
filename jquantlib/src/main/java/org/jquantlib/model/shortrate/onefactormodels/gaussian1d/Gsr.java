@@ -53,6 +53,7 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.Observer;
 
 import java.util.ArrayList;
@@ -129,7 +130,7 @@ public class Gsr extends Gaussian1dModel {
         super(termStructure);
         QL.require(termStructure != null && !termStructure.empty(), "yield term structure handle is empty");
 
-        this.volstepdates_ = new ArrayList<>(volstepdates);
+        this.volstepdates_ = Dates.copy(volstepdates);
         this.volatilities_ = new ArrayList<>(volatilities.length);
         for ( int i = 0; i < volatilities.length; i++ ) {
             volatilities_.add(new Handle< Quote >(new SimpleQuote(volatilities[i])));
@@ -152,7 +153,7 @@ public class Gsr extends Gaussian1dModel {
         super(termStructure);
         QL.require(termStructure != null && !termStructure.empty(), "yield term structure handle is empty");
 
-        this.volstepdates_ = new ArrayList<>(volstepdates);
+        this.volstepdates_ = Dates.copy(volstepdates);
         this.volatilities_ = new ArrayList<>(volatilities.length);
         for ( int i = 0; i < volatilities.length; i++ ) {
             volatilities_.add(new Handle< Quote >(new SimpleQuote(volatilities[i])));
@@ -177,7 +178,7 @@ public class Gsr extends Gaussian1dModel {
         super(termStructure);
         QL.require(termStructure != null && !termStructure.empty(), "yield term structure handle is empty");
 
-        this.volstepdates_ = new ArrayList<>(volstepdates);
+        this.volstepdates_ = Dates.copy(volstepdates);
         this.volatilities_ = new ArrayList<>(volatilities);
         this.reversions_ = new ArrayList<>(1);
         reversions_.add(reversion);
@@ -197,7 +198,7 @@ public class Gsr extends Gaussian1dModel {
         super(termStructure);
         QL.require(termStructure != null && !termStructure.empty(), "yield term structure handle is empty");
 
-        this.volstepdates_ = new ArrayList<>(volstepdates);
+        this.volstepdates_ = Dates.copy(volstepdates);
         this.volatilities_ = new ArrayList<>(volatilities);
         this.reversions_ = new ArrayList<>(reversions);
 
