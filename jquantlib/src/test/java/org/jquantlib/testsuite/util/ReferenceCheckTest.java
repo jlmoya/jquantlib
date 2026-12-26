@@ -9,6 +9,8 @@ package org.jquantlib.testsuite.util;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import java.math.BigDecimal;
+
 import org.json.JSONArray;
 import org.junit.Test;
 
@@ -52,6 +54,17 @@ public class ReferenceCheckTest {
         check.same("zero", 0, () -> Double.NaN);
         final AssertionError error = assertThrows(AssertionError.class, check::assertNoDifference);
         assertTrue(error.getMessage(), error.getMessage().contains("3 of 5"));
+    }
+
+    @Test
+    public void finiteNumbersMustNotBecomeInfinityDuringComparison() {
+        final BigDecimal large = new BigDecimal("1e400");
+        final ReferenceCheck check = new ReferenceCheck();
+        check.same("exact", Double.POSITIVE_INFINITY, () -> large);
+        check.value("scalar", large, () -> Double.POSITIVE_INFINITY);
+        check.value("text", "-1e400", () -> Double.NEGATIVE_INFINITY);
+        final AssertionError error = assertThrows(AssertionError.class, check::assertNoDifference);
+        assertTrue(error.getMessage(), error.getMessage().contains("3 of 3"));
     }
 
     @Test

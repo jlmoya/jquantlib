@@ -40,6 +40,11 @@ public final class ReferenceCheck {
             differences.add(what + ": C++ " + expected + ", but " + e);
             return;
         }
+        // A finite JSON decimal can overflow during conversion to double.
+        if (Double.isInfinite(expected) && !explicitInfinity(cpp)) {
+            differences.add(what + ": " + actual + ", C++ " + cpp + " exceeds the double range");
+            return;
+        }
         if (Double.compare(actual, expected) == 0) {
             return;
         }
@@ -49,6 +54,13 @@ public final class ReferenceCheck {
                 || !(error <= Math.max(Tolerance.TIGHT_ABS, relative * Math.abs(expected)))) {
             differences.add(what + ": " + actual + ", C++ " + expected + ", difference " + error);
         }
+    }
+
+    private static boolean explicitInfinity(final Object value) {
+        return switch (value.toString().trim()) {
+        case "Infinity", "+Infinity", "-Infinity" -> true;
+        default -> false;
+        };
     }
 
     public void values(final String what, final Object cpp, final Supplier<double[]> calculated) {
@@ -94,7 +106,7 @@ public final class ReferenceCheck {
     private static boolean sameNumber(final Number expected, final Number actual) {
         // Converting infinity to long saturates at a finite endpoint, and NaN converts to zero.
         if (!Double.isFinite(expected.doubleValue()) || !Double.isFinite(actual.doubleValue())) {
-            return Double.compare(expected.doubleValue(), actual.doubleValue()) == 0;
+            return expected.equals(actual);
         }
         return expected.longValue() == actual.longValue();
     }
