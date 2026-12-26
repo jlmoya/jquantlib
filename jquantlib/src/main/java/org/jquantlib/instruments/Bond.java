@@ -252,13 +252,14 @@ public class Bond extends Instrument {
         if ( date.isNull() ) {
             date = settlementDate();
         }
-        // the first date is null
+        // QuantLib v1.44.1 bond.cpp:122-137 uses the first matching redemption, even on a shared date.
         for ( int i = 1; i < notionalSchedule_.size(); ++i ) {
-            if ( date.lt(notionalSchedule_.get(i)) ) {
-                return notionals_.get(i - 1);
+            final int order = date.compareTo(notionalSchedule_.get(i));
+            if ( order <= 0 ) {
+                return notionals_.get(order == 0 ? i : i - 1);
             }
         }
-        // on or after the last redemption
+        // after the last redemption
         return 0.0;
     }
 
