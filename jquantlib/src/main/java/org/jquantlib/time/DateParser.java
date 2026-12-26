@@ -96,78 +96,102 @@ public class DateParser {
     }
 
     /**
-     * Convert a date string given a C-style {@code strftime(3)} format.
-     *
-     * <p>Port of v1.42.1 {@code DateParser::parseFormatted}
-     * ({@code ql/utilities/dataparsers.cpp:90-104}). Supports the format
-     * specifiers exercised by the C++ test-suite:
-     * <ul>
-     *  <li>{@code %Y} — 4-digit year</li>
-     *  <li>{@code %m} — 2-digit month (1-12)</li>
-     *  <li>{@code %d} — 2-digit day (1-31)</li>
-     * </ul>
-     * Any literal characters in the format (e.g. {@code '-'}, {@code '/'}) must
-     * match the corresponding positions in the input.
-     *
-     * <p>This implementation builds an equivalent
-     * {@link java.text.SimpleDateFormat} pattern by token-substitution, then
-     * delegates to it. {@code SimpleDateFormat} is lenient by default; for
-     * formats without separators (e.g. {@code "%Y%m%d"}) the lenient parser
-     * correctly consumes 4+2+2 digit blocks.
-     *
-     * @param str  the date string
-     * @param fmt  the strftime-style format
-     * @return parsed {@link Date}
+     * Parse the date fields of a Boost date_input_facet format, as in
+     * QuantLib v1.44.1 ql/utilities/dataparsers.cpp:92-102.
+     * Separators consume a character and parsed weekdays do not constrain the date.
      */
     public static Date parseFormatted(final String str, final String fmt) {
-        final StringBuilder pattern = new StringBuilder();
-        int i = 0;
-        while (i < fmt.length()) {
-            final char c = fmt.charAt(i);
-            if (c == '%' && i + 1 < fmt.length()) {
-                final char tok = fmt.charAt(i + 1);
-                switch (tok) {
-                case 'Y':
-                    pattern.append("yyyy");
-                    break;
-                case 'm':
-                    pattern.append("MM");
-                    break;
-                case 'd':
-                    pattern.append("dd");
-                    break;
-                case '%':
-                    pattern.append('%');
-                    break;
-                default:
-                    QL.require(false, "unsupported strftime specifier '%" + tok + "' in format: " + fmt);
+        final String input = str.stripLeading();
+        int year = 1400, month = 1, day = 1, ordinal = 0;
+        int pos = 0;
+        for ( int i = 0; i < fmt.length() && pos < input.length(); ++i ) {
+            if ( fmt.charAt(i) != '%' ) {
+                ++pos;
+                continue;
+            }
+            if ( ++i == fmt.length() ) {
+                break;
+            }
+            final char token = fmt.charAt(i);
+            switch ( token ) {
+                case '%' -> ++pos;
+                case 'a', 'A', 'b', 'B' -> {
+                    final String[] names = switch ( token ) {
+                        case 'a' -> Names.SHORT_WEEKDAYS;
+                        case 'A' -> Names.WEEKDAYS;
+                        case 'b' -> Names.SHORT_MONTHS;
+                        default -> Names.MONTHS;
+                    };
+                    int index = 0;
+                    while ( index < names.length && (names[index].isEmpty()
+                            || !input.regionMatches(true, pos, names[index], 0, names[index].length())) ) {
+                        ++index;
+                    }
+                    if ( index == names.length ) {
+                        return failedExtraction();
+                    }
+                    pos += names[index].length();
+                    if ( token == 'b' || token == 'B' ) {
+                        month = index + 1;
+                    }
                 }
-                i += 2;
-            } else {
-                // literal: escape SimpleDateFormat metacharacters
-                if (Character.isLetter(c)) {
-                    pattern.append('\'').append(c).append('\'');
-                } else {
-                    pattern.append(c);
+                case 'Y', 'y', 'm', 'd', 'e', 'j' -> {
+                    final int width = token == 'Y' ? 4 : token == 'j' ? 3 : 2;
+                    if ( pos + width > input.length() ) {
+                        return failedExtraction();
+                    }
+                    int value = 0;
+                    for ( int n = 0; n < width; ++n ) {
+                        final char digit = input.charAt(pos++);
+                        if ( token == 'e' && n == 0 && digit == ' ' ) {
+                            continue;
+                        }
+                        if ( digit < '0' || digit > '9' ) {
+                            return failedExtraction();
+                        }
+                        value = 10 * value + digit - '0';
+                    }
+                    switch ( token ) {
+                        case 'Y' -> year = value;
+                        case 'y' -> year = 2000 + value;
+                        case 'm' -> month = value;
+                        case 'd', 'e' -> day = value;
+                        case 'j' -> {
+                            if ( value < 1 || value > 366 ) {
+                                return failedExtraction();
+                            }
+                            ordinal = value;
+                        }
+                    }
                 }
-                i++;
+                default -> { /* Boost ignores unknown conversions. */ }
             }
         }
-
-        final java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat(pattern.toString());
-        sdf.setLenient(false);
-        final java.util.Date parsed;
-        try {
-            parsed = sdf.parse(str);
-        } catch (final java.text.ParseException ex) {
-            throw new IllegalArgumentException("unable to parse '" + str + "' with format '" + fmt + "': " + ex.getMessage(), ex);
+        if ( year < 1400 || month < 1 || month > 12 || day < 1 || day > 31 ) {
+            return failedExtraction();
         }
-        final java.util.Calendar cal = java.util.Calendar.getInstance();
-        cal.setTime(parsed);
-        final int day = cal.get(java.util.Calendar.DAY_OF_MONTH);
-        final int month = cal.get(java.util.Calendar.MONTH) + 1; // Calendar.MONTH is 0-based
-        final int year = cal.get(java.util.Calendar.YEAR);
-        return new Date(day, Month.valueOf(month), year);
+        final java.time.LocalDate first = java.time.LocalDate.of(year, ordinal > 0 ? 1 : month, 1);
+        if ( ordinal == 0 && day > first.lengthOfMonth() ) {
+            return failedExtraction();
+        }
+        final java.time.LocalDate parsed = first.plusDays((ordinal > 0 ? ordinal : day) - 1L);
+        return new Date(Date.minDate().serialNumber() + parsed.toEpochDay() - EPOCH_1901);
     }
 
+    private static final long EPOCH_1901 = java.time.LocalDate.of(1901, 1, 1).toEpochDay();
+
+    private static Date failedExtraction() {
+        // Boost leaves a not-a-date-time value. Its day difference narrowed
+        // to QuantLib's Integer is -2, so the Date range check reports 365.
+        return new Date(Date.minDate().serialNumber() - 2);
+    }
+
+    private static final class Names {
+        private static final java.text.DateFormatSymbols ENGLISH =
+                java.text.DateFormatSymbols.getInstance(java.util.Locale.ENGLISH);
+        static final String[] MONTHS = ENGLISH.getMonths();
+        static final String[] SHORT_MONTHS = ENGLISH.getShortMonths();
+        static final String[] WEEKDAYS = ENGLISH.getWeekdays();
+        static final String[] SHORT_WEEKDAYS = ENGLISH.getShortWeekdays();
+    }
 }
