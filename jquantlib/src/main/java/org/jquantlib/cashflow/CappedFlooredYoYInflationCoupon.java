@@ -110,6 +110,10 @@ public class CappedFlooredYoYInflationCoupon extends YoYInflationCoupon {
         registerWith(underlying);
     }
 
+    public CappedFlooredYoYInflationCoupon(final YoYInflationCoupon underlying, final double cap) {
+        this(underlying, cap, Constants.NULL_REAL);
+    }
+
     /** Convenience: wrap an underlying with no cap/floor (pure pass-through). */
     public CappedFlooredYoYInflationCoupon(final YoYInflationCoupon underlying) {
         this(underlying, Constants.NULL_REAL, Constants.NULL_REAL);
@@ -129,6 +133,44 @@ public class CappedFlooredYoYInflationCoupon extends YoYInflationCoupon {
         this.isFloored_ = false;
         this.isCapped_ = false;
         setCommon(cap, floor);
+    }
+
+    public CappedFlooredYoYInflationCoupon(final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final int fixingDays, final YoYInflationIndex index, final Period observationLag,
+            final CPI.InterpolationType interpolation, final DayCounter dayCounter) {
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, observationLag, interpolation, dayCounter,
+                1.0);
+    }
+
+    public CappedFlooredYoYInflationCoupon(final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final int fixingDays, final YoYInflationIndex index, final Period observationLag,
+            final CPI.InterpolationType interpolation, final DayCounter dayCounter, final double gearing) {
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, observationLag, interpolation, dayCounter,
+                gearing, 0.0);
+    }
+
+    public CappedFlooredYoYInflationCoupon(final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final int fixingDays, final YoYInflationIndex index, final Period observationLag,
+            final CPI.InterpolationType interpolation, final DayCounter dayCounter, final double gearing,
+            final double spread) {
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, observationLag, interpolation, dayCounter,
+                gearing, spread, Constants.NULL_REAL);
+    }
+
+    public CappedFlooredYoYInflationCoupon(final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final int fixingDays, final YoYInflationIndex index, final Period observationLag,
+            final CPI.InterpolationType interpolation, final DayCounter dayCounter, final double gearing,
+            final double spread, final double cap) {
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, observationLag, interpolation, dayCounter,
+                gearing, spread, cap, Constants.NULL_REAL);
+    }
+
+    public CappedFlooredYoYInflationCoupon(final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final int fixingDays, final YoYInflationIndex index, final Period observationLag,
+            final CPI.InterpolationType interpolation, final DayCounter dayCounter, final double gearing,
+            final double spread, final double cap, final double floor) {
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, observationLag, interpolation, dayCounter,
+                gearing, spread, cap, floor, new Date(), new Date());
     }
 
     //

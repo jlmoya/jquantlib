@@ -159,24 +159,6 @@ public class CashFlowsYieldTest {
         return f;
     }
 
-    /** The functions without the choice of flows and of the npv date. */
-    private static Map<String, DoubleSupplier> instanceFunctions(final Leg l, final InterestRate y, final Date s) {
-        final CashFlows c = CashFlows.getInstance();
-        final DoubleUnaryOperator yield = factor -> c.irr(l, factor * c.npv(l, y, s), y.dayCounter(), y.compounding(),
-                y.frequency(), s, 1.0e-10, 100, 0.05);
-        final Map<String, DoubleSupplier> f = new TreeMap<>();
-        f.put("npv", () -> c.npv(l, y, s));
-        f.put("bps", () -> c.bps(l, y, s));
-        f.put("simple duration", () -> c.duration(l, y, Duration.Simple, s));
-        f.put("modified duration", () -> c.duration(l, y, Duration.Modified, s));
-        f.put("macaulay duration", () -> c.duration(l, y, Duration.Macaulay, s));
-        f.put("convexity", () -> c.convexity(l, y, s));
-        f.put("yield value of a basis point", () -> c.yieldValueBasisPoint(l, y, s));
-        f.put("yield", () -> yield.applyAsDouble(1.01));
-        f.put("yield for a price of the wrong sign", () -> yield.applyAsDouble(-1.01));
-        return f;
-    }
-
     private static Map<String, DoubleSupplier> bondFunctions(final Bond b, final InterestRate y, final Date s) {
         final Map<String, DoubleSupplier> f = new TreeMap<>();
         f.put("clean price", () -> BondFunctions.cleanPrice(b, y, s));
@@ -261,9 +243,6 @@ public class CashFlowsYieldTest {
         final JSONObject yields = cpp.getJSONObject("cash flows");
         compare("cash flows", cashFlows(leg, rate, include < 0 ? null : Boolean.valueOf(include == 1), settlement,
                 npvDate), yields, differences);
-        if (include < 0 && npvDate.isNull()) {
-            compare("instance", instanceFunctions(leg, rate, settlement), yields, differences);
-        }
         if (cpp.has("curve")) {
             compare("curve", curveFunctions(leg, settlement, npvDate.isNull() ? settlement : npvDate),
                     cpp.getJSONObject("curve"), differences);

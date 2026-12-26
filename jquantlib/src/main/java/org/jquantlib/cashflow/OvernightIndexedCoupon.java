@@ -251,6 +251,84 @@ public class OvernightIndexedCoupon extends FloatingRateCoupon {
         }
     }
 
+    public OvernightIndexedCoupon(final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final OvernightIndex overnightIndex, final double gearing) {
+        this(paymentDate, nominal, startDate, endDate, overnightIndex, gearing, 0.0);
+    }
+
+    public OvernightIndexedCoupon(final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final OvernightIndex overnightIndex, final double gearing, final double spread) {
+        this(paymentDate, nominal, startDate, endDate, overnightIndex, gearing, spread, new Date(), new Date());
+    }
+
+    public OvernightIndexedCoupon(final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final OvernightIndex overnightIndex, final double gearing, final double spread,
+            final Date refPeriodStart, final Date refPeriodEnd) {
+        this(paymentDate, nominal, startDate, endDate, overnightIndex, gearing, spread, refPeriodStart, refPeriodEnd,
+                new DayCounter());
+    }
+
+    public OvernightIndexedCoupon(final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final OvernightIndex overnightIndex, final double gearing, final double spread,
+            final Date refPeriodStart, final Date refPeriodEnd, final DayCounter dayCounter) {
+        this(paymentDate, nominal, startDate, endDate, overnightIndex, gearing, spread, refPeriodStart, refPeriodEnd,
+                dayCounter, false);
+    }
+
+    public OvernightIndexedCoupon(final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final OvernightIndex overnightIndex, final double gearing, final double spread,
+            final Date refPeriodStart, final Date refPeriodEnd, final DayCounter dayCounter,
+            final boolean telescopicValueDates) {
+        this(paymentDate, nominal, startDate, endDate, overnightIndex, gearing, spread, refPeriodStart, refPeriodEnd,
+                dayCounter, telescopicValueDates, RateAveraging.Type.Compound);
+    }
+
+    public OvernightIndexedCoupon(final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final OvernightIndex overnightIndex, final double gearing, final double spread,
+            final Date refPeriodStart, final Date refPeriodEnd, final DayCounter dayCounter,
+            final boolean telescopicValueDates, final RateAveraging.Type averagingMethod) {
+        this(paymentDate, nominal, startDate, endDate, overnightIndex, gearing, spread, refPeriodStart, refPeriodEnd,
+                dayCounter, telescopicValueDates, averagingMethod, Constants.NULL_NATURAL);
+    }
+
+    public OvernightIndexedCoupon(final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final OvernightIndex overnightIndex, final double gearing, final double spread,
+            final Date refPeriodStart, final Date refPeriodEnd, final DayCounter dayCounter,
+            final boolean telescopicValueDates, final RateAveraging.Type averagingMethod, final int lookbackDays) {
+        this(paymentDate, nominal, startDate, endDate, overnightIndex, gearing, spread, refPeriodStart, refPeriodEnd,
+                dayCounter, telescopicValueDates, averagingMethod, lookbackDays, 0);
+    }
+
+    public OvernightIndexedCoupon(final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final OvernightIndex overnightIndex, final double gearing, final double spread,
+            final Date refPeriodStart, final Date refPeriodEnd, final DayCounter dayCounter,
+            final boolean telescopicValueDates, final RateAveraging.Type averagingMethod, final int lookbackDays,
+            final int lockoutDays) {
+        this(paymentDate, nominal, startDate, endDate, overnightIndex, gearing, spread, refPeriodStart, refPeriodEnd,
+                dayCounter, telescopicValueDates, averagingMethod, lookbackDays, lockoutDays, false);
+    }
+
+    public OvernightIndexedCoupon(final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final OvernightIndex overnightIndex, final double gearing, final double spread,
+            final Date refPeriodStart, final Date refPeriodEnd, final DayCounter dayCounter,
+            final boolean telescopicValueDates, final RateAveraging.Type averagingMethod, final int lookbackDays,
+            final int lockoutDays, final boolean applyObservationShift) {
+        this(paymentDate, nominal, startDate, endDate, overnightIndex, gearing, spread, refPeriodStart, refPeriodEnd,
+                dayCounter, telescopicValueDates, averagingMethod, lookbackDays, lockoutDays, applyObservationShift,
+                false);
+    }
+
+    public OvernightIndexedCoupon(final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final OvernightIndex overnightIndex, final double gearing, final double spread,
+            final Date refPeriodStart, final Date refPeriodEnd, final DayCounter dayCounter,
+            final boolean telescopicValueDates, final RateAveraging.Type averagingMethod, final int lookbackDays,
+            final int lockoutDays, final boolean applyObservationShift, final boolean compoundSpreadDaily,
+            final Date rateComputationStartDate, final Date rateComputationEndDate, final Date exCouponDate) {
+        this(paymentDate, nominal, startDate, endDate, overnightIndex, gearing, spread, refPeriodStart, refPeriodEnd,
+                dayCounter, telescopicValueDates, averagingMethod, lookbackDays, lockoutDays, applyObservationShift,
+                compoundSpreadDaily, rateComputationStartDate, rateComputationEndDate, exCouponDate, null);
+    }
+
     /**
      * Convenience constructor with Compound averaging and default gearing/spread.
      */

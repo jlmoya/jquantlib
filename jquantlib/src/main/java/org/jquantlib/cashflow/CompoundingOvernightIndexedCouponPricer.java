@@ -60,6 +60,10 @@ public class CompoundingOvernightIndexedCouponPricer extends OvernightIndexedCou
         super(v, effectiveVolatilityInput);
     }
 
+    public CompoundingOvernightIndexedCouponPricer(final Handle< OptionletVolatilityStructure > v) {
+        this(v, false);
+    }
+
     /**
      * Single-fixing growth factors — mirror of the C++ {@code growthFactor} lambda in {@code compute}
      * (overnightindexedcouponpricer.cpp:117-125, v1.43).

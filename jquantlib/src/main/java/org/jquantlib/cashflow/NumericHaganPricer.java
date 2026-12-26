@@ -23,6 +23,7 @@ package org.jquantlib.cashflow;
 
 import org.jquantlib.Settings;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.GaussKronrodAdaptive;
 import org.jquantlib.math.integrals.GaussKronrodNonAdaptive;
@@ -70,6 +71,24 @@ public class NumericHaganPricer extends HaganPricer {
         this.upperLimit_ = upperLimit;
         this.precision_ = precision;
         this.hardUpperLimit_ = hardUpperLimit;
+    }
+
+    public NumericHaganPricer(final Handle< SwaptionVolatilityStructure > swaptionVol,
+            final GFunctionFactory.YieldCurveModel modelOfYieldCurve, final Handle< Quote > meanReversion,
+            final double lowerLimit) {
+        this(swaptionVol, modelOfYieldCurve, meanReversion, lowerLimit, 1.0);
+    }
+
+    public NumericHaganPricer(final Handle< SwaptionVolatilityStructure > swaptionVol,
+            final GFunctionFactory.YieldCurveModel modelOfYieldCurve, final Handle< Quote > meanReversion,
+            final double lowerLimit, final double upperLimit) {
+        this(swaptionVol, modelOfYieldCurve, meanReversion, lowerLimit, upperLimit, 1.0e-6);
+    }
+
+    public NumericHaganPricer(final Handle< SwaptionVolatilityStructure > swaptionVol,
+            final GFunctionFactory.YieldCurveModel modelOfYieldCurve, final Handle< Quote > meanReversion,
+            final double lowerLimit, final double upperLimit, final double precision) {
+        this(swaptionVol, modelOfYieldCurve, meanReversion, lowerLimit, upperLimit, precision, Constants.QL_MAX_REAL);
     }
 
     public double upperLimit() {

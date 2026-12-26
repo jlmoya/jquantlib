@@ -85,6 +85,18 @@ public class AverageBMACoupon extends FloatingRateCoupon {
         this.setPricer(new AverageBMACouponPricer());
     }
 
+    public AverageBMACoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
+            final BMAIndex index, final double gearing) {
+        this(paymentDate, nominal, startDate, endDate, index, gearing, 0.0);
+    }
+
+    public AverageBMACoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
+            final BMAIndex index, final double gearing, final double spread, final Date refPeriodStart,
+            final Date refPeriodEnd) {
+        this(paymentDate, nominal, startDate, endDate, index, gearing, spread, refPeriodStart, refPeriodEnd,
+                new DayCounter());
+    }
+
     private static Date previousValidFixingDate(final Date date, final BMAIndex index) {
         Date d = date;
         while ( !index.isValidFixingDate(d) && d.gt(Date.minDate()) ) {

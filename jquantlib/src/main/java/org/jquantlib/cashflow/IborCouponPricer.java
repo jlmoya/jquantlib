@@ -53,6 +53,10 @@ public abstract class IborCouponPricer extends FloatingRateCouponPricer {
         this(capletVol, null);
     }
 
+    public IborCouponPricer() {
+        this(new Handle< OptionletVolatilityStructure >());
+    }
+
     /**
      * @param useIndexedCoupon whether the coupons forecast the index over its own tenor rather than over the coupon's
      *                         period; {@code null} takes what {@link IborCoupon.Settings} says now
@@ -77,6 +81,10 @@ public abstract class IborCouponPricer extends FloatingRateCouponPricer {
         this.capletVol_ = capletVol;
         this.capletVol_.addObserver(this);
         update();
+    }
+
+    public void setCapletVolatility() {
+        setCapletVolatility(new Handle< OptionletVolatilityStructure >());
     }
 
     @Override

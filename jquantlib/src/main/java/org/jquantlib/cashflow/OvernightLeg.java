@@ -165,9 +165,17 @@ public class OvernightLeg {
         return this;
     }
 
+    public OvernightLeg compoundingSpreadDaily() {
+        return compoundingSpreadDaily(true);
+    }
+
     public OvernightLeg withObservationShift(final boolean shift) {
         applyObservationShift_ = shift;
         return this;
+    }
+
+    public OvernightLeg withObservationShift() {
+        return withObservationShift(true);
     }
 
     /**
@@ -211,6 +219,10 @@ public class OvernightLeg {
     public OvernightLeg withDailyCapFloor(final boolean dailyCapFloor) {
         dailyCapFloor_ = dailyCapFloor;
         return this;
+    }
+
+    public OvernightLeg withDailyCapFloor() {
+        return withDailyCapFloor(true);
     }
 
     /**

@@ -41,17 +41,8 @@ import org.jquantlib.time.calendars.NullCalendar;
  * <p>
  * The embedded (European) option follows the Black "European bond option" treatment in Hull, Fourth Edition, Chapter
  * 20.
- *
- * <h3>Java port deviations from C++ v1.42.1</h3>
- * <ul>
- * <li>Uses {@link CashFlows#irr} (instance method) and {@link CashFlows#duration}
- *     (instance method) since {@link CashFlows} does not expose static
- *     {@code yield()} / {@code duration()} variants taking
- *     {@code includeSettlementDateFlows + npvDate} like the C++ static methods.
- *     Behaviorally equivalent for the Black engine's needs.
- * <li>Mirrors C++'s implicit instantiation of a {@link CallableBondConstantVolatility}
- *     wrapping the supplied {@link Quote} when the simpler ctor is used.
- * </ul>
+ * <p>
+ * The constructor with a quote wraps it in a {@link CallableBondConstantVolatility}, as in C++.
  */
 public class BlackCallableFixedRateBondEngine extends CallableBondEngineImpl {
 

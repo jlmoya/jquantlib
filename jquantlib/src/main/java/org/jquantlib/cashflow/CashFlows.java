@@ -164,6 +164,11 @@ public class CashFlows {
         return totalNPV / discountCurve.discount(npvDate);
     }
 
+    public static double npv(final Leg leg, final YieldTermStructure discountCurve,
+            final Boolean includeSettlementDateFlows, final Date settlementDate) {
+        return npv(leg, discountCurve, includeSettlementDateFlows, settlementDate, new Date());
+    }
+
     public static double npv(final Leg leg, final YieldTermStructure discountCurve) {
         return npv(leg, discountCurve, null, null, null);
     }
@@ -227,6 +232,20 @@ public class CashFlows {
         npv /= d;
         bps = basisPoint_ * bps / d;
         return new double[] { npv, bps };
+    }
+
+    public static double[] npvbps(final Leg leg, final YieldTermStructure discountCurve) {
+        return npvbps(leg, discountCurve, null);
+    }
+
+    public static double[] npvbps(final Leg leg, final YieldTermStructure discountCurve,
+            final Boolean includeSettlementDateFlows) {
+        return npvbps(leg, discountCurve, includeSettlementDateFlows, new Date());
+    }
+
+    public static double[] npvbps(final Leg leg, final YieldTermStructure discountCurve,
+            final Boolean includeSettlementDateFlows, final Date settlementDate) {
+        return npvbps(leg, discountCurve, includeSettlementDateFlows, settlementDate, new Date());
     }
 
     /**
@@ -302,11 +321,41 @@ public class CashFlows {
         return npv;
     }
 
+    public static double npv(final Leg leg, final InterestRate y) {
+        return npv(leg, y, null);
+    }
+
+    public static double npv(final Leg leg, final InterestRate y, final Boolean includeSettlementDateFlows) {
+        return npv(leg, y, includeSettlementDateFlows, new Date());
+    }
+
+    public static double npv(final Leg leg, final InterestRate y, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        return npv(leg, y, includeSettlementDateFlows, settlementDate, new Date());
+    }
+
     public static double npv(final Leg leg, final double yield, final DayCounter dayCounter,
             final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
             final Date settlementDate, final Date npvDate) {
         return npv(leg, new InterestRate(yield, dayCounter, compounding, frequency), includeSettlementDateFlows,
                 settlementDate, npvDate);
+    }
+
+    public static double npv(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency) {
+        return npv(leg, yield, dayCounter, compounding, frequency, null);
+    }
+
+    public static double npv(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows) {
+        return npv(leg, yield, dayCounter, compounding, frequency, includeSettlementDateFlows, new Date());
+    }
+
+    public static double npv(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        return npv(leg, yield, dayCounter, compounding, frequency, includeSettlementDateFlows, settlementDate,
+                new Date());
     }
 
     /** The amount of a flow, zero if it trades ex-coupon at the settlement date. */
@@ -340,6 +389,11 @@ public class CashFlows {
             }
         }
         return basisPoint_ * bps / discountCurve.discount(npvDate);
+    }
+
+    public static double bps(final Leg leg, final YieldTermStructure discountCurve,
+            final Boolean includeSettlementDateFlows, final Date settlementDate) {
+        return bps(leg, discountCurve, includeSettlementDateFlows, settlementDate, new Date());
     }
 
     public static double bps(final Leg leg, final YieldTermStructure discountCurve) {
@@ -386,6 +440,16 @@ public class CashFlows {
     }
 
     public static double atmRate(final Leg leg, final YieldTermStructure discountCurve,
+            final Boolean includeSettlementDateFlows, final Date settlementDate) {
+        return atmRate(leg, discountCurve, includeSettlementDateFlows, settlementDate, new Date());
+    }
+
+    public static double atmRate(final Leg leg, final YieldTermStructure discountCurve,
+            final Boolean includeSettlementDateFlows, final Date settlementDate, final Date npvDate) {
+        return atmRate(leg, discountCurve, includeSettlementDateFlows, settlementDate, npvDate, null);
+    }
+
+    public static double atmRate(final Leg leg, final YieldTermStructure discountCurve,
             final Boolean includeSettlementDateFlows) {
         return atmRate(leg, discountCurve, includeSettlementDateFlows, null, null, null);
     }
@@ -415,11 +479,41 @@ public class CashFlows {
         return bps(leg, flatRate, includeSettlementDateFlows, settlementDate, npvDate);
     }
 
+    public static double bps(final Leg leg, final InterestRate yield) {
+        return bps(leg, yield, null);
+    }
+
+    public static double bps(final Leg leg, final InterestRate yield, final Boolean includeSettlementDateFlows) {
+        return bps(leg, yield, includeSettlementDateFlows, new Date());
+    }
+
+    public static double bps(final Leg leg, final InterestRate yield, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        return bps(leg, yield, includeSettlementDateFlows, settlementDate, new Date());
+    }
+
     public static double bps(final Leg leg, final double yield, final DayCounter dayCounter,
             final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
             final Date settlementDate, final Date npvDate) {
         return bps(leg, new InterestRate(yield, dayCounter, compounding, frequency), includeSettlementDateFlows,
                 settlementDate, npvDate);
+    }
+
+    public static double bps(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency) {
+        return bps(leg, yield, dayCounter, compounding, frequency, null);
+    }
+
+    public static double bps(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows) {
+        return bps(leg, yield, dayCounter, compounding, frequency, includeSettlementDateFlows, new Date());
+    }
+
+    public static double bps(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        return bps(leg, yield, dayCounter, compounding, frequency, includeSettlementDateFlows, settlementDate,
+                new Date());
     }
 
     /**
@@ -435,6 +529,37 @@ public class CashFlows {
         final IrrFinder objFunction = new IrrFinder(leg, npv, dayCounter, compounding, frequency,
                 includeSettlementDateFlows, settlementDate, npvDate);
         return solver.solve(objFunction, accuracy, guess, guess / 10.0);
+    }
+
+    public static double yield(final Leg leg, final double npv, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency) {
+        return CashFlows.yield(leg, npv, dayCounter, compounding, frequency, null);
+    }
+
+    public static double yield(final Leg leg, final double npv, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows) {
+        return CashFlows.yield(leg, npv, dayCounter, compounding, frequency, includeSettlementDateFlows, new Date());
+    }
+
+    public static double yield(final Leg leg, final double npv, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        return CashFlows.yield(leg, npv, dayCounter, compounding, frequency, includeSettlementDateFlows, settlementDate,
+                new Date());
+    }
+
+    public static double yield(final Leg leg, final double npv, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
+            final Date settlementDate, final Date npvDate, final double accuracy) {
+        return CashFlows.yield(leg, npv, dayCounter, compounding, frequency, includeSettlementDateFlows, settlementDate,
+                npvDate, accuracy, 100);
+    }
+
+    public static double yield(final Leg leg, final double npv, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
+            final Date settlementDate, final Date npvDate, final double accuracy, final int maxIterations) {
+        return CashFlows.yield(leg, npv, dayCounter, compounding, frequency, includeSettlementDateFlows, settlementDate,
+                npvDate, accuracy, maxIterations, 0.05);
     }
 
     public static double yield(final Leg leg, final double npv, final DayCounter dayCounter,
@@ -563,11 +688,43 @@ public class CashFlows {
         }
     }
 
+    public static double duration(final Leg leg, final InterestRate y, final Duration type) {
+        return duration(leg, y, type, null);
+    }
+
+    public static double duration(final Leg leg, final InterestRate y, final Duration type,
+            final Boolean includeSettlementDateFlows) {
+        return duration(leg, y, type, includeSettlementDateFlows, new Date());
+    }
+
+    public static double duration(final Leg leg, final InterestRate y, final Duration type,
+            final Boolean includeSettlementDateFlows, final Date settlementDate) {
+        return duration(leg, y, type, includeSettlementDateFlows, settlementDate, new Date());
+    }
+
     public static double duration(final Leg leg, final double yield, final DayCounter dayCounter,
             final Compounding compounding, final Frequency frequency, final Duration type,
             final Boolean includeSettlementDateFlows, final Date settlementDate, final Date npvDate) {
         return duration(leg, new InterestRate(yield, dayCounter, compounding, frequency), type,
                 includeSettlementDateFlows, settlementDate, npvDate);
+    }
+
+    public static double duration(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Duration type) {
+        return duration(leg, yield, dayCounter, compounding, frequency, type, null);
+    }
+
+    public static double duration(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Duration type,
+            final Boolean includeSettlementDateFlows) {
+        return duration(leg, yield, dayCounter, compounding, frequency, type, includeSettlementDateFlows, new Date());
+    }
+
+    public static double duration(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Duration type,
+            final Boolean includeSettlementDateFlows, final Date settlementDate) {
+        return duration(leg, yield, dayCounter, compounding, frequency, type, includeSettlementDateFlows,
+                settlementDate, new Date());
     }
 
     /**
@@ -639,11 +796,41 @@ public class CashFlows {
         return d2Pdy2 / P;
     }
 
+    public static double convexity(final Leg leg, final InterestRate y) {
+        return convexity(leg, y, null);
+    }
+
+    public static double convexity(final Leg leg, final InterestRate y, final Boolean includeSettlementDateFlows) {
+        return convexity(leg, y, includeSettlementDateFlows, new Date());
+    }
+
+    public static double convexity(final Leg leg, final InterestRate y, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        return convexity(leg, y, includeSettlementDateFlows, settlementDate, new Date());
+    }
+
     public static double convexity(final Leg leg, final double yield, final DayCounter dayCounter,
             final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
             final Date settlementDate, final Date npvDate) {
         return convexity(leg, new InterestRate(yield, dayCounter, compounding, frequency),
                 includeSettlementDateFlows, settlementDate, npvDate);
+    }
+
+    public static double convexity(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency) {
+        return convexity(leg, yield, dayCounter, compounding, frequency, null);
+    }
+
+    public static double convexity(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows) {
+        return convexity(leg, yield, dayCounter, compounding, frequency, includeSettlementDateFlows, new Date());
+    }
+
+    public static double convexity(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        return convexity(leg, yield, dayCounter, compounding, frequency, includeSettlementDateFlows, settlementDate,
+                new Date());
     }
 
     /** Basis-point value, obtained by setting dy = 0.0001 in the 2nd-order Taylor series expansion. */
@@ -670,11 +857,42 @@ public class CashFlows {
         return delta + 0.5 * gamma;
     }
 
+    public static double basisPointValue(final Leg leg, final InterestRate y) {
+        return basisPointValue(leg, y, null);
+    }
+
+    public static double basisPointValue(final Leg leg, final InterestRate y,
+            final Boolean includeSettlementDateFlows) {
+        return basisPointValue(leg, y, includeSettlementDateFlows, new Date());
+    }
+
+    public static double basisPointValue(final Leg leg, final InterestRate y, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        return basisPointValue(leg, y, includeSettlementDateFlows, settlementDate, new Date());
+    }
+
     public static double basisPointValue(final Leg leg, final double yield, final DayCounter dayCounter,
             final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
             final Date settlementDate, final Date npvDate) {
         return basisPointValue(leg, new InterestRate(yield, dayCounter, compounding, frequency),
                 includeSettlementDateFlows, settlementDate, npvDate);
+    }
+
+    public static double basisPointValue(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency) {
+        return basisPointValue(leg, yield, dayCounter, compounding, frequency, null);
+    }
+
+    public static double basisPointValue(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows) {
+        return basisPointValue(leg, yield, dayCounter, compounding, frequency, includeSettlementDateFlows, new Date());
+    }
+
+    public static double basisPointValue(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        return basisPointValue(leg, yield, dayCounter, compounding, frequency, includeSettlementDateFlows,
+                settlementDate, new Date());
     }
 
     /**
@@ -700,11 +918,43 @@ public class CashFlows {
         return (1.0 / (-npv * modifiedDuration)) * shift;
     }
 
+    public static double yieldValueBasisPoint(final Leg leg, final InterestRate y) {
+        return yieldValueBasisPoint(leg, y, null);
+    }
+
+    public static double yieldValueBasisPoint(final Leg leg, final InterestRate y,
+            final Boolean includeSettlementDateFlows) {
+        return yieldValueBasisPoint(leg, y, includeSettlementDateFlows, new Date());
+    }
+
+    public static double yieldValueBasisPoint(final Leg leg, final InterestRate y,
+            final Boolean includeSettlementDateFlows, final Date settlementDate) {
+        return yieldValueBasisPoint(leg, y, includeSettlementDateFlows, settlementDate, new Date());
+    }
+
     public static double yieldValueBasisPoint(final Leg leg, final double yield, final DayCounter dayCounter,
             final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
             final Date settlementDate, final Date npvDate) {
         return yieldValueBasisPoint(leg, new InterestRate(yield, dayCounter, compounding, frequency),
                 includeSettlementDateFlows, settlementDate, npvDate);
+    }
+
+    public static double yieldValueBasisPoint(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency) {
+        return yieldValueBasisPoint(leg, yield, dayCounter, compounding, frequency, null);
+    }
+
+    public static double yieldValueBasisPoint(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows) {
+        return yieldValueBasisPoint(leg, yield, dayCounter, compounding, frequency, includeSettlementDateFlows,
+                new Date());
+    }
+
+    public static double yieldValueBasisPoint(final Leg leg, final double yield, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        return yieldValueBasisPoint(leg, yield, dayCounter, compounding, frequency, includeSettlementDateFlows,
+                settlementDate, new Date());
     }
 
     //
@@ -741,6 +991,10 @@ public class CashFlows {
         return true;
     }
 
+    public static boolean isExpired(final Leg leg) {
+        return isExpired(leg, null);
+    }
+
     public static boolean isExpired(final Leg leg, final Boolean includeSettlementDateFlows) {
         return isExpired(leg, includeSettlementDateFlows, null);
     }
@@ -756,6 +1010,14 @@ public class CashFlows {
         return -1;
     }
 
+    public static int previousCashFlow(final Leg leg) {
+        return previousCashFlow(leg, null);
+    }
+
+    public static int previousCashFlow(final Leg leg, final Boolean includeSettlementDateFlows) {
+        return previousCashFlow(leg, includeSettlementDateFlows, new Date());
+    }
+
     /** Index of the first flow not paid yet at the settlement date, the size of the leg if there is none. */
     public static int nextCashFlow(final Leg leg, final Boolean includeSettlementDateFlows, Date settlementDate) {
         settlementDate = orEvaluationDate(settlementDate);
@@ -765,6 +1027,14 @@ public class CashFlows {
             }
         }
         return leg.size();
+    }
+
+    public static int nextCashFlow(final Leg leg) {
+        return nextCashFlow(leg, null);
+    }
+
+    public static int nextCashFlow(final Leg leg, final Boolean includeSettlementDateFlows) {
+        return nextCashFlow(leg, includeSettlementDateFlows, new Date());
     }
 
     /** The flows paid on the date of the last flow already paid, latest first. */
@@ -838,6 +1108,10 @@ public class CashFlows {
         return i < 0 ? new Date() : leg.get(i).date();
     }
 
+    public static Date previousCashFlowDate(final Leg leg) {
+        return previousCashFlowDate(leg, null);
+    }
+
     public static Date previousCashFlowDate(final Leg leg, final Boolean includeSettlementDateFlows) {
         return previousCashFlowDate(leg, includeSettlementDateFlows, null);
     }
@@ -849,6 +1123,10 @@ public class CashFlows {
         return i == leg.size() ? new Date() : leg.get(i).date();
     }
 
+    public static Date nextCashFlowDate(final Leg leg) {
+        return nextCashFlowDate(leg, null);
+    }
+
     public static Date nextCashFlowDate(final Leg leg, final Boolean includeSettlementDateFlows) {
         return nextCashFlowDate(leg, includeSettlementDateFlows, null);
     }
@@ -858,6 +1136,10 @@ public class CashFlows {
         return totalAmount(previousCashFlows(leg, includeSettlementDateFlows, settlementDate));
     }
 
+    public static double previousCashFlowAmount(final Leg leg) {
+        return previousCashFlowAmount(leg, null);
+    }
+
     public static double previousCashFlowAmount(final Leg leg, final Boolean includeSettlementDateFlows) {
         return previousCashFlowAmount(leg, includeSettlementDateFlows, null);
     }
@@ -865,6 +1147,10 @@ public class CashFlows {
     public static double nextCashFlowAmount(final Leg leg, final Boolean includeSettlementDateFlows,
             final Date settlementDate) {
         return totalAmount(nextCashFlows(leg, includeSettlementDateFlows, settlementDate));
+    }
+
+    public static double nextCashFlowAmount(final Leg leg) {
+        return nextCashFlowAmount(leg, null);
     }
 
     public static double nextCashFlowAmount(final Leg leg, final Boolean includeSettlementDateFlows) {
@@ -877,6 +1163,10 @@ public class CashFlows {
         return aggregateRate(previousCashFlows(leg, includeSettlementDateFlows, settlementDate));
     }
 
+    public static double previousCouponRate(final Leg leg) {
+        return previousCouponRate(leg, null);
+    }
+
     public static double previousCouponRate(final Leg leg, final Boolean includeSettlementDateFlows) {
         return previousCouponRate(leg, includeSettlementDateFlows, null);
     }
@@ -885,6 +1175,10 @@ public class CashFlows {
     public static double nextCouponRate(final Leg leg, final Boolean includeSettlementDateFlows,
             final Date settlementDate) {
         return aggregateRate(nextCashFlows(leg, includeSettlementDateFlows, settlementDate));
+    }
+
+    public static double nextCouponRate(final Leg leg) {
+        return nextCouponRate(leg, null);
     }
 
     public static double nextCouponRate(final Leg leg, final Boolean includeSettlementDateFlows) {
@@ -897,6 +1191,10 @@ public class CashFlows {
         return c == null ? 0.0 : c.nominal();
     }
 
+    public static double nominal(final Leg leg) {
+        return nominal(leg, null);
+    }
+
     public static double nominal(final Leg leg, final Boolean includeSettlementDateFlows) {
         return nominal(leg, includeSettlementDateFlows, null);
     }
@@ -905,6 +1203,10 @@ public class CashFlows {
             final Date settlementDate) {
         final Coupon c = nextCoupon(leg, includeSettlementDateFlows, settlementDate);
         return c == null ? new Date() : c.accrualStartDate();
+    }
+
+    public static Date accrualStartDate(final Leg leg) {
+        return accrualStartDate(leg, null);
     }
 
     public static Date accrualStartDate(final Leg leg, final Boolean includeSettlementDateFlows) {
@@ -917,6 +1219,10 @@ public class CashFlows {
         return c == null ? new Date() : c.accrualEndDate();
     }
 
+    public static Date accrualEndDate(final Leg leg) {
+        return accrualEndDate(leg, null);
+    }
+
     public static Date accrualEndDate(final Leg leg, final Boolean includeSettlementDateFlows) {
         return accrualEndDate(leg, includeSettlementDateFlows, null);
     }
@@ -925,6 +1231,10 @@ public class CashFlows {
             final Date settlementDate) {
         final Coupon c = nextCoupon(leg, includeSettlementDateFlows, settlementDate);
         return c == null ? new Date() : c.referencePeriodStart();
+    }
+
+    public static Date referencePeriodStart(final Leg leg) {
+        return referencePeriodStart(leg, null);
     }
 
     public static Date referencePeriodStart(final Leg leg, final Boolean includeSettlementDateFlows) {
@@ -937,6 +1247,10 @@ public class CashFlows {
         return c == null ? new Date() : c.referencePeriodEnd();
     }
 
+    public static Date referencePeriodEnd(final Leg leg) {
+        return referencePeriodEnd(leg, null);
+    }
+
     public static Date referencePeriodEnd(final Leg leg, final Boolean includeSettlementDateFlows) {
         return referencePeriodEnd(leg, includeSettlementDateFlows, null);
     }
@@ -945,6 +1259,10 @@ public class CashFlows {
             final Date settlementDate) {
         final Coupon c = nextCoupon(leg, includeSettlementDateFlows, settlementDate);
         return c == null ? 0.0 : c.accrualPeriod();
+    }
+
+    public static double accrualPeriod(final Leg leg) {
+        return accrualPeriod(leg, null);
     }
 
     public static double accrualPeriod(final Leg leg, final Boolean includeSettlementDateFlows) {
@@ -957,6 +1275,10 @@ public class CashFlows {
         return c == null ? 0 : c.accrualDays();
     }
 
+    public static long accrualDays(final Leg leg) {
+        return accrualDays(leg, null);
+    }
+
     public static long accrualDays(final Leg leg, final Boolean includeSettlementDateFlows) {
         return accrualDays(leg, includeSettlementDateFlows, null);
     }
@@ -967,6 +1289,10 @@ public class CashFlows {
         return c == null ? 0.0 : c.accruedPeriod(orEvaluationDate(settlementDate));
     }
 
+    public static double accruedPeriod(final Leg leg) {
+        return accruedPeriod(leg, null);
+    }
+
     public static double accruedPeriod(final Leg leg, final Boolean includeSettlementDateFlows) {
         return accruedPeriod(leg, includeSettlementDateFlows, null);
     }
@@ -975,6 +1301,10 @@ public class CashFlows {
             final Date settlementDate) {
         final Coupon c = nextCoupon(leg, includeSettlementDateFlows, settlementDate);
         return c == null ? 0 : c.accruedDays(orEvaluationDate(settlementDate));
+    }
+
+    public static long accruedDays(final Leg leg) {
+        return accruedDays(leg, null);
     }
 
     public static long accruedDays(final Leg leg, final Boolean includeSettlementDateFlows) {
@@ -991,6 +1321,10 @@ public class CashFlows {
             }
         }
         return result;
+    }
+
+    public static double accruedAmount(final Leg leg) {
+        return accruedAmount(leg, null);
     }
 
     public static double accruedAmount(final Leg leg, final Boolean includeSettlementDateFlows) {
@@ -1022,6 +1356,23 @@ public class CashFlows {
         final ZeroSpreadedTermStructure spreadedCurve = new ZeroSpreadedTermStructure(discountCurveHandle,
                 zSpreadQuoteHandle, compounding, frequency);
         return npv(leg, spreadedCurve, includeSettlementDateFlows, settlementDate, npvDate);
+    }
+
+    public static double npv(final Leg leg, final YieldTermStructure discountCurve, final double zSpread,
+            final Compounding compounding, final Frequency frequency) {
+        return npv(leg, discountCurve, zSpread, compounding, frequency, null);
+    }
+
+    public static double npv(final Leg leg, final YieldTermStructure discountCurve, final double zSpread,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows) {
+        return npv(leg, discountCurve, zSpread, compounding, frequency, includeSettlementDateFlows, new Date());
+    }
+
+    public static double npv(final Leg leg, final YieldTermStructure discountCurve, final double zSpread,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        return npv(leg, discountCurve, zSpread, compounding, frequency, includeSettlementDateFlows, settlementDate,
+                new Date());
     }
 
     /**
@@ -1063,6 +1414,37 @@ public class CashFlows {
         return solver.solve(objFunction, accuracy, guess, step);
     }
 
+    public static double zSpread(final Leg leg, final double npv, final YieldTermStructure discount,
+            final Compounding compounding, final Frequency frequency) {
+        return zSpread(leg, npv, discount, compounding, frequency, null);
+    }
+
+    public static double zSpread(final Leg leg, final double npv, final YieldTermStructure discount,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows) {
+        return zSpread(leg, npv, discount, compounding, frequency, includeSettlementDateFlows, new Date());
+    }
+
+    public static double zSpread(final Leg leg, final double npv, final YieldTermStructure discount,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
+            final Date settlementDate) {
+        return zSpread(leg, npv, discount, compounding, frequency, includeSettlementDateFlows, settlementDate,
+                new Date());
+    }
+
+    public static double zSpread(final Leg leg, final double npv, final YieldTermStructure discount,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
+            final Date settlementDate, final Date npvDate, final double accuracy) {
+        return zSpread(leg, npv, discount, compounding, frequency, includeSettlementDateFlows, settlementDate, npvDate,
+                accuracy, 100);
+    }
+
+    public static double zSpread(final Leg leg, final double npv, final YieldTermStructure discount,
+            final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
+            final Date settlementDate, final Date npvDate, final double accuracy, final int maxIterations) {
+        return zSpread(leg, npv, discount, compounding, frequency, includeSettlementDateFlows, settlementDate, npvDate,
+                accuracy, maxIterations, 0.0);
+    }
+
     /**
      * Convenience overload with the C++ canonical defaults {@code (accuracy=1e-10, maxIterations=100, guess=0.0)}.
      */
@@ -1071,57 +1453,6 @@ public class CashFlows {
             final Date settlementDate, final Date npvDate) {
         return zSpread(leg, npv, discount, compounding, frequency, includeSettlementDateFlows, settlementDate, npvDate,
                 1.0e-10, 100, 0.0);
-    }
-
-    /** The NPV with a constant yield; the settings decide on the flows of the settlement date. */
-    public double npv(final Leg cashflows, final InterestRate irr, final Date settlementDate) {
-        return npv(cashflows, irr, null, settlementDate, null);
-    }
-
-    public double npv(final Leg leg, final InterestRate interestRate) {
-        return npv(leg, interestRate, new Date());
-    }
-
-    /** The basis-point sensitivity with a constant yield; the settings decide on the flows of the settlement date. */
-    public double bps(final Leg cashflows, final InterestRate irr, final Date settlementDate) {
-        return bps(cashflows, irr, null, settlementDate, null);
-    }
-
-    /** The implied internal rate of return; the settings decide on the flows of the settlement date. */
-    public double irr(final Leg cashflows, final double marketPrice, final DayCounter dayCounter,
-            final Compounding compounding, final Frequency frequency, final Date settlementDate, final double tolerance,
-            final int maxIterations, final double guess) {
-        return CashFlows.yield(cashflows, marketPrice, dayCounter, compounding, frequency, null, settlementDate, null,
-                tolerance, maxIterations, guess);
-    }
-
-    public double irr(final Leg leg, final double marketPrice, final DayCounter dayCounter,
-            final Compounding compounding) {
-        return irr(leg, marketPrice, dayCounter, compounding, Frequency.NoFrequency, new Date(), 1.0e-10, 100, 0.05);
-    }
-
-    public double duration(final Leg leg, final InterestRate y, final Duration duration, final Date settlementDate) {
-        return duration(leg, y, duration, null, settlementDate, null);
-    }
-
-    public double duration(final Leg leg, final InterestRate y) {
-        return duration(leg, y, Duration.Modified, new Date());
-    }
-
-    public double convexity(final Leg cashFlows, final InterestRate rate, final Date settlementDate) {
-        return convexity(cashFlows, rate, null, settlementDate, null);
-    }
-
-    public double convexity(final Leg leg, final InterestRate y) {
-        return convexity(leg, y, new Date());
-    }
-
-    final public double yieldValueBasisPoint(final Leg leg, final InterestRate y, final Date settlementDate) {
-        return yieldValueBasisPoint(leg, y, null, settlementDate, null);
-    }
-
-    final public double yieldValueBasisPoint(final Leg leg, final InterestRate y) {
-        return yieldValueBasisPoint(leg, y, new Date());
     }
 
     //

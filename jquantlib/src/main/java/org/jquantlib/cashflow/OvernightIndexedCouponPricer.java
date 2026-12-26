@@ -58,6 +58,10 @@ public abstract class OvernightIndexedCouponPricer extends FloatingRateCouponPri
         }
     }
 
+    protected OvernightIndexedCouponPricer(final Handle< OptionletVolatilityStructure > capletVol) {
+        this(capletVol, false);
+    }
+
     public Handle< OptionletVolatilityStructure > capletVolatility() {
         return capletVol_;
     }
@@ -71,6 +75,10 @@ public abstract class OvernightIndexedCouponPricer extends FloatingRateCouponPri
             capletVol_.addObserver(this);
         }
         update();
+    }
+
+    public void setCapletVolatility() {
+        setCapletVolatility(new Handle< OptionletVolatilityStructure >());
     }
 
     public void setEffectiveVolatilityInput(final boolean effectiveVolatilityInput) {
