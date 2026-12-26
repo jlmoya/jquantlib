@@ -6,7 +6,6 @@ cashflows,Function,allowlisted
 cashflows,PriceHelper,allowlisted
 cashflows,VegaRatioHelper,allowlisted
 experimental,AffineHazardRate,allowlisted
-experimental,DistributionRandomWalk,allowlisted
 experimental,FdmSimple3dExtOUJumpSolver,allowlisted
 experimental,FdmVPPStepConditionMesher,allowlisted
 experimental,FdmVPPStepConditionParams,allowlisted
@@ -72,13 +71,11 @@ patterns,UpdateChecker,allowlisted
 pricingengines,MCEuropeanGJRGARCHEngine,allowlisted
 processes,GJRGARCHProcess,allowlisted
 processes,HestonSLVProcess,allowlisted
-termstructures,InterpolatedCurve,allowlisted
 termstructures,PrivateObserver,allowlisted
 termstructures,SingleStepCalibrationResult,allowlisted
 termstructures,SwaptionVolCubeSabrModel,allowlisted
 termstructures,SwaptionVolCubeZabrModel,allowlisted
 termstructures,XabrModelTraits,allowlisted
-termstructures,XabrSwaptionVolatilityCube,allowlisted
 termstructures,ZeroInflationTraits,allowlisted
 time,AFB_Impl,allowlisted
 time,EU_Impl,allowlisted

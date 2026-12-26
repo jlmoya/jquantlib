@@ -195,7 +195,6 @@ ALLOWLIST = {
     "EarlyExerciseTraits": "cpp-idiom -> montecarlo template traits struct (Java generics)",
     "OperatorTraits": "cpp-idiom -> finitedifferences template traits struct (Java inlines typedefs)",
     "FdmSimple3dExtOUJumpSolver": "cpp-idiom -> inlined into FdSimpleExtOUJumpSwingEngine (SwingOptionTest covers)",
-    "DistributionRandomWalk": "cpp-idiom -> firefly template intermediate (Java concrete walks subclass RandomWalk)",
     "Ziggurat": "cpp-idiom -> RNG traits struct (generator ZigguratRng is ported)",
     "NoArbSabr": "cpp-idiom -> interpolation traits-factory tag (NoArbSabrInterpolation ported)",
     "SwaptionVolCubeNoArbSabrModel": "cpp-idiom -> template tag folded into NoArbSabrSwaptionVolatilityCube",
