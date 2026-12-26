@@ -65,4 +65,36 @@ public class IndexHistoryTest {
             index.deleteObserver(counter);
         }
     }
+
+    @Test
+    public void editingACopyCannotBypassNotifications() {
+        index.addFixing(friday, 0.01);
+        final int[] updates = {0};
+        final Observer counter = () -> ++updates[0];
+        index.addObserver(counter);
+        try {
+            final TimeSeries<Double> local = index.timeSeries();
+            local.put(friday, 0.09);
+            assertEquals(0.09, local.get(friday), 0.0);
+            assertEquals(0.01, index.pastFixing(friday), 0.0);
+            assertEquals(0, updates[0]);
+            index.addFixing(friday, 0.02, true);
+            assertEquals(0.02, index.pastFixing(friday), 0.0);
+            assertEquals(1, updates[0]);
+        } finally {
+            index.deleteObserver(counter);
+        }
+    }
+
+    @Test
+    public void managerCopiesHistoryOnAssignmentAndRead() {
+        final IndexManager manager = IndexManager.getInstance();
+        final TimeSeries<Double> source = new TimeSeries<>(Double.class);
+        source.put(friday, 0.01);
+        manager.setHistory(index.name(), source);
+        source.clear();
+        assertEquals(0.01, index.pastFixing(friday), 0.0);
+        manager.getHistory(index.name()).entrySet().iterator().next().setValue(0.09);
+        assertEquals(0.01, index.pastFixing(friday), 0.0);
+    }
 }

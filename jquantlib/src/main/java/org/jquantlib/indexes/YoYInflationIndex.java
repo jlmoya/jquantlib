@@ -162,7 +162,7 @@ public class YoYInflationIndex extends InflationIndex {
             } else if ( latestNeededDate.gt(latestPossible.second()) ) {
                 return true;
             } else {
-                final Double f = timeSeries().get(latestNeededDate);
+                final Double f = storedFixings().get(latestNeededDate);
                 return f == null || f == Constants.NULL_REAL;
             }
         }
@@ -229,7 +229,7 @@ public class YoYInflationIndex extends InflationIndex {
     }
 
     private double storedFixing(final Date date) {
-        final Double fixing = timeSeries().get(date);
+        final Double fixing = storedFixings().get(date);
         QL.require(fixing != null && fixing != Constants.NULL_REAL, "Missing " + name() + " fixing for " + date);
         return fixing;
     }
@@ -239,7 +239,7 @@ public class YoYInflationIndex extends InflationIndex {
         if ( ratio ) {
             return underlyingIndex.lastFixingDate();
         }
-        final org.jquantlib.time.TimeSeries< Double > fixings = timeSeries();
+        final org.jquantlib.time.TimeSeries< Double > fixings = storedFixings();
         QL.require(!fixings.isEmpty(), "no fixings stored for " + name());
         // attribute fixing to first day of the underlying inflation period
         return InflationTermStructure.inflationPeriod(fixings.lastKey(), frequency).first();

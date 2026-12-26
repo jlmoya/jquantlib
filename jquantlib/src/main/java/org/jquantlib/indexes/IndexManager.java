@@ -74,14 +74,20 @@ public class IndexManager {
         return data.containsKey(name);
     }
 
-    /** The history of an index, which is empty for an index without fixings. */
+    /** A writable copy of the history. Only the manager may change the stored fixings. */
     public TimeSeries< Double > getHistory(final String name) {
+        return new TimeSeries<>(Double.class, history(name));
+    }
+
+    // Index lookups use the stored series without copying all dates for each fixing.
+    TimeSeries< Double > history(final String name) {
         return data.computeIfAbsent(name, n -> new TimeSeries< Double >(Double.class));
     }
 
     public void setHistory(final String name, final TimeSeries< Double > history) {
+        final TimeSeries< Double > copy = new TimeSeries<>(Double.class, history);
         notifier(name).notifyObservers();
-        data.put(name, history);
+        data.put(name, copy);
     }
 
     public void clearHistory(final String name) {
@@ -100,7 +106,7 @@ public class IndexManager {
      */
     public void addFixings(final String name, final Iterator< Date > dates, final Iterator< Double > values,
             final boolean forceOverwrite, final Predicate< Date > isValidFixingDate) {
-        final TimeSeries< Double > history = getHistory(name);
+        final TimeSeries< Double > history = history(name);
         String invalid = null;
         Date duplicatedDate = null;
         double duplicatedValue = Constants.NULL_REAL;

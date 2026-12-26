@@ -79,10 +79,14 @@ public abstract class Index implements Observable {
     public abstract double fixing(Date fixingDate, boolean forecastTodaysFixing);
 
     /**
-     * @return the fixing TimeSeries
+     * @return a copy of the fixing history
      */
     public TimeSeries< Double > timeSeries() {
         return IndexManager.getInstance().getHistory(name());
+    }
+
+    final TimeSeries< Double > storedFixings() {
+        return IndexManager.getInstance().history(name());
     }
 
     /**
@@ -153,7 +157,7 @@ public abstract class Index implements Observable {
      */
     public double pastFixing(final Date fixingDate) {
         QL.require(isValidFixingDate(fixingDate), fixingDate + " is not a valid fixing date");
-        final Double v = timeSeries().get(fixingDate);
+        final Double v = storedFixings().get(fixingDate);
         return v == null ? Constants.NULL_REAL : v.doubleValue();
     }
 
