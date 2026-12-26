@@ -45,7 +45,7 @@ import org.jquantlib.util.Visitor;
 /**
  * Rate helper for bootstrapping over overnight-compounded (or averaged) futures.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/termstructures/yield/overnightindexfutureratehelper.hpp/cpp}.
+ * Port of C++ QuantLib v1.44.1 {@code ql/termstructures/yield/overnightindexfutureratehelper.hpp/cpp}.
  *
  * @author JQuantLib migration team
  * @category termstructures
@@ -54,11 +54,6 @@ public class OvernightIndexFutureRateHelper extends RateHelper {
 
     private final RelinkableHandle< YieldTermStructure > termStructureHandle_ = new RelinkableHandle< YieldTermStructure >(
             null);
-    /**
-     * Pillar date for bootstrap-node placement. Mirrors C++ {@code BootstrapHelper::pillarDate_}, which defaults to
-     * {@code latestDate} but can be overridden via the {@link Pillar.Choice} ctor parameter.
-     */
-    protected Date pillarDate_;
     private final OvernightIndexFuture future_;
 
     public OvernightIndexFutureRateHelper(final Handle< Quote > price, final Date valueDate, final Date maturityDate,
@@ -87,13 +82,15 @@ public class OvernightIndexFutureRateHelper extends RateHelper {
 
         // Clone the index so its forwarding curve is the bootstrap curve
         // (termStructureHandle_), not whatever the caller supplied. Mirrors
-        // C++ overnightindexfutureratehelper.cpp:57-58.
+        // C++ v1.44.1 overnightindexfutureratehelper.cpp:57-59.
         final OvernightIndex clonedIndex = (OvernightIndex) overnightIndex.clone(termStructureHandle_).currentLink();
+        // the curve under construction must not notify: it would start again
+        termStructureHandle_.deleteObserver(clonedIndex);
 
         final Handle< Quote > conv = (convexityAdjustment == null) ? new Handle< Quote >() : convexityAdjustment;
         future_ = new OvernightIndexFuture(clonedIndex, valueDate, maturityDate, conv, averagingMethod);
 
-        // Mirrors C++ overnightindexfutureratehelper.cpp:60
+        // Mirrors C++ v1.44.1 overnightindexfutureratehelper.cpp:62
         // `registerWithObservables(future_)` — registers `this` with the
         // observables that `future_` already observes, NOT with the future
         // itself. This avoids a notification loop during bootstrap: were the
@@ -110,16 +107,16 @@ public class OvernightIndexFutureRateHelper extends RateHelper {
         latestDate = maturityDate;
         switch ( pillar ) {
         case MaturityDate:
-            pillarDate_ = maturityDate;
+            pillarDate = maturityDate;
             break;
         case LastRelevantDate:
-            pillarDate_ = latestDate;
+            pillarDate = latestDate;
             break;
         case CustomDate:
             QL.require(customPillarDate != null && !customPillarDate.isNull(), "custom pillar date must be provided");
             QL.require(customPillarDate.ge(earliestDate), "custom pillar date before start of reference period");
             QL.require(customPillarDate.le(latestDate), "custom pillar date after end of reference period");
-            pillarDate_ = customPillarDate;
+            pillarDate = customPillarDate;
             break;
         default:
             throw new LibraryException("unknown Pillar::Choice");
@@ -141,15 +138,6 @@ public class OvernightIndexFutureRateHelper extends RateHelper {
         }
     }
 
-    /**
-     * Returns the pillar date used as the curve-node anchor for this helper.
-     * <p>
-     * Mirrors C++ {@code BootstrapHelper::pillarDate()}.
-     */
-    public Date pillarDate() {
-        return pillarDate_;
-    }
-
     @Override
     public double impliedQuote() {
         future_.recalculate();
@@ -160,18 +148,18 @@ public class OvernightIndexFutureRateHelper extends RateHelper {
     public void setTermStructure(final YieldTermStructure t) {
         // do not set the relinkable handle as an observer — force
         // recalculation when needed (C++
-        // overnightindexfutureratehelper.cpp:93-101).
+        // overnightindexfutureratehelper.cpp:95-104).
         termStructureHandle_.linkTo(t, false);
         super.setTermStructure(t);
     }
 
-    // -------------------------------------------------------------------------
-    //  Static helpers — period bounds for CME SOFR futures
-    //  (anonymous namespace in C++ overnightindexfutureratehelper.cpp:28-41)
-    // -------------------------------------------------------------------------
-
     public double convexityAdjustment() {
         return future_.convexityAdjustment();
+    }
+
+    /** The future whose price is the quote. */
+    public OvernightIndexFuture future() {
+        return future_;
     }
 
     @Override
@@ -194,7 +182,7 @@ public class OvernightIndexFutureRateHelper extends RateHelper {
      * <p>It requires the index history to be populated when the reference
      * period starts in the past.
      *
-     * <p>Port of C++ QuantLib v1.42.1 {@code SofrFutureRateHelper}.
+     * <p>Port of C++ QuantLib v1.44.1 {@code SofrFutureRateHelper}.
      */
     public static class SofrFutureRateHelper extends OvernightIndexFutureRateHelper {
 
