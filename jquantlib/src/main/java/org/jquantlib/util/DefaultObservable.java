@@ -173,6 +173,7 @@ public class DefaultObservable implements Observable {
             return;
         }
         Exception exception = null;
+        AssertionError assertion = null;
         for ( final Object entry : snapshot ) {
             final Observer target = unwrap(entry);
             if ( target == null || !isRegistered(entry) ) {
@@ -182,18 +183,17 @@ public class DefaultObservable implements Observable {
             try {
                 wrappedNotify(target, observable, arg);
             } catch ( final Exception e ) {
-                // Quite a dilemma. If we don't catch the exception,
-                // other observers will not receive the notification
-                // and might be left in an incorrect state. If we do
-                // catch it and continue the loop (as we do here) we
-                // lose the exception. The least evil might be to try
-                // and notify all observers, while raising an
-                // exception if something bad happened.
                 exception = e;
+            } catch ( final AssertionError e ) {
+                // A non-standard throw does not replace the last what() message
+                // (v1.44.1 patterns/observable.cpp:70-89). VM errors still escape.
+                assertion = e;
             }
         }
-        if ( exception != null ) {
-            throw new LibraryException(CANNOT_NOTIFY_OBSERVERS + ": " + exception.getMessage(), exception);
+        if ( exception != null || assertion != null ) {
+            final String message = exception == null ? "" : exception.getMessage();
+            throw new LibraryException(CANNOT_NOTIFY_OBSERVERS + ": " + message,
+                    assertion == null ? exception : assertion);
         }
     }
 

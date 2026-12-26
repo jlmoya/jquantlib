@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 
 /**
@@ -70,6 +71,48 @@ public class ObservableBehaviorTest {
         final LibraryException e = assertThrows(LibraryException.class, obs::notifyObservers);
         assertEquals("could not notify one or more observers: no quote", e.getMessage());
         assertEquals(2, count.get());
+    }
+
+    @Test
+    public void assertionFailureIsReportedAfterAllObserversRun() {
+        final Observable obs = makeObservable();
+        final AtomicInteger count = new AtomicInteger();
+        final AssertionError failure = new AssertionError("observer failure");
+        obs.addObserver(() -> { throw failure; });
+        obs.addObserver(makeObserver(count));
+        obs.addObserver(makeObserver(count));
+
+        final LibraryException error = assertThrows(LibraryException.class, obs::notifyObservers);
+        assertEquals(2, count.get());
+        assertEquals("could not notify one or more observers: ", error.getMessage());
+        assertSame(failure, error.getCause());
+    }
+
+    @Test
+    public void assertionFailureDoesNotOverwriteAnExceptionMessage() {
+        final Observable obs = makeObservable();
+        final AtomicInteger count = new AtomicInteger();
+        final AssertionError failure = new AssertionError("observer failure");
+        obs.addObserver(() -> { throw new IllegalStateException("refused"); });
+        obs.addObserver(() -> { throw failure; });
+        obs.addObserver(makeObserver(count));
+
+        final LibraryException error = assertThrows(LibraryException.class, obs::notifyObservers);
+        assertEquals(1, count.get());
+        assertEquals("could not notify one or more observers: refused", error.getMessage());
+        assertSame(failure, error.getCause());
+    }
+
+    @Test
+    public void virtualMachineErrorStopsNotificationImmediately() {
+        final Observable obs = makeObservable();
+        final AtomicInteger count = new AtomicInteger();
+        final StackOverflowError fatal = new StackOverflowError();
+        obs.addObserver(() -> { throw fatal; });
+        obs.addObserver(makeObserver(count));
+
+        assertSame(fatal, assertThrows(StackOverflowError.class, obs::notifyObservers));
+        assertEquals(0, count.get());
     }
 
     @Test
