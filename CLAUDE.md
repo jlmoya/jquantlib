@@ -14,15 +14,15 @@ JQuantLib is a Java port of the C++ [QuantLib](https://github.com/lballabio/Quan
 
 **C++ QuantLib v1.44.1 is source of truth.** The existing Java code is starting material, not a design to preserve. Where Java diverges from v1.44.1 (signatures, implementations, constants, behavior), Java updates to match C++.
 
-Target: `v1.44.1` @ `3d3fd3babb3c629e03b6f5dce71cc2907fbf723b` (2026-12-17). The harness submodule stays at `v1.43` until phase 1 of the plan moves it; check with `git submodule status`.
+Target: `v1.44.1` @ `3d3fd3babb3c629e03b6f5dce71cc2907fbf723b` (2026-12-17). The harness submodule points to it; check with `git submodule status`.
 
 ## Current state
 
-- **Work:** moving from v1.43 to v1.44.1, together with the Python port at `/Users/josemoya/Projects/PycharmProjects/pquantlib`.
+- **Work:** finishing v1.44.1, together with the Python port at `/Users/josemoya/Projects/PycharmProjects/pquantlib`.
 - **Branch:** `migration/v1.44` in both repos.
 - **Published:** `cc.sosonline.jquantlib:jquantlib:1.42.1.1`. v1.43 was never released.
 - **Goal:** release 1.44.1 to Maven Central and PyPI, only when everything in the plan's "What green means" holds.
-- **Coverage gate:** `migration-harness/check_coverage.py` compares class names only. 0 unflagged does not mean every method is implemented.
+- **Coverage gate:** `migration-harness/check_coverage.py` compares class names only: 0 unflagged does not mean every method is implemented. `migration-harness/check_test_cases.py` compares the test cases of C++'s test suite with the tests here.
 
 ## Operational rules (binding)
 

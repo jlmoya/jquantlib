@@ -2,7 +2,7 @@
 
 An interactive **Spring Boot** web application that demonstrates the
 [JQuantLib](http://www.jquantlib.org) quantitative-finance library — the pure-Java port of
-[QuantLib](https://www.quantlib.org) v1.42.1 — in the browser.
+[QuantLib](https://www.quantlib.org) v1.44.1 — in the browser.
 
 Every number rendered by this app is computed **live** by JQuantLib: option prices and Greeks,
 Monte Carlo simulations, bond analytics, yield curves and market calendars. It also runs the

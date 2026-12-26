@@ -16,14 +16,14 @@ Central release.
 SQLite 3.49.1 → driver `3.49.1.0`):
 
 - The **first three segments** are the C++ QuantLib release the port targets and
-  cross-validates against (currently `1.42.1`).
+  cross-validates against (currently `1.44.1`).
 - The **fourth segment** is the **Java-port revision**: bumped for port-level fixes
   between upstream releases, since Central versions are immutable and the first three
-  segments must not move ahead of upstream. The original `1.42.1` release is implicitly
-  revision 0; the first port fix ships as `1.42.1.1`.
-- When the port moves to a new C++ release, the fourth segment resets (e.g. `1.43.0.0`
-  or plain `1.43.0`). Maven orders all of these correctly:
-  `1.42.1 < 1.42.1.1 < 1.43.0`.
+  segments must not move ahead of upstream. `1.44.1` is implicitly revision 0; the first
+  port fix after it ships as `1.44.1.1`.
+- When the port moves to a new C++ release, the fourth segment resets (plain
+  `1.44.1`). Maven orders all of these correctly:
+  `1.42.1 < 1.42.1.1 < 1.44.1 < 1.44.1.1`.
 
 The version lives in **three synced places** — `jquantlib/pom.xml` (`<version>`), the
 reactor parent's `jquantlib.version` property, and the showcase's `jquantlib.version`
@@ -44,7 +44,7 @@ Items 1–4 of the release-readiness audit are done:
 - **POM metadata** (Central-required): `name`, `description`, `url`, `inceptionYear`,
   `licenses` (BSD-3-Clause), `developers`, `scm`.
 - **Root `LICENSE`** file (BSD-3-Clause).
-- **Version `1.42.1` is a release** — no `-SNAPSHOT` (Central rejects snapshots).
+- **The version is a release** — no `-SNAPSHOT` (Central rejects snapshots).
 
 Verified locally:
 
@@ -63,7 +63,7 @@ The reactor groupId is **`cc.sosonline.jquantlib`** — a sub-namespace of **`cc
 verified on the Central Portal via the **`sosonline.cc`** domain. All six POMs were updated
 (the parent groupId, every module's `<parent>` reference, and all inter-module dependency
 coordinates), so the published library coordinate is
-**`cc.sosonline.jquantlib:jquantlib:1.42.1`**.
+**`cc.sosonline.jquantlib:jquantlib:<version>`**.
 
 Only the Maven **groupId** changed — the Java packages remain `org.jquantlib.*` (renaming
 those is an unrelated, much larger change that Central does not require).
@@ -98,14 +98,14 @@ equivalent `<gpgArguments>` in the plugin config).
 
 ### 4. Central publishing plugin — DONE ✅
 
-The `central-publishing-maven-plugin` (0.7.0) is wired into the `release` profile in
+The `central-publishing-maven-plugin` (0.11.0) is wired into the `release` profile in
 `jquantlib/pom.xml`:
 
 ```xml
 <plugin>
   <groupId>org.sonatype.central</groupId>
   <artifactId>central-publishing-maven-plugin</artifactId>
-  <version>0.7.0</version>
+  <version>0.11.0</version>
   <extensions>true</extensions>
   <configuration>
     <publishingServerId>central</publishingServerId>
@@ -185,7 +185,7 @@ artifacts appear on Central within minutes and sync to `search.maven.org` after 
 The component page on central.sonatype.com shows two indicators that look alarming right
 after a publish but are **pending-by-design for new artifacts**. Neither affects Maven
 Central availability — the artifact is live and resolvable the moment publishing completes
-(clean-room verified for 1.42.1).
+(verified for 1.42.1 with an empty local repository).
 
 - **"Policy Non-Compliant"** — Sonatype's reference *Integrity-Rating policy* treats a
   Release Integrity rating of **Pending** as a violation, and every newly published
