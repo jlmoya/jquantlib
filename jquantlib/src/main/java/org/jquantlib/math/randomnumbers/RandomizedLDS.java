@@ -68,7 +68,7 @@ public class RandomizedLDS {
     public RandomizedLDS(final Supplier< Lds > ldsFactory, final RandomSequenceGeneratorIntf prsg) {
         this.factory_ = ldsFactory;
         this.ldsg_ = ldsFactory.get();
-        this.prsg_ = prsg;
+        this.prsg_ = prsg.copy();
         this.dimension_ = ldsg_.dimension();
         QL.require(prsg_.dimension() == dimension_,
                 "generator mismatch: " + dimension_ + "-dim low discrepancy and " + prsg_.dimension()
