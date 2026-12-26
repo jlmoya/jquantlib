@@ -210,7 +210,7 @@ public class FixedRateBond extends Bond {
                 accrualConvention, rule, endOfMonth, firstDate, nextToLastDate);
 
         cashflows_ = new FixedRateLeg(schedule, accrualDayCounter).withNotionals(faceAmount).withCouponRates(coupons)
-                .withPaymentAdjustment(paymentConvention);
+                .withPaymentCalendar(calendar_).withPaymentAdjustment(paymentConvention).Leg();
 
         addRedemptionsToCashflows(new double[] { redemption });
 
