@@ -132,11 +132,18 @@ public class StubIborCoupon extends IborCoupon {
         this.stubIndexSelection_ = stubIndexSelection;
         this.weightedIndex_ = (WeightedIndex) iborIndex();
 
-        // the coupon fixes by the calendar of the chosen indexes, which can differ from that of the first candidate
-        for ( final WeightedIndex.Component component : weightedIndex_.components() ) {
-            QL.require(component.index().valueDate(fixingDate()).equals(accrualStartDate()),
-                    component.index().name() + " value date for the coupon fixing date " + fixingDate()
-                            + " does not match accrual start date " + accrualStartDate());
+        try {
+            // The chosen indexes can have a different fixing calendar from the first candidate.
+            for ( final WeightedIndex.Component component : weightedIndex_.components() ) {
+                QL.require(component.index().valueDate(fixingDate()).equals(accrualStartDate()),
+                        component.index().name() + " value date for the coupon fixing date " + fixingDate()
+                                + " does not match accrual start date " + accrualStartDate());
+            }
+        } catch ( final RuntimeException | Error failure ) {
+            // Both observers unwind in QuantLib v1.44.1 (ql/patterns/observable.hpp:232-235).
+            unregisterWithAll();
+            weightedIndex_.detach();
+            throw failure;
         }
     }
 
@@ -275,6 +282,16 @@ public class StubIborCoupon extends IborCoupon {
             this.name_ = components_.stream().map(c -> c.index().name() + "(" + fixed(c.weight(), 4) + ")")
                     .collect(Collectors.joining(" + "));
             IndexManager.getInstance().notifier(name_).addObserver(this);
+        }
+
+        private void detach() {
+            IndexManager.getInstance().notifier(name_).deleteObserver(this);
+            for ( final Component component : components_ ) {
+                component.index().deleteObserver(this);
+            }
+            forwardingTermStructure().deleteObserver(this);
+            IndexManager.getInstance().notifier(super.name()).deleteObserver(this);
+            new org.jquantlib.Settings().evaluationDate().deleteObserver(this);
         }
 
         // The base constructor subscribes to the evaluation date and fixing history.
