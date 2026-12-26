@@ -32,6 +32,25 @@ public class NonCentralCumulativeChiSquareDistributionTest {
     }
 
     @Test
+    public void boostRejectsNegativeNonCentrality() {
+        assertBoostNonCentralityError(-1.0, "-1");
+        assertBoostNonCentralityError(-0.1, "-0.10000000000000001");
+    }
+
+    @Test
+    public void boostRejectsNonFiniteNonCentrality() {
+        assertBoostNonCentralityError(Double.POSITIVE_INFINITY, "inf");
+        assertBoostNonCentralityError(Double.NEGATIVE_INFINITY, "-inf");
+        assertBoostNonCentralityError(Double.NaN, "nan");
+    }
+
+    @Test
+    public void boostAcceptsZeroNonCentrality() {
+        new BoostNonCentralChiSquared(1.0, 0.0);
+        new BoostNonCentralChiSquared(1.0, -0.0);
+    }
+
+    @Test
     public void boostRejectsLargeFiniteNonCentrality() {
         assertBoostNonCentralityError(1.0e20, "1e+20");
     }
