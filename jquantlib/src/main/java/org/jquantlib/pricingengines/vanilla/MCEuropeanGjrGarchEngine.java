@@ -25,10 +25,9 @@ import org.jquantlib.QL;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.math.distributions.InverseCumulativeNormal;
-import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
-import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
-import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
+import org.jquantlib.math.randomnumbers.LowDiscrepancy;
+import org.jquantlib.math.randomnumbers.PseudoRandom;
+import org.jquantlib.math.randomnumbers.RandomSequenceGeneratorIntf;
 import org.jquantlib.methods.montecarlo.*;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.processes.GjrGarchProcess;
@@ -53,8 +52,7 @@ import org.jquantlib.time.TimeGrid;
  * {@link EuropeanHestonPathPricer} since the pricing logic is identical (multi-path[0].back() &rarr; payoff &rarr;
  * discount).
  *
- * <p>Specialised for {@code RNG = PseudoRandom} (Mersenne-Twister +
- * {@code InverseCumulativeNormal}) — quasi-random / low-discrepancy variants are deferred.
+ * <p>The template argument {@code RNG} is an argument of the constructor.
  *
  * @author JQuantLib
  * @see EuropeanHestonPathPricer
@@ -77,6 +75,7 @@ public class MCEuropeanGjrGarchEngine extends OneAssetOption.EngineImpl {
     protected final double requiredTolerance_;
     protected final boolean antitheticVariate_;
     protected final long seed_;
+    protected final boolean lowDiscrepancy_;
 
     /** Lazily-built delegate that owns the {@link MonteCarloModel}. */
     protected McSimulation< MultiPath > simulation_;
@@ -96,6 +95,17 @@ public class MCEuropeanGjrGarchEngine extends OneAssetOption.EngineImpl {
     public MCEuropeanGjrGarchEngine(final GjrGarchProcess process, final int timeSteps, final int timeStepsPerYear,
             final boolean antitheticVariate, final int requiredSamples, final double requiredTolerance,
             final int maxSamples, final long seed) {
+        this(process, timeSteps, timeStepsPerYear, antitheticVariate, requiredSamples, requiredTolerance, maxSamples,
+                seed, false);
+    }
+
+    /**
+     * @param lowDiscrepancy whether to use a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random
+     *            numbers; there is no error estimate then
+     */
+    public MCEuropeanGjrGarchEngine(final GjrGarchProcess process, final int timeSteps, final int timeStepsPerYear,
+            final boolean antitheticVariate, final int requiredSamples, final double requiredTolerance,
+            final int maxSamples, final long seed, final boolean lowDiscrepancy) {
         super();
         QL.require(process != null, "null GJR-GARCH process");
         QL.require(timeSteps != McSimulation.NULL_SAMPLES || timeStepsPerYear != McSimulation.NULL_SAMPLES,
@@ -113,6 +123,7 @@ public class MCEuropeanGjrGarchEngine extends OneAssetOption.EngineImpl {
         this.maxSamples_ = maxSamples;
         this.requiredTolerance_ = requiredTolerance;
         this.seed_ = seed;
+        this.lowDiscrepancy_ = lowDiscrepancy;
         this.process_.addObserver(this);
     }
 
@@ -137,17 +148,16 @@ public class MCEuropeanGjrGarchEngine extends OneAssetOption.EngineImpl {
 
     /**
      * Builds a Gaussian-driven {@link MultiPathGenerator} for the underlying {@link GjrGarchProcess}. Mirrors C++
-     * {@code MCVanillaEngine::pathGenerator()} specialised to {@code MC = MultiVariate, RNG = PseudoRandom}.
+     * {@code MCVanillaEngine::pathGenerator()} specialised to {@code MC = MultiVariate}.
      */
     protected MonteCarloModel.PathGeneratorAdapter< MultiPath > pathGenerator() {
         final TimeGrid grid = timeGrid();
         final int dimensions = process_.factors() * (grid.size() - 1);
-        final RandomSequenceGenerator< MersenneTwisterUniformRng > uniformRsg = new RandomSequenceGenerator< MersenneTwisterUniformRng >(
-                MersenneTwisterUniformRng.class, dimensions, seed_);
-        final InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > gsg = new InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal >(
-                uniformRsg, new InverseCumulativeNormal());
-        final MultiPathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > > gen = new MultiPathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > >(
-                process_, grid, gsg, /* brownianBridge */ false);
+        final RandomSequenceGeneratorIntf generator = lowDiscrepancy_
+                ? LowDiscrepancy.makeSequenceGenerator(dimensions, seed_)
+                : PseudoRandom.makeSequenceGenerator(dimensions, seed_);
+        final MultiPathGenerator< RandomSequenceGeneratorIntf > gen = new MultiPathGenerator<>(process_, grid,
+                generator, /* brownianBridge */ false);
         return new MonteCarloModel.MultiPathGeneratorAdapterImpl(gen);
     }
 
@@ -199,6 +209,8 @@ public class MCEuropeanGjrGarchEngine extends OneAssetOption.EngineImpl {
         };
         this.simulation_.calculate(requiredTolerance_, requiredSamples_, maxSamples_);
         r.value = this.simulation_.sampleAccumulator().mean();
-        r.errorEstimate = this.simulation_.errorEstimate();
+        if ( !lowDiscrepancy_ ) {
+            r.errorEstimate = this.simulation_.errorEstimate();
+        }
     }
 }

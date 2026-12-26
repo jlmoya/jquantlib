@@ -30,6 +30,9 @@ import org.jquantlib.pricingengines.PricingEngine;
  */
 public class MakeMCHestonHullWhiteEngine {
 
+    private static final String NO_ERROR_ESTIMATE =
+            "chosen random generator policy does not allow an error estimate";
+
     private final HybridHestonHullWhiteProcess process_;
     private boolean antithetic_ = false;
     private boolean controlVariate_ = false;
@@ -39,6 +42,7 @@ public class MakeMCHestonHullWhiteEngine {
     private int maxSamples_ = McSimulation.NULL_SAMPLES;
     private double tolerance_ = McSimulation.NULL_TOLERANCE;
     private long seed_ = 0L;
+    private boolean lowDiscrepancy_ = false;
 
     public MakeMCHestonHullWhiteEngine(final HybridHestonHullWhiteProcess process) {
         QL.require(process != null, "null Heston/HullWhite hybrid process");
@@ -81,6 +85,7 @@ public class MakeMCHestonHullWhiteEngine {
 
     public MakeMCHestonHullWhiteEngine withAbsoluteTolerance(final double tolerance) {
         QL.require(samples_ == McSimulation.NULL_SAMPLES, "number of samples already set");
+        QL.require(!lowDiscrepancy_, NO_ERROR_ESTIMATE);
         this.tolerance_ = tolerance;
         return this;
     }
@@ -95,12 +100,19 @@ public class MakeMCHestonHullWhiteEngine {
         return this;
     }
 
+    /** Uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random numbers. */
+    public MakeMCHestonHullWhiteEngine withLowDiscrepancy() {
+        QL.require(tolerance_ == Constants.NULL_REAL, NO_ERROR_ESTIMATE);
+        this.lowDiscrepancy_ = true;
+        return this;
+    }
+
     public PricingEngine value() {
         QL.require(steps_ != McSimulation.NULL_SAMPLES || stepsPerYear_ != McSimulation.NULL_SAMPLES,
                 "number of steps not given");
         QL.require(steps_ == McSimulation.NULL_SAMPLES || stepsPerYear_ == McSimulation.NULL_SAMPLES,
                 "number of steps overspecified");
         return new MCHestonHullWhiteEngine(process_, steps_, stepsPerYear_, antithetic_, controlVariate_, samples_,
-                tolerance_, maxSamples_, seed_);
+                tolerance_, maxSamples_, seed_, lowDiscrepancy_);
     }
 }

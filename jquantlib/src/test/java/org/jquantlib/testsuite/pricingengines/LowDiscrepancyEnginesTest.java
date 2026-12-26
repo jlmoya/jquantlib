@@ -53,8 +53,14 @@ import org.jquantlib.pricingengines.vanilla.MCEuropeanEngineLowDiscrepancy;
 import org.jquantlib.pricingengines.vanilla.MakeMCAmericanEngine;
 import org.jquantlib.pricingengines.vanilla.MakeMCDigitalEngine;
 import org.jquantlib.pricingengines.vanilla.MakeMCEuropeanEngine;
+import org.jquantlib.pricingengines.vanilla.MakeMCEuropeanGJRGARCHEngine;
+import org.jquantlib.pricingengines.vanilla.MakeMCHestonHullWhiteEngine;
 import org.jquantlib.processes.BlackScholesMertonProcess;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
+import org.jquantlib.processes.GjrGarchProcess;
+import org.jquantlib.processes.HestonProcess;
+import org.jquantlib.processes.HullWhiteForwardProcess;
+import org.jquantlib.processes.HybridHestonHullWhiteProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -263,6 +269,43 @@ public class LowDiscrepancyEnginesTest {
         refusal("american basket",
                 () -> new MakeMCAmericanBasketEngine(both).withLowDiscrepancy().withAbsoluteTolerance(0.01),
                 () -> new MakeMCAmericanBasketEngine(both).withAbsoluteTolerance(0.01).withLowDiscrepancy());
+        check.assertNoDifference();
+    }
+
+    private static Handle<Quote> quote(final double value) {
+        return new Handle<Quote>(new SimpleQuote(value));
+    }
+
+    private Handle<YieldTermStructure> flat(final double rate) {
+        return new Handle<YieldTermStructure>(new FlatForward(TODAY.clone(), rate, dc));
+    }
+
+    @Test
+    public void europeanOptionsOnOtherProcesses() {
+        final GjrGarchProcess garch = new GjrGarchProcess(flat(0.05), flat(0.02), quote(100.0), 0.0001, 2.0e-6, 0.024,
+                0.93, 0.059, 0.1, 365.0);
+        final HestonProcess heston = new HestonProcess(flat(0.05), flat(0.02), quote(100.0), 0.06, 1.5, 0.05, 0.4,
+                -0.6);
+        final HullWhiteForwardProcess hullWhite = new HullWhiteForwardProcess(flat(0.05), 0.05, 0.01);
+        hullWhite.setForwardMeasureTime(dc.yearFraction(TODAY, TODAY.add(360)));
+        final HybridHestonHullWhiteProcess hybrid = new HybridHestonHullWhiteProcess(heston, hullWhite, 0.2);
+        final VanillaOption option = new VanillaOption(put, european);
+        for (final boolean a : new boolean[] {false, true}) {
+            option.setPricingEngine(new MakeMCEuropeanGJRGARCHEngine(garch).withLowDiscrepancy().withStepsPerYear(20)
+                    .withAntitheticVariate(a).withSamples(1023).withSeed(42).value());
+            compare("gjr-garch" + suffix(a), option);
+            for (final boolean control : new boolean[] {false, true}) {
+                option.setPricingEngine(new MakeMCHestonHullWhiteEngine(hybrid).withLowDiscrepancy().withSteps(6)
+                        .withAntitheticVariate(a).withControlVariate(control).withSamples(1023).withSeed(42).value());
+                compare("heston hull-white" + (control ? " control" : "") + suffix(a), option);
+            }
+        }
+        refusal("gjr-garch",
+                () -> new MakeMCEuropeanGJRGARCHEngine(garch).withLowDiscrepancy().withAbsoluteTolerance(0.01),
+                () -> new MakeMCEuropeanGJRGARCHEngine(garch).withAbsoluteTolerance(0.01).withLowDiscrepancy());
+        refusal("heston hull-white",
+                () -> new MakeMCHestonHullWhiteEngine(hybrid).withLowDiscrepancy().withAbsoluteTolerance(0.01),
+                () -> new MakeMCHestonHullWhiteEngine(hybrid).withAbsoluteTolerance(0.01).withLowDiscrepancy());
         check.assertNoDifference();
     }
 

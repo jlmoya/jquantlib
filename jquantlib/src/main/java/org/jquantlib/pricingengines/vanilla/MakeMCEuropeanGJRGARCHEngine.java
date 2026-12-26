@@ -31,6 +31,9 @@ import org.jquantlib.processes.GjrGarchProcess;
  */
 public class MakeMCEuropeanGJRGARCHEngine {
 
+    private static final String NO_ERROR_ESTIMATE =
+            "chosen random generator policy does not allow an error estimate";
+
     private final GjrGarchProcess process_;
     private boolean antithetic_ = false;
     private int steps_ = McSimulation.NULL_SAMPLES;
@@ -39,6 +42,7 @@ public class MakeMCEuropeanGJRGARCHEngine {
     private int maxSamples_ = McSimulation.NULL_SAMPLES;
     private double tolerance_ = McSimulation.NULL_TOLERANCE;
     private long seed_ = 0L;
+    private boolean lowDiscrepancy_ = false;
 
     public MakeMCEuropeanGJRGARCHEngine(final GjrGarchProcess process) {
         QL.require(process != null, "null GJR-GARCH process");
@@ -74,6 +78,7 @@ public class MakeMCEuropeanGJRGARCHEngine {
 
     public MakeMCEuropeanGJRGARCHEngine withAbsoluteTolerance(final double tolerance) {
         QL.require(samples_ == McSimulation.NULL_SAMPLES, "number of samples already set");
+        QL.require(!lowDiscrepancy_, NO_ERROR_ESTIMATE);
         this.tolerance_ = tolerance;
         return this;
     }
@@ -88,10 +93,17 @@ public class MakeMCEuropeanGJRGARCHEngine {
         return this;
     }
 
+    /** Uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random numbers. */
+    public MakeMCEuropeanGJRGARCHEngine withLowDiscrepancy() {
+        QL.require(tolerance_ == Constants.NULL_REAL, NO_ERROR_ESTIMATE);
+        this.lowDiscrepancy_ = true;
+        return this;
+    }
+
     public PricingEngine value() {
         QL.require(steps_ != McSimulation.NULL_SAMPLES || stepsPerYear_ != McSimulation.NULL_SAMPLES,
                 "number of steps not given");
-        return new MCEuropeanGjrGarchEngine(process_, steps_, stepsPerYear_, antithetic_, samples_,
-                tolerance_, maxSamples_, seed_);
+        return new MCEuropeanGjrGarchEngine(process_, steps_, stepsPerYear_, antithetic_, samples_, tolerance_,
+                maxSamples_, seed_, lowDiscrepancy_);
     }
 }
