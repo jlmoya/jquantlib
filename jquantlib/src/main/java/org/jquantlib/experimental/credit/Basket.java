@@ -29,6 +29,7 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.instruments.Claim;
 import org.jquantlib.instruments.FaceValueClaim;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.time.Date;
 import org.jquantlib.util.LazyObject;
@@ -77,6 +78,8 @@ public class Basket extends LazyObject {
     private List< Double > evalDateLiveNotionals = new ArrayList<>();
     private List< String > evalDateLiveNames = new ArrayList<>();
     private List< DefaultProbKey > evalDateLiveKeys = new ArrayList<>();
+    /** Why the caches could not be filled at the evaluation date, or null. */
+    private String failure;
     private DefaultLossModel lossModel;
 
     public Basket(final Date refDate, final List< String > names, final List< Double > notionals, final Pool pool,
@@ -123,14 +126,38 @@ public class Basket extends LazyObject {
         this(refDate, names, notionals, pool, 0.0, 1.0, new FaceValueClaim());
     }
 
+    /**
+     * In C++ an evaluation date before the inception is refused when it is set. Here a basket that nobody uses any more may
+     * still wait for the garbage collector, so the refusal is kept for those who ask this basket.
+     */
     @Override
     public void update() {
-        computeBasket();
+        try {
+            computeBasket();
+        } catch ( final LibraryException e ) {
+            failure = e.getMessage();
+        }
         super.update();
+    }
+
+    /** Ends the registrations of a basket that is replaced, as its destructor does in C++. */
+    void release() {
+        new Settings().evaluationDate().deleteObserver(this);
+        if ( claim != null ) {
+            claim.deleteObserver(this);
+        }
+        setLossModel(null);
+    }
+
+    private void requireCaches() {
+        if ( failure != null ) {
+            throw new LibraryException(failure);
+        }
     }
 
     /** Recompute eval-date cache values. Mirrors C++ {@code computeBasket()}. */
     private void computeBasket() {
+        failure = null;
         final Date today = new Settings().evaluationDate();
         // ordering matters; evalDateLiveKeys must be populated first
         evalDateLiveKeys = remainingDefaultKeys(today);
@@ -246,6 +273,7 @@ public class Basket extends LazyObject {
     }
 
     public double cumulatedLoss() {
+        requireCaches();
         return evalDateSettledLoss;
     }
 
@@ -264,6 +292,7 @@ public class Basket extends LazyObject {
     }
 
     public double settledLoss() {
+        requireCaches();
         return evalDateSettledLoss;
     }
 
@@ -282,6 +311,7 @@ public class Basket extends LazyObject {
     }
 
     public double remainingNotional() {
+        requireCaches();
         return evalDateRemainingNot;
     }
 
@@ -297,6 +327,7 @@ public class Basket extends LazyObject {
     }
 
     public List< Double > remainingNotionals() {
+        requireCaches();
         return evalDateLiveNotionals;
     }
 
@@ -311,6 +342,7 @@ public class Basket extends LazyObject {
     }
 
     public List< String > remainingNames() {
+        requireCaches();
         return evalDateLiveNames;
     }
 
@@ -325,6 +357,7 @@ public class Basket extends LazyObject {
     }
 
     public List< DefaultProbKey > remainingDefaultKeys() {
+        requireCaches();
         return evalDateLiveKeys;
     }
 
@@ -339,6 +372,7 @@ public class Basket extends LazyObject {
     }
 
     public int remainingSize() {
+        requireCaches();
         return evalDateLiveList.size();
     }
 
@@ -358,6 +392,7 @@ public class Basket extends LazyObject {
     }
 
     public double remainingAttachmentAmount() {
+        requireCaches();
         return evalDateAttachAmount;
     }
 
@@ -368,6 +403,7 @@ public class Basket extends LazyObject {
     }
 
     public double remainingDetachmentAmount() {
+        requireCaches();
         return evalDateDetachAmount;
     }
 
@@ -387,6 +423,7 @@ public class Basket extends LazyObject {
     }
 
     public List< Integer > liveList() {
+        requireCaches();
         return evalDateLiveList;
     }
 

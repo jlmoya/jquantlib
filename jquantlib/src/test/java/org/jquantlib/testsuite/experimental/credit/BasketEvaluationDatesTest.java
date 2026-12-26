@@ -1,0 +1,170 @@
+/*
+ Copyright (C) 2026 Jose Moya
+
+ This source code is released under the BSD License.
+ JQuantLib is based on QuantLib. http://quantlib.org/
+ */
+package org.jquantlib.testsuite.experimental.credit;
+
+import static org.junit.Assert.assertEquals;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.TreeSet;
+import java.util.function.Supplier;
+
+import org.jquantlib.Settings;
+import org.jquantlib.currencies.America;
+import org.jquantlib.currencies.Currency;
+import org.jquantlib.daycounters.Actual365Fixed;
+import org.jquantlib.experimental.credit.BankruptcyEvent;
+import org.jquantlib.experimental.credit.BaseCorrelationLossModel;
+import org.jquantlib.experimental.credit.Basket;
+import org.jquantlib.experimental.credit.BilinearBaseCorrelationTermStructure;
+import org.jquantlib.experimental.credit.DefaultEvent;
+import org.jquantlib.experimental.credit.DefaultProbKey;
+import org.jquantlib.experimental.credit.Issuer;
+import org.jquantlib.experimental.credit.NorthAmericaCorpDefaultKey;
+import org.jquantlib.experimental.credit.Pool;
+import org.jquantlib.experimental.credit.Seniority;
+import org.jquantlib.instruments.FaceValueClaim;
+import org.jquantlib.quotes.Handle;
+import org.jquantlib.quotes.Quote;
+import org.jquantlib.quotes.SimpleQuote;
+import org.jquantlib.termstructures.credit.FlatHazardRate;
+import org.jquantlib.testsuite.util.ReferenceCheck;
+import org.jquantlib.testsuite.util.ReferenceReader;
+import org.jquantlib.time.BusinessDayConvention;
+import org.jquantlib.time.Date;
+import org.jquantlib.time.Month;
+import org.jquantlib.time.Period;
+import org.jquantlib.time.TimeUnit;
+import org.jquantlib.time.calendars.NullCalendar;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.junit.Test;
+
+/**
+ * What is left of a basket at several evaluation dates, two of them before its inception. C++ refuses those when they
+ * are set; here the basket refuses its numbers instead, see {@link Basket#update()}. Expected values:
+ * {@code migration-harness/cpp/probes/experimental/credit/basket_evaluation_dates_probe.cpp}.
+ */
+public class BasketEvaluationDatesTest {
+
+    private static final Date START = new Date(15, Month.January, 2024);
+    private static final double[] HAZARDS = {0.008, 0.015, 0.025, 0.035, 0.06};
+    private static final List<Double> NOTIONALS = List.of(100.0, 150.0, 80.0, 200.0, 120.0);
+    private static final String REFUSED = "could not notify one or more observers: ";
+
+    private final Settings settings = new Settings();
+    private final ReferenceCheck check = new ReferenceCheck();
+
+    private static Basket basket(final boolean defaults) {
+        final Currency usd = new America.USDCurrency();
+        final DefaultProbKey key =
+                new NorthAmericaCorpDefaultKey(usd, Seniority.SecDom, new Period(0, TimeUnit.Weeks), 1.0);
+        final Pool pool = new Pool();
+        final List<String> names = new ArrayList<>();
+        for (int i = 0; i < HAZARDS.length; i++) {
+            final TreeSet<DefaultEvent> events = new TreeSet<>(Issuer.EARLIER_THAN);
+            if (i == 1 && defaults) {
+                events.add(new BankruptcyEvent(new Date(1, Month.March, 2024), usd, Seniority.SecDom,
+                        new Date(2, Month.April, 2024), 0.35));
+            }
+            if (i == 3 && defaults) {
+                events.add(new BankruptcyEvent(new Date(3, Month.June, 2024), usd, Seniority.SecDom, new Date(), 0.5));
+            }
+            names.add("N" + i);
+            pool.add("N" + i, new Issuer(List.of(new Issuer.KeyCurvePair(key,
+                    new Handle<>(new FlatHazardRate(START, HAZARDS[i], new Actual365Fixed())))), events), key);
+        }
+        return new Basket(START, names, NOTIONALS, pool, 0.05, 0.3, new FaceValueClaim());
+    }
+
+    /** Numbers as doubles, whether they were written with a decimal point or not. */
+    private static List<Object> numbers(final List<?> list) {
+        return list.stream().map(x -> x instanceof final Number n ? (Object) n.doubleValue() : x).toList();
+    }
+
+    private void compare(final String what, final JSONObject cpp, final Supplier<?> calculated) {
+        if (cpp.has("error")) {
+            check.error(what, cpp.getString("error").substring(REFUSED.length()), calculated::get);
+        } else if (cpp.get(what.substring(what.indexOf('/') + 1)) instanceof final JSONArray list) {
+            check.same(what, numbers(list.toList()), () -> numbers((List<?>) calculated.get()));
+        } else {
+            check.value(what, cpp.get(what.substring(what.indexOf('/') + 1)),
+                    () -> ((Number) calculated.get()).doubleValue());
+        }
+    }
+
+    @Test
+    public void whatIsLeft() {
+        settings.setEvaluationDate(new Date(1, Month.July, 2024));
+        final Basket basket = basket(true);
+        final ReferenceReader reference = ReferenceReader.load("experimental/credit/basket_evaluation_dates");
+        for (final String name : reference.caseNames()) {
+            settings.setEvaluationDate(new Date(reference.getCase(name).inputs().getLong("date")));
+            final JSONObject cpp = (JSONObject) reference.getCase(name).expectedRaw();
+            compare(name + "/live_list", cpp, basket::liveList);
+            compare(name + "/names", cpp, basket::remainingNames);
+            compare(name + "/notionals", cpp, basket::remainingNotionals);
+            compare(name + "/notional", cpp, basket::remainingNotional);
+            compare(name + "/settled_loss", cpp, basket::settledLoss);
+            compare(name + "/cumulated_loss", cpp, basket::cumulatedLoss);
+            compare(name + "/size", cpp, basket::remainingSize);
+            compare(name + "/keys", cpp, () -> basket.remainingDefaultKeys().size());
+            compare(name + "/attachment", cpp, basket::remainingAttachmentAmount);
+            compare(name + "/detachment", cpp, basket::remainingDetachmentAmount);
+        }
+        check.assertNoDifference();
+    }
+
+    private static Basket withBaseCorrelation() {
+        final Handle<Quote> quote = new Handle<>(new SimpleQuote(0.3));
+        final List<List<Handle<Quote>>> quotes = Collections.nCopies(2, Collections.nCopies(2, quote));
+        final BilinearBaseCorrelationTermStructure surface = new BilinearBaseCorrelationTermStructure(0,
+                new NullCalendar(), BusinessDayConvention.Unadjusted,
+                List.of(new Period(1, TimeUnit.Years), new Period(5, TimeUnit.Years)), List.of(0.05, 0.4), quotes,
+                new Actual365Fixed());
+        final Basket basket = basket(false);
+        basket.setLossModel(new BaseCorrelationLossModel(new Handle<>(surface), Collections.nCopies(5, 0.4)));
+        return basket;
+    }
+
+    /** The model makes two baskets at each calculation; those that they replace have to stop observing. */
+    @Test
+    public void replacedBasketsDoNotObserve() {
+        settings.setEvaluationDate(new Date(1, Month.July, 2024));
+        final Basket basket = withBaseCorrelation();
+        final Date horizon = START.add(new Period(3, TimeUnit.Years));
+        basket.expectedTrancheLoss(horizon);
+        final int observers = settings.evaluationDate().countObservers();
+        for (int i = 0; i < 10; ++i) {
+            settings.setEvaluationDate(new Date(2 + i, Month.July, 2024));
+            basket.expectedTrancheLoss(horizon);
+        }
+        assertEquals("observers of the evaluation date", observers, settings.evaluationDate().countObservers());
+    }
+
+    @Test
+    public void nothingIsReportedBeforeTheInception() {
+        settings.setEvaluationDate(new Date(1, Month.July, 2024));
+        final Basket basket = withBaseCorrelation();
+        basket.expectedTrancheLoss(START.add(new Period(3, TimeUnit.Years)));
+        final PrintStream before = System.err;
+        final ByteArrayOutputStream printed = new ByteArrayOutputStream();
+        System.setErr(new PrintStream(printed, true));
+        try {
+            settings.setEvaluationDate(new Date(10, Month.January, 2024));
+        } finally {
+            System.setErr(before);
+        }
+        assertEquals("", printed.toString());
+        check.error("expected tranche loss", "Target date lies before basket inception",
+                () -> basket.expectedTrancheLoss(START.add(new Period(3, TimeUnit.Years))));
+        check.assertNoDifference();
+    }
+}
