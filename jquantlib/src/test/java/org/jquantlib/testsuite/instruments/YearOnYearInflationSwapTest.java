@@ -55,7 +55,7 @@ import static org.junit.Assert.fail;
  *   <li>{@code fairRate} and {@code fairSpread} — TIGHT. Closed-form from
  *       {@code legBPS[*]} and the engine's NPV: deterministic from the
  *       seeded fixings + curve + flat nominal discount.</li>
- *   <li>{@code legBPS}, {@code legNPV}, {@code npv} — LOOSE (1e-8). Each
+ *   <li>{@code legBPS}, {@code legNPV}, {@code npv} — TIGHT. Each
  *       coupon's amount involves a {@code yoyRate} interpolation lookup;
  *       compounding errors over five or ten coupons accumulate.</li>
  * </ul>
@@ -191,7 +191,7 @@ public class YearOnYearInflationSwapTest {
         checkTight(name, "fairRate", expected, mismatches, yyiis.fairRate());
         checkTight(name, "fairSpread", expected, mismatches, yyiis.fairSpread());
 
-        // legBPS, legNPV, npv — LOOSE (interpolation + per-coupon accumulation).
+        // legBPS, legNPV, npv — TIGHT (interpolation + per-coupon accumulation).
         checkLoose(name, "fixedLegBPS", expected, mismatches, yyiis.legBPS(0));
         checkLoose(name, "yoyLegBPS", expected, mismatches, yyiis.legBPS(1));
         checkLoose(name, "fixedLegNPV", expected, mismatches, yyiis.fixedLegNPV());
@@ -227,7 +227,7 @@ public class YearOnYearInflationSwapTest {
                                    final JSONObject expected, final List<String> mismatches,
                                    final double actual) {
         final double exp = expected.getDouble(key);
-        if (!Tolerance.loose(actual, exp)) {
+        if (!Tolerance.tight(actual, exp)) {
             mismatches.add(fmt(name + "." + key, exp, actual));
         }
     }

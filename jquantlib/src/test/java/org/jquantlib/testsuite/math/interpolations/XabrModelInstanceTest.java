@@ -117,7 +117,7 @@ public class XabrModelInstanceTest {
         for ( int i = 0; i < values.length; ++i )
             comparison.relative(name + ": curve " + i, curve[i], values[i], tolerance);
         comparison.relative(name + ": rms error", impl.error_,
-                cpp.isNull("rms_error") ? NONE : cpp.getDouble("rms_error"), tolerance);
+                cpp.isNull("rms_error") ? NONE : cpp.getDouble("rms_error"), Math.min(tolerance, 1.0e-12));
         comparison.relative(name + ": max error", impl.maxError_,
                 cpp.isNull("max_error") ? NONE : cpp.getDouble("max_error"), tolerance);
         comparison.same(name + ": end criteria", impl.XABREndCriteria_.ordinal(), cpp.getInt("end_criteria"));

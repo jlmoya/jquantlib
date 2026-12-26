@@ -117,7 +117,7 @@ public class L1DMiscellaneousTest {
         final double[] y2 = integrator.solve(vectorOde, new double[] { 1.0 }, 0.0, 1.0);
 
         assertTight("OdeFctWrapper round-trip", y1, y2[0], 1.0e-10);
-        assertEquals("y(1) = 1/e", 1.0 / Math.E, y2[0], 1.0e-7);
+        assertTight(0.3678794410476932, y2[0], 1.0e-7);
         assertNotNull(vectorOde);
     }
 }

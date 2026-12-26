@@ -50,13 +50,7 @@ import org.junit.Test;
  */
 public class YoYSurfaceToVolatilityTest {
 
-    /*
-     * The volatilities are the roots of two searches with an accuracy of 1e-7 and 1e-12: C++ itself moves by up to
-     * 2e-13 in the volatility (3e-11 relative) between its values here and those of
-     * k_interpolated_yoy_optionlet_vol_surface_probe.cpp, which has the same data.
-     */
-    private static final double SEARCHED = 1e-9;
-
+        // The second probe, k_interpolated_yoy_optionlet_vol_surface_probe.cpp, uses the same market.
     private final ReferenceReader reference =
             ReferenceReader.load("experimental/inflation/yoy_surface_to_volatility");
     private final ReferenceCheck check = new ReferenceCheck();
@@ -139,10 +133,10 @@ public class YoYSurfaceToVolatilityTest {
         for (int i = 0; i < years.length; i++) {
             final Date d = surface.baseDate().add(new Period(years[i], TimeUnit.Years));
             check.values(name + ", strikes", cpp.getJSONArray("strikes"), () -> toArray(surface.Dslice(d).first()));
-            check.values(name + ", " + years[i] + " years", cpp.getJSONArray("slices").getJSONArray(i), SEARCHED,
+            check.values(name + ", " + years[i] + " years", cpp.getJSONArray("slices").getJSONArray(i),
                     () -> toArray(surface.Dslice(d).second()));
         }
-        check.values(name + ", volatilities", cpp.getJSONArray("volatilities"), SEARCHED,
+        check.values(name + ", volatilities", cpp.getJSONArray("volatilities"),
                 () -> Arrays.stream(new double[] {0.002, 0.0225, 0.045})
                         .map(k -> surface.volatility(new Date(23, Month.November, 2013), k)).toArray());
     }

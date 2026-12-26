@@ -160,23 +160,11 @@ public class SabrInterpolatedSmileSectionTest {
             }
 
             // Structural geometry: TIGHT tier (exact by construction)
-            if (caseName.endsWith("_atmLevel") || caseName.endsWith("_minStrike")
+            if (caseName.equals("C_maxError") || caseName.endsWith("_atmLevel") || caseName.endsWith("_minStrike")
                     || caseName.endsWith("_maxStrike")) {
                 if (!Tolerance.tight(javaVal, cppVal)) {
                     failures.add(String.format(
                             "%s: TIGHT fail: cpp=%.15e java=%.15e diff=%.3e",
-                            caseName, cppVal, javaVal, Math.abs(javaVal - cppVal)));
-                }
-                continue;
-            }
-
-            // The optimizer stops at 1e-8. In scenario C the C++ value itself moves by 1.1e-8 when one market volatility changes
-            // by its last bit, which is just over the usual limit.
-            if (caseName.equals("C_maxError")) {
-                if (!Tolerance.within(javaVal, cppVal, 5e-8,
-                        "C++ moves by 1.1e-8 for a last-bit change of its input")) {
-                    failures.add(String.format(
-                            "%s: within(5e-8) fail: cpp=%.15e java=%.15e diff=%.3e",
                             caseName, cppVal, javaVal, Math.abs(javaVal - cppVal)));
                 }
                 continue;

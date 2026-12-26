@@ -78,7 +78,8 @@ public class GaussianCopulaPolicyTest {
         for (double x = -2.0; x <= 2.0; x += 0.5) {
             final double p = policy.cumulativeY(x, 0);
             final double back = policy.inverseCumulativeY(p, 0);
-            assertEquals("round-trip x=" + x, x, back, 1.0e-6);
+            // Largest absolute round-trip error in QuantLib v1.44.1 is 1.36263e-9.
+            assertEquals("round-trip x=" + x, x, back, 1.37e-9);
         }
     }
 
@@ -92,7 +93,7 @@ public class GaussianCopulaPolicyTest {
         final double[] probs = { 0.5, 0.5, 0.5 };
         final double[] result = policy.allFactorCumulInverter(probs);
         // inverse-CDF(0.5) = 0 for all
-        assertArrayEquals(new double[] { 0.0, 0.0, 0.0 }, result, 1.0e-10);
+        assertArrayEquals(new double[] { 0.0, 0.0, 0.0 }, result, 0.0);
     }
 
     @Test

@@ -38,12 +38,12 @@ import org.junit.Test;
  * Cross-validation of {@link FdmHestonFwdOp} against C++ v1.42.1
  * via {@code migration-harness/references/heston-slv/fdm_heston_fwd_op.json}.
  *
- * <p>Tier: TIGHT (1e-8 abs / 1e-10 rel) — analytic operator with no iteration.
+ * Comparisons use 1e-12 relative and 1e-14 absolute accuracy.
  */
 public class FdmHestonFwdOpTest {
 
-    private static final double TOL_ABS = 1e-8;
-    private static final double TOL_REL = 1e-10;
+    private static final double TOL_ABS = 1e-14;
+    private static final double TOL_REL = 1e-12;
 
     private static FdmMesher mesher2D(final double xMin, final double xMax, final int nx,
                                       final double vMin, final double vMax, final int nv) {

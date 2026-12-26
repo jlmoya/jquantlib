@@ -81,12 +81,8 @@ public class BlackImpliedStdDevLiRSReferenceTest {
         final double cpp = REFERENCE.getCase(name).expectedDouble();
         final double java = implied(in);
         assertEquals(java, impliedFromPayoff(in), 0.0);
-        // so little time value is left that the last digit of the price moves the ninth of the result
-        final double exercise = in.getDouble("discount")
-                * (in.getBoolean("call") ? 1.0 : -1.0) * (in.getDouble("forward") - in.getDouble("strike"));
-        final boolean illConditioned = exercise > 0.0 && in.getDouble("price") - exercise < 1.0e-9 * exercise;
         assertTrue(in + ": " + java + ", C++ " + cpp,
-                illConditioned ? Tolerance.loose(java, cpp) : Tolerance.tight(java, cpp));
+                Tolerance.tight(java, cpp));
     }
 
     private static void matchesCppDefaults(final JSONObject in, final JSONObject cpp) {

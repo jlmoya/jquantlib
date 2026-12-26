@@ -44,8 +44,7 @@ import org.junit.Test;
  * <p>References:
  * {@code migration-harness/references/pricingengines/quanto/quanto_vanilla_engine.json}.
  *
- * <p>Tolerance tier: TIGHT (1e-10 rel / 1e-9 abs) — analytic Black-Scholes
- * via QuantoTermStructure adjustment.
+ * Comparisons use 1e-12 relative and 1e-14 absolute accuracy.
  */
 public class QuantoVanillaEngineTest {
 
@@ -122,7 +121,7 @@ public class QuantoVanillaEngineTest {
 
     private static void check(final String label, final double expected, final double actual) {
         final double err = Math.abs(actual - expected);
-        final double bound = Math.max(1e-9, 1e-10 * Math.max(1.0, Math.abs(expected)));
+        final double bound = Math.max(1.0e-14, 1.0e-12 * Math.abs(expected));
         assertTrue(label + ": expected=" + expected + " actual=" + actual
                 + " err=" + err + " bound=" + bound,
                 err < bound);

@@ -47,13 +47,13 @@ import static org.junit.Assert.fail;
  * verify:
  * <ul>
  *   <li>baseDate / referenceDate match C++</li>
- *   <li>impliedQuote at each helper round-trips to the input quote (LOOSE
+ *   <li>impliedQuote at each helper round-trips to the input quote (TIGHT
  *       tier — bootstrap is iterative; C++ values are at 1e-15 from input)</li>
  *   <li>pillar dates and bootstrapped data values match C++</li>
  *   <li>zeroRate at a date grid (6m/1y/.../10y) matches C++</li>
  * </ul>
  *
- * <p>Tier: bootstrap convergence is at LOOSE (abs+rel 1e-8) per design §4.2.
+ * Comparisons use 1e-12 relative and 1e-14 absolute accuracy.
  */
 public class PiecewiseZeroInflationCurveTest {
 
@@ -150,7 +150,7 @@ public class PiecewiseZeroInflationCurveTest {
             final int idx = c.inputs().getInt("index");
             final double expected = exp.getDouble("value");
             final double actual = helpers.get(idx).impliedQuote();
-            if (!Tolerance.loose(actual, expected)) {
+            if (!Tolerance.tight(actual, expected)) {
                 mismatches.add(fmt(name, expected, actual));
             }
         } else if (name.equals("P_pillarDates_serials")) {
@@ -176,7 +176,7 @@ public class PiecewiseZeroInflationCurveTest {
                 return;
             }
             for (int i = 0; i < actual.length; ++i) {
-                if (!Tolerance.loose(actual[i], arr.getDouble(i))) {
+                if (!Tolerance.tight(actual[i], arr.getDouble(i))) {
                     mismatches.add(name + "[" + i + "]: expected="
                             + arr.getDouble(i) + " actual=" + actual[i]);
                 }
@@ -186,7 +186,7 @@ public class PiecewiseZeroInflationCurveTest {
             final Date d = new Date(ds);
             final double expected = exp.getDouble("value");
             final double actual = curve.zeroRate(d, true);
-            if (!Tolerance.loose(actual, expected)) {
+            if (!Tolerance.tight(actual, expected)) {
                 mismatches.add(fmt(name, expected, actual));
             }
         } else {

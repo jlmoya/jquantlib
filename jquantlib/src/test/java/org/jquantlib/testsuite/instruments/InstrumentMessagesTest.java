@@ -257,9 +257,9 @@ public class InstrumentMessagesTest {
         final CapFloor floor = instruments.get(1);
         final double target = floor.NPV() * 1.2;
         // the solvers stop at an accuracy of 1e-10
-        check.value("implied", cpp.get("implied"), 1.0e-9,
+        check.value("implied", cpp.get("implied"),
                 () -> floor.impliedVolatility(target, curve, 0.2, 1.0e-10, 100, 1.0e-7, 4.0));
-        check.value("implied normal", cpp.get("implied normal"), 1.0e-9,
+        check.value("implied normal", cpp.get("implied normal"),
                 () -> floor.impliedVolatility(target, curve, 0.005, 1.0e-10, 100, 1.0e-7, 4.0, VolatilityType.Normal,
                         0.0));
         check.assertNoDifference();

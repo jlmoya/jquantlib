@@ -53,10 +53,10 @@ public class HestonProcessPdfReferenceTest {
             // C++ moves by up to 5e-12 when v0 changes by its last bit
             final double pdf = process.pdf(x, v, t);
             final double pdfWithEps = process.pdf(x, v, t, 1.0e-5);
-            if (!Tolerance.loose(pdf, row.getDouble("pdf"))) {
+            if (!Tolerance.tight(pdf, row.getDouble("pdf"))) {
                 failures.add(row + ": " + pdf);
             }
-            if (!Tolerance.loose(pdfWithEps, row.getDouble("pdfWithEps"))) {
+            if (!Tolerance.tight(pdfWithEps, row.getDouble("pdfWithEps"))) {
                 failures.add(row + ", with eps: " + pdfWithEps);
             }
         }

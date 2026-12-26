@@ -198,7 +198,6 @@ public class PiecewiseYieldCurveTest {
         IndexManager.getInstance().clearHistories();
     }
 
-
 	private final Datum depositData[] = new Datum[] {
     	new Datum( 1, TimeUnit.Weeks,  4.559 ),
     	new Datum( 1, TimeUnit.Months, 4.581 ),
@@ -321,7 +320,6 @@ public class PiecewiseYieldCurveTest {
 		
 
 		public YieldTermStructure termStructure;
-
 
 		//public SavedSettings backup;
 		//public IndexHistoryCleaner cleaner;
@@ -706,7 +704,6 @@ public class PiecewiseYieldCurveTest {
         new Settings().setEvaluationDate(vars.today);
         vars.settlement = vars.calendar.advance(vars.today, vars.settlementDays, TimeUnit.Days);
 
-
         final Handle<YieldTermStructure> riskFreeCurve = new Handle<YieldTermStructure>(new FlatForward(vars.settlement, 0.04, new Actual360()));
 
         final BMAIndex bmaIndex = new BMAIndex();
@@ -762,7 +759,6 @@ public class PiecewiseYieldCurveTest {
 										                	.endOfMonth(libor3m.endOfMonth())
 										                	.backwards()
 										                	.schedule();
-
 
             final BMASwap swap = new BMASwap(BMASwap.Type.Payer, 100.0,
 				                       liborSchedule, 0.75, 0.0,
@@ -910,7 +906,6 @@ public class PiecewiseYieldCurveTest {
 	    testBMACurveConsistency(ForwardRate.class, ConvexMonotone.class, LocalBootstrap.class, vars);
 	}
 
-
 	@Test
 	public void testObservability() {
 
@@ -962,7 +957,6 @@ public class PiecewiseYieldCurveTest {
 	    if (f.isUp())
 	    	throw new RuntimeException("Observer was notified of date change without an intervening recalculation");
 	}
-
 
 	@Test
 	public void testLiborFixing() {
@@ -1058,7 +1052,6 @@ public class PiecewiseYieldCurveTest {
 	    // unit; JUnit reuses the JVM.
 	    index.clearFixings();
 	}
-
 
 	// Phase Bug-Fix-4: JPYLibor.settlementDays was 0 (Java) vs 2 (C++ v1.42.1
 	// jpylibor.hpp); this caused fixing/value/maturity-date misalignment under
@@ -2465,14 +2458,13 @@ public class PiecewiseYieldCurveTest {
 	    for (int i = 0; i < helpers2.length; ++i) {
 	        final double mcD = mcCurve.discount(helpers2[i].latestDate());
 	        final double relErr = Math.abs(mcD - refDiscounts[i]) / Math.abs(refDiscounts[i]);
-	        if (relErr > tol) {
+	        if (relErr > Math.min(tol, 1.0e-12)) {
 	            throw new RuntimeException(String.format(
 	                    "MultiCurve coordinator round-trip mismatch at pillar #%d (%s): single=%.16e multi=%.16e relErr=%.2e tol=%.2e",
 	                    i, helpers2[i].latestDate(), refDiscounts[i], mcD, relErr, tol));
 	        }
 	    }
 	}
-
 
 	/**
 	 * Faithful port of C++ {@code test-suite/piecewiseyieldcurve.cpp:1545}
@@ -2650,7 +2642,6 @@ public class PiecewiseYieldCurveTest {
 	    }
 	}
 
-
 	/**
 	 * Faithful port of C++ {@code test-suite/piecewiseyieldcurve.cpp:1684}
 	 * {@code BOOST_AUTO_TEST_CASE(testMultiCurvePiecewiseYieldCurveAndSpreadedCurve)}.
@@ -2738,7 +2729,6 @@ public class PiecewiseYieldCurveTest {
 	    }
 	}
 
-
     /**
      * Faithful port of {@code test-suite/piecewiseyieldcurve.cpp:2094}
      * {@code BOOST_AUTO_TEST_CASE(testSwapHelpersWithOnceFrequency)}. The test is
@@ -2794,7 +2784,6 @@ public class PiecewiseYieldCurveTest {
                     "OISRateHelper with Once payment frequency must not throw", t);
         }
     }
-
 
     /**
      * Faithful port of {@code test-suite/piecewiseyieldcurve.cpp:1785}

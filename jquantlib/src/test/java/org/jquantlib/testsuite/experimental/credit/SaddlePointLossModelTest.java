@@ -45,7 +45,6 @@ public class SaddlePointLossModelTest {
     private static final String TEST_GROUP = "credit-loss-models/saddlepoint_cgf";
     private static final ReferenceReader REF = ReferenceReader.load(TEST_GROUP);
 
-
     @Test
     public void cgfKernels_5_homog_p05() {
         check("cgf_5_homog_p05_lid12");
@@ -84,7 +83,7 @@ public class SaddlePointLossModelTest {
         assertTrue("saddle s should be positive for target above expected: " + s, s > 0.0);
         final double check = SaddlePointLossModel.cumGen1stDerivativeCond(p, l, s);
         assertTrue("K'(s*) - target = " + Math.abs(check - target),
-                Math.abs(check - target) < 1.0e-9);
+                Math.abs(check - target) < 1.0e-14);
     }
 
     private static void check(final String caseName) {

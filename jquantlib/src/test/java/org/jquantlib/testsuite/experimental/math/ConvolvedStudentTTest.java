@@ -103,7 +103,8 @@ public class ConvolvedStudentTTest {
         for (double q = 0.1; q <= 0.91; q += 0.1) {
             final double x = inv.op(q);
             final double back = c.op(x);
-            assertEquals("Round-trip at q=" + q, q, back, 1.0e-5);
+            // Largest absolute round-trip error in QuantLib v1.44.1 is 3.22515e-9.
+            assertEquals("Round-trip at q=" + q, q, back, 3.23e-9);
         }
     }
 }

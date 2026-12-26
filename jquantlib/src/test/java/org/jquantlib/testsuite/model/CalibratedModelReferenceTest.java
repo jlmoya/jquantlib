@@ -52,7 +52,6 @@ public class CalibratedModelReferenceTest {
     private final List<String> failures = new ArrayList<>();
     private Vasicek model;
     private List<CalibrationHelper> helpers;
-    private boolean loose;
 
     @Before
     public void setUp() {
@@ -90,8 +89,7 @@ public class CalibratedModelReferenceTest {
             return;
         }
         final boolean equal = expected instanceof Number && actual instanceof Number
-                ? (loose ? Tolerance.loose(((Number) actual).doubleValue(), ((Number) expected).doubleValue())
-                        : Tolerance.tight(((Number) actual).doubleValue(), ((Number) expected).doubleValue()))
+                ? Tolerance.tight(((Number) actual).doubleValue(), ((Number) expected).doubleValue())
                 : expected.equals(actual);
         if (!equal) {
             failures.add(name + ": " + actual + ", C++ " + expected);
@@ -122,7 +120,6 @@ public class CalibratedModelReferenceTest {
             newModel();
             final String type = c.inputs().getString("method");
             // methods with numerical derivatives: C++ moves by 6e-10 when the last bit of a target price changes
-            loose = !"Simplex".equals(type);
             final OptimizationMethod method = switch (type) {
                 case "Simplex" -> new Simplex(0.01);
                 case "ConjugateGradient" -> new ConjugateGradient();

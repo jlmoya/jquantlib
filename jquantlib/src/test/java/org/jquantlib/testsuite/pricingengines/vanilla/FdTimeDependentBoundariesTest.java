@@ -35,7 +35,6 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.testsuite.util.ReferenceCheck;
 import org.jquantlib.testsuite.util.ReferenceReader;
-import org.jquantlib.testsuite.util.Tolerance;
 import org.jquantlib.time.Date;
 import org.json.JSONObject;
 import org.junit.After;
@@ -49,12 +48,6 @@ import org.junit.Test;
 public class FdTimeDependentBoundariesTest {
 
     private static final Date TODAY = new Date(16, 9, 2015);
-
-    /**
-     * Relative, for "sabr/MethodOfLines/3/call" only: the value of C++ moves by 1.265e-12 when the last digit of the
-     * correlation changes, because the steps of the adaptive Runge-Kutta scheme depend on the rounding.
-     */
-    private static final double MOVEMENT = 1.265e-12;
 
     private Date savedDate;
 
@@ -102,7 +95,7 @@ public class FdTimeDependentBoundariesTest {
                     ? new FdCEVVanillaEngine(2.0, 0.5, 0.6, rate, 10, 40, damping, 1.0, 1e-2, scheme)
                     : new FdSabrVanillaEngine(2.0, 0.5, 0.6, 0.4, -0.3, rate, 10, 40, 11, damping, 1.0, 1e-2, scheme));
             check.value(name, reference.getCase(name).expectedRaw(),
-                    "sabr/MethodOfLines/3/call".equals(name) ? MOVEMENT : Tolerance.TIGHT_REL, option::NPV);
+                    option::NPV);
         }
         check.assertNoDifference();
     }

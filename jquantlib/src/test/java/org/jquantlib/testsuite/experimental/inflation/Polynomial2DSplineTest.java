@@ -43,7 +43,7 @@ import org.junit.Test;
  * <ul>
  *   <li>Grid points: TIGHT ({@code 1e-12} rel / {@code 1e-14} abs) — the spline
  *       passes through the data points exactly.</li>
- *   <li>Interior (off-grid) points: LOOSE ({@code 1e-8}) — polynomial/spline
+ *   <li>Interior (off-grid) points: TIGHT — polynomial/spline
  *       evaluation accumulates floating-point rounding.</li>
  * </ul>
  *
@@ -168,7 +168,7 @@ public class Polynomial2DSplineTest {
     }
 
     // -------------------------------------------------------------------------
-    // Interior (off-grid) evaluations — LOOSE tier
+    // Interior (off-grid) evaluations — TIGHT tier
     // -------------------------------------------------------------------------
 
     @Test
@@ -196,7 +196,6 @@ public class Polynomial2DSplineTest {
         assertLoose("interior_x35_y220", 3.5, 22.0);
     }
 
-
     // -------------------------------------------------------------------------
     // Structural smoke test
     // -------------------------------------------------------------------------
@@ -215,7 +214,6 @@ public class Polynomial2DSplineTest {
         assertTrue("Polynomial factory value at grid (x1,y1) should be tight vs C++ reference",
                 Tolerance.tight(java, cpp));
     }
-
 
     // -------------------------------------------------------------------------
     // Private helpers
@@ -236,7 +234,7 @@ public class Polynomial2DSplineTest {
         final Case c = READER.getCase(caseName);
         final double cpp = c.expectedDouble();
         final double java = SPLINE.op(x, y, true);
-        if (!Tolerance.loose(java, cpp)) {
+        if (!Tolerance.tight(java, cpp)) {
             fail(caseName + ": java=" + java + " cpp=" + cpp
                     + " diff=" + Math.abs(java - cpp)
                     + " (LOOSE: abs=1e-8 rel=1e-8)");

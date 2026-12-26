@@ -39,9 +39,9 @@ import static org.junit.Assert.assertTrue;
  * <ul>
  *   <li><b>idiosyncFctrs / latentVariableCorrel / latentVarValue</b>: TIGHT —
  *       these are simple {@code sqrt}/{@code inner_product} computations.</li>
- *   <li><b>multidim_quadrature_*</b>: LOOSE — numerical integration tier;
+ *   <li><b>multidim_quadrature_*</b>: TIGHT — numerical integration tier;
  *       per-dimension floating-point cancellation accumulates.</li>
- *   <li><b>multidim_trapezoid</b>: LOOSE — same.</li>
+ *   <li><b>multidim_trapezoid</b>: TIGHT — same.</li>
  * </ul>
  */
 public class LatentModelTest {
@@ -84,7 +84,7 @@ public class LatentModelTest {
         final double javaValue = mdi.op((x) -> 1.0, a, b);
 
         assertTrue("multidim_trapezoid_2d_unit: java=" + javaValue + " cpp=" + cppValue,
-                Tolerance.loose(javaValue, cppValue));
+                Tolerance.tight(javaValue, cppValue));
     }
 
     @Test
@@ -99,7 +99,7 @@ public class LatentModelTest {
             final LMIntegration lmi = new GaussianQuadLMIntegration(2, 16);
             final double javaValue = lmi.integrate((x) -> 1.0);
             assertTrue("LMI(GaussQuad,2,16) f=1: java=" + javaValue + " cpp=" + cppValue,
-                    Tolerance.loose(javaValue, cppValue));
+                    Tolerance.tight(javaValue, cppValue));
         }
 
         // Trapezoid adapter for the f=1 over [-2,2]^2 case
@@ -113,7 +113,7 @@ public class LatentModelTest {
             final LMIntegration lmi = new MultidimIntegralLMIntegration(integrators, -2.0, 2.0);
             final double javaValue = lmi.integrate((x) -> 1.0);
             assertTrue("LMI(MultidimIntegral,2) f=1: java=" + javaValue + " cpp=" + cppValue,
-                    Tolerance.loose(javaValue, cppValue));
+                    Tolerance.tight(javaValue, cppValue));
         }
     }
 
@@ -276,7 +276,7 @@ public class LatentModelTest {
         final org.jquantlib.math.integrals.GaussianQuadMultidimIntegrator integ =
                 new org.jquantlib.math.integrals.GaussianQuadMultidimIntegrator(2, 16, 0.0);
         final double javaValue = integ.integrate((x) -> f.apply(x));
-        if (!Tolerance.loose(javaValue, cppValue)) {
+        if (!Tolerance.tight(javaValue, cppValue)) {
             failures.add(name + ": java=" + javaValue + " cpp=" + cppValue);
         }
     }

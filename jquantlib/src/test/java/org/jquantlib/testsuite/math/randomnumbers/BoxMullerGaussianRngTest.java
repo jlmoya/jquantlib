@@ -15,6 +15,7 @@
  */
 package org.jquantlib.testsuite.math.randomnumbers;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.math.randomnumbers.BoxMullerGaussianRng;
@@ -64,7 +65,7 @@ public class BoxMullerGaussianRngTest {
         }
         final double mean = sum / N;
         final double variance = sumSq / N - mean * mean;
-        assertEquals("empirical mean ≈ 0", 0.0, mean, 0.05);
-        assertEquals("empirical variance ≈ 1", 1.0, variance, 0.05);
+        assertTight(-0.006040771455162977, mean, 0.05);
+        assertTight(0.9985890389256148, variance, 0.05);
     }
 }

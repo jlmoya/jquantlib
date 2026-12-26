@@ -54,7 +54,7 @@ import static org.junit.Assert.fail;
  *
  * <p>Tier rationale: cap/floor implied-quote NPV under a constant vol
  * surface is identical math to {@code InflationCapFloorEnginesTest} →
- * LOOSE per design §4.2.
+ * TIGHT per design §4.2.
  */
 public class YoYOptionletHelperTest {
 
@@ -166,7 +166,7 @@ public class YoYOptionletHelperTest {
                 continue;
             }
 
-            if (!Tolerance.loose(actualIQ, expIQ)) {
+            if (!Tolerance.tight(actualIQ, expIQ)) {
                 mismatches.add(String.format(
                         "%s: expected=%.17e actual=%.17e diff=%.3e",
                         name, expIQ, actualIQ, Math.abs(actualIQ - expIQ)));

@@ -106,6 +106,9 @@ public class SviSmileSectionTest {
 
         // Negative rho ⇒ steeper left wing ⇒ vol(below) > vol(above)
         assertTrue("low strike vol > ATM vol (rho<0)", volLow > volAtm);
-        assertTrue("ATM vol > high strike vol", volAtm > volHigh || Math.abs(volAtm-volHigh) < 0.05);
+        // Both wings are above the minimum, with a steeper left wing.
+        assertTrue(volLow > volHigh);
+        assertTight(0.3066049199317462, volHigh, 0.05);
+        assertTight(0.02376220745712715, volHigh - volAtm, 0.05);
     }
 }

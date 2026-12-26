@@ -30,11 +30,9 @@ import org.jquantlib.indexes.Euribor;
 import org.jquantlib.indexes.Euribor3M;
 import org.jquantlib.indexes.Euribor6M;
 import org.jquantlib.indexes.IborIndex;
-import org.jquantlib.indexes.InterestRateIndex;
 import org.jquantlib.instruments.FloatFloatSwap;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.RelinkableHandle;
@@ -343,7 +341,6 @@ public class FloatFloatSwapTest {
         }
     }
 
-
     // ── Private helpers ───────────────────────────────────────────────────────
 
     /** Build a schedule: {@code tenorYears} years in steps of {@code period}. */
@@ -368,13 +365,6 @@ public class FloatFloatSwapTest {
 
     /**
      * Check leg1NPV, leg2NPV, npv, nLeg1, nLeg2 against reference.
-     * Uses TIGHT tier for NPV values. For near-cancellation cases where
-     * |expected npv| < 1e-10, uses a loose absolute tolerance of 1e-10
-     * (both Java and C++ values are floating-point noise at that level).
-     * Justification: the leg NPVs individually are ~tens of dollars; the
-     * near-zero total NPV difference (≤3e-14) is arithmetic noise from
-     * day-count differences between 3M and 6M coupon schedules on the
-     * same flat curve. Not a precision regression — see probe note.
      */
     private static void checkNpv(final List<String> failures,
             final ReferenceReader reader, final String name,
@@ -385,17 +375,7 @@ public class FloatFloatSwapTest {
         check(failures, name, "leg2NPV", sw.legNPV(1), exp.getDouble("leg2NPV"));
         final double npvWant = exp.getDouble("npv");
         final double npvGot  = sw.NPV();
-        // Near-zero NPV: both Java and C++ produce machine-epsilon noise;
-        // use absolute tolerance 1e-10 when |expected| < 1e-10.
-        if (Math.abs(npvWant) < 1.0e-10) {
-            if (Math.abs(npvGot - npvWant) >= 1.0e-10) {
-                failures.add(String.format(
-                    "[%s.npv] near-zero: got=%.15e  want=%.15e  diff=%.3e",
-                    name, npvGot, npvWant, Math.abs(npvGot - npvWant)));
-            }
-        } else {
-            check(failures, name, "npv", npvGot, npvWant);
-        }
+        check(failures, name, "npv", npvGot, npvWant);
         checkExact(failures, name, "nLeg1", sw.leg1().size(), exp.getInt("nLeg1"));
         checkExact(failures, name, "nLeg2", sw.leg2().size(), exp.getInt("nLeg2"));
     }

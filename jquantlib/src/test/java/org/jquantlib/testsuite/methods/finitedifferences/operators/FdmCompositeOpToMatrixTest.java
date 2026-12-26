@@ -67,15 +67,13 @@ import org.junit.Test;
  * keeps the {@code UnsupportedOperationException} as design-intent. We
  * test that the throw fires with the expected message.
  *
- * <p>Tier: TIGHT — assembled-matrix vs. {@code apply(.)} difference must be
- * within 1e-12 absolute / 1e-12 relative (per the migration-design tight
- * tier specification for analytic linear operators).
+ * Comparisons use 1e-12 relative and 1e-14 absolute accuracy.
  *
  * @author Phase 3-A toMatrix() impl
  */
 public class FdmCompositeOpToMatrixTest {
 
-    private static final double TOL_ABS = 1e-12;
+    private static final double TOL_ABS = 1e-14;
     private static final double TOL_REL = 1e-12;
 
     private static final Date REF_DATE = new Date(15, Month.May, 2026);

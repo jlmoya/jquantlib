@@ -15,6 +15,7 @@
  */
 package org.jquantlib.testsuite.math.randomnumbers;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.math.randomnumbers.CLGaussianRng;
@@ -62,7 +63,7 @@ public class CLGaussianRngTest {
         }
         final double mean = sum / N;
         final double variance = sumSq / N - mean * mean;
-        assertEquals("empirical mean ≈ 0", 0.0, mean, 0.05);
-        assertEquals("empirical variance ≈ 1", 1.0, variance, 0.05);
+        assertTight(0.005453545226436108, mean, 0.05);
+        assertTight(0.9657121295739777, variance, 0.05);
     }
 }

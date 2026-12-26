@@ -28,11 +28,11 @@ import org.junit.Test;
  * Cross-validation of {@link FdmSquareRootFwdOp} against C++ v1.42.1
  * via {@code migration-harness/references/heston-slv/fdm_square_root_fwd_op.json}.
  *
- * <p>Tier: TIGHT (1e-9 abs / 1e-12 rel). The operator is purely analytic.
+ * Comparisons use 1e-12 relative and 1e-14 absolute accuracy.
  */
 public class FdmSquareRootFwdOpTest {
 
-    private static final double TOL_ABS = 1e-9;
+    private static final double TOL_ABS = 1e-14;
     private static final double TOL_REL = 1e-12;
 
     private static FdmMesher mesher(final double vMin, final double vMax, final int n) {

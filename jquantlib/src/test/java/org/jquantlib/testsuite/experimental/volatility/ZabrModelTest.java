@@ -60,22 +60,18 @@ public class ZabrModelTest {
         final double zabrAtm = zabr.lognormalVolatility(forward);
         final double sabrAtm = sabr.unsafeSabrLogNormalVolatility(
                 forward, forward, tau, alpha, beta, nu, rho);
-        // ATM closed-form for ZABR is exact; SABR Hagan has higher-order
-        // corrections, so we compare to ~5%.
-        assertEquals("ATM ZABR ~ ATM SABR", sabrAtm, zabrAtm, 5.0e-2);
+        // Hagan includes a time correction. The ATM gap in C++ is 0.000773017.
+        assertEquals("ATM ZABR ~ ATM SABR", sabrAtm, zabrAtm, 7.74e-4);
         assertTrue("ATM ZABR vol > 0", zabrAtm > 0);
 
-        // For non-ATM strikes, the agreement should still be loose.
         for (final double k : new double[]{0.01, 0.02, 0.04, 0.05}) {
             final double zabrV = zabr.lognormalVolatility(k);
             final double sabrV = sabr.unsafeSabrLogNormalVolatility(
                     k, forward, tau, alpha, beta, nu, rho);
             assertTrue("zabr vol > 0 at k=" + k, zabrV > 0);
             assertTrue("sabr vol > 0 at k=" + k, sabrV > 0);
-            // Both should be in the same neighborhood for moderate-vol params.
-            // LOOSE tolerance: 1e-1 absolute (10 vol points) — these are
-            // different expansions of the same SDE.
-            assertEquals("ZABR vol ~ SABR vol at k=" + k, sabrV, zabrV, 1.0e-1);
+            // Largest gap across the four strikes in C++ is 0.0008424974.
+            assertEquals("ZABR vs SABR at k=" + k, sabrV, zabrV, 8.43e-4);
         }
     }
 

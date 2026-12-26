@@ -54,7 +54,7 @@ import static org.junit.Assert.fail;
  * <p>Tier rationale:
  * <ul>
  *   <li>Grid points: TIGHT — surface reproduces input data exactly.</li>
- *   <li>ATM YoY swap rates from put/call parity: LOOSE — root-finding tolerance.</li>
+ *   <li>ATM YoY swap rates from put/call parity: TIGHT — root-finding tolerance.</li>
  *   <li>Metadata: EXACT.</li>
  * </ul>
  */
@@ -205,8 +205,8 @@ public class YoYCapFloorTermPriceSurfaceTest {
                 return;
             }
             final double java = rates.second()[idx];
-            if (!Tolerance.loose(java, cpp)) {
-                mismatches.add(fmt(name, cpp, java, "LOOSE"));
+            if (!Tolerance.tight(java, cpp)) {
+                mismatches.add(fmt(name, cpp, java, "TIGHT"));
             }
         } else if (name.equals("metadata")) {
             final JSONObject exp = (JSONObject) c.expectedRaw();

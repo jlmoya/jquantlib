@@ -6,8 +6,8 @@
  */
 package org.jquantlib.testsuite.math.matrixutilities;
 
+import org.jquantlib.testsuite.util.Tolerance;
 import static org.jquantlib.testsuite.util.Tolerance.assertTight;
-import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.matrixutilities.PseudoSqrt;
@@ -24,7 +24,7 @@ import org.junit.Test;
  * <p>Reference: {@code migration-harness/cpp/probes/math/matrixutilities/pseudosqrt_spectral_probe.cpp}
  * +  {@code migration-harness/references/math/matrixutilities/pseudosqrt_spectral.json}.
  *
- * <p>Tier: TIGHT (abs 1e-12, rel 1e-14).
+ * Comparisons use 1e-12 relative and 1e-14 absolute accuracy.
  */
 public class PseudoSqrtSpectralTest {
 
@@ -34,7 +34,7 @@ public class PseudoSqrtSpectralTest {
     private static void assertCloseRel(final String msg, final double expected, final double actual) {
         final double diff = Math.abs(expected - actual);
         final double tol = Math.max(ABS_TOL, REL_TOL * Math.max(Math.abs(expected), Math.abs(actual)));
-        if (diff > tol) {
+        if (diff > tol || !Tolerance.tight(actual, expected)) {
             throw new AssertionError(msg + ": expected " + expected + ", actual " + actual + ", diff " + diff);
         }
     }

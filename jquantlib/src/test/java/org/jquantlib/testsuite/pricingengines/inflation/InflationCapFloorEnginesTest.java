@@ -59,7 +59,7 @@ import static org.junit.Assert.fail;
  *
  * <p>Tier rationale: cap/floor NPV involves a Black / Bachelier integral
  * over multiple optionlets with a YoY curve interpolation lookup —
- * LOOSE per design §4.2.
+ * TIGHT per design §4.2.
  */
 public class InflationCapFloorEnginesTest {
 
@@ -216,7 +216,7 @@ public class InflationCapFloorEnginesTest {
                                    final List<String> mismatches,
                                    final double actual) {
         final double exp = expected.getDouble(key);
-        if (!Tolerance.loose(actual, exp)) {
+        if (!Tolerance.tight(actual, exp)) {
             mismatches.add(String.format("%s.%s: expected=%.17e actual=%.17e diff=%.3e",
                     name, key, exp, actual, Math.abs(actual - exp)));
         }

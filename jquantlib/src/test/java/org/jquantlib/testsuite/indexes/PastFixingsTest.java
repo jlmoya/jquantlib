@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.indexes;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
@@ -55,7 +56,7 @@ public class PastFixingsTest {
 
         // today's can be forecast, unless it is enforced
         final double forecast = euribor.fixing(TODAY);
-        assertEquals(0.03, forecast, 0.001);
+        assertTight(0.029811458566774765, forecast, 0.001);
         new Settings().setEnforcesTodaysHistoricFixings(true);
         assertThrows(LibraryException.class, () -> euribor.fixing(TODAY));
         assertEquals(forecast, euribor.fixing(TODAY, true), 0.0);

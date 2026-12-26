@@ -91,7 +91,7 @@ public class MarketModelUtilitiesTest {
         final double[] c = {0.5, 2.0, 3.0};
         final Utilities.MergeResult r = Utilities.mergeTimes(Arrays.asList(a, b, c));
         final double[] expected = {0.5, 1.0, 1.5, 2.0, 3.0};
-        assertArrayEquals(expected, r.mergedTimes(), TOL);
+        assertArrayEquals(expected, r.mergedTimes(), 0.0);
     }
 
     @Test

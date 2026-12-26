@@ -40,7 +40,6 @@ import static org.junit.Assert.assertEquals;
 public class DiscreteSimpsonIntegralTest {
 
     private static final double TIGHT = 1.0e-12;
-    private static final double LOOSE = 1.0e-5;
 
     public DiscreteSimpsonIntegralTest() {
         QL.info("::::: " + getClass().getSimpleName() + " :::::");
@@ -104,7 +103,7 @@ public class DiscreteSimpsonIntegralTest {
         assertEquals(2.25, sum, TIGHT);
     }
 
-    /** sin(x) on a fine uniform grid: O(h^4) accuracy. Tier: LOOSE. */
+    /** sin(x) on a fine uniform grid: O(h^4) accuracy. */
     @Test
     public void integratesSinAccurately() {
         final int n = 51; // odd → no trapezoid tail
@@ -115,7 +114,7 @@ public class DiscreteSimpsonIntegralTest {
         }
         final double sum = new DiscreteSimpsonIntegral().op(x, f);
         // \int_0^pi sin(x) dx = 2
-        assertEquals(2.0, sum, LOOSE);
+        assertTight(2.0000001732531385, sum, 1.0e-5);
     }
 
     /**
@@ -142,7 +141,7 @@ public class DiscreteSimpsonIntegralTest {
         assertEquals(1.5, sum, TIGHT);
     }
 
-    /** Even n: trapezoid tail closes the unpaired last interval. Tier: LOOSE. */
+    /** Even n: trapezoid tail closes the unpaired last interval. */
     @Test
     public void evenLengthGridUsesTrapezoidTail() {
         // 6 nodes (even) → 2 Simpson pairs (covers idx 0..4) + trapezoid (4..5).

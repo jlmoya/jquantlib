@@ -87,8 +87,7 @@ public class ExtendedCirOptionsTest {
                 final double s = o.getDouble("s");
                 final double strike = o.getDouble("strike");
                 final double bond = model.discountBond(t, s, 0.03);
-                // 1e-11: the fitted forward rate is a difference of discounts over 1e-4 years, so one ulp becomes 1e-12
-                if (Math.abs(bond - o.getDouble("bond")) > 1.0e-11 * o.getDouble("bond")) {
+                if (Math.abs(bond - o.getDouble("bond")) > 1.0e-12 * o.getDouble("bond")) {
                     failures.add("bond " + bond + ", C++ " + o);
                 }
                 check("call", o, model.discountBondOption(Option.Type.Call, strike, t, s));
@@ -112,9 +111,7 @@ public class ExtendedCirOptionsTest {
 
     private void check(final String what, final JSONObject cpp, final double java) {
         final double expected = cpp.getDouble(what);
-        // a put worth nothing is the rounding residue of terms close to 1, in C++ too, where it is often negative
-        final boolean residue = what.equals("put") && Math.abs(expected) < 1.0e-12;
-        if (residue ? Math.abs(java - expected) > 1.0e-13 : !Tolerance.tight(java, expected)) {
+        if (!Tolerance.tight(java, expected)) {
             failures.add(what + " " + java + ", C++ " + cpp);
         }
     }

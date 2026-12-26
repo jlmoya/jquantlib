@@ -80,7 +80,7 @@ public class AbcdAtmVolCurveReferenceTest {
         }
         // the fit uses numerical derivatives
         final boolean equal = expected instanceof Number && actual instanceof Number
-                ? Tolerance.loose(((Number) actual).doubleValue(), ((Number) expected).doubleValue())
+                ? Tolerance.tight(((Number) actual).doubleValue(), ((Number) expected).doubleValue())
                 : expected.equals(actual);
         if (!equal) {
             failures.add(name + ": " + actual + ", C++ " + expected);

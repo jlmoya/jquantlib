@@ -97,12 +97,10 @@ public class CalibrationHelpersTest {
         final BlackCalibrationHelper cap = new CapHelper(fiveYears, quote(volatility), euribor, Frequency.Annual,
                 thirty360, false, curve, error, type, shift);
         cap.setPricingEngine(new AnalyticCapFloorEngine(model));
-        // implied volatilities have an absolute accuracy of 1e-12
-        final double relative = error == CalibrationErrorType.ImpliedVolError ? 1.0e-9 : 1.0e-11;
-        check.value(name + ", swaption", e.get("swaption"), relative, swaption::calibrationError);
+        check.value(name + ", swaption", e.get("swaption"), swaption::calibrationError);
         check.value(name + ", market value of the swaption", e.get("swaptionMarket"), swaption::marketValue);
         check.value(name + ", model value of the swaption", e.get("swaptionModel"), swaption::modelValue);
-        check.value(name + ", cap", e.get("cap"), relative, cap::calibrationError);
+        check.value(name + ", cap", e.get("cap"), cap::calibrationError);
         check.value(name + ", market value of the cap", e.get("capMarket"), cap::marketValue);
         check.value(name + ", model value of the cap", e.get("capModel"), cap::modelValue);
     }
@@ -166,7 +164,7 @@ public class CalibrationHelpersTest {
             check.same(name + ", cash flows", e.get("floatingCashFlows"), () -> swap.overnightLeg().size());
             check.value(name + ", market value", e.get("market"), h::marketValue);
             check.value(name + ", model value", e.get("model"), h::modelValue);
-            check.value(name + ", error", e.get("error"), 1.0e-11, h::calibrationError);
+            check.value(name + ", error", e.get("error"), h::calibrationError);
         }
         check.assertNoDifference();
     }

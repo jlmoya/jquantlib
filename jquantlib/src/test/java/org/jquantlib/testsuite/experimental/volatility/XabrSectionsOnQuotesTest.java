@@ -166,7 +166,7 @@ public class XabrSectionsOnQuotesTest {
                 : ((NoArbSabrInterpolatedSmileSection) s).rmsError();
         final double maxError = s instanceof SviInterpolatedSmileSection svi ? svi.maxError()
                 : ((NoArbSabrInterpolatedSmileSection) s).maxError();
-        comparison.relative(name + ": rms_error", rmsError, cpp.getDouble("rms_error"), tolerance);
+        comparison.relative(name + ": rms_error", rmsError, cpp.getDouble("rms_error"), Math.min(tolerance, 1.0e-12));
         comparison.relative(name + ": max_error", maxError, cpp.getDouble("max_error"), tolerance);
         for ( int i = 0; i < STRIKES.length; ++i ) {
             comparison.relative(name + ": volatility at " + STRIKES[i], s.volatility(STRIKES[i]),
