@@ -81,4 +81,18 @@ public class SequenceValuesTest {
                 () -> new RandomSequenceGenerator<>(MersenneTwisterUniformRng.class, 0, new MersenneTwisterUniformRng(42)));
         assertEquals("dimensionality must be greater than 0", error.getMessage());
     }
+
+    @Test
+    public void integerDrawsReturnIndependentValues() {
+        final var source = new RandomSequenceGenerator<>(MersenneTwisterUniformRng.class, 3, 42L);
+        final long[] first = source.nextInt32Sequence();
+        final var copy = source.copy();
+        final long[] second = source.nextInt32Sequence();
+        assertArrayEquals(new long[] { 1608637542L, 3421126067L, 4083286876L }, first);
+        assertArrayEquals(new long[] { 787846414L, 3143890026L, 3348747335L }, second);
+        first[0] = 0;
+        assertArrayEquals(copy.nextInt32Sequence(), second);
+        assertArrayEquals(new double[] { 0.59865848638582975, 0.59685016155708581, 0.15601863863412291 },
+                source.nextSequence().value(), 0.0);
+    }
 }

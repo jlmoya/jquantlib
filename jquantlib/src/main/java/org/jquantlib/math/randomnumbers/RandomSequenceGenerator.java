@@ -62,7 +62,6 @@ public class RandomSequenceGenerator< RNG extends RandomNumberGenerator >
     private final RandomNumberGenerator rng;
     private final double[] sequence;
     private double lastWeight = 1.0;
-    private final long[] int32Sequence;
 
     private final Class< ? extends RandomNumberGenerator > classRNG;
 
@@ -72,7 +71,6 @@ public class RandomSequenceGenerator< RNG extends RandomNumberGenerator >
         rng = source.rng.copy();
         sequence = source.sequence.clone();
         lastWeight = source.lastWeight;
-        int32Sequence = source.int32Sequence.clone();
     }
 
     @Override
@@ -92,7 +90,6 @@ public class RandomSequenceGenerator< RNG extends RandomNumberGenerator >
         this.dimension = dimensionality;
         this.rng = rng.copy();
         this.sequence = new double[this.dimension];
-        this.int32Sequence = new long[this.dimension];
     }
 
     public RandomSequenceGenerator(final Class< ? extends RandomNumberGenerator > classRNG,
@@ -109,7 +106,6 @@ public class RandomSequenceGenerator< RNG extends RandomNumberGenerator >
         QL.require(dimensionality >= 0, "dimensionality must be greater than 0");
         this.dimension = dimensionality;
         this.sequence = new double[this.dimension];
-        this.int32Sequence = new long[this.dimension];
 
         // instantiate a generic RandomNumberGenerator
         try {
@@ -145,10 +141,12 @@ public class RandomSequenceGenerator< RNG extends RandomNumberGenerator >
         return new Sample< double[] >(sequence, weight);
     }
 
+    /** Returns a new vector by value, as in QuantLib v1.44.1 randomsequencegenerator.hpp:79-84. */
     @Override
     public long[] nextInt32Sequence() /* @ReadOnly */ {
-        for ( int i = 0; i < this.dimension; i++ )
-            this.int32Sequence[i] = this.rng.nextInt32();
-        return this.int32Sequence;
+        final long[] result = new long[dimension];
+        for ( int i = 0; i < result.length; i++ )
+            result[i] = rng.nextInt32();
+        return result;
     }
 }
