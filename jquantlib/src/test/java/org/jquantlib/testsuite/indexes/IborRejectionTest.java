@@ -16,6 +16,7 @@ import org.jquantlib.indexes.Euribor365;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.IndexManager;
 import org.jquantlib.indexes.ibor.Bbsw;
+import org.jquantlib.indexes.ibor.Bibor;
 import org.jquantlib.indexes.ibor.DailyTenorLibor;
 import org.jquantlib.indexes.ibor.Libor;
 import org.jquantlib.lang.exceptions.LibraryException;
@@ -90,5 +91,11 @@ public class IborRejectionTest {
     public void bbswRejectsDailyTenorsBeforeSubscribing() {
         assertRejected("BbswON Actual/365 (Fixed)", DAILY,
                 h -> new Bbsw(new Period(1, TimeUnit.Days), h));
+    }
+
+    @Test
+    public void biborRejectsDailyTenorsBeforeSubscribing() {
+        assertRejected("BiborSN Actual/365 (Fixed)", DAILY,
+                h -> new Bibor(new Period(1, TimeUnit.Days), h));
     }
 }

@@ -47,13 +47,13 @@ import org.jquantlib.time.calendars.Thailand;
 public class Bibor extends IborIndex {
 
     public Bibor(final Period tenor, final Handle< YieldTermStructure > h) {
+        QL.require(tenor.units() != TimeUnit.Days,
+                "for daily tenors (" + tenor + ") dedicated DailyTenor constructor must be used");
         super("Bibor", tenor,
                 2, // settlement days
                 new THBCurrency(), new Thailand(),
                 biborConvention(tenor), biborEOM(tenor),
                 new Actual365Fixed(), h);
-        QL.require(tenor().units() != TimeUnit.Days,
-                "for daily tenors (" + tenor() + ") dedicated DailyTenor constructor must be used");
     }
 
     public Bibor(final Period tenor) {
