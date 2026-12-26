@@ -20,7 +20,7 @@ import static org.junit.Assert.assertEquals;
  * &le; 3 on a uniform grid — all polynomial cases use the TIGHT
  * tier (1e-12).</li>
  * <li>For sin/exp the leading error is {@code O(h^4)} on a uniform
- * grid — verified at LOOSE tier (1e-5) with adequate sampling.</li>
+ * grid.</li>
  * </ul>
  */
 public class DiscreteSimpsonIntegralTest {
@@ -139,7 +139,7 @@ public class DiscreteSimpsonIntegralTest {
         }
         // The composite formula is exact for degree-2 on Simpson pairs, but
         // the trapezoidal tail introduces error proportional to the
-        // curvature on the last interval. Loose tier.
+        // curvature on the last interval.
         final double sum = new DiscreteSimpsonIntegral().op(x, f);
         // Reference: integrate same quadrature by hand —
         //   pair-1 (idx 0,1,2): h=0.2, f=(0, 0.04, 0.16)  → 0.2/3 * (0 + 0.16 + 0.16)

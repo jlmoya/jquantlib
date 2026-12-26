@@ -25,7 +25,6 @@ package org.jquantlib.testsuite.math.interpolations;
 import static java.lang.Math.abs;
 import static java.lang.Math.sqrt;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 import java.util.ArrayList;

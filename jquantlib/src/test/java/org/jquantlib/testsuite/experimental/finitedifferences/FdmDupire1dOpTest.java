@@ -25,7 +25,6 @@ import static org.junit.Assert.assertNotNull;
 public class FdmDupire1dOpTest {
 
     private static final double TIGHT = 1e-12;
-    private static final double LOOSE = 1e-8;
 
     public FdmDupire1dOpTest() {
         QL.info("::::: " + getClass().getSimpleName() + " :::::");

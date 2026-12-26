@@ -27,7 +27,6 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 import static org.jquantlib.testsuite.util.Tolerance.assertTight;
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -42,8 +41,6 @@ import static org.junit.Assert.assertTrue;
  * stays L and the Gauss-Lobatto integral of a constant integrand is exact, so the final estimate is
  * {@code plainVolaEstimate * L} — validating the whole averaging loop arithmetic.
  *
- * <p>Tier: TIGHT. The {@code volaEstimate} is computed via {@code GaussLobattoIntegral} + chi-square inversion, so it
- * inherits the LOOSE-ish slack of those primitives; we use 1e-8 relative.
  *
  * @author JQuantLib gap-fdm port
  */

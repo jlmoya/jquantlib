@@ -23,7 +23,6 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 import static org.jquantlib.testsuite.util.Tolerance.assertTight;
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**

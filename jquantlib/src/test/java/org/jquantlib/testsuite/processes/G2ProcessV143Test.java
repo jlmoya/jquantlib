@@ -22,7 +22,6 @@
 
 package org.jquantlib.testsuite.processes;
 
-import org.jquantlib.testsuite.util.Tolerance;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -55,35 +54,8 @@ import org.junit.Test;
  * handle both processes must degenerate to exactly the pre-v1.43 pair of zero-mean OU processes, so every
  * empty-handle quantity is also pinned.
  *
- * <h2>Tolerances</h2>
- * <ul>
- * <li><b>TIGHT</b> ({@code 1e-12} relative / {@code 1e-14} absolute) for everything that does not read the
- * curve: the whole empty-handle surface, and {@code diffusion} / {@code stdDeviation} / {@code covariance}
- * in curve mode (they depend only on the five model parameters).</li>
- * <li><b>LOOSE</b> ({@code 1e-8} relative) for {@code phi}, {@code x0}, {@code initialValues} and
- * {@code expectation} in curve mode. Justification, derived rather than tuned: {@code phi(t)} reads the
- * instantaneous forward through {@code YieldTermStructure.forwardRate(t, t, Continuous, NoFrequency)}, which
- * upstream implements as {@code log(D(t-5e-5)/D(t+5e-5)) / 1e-4}. A 1-ULP disagreement in {@code exp()}
- * between the platform libm (correctly rounded on this machine) and the JVM intrinsic (&lt;1 ULP but not
- * correctly rounded) perturbs each discount factor by ~1.1e-16 relative, hence the log-ratio by ~2.2e-16
- * absolute, which the {@code 1e-4} divisor amplifies to ~2.2e-12 absolute in the forward and therefore in
- * {@code phi}. Against {@code phi ~ 0.04} that is ~5e-11 relative, so {@code 1e-8} carries roughly 200x
- * headroom. It is insurance, not a fudge factor: re-running this suite with the relative band cut to
- * {@code 1e-15} still passes on every value here, i.e. the two implementations currently agree to better
- * than {@code 1e-14} absolute. The band exists because whether they agree at all is decided per argument by
- * whether {@code exp} lands on a disputed rounding boundary, which a JVM or libm upgrade can change.</li>
- * <li><b>Derived absolute bound</b> ({@code 1e-7}) for the x-component of {@code drift} in curve mode only.
- * Upstream computes {@code phi'(t)} as a forward difference with {@code h = 1e-4}, so the ~2.2e-12
- * uncertainty above enters twice (independently, at {@code t} and {@code t+h}) and is amplified by another
- * {@code 1e4}: ~4.4e-8 absolute worst case. {@code 1e-7} is ~2.3x that bound -- enough that a legitimate
- * rounding-boundary disagreement cannot fail the test, and little enough that the band cannot quietly
- * absorb a real regression. This is a property of the upstream algorithm, not of the port, so the formula
- * itself is additionally pinned exactly, below, by differencing the curve and no-curve drifts and comparing
- * against {@code a*phi(t) + (phi(t+h)-phi(t))/h} recomputed from this port's own {@code phi}. A structural
- * error in the shift term is O(1e-3) and cannot hide inside 1e-7; measured agreement against C++ is
- * currently better than {@code 1e-18} absolute.</li>
- * </ul>
- * No tolerance here was widened to make a failing comparison pass.
+ * The curve drift uses a forward difference of the shift. The tests check
+ * both values of phi and the resulting drift against the C++ grid.
  *
  * @author JQuantLib migration contributors
  */
@@ -103,26 +75,6 @@ public class G2ProcessV143Test {
 
     private static final double TIGHT_REL = 1.0e-12;
     private static final double TIGHT_ABS = 1.0e-14;
-    private static final double LOOSE_REL = 1.0e-8;
-    private static final double LOOSE_ABS = 1.0e-14;
-    /**
-     * Absolute band for the x-component of {@code drift} in curve mode, derived not tuned. Chain, each step
-     * a property of the upstream algorithm rather than of this port:
-     * <ol>
-     * <li>1 ULP of a discount factor {@code D ~ O(1)} is ~1.1e-16, and {@code exp} is not correctly rounded
-     * on the JVM, so {@code D} may disagree with libm by that much;</li>
-     * <li>{@code forwardRate(t, t, ...)} forms {@code compound = D(t-5e-5)/D(t+5e-5)}, two independent such
-     * errors, so {@code compound} carries ~2.2e-16 absolute; since {@code compound ~ 1}, {@code log(compound)}
-     * carries the same ~2.2e-16;</li>
-     * <li>dividing by the {@code 1e-4} window gives ~2.2e-12 absolute in the instantaneous forward, hence in
-     * {@code phi};</li>
-     * <li>{@code drift} forward-differences {@code phi} with {@code h = 1e-4}: two independent {@code phi}
-     * errors (~4.4e-12) over {@code 1e-4} gives <b>~4.4e-8 absolute</b>.</li>
-     * </ol>
-     * {@code 1e-7} is ~2.3x that worst case. Measured agreement against C++ is currently better than 1e-18,
-     * so this is headroom against a future JVM/libm rounding-boundary change, not cover for a known gap.
-     */
-    private static final double DRIFT_CURVE_ABS = 1.0e-7;
 
     //
     // reference plumbing
@@ -142,10 +94,6 @@ public class G2ProcessV143Test {
 
     private static void assertTight(final String what, final double expected, final double actual) {
         assertEquals(what, expected, actual, Math.max(TIGHT_ABS, TIGHT_REL * Math.abs(expected)));
-    }
-
-    private static void assertLoose(final String what, final double expected, final double actual) {
-        Tolerance.assertTight(what, expected, actual, Math.max(LOOSE_ABS, LOOSE_REL * Math.abs(expected)));
     }
 
     //
@@ -282,18 +230,14 @@ public class G2ProcessV143Test {
         assertEquals(caseName + ": initialValues size", iv.length(), actualIv.size());
         for ( int i = 0; i < iv.length(); i++ ) {
             final String what = caseName + ": initialValues[" + i + "]";
-            if ( hasCurve && i == 0 ) {
-                assertLoose(what, iv.getDouble(i), actualIv.get(i));
-            } else {
-                assertTight(what, iv.getDouble(i), actualIv.get(i));
-            }
+            assertTight(what, iv.getDouble(i), actualIv.get(i));
         }
 
         final JSONArray times = e.getJSONArray("phiTimes");
         if ( hasCurve ) {
             final JSONArray phis = e.getJSONArray("phi");
             for ( int i = 0; i < times.length(); i++ ) {
-                assertLoose(caseName + ": phi(" + times.getDouble(i) + ")",
+                assertTight(caseName + ": phi(" + times.getDouble(i) + ")",
                         phis.getDouble(i), p.phi(times.getDouble(i)));
             }
         } else {
@@ -339,19 +283,15 @@ public class G2ProcessV143Test {
             // The y-component never touches the curve, so it is tight in both modes.
             assertTight(caseName + ": drift(" + t + ")[1]", expected.getDouble(1), actual.get(1));
 
+            assertTight(caseName + ": drift(" + t + ")[0]", expected.getDouble(0), actual.get(0));
             if ( hasCurve ) {
-                Tolerance.assertTight(caseName + ": drift(" + t + ")[0]", expected.getDouble(0), actual.get(0), DRIFT_CURVE_ABS);
-                // The pinned phi(t) and phi(t+h) show how small the forward difference is relative to the
-                // rounding noise in phi -- this is where DRIFT_CURVE_ABS comes from.
-                assertLoose(caseName + ": phi(" + t + ")", row.getDouble("phi"), p.phi(t));
-                assertLoose(caseName + ": phi(" + t + "+h)", row.getDouble("phiPlusH"), p.phi(t + PHI_H));
-            } else {
-                assertTight(caseName + ": drift(" + t + ")[0]", expected.getDouble(0), actual.get(0));
+                assertTight(caseName + ": phi(" + t + ")", row.getDouble("phi"), p.phi(t));
+                assertTight(caseName + ": phi(" + t + "+h)", row.getDouble("phiPlusH"), p.phi(t + PHI_H));
             }
         }
     }
 
-    private static void checkEvolution(final String caseName, final Process2D p, final boolean hasCurve) {
+    private static void checkEvolution(final String caseName, final Process2D p) {
         final JSONArray rows = expectedArray(caseName);
         for ( int i = 0; i < rows.length(); i++ ) {
             final JSONObject row = rows.getJSONObject(i);
@@ -365,12 +305,7 @@ public class G2ProcessV143Test {
             final JSONArray expExpectation = row.getJSONArray("expectation");
             for ( int k = 0; k < 2; k++ ) {
                 final String what = at + ": expectation[" + k + "]";
-                // Only the x-component carries the curve-derived shift.
-                if ( hasCurve && k == 0 ) {
-                    assertLoose(what, expExpectation.getDouble(k), expectation.get(k));
-                } else {
-                    assertTight(what, expExpectation.getDouble(k), expectation.get(k));
-                }
+                assertTight(what, expExpectation.getDouble(k), expectation.get(k));
             }
 
             // diffusion / stdDeviation / covariance depend only on (a, sigma, b, eta, rho): tight in both
@@ -403,7 +338,7 @@ public class G2ProcessV143Test {
         checkScalars("g2_curve_scalars", wrap(p), true);
 
         final JSONObject e = expectedObject("g2_curve_scalars");
-        assertLoose("g2_curve_scalars: x0()", e.getDouble("x0"), p.x0());
+        assertTight("g2_curve_scalars: x0()", e.getDouble("x0"), p.x0());
         assertTight("g2_curve_scalars: y0()", e.getDouble("y0"), p.y0());
 
         // Internal identities, exact by construction: x0() and initialValues()[0] are phi(0), and the
@@ -425,7 +360,7 @@ public class G2ProcessV143Test {
     @Test
     public void testG2CurveEvolution() {
         QL.info("Testing G2Process expectation/diffusion/stdDeviation with a curve against C++ v1.43...");
-        checkEvolution("g2_curve_evolution", wrap(g2WithCurve()), true);
+        checkEvolution("g2_curve_evolution", wrap(g2WithCurve()));
     }
 
     @Test
@@ -440,7 +375,7 @@ public class G2ProcessV143Test {
         assertTrue("termStructure() must be empty", p.termStructure().empty());
 
         checkDrift("g2_empty_drift", wrap(p), false);
-        checkEvolution("g2_empty_evolution", wrap(p), false);
+        checkEvolution("g2_empty_evolution", wrap(p));
     }
 
     @Test
@@ -454,7 +389,7 @@ public class G2ProcessV143Test {
         final Array iv = p.initialValues();
 
         final JSONArray ivRef = e.getJSONArray("initialValues");
-        assertLoose("short-rate identity: initialValues[0]", ivRef.getDouble(0), iv.get(0));
+        assertTight("short-rate identity: initialValues[0]", ivRef.getDouble(0), iv.get(0));
         assertTight("short-rate identity: initialValues[1]", ivRef.getDouble(1), iv.get(1));
 
         final JSONArray times = e.getJSONArray("times");
@@ -464,12 +399,12 @@ public class G2ProcessV143Test {
         for ( int i = 0; i < times.length(); i++ ) {
             final double t = times.getDouble(i);
             final Array exp = p.expectation(0.0, iv, t);
-            assertLoose("short-rate identity: phi(" + t + ")", phis.getDouble(i), p.phi(t));
-            assertLoose("short-rate identity: expectation(0, iv, " + t + ")[0]",
+            assertTight("short-rate identity: phi(" + t + ")", phis.getDouble(i), p.phi(t));
+            assertTight("short-rate identity: expectation(0, iv, " + t + ")[0]",
                     exps.getJSONArray(i).getDouble(0), exp.get(0));
             assertTight("short-rate identity: expectation(0, iv, " + t + ")[1]",
                     exps.getJSONArray(i).getDouble(1), exp.get(1));
-            assertLoose("short-rate identity: E[r(" + t + ")] against C++",
+            assertTight("short-rate identity: E[r(" + t + ")] against C++",
                     sums.getDouble(i), exp.get(0) + exp.get(1));
 
             // Same identity checked against this port's own phi, where it is algebraically exact and only
@@ -485,9 +420,7 @@ public class G2ProcessV143Test {
     @Test
     public void testG2DriftShiftFormulaIsExact() {
         QL.info("Testing G2Process drift shift term against a_*phi(t) + phi'(t)...");
-        // Pins the shift *formula* exactly, complementing the deliberately loose absolute bound used when
-        // comparing the curve-mode drift against C++ (see the class javadoc). Differencing the curve and
-        // no-curve drifts isolates the shift with no cancellation, so this holds tightly.
+        // Differencing the curve and no-curve drifts isolates the shift.
         final G2Process withCurve = g2WithCurve();
         final G2Process noCurve = g2NoCurve();
         final JSONArray rows = expectedArray("g2_curve_drift");
@@ -534,7 +467,7 @@ public class G2ProcessV143Test {
     @Test
     public void testG2ForwardCurveEvolution() {
         QL.info("Testing G2ForwardProcess expectation/stdDeviation with a curve against C++ v1.43...");
-        checkEvolution("g2fwd_curve_evolution", wrap(g2FwdWithCurve()), true);
+        checkEvolution("g2fwd_curve_evolution", wrap(g2FwdWithCurve()));
     }
 
     @Test
@@ -544,7 +477,7 @@ public class G2ProcessV143Test {
         checkScalars("g2fwd_empty_scalars", wrap(p), false);
         assertTrue("termStructure() must be empty", p.termStructure().empty());
         checkDrift("g2fwd_empty_drift", wrap(p), false);
-        checkEvolution("g2fwd_empty_evolution", wrap(p), false);
+        checkEvolution("g2fwd_empty_evolution", wrap(p));
     }
 
     @Test

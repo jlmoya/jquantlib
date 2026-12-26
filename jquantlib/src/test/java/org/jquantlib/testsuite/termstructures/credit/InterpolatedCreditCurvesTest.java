@@ -30,10 +30,6 @@ import org.junit.Test;
  *   <li>structural identities the C++ source guarantees (e.g. for a
  *       constant-hazard BackwardFlat curve, {@code S(t) = exp(-h t)}).
  * </ul>
- *
- * <p>Tolerance tier: TIGHT (1e-12) for closed-form identities, LOOSE (1e-6)
- * for derivative-based density (numerical-differentiation noise is bounded
- * by the interpolation slope continuity).
  */
 public class InterpolatedCreditCurvesTest {
 

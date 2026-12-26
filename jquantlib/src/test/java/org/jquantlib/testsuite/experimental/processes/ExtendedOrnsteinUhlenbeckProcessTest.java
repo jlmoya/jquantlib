@@ -11,7 +11,6 @@ import org.jquantlib.processes.OrnsteinUhlenbeckProcess;
 import org.junit.Test;
 
 import static org.jquantlib.testsuite.util.Tolerance.assertTight;
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**

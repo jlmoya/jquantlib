@@ -85,9 +85,6 @@ public class ModelAdaptersTest {
 
     /**
      * Round-trip should approximately recover original pseudo-root entries.
-     * Tolerance: loose 1e-6 (pseudo-root × Jacobian × inverse-Jacobian
-     * accumulates float error; perfect identity is not expected from chained
-     * matrix multiplications).
      */
     @Test
     public void testRoundTripPseudoRoot() {

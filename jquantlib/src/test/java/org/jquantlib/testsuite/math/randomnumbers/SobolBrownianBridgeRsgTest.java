@@ -54,7 +54,6 @@ import org.junit.Test;
  */
 public class SobolBrownianBridgeRsgTest {
 
-    /** Tight tier tolerance per CLAUDE.md (1e-12 rel / 1e-14 abs near zero). */
     private static final double TOL = 1.0e-12;
 
     public SobolBrownianBridgeRsgTest() {

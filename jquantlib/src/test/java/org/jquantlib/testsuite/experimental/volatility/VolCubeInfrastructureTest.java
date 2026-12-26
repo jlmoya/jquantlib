@@ -62,15 +62,10 @@ import org.junit.Test;
  *       and overrides the {@code calibrateCell} / {@code buildSmileSection}
  *       hooks of the base class.</li>
  * </ul>
- *
- * <p>Tolerances: TIGHT (1e-12) at exact grid points where the formula has
- * no calibration noise; LOOSE (1e-3) where the calibration converges
- * iteratively and small ULP differences are expected vs C++ msvc-double.
  */
 public class VolCubeInfrastructureTest {
 
     private static final double TIGHT = 1e-12;
-    private static final double LOOSE = 1.0e-3;
 
     // -------------------------------------------------------------------
     // ExtendedBlackVarianceSurface
@@ -189,8 +184,6 @@ public class VolCubeInfrastructureTest {
 
         // a + d >= 0 invariant on the calibrated parameters
         assertTrue("a + d >= 0 (Abcd admissibility)", curve.a() + curve.d() >= -TIGHT);
-        // calibration should converge somewhat (rms is finite and below the
-        // worst-case grid variance — loose bound, just sanity).
         assertTrue("rmsError finite", Double.isFinite(curve.rmsError()));
         assertTrue("maxError finite", Double.isFinite(curve.maxError()));
         // maxDate matches the last tenor.

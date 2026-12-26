@@ -135,7 +135,7 @@ public class L1DIntegralsTest {
                 new GaussianQuadratureIntegrator<GaussChebyshevIntegration>(new GaussChebyshevIntegration(64));
         final double result = integrator.op(new NormalDistribution(), -10.0, 10.0);
         // Chebyshev weight introduces (1-x^2)^{-1/2} but ints to the same value
-        // for sufficiently regular f on bounded domain; tolerance loose.
+        // for sufficiently regular f on bounded domain.
         assertTight("non-trivial value (sanity)", 1.0, result, 1.0e-3);
     }
 

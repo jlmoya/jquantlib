@@ -62,9 +62,7 @@ import org.junit.Test;
  * <p>Boost's {@code BOOST_CHECK_CLOSE(a,b,p)} compares
  * {@code |a-b|/max(|a|,|b|) <= p/100}; we therefore compare with relative
  * tolerances {@code 1e-14} (for the {@code 1e-12} percent cases) and
- * {@code 1e-10} (for the {@code 1e-8} percent cases) — modulo loose-tier
- * rules in CLAUDE.md these are within the project's TIGHT band, the same
- * tolerances the C++ test enforces.
+ * {@code 1e-10} (for the {@code 1e-8} percent cases).
  */
 public class BlackVolSurfaceDeltaTest {
 

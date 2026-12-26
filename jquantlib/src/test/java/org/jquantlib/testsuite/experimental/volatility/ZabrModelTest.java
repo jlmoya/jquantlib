@@ -33,8 +33,7 @@ import org.junit.Test;
  *
  * <p>Note: at gamma=1 the formulae for ZABR lognormalVolatility match
  * SABR Hagan 2002 closely but not exactly, because they expand the
- * underlying SDE differently. Tolerance is LOOSE 1e-2 absolute (the
- * formulae diverge in the wings; ATM agreement is much tighter).
+ * underlying SDE differently.
  */
 public class ZabrModelTest {
 

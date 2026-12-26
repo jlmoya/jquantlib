@@ -7,7 +7,6 @@
 package org.jquantlib.testsuite.experimental.credit;
 
 import static org.jquantlib.testsuite.util.Tolerance.assertTight;
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -36,7 +35,6 @@ import org.junit.Test;
 public class OneFactorStudentCopulaTest {
 
     private static final double TIGHT = 1.0e-12;
-    private static final double LOOSE = 1.0e-6;
 
     @Test
     public void rejectsLowDof() {

@@ -12,7 +12,6 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 import static org.jquantlib.testsuite.util.Tolerance.assertTight;
-import static org.junit.Assert.assertEquals;
 
 /**
  * tests for {@link SquareRootProcessRNDCalculator}.
@@ -20,28 +19,11 @@ import static org.junit.Assert.assertEquals;
  * <p>Cross-validated against C++ QuantLib v1.44.1 via the migration harness;
  * reference data lives at
  * {@code migration-harness/references/methods/finitedifferences/utilities/square_root_process_rnd_calculator.json}.
- *
- * <p>Tolerances:
- * <ul>
- * <li>conditional cdf: TIGHT 1e-9 abs/rel (delegates to JQuantLib's
- * {@code NonCentralCumulativeChiSquareDistribution}).</li>
- * <li>conditional pdf: LOOSE 1e-4 (CDF central-difference; JQuantLib has no
- * native non-central chi-squared PDF / modified Bessel functions).</li>
- * <li>conditional invcdf: LOOSE 1e-6 abs (Brent-based inverse).</li>
- * <li>stationary pdf: TIGHT 1e-9 (closed-form gamma density).</li>
- * <li>stationary cdf: LOOSE 1e-7 (JQuantLib's GammaDistribution is
- * ~5e-9 off Boost in some regimes — see test failure log).</li>
- * <li>stationary invcdf: LOOSE 1e-5 (Brent fallback for {@code gamma_p_inv}).</li>
- * </ul>
  */
 public class SquareRootProcessRNDCalculatorTest {
 
     private static final double TOL_TIGHT      = 1.0e-9;
     private static final double TOL_LOOSE      = 1.0e-6;
-    // pdf() uses the exact non-central chi-squared PDF
-    // (Boost-equivalent Bessel form via NonCentralCumulativeChiSquareDistribution.pdf),
-    // replacing the CDF central-difference (~1e-4 slack). Now matches the
-    // C++ reference at the same TIGHT 1e-9 tier as the CDF.
     private static final double TOL_PDF_FD     = 1.0e-9;
     private static final double TOL_GAMMA_LOOSE = 1.0e-7; // Java GammaDistribution vs Boost
 
