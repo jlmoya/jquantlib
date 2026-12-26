@@ -193,11 +193,41 @@ public class XabrFitsReferenceTest {
             }
             return;
         }
-        // C++ simplex fits can move by 2e-7 relative. Keep the 1e-8 ceiling on that curve.
-        final double relative = c.name().equals("svi, simplex") && key.equals("curve") ? 1e-8 : FIT;
-        for ( int i = 0; i < cpp.length; ++i )
-            if ( !(Math.abs(java[i] - cpp[i]) <= absolute) )
-                comparison.relative(c.name() + ": " + key + "[" + i + "]", java[i], cpp[i], relative);
+        // QuantLib 1.44.1, Linux vs macOS and one-ulp changes to a strike, quote or forward.
+        // One strike step moves the simplex curve 9.475e-9 relative. Across platforms the strict
+        // flat curve and maximum error move 6.447e-10 and 1.366e-9 respectively. With three
+        // iterations the corresponding spreads are 2.350e-12 and 3.451e-12. With a supplied
+        // start the parameter spread is 3.727e-12. A quote step on the second update with
+        // restarts moves the curve by 4.272e-12.
+        // For the restart and vega fits the curve moves 9.47e-12, parameters 1.809e-10
+        // and maximum error 3.401e-11. With a and b fixed the free parameters move 3.154e-10
+        // across platforms. The short-expiry vega errors move up to 9.165e-14 absolute.
+        final double relative = switch (c.name()) {
+            case "svi, simplex" -> key.equals("curve") ? 9.48e-9 : 0.0;
+            case "svi, flat slice, strict" -> key.equals("curve") ? 6.45e-10 : key.equals("max_error") ? 1.37e-9 : 0.0;
+            case "svi, a and b fixed" -> key.equals("params") ? 3.16e-10 : 0.0;
+            case "svi, update twice, restarts" -> key.equals("curve") ? 4.28e-12 : 0.0;
+            case "svi, start given" -> key.equals("params") ? 3.73e-12 : 0.0;
+            case "svi, short of iterations" -> key.equals("curve") ? 2.35e-12 : key.equals("max_error") ? 3.46e-12 : 0.0;
+            case "svi, vega, one start", "svi, vega, all restarts", "svi, all restarts",
+                 "svi, fifty restarts", "svi, largest error" -> switch (key) {
+                case "params" -> 1.81e-10;
+                case "curve" -> 9.47e-12;
+                case "max_error" -> 3.41e-11;
+                default -> 0.0;
+            };
+            default -> 0.0;
+        };
+        final double residual = c.name().equals("svi, short expiry, vega") && key.endsWith("_error") ? 9.17e-14 : 0.0;
+        final double ceiling = c.name().equals("svi, simplex") && key.equals("curve") ? 1e-8 : FIT;
+        for ( int i = 0; i < cpp.length; ++i ) {
+            final double diff = Math.abs(java[i] - cpp[i]);
+            final String label = c.name() + ": " + key + "[" + i + "]";
+            if ( !(diff <= absolute) )
+                comparison.relative(label, java[i], cpp[i], ceiling);
+            if ( !(diff <= Math.max(residual, relative * Math.abs(cpp[i]))) )
+                comparison.tight(label, java[i], cpp[i]);
+        }
     }
 
     private record Fit(Interpolation curve, double[] params, double rmsError, double maxError,
