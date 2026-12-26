@@ -28,14 +28,16 @@
 
 package org.jquantlib.termstructures.yieldcurves;
 
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.termstructures.Compounding;
+import org.jquantlib.termstructures.GlobalGuess;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
 
 /**
- * Simply-compounded zero-yield traits — Java port of v1.42.1
- * {@code ql/termstructures/yield/bootstraptraits.hpp}:313 {@code struct SimpleZeroYield}.
+ * Simply-compounded zero-yield traits — Java port of v1.44.1
+ * {@code ql/termstructures/yield/bootstraptraits.hpp}:326 {@code struct SimpleZeroYield}.
  *
  * <p>Distinct from {@link ZeroYield} (which is continuously compounded): the curve type produced is
  * {@link InterpolatedSimpleZeroCurve} whose discount is {@code 1/(1 + R*t)} rather than {@code exp(-R*t)}.
@@ -79,6 +81,12 @@ public class SimpleZeroYield implements Traits {
     public double guess(final YieldTermStructure c, final Date d) {
         // C++ guess() uses Simple compounding, Annual frequency.
         return c.zeroRate(d, c.dayCounter(), Compounding.Simple, Frequency.Annual, true).rate();
+    }
+
+    /** C++ QuantLib v1.44.1 {@code ql/termstructures/yield/bootstraptraits.hpp:363-371}. */
+    @Override
+    public GlobalGuess globalGuess(final double[] data, final double[] times, final boolean validData) {
+        return validData ? GlobalGuess.present(data) : GlobalGuess.flat(avgRate, times);
     }
 
     @Override
@@ -140,13 +148,15 @@ public class SimpleZeroYield implements Traits {
         return 100;
     }
 
-    /**
-     * Pillar-time-dependent positivity offset used by {@link GlobalBootstrap} when transforming the unconstrained
-     * optimiser variable into the curve value. Mirrors C++ {@code transformDirect}/{@code transformInverse}
-     * (bootstraptraits.hpp:385-393): {@code direct(x) = exp(x) + (-1/t + 1E-8)}.
-     */
-    public static double transformOffset(final double timeAtPillar) {
-        return -1.0 / timeAtPillar + 1.0e-8;
+    /** The discount factor stays positive. C++ QuantLib v1.44.1 {@code bootstraptraits.hpp:407-416}. */
+    @Override
+    public double transformDirect(final double x, final int i, final double[] times) {
+        return JQuantMath.exp(x) + (-1.0 / times[i] + 1.0e-8);
+    }
+
+    @Override
+    public double transformInverse(final double value, final int i, final double[] times) {
+        return JQuantMath.log(value - (-1.0 / times[i] + 1.0e-8));
     }
 
 }

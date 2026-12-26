@@ -42,14 +42,15 @@ import java.util.List;
  * Global bootstrap strategy for {@link PiecewiseZeroInflationCurve} — solves all pillar values simultaneously rather
  * than one helper at a time.
  *
- * <p>Java port of QuantLib v1.42.1 {@code GlobalBootstrap<Curve>} template
+ * <p>Java port of QuantLib v1.44.1 {@code GlobalBootstrap<Curve>} template
  * ({@code ql/termstructures/globalbootstrap.{hpp,cpp}}), specialized for {@link PiecewiseZeroInflationCurve}.
  *
  * <h3>Algorithm</h3>
  * <ol>
  *   <li>The first time: collect the helpers whose pillar is after the base date and build the dates from the base date
  *       and their pillars (sorted, deduplicated).</li>
- *   <li>Start from the present curve if it holds a solution, otherwise from {@link InflationTraits#guess}.</li>
+ *   <li>Start from the present curve if it holds a solution, otherwise from
+ *       {@link InflationTraits#globalGuess}.</li>
  *   <li>Minimize the quote errors of the helpers, where {@code data[i+1] = x[i]} (and {@code data[0] = x[0]} per
  *       {@link InflationTraits#updateGuess updateGuess}).</li>
  * </ol>
@@ -145,13 +146,7 @@ public final class GlobalBootstrap {
             h.setTermStructure(ts);
         }
 
-        final double[] data = ts.data();
-        final Array guess = new Array(data.length - 1);
-        for ( int i = 1; i < data.length; ++i ) {
-            traits.updateGuess(data, traits.guess(i, data, validCurve), i);
-            guess.set(i - 1, data[i]);
-        }
-
+        final Array guess = traits.globalGuess(ts.data(), ts.times(), validCurve).values();
         final Problem problem = new Problem(new GlobalBootstrapCostFunction(), new NoConstraint(), guess);
         final EndCriteria.Type endType = optimizer.minimize(problem, endCriteria);
         // As in C++, the residuals are not checked: with more helpers than pillars they need not vanish.

@@ -40,7 +40,9 @@ FOR A PARTICULAR PURPOSE.  See the license for more details.
 
 package org.jquantlib.termstructures.yieldcurves;
 
+import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.transcendental.JQuantMath;
+import org.jquantlib.termstructures.GlobalGuess;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
 
@@ -96,6 +98,33 @@ public class Discount implements Traits {
         // flat rate extrapolation
         final double r = -JQuantMath.log(curve.data()[i - 1]) / times[i - 1];
         return JQuantMath.exp(-r * times[i]);
+    }
+
+    /**
+     * Without a solution a flat rate, continuously compounded; its logarithms are what the optimizer wants. C++ QuantLib
+     * v1.44.1 {@code ql/termstructures/yield/bootstraptraits.hpp:82-95}.
+     */
+    @Override
+    public GlobalGuess globalGuess(final double[] data, final double[] times, final boolean validData) {
+        if ( validData ) {
+            return GlobalGuess.present(data);
+        }
+        final Array logarithms = new Array(times.length - 1);
+        for ( int i = 0; i < logarithms.size(); ++i ) {
+            logarithms.set(i, -averageRate * times[i + 1]);
+        }
+        return new GlobalGuess(logarithms, false);
+    }
+
+    /** Discount factors stay positive. C++ QuantLib v1.44.1 {@code bootstraptraits.hpp:121-131}. */
+    @Override
+    public double transformDirect(final double x, final int i, final double[] times) {
+        return JQuantMath.exp(x);
+    }
+
+    @Override
+    public double transformInverse(final double value, final int i, final double[] times) {
+        return JQuantMath.log(value);
     }
 
     @Override

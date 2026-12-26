@@ -161,6 +161,28 @@ public class GlobalBootstrapGuessTest {
         }
     }
 
+    /** A guess of the caller, that keeps what it is told about the curve. */
+    private static final class Guess implements GlobalBootstrap.InitialGuess {
+        private final boolean discounts;
+        private final List<double[]> times = new ArrayList<>();
+        private final List<double[]> data = new ArrayList<>();
+
+        Guess(final boolean discounts) {
+            this.discounts = discounts;
+        }
+
+        @Override
+        public Array evaluate(final double[] t, final double[] d) {
+            times.add(t.clone());
+            data.add(d.clone());
+            final double[] result = new double[t.length - 1];
+            for (int i = 0; i < result.length; ++i) {
+                result[i] = discounts ? Math.exp(-0.03 * t[i + 1]) : 0.03 + 0.001 * i;
+            }
+            return new Array(result);
+        }
+    }
+
     private static final class Market {
         private final List<SimpleQuote> quotes = new ArrayList<>();
         private final List<RateHelper> helpers = new ArrayList<>();
@@ -277,6 +299,7 @@ public class GlobalBootstrapGuessTest {
         final Market market = new Market(0.0, new Handle<YieldTermStructure>());
         final boolean moving = in.getBoolean("moving");
         Variables variables = null;
+        Guess given = null;
         final PiecewiseYieldCurve curve;
         if (in.getBoolean("variables")) {
             final List<SimpleQuote> quotes = List.of(new SimpleQuote(0.5), new SimpleQuote(0.5));
@@ -285,6 +308,10 @@ public class GlobalBootstrapGuessTest {
                     quotes.get(0).value() - 0.1 * data[data.length - 1], quotes.get(1).value() - 0.05 });
             curve = curve("discount", moving, market, new GlobalBootstrap(PiecewiseYieldCurve.class, ACCURACY, recorder,
                     null, null, null, null, penalties, variables));
+        } else if (in.getBoolean("guess")) {
+            given = new Guess(in.getString("traits").equals("discount"));
+            curve = curve(in.getString("traits"), moving, market,
+                    new GlobalBootstrap(PiecewiseYieldCurve.class, ACCURACY, recorder, null, null, given));
         } else {
             final GlobalBootstrap bootstrap =
                     new GlobalBootstrap(PiecewiseYieldCurve.class, ACCURACY, recorder, null, null);
@@ -308,6 +335,12 @@ public class GlobalBootstrapGuessTest {
             check(step + " guess", expected.getJSONArray("guess"), values(recorder.guesses.get(i)));
             if (variables != null) {
                 assertEquals(step + " valid", expected.getBoolean("valid"), variables.valid);
+            }
+            if (given != null) {
+                final JSONObject told = expected.getJSONObject("given");
+                assertEquals(step + " guesses", i + 1, given.times.size());
+                check(step + " given times", told.getJSONArray("times"), given.times.get(i));
+                check(step + " given data", told.getJSONArray("data"), given.data.get(i));
             }
             check(step, expected, curve);
         }
