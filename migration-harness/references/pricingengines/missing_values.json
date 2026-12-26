@@ -1,0 +1,429 @@
+{
+  "cases": [
+    {
+      "expected": [
+        3.2105390051911677,
+        0.704815590398462,
+        3.4028234663852886e+38,
+        3.91535459558963,
+        0.704815590398462,
+        0.704815590398462,
+        4.6201701859880915,
+        0.704815590398462,
+        0.704815590398462,
+        5.324985776386553,
+        0.704815590398462,
+        0.704815590398462,
+        6.029801366785016,
+        3.4028234663852886e+38,
+        0.704815590398462
+      ],
+      "inputs": {},
+      "name": "Black-Scholes, all missing"
+    },
+    {
+      "expected": [
+        4.0,
+        0.4517704005342775,
+        3.4028234663852886e+38,
+        4.4517704005342775,
+        0.24053773901423625,
+        0.4517704005342775,
+        4.692308139548514,
+        0.36052735826647186,
+        0.24053773901423625,
+        5.052835497814986,
+        0.97696586897003,
+        0.36052735826647186,
+        6.029801366785016,
+        3.4028234663852886e+38,
+        0.97696586897003
+      ],
+      "inputs": {},
+      "name": "Black-Scholes, lower bound"
+    },
+    {
+      "expected": [
+        3.2105390051911677,
+        0.87934109525948,
+        3.4028234663852886e+38,
+        4.089880100450648,
+        0.324575192272885,
+        0.87934109525948,
+        4.414455292723533,
+        0.20906340233110665,
+        0.324575192272885,
+        4.623518695054639,
+        0.3764813049453606,
+        0.20906340233110665,
+        5.0,
+        3.4028234663852886e+38,
+        0.3764813049453606
+      ],
+      "inputs": {},
+      "name": "Black-Scholes, upper bound"
+    },
+    {
+      "expected": "end must be larger than start",
+      "inputs": {},
+      "name": "Black-Scholes, lower bound is not a number"
+    },
+    {
+      "expected": [
+        3.2105390051911677,
+        0.704815590398462,
+        3.4028234663852886e+38,
+        3.91535459558963,
+        0.704815590398462,
+        0.704815590398462,
+        4.6201701859880915,
+        0.704815590398462,
+        0.704815590398462,
+        5.324985776386553,
+        0.704815590398462,
+        0.704815590398462,
+        6.029801366785016,
+        3.4028234663852886e+38,
+        0.704815590398462
+      ],
+      "inputs": {},
+      "name": "Black-Scholes, point is not a number"
+    },
+    {
+      "expected": "density must be given if cPoint is given",
+      "inputs": {},
+      "name": "Black-Scholes, no density"
+    },
+    {
+      "expected": [
+        3.026967448397213,
+        0.7692361085114073,
+        3.4028234663852886e+38,
+        3.7962035569086203,
+        0.7692361085114073,
+        0.7692361085114073,
+        4.565439665420028,
+        0.7692361085114073,
+        0.7692361085114073,
+        5.334675773931435,
+        0.7692361085114073,
+        0.7692361085114073,
+        6.103911882442842,
+        3.4028234663852886e+38,
+        0.7692361085114073
+      ],
+      "inputs": {},
+      "name": "several strikes, no point"
+    },
+    {
+      "expected": [
+        3.026967448397213,
+        1.124038096582065,
+        3.4028234663852886e+38,
+        4.151005544979278,
+        0.4463704416106484,
+        1.124038096582065,
+        4.597375986589927,
+        0.434740569199616,
+        0.4463704416106484,
+        5.032116555789543,
+        1.0717953266532998,
+        0.434740569199616,
+        6.103911882442842,
+        3.4028234663852886e+38,
+        1.0717953266532998
+      ],
+      "inputs": {},
+      "name": "several strikes, point"
+    },
+    {
+      "expected": [
+        0.14231535187930516,
+        0.8931842575902245,
+        3.4028234663852886e+38,
+        1.0354996094695297,
+        0.8931842575902245,
+        0.8931842575902245,
+        1.9286838670597541,
+        0.8931842575902245,
+        0.8931842575902245,
+        2.8218681246499786,
+        0.8931842575902245,
+        0.8931842575902245,
+        3.715052382240203,
+        3.4028234663852886e+38,
+        0.8931842575902245
+      ],
+      "inputs": {},
+      "name": "CEV, no point"
+    },
+    {
+      "expected": [
+        -0.3422235601933989,
+        0.3293775885444816,
+        3.4028234663852886e+38,
+        -0.01284597164891727,
+        0.0729500926735036,
+        0.3293775885444816,
+        0.06010412102458632,
+        0.07295009267350361,
+        0.0729500926735036,
+        0.13305421369808992,
+        0.32937758854448473,
+        0.07295009267350361,
+        0.46243180224257463,
+        3.4028234663852886e+38,
+        0.32937758854448473
+      ],
+      "inputs": {},
+      "name": "simple process, no point"
+    },
+    {
+      "expected": [
+        -0.3422235601933989,
+        0.3293775885444816,
+        3.4028234663852886e+38,
+        -0.01284597164891727,
+        0.0729500926735036,
+        0.3293775885444816,
+        0.06010412102458632,
+        0.07295009267350361,
+        0.0729500926735036,
+        0.13305421369808992,
+        0.46694578630190997,
+        0.07295009267350361,
+        0.5999999999999999,
+        3.4028234663852886e+38,
+        0.46694578630190997
+      ],
+      "inputs": {},
+      "name": "simple process, point"
+    },
+    {
+      "expected": [
+        null,
+        null,
+        3.4028234663852886e+38,
+        -0.05188944613411906,
+        0.0886773902512633,
+        null,
+        0.036787944117144235,
+        0.08867739025126331,
+        0.0886773902512633,
+        0.12546533436840754,
+        null,
+        0.08867739025126331,
+        null,
+        3.4028234663852886e+38,
+        null
+      ],
+      "inputs": {},
+      "name": "simple process, point is not a number"
+    },
+    {
+      "expected": [
+        0.0,
+        0.5,
+        3.4028234663852886e+38,
+        0.5,
+        0.5,
+        0.5,
+        1.0,
+        3.4028234663852886e+38,
+        0.5
+      ],
+      "inputs": {},
+      "name": "uniform"
+    },
+    {
+      "expected": [
+        0.0,
+        0.25,
+        3.4028234663852886e+38,
+        0.25,
+        0.75,
+        0.25,
+        1.0,
+        3.4028234663852886e+38,
+        0.75
+      ],
+      "inputs": {},
+      "name": "predefined"
+    },
+    {
+      "expected": [
+        0.0,
+        0.3333333333333333,
+        3.4028234663852886e+38,
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333,
+        0.6666666666666666,
+        0.33333333333333337,
+        0.3333333333333333,
+        1.0,
+        3.4028234663852886e+38,
+        0.33333333333333337
+      ],
+      "inputs": {},
+      "name": "concentrating, nothing"
+    },
+    {
+      "expected": "cPoint must be between start and end",
+      "inputs": {},
+      "name": "concentrating, point is not a number"
+    },
+    {
+      "expected": "density > 0 required",
+      "inputs": {},
+      "name": "concentrating, density is not a number"
+    },
+    {
+      "expected": "density must be given if cPoint is given",
+      "inputs": {},
+      "name": "concentrating, no density"
+    },
+    {
+      "expected": 1.8815839436507673,
+      "inputs": {},
+      "name": "double barrier"
+    },
+    {
+      "expected": "no low barrier given",
+      "inputs": {},
+      "name": "double barrier, no low barrier"
+    },
+    {
+      "expected": "no high barrier given",
+      "inputs": {},
+      "name": "double barrier, no high barrier"
+    },
+    {
+      "expected": "no rebate given",
+      "inputs": {},
+      "name": "double barrier, no rebate"
+    },
+    {
+      "expected": 10.947318445357688,
+      "inputs": {},
+      "name": "partial-time barrier"
+    },
+    {
+      "expected": "no barrier given",
+      "inputs": {},
+      "name": "partial-time barrier, no barrier"
+    },
+    {
+      "expected": "no rebate given",
+      "inputs": {},
+      "name": "partial-time barrier, no rebate"
+    },
+    {
+      "expected": 9.761863550619882,
+      "inputs": {},
+      "name": "soft barrier"
+    },
+    {
+      "expected": "no low barrier given",
+      "inputs": {},
+      "name": "soft barrier, no low barrier"
+    },
+    {
+      "expected": "no high barrier given",
+      "inputs": {},
+      "name": "soft barrier, no high barrier"
+    },
+    {
+      "expected": "valid",
+      "inputs": {},
+      "name": "variance option"
+    },
+    {
+      "expected": "no notional given",
+      "inputs": {},
+      "name": "variance option, no notional"
+    },
+    {
+      "expected": 9.349154628809606,
+      "inputs": {},
+      "name": "Monte Carlo, no tolerance"
+    },
+    {
+      "expected": "tolerance already set",
+      "inputs": {},
+      "name": "Monte Carlo, tolerance"
+    },
+    {
+      "expected": "tolerance already set",
+      "inputs": {},
+      "name": "Monte Carlo, tolerance is not a number"
+    },
+    {
+      "expected": 0.9973712746764005,
+      "inputs": {},
+      "name": "extrapolation"
+    },
+    {
+      "expected": "order of convergence must be known",
+      "inputs": {},
+      "name": "extrapolation, no order"
+    },
+    {
+      "expected": null,
+      "inputs": {},
+      "name": "extrapolation, order is not a number"
+    },
+    {
+      "expected": [
+        0.04785760178745031,
+        0.8001430326489548
+      ],
+      "inputs": {},
+      "name": "collocation, no limits"
+    },
+    {
+      "expected": [
+        0.04239893334621923,
+        0.8273245886867336
+      ],
+      "inputs": {},
+      "name": "collocation, upper limit"
+    },
+    {
+      "expected": [
+        0.04083328084356467,
+        0.8328133070144531
+      ],
+      "inputs": {},
+      "name": "collocation, lower limit"
+    },
+    {
+      "expected": [
+        0.04239893334621923,
+        0.8273245886867336
+      ],
+      "inputs": {},
+      "name": "collocation, both limits"
+    },
+    {
+      "expected": 1e-07,
+      "inputs": {},
+      "name": "end criteria, gradient"
+    },
+    {
+      "expected": 1e-09,
+      "inputs": {},
+      "name": "end criteria, no gradient"
+    },
+    {
+      "expected": null,
+      "inputs": {},
+      "name": "end criteria, gradient is not a number"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-26T02:16:13Z",
+  "generated_by": "missing_values_probe",
+  "test_group": "pricingengines/missing_values"
+}

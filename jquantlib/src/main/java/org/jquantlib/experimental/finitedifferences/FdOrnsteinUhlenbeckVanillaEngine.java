@@ -32,6 +32,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.Payoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.math.Constants;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesherComposite;
@@ -174,7 +175,7 @@ public class FdOrnsteinUhlenbeckVanillaEngine extends VanillaOption.EngineImpl {
         final double maturity = dc.yearFraction(referenceDate, a.exercise.lastDate());
 
         final Fdm1dMesher equityMesher = new FdmSimpleProcess1dMesher(xGrid_, process_, maturity, 1, epsilon_,
-                Double.NaN);
+                Constants.NULL_REAL);
 
         final FdmMesher mesher = new FdmMesherComposite(equityMesher);
 

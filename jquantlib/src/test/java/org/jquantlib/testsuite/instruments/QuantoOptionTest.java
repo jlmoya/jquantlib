@@ -896,7 +896,7 @@ public class QuantoOptionTest {
         final double scalingFactor = 1.25;
 
         final double[] loc = new FdmBlackScholesMesher(3, bsmProcess, maturityTime, s,
-                Double.NaN, Double.NaN, eps, scalingFactor,
+                Constants.NULL_REAL, Constants.NULL_REAL, eps, scalingFactor,
                 Constants.NULL_REAL, Constants.NULL_REAL, new DividendSchedule(), fdmQuantoHelper, 0.0).locations();
 
         final double normInvEps = new InverseCumulativeNormal().op(1 - eps);

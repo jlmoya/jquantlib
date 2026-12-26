@@ -62,6 +62,7 @@ import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.instruments.Option.Type;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.vanilla.AnalyticDividendEuropeanEngine;
@@ -799,8 +800,8 @@ public class DividendOptionTest {
         }
         final VanillaOption option = new VanillaOption(payoff, exercise);
         option.setPricingEngine(
-                new FdBlackScholesVanillaEngine(process, divs, null, 50, 200, 1, FdmSchemeDesc.Douglas(), false, Double.NaN,
-                        FdBlackScholesVanillaEngine.CashDividendModel.Escrowed));
+                new FdBlackScholesVanillaEngine(process, divs, null, 50, 200, 1, FdmSchemeDesc.Douglas(), false,
+                        -Constants.NULL_REAL, FdBlackScholesVanillaEngine.CashDividendModel.Escrowed));
 
         final double pdeNPV = option.NPV();
         final double pdeDelta = option.delta();
@@ -849,8 +850,8 @@ public class DividendOptionTest {
         divs.add(new FixedDividend(dividendAmounts.get(0), dividendDates.get(0)));
         final VanillaOption option = new VanillaOption(payoff, exercise);
         option.setPricingEngine(
-                new FdBlackScholesVanillaEngine(process, divs, null, timeSteps, gridPoints, 0, FdmSchemeDesc.Douglas(), false, Double.NaN,
-                        model));
+                new FdBlackScholesVanillaEngine(process, divs, null, timeSteps, gridPoints, 0, FdmSchemeDesc.Douglas(),
+                        false, -Constants.NULL_REAL, model));
         final double calculated = option.NPV();
 
         // Theta behaviour — C++ throws for Spot (dividend-at-T0 hits a stopping-time = 0 / theta-rollback edge)
@@ -1040,7 +1041,7 @@ public class DividendOptionTest {
                         }
                     }
                     final PricingEngine fdEngine = new FdBlackScholesVanillaEngine(process, fdDivs, null, 100, 800, 0,
-                            FdmSchemeDesc.Douglas(), false, Double.NaN, fdModel);
+                            FdmSchemeDesc.Douglas(), false, -Constants.NULL_REAL, fdModel);
 
                     for ( final double strike : new double[] { 50, 100, 125, 175 } ) {
                         final VanillaOption option = new VanillaOption(new PlainVanillaPayoff(optionType, strike),
@@ -1127,7 +1128,8 @@ public class DividendOptionTest {
         }
 
         option.setPricingEngine(new FdBlackScholesVanillaEngine(process, divs, null, 10, 500, 0,
-                FdmSchemeDesc.Douglas(), false, Double.NaN, FdBlackScholesVanillaEngine.CashDividendModel.Spot));
+                FdmSchemeDesc.Douglas(), false, -Constants.NULL_REAL,
+                        FdBlackScholesVanillaEngine.CashDividendModel.Spot));
         final double expected = option.NPV();
 
         option.setPricingEngine(new org.jquantlib.pricingengines.vanilla.CashDividendEuropeanEngine(process, divs,
@@ -1200,7 +1202,7 @@ public class DividendOptionTest {
                 }
 
                 final PricingEngine fdEngine = new FdBlackScholesVanillaEngine(process, fdDivs, null, 200, 400, 0,
-                        FdmSchemeDesc.Douglas(), false, Double.NaN, fdModel);
+                        FdmSchemeDesc.Douglas(), false, -Constants.NULL_REAL, fdModel);
 
                 final PricingEngine cashDivEngine = new org.jquantlib.pricingengines.vanilla.CashDividendEuropeanEngine(
                         process, divs, cashDivModel);
@@ -1264,7 +1266,8 @@ public class DividendOptionTest {
             divs.add(new org.jquantlib.cashflow.FixedDividend(dividend, dividendDate));
 
             final PricingEngine fdEngine = new FdBlackScholesVanillaEngine(process, divs, null, 100, 400, 0,
-                    FdmSchemeDesc.Douglas(), false, Double.NaN, FdBlackScholesVanillaEngine.CashDividendModel.Escrowed);
+                    FdmSchemeDesc.Douglas(), false, -Constants.NULL_REAL,
+                            FdBlackScholesVanillaEngine.CashDividendModel.Escrowed);
 
             europeanOption.setPricingEngine(fdEngine);
             final double europeanCalculated = europeanOption.NPV();
@@ -1349,10 +1352,10 @@ public class DividendOptionTest {
 
                 final PricingEngine escrowedEngine = new FdBlackScholesVanillaEngine(process, divs, null, 100, 400, 0,
                         FdmSchemeDesc.Douglas(), false,
-                        Double.NaN, FdBlackScholesVanillaEngine.CashDividendModel.Escrowed);
+                        -Constants.NULL_REAL, FdBlackScholesVanillaEngine.CashDividendModel.Escrowed);
                 final PricingEngine spotEngine = new FdBlackScholesVanillaEngine(process, divs, null, 100, 400, 0,
                         FdmSchemeDesc.Douglas(), false,
-                        Double.NaN, FdBlackScholesVanillaEngine.CashDividendModel.Spot);
+                        -Constants.NULL_REAL, FdBlackScholesVanillaEngine.CashDividendModel.Spot);
 
                 final VanillaOption option = new VanillaOption(new PlainVanillaPayoff(optionType, 95.0),
                         new AmericanExercise(today, maturityDate));

@@ -14,6 +14,7 @@
 package org.jquantlib.methods.finitedifferences.solvers;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.MultiCubicSpline;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpComposite;
@@ -154,7 +155,7 @@ public final class FdmNdimSolver extends LazyObject {
     /** Theta estimate at the supplied N-d point. */
     public double thetaAt(final double[] x) {
         if ( conditions.stoppingTimes().get(0) == 0.0 ) {
-            return Double.NaN;
+            return Constants.NULL_REAL;
         }
         calculate();
         final Array rhs = thetaCondition.getValues();

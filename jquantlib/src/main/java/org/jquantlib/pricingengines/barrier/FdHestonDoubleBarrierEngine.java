@@ -27,6 +27,7 @@ import org.jquantlib.experimental.barrieroption.DoubleBarrierOption;
 import org.jquantlib.experimental.barrieroption.DoubleBarrierType;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.StrikedTypePayoff;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMesher;
@@ -124,7 +125,7 @@ public class FdHestonDoubleBarrierEngine extends DoubleBarrierOption.EngineImpl 
         final Fdm1dMesher equityMesher = new FdmBlackScholesMesher(xGrid,
                 FdmBlackScholesMesher.processHelper(process.s0(), process.dividendYield(), process.riskFreeRate(),
                         vMesher.volaEstimate()), maturity, payoff.strike(), JQuantMath.log(args.barrier_lo),
-                JQuantMath.log(args.barrier_hi), 0.0001, 1.5, Double.NaN, Double.NaN, null);
+                JQuantMath.log(args.barrier_hi), 0.0001, 1.5, Constants.NULL_REAL, Constants.NULL_REAL, null);
 
         final FdmMesher mesher = new FdmMesherComposite(equityMesher, vMesher);
 

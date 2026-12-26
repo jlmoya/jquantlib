@@ -25,6 +25,7 @@ import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
 import org.jquantlib.math.randomnumbers.LowDiscrepancy;
@@ -612,7 +613,7 @@ public class NormalCLVModelTest {
         // C++ gives FdOrnsteinUhlenbeckVanillaEngine a payoff derived from PlainVanillaPayoff. That class is final here,
         // so these are the steps of the engine with the mapped payoff.
         final FdmMesher mesher = new FdmMesherComposite(
-                new FdmSimpleProcess1dMesher(800, ouProcess, t, 1, 0.0001, Double.NaN));
+                new FdmSimpleProcess1dMesher(800, ouProcess, t, 1, 0.0001, Constants.NULL_REAL));
         final FdmInnerValueCalculator mappedPayoff = new FdmInnerValueCalculator() {
             @Override
             public double innerValue(final FdmLinearOpIterator iter, final double time) {

@@ -12,6 +12,7 @@ import static org.junit.Assert.fail;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.BiCGStab;
 import org.jquantlib.math.matrixutilities.GMRES;
@@ -1361,7 +1362,7 @@ public class FdmLinearOpTest {
         final Fdm1dMesher equityMesher =
                 new org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMesher(
                         dim[0], process, maturity, payoff.strike(),
-                        Double.NaN, Double.NaN, 0.0001, 1.5,
+                        Constants.NULL_REAL, Constants.NULL_REAL, 0.0001, 1.5,
                         payoff.strike(), 0.01,
                         new org.jquantlib.instruments.DividendSchedule());
 
@@ -1578,8 +1579,8 @@ public class FdmLinearOpTest {
         final org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMesher mesher =
                 new org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMesher(
                         size, process, maturity, strike,
-                        Double.NaN, Double.NaN, eps, scaleFactor,
-                        Double.NaN, Double.NaN,
+                        Constants.NULL_REAL, Constants.NULL_REAL, eps, scaleFactor,
+                        Constants.NULL_REAL, Constants.NULL_REAL,
                         new org.jquantlib.instruments.DividendSchedule());
 
         final double[] loc = mesher.locations();
@@ -1671,8 +1672,8 @@ public class FdmLinearOpTest {
         final org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMesher mesher =
                 new org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMesher(
                         size, process, maturity, strike,
-                        Double.NaN, Double.NaN, eps, scaleFactor,
-                        Double.NaN, Double.NaN,
+                        Constants.NULL_REAL, Constants.NULL_REAL, eps, scaleFactor,
+                        Constants.NULL_REAL, Constants.NULL_REAL,
                         divSchedule);
 
         final double maximum = spot.currentLink().value()

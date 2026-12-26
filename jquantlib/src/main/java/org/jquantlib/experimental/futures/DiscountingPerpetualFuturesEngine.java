@@ -33,6 +33,7 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.TrapezoidIntegral;
 import org.jquantlib.math.interpolations.BackwardFlatInterpolation;
@@ -169,7 +170,7 @@ public class DiscountingPerpetualFuturesEngine extends PerpetualFutures.EngineIm
         QL.require(!assetSpot.empty(), "asset spot handle is empty");
 
         results_.value = 0.0;
-        results_.errorEstimate = Double.NaN;
+        results_.errorEstimate = Constants.NULL_REAL;
 
         QL.require(arguments_.payoffType == PerpetualFutures.PayoffType.Linear
                         || arguments_.payoffType == PerpetualFutures.PayoffType.Inverse,

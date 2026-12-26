@@ -18,6 +18,7 @@
 package org.jquantlib.pricingengines.vanilla;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.methods.montecarlo.LsmBasisSystem;
 import org.jquantlib.pricingengines.MCLongstaffSchwartzEngine;
 import org.jquantlib.pricingengines.McSimulation;
@@ -84,7 +85,7 @@ public class MakeMCAmericanEngine {
     }
 
     public MakeMCAmericanEngine withSamples(final int samples) {
-        QL.require(Double.isNaN(tolerance_), "tolerance already set");
+        QL.require(tolerance_ == Constants.NULL_REAL, "tolerance already set");
         this.samples_ = samples;
         return this;
     }

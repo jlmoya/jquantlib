@@ -90,7 +90,7 @@ public abstract class MCVanillaEngine extends OneAssetOption.EngineImpl {
      * requiredSamples, requiredTolerance, maxSamples, seed)}.
      *
      * <p>Pass {@link McSimulation#NULL_SAMPLES} (Integer.MAX_VALUE) /
-     * {@link McSimulation#NULL_TOLERANCE} (NaN) for "not specified".
+     * {@link McSimulation#NULL_TOLERANCE} for "not specified".
      */
     protected MCVanillaEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
             final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,

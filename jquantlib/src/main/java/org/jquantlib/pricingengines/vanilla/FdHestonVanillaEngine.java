@@ -26,6 +26,7 @@ import org.jquantlib.QL;
 import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.StrikedTypePayoff;
+import org.jquantlib.math.Constants;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMultiStrikeMesher;
@@ -276,8 +277,8 @@ public class FdHestonVanillaEngine
 
         final Fdm1dMesher equityMesher;
         if ( strikes.length == 0 ) {
-            equityMesher = new FdmBlackScholesMesher(xGrid, bsProcess, maturity, strike, Double.NaN, Double.NaN, 0.0001,
-                    2.0, strike, 0.1, dividends, quantoHelper, 0.0);
+            equityMesher = new FdmBlackScholesMesher(xGrid, bsProcess, maturity, strike, Constants.NULL_REAL,
+                    Constants.NULL_REAL, 0.0001, 2.0, strike, 0.1, dividends, quantoHelper, 0.0);
         } else {
             QL.require(dividends.isEmpty(), "multiple strikes engine does not work with discrete dividends");
             equityMesher = new FdmBlackScholesMultiStrikeMesher(xGrid, bsProcess, maturity, strikes, 0.0001, 1.5, strike,

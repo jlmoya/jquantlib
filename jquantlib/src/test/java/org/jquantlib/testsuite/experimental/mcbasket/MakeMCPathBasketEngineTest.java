@@ -33,6 +33,7 @@ import org.jquantlib.experimental.mcbasket.MCPathBasketEngine;
 import org.jquantlib.experimental.mcbasket.MakeMCPathBasketEngine;
 import org.jquantlib.experimental.mcbasket.PathMultiAssetOption;
 import org.jquantlib.experimental.mcbasket.PathPayoff;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.model.shortrate.StochasticProcessArray;
@@ -192,7 +193,7 @@ public class MakeMCPathBasketEngineTest {
         assertEquals("requiredSamples", 8000, engine.requiredSamples());
         assertEquals("maxSamples", 40000, engine.maxSamples());
         assertEquals("seed", 987L, engine.seed());
-        assertTrue("tolerance unset → NaN", Double.isNaN(engine.requiredTolerance()));
+        assertTrue("tolerance unset → NULL_REAL", engine.requiredTolerance() == Constants.NULL_REAL);
     }
 
     /**
@@ -222,7 +223,7 @@ public class MakeMCPathBasketEngineTest {
         assertEquals("default samples=Null", McSimulation.NULL_SAMPLES, engine.requiredSamples());
         assertEquals("default maxSamples=Null", McSimulation.NULL_SAMPLES, engine.maxSamples());
         assertEquals("default seed=0", 0L, engine.seed());
-        assertTrue("default tolerance=NaN", Double.isNaN(engine.requiredTolerance()));
+        assertTrue("default tolerance=NULL_REAL", engine.requiredTolerance() == Constants.NULL_REAL);
     }
 
     /** withStepsPerYear must flow through (alternative to withSteps). */

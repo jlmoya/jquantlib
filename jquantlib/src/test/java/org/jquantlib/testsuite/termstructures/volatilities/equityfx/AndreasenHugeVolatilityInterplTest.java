@@ -208,7 +208,7 @@ public class AndreasenHugeVolatilityInterplTest {
                     volatilityAdapter.blackVol(t, strike, true), Math.max(1e-10, 1.01 * maxError));
 
             option.setPricingEngine(new FdBlackScholesVanillaEngine(localVolProcess, Math.max(30, (int) (100 * t)),
-                    200, 0, FdmSchemeDesc.Douglas(), true, Double.NaN));
+                    200, 0, FdmSchemeDesc.Douglas(), true, -Constants.NULL_REAL));
 
             final double discount = rTS.discount(t);
             final double fwd = data.spot.currentLink().value() * qTS.discount(t) / discount;

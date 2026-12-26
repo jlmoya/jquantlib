@@ -73,8 +73,8 @@ public class RecoveryRateQuote extends Quote {
     public RecoveryRateQuote(final double value, final Seniority seniority) {
         this.seniority = seniority;
         this.recoveryRate = value;
-        // C++: value == Null<Real>() OR value in [0,1]. NULL_REAL == Double.MAX_VALUE.
-        QL.require(value == Constants.NULL_REAL || Double.isNaN(value) || (value >= 0.0 && value <= 1.0),
+        // C++: value == Null<Real>() OR value in [0,1].
+        QL.require(value == Constants.NULL_REAL || (value >= 0.0 && value <= 1.0),
                 "Recovery value must be a fractional unit.");
     }
 
@@ -114,8 +114,8 @@ public class RecoveryRateQuote extends Quote {
     @Override
     public boolean isValid() {
         // not to be confused with proper initialization [0-1]
-        // C++: recoveryRate_ != Null<Real>(). NULL_REAL == Double.MAX_VALUE.
-        return recoveryRate != Constants.NULL_REAL && !Double.isNaN(recoveryRate);
+        // C++: recoveryRate_ != Null<Real>().
+        return recoveryRate != Constants.NULL_REAL;
     }
 
     /** Returns the difference between the new value and the old value. */

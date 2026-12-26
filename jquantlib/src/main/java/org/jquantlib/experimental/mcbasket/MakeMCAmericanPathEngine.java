@@ -57,7 +57,7 @@ import org.jquantlib.pricingengines.PricingEngine;
  * {@code calibrationSamples = Null<Size>()}, {@code tolerance = Null<Real>()},
  * {@code seed = 0}. In Java {@code Null<Size>()} maps to
  * {@link McSimulation#NULL_SAMPLES} ({@code Integer.MAX_VALUE}) and
- * {@code Null<Real>()} to {@link McSimulation#NULL_TOLERANCE} ({@code NaN}).
+ * {@code Null<Real>()} to {@link McSimulation#NULL_TOLERANCE}.
  *
  * @see MCAmericanPathEngine
  */
@@ -125,7 +125,7 @@ public class MakeMCAmericanPathEngine {
 
     // C++ mcamericanpathengine.hpp:207-214 — guards "tolerance already set"
     public MakeMCAmericanPathEngine withSamples(final int samples) {
-        QL.require(Double.isNaN(tolerance_), "tolerance already set");
+        QL.require(tolerance_ == Constants.NULL_REAL, "tolerance already set");
         this.samples_ = samples;
         return this;
     }

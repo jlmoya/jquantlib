@@ -19,6 +19,7 @@
  */
 package org.jquantlib.methods.finitedifferences.solvers;
 
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.BicubicSplineInterpolation;
 import org.jquantlib.math.interpolations.MonotonicNaturalCubicInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
@@ -154,11 +155,12 @@ public class Fdm3DimSolver extends LazyObject {
     // ---- helpers ----
 
     /**
-     * Theta estimate: time-derivative of option value at (x, y, z). Returns NaN if the snapshot time equals 0.
+     * Theta estimate: time-derivative of option value at (x, y, z). Returns {@link Constants#NULL_REAL} if the snapshot
+     * time equals 0.
      */
     public double thetaAt(final double xq, final double yq, final double zq) {
         if ( conditions.stoppingTimes().get(0) == 0.0 ) {
-            return Double.NaN;
+            return Constants.NULL_REAL;
         }
         calculate();
 

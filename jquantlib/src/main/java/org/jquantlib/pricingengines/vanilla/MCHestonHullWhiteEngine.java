@@ -27,6 +27,7 @@ import org.jquantlib.instruments.EuropeanOption;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Payoff;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.matrixutilities.Array;
@@ -103,7 +104,7 @@ public class MCHestonHullWhiteEngine extends OneAssetOption.EngineImpl {
      * requiredSamples, requiredTolerance, maxSamples, seed)}.
      *
      * <p>Pass {@link McSimulation#NULL_SAMPLES} ({@code Integer.MAX_VALUE})
-     * or {@link McSimulation#NULL_TOLERANCE} ({@code NaN}) for "not specified".
+     * or {@link McSimulation#NULL_TOLERANCE} for "not specified".
      */
     public MCHestonHullWhiteEngine(final HybridHestonHullWhiteProcess process, final int timeSteps,
             final int timeStepsPerYear, final boolean antitheticVariate, final boolean controlVariate,
@@ -241,7 +242,7 @@ public class MCHestonHullWhiteEngine extends OneAssetOption.EngineImpl {
             cvOption.setPricingEngine(controlPricingEngine());
             cvValue = cvOption.NPV();
         } else {
-            cvValue = Double.NaN;
+            cvValue = Constants.NULL_REAL;
         }
 
         final double cvValueFinal = cvValue;

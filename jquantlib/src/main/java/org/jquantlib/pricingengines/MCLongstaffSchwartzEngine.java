@@ -33,6 +33,7 @@ import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
@@ -277,6 +278,6 @@ public abstract class MCLongstaffSchwartzEngine extends MCVanillaEngine {
 
     /** Override in subclasses that supply a control-variate value. */
     protected double controlVariateValue() {
-        return Double.NaN;
+        return Constants.NULL_REAL;
     }
 }

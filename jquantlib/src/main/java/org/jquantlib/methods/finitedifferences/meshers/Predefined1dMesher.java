@@ -20,6 +20,8 @@
  */
 package org.jquantlib.methods.finitedifferences.meshers;
 
+import org.jquantlib.math.Constants;
+
 /**
  * One-dimensional mesher built from a caller-supplied set of points.
  *
@@ -27,7 +29,7 @@ package org.jquantlib.methods.finitedifferences.meshers;
  * {@code ql/methods/finitedifferences/meshers/predefined1dmesher.hpp} (header-only in C++).
  *
  * <p>The locations array is copied verbatim; the {@code dplus} / {@code dminus}
- * arrays are populated as adjacent differences with {@link Double#NaN} sentinels at the ends (mirroring C++
+ * arrays are populated as adjacent differences with {@link Constants#NULL_REAL} sentinels at the ends (mirroring C++
  * {@code Null<Real>()}).
  *
  * @author Phase 5h.5-RND-b port
@@ -45,13 +47,13 @@ public class Predefined1dMesher extends Fdm1dMesher {
         // Defensive copy of the caller's array into the protected backing buffer.
         System.arraycopy(x, 0, this.locations, 0, n);
 
-        // dplus/dminus: adjacent differences with NaN sentinels at the ends.
+        // dplus/dminus: adjacent differences with Constants.NULL_REAL at the ends.
         // Matches C++ predefined1dmesher.hpp:40-43.
         for ( int i = 0; i + 1 < n; ++i ) {
             this.dplus[i] = x[i + 1] - x[i];
             this.dminus[i + 1] = this.dplus[i];
         }
-        this.dplus[n - 1] = Double.NaN;
-        this.dminus[0] = Double.NaN;
+        this.dplus[n - 1] = Constants.NULL_REAL;
+        this.dminus[0] = Constants.NULL_REAL;
     }
 }

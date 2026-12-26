@@ -28,6 +28,7 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.experimental.exoticoptions.SoftBarrierOption;
 import org.jquantlib.instruments.*;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackCalculator;
@@ -199,8 +200,8 @@ public class AnalyticSoftBarrierEngine extends SoftBarrierOption.EngineImpl {
 
         QL.require(barrierType == BarrierType.DownIn || barrierType == BarrierType.DownOut
                 || barrierType == BarrierType.UpIn || barrierType == BarrierType.UpOut, "Invalid barrier type");
-        QL.require(!Double.isNaN(L), "no low barrier given");
-        QL.require(!Double.isNaN(U), "no high barrier given");
+        QL.require(L != Constants.NULL_REAL, "no low barrier given");
+        QL.require(U != Constants.NULL_REAL, "no high barrier given");
         QL.require(U > 0.0 && L > 0.0, "Barrier levels must be positive");
         QL.require(U >= L, "Upper barrier must be greater than or equal to lower barrier");
     }

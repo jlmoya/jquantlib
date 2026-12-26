@@ -16,6 +16,7 @@
 package org.jquantlib.testsuite.methods.finitedifferences;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.methods.finitedifferences.meshers.Predefined1dMesher;
 import org.junit.Test;
 
@@ -63,8 +64,8 @@ public class Predefined1dMesherTest {
     public void hasNaNSentinelsAtEnds() {
         final double[] x = {0.0, 1.0, 2.0};
         final Predefined1dMesher m = new Predefined1dMesher(x);
-        assertTrue("dplus at last index should be NaN",  Double.isNaN(m.dplus(x.length - 1)));
-        assertTrue("dminus at first index should be NaN", Double.isNaN(m.dminus(0)));
+        assertTrue("dplus at last index is missing",  m.dplus(x.length - 1) == Constants.NULL_REAL);
+        assertTrue("dminus at first index is missing", m.dminus(0) == Constants.NULL_REAL);
     }
 
     @Test

@@ -26,6 +26,7 @@
 package org.jquantlib.experimental.mcbasket;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.model.shortrate.StochasticProcessArray;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.PricingEngine;
@@ -55,7 +56,7 @@ import org.jquantlib.pricingengines.PricingEngine;
  * {@code tolerance = Null<Real>()}, {@code brownianBridge = false},
  * {@code seed = 0}. In Java {@code Null<Size>()} maps to
  * {@link McSimulation#NULL_SAMPLES} ({@code Integer.MAX_VALUE}) and
- * {@code Null<Real>()} to {@link McSimulation#NULL_TOLERANCE} ({@code NaN}).
+ * {@code Null<Real>()} to {@link McSimulation#NULL_TOLERANCE}.
  *
  * @see MCPathBasketEngine
  */
@@ -92,7 +93,7 @@ public class MakeMCPathBasketEngine {
 
     // C++ mcpathbasketengine.hpp:267-274 — guards "tolerance already set"
     public MakeMCPathBasketEngine withSamples(final int samples) {
-        QL.require(Double.isNaN(tolerance_), "tolerance already set");
+        QL.require(tolerance_ == Constants.NULL_REAL, "tolerance already set");
         this.samples_ = samples;
         return this;
     }

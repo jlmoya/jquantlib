@@ -47,6 +47,7 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.StrikedTypePayoff;
+import org.jquantlib.math.Constants;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
@@ -182,8 +183,8 @@ public class AnalyticEuropeanEngine extends OneAssetOption.EngineImpl {
             greeks.theta = black.theta(spot, t);
             moreGreeks.thetaPerDay = black.thetaPerDay(spot, t);
         } catch ( final Exception e ) {
-            greeks.theta = Double.NaN;
-            moreGreeks.thetaPerDay = Double.NaN;
+            greeks.theta = Constants.NULL_REAL;
+            moreGreeks.thetaPerDay = Constants.NULL_REAL;
         }
 
         moreGreeks.strikeSensitivity = black.strikeSensitivity();

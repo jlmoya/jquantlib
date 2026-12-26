@@ -282,7 +282,7 @@ public class FiniteDifferenceMessagesTest {
         refused("mesher, density without point", () -> new Concentrating1dMesher(0.0, 1.0, 10, none, -0.1));
         refused("mesher, no density", () -> new Concentrating1dMesher(0.0, 1.0, 10, 0.5, none));
         refused("mesher, no density",
-                () -> new Concentrating1dMesher(0.0, 1.0, 10, 0.5, Concentrating1dMesher.NULL_REAL));
+                () -> new Concentrating1dMesher(0.0, 1.0, 10, 0.5, Constants.NULL_REAL));
         refused("mesher, no point", () -> new Concentrating1dMesher(0.0, 1.0, 10, none, none, true));
         check.assertNoDifference();
     }

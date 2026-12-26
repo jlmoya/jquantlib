@@ -183,8 +183,8 @@ public class MCAmericanEngine extends MCLongstaffSchwartzEngine {
         }
         if ( !(payoff instanceof PlainVanillaPayoff) ) {
             // AnalyticEuropeanEngine accepts only PlainVanilla payoffs in this port;
-            // fall back to NaN, the McSimulation will raise.
-            return Double.NaN;
+            // without a value the McSimulation will raise.
+            return Constants.NULL_REAL;
         }
         // Build a one-shot European option valued via the analytic engine.
         final org.jquantlib.exercise.EuropeanExercise euExercise = new org.jquantlib.exercise.EuropeanExercise(

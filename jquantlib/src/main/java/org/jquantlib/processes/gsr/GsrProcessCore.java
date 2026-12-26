@@ -456,13 +456,13 @@ public class GsrProcessCore {
     /** Capped segment time: min(cap, time2(index)) if cap is finite. */
     private double cappedTime(final int index, final double cap) {
         final double t2 = time2(index);
-        return Double.isNaN(cap) ? t2 : Math.min(cap, t2);
+        return cap == Constants.NULL_REAL ? t2 : Math.min(cap, t2);
     }
 
     /** Floored segment time: max(floor, time2(index)) if floor is finite. */
     private double flooredTime(final int index, final double floor) {
         final double t2 = time2(index);
-        return Double.isNaN(floor) ? t2 : Math.max(floor, t2);
+        return floor == Constants.NULL_REAL ? t2 : Math.max(floor, t2);
     }
 
     private double vol(final int index) {

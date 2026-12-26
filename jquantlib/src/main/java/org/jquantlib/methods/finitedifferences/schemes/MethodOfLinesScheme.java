@@ -20,6 +20,7 @@
 package org.jquantlib.methods.finitedifferences.schemes;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.ode.AdaptiveRungeKutta;
 import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpComposite;
@@ -41,7 +42,7 @@ public class MethodOfLinesScheme {
     protected final BoundaryConditionSchemeHelper bcSet;
     private final double eps;
     private final double relInitStepSize;
-    /** Time step (NaN until {@link #setStep} is called). */
+    /** Time step ({@link Constants#NULL_REAL} until {@link #setStep} is called). */
     protected double dt;
 
     /** Constructor with empty boundary-condition set (mirrors C++ default arg). */
@@ -51,7 +52,7 @@ public class MethodOfLinesScheme {
 
     public MethodOfLinesScheme(final double eps, final double relInitStepSize, final FdmLinearOpComposite map,
             final FdmBoundaryConditionSet bcSet) {
-        this.dt = Double.NaN;
+        this.dt = Constants.NULL_REAL;
         this.eps = eps;
         this.relInitStepSize = relInitStepSize;
         this.map = map;

@@ -120,7 +120,7 @@ public class MCAmericanBasketEngine extends BasketOption.Engine {
      * polynomialType = LsmBasisSystem::Monomial)}.
      *
      * <p>Pass {@link McSimulation#NULL_SAMPLES} (Integer.MAX_VALUE) /
-     * {@link McSimulation#NULL_TOLERANCE} (NaN) for "not specified".
+     * {@link McSimulation#NULL_TOLERANCE} for "not specified".
      *
      * <p>{@code nCalibrationSamples == NULL_SAMPLES} → C++ default 2048.
      */

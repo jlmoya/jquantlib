@@ -21,6 +21,7 @@
  */
 package org.jquantlib.methods.finitedifferences.operators;
 
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
@@ -70,7 +71,7 @@ public class FdmBlackScholesOp implements FdmLinearOpComposite {
     private final LocalVolTermStructure localVol;
     /** Spot-space locations {@code S = exp(ln S)}; non-null iff localVol enabled. */
     private final Array x;
-    /** Sentinel meaning "no override"; negative non-{@link Double#isNaN} value. */
+    /** Replaces a local volatility that cannot be calculated, unless it is negative. */
     private final double illegalLocalVolOverwrite;
     private final int direction;
     private final double strike;
@@ -90,7 +91,7 @@ public class FdmBlackScholesOp implements FdmLinearOpComposite {
      */
     public FdmBlackScholesOp(final FdmMesher mesher, final GeneralizedBlackScholesProcess process, final double strike,
             final int direction) {
-        this(mesher, process, strike, false, Double.NaN, direction);
+        this(mesher, process, strike, false, -Constants.NULL_REAL, direction);
     }
 
     /**
@@ -105,7 +106,7 @@ public class FdmBlackScholesOp implements FdmLinearOpComposite {
      * @param localVol                 when {@code true}, evaluate variance via
      *                                 {@code process.localVolatility().localVol(t, S)} at every grid node
      * @param illegalLocalVolOverwrite fallback {@code sigma} value substituted whenever {@code localVol(...)} throws;
-     *                                 {@link Double#NaN} or any negative value disables the fallback (i.e. the
+     *                                 any negative value disables the fallback (i.e. the
      *                                 exception propagates), matching C++'s sentinel {@code -Null<Real>}
      * @param direction                mesh dimension index (0 for single-asset)
      */
@@ -143,12 +144,12 @@ public class FdmBlackScholesOp implements FdmLinearOpComposite {
 
     public FdmBlackScholesOp(final FdmMesher mesher, final GeneralizedBlackScholesProcess process,
             final double strike) {
-        this(mesher, process, strike, false, Double.NaN, 0, null);
+        this(mesher, process, strike, false, -Constants.NULL_REAL, 0, null);
     }
 
     public FdmBlackScholesOp(final FdmMesher mesher, final GeneralizedBlackScholesProcess process, final double strike,
             final boolean localVol) {
-        this(mesher, process, strike, localVol, Double.NaN, 0, null);
+        this(mesher, process, strike, localVol, -Constants.NULL_REAL, 0, null);
     }
 
     public FdmBlackScholesOp(final FdmMesher mesher, final GeneralizedBlackScholesProcess process, final double strike,
@@ -182,7 +183,7 @@ public class FdmBlackScholesOp implements FdmLinearOpComposite {
             // Per-node variance from the local-vol surface, evaluated at
             // mid-step time (0.5 * (t1 + t2)) and the spot-space grid node.
             // Mirrors C++ FdmBlackScholesOp::setTime localVol branch.
-            final boolean haveOverride = !Double.isNaN(illegalLocalVolOverwrite) && illegalLocalVolOverwrite >= 0.0;
+            final boolean haveOverride = !(illegalLocalVolOverwrite < 0.0);
             final double tMid = 0.5 * (t1 + t2);
             final Array v = new Array(n);
             final Array drift = new Array(n);

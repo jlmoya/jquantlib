@@ -33,6 +33,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.Swaption;
+import org.jquantlib.math.Constants;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesherComposite;
 import org.jquantlib.methods.finitedifferences.meshers.FdmSimpleProcess1dMesher;
 import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
@@ -164,7 +165,7 @@ public class FdHullWhiteSwaptionEngine extends Swaption.EngineImpl {
         // 2. Mesher — 1-D OU mesher in x = r - phi(t).
         final OrnsteinUhlenbeckProcess process = new OrnsteinUhlenbeckProcess(model_.a(), model_.sigma());
         final FdmSimpleProcess1dMesher shortRateMesher = new FdmSimpleProcess1dMesher(xGrid_, process, maturity, 1,
-                invEps_, Double.NaN);
+                invEps_, Constants.NULL_REAL);
         final FdmMesherComposite mesher = new FdmMesherComposite(shortRateMesher);
 
         // 3. Inner-value calculator: build t -> exerciseDate map, then a

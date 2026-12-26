@@ -24,6 +24,7 @@ package org.jquantlib.pricingengines.forward;
 import org.jquantlib.QL;
 import org.jquantlib.instruments.VarianceSwap;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.integrals.SegmentIntegral;
@@ -82,7 +83,7 @@ public class MCVarianceSwapEngine extends VarianceSwap.EngineImpl {
      * requiredSamples, requiredTolerance, maxSamples, seed)}.
      *
      * <p>Pass {@link McSimulation#NULL_SAMPLES} (Integer.MAX_VALUE) /
-     * {@link McSimulation#NULL_TOLERANCE} (NaN) for "not specified".
+     * {@link McSimulation#NULL_TOLERANCE} for "not specified".
      */
     public MCVarianceSwapEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
             final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,
@@ -283,7 +284,7 @@ public class MCVarianceSwapEngine extends VarianceSwap.EngineImpl {
         }
 
         public MakeMCVarianceSwapEngine withSamples(final int samples) {
-            QL.require(Double.isNaN(tolerance_), "tolerance already set");
+            QL.require(tolerance_ == Constants.NULL_REAL, "tolerance already set");
             this.samples_ = samples;
             return this;
         }

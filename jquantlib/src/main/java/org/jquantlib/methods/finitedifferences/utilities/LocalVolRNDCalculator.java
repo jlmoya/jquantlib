@@ -23,6 +23,7 @@ package org.jquantlib.methods.finitedifferences.utilities;
 
 import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.distributions.NormalDistribution;
@@ -68,7 +69,7 @@ public class LocalVolRNDCalculator extends LazyObject implements RiskNeutralDens
      * Sentinel for the "no override" {@code gaussianStepSize} flag — mirrors C++ {@code -Null<Time>()}. Negative or
      * zero values trigger the default heuristic in {@code performCalculations()}.
      */
-    public static final double NULL_TIME = Double.NaN;
+    public static final double NULL_TIME = -Constants.NULL_REAL;
     private final int xGrid;
     private final int tGrid;
     private final double x0Density;
@@ -400,7 +401,7 @@ public class LocalVolRNDCalculator extends LazyObject implements RiskNeutralDens
 
         final double sT = timeGrid.at(1);
         double t = Math.min(sT,
-                (!Double.isNaN(gaussianStepSize) && gaussianStepSize > 0.0) ? gaussianStepSize : 0.5 * sT);
+                gaussianStepSize > 0.0 ? gaussianStepSize : 0.5 * sT);
 
         final double vol = localVol.localVol(0.0, spot.value());
         final double stdDev = vol * Math.sqrt(t);

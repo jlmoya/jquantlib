@@ -15,6 +15,7 @@
 package org.jquantlib.pricingengines.cliquet;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
@@ -62,7 +63,7 @@ public class MakeMCPerformanceEngine {
     }
 
     public MakeMCPerformanceEngine withSamples(final int samples) {
-        QL.require(Double.isNaN(tolerance_), "tolerance already set");
+        QL.require(tolerance_ == Constants.NULL_REAL, "tolerance already set");
         this.samples_ = samples;
         return this;
     }

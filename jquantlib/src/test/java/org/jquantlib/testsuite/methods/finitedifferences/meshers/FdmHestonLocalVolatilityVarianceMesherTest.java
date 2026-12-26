@@ -9,6 +9,7 @@ package org.jquantlib.testsuite.methods.finitedifferences.meshers;
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.math.Constants;
 import org.jquantlib.methods.finitedifferences.meshers.FdmHestonLocalVolatilityVarianceMesher;
 import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.quotes.Handle;
@@ -88,14 +89,14 @@ public class FdmHestonLocalVolatilityVarianceMesherTest {
 
             // dplus: last cell is the Null sentinel (NaN in Java)
             if ( i == size - 1 || dplus.getDouble(i) >= NULL_SENTINEL ) {
-                assertTrue(name + " dplus[" + i + "] sentinel", Double.isNaN(m.dplus(i)));
+                assertTrue(name + " dplus[" + i + "] sentinel", m.dplus(i) == Constants.NULL_REAL);
             } else {
                 assertEquals(name + " dplus[" + i + "]", dplus.getDouble(i), m.dplus(i), TIGHT);
             }
 
             // dminus: first cell is the Null sentinel (NaN in Java)
             if ( i == 0 || dminus.getDouble(i) >= NULL_SENTINEL ) {
-                assertTrue(name + " dminus[" + i + "] sentinel", Double.isNaN(m.dminus(i)));
+                assertTrue(name + " dminus[" + i + "] sentinel", m.dminus(i) == Constants.NULL_REAL);
             } else {
                 assertEquals(name + " dminus[" + i + "]", dminus.getDouble(i), m.dminus(i), TIGHT);
             }

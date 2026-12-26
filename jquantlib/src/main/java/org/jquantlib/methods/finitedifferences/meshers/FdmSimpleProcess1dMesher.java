@@ -19,6 +19,7 @@
  */
 package org.jquantlib.methods.finitedifferences.meshers;
 
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.processes.StochasticProcess1D;
 
@@ -38,10 +39,10 @@ public class FdmSimpleProcess1dMesher extends Fdm1dMesher {
 
     /**
      * Convenience overload — delegates to the full constructor with {@code tAvgSteps = 10}, {@code epsilon = 0.0001},
-     * and {@code mandatoryPoint = Null<Real>() (Double.NaN)}.
+     * and {@code mandatoryPoint = Null<Real>() (Constants.NULL_REAL)}.
      */
     public FdmSimpleProcess1dMesher(final int size, final StochasticProcess1D process, final double maturity) {
-        this(size, process, maturity, 10, 0.0001, Double.NaN);
+        this(size, process, maturity, 10, 0.0001, Constants.NULL_REAL);
     }
 
     /**
@@ -53,7 +54,7 @@ public class FdmSimpleProcess1dMesher extends Fdm1dMesher {
      * @param tAvgSteps      number of sub-times averaged into each location
      * @param eps            tail percentile (e.g. {@code 1e-4} keeps {@code 1 - 2*eps} of the distribution)
      * @param mandatoryPoint point that must lie inside the mesh range (typically a barrier / strike). Use
-     *                       {@link Double#NaN} for "none" — matches C++ {@code Null<Real>()}.
+     *                       {@link Constants#NULL_REAL} for "none" — matches C++ {@code Null<Real>()}.
      */
     public FdmSimpleProcess1dMesher(final int size, final StochasticProcess1D process, final double maturity,
             final int tAvgSteps, final double eps, final double mandatoryPoint) {
@@ -66,7 +67,7 @@ public class FdmSimpleProcess1dMesher extends Fdm1dMesher {
         for ( int l = 1; l <= tAvgSteps; ++l ) {
             final double t = (maturity * l) / tAvgSteps;
 
-            final double mp = Double.isNaN(mandatoryPoint) ? x0 : mandatoryPoint;
+            final double mp = mandatoryPoint == Constants.NULL_REAL ? x0 : mandatoryPoint;
 
             final double evolveLow = process.evolve(0.0, x0, t, invCumNorm.op(eps));
             final double evolveHigh = process.evolve(0.0, x0, t, invCumNorm.op(1.0 - eps));
@@ -94,17 +95,17 @@ public class FdmSimpleProcess1dMesher extends Fdm1dMesher {
             dminus[i + 1] = dplus[i];
         }
         // C++ leaves dplus_.back() and dminus_.front() as Null<Real>().
-        dplus[size - 1] = Double.NaN;
-        dminus[0] = Double.NaN;
+        dplus[size - 1] = Constants.NULL_REAL;
+        dminus[0] = Constants.NULL_REAL;
     }
 
     public FdmSimpleProcess1dMesher(final int size, final StochasticProcess1D process, final double maturity,
             final int tAvgSteps) {
-        this(size, process, maturity, tAvgSteps, 0.0001, Double.NaN);
+        this(size, process, maturity, tAvgSteps, 0.0001, Constants.NULL_REAL);
     }
 
     public FdmSimpleProcess1dMesher(final int size, final StochasticProcess1D process, final double maturity,
             final int tAvgSteps, final double eps) {
-        this(size, process, maturity, tAvgSteps, eps, Double.NaN);
+        this(size, process, maturity, tAvgSteps, eps, Constants.NULL_REAL);
     }
 }

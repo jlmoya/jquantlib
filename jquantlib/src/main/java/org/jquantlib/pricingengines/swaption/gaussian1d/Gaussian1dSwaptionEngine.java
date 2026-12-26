@@ -312,11 +312,7 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
         final double[][] npvp0 = new double[withProbabilities ? idx - minIdxAlive + 2 : 0][gridSize];
         final double[][] npvp1 = new double[npvp0.length][gridSize];
 
-        // C++ uses Null<Real>() as a sentinel for "no expiry1Time set yet".
-        // We use NaN — equivalently checked via Double.isNaN — because
-        // Constants.NULL_REAL == Double.MAX_VALUE which is a valid time.
-        final double SENTINEL = Double.NaN;
-        double expiry1Time = SENTINEL;
+        double expiry1Time = Constants.NULL_REAL;
         Date expiry0;
         double expiry0Time;
 
@@ -347,7 +343,7 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
 
                 // Continuation-value convolution from the previously-computed
                 // npv1 grid (only valid once we have an expiry1Time).
-                if ( !Double.isNaN(expiry1Time) ) {
+                if ( expiry1Time != Constants.NULL_REAL ) {
                     final Array states = grid.statesFrom(afterSettlement ? zk : 0.0, expiry0Time, expiry1Time);
                     price = grid.expectation(later, states, 1.0);
                     for ( int m = 0; m < npvp0.length; m++ ) {

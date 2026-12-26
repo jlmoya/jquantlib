@@ -15,6 +15,7 @@
 package org.jquantlib.pricingengines.forward;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
@@ -77,7 +78,7 @@ public class MakeMCForwardEuropeanBSEngine {
     }
 
     public MakeMCForwardEuropeanBSEngine withSamples(final int samples) {
-        QL.require(Double.isNaN(tolerance_), "tolerance already set");
+        QL.require(tolerance_ == Constants.NULL_REAL, "tolerance already set");
         this.samples_ = samples;
         return this;
     }
@@ -101,7 +102,7 @@ public class MakeMCForwardEuropeanBSEngine {
 
     /** Uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random numbers. */
     public MakeMCForwardEuropeanBSEngine withLowDiscrepancy() {
-        QL.require(Double.isNaN(tolerance_), NO_ERROR_ESTIMATE);
+        QL.require(tolerance_ == Constants.NULL_REAL, NO_ERROR_ESTIMATE);
         this.lowDiscrepancy_ = true;
         return this;
     }

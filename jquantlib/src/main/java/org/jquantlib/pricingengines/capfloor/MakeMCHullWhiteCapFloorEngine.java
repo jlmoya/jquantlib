@@ -16,6 +16,7 @@
 package org.jquantlib.pricingengines.capfloor;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.model.shortrate.onefactormodels.HullWhite;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.PricingEngine;
@@ -65,7 +66,7 @@ public class MakeMCHullWhiteCapFloorEngine {
     }
 
     public MakeMCHullWhiteCapFloorEngine withSamples(final int samples) {
-        QL.require(Double.isNaN(tolerance_), "tolerance already set");
+        QL.require(tolerance_ == Constants.NULL_REAL, "tolerance already set");
         this.samples_ = samples;
         return this;
     }
@@ -89,7 +90,7 @@ public class MakeMCHullWhiteCapFloorEngine {
 
     /** Uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random numbers. */
     public MakeMCHullWhiteCapFloorEngine withLowDiscrepancy() {
-        QL.require(Double.isNaN(tolerance_), NO_ERROR_ESTIMATE);
+        QL.require(tolerance_ == Constants.NULL_REAL, NO_ERROR_ESTIMATE);
         this.lowDiscrepancy_ = true;
         return this;
     }

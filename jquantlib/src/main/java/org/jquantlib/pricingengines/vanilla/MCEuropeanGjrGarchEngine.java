@@ -91,7 +91,7 @@ public class MCEuropeanGjrGarchEngine extends OneAssetOption.EngineImpl {
      * requiredTolerance, maxSamples, seed)}.
      *
      * <p>Pass {@link McSimulation#NULL_SAMPLES} ({@code Integer.MAX_VALUE})
-     * or {@link McSimulation#NULL_TOLERANCE} ({@code NaN}) for "not specified".
+     * or {@link McSimulation#NULL_TOLERANCE} for "not specified".
      */
     public MCEuropeanGjrGarchEngine(final GjrGarchProcess process, final int timeSteps, final int timeStepsPerYear,
             final boolean antitheticVariate, final int requiredSamples, final double requiredTolerance,

@@ -43,6 +43,7 @@ import org.jquantlib.QL;
 import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.instruments.Instrument;
 import org.jquantlib.instruments.Payoff;
+import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
@@ -121,13 +122,13 @@ public class VarianceOption extends Instrument {
         public Date maturityDate;
 
         public ArgumentsImpl() {
-            this.notional = Double.NaN;
+            this.notional = Constants.NULL_REAL;
         }
 
         @Override
         public void validate() /*@ReadOnly*/ {
             QL.require(payoff != null, "no strike given");
-            QL.require(!Double.isNaN(notional), "no notional given");
+            QL.require(notional != Constants.NULL_REAL, "no notional given");
             QL.require(notional > 0.0, "negative or null notional given");
             QL.require(startDate != null, "null start date given");
             QL.require(maturityDate != null, "null maturity date given");
