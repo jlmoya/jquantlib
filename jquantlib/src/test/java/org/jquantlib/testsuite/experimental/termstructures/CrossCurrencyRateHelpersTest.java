@@ -7,28 +7,48 @@
 package org.jquantlib.testsuite.experimental.termstructures;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
+import org.jquantlib.cashflow.CashFlow;
 import org.jquantlib.cashflow.CashFlows;
 import org.jquantlib.cashflow.FixedRateLeg;
+import org.jquantlib.cashflow.IborCoupon;
+import org.jquantlib.cashflow.IborCouponPricer;
 import org.jquantlib.cashflow.IborLeg;
 import org.jquantlib.cashflow.Leg;
 import org.jquantlib.cashflow.SimpleCashFlow;
+import org.jquantlib.cashflow.StubIborCoupon;
+import org.jquantlib.cashflow.StubIndexSelection;
+import org.jquantlib.currencies.America.USDCurrency;
+import org.jquantlib.currencies.Europe.EURCurrency;
+import org.jquantlib.currencies.ExchangeRate;
+import org.jquantlib.currencies.ExchangeRateManager;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.Thirty360;
+import org.jquantlib.experimental.fx.DiscountingMtMCrossCurrencyBasisSwapEngine;
+import org.jquantlib.experimental.fx.FxResetCoupon;
+import org.jquantlib.experimental.fx.MtMCrossCurrencyBasisSwap;
 import org.jquantlib.experimental.termstructures.ConstNotionalCrossCurrencyBasisSwapRateHelper;
 import org.jquantlib.experimental.termstructures.ConstNotionalCrossCurrencySwapRateHelper;
 import org.jquantlib.experimental.termstructures.MtMCrossCurrencyBasisSwapRateHelper;
 import org.jquantlib.indexes.Euribor3M;
 import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.indexes.OvernightIndex;
+import org.jquantlib.indexes.ibor.Bkbm2M;
+import org.jquantlib.indexes.ibor.Bkbm3M;
 import org.jquantlib.indexes.ibor.Eonia;
 import org.jquantlib.indexes.ibor.Sofr;
 import org.jquantlib.indexes.ibor.USDLibor;
@@ -48,33 +68,45 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.yieldcurves.Discount;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.termstructures.yieldcurves.PiecewiseYieldCurve;
+import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.DateGeneration;
 import org.jquantlib.time.Frequency;
+import org.jquantlib.time.MakeSchedule;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.Schedule;
 import org.jquantlib.time.TimeUnit;
+import org.jquantlib.time.calendars.JointCalendar;
+import org.jquantlib.time.calendars.NewZealand;
 import org.jquantlib.time.calendars.Target;
+import org.jquantlib.time.calendars.UnitedStates;
+import org.jquantlib.time.calendars.WeekendsOnly;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Port of {@code test-suite/crosscurrencyratehelpers.cpp} v1.43 (19 test cases).
+ * Port of {@code test-suite/crosscurrencyratehelpers.cpp} v1.44.1 (30 test cases).
  *
- * <p>Cross-validated against C++ QuantLib
- * via the {@code crosscurrency_probe}.
+ * <p>The curves are also compared with those of C++. Reference:
+ * {@code migration-harness/cpp/probes/experimental/crosscurrency_probe.cpp}.
  */
 public class CrossCurrencyRateHelpersTest {
 
     private static final double BASIS_POINT = 1.0e-4;
     private static final double FX_SPOT = 1.25;
+    private static final ReferenceReader REFERENCE = ReferenceReader.load("experimental/crosscurrency");
+    private static final Period THREE_MONTHS = new Period(3, TimeUnit.Months);
+    private static final Period ONE_YEAR = new Period(1, TimeUnit.Years);
     private static final double TIGHT_TOL = 1.0e-12;
     private static final double LOOSE_TOL = 5.0e-4;
 
+    private final boolean savedAtPar = IborCoupon.Settings.getInstance().usingAtParCoupons();
     private Date savedEvalDate;
 
     @Before
@@ -85,6 +117,16 @@ public class CrossCurrencyRateHelpersTest {
     @After
     public void tearDown() {
         new Settings().setEvaluationDate(savedEvalDate);
+        setAtPar(savedAtPar);
+        ExchangeRateManager.getInstance().clear();
+    }
+
+    private static void setAtPar(final boolean atPar) {
+        if (atPar) {
+            IborCoupon.Settings.getInstance().createAtParCoupons();
+        } else {
+            IborCoupon.Settings.getInstance().createIndexedCoupons();
+        }
     }
 
     private static final class XccyTestDatum {
@@ -182,6 +224,21 @@ public class CrossCurrencyRateHelpersTest {
             return out;
         }
 
+        /** One leg of the proxy swap that must price to par, as a swap of its own. */
+        Swap buildXccyBasisSwapLeg(final XccyTestDatum q, final IborIndex index, final double notional,
+                final boolean withBasis, final boolean payer) {
+            final Schedule schedule = new MakeSchedule().from(instrumentSettlementDt)
+                    .to(instrumentSettlementDt.add(new Period(q.n, q.units))).withTenor(index.tenor())
+                    .withCalendar(calendar).withConvention(businessConvention).endOfMonth(endOfMonth).backwards()
+                    .schedule();
+            final Leg leg = new IborLeg(schedule, index).withNotionals(notional)
+                    .withSpreads(withBasis ? q.basis * BASIS_POINT : 0.0).Leg();
+            final CashFlows cf = CashFlows.getInstance();
+            leg.add(new SimpleCashFlow(-notional, cf.startDate(leg)));
+            leg.add(new SimpleCashFlow(notional, cf.maturityDate(leg)));
+            return new Swap(List.of(leg), new boolean[] { payer });
+        }
+
         RateHelper resettingXccyRateHelper(
                 final XccyTestDatum q,
                 final Handle<YieldTermStructure> collateralHandle,
@@ -225,68 +282,14 @@ public class CrossCurrencyRateHelpersTest {
         }
     }
 
-    private static double[] zerosConstNotional_collatQuote_basisBase() {
-        return new double[] {
-                0.0055321624869434085,
-                0.00512905061223035,
-                0.004926447677144322,
-                0.004596476529631574,
-                0.004418376552817699,
-                0.004316472293678898,
-                0.004291081890475354,
-                0.004342601979651568,
-                0.004497767089780301,
-                0.004654232788838423,
-                0.004944597716245266
-        };
-    }
-
-    private static double[] zerosConstNotional_collatBase_basisQuote() {
-        return new double[] {
-                0.01353509590794998,
-                0.013131159637570548,
-                0.012928164296551737,
-                0.012597023075099129,
-                0.012418169910622995,
-                0.012315878353772972,
-                0.012291719788299403,
-                0.01234605311610331,
-                0.012508047720112641,
-                0.012672988610117756,
-                0.012984124121856925
-        };
-    }
-
-    private static double[] zerosConstNotional_collatBase_basisBase() {
-        return new double[] {
-                0.016473202260682385,
-                0.016884691676573336,
-                0.017095219951356593,
-                0.01744423931214682,
-                0.017641231033752404,
-                0.017761505390648347,
-                0.017816747720839264,
-                0.017804506035844037,
-                0.017701878115005117,
-                0.017587415145462238,
-                0.01735411552440846
-        };
-    }
-
-    private static double[] zerosConstNotional_collatQuote_basisQuote() {
-        return new double[] {
-                0.008461219924304285,
-                0.008860366439168774,
-                0.009059213261790263,
-                0.009381409481877908,
-                0.009551944690879019,
-                0.00964634110405072,
-                0.009656974295932149,
-                0.009584085440503522,
-                0.009395651149932982,
-                0.009208812301538341,
-                0.0088672018557587
-        };
+    /** The zero rates of C++ at the maturities of the helpers. */
+    private static double[] expectedZeros(final String name, final String points, final String key) {
+        final JSONArray rows = ((JSONObject) REFERENCE.getCase(name).expectedRaw()).getJSONArray(points);
+        final double[] zeros = new double[rows.length()];
+        for (int i = 0; i < zeros.length; i++) {
+            zeros[i] = rows.getJSONObject(i).getDouble(key);
+        }
+        return zeros;
     }
 
     private static YieldTermStructure buildBootstrap(
@@ -313,7 +316,7 @@ public class CrossCurrencyRateHelpersTest {
     private void runConstNotionalCase(
             final boolean isFxBaseCurrencyCollateralCurrency,
             final boolean isBasisOnFxBaseCurrencyLeg,
-            final double[] expectedZeros) {
+            final String referenceCase) {
         final CommonVars vars = new CommonVars();
         final Handle<YieldTermStructure> collateralHandle =
                 isFxBaseCurrencyCollateralCurrency ? vars.baseCcyIdxHandle : vars.quoteCcyIdxHandle;
@@ -322,28 +325,29 @@ public class CrossCurrencyRateHelpersTest {
                 isFxBaseCurrencyCollateralCurrency, isBasisOnFxBaseCurrencyLeg);
         final YieldTermStructure curve = buildBootstrap(vars, instruments);
 
-        assertEquals("number of helpers",
-                expectedZeros.length, instruments.size());
+        final DiscountingSwapEngine collateralEngine = new DiscountingSwapEngine(collateralHandle);
+        final DiscountingSwapEngine foreignEngine = new DiscountingSwapEngine(new Handle<YieldTermStructure>(curve));
+        final double[] expectedZeros = expectedZeros(referenceCase, "curve_points", "zero_continuous");
+        assertEquals("number of helpers", expectedZeros.length, instruments.size());
         for (int i = 0; i < instruments.size(); i++) {
-            final double actual = zeroAtMaturity(curve, instruments.get(i), vars.dayCount);
-            assertEquals("zero rate at helper #" + i
-                            + " (" + vars.basisData.get(i).n + " " + vars.basisData.get(i).units + ")",
-                    expectedZeros[i], actual, TIGHT_TOL);
+            final XccyTestDatum datum = vars.basisData.get(i);
+            final String what = datum.n + " " + datum.units;
+            assertEquals("zero rate at " + what, expectedZeros[i],
+                    zeroAtMaturity(curve, instruments.get(i), vars.dayCount), TIGHT_TOL);
+
+            final Swap baseLeg = vars.buildXccyBasisSwapLeg(datum, vars.baseCcyIdx, 1.0,
+                    isBasisOnFxBaseCurrencyLeg, false);
+            final Swap quoteLeg = vars.buildXccyBasisSwapLeg(datum, vars.quoteCcyIdx, FX_SPOT,
+                    !isBasisOnFxBaseCurrencyLeg, true);
+            baseLeg.setPricingEngine(isFxBaseCurrencyCollateralCurrency ? collateralEngine : foreignEngine);
+            quoteLeg.setPricingEngine(isFxBaseCurrencyCollateralCurrency ? foreignEngine : collateralEngine);
+            assertEquals("NPV of the par swap at " + what, 0.0, FX_SPOT * baseLeg.NPV() + quoteLeg.NPV(), TIGHT_TOL);
         }
     }
 
+    /** @param referenceCase null if C++ has no reference for these terms */
     private void runResettingCase(
-            final boolean isFxBaseCurrencyCollateralCurrency,
-            final boolean isBasisOnFxBaseCurrencyLeg,
-            final boolean isFxBaseCurrencyLegResettable,
-            final Frequency paymentFrequency,
-            final int paymentLag,
-            final boolean useOvernightIndex) {
-        runResettingCase(isFxBaseCurrencyCollateralCurrency, isBasisOnFxBaseCurrencyLeg,
-                isFxBaseCurrencyLegResettable, paymentFrequency, paymentLag, useOvernightIndex, null);
-    }
-
-    private void runResettingCase(
+            final String referenceCase,
             final boolean isFxBaseCurrencyCollateralCurrency,
             final boolean isBasisOnFxBaseCurrencyLeg,
             final boolean isFxBaseCurrencyLegResettable,
@@ -367,12 +371,17 @@ public class CrossCurrencyRateHelpersTest {
         final YieldTermStructure resettingCurve = buildBootstrap(vars, resettingInstruments);
         final YieldTermStructure constNotionalCurve = buildBootstrap(vars, constNotionalInstruments);
 
+        final double[] expectedZeros =
+                referenceCase == null ? null : expectedZeros(referenceCase, "zero_pairs", "zero_resetting");
         for (int i = 0; i < resettingInstruments.size(); i++) {
             final double zR = zeroAtMaturity(resettingCurve, resettingInstruments.get(i), vars.dayCount);
             final double zC = zeroAtMaturity(constNotionalCurve, resettingInstruments.get(i), vars.dayCount);
             assertTrue("too large difference between resetting and constant notional curve at i=" + i
                             + ": zR=" + zR + ", zC=" + zC,
                     Math.abs(zR - zC) <= LOOSE_TOL);
+            if (expectedZeros != null) {
+                assertEquals("zero rate of the resetting curve at i=" + i, expectedZeros[i], zR, TIGHT_TOL);
+            }
         }
     }
 
@@ -445,14 +454,12 @@ public class CrossCurrencyRateHelpersTest {
             final Schedule fixedSched = new Schedule(settlement, maturity, new Period(fixedFreq), cal, bdc, bdc,
                     DateGeneration.Rule.Forward, endOfMonth);
             final Schedule floatSched = new Schedule(settlement, maturity, euribor3m.tenor(),
-                    euribor3m.fixingCalendar(), euribor3m.businessDayConvention(), euribor3m.businessDayConvention(),
-                    DateGeneration.Rule.Forward, false);
+                    cal, bdc, bdc, DateGeneration.Rule.Forward, false);
 
             final Leg fixedLeg = new FixedRateLeg(fixedSched, fixedDC).withNotionals(1.0).withCouponRates(quotes[i])
                     .withPaymentLag(paymentLag).withPaymentAdjustment(bdc).withPaymentCalendar(cal).Leg();
             final Leg floatLeg = new IborLeg(floatSched, euribor3m).withNotionals(1.0).withSpreads(0.0)
-                    .withPaymentLag(paymentLag).withPaymentAdjustment(euribor3m.businessDayConvention())
-                    .withPaymentCalendar(cal).Leg();
+                    .withPaymentLag(paymentLag).withPaymentAdjustment(bdc).withPaymentCalendar(cal).Leg();
 
             final CashFlows cf = CashFlows.getInstance();
             final Date initialPaymentDate = cf.startDate(fixedLeg);
@@ -480,70 +487,70 @@ public class CrossCurrencyRateHelpersTest {
     public void testConstNotionalBasisSwapsWithCollateralInQuoteAndBasisInBaseCcy() {
         QL.info("::::: CrossCurrencyRateHelpersTest::"
                 + "testConstNotionalBasisSwapsWithCollateralInQuoteAndBasisInBaseCcy :::::");
-        runConstNotionalCase(false, true, zerosConstNotional_collatQuote_basisBase());
+        runConstNotionalCase(false, true, "constNotional_collat_quote_basis_base");
     }
 
     @Test
     public void testConstNotionalBasisSwapsWithCollateralInBaseAndBasisInQuoteCcy() {
         QL.info("::::: CrossCurrencyRateHelpersTest::"
                 + "testConstNotionalBasisSwapsWithCollateralInBaseAndBasisInQuoteCcy :::::");
-        runConstNotionalCase(true, false, zerosConstNotional_collatBase_basisQuote());
+        runConstNotionalCase(true, false, "constNotional_collat_base_basis_quote");
     }
 
     @Test
     public void testConstNotionalBasisSwapsWithCollateralAndBasisInBaseCcy() {
         QL.info("::::: CrossCurrencyRateHelpersTest::"
                 + "testConstNotionalBasisSwapsWithCollateralAndBasisInBaseCcy :::::");
-        runConstNotionalCase(true, true, zerosConstNotional_collatBase_basisBase());
+        runConstNotionalCase(true, true, "constNotional_collat_base_basis_base");
     }
 
     @Test
     public void testConstNotionalBasisSwapsWithCollateralAndBasisInQuoteCcy() {
         QL.info("::::: CrossCurrencyRateHelpersTest::"
                 + "testConstNotionalBasisSwapsWithCollateralAndBasisInQuoteCcy :::::");
-        runConstNotionalCase(false, false, zerosConstNotional_collatQuote_basisQuote());
+        runConstNotionalCase(false, false, "constNotional_collat_quote_basis_quote");
     }
 
     @Test
     public void testResettingBasisSwapsWithCollateralInQuoteAndBasisInBaseCcy() {
         QL.info("::::: CrossCurrencyRateHelpersTest::"
                 + "testResettingBasisSwapsWithCollateralInQuoteAndBasisInBaseCcy :::::");
-        runResettingCase(false, true, false, Frequency.NoFrequency, 0, false);
+        runResettingCase("resetting_collat_quote_basis_base", false, true, false, null, 0, false, null);
     }
 
     @Test
     public void testResettingBasisSwapsWithCollateralInBaseAndBasisInQuoteCcy() {
         QL.info("::::: CrossCurrencyRateHelpersTest::"
                 + "testResettingBasisSwapsWithCollateralInBaseAndBasisInQuoteCcy :::::");
-        runResettingCase(true, false, true, Frequency.NoFrequency, 0, false);
+        runResettingCase("resetting_collat_base_basis_quote", true, false, true, null, 0, false, null);
     }
 
     @Test
     public void testResettingBasisSwapsWithCollateralAndBasisInBaseCcy() {
         QL.info("::::: CrossCurrencyRateHelpersTest::"
                 + "testResettingBasisSwapsWithCollateralAndBasisInBaseCcy :::::");
-        runResettingCase(true, true, true, Frequency.NoFrequency, 0, false);
+        runResettingCase("resetting_collat_base_basis_base", true, true, true, null, 0, false, null);
     }
 
     @Test
     public void testResettingBasisSwapsWithCollateralAndBasisInQuoteCcy() {
         QL.info("::::: CrossCurrencyRateHelpersTest::"
                 + "testResettingBasisSwapsWithCollateralAndBasisInQuoteCcy :::::");
-        runResettingCase(false, false, false, Frequency.NoFrequency, 0, false);
+        runResettingCase("resetting_collat_quote_basis_quote", false, false, false, null, 0, false, null);
     }
 
     @Test
     public void testResettingBasisSwapsWithArbitraryFreq() {
         QL.info("::::: CrossCurrencyRateHelpersTest::"
                 + "testResettingBasisSwapsWithArbitraryFreq :::::");
-        runResettingCase(false, true, false, Frequency.Weekly, 0, false);
+        runResettingCase("resetting_arbitraryFreq", false, true, false, Frequency.Weekly, 0, false, null);
     }
 
     @Test
     public void testResettingBasisSwapsWithAsymmetricFrequencies() {
         QL.info("::::: CrossCurrencyRateHelpersTest::"
                 + "testResettingBasisSwapsWithAsymmetricFrequencies :::::");
-        runResettingCase(false, true, false, Frequency.Semiannual, 0, false, Frequency.Quarterly);
+        runResettingCase(null, false, true, false, Frequency.Semiannual, 0, false, Frequency.Quarterly);
     }
 
     @Test
@@ -564,14 +571,14 @@ public class CrossCurrencyRateHelpersTest {
     public void testResettingBasisSwapsWithPaymentLag() {
         QL.info("::::: CrossCurrencyRateHelpersTest::"
                 + "testResettingBasisSwapsWithPaymentLag :::::");
-        runResettingCase(false, true, false, Frequency.NoFrequency, 2, false);
+        runResettingCase("resetting_paymentLag", false, true, false, null, 2, false, null);
     }
 
     @Test
     public void testResettingBasisSwapsWithOvernightIndex() {
         QL.info("::::: CrossCurrencyRateHelpersTest::"
                 + "testResettingBasisSwapsWithOvernightIndex :::::");
-        runResettingCase(false, true, false, Frequency.Quarterly, 0, true);
+        runResettingCase("resetting_overnightIndex", false, true, false, Frequency.Quarterly, 0, true, null);
     }
 
     @Test
@@ -579,7 +586,7 @@ public class CrossCurrencyRateHelpersTest {
         QL.info("::::: CrossCurrencyRateHelpersTest::"
                 + "testResettingBasisSwapsWithOvernightIndexException :::::");
         try {
-            runResettingCase(false, true, false, Frequency.NoFrequency, 0, true);
+            runResettingCase(null, false, true, false, null, 0, true, null);
             fail("expected an exception (overnight index requires payment frequency)");
         } catch (LibraryException expected) {
             // ok
@@ -665,5 +672,382 @@ public class CrossCurrencyRateHelpersTest {
         QL.info("::::: CrossCurrencyRateHelpersTest::"
                 + "testConstNotionalHelperCollateralOnFloatingLeg :::::");
         checkFixedVsFloatingSwapsPriceToPar(false, 5);
+    }
+
+    /** The first Ibor coupon of a leg, also under the FX resets of the other swap. */
+    private static IborCoupon firstIborCoupon(final Leg leg) {
+        for (final CashFlow cf : leg) {
+            if (cf instanceof final IborCoupon coupon) {
+                return coupon;
+            }
+            if (cf instanceof final FxResetCoupon reset && reset.underlying() instanceof final IborCoupon coupon) {
+                return coupon;
+            }
+        }
+        return null;
+    }
+
+    private static void checkIndexedCouponMode(final Swap swap, final boolean expectedIndexed) {
+        int checkedLegs = 0;
+        for (int i = 0; i < 2; i++) {
+            final IborCoupon coupon = firstIborCoupon(swap.leg(i));
+            if (coupon != null) {
+                ++checkedLegs;
+                assertEquals(expectedIndexed, ((IborCouponPricer) coupon.pricer()).useIndexedCoupon());
+            }
+        }
+        assertTrue(checkedLegs > 0);
+    }
+
+    private static Handle<Quote> quote(final double value) {
+        return new Handle<Quote>(new SimpleQuote(value));
+    }
+
+    private static Handle<YieldTermStructure> flat(final Date today, final double rate,
+            final org.jquantlib.daycounters.DayCounter dc) {
+        return new Handle<YieldTermStructure>(new FlatForward(today, rate, dc));
+    }
+
+    private static void checkCouponModes(final Boolean useIndexedCoupons, final boolean expectedIndexed) {
+        final CommonVars vars = new CommonVars();
+        final Handle<YieldTermStructure> collateral = vars.quoteCcyIdxHandle;
+        final Period tenor = new Period(2, TimeUnit.Years);
+        checkIndexedCouponMode(new ConstNotionalCrossCurrencyBasisSwapRateHelper(quote(-20.0 * BASIS_POINT), tenor,
+                vars.instrumentSettlementDays, vars.calendar, vars.businessConvention, vars.endOfMonth,
+                vars.baseCcyIdx, vars.quoteCcyIdx, collateral, false, true, Frequency.Semiannual, 0,
+                Frequency.Semiannual, useIndexedCoupons).swap(), expectedIndexed);
+        checkIndexedCouponMode(new MtMCrossCurrencyBasisSwapRateHelper(quote(-20.0 * BASIS_POINT), tenor,
+                vars.instrumentSettlementDays, vars.calendar, vars.businessConvention, vars.endOfMonth,
+                vars.baseCcyIdx, vars.quoteCcyIdx, collateral, false, true, false, Frequency.Semiannual, 0,
+                Frequency.Semiannual, 0, new Calendar(), useIndexedCoupons).swap(), expectedIndexed);
+        checkIndexedCouponMode(new ConstNotionalCrossCurrencySwapRateHelper(quote(0.01), tenor,
+                vars.instrumentSettlementDays, vars.calendar, vars.businessConvention, vars.endOfMonth,
+                Frequency.Annual, new Thirty360(Thirty360.Convention.BondBasis), vars.quoteCcyIdx, collateral, false,
+                0, useIndexedCoupons).swap(), expectedIndexed);
+    }
+
+    @Test
+    public void testIndexedCouponOverrides() {
+        setAtPar(true);
+        checkCouponModes(true, true);
+        setAtPar(false);
+        checkCouponModes(false, false);
+        setAtPar(true);
+        checkCouponModes(null, false);
+        setAtPar(false);
+        checkCouponModes(null, true);
+    }
+
+    private static List<FxResetCoupon> resetCoupons(final Leg leg) {
+        return leg.stream().filter(FxResetCoupon.class::isInstance).map(FxResetCoupon.class::cast).toList();
+    }
+
+    @Test
+    public void testMtMHelperMatchesStandaloneWithAsymmetricFxHolidays() {
+        final Date today = new Date(3, Month.July, 2024);
+        new Settings().setEvaluationDate(today);
+
+        final Calendar legCalendar = new Target();
+        final Calendar fxCalendar = new JointCalendar(new Target(),
+                new UnitedStates(UnitedStates.Market.SETTLEMENT), JointCalendar.JointCalendarRule.JoinHolidays);
+        final int settlementDays = 3;
+        final int fixingDays = 2;
+        final int paymentLag = 2;
+        final BusinessDayConvention following = BusinessDayConvention.Following;
+        final Date start = legCalendar.advance(today, settlementDays, TimeUnit.Days);
+        assertEquals(new Date(8, Month.July, 2024), start);
+        assertEquals(today, fxCalendar.advance(start, -fixingDays, TimeUnit.Days));
+        // a TARGET business day but a US holiday: the FX calendar drives the reset, not that of the legs
+        assertEquals(new Date(4, Month.July, 2024), legCalendar.advance(start, -fixingDays, TimeUnit.Days));
+
+        final Actual365Fixed dayCount = new Actual365Fixed();
+        final Handle<YieldTermStructure> usdCurve = flat(today, 0.030, dayCount);
+        final IborIndex eurIndex = new Euribor3M(flat(today, 0.015, dayCount));
+        final IborIndex usdIndex = new USDLibor(THREE_MONTHS, usdCurve);
+        ExchangeRateManager.getInstance().add(new ExchangeRate(new EURCurrency(), new USDCurrency(), 1.25), today,
+                today);
+
+        final double basis = 10.0e-4;
+        final MtMCrossCurrencyBasisSwapRateHelper helper = new MtMCrossCurrencyBasisSwapRateHelper(quote(basis),
+                ONE_YEAR, settlementDays, legCalendar, following, false, eurIndex, usdIndex, usdCurve, false, false,
+                false, Frequency.Quarterly, paymentLag, Frequency.Semiannual, fixingDays, fxCalendar);
+        final YieldTermStructure eurDiscount = bootstrap(today, List.of(helper));
+        eurDiscount.discount(helper.maturityDate());
+
+        final MtMCrossCurrencyBasisSwap helperSwap = helper.swap();
+        final BiFunction<Integer, Calendar, MtMCrossCurrencyBasisSwap> standalone = (days, calendar) -> {
+            final MtMCrossCurrencyBasisSwap swap = new MtMCrossCurrencyBasisSwap(
+                    MtMCrossCurrencyBasisSwap.Type.PayFxBaseCurrency, 1.0, new EURCurrency(),
+                    helperSwap.fxBaseSchedule(), eurIndex, 0.0, 1.0, 1.0, new USDCurrency(),
+                    helperSwap.fxQuoteSchedule(), usdIndex, 0.0, 1.0, false, days, calendar, paymentLag, paymentLag,
+                    following, following);
+            swap.setPricingEngine(new DiscountingMtMCrossCurrencyBasisSwapEngine(new USDCurrency(), usdCurve,
+                    new EURCurrency(), new Handle<YieldTermStructure>(eurDiscount), quote(1.0), true));
+            return swap;
+        };
+        final MtMCrossCurrencyBasisSwap same = standalone.apply(fixingDays, fxCalendar);
+        final Leg helperLeg = helperSwap.resettingLeg();
+        final Leg sameLeg = same.resettingLeg();
+        assertEquals(sameLeg.size(), helperLeg.size());
+        for (int i = 0; i < helperLeg.size(); i++) {
+            assertEquals(sameLeg.get(i).date(), helperLeg.get(i).date());
+            assertEquals(sameLeg.get(i).getClass(), helperLeg.get(i).getClass());
+            if (helperLeg.get(i) instanceof final FxResetCoupon coupon) {
+                assertEquals(((FxResetCoupon) sameLeg.get(i)).fxResetDate(), coupon.fxResetDate());
+                assertEquals(((FxResetCoupon) sameLeg.get(i)).fxResetValueDate(), coupon.fxResetValueDate());
+            }
+        }
+        final FxResetCoupon first = resetCoupons(helperLeg).get(0);
+        assertEquals(today, first.fxResetDate());
+        assertEquals(start, first.fxResetValueDate());
+        assertEquals(same.NPV(), helperSwap.NPV(), TIGHT_TOL);
+        assertEquals(same.fairFxQuoteSpread(), helperSwap.fairFxQuoteSpread(), TIGHT_TOL);
+        assertEquals(basis, helperSwap.fairFxQuoteSpread(), 1.0e-10);
+
+        // without days between fixing and start the first rate is forecast instead of the one observed today
+        final MtMCrossCurrencyBasisSwap zeroLag = standalone.apply(0, new Calendar());
+        assertEquals(start, resetCoupons(zeroLag.resettingLeg()).get(0).fxResetDate());
+        assertTrue(Math.abs(zeroLag.fairFxQuoteSpread() - same.fairFxQuoteSpread()) > 1.0e-8);
+    }
+
+    @Test
+    public void testConstNotionalHelperFloatingLegConvention() {
+        final Date today = new Date(29, Month.July, 2026);
+        new Settings().setEvaluationDate(today);
+        final Calendar calendar = new WeekendsOnly();
+        final Handle<YieldTermStructure> collateral = flat(today, 0.04, new Actual360());
+        final OvernightIndex index =
+                new OvernightIndex("ON", 2, new USDCurrency(), calendar, new Actual360(), collateral);
+        assertEquals(BusinessDayConvention.Following, index.businessDayConvention());
+
+        // 31 July 2027 is a Saturday
+        final ConstNotionalCrossCurrencySwapRateHelper helper = overnightHelper(calendar, index, collateral);
+        final Date expectedMaturity = new Date(30, Month.July, 2027);
+        assertEquals(expectedMaturity, helper.maturityDate());
+        assertEquals(expectedMaturity, helper.swap().fixedSchedule().endDate());
+        assertEquals(expectedMaturity, helper.swap().floatSchedule().endDate());
+        assertEquals(BusinessDayConvention.ModifiedFollowing, helper.swap().fixedPaymentBdc());
+        assertEquals(BusinessDayConvention.ModifiedFollowing, helper.swap().floatPaymentBdc());
+    }
+
+    private static ConstNotionalCrossCurrencySwapRateHelper overnightHelper(final Calendar calendar,
+            final IborIndex index, final Handle<YieldTermStructure> collateral) {
+        return new ConstNotionalCrossCurrencySwapRateHelper(quote(0.0), ONE_YEAR, 2, calendar,
+                BusinessDayConvention.ModifiedFollowing, false, Frequency.Semiannual, new Actual365Fixed(), index,
+                collateral, false, 0, null, Frequency.Semiannual);
+    }
+
+    @Test
+    public void testConstNotionalHelperIgnoresIndexFixingCalendar() {
+        final Date today = new Date(1, Month.July, 2026);
+        new Settings().setEvaluationDate(today);
+        final Calendar calendar = new WeekendsOnly();
+        final Handle<YieldTermStructure> collateral = flat(today, 0.04, new Actual360());
+        final OvernightIndex weekendIndex =
+                new OvernightIndex("ON weekend", 2, new USDCurrency(), calendar, new Actual360(), collateral);
+        final OvernightIndex usIndex = new OvernightIndex("ON US", 2, new USDCurrency(),
+                new UnitedStates(UnitedStates.Market.GOVERNMENTBOND), new Actual360(), collateral);
+        // 3 July 2027 is a Saturday; the calendar of the index would move the end of the leg to the 6th
+        final Date expectedMaturity = new Date(5, Month.July, 2027);
+        assertTrue(usIndex.fixingCalendar().isHoliday(expectedMaturity));
+
+        final ConstNotionalCrossCurrencySwapRateHelper weekendHelper =
+                overnightHelper(calendar, weekendIndex, collateral);
+        final ConstNotionalCrossCurrencySwapRateHelper usHelper = overnightHelper(calendar, usIndex, collateral);
+        assertEquals(expectedMaturity, weekendHelper.swap().floatSchedule().endDate());
+        assertEquals(expectedMaturity, usHelper.swap().floatSchedule().endDate());
+        assertEquals(expectedMaturity, usHelper.swap().fixedSchedule().endDate());
+        assertEquals(weekendHelper.maturityDate(), usHelper.maturityDate());
+        assertFalse(Calendar.eq(usIndex.fixingCalendar(), weekendIndex.fixingCalendar()));
+    }
+
+    @Test
+    public void testConstNotionalHelperFloatingPaymentFrequency() {
+        final Date today = new Date(15, Month.July, 2026);
+        new Settings().setEvaluationDate(today);
+        final Calendar calendar = new Target();
+        final Handle<YieldTermStructure> collateral = flat(today, 0.04, new Actual360());
+        final IborIndex overnight =
+                new OvernightIndex("ON", 0, new EURCurrency(), calendar, new Actual360(), collateral);
+        final IborIndex euribor3m = new Euribor3M(collateral);
+        final BiFunction<IborIndex, Frequency, ConstNotionalCrossCurrencySwapRateHelper> make =
+                (index, frequency) -> new ConstNotionalCrossCurrencySwapRateHelper(quote(0.01), ONE_YEAR, 2, calendar,
+                        BusinessDayConvention.Following, false, Frequency.Annual, new Actual365Fixed(), index,
+                        collateral, false, 0, null, frequency);
+
+        assertThrows(LibraryException.class, () -> make.apply(overnight, null));
+        assertEquals(3, make.apply(overnight, Frequency.Semiannual).swap().floatSchedule().size());
+        assertEquals(2, make.apply(overnight, Frequency.Semiannual).swap().fixedSchedule().size());
+        assertEquals(5, make.apply(euribor3m, null).swap().floatSchedule().size());
+        assertEquals(3, make.apply(euribor3m, Frequency.Semiannual).swap().floatSchedule().size());
+        assertEquals(5, make.apply(euribor3m, Frequency.NoFrequency).swap().floatSchedule().size());
+    }
+
+    @Test
+    public void testPaymentLagDoesNotDelayNotionalExchanges() {
+        final Date today = new Date(15, Month.July, 2026);
+        new Settings().setEvaluationDate(today);
+        final IborIndex euribor3m = new Euribor3M(flat(today, 0.017, new Actual365Fixed()));
+        final ConstNotionalCrossCurrencySwapRateHelper helper = new ConstNotionalCrossCurrencySwapRateHelper(
+                quote(0.02), THREE_MONTHS, 2, new Target(), BusinessDayConvention.Following, false,
+                Frequency.Quarterly, new Actual360(), euribor3m, flat(today, 0.02, new Actual365Fixed()), false, 2);
+
+        final Date effective = new Date(17, Month.July, 2026);
+        final Date maturity = new Date(19, Month.October, 2026);
+        final Date couponPayment = new Date(21, Month.October, 2026);
+        for (int i = 0; i < 2; i++) {
+            assertEquals(List.of(effective, maturity, couponPayment),
+                    helper.swap().leg(i).stream().map(CashFlow::date).toList());
+        }
+        assertEquals(effective, helper.earliestDate());
+        assertEquals(maturity, helper.maturityDate());
+        assertEquals(couponPayment, helper.latestDate());
+    }
+
+    @Test
+    public void testBasisHelpersWithPaymentLagMatchUnderlyingSwaps() {
+        final CommonVars vars = new CommonVars();
+        final Period tenor = new Period(5, TimeUnit.Years);
+        final YieldTermStructure bootstrapped = vars.baseCcyIdxHandle.currentLink();
+
+        final ConstNotionalCrossCurrencyBasisSwapRateHelper constant =
+                new ConstNotionalCrossCurrencyBasisSwapRateHelper(quote(-20.0 * BASIS_POINT), tenor,
+                        vars.instrumentSettlementDays, vars.calendar, vars.businessConvention, vars.endOfMonth,
+                        vars.baseCcyIdx, vars.quoteCcyIdx, vars.quoteCcyIdxHandle, false, true, null, 2);
+        constant.setTermStructure(bootstrapped);
+        assertEquals(constant.swap().fairPaySpread(), constant.impliedQuote(), TIGHT_TOL);
+
+        final MtMCrossCurrencyBasisSwapRateHelper resetting = new MtMCrossCurrencyBasisSwapRateHelper(
+                quote(-20.0 * BASIS_POINT), tenor, vars.instrumentSettlementDays, vars.calendar,
+                vars.businessConvention, vars.endOfMonth, vars.baseCcyIdx, vars.quoteCcyIdx, vars.quoteCcyIdxHandle,
+                false, true, false, null, 2);
+        resetting.setTermStructure(bootstrapped);
+        assertEquals(resetting.swap().fairFxBaseSpread(), resetting.impliedQuote(), TIGHT_TOL);
+    }
+
+    private static YieldTermStructure bootstrap(final Date today, final List<? extends RateHelper> helpers) {
+        final PiecewiseYieldCurve<Discount, LogLinear, IterativeBootstrap> curve =
+                new PiecewiseYieldCurve<Discount, LogLinear, IterativeBootstrap>(Discount.class, LogLinear.class,
+                        IterativeBootstrap.class, today, helpers.toArray(new RateHelper[0]), new Actual365Fixed());
+        curve.enableExtrapolation();
+        return curve;
+    }
+
+    /**
+     * The market of the cases with an interpolated index in a broken period: a swap over nine months that starts on 29
+     * May 2026 ends on 28 February 2027, so its backward quarterly schedule has a short first period.
+     */
+    private static final class StubMarket {
+        final Date today = new Date(27, Month.May, 2026);
+        final Calendar calendar = new NewZealand();
+        final Handle<YieldTermStructure> usd;
+        final IborIndex bkbm2m;
+        final IborIndex bkbm3m;
+        final IborIndex sofr;
+        final StubIndexSelection interpolated;
+        final StubIndexSelection none = new StubIndexSelection();
+
+        StubMarket() {
+            new Settings().setEvaluationDate(today);
+            usd = flat(today, 0.015, new Actual360());
+            bkbm2m = new Bkbm2M(flat(today, 0.02, new Actual365Fixed()));
+            bkbm3m = new Bkbm3M(flat(today, 0.04, new Actual365Fixed()));
+            sofr = new Sofr(usd);
+            interpolated = new StubIndexSelection(StubIndexSelection.Convention.Interpolated,
+                    List.of(bkbm2m, bkbm3m));
+        }
+
+        void checkStubCoupon(final Leg leg) {
+            final StubIborCoupon coupon = (StubIborCoupon) firstIborCoupon(leg);
+            assertNotNull(coupon);
+            final Date fixingDate = coupon.fixingDate();
+            final Date target = coupon.accrualEndDate();
+            final Date shortMaturity = bkbm2m.maturityDate(coupon.accrualStartDate());
+            final Date longMaturity = bkbm3m.maturityDate(coupon.accrualStartDate());
+            assertTrue(shortMaturity.lt(target) && target.lt(longMaturity));
+            final double shortRate = bkbm2m.fixing(fixingDate);
+            final double longRate = bkbm3m.fixing(fixingDate);
+            final double weight = (double) target.sub(shortMaturity) / longMaturity.sub(shortMaturity);
+            assertEquals(shortRate + (longRate - shortRate) * weight, coupon.indexFixing(), 1.0e-14);
+            assertTrue(Math.abs(coupon.indexFixing() - longRate) > 1.0e-4);
+        }
+
+        /** Bootstraps on swaps over six, nine and twelve months, with quotes that decrease by {@code step}. */
+        YieldTermStructure checkBootstrap(final BiFunction<Double, Integer, RateHelper> make, final double first,
+                final double step) {
+            final List<RateHelper> helpers = List.of(make.apply(first, 6), make.apply(first + step, 9),
+                    make.apply(first + 2.0 * step, 12));
+            final YieldTermStructure curve = bootstrap(today, helpers);
+            curve.discount(1.0);
+            for (final RateHelper helper : helpers) {
+                assertEquals(helper.quote().currentLink().value(), helper.impliedQuote(), 1.0e-10);
+            }
+            return curve;
+        }
+
+        /** The stub indexes change the curve at the end of the swap with the broken period. */
+        void checkCurves(final Function<StubIndexSelection, BiFunction<Double, Integer, RateHelper>> make) {
+            final Date brokenPillar = make.apply(interpolated).apply(-7.0e-4, 9).maturityDate();
+            final YieldTermStructure withStub = checkBootstrap(make.apply(interpolated), -5.0e-4, -2.0e-4);
+            final YieldTermStructure plain = checkBootstrap(make.apply(none), -5.0e-4, -2.0e-4);
+            assertTrue(Math.abs(withStub.discount(brokenPillar) - plain.discount(brokenPillar)) > 1.0e-6);
+        }
+
+        MtMCrossCurrencyBasisSwapRateHelper resetting(final double basis, final int months, final boolean baseIsSofr,
+                final boolean baseResets, final StubIndexSelection baseStubs, final StubIndexSelection quoteStubs) {
+            return new MtMCrossCurrencyBasisSwapRateHelper(quote(basis), new Period(months, TimeUnit.Months), 2,
+                    calendar, BusinessDayConvention.ModifiedFollowing, false, baseIsSofr ? sofr : bkbm3m,
+                    baseIsSofr ? bkbm3m : sofr, usd, baseIsSofr, true, baseResets, Frequency.Quarterly, 0,
+                    Frequency.Quarterly, 0, new Calendar(), true, baseStubs, quoteStubs);
+        }
+
+        ConstNotionalCrossCurrencyBasisSwapRateHelper constant(final double basis, final int months,
+                final boolean baseIsSofr, final StubIndexSelection baseStubs, final StubIndexSelection quoteStubs) {
+            return new ConstNotionalCrossCurrencyBasisSwapRateHelper(quote(basis),
+                    new Period(months, TimeUnit.Months), 2, calendar, BusinessDayConvention.ModifiedFollowing, false,
+                    baseIsSofr ? sofr : bkbm3m, baseIsSofr ? bkbm3m : sofr, usd, baseIsSofr, true,
+                    Frequency.Quarterly, 0, Frequency.Quarterly, true, false, baseStubs, quoteStubs);
+        }
+    }
+
+    @Test
+    public void testResettingBasisSwapsWithInterpolatedStubIndex() {
+        final StubMarket m = new StubMarket();
+        for (final boolean baseResets : new boolean[] {false, true}) {
+            m.checkStubCoupon(m.resetting(-7.0e-4, 9, false, baseResets, m.interpolated, m.none).swap().leg(0));
+            m.checkCurves(stubs -> (basis, months) -> m.resetting(basis, months, false, baseResets, stubs, m.none));
+        }
+    }
+
+    @Test
+    public void testConstNotionalBasisSwapsWithInterpolatedStubIndex() {
+        final StubMarket m = new StubMarket();
+        m.checkStubCoupon(m.constant(-7.0e-4, 9, false, m.interpolated, m.none).swap().leg(0));
+        m.checkCurves(stubs -> (basis, months) -> m.constant(basis, months, false, stubs, m.none));
+    }
+
+    @Test
+    public void testBasisSwapsWithQuoteLegStubIndex() {
+        final StubMarket m = new StubMarket();
+        for (final boolean baseResets : new boolean[] {false, true}) {
+            m.checkStubCoupon(m.resetting(-7.0e-4, 9, true, baseResets, m.none, m.interpolated).swap().leg(1));
+            m.checkBootstrap((basis, months) -> m.resetting(basis, months, true, baseResets, m.none, m.interpolated),
+                    -5.0e-4, -2.0e-4);
+        }
+        m.checkStubCoupon(m.constant(-7.0e-4, 9, true, m.none, m.interpolated).swap().leg(1));
+        m.checkBootstrap((basis, months) -> m.constant(basis, months, true, m.none, m.interpolated), -5.0e-4,
+                -2.0e-4);
+    }
+
+    @Test
+    public void testFixedVsFloatingSwapsWithFloatLegStubIndex() {
+        final StubMarket m = new StubMarket();
+        final BiFunction<Double, Integer, RateHelper> make =
+                (rate, months) -> new ConstNotionalCrossCurrencySwapRateHelper(quote(rate),
+                        new Period(months, TimeUnit.Months), 2, m.calendar, BusinessDayConvention.ModifiedFollowing,
+                        false, Frequency.Quarterly, new Actual365Fixed(), m.bkbm3m, m.usd, true, 0, true, null,
+                        m.interpolated);
+        m.checkStubCoupon(((ConstNotionalCrossCurrencySwapRateHelper) make.apply(0.032, 9)).swap().leg(1));
+        m.checkBootstrap(make, 0.030, 0.002);
     }
 }

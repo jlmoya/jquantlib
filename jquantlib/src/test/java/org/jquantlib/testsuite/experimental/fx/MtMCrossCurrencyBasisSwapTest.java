@@ -47,6 +47,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.jquantlib.Settings;
@@ -64,6 +65,7 @@ import org.jquantlib.currencies.Europe.GBPCurrency;
 import org.jquantlib.currencies.ExchangeRate;
 import org.jquantlib.currencies.ExchangeRateManager;
 import org.jquantlib.daycounters.Actual360;
+import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.experimental.fx.DiscountingFxResetPricer;
 import org.jquantlib.experimental.fx.DiscountingMtMCrossCurrencyBasisSwapEngine;
 import org.jquantlib.experimental.fx.FxReset;
@@ -72,6 +74,7 @@ import org.jquantlib.experimental.fx.FxResetCoupon;
 import org.jquantlib.experimental.fx.FxResetNotionalExchange;
 import org.jquantlib.experimental.fx.FxResetPricer;
 import org.jquantlib.experimental.fx.MtMCrossCurrencyBasisSwap;
+import org.jquantlib.experimental.termstructures.MtMCrossCurrencyBasisSwapRateHelper;
 import org.jquantlib.indexes.Euribor;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.IndexManager;
@@ -82,19 +85,25 @@ import org.jquantlib.indexes.ibor.Sofr;
 import org.jquantlib.indexes.ibor.USDLibor;
 import org.jquantlib.instruments.ConstNotionalCrossCurrencyBasisSwap;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.interpolations.factories.LogLinear;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.swap.DiscountingConstNotionalCrossCurrencySwapEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.RelinkableHandle;
 import org.jquantlib.quotes.SimpleQuote;
+import org.jquantlib.termstructures.IterativeBootstrap;
+import org.jquantlib.termstructures.RateHelper;
 import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.termstructures.yieldcurves.Discount;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
+import org.jquantlib.termstructures.yieldcurves.PiecewiseYieldCurve;
 import org.jquantlib.testsuite.util.Flag;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.DateGeneration;
+import org.jquantlib.time.MakeSchedule;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.Schedule;
@@ -243,6 +252,72 @@ public class MtMCrossCurrencyBasisSwapTest {
         fair.setPricingEngine(engine);
         // C++ allows 0.01 on this notional of ten millions
         assertEquals(0.0, fair.NPV(), 1.0e-7);
+    }
+
+    @Test
+    public void testRepricesToParOffHelperBootstrappedCurve() {
+        final Date today = cal.adjust(new Date(6, Month.September, 2013));
+        settings.setEvaluationDate(today);
+        for (final boolean collateralInBase : new boolean[] {false, true}) {
+            for (final boolean basisOnBase : new boolean[] {false, true}) {
+                for (final boolean baseResets : new boolean[] {false, true}) {
+                    checkRepricesToPar(today, collateralInBase, basisOnBase, baseResets);
+                }
+            }
+        }
+    }
+
+    private void checkRepricesToPar(final Date today, final boolean collateralInBase, final boolean basisOnBase,
+            final boolean baseResets) {
+        final String flags = collateralInBase + " " + basisOnBase + " " + baseResets + " ";
+        final Actual365Fixed dayCount = new Actual365Fixed();
+        final BusinessDayConvention following = BusinessDayConvention.Following;
+        final Handle<YieldTermStructure> eurForecast = new Handle<>(new FlatForward(today, 0.007, dayCount));
+        final Handle<YieldTermStructure> usdForecast = new Handle<>(new FlatForward(today, 0.015, dayCount));
+        final IborIndex eurIndex = new Euribor(THREE_MONTHS, eurForecast);
+        final IborIndex usdIndex = new USDLibor(THREE_MONTHS, usdForecast);
+        final int[] years = {1, 2, 5, 10, 30};
+        final double[] basisPoints = {-14.5, -20.5, -26.5, -26.25, -20.50};
+
+        final List<MtMCrossCurrencyBasisSwapRateHelper> helpers = new ArrayList<>();
+        for (int i = 0; i < years.length; ++i) {
+            helpers.add(new MtMCrossCurrencyBasisSwapRateHelper(quote(basisPoints[i] * 1.0e-4),
+                    new Period(years[i], TimeUnit.Years), 2, cal, following, false, eurIndex, usdIndex,
+                    collateralInBase ? eurForecast : usdForecast, collateralInBase, basisOnBase, baseResets, null, 0,
+                    null, 2, cal));
+        }
+        final PiecewiseYieldCurve<Discount, LogLinear, IterativeBootstrap> bootstrapped =
+                new PiecewiseYieldCurve<>(Discount.class, LogLinear.class, IterativeBootstrap.class, today,
+                        helpers.toArray(new RateHelper[0]), dayCount);
+        bootstrapped.enableExtrapolation();
+        final Handle<YieldTermStructure> resetting = new Handle<>(bootstrapped);
+        final PricingEngine engine = new DiscountingMtMCrossCurrencyBasisSwapEngine(USD,
+                collateralInBase ? resetting : usdForecast, EUR, collateralInBase ? eurForecast : resetting,
+                quote(1.0));
+
+        final Date settlement = cal.advance(today, new Period(2, TimeUnit.Days));
+        for (int i = 0; i < years.length; ++i) {
+            final Schedule schedule = new MakeSchedule().from(settlement)
+                    .to(settlement.add(new Period(years[i], TimeUnit.Years))).withTenor(THREE_MONTHS)
+                    .withCalendar(cal).withConvention(following).endOfMonth(false).backwards().schedule();
+            final double basis = basisPoints[i] * 1.0e-4;
+            final MtMCrossCurrencyBasisSwap swap = swap(schedule, 1.0, EUR, eurIndex, basisOnBase ? basis : 0.0, 1.0,
+                    USD, usdIndex, basisOnBase ? 0.0 : basis, baseResets, new FxResetConvention(2, cal));
+            swap.setPricingEngine(engine);
+            assertEquals(flags + years[i] + "Y", 0.0, swap.NPV(), 1.0e-10);
+        }
+
+        for (int i = 0; i < years.length; ++i) {
+            final MtMCrossCurrencyBasisSwapRateHelper helper = helpers.get(i);
+            assertEquals(2, helper.fxResetFixingDays());
+            assertTrue(Calendar.eq(cal, helper.fxResetFixingCalendar()));
+            final MtMCrossCurrencyBasisSwap underlying = helper.swap();
+            underlying.deepUpdate();
+            final FxResetCoupon first = resetCoupons(underlying.resettingLeg()).get(0);
+            assertEquals(cal.advance(first.fxResetValueDate(), -2, TimeUnit.Days), first.fxResetDate());
+            assertEquals(flags + years[i] + "Y, fair spread", basisPoints[i] * 1.0e-4,
+                    basisOnBase ? underlying.fairFxBaseSpread() : underlying.fairFxQuoteSpread(), 1.0e-10);
+        }
     }
 
     @Test

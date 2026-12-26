@@ -20,8 +20,15 @@
 package org.jquantlib.experimental.termstructures;
 
 import org.jquantlib.QL;
+import org.jquantlib.cashflow.RateAveraging;
+import org.jquantlib.cashflow.StubIndexSelection;
+import org.jquantlib.experimental.fx.DiscountingMtMCrossCurrencyBasisSwapEngine;
+import org.jquantlib.experimental.fx.MtMCrossCurrencyBasisSwap;
 import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.math.Constants;
 import org.jquantlib.quotes.Handle;
+import org.jquantlib.quotes.Quote;
+import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
@@ -33,11 +40,11 @@ import org.jquantlib.util.Visitor;
 /**
  * Rate helper for bootstrapping over mark-to-market cross-currency basis swaps.
  * <p>
- * Port of C++ QuantLib v1.43 {@code ql/experimental/termstructures/crosscurrencyratehelpers.hpp}
+ * Port of C++ QuantLib v1.44.1 {@code ql/experimental/termstructures/crosscurrencyratehelpers.hpp}
  * {@code MtMCrossCurrencyBasisSwapRateHelper}.
  * <p>
- * At each interest payment the notional on the resetting leg is reset to reflect changes in the FX rate, reducing
- * counterparty and FX risk.
+ * At the start of each accrual period the notional on the resetting leg is reset to reflect changes in the FX rate,
+ * reducing counterparty and FX risk.
  */
 public class MtMCrossCurrencyBasisSwapRateHelper extends CrossCurrencyBasisSwapRateHelperBase {
 
@@ -46,44 +53,27 @@ public class MtMCrossCurrencyBasisSwapRateHelper extends CrossCurrencyBasisSwapR
     // -------------------------------------------------------------------------
 
     private final boolean isFxBaseCurrencyLegResettable_;
+    private final int fxResetFixingDays_;
+    private final Calendar fxResetFixingCalendar_;
+    private MtMCrossCurrencyBasisSwap swap_;
 
     // -------------------------------------------------------------------------
     // Constructors
     // -------------------------------------------------------------------------
 
-    /**
-     * Full constructor.
-     *
-     * @param basis                              quoted basis spread
-     * @param tenor                              swap tenor
-     * @param fixingDays                         fixing lag in days
-     * @param calendar                           calendar
-     * @param convention                         business-day convention
-     * @param endOfMonth                         end-of-month flag
-     * @param baseCurrencyIndex                  base-currency ibor index
-     * @param quoteCurrencyIndex                 quote-currency ibor index
-     * @param collateralCurve                    collateral discount curve
-     * @param isFxBaseCurrencyCollateralCurrency collateral in base currency?
-     * @param isBasisOnFxBaseCurrencyLeg         basis on base-currency leg?
-     * @param isFxBaseCurrencyLegResettable      resetting notional on base-currency leg?
-     * @param paymentFrequency                   payment frequency
-     * @param paymentLag                         payment lag in days
-     */
-    public MtMCrossCurrencyBasisSwapRateHelper(final Handle< org.jquantlib.quotes.Quote > basis, final Period tenor,
-            final int fixingDays, final Calendar calendar, final BusinessDayConvention convention,
-            final boolean endOfMonth, final IborIndex baseCurrencyIndex, final IborIndex quoteCurrencyIndex,
+    public MtMCrossCurrencyBasisSwapRateHelper(final Handle< Quote > basis, final Period tenor, final int fixingDays,
+            final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
+            final IborIndex baseCurrencyIndex, final IborIndex quoteCurrencyIndex,
             final Handle< YieldTermStructure > collateralCurve, final boolean isFxBaseCurrencyCollateralCurrency,
-            final boolean isBasisOnFxBaseCurrencyLeg, final boolean isFxBaseCurrencyLegResettable,
-            final Frequency paymentFrequency, final int paymentLag) {
-
+            final boolean isBasisOnFxBaseCurrencyLeg, final boolean isFxBaseCurrencyLegResettable) {
         this(basis, tenor, fixingDays, calendar, convention, endOfMonth, baseCurrencyIndex, quoteCurrencyIndex,
                 collateralCurve, isFxBaseCurrencyCollateralCurrency, isBasisOnFxBaseCurrencyLeg,
-                isFxBaseCurrencyLegResettable, paymentFrequency, paymentLag, null);
+                isFxBaseCurrencyLegResettable, null);
     }
 
-    public MtMCrossCurrencyBasisSwapRateHelper(final Handle< org.jquantlib.quotes.Quote > basis, final Period tenor,
-            final int fixingDays, final Calendar calendar, final BusinessDayConvention convention,
-            final boolean endOfMonth, final IborIndex baseCurrencyIndex, final IborIndex quoteCurrencyIndex,
+    public MtMCrossCurrencyBasisSwapRateHelper(final Handle< Quote > basis, final Period tenor, final int fixingDays,
+            final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
+            final IborIndex baseCurrencyIndex, final IborIndex quoteCurrencyIndex,
             final Handle< YieldTermStructure > collateralCurve, final boolean isFxBaseCurrencyCollateralCurrency,
             final boolean isBasisOnFxBaseCurrencyLeg, final boolean isFxBaseCurrencyLegResettable,
             final Frequency paymentFrequency) {
@@ -92,40 +82,155 @@ public class MtMCrossCurrencyBasisSwapRateHelper extends CrossCurrencyBasisSwapR
                 isFxBaseCurrencyLegResettable, paymentFrequency, 0);
     }
 
-    /**
-     * Full constructor including the quote-currency payment frequency (new in C++ v1.43).
-     *
-     * @param quoteCurrencyPaymentFrequency payment frequency of the quote-currency leg; when unset ({@code null} or
-     *                                      {@link Frequency#NoFrequency}) it defaults to {@code paymentFrequency}, and
-     *                                      if that is unset as well the schedule is derived from the quote-currency
-     *                                      index tenor
-     */
-    public MtMCrossCurrencyBasisSwapRateHelper(final Handle< org.jquantlib.quotes.Quote > basis, final Period tenor,
-            final int fixingDays, final Calendar calendar, final BusinessDayConvention convention,
-            final boolean endOfMonth, final IborIndex baseCurrencyIndex, final IborIndex quoteCurrencyIndex,
+    public MtMCrossCurrencyBasisSwapRateHelper(final Handle< Quote > basis, final Period tenor, final int fixingDays,
+            final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
+            final IborIndex baseCurrencyIndex, final IborIndex quoteCurrencyIndex,
+            final Handle< YieldTermStructure > collateralCurve, final boolean isFxBaseCurrencyCollateralCurrency,
+            final boolean isBasisOnFxBaseCurrencyLeg, final boolean isFxBaseCurrencyLegResettable,
+            final Frequency paymentFrequency, final int paymentLag) {
+        this(basis, tenor, fixingDays, calendar, convention, endOfMonth, baseCurrencyIndex, quoteCurrencyIndex,
+                collateralCurve, isFxBaseCurrencyCollateralCurrency, isBasisOnFxBaseCurrencyLeg,
+                isFxBaseCurrencyLegResettable, paymentFrequency, paymentLag, null);
+    }
+
+    public MtMCrossCurrencyBasisSwapRateHelper(final Handle< Quote > basis, final Period tenor, final int fixingDays,
+            final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
+            final IborIndex baseCurrencyIndex, final IborIndex quoteCurrencyIndex,
             final Handle< YieldTermStructure > collateralCurve, final boolean isFxBaseCurrencyCollateralCurrency,
             final boolean isBasisOnFxBaseCurrencyLeg, final boolean isFxBaseCurrencyLegResettable,
             final Frequency paymentFrequency, final int paymentLag, final Frequency quoteCurrencyPaymentFrequency) {
+        this(basis, tenor, fixingDays, calendar, convention, endOfMonth, baseCurrencyIndex, quoteCurrencyIndex,
+                collateralCurve, isFxBaseCurrencyCollateralCurrency, isBasisOnFxBaseCurrencyLeg,
+                isFxBaseCurrencyLegResettable, paymentFrequency, paymentLag, quoteCurrencyPaymentFrequency, 0);
+    }
 
-        super(basis, tenor, fixingDays, calendar, convention, endOfMonth, baseCurrencyIndex, quoteCurrencyIndex,
-                collateralCurve, isFxBaseCurrencyCollateralCurrency, isBasisOnFxBaseCurrencyLeg, paymentFrequency,
-                paymentLag, quoteCurrencyPaymentFrequency);
+    public MtMCrossCurrencyBasisSwapRateHelper(final Handle< Quote > basis, final Period tenor, final int fixingDays,
+            final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
+            final IborIndex baseCurrencyIndex, final IborIndex quoteCurrencyIndex,
+            final Handle< YieldTermStructure > collateralCurve, final boolean isFxBaseCurrencyCollateralCurrency,
+            final boolean isBasisOnFxBaseCurrencyLeg, final boolean isFxBaseCurrencyLegResettable,
+            final Frequency paymentFrequency, final int paymentLag, final Frequency quoteCurrencyPaymentFrequency,
+            final int fxResetFixingDays) {
+        this(basis, tenor, fixingDays, calendar, convention, endOfMonth, baseCurrencyIndex, quoteCurrencyIndex,
+                collateralCurve, isFxBaseCurrencyCollateralCurrency, isBasisOnFxBaseCurrencyLeg,
+                isFxBaseCurrencyLegResettable, paymentFrequency, paymentLag, quoteCurrencyPaymentFrequency,
+                fxResetFixingDays, new Calendar());
+    }
 
-        isFxBaseCurrencyLegResettable_ = isFxBaseCurrencyLegResettable;
+    public MtMCrossCurrencyBasisSwapRateHelper(final Handle< Quote > basis, final Period tenor, final int fixingDays,
+            final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
+            final IborIndex baseCurrencyIndex, final IborIndex quoteCurrencyIndex,
+            final Handle< YieldTermStructure > collateralCurve, final boolean isFxBaseCurrencyCollateralCurrency,
+            final boolean isBasisOnFxBaseCurrencyLeg, final boolean isFxBaseCurrencyLegResettable,
+            final Frequency paymentFrequency, final int paymentLag, final Frequency quoteCurrencyPaymentFrequency,
+            final int fxResetFixingDays, final Calendar fxResetFixingCalendar) {
+        this(basis, tenor, fixingDays, calendar, convention, endOfMonth, baseCurrencyIndex, quoteCurrencyIndex,
+                collateralCurve, isFxBaseCurrencyCollateralCurrency, isBasisOnFxBaseCurrencyLeg,
+                isFxBaseCurrencyLegResettable, paymentFrequency, paymentLag, quoteCurrencyPaymentFrequency,
+                fxResetFixingDays, fxResetFixingCalendar, null);
+    }
+
+    public MtMCrossCurrencyBasisSwapRateHelper(final Handle< Quote > basis, final Period tenor, final int fixingDays,
+            final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
+            final IborIndex baseCurrencyIndex, final IborIndex quoteCurrencyIndex,
+            final Handle< YieldTermStructure > collateralCurve, final boolean isFxBaseCurrencyCollateralCurrency,
+            final boolean isBasisOnFxBaseCurrencyLeg, final boolean isFxBaseCurrencyLegResettable,
+            final Frequency paymentFrequency, final int paymentLag, final Frequency quoteCurrencyPaymentFrequency,
+            final int fxResetFixingDays, final Calendar fxResetFixingCalendar, final Boolean useIndexedCoupons) {
+        this(basis, tenor, fixingDays, calendar, convention, endOfMonth, baseCurrencyIndex, quoteCurrencyIndex,
+                collateralCurve, isFxBaseCurrencyCollateralCurrency, isBasisOnFxBaseCurrencyLeg,
+                isFxBaseCurrencyLegResettable, paymentFrequency, paymentLag, quoteCurrencyPaymentFrequency,
+                fxResetFixingDays, fxResetFixingCalendar, useIndexedCoupons, new StubIndexSelection());
+    }
+
+    public MtMCrossCurrencyBasisSwapRateHelper(final Handle< Quote > basis, final Period tenor, final int fixingDays,
+            final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
+            final IborIndex baseCurrencyIndex, final IborIndex quoteCurrencyIndex,
+            final Handle< YieldTermStructure > collateralCurve, final boolean isFxBaseCurrencyCollateralCurrency,
+            final boolean isBasisOnFxBaseCurrencyLeg, final boolean isFxBaseCurrencyLegResettable,
+            final Frequency paymentFrequency, final int paymentLag, final Frequency quoteCurrencyPaymentFrequency,
+            final int fxResetFixingDays, final Calendar fxResetFixingCalendar, final Boolean useIndexedCoupons,
+            final StubIndexSelection baseStubIndexSelection) {
+        this(basis, tenor, fixingDays, calendar, convention, endOfMonth, baseCurrencyIndex, quoteCurrencyIndex,
+                collateralCurve, isFxBaseCurrencyCollateralCurrency, isBasisOnFxBaseCurrencyLeg,
+                isFxBaseCurrencyLegResettable, paymentFrequency, paymentLag, quoteCurrencyPaymentFrequency,
+                fxResetFixingDays, fxResetFixingCalendar, useIndexedCoupons, baseStubIndexSelection,
+                new StubIndexSelection());
     }
 
     /**
-     * Constructor with default payment frequency and zero payment lag.
+     * @param basis                              quoted basis spread
+     * @param tenor                              swap tenor
+     * @param fixingDays                         settlement days
+     * @param calendar                           calendar
+     * @param convention                         business-day convention
+     * @param endOfMonth                         end-of-month flag
+     * @param baseCurrencyIndex                  index of the base-currency leg
+     * @param quoteCurrencyIndex                 index of the quote-currency leg
+     * @param collateralCurve                    collateral discount curve
+     * @param isFxBaseCurrencyCollateralCurrency true if the FX base currency is the collateral currency
+     * @param isBasisOnFxBaseCurrencyLeg         true if the basis is quoted on the base-currency leg
+     * @param isFxBaseCurrencyLegResettable      true if the base-currency leg is the one with the resetting notional
+     * @param paymentFrequency                   payment frequency of the base-currency leg. {@code null}, or its
+     *                                           synonym {@link Frequency#NoFrequency}, takes the tenor of the
+     *                                           base-currency index
+     * @param paymentLag                         payment lag of the coupons of both legs, in days. The notionals are
+     *                                           exchanged on the effective and on the maturity date
+     * @param quoteCurrencyPaymentFrequency      payment frequency of the quote-currency leg. {@code null}, or
+     *                                           {@link Frequency#NoFrequency}, takes {@code paymentFrequency}, and if
+     *                                           that is unset as well the tenor of the quote-currency index
+     * @param fxResetFixingDays                  business days from an FX fixing to the start of its accrual period
+     * @param fxResetFixingCalendar              calendar of these days. If there are any, the empty calendar stands for
+     *                                           {@code calendar}
+     * @param useIndexedCoupons                  of both legs; null for the global setting of
+     *                                           {@link org.jquantlib.cashflow.IborCoupon}
+     * @param baseStubIndexSelection             the indexes of irregular coupons of the base-currency leg, if that is
+     *                                           an Ibor leg. They must have forward curves of their own. The empty
+     *                                           selection takes the index of the leg
+     * @param quoteStubIndexSelection            the same for the quote-currency leg
      */
-    public MtMCrossCurrencyBasisSwapRateHelper(final Handle< org.jquantlib.quotes.Quote > basis, final Period tenor,
-            final int fixingDays, final Calendar calendar, final BusinessDayConvention convention,
-            final boolean endOfMonth, final IborIndex baseCurrencyIndex, final IborIndex quoteCurrencyIndex,
+    public MtMCrossCurrencyBasisSwapRateHelper(final Handle< Quote > basis, final Period tenor, final int fixingDays,
+            final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
+            final IborIndex baseCurrencyIndex, final IborIndex quoteCurrencyIndex,
             final Handle< YieldTermStructure > collateralCurve, final boolean isFxBaseCurrencyCollateralCurrency,
-            final boolean isBasisOnFxBaseCurrencyLeg, final boolean isFxBaseCurrencyLegResettable) {
+            final boolean isBasisOnFxBaseCurrencyLeg, final boolean isFxBaseCurrencyLegResettable,
+            final Frequency paymentFrequency, final int paymentLag, final Frequency quoteCurrencyPaymentFrequency,
+            final int fxResetFixingDays, final Calendar fxResetFixingCalendar, final Boolean useIndexedCoupons,
+            final StubIndexSelection baseStubIndexSelection, final StubIndexSelection quoteStubIndexSelection) {
 
-        this(basis, tenor, fixingDays, calendar, convention, endOfMonth, baseCurrencyIndex, quoteCurrencyIndex,
-                collateralCurve, isFxBaseCurrencyCollateralCurrency, isBasisOnFxBaseCurrencyLeg,
-                isFxBaseCurrencyLegResettable, Frequency.NoFrequency, 0);
+        super(basis, tenor, fixingDays, calendar, convention, endOfMonth, baseCurrencyIndex, quoteCurrencyIndex,
+                collateralCurve, isFxBaseCurrencyCollateralCurrency, isBasisOnFxBaseCurrencyLeg, paymentFrequency,
+                paymentLag, quoteCurrencyPaymentFrequency, useIndexedCoupons, false, baseStubIndexSelection,
+                quoteStubIndexSelection);
+
+        isFxBaseCurrencyLegResettable_ = isFxBaseCurrencyLegResettable;
+        fxResetFixingDays_ = fxResetFixingDays;
+        fxResetFixingCalendar_ = fxResetFixingCalendar;
+        buildSwap();
+    }
+
+    // -------------------------------------------------------------------------
+    // RelativeDateRateHelper interface
+    // -------------------------------------------------------------------------
+
+    @Override
+    protected void initializeDates() {
+        super.initializeDates();
+        buildSwap();
+    }
+
+    private void buildSwap() {
+        final int none = Constants.NULL_NATURAL;
+        final RateAveraging.Type compound = RateAveraging.Type.Compound;
+        swap_ = new MtMCrossCurrencyBasisSwap(MtMCrossCurrencyBasisSwap.Type.PayFxBaseCurrency, 1.0,
+                baseCcyIdx_.currency(), baseCcySchedule_, baseCcyIdx_, 0.0, 1.0, 1.0, quoteCcyIdx_.currency(),
+                quoteCcySchedule_, quoteCcyIdx_, 0.0, 1.0, isFxBaseCurrencyLegResettable_, fxResetFixingDays_,
+                fxResetFixingCalendar_, paymentLag_, paymentLag_, convention_, convention_, false, none, false, 0,
+                compound, false, none, false, 0, compound, false, useIndexedCoupons_, baseStubIndexSelection_,
+                quoteStubIndexSelection_);
+        swap_.setPricingEngine(new DiscountingMtMCrossCurrencyBasisSwapEngine(quoteCcyIdx_.currency(),
+                quoteCcyLegDiscountHandle(), baseCcyIdx_.currency(), baseCcyLegDiscountHandle(),
+                new Handle< Quote >(new SimpleQuote(1.0)), true));
     }
 
     // -------------------------------------------------------------------------
@@ -137,30 +242,29 @@ public class MtMCrossCurrencyBasisSwapRateHelper extends CrossCurrencyBasisSwapR
         QL.require(!termStructureHandle_.empty(), "term structure not set");
         QL.require(!collateralHandle_.empty(), "collateral term structure not set");
 
-        final double[] baseResult;
-        final double[] quoteResult;
+        // we didn't register as observers - force calculation
+        swap_.deepUpdate();
+        return isBasisOnFxBaseCurrencyLeg_ ? swap_.fairFxBaseSpread() : swap_.fairFxQuoteSpread();
+    }
 
-        if ( isFxBaseCurrencyLegResettable_ ) {
-            baseResult = npvbpsResettingLeg(baseCcyIborLeg_, paymentLag_, calendar_, convention_,
-                    baseCcyLegDiscountHandle(), quoteCcyLegDiscountHandle());
-            quoteResult = npvbpsConstNotionalLeg(quoteCcyIborLeg_, initialNotionalExchangeDate_,
-                    finalNotionalExchangeDate_, quoteCcyLegDiscountHandle());
-        } else {
-            baseResult = npvbpsConstNotionalLeg(baseCcyIborLeg_, initialNotionalExchangeDate_,
-                    finalNotionalExchangeDate_, baseCcyLegDiscountHandle());
-            quoteResult = npvbpsResettingLeg(quoteCcyIborLeg_, paymentLag_, calendar_, convention_,
-                    quoteCcyLegDiscountHandle(), baseCcyLegDiscountHandle());
-        }
+    // -------------------------------------------------------------------------
+    // Accessors
+    // -------------------------------------------------------------------------
 
-        final double npvBase = baseResult[0];
-        final double bpsBase = baseResult[1];
-        final double npvQuote = quoteResult[0];
-        final double bpsQuote = quoteResult[1];
+    /**
+     * The par swap of the helper: it pays the base-currency leg, with unit notionals, without spreads and with a spot
+     * FX rate of one. Its fair spread on the basis leg is the quote.
+     */
+    public MtMCrossCurrencyBasisSwap swap() {
+        return swap_;
+    }
 
-        final double bps = isBasisOnFxBaseCurrencyLeg_ ? -bpsBase : bpsQuote;
-        QL.require(Math.abs(bps) > 0.0, "null BPS");
+    public int fxResetFixingDays() {
+        return fxResetFixingDays_;
+    }
 
-        return -(npvQuote - npvBase) / bps;
+    public Calendar fxResetFixingCalendar() {
+        return fxResetFixingCalendar_;
     }
 
     // -------------------------------------------------------------------------

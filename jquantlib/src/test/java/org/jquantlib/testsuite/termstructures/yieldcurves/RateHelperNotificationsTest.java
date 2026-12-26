@@ -104,8 +104,7 @@ public class RateHelperNotificationsTest {
 
     @Parameters(name = "{0}")
     public static List<String> cases() {
-        // the cross-currency helpers have no accessor for their swap
-        return REFERENCE.caseNames().stream().filter(n -> !n.startsWith(INSTRUMENT_OF + "xccy")).toList();
+        return REFERENCE.caseNames();
     }
 
     private static final class Curve {
@@ -211,6 +210,9 @@ public class RateHelperNotificationsTest {
             case final OvernightIborBasisSwapRateHelper h -> h.swap();
             case final OvernightOvernightBasisSwapRateHelper h -> h.swap();
             case final OvernightIndexedFundingRateHelper h -> h.swap();
+            case final ConstNotionalCrossCurrencyBasisSwapRateHelper h -> h.swap();
+            case final MtMCrossCurrencyBasisSwapRateHelper h -> h.swap();
+            case final ConstNotionalCrossCurrencySwapRateHelper h -> h.swap();
             default -> throw new IllegalArgumentException(helper.getClass().getName());
         };
     }
