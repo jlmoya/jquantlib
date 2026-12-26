@@ -7,13 +7,18 @@
 package org.jquantlib.testsuite.termstructures.yieldcurves;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
+import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.indexes.IndexManager;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.interpolations.factories.LogLinear;
@@ -91,19 +96,19 @@ public class DerivedCurvesReferenceTest {
 
     private void follow(final String name, final ReferenceReader.Case cpp) {
         final boolean flag = cpp.inputs().getBoolean("extrapolates");
+        final Date date = settings.evaluationDate();
+        final Set<Observer> existing = Collections.newSetFromMap(new IdentityHashMap<>());
+        existing.addAll(date.getObservers());
         final YieldTermStructure base = base(cpp.inputs().getString("base"));
         extrapolate(base, flag);
         final SimpleQuote[] spreads = { new SimpleQuote(0.001), new SimpleQuote(0.0035), new SimpleQuote(0.002) };
         final YieldTermStructure curve = derived(cpp.inputs().getString("curve"),
                 new Handle<YieldTermStructure>(base), spreads);
+        // Capture only registrations made during construction, including the deposit helpers' private indexes.
+        final List<Observer> subscriptions = date.getObservers().stream().filter(o -> !existing.contains(o)).toList();
 
         final Set<Boolean> seen = new TreeSet<>();
         final Observer listener = () -> seen.add(curve.allowsExtrapolation());
-        curve.addObserver(listener);
-
-        final JSONArray steps = cpp.expectedArray();
-        final String[] names = { "built", "base_told", "base_moves", "curve_told", "spread_moves", "base_told_again",
-                "next_week" };
         final List<Runnable> changes = List.of(
                 () -> { },
                 () -> extrapolate(base, !flag),
@@ -112,6 +117,26 @@ public class DerivedCurvesReferenceTest {
                 () -> spreads[0].setValue(0.0015),
                 () -> extrapolate(base, flag),
                 () -> settings.setEvaluationDate(TODAY.add(7)));
+        curve.addObserver(listener);
+        try {
+            checkSteps(name, cpp.expectedArray(), changes, curve, seen);
+        } finally {
+            // C++ destroys each case's observers before resetting the date for the next case.
+            curve.deleteObserver(listener);
+            for (final Observer observer : subscriptions) {
+                date.deleteObserver(observer);
+                if (observer instanceof final IborIndex index) {
+                    IndexManager.getInstance().notifier(index.name()).deleteObserver(index);
+                    index.forwardingTermStructure().deleteObserver(index);
+                }
+            }
+        }
+    }
+
+    private void checkSteps(final String name, final JSONArray steps, final List<Runnable> changes,
+            final YieldTermStructure curve, final Set<Boolean> seen) {
+        final String[] names = { "built", "base_told", "base_moves", "curve_told", "spread_moves", "base_told_again",
+                "next_week" };
         assertEquals(names.length, steps.length());
         for (int i = 0; i < names.length; ++i) {
             final JSONObject step = steps.getJSONObject(i);
@@ -122,23 +147,14 @@ public class DerivedCurvesReferenceTest {
             try {
                 changes.get(i).run();
             } catch (final LibraryException e) {
+                assertTrue(what + ": " + e.getMessage(), e.getMessage().startsWith(PREFIX));
                 refused = cause(e);
-            }
-            if (names[i].equals("next_week") && !step.isNull("refused")) {
-                // here a new evaluation date only warns about this, see Settings; the curve is still told and refuses
-                assertEquals("null", refused);
-                try {
-                    base.notifyObservers();
-                } catch (final LibraryException e) {
-                    refused = cause(e);
-                }
             }
             final String message = refused;
             check.same(what + " refused", step.get("refused").toString(), () -> message);
             check.same(what + " seen", step.getJSONArray("seen").toString(), () -> new JSONArray(seen).toString());
             state(what, step, curve);
         }
-        curve.deleteObserver(listener);
     }
 
     private void state(final String what, final JSONObject cpp, final YieldTermStructure c) {
