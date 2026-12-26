@@ -1582,9 +1582,7 @@ public class AmericanOptionTest {
         assertCloseAbs("theta", expectedTheta, theta, tol);
         assertCloseAbs("thetaPerDay", expectedTheta / 365, thetaPerDay, tol);
 
-        if (!"American".equals(engine.exerciseType())) {
-            fail("American exercise type expected but got " + engine.exerciseType());
-        }
+        assertEquals("American", option.result("exerciseType"));
     }
 
     /**
@@ -1672,7 +1670,7 @@ public class AmericanOptionTest {
                                 final double rho = option.rho();
                                 final double vega = option.vega();
                                 final double theta = option.theta();
-                                final String exerciseType = bjerksundStenslandEngine.exerciseType();
+                                final String exerciseType = (String) option.result("exerciseType");
 
                                 // delta bump
                                 spot.setValue(sv * (1 + f_d));
