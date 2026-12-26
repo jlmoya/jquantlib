@@ -1,7 +1,7 @@
 /*
  Copyright (C) 2005, 2006 Klaus Spanderen (C++ original).
  Copyright (C) 2009 Ueli Hofstetter (Java port skeleton).
- Copyright (C) 2026 JQuantLib migration contributors (Phase 5e.5b-CFC-d-132 fix).
+ Copyright (C) 2026 JQuantLib migration contributors.
 
  This source code is release under the BSD License.
  See LICENSE.TXT in the project root for licence terms.
