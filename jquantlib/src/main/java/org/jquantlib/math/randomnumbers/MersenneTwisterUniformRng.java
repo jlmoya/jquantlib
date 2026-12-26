@@ -85,6 +85,7 @@ public class MersenneTwisterUniformRng implements RandomNumberGenerator {
 
     private static final int N = 624;
     private static final int M = 397;
+    private static final int DEFAULT_SEED = 5489;
     private static final int[] MAG01 = { 0x0, 0x9908b0df };
     private static final long serialVersionUID = 7666069655872848609L;
     private final int[] mt;
@@ -123,6 +124,18 @@ public class MersenneTwisterUniformRng implements RandomNumberGenerator {
     public MersenneTwisterUniformRng(final long seed) {
         mt = new int[N];
         setSeed(seed);
+    }
+
+    /**
+     * The generator of the C++ standard library, {@code std::mt19937}: it takes zero as a seed like any other, where
+     * the constructors take a random one.
+     *
+     * @param seed the initial seed (32 bits integer)
+     */
+    public static MersenneTwisterUniformRng ofSeed(final int seed) {
+        final MersenneTwisterUniformRng generator = new MersenneTwisterUniformRng(DEFAULT_SEED);
+        generator.initialize(seed);
+        return generator;
     }
 
     /**

@@ -33,8 +33,7 @@ public class StandardRandomEngine {
     }
 
     public StandardRandomEngine(final long seed) {
-        // only the constructor with an int takes a seed of zero as it is
-        engine_ = new MersenneTwisterUniformRng((int) seed);
+        engine_ = MersenneTwisterUniformRng.ofSeed((int) seed);
     }
 
     /** The next number of the engine, between 0 and 2^32 - 1. */
