@@ -20,6 +20,8 @@ import org.jquantlib.termstructures.BootstrapHelper;
 import org.jquantlib.termstructures.GlobalGuess;
 import org.jquantlib.termstructures.InflationTermStructure;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.LazyObject;
+import org.jquantlib.util.Observer;
 
 import java.util.List;
 
@@ -31,6 +33,27 @@ import java.util.List;
  */
 abstract class InflationNodes< TS extends InflationTermStructure, H extends BootstrapHelper< TS > >
         implements BootstrapCurve< H > {
+
+    /** The inflation curve forwards both its base curve's notifications and those of its lazy calculation. */
+    static final class Calculation extends LazyObject {
+        private final Runnable bootstrap;
+        private final Observer forwarder;
+
+        Calculation(final Runnable bootstrap, final Observer forwarder) {
+            this.bootstrap = bootstrap;
+            this.forwarder = forwarder;
+            addObserver(this.forwarder);
+        }
+
+        @Override
+        protected void performCalculations() {
+            bootstrap.run();
+        }
+
+        void run() {
+            calculate();
+        }
+    }
 
     private final TS curve;
     private final List< H > instruments;
@@ -75,7 +98,7 @@ abstract class InflationNodes< TS extends InflationTermStructure, H extends Boot
 
     @Override
     public final void observe(final H helper) {
-        helper.addObserver(curve);
+        curve.registerWithObservables(helper);
     }
 
     @Override

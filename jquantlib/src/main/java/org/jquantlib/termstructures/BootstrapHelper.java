@@ -61,7 +61,14 @@ import java.util.List;
  * enforced in the available rate helpers.
  */
 public abstract class BootstrapHelper< TS extends TermStructure >
-        implements Observer, Observable, PolymorphicVisitable {
+        implements Observer.WithSources, Observable, PolymorphicVisitable {
+
+    private final Observer.Sources sources = new Observer.Sources();
+
+    @Override
+    public final Observer.Sources sources() {
+        return sources;
+    }
 
     /**
      * Implements multiple inheritance via delegate pattern to an inner class
