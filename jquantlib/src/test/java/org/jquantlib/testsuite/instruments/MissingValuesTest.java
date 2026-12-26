@@ -63,7 +63,7 @@ import org.junit.Test;
 
 /**
  * A missing number is {@link Constants#NULL_REAL}, and NaN is a value like any other, against C++. Reference:
- * {@code migration-harness/cpp/probes/instruments/missing_values_probe.cpp}.
+ * {@code migration-harness/cpp/probes/instruments/instrument_missing_values_probe.cpp}.
  */
 public class MissingValuesTest {
 
