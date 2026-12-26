@@ -306,7 +306,7 @@ public class Calendar {
         // if it's already a holiday, leave the calendar alone.
         // Otherwise, add it.
         if ( impl.isBusinessDay(d) ) {
-            added.add(d);
+            added.add(d.clone());
         }
     }
 
@@ -325,7 +325,7 @@ public class Calendar {
         // if it's already a business day, leave the calendar alone.
         // Otherwise, add it.
         if ( !impl.isBusinessDay(d) ) {
-            removed.add(d);
+            removed.add(d.clone());
         }
     }
 
@@ -343,7 +343,7 @@ public class Calendar {
         // concurrently. Collections.synchronizedSet documents external
         // synchronization for compound operations such as iteration.
         synchronized ( shared ) {
-            return Collections.unmodifiableSet(new TreeSet<>(shared));
+            return copy(shared);
         }
     }
 
@@ -357,8 +357,14 @@ public class Calendar {
         requireImplementation();
         final Set< Date > shared = removedHolidaysFor(impl);
         synchronized ( shared ) {
-            return Collections.unmodifiableSet(new TreeSet<>(shared));
+            return copy(shared);
         }
+    }
+
+    private static Set< Date > copy(final Set< Date > dates) {
+        final Set< Date > copy = new TreeSet<>();
+        dates.forEach(d -> copy.add(d.clone()));
+        return Collections.unmodifiableSet(copy);
     }
 
     /**

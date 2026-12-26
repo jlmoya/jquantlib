@@ -136,8 +136,8 @@ public class Schedule {
         // a stub date at the end of the schedule is no stub
         final Date firstDate = first == null || first.equals(effective) ? new Date() : first;
         final Date nextToLastDate = nextToLast == null || nextToLast.equals(terminationDate) ? new Date() : nextToLast;
-        this.firstDate_ = firstDate;
-        this.nextToLastDate_ = nextToLastDate;
+        this.firstDate_ = firstDate.clone();
+        this.nextToLastDate_ = nextToLastDate.clone();
 
         // sanity checks
         QL.require(terminationDate != null && !terminationDate.isNull(), "null termination date");
@@ -605,7 +605,7 @@ public class Schedule {
             }
             // add truncationDate if missing
             if ( !truncationDate.equals(result.dates_.get(result.dates_.size() - 1)) ) {
-                result.dates_.add(truncationDate);
+                result.dates_.add(truncationDate.clone());
                 result.isRegular_.add(Boolean.FALSE);
                 result.terminationDateConvention_ = BusinessDayConvention.Unadjusted;
             } else {
@@ -649,7 +649,7 @@ public class Schedule {
             }
             // add truncationDate if missing
             if ( !truncationDate.equals(result.dates_.get(0)) ) {
-                result.dates_.add(0, truncationDate);
+                result.dates_.add(0, truncationDate.clone());
                 result.isRegular_.add(0, Boolean.FALSE);
                 result.terminationDateConvention_ = BusinessDayConvention.Unadjusted;
             } else {
@@ -673,11 +673,11 @@ public class Schedule {
     }
 
     public final Date at(final int i) /* @ReadOnly */ {
-        return dates_.get(i);
+        return dates_.get(i).clone();
     }
 
     public final Date date(final int i) /* @ReadOnly */ {
-        return dates_.get(i);
+        return dates_.get(i).clone();
     }
 
     public Date previousDate(final Date refDate) /* @ReadOnly */ {
@@ -729,22 +729,22 @@ public class Schedule {
 
     public final Date front() /* @ReadOnly */ {
         QL.require(!dates_.isEmpty(), "no front date for empty schedule");
-        return dates_.get(0);
+        return dates_.get(0).clone();
     }
 
     public final Date back() /* @ReadOnly */ {
         QL.require(!dates_.isEmpty(), "no back date for empty schedule");
-        return dates_.get(dates_.size() - 1);
+        return dates_.get(dates_.size() - 1).clone();
     }
 
     public final Date startDate() /* @ReadOnly */ {
         QL.require(!dates_.isEmpty(), "empty Schedule: no start date");
-        return dates_.get(0);
+        return dates_.get(0).clone();
     }
 
     public final Date endDate() /* @ReadOnly */ {
         QL.require(!dates_.isEmpty(), "empty Schedule: no end date");
-        return dates_.get(dates_.size() - 1);
+        return dates_.get(dates_.size() - 1).clone();
     }
 
     public boolean hasTenor() /* @ReadOnly */ {

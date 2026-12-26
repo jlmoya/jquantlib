@@ -138,7 +138,7 @@ public final class ECB {
     }
 
     public static void addDate(final Date d) {
-        KNOWN_DATES.add(d);
+        KNOWN_DATES.add(d.clone());
     }
 
     public static void removeDate(final Date d) {
@@ -198,7 +198,7 @@ public final class ECB {
         // std::upper_bound: first element strictly greater than ref.
         for (final Date kd : KNOWN_DATES) {
             if (kd.gt(ref)) {
-                return kd;
+                return kd.clone();
             }
         }
         QL.require(false, "ECB dates after " + KNOWN_DATES.last() + " are unknown");
@@ -228,7 +228,7 @@ public final class ECB {
         final java.util.List<Date> result = new java.util.ArrayList<Date>();
         for (final Date kd : KNOWN_DATES) {
             if (kd.gt(ref)) {
-                result.add(kd);
+                result.add(kd.clone());
             }
         }
         QL.require(!result.isEmpty(), "ECB dates after " + KNOWN_DATES.last() + " are unknown");
