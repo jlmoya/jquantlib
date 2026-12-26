@@ -48,11 +48,16 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 
+import java.util.function.Supplier;
+
 /**
  * Statistics analysis of N-dimensional (sequence) data
  * <p>
  * It provides 1-dimensional statistics as discrepancy plus N-dimensional (sequence) statistics (e.g. mean, variance,
  * skewness, kurtosis, etc.) with one component for each dimension of the sample space.
+ * <p>
+ * The type parameter of C++ is the constructor argument {@code statisticsType}, which makes the tool of each dimension.
+ * {@link SequenceStatistics} and {@link SequenceStatisticsInc} are the two types that C++ v1.44.1 names.
  *
  * @author Ueli Hofstetter
  * @author Richard Gomes
@@ -66,8 +71,9 @@ public class GenericSequenceStatistics {
     private static final String NO_DATA = "sample error: end<=begin";
 
     protected /*@Size*/ int dimension_;
-    protected Statistics[] stats;
+    protected GenericRiskStatistics[] stats;
     protected Matrix quadraticSum;
+    private final Supplier<? extends GenericRiskStatistics> statisticsType;
     private /*@Real*/ double[] results;
 
     public GenericSequenceStatistics() {
@@ -75,8 +81,14 @@ public class GenericSequenceStatistics {
     }
 
     public GenericSequenceStatistics(final int dimension) {
+        this(dimension, Statistics::new);
+    }
+
+    public GenericSequenceStatistics(final int dimension,
+            final Supplier<? extends GenericRiskStatistics> statisticsType) {
+        this.statisticsType = statisticsType;
         this.dimension_ = 0;
-        this.stats = new Statistics[0];
+        this.stats = new GenericRiskStatistics[0];
         this.results = new double[0];
         reset(dimension);
     }
@@ -331,9 +343,9 @@ public class GenericSequenceStatistics {
                     stats[i].reset();
             } else {
                 this.dimension_ = dimension;
-                stats = new Statistics[dimension];
+                stats = new GenericRiskStatistics[dimension];
                 for ( int i = 0; i < dimension; i++ ) {
-                    stats[i] = new Statistics();
+                    stats[i] = statisticsType.get();
                 }
                 results = new double[dimension];
             }
