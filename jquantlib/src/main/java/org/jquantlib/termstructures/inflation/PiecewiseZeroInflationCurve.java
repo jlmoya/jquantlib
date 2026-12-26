@@ -59,8 +59,7 @@ public class PiecewiseZeroInflationCurve< I extends Interpolator > extends Inter
 
     private final Bootstrap< ? > bootstrap;
     private final Supplier< Date > baseDateFunction;
-    private boolean calculated = false;
-    private boolean calculating = false;
+    private final InflationNodes.Calculation calculation;
 
     //
     // public constructors
@@ -180,6 +179,7 @@ public class PiecewiseZeroInflationCurve< I extends Interpolator > extends Inter
         QL.require(instruments != null, "no bootstrap helpers given");
         this.baseDateFunction = baseDateFunction;
         this.bootstrap = bootstrap == null ? new IterativeBootstrap() : bootstrap.copy();
+        this.calculation = new InflationNodes.Calculation(this::performCalculations, this::notifyObservers);
         final List< BootstrapHelper< ZeroInflationTermStructure > > helpers = new ArrayList<>(instruments);
         this.bootstrap.setup(new InflationNodes<>(this, helpers, new InflationTraits(), interpolator(), accuracy) {
             @Override
@@ -201,79 +201,76 @@ public class PiecewiseZeroInflationCurve< I extends Interpolator > extends Inter
     // calculate-on-access
     //
 
-    private void calculate() {
-        if ( calculated || calculating )
-            return;
-        calculating = true;
-        try {
-            if ( baseDateFunction != null ) {
-                final Date supplied = baseDateFunction.get();
-                QL.require(supplied != null, "the base date function gave no date");
-                baseDate_ = supplied.clone();
-            }
-            bootstrap.calculate();
-            calculated = true;
-        } finally {
-            calculating = false;
+    private void performCalculations() {
+        if ( baseDateFunction != null ) {
+            final Date supplied = baseDateFunction.get();
+            QL.require(supplied != null, "the base date function gave no date");
+            baseDate_ = supplied.clone();
         }
+        bootstrap.calculate();
     }
 
-    /** The solution is kept: the next bootstrap starts from it. */
+    public void alwaysForwardNotifications() {
+        calculation.alwaysForwardNotifications();
+    }
+
+    public void forwardFirstNotificationOnly() {
+        calculation.forwardFirstNotificationOnly();
+    }
+
     @Override
     public void update() {
-        if ( !calculating ) {
-            calculated = false;
-        }
         super.update();
+        calculation.update();
     }
 
     @Override
     public Date baseDate() {
         if ( baseDateFunction != null ) {
-            calculate();
+            calculation.run();
         }
         return super.baseDate();
     }
 
     @Override
     public Date maxDate() {
-        calculate();
+        calculation.run();
         return super.maxDate();
     }
 
     @Override
     protected double zeroRateImpl(final double t) {
-        calculate();
+        calculation.run();
         return super.zeroRateImpl(t);
     }
 
     @Override
     public Date[] dates() {
-        calculate();
+        calculation.run();
         return super.dates();
     }
 
     @Override
     public double[] times() {
-        calculate();
+        calculation.run();
         return super.times();
     }
 
     @Override
     public double[] data() {
-        calculate();
+        calculation.run();
         return super.data();
     }
 
     @Override
     public double[] rates() {
-        calculate();
+        calculation.run();
         return super.rates();
     }
 
     @Override
     public List< Pair< Date, Double > > nodes() {
-        calculate();
+        calculation.run();
         return super.nodes();
     }
 }

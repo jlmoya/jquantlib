@@ -65,7 +65,7 @@ import org.jquantlib.util.Observer;
  *       cycles). In Java this is moot — GC handles cycles natively, so we simply call
  *       {@link RelinkableHandle#linkTo(org.jquantlib.util.Observable, boolean)} with {@code isObserver=false}.</li>
  *   <li>To keep the curve alive as long as either the curve handle or the {@code MultiCurve} is alive. The Java
- *       port achieves this by retaining a strong reference to each curve in {@link #curves}.</li>
+ *       port keeps the curves in {@link #curves} and their owner in each external handle.</li>
  * </ul>
  */
 public class MultiCurve implements Observer {
@@ -128,15 +128,24 @@ public class MultiCurve implements Observer {
         // Link the internal handle to the curve without registering as observer — Java equivalent of the C++
         // null-deleter aliasing shared_ptr (we just need the non-owning, non-observing reference).
         internalHandle.linkTo(curve, false);
-        // External handle: in C++ this is an aliasing shared_ptr that keeps the MultiCurve (and hence every
-        // member curve) alive. In Java the strong reference to `curve` we keep in `curves` already ensures
-        // liveness, so a plain Handle suffices.
-        final Handle< YieldTermStructure > externalHandle = new Handle< YieldTermStructure >(curve);
-        // Observe the curve so MultiCurve.update() propagates notifications to all members (matches C++
-        // registerWithObservables(curve) + Observer base).
-        curve.addObserver(this);
+        if ( curve instanceof final Observer.WithSources member ) {
+            registerWithObservables(member);
+        } else {
+            // A user-defined YieldTermStructure may expose only its own notifications.
+            curve.addObserver(this);
+        }
         curves.add(curve);
-        return externalHandle;
+        return new ExternalHandle(curve, this);
+    }
+
+    /** The sources hold weak references to observers, so the external handle must keep the coordinator alive. */
+    private static final class ExternalHandle extends Handle< YieldTermStructure > {
+        private final MultiCurve owner;
+
+        ExternalHandle(final YieldTermStructure curve, final MultiCurve owner) {
+            super(curve);
+            this.owner = owner;
+        }
     }
 
     @Override
