@@ -37,7 +37,7 @@ import org.jquantlib.time.Date;
  * forward fixing before the standard Black/Bachelier convexity correction.
  *
  * <p>Port of {@code ql/experimental/coupons/quantocouponpricer.{hpp,cpp}} from
- * C++ QuantLib v1.42.1.
+ * C++ QuantLib v1.43.
  *
  * <p>The adjustment follows Hull, 6th Edition, page 642, generalised to shifted
  * lognormal and normal caplet volatility types:
@@ -71,7 +71,7 @@ public class BlackIborQuantoCouponPricer extends BlackIborCouponPricer {
 
     @Override
     public double adjustedFixing(double fixing) {
-        if (fixing == Constants.NULL_REAL || Double.isNaN(fixing)) {
+        if (fixing == Constants.NULL_REAL) {
             fixing = coupon_.indexFixing();
         }
 

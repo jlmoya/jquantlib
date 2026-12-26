@@ -1,0 +1,87 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "fixed, adjusted fixing": 0.031,
+        "fixed, adjusted fixing of 0.05": 0.05,
+        "fixed, adjusted fixing of nan": "nan",
+        "fixed, collared rate": 0.0382,
+        "fixed, rate": 0.0382,
+        "future, adjusted fixing": 0.03072187448691424,
+        "future, adjusted fixing of 0.05": 0.05152907920625092,
+        "future, adjusted fixing of nan": "strike (nan) is outside the curve domain [-1.79769e+308,1.79769e+308]",
+        "future, collared rate": 0.03563456520579733,
+        "future, rate": 0.03786624938429709,
+        "in arrears, adjusted fixing": 0.03102780709365938,
+        "in arrears, adjusted fixing of 0.05": 0.05211905020715663,
+        "in arrears, adjusted fixing of nan": "strike (nan) is outside the curve domain [-1.79769e+308,1.79769e+308]",
+        "in arrears, collared rate": 0.03548655308718074,
+        "in arrears, rate": 0.03823336851239126,
+        "other correlation, adjusted fixing": 0.02914429469807667,
+        "other correlation, adjusted fixing of 0.05": 0.048883041643412194,
+        "other correlation, adjusted fixing of nan": "strike (nan) is outside the curve domain [-1.79769e+308,1.79769e+308]",
+        "other correlation, collared rate": 0.03457572076867974,
+        "other correlation, rate": 0.035973153637692004
+      },
+      "inputs": {},
+      "name": "lognormal"
+    },
+    {
+      "expected": {
+        "fixed, adjusted fixing": 0.031,
+        "fixed, adjusted fixing of 0.05": 0.05,
+        "fixed, adjusted fixing of nan": "nan",
+        "fixed, collared rate": 0.0382,
+        "fixed, rate": 0.0382,
+        "future, adjusted fixing": 0.031025169119904997,
+        "future, adjusted fixing of 0.05": 0.051707394413707614,
+        "future, adjusted fixing of nan": "strike (nan) is outside the curve domain [-1.79769e+308,1.79769e+308]",
+        "future, collared rate": 0.0354972643277868,
+        "future, rate": 0.038230202943885995,
+        "in arrears, adjusted fixing": 0.03146260241686429,
+        "in arrears, adjusted fixing of 0.05": 0.052389510557807245,
+        "in arrears, adjusted fixing of nan": "strike (nan) is outside the curve domain [-1.79769e+308,1.79769e+308]",
+        "in arrears, collared rate": 0.03542173118000561,
+        "in arrears, rate": 0.03875512290023715,
+        "other correlation, adjusted fixing": 0.028918048599748874,
+        "other correlation, adjusted fixing of 0.05": 0.04874618674262693,
+        "other correlation, adjusted fixing of nan": "strike (nan) is outside the curve domain [-1.79769e+308,1.79769e+308]",
+        "other correlation, collared rate": 0.03438120524377538,
+        "other correlation, rate": 0.03570165831969865
+      },
+      "inputs": {},
+      "name": "shifted"
+    },
+    {
+      "expected": {
+        "fixed, adjusted fixing": 0.031,
+        "fixed, adjusted fixing of 0.05": 0.05,
+        "fixed, adjusted fixing of nan": "nan",
+        "fixed, collared rate": 0.0382,
+        "fixed, rate": 0.0382,
+        "future, adjusted fixing": 0.030774175623091315,
+        "future, adjusted fixing of 0.05": 0.050963945205479456,
+        "future, adjusted fixing of nan": "strike (nan) is outside the curve domain [-1.79769e+308,1.79769e+308]",
+        "future, collared rate": 0.03656484956217655,
+        "future, rate": 0.03792901074770958,
+        "in arrears, adjusted fixing": 0.03109371514961538,
+        "in arrears, adjusted fixing of 0.05": 0.05127899114316832,
+        "in arrears, adjusted fixing of nan": "strike (nan) is outside the curve domain [-1.79769e+308,1.79769e+308]",
+        "in arrears, collared rate": 0.03661236083621318,
+        "in arrears, rate": 0.038312458179538454,
+        "other correlation, adjusted fixing": 0.029087271513502277,
+        "other correlation, adjusted fixing of 0.05": 0.049277041095890414,
+        "other correlation, adjusted fixing of nan": "strike (nan) is outside the curve domain [-1.79769e+308,1.79769e+308]",
+        "other correlation, collared rate": 0.03548617042890546,
+        "other correlation, rate": 0.03590472581620273
+      },
+      "inputs": {},
+      "name": "normal"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-26T02:44:44Z",
+  "generated_by": "quanto_coupon_pricer_probe",
+  "test_group": "experimental/coupons/quanto_coupon_pricer"
+}
