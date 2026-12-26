@@ -33,6 +33,7 @@ import org.jquantlib.math.optimization.Constraint;
 import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.OptimizationMethod;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackFormula;
 
 import static org.jquantlib.util.DataFormatters.number;
@@ -255,7 +256,7 @@ public class SviInterpolation extends AbstractInterpolation {
             // C++ sviinterpolation.hpp lines 112-129.
             final Array y = new Array(5);
             y.set(2, x.get(2) * x.get(2) + EPS1_VAL);
-            y.set(3, Math.sin(x.get(3)) * EPS2_VAL);
+            y.set(3, JQuantMath.sin(x.get(3)) * EPS2_VAL);
             y.set(4, x.get(4));
             if ( paramIsFixed[1] ) {
                 y.set(1, params[1]);

@@ -29,6 +29,7 @@ import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.shortrate.onefactormodels.OneFactorAffineModel;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -151,7 +152,7 @@ public class InterpolatedAffineHazardRateCurve< I extends Interpolator > extends
         } else {
             integral = interpolation.primitive(tMax, true) + data[data.length - 1] * (t - tMax);
         }
-        return Math.exp(-integral) * model.discountBond(0.0, t, initValHR);
+        return JQuantMath.exp(-integral) * model.discountBond(0.0, t, initValHR);
     }
 
     @Override
@@ -179,7 +180,7 @@ public class InterpolatedAffineHazardRateCurve< I extends Interpolator > extends
             integralTP = interpolation.primitive(tMax, true) + data[data.length - 1] * (tTarget - tMax);
         }
 
-        return Math.exp(-(integralTP - integralTFwd)) * model.discountBond(tFwd, tTarget, yVal);
+        return JQuantMath.exp(-(integralTP - integralTFwd)) * model.discountBond(tFwd, tTarget, yVal);
     }
 
     public Date[] dates() {

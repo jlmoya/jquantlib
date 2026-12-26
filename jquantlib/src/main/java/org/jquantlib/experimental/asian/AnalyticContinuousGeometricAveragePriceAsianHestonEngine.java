@@ -25,6 +25,7 @@ import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.GaussLegendreIntegration;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -141,7 +142,7 @@ public class AnalyticContinuousGeometricAveragePriceAsianHestonEngine
         final double t = startTime;
         final double T = expiryTime;
         final double tau = T - t;
-        final double logS0 = Math.log(s0_.currentLink().value());
+        final double logS0 = JQuantMath.log(s0_.currentLink().value());
 
         // Integrated DCF correction
         final double dcf = riskFreeRate_.currentLink().discount(T) / riskFreeRate_.currentLink().discount(t);
@@ -256,14 +257,14 @@ public class AnalyticContinuousGeometricAveragePriceAsianHestonEngine
             this.T_ = T;
             this.riskFreeRate_ = riskFreeRate;
             this.dividendYield_ = dividendYield;
-            this.denominator_ = Math.log(riskFreeRate_.currentLink().discount(t_)) - Math.log(
+            this.denominator_ = JQuantMath.log(riskFreeRate_.currentLink().discount(t_)) - JQuantMath.log(
                     dividendYield_.currentLink().discount(t_));
         }
 
         @Override
         public double op(final double u) {
             final double uDash = (0.5 + 1e-8 + 0.5 * u) * (T_ - t_) + t_;
-            return 0.5 * (T_ - t_) * (-Math.log(riskFreeRate_.currentLink().discount(uDash)) + Math.log(
+            return 0.5 * (T_ - t_) * (-JQuantMath.log(riskFreeRate_.currentLink().discount(uDash)) + JQuantMath.log(
                     dividendYield_.currentLink().discount(uDash)) + denominator_);
         }
     }
@@ -275,7 +276,7 @@ public class AnalyticContinuousGeometricAveragePriceAsianHestonEngine
         Integrand(final double T, final int cutoff, final double K, final double xiRightLimit) {
             this.T_ = T;
             this.K_ = K;
-            this.logK_ = Math.log(K);
+            this.logK_ = JQuantMath.log(K);
             this.cutoff_ = cutoff;
             this.xiRightLimit_ = xiRightLimit;
         }

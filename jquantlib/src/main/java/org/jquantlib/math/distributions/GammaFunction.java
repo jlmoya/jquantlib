@@ -23,6 +23,7 @@
 package org.jquantlib.math.distributions;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * In mathematics, the Gamma function is an extension of the factorial function to real and complex numbers. The Gamma
@@ -60,11 +61,11 @@ public class GammaFunction {
      */
     public double value(final double x) {
         if ( x >= 1.0 ) {
-            return Math.exp(logValue(x));
+            return JQuantMath.exp(logValue(x));
         } else if ( x > -20.0 ) {
             return value(x + 1.0) / x;
         } else {
-            return -Math.PI / (value(-x) * x * Math.sin(Math.PI * x));
+            return -Math.PI / (value(-x) * x * JQuantMath.sin(Math.PI * x));
         }
     }
 
@@ -77,7 +78,7 @@ public class GammaFunction {
     public double logValue(final double x) /* Read-only */ {
         QL.require(x > 0.0, "positive argument required");
         double temp = x + 5.5;
-        temp -= (x + 0.5) * Math.log(temp);
+        temp -= (x + 0.5) * JQuantMath.log(temp);
         double ser = 1.000000000190015;
 
         ser += c1_ / (x + 1.0);
@@ -87,7 +88,7 @@ public class GammaFunction {
         ser += c5_ / (x + 5.0);
         ser += c6_ / (x + 6.0);
 
-        return -temp + Math.log(2.5066282746310005 * ser / x);
+        return -temp + JQuantMath.log(2.5066282746310005 * ser / x);
     }
 
 }

@@ -24,6 +24,7 @@ package org.jquantlib.experimental.math;
 
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.randomnumbers.RandomNumberGenerator;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.montecarlo.Sample;
 
 import static org.jquantlib.util.DataFormatters.number;
@@ -63,8 +64,9 @@ public final class ClaytonCopulaRng {
         final Sample< Double > v1 = uniformGenerator_.next();
         final Sample< Double > v2 = uniformGenerator_.next();
         final double u1 = v1.value();
-        final double u2 = Math.pow(
-                Math.pow(v1.value(), -theta_) * (Math.pow(v2.value(), -theta_ / (theta_ + 1.0)) - 1.0) + 1.0,
+        final double u2 = JQuantMath.pow(
+                JQuantMath.pow(v1.value(), -theta_) * (JQuantMath.pow(v2.value(), -theta_ / (theta_ + 1.0)) - 1.0)
+                        + 1.0,
                 -1.0 / theta_);
         return new Sample< double[] >(new double[] { u1, u2 }, v1.weight() * v2.weight());
     }

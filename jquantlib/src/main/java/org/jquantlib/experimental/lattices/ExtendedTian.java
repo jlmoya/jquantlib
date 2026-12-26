@@ -71,8 +71,8 @@ public class ExtendedTian extends ExtendedBinomialTree /*<T>*/ {
             final double strike) {
 
         super(process, end, steps);
-        final /*@Real*/ double q = Math.exp(process.variance(0.0, x0, dt));
-        final /*@Real*/ double r = Math.exp(driftStep(0.0)) * Math.sqrt(q);
+        final /*@Real*/ double q = JQuantMath.exp(process.variance(0.0, x0, dt));
+        final /*@Real*/ double r = JQuantMath.exp(driftStep(0.0)) * Math.sqrt(q);
 
         this.up_ = 0.5 * r * q * (q + 1 + Math.sqrt(q * q + 2 * q - 3));
         this.down_ = 0.5 * r * q * (q + 1 - Math.sqrt(q * q + 2 * q - 3));
@@ -94,9 +94,9 @@ public class ExtendedTian extends ExtendedBinomialTree /*<T>*/ {
         /*@Time*/
         final double stepTime = i * dt;
         /*@Real*/
-        final double q = Math.exp(treeProcess.variance(stepTime, x0, dt));
+        final double q = JQuantMath.exp(treeProcess.variance(stepTime, x0, dt));
         /*@Real*/
-        final double r = Math.exp(driftStep(stepTime)) * Math.sqrt(q);
+        final double r = JQuantMath.exp(driftStep(stepTime)) * Math.sqrt(q);
 
         /*@Real*/
         final double up = 0.5 * r * q * (q + 1 + Math.sqrt(q * q + 2 * q - 3));
@@ -111,9 +111,9 @@ public class ExtendedTian extends ExtendedBinomialTree /*<T>*/ {
         /*@Time*/
         final double stepTime = i * dt;
         /*@Real*/
-        final double q = Math.exp(treeProcess.variance(stepTime, x0, dt));
+        final double q = JQuantMath.exp(treeProcess.variance(stepTime, x0, dt));
         /*@Real*/
-        final double r = Math.exp(driftStep(stepTime)) * Math.sqrt(q);
+        final double r = JQuantMath.exp(driftStep(stepTime)) * Math.sqrt(q);
 
         /*@Real*/
         final double up = 0.5 * r * q * (q + 1 + Math.sqrt(q * q + 2 * q - 3));

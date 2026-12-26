@@ -45,6 +45,7 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.util.DataFormatters;
 
 import static org.jquantlib.math.Closeness.isClose;
@@ -316,14 +317,14 @@ public abstract class AbstractInterpolation implements Interpolation {
                     throw new LibraryException(
                             "invalid value (" + DataFormatters.number(vy.get(i)) + ") at index " + i);
                 }
-                logY_.set(i, Math.log(vy.get(i)));
+                logY_.set(i, JQuantMath.log(vy.get(i)));
             }
             interpolation_.update();
         }
 
         @Override
         public double op(final double x) /* @ReadOnly */ {
-            return Math.exp(interpolation_.op(x, true));
+            return JQuantMath.exp(interpolation_.op(x, true));
         }
 
         /**

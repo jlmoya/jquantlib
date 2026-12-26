@@ -26,6 +26,7 @@ import org.jquantlib.QL;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.distributions.NormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 
 /**
@@ -78,8 +79,8 @@ public class BSMRNDCalculator implements RiskNeutralDensityCalculator {
      * {@code distributionParams} private helper.
      */
     private double[] distributionParams(final double x, final double t) {
-        final double stdDev = process_.blackVolatility().currentLink().blackVol(t, Math.exp(x)) * Math.sqrt(t);
-        final double mean = Math.log(process_.x0()) - 0.5 * stdDev * stdDev + Math.log(
+        final double stdDev = process_.blackVolatility().currentLink().blackVol(t, JQuantMath.exp(x)) * Math.sqrt(t);
+        final double mean = JQuantMath.log(process_.x0()) - 0.5 * stdDev * stdDev + JQuantMath.log(
                 process_.dividendYield().currentLink().discount(t) / process_.riskFreeRate().currentLink().discount(t));
         return new double[] { mean, stdDev };
     }

@@ -25,6 +25,7 @@ import org.jquantlib.QL;
 import org.jquantlib.lang.annotation.QualityAssurance;
 import org.jquantlib.lang.annotation.QualityAssurance.Quality;
 import org.jquantlib.lang.annotation.QualityAssurance.Version;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Eigenvalues and eigenvectors of a real matrix.
@@ -317,7 +318,7 @@ public class EigenvalueDecomposition {
 
         double f = 0.0;
         double tst1 = 0.0;
-        final double eps = Math.pow(2.0, -52.0);
+        final double eps = JQuantMath.pow(2.0, -52.0);
         for ( int l = 0; l < n; l++ ) {
 
             // Find small subdiagonal element
@@ -553,7 +554,7 @@ public class EigenvalueDecomposition {
         int n = nn - 1;
         final int low = 0;
         final int high = nn - 1;
-        final double eps = Math.pow(2.0, -52.0);
+        final double eps = JQuantMath.pow(2.0, -52.0);
         double exshift = 0.0;
         double p = 0, q = 0, r = 0, s = 0, z = 0, t, w, x, y;
 

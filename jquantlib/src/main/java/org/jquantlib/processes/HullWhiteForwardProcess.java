@@ -39,6 +39,7 @@
 package org.jquantlib.processes;
 
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.YieldTermStructure;
@@ -79,7 +80,7 @@ public class HullWhiteForwardProcess extends ForwardMeasureProcess1D {
     }
 
     public double alpha(final/* @Time */double t) /* @ReadOnly */ {
-        double alfa = a > Constants.QL_EPSILON ? (sigma / a) * (1 - Math.exp(-a * t)) : sigma * t;
+        double alfa = a > Constants.QL_EPSILON ? (sigma / a) * (1 - JQuantMath.exp(-a * t)) : sigma * t;
         alfa *= 0.5 * alfa;
         alfa += h.currentLink().forwardRate(t, t, Compounding.Continuous, Frequency.NoFrequency).rate();
         return alfa;
@@ -88,9 +89,9 @@ public class HullWhiteForwardProcess extends ForwardMeasureProcess1D {
     public double M_T(final double s, final double t, final double T) /* @ReadOnly */ {
         if ( a > Constants.QL_EPSILON ) {
             final double coeff = (sigma * sigma) / (a * a);
-            final double exp1 = Math.exp(-a * (t - s));
-            final double exp2 = Math.exp(-a * (T - t));
-            final double exp3 = Math.exp(-a * (T + t - 2.0 * s));
+            final double exp1 = JQuantMath.exp(-a * (t - s));
+            final double exp2 = JQuantMath.exp(-a * (T - t));
+            final double exp3 = JQuantMath.exp(-a * (T + t - 2.0 * s));
             return coeff * (1 - exp1) - 0.5 * coeff * (exp2 - exp3);
         } else {
             // low-a algebraic limit
@@ -100,7 +101,7 @@ public class HullWhiteForwardProcess extends ForwardMeasureProcess1D {
     }
 
     public double B(final/* @Time */double t, final/* @Time */double T) /* @ReadOnly */ {
-        return a > Constants.QL_EPSILON ? 1 / a * (1 - Math.exp(-a * (T - t))) : T - t;
+        return a > Constants.QL_EPSILON ? 1 / a * (1 - JQuantMath.exp(-a * (T - t))) : T - t;
     }
 
     //
@@ -114,7 +115,7 @@ public class HullWhiteForwardProcess extends ForwardMeasureProcess1D {
 
     @Override
     public double drift(final/* @Time */double t, final double x) /* @ReadOnly */ {
-        double alpha_drift = sigma * sigma / (2 * a) * (1 - Math.exp(-2 * a * t));
+        double alpha_drift = sigma * sigma / (2 * a) * (1 - JQuantMath.exp(-2 * a * t));
         final double shift = 0.0001;
         final double f = h.currentLink().forwardRate(t, t, Compounding.Continuous, Frequency.NoFrequency).rate();
         final double fup = h.currentLink()
@@ -131,7 +132,8 @@ public class HullWhiteForwardProcess extends ForwardMeasureProcess1D {
 
     @Override
     public double expectation(final/* @Time */double t0, final double x0, final/* @Time */double dt) /* @ReadOnly */ {
-        return process.expectation(t0, x0, dt) + alpha(t0 + dt) - alpha(t0) * Math.exp(-a * dt) - M_T(t0, t0 + dt, T_);
+        return process.expectation(t0, x0, dt) + alpha(t0 + dt) - alpha(t0) * JQuantMath.exp(-a * dt)
+                - M_T(t0, t0 + dt, T_);
     }
 
     @Override

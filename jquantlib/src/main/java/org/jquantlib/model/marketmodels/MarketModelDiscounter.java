@@ -26,6 +26,8 @@
 
 package org.jquantlib.model.marketmodels;
 
+import org.jquantlib.math.transcendental.JQuantMath;
+
 /**
  * Discount-factor calculator for an arbitrary payment time, expressed in units of a numeraire bond using a
  * {@link CurveState}.
@@ -84,6 +86,6 @@ public class MarketModelDiscounter {
         if ( beforeWeight_ == 0.0 ) {
             return postDF;
         }
-        return Math.pow(preDF, beforeWeight_) * Math.pow(postDF, 1.0 - beforeWeight_);
+        return JQuantMath.pow(preDF, beforeWeight_) * JQuantMath.pow(postDF, 1.0 - beforeWeight_);
     }
 }

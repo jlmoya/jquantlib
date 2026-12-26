@@ -22,6 +22,7 @@ import org.jquantlib.Settings;
 import org.jquantlib.indexes.OvernightIndex;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.optionlet.OptionletVolatilityStructure;
@@ -141,16 +142,16 @@ public class ArithmeticAveragedOvernightIndexedCouponPricer extends OvernightInd
                 final double ts = curve.timeFromReference(valueDates.get(i));
                 final double startDiscount = curve.discount(valueDates.get(i));
                 final double endDiscount = curve.discount(valueDates.get(n));
-                accumulatedRate += Math.log(startDiscount / endDiscount) - convAdj1(ts, te) - convAdj2(ts, te);
+                accumulatedRate += JQuantMath.log(startDiscount / endDiscount) - convAdj1(ts, te) - convAdj2(ts, te);
             } else {
                 while ( i < n ) {
                     final double forecastFixing = index.fixing(fixingDates.get(i));
                     final double ti1 = curve.timeFromReference(valueDates.get(i));
                     final double ti2 = curve.timeFromReference(valueDates.get(i + 1));
                     // each fixing is paid at the end of the coupon only: Hull-White convexity adjustment
-                    final double convAdj = Math.exp(0.5 * Math.pow(vol_, 2.0) / Math.pow(mrs_, 3.0)
-                            * (Math.exp(2 * mrs_ * ti1) - 1) * (Math.exp(-mrs_ * ti2) - Math.exp(-mrs_ * te))
-                            * (Math.exp(-mrs_ * ti2) - Math.exp(-mrs_ * ti1)));
+                    final double convAdj = JQuantMath.exp(0.5 * Math.pow(vol_, 2.0) / JQuantMath.pow(mrs_, 3.0)
+                            * (JQuantMath.exp(2 * mrs_ * ti1) - 1) * (JQuantMath.exp(-mrs_ * ti2) - JQuantMath.exp(-mrs_ * te))
+                            * (JQuantMath.exp(-mrs_ * ti2) - JQuantMath.exp(-mrs_ * ti1)));
                     accumulatedRate += convAdj * (1 + forecastFixing * dt[i]) - 1;
                     ++i;
                 }
@@ -162,14 +163,14 @@ public class ArithmeticAveragedOvernightIndexedCouponPricer extends OvernightInd
     }
 
     private double convAdj1(final double ts, final double te) {
-        return vol_ * vol_ / (4.0 * Math.pow(mrs_, 3.0)) * (1.0 - Math.exp(-2.0 * mrs_ * ts))
-                * Math.pow(1.0 - Math.exp(-mrs_ * (te - ts)), 2.0);
+        return vol_ * vol_ / (4.0 * JQuantMath.pow(mrs_, 3.0)) * (1.0 - JQuantMath.exp(-2.0 * mrs_ * ts))
+                * Math.pow(1.0 - JQuantMath.exp(-mrs_ * (te - ts)), 2.0);
     }
 
     private double convAdj2(final double ts, final double te) {
         return vol_ * vol_ / (2.0 * Math.pow(mrs_, 2.0))
-                * ((te - ts) - Math.pow(1.0 - Math.exp(-mrs_ * (te - ts)), 2.0) / mrs_
-                        - (1.0 - Math.exp(-2.0 * mrs_ * (te - ts))) / (2.0 * mrs_));
+                * ((te - ts) - Math.pow(1.0 - JQuantMath.exp(-mrs_ * (te - ts)), 2.0) / mrs_
+                        - (1.0 - JQuantMath.exp(-2.0 * mrs_ * (te - ts))) / (2.0 * mrs_));
     }
 
     // ── Cap/floor pricing intentionally not provided ─────────────────────────

@@ -24,6 +24,7 @@ import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.CppMath;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.pricingengines.GenericModelEngine;
 import org.jquantlib.processes.HestonProcess;
@@ -4344,7 +4345,7 @@ public class ExponentialFittingHestonEngine
         QL.require(spot > 0.0, "negative or null underlying given");
 
         final double strike = payoff.strike();
-        final double freq = Math.log(spot) - Math.log(rd / dd) - Math.log(strike);
+        final double freq = JQuantMath.log(spot) - JQuantMath.log(rd / dd) - JQuantMath.log(strike);
         final double fwd = spot * dd / rd;
 
         final double v0 = model.v0();
@@ -4360,7 +4361,7 @@ public class ExponentialFittingHestonEngine
         final AnalyticHestonEngine.AP_Helper helper = new AnalyticHestonEngine.AP_Helper(t, fwd, strike, analyticCV,
                 analyticEngine_, alpha_);
 
-        final double vAvg = (1.0 - Math.exp(-kappa * t)) * (v0 - theta) / (kappa * t) + theta;
+        final double vAvg = (1.0 - JQuantMath.exp(-kappa * t)) * (v0 - theta) / (kappa * t) + theta;
 
         final double scalingFactor;
         if ( scaling_ == Constants.NULL_REAL ) {

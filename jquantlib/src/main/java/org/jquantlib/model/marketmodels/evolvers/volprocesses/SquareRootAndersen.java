@@ -28,6 +28,7 @@ package org.jquantlib.model.marketmodels.evolvers.volprocesses;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.marketmodels.evolvers.MarketModelVolProcess;
 
 /**
@@ -87,7 +88,7 @@ public class SquareRootAndersen extends MarketModelVolProcess {
 
         for ( int i = 1; i < evolutionTimes.length; ++i ) {
             final double dt = (evolutionTimes[i] - evolutionTimes[i - 1]) / numberSubSteps_;
-            final double ekdt = Math.exp(-k_ * dt);
+            final double ekdt = JQuantMath.exp(-k_ * dt);
             QL.require(dt > 0.0, "Steps must be of positive size.");
 
             for ( int kk = 0; kk < numberSubSteps_; ++kk ) {
@@ -140,7 +141,7 @@ public class SquareRootAndersen extends MarketModelVolProcess {
                 return vt;
             }
 
-            vt = Math.log((1.0 - p) / (1.0 - u)) / beta;
+            vt = JQuantMath.log((1.0 - p) / (1.0 - u)) / beta;
         }
         return vt;
     }

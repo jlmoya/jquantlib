@@ -40,6 +40,7 @@ import org.jquantlib.math.optimization.Constraint;
 import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.OptimizationMethod;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackFormula;
 
 /**
@@ -173,7 +174,7 @@ public class ZabrInterpolation extends AbstractInterpolation {
             }
             if ( params[0] == Constants.NULL_REAL ) {
                 // adapt alpha to beta level
-                params[0] = 0.2 * (params[1] < 0.9999 ? Math.pow(forward, 1.0 - params[1]) : 1.0);
+                params[0] = 0.2 * (params[1] < 0.9999 ? JQuantMath.pow(forward, 1.0 - params[1]) : 1.0);
             }
             if ( params[2] == Constants.NULL_REAL ) {
                 params[2] = Math.sqrt(0.4);
@@ -197,7 +198,7 @@ public class ZabrInterpolation extends AbstractInterpolation {
             if ( !paramIsFixed[0] ) {
                 values[0] = (1.0 - 2e-6) * sampleValue[j++] + 1e-6; // lognormal vol guess
                 if ( values[1] < 0.999 ) {
-                    values[0] *= Math.pow(forward, 1.0 - values[1]);
+                    values[0] *= JQuantMath.pow(forward, 1.0 - values[1]);
                 }
             }
             if ( !paramIsFixed[2] ) {
@@ -216,7 +217,7 @@ public class ZabrInterpolation extends AbstractInterpolation {
             // Mirrors C++ zabrinterpolation.hpp lines 78-88.
             final Array x = new Array(5);
             x.set(0, y.get(0) < 25.0 + EPS1 ? Math.sqrt(y.get(0) - EPS1) : (y.get(0) - EPS1 + 25.0) / 10.0);
-            x.set(1, Math.sqrt(-Math.log(y.get(1))));
+            x.set(1, Math.sqrt(-JQuantMath.log(y.get(1))));
             x.set(2, Math.tan(Math.PI * (y.get(2) / 5.0 - 0.5)));
             x.set(3, Math.asin(y.get(3) / EPS2));
             x.set(4, Math.tan(Math.PI * (y.get(4) / 1.9 - 0.5)));
@@ -228,11 +229,12 @@ public class ZabrInterpolation extends AbstractInterpolation {
             // Mirrors C++ zabrinterpolation.hpp lines 89-105.
             final Array y = new Array(5);
             y.set(0, Math.abs(x.get(0)) < 5.0 ? x.get(0) * x.get(0) + EPS1 : (10.0 * Math.abs(x.get(0)) - 25.0) + EPS1);
-            y.set(1, Math.abs(x.get(1)) < Math.sqrt(-Math.log(EPS1)) ? Math.exp(-(x.get(1) * x.get(1))) : EPS1);
+            y.set(1, Math.abs(x.get(1)) < Math.sqrt(-JQuantMath.log(EPS1)) ? JQuantMath.exp(-(x.get(1) * x.get(1)))
+                    : EPS1);
             // limit nu to 5.00
             y.set(2, (Math.atan(x.get(2)) / Math.PI + 0.5) * 5.0);
             y.set(3, Math.abs(x.get(3)) < 2.5 * Math.PI
-                    ? EPS2 * Math.sin(x.get(3))
+                    ? EPS2 * JQuantMath.sin(x.get(3))
                     : EPS2 * (x.get(3) > 0.0 ? 1.0 : -1.0));
             // limit gamma to 1.9
             y.set(4, (Math.atan(x.get(4)) / Math.PI + 0.5) * 1.9);

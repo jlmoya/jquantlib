@@ -37,6 +37,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.NormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 
@@ -239,7 +240,7 @@ public class RangeAccrualPricerByBgm extends RangeAccrualPricer {
         final List< Double > muU = driftsOverPeriod(expiry, lambdaSATM, lambdaTATM, correlation_);
         final double adjustment = (startTime_ * muU.get(0) + (expiry - startTime_) * muU.get(1));
 
-        final double d2 = (Math.log(initialValue / strike) + adjustment - 0.5 * variance) / Math.sqrt(variance);
+        final double d2 = (JQuantMath.log(initialValue / strike) + adjustment - 0.5 * variance) / Math.sqrt(variance);
 
         final CumulativeNormalDistribution phi = new CumulativeNormalDistribution();
         final double result = deflator * phi.op(d2);
@@ -272,7 +273,7 @@ public class RangeAccrualPricerByBgm extends RangeAccrualPricer {
             final double lambdaSATM = smilesOnExpiry_.volatility(initialValue);
             final double lambdaTATM = smilesOnPayment_.volatility(initialValue);
             List< Double > muU = driftsOverPeriod(expiry, lambdaSATM, lambdaTATM, correlation_);
-            final double previousAdjustment = Math.exp(
+            final double previousAdjustment = JQuantMath.exp(
                     Math.max(startTime_, 0.0) * muU.get(0) + Math.min(expiry - startTime_, expiry) * muU.get(1));
             final double previousForward = initialValue * previousAdjustment;
 
@@ -286,7 +287,7 @@ public class RangeAccrualPricerByBgm extends RangeAccrualPricer {
                     + Math.min(expiry - startTime_, expiry) * lambdaU.get(1) * lambdaU.get(1);
             // drift of Lognormal process (of Libor) "a_U()"
             muU = driftsOverPeriod(expiry, lambdaSATM, lambdaTATM, correlation_);
-            final double nextAdjustment = Math.exp(
+            final double nextAdjustment = JQuantMath.exp(
                     Math.max(startTime_, 0.0) * muU.get(0) + Math.min(expiry - startTime_, expiry) * muU.get(1));
             final double nextForward = initialValue * nextAdjustment;
 
@@ -301,7 +302,7 @@ public class RangeAccrualPricerByBgm extends RangeAccrualPricer {
             throw new LibraryException("RangeAccrualPricerByBgm::digitalPriceWithSmile: result< 0 Result:"
                     + number(result));
         }
-        if ( !(result / deflator <= 1.0 + Math.pow(eps_, 0.2)) ) {
+        if ( !(result / deflator <= 1.0 + JQuantMath.pow(eps_, 0.2)) ) {
             throw new LibraryException("RangeAccrualPricerByBgm::digitalPriceWithSmile: result/deflator > 1. Ratio: "
                     + number(result / deflator) + " result: " + number(result) + " deflator: " + number(deflator));
         }
@@ -331,11 +332,11 @@ public class RangeAccrualPricerByBgm extends RangeAccrualPricer {
         final double variance = Math.max(startTime_, 0.0) * lambdasOverPeriodU.get(0) * lambdasOverPeriodU.get(0)
                 + Math.min(expiry - startTime_, expiry) * lambdasOverPeriodU.get(1) * lambdasOverPeriodU.get(1);
 
-        final double forwardAdjustment = Math.exp(
+        final double forwardAdjustment = JQuantMath.exp(
                 Math.max(startTime_, 0.0) * muU.get(0) + Math.min(expiry - startTime_, expiry) * muU.get(1));
         final double forwardAdjusted = forward * forwardAdjustment;
 
-        final double d1 = (Math.log(forwardAdjusted / strike) + 0.5 * variance) / Math.sqrt(variance);
+        final double d1 = (JQuantMath.log(forwardAdjusted / strike) + 0.5 * variance) / Math.sqrt(variance);
 
         final double sqrtOfTimeToExpiry = (Math.max(startTime_, 0.0) * lambdasOverPeriodU.get(0)
                 + Math.min(expiry - startTime_, expiry) * lambdasOverPeriodU.get(1)) * (1.0 / Math.sqrt(variance));
@@ -346,7 +347,7 @@ public class RangeAccrualPricerByBgm extends RangeAccrualPricer {
 
         result *= deflator;
 
-        if ( !(Math.abs(result / deflator) <= 1.0 + Math.pow(eps_, 0.2)) ) {
+        if ( !(Math.abs(result / deflator) <= 1.0 + JQuantMath.pow(eps_, 0.2)) ) {
             throw new LibraryException("RangeAccrualPricerByBgm::smileCorrection: abs(result/deflator) > 1. Ratio: "
                     + number(result / deflator) + " result: " + number(result) + " deflator: " + number(deflator));
         }

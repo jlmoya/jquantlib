@@ -47,6 +47,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.WriterExtensibleOption;
 import org.jquantlib.math.distributions.BivariateNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.Compounding;
@@ -111,23 +112,25 @@ public class AnalyticWriterExtensibleOptionEngine extends OneAssetOption.EngineI
         // b = r-q
         final double b = riskFree - dividend;
 
-        final double forwardPrice = spot * Math.exp(b * t1);
+        final double forwardPrice = spot * JQuantMath.exp(b * t1);
 
         final double volatility = process.blackVolatility().currentLink()
                 .blackVol(exercise1.lastDate(), payoff1.strike());
 
         final double stdDev = volatility * Math.sqrt(t1);
 
-        final double discount = Math.exp(-riskFree * t1);
+        final double discount = JQuantMath.exp(-riskFree * t1);
 
         // Call the B&S method
         final double black = BlackFormula.blackFormula(type, payoff1.strike(), forwardPrice, stdDev, discount);
 
         // STEP 2 — Standard bivariate normal distribution
         final double ro = Math.sqrt(t1 / t2);
-        final double z1 = (Math.log(spot / payoff2.strike()) + (b + Math.pow(volatility, 2) / 2.0) * t2) / (volatility
+        final double z1 = (JQuantMath.log(spot / payoff2.strike()) + (b + Math.pow(volatility, 2) / 2.0) * t2)
+                / (volatility
                 * Math.sqrt(t2));
-        final double z2 = (Math.log(spot / payoff1.strike()) + (b + Math.pow(volatility, 2) / 2.0) * t1) / (volatility
+        final double z2 = (JQuantMath.log(spot / payoff1.strike()) + (b + Math.pow(volatility, 2) / 2.0) * t1)
+                / (volatility
                 * Math.sqrt(t1));
 
         final BivariateNormalDistribution biv = new BivariateNormalDistribution(-ro);
@@ -140,12 +143,14 @@ public class AnalyticWriterExtensibleOptionEngine extends OneAssetOption.EngineI
         if ( type == Option.Type.Call ) {
             bivariate1 = biv.op(z1, -z2);
             bivariate2 = biv.op(z1 - volatility * Math.sqrt(t2), -z2 + volatility * Math.sqrt(t1));
-            result = black + spot * Math.exp((b - riskFree) * t2) * bivariate1 - payoff2.strike() * Math.exp(
+            result = black + spot * JQuantMath.exp((b - riskFree) * t2) * bivariate1 - payoff2.strike()
+                    * JQuantMath.exp(
                     -riskFree * t2) * bivariate2;
         } else {
             bivariate1 = biv.op(-z1, z2);
             bivariate2 = biv.op(-z1 + volatility * Math.sqrt(t2), z2 - volatility * Math.sqrt(t1));
-            result = black - spot * Math.exp((b - riskFree) * t2) * bivariate1 + payoff2.strike() * Math.exp(
+            result = black - spot * JQuantMath.exp((b - riskFree) * t2) * bivariate1 + payoff2.strike()
+                    * JQuantMath.exp(
                     -riskFree * t2) * bivariate2;
         }
 

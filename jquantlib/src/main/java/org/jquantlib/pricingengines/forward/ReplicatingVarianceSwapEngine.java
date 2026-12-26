@@ -27,6 +27,7 @@ import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.*;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.Compounding;
@@ -229,7 +230,7 @@ public class ReplicatingVarianceSwapEngine extends VarianceSwap.EngineImpl {
 
     private double computeLogPayoff(final double strike, final double callPutStrikeBoundary) {
         final double f = callPutStrikeBoundary;
-        return (2.0 / residualTime()) * (((strike - f) / f) - Math.log(strike / f));
+        return (2.0 / residualTime()) * (((strike - f) / f) - JQuantMath.log(strike / f));
     }
 
     private double computeReplicatingPortfolio(final List< WeightedPayoff > optionWeights) {
@@ -245,7 +246,8 @@ public class ReplicatingVarianceSwapEngine extends VarianceSwap.EngineImpl {
         }
 
         final double f = optionWeights.get(0).payoff.strike();
-        return 2.0 * riskFreeRate() - 2.0 / residualTime() * (((underlying() / riskFreeDiscount() - f) / f) + Math.log(
+        return 2.0 * riskFreeRate() - 2.0 / residualTime()
+                * (((underlying() / riskFreeDiscount() - f) / f) + JQuantMath.log(
                 f / underlying())) + optionsValue / riskFreeDiscount();
     }
 

@@ -27,6 +27,7 @@ package org.jquantlib.experimental.barrieroption;
 import org.jquantlib.QL;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.math.distributions.NormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackFormula;
 
 /**
@@ -84,12 +85,12 @@ final class VannaVolgaInterpolation {
      */
     double value(final double k) {
         final double vegaK = vega(k);
-        final double x1 = vegaK / vegas[0] * (Math.log(strikes[1] / k) * Math.log(strikes[2] / k)) / (
-                Math.log(strikes[1] / strikes[0]) * Math.log(strikes[2] / strikes[0]));
-        final double x2 = vegaK / vegas[1] * (Math.log(k / strikes[0]) * Math.log(strikes[2] / k)) / (
-                Math.log(strikes[1] / strikes[0]) * Math.log(strikes[2] / strikes[1]));
-        final double x3 = vegaK / vegas[2] * (Math.log(k / strikes[0]) * Math.log(k / strikes[1])) / (
-                Math.log(strikes[2] / strikes[0]) * Math.log(strikes[2] / strikes[1]));
+        final double x1 = vegaK / vegas[0] * (JQuantMath.log(strikes[1] / k) * JQuantMath.log(strikes[2] / k)) / (
+                JQuantMath.log(strikes[1] / strikes[0]) * JQuantMath.log(strikes[2] / strikes[0]));
+        final double x2 = vegaK / vegas[1] * (JQuantMath.log(k / strikes[0]) * JQuantMath.log(strikes[2] / k)) / (
+                JQuantMath.log(strikes[1] / strikes[0]) * JQuantMath.log(strikes[2] / strikes[1]));
+        final double x3 = vegaK / vegas[2] * (JQuantMath.log(k / strikes[0]) * JQuantMath.log(k / strikes[1])) / (
+                JQuantMath.log(strikes[2] / strikes[0]) * JQuantMath.log(strikes[2] / strikes[1]));
 
         final double cBS = BlackFormula.blackFormula(Option.Type.Call, k, fwd, atmVol * Math.sqrt(T), dDiscount);
         final double c =
@@ -100,7 +101,7 @@ final class VannaVolgaInterpolation {
     }
 
     private double vega(final double k) {
-        final double d1 = (Math.log(fwd / k) + 0.5 * atmVol * atmVol * T) / (atmVol * Math.sqrt(T));
+        final double d1 = (JQuantMath.log(fwd / k) + 0.5 * atmVol * atmVol * T) / (atmVol * Math.sqrt(T));
         final NormalDistribution norm = new NormalDistribution();
         return spot * dDiscount * Math.sqrt(T) * norm.op(d1);
     }

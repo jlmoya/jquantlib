@@ -23,6 +23,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.AmericanExercise;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.*;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.vanilla.BjerksundStenslandApproximationEngine;
 import org.jquantlib.processes.BlackScholesMertonProcess;
@@ -90,10 +91,10 @@ public class AnalyticAmericanMargrabeEngine extends MargrabeOption.EngineImpl {
         final StrikedTypePayoff payoff = new PlainVanillaPayoff(Option.Type.Call, arguments_.Q2 * s2);
 
         final double dividendDiscount1 = process1_.dividendYield().currentLink().discount(exercise.lastDate());
-        final double q1 = -Math.log(dividendDiscount1) / t;
+        final double q1 = -JQuantMath.log(dividendDiscount1) / t;
 
         final double dividendDiscount2 = process2_.dividendYield().currentLink().discount(exercise.lastDate());
-        final double q2 = -Math.log(dividendDiscount2) / t;
+        final double q2 = -JQuantMath.log(dividendDiscount2) / t;
 
         final Handle< YieldTermStructure > qTS = new Handle< YieldTermStructure >(new FlatForward(today, q1, rfdc));
 

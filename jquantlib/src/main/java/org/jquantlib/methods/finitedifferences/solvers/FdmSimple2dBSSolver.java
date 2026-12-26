@@ -24,6 +24,7 @@
  */
 package org.jquantlib.methods.finitedifferences.solvers;
 
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.operators.FdmBlackScholesOp;
 import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
@@ -80,7 +81,7 @@ public class FdmSimple2dBSSolver extends LazyObject {
 
     public double valueAt(final double s, final double a) {
         calculate();
-        return solver_.interpolateAt(Math.log(s), Math.log(a));
+        return solver_.interpolateAt(JQuantMath.log(s), JQuantMath.log(a));
     }
 
     public double deltaAt(final double s, final double a, final double eps) {
@@ -93,6 +94,6 @@ public class FdmSimple2dBSSolver extends LazyObject {
 
     public double thetaAt(final double s, final double a) {
         calculate();
-        return solver_.thetaAt(Math.log(s), Math.log(a));
+        return solver_.thetaAt(JQuantMath.log(s), JQuantMath.log(a));
     }
 }

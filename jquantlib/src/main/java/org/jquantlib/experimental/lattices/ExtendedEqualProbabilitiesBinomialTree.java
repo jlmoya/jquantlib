@@ -42,6 +42,7 @@ FOR A PARTICULAR PURPOSE.  See the license for more details.
 
 package org.jquantlib.experimental.lattices;
 
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.StochasticProcess1D;
 
 /**
@@ -74,7 +75,7 @@ public abstract class ExtendedEqualProbabilitiesBinomialTree extends ExtendedBin
         final double stepTime = i * dt;
         final long j = 2L * index - i;
         // exploiting the forward value tree centering
-        return x0 * Math.exp(i * driftStep(stepTime) + j * upStep(stepTime));
+        return x0 * JQuantMath.exp(i * driftStep(stepTime) + j * upStep(stepTime));
     }
 
     @Override

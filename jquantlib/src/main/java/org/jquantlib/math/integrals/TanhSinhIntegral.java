@@ -24,6 +24,7 @@ import java.util.List;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Tanh-sinh (double exponential) quadrature for holomorphic integrands, also with singularities at the end points.
@@ -416,7 +417,7 @@ public class TanhSinhIntegral extends Integrator {
                 ++firstComplement;
                 abscissas[i] = Math.tanh(u);
             } else {
-                abscissas[i] = -1 / (Math.exp(u) * cosh);
+                abscissas[i] = -1 / (JQuantMath.exp(u) * cosh);
             }
             weights[i] = HALF_PI * Math.cosh(t) / (cosh * cosh);
         }
@@ -424,7 +425,7 @@ public class TanhSinhIntegral extends Integrator {
     }
 
     private static double tFromAbscissaComplement(final double x) {
-        final double l = Math.log(2 - x) - Math.log(x);
-        return Math.log((Math.sqrt(l * l + Math.PI * Math.PI) + l) / Math.PI);
+        final double l = JQuantMath.log(2 - x) - JQuantMath.log(x);
+        return JQuantMath.log((Math.sqrt(l * l + Math.PI * Math.PI) + l) / Math.PI);
     }
 }

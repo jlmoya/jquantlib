@@ -33,6 +33,7 @@ import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.OptimizationMethod;
 import org.jquantlib.math.optimization.Problem;
 import org.jquantlib.math.optimization.Simplex;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.bond.BondFunctions;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.time.Date;
@@ -168,10 +169,10 @@ public abstract class FittingMethod implements Cloneable {
      */
     public final double discount(final Array x, final double t) {
         if ( t < minCutoffTime_ ) {
-            return Math.exp(Math.log(discountFunction(x, minCutoffTime_)) / minCutoffTime_ * t);
+            return JQuantMath.exp(JQuantMath.log(discountFunction(x, minCutoffTime_)) / minCutoffTime_ * t);
         } else if ( t > maxCutoffTime_ ) {
-            return discountFunction(x, maxCutoffTime_) * Math.exp(
-                    (Math.log(discountFunction(x, maxCutoffTime_ + 1e-4)) - Math.log(
+            return discountFunction(x, maxCutoffTime_) * JQuantMath.exp(
+                    (JQuantMath.log(discountFunction(x, maxCutoffTime_ + 1e-4)) - JQuantMath.log(
                             discountFunction(x, maxCutoffTime_))) * 1e4 * (t - maxCutoffTime_));
         } else {
             return discountFunction(x, t);

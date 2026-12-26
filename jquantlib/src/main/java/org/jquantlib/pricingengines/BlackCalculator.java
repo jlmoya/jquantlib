@@ -46,6 +46,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
@@ -139,7 +140,7 @@ public class BlackCalculator {
                 cum_d1 = 1.0;
                 cum_d2 = 1.0;
             } else {
-                D1 = Math.log(forward / strike) / stdDev + 0.5 * stdDev;
+                D1 = JQuantMath.log(forward / strike) / stdDev + 0.5 * stdDev;
                 D2 = D1 - stdDev;
                 final CumulativeNormalDistribution f = new CumulativeNormalDistribution();
                 cum_d1 = f.op(D1);
@@ -373,7 +374,7 @@ public class BlackCalculator {
         // return rate*value() - (rate-dividendRate)*spot*delta(spot) - 0.5*vol*vol*spot*spot*gamma(spot);
         // =====================================================================
 
-        return -(Math.log(discount) * value() + Math.log(forward / spot) * spot * delta(spot)
+        return -(JQuantMath.log(discount) * value() + JQuantMath.log(forward / spot) * spot * delta(spot)
                 + 0.5 * variance * spot * spot * gamma(spot)) / maturity;
     }
 
@@ -395,7 +396,7 @@ public class BlackCalculator {
             return 0.0;
         }
 
-        final double temp = Math.log(strike / forward) / variance;
+        final double temp = JQuantMath.log(strike / forward) / variance;
         // actually DalphaDsigma / SQRT(T)
         final double DalphaDsigma = dAlpha_dD1 * (temp + 0.5);
         final double DbetaDsigma = dBeta_dD2 * (temp - 0.5);

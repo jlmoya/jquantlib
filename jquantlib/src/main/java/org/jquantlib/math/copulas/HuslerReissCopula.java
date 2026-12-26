@@ -29,6 +29,7 @@ package org.jquantlib.math.copulas;
 
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -63,11 +64,11 @@ public final class HuslerReissCopula implements Copula {
         if (v < 0.0 || v > 1.0) {
             throw new LibraryException("2nd argument (" + number(v) + ") must be in [0,1]");
         }
-        return Math.pow(u,
+        return JQuantMath.pow(u,
                 cumNormal.op(1.0 / theta
-                        + 0.5 * theta * Math.log(-Math.log(u) / -Math.log(v))))
-                * Math.pow(v,
+                        + 0.5 * theta * JQuantMath.log(-JQuantMath.log(u) / -JQuantMath.log(v))))
+                * JQuantMath.pow(v,
                         cumNormal.op(1.0 / theta + 0.5 * theta
-                                * Math.log(-Math.log(v) / -Math.log(u))));
+                                * JQuantMath.log(-JQuantMath.log(v) / -JQuantMath.log(u))));
     }
 }

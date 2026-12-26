@@ -26,6 +26,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.GaussKronrodAdaptive;
 import org.jquantlib.math.integrals.GaussKronrodNonAdaptive;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -182,7 +183,7 @@ public class NumericHaganPricer extends HaganPricer {
         final double variance = swaptionVolatility().currentLink()
                 .blackVariance(fixingDate_, swapTenor_, swapRateValue_, false);
         if ( swaptionVolatility().currentLink().volatilityType() == VolatilityType.ShiftedLognormal ) {
-            return swapRateValue_ * Math.exp(stdDeviationsForUpperLimit * Math.sqrt(variance));
+            return swapRateValue_ * JQuantMath.exp(stdDeviationsForUpperLimit * Math.sqrt(variance));
         }
         return swapRateValue_ + stdDeviationsForUpperLimit * Math.sqrt(variance);
     }

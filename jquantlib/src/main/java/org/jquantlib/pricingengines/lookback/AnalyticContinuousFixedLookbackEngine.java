@@ -33,6 +33,7 @@ import org.jquantlib.instruments.ContinuousFixedLookbackOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.time.Frequency;
@@ -148,12 +149,12 @@ public class AnalyticContinuousFixedLookbackEngine extends ContinuousFixedLookba
         final double lambda = 2.0 * (riskFreeRate() - dividendYield()) / (vol * vol);
         final double ss = underlying() / minmax();
         final double sd = stdDeviation();
-        final double d1 = Math.log(ss) / sd + 0.5 * (lambda + 1.0) * sd;
+        final double d1 = JQuantMath.log(ss) / sd + 0.5 * (lambda + 1.0) * sd;
         final double n1 = f.op(eta * d1);
         final double n2 = f.op(eta * (d1 - sd));
         final double n3 = f.op(eta * (d1 - lambda * sd));
         final double n4 = f.op(eta * d1);
-        final double powss = Math.pow(ss, -lambda);
+        final double powss = JQuantMath.pow(ss, -lambda);
         return eta * (underlying() * dividendDiscount() * n1 - minmax() * riskFreeDiscount() * n2
                 - underlying() * riskFreeDiscount() * (powss * n3 - dividendDiscount() * n4 / riskFreeDiscount())
                 / lambda);
@@ -167,12 +168,12 @@ public class AnalyticContinuousFixedLookbackEngine extends ContinuousFixedLookba
         final double lambda = 2.0 * (riskFreeRate() - dividendYield()) / (vol * vol);
         final double ss = underlying() / strike();
         final double sd = stdDeviation();
-        final double d1 = Math.log(ss) / sd + 0.5 * (lambda + 1.0) * sd;
+        final double d1 = JQuantMath.log(ss) / sd + 0.5 * (lambda + 1.0) * sd;
         final double n1 = f.op(eta * d1);
         final double n2 = f.op(eta * (d1 - sd));
         final double n3 = f.op(eta * (d1 - lambda * sd));
         final double n4 = f.op(eta * d1);
-        final double powss = Math.pow(ss, -lambda);
+        final double powss = JQuantMath.pow(ss, -lambda);
         return eta * (underlying() * dividendDiscount() * n1 - strike() * riskFreeDiscount() * n2
                 - underlying() * riskFreeDiscount() * (powss * n3 - dividendDiscount() * n4 / riskFreeDiscount())
                 / lambda);

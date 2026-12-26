@@ -9,6 +9,7 @@ package org.jquantlib.math.matrixutilities;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Pseudo square roots of correlation matrices, given by angles. Port of the functions of
@@ -31,8 +32,8 @@ public final class TapCorrelations {
             double sinProduct = 1.0;
             final int bound = Math.min(i, rank - 1);
             for ( int j = 0; j < bound; ++j ) {
-                m.set(i, j, Math.cos(angles.get(k)) * sinProduct);
-                sinProduct *= Math.sin(angles.get(k));
+                m.set(i, j, JQuantMath.cos(angles.get(k)) * sinProduct);
+                sinProduct *= JQuantMath.sin(angles.get(k));
                 ++k;
             }
             m.set(i, bound, sinProduct);
@@ -45,8 +46,8 @@ public final class TapCorrelations {
             final int rank) {
         final Matrix m = new Matrix(matrixSize, matrixSize);
         for ( int i = 0; i < matrixSize; ++i ) {
-            final double cosPhi = i > 0 ? Math.cos(angles.get(i - 1)) : 1.0;
-            final double sinPhi = i > 0 ? Math.sin(angles.get(i - 1)) : 0.0;
+            final double cosPhi = i > 0 ? JQuantMath.cos(angles.get(i - 1)) : 1.0;
+            final double sinPhi = i > 0 ? JQuantMath.sin(angles.get(i - 1)) : 0.0;
             for ( int j = 0; j < i; ++j ) {
                 m.set(i, j, sinPhi * m.get(i - 1, j));
             }
@@ -70,11 +71,11 @@ public final class TapCorrelations {
             final double epsilon, final int nbRows) {
         final Matrix m = new Matrix(nbRows, 3);
         for ( int i = 0; i < nbRows; ++i ) {
-            final double t = t0 * (1 - Math.exp(epsilon * i));
+            final double t = t0 * (1 - JQuantMath.exp(epsilon * i));
             final double phi = Math.atan(alpha * t);
-            m.set(i, 0, Math.cos(t) * Math.cos(phi));
-            m.set(i, 1, Math.sin(t) * Math.cos(phi));
-            m.set(i, 2, -Math.sin(phi));
+            m.set(i, 0, JQuantMath.cos(t) * JQuantMath.cos(phi));
+            m.set(i, 1, JQuantMath.sin(t) * JQuantMath.cos(phi));
+            m.set(i, 2, -JQuantMath.sin(phi));
         }
         return m;
     }

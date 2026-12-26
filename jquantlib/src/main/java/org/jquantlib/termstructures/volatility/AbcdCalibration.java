@@ -43,6 +43,7 @@ import org.jquantlib.math.optimization.OptimizationMethod;
 import org.jquantlib.math.optimization.ParametersTransformation;
 import org.jquantlib.math.optimization.Problem;
 import org.jquantlib.math.optimization.ProjectedCostFunction;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Abcd parameterized volatility calibration.
@@ -94,9 +95,9 @@ public class AbcdCalibration {
         @Override
         public Array direct(final Array x) {
             y_.set(1, x.get(1));
-            y_.set(2, Math.exp(x.get(2)));
-            y_.set(3, Math.exp(x.get(3)));
-            y_.set(0, Math.exp(x.get(0)) - y_.get(3));
+            y_.set(2, JQuantMath.exp(x.get(2)));
+            y_.set(3, JQuantMath.exp(x.get(3)));
+            y_.set(0, JQuantMath.exp(x.get(0)) - y_.get(3));
             return y_;
         }
 
@@ -104,9 +105,9 @@ public class AbcdCalibration {
         @Override
         public Array inverse(final Array x) {
             y_.set(1, x.get(1));
-            y_.set(2, Math.log(x.get(2)));
-            y_.set(3, Math.log(x.get(3)));
-            y_.set(0, Math.log(x.get(0) + x.get(3)));
+            y_.set(2, JQuantMath.log(x.get(2)));
+            y_.set(3, JQuantMath.log(x.get(3)));
+            y_.set(0, JQuantMath.log(x.get(0) + x.get(3)));
             return y_;
         }
     }

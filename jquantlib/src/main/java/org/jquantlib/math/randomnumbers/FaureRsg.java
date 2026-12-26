@@ -29,6 +29,7 @@ package org.jquantlib.math.randomnumbers;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.PrimeNumbers;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Faure low-discrepancy sequence generator.
@@ -74,7 +75,7 @@ public class FaureRsg {
         // which uses long int — on the 64-bit Linux/Mac builds QuantLib ships
         // with, std::numeric_limits<long int>::max() is 2^63-1 (same as Java's
         // Long.MAX_VALUE), so this expression matches.
-        this.mbit_ = (int) (Math.log((double) Long.MAX_VALUE) / Math.log(base_));
+        this.mbit_ = (int) (JQuantMath.log((double) Long.MAX_VALUE) / JQuantMath.log(base_));
 
         this.gray_ = new long[dimensionality][mbit_ + 1];
         this.bary_ = new long[mbit_ + 1];

@@ -30,6 +30,7 @@ import org.jquantlib.math.ModifiedBesselFunction;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.GaussLobattoIntegral;
 import org.jquantlib.math.solvers1D.Brent;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -82,7 +83,7 @@ public class NoArbSabrModel {
         if ( !(beta >= Constants.BETA_MIN && beta <= Constants.BETA_MAX) ) {
             throw new LibraryException("beta (" + number(beta) + ") out of bounds");
         }
-        final double sigmaI = alpha * Math.pow(forward, beta - 1.0);
+        final double sigmaI = alpha * JQuantMath.pow(forward, beta - 1.0);
         if ( !(sigmaI >= Constants.SIGMA_I_MIN && sigmaI <= Constants.SIGMA_I_MAX) ) {
             throw new LibraryException("sigmaI = alpha*forward^(beta-1.0) (" + number(sigmaI)
                     + ") out of bounds, alpha=" + number(alpha) + " beta=" + number(beta) + " forward="
@@ -253,8 +254,8 @@ public class NoArbSabrModel {
             return 0.0;
         }
 
-        final double fOmB = Math.pow(f, 1.0 - beta_);
-        final double FOmB = Math.pow(forward_, 1.0 - beta_);
+        final double fOmB = JQuantMath.pow(f, 1.0 - beta_);
+        final double FOmB = JQuantMath.pow(forward_, 1.0 - beta_);
 
         final double zf = fOmB / (alpha_ * (1.0 - beta_));
         final double zF = FOmB / (alpha_ * (1.0 - beta_));
@@ -263,18 +264,19 @@ public class NoArbSabrModel {
         final double Jmzf = Math.sqrt(1.0 + 2.0 * rho_ * nu_ * zf + nu_ * nu_ * zf * zf);
         final double Jz = Math.sqrt(1.0 - 2.0 * rho_ * nu_ * z + nu_ * nu_ * z * z);
 
-        final double xz = Math.log((Jz - rho_ + nu_ * z) / (1.0 - rho_)) / nu_;
+        final double xz = JQuantMath.log((Jz - rho_ + nu_ * z) / (1.0 - rho_)) / nu_;
         final double Bp_B = beta_ / FOmB;
         final double kappa1 = 0.125 * nu_ * nu_ * (2.0 - 3.0 * rho_ * rho_) - 0.25 * rho_ * nu_ * alpha_ * Bp_B;
         final double gamma = 1.0 / (2.0 * (1.0 - beta_));
         final double sqrtOmR = Math.sqrt(1.0 - rho_ * rho_);
 
-        final double h = 0.5 * beta_ * rho_ / ((1.0 - beta_) * Jmzf * Jmzf) * (nu_ * zf * Math.log(zf * Jz / zF)
+        final double h = 0.5 * beta_ * rho_ / ((1.0 - beta_) * Jmzf * Jmzf) * (nu_ * zf * JQuantMath.log(zf * Jz / zF)
                 + (1.0 + rho_ * nu_ * zf) / sqrtOmR * (Math.atan((nu_ * z - rho_) / sqrtOmR) + Math.atan(
                 rho_ / sqrtOmR)));
 
-        return Math.pow(Jz, -1.5) / (alpha_ * Math.pow(f, beta_) * expiryTime_) * Math.pow(zf, 1.0 - gamma) * Math.pow(
-                zF, gamma) * Math.exp(-(xz * xz) / (2.0 * expiryTime_) + (h + kappa1 * expiryTime_))
+        return JQuantMath.pow(Jz, -1.5) / (alpha_ * JQuantMath.pow(f, beta_) * expiryTime_)
+                * JQuantMath.pow(zf, 1.0 - gamma) * JQuantMath.pow(
+                zF, gamma) * JQuantMath.exp(-(xz * xz) / (2.0 * expiryTime_) + (h + kappa1 * expiryTime_))
                 * ModifiedBesselFunction.iExpWeighted(gamma, zF * zf / expiryTime_);
     }
 

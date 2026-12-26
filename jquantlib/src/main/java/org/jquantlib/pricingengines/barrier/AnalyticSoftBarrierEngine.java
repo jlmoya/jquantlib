@@ -29,6 +29,7 @@ import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.experimental.exoticoptions.SoftBarrierOption;
 import org.jquantlib.instruments.*;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.quotes.Handle;
@@ -138,11 +139,11 @@ public class AnalyticSoftBarrierEngine extends SoftBarrierOption.EngineImpl {
         // constant terms
         final double mu = (b + 0.5 * sigma * sigma) / (sigma * sigma);
         final double sqrtT = Math.sqrt(T);
-        final double lambda1 = Math.exp(-0.5 * sigma * sigma * T * (mu + 0.5) * (mu - 0.5));
-        final double lambda2 = Math.exp(-0.5 * sigma * sigma * T * (mu - 0.5) * (mu - 1.5));
+        final double lambda1 = JQuantMath.exp(-0.5 * sigma * sigma * T * (mu + 0.5) * (mu - 0.5));
+        final double lambda2 = JQuantMath.exp(-0.5 * sigma * sigma * T * (mu - 0.5) * (mu - 1.5));
         final double SX = S * X;
-        final double logU2_SX = Math.log((U * U) / SX);
-        final double logL2_SX = Math.log((L * L) / SX);
+        final double logU2_SX = JQuantMath.log((U * U) / SX);
+        final double logL2_SX = JQuantMath.log((L * L) / SX);
 
         // d and e terms
         final double d1 = logU2_SX / (sigma * sqrtT) + mu * sigma * sqrtT;
@@ -166,14 +167,16 @@ public class AnalyticSoftBarrierEngine extends SoftBarrierOption.EngineImpl {
 
         // term 1
         double term1 =
-                eta * S * Math.exp((b - r) * T) * Math.pow(S, -2.0 * mu) * Math.pow(SX, mu + 0.5) / (2.0 * (mu + 0.5));
-        term1 *= Math.pow(U * U / SX, mu + 0.5) * Nd1 - lambda1 * Nd2 - Math.pow(L * L / SX, mu + 0.5) * Ne1
+                eta * S * JQuantMath.exp((b - r) * T) * JQuantMath.pow(S, -2.0 * mu) * JQuantMath.pow(SX, mu + 0.5)
+                        / (2.0 * (mu + 0.5));
+        term1 *= JQuantMath.pow(U * U / SX, mu + 0.5) * Nd1 - lambda1 * Nd2 - JQuantMath.pow(L * L / SX, mu + 0.5) * Ne1
                 + lambda1 * Ne2;
 
         // term 2
         double term2 =
-                eta * X * Math.exp(-r * T) * Math.pow(S, -2.0 * (mu - 1)) * Math.pow(SX, mu - 0.5) / (2.0 * (mu - 0.5));
-        term2 *= Math.pow(U * U / SX, mu - 0.5) * Nd3 - lambda2 * Nd4 - Math.pow(L * L / SX, mu - 0.5) * Ne3
+                eta * X * JQuantMath.exp(-r * T) * JQuantMath.pow(S, -2.0 * (mu - 1)) * JQuantMath.pow(SX, mu - 0.5)
+                        / (2.0 * (mu - 0.5));
+        term2 *= JQuantMath.pow(U * U / SX, mu - 0.5) * Nd3 - lambda2 * Nd4 - JQuantMath.pow(L * L / SX, mu - 0.5) * Ne3
                 + lambda2 * Ne4;
 
         // final result

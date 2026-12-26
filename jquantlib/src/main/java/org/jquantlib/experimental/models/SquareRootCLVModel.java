@@ -32,6 +32,7 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.BoostNonCentralChiSquared;
 import org.jquantlib.math.integrals.GaussianQuadrature;
 import org.jquantlib.math.interpolations.LagrangeInterpolation;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.utilities.GBSMRNDCalculator;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.processes.SquareRootProcess;
@@ -186,7 +187,8 @@ public class SquareRootCLVModel extends LazyObject {
 
         final double df = 4.0 * theta * kappa / (sigma * sigma);
         final double ncp =
-                4.0 * kappa * Math.exp(-kappa * t) / (sigma * sigma * (1.0 - Math.exp(-kappa * t))) * sqrtProcess_.x0();
+                4.0 * kappa * JQuantMath.exp(-kappa * t) / (sigma * sigma * (1.0 - JQuantMath.exp(-kappa * t)))
+                        * sqrtProcess_.x0();
 
         return new double[] { df, ncp };
     }

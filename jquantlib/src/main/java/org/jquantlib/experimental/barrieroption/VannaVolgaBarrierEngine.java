@@ -37,6 +37,7 @@ import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.NormalDistribution;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackDeltaCalculator;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.pricingengines.barrier.AnalyticBarrierEngine;
@@ -215,17 +216,17 @@ public class VannaVolgaBarrierEngine extends BarrierOption.EngineImpl {
         final double sqrtT = Math.sqrt(T_);
         final double atmV = atmVolQuote.value();
 
-        final double d1atm = (Math.log(forward / atmStrike) + 0.5 * atmV * atmV * T_) / (atmV * sqrtT);
+        final double d1atm = (JQuantMath.log(forward / atmStrike) + 0.5 * atmV * atmV * T_) / (atmV * sqrtT);
         final double vegaAtm = x0Quote.value() * norm.op(d1atm) * sqrtT * foreignTS_.currentLink().discount(T_);
         final double vannaAtm = vegaAtm / x0Quote.value() * (1.0 - d1atm / (atmV * sqrtT));
         final double volgaAtm = vegaAtm * d1atm * (d1atm - atmV * sqrtT) / atmV;
 
-        final double d125call = (Math.log(forward / call25Strike) + 0.5 * atmV * atmV * T_) / (atmV * sqrtT);
+        final double d125call = (JQuantMath.log(forward / call25Strike) + 0.5 * atmV * atmV * T_) / (atmV * sqrtT);
         final double vega25Call = x0Quote.value() * norm.op(d125call) * sqrtT * foreignTS_.currentLink().discount(T_);
         final double vanna25Call = vega25Call / x0Quote.value() * (1.0 - d125call / (atmV * sqrtT));
         final double volga25Call = vega25Call * d125call * (d125call - atmV * sqrtT) / atmV;
 
-        final double d125Put = (Math.log(forward / put25Strike) + 0.5 * atmV * atmV * T_) / (atmV * sqrtT);
+        final double d125Put = (JQuantMath.log(forward / put25Strike) + 0.5 * atmV * atmV * T_) / (atmV * sqrtT);
         final double vega25Put = x0Quote.value() * norm.op(d125Put) * sqrtT * foreignTS_.currentLink().discount(T_);
         final double vanna25Put = vega25Put / x0Quote.value() * (1.0 - d125Put / (atmV * sqrtT));
         final double volga25Put = vega25Put * d125Put * (d125Put - atmV * sqrtT) / atmV;
@@ -301,13 +302,15 @@ public class VannaVolgaBarrierEngine extends BarrierOption.EngineImpl {
                 domesticTS_.currentLink().zeroRate(T_, Compounding.Continuous, Frequency.NoFrequency, false).rate()
                         - foreignTS_.currentLink().zeroRate(T_, Compounding.Continuous, Frequency.NoFrequency, false)
                         .rate() - 0.5 * atmV * atmV;
-        final double h2 = (Math.log(a.barrier / x0Quote.value()) + mu * T_) / (atmV * sqrtT);
-        final double h2Prime = (Math.log(x0Quote.value() / a.barrier) + mu * T_) / (atmV * sqrtT);
+        final double h2 = (JQuantMath.log(a.barrier / x0Quote.value()) + mu * T_) / (atmV * sqrtT);
+        final double h2Prime = (JQuantMath.log(x0Quote.value() / a.barrier) + mu * T_) / (atmV * sqrtT);
         final double probTouch;
         if ( a.barrierType == BarrierType.UpIn || a.barrierType == BarrierType.UpOut ) {
-            probTouch = cnd.op(h2Prime) + Math.pow(a.barrier / x0Quote.value(), 2.0 * mu / (atmV * atmV)) * cnd.op(-h2);
+            probTouch = cnd.op(h2Prime) + JQuantMath.pow(a.barrier / x0Quote.value(), 2.0 * mu / (atmV * atmV))
+                    * cnd.op(-h2);
         } else {
-            probTouch = cnd.op(-h2Prime) + Math.pow(a.barrier / x0Quote.value(), 2.0 * mu / (atmV * atmV)) * cnd.op(h2);
+            probTouch = cnd.op(-h2Prime) + JQuantMath.pow(a.barrier / x0Quote.value(), 2.0 * mu / (atmV * atmV))
+                    * cnd.op(h2);
         }
         final double p_survival = 1.0 - probTouch;
         final double lambda = p_survival;

@@ -21,6 +21,7 @@ import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -41,8 +42,8 @@ public class ExpSinhIntegral extends Integrator {
     private static final double T_MIN = -6.1640625;
     /** Rows that Boost has as tables. They reach further to the right than the rows computed on demand. */
     private static final int TABLE_ROWS = 8;
-    private static final double T_MAX_TABLE = Math.log(
-            2.0 * TWO_DIV_PI * Math.log(2.0 * TWO_DIV_PI * Math.sqrt(Constants.QL_MAX_REAL)));
+    private static final double T_MAX_TABLE = JQuantMath.log(
+            2.0 * TWO_DIV_PI * JQuantMath.log(2.0 * TWO_DIV_PI * Math.sqrt(Constants.QL_MAX_REAL)));
 
     private final double relTolerance;
     private final double[][] abscissas;
@@ -206,7 +207,7 @@ public class ExpSinhIntegral extends Integrator {
         final double[] w = new double[n];
         for (int j = 0; j < n; ++j) {
             t = node(row, j, h);
-            x[j] = Math.exp(HALF_PI * Math.sinh(t));
+            x[j] = JQuantMath.exp(HALF_PI * Math.sinh(t));
             w[j] = Math.cosh(t) * HALF_PI * x[j];
         }
         abscissas[row] = x;

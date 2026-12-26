@@ -31,6 +31,7 @@ import org.jquantlib.math.interpolations.MonotonicNaturalCubicInterpolation;
 import org.jquantlib.math.interpolations.NaturalCubicInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.*;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.meshers.Concentrating1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesherComposite;
 import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
@@ -319,14 +320,15 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
         final double spotVal = spot.currentLink().value();
 
         mesher = new FdmMesherComposite(
-                new Concentrating1dMesher(Math.log(minStrike() / spotVal), Math.log(maxStrike() / spotVal), nGridPoints,
+                new Concentrating1dMesher(JQuantMath.log(minStrike() / spotVal), JQuantMath.log(maxStrike() / spotVal),
+                        nGridPoints,
                         0.0, 0.025));
 
         final Array gridPointsArr = mesher.locations(0);
         gridPoints = toDoubleArray(gridPointsArr);
         gridInFwd = new double[gridPoints.length];
         for ( int i = 0; i < gridPoints.length; ++i ) {
-            gridInFwd[i] = Math.exp(gridPoints[i]) * spotVal;
+            gridInFwd[i] = JQuantMath.exp(gridPoints[i]) * spotVal;
         }
 
         localVolCache_.clear();
@@ -341,7 +343,7 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
         Array npvPuts = new Array(nGridPoints);
         Array npvCalls = new Array(nGridPoints);
         for ( int i = 0; i < nGridPoints; ++i ) {
-            final double strike = Math.exp(gridPoints[i]);
+            final double strike = JQuantMath.exp(gridPoints[i]);
             npvPuts.set(i, Math.max(strike - 1.0, 0.0));
             npvCalls.set(i, Math.max(1.0 - strike, 0.0));
         }
@@ -455,7 +457,7 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
 
             marketNPVs.set(k, npv / (discount * fwdVal));
             marketVegas.set(k, vega / (discount * fwdVal));
-            lnMarketStrikes.set(k, Math.log(strikes.get(j) / fwdVal));
+            lnMarketStrikes.set(k, JQuantMath.log(strikes.get(j) / fwdVal));
             ++k;
         }
 
@@ -472,7 +474,7 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
     }
 
     private double getCacheValue(final CacheEntry e, final double t, final double strike) {
-        final double k = Math.log(strike / e.fwd);
+        final double k = JQuantMath.log(strike / e.fwd);
         final int n = gridPoints.length;
         final double s = Math.max(gridPoints[1], Math.min(gridPoints[n - 2], k));
         if ( e.isLinear ) {

@@ -84,9 +84,9 @@ public class ExtendedLeisenReimer extends ExtendedBinomialTree /*<T>*/ {
         final double variance = process.variance(0.0, x0, end);
 
         /*@Real*/
-        final double ermqdt = Math.exp(driftStep(0.0) + 0.5 * variance / oddSteps);
+        final double ermqdt = JQuantMath.exp(driftStep(0.0) + 0.5 * variance / oddSteps);
         /*@Real*/
-        final double d2 = (Math.log(x0 / strike) + driftStep(0.0) * oddSteps) / Math.sqrt(variance);
+        final double d2 = (JQuantMath.log(x0 / strike) + driftStep(0.0) * oddSteps) / Math.sqrt(variance);
 
         pu = BinomialDistribution.PeizerPrattMethod2Inversion(d2, oddSteps);
         pd = 1.0 - pu;
@@ -100,8 +100,9 @@ public class ExtendedLeisenReimer extends ExtendedBinomialTree /*<T>*/ {
     public double underlying(final int i, final int index) /* @ReadOnly */ {
         final /*@Time*/ double stepTime = i * dt;
         final /*@Real*/ double variance = treeProcess.variance(stepTime, x0, end);
-        final /*@Real*/ double ermqdt = Math.exp(driftStep(stepTime) + 0.5 * variance / oddSteps);
-        final /*@Real*/ double d2 = (Math.log(x0 / strike) + driftStep(stepTime) * oddSteps) / Math.sqrt(variance);
+        final /*@Real*/ double ermqdt = JQuantMath.exp(driftStep(stepTime) + 0.5 * variance / oddSteps);
+        final /*@Real*/ double d2 = (JQuantMath.log(x0 / strike) + driftStep(stepTime) * oddSteps)
+                / Math.sqrt(variance);
 
         final /*@Real*/ double pu = BinomialDistribution.PeizerPrattMethod2Inversion(d2, oddSteps);
         final /*@Real*/ double pdash = BinomialDistribution.PeizerPrattMethod2Inversion(d2 + Math.sqrt(variance),
@@ -116,7 +117,8 @@ public class ExtendedLeisenReimer extends ExtendedBinomialTree /*<T>*/ {
     public double probability(final int i, final int ref, final int branch) /* @ReadOnly */ {
         final /*@Time*/ double stepTime = i * dt;
         final /*@Real*/ double variance = treeProcess.variance(stepTime, x0, end);
-        final /*@Real*/ double d2 = (Math.log(x0 / strike) + driftStep(stepTime) * oddSteps) / Math.sqrt(variance);
+        final /*@Real*/ double d2 = (JQuantMath.log(x0 / strike) + driftStep(stepTime) * oddSteps)
+                / Math.sqrt(variance);
 
         final /*@Real*/ double pu = BinomialDistribution.PeizerPrattMethod2Inversion(d2, oddSteps);
         final /*@Real*/ double pd = 1.0 - pu;

@@ -30,6 +30,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.DateGeneration;
 import org.jquantlib.time.Period;
@@ -263,7 +264,7 @@ public class LiborForwardModelProcess extends StochasticProcess {
     public Array apply(final Array x0, final Array dx) {
         final Array tmp = new Array(size_);
         for ( int k = 0; k < size_; ++k ) {
-            tmp.set(k, x0.get(k) * Math.exp(dx.get(k)));
+            tmp.set(k, x0.get(k) * JQuantMath.exp(dx.get(k)));
         }
         return tmp;
     }
@@ -299,12 +300,12 @@ public class LiborForwardModelProcess extends StochasticProcess {
             final double m1ip = m1.range(m, k + 1).innerProduct(covariance.constRangeCol(k, m, k + 1));
             final double d = (m1ip - 0.5 * covariance.get(k, k)) * dt;
             final double r = diff.rangeRow(k).innerProduct(dw) * sdt;
-            final double x = y * Math.exp(d + r);
+            final double x = y * JQuantMath.exp(d + r);
             m2.set(k, x / (1 + x));
 
             final double m2ip = m2.range(m, k + 1).innerProduct(covariance.constRangeCol(k, m, k + 1));
             // Mirror C++ literally: f[k] = x0[k] * exp(0.5*(d + (ip - 0.5*cov[k][k])*dt) + r);
-            final double value = x0.get(k) * Math.exp(0.5 * (d + (m2ip - 0.5 * covariance.get(k, k)) * dt) + r);
+            final double value = x0.get(k) * JQuantMath.exp(0.5 * (d + (m2ip - 0.5 * covariance.get(k, k)) * dt) + r);
             f.set(k, value);
         }
 

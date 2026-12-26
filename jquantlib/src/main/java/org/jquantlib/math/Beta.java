@@ -25,6 +25,7 @@ package org.jquantlib.math;
 import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.GammaFunction;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  *
@@ -115,8 +116,9 @@ public class Beta {
         else if ( x < 0.0 || x > 1.0 )
             throw new LibraryException("x must be in [0,1]");
 
-        final double result = Math.exp(
-                gf.logValue(a + b) - gf.logValue(a) - gf.logValue(b) + a * Math.log(x) + b * Math.log(1.0 - x));
+        final double result = JQuantMath.exp(
+                gf.logValue(a + b) - gf.logValue(a) - gf.logValue(b) + a * JQuantMath.log(x) + b
+                        * JQuantMath.log(1.0 - x));
 
         if ( x < (a + 1.0) / (a + b + 2.0) )
             return result * betaContinuedFraction(a, b, x, accuracy, maxIteration) / a;
@@ -126,6 +128,6 @@ public class Beta {
 
     static double betaFunction(final double z, final double w) {
         final GammaFunction gf = new GammaFunction();
-        return Math.exp(gf.logValue(z) + gf.logValue(w) - gf.logValue(z + w));
+        return JQuantMath.exp(gf.logValue(z) + gf.logValue(w) - gf.logValue(z + w));
     }
 }

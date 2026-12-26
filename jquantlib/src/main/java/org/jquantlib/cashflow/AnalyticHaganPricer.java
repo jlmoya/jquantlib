@@ -24,6 +24,7 @@ package org.jquantlib.cashflow;
 import org.jquantlib.Settings;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -56,7 +57,7 @@ public class AnalyticHaganPricer extends HaganPricer {
 
         if ( swaptionVolatility().currentLink().volatilityType() == VolatilityType.ShiftedLognormal ) {
             final double sqrtSigma2T = Math.sqrt(variance);
-            final double lnRoverK = Math.log(swapRateValue_ / strike);
+            final double lnRoverK = JQuantMath.log(swapRateValue_ / strike);
             final double d32 = (lnRoverK + 1.5 * variance) / sqrtSigma2T;
             final double d12 = (lnRoverK + 0.5 * variance) / sqrtSigma2T;
             final double dminus12 = (lnRoverK - 0.5 * variance) / sqrtSigma2T;
@@ -68,7 +69,8 @@ public class AnalyticHaganPricer extends HaganPricer {
             final double Nminus12 = cumulativeOfNormal.op(sign * dminus12);
 
             price += sign * firstDerivativeOfGAtForwardValue * annuity_ * swapRateValue_ * (
-                    swapRateValue_ * Math.exp(variance) * N32 - (swapRateValue_ + strike) * N12 + strike * Nminus12);
+                    swapRateValue_ * JQuantMath.exp(variance) * N32 - (swapRateValue_ + strike) * N12 + strike
+                            * Nminus12);
         } else {
             final double sqrtSigma2T = Math.sqrt(variance);
             final double d = (swapRateValue_ - strike) / sqrtSigma2T;
@@ -99,7 +101,8 @@ public class AnalyticHaganPricer extends HaganPricer {
         double price = 0.0;
         price += discount_ * swapRateValue_;
         if ( swaptionVolatility().currentLink().volatilityType() == VolatilityType.ShiftedLognormal ) {
-            price += firstDerivativeOfGAtForwardValue * annuity_ * swapRateValue_ * swapRateValue_ * (Math.exp(variance)
+            price += firstDerivativeOfGAtForwardValue * annuity_ * swapRateValue_ * swapRateValue_
+                    * (JQuantMath.exp(variance)
                     - 1.0);
         } else {
             price += firstDerivativeOfGAtForwardValue * annuity_ * variance;

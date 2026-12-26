@@ -40,6 +40,7 @@
 package org.jquantlib.model.volatility;
 
 import org.jquantlib.math.IntervalPrice;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * @author Anand Mani
@@ -52,10 +53,10 @@ public class GarmanKlassSigma5 extends GarmanKlassAbstract {
 
     @Override
     protected double calculatePoint(final IntervalPrice p) {
-        final double u = Math.log(p.high() / p.open());
-        final double d = Math.log(p.low() / p.open());
-        final double c = Math.log(p.close() / p.open());
-        final double r = 0.5 * (u - d) * (u - d) - (2.0 * Math.log(2.0) - 1.0) * c * c;
+        final double u = JQuantMath.log(p.high() / p.open());
+        final double d = JQuantMath.log(p.low() / p.open());
+        final double c = JQuantMath.log(p.close() / p.open());
+        final double r = 0.5 * (u - d) * (u - d) - (2.0 * JQuantMath.log(2.0) - 1.0) * c * c;
         return r;
     }
 

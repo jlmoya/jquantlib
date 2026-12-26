@@ -26,6 +26,7 @@ import org.jquantlib.math.CppMath;
 import org.jquantlib.math.ModifiedBesselFunction;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.GaussLegendreIntegration;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.pricingengines.vanilla.AnalyticHestonEngine;
 import org.jquantlib.processes.HestonProcess;
@@ -176,11 +177,11 @@ public class AnalyticHestonForwardEuropeanEngine extends ForwardVanillaOption.En
      * {@link ModifiedBesselFunction#i(double, double)} for the modified Bessel function of the first kind.
      */
     public double propagator(final double resetTime, final double varReset) {
-        final double B = 4.0 * kappaHat_ / (sigma_ * sigma_ * (1.0 - Math.exp(-kappaHat_ * resetTime)));
-        final double Lambda = B * Math.exp(-kappaHat_ * resetTime) * v0_;
+        final double B = 4.0 * kappaHat_ / (sigma_ * sigma_ * (1.0 - JQuantMath.exp(-kappaHat_ * resetTime)));
+        final double Lambda = B * JQuantMath.exp(-kappaHat_ * resetTime) * v0_;
 
-        final double term1 = Math.exp(-0.5 * (B * varReset + Lambda)) * B / 2.0;
-        final double term2 = Math.pow(B * varReset / Lambda, 0.5 * (R_ / 2.0 - 1.0));
+        final double term1 = JQuantMath.exp(-0.5 * (B * varReset + Lambda)) * B / 2.0;
+        final double term2 = JQuantMath.pow(B * varReset / Lambda, 0.5 * (R_ / 2.0 - 1.0));
         final double term3 = ModifiedBesselFunction.i(R_ / 2.0 - 1.0, Math.sqrt(Lambda * B * varReset));
         return term1 * term2 * term3;
     }
@@ -199,7 +200,7 @@ public class AnalyticHestonForwardEuropeanEngine extends ForwardVanillaOption.En
     private double[] calculateP1P2Hat(final double tenor, final double resetTime, final double moneyness,
             final double ratio, final double phiRightLimit, final double nuRightLimit) {
         final Handle< Quote > unitQuote = new Handle< Quote >(new SimpleQuote(1.0));
-        final double logMoneyness = Math.log(moneyness * ratio);
+        final double logMoneyness = JQuantMath.log(moneyness * ratio);
 
         final P12HatIntegrand p1Hat = new P12HatIntegrand(tenor, resetTime, unitQuote, logMoneyness, true,
                 phiRightLimit, nuRightLimit);
@@ -214,7 +215,7 @@ public class AnalyticHestonForwardEuropeanEngine extends ForwardVanillaOption.En
     private double[] calculateP1P2(final double tenor, final Handle< Quote > St, final double K, final double ratio,
             final double phiRightLimit) {
         final AnalyticHestonEngine engine = forwardChF(St, v0_);
-        final double logK = Math.log(K * ratio / St.currentLink().value());
+        final double logK = JQuantMath.log(K * ratio / St.currentLink().value());
 
         final GaussLegendreIntegration integrator = new GaussLegendreIntegration(128);
         final P12Integrand p1 = new P12Integrand(engine, logK, tenor, true, phiRightLimit);

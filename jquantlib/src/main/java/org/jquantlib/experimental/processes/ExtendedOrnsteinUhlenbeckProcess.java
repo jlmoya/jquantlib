@@ -27,6 +27,7 @@ package org.jquantlib.experimental.processes;
 import org.jquantlib.QL;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.GaussLobattoIntegral;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.OrnsteinUhlenbeckProcess;
 import org.jquantlib.processes.StochasticProcess1D;
 
@@ -105,23 +106,23 @@ public class ExtendedOrnsteinUhlenbeckProcess extends StochasticProcess1D {
     public double expectation(final double t0, final double x0, final double dt) {
         switch ( discretization_ ) {
         case MidPoint:
-            return ouProcess_.expectation(t0, x0, dt) + b_.op(t0 + 0.5 * dt) * (1.0 - Math.exp(-speed_ * dt));
+            return ouProcess_.expectation(t0, x0, dt) + b_.op(t0 + 0.5 * dt) * (1.0 - JQuantMath.exp(-speed_ * dt));
         case Trapezodial: {
             final double t = t0 + dt;
             final double u = t0;
             final double bt = b_.op(t);
             final double bu = b_.op(u);
-            final double ex = Math.exp(-speed_ * dt);
+            final double ex = JQuantMath.exp(-speed_ * dt);
             return ouProcess_.expectation(t0, x0, dt) + bt - ex * bu - (bt - bu) / (speed_ * dt) * (1 - ex);
         }
         case GaussLobatto: {
             final Ops.DoubleOp integrand = new Ops.DoubleOp() {
                 @Override
                 public double op(final double s) {
-                    return b_.op(s) * Math.exp(speed_ * s);
+                    return b_.op(s) * JQuantMath.exp(speed_ * s);
                 }
             };
-            return ouProcess_.expectation(t0, x0, dt) + speed_ * Math.exp(-speed_ * (t0 + dt))
+            return ouProcess_.expectation(t0, x0, dt) + speed_ * JQuantMath.exp(-speed_ * (t0 + dt))
                     * new GaussLobattoIntegral(100000, intEps_).op(integrand, t0, t0 + dt);
         }
         default:

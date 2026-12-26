@@ -30,6 +30,7 @@ import org.jquantlib.instruments.CashOrNothingPayoff;
 import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.StrikedTypePayoff;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
@@ -165,10 +166,10 @@ public class FdBlackScholesRebateEngine extends BarrierOption.EngineImpl {
         double xMin = Double.NaN;
         double xMax = Double.NaN;
         if ( a.barrierType == BarrierType.DownIn || a.barrierType == BarrierType.DownOut ) {
-            xMin = Math.log(a.barrier);
+            xMin = JQuantMath.log(a.barrier);
         }
         if ( a.barrierType == BarrierType.UpIn || a.barrierType == BarrierType.UpOut ) {
-            xMax = Math.log(a.barrier);
+            xMax = JQuantMath.log(a.barrier);
         }
 
         final Fdm1dMesher equityMesher = new FdmBlackScholesMesher(xGrid, process, maturity, payoff.strike(), xMin, xMax,

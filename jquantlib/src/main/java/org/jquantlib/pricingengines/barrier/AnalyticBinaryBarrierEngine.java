@@ -32,6 +32,7 @@ import org.jquantlib.instruments.*;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 
@@ -132,7 +133,7 @@ public class AnalyticBinaryBarrierEngine extends BarrierOption.EngineImpl {
         final BarrierType barrierType = a.barrierType;
 
         final double stdDev = Math.sqrt(variance);
-        double mu = Math.log(dividendDiscount / discount) / variance - 0.5;
+        double mu = JQuantMath.log(dividendDiscount / discount) / variance - 0.5;
         double K = 0;
 
         if (payoff instanceof CashOrNothingPayoff cnp) {
@@ -144,11 +145,11 @@ public class AnalyticBinaryBarrierEngine extends BarrierOption.EngineImpl {
             K = spot * dividendDiscount / discount; // forward
         }
 
-        final double logSX = Math.log(spot / strike);
-        final double logSH = Math.log(spot / barrier);
-        final double logHS = Math.log(barrier / spot);
-        final double logH2SX = Math.log(barrier * barrier / (spot * strike));
-        final double HS2mu = Math.pow(barrier / spot, 2 * mu);
+        final double logSX = JQuantMath.log(spot / strike);
+        final double logSH = JQuantMath.log(spot / barrier);
+        final double logHS = JQuantMath.log(barrier / spot);
+        final double logH2SX = JQuantMath.log(barrier * barrier / (spot * strike));
+        final double HS2mu = JQuantMath.pow(barrier / spot, 2 * mu);
 
         final double eta = (barrierType == BarrierType.DownIn || barrierType == BarrierType.DownOut) ? 1.0 : -1.0;
         final double phi = (type == Option.Type.Call) ? 1.0 : -1.0;

@@ -24,6 +24,7 @@ package org.jquantlib.math.distributions;
 
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -99,7 +100,7 @@ public class MoroInverseCumulativeNormal extends NormalDistribution implements O
                 result = x;
             else
                 result = 1.0 - x;
-            result = Math.log(-Math.log(result));
+            result = JQuantMath.log(-JQuantMath.log(result));
             result = c0_ + result * (c1_ + result * (c2_ + result * (c3_ + result * (c4_ + result * (c5_ + result * (c6_
                     + result * (c7_ + result * c8_)))))));
             if ( x < 0.5 )

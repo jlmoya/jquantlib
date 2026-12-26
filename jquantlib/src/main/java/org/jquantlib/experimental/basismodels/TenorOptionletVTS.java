@@ -30,6 +30,7 @@ package org.jquantlib.experimental.basismodels;
 
 import org.jquantlib.QL;
 import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.volatilities.SmileSection;
@@ -165,7 +166,7 @@ public class TenorOptionletVTS extends OptionletVolatilityStructure {
         public double correlation(final double start1, final double start2) {
             final double rhoInf = rhoInf_.apply(start1);
             final double beta = beta_.apply(start1);
-            return rhoInf + (1.0 - rhoInf) * Math.exp(-beta * Math.abs(start2 - start1));
+            return rhoInf + (1.0 - rhoInf) * JQuantMath.exp(-beta * Math.abs(start2 - start1));
         }
 
         /** Callable that returns rhoInf as a function of startTime. */

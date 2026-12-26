@@ -38,6 +38,7 @@
 package org.jquantlib.math;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Fast Fourier Transform (radix-2, in-place, Cooley–Tukey).
@@ -75,8 +76,8 @@ public final class FastFourierTransform {
             return;
         }
         final long m = 1L << order;
-        cs_[order - 1] = Math.cos(2.0 * Math.PI / m);
-        sn_[order - 1] = Math.sin(2.0 * Math.PI / m);
+        cs_[order - 1] = JQuantMath.cos(2.0 * Math.PI / m);
+        sn_[order - 1] = JQuantMath.sin(2.0 * Math.PI / m);
         for ( int i = order - 1; i > 0; --i ) {
             cs_[i - 1] = cs_[i] * cs_[i] - sn_[i] * sn_[i];
             sn_[i - 1] = 2.0 * sn_[i] * cs_[i];
@@ -88,7 +89,7 @@ public final class FastFourierTransform {
      */
     public static int minOrder(final int inputSize) {
         QL.require(inputSize > 0, "input size must be positive");
-        return (int) Math.ceil(Math.log(inputSize) / Math.log(2.0));
+        return (int) Math.ceil(JQuantMath.log(inputSize) / JQuantMath.log(2.0));
     }
 
     private static int bitReverse(int x, final int order) {

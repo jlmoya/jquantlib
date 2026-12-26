@@ -37,6 +37,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.montecarlo.Path;
 import org.jquantlib.methods.montecarlo.PathPricer;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
@@ -144,20 +145,21 @@ public final class MCDigitalEngine extends MCVanillaEngine {
             final int n = path.length();
             QL.require(n > 1, "the path cannot be empty");
 
-            double log_asset_price = Math.log(path.front());
+            double log_asset_price = JQuantMath.log(path.front());
             final TimeGrid timeGrid = path.timeGrid();
             final double[] u = sequenceGen_.nextSequence().value();
-            final double log_strike = Math.log(payoff_.strike());
+            final double log_strike = JQuantMath.log(payoff_.strike());
 
             final Option.Type type = payoff_.optionType();
             if ( type == Option.Type.Call ) {
                 for ( int i = 0; i < n - 1; i++ ) {
-                    final double x = Math.log(path.get(i + 1) / path.get(i));
+                    final double x = JQuantMath.log(path.get(i + 1) / path.get(i));
                     // terminal or initial vol? — C++ uses initial (timeGrid[i+1])
-                    final double vol = diffProcess_.diffusion(timeGrid.get(i + 1), Math.exp(log_asset_price));
+                    final double vol = diffProcess_.diffusion(timeGrid.get(i + 1), JQuantMath.exp(log_asset_price));
                     final double dt = timeGrid.dt(i);
                     final double y =
-                            log_asset_price + 0.5 * (x + Math.sqrt(x * x - 2 * vol * vol * dt * Math.log(1 - u[i])));
+                            log_asset_price + 0.5
+                                    * (x + Math.sqrt(x * x - 2 * vol * vol * dt * JQuantMath.log(1 - u[i])));
                     // cross the strike
                     if ( y >= log_strike ) {
                         if ( exercise_.payoffAtExpiry() ) {
@@ -172,11 +174,11 @@ public final class MCDigitalEngine extends MCVanillaEngine {
                 }
             } else if ( type == Option.Type.Put ) {
                 for ( int i = 0; i < n - 1; i++ ) {
-                    final double x = Math.log(path.get(i + 1) / path.get(i));
-                    final double vol = diffProcess_.diffusion(timeGrid.get(i + 1), Math.exp(log_asset_price));
+                    final double x = JQuantMath.log(path.get(i + 1) / path.get(i));
+                    final double vol = diffProcess_.diffusion(timeGrid.get(i + 1), JQuantMath.exp(log_asset_price));
                     final double dt = timeGrid.dt(i);
                     final double y =
-                            log_asset_price + 0.5 * (x - Math.sqrt(x * x - 2 * vol * vol * dt * Math.log(u[i])));
+                            log_asset_price + 0.5 * (x - Math.sqrt(x * x - 2 * vol * vol * dt * JQuantMath.log(u[i])));
                     if ( y <= log_strike ) {
                         if ( exercise_.payoffAtExpiry() ) {
                             return payoff_.getCashPayoff() * discountTS_.discount(path.timeGrid().back());

@@ -34,6 +34,7 @@ import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.GaussKronrodNonAdaptive;
 import org.jquantlib.math.integrals.Integrator;
 import org.jquantlib.math.solvers1D.Brent;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.VolatilityType;
 
 import org.jquantlib.quotes.Handle;
@@ -146,7 +147,7 @@ public class LinearTsrPricer extends CmsCouponPricer implements MeanRevertingPri
             return yf;
         }
         final double mr = meanReversion_.currentLink().value();
-        return (1.0 - Math.exp(-mr * yf)) / mr;
+        return (1.0 - JQuantMath.exp(-mr * yf)) / mr;
     }
 
     private double singularTerms(final Option.Type type, final double strike) {
@@ -372,9 +373,9 @@ public class LinearTsrPricer extends CmsCouponPricer implements MeanRevertingPri
             final double lowerTmp;
             final double upperTmp;
             if ( smileSection_.volatilityType() == VolatilityType.ShiftedLognormal ) {
-                upperTmp = (atm + shift) * Math.exp(
+                upperTmp = (atm + shift) * JQuantMath.exp(
                         settings_.stdDevs_ * atmVol - 0.5 * atmVol * atmVol * smileSection_.exerciseTime()) - shift;
-                lowerTmp = (atm + shift) * Math.exp(
+                lowerTmp = (atm + shift) * JQuantMath.exp(
                         -settings_.stdDevs_ * atmVol - 0.5 * atmVol * atmVol * smileSection_.exerciseTime()) - shift;
             } else {
                 final double tmp = settings_.stdDevs_ * atmVol * Math.sqrt(smileSection_.exerciseTime());

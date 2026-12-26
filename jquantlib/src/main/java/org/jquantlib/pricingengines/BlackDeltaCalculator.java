@@ -37,6 +37,7 @@ import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.solvers1D.Brent;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -110,8 +111,8 @@ public class BlackDeltaCalculator {
             throw new LibraryException("non-negative standard deviation required: " + number(stdDev) + " not allowed");
         }
 
-        this.fExpPos = forward * Math.exp(0.5 * stdDev * stdDev);
-        this.fExpNeg = forward * Math.exp(-0.5 * stdDev * stdDev);
+        this.fExpPos = forward * JQuantMath.exp(0.5 * stdDev * stdDev);
+        this.fExpNeg = forward * JQuantMath.exp(-0.5 * stdDev * stdDev);
     }
 
     //
@@ -220,7 +221,7 @@ public class BlackDeltaCalculator {
 
         if ( stdDev >= Constants.QL_EPSILON ) {
             if ( strike > 0 ) {
-                final double d1 = Math.log(forward / strike) / stdDev + 0.5 * stdDev;
+                final double d1 = JQuantMath.log(forward / strike) / stdDev + 0.5 * stdDev;
                 return f.op(phi * d1);
             }
         } else {
@@ -249,7 +250,7 @@ public class BlackDeltaCalculator {
 
         if ( stdDev >= Constants.QL_EPSILON ) {
             if ( strike > 0 ) {
-                final double d2 = Math.log(forward / strike) / stdDev - 0.5 * stdDev;
+                final double d2 = JQuantMath.log(forward / strike) / stdDev - 0.5 * stdDev;
                 return f.op(phi * d2);
             }
         } else {
@@ -275,7 +276,7 @@ public class BlackDeltaCalculator {
 
         if ( stdDev >= Constants.QL_EPSILON ) {
             if ( strike > 0 ) {
-                final double d1 = Math.log(forward / strike) / stdDev + 0.5 * stdDev;
+                final double d1 = JQuantMath.log(forward / strike) / stdDev + 0.5 * stdDev;
                 final CumulativeNormalDistribution f = new CumulativeNormalDistribution();
                 nD1 = f.derivative(d1);
             }
@@ -290,7 +291,7 @@ public class BlackDeltaCalculator {
 
         if ( stdDev >= Constants.QL_EPSILON ) {
             if ( strike > 0 ) {
-                final double d2 = Math.log(forward / strike) / stdDev - 0.5 * stdDev;
+                final double d2 = JQuantMath.log(forward / strike) / stdDev - 0.5 * stdDev;
                 final CumulativeNormalDistribution f = new CumulativeNormalDistribution();
                 nD2 = f.derivative(d2);
             }
@@ -316,13 +317,13 @@ public class BlackDeltaCalculator {
         case Spot:
             QL.require(Math.abs(delta) <= fDiscount, "Spot delta out of range.");
             arg = -phi * invNorm.op(phi * delta / fDiscount) * stdDev + 0.5 * stdDev * stdDev;
-            res = forward * Math.exp(arg);
+            res = forward * JQuantMath.exp(arg);
             break;
 
         case Fwd:
             QL.require(Math.abs(delta) <= 1.0, "Forward delta out of range.");
             arg = -phi * invNorm.op(phi * delta) * stdDev + 0.5 * stdDev * stdDev;
-            res = forward * Math.exp(arg);
+            res = forward * JQuantMath.exp(arg);
             break;
 
         case PaSpot:

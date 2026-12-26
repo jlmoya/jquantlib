@@ -24,6 +24,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 import org.jquantlib.methods.finitedifferences.operators.FdmSquareRootFwdOp.TransformationType;
 import org.jquantlib.processes.HestonProcess;
@@ -143,8 +144,8 @@ public class FdmHestonFwdOp implements FdmLinearOpComposite {
         final double lowerBoundaryFactor = mapY.lowerBoundaryFactor(type);
         final double upperBoundaryFactor = mapY.upperBoundaryFactor(type);
 
-        final double logFacLow = (type == TransformationType.Log) ? Math.exp(mapY.v(0)) : 1.0;
-        final double logFacUpp = (type == TransformationType.Log) ? Math.exp(mapY.v(n + 1)) : 1.0;
+        final double logFacLow = (type == TransformationType.Log) ? JQuantMath.exp(mapY.v(0)) : 1.0;
+        final double logFacUpp = (type == TransformationType.Log) ? JQuantMath.exp(mapY.v(n + 1)) : 1.0;
 
         final double alpha = -2 * rho / mixedSigma * lowerBoundaryFactor * logFacLow;
         final double beta = -2 * rho / mixedSigma * upperBoundaryFactor * logFacUpp;
@@ -272,7 +273,7 @@ public class FdmHestonFwdOp implements FdmLinearOpComposite {
         for ( final FdmLinearOpIterator iter : mesher.layout() ) {
             final int nx = iter.coordinates()[0];
             if ( iter.coordinates()[1] == 0 ) {
-                final double x = Math.exp(mesher.location(iter, 0));
+                final double x = JQuantMath.exp(mesher.location(iter, 0));
                 final double spot = Math.min(leverageFct.maxStrike(), Math.max(leverageFct.minStrike(), x));
                 v.set(nx, CppMath.max(0.01, leverageFct.localVol(time, spot, true)));
             } else {

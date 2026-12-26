@@ -34,6 +34,7 @@ import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.Compounding;
@@ -219,25 +220,26 @@ public class AnalyticDoubleBarrierEngine extends DoubleBarrierOption.EngineImpl 
         double acc1 = 0.0;
         double acc2 = 0.0;
         for ( int n = -series_; n <= series_; ++n ) {
-            final double L2n = Math.pow(L, 2.0 * n);
-            final double U2n = Math.pow(H, 2.0 * n);
-            final double d1 = Math.log(S * U2n / (K * L2n)) / sd + bsigma;
-            final double d2 = Math.log(S * U2n / (H * L2n)) / sd + bsigma;
-            final double d3 = Math.log(Math.pow(L, 2.0 * n + 2.0) / (K * S * U2n)) / sd + bsigma;
-            final double d4 = Math.log(Math.pow(L, 2.0 * n + 2.0) / (H * S * U2n)) / sd + bsigma;
+            final double L2n = JQuantMath.pow(L, 2.0 * n);
+            final double U2n = JQuantMath.pow(H, 2.0 * n);
+            final double d1 = JQuantMath.log(S * U2n / (K * L2n)) / sd + bsigma;
+            final double d2 = JQuantMath.log(S * U2n / (H * L2n)) / sd + bsigma;
+            final double d3 = JQuantMath.log(JQuantMath.pow(L, 2.0 * n + 2.0) / (K * S * U2n)) / sd + bsigma;
+            final double d4 = JQuantMath.log(JQuantMath.pow(L, 2.0 * n + 2.0) / (H * S * U2n)) / sd + bsigma;
 
-            final double Hn = Math.pow(H, n);
-            final double Ln = Math.pow(L, n);
-            final double Lnp1 = Math.pow(L, n + 1);
+            final double Hn = JQuantMath.pow(H, n);
+            final double Ln = JQuantMath.pow(L, n);
+            final double Lnp1 = JQuantMath.pow(L, n + 1);
 
-            acc1 += Math.pow(Hn / Ln, mu1) * (f_.op(d1) - f_.op(d2)) - Math.pow(Lnp1 / (Hn * S), mu1) * (f_.op(d3)
+            acc1 += JQuantMath.pow(Hn / Ln, mu1) * (f_.op(d1) - f_.op(d2)) - JQuantMath.pow(Lnp1 / (Hn * S), mu1)
+                    * (f_.op(d3)
                     - f_.op(d4));
 
-            acc2 += Math.pow(Hn / Ln, mu1 - 2.0) * (f_.op(d1 - sd) - f_.op(d2 - sd))
-                    - Math.pow(Lnp1 / (Hn * S), mu1 - 2.0) * (f_.op(d3 - sd) - f_.op(d4 - sd));
+            acc2 += JQuantMath.pow(Hn / Ln, mu1 - 2.0) * (f_.op(d1 - sd) - f_.op(d2 - sd))
+                    - JQuantMath.pow(Lnp1 / (Hn * S), mu1 - 2.0) * (f_.op(d3 - sd) - f_.op(d4 - sd));
         }
 
-        final double rend = Math.exp(-dividendYield() * residualTime());
+        final double rend = JQuantMath.exp(-dividendYield() * residualTime());
         final double kov = S * rend * acc1 - K * riskFreeDiscount() * acc2;
         return CppMath.max(0.0, kov);
     }
@@ -264,25 +266,26 @@ public class AnalyticDoubleBarrierEngine extends DoubleBarrierOption.EngineImpl 
         double acc1 = 0.0;
         double acc2 = 0.0;
         for ( int n = -series_; n <= series_; ++n ) {
-            final double L2n = Math.pow(L, 2.0 * n);
-            final double U2n = Math.pow(H, 2.0 * n);
-            final double y1 = Math.log(S * U2n / Math.pow(L, 2.0 * n + 1.0)) / sd + bsigma;
-            final double y2 = Math.log(S * U2n / (K * L2n)) / sd + bsigma;
-            final double y3 = Math.log(Math.pow(L, 2.0 * n + 2.0) / (L * S * U2n)) / sd + bsigma;
-            final double y4 = Math.log(Math.pow(L, 2.0 * n + 2.0) / (K * S * U2n)) / sd + bsigma;
+            final double L2n = JQuantMath.pow(L, 2.0 * n);
+            final double U2n = JQuantMath.pow(H, 2.0 * n);
+            final double y1 = JQuantMath.log(S * U2n / JQuantMath.pow(L, 2.0 * n + 1.0)) / sd + bsigma;
+            final double y2 = JQuantMath.log(S * U2n / (K * L2n)) / sd + bsigma;
+            final double y3 = JQuantMath.log(JQuantMath.pow(L, 2.0 * n + 2.0) / (L * S * U2n)) / sd + bsigma;
+            final double y4 = JQuantMath.log(JQuantMath.pow(L, 2.0 * n + 2.0) / (K * S * U2n)) / sd + bsigma;
 
-            final double Hn = Math.pow(H, n);
-            final double Ln = Math.pow(L, n);
-            final double Lnp1 = Math.pow(L, n + 1);
+            final double Hn = JQuantMath.pow(H, n);
+            final double Ln = JQuantMath.pow(L, n);
+            final double Lnp1 = JQuantMath.pow(L, n + 1);
 
-            acc1 += Math.pow(Hn / Ln, mu1 - 2.0) * (f_.op(y1 - sd) - f_.op(y2 - sd))
-                    - Math.pow(Lnp1 / (Hn * S), mu1 - 2.0) * (f_.op(y3 - sd) - f_.op(y4 - sd));
+            acc1 += JQuantMath.pow(Hn / Ln, mu1 - 2.0) * (f_.op(y1 - sd) - f_.op(y2 - sd))
+                    - JQuantMath.pow(Lnp1 / (Hn * S), mu1 - 2.0) * (f_.op(y3 - sd) - f_.op(y4 - sd));
 
-            acc2 += Math.pow(Hn / Ln, mu1) * (f_.op(y1) - f_.op(y2)) - Math.pow(Lnp1 / (Hn * S), mu1) * (f_.op(y3)
+            acc2 += JQuantMath.pow(Hn / Ln, mu1) * (f_.op(y1) - f_.op(y2)) - JQuantMath.pow(Lnp1 / (Hn * S), mu1)
+                    * (f_.op(y3)
                     - f_.op(y4));
         }
 
-        final double rend = Math.exp(-dividendYield() * residualTime());
+        final double rend = JQuantMath.exp(-dividendYield() * residualTime());
         final double kov = K * riskFreeDiscount() * acc1 - S * rend * acc2;
         return CppMath.max(0.0, kov);
     }

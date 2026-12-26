@@ -23,6 +23,7 @@ package org.jquantlib.methods.lattices;
 
 import org.jquantlib.lang.annotation.NonNegative;
 import org.jquantlib.lang.annotation.Time;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.StochasticProcess1D;
 
 /**
@@ -51,7 +52,7 @@ public abstract class EqualProbabilitiesBinomialTree extends BinomialTree {
         final int j = index * 2 - i;
 
         // exploiting the forward value tree centering
-        return this.x0 * Math.exp(i * this.driftPerStep + j * this.up);
+        return this.x0 * JQuantMath.exp(i * this.driftPerStep + j * this.up);
     }
 
 }

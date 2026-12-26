@@ -46,6 +46,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
@@ -299,7 +300,8 @@ public class BachelierCalculator {
         if ( Closeness.isClose(maturity, 0.0) ) {
             return 0.0;
         }
-        return -(Math.log(discount) * value() + Math.log(forward / spot) * spot * delta(spot) + 0.5 * variance * gamma(
+        return -(JQuantMath.log(discount) * value() + JQuantMath.log(forward / spot) * spot * delta(spot) + 0.5
+                * variance * gamma(
                 spot)) / maturity;
     }
 

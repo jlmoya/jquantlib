@@ -25,6 +25,7 @@ import org.jquantlib.experimental.math.HybridSimulatedAnnealing.Sampler;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.math.randomnumbers.SeedGenerator;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Very-Fast-Annealing {@link Sampler}. Designed for use with {@link TemperatureVeryFastAnnealing}; requires the
@@ -62,7 +63,8 @@ public final class SamplerVeryFastAnnealing implements Sampler {
             while ( v < lower_.get(i) || v > upper_.get(i) ) {
                 final double draw = generator_.next().value();
                 final double sign = (0.5 < draw ? 1.0 : 0.0) - (draw < 0.5 ? 1.0 : 0.0);
-                final double y = sign * temp.get(i) * (Math.pow(1.0 + 1.0 / temp.get(i), Math.abs(2.0 * draw - 1.0))
+                final double y = sign * temp.get(i)
+                        * (JQuantMath.pow(1.0 + 1.0 / temp.get(i), Math.abs(2.0 * draw - 1.0))
                         - 1.0);
                 v = currentPoint.get(i) + y * (upper_.get(i) - lower_.get(i));
             }

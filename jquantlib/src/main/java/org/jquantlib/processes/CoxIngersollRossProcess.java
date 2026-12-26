@@ -25,6 +25,7 @@ package org.jquantlib.processes;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Cox-Ingersoll-Ross process.
@@ -111,7 +112,7 @@ public class CoxIngersollRossProcess extends StochasticProcess1D {
 
     @Override
     public double expectation(final double t0, final double x0, final double dt) {
-        return level_ + (x0 - level_) * Math.exp(-speed_ * dt);
+        return level_ + (x0 - level_) * JQuantMath.exp(-speed_ * dt);
     }
 
     @Override
@@ -125,8 +126,8 @@ public class CoxIngersollRossProcess extends StochasticProcess1D {
         // Note: uses {@code x0_} (initial), not the {@code x0} argument —
         // matches C++ verbatim (the runtime argument is ignored in the
         // closed-form expression).
-        final double e1 = Math.exp(-speed_ * dt);
-        final double e2 = Math.exp(-2.0 * speed_ * dt);
+        final double e1 = JQuantMath.exp(-speed_ * dt);
+        final double e2 = JQuantMath.exp(-2.0 * speed_ * dt);
         final double frac = (volatility_ * volatility_) / speed_;
         return x0_ * frac * (e1 - e2) + level_ * frac * (1.0 - e1) * (1.0 - e1);
     }
@@ -134,7 +135,7 @@ public class CoxIngersollRossProcess extends StochasticProcess1D {
     @Override
     public double evolve(final double t0, final double x0, final double dt, final double dw) {
         // Quadratic-Exponential discretisation (Andersen 2008).
-        final double ex = Math.exp(-speed_ * dt);
+        final double ex = JQuantMath.exp(-speed_ * dt);
 
         final double m = level_ + (x0 - level_) * ex;
         final double s2 = x0 * volatility_ * volatility_ * ex / speed_ * (1.0 - ex)
@@ -152,7 +153,7 @@ public class CoxIngersollRossProcess extends StochasticProcess1D {
 
             final double u = new CumulativeNormalDistribution().op(dw);
 
-            return (u <= p) ? 0.0 : Math.log((1.0 - p) / (1.0 - u)) / beta;
+            return (u <= p) ? 0.0 : JQuantMath.log((1.0 - p) / (1.0 - u)) / beta;
         }
     }
 }

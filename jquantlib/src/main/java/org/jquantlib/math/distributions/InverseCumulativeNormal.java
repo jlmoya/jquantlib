@@ -27,6 +27,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.randomnumbers.InverseCumulative;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -136,7 +137,7 @@ public class InverseCumulativeNormal implements InverseCumulative {
             }
         } else if ( x < xlow ) {
             // Rational approximation for the lower region 0<x<u_low
-            z = Math.sqrt(-2.0 * Math.log(x));
+            z = Math.sqrt(-2.0 * JQuantMath.log(x));
             z = (((((c1 * z + c2) * z + c3) * z + c4) * z + c5) * z + c6) / ((((d1 * z + d2) * z + d3) * z + d4) * z
                     + 1.0);
         } else if ( x <= xhigh ) {
@@ -147,7 +148,7 @@ public class InverseCumulativeNormal implements InverseCumulative {
                     ((((b1 * r + b2) * r + b3) * r + b4) * r + b5) * r + 1.0);
         } else {
             // Rational approximation for the upper region u_high<x<1
-            z = Math.sqrt(-2.0 * Math.log(1.0 - x));
+            z = Math.sqrt(-2.0 * JQuantMath.log(1.0 - x));
             z = -(((((c1 * z + c2) * z + c3) * z + c4) * z + c5) * z + c6) / ((((d1 * z + d2) * z + d3) * z + d4) * z
                     + 1.0);
         }
@@ -160,7 +161,7 @@ public class InverseCumulativeNormal implements InverseCumulative {
         if ( highPrecision ) {
             final CumulativeNormalDistribution f_ = new CumulativeNormalDistribution();
             // error
-            r = (f_.op(z) - x) * Constants.M_SQRT2 * Constants.M_SQRTPI * Math.exp(0.5 * z * z);
+            r = (f_.op(z) - x) * Constants.M_SQRT2 * Constants.M_SQRTPI * JQuantMath.exp(0.5 * z * z);
             //  Halley's method
             z -= r / (1 + 0.5 * z * r);
         }

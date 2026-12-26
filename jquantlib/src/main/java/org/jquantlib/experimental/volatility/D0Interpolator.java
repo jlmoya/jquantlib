@@ -27,6 +27,7 @@ package org.jquantlib.experimental.volatility;
 import org.jquantlib.QL;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.math.distributions.BoostGamma;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Five-linear interpolator for the no-arbitrage SABR absorption probability {@code d0(beta, nu, rho, sigmaI, tau)}.
@@ -80,7 +81,7 @@ public final class D0Interpolator {
         this.nu_ = nu;
         this.rho_ = rho;
         this.gamma_ = 1.0 / (2.0 * (1.0 - beta));
-        this.sigmaI_ = alpha * Math.pow(forward, beta - 1.0);
+        this.sigmaI_ = alpha * JQuantMath.pow(forward, beta - 1.0);
     }
 
     /**

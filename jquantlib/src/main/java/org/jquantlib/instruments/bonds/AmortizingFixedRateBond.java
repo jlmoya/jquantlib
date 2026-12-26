@@ -37,6 +37,7 @@ import org.jquantlib.cashflow.FixedRateLeg;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Bond;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.time.*;
 
 /**
@@ -178,7 +179,7 @@ public class AmortizingFixedRateBond extends Bond {
         notionals[0] = initialNotional;
         final double coupon = couponRate / sinkingFrequency.toInteger();
         double compoundedInterest = 1.0;
-        final double totalValue = Math.pow(1.0 + coupon, nPeriods);
+        final double totalValue = JQuantMath.pow(1.0 + coupon, nPeriods);
         for ( int i = 0; i < nPeriods - 1; ++i ) {
             compoundedInterest *= (1.0 + coupon);
             double currentNotional;

@@ -37,6 +37,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.NormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 
 /**
@@ -102,7 +103,7 @@ public class OperatorSplittingSpreadEngine extends SpreadBlackScholesVanillaEngi
         final double sig2 = vol2 * f2 / (f2 + k);
         final double sig_m = Math.sqrt(variance1 + sig2 * (sig2 - 2.0 * rho * vol1));
 
-        final double d1 = (Math.log(f1) - Math.log(f2 + k)) / sig_m + 0.5 * sig_m;
+        final double d1 = (JQuantMath.log(f1) - JQuantMath.log(f2 + k)) / sig_m + 0.5 * sig_m;
         final double d2 = d1 - sig_m;
 
         final double kirkCallNPV = df * (f1 * CDF.op(d1) - (f2 + k) * CDF.op(d2));
@@ -130,21 +131,22 @@ public class OperatorSplittingSpreadEngine extends SpreadBlackScholesVanillaEngi
         final double vol23 = vol22 * vol2;
 
         final double ooPlt;
-        if ( rs < Math.pow(Constants.QL_EPSILON, 0.625) ) {
+        if ( rs < JQuantMath.pow(Constants.QL_EPSILON, 0.625) ) {
             final double vol24 = vol22 * vol22;
             final double vol26 = vol22 * vol24;
             final double k2 = k * k;
             final double R22 = R2 * R2;
             final double R24 = R22 * R22;
             final double kmR22 = sq(k - R2);
-            final double lnR1 = Math.log(R1);
+            final double lnR1 = JQuantMath.log(R1);
 
             ooPlt = -0.0625 * (k2 * kmR22 * vol26 * (
                     -8.0 * R22 * R24 * (7.0 * k2 - 7.0 * k * R2 + R22) * vol12 * vol12 + kmR22 * R24 * vol12 * (
                             -112.0 * k * R2 + 16.0 * R22 + k2 * (124.0 + 3.0 * vol12)) * vol22
                             - 2.0 * kmR22 * kmR22 * R22 * (-28.0 * k * R2 + 4.0 * R22 + k2 * (34.0 + 3.0 * vol12))
                             * vol24 + 3.0 * k2 * kmR22 * kmR22 * kmR22 * vol26 - 4.0 * k * (k - R2) * R24 * lnR1 * (
-                            -4.0 * R22 * vol12 + 4.0 * kmR22 * vol22 + 3.0 * k * (k - R2) * vol22 * lnR1))) / (Math.exp(
+                            -4.0 * R22 * vol12 + 4.0 * kmR22 * vol22 + 3.0 * k * (k - R2) * vol22 * lnR1)))
+                                    / (JQuantMath.exp(
                     sq(-(R22 * vol12) + kmR22 * vol22 + 2.0 * R22 * lnR1) / (8.0 * R24 * vol12
                             - 8.0 * kmR22 * R22 * vol22)) * M_SQRTPI * M_SQRT2 * R22 * R24 * R2 * sq(
                     R22 * vol12 - kmR22 * vol22) * Math.sqrt(vol12 - (kmR22 * vol22) / R22));
@@ -160,7 +162,7 @@ public class OperatorSplittingSpreadEngine extends SpreadBlackScholesVanillaEngi
             final double iR24 = iR22 * iR22;
             final double a = vol12 - 2.0 * F2 * iR2 * rho * vol1 * vol2 + F22 * iR22 * vol22;
             final double a2 = a * a;
-            final double b = a / 2.0 + Math.log(R1);
+            final double b = a / 2.0 + JQuantMath.log(R1);
             final double b2 = b * b;
             final double c = Math.sqrt(a);
             final double d = b / c;
@@ -178,7 +180,7 @@ public class OperatorSplittingSpreadEngine extends SpreadBlackScholesVanillaEngi
                     - (e * iR2 * k * (d * l + (j * vol12) / (e * e)) * vol2) / (2.0 * c);
             final double n = (iat * (1.0 - (R2 * rho * vol1) / (F2 * vol2))) / R1
                     - (e * iR2 * k * ((f * iat) / R1 + b / (a * R1)) * vol2) / (2.0 * c);
-            final double o = df * Math.exp(-0.5 * f * f);
+            final double o = df * JQuantMath.exp(-0.5 * f * f);
             final double p = d * l + (j * vol12) / (e * e);
             final double q = (-2.0 * j * vol12 * (-(iR2 * vol2) + F2 * iR22 * vol2)) / (e * e * e);
             final double s = q - (b2 * g) / (2.0 * a2) - (b * f * g) / (2.0 * a * c) + (f * g) / (2.0 * c);

@@ -24,6 +24,7 @@ package org.jquantlib.experimental.math;
 import org.jquantlib.QL;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Isotropic random walk.
@@ -104,13 +105,13 @@ public class IsotropicRandomWalk {
             double phi = Math.PI * angleRng_.next().value();
             int idx = 0;
             for ( int i = 0; i < dim_ - 2; ++i ) {
-                out[idx] = radius * Math.cos(phi) * weights_[idx];
-                radius *= Math.sin(phi);
+                out[idx] = radius * JQuantMath.cos(phi) * weights_[idx];
+                radius *= JQuantMath.sin(phi);
                 phi = Math.PI * angleRng_.next().value();
                 ++idx;
             }
-            out[idx] = radius * Math.cos(2.0 * phi) * weights_[idx];
-            out[idx + 1] = radius * Math.sin(2.0 * phi) * weights_[idx + 1];
+            out[idx] = radius * JQuantMath.cos(2.0 * phi) * weights_[idx];
+            out[idx + 1] = radius * JQuantMath.sin(2.0 * phi) * weights_[idx + 1];
         } else {
             if ( angleRng_.next().value() < 0.5 ) {
                 out[0] = -radius * weights_[0];

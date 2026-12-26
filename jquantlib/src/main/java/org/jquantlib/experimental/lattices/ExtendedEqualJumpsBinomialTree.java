@@ -42,6 +42,7 @@
 
 package org.jquantlib.experimental.lattices;
 
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.StochasticProcess1D;
 
 /**
@@ -75,7 +76,7 @@ public abstract class ExtendedEqualJumpsBinomialTree extends ExtendedBinomialTre
         final /*@Time*/ double stepTime = i * this.dt;
         final long j = 2L * index - i;
         // exploiting equal jump and the x0_ tree centering
-        return this.x0 * Math.exp(j * dxStep(stepTime));
+        return this.x0 * JQuantMath.exp(j * dxStep(stepTime));
     }
 
     @Override

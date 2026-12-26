@@ -24,6 +24,7 @@ package org.jquantlib.methods.finitedifferences;
 
 import org.jquantlib.instruments.Option;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Shout option condition
@@ -53,7 +54,7 @@ public class ShoutCondition extends CurveDependentStepCondition {
 
     @Override
     public void applyTo(final Array a, final /*@Time*/ double t) {
-        disc = Math.exp(-rate * (t - resTime));
+        disc = JQuantMath.exp(-rate * (t - resTime));
         super.applyTo(a, t);
     }
 

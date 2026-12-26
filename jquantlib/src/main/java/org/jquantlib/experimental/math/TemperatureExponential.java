@@ -23,6 +23,7 @@ package org.jquantlib.experimental.math;
 import org.jquantlib.QL;
 import org.jquantlib.experimental.math.HybridSimulatedAnnealing.Temperature;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Geometric cooling: {@code T_i(k) = T0_i * power^{k_i}}. Default {@code power = 0.95}.
@@ -48,7 +49,7 @@ public final class TemperatureExponential implements Temperature {
         QL.require(currTemp.size() == initialTemp_.size(), "Incompatible input");
         QL.require(currTemp.size() == newTemp.size(), "Incompatible input");
         for ( int i = 0; i < initialTemp_.size(); ++i ) {
-            newTemp.set(i, initialTemp_.get(i) * Math.pow(power_, steps.get(i)));
+            newTemp.set(i, initialTemp_.get(i) * JQuantMath.pow(power_, steps.get(i)));
         }
     }
 }

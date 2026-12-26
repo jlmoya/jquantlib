@@ -27,6 +27,7 @@
 package org.jquantlib.math.copulas;
 
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -58,8 +59,8 @@ public final class FrankCopula implements Copula {
         if (v < 0.0 || v > 1.0) {
             throw new LibraryException("2nd argument (" + number(v) + ") must be in [0,1]");
         }
-        return -1.0 / theta * Math.log(1.0
-                + (Math.exp(-theta * u) - 1.0) * (Math.exp(-theta * v) - 1.0)
-                        / (Math.exp(-theta) - 1.0));
+        return -1.0 / theta * JQuantMath.log(1.0
+                + (JQuantMath.exp(-theta * u) - 1.0) * (JQuantMath.exp(-theta * v) - 1.0)
+                        / (JQuantMath.exp(-theta) - 1.0));
     }
 }

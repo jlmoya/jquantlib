@@ -36,6 +36,7 @@ import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.SimpleChooserOption;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.time.Date;
@@ -95,18 +96,19 @@ public class AnalyticSimpleChooserEngine extends OneAssetOption.EngineImpl {
         final double sqrtT = Math.sqrt(timeToMaturity);
         final double sqrtTc = Math.sqrt(timeToChoosing);
 
-        final double d = (Math.log(spot / strike)
+        final double d = (JQuantMath.log(spot / strike)
                 + ((riskFreeRate - dividendRate) + volatility * volatility * 0.5) * timeToMaturity) / (volatility
                 * sqrtT);
 
-        final double y = (Math.log(spot / strike) + (riskFreeRate - dividendRate) * timeToMaturity + (
+        final double y = (JQuantMath.log(spot / strike) + (riskFreeRate - dividendRate) * timeToMaturity + (
                 volatility * volatility * timeToChoosing / 2.0)) / (volatility * sqrtTc);
 
         final CumulativeNormalDistribution f = new CumulativeNormalDistribution();
 
-        r.value = spot * Math.exp(-dividendRate * timeToMaturity) * f.op(d) - strike * Math.exp(
-                -riskFreeRate * timeToMaturity) * f.op(d - volatility * sqrtT) - spot * Math.exp(
-                -dividendRate * timeToMaturity) * f.op(-y) + strike * Math.exp(-riskFreeRate * timeToMaturity) * f.op(
+        r.value = spot * JQuantMath.exp(-dividendRate * timeToMaturity) * f.op(d) - strike * JQuantMath.exp(
+                -riskFreeRate * timeToMaturity) * f.op(d - volatility * sqrtT) - spot * JQuantMath.exp(
+                -dividendRate * timeToMaturity) * f.op(-y) + strike * JQuantMath.exp(-riskFreeRate * timeToMaturity)
+                        * f.op(
                 -y + volatility * sqrtTc);
     }
 }

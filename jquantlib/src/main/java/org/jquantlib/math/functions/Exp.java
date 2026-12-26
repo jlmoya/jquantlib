@@ -22,6 +22,7 @@
 package org.jquantlib.math.functions;
 
 import org.jquantlib.math.Ops;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * A exp(n) function
@@ -36,7 +37,7 @@ public final class Exp implements Ops.DoubleOp {
 
     @Override
     public double op(final double a) {
-        return Math.exp(a);
+        return JQuantMath.exp(a);
     }
 
 }

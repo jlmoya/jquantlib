@@ -33,6 +33,7 @@ import org.jquantlib.instruments.ContinuousFloatingLookbackOption;
 import org.jquantlib.instruments.FloatingTypePayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.time.Frequency;
@@ -131,12 +132,12 @@ public class AnalyticContinuousFloatingLookbackEngine extends ContinuousFloating
         final double lambda = 2.0 * (riskFreeRate() - dividendYield()) / (vol * vol);
         final double s = underlying() / minmax();
         final double sd = stdDeviation();
-        final double d1 = Math.log(s) / sd + 0.5 * (lambda + 1.0) * sd;
+        final double d1 = JQuantMath.log(s) / sd + 0.5 * (lambda + 1.0) * sd;
         final double n1 = f.op(eta * d1);
         final double n2 = f.op(eta * (d1 - sd));
         final double n3 = f.op(eta * (-d1 + lambda * sd));
         final double n4 = f.op(eta * -d1);
-        final double pow_s = Math.pow(s, -lambda);
+        final double pow_s = JQuantMath.pow(s, -lambda);
         return eta * ((underlying() * dividendDiscount() * n1 - minmax() * riskFreeDiscount() * n2) + (
                 underlying() * riskFreeDiscount() * (pow_s * n3 - dividendDiscount() * n4 / riskFreeDiscount())
                         / lambda));

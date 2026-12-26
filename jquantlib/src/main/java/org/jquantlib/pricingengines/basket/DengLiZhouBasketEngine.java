@@ -43,6 +43,7 @@ import org.jquantlib.math.matrixutilities.CholeskyDecomposition;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.matrixutilities.PseudoSqrt;
 import org.jquantlib.math.matrixutilities.PseudoSqrt.SalvagingAlgorithm;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.time.Date;
 
@@ -140,13 +141,13 @@ public class DengLiZhouBasketEngine extends BasketOption.Engine {
         final Array mu = new Array(sz);
         final Array nu = new Array(sz);
         for ( int i = 0; i < sz; ++i ) {
-            mu.set(i, x.get(i) + Math.log(dq.get(i) / dr) - 0.5 * v.get(i));
+            mu.set(i, x.get(i) + JQuantMath.log(dq.get(i) / dr) - 0.5 * v.get(i));
             nu.set(i, Math.sqrt(v.get(i)));
         }
 
         double R = 0.0;
         for ( int i = 1; i < sz; ++i ) {
-            R += Math.exp(mu.get(i));
+            R += JQuantMath.exp(mu.get(i));
         }
 
         // Sigma_11: NxN sub-block rho[1..N, 1..N]
@@ -180,10 +181,11 @@ public class DengLiZhouBasketEngine extends BasketOption.Engine {
         for ( int ii = 1; ii <= N; ++ii ) {
             for ( int jj = ii; jj <= N; ++jj ) {
                 final double diag = (ii == jj)
-                        ? nu.get(jj) * nu.get(jj) * Math.exp(mu.get(jj)) / (nu.get(0) * (R + K))
+                        ? nu.get(jj) * nu.get(jj) * JQuantMath.exp(mu.get(jj)) / (nu.get(0) * (R + K))
                         : 0.0;
                 final double off =
-                        nu.get(ii) * nu.get(jj) * Math.exp(mu.get(ii) + mu.get(jj)) / (nu.get(0) * (R + K) * (R + K));
+                        nu.get(ii) * nu.get(jj) * JQuantMath.exp(mu.get(ii) + mu.get(jj))
+                                / (nu.get(0) * (R + K) * (R + K));
                 final double val = a * (diag - off);
                 E.set(ii - 1, jj - 1, val);
                 E.set(jj - 1, ii - 1, val);
@@ -204,13 +206,14 @@ public class DengLiZhouBasketEngine extends BasketOption.Engine {
             }
         }
 
-        final double c = -(Math.log(R + K) - mu.get(0)) / (nu.get(0) * sqSig_xy);
+        final double c = -(JQuantMath.log(R + K) - mu.get(0)) / (nu.get(0) * sqSig_xy);
 
         // d = (sig11Inv*sig10 - exp(mu_{1..})*nu_{1..}/(nu_0*(R+K)))/sqSig_xy
         final Array d = new Array(N);
         for ( int i = 0; i < N; ++i ) {
             final double t =
-                    (sig11Inv10.get(i) - Math.exp(mu.get(i + 1)) * nu.get(i + 1) / (nu.get(0) * (R + K))) / sqSig_xy;
+                    (sig11Inv10.get(i) - JQuantMath.exp(mu.get(i + 1)) * nu.get(i + 1) / (nu.get(0) * (R + K)))
+                            / sqSig_xy;
             d.set(i, t);
         }
 
@@ -264,10 +267,11 @@ public class DengLiZhouBasketEngine extends BasketOption.Engine {
         final Matrix DF = DM.mul(F);
 
         double npv =
-                dr * Math.exp(mu.get(0) + 0.5 * nu.get(0) * nu.get(0)) * I(C[0], trF2, DM, DF, 0) - K * dr * I(C[N + 1],
+                dr * JQuantMath.exp(mu.get(0) + 0.5 * nu.get(0) * nu.get(0)) * I(C[0], trF2, DM, DF, 0) - K * dr
+                        * I(C[N + 1],
                         trF2, DM, DF, N + 1);
         for ( int k = 1; k <= N; ++k ) {
-            npv -= dr * Math.exp(mu.get(k) + 0.5 * nu.get(k) * nu.get(k)) * I(C[k], trF2, DM, DF, k);
+            npv -= dr * JQuantMath.exp(mu.get(k) + 0.5 * nu.get(k) * nu.get(k)) * I(C[k], trF2, DM, DF, k);
         }
         return npv;
     }
@@ -426,7 +430,7 @@ public class DengLiZhouBasketEngine extends BasketOption.Engine {
         // Log spots — pass `Log(_s)` to the kernel.
         final Array logS = new Array(N + 1);
         for ( int i = 0; i < N + 1; ++i ) {
-            logS.set(i, Math.log(_s[i]));
+            logS.set(i, JQuantMath.log(_s[i]));
         }
         final Array dqA = new Array(_dq);
         final Array vA = new Array(_v);

@@ -23,6 +23,7 @@ package org.jquantlib.methods.finitedifferences.utilities;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
 import org.jquantlib.methods.finitedifferences.operators.FdmSquareRootFwdOp.TransformationType;
@@ -89,7 +90,7 @@ public class FdmHestonGreensFct {
 
         final double s0 = process.s0().currentLink().value();
         final double v0 = process.v0();
-        final double x0 = Math.log(s0) + (r - q - 0.5 * v0 * l0 * l0) * t;
+        final double x0 = JQuantMath.log(s0) + (r - q - 0.5 * v0 * l0 * l0) * t;
 
         final double rho = process.rho();
         final double theta = process.theta();
@@ -104,7 +105,7 @@ public class FdmHestonGreensFct {
             if ( trafoType != TransformationType.Log ) {
                 v = mesher.location(iter, 1);
             } else {
-                v = Math.exp(mesher.location(iter, 1));
+                v = JQuantMath.exp(mesher.location(iter, 1));
             }
 
             double retVal;
@@ -112,7 +113,7 @@ public class FdmHestonGreensFct {
             case ZeroCorrelation: {
                 final double sd_x = l0 * Math.sqrt(v0 * t);
                 final double dx = (x - x0) / sd_x;
-                final double p_x = Constants.M_1_SQRTPI * Constants.M_SQRT1_2 / sd_x * Math.exp(-0.5 * dx * dx);
+                final double p_x = Constants.M_1_SQRTPI * Constants.M_SQRT1_2 / sd_x * JQuantMath.exp(-0.5 * dx * dx);
                 final double p_v = new SquareRootProcessRNDCalculator(v0, kappa, theta, sigma).pdf(v, t);
                 retVal = p_v * p_x;
                 break;
@@ -127,7 +128,7 @@ public class FdmHestonGreensFct {
                 final double dx = (x - x0) / sd_x;
                 final double dv = (v - z0) / sd_v;
                 final double oneMR2 = 1.0 - rho * rho;
-                retVal = 1.0 / (Constants.M_TWOPI * sd_x * sd_v * Math.sqrt(oneMR2)) * Math.exp(
+                retVal = 1.0 / (Constants.M_TWOPI * sd_x * sd_v * Math.sqrt(oneMR2)) * JQuantMath.exp(
                         -(dx * dx + dv * dv - 2.0 * rho * dx * dv) / (2.0 * oneMR2));
                 break;
             }
@@ -143,7 +144,7 @@ public class FdmHestonGreensFct {
                 // no Jacobian
                 break;
             case Power:
-                retVal *= Math.pow(v, 1.0 - 2.0 * kappa * theta / (sigma * sigma));
+                retVal *= JQuantMath.pow(v, 1.0 - 2.0 * kappa * theta / (sigma * sigma));
                 break;
             default:
                 throw new LibraryException("unknown transformation type");

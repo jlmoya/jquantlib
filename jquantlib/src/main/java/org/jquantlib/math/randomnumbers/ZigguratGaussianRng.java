@@ -32,6 +32,7 @@
 
 package org.jquantlib.math.randomnumbers;
 
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.montecarlo.Sample;
 
 /**
@@ -210,7 +211,7 @@ public final class ZigguratGaussianRng {
     }
 
     private static double pdf(final double x) {
-        return Math.exp(-x * x / 2.0);
+        return JQuantMath.exp(-x * x / 2.0);
     }
 
     private static double normX(final int i) {
@@ -257,8 +258,8 @@ public final class ZigguratGaussianRng {
         double x;
         double y;
         do {
-            x = Math.log(uint64Generator_.nextReal()) / NORM_R;
-            y = Math.log(uint64Generator_.nextReal());
+            x = JQuantMath.log(uint64Generator_.nextReal()) / NORM_R;
+            y = JQuantMath.log(uint64Generator_.nextReal());
         } while ( -2.0 * y < x * x );
 
         return (u < 0.0) ? x - NORM_R : NORM_R - x;

@@ -52,6 +52,7 @@ import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.PositiveConstraint;
 import org.jquantlib.math.solvers1D.Brent;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.lattices.Lattice;
 import org.jquantlib.methods.lattices.TrinomialTree;
 import org.jquantlib.model.NullParameter;
@@ -351,7 +352,7 @@ public class GeneralizedHullWhite extends OneFactorAffineModel implements TermSt
     @Override
     protected double B(final /*@Time*/ double t, final /*@Time*/ double T) /*@ReadOnly*/ {
         final double lnEt = integrateMeanReversion(speed_, 0.0, t);
-        final double Et = Math.exp(lnEt);
+        final double Et = JQuantMath.exp(lnEt);
         double B = 0.0;
         int N = (int) Math.min((double) ((long) (T - t) * 365L), 2000.0);
         // The C++ code is `Size N = std::min<Size>(Size((T-t)*365), 2000);`
@@ -369,7 +370,7 @@ public class GeneralizedHullWhite extends OneFactorAffineModel implements TermSt
             b = speed_.op(_t);
             c = speed_.op(_t + dt);
             total += (dt * (2.0 / 6.0)) * (a + 4.0 * b + c);
-            B += (2.0 * dt) / Math.exp(lnEt + total);
+            B += (2.0 * dt) / JQuantMath.exp(lnEt + total);
             _t += 2.0 * dt;
         }
         B *= Et;
@@ -387,18 +388,18 @@ public class GeneralizedHullWhite extends OneFactorAffineModel implements TermSt
         double a, b, c, _t, lnE = lnEt;
         _t = t;
         double vol = vol_.op(_t);
-        Eu = Math.exp(lnE);
+        Eu = JQuantMath.exp(lnE);
         c = Eu * Eu * vol * vol;
         _t += dt;
         for ( int i = 0; i < N; i++ ) {
             a = c;
             vol = vol_.op(_t);
             lnE += speed_.op(_t) * dt;
-            Eu = Math.exp(lnE);
+            Eu = JQuantMath.exp(lnE);
             b = Eu * Eu * vol * vol;
             vol = vol_.op(_t + dt);
             lnE += speed_.op(_t + dt) * dt;
-            Eu = Math.exp(lnE);
+            Eu = JQuantMath.exp(lnE);
             c = Eu * Eu * vol * vol;
             V += (dt * (2.0 / 6.0)) * (a + 4.0 * b + c);
             _t += 2.0 * dt;
@@ -415,8 +416,8 @@ public class GeneralizedHullWhite extends OneFactorAffineModel implements TermSt
                 .forwardRate(t, t, Compounding.Continuous, Frequency.NoFrequency).rate();
         final double BtT = B(t, T);
         final double Vr = V(0.0, t);
-        final double AtT = Math.log(discount2 / discount1) + BtT * forward - 0.5 * BtT * BtT * Vr;
-        return Math.exp(AtT);
+        final double AtT = JQuantMath.log(discount2 / discount1) + BtT * forward - 0.5 * BtT * BtT * Vr;
+        return JQuantMath.exp(AtT);
     }
 
     /**
@@ -465,7 +466,7 @@ public class GeneralizedHullWhite extends OneFactorAffineModel implements TermSt
                 double v = discountBond;
                 double x = xMinFinal;
                 for ( int j = 0; j < sizeI; j++ ) {
-                    final double discount = Math.exp(-finvOp.op(theta + x) * dtFinal);
+                    final double discount = JQuantMath.exp(-finvOp.op(theta + x) * dtFinal);
                     v -= statePrices.get(j) * discount;
                     x += dxFinal;
                 }
@@ -639,7 +640,7 @@ public class GeneralizedHullWhite extends OneFactorAffineModel implements TermSt
                         .forwardRate(t, t, Compounding.Continuous, Frequency.NoFrequency).rate();
                 final double temp = (a < Math.sqrt(org.jquantlib.math.Constants.QL_EPSILON))
                         ? sigma * t
-                        : sigma * (1.0 - Math.exp(-a * t)) / a;
+                        : sigma * (1.0 - JQuantMath.exp(-a * t)) / a;
                 return forwardRate + 0.5 * temp * temp;
             }
         }

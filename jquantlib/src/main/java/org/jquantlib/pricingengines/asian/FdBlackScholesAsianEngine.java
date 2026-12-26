@@ -20,6 +20,7 @@ import org.jquantlib.instruments.AverageType;
 import org.jquantlib.instruments.DiscreteAveragingAsianOption;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
@@ -125,8 +126,8 @@ public class FdBlackScholesAsianEngine extends DiscreteAveragingAsianOption.Engi
                 * Math.sqrt(maturity);
         final double rRange = sigmaSqrtT * normInvEps;
 
-        final double xMin = Math.min(Math.log(avg) - 0.25 * rRange, Math.log(spot) - 1.5 * rRange);
-        final double xMax = Math.max(Math.log(avg) + 0.25 * rRange, Math.log(spot) + 1.5 * rRange);
+        final double xMin = Math.min(JQuantMath.log(avg) - 0.25 * rRange, JQuantMath.log(spot) - 1.5 * rRange);
+        final double xMax = Math.max(JQuantMath.log(avg) + 0.25 * rRange, JQuantMath.log(spot) + 1.5 * rRange);
 
         final Fdm1dMesher averageMesher = new FdmBlackScholesMesher(aGrid_, process_, maturity, payoff.strike(),
                 xMin, xMax, 0.0001, 1.5, Double.NaN, Double.NaN, null);

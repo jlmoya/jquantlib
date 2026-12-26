@@ -43,6 +43,7 @@ import org.jquantlib.math.optimization.LevenbergMarquardt;
 import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.OptimizationMethod;
 import org.jquantlib.math.optimization.Problem;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.termstructures.Bootstrap;
 import org.jquantlib.termstructures.RateHelper;
 import org.jquantlib.time.Date;
@@ -454,18 +455,18 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
     private double transformDirect(final double x, final int i) {
         final Traits traits = ts.traits();
         if ( traits instanceof Discount ) {
-            return Math.exp(x);
+            return JQuantMath.exp(x);
         }
-        return traits instanceof SimpleZeroYield ? Math.exp(x) + SimpleZeroYield.transformOffset(times[i]) : x;
+        return traits instanceof SimpleZeroYield ? JQuantMath.exp(x) + SimpleZeroYield.transformOffset(times[i]) : x;
     }
 
     /** Inverse of {@link #transformDirect(double, int)}. */
     private double transformInverse(final double x, final int i) {
         final Traits traits = ts.traits();
         if ( traits instanceof Discount ) {
-            return Math.log(x);
+            return JQuantMath.log(x);
         }
-        return traits instanceof SimpleZeroYield ? Math.log(x - SimpleZeroYield.transformOffset(times[i])) : x;
+        return traits instanceof SimpleZeroYield ? JQuantMath.log(x - SimpleZeroYield.transformOffset(times[i])) : x;
     }
 
     /** One value per instrument in use, then the additional penalties. */

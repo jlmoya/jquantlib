@@ -24,6 +24,7 @@ package org.jquantlib.methods.finitedifferences.utilities;
 
 import org.jquantlib.math.distributions.BoostGamma;
 import org.jquantlib.math.distributions.BoostNonCentralChiSquared;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Risk-neutral density calculator for the square-root process
@@ -69,7 +70,8 @@ public class SquareRootProcessRNDCalculator implements RiskNeutralDensityCalcula
     public double stationary_pdf(final double v) {
         final double alpha = 0.5 * df_;
         final double beta = alpha / theta_;
-        return Math.pow(beta, alpha) * Math.pow(v, alpha - 1.0) * Math.exp(-beta * v - BoostGamma.lgamma(alpha));
+        return JQuantMath.pow(beta, alpha) * JQuantMath.pow(v, alpha - 1.0)
+                * JQuantMath.exp(-beta * v - BoostGamma.lgamma(alpha));
     }
 
     public double stationary_cdf(final double v) {
@@ -83,10 +85,10 @@ public class SquareRootProcessRNDCalculator implements RiskNeutralDensityCalcula
     }
 
     private double scale(final double t) {
-        return d_ / (1.0 - Math.exp(-kappa_ * t));
+        return d_ / (1.0 - JQuantMath.exp(-kappa_ * t));
     }
 
     private BoostNonCentralChiSquared distribution(final double k, final double t) {
-        return new BoostNonCentralChiSquared(df_, k * v0_ * Math.exp(-kappa_ * t));
+        return new BoostNonCentralChiSquared(df_, k * v0_ * JQuantMath.exp(-kappa_ * t));
     }
 }

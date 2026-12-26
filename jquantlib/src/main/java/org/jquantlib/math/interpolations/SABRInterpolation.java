@@ -301,7 +301,7 @@ public class SABRInterpolation extends AbstractInterpolation {
             // params drift outside the standard transformation domain.
             final Array x = new Array(4);
             x.set(0, y.get(0) < 25.0 + EPS1 ? Math.sqrt(y.get(0) - EPS1) : (y.get(0) - EPS1 + 25.0) / 10.0);
-            x.set(1, Math.sqrt(-Math.log(y.get(1))));
+            x.set(1, Math.sqrt(-JQuantMath.log(y.get(1))));
             x.set(2, y.get(2) < 25.0 + EPS1 ? Math.sqrt(y.get(2) - EPS1) : (y.get(2) - EPS1 + 25.0) / 10.0);
             x.set(3, Math.asin(y.get(3) / EPS2));
             return x;
@@ -312,10 +312,11 @@ public class SABRInterpolation extends AbstractInterpolation {
             // Mirrors C++ sabrinterpolation.hpp lines 116-129.
             final Array y = new Array(4);
             y.set(0, Math.abs(x.get(0)) < 5.0 ? x.get(0) * x.get(0) + EPS1 : (10.0 * Math.abs(x.get(0)) - 25.0) + EPS1);
-            y.set(1, Math.abs(x.get(1)) < Math.sqrt(-Math.log(EPS1)) ? Math.exp(-(x.get(1) * x.get(1))) : EPS1);
+            y.set(1, Math.abs(x.get(1)) < Math.sqrt(-JQuantMath.log(EPS1)) ? JQuantMath.exp(-(x.get(1) * x.get(1)))
+                    : EPS1);
             y.set(2, Math.abs(x.get(2)) < 5.0 ? x.get(2) * x.get(2) + EPS1 : (10.0 * Math.abs(x.get(2)) - 25.0) + EPS1);
             y.set(3, Math.abs(x.get(3)) < 2.5 * Math.PI
-                    ? EPS2 * Math.sin(x.get(3))
+                    ? EPS2 * JQuantMath.sin(x.get(3))
                     : EPS2 * (x.get(3) > 0.0 ? 1.0 : -1.0));
             return y;
         }

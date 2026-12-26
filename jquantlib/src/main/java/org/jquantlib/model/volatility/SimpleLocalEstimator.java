@@ -39,6 +39,7 @@
 
 package org.jquantlib.model.volatility;
 
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.TimeSeries;
 
@@ -67,7 +68,7 @@ public class SimpleLocalEstimator {
         while ( dates.hasNext() ) {
             final Date date = dates.next();
             final double curr = quotes.get(date);
-            final double value = Math.abs(Math.log(curr / prev)) / Math.sqrt(yearFraction);
+            final double value = Math.abs(JQuantMath.log(curr / prev)) / Math.sqrt(yearFraction);
             retval.put(date, value);
             prev = curr;
         }

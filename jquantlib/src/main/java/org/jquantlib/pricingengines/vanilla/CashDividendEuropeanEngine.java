@@ -56,6 +56,7 @@ import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.basket.ChoiBasketEngine;
@@ -198,8 +199,8 @@ public class CashDividendEuropeanEngine extends VanillaOption.EngineImpl {
 
         final List< GeneralizedBlackScholesProcess > processes = new ArrayList<>();
         for ( final Dividend div : underlyings ) {
-            final double r_mod = Math.log(rTS.currentLink().discount(div.date())) / maturity;
-            final double q_mod = Math.log(qTS.currentLink().discount(div.date())) / maturity;
+            final double r_mod = JQuantMath.log(rTS.currentLink().discount(div.date())) / maturity;
+            final double q_mod = JQuantMath.log(qTS.currentLink().discount(div.date())) / maturity;
 
             final Handle< Quote > divAmt = new Handle< Quote >(new SimpleQuote(div.amount()));
             final Handle< YieldTermStructure > qmrTS = new Handle< YieldTermStructure >(

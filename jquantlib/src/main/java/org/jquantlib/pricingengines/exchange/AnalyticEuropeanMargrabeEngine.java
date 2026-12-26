@@ -24,6 +24,7 @@ import org.jquantlib.instruments.MargrabeOption;
 import org.jquantlib.instruments.NullPayoff;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.NormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.time.Date;
 
@@ -83,7 +84,7 @@ public class AnalyticEuropeanMargrabeEngine extends MargrabeOption.EngineImpl {
         final double variance = variance1 + variance2 - 2.0 * rho_ * stdDev1 * stdDev2;
         final double stdDev = Math.sqrt(variance);
 
-        final double d1 = (Math.log((Q1 * forward1) / (Q2 * forward2)) + 0.5 * variance) / stdDev;
+        final double d1 = (JQuantMath.log((Q1 * forward1) / (Q2 * forward2)) + 0.5 * variance) / stdDev;
         final double d2 = d1 - stdDev;
 
         final CumulativeNormalDistribution cum = new CumulativeNormalDistribution();
@@ -96,8 +97,8 @@ public class AnalyticEuropeanMargrabeEngine extends MargrabeOption.EngineImpl {
         final DayCounter rfdc = process1_.riskFreeRate().currentLink().dayCounter();
         final double t = rfdc.yearFraction(process1_.riskFreeRate().currentLink().referenceDate(), lastDate);
         final double sqt = Math.sqrt(t);
-        final double q1 = -Math.log(dividendDiscount1) / (sqt * sqt);
-        final double q2 = -Math.log(dividendDiscount2) / (sqt * sqt);
+        final double q1 = -JQuantMath.log(dividendDiscount1) / (sqt * sqt);
+        final double q2 = -JQuantMath.log(dividendDiscount2) / (sqt * sqt);
 
         results_.value = riskFreeDiscount * (Q1 * forward1 * Nd1 - Q2 * forward2 * Nd2);
 

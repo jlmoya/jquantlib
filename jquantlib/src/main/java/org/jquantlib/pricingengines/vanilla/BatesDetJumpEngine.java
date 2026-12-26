@@ -18,6 +18,7 @@
 package org.jquantlib.pricingengines.vanilla;
 
 import org.jquantlib.math.Complex;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.equity.BatesDetJumpModel;
 
 /**
@@ -62,7 +63,7 @@ public class BatesDetJumpEngine extends BatesEngine {
         final double kappaLambda = detJumpModel_.kappaLambda();
         final double thetaLambda = detJumpModel_.thetaLambda();
 
-        final double expNegKLt = Math.exp(-kappaLambda * t);
+        final double expNegKLt = JQuantMath.exp(-kappaLambda * t);
         final double scaleA = (kappaLambda * t - 1.0 + expNegKLt) * thetaLambda / (kappaLambda * t * lambda);
         final double scaleB = (1.0 - expNegKLt) / (kappaLambda * t);
 

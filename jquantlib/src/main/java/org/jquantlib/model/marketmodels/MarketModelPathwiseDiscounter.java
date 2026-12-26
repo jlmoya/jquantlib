@@ -27,6 +27,7 @@
 package org.jquantlib.model.marketmodels;
 
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Pathwise discount-factor calculator with rate-derivative output.
@@ -126,7 +127,7 @@ public class MarketModelPathwiseDiscounter {
             return;
         }
 
-        final double df = preDF * Math.pow(postDF / preDF, postWeight_);
+        final double df = preDF * JQuantMath.pow(postDF / preDF, postWeight_);
 
         factors[0] = df;
 

@@ -36,6 +36,7 @@ import org.jquantlib.math.interpolations.CubicInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.ode.AdaptiveRungeKutta;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.meshers.Concentrating1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesherComposite;
@@ -94,7 +95,7 @@ public class ZabrModel {
         this.forward_ = forward;
         this.alpha_ = alpha;
         this.beta_ = beta;
-        this.nu_ = nu * Math.pow(alpha, 1.0 - gamma); // C++ transformation
+        this.nu_ = nu * JQuantMath.pow(alpha, 1.0 - gamma); // C++ transformation
         this.rho_ = rho;
         this.gamma_ = gamma;
     }
@@ -226,13 +227,13 @@ public class ZabrModel {
         final double scaleFactor = 1.5;
         final double normInvEps = new InverseCumulativeNormal().op(1.0 - eps);
         // alphaI used for forward-grid scaling — see zabr.cpp line 206.
-        final double alphaI = alpha_ * Math.pow(forward_, beta_ - 1.0);
+        final double alphaI = alpha_ * JQuantMath.pow(forward_, beta_ - 1.0);
         // nu_ has already been transformed in the constructor (== nu * alpha^(1-gamma)).
         final double sqrtT = Math.sqrt(expiryTime_);
-        double v0 = alpha_ * Math.exp(-scaleFactor * normInvEps * sqrtT * nu_);
-        double v1 = alpha_ * Math.exp(scaleFactor * normInvEps * sqrtT * nu_);
-        double f0 = forward_ * Math.exp(-scaleFactor * normInvEps * sqrtT * alphaI);
-        double f1 = forward_ * Math.exp(scaleFactor * normInvEps * sqrtT * alphaI);
+        double v0 = alpha_ * JQuantMath.exp(-scaleFactor * normInvEps * sqrtT * nu_);
+        double v1 = alpha_ * JQuantMath.exp(scaleFactor * normInvEps * sqrtT * nu_);
+        double f0 = forward_ * JQuantMath.exp(-scaleFactor * normInvEps * sqrtT * alphaI);
+        double f1 = forward_ * JQuantMath.exp(scaleFactor * normInvEps * sqrtT * alphaI);
         v1 = CppMath.min(v1, 2.0);
         f0 = CppMath.min(strike / 2.0, f0);
         f1 = CppMath.max(strike * 1.5, CppMath.min(f1, CppMath.max(2.0, strike * 1.5)));
@@ -323,9 +324,9 @@ public class ZabrModel {
      */
     private double lognormalVolatilityHelper(final double strike, final double x) {
         if ( Closeness.isClose(strike, forward_) ) {
-            return Math.pow(forward_, beta_ - 1.0) * alpha_;
+            return JQuantMath.pow(forward_, beta_ - 1.0) * alpha_;
         }
-        return Math.log(forward_ / strike) / x;
+        return JQuantMath.log(forward_ / strike) / x;
     }
 
     /**
@@ -333,7 +334,7 @@ public class ZabrModel {
      */
     private double normalVolatilityHelper(final double strike, final double x) {
         if ( Closeness.isClose(strike, forward_) ) {
-            return Math.pow(forward_, beta_) * alpha_;
+            return JQuantMath.pow(forward_, beta_) * alpha_;
         }
         return (forward_ - strike) / x;
     }
@@ -342,7 +343,7 @@ public class ZabrModel {
      * Mirrors C++ {@code localVolatilityHelper} (zabr.cpp lines 97-102).
      */
     private double localVolatilityHelper(final double f, final double x) {
-        return alpha_ * Math.pow(Math.abs(f), beta_) / F(y(f), Math.pow(alpha_, gamma_ - 1.0) * x);
+        return alpha_ * JQuantMath.pow(Math.abs(f), beta_) / F(y(f), JQuantMath.pow(alpha_, gamma_ - 1.0) * x);
     }
 
     /**
@@ -370,7 +371,7 @@ public class ZabrModel {
         if ( Closeness.isClose(gamma_, 1.0) ) {
             for ( int m = 0; m < n; ++m ) {
                 final double J = Math.sqrt(1.0 + nu_ * nu_ * y[m] * y[m] - 2.0 * rho_ * nu_ * y[m]);
-                result[n - 1 - m] = Math.log((J + nu_ * y[m] - rho_) / (1.0 - rho_)) / nu_;
+                result[n - 1 - m] = JQuantMath.log((J + nu_ * y[m] - rho_) / (1.0 - rho_)) / nu_;
             }
             return result;
         }
@@ -391,7 +392,7 @@ public class ZabrModel {
             double u0 = 0.0;
             for ( int m = firstPositive + (dir == -1 ? -1 : 0); dir == -1 ? m >= 0 : m < n; m += dir ) {
                 final double u = rk.solve(this::F, u0, y0, y[m]);
-                result[n - 1 - m] = u * Math.pow(alpha_, 1.0 - gamma_);
+                result[n - 1 - m] = u * JQuantMath.pow(alpha_, 1.0 - gamma_);
                 u0 = u;
                 y0 = y[m];
             }
@@ -404,12 +405,12 @@ public class ZabrModel {
      */
     private double y(final double strike) {
         if ( Closeness.isClose(beta_, 1.0) ) {
-            return Math.log(forward_ / strike) * Math.pow(alpha_, gamma_ - 2.0);
+            return JQuantMath.log(forward_ / strike) * JQuantMath.pow(alpha_, gamma_ - 2.0);
         }
         final double term = (strike < 0.0)
-                ? Math.pow(forward_, 1.0 - beta_) + Math.pow(-strike, 1.0 - beta_)
-                : Math.pow(forward_, 1.0 - beta_) - Math.pow(strike, 1.0 - beta_);
-        return term * Math.pow(alpha_, gamma_ - 2.0) / (1.0 - beta_);
+                ? JQuantMath.pow(forward_, 1.0 - beta_) + JQuantMath.pow(-strike, 1.0 - beta_)
+                : JQuantMath.pow(forward_, 1.0 - beta_) - JQuantMath.pow(strike, 1.0 - beta_);
+        return term * JQuantMath.pow(alpha_, gamma_ - 2.0) / (1.0 - beta_);
     }
 
     /**

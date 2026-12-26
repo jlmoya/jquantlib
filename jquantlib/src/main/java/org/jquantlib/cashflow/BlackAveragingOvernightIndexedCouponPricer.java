@@ -32,6 +32,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.CppMath;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.quotes.Handle;
@@ -184,7 +185,7 @@ public class BlackAveragingOvernightIndexedCouponPricer extends ArithmeticAverag
             if ( !Closeness.isCloseEnough(fixingEndTime, T) ) {
                 final double diff = fixingEndTime - T;
                 final double span = fixingEndTime - fixingStartTime;
-                T += Math.pow(diff, 3.0) / Math.pow(span, 2.0) / 3.0;
+                T += JQuantMath.pow(diff, 3.0) / Math.pow(span, 2.0) / 3.0;
             }
             stdDev = sigma * Math.sqrt(T);
         }
@@ -277,11 +278,11 @@ public class BlackAveragingOvernightIndexedCouponPricer extends ArithmeticAverag
                 final double discountCutoffDate =
                         ts.discount(dates.get(nCutoff).add(1)) / ts.discount(dates.get(nCutoff));
                 final long cutoffSpan = dates.get(n).sub(dates.get(nCutoff));
-                endDiscount *= Math.pow(discountCutoffDate, cutoffSpan);
+                endDiscount *= JQuantMath.pow(discountCutoffDate, cutoffSpan);
             }
 
             final double tau = coupon_.dayCounter().yearFraction(dates.get(i), dates.get(dates.size() - 1));
-            double averageRate = -Math.log(endDiscount / startDiscount) / tau;
+            double averageRate = -JQuantMath.log(endDiscount / startDiscount) / tau;
 
             final OptionletVolatilityStructure vol = capletVolatility().currentLink();
             final double midPoint =

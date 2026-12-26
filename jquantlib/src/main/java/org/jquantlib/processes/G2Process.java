@@ -42,6 +42,7 @@ package org.jquantlib.processes;
 import org.jquantlib.QL;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.YieldTermStructure;
@@ -169,7 +170,7 @@ public class G2Process extends StochasticProcess {
         // E[z2(t0+dt) | z2(t0)] = z2(t0)*exp(-b*dt)
         double /* @Real */ shiftExp = 0.0;
         if ( !termStructure_.empty() ) {
-            shiftExp = phi(t0 + dt) - phi(t0) * Math.exp(-a_ * dt);
+            shiftExp = phi(t0 + dt) - phi(t0) * JQuantMath.exp(-a_ * dt);
         }
         return new Array(new double[] {
                 xProcess_.expectation(t0, z0.get(0), dt) + shiftExp,
@@ -189,8 +190,8 @@ public class G2Process extends StochasticProcess {
         final Matrix tmp = new Matrix(2, 2);
         final double sigma1 = xProcess_.stdDeviation(t0, x0.get(0), dt);
         final double sigma2 = yProcess_.stdDeviation(t0, x0.get(1), dt);
-        final double expa = Math.exp(-a_ * dt);
-        final double expb = Math.exp(-b_ * dt);
+        final double expa = JQuantMath.exp(-a_ * dt);
+        final double expb = JQuantMath.exp(-b_ * dt);
         final double H = (rho_ * sigma_ * eta_) / (a_ + b_) * (1 - expa * expb);
         final double den = (0.5 * sigma_ * eta_) * Math.sqrt((1 - expa * expa) * (1 - expb * expb) / (a_ * b_));
         final double newRho = H / den;
@@ -258,8 +259,8 @@ public class G2Process extends StochasticProcess {
         QL.require(!termStructure_.empty(), "no term structure given to G2Process");
         final /* @Rate */ double forward = termStructure_.currentLink()
                 .forwardRate(t, t, Compounding.Continuous, Frequency.NoFrequency).rate();
-        final /* @Real */ double temp1 = sigma_ * (1.0 - Math.exp(-a_ * t)) / a_;
-        final /* @Real */ double temp2 = eta_ * (1.0 - Math.exp(-b_ * t)) / b_;
+        final /* @Real */ double temp1 = sigma_ * (1.0 - JQuantMath.exp(-a_ * t)) / a_;
+        final /* @Real */ double temp2 = eta_ * (1.0 - JQuantMath.exp(-b_ * t)) / b_;
         return 0.5 * temp1 * temp1 + 0.5 * temp2 * temp2 + rho_ * temp1 * temp2 + forward;
     }
 

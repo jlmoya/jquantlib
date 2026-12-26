@@ -49,6 +49,7 @@ import org.jquantlib.math.distributions.BivariateCumulativeNormalDistributionDr7
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.NormalDistribution;
 import org.jquantlib.math.solvers1D.Brent;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.Compounding;
@@ -253,7 +254,7 @@ public class AnalyticCompoundOptionEngine extends OneAssetOption.EngineImpl {
     private double dPlus() {
         final double forward = spot() * dividendDiscountDaughter() / riskFreeDiscountDaughter();
         final double sd = stdDeviationDaughter();
-        return Math.log(forward / strikeDaughter()) / sd + 0.5 * sd;
+        return JQuantMath.log(forward / strikeDaughter()) / sd + 0.5 * sd;
     }
 
     private double dMinus() {
@@ -263,7 +264,7 @@ public class AnalyticCompoundOptionEngine extends OneAssetOption.EngineImpl {
     private double dPlusTau12(final double S) {
         final double forward = S * dividendDiscountMotherDaughter() / riskFreeDiscountMotherDaughter();
         final double sd = volatilityDaughter() * Math.sqrt(residualTimeMotherDaughter());
-        return Math.log(forward / strikeDaughter()) / sd + 0.5 * sd;
+        return JQuantMath.log(forward / strikeDaughter()) / sd + 0.5 * sd;
     }
 
     private double spot() {
@@ -283,8 +284,8 @@ public class AnalyticCompoundOptionEngine extends OneAssetOption.EngineImpl {
     private double transformX(final double X) {
         final double sd = stdDeviationMother();
         double resX = riskFreeDiscountMother() * X / (spot() * dividendDiscountMother());
-        resX = resX * Math.exp(0.5 * sd * sd);
-        resX = Math.log(resX);
+        resX = resX * JQuantMath.exp(0.5 * sd * sd);
+        resX = JQuantMath.log(resX);
         return resX / sd;
     }
 

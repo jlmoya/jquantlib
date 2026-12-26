@@ -26,6 +26,7 @@ import org.jquantlib.daycounters.Business252;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.OvernightIndex;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
@@ -81,7 +82,7 @@ public class Brlcdi extends OvernightIndex {
 
         final double discountStart = ts.currentLink().discount(startDate);
         final double discountEnd = ts.currentLink().discount(endDate);
-        return Math.pow(discountStart / discountEnd, 1.0 / yf) - 1.0;
+        return JQuantMath.pow(discountStart / discountEnd, 1.0 / yf) - 1.0;
     }
 
     @Override

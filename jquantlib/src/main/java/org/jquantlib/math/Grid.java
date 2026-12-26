@@ -40,6 +40,7 @@
 package org.jquantlib.math;
 
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * @author Dominik Holenstein
@@ -70,8 +71,8 @@ public final class Grid {
 
     static public Array BoundedLogGrid(double xMin, double xMax, int steps) {
         final Array result = new Array(steps + 1);
-        final double gridLogSpacing = (Math.log(xMax) - Math.log(xMin)) / (steps);
-        final double edx = Math.exp(gridLogSpacing);
+        final double gridLogSpacing = (JQuantMath.log(xMax) - JQuantMath.log(xMin)) / (steps);
+        final double edx = JQuantMath.exp(gridLogSpacing);
         result.set(0, xMin);
         for ( int j = 1; j < steps + 1; j++ ) {
             result.set(j, result.get(j - 1) * edx);

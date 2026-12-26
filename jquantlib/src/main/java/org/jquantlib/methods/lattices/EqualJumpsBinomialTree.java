@@ -23,6 +23,7 @@ package org.jquantlib.methods.lattices;
 
 import org.jquantlib.lang.annotation.NonNegative;
 import org.jquantlib.lang.annotation.Time;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.StochasticProcess1D;
 
 /**
@@ -49,7 +50,7 @@ public abstract class EqualJumpsBinomialTree extends BinomialTree {
     @Override
     public double underlying(final int i, final int index) {
         final int j = index * 2 - i;
-        return this.x0 * Math.exp(j * this.dx);
+        return this.x0 * JQuantMath.exp(j * this.dx);
     }
 
 }

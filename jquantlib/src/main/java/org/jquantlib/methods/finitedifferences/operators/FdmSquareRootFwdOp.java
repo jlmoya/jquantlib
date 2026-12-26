@@ -23,6 +23,7 @@ package org.jquantlib.methods.finitedifferences.operators;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 
 import java.util.ArrayList;
@@ -202,20 +203,22 @@ public class FdmSquareRootFwdOp implements FdmLinearOpComposite {
 
     private double f0Log() {
         final int n = 1;
-        final double muN = ((-kappa * theta - sigma * sigma / 2.0) * Math.exp(-v(1)) + kappa);
+        final double muN = ((-kappa * theta - sigma * sigma / 2.0) * JQuantMath.exp(-v(1)) + kappa);
         final double a = -(2 * h(n - 1) + h(n)) / zetam(n);
-        final double alpha = sigma * sigma * Math.exp(-v(n)) / zetam(n) - muN * h(n) / zetam(n);
-        final double nu = a * Math.exp(-v(n - 1)) + 2 * kappa * (1 - theta * Math.exp(-v(n - 1))) / (sigma * sigma);
-        return alpha / nu * Math.exp(-v(n - 1));
+        final double alpha = sigma * sigma * JQuantMath.exp(-v(n)) / zetam(n) - muN * h(n) / zetam(n);
+        final double nu = a * JQuantMath.exp(-v(n - 1)) + 2 * kappa * (1 - theta * JQuantMath.exp(-v(n - 1)))
+                / (sigma * sigma);
+        return alpha / nu * JQuantMath.exp(-v(n - 1));
     }
 
     private double f1Log() {
         final int n = v_.length;
-        final double muN = ((-kappa * theta - sigma * sigma / 2.0) * Math.exp(-v(n)) + kappa);
+        final double muN = ((-kappa * theta - sigma * sigma / 2.0) * JQuantMath.exp(-v(n)) + kappa);
         final double a = (2 * h(n) + h(n - 1)) / zetap(n);
-        final double gamma = sigma * sigma * Math.exp(-v(n)) / zetap(n) + muN * h(n - 1) / zetap(n);
-        final double nu = a * Math.exp(-v(n + 1)) + 2 * kappa * (1 - theta * Math.exp(-v(n + 1))) / (sigma * sigma);
-        return gamma / nu * Math.exp(-v(n + 1));
+        final double gamma = sigma * sigma * JQuantMath.exp(-v(n)) / zetap(n) + muN * h(n - 1) / zetap(n);
+        final double nu = a * JQuantMath.exp(-v(n + 1)) + 2 * kappa * (1 - theta * JQuantMath.exp(-v(n + 1)))
+                / (sigma * sigma);
+        return gamma / nu * JQuantMath.exp(-v(n + 1));
     }
 
     /**
@@ -285,11 +288,11 @@ public class FdmSquareRootFwdOp implements FdmLinearOpComposite {
     }
 
     private double[] getCoeffLog(final int n) {
-        final double muN = ((-kappa * theta - sigma * sigma / 2.0) * Math.exp(-v(n)) + kappa);
-        final double alpha = sigma * sigma * Math.exp(-v(n)) / zetam(n) - muN * h(n) / zetam(n);
-        final double beta = -sigma * sigma * Math.exp(-v(n)) / zeta(n) + muN * (h(n) - h(n - 1)) / zeta(n)
-                + kappa * theta * Math.exp(-v(n));
-        final double gamma = sigma * sigma * Math.exp(-v(n)) / zetap(n) + muN * h(n - 1) / zetap(n);
+        final double muN = ((-kappa * theta - sigma * sigma / 2.0) * JQuantMath.exp(-v(n)) + kappa);
+        final double alpha = sigma * sigma * JQuantMath.exp(-v(n)) / zetam(n) - muN * h(n) / zetam(n);
+        final double beta = -sigma * sigma * JQuantMath.exp(-v(n)) / zeta(n) + muN * (h(n) - h(n - 1)) / zeta(n)
+                + kappa * theta * JQuantMath.exp(-v(n));
+        final double gamma = sigma * sigma * JQuantMath.exp(-v(n)) / zetap(n) + muN * h(n - 1) / zetap(n);
         return new double[] { alpha, beta, gamma };
     }
 

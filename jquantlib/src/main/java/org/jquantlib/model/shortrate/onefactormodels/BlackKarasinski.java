@@ -28,6 +28,7 @@ import org.jquantlib.math.Ops;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.PositiveConstraint;
 import org.jquantlib.math.solvers1D.Brent;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.lattices.Lattice;
 import org.jquantlib.methods.lattices.TrinomialTree;
 import org.jquantlib.model.ConstantParameter;
@@ -172,7 +173,7 @@ public class BlackKarasinski extends OneFactorModel implements TermStructureCons
             double /* @Real */value = discountBondPrice_;
             double /* @Real */x = xMin_;
             for ( int /* @Size */j = 0; j < size_; j++ ) {
-                final double /* @Real */discount = Math.exp(-Math.exp(theta + x) * dt_);
+                final double /* @Real */discount = JQuantMath.exp(-JQuantMath.exp(theta + x) * dt_);
                 value -= statePrices_.get(j)/* [j] */ * discount;
                 x += dx_;
             }
@@ -198,12 +199,12 @@ public class BlackKarasinski extends OneFactorModel implements TermStructureCons
 
         @Override
         public double /* @Real */variable(final double /* @Time */t, final double /* @Rate */r) {
-            return Math.log(r) - fitting_.get(t);
+            return JQuantMath.log(r) - fitting_.get(t);
         }
 
         @Override
         public double /* @Real */shortRate(final double /* @Time */t, final double /* @Real */x) {
-            return Math.exp(x + fitting_.get(t));
+            return JQuantMath.exp(x + fitting_.get(t));
         }
     }
 }

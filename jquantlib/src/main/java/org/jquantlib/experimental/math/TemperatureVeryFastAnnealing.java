@@ -23,6 +23,7 @@ package org.jquantlib.experimental.math;
 import org.jquantlib.QL;
 import org.jquantlib.experimental.math.HybridSimulatedAnnealing.Temperature;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Very-Fast-Annealing temperature schedule:
@@ -42,9 +43,9 @@ public final class TemperatureVeryFastAnnealing implements Temperature {
         this.inverseN_ = 1.0 / dimension;
         this.initialTemp_ = new Array(dimension, initialTemp, 0.0);
         this.exponent_ = new Array(dimension);
-        final double coeff = Math.pow(maxSteps, -inverseN_);
+        final double coeff = JQuantMath.pow(maxSteps, -inverseN_);
         for ( int i = 0; i < initialTemp_.size(); ++i ) {
-            this.exponent_.set(i, -Math.log(finalTemp / initialTemp) * coeff);
+            this.exponent_.set(i, -JQuantMath.log(finalTemp / initialTemp) * coeff);
         }
     }
 
@@ -53,7 +54,8 @@ public final class TemperatureVeryFastAnnealing implements Temperature {
         QL.require(currTemp.size() == initialTemp_.size(), "Incompatible input");
         QL.require(currTemp.size() == newTemp.size(), "Incompatible input");
         for ( int i = 0; i < initialTemp_.size(); ++i ) {
-            newTemp.set(i, initialTemp_.get(i) * Math.exp(-exponent_.get(i) * Math.pow(steps.get(i), inverseN_)));
+            newTemp.set(i, initialTemp_.get(i)
+                    * JQuantMath.exp(-exponent_.get(i) * JQuantMath.pow(steps.get(i), inverseN_)));
         }
     }
 }

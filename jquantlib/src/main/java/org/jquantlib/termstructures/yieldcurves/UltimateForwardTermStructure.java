@@ -23,6 +23,7 @@ package org.jquantlib.termstructures.yieldcurves;
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.math.Rounding;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.Compounding;
@@ -190,7 +191,7 @@ public class UltimateForwardTermStructure extends ZeroYieldStructure {
         if ( deltaT > 0.0 ) {
             final InterestRate baseRate = originalCurve.currentLink()
                     .zeroRate(cutOffTime, Compounding.Continuous, Frequency.NoFrequency, true);
-            final double beta = (1.0 - Math.exp(-alpha * deltaT)) / (alpha * deltaT);
+            final double beta = (1.0 - JQuantMath.exp(-alpha * deltaT)) / (alpha * deltaT);
             final double extrapolatedForward =
                     ufr.currentLink().value() + (llfr.currentLink().value() - ufr.currentLink().value()) * beta;
             return applyRounding((cutOffTime * baseRate.rate() + deltaT * extrapolatedForward) / t, t);

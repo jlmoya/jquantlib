@@ -21,6 +21,8 @@
 
 package org.jquantlib.math.integrals;
 
+import org.jquantlib.math.transcendental.JQuantMath;
+
 /**
  * Gauss-Laguerre-Cosine quadrature polynomial.
  *
@@ -59,7 +61,7 @@ public class GaussLaguerreCosinePolynomial extends GaussLaguerreTrigonometricBas
 
     @Override
     public double w(final double x) {
-        return Math.exp(-x) * (1.0 + Math.cos(u_ * x)) / m0_;
+        return JQuantMath.exp(-x) * (1.0 + JQuantMath.cos(u_ * x)) / m0_;
     }
 
     @Override

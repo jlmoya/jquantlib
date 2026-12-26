@@ -26,6 +26,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 import org.jquantlib.methods.finitedifferences.utilities.FdmQuantoHelper;
 import org.jquantlib.processes.HestonProcess;
@@ -282,7 +283,7 @@ public class FdmHestonOp implements FdmLinearOpComposite {
             for ( final FdmLinearOpIterator iter : mesher.layout() ) {
                 final int nx = iter.coordinates()[0];
                 if ( iter.coordinates()[1] == 0 ) {
-                    final double x = Math.exp(mesher.location(iter, 0));
+                    final double x = JQuantMath.exp(mesher.location(iter, 0));
                     final double spot = Math.min(leverageFct.maxStrike(), Math.max(leverageFct.minStrike(), x));
                     v.set(nx, CppMath.max(0.01, leverageFct.localVol(time, spot, true)));
                 } else {

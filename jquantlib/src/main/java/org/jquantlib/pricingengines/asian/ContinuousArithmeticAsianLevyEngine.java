@@ -48,6 +48,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -158,9 +159,9 @@ public class ContinuousArithmeticAsianLevyEngine extends ContinuousAveragingAsia
 
         final double Se;
         if ( Math.abs(b) > 1000.0 * Constants.QL_EPSILON ) {
-            Se = (spot / (T * b)) * (Math.exp((b - riskFreeRate) * T2) - Math.exp(-riskFreeRate * T2));
+            Se = (spot / (T * b)) * (JQuantMath.exp((b - riskFreeRate) * T2) - JQuantMath.exp(-riskFreeRate * T2));
         } else {
-            Se = spot * T2 / T * Math.exp(-riskFreeRate * T2);
+            Se = spot * T2 / T * JQuantMath.exp(-riskFreeRate * T2);
         }
 
         final double X;
@@ -171,23 +172,25 @@ public class ContinuousArithmeticAsianLevyEngine extends ContinuousAveragingAsia
             X = strike;
         }
 
-        final double m = (Math.abs(b) > 1000.0 * Constants.QL_EPSILON) ? ((Math.exp(b * T2) - 1.0) / b) : T2;
+        final double m = (Math.abs(b) > 1000.0 * Constants.QL_EPSILON) ? ((JQuantMath.exp(b * T2) - 1.0) / b) : T2;
 
         final double M = (2.0 * spot * spot / (b + volatility * volatility)) * (
-                ((Math.exp((2.0 * b + volatility * volatility) * T2) - 1.0) / (2.0 * b + volatility * volatility)) - m);
+                ((JQuantMath.exp((2.0 * b + volatility * volatility) * T2) - 1.0) / (2.0 * b + volatility * volatility))
+                        - m);
 
         final double D = M / (T * T);
 
-        final double V = Math.log(D) - 2.0 * (riskFreeRate * T2 + Math.log(Se));
+        final double V = JQuantMath.log(D) - 2.0 * (riskFreeRate * T2 + JQuantMath.log(Se));
 
-        final double d1 = (1.0 / Math.sqrt(V)) * ((Math.log(D) / 2.0) - Math.log(X));
+        final double d1 = (1.0 / Math.sqrt(V)) * ((JQuantMath.log(D) / 2.0) - JQuantMath.log(X));
         final double d2 = d1 - Math.sqrt(V);
 
         if ( payoff.optionType() == Option.Type.Call ) {
-            results_.value = Se * N.op(d1) - X * Math.exp(-riskFreeRate * T2) * N.op(d2);
+            results_.value = Se * N.op(d1) - X * JQuantMath.exp(-riskFreeRate * T2) * N.op(d2);
         } else {
             results_.value =
-                    Se * N.op(d1) - X * Math.exp(-riskFreeRate * T2) * N.op(d2) - Se + X * Math.exp(-riskFreeRate * T2);
+                    Se * N.op(d1) - X * JQuantMath.exp(-riskFreeRate * T2) * N.op(d2) - Se + X
+                            * JQuantMath.exp(-riskFreeRate * T2);
         }
     }
 }

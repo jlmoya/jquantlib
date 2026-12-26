@@ -45,6 +45,7 @@ import org.jquantlib.instruments.BarrierOption;
 import org.jquantlib.instruments.BarrierType;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.BlackVolTermStructure;
 import org.jquantlib.termstructures.Compounding;
@@ -219,7 +220,7 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
         if (zabs > 37.0) {
             p = 0.0;
         } else {
-            final double expntl = Math.exp(-zabs * zabs / 2.0);
+            final double expntl = JQuantMath.exp(-zabs * zabs / 2.0);
             if (zabs < cutoff) {
                 p = expntl *
                         ((((((p6 * zabs + p5) * zabs + p4) * zabs + p3) * zabs + p2) * zabs + p1) * zabs + p0) /
@@ -246,14 +247,14 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
         double aa = -(b * p - b * tt + a) / Math.sqrt(2.0 * (tt - p));
         final double caux = 2.0 * Math.sqrt(PI) * phid(aa);
         aa = (b * b - (1.0 - gm) * (1.0 - gm)) / 4.0;
-        return Math.exp(-0.5 * a * b) * Math.exp(aa * (tt - p)) * caux;
+        return JQuantMath.exp(-0.5 * a * b) * JQuantMath.exp(aa * (tt - p)) * caux;
     }
 
     private static double vFun(final double p, final double tt, final double a, final double b, final double gm) {
         double aa = -(p * (a - b) + b * tt) / Math.sqrt(2.0 * p * tt * (tt - p));
         final double caux = phid(aa);
-        aa = Math.exp(((a - b) * (a - b)) / (4.0 * tt))
-                * Math.exp(((1.0 - gm) * (1.0 - gm)) * tt / 4.0)
+        aa = JQuantMath.exp(((a - b) * (a - b)) / (4.0 * tt))
+                * JQuantMath.exp(((1.0 - gm) * (1.0 - gm)) * tt / 4.0)
                 * Math.sqrt(tt);
         return caux / aa;
     }
@@ -264,7 +265,7 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
         final double rho = Math.sqrt((tt - p) / tt);
         double aa = (b * b - (1.0 - gm) * (1.0 - gm)) / 4.0;
         final double caux = nd2(-xx, -yy, rho);
-        return 2.0 * Math.sqrt(PI) * Math.exp(-a * b * 0.5) * Math.exp(aa * (tt - p)) * caux;
+        return 2.0 * Math.sqrt(PI) * JQuantMath.exp(-a * b * 0.5) * JQuantMath.exp(aa * (tt - p)) * caux;
     }
 
     // ===================================================================
@@ -275,8 +276,8 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
         double aa = (a * p + b * (tt - p)) / Math.sqrt(2.0 * p * tt * (tt - p));
         double caux = phid(aa);
 
-        aa = Math.exp(((a - b) * (a - b)) / (4.0 * tt))
-                * Math.exp(((1.0 - gm) * (1.0 - gm)) * tt / 4.0)
+        aa = JQuantMath.exp(((a - b) * (a - b)) / (4.0 * tt))
+                * JQuantMath.exp(((1.0 - gm) * (1.0 - gm)) * tt / 4.0)
                 * Math.sqrt(tt);
         caux = -caux / aa;
 
@@ -285,8 +286,8 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
         double rho = Math.sqrt((s * (tt - p)) / (p * (tt - s)));
         double caux1 = nd2(-xx, -yy, rho) / aa;
 
-        aa = Math.exp(((a + b) * (a + b)) / (4.0 * tt))
-                * Math.exp(((1.0 - gm) * (1.0 - gm)) * tt / 4.0)
+        aa = JQuantMath.exp(((a + b) * (a + b)) / (4.0 * tt))
+                * JQuantMath.exp(((1.0 - gm) * (1.0 - gm)) * tt / 4.0)
                 * Math.sqrt(tt);
 
         xx = (a * p - b * (tt - p)) / Math.sqrt(2.0 * tt * p * (tt - p));
@@ -299,19 +300,19 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
 
     private static double dff(final double s, final double p, final double tt, final double a, final double b, final double gm) {
         double xx = (a - b * (tt - p)) / Math.sqrt(2.0 * (tt - p));
-        final double caux = -phid(xx) * Math.exp(-0.5 * a * b);
+        final double caux = -phid(xx) * JQuantMath.exp(-0.5 * a * b);
 
         xx = (a + b * (tt - p)) / Math.sqrt(2.0 * (tt - p));
         double yy = (a + b * (tt - s)) / Math.sqrt(2.0 * (tt - s));
         double rho = Math.sqrt((tt - p) / (tt - s));
-        final double caux1 = Math.exp(0.5 * a * b) * nd2(-xx, -yy, rho);
+        final double caux1 = JQuantMath.exp(0.5 * a * b) * nd2(-xx, -yy, rho);
 
         xx = (a - b * (tt - p)) / Math.sqrt(2.0 * (tt - p));
         yy = (a - b * (tt - s)) / Math.sqrt(2.0 * (tt - s));
         rho = Math.sqrt((tt - p) / (tt - s));
-        final double caux2 = Math.exp(-0.5 * a * b) * nd2(-xx, -yy, rho);
+        final double caux2 = JQuantMath.exp(-0.5 * a * b) * nd2(-xx, -yy, rho);
 
-        final double aa = Math.exp((b * b - (1.0 - gm) * (1.0 - gm)) * (tt - s) / 4.0);
+        final double aa = JQuantMath.exp((b * b - (1.0 - gm) * (1.0 - gm)) * (tt - s) / 4.0);
         return (caux + caux1 + caux2) * aa;
     }
 
@@ -327,7 +328,7 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
         sigmarho[2] = Math.sqrt((tt - p) / tt);
         sigmarho[3] = Math.sqrt((tt - s) / tt);
 
-        final double caux = Math.exp(0.5 * a * b) * tvtl(0, limit, sigmarho, epsi);
+        final double caux = JQuantMath.exp(0.5 * a * b) * tvtl(0, limit, sigmarho, epsi);
 
         limit[1] = (a - b * (tt - p)) / Math.sqrt(2.0 * (tt - p));
         limit[2] = (-a + b * (tt - s)) / Math.sqrt(2.0 * (tt - s));
@@ -336,49 +337,49 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
         sigmarho[2] = -Math.sqrt((tt - p) / tt);
         sigmarho[3] = Math.sqrt((tt - s) / tt);
 
-        final double caux1 = -Math.exp(-0.5 * a * b) * tvtl(0, limit, sigmarho, epsi);
+        final double caux1 = -JQuantMath.exp(-0.5 * a * b) * tvtl(0, limit, sigmarho, epsi);
 
-        final double aa = Math.exp((b * b - (1.0 - gm) * (1.0 - gm)) * (tt - s) / 4.0);
+        final double aa = JQuantMath.exp((b * b - (1.0 - gm) * (1.0 - gm)) * (tt - s) / 4.0);
         return (caux + caux1) * aa;
     }
 
     private static double ddff(final double s, final double p, final double tt, final double a, final double b, final double gm) {
         double xx = (a - b * (tt - p)) / Math.sqrt(2.0 * (tt - p));
-        double caux = phid(xx) * Math.exp(-0.5 * a * b);
+        double caux = phid(xx) * JQuantMath.exp(-0.5 * a * b);
 
         xx = (a + b * (tt - p)) / Math.sqrt(2.0 * (tt - p));
         double yy = (a + b * (tt - s)) / Math.sqrt(2.0 * (tt - s));
         double rho = Math.sqrt((tt - p) / (tt - s));
-        double caux1 = Math.exp(0.5 * a * b) * nd2(-xx, -yy, rho);
+        double caux1 = JQuantMath.exp(0.5 * a * b) * nd2(-xx, -yy, rho);
 
         xx = (a - b * (tt - p)) / Math.sqrt(2.0 * (tt - p));
         yy = (a - b * (tt - s)) / Math.sqrt(2.0 * (tt - s));
         rho = Math.sqrt((tt - p) / (tt - s));
-        double caux2 = -Math.exp(-0.5 * a * b) * nd2(-xx, -yy, rho);
+        double caux2 = -JQuantMath.exp(-0.5 * a * b) * nd2(-xx, -yy, rho);
 
         caux = 0.5 * b * (caux + caux1 + caux2);
 
         xx = (a + b * (tt - p)) / Math.sqrt(2.0 * (tt - p));
         yy = b * Math.sqrt(p - s) / Math.sqrt(2.0);
-        caux1 = Math.exp(-0.5 * xx * xx) * Math.exp(0.5 * a * b) * phid(yy)
+        caux1 = JQuantMath.exp(-0.5 * xx * xx) * JQuantMath.exp(0.5 * a * b) * phid(yy)
                 / (2.0 * Math.sqrt(PI * (tt - p)));
 
         xx = (a + b * (tt - s)) / Math.sqrt(2.0 * (tt - s));
         yy = a * Math.sqrt(p - s) / Math.sqrt(2.0 * (tt - p) * (tt - s));
-        caux2 = Math.exp(-0.5 * xx * xx) * Math.exp(0.5 * a * b) * phid(yy)
+        caux2 = JQuantMath.exp(-0.5 * xx * xx) * JQuantMath.exp(0.5 * a * b) * phid(yy)
                 / (2.0 * Math.sqrt(PI * (tt - s)));
 
         xx = (a - b * (tt - p)) / Math.sqrt(2.0 * (tt - p));
         yy = b * Math.sqrt(p - s) / Math.sqrt(2.0);
-        double caux3 = -Math.exp(-0.5 * xx * xx) * Math.exp(-0.5 * a * b) * phid(yy)
+        double caux3 = -JQuantMath.exp(-0.5 * xx * xx) * JQuantMath.exp(-0.5 * a * b) * phid(yy)
                 / (2.0 * Math.sqrt(PI * (tt - p)));
 
         xx = (a - b * (tt - s)) / Math.sqrt(2.0 * (tt - s));
         yy = a * Math.sqrt(p - s) / Math.sqrt(2.0 * (tt - p) * (tt - s));
-        double caux4 = Math.exp(-0.5 * xx * xx) * Math.exp(-0.5 * a * b) * phid(yy)
+        double caux4 = JQuantMath.exp(-0.5 * xx * xx) * JQuantMath.exp(-0.5 * a * b) * phid(yy)
                 / (2.0 * Math.sqrt(PI * (tt - s)));
 
-        final double aa = Math.exp((b * b - (1.0 - gm) * (1.0 - gm)) * (tt - p) / 4.0);
+        final double aa = JQuantMath.exp((b * b - (1.0 - gm) * (1.0 - gm)) * (tt - p) / 4.0);
         return (caux + caux1 + caux2 + caux3 + caux4) * aa;
     }
 
@@ -400,7 +401,7 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
         caux = caux + derivn3(limit, sigmarho, 2) / Math.sqrt(2.0 * (tt - s));
         caux = caux + derivn3(limit, sigmarho, 3) / Math.sqrt(2.0 * tt);
 
-        caux = Math.exp(0.5 * ax * bx) * caux;
+        caux = JQuantMath.exp(0.5 * ax * bx) * caux;
 
         limit[1] = (ax - bx * (tt - p)) / Math.sqrt(2.0 * (tt - p));
         limit[2] = (-ax + bx * (tt - s)) / Math.sqrt(2.0 * (tt - s));
@@ -415,9 +416,9 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
         caux1 = caux1 + derivn3(limit, sigmarho, 2) / Math.sqrt(2.0 * (tt - s));
         caux1 = caux1 + derivn3(limit, sigmarho, 3) / Math.sqrt(2.0 * tt);
 
-        caux1 = Math.exp(-0.5 * ax * bx) * caux1;
+        caux1 = JQuantMath.exp(-0.5 * ax * bx) * caux1;
 
-        final double aa = Math.exp((bx * bx - (1.0 - gm) * (1.0 - gm)) * (tt - s) / 4.0);
+        final double aa = JQuantMath.exp((bx * bx - (1.0 - gm) * (1.0 - gm)) * (tt - s) / 4.0);
         return (caux + caux1) * aa;
     }
 
@@ -425,7 +426,7 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
         double aa = (a * p + b * (tt - p)) / Math.sqrt(2.0 * p * tt * (tt - p));
         double caux = phid(aa);
 
-        aa = Math.exp(-(a - b) * (a - b) / (4.0 * tt)) / tt;
+        aa = JQuantMath.exp(-(a - b) * (a - b) / (4.0 * tt)) / tt;
         caux = 0.5 * aa * caux * (a - b);
 
         double xx = (a * p + b * (tt - p)) / Math.sqrt(2.0 * tt * p * (tt - p));
@@ -434,7 +435,7 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
         double caux1 = nd2(-xx, -yy, rho);
         caux1 = -0.5 * aa * caux1 * (a - b);
 
-        aa = Math.exp(-(a + b) * (a + b) / (4.0 * tt)) / tt;
+        aa = JQuantMath.exp(-(a + b) * (a + b) / (4.0 * tt)) / tt;
         xx = (a * p - b * (tt - p)) / Math.sqrt(2.0 * tt * p * (tt - p));
         yy = (a * s - b * (tt - s)) / Math.sqrt(2.0 * tt * s * (tt - s));
         rho = Math.sqrt((s * (tt - p)) / (p * (tt - s)));
@@ -446,24 +447,24 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
 
         xx = (a + b) * (a + b) / (4.0 * tt);
         yy = ((a * p - b * (tt - p)) * (a * p - b * (tt - p))) / (4.0 * p * tt * (tt - p));
-        double caux3 = aux * Math.exp(-xx) * Math.exp(-yy) / 2.0;
+        double caux3 = aux * JQuantMath.exp(-xx) * JQuantMath.exp(-yy) / 2.0;
 
         xx = (a - b) * (a - b) / (4.0 * tt);
         yy = ((a * p + b * (tt - p)) * (a * p + b * (tt - p))) / (4.0 * p * tt * (tt - p));
-        double caux4 = aux * Math.exp(-xx) * Math.exp(-yy) / 2.0;
+        double caux4 = aux * JQuantMath.exp(-xx) * JQuantMath.exp(-yy) / 2.0;
 
         aa = a * Math.sqrt((p - s) / Math.sqrt(2.0 * (tt - p) * (tt - s)));
         aux = Math.sqrt(s / (PI * tt * (tt - s))) * phid(aa);
 
         xx = (a + b) * (a + b) / (4.0 * tt);
         yy = ((a * s - b * (tt - s)) * (a * s - b * (tt - s))) / (4.0 * s * tt * (tt - s));
-        double caux5 = aux * Math.exp(-xx) * Math.exp(-yy) / 2.0;
+        double caux5 = aux * JQuantMath.exp(-xx) * JQuantMath.exp(-yy) / 2.0;
 
         xx = (a - b) * (a - b) / (4.0 * tt);
         yy = ((a * s + b * (tt - s)) * (a * s + b * (tt - s))) / (4.0 * s * tt * (tt - s));
-        double caux6 = aux * Math.exp(-xx) * Math.exp(-yy) / 2.0;
+        double caux6 = aux * JQuantMath.exp(-xx) * JQuantMath.exp(-yy) / 2.0;
 
-        aux = Math.exp((1.0 - gm) * (1.0 - gm) * tt / 4.0) * Math.sqrt(tt);
+        aux = JQuantMath.exp((1.0 - gm) * (1.0 - gm) * tt / 4.0) * Math.sqrt(tt);
 
         return (caux + caux1 + caux2 + caux3 + caux4 + caux5 + caux6) / (aux * 2.0 * Math.sqrt(PI));
     }
@@ -477,20 +478,20 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
         double rho;
 
         if (idx == 1) {
-            aa = Math.exp(-0.5 * limit[1] * limit[1]);
+            aa = JQuantMath.exp(-0.5 * limit[1] * limit[1]);
             xx = (limit[3] - sigmarho[2] * limit[1]) / Math.sqrt(1.0 - sigmarho[2] * sigmarho[2]);
             yy = (limit[2] - sigmarho[1] * limit[1]) / Math.sqrt(1.0 - sigmarho[1] * sigmarho[1]);
             rho = (sigmarho[3] - sigmarho[1] * sigmarho[2])
                     / Math.sqrt((1.0 - sigmarho[1] * sigmarho[1]) * (1.0 - sigmarho[2] * sigmarho[2]));
         } else if (idx == 2) {
-            aa = Math.exp(-0.5 * limit[2] * limit[2]);
+            aa = JQuantMath.exp(-0.5 * limit[2] * limit[2]);
             xx = (limit[1] - sigmarho[1] * limit[2]) / Math.sqrt(1.0 - sigmarho[1] * sigmarho[1]);
             yy = (limit[3] - sigmarho[3] * limit[2]) / Math.sqrt(1.0 - sigmarho[3] * sigmarho[3]);
             rho = (sigmarho[2] - sigmarho[1] * sigmarho[3])
                     / Math.sqrt((1.0 - sigmarho[1] * sigmarho[1]) * (1.0 - sigmarho[3] * sigmarho[3]));
         } else {
             // idx == 3
-            aa = Math.exp(-0.5 * limit[3] * limit[3]);
+            aa = JQuantMath.exp(-0.5 * limit[3] * limit[3]);
             xx = (limit[1] - sigmarho[2] * limit[3]) / Math.sqrt(1.0 - sigmarho[2] * sigmarho[2]);
             yy = (limit[2] - sigmarho[3] * limit[3]) / Math.sqrt(1.0 - sigmarho[3] * sigmarho[3]);
             rho = (sigmarho[1] - sigmarho[2] * sigmarho[3])
@@ -605,7 +606,7 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
             sx[0] = sign(1.0 - ee * (1.0 - ee / 12.0) / 2.0, x);
             cs[0] = ee * (1.0 - ee * (1.0 - 2.0 * ee / 15.0) / 3.0);
         } else {
-            sx[0] = Math.sin(x);
+            sx[0] = JQuantMath.sin(x);
             cs[0] = 1.0 - sx[0] * sx[0];
         }
     }
@@ -824,14 +825,14 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
             double ft = Math.sqrt(ba - r * bb) / rr + bb * bb;
             if (nuc < 1) {
                 if (bt > -10.0 && ft < 100.0) {
-                    result = Math.exp(-ft / 2.0);
+                    result = JQuantMath.exp(-ft / 2.0);
                     if (bt < 10.0) {
                         result *= phid(bt);
                     }
                 } else {
                     // C++ branch — only reachable when nuc >= 1.
                     ft = Math.sqrt(1.0 + ft / nuc);
-                    result = studnt(nuc, bt / ft) / Math.pow(ft, nuc);
+                    result = studnt(nuc, bt / ft) / JQuantMath.pow(ft, nuc);
                 }
             }
         }
@@ -917,8 +918,8 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
                 final double asr = Math.asin(r);
                 for (int i = 1; i <= lg; i++) {
                     for (int is = -1; is <= 1; is += 2) {
-                        final double sn = Math.sin(asr * (is * xl[i][ng] + 1.0) / 2.0);
-                        bvn += wl[i][ng] * Math.exp((sn * hk - hs) / (1.0 - sn * sn));
+                        final double sn = JQuantMath.sin(asr * (is * xl[i][ng] + 1.0) / 2.0);
+                        bvn += wl[i][ng] * JQuantMath.exp((sn * hk - hs) / (1.0 - sn * sn));
                     }
                 }
                 bvn = bvn * asr / (2.0 * twopi);
@@ -937,11 +938,11 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
                 final double d = (12.0 - hk) / 16.0;
                 double asr = -(bs / as + hk) / 2.0;
                 if (asr > -100.0) {
-                    bvn = aa * Math.exp(asr) * (1.0 - c * (bs - as) * (1.0 - d * bs / 5.0) / 3.0 + c * d * as * as / 5.0);
+                    bvn = aa * JQuantMath.exp(asr) * (1.0 - c * (bs - as) * (1.0 - d * bs / 5.0) / 3.0 + c * d * as * as / 5.0);
                 }
                 if (-hk < 100.0) {
                     final double bb = Math.sqrt(bs);
-                    bvn = bvn - Math.exp(-hk / 2.0) * Math.sqrt(twopi) * phid(-bb / aa) * bb
+                    bvn = bvn - JQuantMath.exp(-hk / 2.0) * Math.sqrt(twopi) * phid(-bb / aa) * bb
                             * (1.0 - c * bs * (1.0 - d * bs / 5.0) / 3.0);
                 }
                 aa = aa / 2.0;
@@ -953,8 +954,8 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
                         final double rs = (1.0 - xs2) * (1.0 - xs2);
                         asr = -(bs / xs2 + hk) / 2.0;
                         if (asr > -100.0) {
-                            bvn = bvn + aa * wl[i][ng] * Math.exp(asr)
-                                    * (Math.exp(-hk * (1.0 - rs) / (2.0 * (1.0 + rs))) / rs
+                            bvn = bvn + aa * wl[i][ng] * JQuantMath.exp(asr)
+                                    * (JQuantMath.exp(-hk * (1.0 - rs) / (2.0 * (1.0 + rs))) / rs
                                     - (1.0 + c * xs2 * (1.0 + d * xs2)));
                         }
                     }
@@ -991,7 +992,7 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
         }
 
         // xstar = min(0, log(kprice/hbarr))
-        double xstar = Math.log(kprice / hbarr);
+        double xstar = JQuantMath.log(kprice / hbarr);
         if (xstar > 0.0) {
             xstar = 0.0;
         }
@@ -1002,19 +1003,19 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
         final double s0 = stock / hbarr;
 
         // ============== zero-th order term P_0 ==============
-        final double d1 = (xstar - Math.log(s0) + (1.0 - gm) * 0.5 * sigmat) / Math.sqrt(sigmat);
-        final double d2 = (xstar + Math.log(s0) + (1.0 - gm) * 0.5 * sigmat) / Math.sqrt(sigmat);
-        final double d3 = (xstar - Math.log(s0) - (1.0 + gm) * 0.5 * sigmat) / Math.sqrt(sigmat);
-        final double d4 = (xstar + Math.log(s0) - (1.0 + gm) * 0.5 * sigmat) / Math.sqrt(sigmat);
+        final double d1 = (xstar - JQuantMath.log(s0) + (1.0 - gm) * 0.5 * sigmat) / Math.sqrt(sigmat);
+        final double d2 = (xstar + JQuantMath.log(s0) + (1.0 - gm) * 0.5 * sigmat) / Math.sqrt(sigmat);
+        final double d3 = (xstar - JQuantMath.log(s0) - (1.0 + gm) * 0.5 * sigmat) / Math.sqrt(sigmat);
+        final double d4 = (xstar + JQuantMath.log(s0) - (1.0 + gm) * 0.5 * sigmat) / Math.sqrt(sigmat);
 
         final double e1 = phid(d1);
         final double e2 = phid(d2);
         final double e3 = phid(d3);
         final double e4 = phid(d4);
 
-        double v0 = kprice * e1 - kprice * Math.pow(s0, 1.0 - gm) * e2;
-        v0 = v0 + Math.exp(gm * 0.5 * sigmat) * (-hbarr * s0 * e3 + hbarr * Math.pow(s0, -gm) * e4);
-        v0 = v0 * Math.exp(disc);
+        double v0 = kprice * e1 - kprice * JQuantMath.pow(s0, 1.0 - gm) * e2;
+        v0 = v0 + JQuantMath.exp(gm * 0.5 * sigmat) * (-hbarr * s0 * e3 + hbarr * JQuantMath.pow(s0, -gm) * e4);
+        v0 = v0 * JQuantMath.exp(disc);
         if (iord == 0) {
             return v0;
         }
@@ -1024,8 +1025,8 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
         final int npoint2 = 100;
         final double dt = (tauMax - tauMin) / (double) npoint;
         final double tt = 0.5 * ad.integS(tauMin, tauMax);
-        final double x = Math.log(s0);
-        final double et = Math.exp(0.5 * (1.0 - gm) * x);
+        final double x = JQuantMath.log(s0);
+        final double et = JQuantMath.exp(0.5 * (1.0 - gm) * x);
         final double dsqpi = Math.sqrt(PI);
 
         double v1 = 0.0;
@@ -1037,8 +1038,8 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
             // Function E
             double ccaux = vFun(p, tt, x, xstar, gm) + vFun(p, tt, x, -xstar, gm)
                     - vFun(p, tt, -x, xstar, gm) - vFun(p, tt, -x, -xstar, gm);
-            double auxnew = ccaux * (-kprice * Math.exp(-xstar * 0.5 * (1.0 - gm))
-                    + hbarr * Math.exp(xstar * 0.5 * (1.0 + gm)));
+            double auxnew = ccaux * (-kprice * JQuantMath.exp(-xstar * 0.5 * (1.0 - gm))
+                    + hbarr * JQuantMath.exp(xstar * 0.5 * (1.0 + gm)));
             v1p += auxnew;
 
             // Function L
@@ -1051,13 +1052,13 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
             b = -(gm + 1.0);
             c = xstar;
             ccaux = llold(p, tt, x, b, c, gm) - llold(p, tt, -x, b, c, gm);
-            auxnew = -Math.exp(gm * p) * hbarr * ccaux;
+            auxnew = -JQuantMath.exp(gm * p) * hbarr * ccaux;
             v1p += auxnew;
 
             b = (gm + 1.0);
             c = -xstar;
             ccaux = llold(p, tt, x, b, c, gm) - llold(p, tt, -x, b, c, gm);
-            auxnew = Math.exp(gm * p) * hbarr * gm * ccaux;
+            auxnew = JQuantMath.exp(gm * p) * hbarr * gm * ccaux;
             v1p += auxnew;
 
             // Function F
@@ -1066,12 +1067,12 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
             v1p += auxnew;
 
             b = gm + 1.0;
-            auxnew = -Math.exp(gm * p) * gm * hbarr * (ff(p, tt, x, b, gm) - ff(p, tt, -x, b, gm));
+            auxnew = -JQuantMath.exp(gm * p) * gm * hbarr * (ff(p, tt, x, b, gm) - ff(p, tt, -x, b, gm));
             v1p += auxnew;
 
             v1 += (ad.alpha(tmp) - gm * 0.5 * ad.sigmaQ(tmp)) * v1p;
         }
-        v1 = Math.exp(disc) * et * v1 * dt / (dsqpi * 2.0);
+        v1 = JQuantMath.exp(disc) * et * v1 * dt / (dsqpi * 2.0);
         if (iord == 1) {
             return v0 + v1;
         }
@@ -1092,21 +1093,21 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
                 double v2pp = caux * kprice * (1.0 - gm);
 
                 caux = dll(sLocal, p, tt, -x, -1.0 - gm, xstar, gm) - dll(sLocal, p, tt, x, -1.0 - gm, xstar, gm);
-                v2pp = v2pp - Math.exp(gm * sLocal) * hbarr * caux;
+                v2pp = v2pp - JQuantMath.exp(gm * sLocal) * hbarr * caux;
 
                 caux = dll(sLocal, p, tt, -x, 1.0 + gm, -xstar, gm) - dll(sLocal, p, tt, x, 1.0 + gm, -xstar, gm);
-                v2pp = v2pp + Math.exp(gm * sLocal) * gm * hbarr * caux;
+                v2pp = v2pp + JQuantMath.exp(gm * sLocal) * gm * hbarr * caux;
 
                 caux = +dvv(sLocal, p, tt, -x, xstar, gm) - dvv(sLocal, p, tt, x, xstar, gm);
                 caux = caux + (dvv(sLocal, p, tt, -x, -xstar, gm) - dvv(sLocal, p, tt, x, -xstar, gm));
-                double caux2 = hbarr * Math.exp(0.5 * (1.0 + gm) * xstar) - kprice * Math.exp(-0.5 * (1.0 - gm) * xstar);
+                double caux2 = hbarr * JQuantMath.exp(0.5 * (1.0 + gm) * xstar) - kprice * JQuantMath.exp(-0.5 * (1.0 - gm) * xstar);
                 v2pp = v2pp + caux2 * caux;
 
                 caux = dff(sLocal, p, tt, -x, -1.0 + gm, gm) - dff(sLocal, p, tt, x, -1.0 + gm, gm);
                 v2pp = v2pp - (1.0 - gm) * kprice * caux;
 
                 caux = dff(sLocal, p, tt, -x, 1.0 + gm, gm) - dff(sLocal, p, tt, x, 1.0 + gm, gm);
-                v2pp = v2pp - Math.exp(gm * sLocal) * gm * hbarr * caux;
+                v2pp = v2pp - JQuantMath.exp(gm * sLocal) * gm * hbarr * caux;
 
                 v2pp = v2pp * 0.5 * (1.0 - gm);
 
@@ -1114,27 +1115,28 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
                 v2pp = v2pp + caux * kprice * (1.0 - gm);
 
                 caux = -ddll(sLocal, p, tt, -x, -1.0 - gm, xstar, gm) + ddll(sLocal, p, tt, x, -1.0 - gm, xstar, gm);
-                v2pp = v2pp - Math.exp(gm * sLocal) * hbarr * caux;
+                v2pp = v2pp - JQuantMath.exp(gm * sLocal) * hbarr * caux;
 
                 caux = -ddll(sLocal, p, tt, -x, 1.0 + gm, -xstar, gm) + ddll(sLocal, p, tt, x, 1.0 + gm, -xstar, gm);
-                v2pp = v2pp + Math.exp(gm * sLocal) * gm * hbarr * caux;
+                v2pp = v2pp + JQuantMath.exp(gm * sLocal) * gm * hbarr * caux;
 
                 caux = -ddvv(sLocal, p, tt, -x, xstar, gm) + ddvv(sLocal, p, tt, x, xstar, gm);
                 caux = caux + (-dvv(sLocal, p, tt, -x, -xstar, gm) + dvv(sLocal, p, tt, x, -xstar, gm));
-                caux2 = hbarr * Math.exp(0.5 * (1.0 + gm) * xstar) - kprice * Math.exp(-0.5 * (1.0 - gm) * xstar);
+                caux2 = hbarr * JQuantMath.exp(0.5 * (1.0 + gm) * xstar) - kprice
+                        * JQuantMath.exp(-0.5 * (1.0 - gm) * xstar);
                 v2pp = v2pp + caux2 * caux;
 
                 caux = -ddff(sLocal, p, tt, -x, -1.0 + gm, gm) + ddff(sLocal, p, tt, x, -1.0 + gm, gm);
                 v2pp = v2pp - (1.0 - gm) * kprice * caux;
 
                 caux = -ddff(sLocal, p, tt, -x, 1.0 + gm, gm) + ddff(sLocal, p, tt, x, 1.0 + gm, gm);
-                v2pp = v2pp - Math.exp(gm * sLocal) * gm * hbarr * caux;
+                v2pp = v2pp - JQuantMath.exp(gm * sLocal) * gm * hbarr * caux;
 
                 v2p += (ad.alpha(tmp1) - gm * 0.5 * ad.sigmaQ(tmp1)) * v2pp;
             }
             v2 = v2 + v2p * (ad.alpha(tmp) - gm * 0.5 * ad.sigmaQ(tmp)) * dtp;
         }
-        v2 = Math.exp(disc) * et * v2 * dt;
+        v2 = JQuantMath.exp(disc) * et * v2 * dt;
         return v0 + v1 + v2;
     }
 }

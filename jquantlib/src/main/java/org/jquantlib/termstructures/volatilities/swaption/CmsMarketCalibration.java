@@ -27,6 +27,7 @@ import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.OptimizationMethod;
 import org.jquantlib.math.optimization.Problem;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.SwaptionVolatilityStructure;
 import org.jquantlib.time.Period;
@@ -93,11 +94,11 @@ public class CmsMarketCalibration {
     //
 
     public static double betaTransformInverse(final double beta) {
-        return Math.sqrt(-Math.log(beta));
+        return Math.sqrt(-JQuantMath.log(beta));
     }
 
     public static double betaTransformDirect(final double y) {
-        return Math.max(Math.min(Math.abs(y) < 10.0 ? Math.exp(-(y * y)) : 0.0, 0.999999), 0.000001);
+        return Math.max(Math.min(Math.abs(y) < 10.0 ? JQuantMath.exp(-(y * y)) : 0.0, 0.999999), 0.000001);
     }
 
     public static double reversionTransformInverse(final double reversion) {
@@ -515,7 +516,7 @@ public class CmsMarketCalibration {
                     final double t = smileAndCms_.volCube_.currentLink()
                             .timeFromReference(smileAndCms_.volCube_.currentLink().optionDateFromTenor(
                                     swapLengths.get(j)));
-                    beta[j] = betaInf + (beta0 - betaInf) * Math.exp(-decay * t);
+                    beta[j] = betaInf + (beta0 - betaInf) * JQuantMath.exp(-decay * t);
                 }
                 volCubeBySabr.recalibration(swapLengths, beta, swapTenors.get(i));
             }
@@ -547,7 +548,7 @@ public class CmsMarketCalibration {
                     final double t = smileAndCms_.volCube_.currentLink()
                             .timeFromReference(smileAndCms_.volCube_.currentLink().optionDateFromTenor(
                                     swapLengths.get(j)));
-                    beta[j] = betaInf + (beta0 - betaInf) * Math.exp(-decay * t);
+                    beta[j] = betaInf + (beta0 - betaInf) * JQuantMath.exp(-decay * t);
                 }
                 volCubeBySabr.recalibration(swapLengths, beta, swapTenors.get(i));
             }

@@ -40,6 +40,7 @@ import org.jquantlib.math.CppMath;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.integrals.GaussHermiteIntegration;
 import org.jquantlib.math.matrixutilities.*;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.BlackScholesMertonProcess;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.quotes.Handle;
@@ -314,7 +315,7 @@ public class ChoiBasketEngine extends BasketOption.Engine {
         // Build the tensor-product Gauss-Hermite quadrature in (n-1) dims.
         final MultiDimQuadrature ghq = new MultiDimQuadrature(nIntOrder);
 
-        final double normFactor = Math.pow(Math.PI, -0.5 * nIntOrder.length);
+        final double normFactor = JQuantMath.pow(Math.PI, -0.5 * nIntOrder.length);
 
         final double[] dStore = new double[ghq.size()];
         final int[] dStoreCounter = new int[] { 0 };
@@ -336,14 +337,14 @@ public class ChoiBasketEngine extends BasketOption.Engine {
                     for ( int j = 0; j < n_ - 1; ++j ) {
                         vz += v.get(i, j) * z[j];
                     }
-                    f[i] = Math.exp(-Math.sqrt(2.0) * vz - vq[i]) * fwd[i];
+                    f[i] = JQuantMath.exp(-Math.sqrt(2.0) * vz - vq[i]) * fwd[i];
                     quotes.get(i).setValue(f[i]);
                 }
                 final double npv = option.NPV();
                 // without any volatility there is no d, and C++ refuses as well
                 final double d = (Double) option.result("d");
                 dStore[dStoreCounter[0]++] = d;
-                return Math.exp(-zNorm2) * npv;
+                return JQuantMath.exp(-zNorm2) * npv;
             }
         };
 
@@ -372,8 +373,8 @@ public class ChoiBasketEngine extends BasketOption.Engine {
                             zNorm2 += z[j] * z[j];
                             vz += v.get(kFinal, j) * z[j];
                         }
-                        final double f = Math.exp(-Math.sqrt(2.0) * vz - vq[kFinal]);
-                        return Math.exp(-zNorm2) * f * N.op(d + vStar1Final.get(kFinal));
+                        final double f = JQuantMath.exp(-Math.sqrt(2.0) * vz - vq[kFinal]);
+                        return JQuantMath.exp(-zNorm2) * f * N.op(d + vStar1Final.get(kFinal));
                     }
                 };
                 fwdDelta[k] = dr0 * weights[k] * (ghq.integrate(deltaPricer) * normFactor + putIndicator);
@@ -392,8 +393,8 @@ public class ChoiBasketEngine extends BasketOption.Engine {
                                 zNorm2 += z[j] * z[j];
                                 vz += v.get(kFinal, j) * z[j];
                             }
-                            final double f = Math.exp(-Math.sqrt(2.0) * vz - vq[kFinal]);
-                            return Math.exp(-zNorm2) * f;
+                            final double f = JQuantMath.exp(-Math.sqrt(2.0) * vz - vq[kFinal]);
+                            return JQuantMath.exp(-zNorm2) * f;
                         }
                     };
                     fHat[k] = ghq.integrate(fHatPricer) * normFactor;

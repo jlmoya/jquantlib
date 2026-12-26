@@ -50,6 +50,7 @@ import org.jquantlib.math.Ops.DoubleOp;
 import org.jquantlib.math.functions.LessThanPredicate;
 import org.jquantlib.math.matrixutilities.internal.Address;
 import org.jquantlib.math.matrixutilities.internal.DirectArrayRowAddress;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import java.util.Arrays;
 import java.util.EnumSet;
@@ -691,7 +692,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
         final Array result = new Array(this.size());
         final Address.ArrayAddress.ArrayOffset src = this.addr.offset();
         for ( int i = 0; i < this.size(); i++ ) {
-            result.$[i] = Math.log($[src.op()]);
+            result.$[i] = JQuantMath.log($[src.op()]);
             src.nextIndex();
         }
         return result;
@@ -702,7 +703,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
         final Array result = new Array(this.size());
         final Address.ArrayAddress.ArrayOffset src = this.addr.offset();
         for ( int i = 0; i < this.size(); i++ ) {
-            result.$[i] = Math.exp($[src.op()]);
+            result.$[i] = JQuantMath.exp($[src.op()]);
             src.nextIndex();
         }
         return result;

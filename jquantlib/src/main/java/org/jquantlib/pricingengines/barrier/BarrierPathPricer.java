@@ -23,6 +23,7 @@ import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.montecarlo.Path;
 import org.jquantlib.methods.montecarlo.PathPricer;
 import org.jquantlib.processes.StochasticProcess1D;
@@ -84,9 +85,9 @@ public class BarrierPathPricer extends PathPricer< Path > {
                     final double new_asset_price = path.get(i + 1);
                     final double vol = diffProcess_.diffusion(timeGrid.get(i), asset_price);
                     final double dt = timeGrid.dt(i);
-                    final double x = Math.log(new_asset_price / asset_price);
-                    double y = 0.5 * (x - Math.sqrt(x * x - 2.0 * vol * vol * dt * Math.log(u[i])));
-                    y = asset_price * Math.exp(y);
+                    final double x = JQuantMath.log(new_asset_price / asset_price);
+                    double y = 0.5 * (x - Math.sqrt(x * x - 2.0 * vol * vol * dt * JQuantMath.log(u[i])));
+                    y = asset_price * JQuantMath.exp(y);
                     if ( y <= barrier_ ) {
                         isOptionActive = true;
                         if ( knockNode == NULL_NODE ) {
@@ -102,9 +103,9 @@ public class BarrierPathPricer extends PathPricer< Path > {
                     final double new_asset_price = path.get(i + 1);
                     final double vol = diffProcess_.diffusion(timeGrid.get(i), asset_price);
                     final double dt = timeGrid.dt(i);
-                    final double x = Math.log(new_asset_price / asset_price);
-                    double y = 0.5 * (x + Math.sqrt(x * x - 2.0 * vol * vol * dt * Math.log(1.0 - u[i])));
-                    y = asset_price * Math.exp(y);
+                    final double x = JQuantMath.log(new_asset_price / asset_price);
+                    double y = 0.5 * (x + Math.sqrt(x * x - 2.0 * vol * vol * dt * JQuantMath.log(1.0 - u[i])));
+                    y = asset_price * JQuantMath.exp(y);
                     if ( y >= barrier_ ) {
                         isOptionActive = true;
                         if ( knockNode == NULL_NODE ) {
@@ -120,9 +121,9 @@ public class BarrierPathPricer extends PathPricer< Path > {
                     final double new_asset_price = path.get(i + 1);
                     final double vol = diffProcess_.diffusion(timeGrid.get(i), asset_price);
                     final double dt = timeGrid.dt(i);
-                    final double x = Math.log(new_asset_price / asset_price);
-                    double y = 0.5 * (x - Math.sqrt(x * x - 2.0 * vol * vol * dt * Math.log(u[i])));
-                    y = asset_price * Math.exp(y);
+                    final double x = JQuantMath.log(new_asset_price / asset_price);
+                    double y = 0.5 * (x - Math.sqrt(x * x - 2.0 * vol * vol * dt * JQuantMath.log(u[i])));
+                    y = asset_price * JQuantMath.exp(y);
                     if ( y <= barrier_ ) {
                         isOptionActive = false;
                         if ( knockNode == NULL_NODE ) {
@@ -138,9 +139,9 @@ public class BarrierPathPricer extends PathPricer< Path > {
                     final double new_asset_price = path.get(i + 1);
                     final double vol = diffProcess_.diffusion(timeGrid.get(i), asset_price);
                     final double dt = timeGrid.dt(i);
-                    final double x = Math.log(new_asset_price / asset_price);
-                    double y = 0.5 * (x + Math.sqrt(x * x - 2.0 * vol * vol * dt * Math.log(1.0 - u[i])));
-                    y = asset_price * Math.exp(y);
+                    final double x = JQuantMath.log(new_asset_price / asset_price);
+                    double y = 0.5 * (x + Math.sqrt(x * x - 2.0 * vol * vol * dt * JQuantMath.log(1.0 - u[i])));
+                    y = asset_price * JQuantMath.exp(y);
                     if ( y >= barrier_ ) {
                         isOptionActive = false;
                         if ( knockNode == NULL_NODE ) {

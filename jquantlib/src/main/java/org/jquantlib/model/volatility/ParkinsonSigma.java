@@ -40,6 +40,7 @@
 package org.jquantlib.model.volatility;
 
 import org.jquantlib.math.IntervalPrice;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * @author Anand Mani
@@ -52,9 +53,9 @@ public class ParkinsonSigma extends GarmanKlassAbstract {
 
     @Override
     protected double calculatePoint(final IntervalPrice p /* @ReadOnly */) {
-        final double u = Math.log(p.high() / p.open());
-        final double d = Math.log(p.low() / p.open());
-        final double r = (u - d) * (u - d) / 4.0 / Math.log(2.0);
+        final double u = JQuantMath.log(p.high() / p.open());
+        final double d = JQuantMath.log(p.low() / p.open());
+        final double r = (u - d) * (u - d) / 4.0 / JQuantMath.log(2.0);
         return r;
     }
 

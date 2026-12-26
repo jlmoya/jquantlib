@@ -41,6 +41,7 @@ package org.jquantlib.experimental.variancegamma;
 
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.math.Complex;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.time.Date;
 
 /**
@@ -99,13 +100,13 @@ public class FFTVarianceGammaEngine extends FFTEngine {
         final Complex i1 = Complex.I;
 
         // omega = log(1 - theta*nu - sigma^2*nu/2) / nu
-        final double omega = Math.log(1.0 - theta_ * nu_ - sigma_ * sigma_ * nu_ / 2.0) / nu_;
+        final double omega = JQuantMath.log(1.0 - theta_ * nu_ - sigma_ * sigma_ * nu_ / 2.0) / nu_;
 
         // phi = exp(i*u * (log(s) + omega*t))
         //         * (divDF / rfDF)^(i*u)
         //         * (1 - i*theta*nu*u + sigma^2*nu*u^2/2)^(-t/nu)
         final Complex iu = i1.mul(u);
-        Complex phi = iu.mul(Math.log(s) + omega * t_).exp();
+        Complex phi = iu.mul(JQuantMath.log(s) + omega * t_).exp();
         phi = phi.mul(Complex.real(dividendDiscount_ / riskFreeDiscount_).pow(iu));
 
         final Complex uSq = u.mul(u);

@@ -24,6 +24,7 @@ package org.jquantlib.processes;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Ornstein-Uhlenbeck process class
@@ -100,7 +101,7 @@ public class OrnsteinUhlenbeckProcess extends StochasticProcess1D {
     @Override
     public double /* @Real */expectation(final double /* @Time */t0, final double /* @Real */x0,
             final double /* @Time */dt) {
-        return level_ + (x0 - level_) * Math.exp(-speed_ * dt);
+        return level_ + (x0 - level_) * JQuantMath.exp(-speed_ * dt);
     }
 
     @Override
@@ -116,7 +117,7 @@ public class OrnsteinUhlenbeckProcess extends StochasticProcess1D {
             // algebraic limit for small speed
             return volatility_ * volatility_ * dt;
         else
-            return 0.5 * volatility_ * volatility_ / speed_ * (1.0 - Math.exp(-2.0 * speed_ * dt));
+            return 0.5 * volatility_ * volatility_ / speed_ * (1.0 - JQuantMath.exp(-2.0 * speed_ * dt));
     }
 
 }

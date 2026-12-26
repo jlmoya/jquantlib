@@ -15,6 +15,7 @@ import org.jquantlib.math.matrixutilities.PseudoSqrt;
 import org.jquantlib.math.matrixutilities.PseudoSqrt.SalvagingAlgorithm;
 import org.jquantlib.math.optimization.BoundaryConstraint;
 import org.jquantlib.math.optimization.PositiveConstraint;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.ConstantParameter;
 
 /**
@@ -76,7 +77,7 @@ public class LmLinearExponentialCorrelationModel extends LmCorrelationModel {
 
         for ( int i = 0; i < size_; ++i ) {
             for ( int j = i; j < size_; ++j ) {
-                final double value = rho + (1 - rho) * Math.exp(-beta * Math.abs(i - j));
+                final double value = rho + (1 - rho) * JQuantMath.exp(-beta * Math.abs(i - j));
                 corrMatrix_.set(i, j, value);
                 corrMatrix_.set(j, i, value);
             }

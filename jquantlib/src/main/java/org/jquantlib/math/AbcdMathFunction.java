@@ -35,6 +35,7 @@ package org.jquantlib.math;
 
 import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -132,7 +133,7 @@ public class AbcdMathFunction {
         }
         final double zeroFirstDerivative = 1.0 / c - a / b;
         if (zeroFirstDerivative >= 0.0) {
-            final double lowerBound = -(d * c) / Math.exp(c * a / b - 1.0);
+            final double lowerBound = -(d * c) / JQuantMath.exp(c * a / b - 1.0);
             if ( !(b >= lowerBound) ) {
                 throw new LibraryException("b (" + number(b) + ") less than " + number(lowerBound)
                         + ": negative function value at stationary point " + number(zeroFirstDerivative));
@@ -159,17 +160,17 @@ public class AbcdMathFunction {
 
     /** Function value at time {@code t}. */
     public double op(final double t) {
-        return t < 0.0 ? 0.0 : (a_ + b_ * t) * Math.exp(-c_ * t) + d_;
+        return t < 0.0 ? 0.0 : (a_ + b_ * t) * JQuantMath.exp(-c_ * t) + d_;
     }
 
     /** First derivative at time {@code t}. */
     public double derivative(final double t) {
-        return t < 0.0 ? 0.0 : (da_ + db_ * t) * Math.exp(-c_ * t);
+        return t < 0.0 ? 0.0 : (da_ + db_ * t) * JQuantMath.exp(-c_ * t);
     }
 
     /** Indefinite integral at time {@code t}. */
     public double primitive(final double t) {
-        return t < 0.0 ? 0.0 : (pa_ + pb_ * t) * Math.exp(-c_ * t) + d_ * t + K_;
+        return t < 0.0 ? 0.0 : (pa_ + pb_ * t) * JQuantMath.exp(-c_ * t) + d_ * t + K_;
     }
 
     /** Definite integral between {@code t1} and {@code t2}. */
@@ -218,7 +219,7 @@ public class AbcdMathFunction {
      */
     public double[] definiteIntegralCoefficients(final double t, final double t2) {
         final double dt = t2 - t;
-        final double expcdt = Math.exp(-c_ * dt);
+        final double expcdt = JQuantMath.exp(-c_ * dt);
         final double[] result = new double[4];
         result[0] = diacplusbcc_ - (diacplusbcc_ + dibc_ * dt) * expcdt;
         result[1] = dibc_ * (1.0 - expcdt);
@@ -233,7 +234,7 @@ public class AbcdMathFunction {
      */
     public double[] definiteDerivativeCoefficients(final double t, final double t2) {
         final double dt = t2 - t;
-        final double expcdt = Math.exp(-c_ * dt);
+        final double expcdt = JQuantMath.exp(-c_ * dt);
         final double[] result = new double[4];
         result[1] = b_ * c_ / (1.0 - expcdt);
         result[0] = a_ * c_ - b_ + result[1] * dt * expcdt;

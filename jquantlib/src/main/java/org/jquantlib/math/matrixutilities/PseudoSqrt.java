@@ -47,6 +47,7 @@ import org.jquantlib.math.optimization.ConjugateGradient;
 import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.Problem;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import static org.jquantlib.util.DataFormatters.scientific;
 
@@ -232,7 +233,7 @@ public class PseudoSqrt {
                     double v = result.get(i, j);
                     v = clampToOpenUnit(v, eps);
                     for ( int k = 0; k < j; k++ ) {
-                        v /= Math.sin(theta.get(i * (i - 1) / 2 + k));
+                        v /= JQuantMath.sin(theta.get(i * (i - 1) / 2 + k));
                         v = clampToOpenUnit(v, eps);
                     }
                     double ang = Math.acos(v);
@@ -260,9 +261,9 @@ public class PseudoSqrt {
                         double prod = 1.0;
                         for ( int j = 0; j <= k; j++ ) {
                             if ( j == k && k != i ) {
-                                prod *= Math.cos(optTheta.get(i * (i - 1) / 2 + j));
+                                prod *= JQuantMath.cos(optTheta.get(i * (i - 1) / 2 + j));
                             } else if ( j != i ) {
-                                prod *= Math.sin(optTheta.get(i * (i - 1) / 2 + j));
+                                prod *= JQuantMath.sin(optTheta.get(i * (i - 1) / 2 + j));
                             }
                         }
                         result.set(i, k, prod);
@@ -278,7 +279,7 @@ public class PseudoSqrt {
                     double v = result.get(i, j);
                     v = clampToOpenUnit(v, eps);
                     for ( int k = 0; k < j; k++ ) {
-                        v /= Math.sin(theta.get(k * size + i));
+                        v /= JQuantMath.sin(theta.get(k * size + i));
                         v = clampToOpenUnit(v, eps);
                     }
                     double ang = Math.acos(v);
@@ -303,9 +304,9 @@ public class PseudoSqrt {
                     double prod = 1.0;
                     for ( int j = 0; j <= k; j++ ) {
                         if ( j == k && k != size - 1 ) {
-                            prod *= Math.cos(optTheta.get(j * size + i));
+                            prod *= JQuantMath.cos(optTheta.get(j * size + i));
                         } else if ( j != size - 1 ) {
-                            prod *= Math.sin(optTheta.get(j * size + i));
+                            prod *= JQuantMath.sin(optTheta.get(j * size + i));
                         }
                     }
                     result.set(i, k, prod);

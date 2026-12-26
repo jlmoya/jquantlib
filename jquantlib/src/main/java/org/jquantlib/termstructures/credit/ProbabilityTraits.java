@@ -32,6 +32,8 @@
 
 package org.jquantlib.termstructures.credit;
 
+import org.jquantlib.math.transcendental.JQuantMath;
+
 /**
  * Bootstrap traits for default-probability curves — Java port of QuantLib v1.42.1 {@code probabilitytraits.hpp}.
  *
@@ -112,7 +114,7 @@ public final class ProbabilityTraits {
                 return data[data.length - 1] / 2.0;
             }
             final double dt = times[i] - times[i - 1];
-            return data[i - 1] * Math.exp(-MAX_HAZARD_RATE * dt);
+            return data[i - 1] * JQuantMath.exp(-MAX_HAZARD_RATE * dt);
         }
 
         @Override

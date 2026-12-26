@@ -249,7 +249,7 @@ public class AnalyticBarrierEngine extends BarrierOption.EngineImpl {
 
     @SuppressWarnings( "PMD.MethodNamingConventions" )
     private double A(final double phi) {
-        final double x1 = Math.log(underlying() / strike()) / stdDeviation() + muSigma();
+        final double x1 = JQuantMath.log(underlying() / strike()) / stdDeviation() + muSigma();
         final double N1 = f.op(phi * x1);
         final double N2 = f.op(phi * (x1 - stdDeviation()));
         return phi * (underlying() * dividendDiscount() * N1 - strike() * riskFreeDiscount() * N2);
@@ -257,7 +257,7 @@ public class AnalyticBarrierEngine extends BarrierOption.EngineImpl {
 
     @SuppressWarnings( "PMD.MethodNamingConventions" )
     private double B(final double phi) {
-        final double x2 = Math.log(underlying() / barrier()) / stdDeviation() + muSigma();
+        final double x2 = JQuantMath.log(underlying() / barrier()) / stdDeviation() + muSigma();
         final double N1 = f.op(phi * x2);
         final double N2 = f.op(phi * (x2 - stdDeviation()));
         return phi * (underlying() * dividendDiscount() * N1 - strike() * riskFreeDiscount() * N2);
@@ -268,7 +268,7 @@ public class AnalyticBarrierEngine extends BarrierOption.EngineImpl {
         final double HS = barrier() / underlying();
         final double powHS0 = JQuantMath.pow(HS, 2 * mu());
         final double powHS1 = powHS0 * HS * HS;
-        final double y1 = Math.log(barrier() * HS / strike()) / stdDeviation() + muSigma();
+        final double y1 = JQuantMath.log(barrier() * HS / strike()) / stdDeviation() + muSigma();
         final double N1 = f.op(eta * y1);
         final double N2 = f.op(eta * (y1 - stdDeviation()));
         // v1.42.1 align: when N1 or N2 are zero the corresponding powHS may be infinity (e.g. at very low
@@ -282,7 +282,7 @@ public class AnalyticBarrierEngine extends BarrierOption.EngineImpl {
         final double HS = barrier() / underlying();
         final double powHS0 = JQuantMath.pow(HS, 2 * mu());
         final double powHS1 = powHS0 * HS * HS;
-        final double y2 = Math.log(barrier() / underlying()) / stdDeviation() + muSigma();
+        final double y2 = JQuantMath.log(barrier() / underlying()) / stdDeviation() + muSigma();
         final double N1 = f.op(eta * y2);
         final double N2 = f.op(eta * (y2 - stdDeviation()));
         // v1.42.1 align: 0*inf = 0 (see C() comment).
@@ -294,8 +294,8 @@ public class AnalyticBarrierEngine extends BarrierOption.EngineImpl {
     private double E(final double eta) {
         if ( rebate() > 0 ) {
             final double powHS0 = JQuantMath.pow(barrier() / underlying(), 2 * mu());
-            final double x2 = Math.log(underlying() / barrier()) / stdDeviation() + muSigma();
-            final double y2 = Math.log(barrier() / underlying()) / stdDeviation() + muSigma();
+            final double x2 = JQuantMath.log(underlying() / barrier()) / stdDeviation() + muSigma();
+            final double y2 = JQuantMath.log(barrier() / underlying()) / stdDeviation() + muSigma();
             final double N1 = f.op(eta * (x2 - stdDeviation()));
             final double N2 = f.op(eta * (y2 - stdDeviation()));
             // v1.42.1 align: 0*inf = 0.
@@ -316,7 +316,7 @@ public class AnalyticBarrierEngine extends BarrierOption.EngineImpl {
             final double powHSminus = JQuantMath.pow(HS, m - lambda);
 
             final double sigmaSqrtT = stdDeviation();
-            final double z = Math.log(barrier() / underlying()) / sigmaSqrtT + lambda * sigmaSqrtT;
+            final double z = JQuantMath.log(barrier() / underlying()) / sigmaSqrtT + lambda * sigmaSqrtT;
 
             final double N1 = f.op(eta * z);
             final double N2 = f.op(eta * (z - 2.0 * lambda * sigmaSqrtT));

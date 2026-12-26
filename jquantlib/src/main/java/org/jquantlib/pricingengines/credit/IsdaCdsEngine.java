@@ -45,6 +45,7 @@ import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.interpolations.factories.BackwardFlat;
 import org.jquantlib.math.interpolations.factories.ForwardFlat;
 import org.jquantlib.math.interpolations.factories.LogLinear;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.DefaultProbabilityTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
@@ -351,8 +352,8 @@ public class IsdaCdsEngine extends CreditDefaultSwap.Engine {
             }
             final double P1 = disc.discount(d1);
             final double Q1 = prob.survivalProbability(d1);
-            final double fhat = Math.log(P0) - Math.log(P1);
-            final double hhat = Math.log(Q0) - Math.log(Q1);
+            final double fhat = JQuantMath.log(P0) - JQuantMath.log(P1);
+            final double hhat = JQuantMath.log(Q0) - JQuantMath.log(Q1);
             final double fhphh = fhat + hhat;
 
             if ( fhphh < 1e-4 && numericalFix_ == NumericalFix.Taylor ) {
@@ -435,8 +436,8 @@ public class IsdaCdsEngine extends CreditDefaultSwap.Engine {
                     final double tCur = disc.timeFromReference(cur);
                     final double Pcur = disc.discount(cur);
                     final double Qcur = prob.survivalProbability(cur);
-                    final double fhat = Math.log(Pprev) - Math.log(Pcur);
-                    final double hhat = Math.log(Qprev) - Math.log(Qcur);
+                    final double fhat = JQuantMath.log(Pprev) - JQuantMath.log(Pcur);
+                    final double hhat = JQuantMath.log(Qprev) - JQuantMath.log(Qcur);
                     final double fhphh = fhat + hhat;
 
                     if ( fhphh < 1e-4 && numericalFix_ == NumericalFix.Taylor ) {

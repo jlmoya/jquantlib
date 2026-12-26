@@ -27,6 +27,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.AbstractYieldTermStructure;
 import org.jquantlib.termstructures.InterpolatedCurve;
@@ -306,7 +307,7 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends A
         // flat fwd extrapolation
         final double dMax = data[data.length - 1];
         final double instFwdMax = -interpolation.derivative(tMax, true) / dMax;
-        return dMax * Math.exp(-instFwdMax * (t - tMax));
+        return dMax * JQuantMath.exp(-instFwdMax * (t - tMax));
     }
 
     //

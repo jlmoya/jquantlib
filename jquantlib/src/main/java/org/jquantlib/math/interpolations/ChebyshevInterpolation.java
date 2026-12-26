@@ -23,6 +23,7 @@ package org.jquantlib.math.interpolations;
 
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Chebyshev interpolation between discrete Chebyshev nodes.
@@ -91,12 +92,12 @@ public class ChebyshevInterpolation {
         switch ( pointsType ) {
         case FirstKind:
             for ( int i = 0; i < n; ++i ) {
-                t[i] = -Math.cos((i + 0.5) * Math.PI / n);
+                t[i] = -JQuantMath.cos((i + 0.5) * Math.PI / n);
             }
             break;
         case SecondKind:
             for ( int i = 0; i < n; ++i ) {
-                t[i] = -Math.cos(i * Math.PI / (n - 1));
+                t[i] = -JQuantMath.cos(i * Math.PI / (n - 1));
             }
             break;
         default:

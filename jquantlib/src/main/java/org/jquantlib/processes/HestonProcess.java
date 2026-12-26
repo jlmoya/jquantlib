@@ -33,6 +33,7 @@ import org.jquantlib.math.integrals.SegmentIntegral;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.solvers1D.Brent;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.RelinkableHandle;
@@ -181,7 +182,7 @@ public class HestonProcess extends StochasticProcess {
     @Override
     public Array apply(final Array x0, final Array dx) {
         final double[] tmp = new double[2];
-        tmp[0] = x0.get(0) * Math.exp(dx.get(0));
+        tmp[0] = x0.get(0) * JQuantMath.exp(dx.get(0));
         tmp[1] = x0.get(1) + dx.get(1);
         return new Array(tmp);
     }
@@ -193,14 +194,15 @@ public class HestonProcess extends StochasticProcess {
     private double varianceDistribution(final double v, final double dw, final double dt) {
         final double df = 4.0 * theta_ * kappa_ / (sigma_ * sigma_);
         final double ncp =
-                4.0 * kappa_ * Math.exp(-kappa_ * dt) / (sigma_ * sigma_ * (1.0 - Math.exp(-kappa_ * dt))) * v;
+                4.0 * kappa_ * JQuantMath.exp(-kappa_ * dt) / (sigma_ * sigma_ * (1.0 - JQuantMath.exp(-kappa_ * dt)))
+                        * v;
 
         final double cn = new org.jquantlib.math.distributions.CumulativeNormalDistribution().op(dw);
         final double p = CppMath.min(1.0 - Constants.QL_EPSILON, CppMath.max(0.0, cn));
 
         final double x = new org.jquantlib.math.distributions.InverseNonCentralCumulativeChiSquareDistribution(df, ncp,
                 100, 1.0e-8).op(p);
-        return sigma_ * sigma_ * (1.0 - Math.exp(-kappa_ * dt)) / (4.0 * kappa_) * x;
+        return sigma_ * sigma_ * (1.0 - JQuantMath.exp(-kappa_ * dt)) / (4.0 * kappa_) * x;
     }
 
     /** Joint probability density, with an accuracy of 1.0e-3 for the integration bound. */
@@ -217,12 +219,13 @@ public class HestonProcess extends StochasticProcess {
      * @param eps accuracy of the integration bound
      */
     public double pdf(final double x, final double v, final double t, final double eps) {
-        final double k = sigma_ * sigma_ * (1.0 - Math.exp(-kappa_ * t)) / (4.0 * kappa_);
-        final double a = Math.log(dividendYield_.currentLink().discount(t) / riskFreeRate_.currentLink().discount(t))
+        final double k = sigma_ * sigma_ * (1.0 - JQuantMath.exp(-kappa_ * t)) / (4.0 * kappa_);
+        final double a = JQuantMath.log(dividendYield_.currentLink().discount(t)
+                / riskFreeRate_.currentLink().discount(t))
                 + rho_ / sigma_ * (v - v0_ - kappa_ * theta_ * t);
         // C++ also searches for a bound with eps here, but does not use what it finds
         final double upper = 2.0 * HestonHelpers.cornishFisherEps(this, v0_, v, t, 1.0e-3);
-        final double ncp = 4.0 * kappa_ * Math.exp(-kappa_ * t) / ((sigma_ * sigma_) * (1.0 - Math.exp(-kappa_ * t))) * v0_;
+        final double ncp = 4.0 * kappa_ * JQuantMath.exp(-kappa_ * t) / ((sigma_ * sigma_) * (1.0 - JQuantMath.exp(-kappa_ * t))) * v0_;
         return new SegmentIntegral(100).op(xi -> HestonHelpers.intPh(this, a, x, xi, v0_, v, t), Constants.QL_EPSILON, upper)
                 * new BoostNonCentralChiSquared(4.0 * theta_ * kappa_ / (sigma_ * sigma_), ncp).pdf(v / k) / k;
     }
@@ -252,7 +255,7 @@ public class HestonProcess extends StochasticProcess {
                     - dividendYield_.currentLink().forwardRate(t0, t0 + dt, Compounding.Continuous).rate() - 0.5 * vol * vol;
             nu = kappa_ * (theta_ - x01);
 
-            retVal[0] = x00 * Math.exp(mu * dt + vol * dw0 * sdt);
+            retVal[0] = x00 * JQuantMath.exp(mu * dt + vol * dw0 * sdt);
             retVal[1] = x01 + nu * dt + vol2 * sdt * (rho_ * dw0 + Math.sqrt(1.0 - rho_ * rho_) * dw1);
             break;
         case FullTruncation:
@@ -262,7 +265,7 @@ public class HestonProcess extends StochasticProcess {
                     - dividendYield_.currentLink().forwardRate(t0, t0 + dt, Compounding.Continuous).rate() - 0.5 * vol * vol;
             nu = kappa_ * (theta_ - vol * vol);
 
-            retVal[0] = x00 * Math.exp(mu * dt + vol * dw0 * sdt);
+            retVal[0] = x00 * JQuantMath.exp(mu * dt + vol * dw0 * sdt);
             retVal[1] = x01 + nu * dt + vol2 * sdt * (rho_ * dw0 + Math.sqrt(1.0 - rho_ * rho_) * dw1);
             break;
         case Reflection:
@@ -272,7 +275,7 @@ public class HestonProcess extends StochasticProcess {
                     - dividendYield_.currentLink().forwardRate(t0, t0 + dt, Compounding.Continuous).rate() - 0.5 * vol * vol;
             nu = kappa_ * (theta_ - vol * vol);
 
-            retVal[0] = x00 * Math.exp(mu * dt + vol * dw0 * sdt);
+            retVal[0] = x00 * JQuantMath.exp(mu * dt + vol * dw0 * sdt);
             retVal[1] = vol * vol + nu * dt + vol2 * sdt * (rho_ * dw0 + Math.sqrt(1.0 - rho_ * rho_) * dw1);
             break;
         case NonCentralChiSquareVariance: {
@@ -286,7 +289,7 @@ public class HestonProcess extends StochasticProcess {
 
             retVal[1] = varianceDistribution(x01, dw1, dt);
             final double dy = (mu - rho_ / sigma_ * kappa_ * (theta_ - vol * vol)) * dt + vol * Math.sqrt(1.0 - rho_ * rho_) * dw0 * sdt;
-            retVal[0] = x00 * Math.exp(dy + rho_ / sigma_ * (retVal[1] - x01));
+            retVal[0] = x00 * JQuantMath.exp(dy + rho_ / sigma_ * (retVal[1] - x01));
             break;
         }
         case QuadraticExponential:
@@ -296,7 +299,7 @@ public class HestonProcess extends StochasticProcess {
             // ql/processes/hestonprocess.cpp 461-516. See Leif
             // Andersen, "Efficient Simulation of the Heston Stochastic
             // Volatility Model" (2008) for the derivation.
-            final double ex = Math.exp(-kappa_ * dt);
+            final double ex = JQuantMath.exp(-kappa_ * dt);
             final double m = theta_ + (x01 - theta_) * ex;
             final double s2 =
                     x01 * sigma_ * sigma_ * ex / kappa_ * (1 - ex) + theta_ * sigma_ * sigma_ / (2 * kappa_) * (1
@@ -320,7 +323,7 @@ public class HestonProcess extends StochasticProcess {
                 if ( discretization_ == Discretization.QuadraticExponentialMartingale ) {
                     // martingale correction; mirrors hestonprocess.cpp 488-493
                     QL.require(A < 1 / (2 * a), "illegal value");
-                    k0 = -A * b2 * a / (1 - 2 * A * a) + 0.5 * Math.log(1 - 2 * A * a) - (k1 + 0.5 * k3) * x01;
+                    k0 = -A * b2 * a / (1 - 2 * A * a) + 0.5 * JQuantMath.log(1 - 2 * A * a) - (k1 + 0.5 * k3) * x01;
                 }
                 retVal[1] = a * (b + dw1) * (b + dw1);
             } else {
@@ -331,15 +334,15 @@ public class HestonProcess extends StochasticProcess {
                 if ( discretization_ == Discretization.QuadraticExponentialMartingale ) {
                     // martingale correction; mirrors hestonprocess.cpp 502-506
                     QL.require(A < beta, "illegal value");
-                    k0 = -Math.log(pp + beta * (1 - pp) / (beta - A)) - (k1 + 0.5 * k3) * x01;
+                    k0 = -JQuantMath.log(pp + beta * (1 - pp) / (beta - A)) - (k1 + 0.5 * k3) * x01;
                 }
-                retVal[1] = (u <= pp) ? 0.0 : Math.log((1 - pp) / (1 - u)) / beta;
+                retVal[1] = (u <= pp) ? 0.0 : JQuantMath.log((1 - pp) / (1 - u)) / beta;
             }
 
             mu = riskFreeRate_.currentLink().forwardRate(t0, t0 + dt, Compounding.Continuous).rate()
                     - dividendYield_.currentLink().forwardRate(t0, t0 + dt, Compounding.Continuous).rate();
 
-            retVal[0] = x00 * Math.exp(
+            retVal[0] = x00 * JQuantMath.exp(
                     mu * dt + k0 + k1 * x01 + k2 * retVal[1] + Math.sqrt(k3 * x01 + k4 * retVal[1]) * dw0);
             break;
         }
@@ -375,7 +378,7 @@ public class HestonProcess extends StochasticProcess {
                     - 0.5 * vds + rho_ * vdw;
 
             final double sig = Math.sqrt((1 - rho_ * rho_) * vds);
-            final double s = x00 * Math.exp(muLocal + sig * dw0);
+            final double s = x00 * JQuantMath.exp(muLocal + sig * dw0);
 
             retVal[0] = s;
             retVal[1] = nu_t;

@@ -40,6 +40,7 @@
 package org.jquantlib.methods.lattices;
 
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.time.TimeGrid;
 
 /**
@@ -62,7 +63,7 @@ public class BlackScholesLattice< T extends Tree > extends TreeLattice1D {
         this.tree = tree;
         this.riskFreeRate = riskFreeRate;
         this.dt = end / steps;
-        this.discount = Math.exp(-riskFreeRate * dt);
+        this.discount = JQuantMath.exp(-riskFreeRate * dt);
         this.pd = tree.probability(0, 0, 0);
         this.pu = tree.probability(0, 0, 1);
     }

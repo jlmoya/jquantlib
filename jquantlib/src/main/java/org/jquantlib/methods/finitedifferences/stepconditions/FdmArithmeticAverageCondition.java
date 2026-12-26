@@ -17,6 +17,7 @@ package org.jquantlib.methods.finitedifferences.stepconditions;
 import org.jquantlib.QL;
 import org.jquantlib.math.interpolations.MonotonicNaturalCubicInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.StepCondition;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 
@@ -84,13 +85,13 @@ public class FdmArithmeticAverageCondition implements StepCondition< Array > {
         final int xSpacing = mesher.layout().spacing()[equityDirection];
         final Array xLoc = mesher.locations(equityDirection);
         for ( int i = 0; i < x_.size(); ++i ) {
-            x_.set(i, Math.exp(xLoc.get(i * xSpacing)));
+            x_.set(i, JQuantMath.exp(xLoc.get(i * xSpacing)));
         }
 
         final int aSpacing = mesher.layout().spacing()[averageDirection];
         final Array aLoc = mesher.locations(averageDirection);
         for ( int j = 0; j < a_.size(); ++j ) {
-            a_.set(j, Math.exp(aLoc.get(j * aSpacing)));
+            a_.set(j, JQuantMath.exp(aLoc.get(j * aSpacing)));
         }
     }
 

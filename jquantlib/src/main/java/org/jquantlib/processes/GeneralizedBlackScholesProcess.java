@@ -42,6 +42,7 @@
 package org.jquantlib.processes;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.RelinkableHandle;
@@ -274,7 +275,7 @@ public class GeneralizedBlackScholesProcess extends StochasticProcess1D {
     public /* @Expectation */ double expectation(final /* @Time */ double t0, final /* @Real */ double x0,
             final /* @Time */ double dt) {
         QL.require(isStepExact(), "not implemented");
-        return x0 * Math.exp(carry(t0, dt));
+        return x0 * JQuantMath.exp(carry(t0, dt));
     }
 
     @Override
@@ -306,7 +307,7 @@ public class GeneralizedBlackScholesProcess extends StochasticProcess1D {
     @Override
     public final/* @Real */double apply(final/* @Real */double x0, final/* @Time */double dx) {
         // result = x0 * e^dx
-        final double result = x0 * Math.exp(dx);
+        final double result = x0 * JQuantMath.exp(dx);
         return result;
     }
 

@@ -34,6 +34,7 @@ import org.jquantlib.math.integrals.GaussLaguerreIntegration;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.matrixutilities.SparseMatrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpComposite;
 import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
@@ -138,7 +139,7 @@ public class FdmExtOUJumpOp implements FdmLinearOpComposite {
             final int yIndex = iter.coordinates()[1];
 
             for (int i = 0; i < order; ++i) {
-                final double weight = Math.exp(-yInt[i]) * weights[i];
+                final double weight = JQuantMath.exp(-yInt[i]) * weights[i];
                 final double ys = y + yInt[i] / eta;
 
                 int l;

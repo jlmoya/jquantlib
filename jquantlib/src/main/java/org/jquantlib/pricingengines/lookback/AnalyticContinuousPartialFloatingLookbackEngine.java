@@ -33,6 +33,7 @@ import org.jquantlib.instruments.FloatingTypePayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.BivariateNormalDistribution;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.time.Frequency;
@@ -145,7 +146,7 @@ public class AnalyticContinuousPartialFloatingLookbackEngine
         final double x = 2.0 * carry / (vol * vol);
         final double s = underlying() / minmax();
 
-        final double ls = Math.log(s);
+        final double ls = JQuantMath.log(s);
         final double sd = stdDeviation();
         final double d1 = ls / sd + 0.5 * (x + 1.0) * sd;
         final double d2 = d1 - sd;
@@ -161,7 +162,7 @@ public class AnalyticContinuousPartialFloatingLookbackEngine
                 (ls + (carry + vol * vol / 2.0) * lookbackPeriodEndTime()) / (vol * Math.sqrt(lookbackPeriodEndTime()));
         final double f2 = f1 - vol * Math.sqrt(lookbackPeriodEndTime());
 
-        final double l1 = Math.log(lambda()) / vol;
+        final double l1 = JQuantMath.log(lambda()) / vol;
         final double g1 = l1 / Math.sqrt(residualTime());
 
         final double n1 = f.op(eta * (d1 - g1));
@@ -191,15 +192,15 @@ public class AnalyticContinuousPartialFloatingLookbackEngine
         }
 
         final double n8 = f.op(-eta * f1);
-        final double pow_s = Math.pow(s, -x);
-        final double pow_l = Math.pow(lambda(), x);
+        final double pow_s = JQuantMath.pow(s, -x);
+        final double pow_l = JQuantMath.pow(lambda(), x);
 
         if ( !fullLookbackPeriod ) {
             return eta * (underlying() * dividendDiscount() * n1 - lambda() * minmax() * riskFreeDiscount() * n2
                     + underlying() * riskFreeDiscount() * lambda() / x * (pow_s * n3
                     - dividendDiscount() / riskFreeDiscount() * pow_l * n4) + underlying() * dividendDiscount() * n5
                     + riskFreeDiscount() * lambda() * minmax() * n6
-                    - Math.exp(-carry * (residualTime() - lookbackPeriodEndTime())) * dividendDiscount() * (1
+                    - JQuantMath.exp(-carry * (residualTime() - lookbackPeriodEndTime())) * dividendDiscount() * (1
                     + 0.5 * vol * vol / carry) * lambda() * underlying() * n7 * n8);
         } else {
             // Simpler calculation

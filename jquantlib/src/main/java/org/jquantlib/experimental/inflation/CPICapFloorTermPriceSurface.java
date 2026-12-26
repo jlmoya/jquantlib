@@ -35,6 +35,7 @@ import org.jquantlib.indexes.CPI;
 import org.jquantlib.indexes.ZeroInflationIndex;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.AbstractTermStructure;
 import org.jquantlib.termstructures.InflationTermStructure;
@@ -276,7 +277,7 @@ public abstract class CPICapFloorTermPriceSurface extends AbstractTermStructure 
         final double T = inflationYearFraction(zii_.frequency(), isInterpolated(interpolationType_), dayCounter(),
                 referenceDate().sub(observationLag_), maturity.sub(observationLag_));
 
-        return T > 0.0 ? Math.pow(F1 / F0, 1.0 / T) - 1.0 : baseRate();
+        return T > 0.0 ? JQuantMath.pow(F1 / F0, 1.0 / T) - 1.0 : baseRate();
     }
 
     //

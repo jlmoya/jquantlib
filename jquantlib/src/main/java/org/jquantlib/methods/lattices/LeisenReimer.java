@@ -48,8 +48,8 @@ public class LeisenReimer extends BinomialTree {
 
         final int oddSteps = (steps % 2 > 0 ? steps : steps + 1);
         final double variance = process.variance(0.0, x0, end);
-        final double ermqdt = Math.exp(driftPerStep + 0.5 * variance / oddSteps);
-        final double d2 = (Math.log(x0 / strike) + driftPerStep * oddSteps) / Math.sqrt(variance);
+        final double ermqdt = JQuantMath.exp(driftPerStep + 0.5 * variance / oddSteps);
+        final double d2 = (JQuantMath.log(x0 / strike) + driftPerStep * oddSteps) / Math.sqrt(variance);
         pu = BinomialDistribution.PeizerPrattMethod2Inversion(d2, oddSteps);
         pd = 1.0 - pu;
         final double pdash = BinomialDistribution.PeizerPrattMethod2Inversion(d2 + Math.sqrt(variance), oddSteps);

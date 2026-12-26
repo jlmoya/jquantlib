@@ -25,6 +25,7 @@ import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.integrals.GaussLaguerreIntegration;
 import org.jquantlib.math.integrals.GaussLobattoIntegral;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Static helpers for the Heston process Fourier-inversion machinery used by the BroadieKaya exact-simulation
@@ -97,8 +98,8 @@ public final class HestonHelpers {
         // alpha = 4*ga*exp(-0.5*ga*dt) / (sigma2 * (1 - exp(-ga*dt)))
         final Complex alpha = ga.mul(eGa05Dt).mul(4.0).div(oneMinus.mul(sigma2));
         // beta = 4*kappa*exp(-0.5*kappa*dt) / (sigma2 * (1 - exp(-kappa*dt)))
-        final double ekDt = Math.exp(-kappa * dt);
-        final double ek05Dt = Math.exp(-0.5 * kappa * dt);
+        final double ekDt = JQuantMath.exp(-kappa * dt);
+        final double ek05Dt = JQuantMath.exp(-0.5 * kappa * dt);
         final double beta = 4.0 * kappa * ek05Dt / (sigma2 * (1.0 - ekDt));
 
         // Prefactor: ga * exp(-0.5*(ga - kappa)*dt) * (1 - exp(-kappa*dt))
@@ -136,7 +137,7 @@ public final class HestonHelpers {
      */
     public static double ch(final HestonProcess process, final double x, final double u, final double nu_0,
             final double nu_t, final double dt) {
-        return M_2_PI * Math.sin(u * x) / u * phi(process, Complex.real(u), nu_0, nu_t, dt).real();
+        return M_2_PI * JQuantMath.sin(u * x) / u * phi(process, Complex.real(u), nu_0, nu_t, dt).real();
     }
 
     /** Kernel of the density of the integrated variance y, times the density of x given y. Mirrors {@code int_ph} in C++. */
@@ -145,10 +146,12 @@ public final class HestonHelpers {
         final double rho = process.rho();
         final double kappa = process.kappa();
         final double sigma = process.sigma();
-        final double x0 = Math.log(process.s0().currentLink().value());
+        final double x0 = JQuantMath.log(process.s0().currentLink().value());
         final double d = x - x0 - a + y * (0.5 - rho * kappa / sigma);
-        return GAUSS_LAGUERRE.op(u -> M_2_PI * Math.cos(u * y) * phi(process, Complex.real(u), nu_0, nu_t, t).real())
-                / Math.sqrt(2.0 * Math.PI * (1.0 - rho * rho) * y) * Math.exp(-0.5 * (d * d) / (y * (1.0 - rho * rho)));
+        return GAUSS_LAGUERRE.op(u -> M_2_PI * JQuantMath.cos(u * y)
+                * phi(process, Complex.real(u), nu_0, nu_t, t).real())
+                / Math.sqrt(2.0 * Math.PI * (1.0 - rho * rho) * y)
+                        * JQuantMath.exp(-0.5 * (d * d) / (y * (1.0 - rho * rho)));
     }
 
     /**
@@ -274,7 +277,7 @@ public final class HestonHelpers {
             final double y = 1.0 / (x * x);
             final double f = pade(y, SI_FN, SI_FD, 10) / x;
             final double g = y * pade(y, SI_GN, SI_GD, 10);
-            return Math.PI / 2.0 - f * Math.cos(x) - g * Math.sin(x);
+            return Math.PI / 2.0 - f * JQuantMath.cos(x) - g * JQuantMath.sin(x);
         }
     }
 }

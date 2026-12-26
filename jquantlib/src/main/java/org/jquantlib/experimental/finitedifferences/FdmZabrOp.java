@@ -27,6 +27,7 @@ package org.jquantlib.experimental.finitedifferences;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 import org.jquantlib.methods.finitedifferences.operators.*;
 
@@ -81,7 +82,7 @@ public class FdmZabrOp implements FdmLinearOpComposite {
         for ( int i = 0; i < n; ++i ) {
             final double vol = volatilityValues.get(i);
             final double f = forwardValues.get(i);
-            corrCoeff.set(i, nu * rho * Math.pow(Math.abs(vol), gamma + 1.0) * Math.pow(f, beta));
+            corrCoeff.set(i, nu * rho * JQuantMath.pow(Math.abs(vol), gamma + 1.0) * JQuantMath.pow(f, beta));
         }
         this.dxyMap_ = new SecondOrderMixedDerivativeOp(0, 1, mesher).mult(corrCoeff);
 
@@ -173,7 +174,7 @@ public class FdmZabrOp implements FdmLinearOpComposite {
             for ( int i = 0; i < n; ++i ) {
                 final double vol = volatilityValues.get(i);
                 final double f = forwardValues.get(i);
-                coeff.set(i, 0.5 * vol * vol * Math.pow(f, 2.0 * beta));
+                coeff.set(i, 0.5 * vol * vol * JQuantMath.pow(f, 2.0 * beta));
             }
             this.mapT_ = new SecondDerivativeOp(0, mesher).mult(coeff);
         }
@@ -204,7 +205,7 @@ public class FdmZabrOp implements FdmLinearOpComposite {
                 // C++ uses Pow(volatilityValues_, 2*gamma) — for the typical
                 // FullFD grid alpha ranges are positive, so this matches |vol|^{2*gamma}
                 // (and Pow on Array calls std::pow elementwise).
-                coeff.set(i, 0.5 * nu * nu * Math.pow(vol, 2.0 * gamma));
+                coeff.set(i, 0.5 * nu * nu * JQuantMath.pow(vol, 2.0 * gamma));
             }
             this.mapT_ = new SecondDerivativeOp(1, mesher).mult(coeff);
         }

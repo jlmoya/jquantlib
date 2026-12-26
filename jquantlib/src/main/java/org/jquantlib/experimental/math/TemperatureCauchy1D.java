@@ -23,6 +23,7 @@ package org.jquantlib.experimental.math;
 import org.jquantlib.QL;
 import org.jquantlib.experimental.math.HybridSimulatedAnnealing.Temperature;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Modified Cauchy cooling rescaled by inverse dimension: {@code T_i(k) = T0_i / k_i^{1/N}}.
@@ -44,7 +45,7 @@ public final class TemperatureCauchy1D implements Temperature {
         QL.require(currTemp.size() == initialTemp_.size(), "Incompatible input");
         QL.require(currTemp.size() == newTemp.size(), "Incompatible input");
         for ( int i = 0; i < initialTemp_.size(); ++i ) {
-            newTemp.set(i, initialTemp_.get(i) / Math.pow(steps.get(i), inverseN_));
+            newTemp.set(i, initialTemp_.get(i) / JQuantMath.pow(steps.get(i), inverseN_));
         }
     }
 }

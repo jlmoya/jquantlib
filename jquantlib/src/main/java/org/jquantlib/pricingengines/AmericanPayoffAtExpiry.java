@@ -28,6 +28,7 @@ import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Analytical formula for American exercise with payoff at expiry.
@@ -85,7 +86,7 @@ public class AmericanPayoffAtExpiry {
         this.strike = strikedTypePayoff.strike();
         this.forward = spot * dividendDiscount / discount;
 
-        this.mu = Math.log(dividendDiscount / discount) / variance - 0.5;
+        this.mu = JQuantMath.log(dividendDiscount / discount) / variance - 0.5;
 
         if (strikedTypePayoff instanceof CashOrNothingPayoff cnp) {
             this.K = cnp.getCashPayoff();
@@ -95,8 +96,8 @@ public class AmericanPayoffAtExpiry {
             this.mu += 1.0;
         }
 
-        this.log_H_S = Math.log(strike / spot);
-        final double log_S_H = Math.log(spot / strike);
+        this.log_H_S = JQuantMath.log(strike / spot);
+        final double log_S_H = JQuantMath.log(spot / strike);
 
         final double eta;
         final double phi;
@@ -175,7 +176,7 @@ public class AmericanPayoffAtExpiry {
             this.Y = 1.0;
         } else {
             this.X = 1.0;
-            this.Y = (cum_d2 == 0.0) ? 0.0 : Math.pow(strike / spot, 2.0 * mu);
+            this.Y = (cum_d2 == 0.0) ? 0.0 : JQuantMath.pow(strike / spot, 2.0 * mu);
         }
         if ( !knock_in ) {
             this.Y *= -1.0;

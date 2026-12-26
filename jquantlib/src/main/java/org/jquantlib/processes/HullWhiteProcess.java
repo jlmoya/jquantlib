@@ -40,6 +40,7 @@ package org.jquantlib.processes;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.YieldTermStructure;
@@ -81,7 +82,7 @@ public class HullWhiteProcess extends StochasticProcess1D {
     }
 
     public double alpha(final /* @Time */ double t) /* @ReadOnly */ {
-        double alfa = a > Constants.QL_EPSILON ? (sigma / a) * (1 - Math.exp(-a * t)) : sigma * t;
+        double alfa = a > Constants.QL_EPSILON ? (sigma / a) * (1 - JQuantMath.exp(-a * t)) : sigma * t;
         alfa *= 0.5 * alfa;
         alfa += h.currentLink().forwardRate(t, t, Compounding.Continuous, Frequency.NoFrequency).rate();
         return alfa;
@@ -98,7 +99,7 @@ public class HullWhiteProcess extends StochasticProcess1D {
 
     @Override
     public double drift(final /* @Time */ double t, final double x) /* @ReadOnly */ {
-        double alpha_drift = sigma * sigma / (2 * a) * (1 - Math.exp(-2 * a * t));
+        double alpha_drift = sigma * sigma / (2 * a) * (1 - JQuantMath.exp(-2 * a * t));
         final double shift = 0.0001;
         final double f = h.currentLink().forwardRate(t, t, Compounding.Continuous, Frequency.NoFrequency).rate();
         final double fup = h.currentLink()
@@ -116,7 +117,7 @@ public class HullWhiteProcess extends StochasticProcess1D {
     @Override
     public double expectation(final /* @Time */ double t0, final double x0,
             final /* @Time */ double dt) /* @ReadOnly */ {
-        return process.expectation(t0, x0, dt) + alpha(t0 + dt) - alpha(t0) * Math.exp(-a * dt);
+        return process.expectation(t0, x0, dt) + alpha(t0 + dt) - alpha(t0) * JQuantMath.exp(-a * dt);
     }
 
     @Override

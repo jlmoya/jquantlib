@@ -22,6 +22,7 @@ import org.jquantlib.instruments.DiscretizedAsset;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.lattices.BlackScholesLattice;
 import org.jquantlib.methods.lattices.CoxRossRubinstein;
 import org.jquantlib.methods.lattices.Tree;
@@ -145,8 +146,8 @@ public class BinomialBarrierEngine< T extends Tree > extends BarrierOption.Engin
         int optimum_steps = timeSteps_;
         if ( CoxRossRubinstein.class.isAssignableFrom(classT_) && maxTimeSteps_ > timeSteps_ && s0 > 0
                 && args.barrier > 0 ) {
-            final double divisor = (s0 > args.barrier) ? Math.pow(Math.log(s0 / args.barrier), 2.0)
-                    : Math.pow(Math.log(args.barrier / s0), 2.0);
+            final double divisor = (s0 > args.barrier) ? Math.pow(JQuantMath.log(s0 / args.barrier), 2.0)
+                    : Math.pow(JQuantMath.log(args.barrier / s0), 2.0);
             if ( !Closeness.isCloseEnough(divisor, 0.0) ) {
                 for ( int i = 1; i < timeSteps_; ++i ) {
                     final int optimum = (int) ((i * i * v * v * maturity) / divisor);

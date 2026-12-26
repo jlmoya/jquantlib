@@ -38,6 +38,7 @@ package org.jquantlib.experimental.variancegamma;
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.math.Complex;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.volatilities.BlackConstantVol;
 import org.jquantlib.time.Date;
@@ -110,7 +111,7 @@ public class FFTVanillaEngine extends FFTEngine {
         // The C++ writes this as exp(i1*u*(log(s) - var*t/2) - var*u*u*t/2),
         // taking advantage of the implicit lifting of `Real` into `complex`.
         final Complex iu = i1.mul(u);
-        final Complex term1 = iu.mul(Math.log(s) - var_ * t_ / 2.0);
+        final Complex term1 = iu.mul(JQuantMath.log(s) - var_ * t_ / 2.0);
         final Complex term2 = u.mul(u).mul(var_ * t_ / 2.0);
         Complex phi = term1.sub(term2).exp();
         phi = phi.mul(Complex.real(dividendDiscount_ / riskFreeDiscount_).pow(iu));

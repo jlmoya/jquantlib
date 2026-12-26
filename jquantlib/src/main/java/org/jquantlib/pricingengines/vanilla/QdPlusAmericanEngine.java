@@ -38,6 +38,7 @@ import org.jquantlib.math.interpolations.ChebyshevInterpolation;
 import org.jquantlib.math.solvers1D.Brent;
 import org.jquantlib.math.solvers1D.Newton;
 import org.jquantlib.math.solvers1D.Ridder;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 
@@ -209,7 +210,7 @@ public class QdPlusAmericanEngine extends QdPutCallParityEngine {
             public double op(final double z) {
                 final double x_sq = 0.25 * T * (1.0 + z) * (1.0 + z);
                 final double b = putExerciseBoundaryAtTau(S, K, r, q, vol, T, x_sq)[1];
-                final double v = Math.log(b / xmax);
+                final double v = JQuantMath.log(b / xmax);
                 return v * v;
             }
         }, ChebyshevInterpolation.PointsType.SecondKind);
@@ -232,8 +233,8 @@ public class QdPlusAmericanEngine extends QdPutCallParityEngine {
         }
 
         final double europeanValue = CppMath.max(0.0,
-                new BlackCalculator(Option.Type.Put, K, S * Math.exp((r - q) * T),
-                        vol * Math.sqrt(T), Math.exp(-r * T)).value());
+                new BlackCalculator(Option.Type.Put, K, S * JQuantMath.exp((r - q) * T),
+                        vol * Math.sqrt(T), JQuantMath.exp(-r * T)).value());
 
         return europeanValue + CppMath.max(0.0, addOn);
     }
@@ -338,8 +339,8 @@ public class QdPlusAmericanEngine extends QdPutCallParityEngine {
             this.v = vol * Math.sqrt(t);
             this.r = rf;
             this.q = dy;
-            this.dr = Math.exp(-rf * t);
-            this.dq = Math.exp(-dy * t);
+            this.dr = JQuantMath.exp(-rf * t);
+            this.dq = JQuantMath.exp(-dy * t);
             this.ddr = (Math.abs(rf * t) > 1e-5)
                     ? (rf / (1.0 - dr))
                     : (1.0 / (t * (1.0 - 0.5 * rf * t * (1.0 - rf * t / 3.0))));
@@ -398,7 +399,7 @@ public class QdPlusAmericanEngine extends QdPutCallParityEngine {
         private void preCalculate(double S) {
             S = CppMath.max(Constants.QL_EPSILON, S);
             sc = S;
-            dp = Math.log(S * dq / (K * dr)) / v + 0.5 * v;
+            dp = JQuantMath.log(S * dq / (K * dr)) / v + 0.5 * v;
             dm = dp - v;
             Phi_dp = Phi.op(-dp);
             Phi_dm = Phi.op(-dm);
@@ -441,16 +442,16 @@ public class QdPlusAmericanEngine extends QdPutCallParityEngine {
         public double op(final double z) {
             final double t = z * z;
             final double q = q_z_.op(2.0 * Math.sqrt(CppMath.max(0.0, T_ - t) / T_) - 1.0, true);
-            final double b_t = xmax_ * Math.exp(-Math.sqrt(CppMath.max(0.0, q)));
+            final double b_t = xmax_ * JQuantMath.exp(-Math.sqrt(CppMath.max(0.0, q)));
 
-            final double dr = Math.exp(-r_ * t);
-            final double dq = Math.exp(-q_ * t);
+            final double dr = JQuantMath.exp(-r_ * t);
+            final double dq = JQuantMath.exp(-q_ * t);
             final double v = vol_ * Math.sqrt(t);
 
             double rv;
             if (v >= Constants.QL_EPSILON) {
                 if (b_t > Constants.QL_EPSILON) {
-                    final double dp = Math.log(S_ * dq / (b_t * dr)) / v + 0.5 * v;
+                    final double dp = JQuantMath.log(S_ * dq / (b_t * dr)) / v + 0.5 * v;
                     rv = 2.0 * z * (r_ * K_ * dr * Phi_.op(-dp + v) - q_ * S_ * dq * Phi_.op(-dp));
                 } else {
                     rv = 0.0;

@@ -40,6 +40,7 @@ import org.jquantlib.math.interpolations.CubicInterpolation;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.LinearInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.Compounding;
@@ -265,7 +266,8 @@ public class DiscountingPerpetualFuturesEngine extends PerpetualFutures.EngineIm
                     productIRDiffLast * (fundingRateGridLast - interestRateDiffGridLast) * effForCurve.discount(
                             timeLast) / effDomCurve.discount(timeLast);
             final double timeStep = (timeGrid.get(n - 1) - timeGrid.get(0)) / (n - 1);
-            final double ratio = 1.0 / (1.0 + fundingRateGridLast) * Math.exp(-timeStep * (forRateLast - domRateLast));
+            final double ratio = 1.0 / (1.0 + fundingRateGridLast)
+                    * JQuantMath.exp(-timeStep * (forRateLast - domRateLast));
             sum += lastTerm / (1.0 - ratio);
             factor = sum;
 
@@ -279,9 +281,9 @@ public class DiscountingPerpetualFuturesEngine extends PerpetualFutures.EngineIm
                 @Override
                 public double op(final double s) {
                     if ( s < fundingRateXMax ) {
-                        return Math.exp(-integrator.op(fundingRateInterp, 0.0, s));
+                        return JQuantMath.exp(-integrator.op(fundingRateInterp, 0.0, s));
                     } else {
-                        return Math.exp(-integrator.op(fundingRateInterp, 0.0, fundingRateXMax)
+                        return JQuantMath.exp(-integrator.op(fundingRateInterp, 0.0, fundingRateXMax)
                                 - fundingRateInterp.op(fundingRateXMax) * (s - fundingRateXMax));
                     }
                 }

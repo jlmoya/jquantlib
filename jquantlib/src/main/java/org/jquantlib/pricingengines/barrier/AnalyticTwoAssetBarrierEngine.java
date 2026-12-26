@@ -36,6 +36,7 @@ import org.jquantlib.instruments.TwoAssetBarrierOption;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.BivariateCumulativeNormalDistributionDr78;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -210,9 +211,9 @@ public class AnalyticTwoAssetBarrierEngine extends TwoAssetBarrierOption.EngineI
         final double r = riskFreeRate();
         final double b1 = costOfCarry1();
         final double mu1 = mu(b1, sigma1);
-        final double d1 = (Math.log(S1 / X) + (mu1 + sigma1 * sigma1) * T) / (sigma1 * sqrtT);
+        final double d1 = (JQuantMath.log(S1 / X) + (mu1 + sigma1 * sigma1) * T) / (sigma1 * sqrtT);
         final double d2 = d1 - sigma1 * sqrtT;
-        return S1 * nd.op(d1) - X * Math.exp(-r * T) * nd.op(d2);
+        return S1 * nd.op(d1) - X * JQuantMath.exp(-r * T) * nd.op(d2);
     }
 
     private double put() {
@@ -225,9 +226,9 @@ public class AnalyticTwoAssetBarrierEngine extends TwoAssetBarrierOption.EngineI
         final double r = riskFreeRate();
         final double b1 = costOfCarry1();
         final double mu1 = mu(b1, sigma1);
-        final double d1 = (Math.log(S1 / X) + (mu1 + sigma1 * sigma1) * T) / (sigma1 * sqrtT);
+        final double d1 = (JQuantMath.log(S1 / X) + (mu1 + sigma1 * sigma1) * T) / (sigma1 * sqrtT);
         final double d2 = d1 - sigma1 * sqrtT;
-        return X * Math.exp(-r * T) * nd.op(-d2) - S1 * nd.op(-d1);
+        return X * JQuantMath.exp(-r * T) * nd.op(-d2) - S1 * nd.op(-d1);
     }
 
     /**
@@ -254,20 +255,22 @@ public class AnalyticTwoAssetBarrierEngine extends TwoAssetBarrierOption.EngineI
         final double mu1 = b1 - sigma1 * sigma1 / 2.0;
         final double mu2 = b2 - sigma2 * sigma2 / 2.0;
 
-        final double d1 = (Math.log(S1 / X) + (mu1 + sigma1 * sigma1) * T) / (sigma1 * sqrtT);
+        final double d1 = (JQuantMath.log(S1 / X) + (mu1 + sigma1 * sigma1) * T) / (sigma1 * sqrtT);
         final double d2 = d1 - sigma1 * sqrtT;
-        final double d3 = d1 + (2.0 * rho * Math.log(H / S2)) / (sigma2 * sqrtT);
-        final double d4 = d2 + (2.0 * rho * Math.log(H / S2)) / (sigma2 * sqrtT);
+        final double d3 = d1 + (2.0 * rho * JQuantMath.log(H / S2)) / (sigma2 * sqrtT);
+        final double d4 = d2 + (2.0 * rho * JQuantMath.log(H / S2)) / (sigma2 * sqrtT);
 
-        final double e1 = (Math.log(H / S2) - (mu2 + rho * sigma1 * sigma2) * T) / (sigma2 * sqrtT);
+        final double e1 = (JQuantMath.log(H / S2) - (mu2 + rho * sigma1 * sigma2) * T) / (sigma2 * sqrtT);
         final double e2 = e1 + rho * sigma1 * sqrtT;
-        final double e3 = e1 - (2.0 * Math.log(H / S2)) / (sigma2 * sqrtT);
-        final double e4 = e2 - (2.0 * Math.log(H / S2)) / (sigma2 * sqrtT);
+        final double e3 = e1 - (2.0 * JQuantMath.log(H / S2)) / (sigma2 * sqrtT);
+        final double e4 = e2 - (2.0 * JQuantMath.log(H / S2)) / (sigma2 * sqrtT);
 
-        final double w = eta * S1 * Math.exp((b1 - r) * T) * (M(eta * d1, phi * e1, -eta * phi * rho)
-                - Math.exp((2.0 * (mu2 + rho * sigma1 * sigma2) * Math.log(H / S2)) / (sigma2 * sigma2)) * M(eta * d3,
-                phi * e3, -eta * phi * rho)) - eta * X * Math.exp(-r * T) * (M(eta * d2, phi * e2, -eta * phi * rho)
-                - Math.exp((2.0 * mu2 * Math.log(H / S2)) / (sigma2 * sigma2)) * M(eta * d4, phi * e4,
+        final double w = eta * S1 * JQuantMath.exp((b1 - r) * T) * (M(eta * d1, phi * e1, -eta * phi * rho)
+                - JQuantMath.exp((2.0 * (mu2 + rho * sigma1 * sigma2) * JQuantMath.log(H / S2)) / (sigma2 * sigma2))
+                        * M(eta * d3,
+                phi * e3, -eta * phi * rho)) - eta * X * JQuantMath.exp(-r * T)
+                        * (M(eta * d2, phi * e2, -eta * phi * rho)
+                - JQuantMath.exp((2.0 * mu2 * JQuantMath.log(H / S2)) / (sigma2 * sigma2)) * M(eta * d4, phi * e4,
                 -eta * phi * rho));
 
         return w;

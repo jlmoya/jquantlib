@@ -33,6 +33,7 @@ import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.BivariateNormalDistribution;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.time.Frequency;
@@ -140,7 +141,7 @@ public class AnalyticContinuousPartialFixedLookbackEngine extends ContinuousPart
         final double vol = volatility();
         final double x = 2.0 * carry / (vol * vol);
         final double s = underlying() / strike();
-        final double ls = Math.log(s);
+        final double ls = JQuantMath.log(s);
         final double sd = stdDeviation();
         final double d1 = ls / sd + 0.5 * (x + 1.0) * sd;
         final double d2 = d1 - sd;
@@ -176,8 +177,8 @@ public class AnalyticContinuousPartialFixedLookbackEngine extends ContinuousPart
         final double n7 = f.op(eta * f1);
         final double n8 = f.op(-eta * e2);
 
-        final double pow_s = Math.pow(s, -x);
-        final double carryDiscount = Math.exp(-carry * (residualTime() - lookbackPeriodStartTime()));
+        final double pow_s = JQuantMath.pow(s, -x);
+        final double carryDiscount = JQuantMath.exp(-carry * (residualTime() - lookbackPeriodStartTime()));
         return eta * (underlying() * dividendDiscount() * n1 - strike() * riskFreeDiscount() * n2
                 + underlying() * riskFreeDiscount() / x * (-pow_s * n3 + dividendDiscount() / riskFreeDiscount() * n4)
                 - underlying() * dividendDiscount() * n5 - strike() * riskFreeDiscount() * n6

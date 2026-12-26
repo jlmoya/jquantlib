@@ -45,6 +45,7 @@ import org.jquantlib.instruments.AverageType;
 import org.jquantlib.instruments.DiscreteAveragingAsianOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.time.Date;
@@ -164,9 +165,9 @@ public class TurnbullWakemanAsianEngine extends DiscreteAveragingAsianOption.Eng
         double EA2 = 0.0;
 
         for ( int i = 0; i < n; ++i ) {
-            EA2 += forwards[i] * forwards[i] * Math.exp(spotVars[i]);
+            EA2 += forwards[i] * forwards[i] * JQuantMath.exp(spotVars[i]);
             for ( int j = 0; j < i; ++j ) {
-                EA2 += 2.0 * forwards[i] * forwards[j] * Math.exp(spotVars[j]);
+                EA2 += 2.0 * forwards[i] * forwards[j] * JQuantMath.exp(spotVars[j]);
             }
         }
 
@@ -174,7 +175,7 @@ public class TurnbullWakemanAsianEngine extends DiscreteAveragingAsianOption.Eng
 
         // Calculate value
         final double tn = times[n - 1];
-        final double sigma = Math.sqrt(Math.log(EA2 / (EA * EA)) / tn);
+        final double sigma = Math.sqrt(JQuantMath.log(EA2 / (EA * EA)) / tn);
 
         // Populate results
         final BlackCalculator black = new BlackCalculator(payoff.optionType(), effectiveStrike, EA,

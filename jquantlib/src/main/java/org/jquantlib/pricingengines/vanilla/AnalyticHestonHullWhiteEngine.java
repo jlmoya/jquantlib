@@ -26,6 +26,7 @@ import org.jquantlib.QL;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.model.shortrate.onefactormodels.HullWhite;
 
@@ -101,8 +102,9 @@ public class AnalyticHestonHullWhiteEngine extends AnalyticHestonEngine {
     public void calculate() {
         final OneAssetOption.ArgumentsImpl args = (OneAssetOption.ArgumentsImpl) arguments_;
         final double t = process().time(args.exercise.lastDate());
-        if ( a_ * t > Math.pow(Constants.QL_EPSILON, 0.25) ) {
-            m_ = sigma_ * sigma_ / (2.0 * a_ * a_) * (t + 2.0 / a_ * Math.exp(-a_ * t) - 1.0 / (2.0 * a_) * Math.exp(
+        if ( a_ * t > JQuantMath.pow(Constants.QL_EPSILON, 0.25) ) {
+            m_ = sigma_ * sigma_ / (2.0 * a_ * a_)
+                    * (t + 2.0 / a_ * JQuantMath.exp(-a_ * t) - 1.0 / (2.0 * a_) * JQuantMath.exp(
                     -2.0 * a_ * t) - 3.0 / (2.0 * a_));
         } else {
             // limit for small a

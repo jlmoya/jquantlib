@@ -16,6 +16,8 @@
  */
 package org.jquantlib.math;
 
+import org.jquantlib.math.transcendental.JQuantMath;
+
 /**
  * Complex-valued {@code expm1} and {@code log1p} — accuracy-preserving companions to the scalar
  * {@link Math#expm1(double)} / {@link Math#log1p(double)} for arguments close to zero.
@@ -42,13 +44,13 @@ public final class Expm1 {
             final double a = z.real();
             final double b = z.imag();
             final double exp_1 = Math.expm1(a);
-            final double sinHalfB = Math.sin(0.5 * b);
+            final double sinHalfB = JQuantMath.sin(0.5 * b);
             final double cos_1 = -2.0 * sinHalfB * sinHalfB;
             // e^a (cos b + i sin b) - 1
             //   = e^a cos b - 1 + i e^a sin b
             //   = (e^a - 1)(cos b - 1) + (e^a - 1) + (cos b - 1) + i sin b e^a
             //   = exp_1*cos_1 + exp_1 + cos_1                        + i sin(b)*e^a
-            return new Complex(exp_1 * cos_1 + exp_1 + cos_1, Math.sin(b) * Math.exp(a));
+            return new Complex(exp_1 * cos_1 + exp_1 + cos_1, JQuantMath.sin(b) * JQuantMath.exp(a));
         } else {
             return z.exp().sub(1.0);
         }

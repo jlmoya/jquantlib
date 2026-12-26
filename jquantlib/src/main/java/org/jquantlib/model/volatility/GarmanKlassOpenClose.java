@@ -41,6 +41,7 @@ package org.jquantlib.model.volatility;
 
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.IntervalPrice;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.TimeSeries;
 
@@ -96,8 +97,8 @@ public class GarmanKlassOpenClose< T extends GarmanKlassAbstract >
         while ( it.hasNext() ) {
             date = it.next();
             final IntervalPrice curr = quotes.get(date);
-            final double c0 = Math.log(prev.close());
-            final double o1 = Math.log(curr.open());
+            final double c0 = JQuantMath.log(prev.close());
+            final double o1 = JQuantMath.log(curr.open());
             final double sigma2 =
                     this.a * (o1 - c0) * (o1 - c0) / this.f + (1 - this.a) * delegate.calculatePoint(curr) / (1
                             - this.f);

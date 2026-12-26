@@ -23,6 +23,7 @@ package org.jquantlib.math.statistics;
 import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -199,12 +200,12 @@ public final class Histogram {
         if ( bins_ == Integer.MIN_VALUE && breaks_ == null ) {
             switch ( algorithm_ ) {
             case Sturges:
-                bins_ = (int) Math.ceil(Math.log(data_.length) / Math.log(2.0) + 1.0);
+                bins_ = (int) Math.ceil(JQuantMath.log(data_.length) / JQuantMath.log(2.0) + 1.0);
                 break;
             case FD: {
                 final double r1 = quantile(data_, 0.25);
                 final double r2 = quantile(data_, 0.75);
-                final double h = 2.0 * (r2 - r1) * Math.pow(data_.length, -1.0 / 3.0);
+                final double h = 2.0 * (r2 - r1) * JQuantMath.pow(data_.length, -1.0 / 3.0);
                 bins_ = (int) Math.ceil((dmax - dmin) / h);
                 break;
             }
@@ -213,7 +214,7 @@ public final class Histogram {
                 for ( final double d : data_ )
                     summary.add(d, 1.0);
                 final double variance = summary.variance();
-                final double h = 3.5 * Math.sqrt(variance) * Math.pow(data_.length, -1.0 / 3.0);
+                final double h = 3.5 * Math.sqrt(variance) * JQuantMath.pow(data_.length, -1.0 / 3.0);
                 bins_ = (int) Math.ceil((dmax - dmin) / h);
                 break;
             }

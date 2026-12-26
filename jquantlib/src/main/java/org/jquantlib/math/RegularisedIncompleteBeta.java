@@ -25,6 +25,7 @@ package org.jquantlib.math;
 import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.GammaFunction;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * @author <Richard Gomes>
@@ -127,9 +128,10 @@ public class RegularisedIncompleteBeta {
 
         QL.require(x > 0.0 && x < 1.0, "x must be in [0,1]");
 
-        final double result = Math.exp(
-                _gammaFunction.logValue(a + b) - _gammaFunction.logValue(a) - _gammaFunction.logValue(b) + a * Math.log(
-                        x) + b * Math.log(1.0 - x));
+        final double result = JQuantMath.exp(
+                _gammaFunction.logValue(a + b) - _gammaFunction.logValue(a) - _gammaFunction.logValue(b) + a
+                        * JQuantMath.log(
+                        x) + b * JQuantMath.log(1.0 - x));
 
         if ( x < (a + 1.0) / (a + b + 2.0) )
             return result * betaContinuedFraction(a, b, x, tolerance_, maxIterations_) / a;

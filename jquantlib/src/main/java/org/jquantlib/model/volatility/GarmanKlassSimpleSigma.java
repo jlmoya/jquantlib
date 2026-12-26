@@ -40,6 +40,7 @@
 package org.jquantlib.model.volatility;
 
 import org.jquantlib.math.IntervalPrice;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  *
@@ -55,7 +56,7 @@ public class GarmanKlassSimpleSigma extends GarmanKlassAbstract {
 
     @Override
     protected double calculatePoint(final IntervalPrice p) {
-        final double c = Math.log(p.close() / p.open());
+        final double c = JQuantMath.log(p.close() / p.open());
         return c * c;
     }
 

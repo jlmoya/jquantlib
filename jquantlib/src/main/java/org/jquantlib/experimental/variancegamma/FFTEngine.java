@@ -49,6 +49,7 @@ import org.jquantlib.math.Complex;
 import org.jquantlib.math.FastFourierTransform;
 import org.jquantlib.math.interpolations.LinearInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.StochasticProcess1D;
 import org.jquantlib.time.Date;
 
@@ -200,8 +201,8 @@ public abstract class FFTEngine extends VanillaOption.EngineImpl {
                     maxStrike = p.strike();
                 }
             }
-            final double nR = 2.0 * (Math.log(maxStrike) + lambda_) / lambda_;
-            final int log2_n = ((int) (Math.log(nR) / Math.log(2.0))) + 1;
+            final double nR = 2.0 * (JQuantMath.log(maxStrike) + lambda_) / lambda_;
+            final int log2_n = ((int) (JQuantMath.log(nR) / JQuantMath.log(2.0))) + 1;
             final int n = 1 << log2_n;
 
             // Strike range (Carr-Madan eq. 19,20).
@@ -250,8 +251,8 @@ public abstract class FFTEngine extends VanillaOption.EngineImpl {
             final double[] strikes = new double[n];
             for ( int i = 0; i < n; i++ ) {
                 final double k_u = -b + lambda_ * i;
-                prices[i] = (Math.exp(-alpha * k_u) / Math.PI) * outRe[i];
-                strikes[i] = Math.exp(k_u);
+                prices[i] = (JQuantMath.exp(-alpha * k_u) / Math.PI) * outRe[i];
+                strikes[i] = JQuantMath.exp(k_u);
             }
 
             // Linear-interpolate at each requested strike, undo the

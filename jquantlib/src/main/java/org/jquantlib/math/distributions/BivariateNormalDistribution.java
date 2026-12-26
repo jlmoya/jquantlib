@@ -46,6 +46,7 @@ import org.jquantlib.QL;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.TabulatedGaussLegendre;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Cumulative bivariate normal distibution function (West 2004).
@@ -146,11 +147,11 @@ public class BivariateNormalDistribution implements Ops.BinaryDoubleOp {
                 final double d = (12 - hk) / 16;
                 final double asr = -(bs / Ass + hk) / 2;
                 if ( asr > -100 ) {
-                    bvn = a * Math.exp(asr) * (1 - c * (bs - Ass) * (1 - d * bs / 5) / 3 + c * d * Ass * Ass / 5);
+                    bvn = a * JQuantMath.exp(asr) * (1 - c * (bs - Ass) * (1 - d * bs / 5) / 3 + c * d * Ass * Ass / 5);
                 }
                 if ( -hk < 100 ) {
                     final double B = Math.sqrt(bs);
-                    bvn -= Math.exp(-hk / 2) * Constants.M_SQRT2PI * cumnorm.op(-B / a) * B * (1
+                    bvn -= JQuantMath.exp(-hk / 2) * Constants.M_SQRT2PI * cumnorm.op(-B / a) * B * (1
                             - c * bs * (1 - d * bs / 5) / 3);
                 }
                 a /= 2;
@@ -212,8 +213,8 @@ public class BivariateNormalDistribution implements Ops.BinaryDoubleOp {
          * Problem</a>
          */
         public double op(final double x) {
-            final double sn = Math.sin(this.asr * (-x + 1) * 0.5);
-            return Math.exp((sn * hk - hs) / (1.0 - sn * sn));
+            final double sn = JQuantMath.sin(this.asr * (-x + 1) * 0.5);
+            return JQuantMath.exp((sn * hk - hs) / (1.0 - sn * sn));
         }
     }
 
@@ -266,7 +267,8 @@ public class BivariateNormalDistribution implements Ops.BinaryDoubleOp {
             final double rs = Math.sqrt(1 - xs);
             final double asr = -(bs / xs + hk) / 2;
             if ( asr > -100.0 ) {
-                return (a * Math.exp(asr) * (Math.exp(-hk * (1 - rs) / (2 * (1 + rs))) / rs - (1 + c * xs * (1
+                return (a * JQuantMath.exp(asr)
+                        * (JQuantMath.exp(-hk * (1 - rs) / (2 * (1 + rs))) / rs - (1 + c * xs * (1
                         + d * xs))));
             }
             return 0.0;

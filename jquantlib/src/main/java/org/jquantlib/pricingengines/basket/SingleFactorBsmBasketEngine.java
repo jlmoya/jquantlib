@@ -49,6 +49,7 @@ import org.jquantlib.math.solvers1D.Brent;
 import org.jquantlib.math.solvers1D.Halley;
 import org.jquantlib.math.solvers1D.Newton;
 import org.jquantlib.math.solvers1D.Ridder;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.time.Date;
 
@@ -153,7 +154,7 @@ public class SingleFactorBsmBasketEngine extends BasketOption.Engine {
         //   sig[i] = stdDev[i]
         final double[] a = new double[n_];
         for ( int i = 0; i < n_; ++i ) {
-            a[i] = fwdBasket[i] * Math.exp(-0.5 * stdDev[i] * stdDev[i]);
+            a[i] = fwdBasket[i] * JQuantMath.exp(-0.5 * stdDev[i] * stdDev[i]);
         }
 
         // d = -root
@@ -202,7 +203,7 @@ public class SingleFactorBsmBasketEngine extends BasketOption.Engine {
             ++fCtr_;
             double s = 0.0;
             for ( int i = 0; i < a_.length; ++i ) {
-                s += a_[i] * Math.exp(sig_[i] * x);
+                s += a_[i] * JQuantMath.exp(sig_[i] * x);
             }
             return s - K_;
         }
@@ -212,7 +213,7 @@ public class SingleFactorBsmBasketEngine extends BasketOption.Engine {
             ++fPrimeCtr_;
             double s = 0.0;
             for ( int i = 0; i < a_.length; ++i ) {
-                s += a_[i] * sig_[i] * Math.exp(sig_[i] * x);
+                s += a_[i] * sig_[i] * JQuantMath.exp(sig_[i] * x);
             }
             return s;
         }
@@ -222,7 +223,7 @@ public class SingleFactorBsmBasketEngine extends BasketOption.Engine {
             ++fDoublePrimeCtr_;
             double s = 0.0;
             for ( int i = 0; i < a_.length; ++i ) {
-                s += a_[i] * sig_[i] * sig_[i] * Math.exp(sig_[i] * x);
+                s += a_[i] * sig_[i] * sig_[i] * JQuantMath.exp(sig_[i] * x);
             }
             return s;
         }

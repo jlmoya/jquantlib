@@ -25,6 +25,7 @@
 package org.jquantlib.experimental.volatility;
 
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.termstructures.BlackVolatilityTermStructure;
 import org.jquantlib.termstructures.volatilities.Sabr;
 import org.jquantlib.time.BusinessDayConvention;
@@ -80,7 +81,7 @@ public class SABRVolTermStructure extends BlackVolatilityTermStructure {
     @Override
     protected double blackVolImpl(final double t, final double strike) {
         // C++ sabrvoltermstructure.hpp lines 51-54.
-        final double fwd = s0_ * Math.exp(r_ * t);
+        final double fwd = s0_ * JQuantMath.exp(r_ * t);
         return new Sabr().sabrVolatility(strike, fwd, t, alpha_, beta_, gamma_, rho_);
     }
 }

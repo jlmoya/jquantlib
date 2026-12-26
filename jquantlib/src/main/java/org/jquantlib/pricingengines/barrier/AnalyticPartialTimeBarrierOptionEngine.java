@@ -34,6 +34,7 @@ import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.BivariateCumulativeNormalDistributionDr78;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.quotes.Handle;
@@ -205,21 +206,21 @@ public class AnalyticPartialTimeBarrierOptionEngine extends PartialTimeBarrierOp
         final double rho_ = rho();
         final double HSMu = HS(S, barrier, 2 * mu_);
         final double HSMu1 = HS(S, barrier, 2 * (mu_ + 1));
-        final double X1 = strike * Math.exp(-r * T);
+        final double X1 = strike * JQuantMath.exp(-r * T);
 
         if ( strike < barrier ) {
             switch ( barrierType ) {
             case DownOut: {
-                double result = S * Math.exp((b - r) * T);
+                double result = S * JQuantMath.exp((b - r) * T);
                 result *= (M(g1_, e1_, rho_) - HSMu1 * M(g3_, -e3_, -rho_));
                 result -= X1 * (M(g2_, e2_, rho_) - HSMu * M(g4_, -e4_, -rho_));
                 return result;
             }
             case UpOut: {
-                double result = S * Math.exp((b - r) * T);
+                double result = S * JQuantMath.exp((b - r) * T);
                 result *= (M(-g1_, -e1_, rho_) - HSMu1 * M(-g3_, e3_, -rho_));
                 result -= X1 * (M(-g2_, -e2_, rho_) - HSMu * M(-g4_, e4_, -rho_));
-                result -= S * Math.exp((b - r) * T) * (M(-d1(strike, b), -e1_, rho_) - HSMu1 * M(e3_,
+                result -= S * JQuantMath.exp((b - r) * T) * (M(-d1(strike, b), -e1_, rho_) - HSMu1 * M(e3_,
                         -f1(barrier, strike, b), -rho_));
                 result += X1 * (M(-d2(strike, b), -e2_, rho_) - HSMu * M(e4_, -f2(barrier, strike, b), -rho_));
                 return result;
@@ -248,15 +249,15 @@ public class AnalyticPartialTimeBarrierOptionEngine extends PartialTimeBarrierOp
         final double rho_ = rho();
         final double HSMu = HS(S, barrier, 2 * mu_);
         final double HSMu1 = HS(S, barrier, 2 * (mu_ + 1));
-        final double X1 = strike * Math.exp(-r * T);
+        final double X1 = strike * JQuantMath.exp(-r * T);
 
         if ( strike > barrier ) {
-            double result = S * Math.exp((b - r) * T);
+            double result = S * JQuantMath.exp((b - r) * T);
             result *= (M(d1(strike, b), e1_, rho_) - HSMu1 * M(f1(barrier, strike, b), -e3_, -rho_));
             result -= X1 * (M(d2(strike, b), e2_, rho_) - HSMu * M(f2(barrier, strike, b), -e4_, -rho_));
             return result;
         } else {
-            final double S1 = S * Math.exp((b - r) * T);
+            final double S1 = S * JQuantMath.exp((b - r) * T);
             double result = S1;
             result *= (M(-g1_, -e1_, rho_) - HSMu1 * M(-g3_, e3_, -rho_));
             result -= X1 * (M(-g2_, -e2_, rho_) - HSMu * M(-g4_, e4_, -rho_));
@@ -293,9 +294,9 @@ public class AnalyticPartialTimeBarrierOptionEngine extends PartialTimeBarrierOp
         final double HSMu = HS(S, barrier, 2 * mu_);
         final double HSMu1 = HS(S, barrier, 2 * (mu_ + 1));
 
-        double result = S * Math.exp((b - r) * T);
+        double result = S * JQuantMath.exp((b - r) * T);
         result *= (M(d1(strike, b), eta * e1_, eta * rho_) - HSMu1 * M(f1(barrier, strike, b), eta * e3_, eta * rho_));
-        result -= (strike * Math.exp(-r * T) * (M(d2(strike, b), eta * e2_, eta * rho_) - HSMu * M(
+        result -= (strike * JQuantMath.exp(-r * T) * (M(d2(strike, b), eta * e2_, eta * rho_) - HSMu * M(
                 f2(barrier, strike, b), eta * e4_, eta * rho_)));
         return result;
     }
@@ -334,7 +335,8 @@ public class AnalyticPartialTimeBarrierOptionEngine extends PartialTimeBarrierOp
         final double S = underlying();
         final double T = residualTime();
         final double sigma = volatility(T, strike);
-        return (Math.log(S / strike) + 2 * Math.log(barrier / S) + (b + (sigma * sigma) / 2) * T) / (sigma * Math.sqrt(
+        return (JQuantMath.log(S / strike) + 2 * JQuantMath.log(barrier / S) + (b + (sigma * sigma) / 2) * T)
+                / (sigma * Math.sqrt(
                 T));
     }
 
@@ -360,7 +362,7 @@ public class AnalyticPartialTimeBarrierOptionEngine extends PartialTimeBarrierOp
     private double d1(final double strike, final double b) {
         final double T2 = residualTime();
         final double vol = volatility(T2, strike);
-        return (Math.log(underlying() / strike) + (b + vol * vol / 2) * T2) / (Math.sqrt(T2) * vol);
+        return (JQuantMath.log(underlying() / strike) + (b + vol * vol / 2) * T2) / (Math.sqrt(T2) * vol);
     }
 
     private double d2(final double strike, final double b) {
@@ -372,7 +374,7 @@ public class AnalyticPartialTimeBarrierOptionEngine extends PartialTimeBarrierOp
     private double e1(final double barrier, final double strike, final double b) {
         final double T1 = coverEventTime();
         final double vol = volatility(T1, strike);
-        return (Math.log(underlying() / barrier) + (b + vol * vol / 2) * T1) / (Math.sqrt(T1) * vol);
+        return (JQuantMath.log(underlying() / barrier) + (b + vol * vol / 2) * T1) / (Math.sqrt(T1) * vol);
     }
 
     private double e2(final double barrier, final double strike, final double b) {
@@ -384,7 +386,7 @@ public class AnalyticPartialTimeBarrierOptionEngine extends PartialTimeBarrierOp
     private double e3(final double barrier, final double strike, final double b) {
         final double T1 = coverEventTime();
         final double vol = volatility(T1, strike);
-        return e1(barrier, strike, b) + (2 * Math.log(barrier / underlying()) / (vol * Math.sqrt(T1)));
+        return e1(barrier, strike, b) + (2 * JQuantMath.log(barrier / underlying()) / (vol * Math.sqrt(T1)));
     }
 
     private double e4(final double barrier, final double strike, final double b) {
@@ -395,7 +397,7 @@ public class AnalyticPartialTimeBarrierOptionEngine extends PartialTimeBarrierOp
     private double g1(final double barrier, final double strike, final double b) {
         final double T2 = residualTime();
         final double vol = volatility(T2, strike);
-        return (Math.log(underlying() / barrier) + (b + vol * vol / 2) * T2) / (Math.sqrt(T2) * vol);
+        return (JQuantMath.log(underlying() / barrier) + (b + vol * vol / 2) * T2) / (Math.sqrt(T2) * vol);
     }
 
     private double g2(final double barrier, final double strike, final double b) {
@@ -407,7 +409,7 @@ public class AnalyticPartialTimeBarrierOptionEngine extends PartialTimeBarrierOp
     private double g3(final double barrier, final double strike, final double b) {
         final double T2 = residualTime();
         final double vol = volatility(T2, strike);
-        return g1(barrier, strike, b) + (2 * Math.log(barrier / underlying()) / (vol * Math.sqrt(T2)));
+        return g1(barrier, strike, b) + (2 * JQuantMath.log(barrier / underlying()) / (vol * Math.sqrt(T2)));
     }
 
     private double g4(final double barrier, final double strike, final double b) {
@@ -417,6 +419,6 @@ public class AnalyticPartialTimeBarrierOptionEngine extends PartialTimeBarrierOp
     }
 
     private double HS(final double S, final double H, final double power) {
-        return Math.pow(H / S, power);
+        return JQuantMath.pow(H / S, power);
     }
 }

@@ -24,6 +24,7 @@ package org.jquantlib.experimental.volatility;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.BlackVolatilityTermStructure;
@@ -119,7 +120,7 @@ public class DumasParametricVolSurface extends BlackVolatilityTermStructure {
 
         final double fwd =
                 spot_.currentLink().value() * qTS_.currentLink().discount(t) / rTS_.currentLink().discount(t);
-        final double mn = Math.log(fwd / strike) / Math.sqrt(t);
+        final double mn = JQuantMath.log(fwd / strike) / Math.sqrt(t);
 
         return b1_ + b2_ * mn + b3_ * mn * mn + b4_ * t + b5_ * mn * t;
     }

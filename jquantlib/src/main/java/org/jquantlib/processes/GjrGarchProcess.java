@@ -34,6 +34,7 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.Compounding;
@@ -169,7 +170,7 @@ public class GjrGarchProcess extends StochasticProcess {
     public Array drift(final double t, final Array x) {
         final double x1 = x.get(1);
         final double N = new CumulativeNormalDistribution().op(lambda_);
-        final double n = Math.exp(-lambda_ * lambda_ / 2.0) / Math.sqrt(2.0 * Constants.M_PI);
+        final double n = JQuantMath.exp(-lambda_ * lambda_ / 2.0) / Math.sqrt(2.0 * Constants.M_PI);
         final double q2 = 1.0 + lambda_ * lambda_;
         final double q3 = lambda_ * n + N + lambda_ * lambda_ * N;
         final double vol = (x1 > 0.0)
@@ -194,7 +195,7 @@ public class GjrGarchProcess extends StochasticProcess {
         //   | rho   sqrt(1-rho^2)       |
         final double x1 = x.get(1);
         final double N = new CumulativeNormalDistribution().op(lambda_);
-        final double n = Math.exp(-lambda_ * lambda_ / 2.0) / Math.sqrt(2.0 * Constants.M_PI);
+        final double n = JQuantMath.exp(-lambda_ * lambda_ / 2.0) / Math.sqrt(2.0 * Constants.M_PI);
         final double sigma2 = 2.0 + 4.0 * lambda_ * lambda_;
         final double q3 = lambda_ * n + N + lambda_ * lambda_ * N;
         final double Eml_e4 = lambda_ * lambda_ * lambda_ * n + 5.0 * lambda_ * n + 3.0 * N
@@ -224,7 +225,7 @@ public class GjrGarchProcess extends StochasticProcess {
 
     @Override
     public Array apply(final Array x0, final Array dx) {
-        return new Array(new double[] { x0.get(0) * Math.exp(dx.get(0)), x0.get(1) + dx.get(1) });
+        return new Array(new double[] { x0.get(0) * JQuantMath.exp(dx.get(0)), x0.get(1) + dx.get(1) });
     }
 
     @Override
@@ -236,7 +237,7 @@ public class GjrGarchProcess extends StochasticProcess {
 
         final double sdt = Math.sqrt(dt);
         final double N = new CumulativeNormalDistribution().op(lambda_);
-        final double n = Math.exp(-lambda_ * lambda_ / 2.0) / Math.sqrt(2.0 * Constants.M_PI);
+        final double n = JQuantMath.exp(-lambda_ * lambda_ / 2.0) / Math.sqrt(2.0 * Constants.M_PI);
         final double sigma2 = 2.0 + 4.0 * lambda_ * lambda_;
         final double q2 = 1.0 + lambda_ * lambda_;
         final double q3 = lambda_ * n + N + lambda_ * lambda_ * N;
@@ -264,7 +265,7 @@ public class GjrGarchProcess extends StochasticProcess {
                     - 0.5 * vol * vol;
             nu = daysPerYear_ * daysPerYear_ * omega_ + daysPerYear_ * (beta_ + alpha_ * q2 + gamma_ * q3 - 1.0) * x01;
 
-            retVal[0] = x00 * Math.exp(mu * dt + vol * dw0 * sdt);
+            retVal[0] = x00 * JQuantMath.exp(mu * dt + vol * dw0 * sdt);
             retVal[1] = x01 + nu * dt + sdt * vol * vol * (rho1 * dw0 + rho2 * dw1);
             break;
         case FullTruncation:
@@ -275,7 +276,7 @@ public class GjrGarchProcess extends StochasticProcess {
             nu = daysPerYear_ * daysPerYear_ * omega_ + daysPerYear_ * (beta_ + alpha_ * q2 + gamma_ * q3 - 1.0) * vol
                     * vol;
 
-            retVal[0] = x00 * Math.exp(mu * dt + vol * dw0 * sdt);
+            retVal[0] = x00 * JQuantMath.exp(mu * dt + vol * dw0 * sdt);
             retVal[1] = x01 + nu * dt + sdt * vol * vol * (rho1 * dw0 + rho2 * dw1);
             break;
         case Reflection:
@@ -286,7 +287,7 @@ public class GjrGarchProcess extends StochasticProcess {
             nu = daysPerYear_ * daysPerYear_ * omega_ + daysPerYear_ * (beta_ + alpha_ * q2 + gamma_ * q3 - 1.0) * vol
                     * vol;
 
-            retVal[0] = x00 * Math.exp(mu * dt + vol * dw0 * sdt);
+            retVal[0] = x00 * JQuantMath.exp(mu * dt + vol * dw0 * sdt);
             retVal[1] = vol * vol + nu * dt + sdt * vol * vol * (rho1 * dw0 + rho2 * dw1);
             break;
         default:

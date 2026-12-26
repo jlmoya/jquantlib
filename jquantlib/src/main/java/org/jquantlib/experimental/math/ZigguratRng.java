@@ -23,6 +23,7 @@ package org.jquantlib.experimental.math;
 
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.montecarlo.Sample;
 
 /**
@@ -162,7 +163,7 @@ public class ZigguratRng {
                 return x;
             }
             if ( i != 0 ) {  // upper strips
-                if ( (F[i - 1] - F[i]) * mt32_.next().value() + F[i] < Math.exp(-0.5 * x * x) ) {
+                if ( (F[i - 1] - F[i]) * mt32_.next().value() + F[i] < JQuantMath.exp(-0.5 * x * x) ) {
                     return x;
                 }
             } else {       // base strip: sample from the tail

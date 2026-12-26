@@ -25,6 +25,7 @@ import org.jquantlib.Settings;
 import org.jquantlib.experimental.math.CopulaPolicy;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.solvers1D.Brent;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.time.Date;
 
 import java.util.List;
@@ -103,7 +104,7 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
         double sum = 0.0;
         for ( int i = 0; i < condProbs.length; ++i ) {
             final double p = condProbs[i];
-            sum += Math.log(1.0 - p + p * Math.exp(lossInDef[i] * saddle));
+            sum += JQuantMath.log(1.0 - p + p * JQuantMath.exp(lossInDef[i] * saddle));
         }
         return sum;
     }
@@ -120,7 +121,7 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
         double sum = 0.0;
         for ( int i = 0; i < condProbs.length; ++i ) {
             final double p = condProbs[i];
-            final double mid = p * Math.exp(lossInDef[i] * saddle);
+            final double mid = p * JQuantMath.exp(lossInDef[i] * saddle);
             sum += lossInDef[i] * mid / (1.0 - p + mid);
         }
         return sum;
@@ -133,7 +134,7 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
         double sum = 0.0;
         for ( int i = 0; i < condProbs.length; ++i ) {
             final double p = condProbs[i];
-            final double mid = p * Math.exp(lossInDef[i] * saddle);
+            final double mid = p * JQuantMath.exp(lossInDef[i] * saddle);
             final double denom = 1.0 - p + mid;
             sum += lossInDef[i] * lossInDef[i] * mid / denom - Math.pow(lossInDef[i] * mid / denom, 2.0);
         }
@@ -147,13 +148,13 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
         double sum = 0.0;
         for ( int i = 0; i < condProbs.length; ++i ) {
             final double p = condProbs[i];
-            final double mid = p * Math.exp(lossInDef[i] * saddle);
+            final double mid = p * JQuantMath.exp(lossInDef[i] * saddle);
             final double denom = 1.0 - p + mid;
             final double s0 = denom;
             final double s1 = lossInDef[i] * mid;
             final double s2 = lossInDef[i] * s1;
             final double s3 = lossInDef[i] * s2;
-            sum += (s3 + (2.0 * Math.pow(s1, 3.0) / s0 - 3.0 * s1 * s2) / s0) / s0;
+            sum += (s3 + (2.0 * JQuantMath.pow(s1, 3.0) / s0 - 3.0 * s1 * s2) / s0) / s0;
         }
         return sum;
     }
@@ -169,14 +170,15 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
         double sum = 0.0;
         for ( int i = 0; i < condProbs.length; ++i ) {
             final double p = condProbs[i];
-            final double mid = p * Math.exp(lossInDef[i] * saddle);
+            final double mid = p * JQuantMath.exp(lossInDef[i] * saddle);
             final double denom = 1.0 - p + mid;
             final double s0 = denom;
             final double s1 = lossInDef[i] * mid;
             final double s2 = lossInDef[i] * s1;
             final double s3 = lossInDef[i] * s2;
             final double s4 = lossInDef[i] * s3;
-            sum += (s4 + (-4.0 * s1 * s3 - 3.0 * s2 * s2 + (12.0 * s1 * s1 * s2 - 6.0 * Math.pow(s1, 4.0) / s0) / s0)
+            sum += (s4 + (-4.0 * s1 * s3 - 3.0 * s2 * s2 + (12.0 * s1 * s1 * s2 - 6.0 * JQuantMath.pow(s1, 4.0) / s0)
+                    / s0)
                     / s0) / s0;
         }
         return sum;
@@ -194,17 +196,18 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
         double d0 = 0.0, d2 = 0.0, d3 = 0.0, d4 = 0.0;
         for ( int i = 0; i < condProbs.length; ++i ) {
             final double p = condProbs[i];
-            final double mid = p * Math.exp(lossInDef[i] * saddle);
+            final double mid = p * JQuantMath.exp(lossInDef[i] * saddle);
             final double denom = 1.0 - p + mid;
             final double s0 = denom;
             final double s1 = lossInDef[i] * mid;
             final double s2 = lossInDef[i] * s1;
             final double s3 = lossInDef[i] * s2;
             final double s4 = lossInDef[i] * s3;
-            d0 += Math.log(s0);
+            d0 += JQuantMath.log(s0);
             d2 += s2 / s0 - Math.pow(s1 / s0, 2.0);
-            d3 += (s3 + (2.0 * Math.pow(s1, 3.0) / s0 - 3.0 * s1 * s2) / s0) / s0;
-            d4 += (s4 + (-4.0 * s1 * s3 - 3.0 * s2 * s2 + (12.0 * s1 * s1 * s2 - 6.0 * Math.pow(s1, 4.0) / s0) / s0)
+            d3 += (s3 + (2.0 * JQuantMath.pow(s1, 3.0) / s0 - 3.0 * s1 * s2) / s0) / s0;
+            d4 += (s4 + (-4.0 * s1 * s3 - 3.0 * s2 * s2 + (12.0 * s1 * s1 * s2 - 6.0 * JQuantMath.pow(s1, 4.0) / s0)
+                    / s0)
                     / s0) / s0;
         }
         return new double[] { d0, d2, d3, d4 };
@@ -220,12 +223,12 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
         double d0 = 0.0, d2 = 0.0;
         for ( int i = 0; i < condProbs.length; ++i ) {
             final double p = condProbs[i];
-            final double mid = p * Math.exp(lossInDef[i] * saddle);
+            final double mid = p * JQuantMath.exp(lossInDef[i] * saddle);
             final double denom = 1.0 - p + mid;
             final double s0 = denom;
             final double s1 = lossInDef[i] * mid;
             final double s2 = lossInDef[i] * s1;
-            d0 += Math.log(s0);
+            d0 += JQuantMath.log(s0);
             d2 += s2 / s0 - Math.pow(s1 / s0, 2.0);
         }
         return new double[] { d0, d2 };
@@ -312,7 +315,8 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
             final double exponent = K0 - relativeLoss * saddlePt + 0.5 * s2 * K2;
             if ( Math.abs(exponent) > 700.0 )
                 return 0.0;
-            return Math.exp(exponent) * standardNormalCdf(-Math.abs(saddlePt) * Math.sqrt(K2)) * (1.0 - s3 * K3 / 6.0
+            return JQuantMath.exp(exponent) * standardNormalCdf(-Math.abs(saddlePt) * Math.sqrt(K2))
+                    * (1.0 - s3 * K3 / 6.0
                     + s4 * K4 / 24.0 + s6 * K3Sq / 72.0);
         } else if ( saddlePt == 0.0 ) {
             return 0.5;
@@ -320,7 +324,7 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
             final double exponent = K0 - relativeLoss * saddlePt + 0.5 * s2 * K2;
             if ( Math.abs(exponent) > 700.0 )
                 return 0.0;
-            return 1.0 - Math.exp(exponent) * standardNormalCdf(-Math.abs(saddlePt) * Math.sqrt(K2)) * (
+            return 1.0 - JQuantMath.exp(exponent) * standardNormalCdf(-Math.abs(saddlePt) * Math.sqrt(K2)) * (
                     1.0 - s3 * K3 / 6.0 + s4 * K4 / 24.0 + s6 * K3Sq / 72.0);
         }
     }
@@ -344,7 +348,7 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
         final double K4 = cgf[3];
         final double K2Sq = K2 * K2;
         final double K2Cb = K2Sq * K2;
-        return (1.0 + K4 / (8.0 * K2Sq) - 5.0 * K3 * K3 / (24.0 * K2Cb)) * Math.exp(K0 - saddlePt * relativeLoss)
+        return (1.0 + K4 / (8.0 * K2Sq) - 5.0 * K3 * K3 / (24.0 * K2Cb)) * JQuantMath.exp(K0 - saddlePt * relativeLoss)
                 / Math.sqrt(2.0 * Math.PI * K2);
     }
 
@@ -382,7 +386,7 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
         final double saddlePt = findSaddleNewton(condProbs, lossInDefRel, loss / remainingNotional);
         for ( int i = 0; i < n; ++i ) {
             final double pBuf = condProbs[i];
-            final double midFactor = pBuf * Math.exp(lossInDefAbs[i] * saddlePt / remainingNotional);
+            final double midFactor = pBuf * JQuantMath.exp(lossInDefAbs[i] * saddlePt / remainingNotional);
             final double denom = 1.0 - pBuf + midFactor;
             contrib[i] = lossInDefAbs[i] * midFactor / denom;
         }
@@ -439,7 +443,8 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
             final double exponent = K0 - relativeLoss * saddlePt + 0.5 * s2 * K2;
             if ( Math.abs(exponent) > 700.0 )
                 return 0.0;
-            return Math.exp(exponent) * standardNormalCdf(-Math.abs(saddlePt) * Math.sqrt(K2)) * (1.0 - s3 * K3 / 6.0
+            return JQuantMath.exp(exponent) * standardNormalCdf(-Math.abs(saddlePt) * Math.sqrt(K2))
+                    * (1.0 - s3 * K3 / 6.0
                     + s4 * K4 / 24.0 + s6 * K3Sq / 72.0);
         } else if ( saddlePt == 0.0 ) {
             return 0.5;
@@ -447,7 +452,7 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
             final double exponent = K0 - relativeLoss * saddlePt + 0.5 * s2 * K2;
             if ( Math.abs(exponent) > 700.0 )
                 return 0.0;
-            return 1.0 - Math.exp(exponent) * standardNormalCdf(-Math.abs(saddlePt) * Math.sqrt(K2)) * (
+            return 1.0 - JQuantMath.exp(exponent) * standardNormalCdf(-Math.abs(saddlePt) * Math.sqrt(K2)) * (
                     1.0 - s3 * K3 / 6.0 + s4 * K4 / 24.0 + s6 * K3Sq / 72.0);
         }
     }
@@ -580,7 +585,7 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
         final double deltaMin = 1.0e-5;
         final double pMaxName = copula_.conditionalDefaultProbabilityInvP(invUncondProbs[iNamMax], iNamMax, mktFactor);
         final double maxRelLgd = lgds[iNamMax] / remainingNotional_;
-        final double saddleMin = (1.0 / maxRelLgd) * Math.log(
+        final double saddleMin = (1.0 / maxRelLgd) * JQuantMath.log(
                 deltaMin * (1.0 - pMaxName) / (pMaxName * maxRelLgd - pMaxName * deltaMin));
 
         // Pre-integration cond-probs and rel-LGD vectors for kernel calls.
@@ -592,7 +597,7 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
             return saddleMin;
 
         final double saddleMax =
-                (1.0 / maxRelLgd) * Math.log((maxRelLgd - deltaMin) * (1.0 - pMaxName) / (pMaxName * deltaMin));
+                (1.0 / maxRelLgd) * JQuantMath.log((maxRelLgd - deltaMin) * (1.0 - pMaxName) / (pMaxName * deltaMin));
         final double maxLoss = cumGen1stDerivativeCond(cp, lid, saddleMax);
         if ( lossLevel > maxLoss )
             return saddleMax;
@@ -665,7 +670,7 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
         final double K4 = cgf[3];
         final double K2Sq = K2 * K2;
         final double K2Cb = K2Sq * K2;
-        return (1.0 + K4 / (8.0 * K2Sq) - 5.0 * K3 * K3 / (24.0 * K2Cb)) * Math.exp(K0 - saddlePt * relativeLoss)
+        return (1.0 + K4 / (8.0 * K2Sq) - 5.0 * K3 * K3 / (24.0 * K2Cb)) * JQuantMath.exp(K0 - saddlePt * relativeLoss)
                 / Math.sqrt(2.0 * Math.PI * K2);
     }
 
@@ -708,7 +713,7 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
             final double pBuf = copula_.conditionalDefaultProbabilityInvP(invUncondProbs[i], i, mktFactor);
             final double rr = copula_.conditionalRecoveryInvP(invUncondProbs[i], i, mktFactor);
             final double lossInDef = remainingNotionals_[i] * (1.0 - rr);
-            final double midFactor = pBuf * Math.exp(lossInDef * saddlePt / remainingNotional_);
+            final double midFactor = pBuf * JQuantMath.exp(lossInDef * saddlePt / remainingNotional_);
             final double denom = 1.0 - pBuf + midFactor;
             contrib[i] = lossInDef * midFactor / denom;
         }

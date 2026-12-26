@@ -33,6 +33,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.annotation.Natural;
 import org.jquantlib.lang.annotation.Rate;
 import org.jquantlib.lang.annotation.Time;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -102,6 +103,6 @@ public class FlatHazardRate extends HazardRateStructure {
 
     @Override
     protected double survivalProbabilityImpl(final @Time double t) {
-        return Math.exp(-hazardRate.currentLink().value() * t);
+        return JQuantMath.exp(-hazardRate.currentLink().value() * t);
     }
 }

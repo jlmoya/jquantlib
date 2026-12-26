@@ -29,6 +29,7 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.GaussLobattoIntegral;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.BlackScholesMertonProcess;
 import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.quotes.Handle;
@@ -69,7 +70,7 @@ public class HestonRNDCalculator implements RiskNeutralDensityCalculator {
             final int maxIntegrationIterations) {
         QL.require(hestonProcess != null, "hestonProcess must not be null");
         this.hestonProcess_ = hestonProcess;
-        this.x0_ = Math.log(hestonProcess.s0().currentLink().value());
+        this.x0_ = JQuantMath.log(hestonProcess.s0().currentLink().value());
         this.integrationEps_ = integrationEps;
         this.maxIntegrationIterations_ = maxIntegrationIterations;
     }
@@ -82,7 +83,7 @@ public class HestonRNDCalculator implements RiskNeutralDensityCalculator {
     private double xt(final double x, final double t) {
         final double dr = hestonProcess_.riskFreeRate().currentLink().discount(t);
         final double dq = hestonProcess_.dividendYield().currentLink().discount(t);
-        return x - x0_ + Math.log(dr / dq);
+        return x - x0_ + JQuantMath.log(dr / dq);
     }
 
     @Override
@@ -116,7 +117,7 @@ public class HestonRNDCalculator implements RiskNeutralDensityCalculator {
         final double theta = hestonProcess_.theta();
 
         // Effective lognormal vol: theta + (v0-theta)*(1-exp(-kappa*t))/(kappa*t).
-        final double expVol = Math.sqrt(theta + (v0 - theta) * (1.0 - Math.exp(-kappa * t)) / (t * kappa));
+        final double expVol = Math.sqrt(theta + (v0 - theta) * (1.0 - JQuantMath.exp(-kappa * t)) / (t * kappa));
 
         // Build a constant-vol BSM process to compute a lognormal guess.
         final BlackScholesMertonProcess bsmProcess = new BlackScholesMertonProcess(hestonProcess_.s0(),
@@ -189,7 +190,7 @@ public class HestonRNDCalculator implements RiskNeutralDensityCalculator {
         double p0(final double px) {
             if ( px < Constants.QL_EPSILON )
                 return 0.0;
-            final double ux = CppMath.max(Constants.QL_EPSILON, -Math.log(px) / cInf_);
+            final double ux = CppMath.max(Constants.QL_EPSILON, -JQuantMath.log(px) / cInf_);
             // phi(ux) / (px * cInf * (i * ux))
             final Complex denom = new Complex(0.0, ux).mul(px * cInf_);
             return phi(ux).div(denom).real();
@@ -199,7 +200,7 @@ public class HestonRNDCalculator implements RiskNeutralDensityCalculator {
         private Complex transformPhi(final double x) {
             if ( x < Constants.QL_EPSILON )
                 return Complex.ZERO;
-            final double ux = -Math.log(x) / cInf_;
+            final double ux = -JQuantMath.log(x) / cInf_;
             return phi(ux).div(x * cInf_);
         }
 

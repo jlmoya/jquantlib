@@ -22,6 +22,8 @@
 
 package org.jquantlib.math;
 
+import org.jquantlib.math.transcendental.JQuantMath;
+
 /**
  * In mathematics, the error function (also called the Gauss error function) is a non-elementary function which occurs
  * in probability, statistics and partial differential equations. It is defined as:
@@ -247,7 +249,7 @@ public class ErrorFunction implements Ops.DoubleOp {
             R = rb0 + s * (rb1 + s * (rb2 + s * (rb3 + s * (rb4 + s * (rb5 + s * rb6)))));
             S = one + s * (sb1 + s * (sb2 + s * (sb3 + s * (sb4 + s * (sb5 + s * (sb6 + s * sb7))))));
         }
-        r = Math.exp(-ax * ax - 0.5625 + R / S);
+        r = JQuantMath.exp(-ax * ax - 0.5625 + R / S);
         if ( x >= 0 )
             return one - r / ax;
         else

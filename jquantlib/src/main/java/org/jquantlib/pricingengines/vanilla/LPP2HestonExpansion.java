@@ -26,6 +26,7 @@
 */
 package org.jquantlib.pricingengines.vanilla;
 import org.jquantlib.math.CppMath;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Lorig-Pagliarani-Pascucci order-2 expansion of the Heston implied volatility.
@@ -70,7 +71,7 @@ public final class LPP2HestonExpansion implements HestonExpansion {
      */
     public LPP2HestonExpansion(final double kappa, final double theta, final double sigma, final double v0,
             final double rho, final double term) {
-        this.ekt = Math.exp(kappa * term);
+        this.ekt = JQuantMath.exp(kappa * term);
         this.e2kt = ekt * ekt;
         this.e3kt = e2kt * ekt;
         this.e4kt = e2kt * e2kt;
@@ -81,7 +82,7 @@ public final class LPP2HestonExpansion implements HestonExpansion {
 
     @Override
     public double impliedVolatility(final double strike, final double forward) {
-        final double x = Math.log(strike / forward);
+        final double x = JQuantMath.log(strike / forward);
         final double vol = coeffs[0] + x * (coeffs[1] + x * coeffs[2]);
         return CppMath.max(1e-8, vol);
     }
@@ -112,7 +113,7 @@ public final class LPP2HestonExpansion implements HestonExpansion {
                 - delta2 * rho2 * commonA * commonB * commonB + 2.0 * delta2 * kappa * commonA * bracket
                 - (8.0 * delta2 * kappa2 * commonA * bracket) / commonC;
 
-        final double den = 128.0 * e3kt * kappa5 * t * t * Math.pow(commonC / (kappa * t), 1.5);
+        final double den = 128.0 * e3kt * kappa5 * t * t * JQuantMath.pow(commonC / (kappa * t), 1.5);
         return num / den;
     }
 

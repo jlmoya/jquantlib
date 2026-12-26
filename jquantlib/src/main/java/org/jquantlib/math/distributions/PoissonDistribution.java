@@ -25,6 +25,7 @@ package org.jquantlib.math.distributions;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Factorial;
 import org.jquantlib.math.Ops;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -85,7 +86,7 @@ public class PoissonDistribution implements Ops.IntToDouble {
                 return 0.0;
         final Factorial fact = new Factorial();
         final double logFactorial = fact.ln(k);
-        return Math.exp(k * Math.log(mu) - logFactorial - mu);
+        return JQuantMath.exp(k * JQuantMath.log(mu) - logFactorial - mu);
     }
 
 }

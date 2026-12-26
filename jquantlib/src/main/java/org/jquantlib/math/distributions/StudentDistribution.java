@@ -23,6 +23,7 @@ package org.jquantlib.math.distributions;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.Ops;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Student t-distribution density.
@@ -52,9 +53,9 @@ public class StudentDistribution implements Ops.DoubleOp {
 
     @Override
     public double op(final double x) {
-        final double g1 = Math.exp(G.logValue(0.5 * (n_ + 1)));
-        final double g2 = Math.exp(G.logValue(0.5 * n_));
-        final double power = Math.pow(1.0 + x * x / n_, 0.5 * (n_ + 1));
+        final double g1 = JQuantMath.exp(G.logValue(0.5 * (n_ + 1)));
+        final double g2 = JQuantMath.exp(G.logValue(0.5 * n_));
+        final double power = JQuantMath.pow(1.0 + x * x / n_, 0.5 * (n_ + 1));
         return g1 / (g2 * power * Math.sqrt(Math.PI * n_));
     }
 }

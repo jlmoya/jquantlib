@@ -152,8 +152,8 @@ public class JuQuadraticApproximationEngine extends VanillaOption.EngineImpl {
 
             final double /*@Real*/ forwardSk = Sk * dividendDiscount / riskFreeDiscount;
 
-            final double /*@Real*/ alpha = -2.0 * Math.log(riskFreeDiscount) / (variance);
-            final double /*@Real*/ beta = 2.0 * Math.log(dividendDiscount / riskFreeDiscount) / (variance);
+            final double /*@Real*/ alpha = -2.0 * JQuantMath.log(riskFreeDiscount) / (variance);
+            final double /*@Real*/ beta = 2.0 * JQuantMath.log(dividendDiscount / riskFreeDiscount) / (variance);
             final double /*@Real*/ h = 1 - riskFreeDiscount;
             double /*@Real*/ phi;
 
@@ -178,11 +178,12 @@ public class JuQuadraticApproximationEngine extends VanillaOption.EngineImpl {
             final double /* @Real */hA = phi * (Sk - payoff.strike()) - black_Sk;
 
             final double /* @Real */d1_Sk =
-                    (Math.log(forwardSk / payoff.strike()) + 0.5 * variance) / Math.sqrt(variance);
+                    (JQuantMath.log(forwardSk / payoff.strike()) + 0.5 * variance) / Math.sqrt(variance);
             final double /* @Real */d2_Sk = d1_Sk - Math.sqrt(variance);
             final double /* @Real */part1 = forwardSk * normalDist.op(d1_Sk) / (alpha * Math.sqrt(variance));
             final double /* @Real */part2 =
-                    -phi * forwardSk * cumNormalDist.op(phi * d1_Sk) * Math.log(dividendDiscount) / Math.log(
+                    -phi * forwardSk * cumNormalDist.op(phi * d1_Sk) * JQuantMath.log(dividendDiscount)
+                            / JQuantMath.log(
                             riskFreeDiscount);
             final double /* @Real */part3 = +phi * payoff.strike() * cumNormalDist.op(phi * d2_Sk);
             final double /* @Real */V_E_h = part1 + part2 + part3;
@@ -191,18 +192,18 @@ public class JuQuadraticApproximationEngine extends VanillaOption.EngineImpl {
             final double /* @Real */c =
                     -((1 - h) * alpha / (2 * lambda + beta - 1)) * (V_E_h / (hA) + 1 / h + lambda_prime / (
                             2 * lambda + beta - 1));
-            final double /* @Real */temp_spot_ratio = Math.log(spot / Sk);
+            final double /* @Real */temp_spot_ratio = JQuantMath.log(spot / Sk);
             final double /* @Real */chi = temp_spot_ratio * (b * temp_spot_ratio + c);
 
             if ( phi * (Sk - spot) > 0 ) {
                 r.value = black.value() + hA * JQuantMath.pow((spot / Sk), lambda) / (1 - chi);
 
-                final double /* @Real */temp_chi_prime = (2 * b / spot) * Math.log(spot / Sk);
+                final double /* @Real */temp_chi_prime = (2 * b / spot) * JQuantMath.log(spot / Sk);
                 final double /* @Real */chi_prime = temp_chi_prime + c / spot;
                 final double /* @Real */chi_double_prime =
                         2 * b / (spot * spot) - temp_chi_prime / spot - c / (spot * spot);
                 final double /* @Real */d1_S =
-                        (Math.log(forwardPrice / payoff.strike()) + 0.5 * variance) / Math.sqrt(variance);
+                        (JQuantMath.log(forwardPrice / payoff.strike()) + 0.5 * variance) / Math.sqrt(variance);
                 // There is a typo in the original paper from Ju-Zhong:
                 // the first term is the Black-Scholes delta/gamma.
                 greeks.delta = phi * dividendDiscount * cumNormalDist.op(phi * d1_S)

@@ -30,6 +30,7 @@ package org.jquantlib.termstructures.volatility;
 
 import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -114,12 +115,12 @@ public class AbcdFunction {
 
     /** {@code f(t) = (a + b*t) * exp(-c*t) + d}; returns 0 for t &lt; 0. */
     public double apply(final double t) {
-        return t < 0 ? 0.0 : (a_ + b_ * t) * Math.exp(-c_ * t) + d_;
+        return t < 0 ? 0.0 : (a_ + b_ * t) * JQuantMath.exp(-c_ * t) + d_;
     }
 
     /** Indefinite integral of the function at t (with K_ chosen so primitive(0)=0). */
     public double primitive(final double t) {
-        return t < 0 ? 0.0 : (pa_ + pb_ * t) * Math.exp(-c_ * t) + d_ * t + K_;
+        return t < 0 ? 0.0 : (pa_ + pb_ * t) * JQuantMath.exp(-c_ * t) + d_ * t + K_;
     }
 
     /** Long-term value: {@code lim_{t->inf} f(t) = d}. */
@@ -183,9 +184,9 @@ public class AbcdFunction {
                     + b_ * b_ * t * t / 3.0);
         }
 
-        final double k1 = Math.exp(c_ * t);
-        final double k2 = Math.exp(c_ * S);
-        final double k3 = Math.exp(c_ * T);
+        final double k1 = JQuantMath.exp(c_ * t);
+        final double k2 = JQuantMath.exp(c_ * S);
+        final double k3 = JQuantMath.exp(c_ * T);
 
         return (b_ * b_ * (-1 - 2 * c_ * c_ * S * T - c_ * (S + T) + k1 * k1 * (1 + c_ * (S + T - 2 * t)
                 + 2 * c_ * c_ * (S - t) * (T - t))) + 2 * c_ * c_ * (2 * d_ * a_ * (k2 + k3) * (k1 - 1) + a_ * a_ * (

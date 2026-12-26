@@ -145,14 +145,16 @@ public class HullWhite extends Vasicek implements TermStructureConsistentModel {
         // temp(x) = (1 - exp(-a*x)) / a, with a small-a Taylor fallback to x.
         // Aligned to v1.42.1 hullwhite.cpp convexityBias.
         final double /* @Time */deltaT = (T - t);
-        final double /* @Real */tempDeltaT = (a < Constants.QL_EPSILON) ? deltaT : (1.0 - Math.exp(-a * deltaT)) / a;
+        final double /* @Real */tempDeltaT = (a < Constants.QL_EPSILON) ? deltaT : (1.0 - JQuantMath.exp(-a * deltaT))
+                / a;
         final double /* @Real */halfSigmaSquare = sigma * sigma / 2.0;
 
         // lambda adjusts for the fact that the underlying is an interest rate
-        final double /* @Real */temp2t = (a < Constants.QL_EPSILON) ? (2.0 * t) : (1.0 - Math.exp(-2.0 * a * t)) / a;
+        final double /* @Real */temp2t = (a < Constants.QL_EPSILON) ? (2.0 * t) : (1.0 - JQuantMath.exp(-2.0 * a * t))
+                / a;
         final double /* @Real */lambda = temp2t * tempDeltaT;
 
-        final double /* @Real */tempT = (a < Constants.QL_EPSILON) ? t : (1.0 - Math.exp(-a * t)) / a;
+        final double /* @Real */tempT = (a < Constants.QL_EPSILON) ? t : (1.0 - JQuantMath.exp(-a * t)) / a;
 
         // phi is the MtM adjustment
         final double /* @Real */phi = tempT * tempT;
@@ -161,7 +163,8 @@ public class HullWhite extends Vasicek implements TermStructureConsistentModel {
         final double /* @Real */z = halfSigmaSquare * (lambda + phi);
 
         final double /* @Rate */futureRate = (100.0 - futurePrice) / 100.0;
-        return (deltaT < Constants.QL_EPSILON) ? z : (1.0 - Math.exp(-z * tempDeltaT)) * (futureRate + 1.0 / deltaT);
+        return (deltaT < Constants.QL_EPSILON) ? z : (1.0 - JQuantMath.exp(-z * tempDeltaT))
+                * (futureRate + 1.0 / deltaT);
     }
 
     @Override
@@ -184,7 +187,8 @@ public class HullWhite extends Vasicek implements TermStructureConsistentModel {
         if ( _a < Math.sqrt(Constants.QL_EPSILON) )
             v = sigma() * B(maturity, bondMaturity) * Math.sqrt(maturity);
         else
-            v = sigma() * B(maturity, bondMaturity) * Math.sqrt(0.5 * (1.0 - Math.exp(-2.0 * _a * maturity)) / _a);
+            v = sigma() * B(maturity, bondMaturity)
+                    * Math.sqrt(0.5 * (1.0 - JQuantMath.exp(-2.0 * _a * maturity)) / _a);
         final double /* @Real */f = termStructureConsistentModelClass.termStructure().currentLink()
                 .discount(bondMaturity);
         final double /* @Real */k =
@@ -207,10 +211,11 @@ public class HullWhite extends Vasicek implements TermStructureConsistentModel {
         if ( _a < Math.sqrt(Constants.QL_EPSILON) ) {
             v = sigma() * B(bondStart, bondMaturity) * Math.sqrt(maturity);
         } else {
-            final double c = Math.exp(-2.0 * _a * (bondStart - maturity)) - Math.exp(-2.0 * _a * bondStart) - 2.0 * (
-                    Math.exp(-_a * (bondStart + bondMaturity - 2.0 * maturity)) - Math.exp(
-                            -_a * (bondStart + bondMaturity))) + Math.exp(-2.0 * _a * (bondMaturity - maturity))
-                    - Math.exp(-2.0 * _a * bondMaturity);
+            final double c = JQuantMath.exp(-2.0 * _a * (bondStart - maturity)) - JQuantMath.exp(-2.0 * _a * bondStart)
+                    - 2.0 * (
+                    JQuantMath.exp(-_a * (bondStart + bondMaturity - 2.0 * maturity)) - JQuantMath.exp(
+                            -_a * (bondStart + bondMaturity))) + JQuantMath.exp(-2.0 * _a * (bondMaturity - maturity))
+                    - JQuantMath.exp(-2.0 * _a * bondMaturity);
             // The above should always be positive, but due to numerical
             // errors it can be a very small negative number. Floor at 0
             // to avoid NaNs (matches v1.42.1 hullwhite.cpp).
@@ -255,10 +260,10 @@ public class HullWhite extends Vasicek implements TermStructureConsistentModel {
             double /* @Real */x = trinomial.underlying(i, 0);
             double /* @Real */value = 0.0;
             for ( int /* @Size */j = 0; j < size; j++ ) {
-                value += statePrices.get(j) * Math.exp(-x * dt);
+                value += statePrices.get(j) * JQuantMath.exp(-x * dt);
                 x += dx;
             }
-            value = Math.log(value / discountBond) / dt;
+            value = JQuantMath.log(value / discountBond) / dt;
             // Aligned to v1.42.1 hullwhite.cpp tree(grid) — key is the time
             // value at index i, not the grid index. C++ uses grid[i] which
             // returns Time; Java equivalent is grid.at(i).

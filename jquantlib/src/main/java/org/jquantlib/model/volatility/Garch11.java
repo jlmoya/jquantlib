@@ -37,6 +37,7 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.optimization.*;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.TimeSeries;
 
@@ -148,7 +149,7 @@ public class Garch11 implements VolatilityCompositor {
         for ( int i = 0; i < values.length; ++i, ++n ) {
             sigma2 = omega + alpha * u2 + beta * sigma2;
             u2 = values[i] * values[i];
-            retval += Math.log(sigma2) + u2 / sigma2;
+            retval += JQuantMath.log(sigma2) + u2 / sigma2;
         }
         return n > 0 ? retval / (2.0 * n) : 0.0;
     }
@@ -580,7 +581,7 @@ public class Garch11 implements VolatilityCompositor {
             for ( int i = 0; i < r2_.length; ++i ) {
                 sigma2 = x.get(0) + x.get(1) * u2 + x.get(2) * sigma2;
                 u2 = r2_[i];
-                retval += Math.log(sigma2) + u2 / sigma2;
+                retval += JQuantMath.log(sigma2) + u2 / sigma2;
             }
             return retval / (2.0 * r2_.length);
         }
@@ -594,7 +595,7 @@ public class Garch11 implements VolatilityCompositor {
             for ( int i = 0; i < r2_.length; ++i ) {
                 sigma2 = x.get(0) + x.get(1) * u2 + x.get(2) * sigma2;
                 u2 = r2_[i];
-                retval.set(i, (Math.log(sigma2) + u2 / sigma2) / norm);
+                retval.set(i, (JQuantMath.log(sigma2) + u2 / sigma2) / norm);
             }
             return retval;
         }
@@ -638,7 +639,7 @@ public class Garch11 implements VolatilityCompositor {
             for ( int i = 0; i < r2_.length; ++i ) {
                 sigma2 = x.get(0) + x.get(1) * u2 + x.get(2) * sigma2;
                 u2 = r2_[i];
-                retval += Math.log(sigma2) + u2 / sigma2;
+                retval += JQuantMath.log(sigma2) + u2 / sigma2;
                 final double w = (sigma2 - u2) / (sigma2 * sigma2);
                 grad.set(0, grad.get(0) + w);
                 grad.set(1, grad.get(1) + u2prev * w);
@@ -726,7 +727,7 @@ public class Garch11 implements VolatilityCompositor {
             fct2fit.set(1, f1);
             for ( int i = 2; i < idx_.length; ++i ) {
                 target.set(i, acf_.get(idx_[i]) / a4);
-                fct2fit.set(i, Math.pow(gamma, idx_[i] - 1) * f1);
+                fct2fit.set(i, JQuantMath.pow(gamma, idx_[i] - 1) * f1);
             }
         }
 
@@ -749,7 +750,7 @@ public class Garch11 implements VolatilityCompositor {
             grad_fct2fit.set(1, 1, -gamma * grad_fct2fit.get(0, 1) - 1.0);
             for ( int i = 2; i < idx_.length; ++i ) {
                 target.set(i, acf_.get(idx_[i]) / a4);
-                w1 = Math.pow(gamma, idx_[i] - 1);
+                w1 = JQuantMath.pow(gamma, idx_[i] - 1);
                 fct2fit.set(i, w1 * f1);
                 grad_fct2fit.set(i, 0, (idx_[i] - 1) * (w1 / gamma) * f1 + w1 * grad_fct2fit.get(1, 0));
                 grad_fct2fit.set(i, 1, w1 * grad_fct2fit.get(1, 1));

@@ -25,6 +25,7 @@ import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.CovarianceDecomposition;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.matrixutilities.SymmetricSchurDecomposition;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesherComposite;
@@ -175,7 +176,7 @@ public class FdndimBlackScholesVanillaEngine extends BasketOption.Engine {
         for ( int i = 0; i < n; ++i ) {
             final int xGrid = (xGrids.length > 1)
                     ? xGrids[i]
-                    : Math.max(4, (int) (xGrids[0] * Math.pow(l.get(i) / l.get(0), 0.1)));
+                    : Math.max(4, (int) (xGrids[0] * JQuantMath.pow(l.get(i) / l.get(0), 0.1)));
             QL.require(xGrid >= 4, "minimum grid size is four");
 
             final double xStepSize = (1.0 - 2 * eps) / (xGrid - 1);
@@ -278,7 +279,7 @@ public class FdndimBlackScholesVanillaEngine extends BasketOption.Engine {
             final double[] S = new double[n];
             for ( int i = 0; i < n; ++i ) {
                 final double e = Qx.get(i) - 0.5 * v.get(i) * t + logS0.get(i);
-                S[i] = Math.exp(e) * qf[i] / rf;
+                S[i] = JQuantMath.exp(e) * qf[i] / rf;
             }
             return payoff.get(S);
         }

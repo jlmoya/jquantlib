@@ -24,6 +24,7 @@ package org.jquantlib.math.matrixutilities;
 import org.jquantlib.lang.annotation.QualityAssurance;
 import org.jquantlib.lang.annotation.QualityAssurance.Quality;
 import org.jquantlib.lang.annotation.QualityAssurance.Version;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Singular Value Decomposition
@@ -281,7 +282,7 @@ public class SVD {
 
         final int pp = p - 1;
         int iter = 0;
-        final double eps = Math.pow(2.0, -52.0);
+        final double eps = JQuantMath.pow(2.0, -52.0);
         while ( p > 0 ) {
             int k, kase;
 
@@ -569,7 +570,7 @@ public class SVD {
      * @return Number of nonnegligible singular values.
      */
     public int rank() {
-        final double eps = Math.pow(2.0, -52.0);
+        final double eps = JQuantMath.pow(2.0, -52.0);
         final double tol = Math.max(m, n) * s.$[s.addr.op(0)] * eps;
         int r = 0;
         for ( int i = 0; i < s.size(); i++ ) {

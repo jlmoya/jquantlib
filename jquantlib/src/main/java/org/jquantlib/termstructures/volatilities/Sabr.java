@@ -85,7 +85,7 @@ public class Sabr {
         final double sqrtA = Math.sqrt(A);
         double logM;
         if ( !isClose(forward, strike) )
-            logM = Math.log(forward / strike);
+            logM = JQuantMath.log(forward / strike);
         else {
             final double epsilon = (forward - strike) / strike;
             logM = epsilon - .5 * epsilon * epsilon;
@@ -94,7 +94,7 @@ public class Sabr {
         final double B = 1.0 - 2.0 * rho * z + z * z;
         final double C = oneMinusBeta * oneMinusBeta * logM * logM;
         final double tmp = (Math.sqrt(B) + z - rho) / (1.0 - rho);
-        final double xx = Math.log(tmp);
+        final double xx = JQuantMath.log(tmp);
         final double D = sqrtA * (1.0 + C / 24.0 + C * C / 1920.0);
         final double d = 1.0 + expiryTime * (oneMinusBeta * oneMinusBeta * alpha * alpha / (24.0 * A)
                 + 0.25 * rho * beta * nu * alpha / sqrtA + (2.0 - 3.0 * rho * rho) * (nu * nu / 24.0));
@@ -150,7 +150,7 @@ public class Sabr {
         final double sqrtA = Math.sqrt(A);
         double logM;
         if ( !isClose(forward, strike) )
-            logM = Math.log(forward / strike);
+            logM = JQuantMath.log(forward / strike);
         else {
             final double epsilon = (forward - strike) / strike;
             logM = epsilon - .5 * epsilon * epsilon;
@@ -160,7 +160,7 @@ public class Sabr {
         final double C = oneMinusBeta * oneMinusBeta * logM * logM;
         final double D = logM * logM;
         final double tmp = (Math.sqrt(B) + z - rho) / (1.0 - rho);
-        final double xx = Math.log(tmp);
+        final double xx = JQuantMath.log(tmp);
         final double E_1 = (1.0 + D / 24.0 + D * D / 1920.0);
         final double E_2 = (1.0 + C / 24.0 + C * C / 1920.0);
         final double E = E_1 / E_2;
@@ -335,9 +335,9 @@ public class Sabr {
         final double fb = forward + shift;
 
         // log-moneyness
-        final double z_m = Math.log((k_m + shift) / fb);
-        final double z_0 = Math.log((k_0 + shift) / fb);
-        final double z_p = Math.log((k_p + shift) / fb);
+        final double z_m = JQuantMath.log((k_m + shift) / fb);
+        final double z_0 = JQuantMath.log((k_0 + shift) / fb);
+        final double z_p = JQuantMath.log((k_p + shift) / fb);
 
         // at-the-money volatility, skew and curvature
         final double w_m = 1 / ((z_m - z_0) * (z_m - z_p)); // (42)
@@ -416,31 +416,33 @@ public class Sabr {
         }
 
         double y(final double k) {
-            return -1.0 / (1.0 - beta) * (Math.pow(F, 1 - beta) - Math.pow(k, 1 - beta));
+            return -1.0 / (1.0 - beta) * (JQuantMath.pow(F, 1 - beta) - JQuantMath.pow(k, 1 - beta));
         }
 
         double Dint(final double k) {
             final double yk = y(k);
-            return 1 / nu * Math.log(
+            return 1 / nu * JQuantMath.log(
                     (Math.sqrt(1 + 2 * rho * nu / alpha * yk + squared(nu / alpha * yk)) - rho - nu / alpha * yk) / (1
                             - rho));
         }
 
         double D(final double k) {
             final double yk = y(k);
-            return Math.sqrt(alpha * alpha + 2 * alpha * rho * nu * yk + squared(nu * yk)) * Math.pow(k, beta);
+            return Math.sqrt(alpha * alpha + 2 * alpha * rho * nu * yk + squared(nu * yk)) * JQuantMath.pow(k, beta);
         }
 
         double omega0(final double k) {
-            return Math.log(F / k) / Dint(k);
+            return JQuantMath.log(F / k) / Dint(k);
         }
 
         double evaluate(final double k) {
             final double m = F / k;
             if ( m > 1.0025 || m < 0.9975 ) {
                 final double dInt = Dint(k);
-                return omega0(k) * (1 + 0.25 * rho * nu * alpha * (Math.pow(k, beta) - Math.pow(F, beta)) / (k - F) * t)
-                        - omega0(k) / squared(dInt) * (Math.log(omega0(k)) + 0.5 * Math.log((F * k / (D(F) * D(k)))))
+                return omega0(k) * (1 + 0.25 * rho * nu * alpha * (JQuantMath.pow(k, beta) - JQuantMath.pow(F, beta))
+                        / (k - F) * t)
+                        - omega0(k) / squared(dInt)
+                                * (JQuantMath.log(omega0(k)) + 0.5 * JQuantMath.log((F * k / (D(F) * D(k)))))
                         * t;
             } else {
                 return taylorExpansion(k);
@@ -451,20 +453,24 @@ public class Sabr {
             final double F2 = F * F;
             final double alpha2 = alpha * alpha;
             final double rho2 = rho * rho;
-            final double Fbeta = Math.pow(F, beta);
-            return (alpha * Math.pow(F, -3 + beta) * (alpha2 * squared(-1 + beta) * Math.pow(F, 2 * beta) * t
-                    + 6 * alpha * beta * nu * Math.pow(F, 1 + beta) * rho * t + F2 * (24 + nu * nu * (2 - 3 * rho2)
+            final double Fbeta = JQuantMath.pow(F, beta);
+            return (alpha * JQuantMath.pow(F, -3 + beta)
+                    * (alpha2 * squared(-1 + beta) * JQuantMath.pow(F, 2 * beta) * t
+                    + 6 * alpha * beta * nu * JQuantMath.pow(F, 1 + beta) * rho * t + F2
+                            * (24 + nu * nu * (2 - 3 * rho2)
                     * t))) / 24.0 +
-                    (3 * alpha2 * alpha * Math.pow(-1 + beta, 3) * Math.pow(F, 3 * beta) * t + 3 * alpha2 * (-1 + beta)
-                            * (-1 + 5 * beta) * nu * Math.pow(F, 1 + 2 * beta) * rho * t + nu * F2 * F * rho * (24
-                            + nu * nu * (-4 + 3 * rho2) * t) + alpha * Math.pow(F, 2 + beta) * (24 * (-1 + beta)
+                    (3 * alpha2 * alpha * JQuantMath.pow(-1 + beta, 3) * JQuantMath.pow(F, 3 * beta) * t + 3 * alpha2
+                            * (-1 + beta)
+                            * (-1 + 5 * beta) * nu * JQuantMath.pow(F, 1 + 2 * beta) * rho * t + nu * F2 * F * rho * (24
+                            + nu * nu * (-4 + 3 * rho2) * t) + alpha * JQuantMath.pow(F, 2 + beta) * (24 * (-1 + beta)
                             + nu * nu * (2 * (-1 + beta) + 3 * (1 + beta) * rho2) * t)) / (48. * F2 * F2) * (k - F) +
-                    (Math.pow(F, -5 - beta) * (
-                            alpha2 * alpha2 * Math.pow(-1 + beta, 3) * (-209 + 119 * beta) * Math.pow(F, 4 * beta) * t
+                    (JQuantMath.pow(F, -5 - beta) * (
+                            alpha2 * alpha2 * JQuantMath.pow(-1 + beta, 3) * (-209 + 119 * beta)
+                                    * JQuantMath.pow(F, 4 * beta) * t
                                     + 30 * alpha2 * alpha * (-1 + beta) * (9 + beta * (-37 + 18 * beta)) * nu
-                                    * Math.pow(F, 1 + 3 * beta) * rho * t - 30 * alpha * nu * Math.pow(F, 3 + beta)
+                                    * JQuantMath.pow(F, 1 + 3 * beta) * rho * t - 30 * alpha * nu * JQuantMath.pow(F, 3 + beta)
                                     * rho * (24 + nu * nu * (-4 * (1 + beta) + 3 * (1 + 2 * beta) * rho2) * t)
-                                    + 10 * alpha2 * Math.pow(F, 2 + 2 * beta) * (24 * (-4 + beta) * (-1 + beta)
+                                    + 10 * alpha2 * JQuantMath.pow(F, 2 + 2 * beta) * (24 * (-4 + beta) * (-1 + beta)
                                     + nu * nu * (2 * (-1 + beta) * (-7 + 4 * beta) + 3 * (-4 + beta * (-7 + 5 * beta))
                                     * rho2) * t) + nu * nu * F2 * F2 * (480 - 720 * rho2 + nu * nu * (-64
                                     + 75 * rho2 * (4 - 3 * rho2)) * t))) / (2880 * alpha) * (k - F) * (k - F);

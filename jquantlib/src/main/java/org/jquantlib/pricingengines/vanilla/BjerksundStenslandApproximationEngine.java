@@ -54,6 +54,7 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.math.ErrorFunction;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.time.Date;
@@ -153,7 +154,7 @@ public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineI
         for (int n = 100; n >= 1; --n) {
             cf = x + 0.5 * n / cf;
         }
-        return Math.exp(-x * x) / (cf * M_SQRTPI);
+        return JQuantMath.exp(-x * x) / (cf * M_SQRTPI);
     }
 
     // -----------------------------------------------------------------------
@@ -164,90 +165,92 @@ public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineI
     private double phi(final double S, final double gamma, final double H, final double I,
             final double rT, final double bT, final double variance) {
         final double lambda = -rT + gamma * bT + 0.5 * gamma * (gamma - 1.0) * variance;
-        final double d = -(Math.log(S / H) + (bT + (gamma - 0.5) * variance)) / Math.sqrt(variance);
+        final double d = -(JQuantMath.log(S / H) + (bT + (gamma - 0.5) * variance)) / Math.sqrt(variance);
         final double kappa = 2.0 * bT / variance + (2.0 * gamma - 1.0);
-        return Math.exp(lambda) * (cumNormalDist.op(d)
-                - Math.pow(I / S, kappa)
-                        * cumNormalDist.op(d - 2.0 * Math.log(I / S) / Math.sqrt(variance)));
+        return JQuantMath.exp(lambda) * (cumNormalDist.op(d)
+                - JQuantMath.pow(I / S, kappa)
+                        * cumNormalDist.op(d - 2.0 * JQuantMath.log(I / S) / Math.sqrt(variance)));
     }
 
     private double phi_S(final double S, final double gamma, final double H, final double I,
             final double rT, final double bT, final double v) {
-        final double lsh = Math.log(S / H);
-        final double lis = Math.log(I / S);
+        final double lsh = JQuantMath.log(S / H);
+        final double lis = JQuantMath.log(I / S);
         final double sv = Math.sqrt(v);
 
-        return Math.exp(bT * gamma - rT + ((-1 + gamma) * gamma * v) / 2.0)
-                * ((-(Math.pow(I / S, 2 * (gamma + bT / v))
-                        / (Math.exp(squared(2 * bT - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (8.0 * v)) * I))
-                        - 1 / (Math.exp(squared(2 * bT - v + 2 * gamma * v + 2 * lsh) / (8.0 * v)) * S))
+        return JQuantMath.exp(bT * gamma - rT + ((-1 + gamma) * gamma * v) / 2.0)
+                * ((-(JQuantMath.pow(I / S, 2 * (gamma + bT / v))
+                        / (JQuantMath.exp(squared(2 * bT - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (8.0 * v)) * I))
+                        - 1 / (JQuantMath.exp(squared(2 * bT - v + 2 * gamma * v + 2 * lsh) / (8.0 * v)) * S))
                         / (M_SQRT2 * M_SQRTPI * sv)
-                        + (Math.pow(I / S, 2 * (gamma + bT / v)) * (2 * bT + (-1 + 2 * gamma) * v)
+                        + (JQuantMath.pow(I / S, 2 * (gamma + bT / v)) * (2 * bT + (-1 + 2 * gamma) * v)
                                 * erfc((2 * bT - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (2.0 * M_SQRT2 * sv)))
                                 / (2.0 * I * v));
     }
 
     private double phi_SS(final double S, final double gamma, final double H, final double I,
             final double rT, final double bT, final double v) {
-        final double lsh = Math.log(S / H);
-        final double lis = Math.log(I / S);
+        final double lsh = JQuantMath.log(S / H);
+        final double lis = JQuantMath.log(I / S);
         final double sv = Math.sqrt(v);
-        final double ex = Math.exp(squared(2 * bT - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (8.0 * v));
-        final double ey = Math.exp(squared(2 * bT + (-1 + 2 * gamma) * v + 2 * lsh) / (8.0 * v));
+        final double ex = JQuantMath.exp(squared(2 * bT - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (8.0 * v));
+        final double ey = JQuantMath.exp(squared(2 * bT + (-1 + 2 * gamma) * v + 2 * lsh) / (8.0 * v));
 
-        return (Math.exp(bT * gamma - rT + ((-1 + gamma) * gamma * v) / 2.0)
+        return (JQuantMath.exp(bT * gamma - rT + ((-1 + gamma) * gamma * v) / 2.0)
                 * ((M_SQRT2 * I * v * sv) / ey
-                        + (2 * M_SQRT2 * Math.pow(I / S, 2 * (gamma + bT / v)) * S * sv * (2 * bT + (-1 + 2 * gamma) * v))
+                        + (2 * M_SQRT2 * JQuantMath.pow(I / S, 2 * (gamma + bT / v)) * S * sv * (2 * bT + (-1 + 2 * gamma) * v))
                                 / ex
-                        - 2 * Math.sqrt(Math.PI) * Math.pow(I / S, 2 * (gamma + bT / v)) * S * (bT + gamma * v)
+                        - 2 * Math.sqrt(Math.PI) * JQuantMath.pow(I / S, 2 * (gamma + bT / v)) * S * (bT + gamma * v)
                                 * (2 * bT + (-1 + 2 * gamma) * v)
                                 * erfc((2 * bT - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (2.0 * M_SQRT2 * sv))
                         + (M_SQRT2 * I * sv * (bT + (-0.5 + gamma) * v + lsh)) / ey
-                        - (Math.pow(I / S, 2 * (gamma + bT / v)) * S * sv
+                        - (JQuantMath.pow(I / S, 2 * (gamma + bT / v)) * S * sv
                                 * (2 * bT - 3 * v + 2 * gamma * v + 4 * lis + 2 * lsh)) / (M_SQRT2 * ex)))
                 / (2.0 * I * M_SQRTPI * squared(S * v));
     }
 
     private double phi_gamma(final double S, final double gamma, final double H, final double I,
             final double rT, final double bT, final double v) {
-        final double lsh = Math.log(S / H);
-        final double lis = Math.log(I / S);
+        final double lsh = JQuantMath.log(S / H);
+        final double lis = JQuantMath.log(I / S);
         final double sv = Math.sqrt(v);
 
-        return Math.exp(bT * gamma - rT + ((-1 + gamma) * gamma * v) / 2)
-                * (((-Math.exp(-squared(2 * bT - v + 2 * gamma * v + 2 * lsh) / (8 * v))
-                        + Math.pow(I / S, -1 + 2 * gamma + (2 * bT) / v)
-                                / Math.exp(squared(2 * bT - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (8 * v))) * sv)
+        return JQuantMath.exp(bT * gamma - rT + ((-1 + gamma) * gamma * v) / 2)
+                * (((-JQuantMath.exp(-squared(2 * bT - v + 2 * gamma * v + 2 * lsh) / (8 * v))
+                        + JQuantMath.pow(I / S, -1 + 2 * gamma + (2 * bT) / v)
+                                / JQuantMath.exp(squared(2 * bT - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (8 * v)))
+                                        * sv)
                         / (M_SQRT2 * M_SQRTPI)
                         + ((2 * bT + (-1 + 2 * gamma) * v)
                                 * erfc((2 * bT + (-1 + 2 * gamma) * v + 2 * lsh) / (2.0 * M_SQRT2 * sv))) / 4.0
-                        - (Math.pow(I / S, -1 + 2 * gamma + (2 * bT) / v)
+                        - (JQuantMath.pow(I / S, -1 + 2 * gamma + (2 * bT) / v)
                                 * erfc((2 * bT - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (2.0 * M_SQRT2 * sv))
                                 * (2 * bT + (-1 + 2 * gamma) * v + 4 * lis)) / 4.0);
     }
 
     private double phi_H(final double S, final double gamma, final double H, final double I,
             final double rT, final double bT, final double v) {
-        final double lsh = Math.log(S / H);
+        final double lsh = JQuantMath.log(S / H);
 
-        return (Math.exp(bT * gamma - rT + ((-1 + gamma) * gamma * v) / 2.0)
-                * (I / Math.exp(squared(2 * bT - v + 2 * gamma * v + 2 * lsh) / (8.0 * v))
-                        - (Math.pow(I / S, 2 * (gamma + bT / v)) * S)
-                                / Math.exp(squared(2 * bT - v + 2 * gamma * v + 4 * Math.log(I / S) + 2 * lsh)
+        return (JQuantMath.exp(bT * gamma - rT + ((-1 + gamma) * gamma * v) / 2.0)
+                * (I / JQuantMath.exp(squared(2 * bT - v + 2 * gamma * v + 2 * lsh) / (8.0 * v))
+                        - (JQuantMath.pow(I / S, 2 * (gamma + bT / v)) * S)
+                                / JQuantMath.exp(squared(2 * bT - v + 2 * gamma * v + 4 * JQuantMath.log(I / S) + 2
+                                        * lsh)
                                         / (8.0 * v))))
                 / (H * I * Math.sqrt(2 * Math.PI) * Math.sqrt(v));
     }
 
     private double phi_I(final double S, final double gamma, final double H, final double I,
             final double rT, final double bT, final double v) {
-        final double lsh = Math.log(S / H);
-        final double lis = Math.log(I / S);
+        final double lsh = JQuantMath.log(S / H);
+        final double lis = JQuantMath.log(I / S);
         final double sv = Math.sqrt(v);
 
-        return (Math.exp(bT * gamma - rT + ((-1 + gamma) * gamma * v) / 2.0)
-                * Math.pow(I / S, 2 * (gamma + bT / v)) * S
+        return (JQuantMath.exp(bT * gamma - rT + ((-1 + gamma) * gamma * v) / 2.0)
+                * JQuantMath.pow(I / S, 2 * (gamma + bT / v)) * S
                 * ((2 * Math.sqrt(2 / Math.PI))
-                        / (Math.exp(squared(2 * bT - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (8.0 * v)) * sv)
+                        / (JQuantMath.exp(squared(2 * bT - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (8.0 * v)) * sv)
                         + (1 - 2 * gamma - (2 * bT) / v)
                                 * erfc((2 * bT - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (2.0 * M_SQRT2 * sv))))
                 / (2.0 * I * I);
@@ -255,29 +258,29 @@ public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineI
 
     private double phi_rt(final double S, final double gamma, final double H, final double I,
             final double rT, final double bT, final double v) {
-        final double lsh = Math.log(S / H);
-        return (Math.exp(bT * gamma - rT + ((-1 + gamma) * gamma * v) / 2.0)
+        final double lsh = JQuantMath.log(S / H);
+        return (JQuantMath.exp(bT * gamma - rT + ((-1 + gamma) * gamma * v) / 2.0)
                 * (-(I * erfc((2 * bT - v + 2 * gamma * v + 2 * lsh) / (2.0 * Math.sqrt(2 * v))))
-                        + Math.pow(I / S, 2 * (gamma + bT / v)) * S
-                                * erfc((2 * bT - v + 2 * gamma * v + 4 * Math.log(I / S) + 2 * lsh)
+                        + JQuantMath.pow(I / S, 2 * (gamma + bT / v)) * S
+                                * erfc((2 * bT - v + 2 * gamma * v + 4 * JQuantMath.log(I / S) + 2 * lsh)
                                         / (2.0 * Math.sqrt(2 * v)))))
                 / (2.0 * I);
     }
 
     private double phi_bt(final double S, final double gamma, final double H, final double I,
             final double rT, final double bT, final double v) {
-        final double lsh = Math.log(S / H);
-        final double lis = Math.log(I / S);
+        final double lsh = JQuantMath.log(S / H);
+        final double lis = JQuantMath.log(I / S);
         final double sv = Math.sqrt(v);
 
-        return (Math.exp(bT * gamma - rT + ((-1 + gamma) * gamma * v) / 2.0)
-                * (M_SQRT2 * (-(I / Math.exp(squared(2 * bT - v + 2 * gamma * v + 2 * lsh) / (8.0 * v)))
-                        + (Math.pow(I / S, 2 * (gamma + bT / v)) * S)
-                                / Math.exp(squared(2 * bT - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (8.0 * v)))
+        return (JQuantMath.exp(bT * gamma - rT + ((-1 + gamma) * gamma * v) / 2.0)
+                * (M_SQRT2 * (-(I / JQuantMath.exp(squared(2 * bT - v + 2 * gamma * v + 2 * lsh) / (8.0 * v)))
+                        + (JQuantMath.pow(I / S, 2 * (gamma + bT / v)) * S)
+                                / JQuantMath.exp(squared(2 * bT - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (8.0 * v)))
                         * sv
                         + gamma * I * Math.sqrt(Math.PI) * v
                                 * erfc((2 * bT - v + 2 * gamma * v + 2 * lsh) / (2.0 * M_SQRT2 * sv))
-                        - M_SQRTPI * Math.pow(I / S, 2 * (gamma + bT / v)) * S
+                        - M_SQRTPI * JQuantMath.pow(I / S, 2 * (gamma + bT / v)) * S
                                 * erfc((2 * bT - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (2.0 * M_SQRT2 * sv))
                                 * (gamma * v + 2 * lis)))
                 / (2.0 * I * Math.sqrt(Math.PI) * v);
@@ -285,21 +288,23 @@ public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineI
 
     private double phi_v(final double S, final double gamma, final double H, final double I,
             final double rT, final double bT, final double v) {
-        final double lsh = Math.log(S / H);
-        final double lis = Math.log(I / S);
+        final double lsh = JQuantMath.log(S / H);
+        final double lis = JQuantMath.log(I / S);
         final double sv = Math.sqrt(v);
         final double er = erfc((2 * bT - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (2.0 * M_SQRT2 * sv));
 
-        return (Math.exp(bT * gamma - rT + ((-1 + gamma) * gamma * v) / 2.0)
+        return (JQuantMath.exp(bT * gamma - rT + ((-1 + gamma) * gamma * v) / 2.0)
                 * (((-1 + gamma) * gamma
                         * (I * erfc((2 * bT - v + 2 * gamma * v + 2 * lsh) / (2.0 * M_SQRT2 * sv))
-                                - Math.pow(I / S, 2 * (gamma + bT / v)) * S * er)) / (2.0 * I)
-                        + (2 * bT * Math.pow(I / S, -1 + 2 * gamma + (2 * bT) / v) * er * lis) / (v * v)
+                                - JQuantMath.pow(I / S, 2 * (gamma + bT / v)) * S * er)) / (2.0 * I)
+                        + (2 * bT * JQuantMath.pow(I / S, -1 + 2 * gamma + (2 * bT) / v) * er * lis) / (v * v)
                         + (2 * bT + v - 2 * gamma * v + 2 * lsh)
-                                / (2.0 * Math.exp(Math.pow(2 * bT + (-1 + 2 * gamma) * v + 2 * lsh, 2) / (8.0 * v))
+                                / (2.0 * JQuantMath.exp(Math.pow(2 * bT + (-1 + 2 * gamma) * v + 2 * lsh, 2)
+                                        / (8.0 * v))
                                         * M_SQRT2 * M_SQRTPI * v * sv)
-                        - (Math.pow(I / S, -1 + 2 * gamma + (2 * bT) / v) * (2 * bT + v - 2 * gamma * v + 4 * lis + 2 * lsh))
-                                / (2.0 * Math.exp(squared(2 * bT - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (8.0 * v))
+                        - (JQuantMath.pow(I / S, -1 + 2 * gamma + (2 * bT) / v) * (2 * bT + v - 2 * gamma * v + 4 * lis + 2 * lsh))
+                                / (2.0 * JQuantMath.exp(squared(2 * bT - v + 2 * gamma * v + 4 * lis + 2 * lsh)
+                                        / (8.0 * v))
                                         * M_SQRT2 * M_SQRTPI * v * sv)))
                 / 2.0;
     }
@@ -379,8 +384,8 @@ public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineI
 
         Results results;
 
-        final double bT = Math.log(dD / rfD);
-        final double rT = Math.log(1.0 / rfD);
+        final double bT = JQuantMath.log(dD / rfD);
+        final double rT = JQuantMath.log(1.0 / rfD);
 
         final double beta = (0.5 - bT / variance)
                 + Math.sqrt(squared(bT / variance - 0.5) + 2.0 * rT / variance);
@@ -389,10 +394,10 @@ public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineI
         final double B0 = (bT == rT) ? X : Math.max(X, rT / (rT - bT) * X);
         final double ht = -(bT + 2.0 * Math.sqrt(variance)) * B0 / (BInfinity - B0);
 
-        final double I = B0 + (BInfinity - B0) * (1 - Math.exp(ht));
+        final double I = B0 + (BInfinity - B0) * (1 - JQuantMath.exp(ht));
 
         final double fwd = S * dD / rfD;
-        final double q = Math.log(I / fwd) / Math.sqrt(variance);
+        final double q = JQuantMath.log(I / fwd) / Math.sqrt(variance);
 
         if (S >= I) {
             results = immediateExercise(S, X);
@@ -406,7 +411,7 @@ public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineI
             final double phi_S_1_I_I_rT_bT_v = phi(S, 1.0, I, I, rT, bT, variance);
             final double phi_S_1_X_I_rT_bT_V = phi(S, 1.0, X, I, rT, bT, variance);
 
-            results.value = (I - X) * Math.pow(S / I, beta) * (1 - phi_S_beta_I_I_rT_bT_v)
+            results.value = (I - X) * JQuantMath.pow(S / I, beta) * (1 - phi_S_beta_I_I_rT_bT_v)
                     + S * phi_S_1_I_I_rT_bT_v
                     - S * phi_S_1_X_I_rT_bT_V
                     - X * phi(S, 0.0, I, I, rT, bT, variance)
@@ -416,8 +421,8 @@ public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineI
             final double phi_S_S_1_I_I_rT_bT_v = phi_S(S, 1.0, I, I, rT, bT, variance);
             final double phi_S_S_1_X_I_rT_bT_v = phi_S(S, 1.0, X, I, rT, bT, variance);
 
-            results.delta = (I - X) * Math.pow(S / I, beta - 1) * beta / I * (1 - phi_S_beta_I_I_rT_bT_v)
-                    - (I - X) * Math.pow(S / I, beta) * phi_S_S_beta_I_I_rT_bT_v
+            results.delta = (I - X) * JQuantMath.pow(S / I, beta - 1) * beta / I * (1 - phi_S_beta_I_I_rT_bT_v)
+                    - (I - X) * JQuantMath.pow(S / I, beta) * phi_S_S_beta_I_I_rT_bT_v
                     + phi_S_1_I_I_rT_bT_v
                     + S * phi_S_S_1_I_I_rT_bT_v
                     - phi_S_1_X_I_rT_bT_V
@@ -435,14 +440,14 @@ public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineI
                             * 2 * (bT / variance - 0.5) / variance);
             final double BInfinityDq = -X / squared(beta - 1.0) * betaDq;
             final double B0Dq = (dD <= rfD) ? 0.0
-                    : (X * Math.log(rfD) / squared(Math.log(dD)) * tq);
+                    : (X * JQuantMath.log(rfD) / squared(JQuantMath.log(dD)) * tq);
 
             final double htDq = tq * B0 / (BInfinity - B0)
                     - (bT + 2.0 * Math.sqrt(variance))
                             * (B0Dq * (BInfinity - B0) - B0 * (BInfinityDq - B0Dq))
                             / squared(BInfinity - B0);
-            final double IDq = B0Dq + (BInfinityDq - B0Dq) * (1 - Math.exp(ht))
-                    - (BInfinity - B0) * Math.exp(ht) * htDq;
+            final double IDq = B0Dq + (BInfinityDq - B0Dq) * (1 - JQuantMath.exp(ht))
+                    - (BInfinity - B0) * JQuantMath.exp(ht) * htDq;
 
             final double phi_H_S_beta_I_I_rT_bT_v = phi_H(S, beta, I, I, rT, bT, variance);
             final double phi_I_S_beta_I_I_rT_bT_v = phi_I(S, beta, I, I, rT, bT, variance);
@@ -460,10 +465,11 @@ public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineI
             final double phi_bt_S_0_X_I_rT_bT_v = phi_bt(S, 0.0, X, I, rT, bT, variance);
 
             results.dividendRho =
-                    (IDq * Math.pow(S / I, beta)
-                            + (I - X) * Math.pow(S / I, beta) * (betaDq * Math.log(S / I) - beta * 1 / I * IDq))
+                    (IDq * JQuantMath.pow(S / I, beta)
+                            + (I - X) * JQuantMath.pow(S / I, beta)
+                                    * (betaDq * JQuantMath.log(S / I) - beta * 1 / I * IDq))
                             * (1 - phi_S_beta_I_I_rT_bT_v)
-                            - (I - X) * Math.pow(S / I, beta)
+                            - (I - X) * JQuantMath.pow(S / I, beta)
                                     * (phi_H_S_beta_I_I_rT_bT_v * IDq
                                             + phi_I_S_beta_I_I_rT_bT_v * IDq
                                             + phi_gamma_S_beta_I_I_rT_bT_v * betaDq
@@ -486,19 +492,19 @@ public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineI
                     + 1 / (2 * Math.sqrt(squared(bT / variance - 0.5) + 2.0 * rT / variance))
                             * 2 * ((bT / variance - 0.5) / variance + 1 / variance));
             final double BInfinityDr = -X / squared(beta - 1.0) * betaDr;
-            final double B0Dr = (dD <= rfD) ? 0.0 : (-X * tr / Math.log(dD));
+            final double B0Dr = (dD <= rfD) ? 0.0 : (-X * tr / JQuantMath.log(dD));
             final double htDr = -tr * B0 / (BInfinity - B0)
                     - (bT + 2.0 * Math.sqrt(variance))
                             * (B0Dr * (BInfinity - B0) - B0 * (BInfinityDr - B0Dr))
                             / squared(BInfinity - B0);
-            final double IDr = B0Dr + (BInfinityDr - B0Dr) * (1 - Math.exp(ht))
-                    - (BInfinity - B0) * Math.exp(ht) * htDr;
+            final double IDr = B0Dr + (BInfinityDr - B0Dr) * (1 - JQuantMath.exp(ht))
+                    - (BInfinity - B0) * JQuantMath.exp(ht) * htDr;
 
             results.rho =
-                    (IDr * Math.pow(S / I, beta)
-                            + (I - X) * Math.pow(S / I, beta) * (betaDr * Math.log(S / I) - beta / I * IDr))
+                    (IDr * JQuantMath.pow(S / I, beta)
+                            + (I - X) * JQuantMath.pow(S / I, beta) * (betaDr * JQuantMath.log(S / I) - beta / I * IDr))
                             * (1 - phi_S_beta_I_I_rT_bT_v)
-                            - (I - X) * Math.pow(S / I, beta)
+                            - (I - X) * JQuantMath.pow(S / I, beta)
                                     * (phi_H_S_beta_I_I_rT_bT_v * IDr
                                             + phi_I_S_beta_I_I_rT_bT_v * IDr
                                             + phi_gamma_S_beta_I_I_rT_bT_v * betaDr
@@ -534,14 +540,14 @@ public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineI
             final double htDv = -1 / Math.sqrt(variance) * varianceDv * B0 / (BInfinity - B0)
                     + (bT + 2 * Math.sqrt(variance)) * B0 / squared(BInfinity - B0) * BInfinityDv;
 
-            final double IDv = BInfinityDv * (1 - Math.exp(ht))
-                    - (BInfinity - B0) * Math.exp(ht) * htDv;
+            final double IDv = BInfinityDv * (1 - JQuantMath.exp(ht))
+                    - (BInfinity - B0) * JQuantMath.exp(ht) * htDv;
 
             results.vega =
-                    (IDv * Math.pow(S / I, beta)
-                            + (I - X) * Math.pow(S / I, beta) * (betaDv * Math.log(S / I) - beta / I * IDv))
+                    (IDv * JQuantMath.pow(S / I, beta)
+                            + (I - X) * JQuantMath.pow(S / I, beta) * (betaDv * JQuantMath.log(S / I) - beta / I * IDv))
                             * (1 - phi_S_beta_I_I_rT_bT_v)
-                            - (I - X) * Math.pow(S / I, beta)
+                            - (I - X) * JQuantMath.pow(S / I, beta)
                                     * (phi_H_S_beta_I_I_rT_bT_v * IDv
                                             + phi_I_S_beta_I_I_rT_bT_v * IDv
                                             + phi_gamma_S_beta_I_I_rT_bT_v * betaDv
@@ -558,10 +564,10 @@ public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineI
                                     + phi_v(S, 0.0, X, I, rT, bT, variance) * varianceDv);
 
             results.gamma =
-                    (I - X) * Math.pow(S / I, beta - 2) * beta * (beta - 1) / squared(I)
+                    (I - X) * JQuantMath.pow(S / I, beta - 2) * beta * (beta - 1) / squared(I)
                             * (1 - phi_S_beta_I_I_rT_bT_v)
-                            - 2 * (I - X) * Math.pow(S / I, beta - 1) * beta / I * phi_S_S_beta_I_I_rT_bT_v
-                            - (I - X) * Math.pow(S / I, beta) * phi_SS(S, beta, I, I, rT, bT, variance)
+                            - 2 * (I - X) * JQuantMath.pow(S / I, beta - 1) * beta / I * phi_S_S_beta_I_I_rT_bT_v
+                            - (I - X) * JQuantMath.pow(S / I, beta) * phi_SS(S, beta, I, I, rT, bT, variance)
 
                             + 2 * phi_S_S_1_I_I_rT_bT_v
                             + S * phi_SS(S, 1.0, I, I, rT, bT, variance)

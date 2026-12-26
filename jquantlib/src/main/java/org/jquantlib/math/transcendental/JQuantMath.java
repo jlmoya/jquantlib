@@ -1,8 +1,9 @@
 package org.jquantlib.math.transcendental;
 
 /**
- * Bit-exact transcendental functions matching libc++ on Linux x86-64 and macOS arm64 (Apple libm). Static facade —
- * mirrors {@link java.lang.Math} API surface but produces the same {@code long} bit pattern as {@code std::exp} etc.
+ * Transcendental functions rounded as C++ rounds them on macOS (Apple's libm). With random arguments {@code exp}, {@code log}
+ * and {@code pow} differ from C++ in the last digit in at most 0.15% of the cases, and {@code sin} and {@code cos} in 4%;
+ * those of {@link java.lang.Math} differ in up to 10%. All other code of the library calls these, see {@code MathCallsTest}.
  *
  * <p>Why: JVM {@code Math.exp} carries up to ~1 ULP of slack relative to
  * libc++; that slack propagates through the QuantLib port and limits the EXACT tolerance tier across
@@ -24,7 +25,7 @@ public final class JQuantMath {
     private JQuantMath() {
     }
 
-    /** Bit-exact {@code std::exp(x)} on Linux x86-64. */
+    /** Correctly rounded {@code exp(x)} as CORE-MATH's {@code cr_exp}. */
     public static double exp(double x) {
         return ExpKernel.exp(x);
     }
@@ -59,12 +60,8 @@ public final class JQuantMath {
     }
 
     /**
-     * Pure-Java port of CORE-MATH {@code cr_pow(x, y)}.
-     *
-     * <p><b>Phase 2n A.1 status — partial:</b> specials and IEEE-754
-     * dispatch (NaN, ±inf, ±0, sign-prop, integer-y discrimination) are bit-exact against cr_pow. The non-special
-     * finite path currently delegates to {@link Math#pow}, pending the 3-stage Ziv loop port (q_1/p_1, q_2/p_2 dint64,
-     * q_3/p_3 qint64) plus exact_pow rounding-boundary detection. See {@link PowKernel} Javadoc for the staging plan.
+     * Correctly rounded {@code pow(x, y)} as CORE-MATH's {@code cr_pow}, except for the very rare results that lie within
+     * 2<sup>-113</sup> of the middle between two doubles, where {@link Math#pow} decides; see {@link PowKernel}.
      */
     public static double pow(double x, double y) {
         return PowKernel.pow(x, y);

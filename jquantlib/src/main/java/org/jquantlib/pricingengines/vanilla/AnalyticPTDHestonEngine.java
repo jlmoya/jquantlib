@@ -27,6 +27,7 @@ import org.jquantlib.math.Complex;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.math.Ops;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.equity.PiecewiseTimeDependentHestonModel;
 import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.pricingengines.GenericModelEngine;
@@ -292,7 +293,8 @@ public class AnalyticPTDHestonEngine extends
             final java.util.function.DoubleSupplier uM = () -> AnalyticHestonEngine.Integration.andersenPiterbargIntegrationLimit(
                     c_inf_, epsilon_, v0_, term_);
 
-            final double vAvg = (1.0 - Math.exp(-kappaAvg * term)) * (v0 - thetaAvg) / (kappaAvg * term) + thetaAvg;
+            final double vAvg = (1.0 - JQuantMath.exp(-kappaAvg * term)) * (v0 - thetaAvg) / (kappaAvg * term)
+                    + thetaAvg;
 
             final double bsPrice = new BlackCalculator(Option.Type.Call, strike, fwdPrice, Math.sqrt(vAvg * term),
                     riskFreeDiscount).value();
@@ -432,9 +434,9 @@ public class AnalyticPTDHestonEngine extends
             QL.require(enginePtr != null, "pricing engine required");
             this.term_ = term;
             this.sigmaBS_ = sigmaBS;
-            this.x_ = Math.log(s0);
-            this.sx_ = Math.log(strike);
-            this.dd_ = x_ - Math.log(ratio);
+            this.x_ = JQuantMath.log(s0);
+            this.sx_ = JQuantMath.log(strike);
+            this.dd_ = x_ - JQuantMath.log(ratio);
             this.enginePtr_ = enginePtr;
         }
 
@@ -480,8 +482,8 @@ public class AnalyticPTDHestonEngine extends
             this.j_ = j;
             this.term_ = term;
             this.v0_ = model.v0();
-            this.x_ = Math.log(model.s0());
-            this.sx_ = Math.log(strike);
+            this.x_ = JQuantMath.log(model.s0());
+            this.sx_ = JQuantMath.log(strike);
             this.model_ = model;
             this.timeGrid_ = model.timeGrid();
 

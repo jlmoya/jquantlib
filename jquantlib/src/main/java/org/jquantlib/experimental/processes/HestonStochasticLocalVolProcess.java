@@ -24,6 +24,7 @@ import org.jquantlib.math.CppMath;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.processes.StochasticProcess;
 import org.jquantlib.quotes.Handle;
@@ -144,7 +145,7 @@ public class HestonStochasticLocalVolProcess extends StochasticProcess {
     public Array evolve(final double t0, final Array x0, final double dt, final Array dw) {
         final Array retVal = new Array(2);
 
-        final double ex = Math.exp(-kappa * dt);
+        final double ex = JQuantMath.exp(-kappa * dt);
         final double m = theta + (x0.get(1) - theta) * ex;
         final double s2 = x0.get(1) * mixedSigma * mixedSigma * ex / kappa * (1 - ex)
                 + theta * mixedSigma * mixedSigma / (2 * kappa) * (1 - ex) * (1 - ex);
@@ -159,7 +160,7 @@ public class HestonStochasticLocalVolProcess extends StochasticProcess {
             final double p = (psi - 1) / (psi + 1);
             final double beta = (1 - p) / m;
             final double u = new CumulativeNormalDistribution().op(dw.get(1));
-            retVal.set(1, (u <= p) ? 0.0 : Math.log((1 - p) / (1 - u)) / beta);
+            retVal.set(1, (u <= p) ? 0.0 : JQuantMath.log((1 - p) / (1 - u)) / beta);
         }
 
         final double mu = riskFreeRate().currentLink().forwardRate(t0, t0 + dt, Compounding.Continuous).rate()
@@ -169,7 +170,7 @@ public class HestonStochasticLocalVolProcess extends StochasticProcess {
         final double l0 = leverageFct.localVol(t0, x0.get(0), true);
         final double v0_ = 0.5 * (x0.get(1) + retVal.get(1)) * l0 * l0;
 
-        retVal.set(0, x0.get(0) * Math.exp(mu * dt - 0.5 * v0_ * dt + rho / mixedSigma * l0 * (
+        retVal.set(0, x0.get(0) * JQuantMath.exp(mu * dt - 0.5 * v0_ * dt + rho / mixedSigma * l0 * (
                 retVal.get(1) - kappa * theta * dt + 0.5 * (x0.get(1) + retVal.get(1)) * kappa * dt - x0.get(1))
                 + rho1 * Math.sqrt(v0_ * dt) * dw.get(0)));
 

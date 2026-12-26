@@ -28,6 +28,7 @@ import java.util.List;
 import org.jquantlib.QL;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.SimpleQuote;
 
 /**
@@ -161,7 +162,7 @@ public class SimpleQuoteVariables implements AdditionalBootstrapVariables {
      */
     private double transformDirect(final double x, final int i) {
         final double lb = getOrDefault(lowerBounds_, i, Constants.NULL_REAL);
-        return lb == Constants.NULL_REAL ? x : Math.exp(x) + lb;
+        return lb == Constants.NULL_REAL ? x : JQuantMath.exp(x) + lb;
     }
 
     /**
@@ -169,6 +170,6 @@ public class SimpleQuoteVariables implements AdditionalBootstrapVariables {
      */
     private double transformInverse(final double x, final int i) {
         final double lb = getOrDefault(lowerBounds_, i, Constants.NULL_REAL);
-        return lb == Constants.NULL_REAL ? x : Math.log(x - lb);
+        return lb == Constants.NULL_REAL ? x : JQuantMath.log(x - lb);
     }
 }

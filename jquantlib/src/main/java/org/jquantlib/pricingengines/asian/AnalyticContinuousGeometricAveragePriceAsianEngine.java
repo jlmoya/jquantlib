@@ -49,6 +49,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.Compounding;
@@ -121,7 +122,7 @@ public class AnalyticContinuousGeometricAveragePriceAsianEngine extends Continuo
         /*@Time*/
         final double t_q = divdc.yearFraction(process.dividendYield().currentLink().referenceDate(), exercise);
         /*@DiscountFactor*/
-        final double dividendDiscount = Math.exp(-dividendYield * t_q);
+        final double dividendDiscount = JQuantMath.exp(-dividendYield * t_q);
         /*@Real*/
         final double spot = process.stateVariable().currentLink().value();
         QL.require(spot > 0.0, "negative or null underlying");

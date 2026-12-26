@@ -65,6 +65,7 @@ import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.PoissonDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.processes.Merton76Process;
@@ -131,7 +132,7 @@ public class JumpDiffusionEngine extends VanillaOption.EngineImpl {
         final double /* @Real */muPlusHalfSquareVol = process.logMeanJump().currentLink().value() + 0.5 * jumpSquareVol;
 
         // mean jump size
-        final double /* @Real */k = Math.exp(muPlusHalfSquareVol) - 1.0;
+        final double /* @Real */k = JQuantMath.exp(muPlusHalfSquareVol) - 1.0;
         final double /* @Real */lambda = (k + 1.0) * process.jumpIntensity().currentLink().value();
 
         QL.require(A.payoff instanceof StrikedTypePayoff, "non-striked payoff given");
@@ -146,7 +147,7 @@ public class JumpDiffusionEngine extends VanillaOption.EngineImpl {
         final Date volRefDate = process.blackVolatility().currentLink().referenceDate();
         final double /* @Time */t = voldc.yearFraction(volRefDate, A.exercise.lastDate());
         final double /* @Rate */riskFreeRate =
-                -Math.log(process.riskFreeRate().currentLink().discount(A.exercise.lastDate())) / t;
+                -JQuantMath.log(process.riskFreeRate().currentLink().discount(A.exercise.lastDate())) / t;
         final Date rateRefDate = process.riskFreeRate().currentLink().referenceDate();
 
         final PoissonDistribution p = new PoissonDistribution(lambda * t);

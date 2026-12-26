@@ -33,6 +33,7 @@ import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.marketmodels.PiecewiseConstantCorrelation;
 import org.jquantlib.model.marketmodels.Utilities;
 
@@ -160,8 +161,9 @@ public class ExponentialForwardCorrelation extends PiecewiseConstantCorrelation 
                 correlations.set(i, i, 1.0);
                 for ( int j = 0; j < i; ++j ) {
                     if ( time <= rateTimes.get(j) ) {
-                        final double v = longTermCorr + (1.0 - longTermCorr) * Math.exp(-beta * Math.abs(
-                                Math.pow(rateTimes.get(i) - time, gamma) - Math.pow(rateTimes.get(j) - time, gamma)));
+                        final double v = longTermCorr + (1.0 - longTermCorr) * JQuantMath.exp(-beta * Math.abs(
+                                JQuantMath.pow(rateTimes.get(i) - time, gamma)
+                                        - JQuantMath.pow(rateTimes.get(j) - time, gamma)));
                         correlations.set(i, j, v);
                         correlations.set(j, i, v);
                     }

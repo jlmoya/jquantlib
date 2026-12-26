@@ -36,6 +36,7 @@ import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.termstructures.InterpolatedCurve;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
@@ -157,7 +158,7 @@ public class InterpolatedSurvivalProbabilityCurve< I extends Interpolator > exte
         // flat hazard rate extrapolation
         final double sMax = data[data.length - 1];
         final double hazardMax = -interpolation.derivative(tMax) / sMax;
-        return sMax * Math.exp(-hazardMax * (t - tMax));
+        return sMax * JQuantMath.exp(-hazardMax * (t - tMax));
     }
 
     @Override
@@ -168,7 +169,7 @@ public class InterpolatedSurvivalProbabilityCurve< I extends Interpolator > exte
         }
         final double sMax = data[data.length - 1];
         final double hazardMax = -interpolation.derivative(tMax) / sMax;
-        return sMax * hazardMax * Math.exp(-hazardMax * (t - tMax));
+        return sMax * hazardMax * JQuantMath.exp(-hazardMax * (t - tMax));
     }
 
     public Date[] dates() {

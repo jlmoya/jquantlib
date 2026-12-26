@@ -27,6 +27,7 @@
 package org.jquantlib.math.copulas;
 
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -61,7 +62,7 @@ public final class ClaytonCopula implements Copula {
             throw new LibraryException("2nd argument (" + number(v) + ") must be in [0,1]");
         }
         return Math.max(
-                Math.pow(Math.pow(u, -theta) + Math.pow(v, -theta) - 1.0,
+                JQuantMath.pow(JQuantMath.pow(u, -theta) + JQuantMath.pow(v, -theta) - 1.0,
                         -1.0 / theta),
                 0.0);
     }

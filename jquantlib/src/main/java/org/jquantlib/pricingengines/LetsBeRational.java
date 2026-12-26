@@ -10,6 +10,7 @@ package org.jquantlib.pricingengines;
 
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -84,7 +85,8 @@ public final class LetsBeRational {
      * conservative regime split in the published reference. */
     private static final double ASYMPTOTIC_EXPANSION_ACCURACY_THRESHOLD = -10.0;
     /** Cutoff for small-{@code |t|} expansion of {@code Phi(s/2)-Phi(-s/2)}. */
-    private static final double SMALL_T_EXPANSION_OF_NORMALISED_BLACK_THRESHOLD = 2.0 * Math.pow(DBL_MIN, 1.0 / 16.0);
+    private static final double SMALL_T_EXPANSION_OF_NORMALISED_BLACK_THRESHOLD = 2.0
+            * JQuantMath.pow(DBL_MIN, 1.0 / 16.0);
 
     private static final CumulativeNormalDistribution PHI = new CumulativeNormalDistribution();
 
@@ -134,7 +136,7 @@ public final class LetsBeRational {
         if (price >= maxPrice) {
             return Double.POSITIVE_INFINITY;
         }
-        final double x = Math.log(F / K);
+        final double x = JQuantMath.log(F / K);
         // Switch put -> call via reflection x -> -x (puts are calls with
         // forward and strike swapped; this is the standard Jäckel trick).
         final double beta = (price - (q < 0.0 ? (K - F) : 0.0)) / Math.sqrt(F * K);
@@ -165,7 +167,7 @@ public final class LetsBeRational {
         if (price >= maxPrice) {
             return Double.POSITIVE_INFINITY;
         }
-        final double x = Math.log(F / K);
+        final double x = JQuantMath.log(F / K);
         final double beta = (price - (q < 0.0 ? (K - F) : 0.0)) / Math.sqrt(F * K);
         final double xEff = q < 0.0 ? -x : x;
         return unchecked(beta, xEff);
@@ -232,7 +234,7 @@ public final class LetsBeRational {
     static double normalisedBlack(final double x, final double s) {
         if (s <= 0.0) {
             // Intrinsic value of the call: max(e^{x/2} - e^{-x/2}, 0).
-            return Math.max(Math.exp(x / 2.0) - Math.exp(-x / 2.0), 0.0);
+            return Math.max(JQuantMath.exp(x / 2.0) - JQuantMath.exp(-x / 2.0), 0.0);
         }
         if (x == 0.0) {
             if (s < SMALL_T_EXPANSION_OF_NORMALISED_BLACK_THRESHOLD) {
@@ -252,7 +254,7 @@ public final class LetsBeRational {
             return asymptoticExpansionOfNormalisedBlackCall(h, t);
         }
         // Default: stable formula based on (Phi(h+t)*e^{x/2} - Phi(h-t)*e^{-x/2}).
-        return PHI.op(h + t) * Math.exp(x / 2.0) - PHI.op(h - t) * Math.exp(-x / 2.0);
+        return PHI.op(h + t) * JQuantMath.exp(x / 2.0) - PHI.op(h - t) * JQuantMath.exp(-x / 2.0);
     }
 
     /**
@@ -265,13 +267,13 @@ public final class LetsBeRational {
         if (x == 0.0) {
             // phi(s/2) * sqrt(1)  — vega in normalised units.
             final double s2 = s * s;
-            return ONE_OVER_SQRT_TWO_PI * Math.exp(-s2 / 8.0);
+            return ONE_OVER_SQRT_TWO_PI * JQuantMath.exp(-s2 / 8.0);
         }
         // standard expression: phi( |x|/s + s/2 ) — but factor exp(x/2)
         // out and use the half-asymmetric form.
         final double h = x / s;
         final double t = s / 2.0;
-        return ONE_OVER_SQRT_TWO_PI * Math.exp(-0.5 * (h * h + t * t));
+        return ONE_OVER_SQRT_TWO_PI * JQuantMath.exp(-0.5 * (h * h + t * t));
     }
 
     //
@@ -311,7 +313,7 @@ public final class LetsBeRational {
         // erfcx(z) = exp(z^2) * erfc(z).
         final double a = erfcx(-(h + t) / SQRT_TWO);
         final double bb = erfcx(-(h - t) / SQRT_TWO);
-        return 0.5 * Math.exp(-0.5 * (h * h + t * t)) * (a - bb);
+        return 0.5 * JQuantMath.exp(-0.5 * (h * h + t * t)) * (a - bb);
     }
 
     /**
@@ -325,10 +327,10 @@ public final class LetsBeRational {
         if (z < 0.0) {
             // erfcx(-z) = 2*exp(z^2) - erfcx(z) — but cheaper for our
             // use case: just expand symmetrically.
-            return 2.0 * Math.exp(z * z) - erfcx(-z);
+            return 2.0 * JQuantMath.exp(z * z) - erfcx(-z);
         }
         if (z < 0.5) {
-            return Math.exp(z * z) * (1.0 - erf(z));
+            return JQuantMath.exp(z * z) * (1.0 - erf(z));
         }
         // Continued fraction: erfcx(z) = (1/sqrt(pi)) / (z + 0.5 / (z + 1.0 / (z + 1.5 / (z + ...))))
         // Truncated to ~30 levels for ~1 ULP accuracy in our range.

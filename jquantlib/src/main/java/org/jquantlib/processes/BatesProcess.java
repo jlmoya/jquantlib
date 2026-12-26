@@ -21,6 +21,7 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.InverseCumulativePoisson;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.YieldTermStructure;
@@ -72,7 +73,7 @@ public class BatesProcess extends HestonProcess {
         this.lambda_ = lambda;
         this.delta_ = delta;
         this.nu_ = nu;
-        this.m_ = Math.exp(nu + 0.5 * delta * delta) - 1.0;
+        this.m_ = JQuantMath.exp(nu + 0.5 * delta * delta) - 1.0;
     }
 
     /**
@@ -113,7 +114,7 @@ public class BatesProcess extends HestonProcess {
         for ( int i = 0; i < data.length; ++i ) {
             data[i] = retVal.get(i);
         }
-        data[0] *= Math.exp(-lambda_ * m_ * dt + nu_ * n + delta_ * Math.sqrt(n) * dw.get(hestonFactors + 1));
+        data[0] *= JQuantMath.exp(-lambda_ * m_ * dt + nu_ * n + delta_ * Math.sqrt(n) * dw.get(hestonFactors + 1));
         return new Array(data);
     }
 

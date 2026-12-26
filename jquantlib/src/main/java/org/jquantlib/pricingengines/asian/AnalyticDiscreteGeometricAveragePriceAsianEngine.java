@@ -51,6 +51,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.NormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.Compounding;
@@ -124,7 +125,7 @@ public class AnalyticDiscreteGeometricAveragePriceAsianEngine extends DiscreteAv
                 throw new LibraryException("positive running product required: " + number(a.runningAccumulator)
                         + " not allowed");
             }
-            runningLog = Math.log(a.runningAccumulator);
+            runningLog = JQuantMath.log(a.runningAccumulator);
             pastFixings = a.pastFixings;
         } else {  // it is being used as control variate
             runningLog = 1.0;
@@ -199,9 +200,9 @@ public class AnalyticDiscreteGeometricAveragePriceAsianEngine extends DiscreteAv
         /*@Size*/
         final int M = (pastFixings == 0 ? 1 : pastFixings);
         /*@Real*/
-        final double muG = pastWeight * runningLog / M + futureWeight * Math.log(s) + nu * timeSum / N;
+        final double muG = pastWeight * runningLog / M + futureWeight * JQuantMath.log(s) + nu * timeSum / N;
         /*@Real*/
-        final double forwardPrice = Math.exp(muG + variance / 2.0);
+        final double forwardPrice = JQuantMath.exp(muG + variance / 2.0);
 
         /*@DiscountFactor*/
         final double riskFreeDiscount = process.riskFreeRate().currentLink().discount(a.exercise.lastDate());
@@ -220,11 +221,11 @@ public class AnalyticDiscreteGeometricAveragePriceAsianEngine extends DiscreteAv
 
         if ( sigG > Constants.QL_EPSILON ) {
             /*@Real*/
-            final double x_1 = (muG - Math.log(payoff.strike()) + variance) / sigG;
+            final double x_1 = (muG - JQuantMath.log(payoff.strike()) + variance) / sigG;
             Nx_1 = CND.op(x_1);
             nx_1 = ND.op(x_1);
         } else {
-            Nx_1 = (muG > Math.log(payoff.strike()) ? 1.0 : 0.0);
+            Nx_1 = (muG > JQuantMath.log(payoff.strike()) ? 1.0 : 0.0);
             nx_1 = 0.0;
         }
         greeks.vega = forwardPrice * riskFreeDiscount * ((dmuG_dsig + sigG * dsigG_dsig) * Nx_1 + nx_1 * dsigG_dsig);

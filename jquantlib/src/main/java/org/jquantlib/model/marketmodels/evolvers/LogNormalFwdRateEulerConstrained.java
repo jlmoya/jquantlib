@@ -30,6 +30,7 @@ package org.jquantlib.model.marketmodels.evolvers;
 import org.jquantlib.QL;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.marketmodels.*;
 import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
 import org.jquantlib.model.marketmodels.driftcomputation.LMMDriftCalculator;
@@ -138,7 +139,7 @@ public class LogNormalFwdRateEulerConstrained extends ConstrainedEvolver {
     private void setForwards(final double[] forwards) {
         QL.require(forwards.length == numberOfRates_, "mismatch between forwards and rateTimes");
         for ( int i = 0; i < numberOfRates_; ++i ) {
-            initialLogForwards_[i] = Math.log(forwards[i] + displacements_[i]);
+            initialLogForwards_[i] = JQuantMath.log(forwards[i] + displacements_[i]);
         }
         calculators_[initialStep_].compute(forwards, initialDrifts_);
     }
@@ -183,7 +184,7 @@ public class LogNormalFwdRateEulerConstrained extends ConstrainedEvolver {
         this.isConstraintActive_ = isConstraintActive.clone();
 
         for ( int i = 0; i < rateConstraints_.length; i++ ) {
-            rateConstraints_[i] = Math.log(rateConstraints_[i] + displacements_[i]);
+            rateConstraints_[i] = JQuantMath.log(rateConstraints_[i] + displacements_[i]);
         }
     }
 
@@ -246,7 +247,7 @@ public class LogNormalFwdRateEulerConstrained extends ConstrainedEvolver {
         }
 
         for ( int i = alive; i < numberOfRates_; i++ ) {
-            forwards_[i] = Math.exp(logForwards_[i]) - displacements_[i];
+            forwards_[i] = JQuantMath.exp(logForwards_[i]) - displacements_[i];
         }
 
         // c) update curve state

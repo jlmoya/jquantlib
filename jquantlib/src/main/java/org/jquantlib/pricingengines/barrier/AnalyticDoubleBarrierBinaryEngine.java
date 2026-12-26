@@ -32,6 +32,7 @@ import org.jquantlib.experimental.barrieroption.DoubleBarrierType;
 import org.jquantlib.instruments.CashOrNothingPayoff;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.time.Frequency;
@@ -194,17 +195,18 @@ public class AnalyticDoubleBarrierBinaryEngine extends DoubleBarrierOption.Engin
 
         final double alpha = -0.5 * (2 * b / sigmaq - 1);
         final double beta = -0.25 * Math.pow(2 * b / sigmaq - 1, 2) - 2 * r / sigmaq;
-        final double Z = Math.log(barrierHi / barrierLo);
+        final double Z = JQuantMath.log(barrierHi / barrierLo);
         final double factor = (2 * PI * cash) / (Z * Z); // common factor
-        final double loAlpha = Math.pow(spot / barrierLo, alpha);
-        final double hiAlpha = Math.pow(spot / barrierHi, alpha);
+        final double loAlpha = JQuantMath.pow(spot / barrierLo, alpha);
+        final double hiAlpha = JQuantMath.pow(spot / barrierHi, alpha);
 
         double tot = 0;
         double term = 0;
         for ( int i = 1; i < maxIteration; i++ ) {
-            final double term1 = (loAlpha - Math.pow(-1.0, i) * hiAlpha) / (alpha * alpha + Math.pow(i * PI / Z, 2));
-            final double term2 = Math.sin(i * PI / Z * Math.log(spot / barrierLo));
-            final double term3 = Math.exp(-0.5 * (Math.pow(i * PI / Z, 2) - beta) * variance);
+            final double term1 = (loAlpha - JQuantMath.pow(-1.0, i) * hiAlpha)
+                    / (alpha * alpha + Math.pow(i * PI / Z, 2));
+            final double term2 = JQuantMath.sin(i * PI / Z * JQuantMath.log(spot / barrierLo));
+            final double term3 = JQuantMath.exp(-0.5 * (Math.pow(i * PI / Z, 2) - beta) * variance);
             term = factor * i * term1 * term2 * term3;
             tot += term;
         }
@@ -256,20 +258,20 @@ public class AnalyticDoubleBarrierBinaryEngine extends DoubleBarrierOption.Engin
 
         final double alpha = -0.5 * (2 * b / sigmaq - 1);
         final double beta = -0.25 * Math.pow(2 * b / sigmaq - 1, 2) - 2 * r / sigmaq;
-        final double Z = Math.log(barrierHi / barrierLo);
-        final double logSL = Math.log(spot / barrierLo);
+        final double Z = JQuantMath.log(barrierHi / barrierLo);
+        final double logSL = JQuantMath.log(spot / barrierLo);
 
         double tot = 0;
         double term = 0;
         for ( int i = 1; i < maxIteration; i++ ) {
             final double factor = Math.pow(i * PI / Z, 2) - beta;
-            final double term1 = (beta - Math.pow(i * PI / Z, 2) * Math.exp(-0.5 * factor * variance)) / factor;
-            final double term2 = Math.sin(i * PI / Z * logSL);
+            final double term1 = (beta - Math.pow(i * PI / Z, 2) * JQuantMath.exp(-0.5 * factor * variance)) / factor;
+            final double term2 = JQuantMath.sin(i * PI / Z * logSL);
             term = (2.0 / (i * PI)) * term1 * term2;
             tot += term;
         }
         tot += 1 - logSL / Z;
-        tot *= cash * Math.pow(spot / barrierLo, alpha);
+        tot *= cash * JQuantMath.pow(spot / barrierLo, alpha);
 
         QL.require(Math.abs(term) < requiredConvergence, "serie did not converge sufficiently fast");
 

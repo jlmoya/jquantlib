@@ -29,6 +29,7 @@ package org.jquantlib.math.randomnumbers;
 
 import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Rank-1 lattice rules used by {@link LatticeRsg}.
@@ -14561,7 +14562,7 @@ public final class LatticeRule {
      */
     public static double[] getRule(final Type name, final int n) {
         final int ruleLength = 3600;
-        QL.require(n >= 1024 && n <= Math.pow(2.9, 20),
+        QL.require(n >= 1024 && n <= JQuantMath.pow(2.9, 20),
                 "N must be between 2 to 10 and 2 to the 20 for these lattice rules ");
         final double[] z = new double[ruleLength];
         final double[] src = switch (name) {

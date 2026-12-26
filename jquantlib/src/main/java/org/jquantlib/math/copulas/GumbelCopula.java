@@ -27,6 +27,7 @@
 package org.jquantlib.math.copulas;
 
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -58,8 +59,8 @@ public final class GumbelCopula implements Copula {
         if (v < 0.0 || v > 1.0) {
             throw new LibraryException("2nd argument (" + number(v) + ") must be in [0,1]");
         }
-        return Math.exp(-Math.pow(
-                Math.pow(-Math.log(u), theta) + Math.pow(-Math.log(v), theta),
+        return JQuantMath.exp(-JQuantMath.pow(
+                JQuantMath.pow(-JQuantMath.log(u), theta) + JQuantMath.pow(-JQuantMath.log(v), theta),
                 1.0 / theta));
     }
 }

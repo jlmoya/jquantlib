@@ -34,6 +34,7 @@ import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.math.distributions.BivariateCumulativeNormalDistributionDr78;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackScholesCalculator;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.Compounding;
@@ -76,16 +77,16 @@ public class AnalyticComplexChooserEngine extends OneAssetOption.EngineImpl {
 
         b = riskFreeRate(T) - dividendYield(T);
         v = volatility(T);
-        final double d1 = (Math.log(S / i) + (b + (v * v) / 2.0) * T) / (v * Math.sqrt(T));
+        final double d1 = (JQuantMath.log(S / i) + (b + (v * v) / 2.0) * T) / (v * Math.sqrt(T));
         final double d2 = d1 - v * Math.sqrt(T);
 
         b = riskFreeRate(T + Tc) - dividendYield(T + Tc);
         v = volatility(Tc);
-        final double y1 = (Math.log(S / Xc) + (b + (v * v) / 2.0) * Tc) / (v * Math.sqrt(Tc));
+        final double y1 = (JQuantMath.log(S / Xc) + (b + (v * v) / 2.0) * Tc) / (v * Math.sqrt(Tc));
 
         b = riskFreeRate(T + Tp) - dividendYield(T + Tp);
         v = volatility(Tp);
-        final double y2 = (Math.log(S / Xp) + (b + (v * v) / 2.0) * Tp) / (v * Math.sqrt(Tp));
+        final double y2 = (JQuantMath.log(S / Xp) + (b + (v * v) / 2.0) * Tp) / (v * Math.sqrt(Tp));
 
         final double rho1 = Math.sqrt(T / Tc);
         final double rho2 = Math.sqrt(T / Tp);
@@ -96,15 +97,15 @@ public class AnalyticComplexChooserEngine extends OneAssetOption.EngineImpl {
         // (volatility(Tp)) for both Bivar(rho1)(d2, y1 - v*sqrt(Tc)) and
         // Bivar(rho2)(-d2, -y2 + v*sqrt(Tp)). Replicated here for parity.
         double complexChooser =
-                S * Math.exp((b - r1) * Tc) * new BivariateCumulativeNormalDistributionDr78(rho1).op(d1, y1)
-                        - Xc * Math.exp(-r1 * Tc) * new BivariateCumulativeNormalDistributionDr78(rho1).op(d2,
+                S * JQuantMath.exp((b - r1) * Tc) * new BivariateCumulativeNormalDistributionDr78(rho1).op(d1, y1)
+                        - Xc * JQuantMath.exp(-r1 * Tc) * new BivariateCumulativeNormalDistributionDr78(rho1).op(d2,
                         y1 - v * Math.sqrt(Tc));
 
         b = riskFreeRate(T + Tp) - dividendYield(T + Tp);
         r1 = riskFreeRate(T + Tp);
         complexChooser -=
-                S * Math.exp((b - r1) * Tp) * new BivariateCumulativeNormalDistributionDr78(rho2).op(-d1, -y2);
-        complexChooser += Xp * Math.exp(-r1 * Tp) * new BivariateCumulativeNormalDistributionDr78(rho2).op(-d2,
+                S * JQuantMath.exp((b - r1) * Tp) * new BivariateCumulativeNormalDistributionDr78(rho2).op(-d1, -y2);
+        complexChooser += Xp * JQuantMath.exp(-r1 * Tp) * new BivariateCumulativeNormalDistributionDr78(rho2).op(-d2,
                 -y2 + v * Math.sqrt(Tp));
 
         r.value = complexChooser;

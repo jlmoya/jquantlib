@@ -28,6 +28,7 @@ package org.jquantlib.model.marketmodels.pathwisegreeks;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.marketmodels.driftcomputation.LMMDriftCalculator;
 
 import java.util.ArrayList;
@@ -123,7 +124,7 @@ public class RatePseudoRootJacobianNumerical {
             }
 
             for ( int j = aliveIndex_; j < numberRates; ++j ) {
-                bumpedRates_[j] = Math.log(oldRates[j] + displacements_[j]);
+                bumpedRates_[j] = JQuantMath.log(oldRates[j] + displacements_[j]);
 
                 for ( int k = 0; k < factors_; ++k ) {
                     bumpedRates_[j] += -0.5 * pseudo.get(j, k) * pseudo.get(j, k);
@@ -135,7 +136,7 @@ public class RatePseudoRootJacobianNumerical {
                     bumpedRates_[j] += pseudo.get(j, k) * gaussians[k];
                 }
 
-                bumpedRates_[j] = Math.exp(bumpedRates_[j]);
+                bumpedRates_[j] = JQuantMath.exp(bumpedRates_[j]);
                 bumpedRates_[j] -= displacements_[j];
                 final double tmp = bumpedRates_[j] - newRates[j];
 

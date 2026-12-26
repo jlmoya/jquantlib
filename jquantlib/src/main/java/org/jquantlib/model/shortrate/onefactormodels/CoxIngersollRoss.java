@@ -31,6 +31,7 @@ import org.jquantlib.math.distributions.NonCentralCumulativeChiSquareDistributio
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.Constraint;
 import org.jquantlib.math.optimization.PositiveConstraint;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.lattices.Lattice;
 import org.jquantlib.methods.lattices.TrinomialTree;
 import org.jquantlib.model.ConstantParameter;
@@ -156,17 +157,17 @@ public class CoxIngersollRoss extends OneFactorAffineModel {
         final double /* @Real */h = Math.sqrt(k() * k() + 2.0 * sigma2);
         final double /* @Real */b = B(t, s);
 
-        final double /* @Real */rho = 2.0 * h / (sigma2 * (Math.exp(h * t) - 1.0));
+        final double /* @Real */rho = 2.0 * h / (sigma2 * (JQuantMath.exp(h * t) - 1.0));
         final double /* @Real */psi = (k() + h) / sigma2;
 
         final double /* @Real */df = 4.0 * k() * theta() / sigma2;
-        final double /* @Real */ncps = 2.0 * rho * rho * x0() * Math.exp(h * t) / (rho + psi + b);
-        final double /* @Real */ncpt = 2.0 * rho * rho * x0() * Math.exp(h * t) / (rho + psi);
+        final double /* @Real */ncps = 2.0 * rho * rho * x0() * JQuantMath.exp(h * t) / (rho + psi + b);
+        final double /* @Real */ncpt = 2.0 * rho * rho * x0() * JQuantMath.exp(h * t) / (rho + psi);
 
         final NonCentralCumulativeChiSquareDistribution chis = new NonCentralCumulativeChiSquareDistribution(df, ncps);
         final NonCentralCumulativeChiSquareDistribution chit = new NonCentralCumulativeChiSquareDistribution(df, ncpt);
 
-        final double /* @Real */z = Math.log(A(t, s) / strike) / b;
+        final double /* @Real */z = JQuantMath.log(A(t, s) / strike) / b;
         final double /*@Real*/ call =
                 discountS * chis.op(2.0 * z * (rho + psi + b)) - strike * discountT * chit.op(2.0 * z * (rho + psi));
 
@@ -189,16 +190,16 @@ public class CoxIngersollRoss extends OneFactorAffineModel {
     protected double /* @Real */A(final double /* @Time */t, final double /* @Time */T) {
         final double /* @Real */sigma2 = sigma() * sigma();
         final double /* @Real */h = Math.sqrt(k() * k() + 2.0 * sigma2);
-        final double /* @Real */numerator = 2.0 * h * Math.exp(0.5 * (k() + h) * (T - t));
-        final double /* @Real */denominator = 2.0 * h + (k() + h) * (Math.exp((T - t) * h) - 1.0);
-        final double /* @Real */value = Math.log(numerator / denominator) * 2.0 * k() * theta() / sigma2;
-        return Math.exp(value);
+        final double /* @Real */numerator = 2.0 * h * JQuantMath.exp(0.5 * (k() + h) * (T - t));
+        final double /* @Real */denominator = 2.0 * h + (k() + h) * (JQuantMath.exp((T - t) * h) - 1.0);
+        final double /* @Real */value = JQuantMath.log(numerator / denominator) * 2.0 * k() * theta() / sigma2;
+        return JQuantMath.exp(value);
     }
 
     @Override
     protected double /* @Real */B(final double /* @Time */t, final double /* @Time */T) {
         final double /* @Real */h = Math.sqrt(k() * k() + 2.0 * sigma() * sigma());
-        final double /* @Real */temp = Math.exp((T - t) * h) - 1.0;
+        final double /* @Real */temp = JQuantMath.exp((T - t) * h) - 1.0;
         final double /* @Real */numerator = 2.0 * temp;
         final double /* @Real */denominator = 2.0 * h + (k() + h) * temp;
         final double /* @Real */value = numerator / denominator;

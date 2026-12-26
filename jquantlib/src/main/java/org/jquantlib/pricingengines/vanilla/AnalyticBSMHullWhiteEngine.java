@@ -26,6 +26,7 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.shortrate.onefactormodels.HullWhite;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
 import org.jquantlib.pricingengines.GenericModelEngine;
@@ -104,11 +105,12 @@ public class AnalyticBSMHullWhiteEngine
         final double eta = process_.blackVolatility().currentLink().blackVol(exercise.lastDate(), payoff.strike());
 
         final double varianceOffset;
-        if ( a * t > Math.pow(Constants.QL_EPSILON, 0.25) ) {
+        if ( a * t > JQuantMath.pow(Constants.QL_EPSILON, 0.25) ) {
             final double v =
-                    sigma * sigma / (a * a) * (t + 2.0 / a * Math.exp(-a * t) - 1.0 / (2.0 * a) * Math.exp(-2.0 * a * t)
+                    sigma * sigma / (a * a)
+                            * (t + 2.0 / a * JQuantMath.exp(-a * t) - 1.0 / (2.0 * a) * JQuantMath.exp(-2.0 * a * t)
                             - 3.0 / (2.0 * a));
-            final double mu = 2.0 * rho_ * sigma * eta / a * (t - 1.0 / a * (1.0 - Math.exp(-a * t)));
+            final double mu = 2.0 * rho_ * sigma * eta / a * (t - 1.0 / a * (1.0 - JQuantMath.exp(-a * t)));
             varianceOffset = v + mu;
         } else {
             // low-a algebraic limit (3rd-order Taylor)

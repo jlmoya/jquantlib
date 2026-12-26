@@ -26,6 +26,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.GaussLegendreIntegration;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -94,7 +95,7 @@ public class AnalyticDiscreteGeometricAveragePriceAsianHestonEngine extends Disc
         this.theta_ = process_.theta();
         this.sigma_ = process_.sigma();
         this.s0_ = process_.s0();
-        this.logS0_ = Math.log(s0_.currentLink().value());
+        this.logS0_ = JQuantMath.log(s0_.currentLink().value());
 
         this.riskFreeRate_ = process_.riskFreeRate();
         this.dividendYield_ = process_.dividendYield();
@@ -156,7 +157,7 @@ public class AnalyticDiscreteGeometricAveragePriceAsianHestonEngine extends Disc
                 throw new LibraryException("positive running product required: " + number(args.runningAccumulator)
                         + " not allowed");
             }
-            runningLog = Math.log(args.runningAccumulator);
+            runningLog = JQuantMath.log(args.runningAccumulator);
             pastFixings = args.pastFixings;
         } else {
             // Used as control variate
@@ -199,23 +200,23 @@ public class AnalyticDiscreteGeometricAveragePriceAsianHestonEngine extends Disc
         final double[] tauK = toArray(tauKList);
 
         // Cached r-adjusted DCF logs for a(...)
-        tr_t_ = -Math.log(
+        tr_t_ = -JQuantMath.log(
                 riskFreeRate_.currentLink().discount(startTime) / dividendYield_.currentLink().discount(startTime));
-        Tr_T_ = -Math.log(
+        Tr_T_ = -JQuantMath.log(
                 riskFreeRate_.currentLink().discount(expiryTime) / dividendYield_.currentLink().discount(expiryTime));
         tkr_tk_ = new double[fixingTimes.length];
         for ( int i = 0; i < fixingTimes.length; i++ ) {
             if ( fixingTimes[i] < 0.0 ) {
                 tkr_tk_[i] = 1.0;
             } else {
-                tkr_tk_[i] = -Math.log(
+                tkr_tk_[i] = -JQuantMath.log(
                         riskFreeRate_.currentLink().discount(fixingTimes[i]) / dividendYield_.currentLink()
                                 .discount(fixingTimes[i]));
             }
         }
 
         // Adjusted strike for seasoning
-        final double prefactor = Math.exp(runningLog / fixingTimes.length);
+        final double prefactor = JQuantMath.exp(runningLog / fixingTimes.length);
         final double adjustedStrike = strike / prefactor;
 
         // Term 1 — Phi(1, 0)
@@ -361,7 +362,7 @@ public class AnalyticDiscreteGeometricAveragePriceAsianHestonEngine extends Disc
             this.t_n_ = t_n;
             this.tauK_ = tauK;
             this.K_ = K;
-            this.logK_ = Math.log(K);
+            this.logK_ = JQuantMath.log(K);
             this.xiRightLimit_ = xiRightLimit;
         }
 

@@ -41,6 +41,7 @@ FOR A PARTICULAR PURPOSE.  See the license for more details.
 package org.jquantlib.termstructures.yieldcurves;
 
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.AbstractYieldTermStructure;
@@ -166,7 +167,7 @@ public abstract class ZeroYieldStructure extends AbstractYieldTermStructure {
     protected /*@DiscountFactor*/ double discountImpl(/*@Time*/ final double t) /* @ReadOnly */ {
         /*@Rate*/
         final double r = zeroYieldImpl(t);
-        return Math.exp(-r * t);
+        return JQuantMath.exp(-r * t);
     }
 
     //

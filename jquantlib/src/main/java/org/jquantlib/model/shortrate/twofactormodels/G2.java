@@ -41,6 +41,7 @@ import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.BoundaryConstraint;
 import org.jquantlib.math.optimization.PositiveConstraint;
 import org.jquantlib.math.solvers1D.Brent;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.AffineModel;
 import org.jquantlib.model.ConstantParameter;
 import org.jquantlib.model.Parameter;
@@ -145,7 +146,7 @@ public class G2 extends TwoFactorModel implements AffineModel, TermStructureCons
      */
     public double discountBond(final double /* @Time */ t, final double /* @Time */ T, final double /* @Real */ x,
             final double /* @Real */ y) {
-        return A(t, T) * Math.exp(-B(a(), T - t) * x - B(b(), T - t) * y);
+        return A(t, T) * JQuantMath.exp(-B(a(), T - t) * x - B(b(), T - t) * y);
     }
 
     @Override
@@ -262,17 +263,17 @@ public class G2 extends TwoFactorModel implements AffineModel, TermStructureCons
 
     protected double /* @Real */ A(final double /* @Time */ t, final double /* @Time */ T) {
         return termStructureConsistentModelClass.termStructure().currentLink().discount(T)
-                / termStructureConsistentModelClass.termStructure().currentLink().discount(t) * Math.exp(
+                / termStructureConsistentModelClass.termStructure().currentLink().discount(t) * JQuantMath.exp(
                 0.5 * (V(T - t) - V(T) + V(t)));
     }
 
     protected double /* @Real */ B(final double /* @Real */ x, final double /* @Time */ t) {
-        return (1.0 - Math.exp(-x * t)) / x;
+        return (1.0 - JQuantMath.exp(-x * t)) / x;
     }
 
     private double /* @Real */ V(final double /* @Time */ t) {
-        final double expat = Math.exp(-a() * t);
-        final double expbt = Math.exp(-b() * t);
+        final double expat = JQuantMath.exp(-a() * t);
+        final double expbt = JQuantMath.exp(-b() * t);
         final double cx = sigma() / a();
         final double cy = eta() / b();
         final double valuex = cx * cx * (t + (2.0 * expat - 0.5 * expat * expat - 1.5) / a());
@@ -288,15 +289,15 @@ public class G2 extends TwoFactorModel implements AffineModel, TermStructureCons
     //
 
     private double /* @Real */ sigmaP(final double /* @Time */ t, final double /* @Time */ s) {
-        final double temp = 1.0 - Math.exp(-(a() + b()) * t);
-        final double temp1 = 1.0 - Math.exp(-a() * (s - t));
-        final double temp2 = 1.0 - Math.exp(-b() * (s - t));
+        final double temp = 1.0 - JQuantMath.exp(-(a() + b()) * t);
+        final double temp1 = 1.0 - JQuantMath.exp(-a() * (s - t));
+        final double temp2 = 1.0 - JQuantMath.exp(-b() * (s - t));
         final double a3 = a() * a() * a();
         final double b3 = b() * b() * b();
         final double sigma2 = sigma() * sigma();
         final double eta2 = eta() * eta();
-        final double value = 0.5 * sigma2 * temp1 * temp1 * (1.0 - Math.exp(-2.0 * a() * t)) / a3
-                + 0.5 * eta2 * temp2 * temp2 * (1.0 - Math.exp(-2.0 * b() * t)) / b3
+        final double value = 0.5 * sigma2 * temp1 * temp1 * (1.0 - JQuantMath.exp(-2.0 * a() * t)) / a3
+                + 0.5 * eta2 * temp2 * temp2 * (1.0 - JQuantMath.exp(-2.0 * b() * t)) / b3
                 + 2.0 * rho() * sigma() * eta() / (a() * b() * (a() + b())) * temp1 * temp2 * temp;
         return Math.sqrt(value);
     }
@@ -348,8 +349,8 @@ public class G2 extends TwoFactorModel implements AffineModel, TermStructureCons
                 final double /* @Rate */ forward = termStructure_.currentLink()
                         .forwardRate(t, t, Compounding.Continuous, Frequency.NoFrequency).rate();
 
-                final double temp1 = sigma_ * (1.0 - Math.exp(-a_ * t)) / a_;
-                final double temp2 = eta_ * (1.0 - Math.exp(-b_ * t)) / b_;
+                final double temp1 = sigma_ * (1.0 - JQuantMath.exp(-a_ * t)) / a_;
+                final double temp2 = eta_ * (1.0 - JQuantMath.exp(-b_ * t)) / b_;
                 return 0.5 * temp1 * temp1 + 0.5 * temp2 * temp2 + rho_ * temp1 * temp2 + forward;
             }
 
@@ -403,18 +404,21 @@ public class G2 extends TwoFactorModel implements AffineModel, TermStructureCons
             this.Ba_ = new double[size_];
             this.Bb_ = new double[size_];
 
-            this.sigmax_ = sigma_ * Math.sqrt(0.5 * (1.0 - Math.exp(-2.0 * a_ * T_)) / a_);
-            this.sigmay_ = eta_ * Math.sqrt(0.5 * (1.0 - Math.exp(-2.0 * b_ * T_)) / b_);
-            this.rhoxy_ = rho_ * eta_ * sigma_ * (1.0 - Math.exp(-(a_ + b_) * T_)) / ((a_ + b_) * sigmax_ * sigmay_);
+            this.sigmax_ = sigma_ * Math.sqrt(0.5 * (1.0 - JQuantMath.exp(-2.0 * a_ * T_)) / a_);
+            this.sigmay_ = eta_ * Math.sqrt(0.5 * (1.0 - JQuantMath.exp(-2.0 * b_ * T_)) / b_);
+            this.rhoxy_ = rho_ * eta_ * sigma_ * (1.0 - JQuantMath.exp(-(a_ + b_) * T_))
+                    / ((a_ + b_) * sigmax_ * sigmay_);
 
             double temp = sigma_ * sigma_ / (a_ * a_);
-            this.mux_ = -((temp + rho_ * sigma_ * eta_ / (a_ * b_)) * (1.0 - Math.exp(-a_ * T_)) - 0.5 * temp * (1.0
-                    - Math.exp(-2.0 * a_ * T_)) - rho_ * sigma_ * eta_ / (b_ * (a_ + b_)) * (1.0 - Math.exp(
+            this.mux_ = -((temp + rho_ * sigma_ * eta_ / (a_ * b_)) * (1.0 - JQuantMath.exp(-a_ * T_)) - 0.5 * temp
+                    * (1.0
+                    - JQuantMath.exp(-2.0 * a_ * T_)) - rho_ * sigma_ * eta_ / (b_ * (a_ + b_)) * (1.0 - JQuantMath.exp(
                     -(b_ + a_) * T_)));
 
             temp = eta_ * eta_ / (b_ * b_);
-            this.muy_ = -((temp + rho_ * sigma_ * eta_ / (a_ * b_)) * (1.0 - Math.exp(-b_ * T_)) - 0.5 * temp * (1.0
-                    - Math.exp(-2.0 * b_ * T_)) - rho_ * sigma_ * eta_ / (a_ * (a_ + b_)) * (1.0 - Math.exp(
+            this.muy_ = -((temp + rho_ * sigma_ * eta_ / (a_ * b_)) * (1.0 - JQuantMath.exp(-b_ * T_)) - 0.5 * temp
+                    * (1.0
+                    - JQuantMath.exp(-2.0 * b_ * T_)) - rho_ * sigma_ * eta_ / (a_ * (a_ + b_)) * (1.0 - JQuantMath.exp(
                     -(b_ + a_) * T_)));
 
             for ( int i = 0; i < size_; i++ ) {
@@ -442,7 +446,7 @@ public class G2 extends TwoFactorModel implements AffineModel, TermStructureCons
             for ( int i = 0; i < size_; i++ ) {
                 final double tau = (i == 0) ? (t_[0] - T_) : (t_[i] - t_[i - 1]);
                 final double c = (i == size_ - 1) ? (1.0 + rate_ * tau) : (rate_ * tau);
-                lambda[i] = c * A_[i] * Math.exp(-Ba_[i] * x);
+                lambda[i] = c * A_[i] * JQuantMath.exp(-Ba_[i] * x);
             }
 
             final SolvingFunction function = new SolvingFunction(lambda, Bb_);
@@ -458,10 +462,10 @@ public class G2 extends TwoFactorModel implements AffineModel, TermStructureCons
                 final double h2 = h1 + Bb_[i] * sigmay_ * Math.sqrt(1.0 - rhoxy_ * rhoxy_);
                 final double kappa = -Bb_[i] * (muy_ - 0.5 * txy * txy * sigmay_ * sigmay_ * Bb_[i]
                         + rhoxy_ * sigmay_ * (x - mux_) / sigmax_);
-                value -= lambda[i] * Math.exp(kappa) * phi.op(-w_ * h2);
+                value -= lambda[i] * JQuantMath.exp(kappa) * phi.op(-w_ * h2);
             }
 
-            return Math.exp(-0.5 * temp * temp) * value / (sigmax_ * Math.sqrt(2.0 * Math.PI));
+            return JQuantMath.exp(-0.5 * temp * temp) * value / (sigmax_ * Math.sqrt(2.0 * Math.PI));
         }
 
         /**
@@ -481,7 +485,7 @@ public class G2 extends TwoFactorModel implements AffineModel, TermStructureCons
             public double op(final double y) {
                 double value = 1.0;
                 for ( int i = 0; i < lambda_.length; i++ ) {
-                    value -= lambda_[i] * Math.exp(-Bb_[i] * y);
+                    value -= lambda_[i] * JQuantMath.exp(-Bb_[i] * y);
                 }
                 return value;
             }

@@ -24,6 +24,7 @@ import org.jquantlib.experimental.math.HybridSimulatedAnnealing.Probability;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.math.randomnumbers.SeedGenerator;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Boltzmann acceptance rule. The probability of accepting a new point is sampled from a Boltzmann distribution:
@@ -53,6 +54,6 @@ public final class ProbabilityBoltzmann implements Probability {
             }
         }
         final double u = generator_.next().value();
-        return (1.0 / (1.0 + Math.exp((newValue - currentValue) / tMax))) > u;
+        return (1.0 / (1.0 + JQuantMath.exp((newValue - currentValue) / tMax))) > u;
     }
 }

@@ -25,6 +25,7 @@ import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.Constraint;
 import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.OptimizationMethod;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Nelson-Siegel fitting method.
@@ -80,8 +81,8 @@ public class NelsonSiegelFitting extends FittingMethod {
     protected double discountFunction(final Array x, final double t) {
         final double kappa = x.get(size() - 1);
         final double zeroRate =
-                x.get(0) + (x.get(1) + x.get(2)) * (1.0 - Math.exp(-kappa * t)) / ((kappa + QL_EPSILON) * (t
-                        + QL_EPSILON)) - x.get(2) * Math.exp(-kappa * t);
-        return Math.exp(-zeroRate * t);
+                x.get(0) + (x.get(1) + x.get(2)) * (1.0 - JQuantMath.exp(-kappa * t)) / ((kappa + QL_EPSILON) * (t
+                        + QL_EPSILON)) - x.get(2) * JQuantMath.exp(-kappa * t);
+        return JQuantMath.exp(-zeroRate * t);
     }
 }

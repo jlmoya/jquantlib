@@ -29,6 +29,7 @@ import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.GammaFunction;
 import org.jquantlib.math.distributions.IncompleteGamma;
 import org.jquantlib.math.integrals.GaussLobattoIntegral;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Mesher for an exponential-jump process with high mean reversion rate and low jump intensity.
@@ -70,11 +71,11 @@ public class ExponentialJump1dMesher extends Fdm1dMesher {
         final double start = 0.0;
         final double end = 1.0 - eps;
         final double dx = (end - start) / (steps - 1);
-        final double scale = 1.0 / (1.0 - Math.exp(-beta / jumpIntensity));
+        final double scale = 1.0 / (1.0 - JQuantMath.exp(-beta / jumpIntensity));
 
         for ( int i = 0; i < steps; ++i ) {
             final double p = start + i * dx;
-            locations[i] = scale * (-1.0 / eta * Math.log(1.0 - p));
+            locations[i] = scale * (-1.0 / eta * JQuantMath.log(1.0 - p));
         }
 
         for ( int i = 0; i < steps - 1; ++i ) {
@@ -89,15 +90,15 @@ public class ExponentialJump1dMesher extends Fdm1dMesher {
      */
     public double jumpSizeDensity(final double x, final double t) {
         final double a = 1.0 - jumpIntensity_ / beta_;
-        final double norm = 1.0 - Math.exp(-jumpIntensity_ * t);
-        final double gammaValue = Math.exp(new GammaFunction().logValue(1.0 - jumpIntensity_ / beta_));
+        final double norm = 1.0 - JQuantMath.exp(-jumpIntensity_ * t);
+        final double gammaValue = JQuantMath.exp(new GammaFunction().logValue(1.0 - jumpIntensity_ / beta_));
         final IncompleteGamma ig = new IncompleteGamma();
         final double accuracy = 1.0e-10;
         final int maxIteration = 100;
         return jumpIntensity_ * gammaValue / norm * (
-                ig.incompleteGammaFunction(a, x * Math.exp(beta_ * t) * eta_, accuracy, maxIteration)
-                        - ig.incompleteGammaFunction(a, x * eta_, accuracy, maxIteration)) * Math.pow(eta_,
-                jumpIntensity_ / beta_) / (beta_ * Math.pow(x, a));
+                ig.incompleteGammaFunction(a, x * JQuantMath.exp(beta_ * t) * eta_, accuracy, maxIteration)
+                        - ig.incompleteGammaFunction(a, x * eta_, accuracy, maxIteration)) * JQuantMath.pow(eta_,
+                jumpIntensity_ / beta_) / (beta_ * JQuantMath.pow(x, a));
     }
 
     /**
@@ -105,8 +106,8 @@ public class ExponentialJump1dMesher extends Fdm1dMesher {
      */
     public double jumpSizeDensity(final double x) {
         final double a = 1.0 - jumpIntensity_ / beta_;
-        final double gammaValue = Math.exp(new GammaFunction().logValue(jumpIntensity_ / beta_));
-        return Math.exp(-x * eta_) * Math.pow(x, -a) * Math.pow(eta_, 1.0 - a) / gammaValue;
+        final double gammaValue = JQuantMath.exp(new GammaFunction().logValue(jumpIntensity_ / beta_));
+        return JQuantMath.exp(-x * eta_) * JQuantMath.pow(x, -a) * JQuantMath.pow(eta_, 1.0 - a) / gammaValue;
     }
 
     /**
@@ -129,9 +130,9 @@ public class ExponentialJump1dMesher extends Fdm1dMesher {
     public double jumpSizeDistribution(final double x) {
         final double a = jumpIntensity_ / beta_;
         final double xmin = Math.min(x, org.jquantlib.math.Constants.QL_EPSILON);
-        final double gammaValue = Math.exp(new GammaFunction().logValue(jumpIntensity_ / beta_));
+        final double gammaValue = JQuantMath.exp(new GammaFunction().logValue(jumpIntensity_ / beta_));
 
-        final double lowerEps = (Math.pow(xmin, a) / a - Math.pow(xmin, a + 1) / (a + 1)) / gammaValue;
+        final double lowerEps = (JQuantMath.pow(xmin, a) / a - JQuantMath.pow(xmin, a + 1) / (a + 1)) / gammaValue;
 
         final GaussLobattoIntegral gli = new GaussLobattoIntegral(10000, 1.0e-12);
         return lowerEps + gli.op(new Ops.DoubleOp() {

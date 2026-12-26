@@ -25,6 +25,7 @@ import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Sine and cosine integrals (Si, Ci) for real and complex arguments, plus the complex exponential integrals {@code E1}
@@ -57,7 +58,7 @@ public final class ExponentialIntegral {
 
     /** Euler-Mascheroni constant γ (matches C++ {@code M_EULER_MASCHERONI}). */
     public static final double M_EULER_MASCHERONI = 0.5772156649015328606065121;
-    private static final double Z_INF = Math.log(0.01 * Double.MAX_VALUE) + Math.log(100.0);
+    private static final double Z_INF = JQuantMath.log(0.01 * Double.MAX_VALUE) + JQuantMath.log(100.0);
 
     // -----------------------------------------------------------------
     // Helper rational-approximation functions f(x), g(x) — only valid
@@ -114,7 +115,7 @@ public final class ExponentialIntegral {
                             4.5049097575386581e-13 + x2 * 3.21107051193712168e-16))))));
         } else {
             // M_PI_2 = π/2
-            return 0.5 * Math.PI - f(x) * Math.cos(x) - g(x) * Math.sin(x);
+            return 0.5 * Math.PI - f(x) * JQuantMath.cos(x) - g(x) * JQuantMath.sin(x);
         }
     }
 
@@ -136,7 +137,7 @@ public final class ExponentialIntegral {
         if ( x <= 4.0 ) {
             final double x2 = x * x;
 
-            return M_EULER_MASCHERONI + Math.log(x) +
+            return M_EULER_MASCHERONI + JQuantMath.log(x) +
                     x2 * (-0.25 + x2 * (7.51851524438898291e-3 + x2 * (-1.27528342240267686e-4 + x2 * (
                             1.05297363846239184e-6 + x2 * (-4.68889508144848019e-9 + x2 * (1.06480802891189243e-11
                                     - x2 * 9.93728488857585407e-15)))))) / (1 + x2 * (1.1592605689110735e-2 + x2 * (
@@ -144,7 +145,7 @@ public final class ExponentialIntegral {
                                     + x2 * (1.38536352772778619e-12 + x2 * (1.89106054713059759e-15
                                     + x2 * 1.39759616731376855e-18)))))));
         } else {
-            return f(x) * Math.sin(x) - g(x) * Math.cos(x);
+            return f(x) * JQuantMath.sin(x) - g(x) * JQuantMath.cos(x);
         }
     }
 
@@ -177,7 +178,7 @@ public final class ExponentialIntegral {
 
         QL.require(z.real() < Z_INF, "argument error " + z);
 
-        final double z_asym = 2.0 - 1.035 * Math.log(MAX_ERROR);
+        final double z_asym = 2.0 - 1.035 * JQuantMath.log(MAX_ERROR);
 
         final double abs_z = z.abs();
 

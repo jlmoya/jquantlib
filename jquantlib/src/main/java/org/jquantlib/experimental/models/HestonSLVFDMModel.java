@@ -29,6 +29,7 @@ import org.jquantlib.math.CppMath;
 import org.jquantlib.math.integrals.DiscreteSimpsonIntegral;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.meshers.Concentrating1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesherComposite;
@@ -135,7 +136,7 @@ public class HestonSLVFDMModel extends LazyObject {
     private static Array pow(final Array v, final double e) {
         final Array out = new Array(v.size());
         for ( int i = 0; i < v.size(); ++i )
-            out.set(i, Math.pow(v.get(i), e));
+            out.set(i, JQuantMath.pow(v.get(i), e));
         return out;
     }
 
@@ -156,9 +157,9 @@ public class HestonSLVFDMModel extends LazyObject {
 
         final double lb, ub, v0Center;
         if ( params.trafoType == TransformationType.Log ) {
-            lb = Math.log(lowerBound);
-            ub = Math.log(upperBound);
-            v0Center = Math.log(v0);
+            lb = JQuantMath.log(lowerBound);
+            ub = JQuantMath.log(upperBound);
+            v0Center = JQuantMath.log(v0);
         } else {
             lb = lowerBound;
             ub = upperBound;
@@ -189,7 +190,7 @@ public class HestonSLVFDMModel extends LazyObject {
         for ( final FdmLinearOpIterator it : mesher.layout() ) {
             final int idx = it.index();
             final double nu = mesher.location(it, 1);
-            tp.set(idx, p.get(idx) * Math.pow(nu, alphaPow - 1.0));
+            tp.set(idx, p.get(idx) * JQuantMath.pow(nu, alphaPow - 1.0));
         }
         return new FdmMesherIntegral(mesher, new FdmMesherIntegral.Integrator1d() {
             @Override
@@ -401,7 +402,7 @@ public class HestonSLVFDMModel extends LazyObject {
         final List< Double > times = new ArrayList<>();
         times.add(Double.valueOf(tIdx));
         while ( tIdx < T ) {
-            final double decayFactor = Math.exp(-params.tStepNumberDecay * tIdx);
+            final double decayFactor = JQuantMath.exp(-params.tStepNumberDecay * tIdx);
             final double dt = maxDt * decayFactor + minDt * (1.0 - decayFactor);
             tIdx = Math.min(T, tIdx + dt);
             times.add(Double.valueOf(tIdx));
@@ -462,10 +463,10 @@ public class HestonSLVFDMModel extends LazyObject {
             final double[] xs = xMesher.get(i).locations();
             final double[] strikes = new double[xGrid];
             if ( xs[0] == xs[xs.length - 1] ) {
-                Arrays.fill(strikes, Math.exp(xs[0]));
+                Arrays.fill(strikes, JQuantMath.exp(xs[0]));
             } else {
                 for ( int j = 0; j < xGrid; ++j )
-                    strikes[j] = Math.exp(xs[j]);
+                    strikes[j] = JQuantMath.exp(xs[j]);
             }
             vStrikes.add(strikes);
         }
@@ -549,9 +550,9 @@ public class HestonSLVFDMModel extends LazyObject {
 
                 // Boundary extrapolation (constant clamp).
                 final double sLowerBound = Math.max(x.get(0),
-                        Math.exp(localVolRND.invcdf(params.leverageFctPropEps, t)));
+                        JQuantMath.exp(localVolRND.invcdf(params.leverageFctPropEps, t)));
                 final double sUpperBound = Math.min(x.get(x.size() - 1),
-                        Math.exp(localVolRND.invcdf(1.0 - params.leverageFctPropEps, t)));
+                        JQuantMath.exp(localVolRND.invcdf(1.0 - params.leverageFctPropEps, t)));
                 final double lowerL = leverageFct.localVol(t, sLowerBound);
                 final double upperL = leverageFct.localVol(t, sUpperBound);
                 for ( int j = 0; j < x.size(); ++j ) {

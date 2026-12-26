@@ -23,6 +23,7 @@ package org.jquantlib.experimental.credit;
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.experimental.math.CopulaPolicy;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.time.Date;
 
 import java.util.*;
@@ -143,7 +144,7 @@ public class BinomialLossModel< P extends CopulaPolicy > extends DefaultLossMode
             lossProbDensity[0] = 1.0;
         } else {
             final double probsRatio = avgProb / (1.0 - avgProb);
-            lossProbDensity[0] = Math.pow(1.0 - avgProb, bsktSize);
+            lossProbDensity[0] = JQuantMath.pow(1.0 - avgProb, bsktSize);
             for ( int i = 1; i < bsktSize + 1; ++i ) {
                 lossProbDensity[i] = lossProbDensity[i - 1] * probsRatio * (((double) bsktSize) - i + 1.0) / i;
             }

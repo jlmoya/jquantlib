@@ -26,6 +26,7 @@ package org.jquantlib.experimental.finitedifferences;
 
 import org.jquantlib.instruments.Payoff;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
 import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator;
@@ -91,7 +92,7 @@ public class FdmExpExtOUInnerValueCalculator implements FdmInnerValueCalculator 
         if ( shape_ != null ) {
             f = lowerBound(shape_, t - Math.sqrt(Constants.QL_EPSILON));
         }
-        return payoff_.get(Math.exp(f + u));
+        return payoff_.get(JQuantMath.exp(f + u));
     }
 
     @Override

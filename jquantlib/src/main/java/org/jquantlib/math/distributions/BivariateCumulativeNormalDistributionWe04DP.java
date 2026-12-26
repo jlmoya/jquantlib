@@ -20,6 +20,7 @@ package org.jquantlib.math.distributions;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.TabulatedGaussLegendre;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -94,13 +95,13 @@ public class BivariateCumulativeNormalDistributionWe04DP {
                 final double d = (12.0 - hk) / 16.0;
                 final double asr = -(bs / Ass + hk) / 2.0;
                 if ( asr > -100.0 ) {
-                    BVN = a * Math.exp(asr)
+                    BVN = a * JQuantMath.exp(asr)
                             * (1.0 - c * (bs - Ass) * (1.0 - d * bs / 5.0) / 3.0
                                     + c * d * Ass * Ass / 5.0);
                 }
                 if ( -hk < 100.0 ) {
                     final double B = Math.sqrt(bs);
-                    BVN -= Math.exp(-hk / 2.0) * 2.506628274631
+                    BVN -= JQuantMath.exp(-hk / 2.0) * 2.506628274631
                             * cumnorm_.op(-B / a) * B
                             * (1.0 - c * bs * (1.0 - d * bs / 5.0) / 3.0);
                 }
@@ -145,8 +146,8 @@ public class BivariateCumulativeNormalDistributionWe04DP {
 
         @Override
         public double op(final double x) {
-            final double sn = Math.sin(asr_ * (-x + 1.0) * 0.5);
-            return Math.exp((sn * hk_ - hs_) / (1.0 - sn * sn));
+            final double sn = JQuantMath.sin(asr_ * (-x + 1.0) * 0.5);
+            return JQuantMath.exp((sn * hk_ - hs_) / (1.0 - sn * sn));
         }
     }
 
@@ -172,8 +173,8 @@ public class BivariateCumulativeNormalDistributionWe04DP {
             final double rs = Math.sqrt(1.0 - xs);
             final double asr = -(bs_ / xs + hk_) / 2.0;
             if ( asr > -100.0 ) {
-                return a_ * Math.exp(asr)
-                        * (Math.exp(-hk_ * (1.0 - rs) / (2.0 * (1.0 + rs))) / rs
+                return a_ * JQuantMath.exp(asr)
+                        * (JQuantMath.exp(-hk_ * (1.0 - rs) / (2.0 * (1.0 + rs))) / rs
                                 - (1.0 + c_ * xs * (1.0 + d_ * xs)));
             } else {
                 return 0.0;

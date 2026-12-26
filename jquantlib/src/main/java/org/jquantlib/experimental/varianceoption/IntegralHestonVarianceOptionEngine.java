@@ -52,6 +52,7 @@ import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.Compounding;
@@ -214,7 +215,7 @@ public class IntegralHestonVarianceOptionEngine extends VarianceOption.EngineImp
             final double sign = ((j & 1) == 0) ? 1.0 : -1.0;
             // caux2 = -2*pi*mm*j*0.5/mm = -pi*j (real)
             final double phase = -PI * j;
-            final Complex term = new Complex(Math.cos(phase), Math.sin(phase));
+            final Complex term = new Complex(JQuantMath.cos(phase), JQuantMath.sin(phase));
             csum = csum.add(ff[j].mul(sign).mul(term));
         }
         // csum *= sqrt(pow(-1, mm)) * nris/pi2
@@ -229,10 +230,10 @@ public class IntegralHestonVarianceOptionEngine extends VarianceOption.EngineImp
         csum = csum.mul(mmRoot).mul(nris / pi2);
 
         // vero = i0 - eprice + theta*tau + (1 - exp(-chi*tau))*(v0 - theta)/chi
-        final double vero = i0 - eprice + theta * tau + (1.0 - Math.exp(-chi * tau)) * (v0 - theta) / chi;
+        final double vero = i0 - eprice + theta * tau + (1.0 - JQuantMath.exp(-chi * tau)) * (v0 - theta) / chi;
         csum = csum.add(vero);
 
-        final double option = Math.exp(-rtax * tau) * csum.real();
+        final double option = JQuantMath.exp(-rtax * tau) * csum.real();
         final double impart = csum.imag();
         if ( !(impart <= 1.0e-12) ) {
             throw new LibraryException("imaginary part option (must be zero) = " + number(impart));
@@ -306,6 +307,6 @@ public class IntegralHestonVarianceOptionEngine extends VarianceOption.EngineImp
         }
         sumr *= nris;
 
-        return Math.exp(-rtax * tau) * sumr;
+        return JQuantMath.exp(-rtax * tau) * sumr;
     }
 }

@@ -24,6 +24,7 @@ package org.jquantlib.math;
 
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.GammaFunction;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Computes n factorial; <code>n!</code>
@@ -54,7 +55,7 @@ public class Factorial {
         check(n);
         if ( n <= tabulated )
             return firstFactorials[n];
-        return Math.exp(gammaFunction.logValue(n + 1));
+        return JQuantMath.exp(gammaFunction.logValue(n + 1));
     }
 
     /**
@@ -66,7 +67,7 @@ public class Factorial {
     public double ln(final int n) {
         check(n);
         if ( n <= tabulated )
-            return Math.log(firstFactorials[n]);
+            return JQuantMath.log(firstFactorials[n]);
         return gammaFunction.logValue(n + 1);
     }
 

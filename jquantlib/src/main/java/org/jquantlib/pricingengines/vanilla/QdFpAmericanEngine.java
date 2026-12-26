@@ -30,6 +30,7 @@ import org.jquantlib.math.integrals.GaussLegendreIntegrator;
 import org.jquantlib.math.integrals.GaussLegendreIntegration;
 import org.jquantlib.math.integrals.Integrator;
 import org.jquantlib.math.interpolations.ChebyshevInterpolation;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.pricingengines.vanilla.qdfp.QdFpIterationScheme;
 import org.jquantlib.pricingengines.vanilla.qdfp.QdFpLegendreScheme;
@@ -122,14 +123,14 @@ public class QdFpAmericanEngine extends QdPutCallParityEngine {
             @Override
             public double op(final double tau) {
                 final double zz = 2.0 * Math.sqrt(Math.abs(tau) / T) - 1.0;
-                return xmax * Math.exp(-Math.sqrt(CppMath.max(0.0, interp.op(zz, true))));
+                return xmax * JQuantMath.exp(-Math.sqrt(CppMath.max(0.0, interp.op(zz, true))));
             }
         };
 
         final Ops.DoubleOp h = new Ops.DoubleOp() {
             @Override
             public double op(final double fv) {
-                final double v = Math.log(fv / xmax);
+                final double v = JQuantMath.log(fv / xmax);
                 return v * v;
             }
         };
@@ -159,7 +160,7 @@ public class QdFpAmericanEngine extends QdPutCallParityEngine {
                     final double[] nd = eqn.NDd(tau, b);
                     final double Nd = nd[0];
                     final double Dd = nd[1];
-                    final double fd = K * Math.exp(-(r - q) * tau)
+                    final double fd = K * JQuantMath.exp(-(r - q) * tau)
                             * (Nd / D - Dd * N / (D * D));
                     y[i] = h.op(b - (fv - b) / (fd - 1.0));
                 }
@@ -183,7 +184,7 @@ public class QdFpAmericanEngine extends QdPutCallParityEngine {
                 .op(aov, 0.0, Math.sqrt(T));
 
         final double europeanValue = new BlackCalculator(Option.Type.Put, K,
-                S * Math.exp((r - q) * T), vol * Math.sqrt(T), Math.exp(-r * T)).value();
+                S * JQuantMath.exp((r - q) * T), vol * Math.sqrt(T), JQuantMath.exp(-r * T)).value();
 
         return Math.max(europeanValue, 0.0) + CppMath.max(0.0, addOn);
     }
@@ -239,7 +240,7 @@ public class QdFpAmericanEngine extends QdPutCallParityEngine {
 
         protected double[] d(final double t, final double z) {
             final double v = vol * Math.sqrt(t);
-            final double m = (Math.log(z) + (r - q) * t) / v + 0.5 * v;
+            final double m = (JQuantMath.log(z) + (r - q) * t) / v + 0.5 * v;
             return new double[]{m, m - v};
         }
     }
@@ -281,8 +282,8 @@ public class QdFpAmericanEngine extends QdPutCallParityEngine {
                     for (int i = x_i.length - 1; i >= 0; --i) {
                         final double u = c * x_i[i] + c;
                         final double[] dpm = d(tau - u, b / B.op(u));
-                        ni += w_i[i] * Math.exp(r * u) * Phi.op(dpm[1]);
-                        di += w_i[i] * Math.exp(q * u) * Phi.op(dpm[0]);
+                        ni += w_i[i] * JQuantMath.exp(r * u) * Phi.op(dpm[1]);
+                        di += w_i[i] * JQuantMath.exp(q * u) * Phi.op(dpm[0]);
                     }
                     ni *= c;
                     di *= c;
@@ -291,7 +292,7 @@ public class QdFpAmericanEngine extends QdPutCallParityEngine {
                     ni = integrator.op(new Ops.DoubleOp() {
                         @Override
                         public double op(final double u) {
-                            final double df = Math.exp(r * u);
+                            final double df = JQuantMath.exp(r * u);
                             if (u >= tau * (1.0 - 5.0 * Constants.QL_EPSILON)) {
                                 if (Closeness.isCloseEnough(bF, B.op(u))) {
                                     return 0.5 * df;
@@ -306,7 +307,7 @@ public class QdFpAmericanEngine extends QdPutCallParityEngine {
                     di = integrator.op(new Ops.DoubleOp() {
                         @Override
                         public double op(final double u) {
-                            final double df = Math.exp(q * u);
+                            final double df = JQuantMath.exp(q * u);
                             if (u >= tau * (1.0 - 5.0 * Constants.QL_EPSILON)) {
                                 if (Closeness.isCloseEnough(bF, B.op(u))) {
                                     return 0.5 * df;
@@ -324,7 +325,7 @@ public class QdFpAmericanEngine extends QdPutCallParityEngine {
                 D = Phi.op(dpm[0]) + q * di;
             }
 
-            final double alpha = K * Math.exp(-(r - q) * tau);
+            final double alpha = K * JQuantMath.exp(-(r - q) * tau);
             double fv;
             if (tau < Constants.QL_EPSILON * Constants.QL_EPSILON) {
                 if (Closeness.isCloseEnough(b, K) || b > K) {
@@ -388,9 +389,9 @@ public class QdFpAmericanEngine extends QdPutCallParityEngine {
                         final double y = x_i[i];
                         final double m = 0.25 * tau * (1.0 + y) * (1.0 + y);
                         final double[] dpm = d(m, b / B.op(tau - m));
-                        K12 += w_i[i] * Math.exp(q * tau - q * m)
+                        K12 += w_i[i] * JQuantMath.exp(q * tau - q * m)
                                 * (0.5 * tau * (y + 1.0) * Phi.op(dpm[0]) + stv * phi.op(dpm[0]));
-                        K3 += w_i[i] * stv * Math.exp(r * tau - r * m) * phi.op(dpm[1]);
+                        K3 += w_i[i] * stv * JQuantMath.exp(r * tau - r * m) * phi.op(dpm[1]);
                     }
                 } else {
                     final double bF = b;
@@ -398,7 +399,7 @@ public class QdFpAmericanEngine extends QdPutCallParityEngine {
                         @Override
                         public double op(final double y) {
                             final double m = 0.25 * tau * (1.0 + y) * (1.0 + y);
-                            final double df = Math.exp(q * tau - q * m);
+                            final double df = JQuantMath.exp(q * tau - q * m);
                             if (y <= 5.0 * Constants.QL_EPSILON - 1.0) {
                                 if (Closeness.isCloseEnough(bF, B.op(tau - m))) {
                                     return df * stv / (M_SQRT2 * M_SQRTPI);
@@ -415,7 +416,7 @@ public class QdFpAmericanEngine extends QdPutCallParityEngine {
                         @Override
                         public double op(final double y) {
                             final double m = 0.25 * tau * (1.0 + y) * (1.0 + y);
-                            final double df = Math.exp(r * tau - r * m);
+                            final double df = JQuantMath.exp(r * tau - r * m);
                             if (y <= 5.0 * Constants.QL_EPSILON - 1.0) {
                                 if (Closeness.isCloseEnough(bF, B.op(tau - m))) {
                                     return df * stv / (M_SQRT2 * M_SQRTPI);
@@ -433,7 +434,7 @@ public class QdFpAmericanEngine extends QdPutCallParityEngine {
                 D = phi.op(dpm[0]) / v + Phi.op(dpm[0]) + q * K12;
             }
 
-            final double alpha = K * Math.exp(-(r - q) * tau);
+            final double alpha = K * JQuantMath.exp(-(r - q) * tau);
             double fv;
             if (tau < Constants.QL_EPSILON * Constants.QL_EPSILON) {
                 if (Closeness.isCloseEnough(b, K)) {

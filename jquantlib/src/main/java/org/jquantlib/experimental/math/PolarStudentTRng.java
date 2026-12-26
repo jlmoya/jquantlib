@@ -23,6 +23,7 @@ package org.jquantlib.experimental.math;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.randomnumbers.RandomNumberGenerator;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.montecarlo.Sample;
 
 /**
@@ -60,7 +61,7 @@ public class PolarStudentTRng {
             u = 2.0 * uniformGenerator_.next().value() - 1.0;
             rSqr = v * v + u * u;
         } while ( rSqr >= 1.0 );
-        final double value = u * Math.sqrt(degFreedom_ * (Math.pow(rSqr, -2.0 / degFreedom_) - 1.0) / rSqr);
+        final double value = u * Math.sqrt(degFreedom_ * (JQuantMath.pow(rSqr, -2.0 / degFreedom_) - 1.0) / rSqr);
         return new Sample< Double >(value, 1.0);
     }
 }

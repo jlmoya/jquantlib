@@ -34,6 +34,7 @@ package org.jquantlib.pricingengines.basket;
 
 import org.jquantlib.instruments.Option;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 
 /**
@@ -71,7 +72,7 @@ public class BjerksundStenslandSpreadEngine extends SpreadBlackScholesVanillaEng
 
         final double stdev = Math.sqrt(variance1 + b * b * variance2 - 2.0 * rho * b * sigma1 * sigma2);
 
-        final double lfa = Math.log(f1 / a);
+        final double lfa = JQuantMath.log(f1 / a);
 
         final double d1 = (lfa + (0.5 * variance1 + 0.5 * b * b * variance2 - b * rho * sigma1 * sigma2)) / stdev;
         final double d2 = (lfa + (-0.5 * variance1 + variance2 * b * (0.5 * b - 1.0) + rho * sigma1 * sigma2)) / stdev;

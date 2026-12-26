@@ -28,6 +28,7 @@ package org.jquantlib.math;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.solvers1D.Brent;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Richardson Extrapolation.
@@ -90,7 +91,7 @@ public final class RichardsonExtrapolation {
         QL.require(t > 1, "scaling factor must be greater than 1");
         QL.require(!Double.isNaN(n_), "order of convergence must be known");
 
-        final double tk = Math.pow(t, n_);
+        final double tk = JQuantMath.pow(t, n_);
         return (tk * f_.op(delta_h_ / t) - fdelta_h_) / (tk - 1.0);
     }
 
@@ -134,7 +135,7 @@ public final class RichardsonExtrapolation {
 
         final double k = new Brent().solve(eqn, 1e-8, left + 0.5 * step, left, left + step);
 
-        final double ts = Math.pow(s, k);
+        final double ts = JQuantMath.pow(s, k);
         return (ts * fs - fdelta_h_) / (ts - 1.0);
     }
 
@@ -159,7 +160,8 @@ public final class RichardsonExtrapolation {
 
         @Override
         public double op(final double k) {
-            return ft_ + (ft_ - fdelta_h_) / (Math.pow(t_, k) - 1.0) - (fs_ + (fs_ - fdelta_h_) / (Math.pow(s_, k)
+            return ft_ + (ft_ - fdelta_h_) / (JQuantMath.pow(t_, k) - 1.0)
+                    - (fs_ + (fs_ - fdelta_h_) / (JQuantMath.pow(s_, k)
                     - 1.0));
         }
     }

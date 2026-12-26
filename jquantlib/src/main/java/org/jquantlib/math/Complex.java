@@ -16,6 +16,8 @@
  */
 package org.jquantlib.math;
 
+import org.jquantlib.math.transcendental.JQuantMath;
+
 /**
  * Minimal immutable double-precision complex number.
  *
@@ -131,13 +133,13 @@ public final class Complex {
 
     /** Principal-branch complex exp: exp(re) * (cos(im) + i*sin(im)). */
     public Complex exp() {
-        final double er = Math.exp(re);
-        return new Complex(er * Math.cos(im), er * Math.sin(im));
+        final double er = JQuantMath.exp(re);
+        return new Complex(er * JQuantMath.cos(im), er * JQuantMath.sin(im));
     }
 
     /** Principal-branch complex log: ln|z| + i*arg(z). Cut along (-inf, 0]. */
     public Complex log() {
-        return new Complex(Math.log(abs()), arg());
+        return new Complex(JQuantMath.log(abs()), arg());
     }
 
     /**

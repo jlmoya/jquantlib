@@ -26,6 +26,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -433,7 +434,8 @@ public class DifferentialEvolution extends OptimizationMethod {
         case Exponential:
             for ( int coIter = 0; coIter < currGenCrossover_.size(); coIter++ ) {
                 mutationProbabilities.set(coIter,
-                        (1.0 - Math.pow(currGenCrossover_.get(coIter), dim)) / (dim * (1.0 - currGenCrossover_.get(
+                        (1.0 - JQuantMath.pow(currGenCrossover_.get(coIter), dim))
+                                / (dim * (1.0 - currGenCrossover_.get(
                                 coIter))));
             }
             break;

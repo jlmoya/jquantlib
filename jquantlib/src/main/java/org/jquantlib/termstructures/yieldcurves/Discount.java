@@ -40,6 +40,7 @@ FOR A PARTICULAR PURPOSE.  See the license for more details.
 
 package org.jquantlib.termstructures.yieldcurves;
 
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
 
@@ -93,8 +94,8 @@ public class Discount implements Traits {
             return 1.0 / (1.0 + averageRate * times[1]);
         }
         // flat rate extrapolation
-        final double r = -Math.log(curve.data()[i - 1]) / times[i - 1];
-        return Math.exp(-r * times[i]);
+        final double r = -JQuantMath.log(curve.data()[i - 1]) / times[i - 1];
+        return JQuantMath.exp(-r * times[i]);
     }
 
     @Override
@@ -112,7 +113,7 @@ public class Discount implements Traits {
             return minVal / 2.0;
         }
         final double dt = times[i] - times[i - 1];
-        return data[i - 1] * Math.exp(-maxRate * dt);
+        return data[i - 1] * JQuantMath.exp(-maxRate * dt);
     }
 
     @Override
@@ -125,7 +126,7 @@ public class Discount implements Traits {
         // testIsdaCalculatorReconcile* root cause and unblocking spline
         // bootstrap convergence (Brent root-bracketing).
         final double dt = times[i] - times[i - 1];
-        return data[i - 1] * Math.exp(maxRate * dt);
+        return data[i - 1] * JQuantMath.exp(maxRate * dt);
     }
 
     @Override

@@ -154,7 +154,8 @@ public class Vasicek extends OneFactorAffineModel {
         else if ( _a < Math.sqrt(Constants.QL_EPSILON) )
             v = sigma() * B(maturity, bondMaturity) * Math.sqrt(maturity);
         else
-            v = sigma() * B(maturity, bondMaturity) * Math.sqrt(0.5 * (1.0 - Math.exp(-2.0 * _a * maturity)) / _a);
+            v = sigma() * B(maturity, bondMaturity)
+                    * Math.sqrt(0.5 * (1.0 - JQuantMath.exp(-2.0 * _a * maturity)) / _a);
 
         final double /* @Real */f = discountBond(0.0, bondMaturity, r0_);
         final double /* @Real */k = discountBond(0.0, maturity, r0_) * strike;
@@ -181,11 +182,11 @@ public class Vasicek extends OneFactorAffineModel {
             // ({@code ql/models/shortrate/onefactormodels/vasicek.cpp}).
             final double /* @Real */sigma2 = sigma() * sigma();
             final double /* @Time */tau = T - t;
-            return Math.exp(-0.5 * lambda() * sigma() * tau * tau + sigma2 * tau * tau * tau / 6.0);
+            return JQuantMath.exp(-0.5 * lambda() * sigma() * tau * tau + sigma2 * tau * tau * tau / 6.0);
         } else {
             final double /* @Real */sigma2 = sigma() * sigma();
             final double /* @Real */bt = B(t, T);
-            return Math.exp((b() + lambda() * sigma() / _a - 0.5 * sigma2 / (_a * _a)) * (bt - (T - t))
+            return JQuantMath.exp((b() + lambda() * sigma() / _a - 0.5 * sigma2 / (_a * _a)) * (bt - (T - t))
                     - 0.25 * sigma2 * bt * bt / _a);
         }
     }

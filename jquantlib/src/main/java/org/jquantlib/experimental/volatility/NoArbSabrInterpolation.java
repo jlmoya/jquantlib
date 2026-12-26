@@ -35,6 +35,7 @@ import org.jquantlib.math.optimization.Constraint;
 import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.OptimizationMethod;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackFormula;
 
 /**
@@ -147,22 +148,26 @@ public class NoArbSabrInterpolation extends AbstractInterpolation {
 
             // Adjust alpha/beta to keep sigmaI = alpha*forward^(beta-1) in
             // [sigmaI_min, sigmaI_max] (Doust admissibility).
-            final double sigmaI = params[0] * Math.pow(forward, params[1] - 1.0);
+            final double sigmaI = params[0] * JQuantMath.pow(forward, params[1] - 1.0);
             if ( sigmaI < NoArbSabrModel.Constants.SIGMA_I_MIN ) {
                 if ( !paramIsFixed[0] ) {
-                    params[0] = NoArbSabrModel.Constants.SIGMA_I_MIN * (1.0 + EPS) / Math.pow(forward, params[1] - 1.0);
+                    params[0] = NoArbSabrModel.Constants.SIGMA_I_MIN * (1.0 + EPS)
+                            / JQuantMath.pow(forward, params[1] - 1.0);
                 } else if ( !paramIsFixed[1] ) {
                     params[1] =
-                            1.0 + Math.log(NoArbSabrModel.Constants.SIGMA_I_MIN * (1.0 + EPS) / params[0]) / Math.log(
+                            1.0 + JQuantMath.log(NoArbSabrModel.Constants.SIGMA_I_MIN * (1.0 + EPS) / params[0])
+                                    / JQuantMath.log(
                                     forward);
                 }
             }
             if ( sigmaI > NoArbSabrModel.Constants.SIGMA_I_MAX ) {
                 if ( !paramIsFixed[0] ) {
-                    params[0] = NoArbSabrModel.Constants.SIGMA_I_MAX * (1.0 - EPS) / Math.pow(forward, params[1] - 1.0);
+                    params[0] = NoArbSabrModel.Constants.SIGMA_I_MAX * (1.0 - EPS)
+                            / JQuantMath.pow(forward, params[1] - 1.0);
                 } else if ( !paramIsFixed[1] ) {
                     params[1] =
-                            1.0 + Math.log(NoArbSabrModel.Constants.SIGMA_I_MAX * (1.0 - EPS) / params[0]) / Math.log(
+                            1.0 + JQuantMath.log(NoArbSabrModel.Constants.SIGMA_I_MAX * (1.0 - EPS) / params[0])
+                                    / JQuantMath.log(
                                     forward);
                 }
             }
@@ -182,7 +187,7 @@ public class NoArbSabrInterpolation extends AbstractInterpolation {
                         * sampleValue[j++];
                 sigmaI *= (1.0 - EPS);
                 sigmaI += EPS / 2.0;
-                values[0] = sigmaI / Math.pow(forward, values[1] - 1.0);
+                values[0] = sigmaI / JQuantMath.pow(forward, values[1] - 1.0);
             }
             if ( !paramIsFixed[2] ) {
                 values[2] = NoArbSabrModel.Constants.NU_MIN
@@ -199,7 +204,8 @@ public class NoArbSabrInterpolation extends AbstractInterpolation {
             final Array x = new Array(4);
             x.set(1, Math.tan((y.get(1) - NoArbSabrModel.Constants.BETA_MIN) / (NoArbSabrModel.Constants.BETA_MAX
                     - NoArbSabrModel.Constants.BETA_MIN) * Math.PI + Math.PI / 2.0));
-            x.set(0, Math.tan((y.get(0) * Math.pow(forward, y.get(1) - 1.0) - NoArbSabrModel.Constants.SIGMA_I_MIN) / (
+            x.set(0, Math.tan((y.get(0) * JQuantMath.pow(forward, y.get(1) - 1.0)
+                    - NoArbSabrModel.Constants.SIGMA_I_MIN) / (
                     NoArbSabrModel.Constants.SIGMA_I_MAX - NoArbSabrModel.Constants.SIGMA_I_MIN) * Math.PI
                     - Math.PI / 2.0));
             x.set(2, Math.tan((y.get(2) - NoArbSabrModel.Constants.NU_MIN) / (NoArbSabrModel.Constants.NU_MAX
@@ -221,20 +227,22 @@ public class NoArbSabrInterpolation extends AbstractInterpolation {
             }
             if ( paramIsFixed[0] ) {
                 y.set(0, params[0]);
-                final double sigmaI = y.get(0) * Math.pow(forward, y.get(1) - 1.0);
+                final double sigmaI = y.get(0) * JQuantMath.pow(forward, y.get(1) - 1.0);
                 if ( sigmaI < NoArbSabrModel.Constants.SIGMA_I_MIN ) {
-                    y.set(1, 1.0 + Math.log(NoArbSabrModel.Constants.SIGMA_I_MIN * (1.0 + EPS) / y.get(0)) / Math.log(
+                    y.set(1, 1.0 + JQuantMath.log(NoArbSabrModel.Constants.SIGMA_I_MIN * (1.0 + EPS) / y.get(0))
+                            / JQuantMath.log(
                             forward));
                 }
                 if ( sigmaI > NoArbSabrModel.Constants.SIGMA_I_MAX ) {
-                    y.set(1, 1.0 + Math.log(NoArbSabrModel.Constants.SIGMA_I_MAX * (1.0 - EPS) / y.get(0)) / Math.log(
+                    y.set(1, 1.0 + JQuantMath.log(NoArbSabrModel.Constants.SIGMA_I_MAX * (1.0 - EPS) / y.get(0))
+                            / JQuantMath.log(
                             forward));
                 }
             } else {
                 final double sigmaI = NoArbSabrModel.Constants.SIGMA_I_MIN +
                         (NoArbSabrModel.Constants.SIGMA_I_MAX - NoArbSabrModel.Constants.SIGMA_I_MIN) * (
                                 Math.atan(x.get(0)) + Math.PI / 2.0) / Math.PI;
-                y.set(0, sigmaI / Math.pow(forward, y.get(1) - 1.0));
+                y.set(0, sigmaI / JQuantMath.pow(forward, y.get(1) - 1.0));
             }
             if ( paramIsFixed[2] ) {
                 y.set(2, params[2]);

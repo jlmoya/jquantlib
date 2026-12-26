@@ -37,6 +37,7 @@ import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.equity.GjrGarchModel;
 import org.jquantlib.pricingengines.GenericModelEngine;
 import org.jquantlib.processes.GjrGarchProcess;
@@ -112,7 +113,7 @@ public class AnalyticGJRGARCHEngine
         final double strikePrice = payoff.strike();
         final double term = process.time(exerciseDate);
         final int T = (int) Math.round(process.daysPerYear() * term);
-        final double r = -Math.log(riskFreeDiscount / dividendDiscount) / (process.daysPerYear() * term);
+        final double r = -JQuantMath.log(riskFreeDiscount / dividendDiscount) / (process.daysPerYear() * term);
         final double h1 = process.v0();
         final double b0 = process.omega();
         final double b2 = process.alpha();
@@ -121,7 +122,7 @@ public class AnalyticGJRGARCHEngine
         final double la = process.lambda();
 
         final double N = new CumulativeNormalDistribution().op(la);
-        final double n = Math.exp(-la * la / 2.0) / (Constants.M_SQRTPI * Constants.M_SQRT2);
+        final double n = JQuantMath.exp(-la * la / 2.0) / (Constants.M_SQRTPI * Constants.M_SQRT2);
         final double s = spotPrice;
         final double x = strikePrice;
 
@@ -138,31 +139,38 @@ public class AnalyticGJRGARCHEngine
         if ( !init_ || b1 != b1_ || b2 != b2_ || b3 != b3_ || la != la_ ) {
             // compute the useful coefficients
             m1 = b1 + (b2 + b3 * N) * (1.0 + la * la) + b3 * la * n;
-            m2 = b1 * b1 + b2 * b2 * (Math.pow(la, 4) + 6.0 * la * la + 3.0) + (b3 * b3 + 2.0 * b2 * b3) * (
-                    Math.pow(la, 4) * N + Math.pow(la, 3) * n + 6.0 * la * la * N + 5.0 * la * n + 3.0 * N)
+            m2 = b1 * b1 + b2 * b2 * (JQuantMath.pow(la, 4) + 6.0 * la * la + 3.0) + (b3 * b3 + 2.0 * b2 * b3) * (
+                    JQuantMath.pow(la, 4) * N + JQuantMath.pow(la, 3) * n + 6.0 * la * la * N + 5.0 * la * n + 3.0 * N)
                     + 2.0 * b1 * b2 * (1.0 + la * la) + 2.0 * b3 * b1 * (la * la * N + la * n + N);
-            m3 = Math.pow(b1, 3) + (3.0 * b3 * b3 * b1 + 6.0 * b1 * b2 * b3) * (Math.pow(la, 3) * n + 5.0 * la * n
-                    + 3.0 * N + Math.pow(la, 4) * N + 6.0 * la * la * N) + Math.pow(b2, 3) * (15.0 + Math.pow(la, 6)
-                    + 15.0 * Math.pow(la, 4) + 45.0 * la * la)
-                    + (Math.pow(b3, 3) + 3.0 * b2 * b2 * b3 + 3.0 * b3 * b3 * b2) * (Math.pow(la, 5) * n
-                    + 14.0 * Math.pow(la, 3) * n + 33.0 * la * n + 15.0 * N + 15.0 * Math.pow(la, 4) * N
-                    + 45.0 * la * la * N + Math.pow(la, 6) * N) + 3.0 * b1 * b1 * b2 * (1.0 + la * la)
-                    + 3.0 * b1 * b1 * b3 * (la * n + N + la * la * N) + 3.0 * b1 * b2 * b2 * (3.0 + Math.pow(la, 4)
+            m3 = JQuantMath.pow(b1, 3) + (3.0 * b3 * b3 * b1 + 6.0 * b1 * b2 * b3)
+                    * (JQuantMath.pow(la, 3) * n + 5.0 * la * n
+                    + 3.0 * N + JQuantMath.pow(la, 4) * N + 6.0 * la * la * N) + JQuantMath.pow(b2, 3)
+                            * (15.0 + JQuantMath.pow(la, 6)
+                    + 15.0 * JQuantMath.pow(la, 4) + 45.0 * la * la)
+                    + (JQuantMath.pow(b3, 3) + 3.0 * b2 * b2 * b3 + 3.0 * b3 * b3 * b2) * (JQuantMath.pow(la, 5) * n
+                    + 14.0 * JQuantMath.pow(la, 3) * n + 33.0 * la * n + 15.0 * N + 15.0 * JQuantMath.pow(la, 4) * N
+                    + 45.0 * la * la * N + JQuantMath.pow(la, 6) * N) + 3.0 * b1 * b1 * b2 * (1.0 + la * la)
+                    + 3.0 * b1 * b1 * b3 * (la * n + N + la * la * N) + 3.0 * b1 * b2 * b2
+                            * (3.0 + JQuantMath.pow(la, 4)
                     + 6.0 * la * la);
             v1 = -2.0 * b2 * la - 2.0 * b3 * (n + la * N);
-            v2 = -4.0 * b2 * b2 * (3.0 * la + Math.pow(la, 3)) - (4.0 * b3 * b3 + 8.0 * b2 * b3) * (la * la * n
-                    + 2.0 * n + Math.pow(la, 3) * N + 3.0 * la * N) - 4.0 * b1 * b2 * la - 4.0 * b3 * b1 * (n + la * N);
+            v2 = -4.0 * b2 * b2 * (3.0 * la + JQuantMath.pow(la, 3)) - (4.0 * b3 * b3 + 8.0 * b2 * b3) * (la * la * n
+                    + 2.0 * n + JQuantMath.pow(la, 3) * N + 3.0 * la * N) - 4.0 * b1 * b2 * la - 4.0 * b3 * b1
+                            * (n + la * N);
             final double v3 =
-                    -12.0 * b3 * b1 * (b3 + 2.0 * b2) * (la * la * n + 2.0 * n + Math.pow(la, 3) * N + 3.0 * la * N)
-                            - 6.0 * Math.pow(b2, 3) * la * (15.0 + Math.pow(la, 4) + 10.0 * la * la) - 6.0 * b3 * (
+                    -12.0 * b3 * b1 * (b3 + 2.0 * b2)
+                            * (la * la * n + 2.0 * n + JQuantMath.pow(la, 3) * N + 3.0 * la * N)
+                            - 6.0 * JQuantMath.pow(b2, 3) * la * (15.0 + JQuantMath.pow(la, 4) + 10.0 * la * la) - 6.0
+                                    * b3 * (
                             b3 * b3 + 3.0 * b2 * b2 + 3.0 * b3 * b2) * (9.0 * la * la * n + 8.0 * n + 15.0 * la * N
-                            + Math.pow(la, 4) * n + Math.pow(la, 5) * N + 10.0 * Math.pow(la, 3) * N)
+                            + JQuantMath.pow(la, 4) * n + JQuantMath.pow(la, 5) * N + 10.0 * JQuantMath.pow(la, 3) * N)
                             - 6.0 * b1 * b1 * b2 * la - 6.0 * b3 * b1 * b1 * (n + la * N) - 12.0 * b2 * b2 * b1 * (
-                            3.0 * la + Math.pow(la, 3));
+                            3.0 * la + JQuantMath.pow(la, 3));
             z1 = b1 + b2 * (3.0 + la * la) + b3 * (la * n + 3.0 * N + la * la * N);
             final double z2 =
-                    b1 * b1 + b2 * b2 * (15.0 + Math.pow(la, 4) + 18.0 * la * la) + (b3 * b3 + 2.0 * b2 * b3) * (
-                            Math.pow(la, 3) * n + 17.0 * la * n + 15.0 * N + Math.pow(la, 4) * N + 18.0 * la * la * N)
+                    b1 * b1 + b2 * b2 * (15.0 + JQuantMath.pow(la, 4) + 18.0 * la * la) + (b3 * b3 + 2.0 * b2 * b3) * (
+                            JQuantMath.pow(la, 3) * n + 17.0 * la * n + 15.0 * N + JQuantMath.pow(la, 4) * N + 18.0 * la
+                                    * la * N)
                             + 2.0 * b1 * b2 * (3.0 + la * la) + 2.0 * b3 * b1 * (la * n + 3.0 * N + la * la * N);
             x1 = -6.0 * b2 * la - 2.0 * b3 * (4.0 * n + 3.0 * la * N);
             b1_ = b1;
@@ -245,7 +253,7 @@ public class AnalyticGJRGARCHEngine
                 final double Eh2 =
                         b0 * b0 * ((1.0 + m1) * (1.0 - m2i) / (1.0 - m2) - 2.0 * m1 * m1im2i / (m1 - m2)) / (1.0 - m1)
                                 + 2.0 * b0 * m1 * m1im2i * h1 / (m1 - m2) + m2i * h1 * h1;
-                final double Eh3 = Math.pow(b0, 3) * ((1.0 - m3i) / (1.0 - m3)
+                final double Eh3 = JQuantMath.pow(b0, 3) * ((1.0 - m3i) / (1.0 - m3)
                         + 3.0 * m2 * ((1.0 - m3i) / (1.0 - m3) - m2im3i / (m2 - m3)) / (1.0 - m2)
                         + 3.0 * m1 * ((1.0 - m3i) / (1.0 - m3) - m1im3i / (m1 - m3)) / (1.0 - m1) +
                         6.0 * m1 * m2 * (((1.0 - m3i) / (1.0 - m3) - m2im3i / (m2 - m3)) / (1.0 - m2)
@@ -253,8 +261,8 @@ public class AnalyticGJRGARCHEngine
                         + 3.0 * b0 * b0 * m1 * h1 * (m1im3i / (m1 - m3)
                         + 2.0 * m2 * (m1im3i / (m1 - m3) - m2im3i / (m2 - m3)) / (m1 - m2))
                         + 3.0 * b0 * m2 * h1 * h1 * m2im3i / (m2 - m3) + m3i * h1 * h1 * h1;
-                final double Eh3_2 = .375 * Math.pow(Eh, -0.5) * Eh2 + .625 * Math.pow(Eh, 1.5);
-                final double Eh5_2 = 1.875 * Math.pow(Eh, 0.5) * Eh2 - .875 * Math.pow(Eh, 2.5);
+                final double Eh3_2 = .375 * JQuantMath.pow(Eh, -0.5) * Eh2 + .625 * JQuantMath.pow(Eh, 1.5);
+                final double Eh5_2 = 1.875 * Math.pow(Eh, 0.5) * Eh2 - .875 * JQuantMath.pow(Eh, 2.5);
                 sEh += Eh;
                 sEh2 += Eh2;
                 sEh3 += Eh3;
@@ -269,7 +277,8 @@ public class AnalyticGJRGARCHEngine
                             2.0 * b0 * v1 * (m1ai[j + 1] - m2ai[j + 1]) * Eh3_2 / (m1 - m2) + v2 * m2ai[j] * Eh5_2;
                     final double Ehij = b0 * (1.0 - m1ai[i + j + 1]) / (1.0 - m1) + m1ai[i + j + 1] * h1;
                     final double Ehh3_2 =
-                            0.375 * Ehh2 / Math.sqrt(Ehij) + 0.75 * Math.sqrt(Ehij) * Ehh - 0.125 * Math.pow(Ehij, 1.5)
+                            0.375 * Ehh2 / Math.sqrt(Ehij) + 0.75 * Math.sqrt(Ehij) * Ehh - 0.125
+                                    * JQuantMath.pow(Ehij, 1.5)
                                     * Eh;
                     final double Eh3_2eh = v1 * m1ai[j] * Eh5_2;
                     final double Eh3_2e3h = x1 * m1ai[j] * Eh5_2;
@@ -304,13 +313,14 @@ public class AnalyticGJRGARCHEngine
             final double ST3 = 2.0 * sEhh1_2eh + (2.0 * sEh1_2ehh + (2.0 * sEh3_2eh + sEh1_2eh2));
             final double ST4 = sEhe2h + (sEhh + (sEh2 + 2.0 * sEh1_2eh1_2eh));
             final double ex3 =
-                    Math.pow(T * r, 3) - 1.5 * T * T * r * r * sEh + 3.0 * T * r * (SD1 / 4.0 + SD2 - SD3) + (
+                    JQuantMath.pow(T * r, 3) - 1.5 * T * T * r * r * sEh + 3.0 * T * r * (SD1 / 4.0 + SD2 - SD3) + (
                             ST2 - ST1 / 8.0 + 3.0 * ST3 / 4.0 - 3.0 * ST4 / 2.0);
             final double SQ2 = 6.0 * sEhe2h + (12.0 * sEh1_2eh1_2eh + 3.0 * sEh2);
             final double SQ4 = 2.0 * sEhhh + 2.0 * sEhh2;
             final double SQ5 = 3.0 * sEhh1_2eh + 3.0 * sEh1_2ehh + 3.0 * sEh3_2eh + 3.0 * sEh1_2eh2 + sEh3_2e3h;
             final double ex4 =
-                    Math.pow(T * r, 4) - 2.0 * Math.pow(T * r, 3) * sEh + 6.0 * T * T * r * r * (SD1 / 4.0 + SD2 - SD3)
+                    JQuantMath.pow(T * r, 4) - 2.0 * JQuantMath.pow(T * r, 3) * sEh + 6.0 * T * T * r * r
+                            * (SD1 / 4.0 + SD2 - SD3)
                             + T * r * (4.0 * ST2 - ST1 / 2.0 + 3.0 * ST3 - 6.0 * ST4) + (SQ2 + 3.0 * SQ4 / 2.0
                             - 2.0 * SQ5);
 
@@ -320,7 +330,7 @@ public class AnalyticGJRGARCHEngine
             k3 = ex3 - 3.0 * sigma * ex - ex * ex * ex;
             // 4th central moment mu4
             k4 = ex4 + 6.0 * ex * ex * ex2 - 3.0 * ex * ex * ex * ex - 4.0 * ex * ex3;
-            k3 /= Math.pow(sigma, 1.5);
+            k3 /= JQuantMath.pow(sigma, 1.5);
             k4 /= Math.pow(sigma, 2);
             ex_ = ex;
             sigma_ = sigma;
@@ -340,15 +350,16 @@ public class AnalyticGJRGARCHEngine
         // compute call option price (then convert to put if necessary)
         final double stdev = Math.sqrt(sigma);
         final double del = (ex - r * T + sigma / 2.0) / stdev;
-        final double d = (Math.log(s / x) + (r * T + sigma / 2.0)) / stdev;
+        final double d = (JQuantMath.log(s / x) + (r * T + sigma / 2.0)) / stdev;
         final double d_ = d + del;
-        final double C = s * Math.exp(del * stdev) * new CumulativeNormalDistribution().op(d_) - x * Math.exp(-r * T)
+        final double C = s * JQuantMath.exp(del * stdev) * new CumulativeNormalDistribution().op(d_) - x
+                * JQuantMath.exp(-r * T)
                 * new CumulativeNormalDistribution().op(d_ - stdev);
-        final double A3 = s * Math.exp(del * stdev) * stdev * (
-                (2.0 * stdev - d_) * Math.exp(-d_ * d_ / 2.0) / Math.sqrt(2.0 * Constants.M_PI)
+        final double A3 = s * JQuantMath.exp(del * stdev) * stdev * (
+                (2.0 * stdev - d_) * JQuantMath.exp(-d_ * d_ / 2.0) / Math.sqrt(2.0 * Constants.M_PI)
                         + sigma * new CumulativeNormalDistribution().op(d_)) / 6.0;
-        final double A4 = s * Math.exp(del * stdev) * stdev * (
-                (d_ * d_ - 1.0 - 3.0 * stdev * (d_ - stdev)) * Math.exp(-d_ * d_ / 2.0) / Math.sqrt(
+        final double A4 = s * JQuantMath.exp(del * stdev) * stdev * (
+                (d_ * d_ - 1.0 - 3.0 * stdev * (d_ - stdev)) * JQuantMath.exp(-d_ * d_ / 2.0) / Math.sqrt(
                         2.0 * Constants.M_PI) - sigma * stdev * new CumulativeNormalDistribution().op(d_)) / 24.0;
         final double Capp = C + k3 * A3 + (k4 - 3.0) * A4;
         init_ = true;

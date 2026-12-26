@@ -24,6 +24,7 @@ package org.jquantlib.pricingengines.vanilla;
 import org.jquantlib.QL;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.distributions.GammaFunction;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.model.shortrate.onefactormodels.HullWhite;
 
@@ -132,12 +133,13 @@ public class AnalyticH1HWEngine extends AnalyticHestonHullWhiteEngine {
 
         /** {@code c(t) = gamma^2/(4 kappa) * (1 - exp(-kappa*t))}. */
         private double c(final double t) {
-            return gamma_ * gamma_ / (4.0 * kappa_) * (1.0 - Math.exp(-kappa_ * t));
+            return gamma_ * gamma_ / (4.0 * kappa_) * (1.0 - JQuantMath.exp(-kappa_ * t));
         }
 
         /** {@code lambda(t) = 4 kappa v0 exp(-kappa t) / (gamma^2 (1 - exp(-kappa t)))}. */
         private double lambda(final double t) {
-            return 4.0 * kappa_ * v0_ * Math.exp(-kappa_ * t) / (gamma_ * gamma_ * (1.0 - Math.exp(-kappa_ * t)));
+            return 4.0 * kappa_ * v0_ * JQuantMath.exp(-kappa_ * t)
+                    / (gamma_ * gamma_ * (1.0 - JQuantMath.exp(-kappa_ * t)));
         }
 
         /** Closed-form approximation to {@code Lambda(t)}. */
@@ -153,15 +155,16 @@ public class AnalyticH1HWEngine extends AnalyticHestonHullWhiteEngine {
             double s;
             do {
                 final double k = i;
-                s = Math.exp(
-                        k * Math.log(0.5 * lambdaT) + GAMMA.logValue(0.5 * (1.0 + d_) + k) - GAMMA.logValue(k + 1.0)
+                s = JQuantMath.exp(
+                        k * JQuantMath.log(0.5 * lambdaT) + GAMMA.logValue(0.5 * (1.0 + d_) + k)
+                                - GAMMA.logValue(k + 1.0)
                                 - GAMMA.logValue(0.5 * d_ + k));
                 retVal += s;
                 ++i;
             } while ( s > Math.ulp(1.0f) && i < MAX_ITER );
 
             QL.require(i < MAX_ITER, "can not calculate Lambda");
-            retVal *= Math.sqrt(2.0 * c(t)) * Math.exp(-0.5 * lambdaT);
+            retVal *= Math.sqrt(2.0 * c(t)) * JQuantMath.exp(-0.5 * lambdaT);
             return retVal;
         }
 
@@ -173,16 +176,16 @@ public class AnalyticH1HWEngine extends AnalyticHestonHullWhiteEngine {
             if ( 8.0 * kappa_ * theta_ / gamma2 > 1.0 ) {
                 a = Math.sqrt(theta_ - gamma2 / (8.0 * kappa_));
                 b = Math.sqrt(v0_) - a;
-                c = -Math.log((lambdaApprox(1.0) - a) / b);
+                c = -JQuantMath.log((lambdaApprox(1.0) - a) / b);
             } else {
-                a = Math.sqrt(gamma2 / (2.0 * kappa_)) * Math.exp(
+                a = Math.sqrt(gamma2 / (2.0 * kappa_)) * JQuantMath.exp(
                         GAMMA.logValue(0.5 * (d_ + 1.0)) - GAMMA.logValue(0.5 * d_));
                 final double t1 = 0.0;
                 final double t2 = 1.0 / kappa_;
                 final double lambdaT1 = Math.sqrt(v0_);
                 final double lambdaT2 = lambdaSeries(t2);
-                c = Math.log((lambdaT2 - a) / (lambdaT1 - a)) / (t1 - t2);
-                b = Math.exp(c * t1) * (lambdaT1 - a);
+                c = JQuantMath.log((lambdaT2 - a) / (lambdaT1 - a)) / (t1 - t2);
+                b = JQuantMath.exp(c * t1) * (lambdaT1 - a);
             }
 
             // I4 = -1/lambda * (u^2, ((j==1) ? -u : u))
@@ -193,8 +196,10 @@ public class AnalyticH1HWEngine extends AnalyticHestonHullWhiteEngine {
             final Complex coeff = new Complex(u * u, imagPart);
 
             final double bracket =
-                    b / c * (1.0 - Math.exp(-c * term_)) + a * term_ + a / lambda_ * (Math.exp(-lambda_ * term_) - 1.0)
-                            + b / (c - lambda_) * Math.exp(-c * term_) * (1.0 - Math.exp(-term_ * (lambda_ - c)));
+                    b / c * (1.0 - JQuantMath.exp(-c * term_)) + a * term_ + a / lambda_
+                            * (JQuantMath.exp(-lambda_ * term_) - 1.0)
+                            + b / (c - lambda_) * JQuantMath.exp(-c * term_)
+                                    * (1.0 - JQuantMath.exp(-term_ * (lambda_ - c)));
 
             final Complex i4 = coeff.mul(-1.0 / lambda_).mul(bracket);
             return i4.mul(eta_ * rhoSr_);

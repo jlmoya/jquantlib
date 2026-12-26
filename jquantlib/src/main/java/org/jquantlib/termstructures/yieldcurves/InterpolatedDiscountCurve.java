@@ -47,6 +47,7 @@ import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.AbstractYieldTermStructure;
@@ -327,7 +328,7 @@ public class InterpolatedDiscountCurve< I extends Interpolator > extends Abstrac
         // flat forward extrapolation
         final double dMax = data[data.length - 1];
         final double instFwdMax = -interpolation.derivative(tMax) / dMax;
-        return dMax * Math.exp(-instFwdMax * (t - tMax));
+        return dMax * JQuantMath.exp(-instFwdMax * (t - tMax));
     }
 
 }

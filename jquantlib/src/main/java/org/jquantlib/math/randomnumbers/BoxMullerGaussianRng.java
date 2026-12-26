@@ -20,6 +20,7 @@
 
 package org.jquantlib.math.randomnumbers;
 
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.montecarlo.Sample;
 
 /**
@@ -62,7 +63,7 @@ public final class BoxMullerGaussianRng< RNG extends RandomNumberGenerator > {
                 r = x1 * x1 + x2 * x2;
             } while ( r >= 1.0 || r == 0.0 );
 
-            ratio = Math.sqrt(-2.0 * Math.log(r) / r);
+            ratio = Math.sqrt(-2.0 * JQuantMath.log(r) / r);
             firstValue_ = x1 * ratio;
             secondValue_ = x2 * ratio;
             weight_ = firstWeight_ * secondWeight_;

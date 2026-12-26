@@ -39,6 +39,7 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.*;
 import org.jquantlib.math.Rounding;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.TridiagonalOperator;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
@@ -140,7 +141,7 @@ public class ContinuousArithmeticAsianVecerEngine extends ContinuousAveragingAsi
         }
 
         final double Theta = 0.5; // mixed scheme: 0.5 = Crank-Nicolson
-        final double Z_0 = cont_strategy(0.0, T1, T2, q, r) - Math.exp(-r * T) * X / S_0;
+        final double Z_0 = cont_strategy(0.0, T1, T2, q, r) - JQuantMath.exp(-r * T) * X / S_0;
 
         QL.require(Z_0 >= z_min_ && Z_0 <= z_max_, SPOT_NOT_ON_GRID);
 
@@ -189,7 +190,8 @@ public class ContinuousArithmeticAsianVecerEngine extends ContinuousAveragingAsi
             if ( Theta != 1.0 ) { // explicit part
                 for ( int i = 1; i <= gridSize - 2; i++ ) {
                     final double vecerTerm =
-                            SVec.get(i) - Math.exp(-q * (T - (j - 1) * k)) * cont_strategy(T - (j - 1) * k, T1, T2, q,
+                            SVec.get(i) - JQuantMath.exp(-q * (T - (j - 1) * k))
+                                    * cont_strategy(T - (j - 1) * k, T1, T2, q,
                                     r);
                     final double vt2 = vecerTerm * vecerTerm;
                     gammaOp.setMidRow(i, 0.5 * sigma2 * vt2 * lowerD.get(i - 1), 0.5 * sigma2 * vt2 * Dia.get(i),
@@ -212,7 +214,7 @@ public class ContinuousArithmeticAsianVecerEngine extends ContinuousAveragingAsi
             if ( Theta != 0.0 ) { // implicit part
                 for ( int i = 1; i <= gridSize - 2; i++ ) {
                     final double vecerTerm =
-                            SVec.get(i) - Math.exp(-q * (T - j * k)) * cont_strategy(T - j * k, T1, T2, q, r);
+                            SVec.get(i) - JQuantMath.exp(-q * (T - j * k)) * cont_strategy(T - j * k, T1, T2, q, r);
                     final double vt2 = vecerTerm * vecerTerm;
                     gammaOp.setMidRow(i, 0.5 * sigma2 * vt2 * lowerD.get(i - 1), 0.5 * sigma2 * vt2 * Dia.get(i),
                             0.5 * sigma2 * vt2 * upperD.get(i));
@@ -248,9 +250,10 @@ public class ContinuousArithmeticAsianVecerEngine extends ContinuousAveragingAsi
             if ( r == q ) {
                 expectedAverage = S_0;
             } else {
-                expectedAverage = S_0 * (Math.exp((r - q) * T2) - Math.exp((r - q) * T1)) / ((r - q) * (T2 - T1));
+                expectedAverage = S_0 * (JQuantMath.exp((r - q) * T2) - JQuantMath.exp((r - q) * T1))
+                        / ((r - q) * (T2 - T1));
             }
-            final double asianForward = Math.exp(-r * T2) * (expectedAverage - X);
+            final double asianForward = JQuantMath.exp(-r * T2) * (expectedAverage - X);
             results_.value = results_.value - asianForward;
         }
     }
@@ -267,14 +270,15 @@ public class ContinuousArithmeticAsianVecerEngine extends ContinuousAveragingAsi
         }
         if ( t < T1 ) {
             if ( Math.abs(r - v) >= eps ) {
-                return Math.exp(v * (t - T2)) * (1.0 - Math.exp((v - r) * (T2 - T1))) / ((r - v) * (T2 - T1));
+                return JQuantMath.exp(v * (t - T2)) * (1.0 - JQuantMath.exp((v - r) * (T2 - T1)))
+                        / ((r - v) * (T2 - T1));
             }
-            return Math.exp(v * (t - T2));
+            return JQuantMath.exp(v * (t - T2));
         }
         // t >= T1
         if ( Math.abs(r - v) >= eps ) {
-            return Math.exp(v * (t - T2)) * (1.0 - Math.exp((v - r) * (T2 - t))) / ((r - v) * (T2 - T1));
+            return JQuantMath.exp(v * (t - T2)) * (1.0 - JQuantMath.exp((v - r) * (T2 - t))) / ((r - v) * (T2 - T1));
         }
-        return Math.exp(v * (t - T2)) * (T2 - t) / (T2 - T1);
+        return JQuantMath.exp(v * (t - T2)) * (T2 - t) / (T2 - T1);
     }
 }

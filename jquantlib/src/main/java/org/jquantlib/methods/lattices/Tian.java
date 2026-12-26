@@ -46,8 +46,8 @@ public class Tian extends BinomialTree {
             final @Unused @Real double strike) {
         super(process, end, steps);
 
-        final double q = Math.exp(process.variance(0.0, x0, dt));
-        final double r = Math.exp(driftPerStep) * Math.sqrt(q);
+        final double q = JQuantMath.exp(process.variance(0.0, x0, dt));
+        final double r = JQuantMath.exp(driftPerStep) * Math.sqrt(q);
 
         up = 0.5 * r * q * (q + 1 + Math.sqrt(q * q + 2 * q - 3));
         down = 0.5 * r * q * (q + 1 - Math.sqrt(q * q + 2 * q - 3));

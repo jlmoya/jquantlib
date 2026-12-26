@@ -19,6 +19,7 @@ import org.jquantlib.experimental.callablebonds.CallableBond.CallableBondArgumen
 import org.jquantlib.instruments.DiscretizedAsset;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.YieldTermStructure;
@@ -106,7 +107,7 @@ public class DiscretizedCallableFixedRateBond extends DiscretizedAsset {
         final double time = ts.timeFromReference(date);
         final double zeroRateInclSpread =
                 ts.zeroRate(date, ts.dayCounter(), Compounding.Continuous, Frequency.NoFrequency).rate() + spread;
-        return Math.exp(-zeroRateInclSpread * time);
+        return JQuantMath.exp(-zeroRateInclSpread * time);
     }
 
     private static boolean withinNextWeek(final double t1, final double t2) {

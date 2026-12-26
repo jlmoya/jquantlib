@@ -39,6 +39,7 @@ import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.termstructures.InterpolatedCurve;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
@@ -199,7 +200,7 @@ public class InterpolatedHazardRateCurve< I extends Interpolator > extends Hazar
         } else {
             integral = interpolation.primitive(tMax, true) + data[data.length - 1] * (t - tMax);
         }
-        return Math.exp(-integral);
+        return JQuantMath.exp(-integral);
     }
 
     //

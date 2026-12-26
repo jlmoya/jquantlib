@@ -36,6 +36,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.math.interpolations.CubicInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.termstructures.volatilities.SmileSection;
@@ -207,7 +208,7 @@ public class ZabrSmileSection extends SmileSection {
         final double c0p = (callPriceFct_.op(last - eps) - c0) / eps;
 
         a_ = c0p / c0;
-        b_ = Math.log(c0) + a_ * last;
+        b_ = JQuantMath.log(c0) + a_ * last;
     }
 
     @Override
@@ -291,7 +292,7 @@ public class ZabrSmileSection extends SmileSection {
         case LocalVolatility:
         case FullFd: {
             final double last = strikes_[strikes_.length - 1];
-            final double call = (strike <= last) ? callPriceFct_.op(strike) : Math.exp(-a_ * strike + b_);
+            final double call = (strike <= last) ? callPriceFct_.op(strike) : JQuantMath.exp(-a_ * strike + b_);
             if ( type == Option.Type.Call ) {
                 return call * discount;
             }

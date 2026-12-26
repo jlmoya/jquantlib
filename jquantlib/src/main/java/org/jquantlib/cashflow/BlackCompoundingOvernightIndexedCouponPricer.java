@@ -32,6 +32,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.CppMath;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.quotes.Handle;
@@ -211,12 +212,12 @@ public class BlackCompoundingOvernightIndexedCouponPricer extends CompoundingOve
                 final double discountCutoffDate =
                         ts.discount(dates.get(nCutoff).add(1)) / ts.discount(dates.get(nCutoff));
                 final long cutoffSpan = dates.get(n).sub(dates.get(nCutoff));
-                endDiscount *= Math.pow(discountCutoffDate, cutoffSpan);
+                endDiscount *= JQuantMath.pow(discountCutoffDate, cutoffSpan);
             }
 
             // Average daily rate over the future period (continuously compounded approx)
             final double tau = coupon_.dayCounter().yearFraction(dates.get(i), dates.get(dates.size() - 1));
-            double averageRate = -Math.log(endDiscount / startDiscount) / tau;
+            double averageRate = -JQuantMath.log(endDiscount / startDiscount) / tau;
 
             // Cap/floor at the midpoint of the future period (accounting for cutoff)
             final OptionletVolatilityStructure vol = capletVolatility().currentLink();
@@ -249,8 +250,8 @@ public class BlackCompoundingOvernightIndexedCouponPricer extends CompoundingOve
             // to daily increments using the actual day-count.
             final long span = dates.get(dates.size() - 1).sub(dates.get(i));
             final double dailyTau = coupon_.dayCounter().yearFraction(dates.get(i), dates.get(dates.size() - 1)) / span;
-            compoundFactor *= Math.pow(1.0 + dailyTau * averageRate, span);
-            compoundFactorRaw *= Math.pow(1.0 + dailyTau * averageRateRaw, span);
+            compoundFactor *= JQuantMath.pow(1.0 + dailyTau * averageRate, span);
+            compoundFactorRaw *= JQuantMath.pow(1.0 + dailyTau * averageRateRaw, span);
         }
 
         // Period accrual: lockout splits accrual end-date logic
@@ -315,7 +316,7 @@ public class BlackCompoundingOvernightIndexedCouponPricer extends CompoundingOve
             if ( !Closeness.isCloseEnough(fixingEndTime, T) ) {
                 final double diff = fixingEndTime - T;
                 final double span = fixingEndTime - fixingStartTime;
-                T += Math.pow(diff, 3.0) / Math.pow(span, 2.0) / 3.0;
+                T += JQuantMath.pow(diff, 3.0) / Math.pow(span, 2.0) / 3.0;
             }
             stdDev = sigma * Math.sqrt(T);
         }

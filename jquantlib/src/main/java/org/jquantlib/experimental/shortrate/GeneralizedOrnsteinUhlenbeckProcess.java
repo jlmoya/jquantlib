@@ -43,6 +43,7 @@ package org.jquantlib.experimental.shortrate;
 import org.jquantlib.QL;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.StochasticProcess1D;
 
 /**
@@ -102,7 +103,7 @@ public class GeneralizedOrnsteinUhlenbeckProcess extends StochasticProcess1D {
     @Override
     public double expectation(final /*@Time*/ double t, final /*@Real*/ double x0,
             final /*@Time*/ double dt) /*@ReadOnly*/ {
-        return level_ + (x0 - level_) * Math.exp(-speed_.op(t) * dt);
+        return level_ + (x0 - level_) * JQuantMath.exp(-speed_.op(t) * dt);
     }
 
     @Override
@@ -120,7 +121,7 @@ public class GeneralizedOrnsteinUhlenbeckProcess extends StochasticProcess1D {
             // algebraic limit for small speed
             return vol * vol * dt;
         }
-        return 0.5 * vol * vol / speed * (1.0 - Math.exp(-2.0 * speed * dt));
+        return 0.5 * vol * vol / speed * (1.0 - JQuantMath.exp(-2.0 * speed * dt));
     }
 
     public double speed(final /*@Time*/ double t) /*@ReadOnly*/ {

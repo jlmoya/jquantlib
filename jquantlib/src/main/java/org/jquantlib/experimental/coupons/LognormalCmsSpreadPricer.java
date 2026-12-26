@@ -40,6 +40,7 @@ import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.integrals.GaussHermiteIntegration;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.quotes.Handle;
@@ -261,8 +262,8 @@ public class LognormalCmsSpreadPricer extends CmsSpreadCouponPricer {
             }
 
             if ( volType_ == VolatilityType.ShiftedLognormal ) {
-                mu1_ = 1.0 / fixingTime_ * Math.log((adjustedRate1_ + shift1_) / (swapRate1_ + shift1_));
-                mu2_ = 1.0 / fixingTime_ * Math.log((adjustedRate2_ + shift2_) / (swapRate2_ + shift2_));
+                mu1_ = 1.0 / fixingTime_ * JQuantMath.log((adjustedRate1_ + shift1_) / (swapRate1_ + shift1_));
+                mu2_ = 1.0 / fixingTime_ * JQuantMath.log((adjustedRate2_ + shift2_) / (swapRate2_ + shift2_));
             }
             // for normal-vol case, drifts are unused; integrand_normal works
             // directly with adjusted rates.
@@ -330,18 +331,19 @@ public class LognormalCmsSpreadPricer extends CmsSpreadCouponPricer {
     private double integrand(final double x) {
         final double v = Constants.M_SQRT2 * x;
         final double h =
-                k_ - b_ * s2_ * Math.exp((m2_ - 0.5 * v2_ * v2_) * fixingTime_ + v2_ * Math.sqrt(fixingTime_) * v);
+                k_ - b_ * s2_ * JQuantMath.exp((m2_ - 0.5 * v2_ * v2_) * fixingTime_ + v2_ * Math.sqrt(fixingTime_)
+                        * v);
         final double phi1 = cnd_.op(
-                phi_ * (Math.log(a_ * s1_ / h) + (m1_ + (0.5 - rho_ * rho_) * v1_ * v1_) * fixingTime_
+                phi_ * (JQuantMath.log(a_ * s1_ / h) + (m1_ + (0.5 - rho_ * rho_) * v1_ * v1_) * fixingTime_
                         + rho_ * v1_ * Math.sqrt(fixingTime_) * v) / (v1_ * Math.sqrt(
                         fixingTime_ * (1.0 - rho_ * rho_))));
         final double phi2 = cnd_.op(
-                phi_ * (Math.log(a_ * s1_ / h) + (m1_ - 0.5 * v1_ * v1_) * fixingTime_ + rho_ * v1_ * Math.sqrt(
+                phi_ * (JQuantMath.log(a_ * s1_ / h) + (m1_ - 0.5 * v1_ * v1_) * fixingTime_ + rho_ * v1_ * Math.sqrt(
                         fixingTime_) * v) / (v1_ * Math.sqrt(fixingTime_ * (1.0 - rho_ * rho_))));
-        final double f = a_ * phi_ * s1_ * Math.exp(
+        final double f = a_ * phi_ * s1_ * JQuantMath.exp(
                 m1_ * fixingTime_ - 0.5 * rho_ * rho_ * v1_ * v1_ * fixingTime_ + rho_ * v1_ * Math.sqrt(fixingTime_)
                         * v) * phi1 - phi_ * h * phi2;
-        return Math.exp(-x * x) * f;
+        return JQuantMath.exp(-x * x) * f;
     }
 
     /**
@@ -399,8 +401,8 @@ public class LognormalCmsSpreadPricer extends CmsSpreadCouponPricer {
                         rho_ * gearing1_ * vol1_ + gearing2_ * vol2_) * s);
         final double f = Closeness.isCloseEnough(alpha_, 0.0)
                 ? Math.max(beta, 0.0)
-                : psi_ * alpha_ / (Constants.M_SQRTPI * Constants.M_SQRT2) * Math.exp(
+                : psi_ * alpha_ / (Constants.M_SQRTPI * Constants.M_SQRT2) * JQuantMath.exp(
                         -beta * beta / (2.0 * alpha_ * alpha_)) + beta * (1.0 - cnd_.op(-psi_ * beta / alpha_));
-        return Math.exp(-x * x) * f;
+        return JQuantMath.exp(-x * x) * f;
     }
 }

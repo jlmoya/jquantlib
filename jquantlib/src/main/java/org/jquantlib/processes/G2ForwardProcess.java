@@ -42,6 +42,7 @@ package org.jquantlib.processes;
 import org.jquantlib.QL;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.YieldTermStructure;
@@ -155,7 +156,7 @@ public class G2ForwardProcess extends ForwardMeasureProcess {
     public Array expectation(final /* @Time */ double t0, final Array z0, final /* @Time */ double dt) {
         double /* @Real */ shiftExp = 0.0;
         if ( !termStructure_.empty() ) {
-            shiftExp = phi(t0 + dt) - phi(t0) * Math.exp(-a_ * dt);
+            shiftExp = phi(t0 + dt) - phi(t0) * JQuantMath.exp(-a_ * dt);
         }
         return new Array(new double[] {
                 xProcess_.expectation(t0, z0.get(0), dt) - Mx_T(t0, t0 + dt, T_) + shiftExp,
@@ -168,8 +169,8 @@ public class G2ForwardProcess extends ForwardMeasureProcess {
         final Matrix tmp = new Matrix(2, 2);
         final double sigma1 = xProcess_.stdDeviation(t0, x0.get(0), dt);
         final double sigma2 = yProcess_.stdDeviation(t0, x0.get(1), dt);
-        final double expa = Math.exp(-a_ * dt);
-        final double expb = Math.exp(-b_ * dt);
+        final double expa = JQuantMath.exp(-a_ * dt);
+        final double expb = JQuantMath.exp(-b_ * dt);
         final double H = (rho_ * sigma_ * eta_) / (a_ + b_) * (1 - expa * expb);
         final double den = (0.5 * sigma_ * eta_) * Math.sqrt((1 - expa * expa) * (1 - expb * expb) / (a_ * b_));
         final double newRho = H / den;
@@ -191,15 +192,15 @@ public class G2ForwardProcess extends ForwardMeasureProcess {
     //
 
     protected /* @Real */ double xForwardDrift(final /* @Time */ double t, final /* @Time */ double T) {
-        final double expatT = Math.exp(-a_ * (T - t));
-        final double expbtT = Math.exp(-b_ * (T - t));
+        final double expatT = JQuantMath.exp(-a_ * (T - t));
+        final double expbtT = JQuantMath.exp(-b_ * (T - t));
         return -(sigma_ * sigma_ / a_) * (1 - expatT)
                 - (rho_ * sigma_ * eta_ / b_) * (1 - expbtT);
     }
 
     protected /* @Real */ double yForwardDrift(final /* @Time */ double t, final /* @Time */ double T) {
-        final double expatT = Math.exp(-a_ * (T - t));
-        final double expbtT = Math.exp(-b_ * (T - t));
+        final double expatT = JQuantMath.exp(-a_ * (T - t));
+        final double expbtT = JQuantMath.exp(-b_ * (T - t));
         return -(eta_ * eta_ / b_) * (1 - expbtT)
                 - (rho_ * sigma_ * eta_ / a_) * (1 - expatT);
     }
@@ -207,22 +208,22 @@ public class G2ForwardProcess extends ForwardMeasureProcess {
     protected /* @Real */ double Mx_T(final /* @Real */ double s, final /* @Real */ double t, final /* @Real */ double T) {
         double M;
         M = ((sigma_ * sigma_) / (a_ * a_) + (rho_ * sigma_ * eta_) / (a_ * b_))
-                * (1 - Math.exp(-a_ * (t - s)));
+                * (1 - JQuantMath.exp(-a_ * (t - s)));
         M += -(sigma_ * sigma_) / (2 * a_ * a_)
-                * (Math.exp(-a_ * (T - t)) - Math.exp(-a_ * (T + t - 2 * s)));
+                * (JQuantMath.exp(-a_ * (T - t)) - JQuantMath.exp(-a_ * (T + t - 2 * s)));
         M += -(rho_ * sigma_ * eta_) / (b_ * (a_ + b_))
-                * (Math.exp(-b_ * (T - t)) - Math.exp(-b_ * T - a_ * t + (a_ + b_) * s));
+                * (JQuantMath.exp(-b_ * (T - t)) - JQuantMath.exp(-b_ * T - a_ * t + (a_ + b_) * s));
         return M;
     }
 
     protected /* @Real */ double My_T(final /* @Real */ double s, final /* @Real */ double t, final /* @Real */ double T) {
         double M;
         M = ((eta_ * eta_) / (b_ * b_) + (rho_ * sigma_ * eta_) / (a_ * b_))
-                * (1 - Math.exp(-b_ * (t - s)));
+                * (1 - JQuantMath.exp(-b_ * (t - s)));
         M += -(eta_ * eta_) / (2 * b_ * b_)
-                * (Math.exp(-b_ * (T - t)) - Math.exp(-b_ * (T + t - 2 * s)));
+                * (JQuantMath.exp(-b_ * (T - t)) - JQuantMath.exp(-b_ * (T + t - 2 * s)));
         M += -(rho_ * sigma_ * eta_) / (a_ * (a_ + b_))
-                * (Math.exp(-a_ * (T - t)) - Math.exp(-a_ * T - b_ * t + (a_ + b_) * s));
+                * (JQuantMath.exp(-a_ * (T - t)) - JQuantMath.exp(-a_ * T - b_ * t + (a_ + b_) * s));
         return M;
     }
 
@@ -246,8 +247,8 @@ public class G2ForwardProcess extends ForwardMeasureProcess {
         QL.require(!termStructure_.empty(), "no term structure given to G2ForwardProcess");
         final /* @Rate */ double forward = termStructure_.currentLink()
                 .forwardRate(t, t, Compounding.Continuous, Frequency.NoFrequency).rate();
-        final /* @Real */ double temp1 = sigma_ * (1.0 - Math.exp(-a_ * t)) / a_;
-        final /* @Real */ double temp2 = eta_ * (1.0 - Math.exp(-b_ * t)) / b_;
+        final /* @Real */ double temp1 = sigma_ * (1.0 - JQuantMath.exp(-a_ * t)) / a_;
+        final /* @Real */ double temp2 = eta_ * (1.0 - JQuantMath.exp(-b_ * t)) / b_;
         return 0.5 * temp1 * temp1 + 0.5 * temp2 * temp2 + rho_ * temp1 * temp2 + forward;
     }
 

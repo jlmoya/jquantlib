@@ -46,6 +46,7 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.*;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.SegmentIntegral;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 
 /**
@@ -94,7 +95,7 @@ public class IntegralEngine extends OneAssetOption.EngineImpl {
                 .discount(a.exercise.lastDate());
         final double /* @DiscountFactor */riskFreeDiscount = process.riskFreeRate().currentLink()
                 .discount(a.exercise.lastDate());
-        final double /* @Rate */drift = Math.log(dividendDiscount / riskFreeDiscount) - 0.5 * variance;
+        final double /* @Rate */drift = JQuantMath.log(dividendDiscount / riskFreeDiscount) - 0.5 * variance;
 
         final Integrand f = new Integrand(a.payoff, process.stateVariable().currentLink().value(), drift, variance);
         final SegmentIntegral integrator = new SegmentIntegral(5000);
@@ -123,9 +124,9 @@ public class IntegralEngine extends OneAssetOption.EngineImpl {
         }
 
         public double op(final double x) {
-            final double temp = s0 * Math.exp(x);
+            final double temp = s0 * JQuantMath.exp(x);
             final double result = payoff.get(temp);
-            return result * Math.exp(-(x - drift) * (x - drift) / (2.0 * variance));
+            return result * JQuantMath.exp(-(x - drift) * (x - drift) / (2.0 * variance));
         }
 
     }

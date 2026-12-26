@@ -13,6 +13,7 @@ package org.jquantlib.experimental.catbonds;
 
 import org.jquantlib.daycounters.ActualActual;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.time.Date;
 
 import java.util.List;
@@ -143,7 +144,7 @@ public class BetaRiskSimulation extends CatSimulation {
     }
 
     private double sampleExponential(final double rate) {
-        return -Math.log(nextUniform()) / rate;
+        return -JQuantMath.log(nextUniform()) / rate;
     }
 
     /**
@@ -152,7 +153,7 @@ public class BetaRiskSimulation extends CatSimulation {
      */
     private double sampleGamma(double shape) {
         if ( shape < 1.0 ) {
-            return sampleGamma(shape + 1.0) * Math.pow(nextUniform(), 1.0 / shape);
+            return sampleGamma(shape + 1.0) * JQuantMath.pow(nextUniform(), 1.0 / shape);
         }
         final double d = shape - 1.0 / 3.0;
         final double c = 1.0 / Math.sqrt(9.0 * d);
@@ -167,7 +168,7 @@ public class BetaRiskSimulation extends CatSimulation {
             if ( u < 1.0 - 0.0331 * (x * x) * (x * x) ) {
                 return d * v;
             }
-            if ( Math.log(u) < 0.5 * x * x + d * (1.0 - v + Math.log(v)) ) {
+            if ( JQuantMath.log(u) < 0.5 * x * x + d * (1.0 - v + JQuantMath.log(v)) ) {
                 return d * v;
             }
         }
@@ -191,7 +192,7 @@ public class BetaRiskSimulation extends CatSimulation {
             v2 = 2.0 * nextUniform() - 1.0;
             s = v1 * v1 + v2 * v2;
         } while ( s >= 1.0 || s == 0.0 );
-        final double mult = Math.sqrt(-2.0 * Math.log(s) / s);
+        final double mult = Math.sqrt(-2.0 * JQuantMath.log(s) / s);
         nextGaussian_ = v2 * mult;
         haveNextGaussian_ = true;
         return v1 * mult;

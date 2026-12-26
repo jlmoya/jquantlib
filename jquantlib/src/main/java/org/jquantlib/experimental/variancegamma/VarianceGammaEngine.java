@@ -49,6 +49,7 @@ import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.GammaFunction;
 import org.jquantlib.math.integrals.GaussKronrodNonAdaptive;
 import org.jquantlib.math.integrals.GaussLobattoIntegral;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.time.Date;
 
@@ -160,18 +161,18 @@ public class VarianceGammaEngine extends VanillaOption.EngineImpl {
             this.sigma_ = sigma;
             this.nu_ = nu;
             this.theta_ = theta;
-            this.omega_ = Math.log(1.0 - theta * nu - (sigma * sigma * nu) / 2.0) / nu;
+            this.omega_ = JQuantMath.log(1.0 - theta * nu - (sigma * sigma * nu) / 2.0) / nu;
             // Precompute the denominator of the Gamma PDF (does not depend on x).
             // shape = t/nu, scale = nu.
             this.shape_ = t / nu;
             final GammaFunction gf = new GammaFunction();
-            this.gammaDenom_ = Math.exp(gf.logValue(shape_)) * Math.pow(nu, shape_);
+            this.gammaDenom_ = JQuantMath.exp(gf.logValue(shape_)) * JQuantMath.pow(nu, shape_);
         }
 
         @Override
         public double op(final double x) {
             // Compute adjusted Black-Scholes price.
-            final double s0_adj = s0_ * Math.exp(theta_ * x + omega_ * t_ + (sigma_ * sigma_ * x) / 2.0);
+            final double s0_adj = s0_ * JQuantMath.exp(theta_ * x + omega_ * t_ + (sigma_ * sigma_ * x) / 2.0);
             // C++: vol_adj = sigma * sqrt(x/t); vol_adj *= sqrt(t);
             //         => sigma * sqrt(x) (a stdDev when multiplied by 1, see below)
             // Note: C++ passes vol_adj (a vol) and t to BlackScholesCalculator,
@@ -187,7 +188,7 @@ public class VarianceGammaEngine extends VanillaOption.EngineImpl {
             final double bsprice = bs.value();
 
             // Multiply by Gamma distribution PDF.
-            final double gamp = (Math.pow(x, shape_ - 1.0) * Math.exp(-x / nu_)) / gammaDenom_;
+            final double gamp = (JQuantMath.pow(x, shape_ - 1.0) * JQuantMath.exp(-x / nu_)) / gammaDenom_;
             return bsprice * gamp;
         }
     }

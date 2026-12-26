@@ -24,6 +24,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.integrals.SimpsonIntegral;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.shortrate.onefactormodels.Vasicek;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.YieldTermStructure;
@@ -97,8 +98,8 @@ public class AnalyticBlackVasicekEngine extends OneAssetOption.EngineImpl {
         final double epsilon = (payoff.optionType() == Option.Type.Call) ? 1.0 : -1.0;
         final double upsilon = simpsonIntegral_.op(new VasicekIntegrand(sigma_s, sigma_r, correlation_, kappa, T),
                 t, T);
-        final double d_positive = (Math.log((S_t / K) / zcb) + upsilon / 2.0) / Math.sqrt(upsilon);
-        final double d_negative = (Math.log((S_t / K) / zcb) - upsilon / 2.0) / Math.sqrt(upsilon);
+        final double d_positive = (JQuantMath.log((S_t / K) / zcb) + upsilon / 2.0) / Math.sqrt(upsilon);
+        final double d_negative = (JQuantMath.log((S_t / K) / zcb) - upsilon / 2.0) / Math.sqrt(upsilon);
         final double n_d1 = f.op(epsilon * d_positive);
         final double n_d2 = f.op(epsilon * d_negative);
 
@@ -106,7 +107,7 @@ public class AnalyticBlackVasicekEngine extends OneAssetOption.EngineImpl {
     }
 
     private static double g_k(final double t, final double kappa) {
-        return (1.0 - Math.exp(-kappa * t)) / kappa;
+        return (1.0 - JQuantMath.exp(-kappa * t)) / kappa;
     }
 
     /** Inner Simpson integrand. Mirrors C++ anonymous-namespace {@code integrand_vasicek}. */

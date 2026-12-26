@@ -24,6 +24,7 @@ package org.jquantlib.math.distributions;
 
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -116,7 +117,7 @@ public class NormalDistribution implements Derivative {
         final double exponent = -(delta * delta) / denominator;
         if ( exponent <= -690.0 )
             return 0.0;
-        return normalizationFactor * Math.exp(exponent);
+        return normalizationFactor * JQuantMath.exp(exponent);
     }
 
     //

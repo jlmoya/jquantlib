@@ -27,6 +27,7 @@ import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Payoff;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.GaussLobattoIntegral;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.utilities.HestonRNDCalculator;
 import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.pricingengines.GenericModelEngine;
@@ -76,13 +77,13 @@ public class AnalyticPDFHestonEngine
 
         // 8-sigma grid in expected variance.
         final double xMax = 8.0 * Math.sqrt(model.process().theta() * t +
-                (model.process().v0() - model.process().theta()) * (1.0 - Math.exp(
+                (model.process().v0() - model.process().theta()) * (1.0 - JQuantMath.exp(
                         -model.process().kappa() * t)) / model.process().kappa());
 
-        final double x0 = Math.log(model.process().s0().currentLink().value());
+        final double x0 = JQuantMath.log(model.process().s0().currentLink().value());
         final double rD = model.process().riskFreeRate().currentLink().discount(t);
         final double qD = model.process().dividendYield().currentLink().discount(t);
-        final double drift = x0 + Math.log(rD / qD);
+        final double drift = x0 + JQuantMath.log(rD / qD);
 
         final Payoff payoff = args.payoff;
         final Ops.DoubleOp integrand = new Ops.DoubleOp() {
@@ -105,12 +106,13 @@ public class AnalyticPDFHestonEngine
 
     /** Cumulative distribution {@code Pr(S_T < S)} at time {@code t}. */
     public double cdf(final double s, final double t) {
-        return new HestonRNDCalculator(model.process(), integrationEps_, maxIntegrationIterations_).cdf(Math.log(s), t);
+        return new HestonRNDCalculator(model.process(), integrationEps_,
+                maxIntegrationIterations_).cdf(JQuantMath.log(s), t);
     }
 
     private double weightedPayoff(final Payoff payoff, final double x_t, final double t) {
         final double rD = model.process().riskFreeRate().currentLink().discount(t);
-        final double s_t = Math.exp(x_t);
+        final double s_t = JQuantMath.exp(x_t);
         final double payoffVal = payoff.get(s_t);
         return (payoffVal != 0.0) ? payoffVal * Pv(x_t, t) * rD : 0.0;
     }

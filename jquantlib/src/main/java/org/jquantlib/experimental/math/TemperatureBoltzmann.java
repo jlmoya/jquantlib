@@ -23,6 +23,7 @@ package org.jquantlib.experimental.math;
 import org.jquantlib.QL;
 import org.jquantlib.experimental.math.HybridSimulatedAnnealing.Temperature;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Boltzmann logarithmic cooling: {@code T_i(k) = T0_i / log(k_i)}. For use with {@link SamplerGaussian}.
@@ -42,7 +43,7 @@ public final class TemperatureBoltzmann implements Temperature {
         QL.require(currTemp.size() == initialTemp_.size(), "Incompatible input");
         QL.require(currTemp.size() == newTemp.size(), "Incompatible input");
         for ( int i = 0; i < initialTemp_.size(); ++i ) {
-            newTemp.set(i, initialTemp_.get(i) / Math.log(steps.get(i)));
+            newTemp.set(i, initialTemp_.get(i) / JQuantMath.log(steps.get(i)));
         }
     }
 }

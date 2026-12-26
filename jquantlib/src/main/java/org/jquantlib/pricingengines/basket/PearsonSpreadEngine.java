@@ -28,6 +28,7 @@ import org.jquantlib.math.CppMath;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.NormalDistribution;
 import org.jquantlib.math.integrals.GaussLobattoIntegral;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 
@@ -90,7 +91,7 @@ public class PearsonSpreadEngine extends SpreadBlackScholesVanillaEngine {
         final NormalDistribution phi = new NormalDistribution();
 
         final Ops.DoubleOp integrand = z -> {
-            final double f2z = f2 * Math.exp(-0.5 * variance2 + sigma2 * z);
+            final double f2z = f2 * JQuantMath.exp(-0.5 * variance2 + sigma2 * z);
             final double effectiveStrike = f2z + strike;
 
             if ( effectiveStrike <= 0.0 ) {
@@ -101,10 +102,10 @@ public class PearsonSpreadEngine extends SpreadBlackScholesVanillaEngine {
                  * behaviour, not a porting slip; deviating from it would make the two libraries disagree.
                  */
                 return phi.op(z) * CppMath.max(0.0,
-                        f1 * Math.exp(rho * sigma1 * z - 0.5 * rho * rho * variance1) - effectiveStrike);
+                        f1 * JQuantMath.exp(rho * sigma1 * z - 0.5 * rho * rho * variance1) - effectiveStrike);
             }
 
-            final double f1Cond = f1 * Math.exp(rho * sigma1 * z - 0.5 * rho * rho * variance1);
+            final double f1Cond = f1 * JQuantMath.exp(rho * sigma1 * z - 0.5 * rho * rho * variance1);
             final BlackCalculator black = new BlackCalculator(new PlainVanillaPayoff(optionType, effectiveStrike),
                     f1Cond, sigma1Cond, 1.0);
             return phi.op(z) * black.value();

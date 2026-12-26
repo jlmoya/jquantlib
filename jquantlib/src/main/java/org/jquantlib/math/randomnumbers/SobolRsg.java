@@ -23,6 +23,7 @@ package org.jquantlib.math.randomnumbers;
 
 import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.montecarlo.Sample;
 
 /**
@@ -540,7 +541,7 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
      *
      * <p>Phase 3i Commit 5-align — Jose Moya.
      */
-    private static final double NORMALIZATION_FACTOR = Math.pow(2.0, -BITS);
+    private static final double NORMALIZATION_FACTOR = JQuantMath.pow(2.0, -BITS);
     private final long[][] SLinitializers = { dim02SLinitializers, dim03SLinitializers, dim04SLinitializers,
             dim05SLinitializers, dim06SLinitializers, dim07SLinitializers, dim08SLinitializers, dim09SLinitializers,
             dim10SLinitializers, dim11SLinitializers, dim12SLinitializers, dim13SLinitializers, dim14SLinitializers,

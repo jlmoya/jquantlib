@@ -31,6 +31,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.time.Date;
@@ -77,7 +78,7 @@ public class AnalyticDiscreteGeometricAverageStrikeAsianEngine extends DiscreteA
             throw new LibraryException("positive running product required: " + number(a.runningAccumulator)
                     + " not allowed");
         }
-        final double runningLog = Math.log(a.runningAccumulator);
+        final double runningLog = JQuantMath.log(a.runningAccumulator);
         final int pastFixings = a.pastFixings;
         QL.require(pastFixings == 0, "past fixings currently not managed");
 
@@ -140,20 +141,22 @@ public class AnalyticDiscreteGeometricAverageStrikeAsianEngine extends DiscreteA
         final int M = (pastFixings == 0 ? 1 : pastFixings);
         final double runningLogAverage = runningLog / M;
 
-        final double muG = pastWeight * runningLogAverage + futureWeight * Math.log(underlying) + nu * timeSum / N;
+        final double muG = pastWeight * runningLogAverage + futureWeight * JQuantMath.log(underlying) + nu * timeSum
+                / N;
 
         final CumulativeNormalDistribution f = new CumulativeNormalDistribution();
 
-        final double y1 = (Math.log(underlying) + (riskFreeRate - dividendRate) * residualTime - muG - variance / 2.0
+        final double y1 = (JQuantMath.log(underlying) + (riskFreeRate - dividendRate) * residualTime - muG - variance
+                / 2.0
                 + sigmaSum_2 / 2.0) / Math.sqrt(sigmaSum_2);
         final double y2 = y1 - Math.sqrt(sigmaSum_2);
 
         if ( payoff.optionType() == Option.Type.Call ) {
-            r.value = underlying * Math.exp(-dividendRate * residualTime) * f.op(y1)
-                    - Math.exp(muG + variance / 2.0 - riskFreeRate * residualTime) * f.op(y2);
+            r.value = underlying * JQuantMath.exp(-dividendRate * residualTime) * f.op(y1)
+                    - JQuantMath.exp(muG + variance / 2.0 - riskFreeRate * residualTime) * f.op(y2);
         } else if ( payoff.optionType() == Option.Type.Put ) {
-            r.value = -underlying * Math.exp(-dividendRate * residualTime) * f.op(-y1)
-                    + Math.exp(muG + variance / 2.0 - riskFreeRate * residualTime) * f.op(-y2);
+            r.value = -underlying * JQuantMath.exp(-dividendRate * residualTime) * f.op(-y1)
+                    + JQuantMath.exp(muG + variance / 2.0 - riskFreeRate * residualTime) * f.op(-y2);
         } else {
             throw new LibraryException("invalid option type");
         }

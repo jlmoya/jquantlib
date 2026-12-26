@@ -25,6 +25,7 @@ package org.jquantlib.legacy.libormarkets;
 
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.PositiveConstraint;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.ConstantParameter;
 
 import java.util.List;
@@ -66,7 +67,7 @@ public class LmLinearExponentialVolatilityModel extends LmVolatilityModel {
         for ( int i = 0; i < size_; ++i ) {
             final double T = fixingTimes_.get(i);
             if ( T > t ) {
-                tmp.set(i, (a * (T - t) + d) * Math.exp(-b * (T - t)) + c);
+                tmp.set(i, (a * (T - t) + d) * JQuantMath.exp(-b * (T - t)) + c);
             } else {
                 tmp.set(i, 0.0);
             }
@@ -82,7 +83,7 @@ public class LmLinearExponentialVolatilityModel extends LmVolatilityModel {
         final double d = arguments_.get(3).get(0.0);
 
         final double T = fixingTimes_.get(i);
-        return (T > t) ? (a * (T - t) + d) * Math.exp(-b * (T - t)) + c : 0.0;
+        return (T > t) ? (a * (T - t) + d) * JQuantMath.exp(-b * (T - t)) + c : 0.0;
     }
 
     @Override
@@ -95,9 +96,9 @@ public class LmLinearExponentialVolatilityModel extends LmVolatilityModel {
         final double T = fixingTimes_.get(i);
         final double S = fixingTimes_.get(j);
 
-        final double k1 = Math.exp(b * u);
-        final double k2 = Math.exp(b * S);
-        final double k3 = Math.exp(b * T);
+        final double k1 = JQuantMath.exp(b * u);
+        final double k2 = JQuantMath.exp(b * S);
+        final double k3 = JQuantMath.exp(b * T);
 
         return (a * a * (-1 - 2 * b * b * S * T - b * (S + T) + k1 * k1 * (1 + b * (S + T - 2 * u) + 2 * b * b * (S - u)
                 * (T - u))) + 2 * b * b * (2 * c * d * (k2 + k3) * (k1 - 1) + d * d * (k1 * k1 - 1)

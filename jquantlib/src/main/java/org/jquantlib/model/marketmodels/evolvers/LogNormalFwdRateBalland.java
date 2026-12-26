@@ -28,6 +28,7 @@ package org.jquantlib.model.marketmodels.evolvers;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.marketmodels.*;
 import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
 import org.jquantlib.model.marketmodels.driftcomputation.LMMDriftCalculator;
@@ -123,7 +124,7 @@ public class LogNormalFwdRateBalland extends MarketModelEvolver {
     private void setForwards(final double[] forwards) {
         QL.require(forwards.length == numberOfRates_, "mismatch between forwards and rateTimes");
         for ( int i = 0; i < numberOfRates_; ++i ) {
-            initialLogForwards_[i] = Math.log(forwards[i] + displacements_[i]);
+            initialLogForwards_[i] = JQuantMath.log(forwards[i] + displacements_[i]);
         }
         calculators_[initialStep_].compute(forwards, initialDrifts_);
     }
@@ -163,7 +164,7 @@ public class LogNormalFwdRateBalland extends MarketModelEvolver {
                 inner += A.get(i, f) * brownians_[f];
             }
             logForwards_[i] += inner;
-            forwards_[i] = Math.exp(logForwards_[i]) - displacements_[i];
+            forwards_[i] = JQuantMath.exp(logForwards_[i]) - displacements_[i];
         }
 
         // Balland: replace forwards with sqrt(initialRates * forwards) before drift D2
@@ -176,7 +177,7 @@ public class LogNormalFwdRateBalland extends MarketModelEvolver {
 
         for ( int i = alive; i < numberOfRates_; ++i ) {
             logForwards_[i] += drifts2_[i] - drifts1_[i];
-            forwards_[i] = Math.exp(logForwards_[i]) - displacements_[i];
+            forwards_[i] = JQuantMath.exp(logForwards_[i]) - displacements_[i];
         }
 
         // update curve state

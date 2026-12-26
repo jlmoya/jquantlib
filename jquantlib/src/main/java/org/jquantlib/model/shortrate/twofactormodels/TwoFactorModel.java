@@ -22,6 +22,7 @@ When applicable, the original copyright notice follows this notice.
 package org.jquantlib.model.shortrate.twofactormodels;
 
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.lattices.Lattice;
 import org.jquantlib.methods.lattices.TreeLattice2D;
 import org.jquantlib.methods.lattices.TrinomialTree;
@@ -141,7 +142,7 @@ public abstract class TwoFactorModel extends ShortRateModel {
             final double /* @Real */y = tree2.underlying(i, index2);
 
             final double /* @Real */r = dynamics_.shortRate(timeGrid().at(i), x, y);
-            return Math.exp(-r * timeGrid().dt(i));
+            return JQuantMath.exp(-r * timeGrid().dt(i));
         }
     }
 }

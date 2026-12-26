@@ -40,6 +40,7 @@ import org.jquantlib.instruments.*;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.BivariateNormalDistribution;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 
@@ -84,7 +85,7 @@ public class StulzEngine extends BasketOption.Engine {
         final double modRho1 = (rho * stdDev2 - stdDev1) / stdDev;
         final double modRho2 = (rho * stdDev1 - stdDev2) / stdDev;
 
-        final double D1 = (Math.log(forward1 / forward2) + 0.5 * variance) / stdDev;
+        final double D1 = (JQuantMath.log(forward1 / forward2) + 0.5 * variance) / stdDev;
 
         final double alpha;
         final double beta;
@@ -94,8 +95,8 @@ public class StulzEngine extends BasketOption.Engine {
             final BivariateNormalDistribution bivCNormMod1 = new BivariateNormalDistribution(modRho1);
             final BivariateNormalDistribution bivCNormMod2 = new BivariateNormalDistribution(modRho2);
 
-            final double D1_1 = (Math.log(forward1 / strike) + 0.5 * variance1) / stdDev1;
-            final double D1_2 = (Math.log(forward2 / strike) + 0.5 * variance2) / stdDev2;
+            final double D1_1 = (JQuantMath.log(forward1 / strike) + 0.5 * variance1) / stdDev1;
+            final double D1_2 = (JQuantMath.log(forward2 / strike) + 0.5 * variance2) / stdDev2;
             alpha = bivCNormMod1.op(D1_1, -D1);
             beta = bivCNormMod2.op(D1_2, D1 - stdDev);
             gamma = bivCNorm.op(D1_1 - stdDev1, D1_2 - stdDev2);

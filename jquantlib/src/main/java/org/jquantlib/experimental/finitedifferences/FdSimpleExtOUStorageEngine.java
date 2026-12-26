@@ -32,6 +32,7 @@ import org.jquantlib.experimental.processes.ExtendedOrnsteinUhlenbeckProcess;
 import org.jquantlib.instruments.*;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.StepCondition;
 import org.jquantlib.methods.finitedifferences.meshers.*;
 import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
@@ -261,7 +262,7 @@ public class FdSimpleExtOUStorageEngine
 
         @Override
         public double innerValue(final FdmLinearOpIterator iter, final double t) {
-            final double s = Math.exp(mesher_.location(iter, 0));
+            final double s = JQuantMath.exp(mesher_.location(iter, 0));
             final double v = mesher_.location(iter, 1);
             return s * v;
         }

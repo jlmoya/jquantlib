@@ -26,6 +26,7 @@ package org.jquantlib.experimental.processes;
 
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.EulerDiscretization;
 import org.jquantlib.processes.StochasticProcess1D;
 
@@ -82,25 +83,27 @@ public class GemanRoncoroniProcess extends StochasticProcess1D {
 
     @Override
     public double drift(final double t, final double x) {
-        final double mu = alpha_ + beta_ * t + gamma_ * Math.cos(eps_ + 2 * Math.PI * t) + delta_ * Math.cos(
+        final double mu = alpha_ + beta_ * t + gamma_ * JQuantMath.cos(eps_ + 2 * Math.PI * t) + delta_
+                * JQuantMath.cos(
                 zeta_ + 4 * Math.PI * t);
         final double muPrime =
-                beta_ - gamma_ * 2 * Math.PI * Math.sin(eps_ + 2 * Math.PI * t) - delta_ * 4 * Math.PI * Math.sin(
+                beta_ - gamma_ * 2 * Math.PI * JQuantMath.sin(eps_ + 2 * Math.PI * t) - delta_ * 4 * Math.PI
+                        * JQuantMath.sin(
                         zeta_ + 4 * Math.PI * t);
         return muPrime + theta1_ * (mu - x);
     }
 
     @Override
     public double diffusion(final double t, final double x) {
-        final double c = Math.cos(Math.PI * t + b_);
+        final double c = JQuantMath.cos(Math.PI * t + b_);
         return Math.sqrt(sig2_ + a_ * c * c);
     }
 
     @Override
     public double stdDeviation(final double t0, final double x0, final double dt) {
-        final double c = Math.cos(Math.PI * t0 + b_);
+        final double c = JQuantMath.cos(Math.PI * t0 + b_);
         final double sig2t = sig2_ + a_ * c * c;
-        return Math.sqrt(sig2t / (2 * theta1_) * (1.0 - Math.exp(-2 * theta1_ * dt)));
+        return Math.sqrt(sig2t / (2 * theta1_) * (1.0 - JQuantMath.exp(-2 * theta1_ * dt)));
     }
 
     @Override
@@ -118,15 +121,17 @@ public class GemanRoncoroniProcess extends StochasticProcess1D {
     public double evolve(final double t0, final double x0, final double dt, final double dw, final Array du) {
         double retVal;
         final double t = t0 + 0.5 * dt;
-        final double mu = alpha_ + beta_ * t + gamma_ * Math.cos(eps_ + 2 * Math.PI * t) + delta_ * Math.cos(
+        final double mu = alpha_ + beta_ * t + gamma_ * JQuantMath.cos(eps_ + 2 * Math.PI * t) + delta_
+                * JQuantMath.cos(
                 zeta_ + 4 * Math.PI * t);
 
-        final double j = -1.0 / theta3_ * Math.log(1.0 + du.get(1) * (Math.exp(-theta3_ * psi_) - 1.0));
+        final double j = -1.0 / theta3_ * JQuantMath.log(1.0 + du.get(1) * (JQuantMath.exp(-theta3_ * psi_) - 1.0));
 
         if ( x0 <= mu + d_ ) {
             retVal = super.evolve(t, x0, dt, dw);
-            final double jumpIntensity = theta2_ * (2.0 / (1 + Math.abs(Math.sin(Math.PI * (t - tau_) / k_))) - 1);
-            final double interarrival = -1.0 / jumpIntensity * Math.log(du.get(0));
+            final double jumpIntensity = theta2_
+                    * (2.0 / (1 + Math.abs(JQuantMath.sin(Math.PI * (t - tau_) / k_))) - 1);
+            final double interarrival = -1.0 / jumpIntensity * JQuantMath.log(du.get(0));
             if ( interarrival < dt ) {
                 retVal += j;
             }

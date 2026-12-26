@@ -20,6 +20,7 @@ package org.jquantlib.math.integrals;
 import org.jquantlib.QL;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Filon's formulae for sine and cosine integrals.
@@ -89,14 +90,14 @@ public class FilonIntegral extends Integrator {
         final double theta2 = theta * theta;
         final double theta3 = theta2 * theta;
 
-        final double sinTheta = Math.sin(theta);
-        final double cosTheta = Math.cos(theta);
+        final double sinTheta = JQuantMath.sin(theta);
+        final double cosTheta = JQuantMath.cos(theta);
 
         final double alpha = 1.0 / theta
-                + Math.sin(2.0 * theta) / (2.0 * theta2)
+                + JQuantMath.sin(2.0 * theta) / (2.0 * theta2)
                 - 2.0 * (sinTheta * sinTheta) / theta3;
         final double beta  = 2.0 * ((1.0 + cosTheta * cosTheta) / theta2
-                - Math.sin(2.0 * theta) / theta3);
+                - JQuantMath.sin(2.0 * theta) / theta3);
         final double gamma = 4.0 * (sinTheta / theta3 - cosTheta / theta2);
 
         // v[i] = f(x[i]).
@@ -131,11 +132,11 @@ public class FilonIntegral extends Integrator {
 
     /** Returns {@code sin(x)} for the cosine variant, {@code cos(x)} for the sine variant. */
     private static double f1(final double x, final boolean cosineType) {
-        return cosineType ? Math.sin(x) : Math.cos(x);
+        return cosineType ? JQuantMath.sin(x) : JQuantMath.cos(x);
     }
 
     /** Returns {@code cos(x)} for the cosine variant, {@code sin(x)} for the sine variant. */
     private static double f2(final double x, final boolean cosineType) {
-        return cosineType ? Math.cos(x) : Math.sin(x);
+        return cosineType ? JQuantMath.cos(x) : JQuantMath.sin(x);
     }
 }

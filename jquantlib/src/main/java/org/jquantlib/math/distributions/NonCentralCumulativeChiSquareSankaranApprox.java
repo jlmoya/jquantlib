@@ -37,6 +37,7 @@
 package org.jquantlib.math.distributions;
 
 import org.jquantlib.math.Ops;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Sankaran approximation for the non-central chi-squared cumulative distribution function.
@@ -69,7 +70,8 @@ public class NonCentralCumulativeChiSquareSankaranApprox implements Ops.DoubleOp
         final double m = (h - 1.0) * (1.0 - 3.0 * h);
 
         final double u =
-                (Math.pow(x / dfPlusNcp, h) - (1.0 + h * p * (h - 1.0 - 0.5 * (2.0 - h) * m * p))) / (h * Math.sqrt(
+                (JQuantMath.pow(x / dfPlusNcp, h) - (1.0 + h * p * (h - 1.0 - 0.5 * (2.0 - h) * m * p)))
+                        / (h * Math.sqrt(
                         2.0 * p) * (1.0 + 0.5 * m * p));
 
         return new CumulativeNormalDistribution().op(u);

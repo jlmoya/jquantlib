@@ -27,6 +27,7 @@ import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.OptimizationMethod;
 import org.jquantlib.math.optimization.Problem;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import java.util.Arrays;
 import java.util.Comparator;
@@ -339,7 +340,7 @@ public class FireflyAlgorithm extends OptimizationMethod {
 
         @Override
         protected double intensityImpl(final double valueX, final double valueY, final double d) {
-            return (beta0_ - betaMin_) * Math.exp(-gamma_ * d) + betaMin_;
+            return (beta0_ - betaMin_) * JQuantMath.exp(-gamma_ * d) + betaMin_;
         }
     }
 

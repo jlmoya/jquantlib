@@ -42,6 +42,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.math.distributions.BivariateCumulativeNormalDistributionDr78;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackScholesCalculator;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.Compounding;
@@ -110,19 +111,23 @@ public class AnalyticHolderExtensibleOptionEngine extends OneAssetOption.EngineI
             final PlainVanillaPayoff vanillaCallPayoff = new PlainVanillaPayoff(Option.Type.Call, X1);
             final double bsm = new BlackScholesCalculator(vanillaCallPayoff, S, growth, vol * Math.sqrt(t1),
                     discount).value();
-            result = bsm + S * Math.exp((b - r0) * T2) * M2(y1, y2, minusInf, z1, rho) - X2 * Math.exp(-r0 * T2) * M2(
+            result = bsm + S * JQuantMath.exp((b - r0) * T2) * M2(y1, y2, minusInf, z1, rho) - X2
+                    * JQuantMath.exp(-r0 * T2) * M2(
                     y1 - vol * Math.sqrt(t1), y2 - vol * Math.sqrt(t1), minusInf, z1 - vol * Math.sqrt(T2), rho)
-                    - S * Math.exp((b - r0) * t1) * N2(y1, z2) + X1 * Math.exp(-r0 * t1) * N2(y1 - vol * Math.sqrt(t1),
-                    z2 - vol * Math.sqrt(t1)) - A * Math.exp(-r0 * t1) * N2(y1 - vol * Math.sqrt(t1),
+                    - S * JQuantMath.exp((b - r0) * t1) * N2(y1, z2) + X1 * JQuantMath.exp(-r0 * t1)
+                            * N2(y1 - vol * Math.sqrt(t1),
+                    z2 - vol * Math.sqrt(t1)) - A * JQuantMath.exp(-r0 * t1) * N2(y1 - vol * Math.sqrt(t1),
                     y2 - vol * Math.sqrt(t1));
         } else {
             // Instantiate payoff function for a put
             final PlainVanillaPayoff vanillaPutPayoff = new PlainVanillaPayoff(Option.Type.Put, X1);
             result = new BlackScholesCalculator(vanillaPutPayoff, S, growth, vol * Math.sqrt(t1), discount).value()
-                    - S * Math.exp((b - r0) * T2) * M2(y1, y2, minusInf, -z1, rho) + X2 * Math.exp(-r0 * T2) * M2(
+                    - S * JQuantMath.exp((b - r0) * T2) * M2(y1, y2, minusInf, -z1, rho) + X2 * JQuantMath.exp(-r0 * T2)
+                            * M2(
                     y1 - vol * Math.sqrt(t1), y2 - vol * Math.sqrt(t1), minusInf, -z1 + vol * Math.sqrt(T2), rho)
-                    + S * Math.exp((b - r0) * t1) * N2(z2, y2) - X1 * Math.exp(-r0 * t1) * N2(z2 - vol * Math.sqrt(t1),
-                    y2 - vol * Math.sqrt(t1)) - A * Math.exp(-r0 * t1) * N2(y1 - vol * Math.sqrt(t1),
+                    + S * JQuantMath.exp((b - r0) * t1) * N2(z2, y2) - X1 * JQuantMath.exp(-r0 * t1)
+                            * N2(z2 - vol * Math.sqrt(t1),
+                    y2 - vol * Math.sqrt(t1)) - A * JQuantMath.exp(-r0 * t1) * N2(y1 - vol * Math.sqrt(t1),
                     y2 - vol * Math.sqrt(t1));
         }
         r.value = result;
@@ -166,7 +171,7 @@ public class AnalyticHolderExtensibleOptionEngine extends OneAssetOption.EngineI
         final double t1 = firstExpiryTime();
         final double r0 = riskFreeRate();
 
-        final double val = X1 - X2 * Math.exp(-r0 * (T2 - t1));
+        final double val = X1 - X2 * JQuantMath.exp(-r0 * (T2 - t1));
         if ( A < val ) {
             return Double.POSITIVE_INFINITY;
         }
@@ -326,7 +331,7 @@ public class AnalyticHolderExtensibleOptionEngine extends OneAssetOption.EngineI
         final double vol = volatility();
         final double t1 = firstExpiryTime();
 
-        return (Math.log(S / I2) + (b + Math.pow(vol, 2) / 2) * t1) / (vol * Math.sqrt(t1));
+        return (JQuantMath.log(S / I2) + (b + Math.pow(vol, 2) / 2) * t1) / (vol * Math.sqrt(t1));
     }
 
     private double y2(final Option.Type type) {
@@ -337,7 +342,7 @@ public class AnalyticHolderExtensibleOptionEngine extends OneAssetOption.EngineI
         final double vol = volatility();
         final double t1 = firstExpiryTime();
 
-        return (Math.log(S / I1) + (b + Math.pow(vol, 2) / 2) * t1) / (vol * Math.sqrt(t1));
+        return (JQuantMath.log(S / I1) + (b + Math.pow(vol, 2) / 2) * t1) / (vol * Math.sqrt(t1));
     }
 
     private double z1() {
@@ -347,7 +352,7 @@ public class AnalyticHolderExtensibleOptionEngine extends OneAssetOption.EngineI
         final double vol = volatility();
         final double T2 = secondExpiryTime();
 
-        return (Math.log(S / X2) + (b + Math.pow(vol, 2) / 2) * T2) / (vol * Math.sqrt(T2));
+        return (JQuantMath.log(S / X2) + (b + Math.pow(vol, 2) / 2) * T2) / (vol * Math.sqrt(T2));
     }
 
     private double z2() {
@@ -358,6 +363,6 @@ public class AnalyticHolderExtensibleOptionEngine extends OneAssetOption.EngineI
         final double vol = volatility();
         final double t1 = firstExpiryTime();
 
-        return (Math.log(S / X1) + (b + Math.pow(vol, 2) / 2) * t1) / (vol * Math.sqrt(t1));
+        return (JQuantMath.log(S / X1) + (b + Math.pow(vol, 2) / 2) * t1) / (vol * Math.sqrt(t1));
     }
 }

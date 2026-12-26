@@ -28,6 +28,7 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.math.CppMath;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.jquantlib.time.Date;
 
@@ -103,7 +104,7 @@ public class SviSmileSection extends SmileSection {
     @Override
     protected double volatilityImpl(final double strike) {
         // svismilesection.cpp lines 48-55.
-        final double k = Math.log(Math.max(strike, 1.0e-6) / forward_);
+        final double k = JQuantMath.log(Math.max(strike, 1.0e-6) / forward_);
         final double w = SviInterpolation.sviTotalVariance(params_[0], params_[1], params_[2], params_[3], params_[4],
                 k);
         return Math.sqrt(CppMath.max(0.0, w / exerciseTime()));

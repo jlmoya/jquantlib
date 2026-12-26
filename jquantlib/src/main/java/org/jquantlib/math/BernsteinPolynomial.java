@@ -22,6 +22,8 @@
 
 package org.jquantlib.math;
 
+import org.jquantlib.math.transcendental.JQuantMath;
+
 /**
  * Bernstein polynomials.
  * <p>
@@ -58,6 +60,6 @@ public final class BernsteinPolynomial {
     public static double get(final int i, final int n, final double x) {
         final double coeff = FACTORIAL.get(n)
                 / (FACTORIAL.get(n - i) * FACTORIAL.get(i));
-        return coeff * Math.pow(x, i) * Math.pow(1.0 - x, n - i);
+        return coeff * JQuantMath.pow(x, i) * JQuantMath.pow(1.0 - x, n - i);
     }
 }

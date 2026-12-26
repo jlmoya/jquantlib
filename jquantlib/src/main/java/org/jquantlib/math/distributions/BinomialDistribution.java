@@ -27,6 +27,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Factorial;
 import org.jquantlib.math.Ops;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Binomial Distribution
@@ -81,8 +82,8 @@ public class BinomialDistribution implements Ops.IntToDouble {
         } else {
             QL.require(p > 0, "negative p not allowed");
             QL.require(p < 1.0, "p>1.0 not allowed");
-            this.logP = Math.log(p);
-            this.logOneMinusP = Math.log(1.0 - p);
+            this.logP = JQuantMath.log(p);
+            this.logOneMinusP = JQuantMath.log(1.0 - p);
         }
     }
 
@@ -106,7 +107,7 @@ public class BinomialDistribution implements Ops.IntToDouble {
         /*@Real*/
         double result = (z / (n + 1.0 / 3.0 + 0.1 / (n + 1.0)));
         result *= result;
-        result = Math.exp(-result * (n + 1.0 / 6.0));
+        result = JQuantMath.exp(-result * (n + 1.0 / 6.0));
         result = 0.5 + (z > 0 ? 1 : -1) * Math.sqrt((0.25 * (1.0 - result)));
         return result;
     }
@@ -134,7 +135,7 @@ public class BinomialDistribution implements Ops.IntToDouble {
             return (k == 0 ? 1.0 : 0.0);
         }
 
-        return Math.exp(binomialCoefficientLn(nExp, k) + k * logP + (nExp - k) * logOneMinusP);
+        return JQuantMath.exp(binomialCoefficientLn(nExp, k) + k * logP + (nExp - k) * logOneMinusP);
     }
 
     /**
@@ -159,7 +160,7 @@ public class BinomialDistribution implements Ops.IntToDouble {
      * @return Math.floor(0.5 + Math.exp(binomialCoefficientLn(n, k)))
      */
     private double binomialCoefficient(final int n, final int k) {
-        return Math.floor(0.5 + Math.exp(binomialCoefficientLn(n, k)));
+        return Math.floor(0.5 + JQuantMath.exp(binomialCoefficientLn(n, k)));
     }
 
 }

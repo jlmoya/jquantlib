@@ -27,6 +27,7 @@ import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.CppMath;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 
@@ -73,8 +74,8 @@ abstract class QdPutCallParityEngine extends VanillaOption.EngineImpl {
         final double K = payoff.strike();
         final double rfDisc = process_.riskFreeRate().currentLink().discount(maturity);
         final double divDisc = process_.dividendYield().currentLink().discount(maturity);
-        final double rRate = -Math.log(rfDisc) / T;
-        final double qRate = -Math.log(divDisc) / T;
+        final double rRate = -JQuantMath.log(rfDisc) / T;
+        final double qRate = -JQuantMath.log(divDisc) / T;
         final double vol = process_.blackVolatility().currentLink().blackVol(T, K);
 
         QL.require(S >= 0.0, "zero or positive underlying value is required");
@@ -108,7 +109,7 @@ abstract class QdPutCallParityEngine extends VanillaOption.EngineImpl {
             if (Double.isNaN(r) || Double.isNaN(q) || T <= 0.0) {
                 return K;
             }
-            return Math.max(K, K * Math.exp(-r * T));
+            return Math.max(K, K * JQuantMath.exp(-r * T));
         }
         if (Double.isNaN(r) || Double.isNaN(q) || T <= 0.0) {
             // At-maturity guard (T=0 → rRate/qRate are 0/0 = NaN).
@@ -122,18 +123,18 @@ abstract class QdPutCallParityEngine extends VanillaOption.EngineImpl {
         }
         if (r <= 0.0 && r <= q) {
             return CppMath.max(0.0,
-                    new BlackCalculator(Option.Type.Put, K, S * Math.exp((r - q) * T),
-                            vol * Math.sqrt(T), Math.exp(-r * T)).value());
+                    new BlackCalculator(Option.Type.Put, K, S * JQuantMath.exp((r - q) * T),
+                            vol * Math.sqrt(T), JQuantMath.exp(-r * T)).value());
         }
         if (Closeness.isClose(vol, 0.0)) {
             final double npv0 = CppMath.max(0.0, K - S);
-            final double npvT = CppMath.max(0.0, K * Math.exp(-r * T) - S * Math.exp(-q * T));
+            final double npvT = CppMath.max(0.0, K * JQuantMath.exp(-r * T) - S * JQuantMath.exp(-q * T));
             final double extremT = Closeness.isCloseEnough(r, q)
                     ? Double.MAX_VALUE
-                    : Math.log(r * K / (q * S)) / (r - q);
+                    : JQuantMath.log(r * K / (q * S)) / (r - q);
             if (extremT > 0.0 && extremT < T) {
                 final double npvExtr = CppMath.max(0.0,
-                        K * Math.exp(-r * extremT) - S * Math.exp(-q * extremT));
+                        K * JQuantMath.exp(-r * extremT) - S * JQuantMath.exp(-q * extremT));
                 return Math.max(Math.max(npv0, npvT), npvExtr);
             } else {
                 return Math.max(npv0, npvT);

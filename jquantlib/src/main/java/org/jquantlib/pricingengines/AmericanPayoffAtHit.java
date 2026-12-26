@@ -69,7 +69,7 @@ public class AmericanPayoffAtHit {
         this.variance = variance;
         this.stdDev = Math.sqrt(variance);
         this.strike = strikedTypePayoff.strike();
-        this.log_H_S = Math.log(strike / spot);
+        this.log_H_S = JQuantMath.log(strike / spot);
 
         final Option.Type optionType = strikedTypePayoff.optionType();
 
@@ -81,8 +81,8 @@ public class AmericanPayoffAtHit {
             } else if ( discount == 0.0 ) {
                 throw new LibraryException("null discount not handled yet");
             } else {
-                mu = Math.log(dividendDiscount / discount) / variance - 0.5;
-                lambda = Math.sqrt(mu * mu - 2.0 * Math.log(discount) / variance);
+                mu = JQuantMath.log(dividendDiscount / discount) / variance - 0.5;
+                lambda = Math.sqrt(mu * mu - 2.0 * JQuantMath.log(discount) / variance);
             }
             D1 = log_H_S / stdDev + lambda * stdDev;
             D2 = D1 - 2.0 * lambda * stdDev;
@@ -92,8 +92,8 @@ public class AmericanPayoffAtHit {
             n_d1 = f.derivative(D1);
             n_d2 = f.derivative(D2);
         } else {
-            mu = Math.log(dividendDiscount / discount) / variance - 0.5;
-            lambda = Math.sqrt(mu * mu - 2.0 * Math.log(discount) / variance);
+            mu = JQuantMath.log(dividendDiscount / discount) / variance - 0.5;
+            lambda = Math.sqrt(mu * mu - 2.0 * JQuantMath.log(discount) / variance);
             if ( log_H_S > 0 ) {
                 cum_d1 = 1.0;
                 cum_d2 = 1.0;

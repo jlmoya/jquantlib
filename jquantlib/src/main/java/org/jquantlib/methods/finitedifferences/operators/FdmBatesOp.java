@@ -31,6 +31,7 @@ import org.jquantlib.math.integrals.GaussHermiteIntegration;
 import org.jquantlib.math.interpolations.LinearInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 import org.jquantlib.methods.finitedifferences.utilities.BoundaryCondition;
 import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet;
@@ -102,7 +103,7 @@ public class FdmBatesOp implements FdmLinearOpComposite {
         this.lambda_ = batesProcess.lambda();
         this.delta_ = batesProcess.delta();
         this.nu_ = batesProcess.nu();
-        this.m_ = Math.exp(nu_ + 0.5 * delta_ * delta_) - 1.0;
+        this.m_ = JQuantMath.exp(nu_ + 0.5 * delta_ * delta_) - 1.0;
         this.gaussHermiteIntegration_ = new GaussHermiteIntegration(integroIntegrationOrder);
         this.mesher_ = mesher;
         this.bcSet_ = bcSet;
@@ -271,7 +272,7 @@ public class FdmBatesOp implements FdmLinearOpComposite {
                 }
                 valueOfDerivative = dirichlet.applyAfterApplying(xJump, valueOfDerivative);
             }
-            return Math.exp(-y * y) * valueOfDerivative;
+            return JQuantMath.exp(-y * y) * valueOfDerivative;
         }
     }
 }

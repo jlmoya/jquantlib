@@ -27,6 +27,7 @@
 package org.jquantlib.math.copulas;
 
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -70,6 +71,6 @@ public final class MarshallOlkinCopula implements Copula {
         if (v < 0.0 || v > 1.0) {
             throw new LibraryException("2nd argument (" + number(v) + ") must be in [0,1]");
         }
-        return Math.min(v * Math.pow(u, a1), u * Math.pow(v, a2));
+        return Math.min(v * JQuantMath.pow(u, a1), u * JQuantMath.pow(v, a2));
     }
 }

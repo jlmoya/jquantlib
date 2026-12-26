@@ -31,6 +31,7 @@ import org.jquantlib.math.CppMath;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.*;
 import org.jquantlib.math.solvers1D.Brent;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.pricingengines.GenericModelEngine;
 import org.jquantlib.processes.HestonProcess;
@@ -117,8 +118,8 @@ public class AnalyticHestonEngine
             final double a = z.real();
             final double b = z.imag();
             final double exp1 = Math.expm1(a);
-            final double cos1 = -2.0 * squared(Math.sin(0.5 * b));
-            return new Complex(exp1 * cos1 + exp1 + cos1, Math.sin(b) * Math.exp(a));
+            final double cos1 = -2.0 * squared(JQuantMath.sin(0.5 * b));
+            return new Complex(exp1 * cos1 + exp1 + cos1, JQuantMath.sin(b) * JQuantMath.exp(a));
         }
         return z.exp().sub(1.0);
     }
@@ -140,7 +141,7 @@ public class AnalyticHestonEngine
     static Complex csin(final Complex z) {
         final double a = z.real();
         final double b = z.imag();
-        return new Complex(Math.sin(a) * Math.cosh(b), Math.cos(a) * Math.sinh(b));
+        return new Complex(JQuantMath.sin(a) * Math.cosh(b), JQuantMath.cos(a) * Math.sinh(b));
     }
 
     /**
@@ -149,7 +150,7 @@ public class AnalyticHestonEngine
     static Complex ccos(final Complex z) {
         final double a = z.real();
         final double b = z.imag();
-        return new Complex(Math.cos(a) * Math.cosh(b), -Math.sin(a) * Math.sinh(b));
+        return new Complex(JQuantMath.cos(a) * Math.cosh(b), -JQuantMath.sin(a) * Math.sinh(b));
     }
 
     /**
@@ -163,7 +164,7 @@ public class AnalyticHestonEngine
     public static ComplexLogFormula optimalControlVariate(final double t, final double v0, final double kappa,
             final double theta, final double sigma, final double rho) {
         if ( t > 0.15 && (v0 + t * kappa * theta) / sigma * Math.sqrt(1.0 - rho * rho) < 0.15 &&
-                ((kappa - 0.5 * rho * sigma) * (v0 + t * kappa * theta) + kappa * theta * Math.log(
+                ((kappa - 0.5 * rho * sigma) * (v0 + t * kappa * theta) + kappa * theta * JQuantMath.log(
                         4.0 * (1.0 - rho * rho))) / (sigma * sigma) < 0.1 ) {
             return ComplexLogFormula.AsymptoticChF;
         }
@@ -293,7 +294,7 @@ public class AnalyticHestonEngine
 
             final double cvValue = cvHelper.controlVariateValue();
 
-            final double vAvg = (1.0 - Math.exp(-kappa * maturity)) * (v0 - theta) / (kappa * maturity) + theta;
+            final double vAvg = (1.0 - JQuantMath.exp(-kappa * maturity)) * (v0 - theta) / (kappa * maturity) + theta;
 
             final double scalingFactor = (cpxLog_ != ComplexLogFormula.OptimalCV
                     && cpxLog_ != ComplexLogFormula.AsymptoticChF) ? CppMath.max(0.25,
@@ -341,8 +342,8 @@ public class AnalyticHestonEngine
         final double sigma2 = sigma * sigma;
 
         final double kt = kappa * t;
-        final double ekt = Math.exp(kt);
-        final double e2kt = Math.exp(2.0 * kt);
+        final double ekt = JQuantMath.exp(kt);
+        final double e2kt = JQuantMath.exp(2.0 * kt);
         final double rho2 = rho * rho;
         final Complex zpi = z.add(Complex.I);
 
@@ -489,11 +490,11 @@ public class AnalyticHestonEngine
             this.term_ = term;
             this.fwd_ = fwd;
             this.strike_ = strike;
-            this.freq_ = Math.log(fwd / strike);
+            this.freq_ = JQuantMath.log(fwd / strike);
             this.cpxLog_ = cpxLog;
             this.engine_ = engine;
             this.alpha_ = alpha;
-            this.s_alpha_ = Math.exp(alpha * freq_);
+            this.s_alpha_ = JQuantMath.exp(alpha * freq_);
 
             final double v0 = engine.model.v0();
             final double kappa = engine.model.kappa();
@@ -503,16 +504,16 @@ public class AnalyticHestonEngine
 
             switch ( cpxLog ) {
             case AndersenPiterbarg:
-                vAvg_ = (1.0 - Math.exp(-kappa * term)) * (v0 - theta) / (kappa * term) + theta;
+                vAvg_ = (1.0 - JQuantMath.exp(-kappa * term)) * (v0 - theta) / (kappa * term) + theta;
                 break;
             case AndersenPiterbargOptCV:
-                vAvg_ = -8.0 * Math.log(engine.chF(new Complex(0.0, alpha_), term).real()) / term;
+                vAvg_ = -8.0 * JQuantMath.log(engine.chF(new Complex(0.0, alpha_), term).real()) / term;
                 break;
             case AsymptoticChF: {
                 final double sqrt1mrho2 = Math.sqrt(1.0 - rho * rho);
                 phi_ = new Complex(sqrt1mrho2, rho).mul(-(v0 + term * kappa * theta) / sigma);
                 final double psiRe =
-                        (kappa - 0.5 * rho * sigma) * (v0 + term * kappa * theta) + kappa * theta * Math.log(
+                        (kappa - 0.5 * rho * sigma) * (v0 + term * kappa * theta) + kappa * theta * JQuantMath.log(
                                 4.0 * (1.0 - rho * rho));
                 final double psiIm = -(
                         (0.5 * rho * rho * sigma - kappa * rho) / sqrt1mrho2 * (v0 + kappa * theta * term)
@@ -522,7 +523,7 @@ public class AnalyticHestonEngine
             }
             // fallthrough
             case AngledContour: {
-                vAvg_ = (1.0 - Math.exp(-kappa * term)) * (v0 - theta) / (kappa * term) + theta;
+                vAvg_ = (1.0 - JQuantMath.exp(-kappa * term)) * (v0 - theta) / (kappa * term) + theta;
                 // fallthrough to AngledContourNoCV to set tanPhi_
             }
             // fallthrough
@@ -573,7 +574,7 @@ public class AnalyticHestonEngine
                 final Complex denom = h_u.mul(hPrime);
                 final Complex inner = expI.mul(onePlusITan).mul(chfDiff).div(denom);
 
-                return Math.exp(-u * tanPhi_ * freq_) * inner.real() * s_alpha_;
+                return JQuantMath.exp(-u * tanPhi_ * freq_) * inner.real() * s_alpha_;
             } else if ( cpxLog_ == ComplexLogFormula.AndersenPiterbarg
                     || cpxLog_ == ComplexLogFormula.AndersenPiterbargOptCV ) {
                 final Complex z = new Complex(u, -alpha_);
@@ -681,7 +682,7 @@ public class AnalyticHestonEngine
             this.rho_ = enginePtr.model.rho();
             // C++: std::pow(2, -int(0.5*std::numeric_limits<Real>::digits))
             // = 2^-(0.5*53) = 2^-26 ≈ 1.49e-8.
-            this.eps_ = Math.pow(2.0, -26);
+            this.eps_ = JQuantMath.pow(2.0, -26);
             this.km_ = k(0.0, -1);
             this.kp_ = k(0.0, 1);
         }
@@ -875,7 +876,7 @@ public class AnalyticHestonEngine
             final double beta = kappa_ - sigma_ * rho_ * k;
             if ( k >= km_ && k <= kp_ ) {
                 final double D = Math.sqrt(beta * beta - sigma_ * sigma_ * k * (k - 1.0));
-                return Math.log((beta - D) / (beta + D)) / D;
+                return JQuantMath.log((beta - D) / (beta + D)) / D;
             } else {
                 final double D_imag = Math.sqrt(-(beta * beta - sigma_ * sigma_ * k * (k - 1.0)));
                 return 2.0 / D_imag * (((beta > 0.0) ? Math.PI : 0.0) - Math.atan(D_imag / beta));
@@ -901,11 +902,11 @@ public class AnalyticHestonEngine
          * @return {@code {alphaStar, fStar}} two-element array
          */
         private double[] findMinima(final double lower, final double upper, final double strike) {
-            final double freq = Math.log(fwd_ / strike);
+            final double freq = JQuantMath.log(fwd_ / strike);
             final Ops.DoubleOp f = alpha -> {
                 evaluations_++;
                 final Complex z = new Complex(0.0, -(alpha + 1.0));
-                return enginePtr_.lnChF(z, t_).real() - Math.log(alpha * (alpha + 1.0)) + alpha * freq;
+                return enginePtr_.lnChF(z, t_).real() - JQuantMath.log(alpha * (alpha + 1.0)) + alpha * freq;
             };
             return brentFindMinima(f, lower, upper, 26);
         }
@@ -1100,7 +1101,7 @@ public class AnalyticHestonEngine
          */
         public static double andersenPiterbargIntegrationLimit(final double c_inf, final double epsilon,
                 final double v0, final double t) {
-            final double logEpsilon = Math.log(epsilon);
+            final double logEpsilon = JQuantMath.log(epsilon);
 
             final double uMaxGuess = -logEpsilon / c_inf;
             final double uMaxStep = 0.1 * uMaxGuess;
@@ -1109,7 +1110,7 @@ public class AnalyticHestonEngine
             final double uMax = brent1.solve(new Ops.DoubleOp() {
                 @Override
                 public double op(final double u) {
-                    return c_inf * u + Math.log(u) + logEpsilon;
+                    return c_inf * u + JQuantMath.log(u) + logEpsilon;
                 }
             }, Constants.QL_EPSILON * uMaxGuess, uMaxGuess, uMaxStep);
 
@@ -1120,7 +1121,7 @@ public class AnalyticHestonEngine
                 final double uHatMax = brent2.solve(new Ops.DoubleOp() {
                     @Override
                     public double op(final double u) {
-                        return v0T2 * u * u + Math.log(u) + logEpsilon;
+                        return v0T2 * u * u + JQuantMath.log(u) + logEpsilon;
                     }
                 }, Constants.QL_EPSILON * uHatMaxGuess, uHatMaxGuess, 0.001 * uHatMaxGuess);
                 return Math.max(uMax, uHatMax);
@@ -1239,7 +1240,7 @@ public class AnalyticHestonEngine
             @Override
             public double op(final double x) {
                 if ( (1.0 - x) * cInf_ > Constants.QL_EPSILON ) {
-                    return f_.op(-Math.log(0.5 - 0.5 * x) / cInf_) / ((1.0 - x) * cInf_);
+                    return f_.op(-JQuantMath.log(0.5 - 0.5 * x) / cInf_) / ((1.0 - x) * cInf_);
                 } else {
                     return 0.0;
                 }
@@ -1259,7 +1260,7 @@ public class AnalyticHestonEngine
             @Override
             public double op(final double x) {
                 if ( x * cInf_ > Constants.QL_EPSILON ) {
-                    return f_.op(-Math.log(x) / cInf_) / (x * cInf_);
+                    return f_.op(-JQuantMath.log(x) / cInf_) / (x * cInf_);
                 } else {
                     return 0.0;
                 }
@@ -1312,9 +1313,9 @@ public class AnalyticHestonEngine
             this.v0_ = v0;
             this.cpxLog_ = cpxLog;
             this.term_ = term;
-            this.x_ = Math.log(s0);
-            this.sx_ = Math.log(strike);
-            this.dd_ = x_ - Math.log(ratio);
+            this.x_ = JQuantMath.log(s0);
+            this.sx_ = JQuantMath.log(strike);
+            this.dd_ = x_ - JQuantMath.log(ratio);
             this.sigma2_ = sigma * sigma;
             this.rsigma_ = rho * sigma;
             this.t0_ = kappa - ((j == 1) ? rho * sigma : 0.0);
@@ -1371,16 +1372,18 @@ public class AnalyticHestonEngine
                     final double kmr = rsigma_ - kappa_;
                     if ( Math.abs(kmr) > 1e-7 ) {
                         return dd_ - sx_
-                                + (Math.exp(kmr * term_) * kappa_ * theta_ - kappa_ * theta_ * (kmr * term_ + 1.0)) / (
-                                2.0 * kmr * kmr) - v0_ * (1.0 - Math.exp(kmr * term_)) / (2.0 * kmr);
+                                + (JQuantMath.exp(kmr * term_) * kappa_ * theta_ - kappa_ * theta_
+                                        * (kmr * term_ + 1.0)) / (
+                                2.0 * kmr * kmr) - v0_ * (1.0 - JQuantMath.exp(kmr * term_)) / (2.0 * kmr);
                     } else {
                         // kappa = rho * sigma
                         return dd_ - sx_ + 0.25 * kappa_ * theta_ * term_ * term_ + 0.5 * v0_ * term_;
                     }
                 } else {
                     return dd_ - sx_
-                            - (Math.exp(-kappa_ * term_) * kappa_ * theta_ + kappa_ * theta_ * (kappa_ * term_ - 1.0))
-                            / (2.0 * kappa_ * kappa_) - v0_ * (1.0 - Math.exp(-kappa_ * term_)) / (2.0 * kappa_);
+                            - (JQuantMath.exp(-kappa_ * term_) * kappa_ * theta_ + kappa_ * theta_
+                                    * (kappa_ * term_ - 1.0))
+                            / (2.0 * kappa_ * kappa_) - v0_ * (1.0 - JQuantMath.exp(-kappa_ * term_)) / (2.0 * kappa_);
                 }
             }
         }
@@ -1392,7 +1395,7 @@ public class AnalyticHestonEngine
             final Complex e = p.log().add(d.mul(term_));
 
             Complex g;
-            if ( Math.exp(-e.real()) > Constants.QL_EPSILON ) {
+            if ( JQuantMath.exp(-e.real()) > Constants.QL_EPSILON ) {
                 g = Complex.ONE.sub(p.div(ex)).div(Complex.ONE.sub(p)).log();
             } else {
                 // approximation for large phi

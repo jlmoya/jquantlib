@@ -42,6 +42,7 @@ package org.jquantlib.termstructures.volatilities;
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -156,15 +157,15 @@ public class LocalVolSurface extends LocalVolTermStructure {
         double y, dy;
         double w, wp, wm, dwdy, d2wdy2;
         strike = underlyingLevel;
-        y = Math.log(strike / forwardValue);
+        y = JQuantMath.log(strike / forwardValue);
         // C++: dy = (|y| > 0.001) ? y*0.0001 : 0.000001 — Java port previously
         // used the much smaller bump y*1e-6, which made the finite-difference
         // estimate of dw/dy and d^2w/dy^2 dominated by floating-point noise
         // for typical Black-vol surfaces. Aligning to v1.42.1 is required for
         // Dupire-derived local vols to reproduce Black-surface European prices.
         dy = (Math.abs(y) > 0.001) ? y * 0.0001 : 0.000001;
-        strikep = strike * Math.exp(dy);
-        strikem = strike / Math.exp(dy);
+        strikep = strike * JQuantMath.exp(dy);
+        strikem = strike / JQuantMath.exp(dy);
         w = bTS.blackVariance(time, strike, true);
         wp = bTS.blackVariance(time, strikep, true);
         wm = bTS.blackVariance(time, strikem, true);

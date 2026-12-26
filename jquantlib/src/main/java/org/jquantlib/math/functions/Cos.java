@@ -22,6 +22,7 @@
 package org.jquantlib.math.functions;
 
 import org.jquantlib.math.Ops;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * A cos(x) function
@@ -36,7 +37,7 @@ public final class Cos implements Ops.DoubleOp {
 
     @Override
     public double op(final double a) {
-        return Math.cos(a);
+        return JQuantMath.cos(a);
     }
 
 }

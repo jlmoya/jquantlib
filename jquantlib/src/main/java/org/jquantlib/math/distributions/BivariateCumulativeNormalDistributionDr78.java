@@ -41,6 +41,7 @@ package org.jquantlib.math.distributions;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.math.Ops;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -105,7 +106,7 @@ public class BivariateCumulativeNormalDistributionDr78 implements Ops.BinaryDoub
             double sum = 0.0;
             for ( int i = 0; i < 5; i++ ) {
                 for ( int j = 0; j < 5; j++ ) {
-                    sum += X_[i] * X_[j] * Math.exp(
+                    sum += X_[i] * X_[j] * JQuantMath.exp(
                             a1 * (2.0 * Y_[i] - a1) + b1 * (2.0 * Y_[j] - b1) + 2.0 * rho * (Y_[i] - a1) * (Y_[j]
                                     - b1));
                 }

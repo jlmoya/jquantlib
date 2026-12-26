@@ -28,6 +28,7 @@ import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.Derivative;
 import org.jquantlib.math.solvers1D.Newton;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.YieldTermStructure;
@@ -98,19 +99,19 @@ public final class GFunctionFactory {
         @Override
         public double evaluate(final double x) {
             final double n = (double) swapLength_ * (double) q_;
-            return x / Math.pow(1.0 + x / q_, delta_) / (1.0 - 1.0 / Math.pow(1.0 + x / q_, n));
+            return x / JQuantMath.pow(1.0 + x / q_, delta_) / (1.0 - 1.0 / JQuantMath.pow(1.0 + x / q_, n));
         }
 
         @Override
         public double firstDerivative(final double x) {
             final double n = (double) swapLength_ * (double) q_;
             final double a = 1.0 + x / q_;
-            final double aPow_n = Math.pow(a, n);
+            final double aPow_n = JQuantMath.pow(a, n);
             final double AA = a - delta_ / q_ * x;
-            final double B = Math.pow(a, n - delta_ - 1.0) / (aPow_n - 1.0);
+            final double B = JQuantMath.pow(a, n - delta_ - 1.0) / (aPow_n - 1.0);
 
-            final double secNum = n * x * Math.pow(a, n - 1.0);
-            final double secDen = q_ * Math.pow(a, delta_) * (aPow_n - 1.0) * (aPow_n - 1.0);
+            final double secNum = n * x * JQuantMath.pow(a, n - 1.0);
+            final double secDen = q_ * JQuantMath.pow(a, delta_) * (aPow_n - 1.0) * (aPow_n - 1.0);
             final double sec = secNum / secDen;
 
             return AA * B - sec;
@@ -120,17 +121,18 @@ public final class GFunctionFactory {
         public double secondDerivative(final double x) {
             final double n = (double) swapLength_ * (double) q_;
             final double a = 1.0 + x / q_;
-            final double aPow_n = Math.pow(a, n);
-            final double aPow_nm1 = Math.pow(a, n - 1.0);
-            final double aPow_2nm2 = Math.pow(a, 2.0 * (n - 1.0));
-            final double aPow_delta = Math.pow(a, delta_);
-            final double aPow_2delta = Math.pow(a, 2.0 * delta_);
-            final double aPow_dm1 = Math.pow(a, delta_ - 1.0);
+            final double aPow_n = JQuantMath.pow(a, n);
+            final double aPow_nm1 = JQuantMath.pow(a, n - 1.0);
+            final double aPow_2nm2 = JQuantMath.pow(a, 2.0 * (n - 1.0));
+            final double aPow_delta = JQuantMath.pow(a, delta_);
+            final double aPow_2delta = JQuantMath.pow(a, 2.0 * delta_);
+            final double aPow_dm1 = JQuantMath.pow(a, delta_ - 1.0);
 
             final double AA = a - delta_ / q_ * x;
             final double A1 = (1.0 - delta_) / q_;
-            final double B = Math.pow(a, n - delta_ - 1.0) / (aPow_n - 1.0);
-            final double Num = (1.0 + delta_ - n) * Math.pow(a, n - delta_ - 2.0) - (1.0 + delta_) * Math.pow(a,
+            final double B = JQuantMath.pow(a, n - delta_ - 1.0) / (aPow_n - 1.0);
+            final double Num = (1.0 + delta_ - n) * JQuantMath.pow(a, n - delta_ - 2.0) - (1.0 + delta_)
+                    * JQuantMath.pow(a,
                     2.0 * n - delta_ - 2.0);
             final double Den = (aPow_n - 1.0) * (aPow_n - 1.0);
             final double B1 = 1.0 / q_ * Num / Den;
@@ -140,7 +142,8 @@ public final class GFunctionFactory {
 
             final double D = aPow_nm1 / ((aPow_n - 1.0) * (aPow_n - 1.0));
             final double D1 =
-                    ((n - 1.0) * Math.pow(a, n - 2.0) * (aPow_n - 1.0) - 2.0 * n * aPow_2nm2) / (q_ * (aPow_n - 1.0) * (
+                    ((n - 1.0) * JQuantMath.pow(a, n - 2.0) * (aPow_n - 1.0) - 2.0 * n * aPow_2nm2)
+                            / (q_ * (aPow_n - 1.0) * (
                             aPow_n - 1.0) * (aPow_n - 1.0));
 
             return A1 * B + AA * B1 - n / q_ * (C1 * D + C * D1);
@@ -184,7 +187,7 @@ public final class GFunctionFactory {
             for ( final double accrual : accruals_ ) {
                 product *= 1.0 / (1.0 + accrual * x);
             }
-            return x * Math.pow(1.0 + accruals_[0] * x, -delta_) * (1.0 / (1.0 - product));
+            return x * JQuantMath.pow(1.0 + accruals_[0] * x, -delta_) * (1.0 / (1.0 - product));
         }
 
         @Override
@@ -203,8 +206,9 @@ public final class GFunctionFactory {
             c = 1.0 / c;
             derC *= (c - c * c);
 
-            return -delta_ * accruals_[0] * Math.pow(b[0], delta_ + 1.0) * x * c + Math.pow(b[0], delta_) * c
-                    + Math.pow(b[0], delta_) * x * derC;
+            return -delta_ * accruals_[0] * JQuantMath.pow(b[0], delta_ + 1.0) * x * c + JQuantMath.pow(b[0], delta_)
+                    * c
+                    + JQuantMath.pow(b[0], delta_) * x * derC;
         }
 
         @Override
@@ -225,8 +229,10 @@ public final class GFunctionFactory {
             c = 1.0 / c;
             final double derC = sum * (c - c * c);
 
-            return (-delta_ * accruals_[0] * Math.pow(b[0], delta_ + 1.0) * c + Math.pow(b[0], delta_) * derC) * (
-                    -delta_ * accruals_[0] * b[0] * x + 1.0 + x * (1.0 - c) * sum) + Math.pow(b[0], delta_) * c * (
+            return (-delta_ * accruals_[0] * JQuantMath.pow(b[0], delta_ + 1.0) * c + JQuantMath.pow(b[0], delta_)
+                    * derC) * (
+                    -delta_ * accruals_[0] * b[0] * x + 1.0 + x * (1.0 - c) * sum) + JQuantMath.pow(b[0], delta_) * c
+                            * (
                     delta_ * Math.pow(accruals_[0] * b[0], 2.0) * x - delta_ * accruals_[0] * b[0] - x * derC * sum
                             + (1.0 - c) * sum - x * (1.0 - c) * sumOfSquare);
         }
@@ -305,13 +311,13 @@ public final class GFunctionFactory {
             final double calibratedShift = calibrationOfShift(Rs);
             return 2.0 * derZ_derX(calibratedShift) / derRs_derX(calibratedShift)
                     + Rs * der2Z_derX2(calibratedShift) / Math.pow(derRs_derX(calibratedShift), 2.0)
-                    - Rs * derZ_derX(calibratedShift) * der2Rs_derX2(calibratedShift) / Math.pow(
+                    - Rs * derZ_derX(calibratedShift) * der2Rs_derX2(calibratedShift) / JQuantMath.pow(
                     derRs_derX(calibratedShift), 3.0);
         }
 
         private double functionZ(final double x) {
             final int last = shapedSwapPaymentTimes_.length - 1;
-            return Math.exp(-shapedPaymentTime_ * x) / (1.0 - discountRatio_ * Math.exp(
+            return JQuantMath.exp(-shapedPaymentTime_ * x) / (1.0 - discountRatio_ * JQuantMath.exp(
                     -shapedSwapPaymentTimes_[last] * x));
         }
 
@@ -319,17 +325,20 @@ public final class GFunctionFactory {
             double sqrtDenominator = 0.0;
             double derSqrtDenominator = 0.0;
             for ( int i = 0; i < accruals_.length; ++i ) {
-                sqrtDenominator += accruals_[i] * swapPaymentDiscounts_[i] * Math.exp(-shapedSwapPaymentTimes_[i] * x);
-                derSqrtDenominator -= shapedSwapPaymentTimes_[i] * accruals_[i] * swapPaymentDiscounts_[i] * Math.exp(
+                sqrtDenominator += accruals_[i] * swapPaymentDiscounts_[i]
+                        * JQuantMath.exp(-shapedSwapPaymentTimes_[i] * x);
+                derSqrtDenominator -= shapedSwapPaymentTimes_[i] * accruals_[i] * swapPaymentDiscounts_[i]
+                        * JQuantMath.exp(
                         -shapedSwapPaymentTimes_[i] * x);
             }
             final double denominator = sqrtDenominator * sqrtDenominator;
 
             final int last = shapedSwapPaymentTimes_.length - 1;
             double numerator = 0.0;
-            numerator += shapedSwapPaymentTimes_[last] * swapPaymentDiscounts_[last] * Math.exp(
+            numerator += shapedSwapPaymentTimes_[last] * swapPaymentDiscounts_[last] * JQuantMath.exp(
                     -shapedSwapPaymentTimes_[last] * x) * sqrtDenominator;
-            numerator -= (discountAtStart_ - swapPaymentDiscounts_[last] * Math.exp(-shapedSwapPaymentTimes_[last] * x))
+            numerator -= (discountAtStart_ - swapPaymentDiscounts_[last]
+                    * JQuantMath.exp(-shapedSwapPaymentTimes_[last] * x))
                     * derSqrtDenominator;
             QL.require(denominator != 0.0, "GFunctionWithShifts::derRs_derX: denominator == 0");
             return numerator / denominator;
@@ -340,33 +349,37 @@ public final class GFunctionFactory {
             double derDenOfRfunztion = 0.0;
             double der2DenOfRfunztion = 0.0;
             for ( int i = 0; i < accruals_.length; ++i ) {
-                denOfRfunztion += accruals_[i] * swapPaymentDiscounts_[i] * Math.exp(-shapedSwapPaymentTimes_[i] * x);
-                derDenOfRfunztion -= shapedSwapPaymentTimes_[i] * accruals_[i] * swapPaymentDiscounts_[i] * Math.exp(
+                denOfRfunztion += accruals_[i] * swapPaymentDiscounts_[i]
+                        * JQuantMath.exp(-shapedSwapPaymentTimes_[i] * x);
+                derDenOfRfunztion -= shapedSwapPaymentTimes_[i] * accruals_[i] * swapPaymentDiscounts_[i]
+                        * JQuantMath.exp(
                         -shapedSwapPaymentTimes_[i] * x);
                 der2DenOfRfunztion += shapedSwapPaymentTimes_[i] * shapedSwapPaymentTimes_[i] * accruals_[i]
-                        * swapPaymentDiscounts_[i] * Math.exp(-shapedSwapPaymentTimes_[i] * x);
+                        * swapPaymentDiscounts_[i] * JQuantMath.exp(-shapedSwapPaymentTimes_[i] * x);
             }
 
-            final double denominator = Math.pow(denOfRfunztion, 4);
+            final double denominator = JQuantMath.pow(denOfRfunztion, 4);
 
             final int last = shapedSwapPaymentTimes_.length - 1;
             double numOfDerR = 0.0;
-            numOfDerR += shapedSwapPaymentTimes_[last] * swapPaymentDiscounts_[last] * Math.exp(
+            numOfDerR += shapedSwapPaymentTimes_[last] * swapPaymentDiscounts_[last] * JQuantMath.exp(
                     -shapedSwapPaymentTimes_[last] * x) * denOfRfunztion;
-            numOfDerR -= (discountAtStart_ - swapPaymentDiscounts_[last] * Math.exp(-shapedSwapPaymentTimes_[last] * x))
+            numOfDerR -= (discountAtStart_ - swapPaymentDiscounts_[last]
+                    * JQuantMath.exp(-shapedSwapPaymentTimes_[last] * x))
                     * derDenOfRfunztion;
 
             final double denOfDerR = Math.pow(denOfRfunztion, 2);
 
             double derNumOfDerR = 0.0;
             derNumOfDerR -= shapedSwapPaymentTimes_[last] * shapedSwapPaymentTimes_[last] * swapPaymentDiscounts_[last]
-                    * Math.exp(-shapedSwapPaymentTimes_[last] * x) * denOfRfunztion;
-            derNumOfDerR += shapedSwapPaymentTimes_[last] * swapPaymentDiscounts_[last] * Math.exp(
+                    * JQuantMath.exp(-shapedSwapPaymentTimes_[last] * x) * denOfRfunztion;
+            derNumOfDerR += shapedSwapPaymentTimes_[last] * swapPaymentDiscounts_[last] * JQuantMath.exp(
                     -shapedSwapPaymentTimes_[last] * x) * derDenOfRfunztion;
-            derNumOfDerR -= (shapedSwapPaymentTimes_[last] * swapPaymentDiscounts_[last] * Math.exp(
+            derNumOfDerR -= (shapedSwapPaymentTimes_[last] * swapPaymentDiscounts_[last] * JQuantMath.exp(
                     -shapedSwapPaymentTimes_[last] * x)) * derDenOfRfunztion;
             derNumOfDerR -=
-                    (discountAtStart_ - swapPaymentDiscounts_[last] * Math.exp(-shapedSwapPaymentTimes_[last] * x))
+                    (discountAtStart_ - swapPaymentDiscounts_[last]
+                            * JQuantMath.exp(-shapedSwapPaymentTimes_[last] * x))
                             * der2DenOfRfunztion;
 
             final double derDenOfDerR = 2.0 * denOfRfunztion * derDenOfRfunztion;
@@ -378,35 +391,40 @@ public final class GFunctionFactory {
 
         private double derZ_derX(final double x) {
             final int last = shapedSwapPaymentTimes_.length - 1;
-            final double sqrtDenominator = 1.0 - discountRatio_ * Math.exp(-shapedSwapPaymentTimes_[last] * x);
+            final double sqrtDenominator = 1.0 - discountRatio_ * JQuantMath.exp(-shapedSwapPaymentTimes_[last] * x);
             final double denominator = sqrtDenominator * sqrtDenominator;
             QL.require(denominator != 0.0, "GFunctionWithShifts::derZ_derX: denominator == 0");
 
             double numerator = 0.0;
-            numerator -= shapedPaymentTime_ * Math.exp(-shapedPaymentTime_ * x) * sqrtDenominator;
-            numerator -= shapedSwapPaymentTimes_[last] * Math.exp(-shapedPaymentTime_ * x) * (1.0 - sqrtDenominator);
+            numerator -= shapedPaymentTime_ * JQuantMath.exp(-shapedPaymentTime_ * x) * sqrtDenominator;
+            numerator -= shapedSwapPaymentTimes_[last] * JQuantMath.exp(-shapedPaymentTime_ * x)
+                    * (1.0 - sqrtDenominator);
 
             return numerator / denominator;
         }
 
         private double der2Z_derX2(final double x) {
             final int last = shapedSwapPaymentTimes_.length - 1;
-            final double denOfZfunction = 1.0 - discountRatio_ * Math.exp(-shapedSwapPaymentTimes_[last] * x);
+            final double denOfZfunction = 1.0 - discountRatio_ * JQuantMath.exp(-shapedSwapPaymentTimes_[last] * x);
             final double derDenOfZfunction =
-                    shapedSwapPaymentTimes_[last] * discountRatio_ * Math.exp(-shapedSwapPaymentTimes_[last] * x);
-            final double denominator = Math.pow(denOfZfunction, 4);
+                    shapedSwapPaymentTimes_[last] * discountRatio_ * JQuantMath.exp(-shapedSwapPaymentTimes_[last] * x);
+            final double denominator = JQuantMath.pow(denOfZfunction, 4);
             QL.require(denominator != 0.0, "GFunctionWithShifts::der2Z_derX2: denominator == 0");
 
             double numOfDerZ = 0.0;
-            numOfDerZ -= shapedPaymentTime_ * Math.exp(-shapedPaymentTime_ * x) * denOfZfunction;
-            numOfDerZ -= shapedSwapPaymentTimes_[last] * Math.exp(-shapedPaymentTime_ * x) * (1.0 - denOfZfunction);
+            numOfDerZ -= shapedPaymentTime_ * JQuantMath.exp(-shapedPaymentTime_ * x) * denOfZfunction;
+            numOfDerZ -= shapedSwapPaymentTimes_[last] * JQuantMath.exp(-shapedPaymentTime_ * x)
+                    * (1.0 - denOfZfunction);
 
             final double denOfDerZ = Math.pow(denOfZfunction, 2);
-            final double derNumOfDerZ = -shapedPaymentTime_ * Math.exp(-shapedPaymentTime_ * x) * (-shapedPaymentTime_
-                    + (shapedPaymentTime_ * discountRatio_ - shapedSwapPaymentTimes_[last] * discountRatio_) * Math.exp(
-                    -shapedSwapPaymentTimes_[last] * x)) - shapedSwapPaymentTimes_[last] * Math.exp(
+            final double derNumOfDerZ = -shapedPaymentTime_ * JQuantMath.exp(-shapedPaymentTime_ * x)
+                    * (-shapedPaymentTime_
+                    + (shapedPaymentTime_ * discountRatio_ - shapedSwapPaymentTimes_[last] * discountRatio_)
+                            * JQuantMath.exp(
+                    -shapedSwapPaymentTimes_[last] * x)) - shapedSwapPaymentTimes_[last] * JQuantMath.exp(
                     -shapedPaymentTime_ * x) * (shapedPaymentTime_ * discountRatio_
-                    - shapedSwapPaymentTimes_[last] * discountRatio_) * Math.exp(-shapedSwapPaymentTimes_[last] * x);
+                    - shapedSwapPaymentTimes_[last] * discountRatio_)
+                            * JQuantMath.exp(-shapedSwapPaymentTimes_[last] * x);
 
             final double derDenOfDerZ = 2.0 * denOfZfunction * derDenOfZfunction;
             final double numerator = derNumOfDerZ * denOfDerZ - numOfDerZ * derDenOfDerZ;
@@ -418,7 +436,7 @@ public final class GFunctionFactory {
             final double x = s - swapStartTime_;
             final double meanReversion = meanReversion_.currentLink().value();
             if ( meanReversion > 0 ) {
-                return (1.0 - Math.exp(-meanReversion * x)) / meanReversion;
+                return (1.0 - JQuantMath.exp(-meanReversion * x)) / meanReversion;
             }
             return x;
         }
@@ -483,7 +501,7 @@ public final class GFunctionFactory {
                 double result = 0.0;
                 derivative_ = 0.0;
                 for ( int i = 0; i < o_.accruals_.length; ++i ) {
-                    final double temp = o_.accruals_[i] * o_.swapPaymentDiscounts_[i] * Math.exp(
+                    final double temp = o_.accruals_[i] * o_.swapPaymentDiscounts_[i] * JQuantMath.exp(
                             -o_.shapedSwapPaymentTimes_[i] * x);
                     result += temp;
                     derivative_ -= o_.shapedSwapPaymentTimes_[i] * temp;
@@ -491,7 +509,8 @@ public final class GFunctionFactory {
                 result *= Rs_;
                 derivative_ *= Rs_;
                 final int last = o_.shapedSwapPaymentTimes_.length - 1;
-                final double temp = o_.swapPaymentDiscounts_[last] * Math.exp(-o_.shapedSwapPaymentTimes_[last] * x);
+                final double temp = o_.swapPaymentDiscounts_[last]
+                        * JQuantMath.exp(-o_.shapedSwapPaymentTimes_[last] * x);
 
                 result += temp - o_.discountAtStart_;
                 derivative_ -= o_.shapedSwapPaymentTimes_[last] * temp;

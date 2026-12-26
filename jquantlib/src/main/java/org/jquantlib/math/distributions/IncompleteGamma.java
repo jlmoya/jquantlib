@@ -25,6 +25,7 @@ package org.jquantlib.math.distributions;
 import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * In mathematics, the gamma function is defined by a definite integral. The incomplete gamma function is defined as an
@@ -87,7 +88,7 @@ public class IncompleteGamma {
             del *= x / ap;
             sum += del;
             if ( Math.abs(del) < Math.abs(sum) * accuracy )
-                return sum * Math.exp(-x + a * Math.log(x) - gln);
+                return sum * JQuantMath.exp(-x + a * JQuantMath.log(x) - gln);
         }
         throw new LibraryException(ACCURACY_NOT_REACHED);
     }
@@ -128,7 +129,7 @@ public class IncompleteGamma {
             del = d * c;
             h *= del;
             if ( Math.abs(del - 1.0) < accuracy )
-                return Math.exp(-x + a * Math.log(x) - gln) * h;
+                return JQuantMath.exp(-x + a * JQuantMath.log(x) - gln) * h;
         }
 
         throw new LibraryException(ACCURACY_NOT_REACHED);

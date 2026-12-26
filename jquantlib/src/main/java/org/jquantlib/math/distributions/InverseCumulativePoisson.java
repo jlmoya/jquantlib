@@ -66,7 +66,7 @@ public class InverseCumulativePoisson implements Ops.DoubleOp, InverseCumulative
 
     private double calcSummand(final int index) {
         final Factorial fact = new Factorial();
-        return Math.exp(-lambda) * JQuantMath.pow(lambda, index) / fact.get(index);
+        return JQuantMath.exp(-lambda) * JQuantMath.pow(lambda, index) / fact.get(index);
     }
 
     //

@@ -19,6 +19,7 @@ package org.jquantlib.pricingengines.vanilla;
 
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.equity.BatesModel;
 
 /**
@@ -71,7 +72,7 @@ public class BatesEngine extends AnalyticHestonEngine {
 
         // exp(nu*g + delta2*g*g) - 1 - g*(exp(nu+delta2)-1)
         final Complex term1 = g.mul(nu).add(g.mul(g).mul(delta2)).exp().sub(1.0);
-        final Complex term2 = g.mul(Math.exp(nu + delta2) - 1.0);
+        final Complex term2 = g.mul(JQuantMath.exp(nu + delta2) - 1.0);
         return term1.sub(term2).mul(t * lambda);
     }
 

@@ -26,6 +26,7 @@ import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.randomnumbers.BoxMullerGaussianRng;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.math.randomnumbers.SeedGenerator;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Log-normal {@link Sampler}: multiplies each component by {@code exp(sqrt(temp[i]) * z)} where {@code z ~ N(0,1)}.
@@ -50,7 +51,7 @@ public final class SamplerLogNormal implements Sampler {
         QL.require(newPoint.size() == currentPoint.size(), "Incompatible input");
         QL.require(newPoint.size() == temp.size(), "Incompatible input");
         for ( int i = 0; i < currentPoint.size(); ++i ) {
-            newPoint.set(i, currentPoint.get(i) * Math.exp(Math.sqrt(temp.get(i)) * rng_.next().value()));
+            newPoint.set(i, currentPoint.get(i) * JQuantMath.exp(Math.sqrt(temp.get(i)) * rng_.next().value()));
         }
     }
 }

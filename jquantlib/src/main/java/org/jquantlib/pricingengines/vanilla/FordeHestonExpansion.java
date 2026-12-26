@@ -26,6 +26,7 @@
 */
 package org.jquantlib.pricingengines.vanilla;
 import org.jquantlib.math.CppMath;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Forde et al. small-time expansion of the Heston implied volatility.
@@ -88,7 +89,7 @@ public final class FordeHestonExpansion implements HestonExpansion {
 
     @Override
     public double impliedVolatility(final double strike, final double forward) {
-        final double x = Math.log(strike / forward);
+        final double x = JQuantMath.log(strike / forward);
         double var = coeffs[0] + x * (coeffs[1] + x * (coeffs[2] + x * (coeffs[3] + x * coeffs[4])));
         var = CppMath.max(1e-8, var);
         return Math.sqrt(var);

@@ -28,6 +28,7 @@ import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.integrals.GaussLobattoIntegral;
 import org.jquantlib.math.interpolations.LinearInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.termstructures.LocalVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
@@ -115,7 +116,7 @@ public class FdmHestonLocalVolatilityVarianceMesher extends Fdm1dMesher {
                     final double x = invNormal.op(u[i]);
 
                     final double gf = x * vol * Math.sqrt(t);
-                    final double f = fwd * Math.exp(gf);
+                    final double f = fwd * JQuantMath.exp(gf);
 
                     final double lv = leverageFct.localVol(t, f, true);
                     sig[i] = lv * lv;

@@ -24,6 +24,7 @@ package org.jquantlib.experimental.coupons;
 
 import org.jquantlib.cashflow.BlackIborCouponPricer;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.model.VolatilityType;
@@ -87,7 +88,7 @@ public class BlackIborQuantoCouponPricer extends BlackIborCouponPricer {
             final double rho = underlyingFxCorrelation_.currentLink().value();
 
             if (vol.volatilityType() == VolatilityType.ShiftedLognormal) {
-                final double dQuantoAdj = Math.exp(sigma * fxsigma * rho * t1);
+                final double dQuantoAdj = JQuantMath.exp(sigma * fxsigma * rho * t1);
                 final double shift = vol.displacement();
                 fixing = (fixing + shift) * dQuantoAdj - shift;
             } else {

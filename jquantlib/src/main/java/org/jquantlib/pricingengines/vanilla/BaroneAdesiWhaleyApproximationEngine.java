@@ -112,9 +112,9 @@ public class BaroneAdesiWhaleyApproximationEngine extends VanillaOption.EngineIm
         }
 
         // Calculation of seed value, Si
-        final double /*@Real*/ n = 2.0 * Math.log(dividendDiscount / riskFreeDiscount) / (variance);
-        final double /*@Real*/ m = -2.0 * Math.log(riskFreeDiscount) / (variance);
-        final double /*@Real*/ bT = Math.log(dividendDiscount / riskFreeDiscount);
+        final double /*@Real*/ n = 2.0 * JQuantMath.log(dividendDiscount / riskFreeDiscount) / (variance);
+        final double /*@Real*/ m = -2.0 * JQuantMath.log(riskFreeDiscount) / (variance);
+        final double /*@Real*/ bT = JQuantMath.log(dividendDiscount / riskFreeDiscount);
 
         double /*@Real*/ qu, Su, h, Si;
         switch ( payoff.optionType() ) {
@@ -122,13 +122,13 @@ public class BaroneAdesiWhaleyApproximationEngine extends VanillaOption.EngineIm
             qu = (-(n - 1.0) + Math.sqrt(((n - 1.0) * (n - 1.0)) + 4.0 * m)) / 2.0;
             Su = payoff.strike() / (1.0 - 1.0 / qu);
             h = -(bT + 2.0 * Math.sqrt(variance)) * payoff.strike() / (Su - payoff.strike());
-            Si = payoff.strike() + (Su - payoff.strike()) * (1.0 - Math.exp(h));
+            Si = payoff.strike() + (Su - payoff.strike()) * (1.0 - JQuantMath.exp(h));
             break;
         case Put:
             qu = (-(n - 1.0) - Math.sqrt(((n - 1.0) * (n - 1.0)) + 4.0 * m)) / 2.0;
             Su = payoff.strike() / (1.0 - 1.0 / qu);
             h = (bT - 2.0 * Math.sqrt(variance)) * payoff.strike() / (payoff.strike() - Su);
-            Si = Su + (payoff.strike() - Su) * Math.exp(h);
+            Si = Su + (payoff.strike() - Su) * JQuantMath.exp(h);
             break;
         default:
             throw new LibraryException(UNKNOWN_OPTION_TYPE); // QA:[RG]::verified
@@ -137,7 +137,7 @@ public class BaroneAdesiWhaleyApproximationEngine extends VanillaOption.EngineIm
         // Newton Raphson algorithm for finding critical price Si
         double /*@Real*/ Q, LHS, RHS, bi;
         double /*@Real*/ forwardSi = Si * dividendDiscount / riskFreeDiscount;
-        double /*@Real*/ d1 = (Math.log(forwardSi / payoff.strike()) + 0.5 * variance) / Math.sqrt(variance);
+        double /*@Real*/ d1 = (JQuantMath.log(forwardSi / payoff.strike()) + 0.5 * variance) / Math.sqrt(variance);
         final CumulativeNormalDistribution cumNormalDist = new CumulativeNormalDistribution();
         final double /*@Real*/ K = k(riskFreeDiscount, variance);
         final double /*@Real*/ temp =
@@ -153,7 +153,7 @@ public class BaroneAdesiWhaleyApproximationEngine extends VanillaOption.EngineIm
             while ( Math.abs(LHS - RHS) / payoff.strike() > tolerance ) {
                 Si = (payoff.strike() + RHS - bi * Si) / (1 - bi);
                 forwardSi = Si * dividendDiscount / riskFreeDiscount;
-                d1 = (Math.log(forwardSi / payoff.strike()) + 0.5 * variance) / Math.sqrt(variance);
+                d1 = (JQuantMath.log(forwardSi / payoff.strike()) + 0.5 * variance) / Math.sqrt(variance);
                 LHS = Si - payoff.strike();
                 final double /*@Real*/ temp2 =
                         BlackFormula.blackFormula(payoff.optionType(), payoff.strike(), forwardSi, Math.sqrt(variance))
@@ -172,7 +172,7 @@ public class BaroneAdesiWhaleyApproximationEngine extends VanillaOption.EngineIm
             while ( Math.abs(LHS - RHS) / payoff.strike() > tolerance ) {
                 Si = (payoff.strike() - RHS + bi * Si) / (1 + bi);
                 forwardSi = Si * dividendDiscount / riskFreeDiscount;
-                d1 = (Math.log(forwardSi / payoff.strike()) + 0.5 * variance) / Math.sqrt(variance);
+                d1 = (JQuantMath.log(forwardSi / payoff.strike()) + 0.5 * variance) / Math.sqrt(variance);
                 LHS = payoff.strike() - Si;
                 final double /*@Real*/ temp2 =
                         BlackFormula.blackFormula(payoff.optionType(), payoff.strike(), forwardSi, Math.sqrt(variance))
@@ -196,7 +196,7 @@ public class BaroneAdesiWhaleyApproximationEngine extends VanillaOption.EngineIm
     // as the interest rate goes to zero, the quotient tends to 2 / variance
     private static double k(final double riskFreeDiscount, final double variance) {
         return !Closeness.isClose(riskFreeDiscount, 1.0, 1000)
-                ? -2.0 * Math.log(riskFreeDiscount) / (variance * (1.0 - riskFreeDiscount))
+                ? -2.0 * JQuantMath.log(riskFreeDiscount) / (variance * (1.0 - riskFreeDiscount))
                 : 2.0 / variance;
     }
 
@@ -252,8 +252,9 @@ public class BaroneAdesiWhaleyApproximationEngine extends VanillaOption.EngineIm
             final double /*@Real*/ tolerance = 1e-6;
             final double /*@Real*/ Sk = criticalPrice(payoff, riskFreeDiscount, dividendDiscount, variance, tolerance);
             final double /*@Real*/ forwardSk = Sk * dividendDiscount / riskFreeDiscount;
-            final double /*@Real*/ d1 = (Math.log(forwardSk / payoff.strike()) + 0.5 * variance) / Math.sqrt(variance);
-            final double /*@Real*/ n = 2.0 * Math.log(dividendDiscount / riskFreeDiscount) / variance;
+            final double /*@Real*/ d1 = (JQuantMath.log(forwardSk / payoff.strike()) + 0.5 * variance)
+                    / Math.sqrt(variance);
+            final double /*@Real*/ n = 2.0 * JQuantMath.log(dividendDiscount / riskFreeDiscount) / variance;
             final double /*@Real*/ K = k(riskFreeDiscount, variance);
             double /*@Real*/ Q, a;
             switch ( payoff.optionType() ) {

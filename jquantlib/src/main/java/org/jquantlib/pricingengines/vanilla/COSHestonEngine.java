@@ -34,6 +34,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Complex;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.pricingengines.GenericModelEngine;
 import org.jquantlib.time.Date;
@@ -128,7 +129,7 @@ public class COSHestonEngine
         final double df = model.process().riskFreeRate().currentLink().discount(maturityDate);
         final double qf = model.process().dividendYield().currentLink().discount(maturityDate);
         final double fwd = spot * qf / df;
-        final double x = Math.log(fwd / k);
+        final double x = JQuantMath.log(fwd / k);
 
         final double a = x + cum1 - L_ * w;
         final double b = x + cum1 + L_ * w;
@@ -149,21 +150,22 @@ public class COSHestonEngine
         }
 
         final double d = 1.0 / (b - a);
-        final double expA = Math.exp(a);
+        final double expA = JQuantMath.exp(a);
 
         // n=0 term
         double s = chF(0.0, maturity).real() * (expA - 1.0 - a) * d;
 
         for ( int n = 1; n < N_; ++n ) {
             final double r = n * Math.PI * d;
-            final double U_n = 2.0 * d * (1.0 / (1.0 + r * r) * (expA + r * Math.sin(r * a) - Math.cos(r * a))
-                    - 1.0 / r * Math.sin(r * a));
+            final double U_n = 2.0 * d
+                    * (1.0 / (1.0 + r * r) * (expA + r * JQuantMath.sin(r * a) - JQuantMath.cos(r * a))
+                    - 1.0 / r * JQuantMath.sin(r * a));
 
             // chF(r, t) * exp(i * r * (x - a)) — take the real part
             final Complex phi = chF(r, maturity);
             final double angle = r * (x - a);
-            final double cos = Math.cos(angle);
-            final double sin = Math.sin(angle);
+            final double cos = JQuantMath.cos(angle);
+            final double sin = JQuantMath.sin(angle);
             // (a + b i)(cos + sin i).real = a*cos - b*sin
             final double realPart = phi.real() * cos - phi.imag() * sin;
             s += U_n * realPart;
@@ -180,7 +182,7 @@ public class COSHestonEngine
 
     /** Drift contribution to {@code c1}: {@code log(qf/df)}. */
     public double muT(final double t) {
-        return Math.log(
+        return JQuantMath.log(
                 model.process().dividendYield().currentLink().discount(t) / model.process().riskFreeRate().currentLink().discount(t));
     }
 
@@ -224,7 +226,8 @@ public class COSHestonEngine
 
     /** First Heston cumulant (mean of log-spot). Mathematica-emitted formula. */
     public double c1(final double t) {
-        return (-theta_ + Math.exp(kappa_ * t) * (theta_ - kappa_ * t * theta_ - v0_) + v0_) / (2.0 * Math.exp(
+        return (-theta_ + JQuantMath.exp(kappa_ * t) * (theta_ - kappa_ * t * theta_ - v0_) + v0_)
+                / (2.0 * JQuantMath.exp(
                 kappa_ * t) * kappa_);
     }
 
@@ -233,8 +236,8 @@ public class COSHestonEngine
         final double sigma2 = sigma_ * sigma_;
         final double kappa2 = kappa_ * kappa_;
         final double kappa3 = kappa2 * kappa_;
-        final double ekt = Math.exp(kappa_ * t);
-        final double e2kt = Math.exp(2.0 * kappa_ * t);
+        final double ekt = JQuantMath.exp(kappa_ * t);
+        final double e2kt = JQuantMath.exp(2.0 * kappa_ * t);
 
         return (sigma2 * (theta_ - 2.0 * v0_) + e2kt * (
                 8.0 * kappa3 * t * theta_ - 8.0 * kappa2 * (theta_ + rho_ * sigma_ * t * theta_ - v0_) + sigma2 * (
@@ -252,9 +255,9 @@ public class COSHestonEngine
         final double kappa3 = kappa2 * kappa_;
         final double kappa4 = kappa3 * kappa_;
         final double rho2 = rho_ * rho_;
-        final double ekt = Math.exp(kappa_ * t);
-        final double e2kt = Math.exp(2.0 * kappa_ * t);
-        final double e3kt = Math.exp(3.0 * kappa_ * t);
+        final double ekt = JQuantMath.exp(kappa_ * t);
+        final double e2kt = JQuantMath.exp(2.0 * kappa_ * t);
+        final double e3kt = JQuantMath.exp(3.0 * kappa_ * t);
 
         return -(sigma_ * (sigma3 * (theta_ - 3.0 * v0_) + e3kt * (
                 2.0 * (-11.0 * sigma3 - 24.0 * kappa4 * rho_ * t + 3.0 * kappa_ * sigma2 * (20.0 * rho_ + sigma_ * t)
@@ -289,10 +292,10 @@ public class COSHestonEngine
         final double rho3 = rho2 * rho_;
         final double t2 = t * t;
         final double t3 = t2 * t;
-        final double ekt = Math.exp(kappa_ * t);
-        final double e2kt = Math.exp(2.0 * kappa_ * t);
-        final double e3kt = Math.exp(3.0 * kappa_ * t);
-        final double e4kt = Math.exp(4.0 * kappa_ * t);
+        final double ekt = JQuantMath.exp(kappa_ * t);
+        final double e2kt = JQuantMath.exp(2.0 * kappa_ * t);
+        final double e3kt = JQuantMath.exp(3.0 * kappa_ * t);
+        final double e4kt = JQuantMath.exp(4.0 * kappa_ * t);
 
         return (sigma2 * (3.0 * sigma4 * (theta_ - 4.0 * v0_) + 3.0 * e4kt * (
                 (-93.0 * sigma4 + 64.0 * kappa5 * (t + 4.0 * rho2 * t) + 4.0 * kappa_ * sigma3 * (176.0 * rho_
@@ -343,7 +346,7 @@ public class COSHestonEngine
 
     /** Skewness of log-spot. */
     public double skew(final double t) {
-        return c3(t) / Math.pow(c2(t), 1.5);
+        return c3(t) / JQuantMath.pow(c2(t), 1.5);
     }
 
     /** Excess kurtosis (relative to normal) of log-spot. */

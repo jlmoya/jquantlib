@@ -27,6 +27,7 @@ import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.solvers1D.Brent;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.BlackVolTermStructure;
@@ -106,7 +107,7 @@ public class GBSMRNDCalculator {
         final double atmVariance = Math.sqrt(process_.blackVolatility().currentLink().blackVariance(t, fwd, true));
 
         final double atmX = new InverseCumulativeNormal().op(q);
-        final double guess = fwd * Math.exp(atmVariance * atmX);
+        final double guess = fwd * JQuantMath.exp(atmVariance * atmX);
 
         double lower = guess;
         while ( guess / lower < 65535.0 && cdf(lower, t) > q ) {

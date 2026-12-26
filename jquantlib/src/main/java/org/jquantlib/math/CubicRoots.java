@@ -10,6 +10,8 @@ package org.jquantlib.math;
 
 import java.util.Arrays;
 
+import org.jquantlib.math.transcendental.JQuantMath;
+
 /**
  * Real roots of a cubic equation, as {@code boost::math::tools::cubic_roots}, which C++ QuantLib uses.
  *
@@ -52,8 +54,8 @@ public final class CubicRoots {
         if ( R * R < Q * Q * Q ) {
             final double rtQ = Math.sqrt(Q);
             final double theta = Math.acos(R / (Q * rtQ)) / 3;
-            final double st = Math.sin(theta);
-            final double ct = Math.cos(theta);
+            final double st = JQuantMath.sin(theta);
+            final double ct = JQuantMath.cos(theta);
             roots[0] = -2 * rtQ * ct - p / 3;
             roots[1] = -rtQ * (-ct + Math.sqrt(3.0) * st) - p / 3;
             roots[2] = rtQ * (ct + Math.sqrt(3.0) * st) - p / 3;

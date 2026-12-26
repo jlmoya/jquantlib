@@ -26,6 +26,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.shortrate.onefactormodels.HullWhite;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.time.Date;
@@ -178,13 +179,13 @@ public class HybridHestonHullWhiteProcess extends StochasticProcess {
         final double dy = hestonProcess_.dividendYield().currentLink()
                 .forwardRate(s, t, Compounding.Continuous, Frequency.NoFrequency).rate();
 
-        final double df = Math.log(
+        final double df = JQuantMath.log(
                 hestonProcess_.riskFreeRate().currentLink().discount(t) / hestonProcess_.riskFreeRate().currentLink()
                         .discount(s));
 
-        final double eaT = Math.exp(-a * T);
-        final double eat = Math.exp(-a * t);
-        final double eas = Math.exp(-a * s);
+        final double eaT = JQuantMath.exp(-a * T);
+        final double eat = JQuantMath.exp(-a * t);
+        final double eas = JQuantMath.exp(-a * s);
         final double iat = 1.0 / eat;
         final double ias = 1.0 / eas;
 
@@ -239,7 +240,7 @@ public class HybridHestonHullWhiteProcess extends StochasticProcess {
             retVal[2] = hullWhiteProcess_.evolve(t0, r, dt, dw_2);
 
             final double vol = Math.sqrt(v1) * dw0;
-            retVal[0] = x0.get(0) * Math.exp(mu + vol);
+            retVal[0] = x0.get(0) * JQuantMath.exp(mu + vol);
         } else if ( discretization_ == Discretization.Euler ) {
             final double dw2 = dw.get(2);
             final double dw_2 = rho * dw0 - rho * xi / Math.sqrt(1.0 - xi * xi) * dw1
@@ -248,7 +249,7 @@ public class HybridHestonHullWhiteProcess extends StochasticProcess {
             retVal[2] = hullWhiteProcess_.evolve(t0, r, dt, dw_2);
 
             final double vol = eta * Math.sqrt(dt) * dw0;
-            retVal[0] = x0.get(0) * Math.exp(mu + vol);
+            retVal[0] = x0.get(0) * JQuantMath.exp(mu + vol);
         } else {
             throw new LibraryException("unknown discretization scheme");
         }

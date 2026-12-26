@@ -36,6 +36,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.BivariateCumulativeNormalDistributionDr78;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -104,16 +105,16 @@ public class AnalyticTwoAssetCorrelationEngine extends MultiAssetOption.EngineIm
 
         final double sqrtT = Math.sqrt(T);
 
-        final double y1 = (Math.log(s1 / strike) + (b1 - (sigma1 * sigma1) / 2.0) * T) / (sigma1 * sqrtT);
-        final double y2 = (Math.log(s2 / a.X2) + (b2 - (sigma2 * sigma2) / 2.0) * T) / (sigma2 * sqrtT);
+        final double y1 = (JQuantMath.log(s1 / strike) + (b1 - (sigma1 * sigma1) / 2.0) * T) / (sigma1 * sqrtT);
+        final double y2 = (JQuantMath.log(s2 / a.X2) + (b2 - (sigma2 * sigma2) / 2.0) * T) / (sigma2 * sqrtT);
 
         switch ( payoff.optionType() ) {
         case Call:
-            r.value = s2 * Math.exp((b2 - rRate) * T) * M.op(y2 + sigma2 * sqrtT, y1 + rho * sigma2 * sqrtT)
-                    - a.X2 * Math.exp(-rRate * T) * M.op(y2, y1);
+            r.value = s2 * JQuantMath.exp((b2 - rRate) * T) * M.op(y2 + sigma2 * sqrtT, y1 + rho * sigma2 * sqrtT)
+                    - a.X2 * JQuantMath.exp(-rRate * T) * M.op(y2, y1);
             break;
         case Put:
-            r.value = a.X2 * Math.exp(-rRate * T) * M.op(-y2, -y1) - s2 * Math.exp((b2 - rRate) * T) * M.op(
+            r.value = a.X2 * JQuantMath.exp(-rRate * T) * M.op(-y2, -y1) - s2 * JQuantMath.exp((b2 - rRate) * T) * M.op(
                     -y2 - sigma2 * sqrtT, -y1 - rho * sigma2 * sqrtT);
             break;
         default:

@@ -26,6 +26,7 @@ import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * @author Richard Gomes
@@ -95,7 +96,7 @@ public class GammaDistribution implements Ops.DoubleOp {
                 del *= x / ap;
                 sum += del;
                 if ( Math.abs(del) < Math.abs(sum) * 3.0e-7 )
-                    return sum * Math.exp(-x + a * Math.log(x) - gln);
+                    return sum * JQuantMath.exp(-x + a * JQuantMath.log(x) - gln);
             }
         } else {
             // Continued-fraction branch (Numerical Recipes gcf): produces
@@ -123,7 +124,7 @@ public class GammaDistribution implements Ops.DoubleOp {
                 final double del = d * c;
                 h *= del;
                 if ( Math.abs(del - 1.0) < Constants.QL_EPSILON )
-                    return 1.0 - h * Math.exp(-x + a * Math.log(x) - gln);
+                    return 1.0 - h * JQuantMath.exp(-x + a * JQuantMath.log(x) - gln);
             }
         }
 

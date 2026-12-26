@@ -57,11 +57,11 @@ public final class ModifiedBesselFunction {
     }
 
     public static double k(final double nu, final double x) {
-        return Math.PI / 2.0 * (realImpl(-nu, x, false) - realImpl(nu, x, false)) / Math.sin(Math.PI * nu);
+        return Math.PI / 2.0 * (realImpl(-nu, x, false) - realImpl(nu, x, false)) / JQuantMath.sin(Math.PI * nu);
     }
 
     public static double kExpWeighted(final double nu, final double x) {
-        return Math.PI / 2.0 * (realImpl(-nu, x, true) - realImpl(nu, x, true)) / Math.sin(Math.PI * nu);
+        return Math.PI / 2.0 * (realImpl(-nu, x, true) - realImpl(nu, x, true)) / JQuantMath.sin(Math.PI * nu);
     }
 
     // --- public surface (complex) ----------------------------------------
@@ -84,14 +84,16 @@ public final class ModifiedBesselFunction {
         if ( z.imag() == 0.0 && z.real() >= 0.0 ) {
             return Complex.real(k(nu, z.real()));
         }
-        return complexImpl(-nu, z, false).sub(complexImpl(nu, z, false)).mul(Math.PI / 2.0).div(Math.sin(Math.PI * nu));
+        return complexImpl(-nu, z, false).sub(complexImpl(nu, z, false)).mul(Math.PI
+                / 2.0).div(JQuantMath.sin(Math.PI * nu));
     }
 
     public static Complex kExpWeighted(final double nu, final Complex z) {
         if ( z.imag() == 0.0 && z.real() >= 0.0 ) {
             return Complex.real(kExpWeighted(nu, z.real()));
         }
-        return complexImpl(-nu, z, true).sub(complexImpl(nu, z, true)).mul(Math.PI / 2.0).div(Math.sin(Math.PI * nu));
+        return complexImpl(-nu, z, true).sub(complexImpl(nu, z, true)).mul(Math.PI
+                / 2.0).div(JQuantMath.sin(Math.PI * nu));
     }
 
     // --- kernels ---------------------------------------------------------
@@ -117,7 +119,7 @@ public final class ModifiedBesselFunction {
                 ++k;
                 QL.require(k < 1000, "max iterations exceeded");
             }
-            return sum * (expWeighted ? Math.exp(-x) : 1.0);
+            return sum * (expWeighted ? JQuantMath.exp(-x) : 1.0);
         } else {
             // Asymptotic expansion (real, real-x).
             double naK = 1.0;
@@ -136,7 +138,7 @@ public final class ModifiedBesselFunction {
             // C++ template specialisation I<Real>::value() returns 0.0,
             // so the i*exp(i*nu*pi)*w2*s2 term cancels out for real x.
             // Result is purely w1*s1 / sqrt(2*pi*x).
-            final double w1 = expWeighted ? 1.0 : Math.exp(x);
+            final double w1 = expWeighted ? 1.0 : JQuantMath.exp(x);
             return (1.0 / Math.sqrt(2.0 * Math.PI * x)) * (w1 * s1);
         }
     }

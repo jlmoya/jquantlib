@@ -31,6 +31,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.termstructures.Compounding;
@@ -108,47 +109,51 @@ public class SuoWangDoubleBarrierEngine extends DoubleBarrierOption.EngineImpl {
         double barrierOut = 0.0;
         double rebateIn = 0.0;
         for ( int n = -series_; n < series_; n++ ) {
-            final double d1 = D(S / H * Math.pow(L / H, 2.0 * n), vol * vol + mu, vol, T);
+            final double d1 = D(S / H * JQuantMath.pow(L / H, 2.0 * n), vol * vol + mu, vol, T);
             final double d2 = d1 - vol * Math.sqrt(T);
-            final double g1 = D(H / S * Math.pow(L / H, 2.0 * n - 1.0), vol * vol + mu, vol, T);
+            final double g1 = D(H / S * JQuantMath.pow(L / H, 2.0 * n - 1.0), vol * vol + mu, vol, T);
             final double g2 = g1 - vol * Math.sqrt(T);
-            final double h1 = D(S / H * Math.pow(L / H, 2.0 * n - 1.0), vol * vol + mu, vol, T);
+            final double h1 = D(S / H * JQuantMath.pow(L / H, 2.0 * n - 1.0), vol * vol + mu, vol, T);
             final double h2 = h1 - vol * Math.sqrt(T);
-            final double k1 = D(L / S * Math.pow(L / H, 2.0 * n - 1.0), vol * vol + mu, vol, T);
+            final double k1 = D(L / S * JQuantMath.pow(L / H, 2.0 * n - 1.0), vol * vol + mu, vol, T);
             final double k2 = k1 - vol * Math.sqrt(T);
-            final double d1_down = D(S / K_down * Math.pow(L / H, 2.0 * n), vol * vol + mu, vol, T);
+            final double d1_down = D(S / K_down * JQuantMath.pow(L / H, 2.0 * n), vol * vol + mu, vol, T);
             final double d2_down = d1_down - vol * Math.sqrt(T);
-            final double d1_up = D(S / K_up * Math.pow(L / H, 2.0 * n), vol * vol + mu, vol, T);
+            final double d1_up = D(S / K_up * JQuantMath.pow(L / H, 2.0 * n), vol * vol + mu, vol, T);
             final double d2_up = d1_up - vol * Math.sqrt(T);
-            final double k1_down = D((H * H) / (K_down * S) * Math.pow(L / H, 2.0 * n), vol * vol + mu, vol, T);
+            final double k1_down = D((H * H) / (K_down * S) * JQuantMath.pow(L / H, 2.0 * n), vol * vol + mu, vol, T);
             final double k2_down = k1_down - vol * Math.sqrt(T);
-            final double k1_up = D((H * H) / (K_up * S) * Math.pow(L / H, 2.0 * n), vol * vol + mu, vol, T);
+            final double k1_up = D((H * H) / (K_up * S) * JQuantMath.pow(L / H, 2.0 * n), vol * vol + mu, vol, T);
             final double k2_up = k1_up - vol * Math.sqrt(T);
 
             if ( payoff.optionType() == Option.Type.Call ) {
-                barrierOut += Math.pow(L / H, 2.0 * n * mu / (vol * vol)) * (
-                        df * S * Math.pow(L / H, 2.0 * n) * (f_.op(d1_down) - f_.op(d1)) - dd * K * (f_.op(d2_down)
-                                - f_.op(d2)) - df * Math.pow(L / H, 2.0 * n) * H * H / S * Math.pow(H / S,
-                                2.0 * mu / (vol * vol)) * (f_.op(k1_down) - f_.op(k1)) + dd * K * Math.pow(H / S,
+                barrierOut += JQuantMath.pow(L / H, 2.0 * n * mu / (vol * vol)) * (
+                        df * S * JQuantMath.pow(L / H, 2.0 * n) * (f_.op(d1_down) - f_.op(d1)) - dd * K
+                                * (f_.op(d2_down)
+                                - f_.op(d2)) - df * JQuantMath.pow(L / H, 2.0 * n) * H * H / S * JQuantMath.pow(H / S,
+                                2.0 * mu / (vol * vol)) * (f_.op(k1_down) - f_.op(k1)) + dd * K * JQuantMath.pow(H / S,
                                 2.0 * mu / (vol * vol)) * (f_.op(k2_down) - f_.op(k2)));
             } else if ( payoff.optionType() == Option.Type.Put ) {
-                barrierOut += Math.pow(L / H, 2.0 * n * mu / (vol * vol)) * (
-                        dd * K * (f_.op(h2) - f_.op(d2_up)) - df * S * Math.pow(L / H, 2.0 * n) * (f_.op(h1) - f_.op(
-                                d1_up)) - dd * K * Math.pow(H / S, 2.0 * mu / (vol * vol)) * (f_.op(g2) - f_.op(k2_up))
-                                + df * Math.pow(L / H, 2.0 * n) * H * H / S * Math.pow(H / S, 2.0 * mu / (vol * vol))
+                barrierOut += JQuantMath.pow(L / H, 2.0 * n * mu / (vol * vol)) * (
+                        dd * K * (f_.op(h2) - f_.op(d2_up)) - df * S * JQuantMath.pow(L / H, 2.0 * n)
+                                * (f_.op(h1) - f_.op(
+                                d1_up)) - dd * K * JQuantMath.pow(H / S, 2.0 * mu / (vol * vol))
+                                        * (f_.op(g2) - f_.op(k2_up))
+                                + df * JQuantMath.pow(L / H, 2.0 * n) * H * H / S
+                                        * JQuantMath.pow(H / S, 2.0 * mu / (vol * vol))
                                 * (f_.op(g1) - f_.op(k1_up)));
             } else {
                 throw new LibraryException("option type not recognized");
             }
 
-            final double v1 = D(H / S * Math.pow(H / L, 2.0 * n), -mu, vol, T);
-            final double v2 = D(H / S * Math.pow(H / L, 2.0 * n), mu, vol, T);
-            final double v3 = D(S / L * Math.pow(H / L, 2.0 * n), -mu, vol, T);
-            final double v4 = D(S / L * Math.pow(H / L, 2.0 * n), mu, vol, T);
-            rebateIn += dd * R_H * sgn * (Math.pow(L / H, 2.0 * n * mu / (vol * vol)) * f_.op(sgn * v1)
-                    - Math.pow(H / S, 2.0 * mu / (vol * vol)) * f_.op(-sgn * v2)) + dd * R_L * sgn * (
-                    Math.pow(L / S, 2.0 * mu / (vol * vol)) * f_.op(-sgn * v3)
-                            - Math.pow(H / L, 2.0 * n * mu / (vol * vol)) * f_.op(sgn * v4));
+            final double v1 = D(H / S * JQuantMath.pow(H / L, 2.0 * n), -mu, vol, T);
+            final double v2 = D(H / S * JQuantMath.pow(H / L, 2.0 * n), mu, vol, T);
+            final double v3 = D(S / L * JQuantMath.pow(H / L, 2.0 * n), -mu, vol, T);
+            final double v4 = D(S / L * JQuantMath.pow(H / L, 2.0 * n), mu, vol, T);
+            rebateIn += dd * R_H * sgn * (JQuantMath.pow(L / H, 2.0 * n * mu / (vol * vol)) * f_.op(sgn * v1)
+                    - JQuantMath.pow(H / S, 2.0 * mu / (vol * vol)) * f_.op(-sgn * v2)) + dd * R_L * sgn * (
+                    JQuantMath.pow(L / S, 2.0 * mu / (vol * vol)) * f_.op(-sgn * v3)
+                            - JQuantMath.pow(H / L, 2.0 * n * mu / (vol * vol)) * f_.op(sgn * v4));
         }
 
         // rebate paid at maturity
@@ -196,6 +201,6 @@ public class SuoWangDoubleBarrierEngine extends DoubleBarrierOption.EngineImpl {
     }
 
     private double D(final double X, final double lambda, final double sigma, final double T) {
-        return (Math.log(X) + lambda * T) / (sigma * Math.sqrt(T));
+        return (JQuantMath.log(X) + lambda * T) / (sigma * Math.sqrt(T));
     }
 }

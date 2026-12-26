@@ -25,6 +25,7 @@ package org.jquantlib.pricingengines.asian;
 import org.jquantlib.QL;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.montecarlo.MultiPath;
 import org.jquantlib.methods.montecarlo.Path;
 import org.jquantlib.methods.montecarlo.PathPricer;
@@ -83,11 +84,11 @@ public final class GeometricAPOHestonPathPricer extends PathPricer< MultiPath > 
             if ( product < maxValue / price ) {
                 product *= price;
             } else {
-                averagePrice *= Math.pow(product, 1.0 / fixings);
+                averagePrice *= JQuantMath.pow(product, 1.0 / fixings);
                 product = price;
             }
         }
-        averagePrice *= Math.pow(product, 1.0 / fixings);
+        averagePrice *= JQuantMath.pow(product, 1.0 / fixings);
         return discount_ * payoff_.get(averagePrice);
     }
 }

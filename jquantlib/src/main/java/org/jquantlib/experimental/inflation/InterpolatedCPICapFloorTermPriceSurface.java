@@ -38,6 +38,7 @@ import org.jquantlib.math.Closeness;
 import org.jquantlib.math.interpolations.Interpolation2D;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.BusinessDayConvention;
@@ -118,11 +119,11 @@ public class InterpolatedCPICapFloorTermPriceSurface< I extends Interpolation2D.
             final Period mat = cfMaturities_[j];
             final double df = nominalTS_.currentLink().discount(cpiOptionDateFromTenor(mat));
             final double atm_quote = atmRate(cpiOptionDateFromTenor(mat));
-            final double atm = Math.pow(1.0 + atm_quote, mat.length());
+            final double atm = JQuantMath.pow(1.0 + atm_quote, mat.length());
             final double S = atm * df;
             for ( int i = 0; i < cfStrikes_.length; ++i ) {
                 final double K_quote = cfStrikes_[i];
-                final double K = Math.pow(1.0 + K_quote, mat.length());
+                final double K = JQuantMath.pow(1.0 + K_quote, mat.length());
                 int indF = -1;
                 for ( int q = 0; q < fStrikes_.length; q++ ) {
                     if ( Closeness.isCloseEnough(fStrikes_[q], cfStrikes_[i]) ) {

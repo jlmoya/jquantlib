@@ -31,6 +31,7 @@ import org.jquantlib.math.integrals.GaussLobattoIntegral;
 import org.jquantlib.math.interpolations.NaturalCubicInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.meshers.Concentrating1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesherComposite;
@@ -252,13 +253,14 @@ public class LocalVolRNDCalculator extends LazyObject implements RiskNeutralDens
         if ( t <= tMin ) {
             final double vol = localVol.localVol(0.0, spot.value());
             final double stdDev = vol * Math.sqrt(t);
-            final double xm0 = -0.5 * stdDev * stdDev + Math.log(spot.value() * qTS.discount(t) / rTS.discount(t));
+            final double xm0 = -0.5 * stdDev * stdDev
+                    + JQuantMath.log(spot.value() * qTS.discount(t) / rTS.discount(t));
             return new NormalDistribution(xm0, stdDev).op(x);
         } else if ( t <= timeGrid.at(1) ) {
             final double vol = localVol.localVol(0.0, spot.value());
             final double stdDev = vol * Math.sqrt(tMin);
             final double xm0 =
-                    -0.5 * stdDev * stdDev + Math.log(spot.value() * qTS.discount(tMin) / rTS.discount(tMin));
+                    -0.5 * stdDev * stdDev + JQuantMath.log(spot.value() * qTS.discount(tMin) / rTS.discount(tMin));
             final NormalDistribution g = new NormalDistribution(xm0, stdDev);
 
             final double deltaT = timeGrid.at(1) - tMin;
@@ -336,7 +338,8 @@ public class LocalVolRNDCalculator extends LazyObject implements RiskNeutralDens
         if ( closeGridTime == 0.0 ) {
             final double[] locs0 = xm.get(0).locations();
             final double stepSize = 0.02 * (locs0[locs0.length - 1] - locs0[0]);
-            return new InvCDFHelper(this, Math.log(spot.value()), 0.1 * localVolProbEps, maxIter, stepSize).inverseCDF(
+            return new InvCDFHelper(this, JQuantMath.log(spot.value()), 0.1 * localVolProbEps, maxIter,
+                    stepSize).inverseCDF(
                     p, t);
         } else {
             final int idx = timeGrid.index(closeGridTime) - 1;
@@ -372,7 +375,7 @@ public class LocalVolRNDCalculator extends LazyObject implements RiskNeutralDens
             return xm.get(idx - 1);
         } else {
             final double[] flat = new double[xGrid];
-            final double xLog = Math.log(spot.value());
+            final double xLog = JQuantMath.log(spot.value());
             for ( int i = 0; i < xGrid; ++i ) {
                 flat[i] = xLog;
             }
@@ -401,7 +404,7 @@ public class LocalVolRNDCalculator extends LazyObject implements RiskNeutralDens
 
         final double vol = localVol.localVol(0.0, spot.value());
         final double stdDev = vol * Math.sqrt(t);
-        double xm0 = -0.5 * stdDev * stdDev + Math.log(spot.value() * qTS.discount(t) / rTS.discount(t));
+        double xm0 = -0.5 * stdDev * stdDev + JQuantMath.log(spot.value() * qTS.discount(t) / rTS.discount(t));
 
         final double stdDevOfFirstStep = vol * Math.sqrt(sT);
         final double normInvEps = new InverseCumulativeNormal().op(1.0 - localVolProbEps);
@@ -462,7 +465,7 @@ public class LocalVolRNDCalculator extends LazyObject implements RiskNeutralDens
                 // Mean local-vol on current support
                 final Array vols = new Array(x.size());
                 for ( int j = 0; j < vols.size(); ++j ) {
-                    vols.set(j, localVol.localVol(t + dt, Math.exp(x.get(j))));
+                    vols.set(j, localVol.localVol(t + dt, JQuantMath.exp(x.get(j))));
                 }
                 final double vm = new DiscreteSimpsonIntegral().op(x, vols) / (x.get(x.size() - 1) - x.get(0));
 

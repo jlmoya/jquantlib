@@ -24,6 +24,7 @@ import org.jquantlib.QL;
 import org.jquantlib.experimental.math.HybridSimulatedAnnealing.Reannealing;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.Problem;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Finite-difference reannealing. In multidimensional problems, different dimensions might have different sensitivities;
@@ -95,9 +96,9 @@ public final class ReannealingFiniteDifferences implements Reannealing {
             final double tRatio = initialTemp_.get(i) / currTemp.get(i);
             final double sRatio = finiteDiffMax / finiteDiffs.get(i);
             if ( sRatio * tRatio < functionTol_ ) {
-                steps.set(i, Math.pow(Math.abs(Math.log(functionTol_)), (double) N_));
+                steps.set(i, JQuantMath.pow(Math.abs(JQuantMath.log(functionTol_)), (double) N_));
             } else {
-                steps.set(i, Math.pow(Math.abs(Math.log(sRatio * tRatio)), (double) N_));
+                steps.set(i, JQuantMath.pow(Math.abs(JQuantMath.log(sRatio * tRatio)), (double) N_));
             }
         }
     }

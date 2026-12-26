@@ -22,6 +22,7 @@
 package org.jquantlib.experimental.math;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Levy Flight (a.k.a. Pareto Type I) distribution.
@@ -98,7 +99,7 @@ public class LevyFlightDistribution {
         if ( x < xm_ ) {
             return 0.0;
         }
-        return alpha_ * Math.pow(xm_ / x, alpha_) / x;
+        return alpha_ * JQuantMath.pow(xm_ / x, alpha_) / x;
     }
 
     /**
@@ -111,7 +112,7 @@ public class LevyFlightDistribution {
      * @param u uniform variate in {@code (0, 1)}
      */
     public double draw(final double u) {
-        return xm_ * Math.pow(u, -1.0 / alpha_);
+        return xm_ * JQuantMath.pow(u, -1.0 / alpha_);
     }
 
     /** Parameter holder. */

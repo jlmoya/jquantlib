@@ -31,6 +31,7 @@ import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.Constraint;
 import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.OptimizationMethod;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Exponential-splines fitting method.
@@ -107,18 +108,18 @@ public class ExponentialSplinesFitting extends FittingMethod {
 
         if ( !constrainAtZero_ ) {
             for ( int i = 0; i < N - 1; ++i ) {
-                d += x.get(i) * Math.exp(-kappa * (i + 1) * t);
+                d += x.get(i) * JQuantMath.exp(-kappa * (i + 1) * t);
             }
         } else {
             // notation:
             // d(t) = coeff * exp(-kappa*1*t) + x[0] * exp(-kappa*2*t) +
             //        x[1] * exp(-kappa*3*t) + .. + x[7] * exp(-kappa*9*t)
             for ( int i = 0; i < N - 1; ++i ) {
-                d += x.get(i) * Math.exp(-kappa * (i + 2) * t);
+                d += x.get(i) * JQuantMath.exp(-kappa * (i + 2) * t);
                 coeff += x.get(i);
             }
             coeff = 1.0 - coeff;
-            d += coeff * Math.exp(-kappa * t);
+            d += coeff * JQuantMath.exp(-kappa * t);
         }
 
         return d;

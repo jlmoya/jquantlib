@@ -29,6 +29,7 @@ import org.jquantlib.lang.annotation.QualityAssurance.Version;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.solvers1D.Brent;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.lattices.Lattice;
 import org.jquantlib.methods.lattices.Tree;
 import org.jquantlib.methods.lattices.TreeLattice1D;
@@ -207,7 +208,7 @@ public abstract class OneFactorModel extends ShortRateModel {
             //   Rate r = dynamics_->shortRate(timeGrid()[i], x) + spread_;
             /*@Rate*/
             final double r = dynamics_.shortRate(timeGrid().get(i), x) + spread_;
-            return Math.exp(-r * timeGrid().dt(i));
+            return JQuantMath.exp(-r * timeGrid().dt(i));
         }
 
         /**

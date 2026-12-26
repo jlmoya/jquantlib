@@ -26,6 +26,7 @@ import java.util.List;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Simulated Annealing optimizer (Numerical Recipes in C, 2nd ed., Chapter 10.9).
@@ -170,7 +171,7 @@ public class SimulatedAnnealing extends OptimizationMethod {
             yb_ = ytry_;
             pb_ = ptry_.clone();
         }
-        yflu_ = ytry_ - tt_ * Math.log(rngNext());
+        yflu_ = ytry_ - tt_ * JQuantMath.log(rngNext());
         if ( yflu_ < yhi_ ) {
             values_.set(ihi_, ytry_);
             yhi_ = yflu_;
@@ -233,9 +234,9 @@ public class SimulatedAnnealing extends OptimizationMethod {
                 tt_ = -T_;
                 ilo_ = 0;
                 ihi_ = 1;
-                ynhi_ = values_.get(0) + tt_ * Math.log(rngNext());
+                ynhi_ = values_.get(0) + tt_ * JQuantMath.log(rngNext());
                 ylo_ = ynhi_;
-                yhi_ = values_.get(1) + tt_ * Math.log(rngNext());
+                yhi_ = values_.get(1) + tt_ * JQuantMath.log(rngNext());
                 if ( ylo_ > yhi_ ) {
                     ihi_ = 0;
                     ilo_ = 1;
@@ -244,7 +245,7 @@ public class SimulatedAnnealing extends OptimizationMethod {
                     ylo_ = ynhi_;
                 }
                 for ( i_ = 2; i_ < n_ + 1; i_++ ) {
-                    yt_ = values_.get(i_) + tt_ * Math.log(rngNext());
+                    yt_ = values_.get(i_) + tt_ * JQuantMath.log(rngNext());
                     if ( yt_ <= ylo_ ) {
                         ilo_ = i_;
                         ylo_ = yt_;
@@ -306,7 +307,7 @@ public class SimulatedAnnealing extends OptimizationMethod {
                 break;
             case ConstantBudget:
                 if ( iteration_ <= K_ ) {
-                    T_ = T0_ * Math.pow(1.0 - (double) iteration_ / (double) K_, alpha_);
+                    T_ = T0_ * JQuantMath.pow(1.0 - (double) iteration_ / (double) K_, alpha_);
                 } else {
                     T_ = 0.0;
                 }

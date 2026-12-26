@@ -25,6 +25,7 @@ import org.jquantlib.instruments.Payoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.math.SampledCurve;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.BoundaryCondition;
 import org.jquantlib.methods.finitedifferences.NeumannBC;
 import org.jquantlib.methods.finitedifferences.OperatorFactory;
@@ -112,7 +113,7 @@ public class FDVanillaEngine {
         /* Real */
         final double prefactor = 1.0 + 0.02 / volSqrtTime;
         /* Real */
-        final double minMaxFactor = Math.exp(4.0 * prefactor * volSqrtTime);
+        final double minMaxFactor = JQuantMath.exp(4.0 * prefactor * volSqrtTime);
         sMin = center / minMaxFactor; // underlying grid min value
         sMax = center * minMaxFactor; // underlying grid max value
     }

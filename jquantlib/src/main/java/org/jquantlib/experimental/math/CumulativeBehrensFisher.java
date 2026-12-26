@@ -23,6 +23,7 @@ package org.jquantlib.experimental.math;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.Factorial;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -174,7 +175,8 @@ public class CumulativeBehrensFisher {
             integral += polyConvolved_.get(1) * x / squared;
         }
         for ( int exponent = 2; exponent < polyConvolved_.size(); ++exponent ) {
-            integral -= polyConvolved_.get(exponent) * FACT.get(exponent - 1) * Math.sin(exponent * atan2xa) / Math.pow(
+            integral -= polyConvolved_.get(exponent) * FACT.get(exponent - 1) * JQuantMath.sin(exponent * atan2xa)
+                    / JQuantMath.pow(
                     rootsqr, exponent);
         }
         return 0.5 + integral / Math.PI;
@@ -188,7 +190,8 @@ public class CumulativeBehrensFisher {
         final double atan2xa = Math.atan2(-x, a_);
         for ( int exponent = 1; exponent < polyConvolved_.size(); ++exponent ) {
             integral +=
-                    polyConvolved_.get(exponent) * FACT.get(exponent) * Math.cos((exponent + 1) * atan2xa) / Math.pow(
+                    polyConvolved_.get(exponent) * FACT.get(exponent) * JQuantMath.cos((exponent + 1) * atan2xa)
+                            / JQuantMath.pow(
                             rootsqr, exponent + 1);
         }
         return integral / Math.PI;

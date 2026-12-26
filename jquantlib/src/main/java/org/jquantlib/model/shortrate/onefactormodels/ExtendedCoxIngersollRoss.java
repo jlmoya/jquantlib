@@ -28,6 +28,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.NonCentralCumulativeChiSquareDistribution;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.lattices.Lattice;
 import org.jquantlib.methods.lattices.TrinomialTree;
 import org.jquantlib.model.Parameter;
@@ -105,8 +106,9 @@ public class ExtendedCoxIngersollRoss extends CoxIngersollRoss implements TermSt
         final double pt = termstructureConsistentModel.termStructure().currentLink().discount(t);
         final double ps = termstructureConsistentModel.termStructure().currentLink().discount(s);
         final double value =
-                super.A(t, s) * Math.exp(B(t, s) * phi_.get(t)) * (ps * super.A(0.0, t) * Math.exp(-B(0.0, t) * x0()))
-                        / (pt * super.A(0.0, s) * Math.exp(-B(0.0, s) * x0()));
+                super.A(t, s) * JQuantMath.exp(B(t, s) * phi_.get(t))
+                        * (ps * super.A(0.0, t) * JQuantMath.exp(-B(0.0, t) * x0()))
+                        / (pt * super.A(0.0, s) * JQuantMath.exp(-B(0.0, s) * x0()));
         return value;
     }
 
@@ -127,20 +129,20 @@ public class ExtendedCoxIngersollRoss extends CoxIngersollRoss implements TermSt
                 .forwardRate(0.0, 0.0, Compounding.Continuous, Frequency.NoFrequency).rate();
         final double b = B(t, s);
 
-        final double rho = 2.0 * h / (sigma2 * (Math.exp(h * t) - 1.0));
+        final double rho = 2.0 * h / (sigma2 * (JQuantMath.exp(h * t) - 1.0));
         final double psi = (k() + h) / sigma2;
 
         final double df = 4.0 * k() * theta() / sigma2;
-        final double ncps = 2.0 * rho * rho * (r0 - phi_.get(0.0)) * Math.exp(h * t) / (rho + psi + b);
-        final double ncpt = 2.0 * rho * rho * (r0 - phi_.get(0.0)) * Math.exp(h * t) / (rho + psi);
+        final double ncps = 2.0 * rho * rho * (r0 - phi_.get(0.0)) * JQuantMath.exp(h * t) / (rho + psi + b);
+        final double ncpt = 2.0 * rho * rho * (r0 - phi_.get(0.0)) * JQuantMath.exp(h * t) / (rho + psi);
 
         final NonCentralCumulativeChiSquareDistribution chis = new NonCentralCumulativeChiSquareDistribution(df, ncps);
         final NonCentralCumulativeChiSquareDistribution chit = new NonCentralCumulativeChiSquareDistribution(df, ncpt);
 
-        final double discountShift = (discountT * super.A(0.0, s) * Math.exp(-B(0.0, s) * x0()))
-                / (discountS * super.A(0.0, t) * Math.exp(-B(0.0, t) * x0()));
+        final double discountShift = (discountT * super.A(0.0, s) * JQuantMath.exp(-B(0.0, s) * x0()))
+                / (discountS * super.A(0.0, t) * JQuantMath.exp(-B(0.0, t) * x0()));
 
-        final double z = (Math.log(super.A(t, s) / strike) - Math.log(discountShift)) / b;
+        final double z = (JQuantMath.log(super.A(t, s) / strike) - JQuantMath.log(discountShift)) / b;
         final double call =
                 discountS * chis.op(2.0 * z * (rho + psi + b)) - strike * discountT * chit.op(2.0 * z * (rho + psi));
         if ( type.equals(Option.Type.Call) )
@@ -210,7 +212,7 @@ public class ExtendedCoxIngersollRoss extends CoxIngersollRoss implements TermSt
                 final double forwardRate = termStructure.currentLink()
                         .forwardRate(t, t, Compounding.Continuous, Frequency.NoFrequency).rate();
                 final double h = Math.sqrt(k * k + 2.0 * sigma * sigma);
-                final double expth = Math.exp(t * h);
+                final double expth = JQuantMath.exp(t * h);
                 final double temp = 2.0 * h + (k + h) * (expth - 1.0);
                 final double phi =
                         forwardRate - 2.0 * k * theta * (expth - 1.0) / temp - x0 * 4.0 * h * h * expth / (temp * temp);

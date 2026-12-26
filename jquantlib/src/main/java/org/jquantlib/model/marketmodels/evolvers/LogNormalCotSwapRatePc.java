@@ -29,6 +29,7 @@ package org.jquantlib.model.marketmodels.evolvers;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.marketmodels.*;
 import org.jquantlib.model.marketmodels.curvestates.CoterminalSwapCurveState;
 import org.jquantlib.model.marketmodels.driftcomputation.SMMDriftCalculator;
@@ -126,7 +127,7 @@ public class LogNormalCotSwapRatePc extends MarketModelEvolver {
     private void setCoterminalSwapRates(final double[] swapRates) {
         QL.require(swapRates.length == numberOfRates_, "mismatch between swapRates and rateTimes");
         for ( int i = 0; i < numberOfRates_; ++i ) {
-            initialLogSwapRates_[i] = Math.log(swapRates[i] + displacements_[i]);
+            initialLogSwapRates_[i] = JQuantMath.log(swapRates[i] + displacements_[i]);
         }
         curveState_.setOnCoterminalSwapRates(swapRates);
         calculators_[initialStep_].compute(curveState_, initialDrifts_);
@@ -171,7 +172,7 @@ public class LogNormalCotSwapRatePc extends MarketModelEvolver {
                 inner += A.get(i, f) * brownians_[f];
             }
             logSwapRates_[i] += inner;
-            swapRates_[i] = Math.exp(logSwapRates_[i]) - displacements_[i];
+            swapRates_[i] = JQuantMath.exp(logSwapRates_[i]) - displacements_[i];
         }
 
         // intermediate curve state update
@@ -183,7 +184,7 @@ public class LogNormalCotSwapRatePc extends MarketModelEvolver {
         // d) correct rates using both drifts
         for ( int i = alive; i < numberOfRates_; ++i ) {
             logSwapRates_[i] += (drifts2_[i] - drifts1_[i]) / 2.0;
-            swapRates_[i] = Math.exp(logSwapRates_[i]) - displacements_[i];
+            swapRates_[i] = JQuantMath.exp(logSwapRates_[i]) - displacements_[i];
         }
 
         // e) update curve state
