@@ -1058,9 +1058,15 @@ public class QuantoOptionTest {
                     + "\n    expected:   " + expected);
         }
 
-        // C++ prices the option a second time with the same engine where its message speaks of local volatility
+        // v1.44.1 quantooption.cpp:1197-1214 repeats the default engine.
         option.setPricingEngine(new FdBlackScholesVanillaEngine(
                 bsmProcess, dividends, quantoHelper, 100, 400, 1));
+        final double repeated = option.NPV();
+        assertEquals("second Black-Scholes price", expected, repeated, tol);
+        assertEquals("repeated Black-Scholes", bsCalculated, repeated, 1.0e-6);
+
+        option.setPricingEngine(new FdBlackScholesVanillaEngine(
+                bsmProcess, dividends, quantoHelper, 100, 400, 1, FdmSchemeDesc.Douglas(), true));
         final double localVolCalculated = option.NPV();
         assertEquals("local volatility", expected, localVolCalculated, tol);
         assertEquals("local volatility and Black-Scholes", bsCalculated, localVolCalculated, 1.0e-6);
