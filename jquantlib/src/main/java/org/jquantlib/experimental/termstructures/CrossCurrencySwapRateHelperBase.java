@@ -97,6 +97,7 @@ public abstract class CrossCurrencySwapRateHelperBase extends RelativeDateRateHe
             final boolean paymentLagOnNotionalExchanges) {
 
         super(quote);
+        beginConstruction();
         tenor_ = tenor;
         fixingDays_ = fixingDays;
         calendar_ = calendar;
@@ -108,6 +109,7 @@ public abstract class CrossCurrencySwapRateHelperBase extends RelativeDateRateHe
 
         // the handle, not its current link: the link may be empty now, or change later
         collateralHandle_.addObserver(this);
+        endConstruction();
     }
 
     // -------------------------------------------------------------------------

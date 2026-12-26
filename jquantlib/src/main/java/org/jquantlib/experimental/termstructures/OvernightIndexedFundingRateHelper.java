@@ -128,6 +128,7 @@ public class OvernightIndexedFundingRateHelper extends RelativeDateRateHelper {
             final DayCounter paymentDayCounter, final int paymentLag, final boolean telescopicValueDates,
             final DateGeneration.Rule rule, final Pillar.Choice pillar, final Date customPillarDate) {
         super(margin);
+        beginConstruction();
         tenor_ = tenor;
         settlementDays_ = settlementDays;
         startDate_ = new Date();
@@ -143,6 +144,7 @@ public class OvernightIndexedFundingRateHelper extends RelativeDateRateHelper {
         rule_ = rule;
         pillarChoice_ = pillar;
         initialize(customPillarDate);
+        endConstruction();
     }
 
     /** Without payment lag, with the pillar at the last relevant date. */
@@ -173,6 +175,7 @@ public class OvernightIndexedFundingRateHelper extends RelativeDateRateHelper {
             final int paymentLag, final boolean telescopicValueDates, final DateGeneration.Rule rule,
             final Pillar.Choice pillar, final Date customPillarDate) {
         super(margin, false);
+        beginConstruction();
         tenor_ = new Period();
         settlementDays_ = Constants.NULL_NATURAL;
         startDate_ = startDate.clone();
@@ -188,6 +191,7 @@ public class OvernightIndexedFundingRateHelper extends RelativeDateRateHelper {
         rule_ = rule;
         pillarChoice_ = pillar;
         initialize(customPillarDate);
+        endConstruction();
     }
 
     private void initialize(final Date customPillarDate) {

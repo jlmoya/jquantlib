@@ -216,6 +216,7 @@ public class SwapRateHelper extends RelativeDateRateHelper {
             final Date customPillarDate, final boolean endOfMonth, final Boolean useIndexedCoupons,
             final BusinessDayConvention floatConvention, final FloatingRateCouponPricer couponPricer) {
         super(rate);
+        beginConstruction();
         this.tenor = tenor;
         this.startDate = new Date();
         this.endDate = new Date();
@@ -234,6 +235,7 @@ public class SwapRateHelper extends RelativeDateRateHelper {
         this.floatConvention = floatConvention;
         this.couponPricer = couponPricer;
         initialize(customPillarDate);
+        endConstruction();
     }
 
     public SwapRateHelper(final Handle< Quote > rate, final Date startDate, final Date endDate,
@@ -262,6 +264,7 @@ public class SwapRateHelper extends RelativeDateRateHelper {
             final Date customPillarDate, final boolean endOfMonth, final Boolean useIndexedCoupons,
             final BusinessDayConvention floatConvention, final FloatingRateCouponPricer couponPricer) {
         super(rate, false);
+        beginConstruction();
         QL.require(fixedFrequency != Frequency.Once,
                 "fixedFrequency == Once is not supported when passing explicit startDate and endDate");
         this.tenor = new Period();
@@ -282,6 +285,7 @@ public class SwapRateHelper extends RelativeDateRateHelper {
         this.floatConvention = floatConvention;
         this.couponPricer = couponPricer;
         initialize(customPillarDate);
+        endConstruction();
     }
 
     private void initialize(final Date customPillarDate) {

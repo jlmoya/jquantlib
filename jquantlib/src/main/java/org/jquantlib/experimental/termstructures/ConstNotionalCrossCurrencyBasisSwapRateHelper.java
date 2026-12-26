@@ -176,7 +176,9 @@ public class ConstNotionalCrossCurrencyBasisSwapRateHelper extends CrossCurrency
                 collateralCurve, isFxBaseCurrencyCollateralCurrency, isBasisOnFxBaseCurrencyLeg, paymentFrequency,
                 paymentLag, quoteCurrencyPaymentFrequency, useIndexedCoupons, paymentLagOnNotionalExchanges,
                 baseStubIndexSelection, quoteStubIndexSelection);
+        beginConstruction();
         buildSwap();
+        endConstruction();
     }
 
     // -------------------------------------------------------------------------

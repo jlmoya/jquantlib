@@ -120,6 +120,7 @@ public class ZeroCouponInflationSwapHelper extends RelativeDateBootstrapHelper< 
             final CPI.InterpolationType observationInterpolation, final Pillar.Choice pillar,
             final Date customPillarDate) {
         super(quote, startDate.isNull());
+        beginConstruction();
         this.swapObsLag = swapObsLag;
         this.startDate = startDate.clone();
         this.maturity = endDate.clone();
@@ -175,6 +176,7 @@ public class ZeroCouponInflationSwapHelper extends RelativeDateBootstrapHelper< 
 
         this.zii.addObserver(this);
         initializeDates();
+        endConstruction();
     }
 
     //

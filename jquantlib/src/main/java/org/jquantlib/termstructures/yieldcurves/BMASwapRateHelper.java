@@ -68,6 +68,7 @@ public class BMASwapRateHelper extends RelativeDateRateHelper {
             // libor leg
             final IborIndex iborIndex) {
         super(liborFraction);
+        beginConstruction();
 
         this.tenor = tenor;
         this.settlementDays = settlementDays;
@@ -83,6 +84,7 @@ public class BMASwapRateHelper extends RelativeDateRateHelper {
         this.bmaIndex.addObserver(this);
 
         initializeDates();
+        endConstruction();
     }
 
     //

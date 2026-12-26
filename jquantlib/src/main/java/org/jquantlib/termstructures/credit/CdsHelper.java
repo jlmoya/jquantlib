@@ -113,6 +113,7 @@ public abstract class CdsHelper extends RelativeDateDefaultProbabilityHelper {
             final boolean paysAtDefaultTime, final Date startDate, final DayCounter lastPeriodDayCounter,
             final boolean rebatesAccrual, final PricingModel model, final Date tradeDate) {
         super(quote);
+        beginConstruction();
         this.tenor_ = tenor;
         this.settlementDays_ = settlementDays;
         this.calendar_ = calendar;
@@ -136,6 +137,7 @@ public abstract class CdsHelper extends RelativeDateDefaultProbabilityHelper {
         if ( discountCurve != null ) {
             discountCurve.addObserver(this);
         }
+        endConstruction();
     }
 
     /** With the number itself as the quote. */

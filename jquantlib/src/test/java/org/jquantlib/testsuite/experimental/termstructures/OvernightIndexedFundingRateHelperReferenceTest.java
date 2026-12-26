@@ -80,8 +80,7 @@ public class OvernightIndexedFundingRateHelperReferenceTest {
 
     @After
     public void forgetFixingsAndHelpers() {
-        // a helper with a custom pillar refuses to move to the evaluation dates of the other cases, and one that was
-        // refused is still an observer
+        // a helper with a custom pillar refuses to move to the evaluation dates of the other cases
         new Settings().evaluationDate().deleteObservers();
         IndexManager.getInstance().notifier(new Sofr().name()).deleteObservers();
         IndexManager.getInstance().clearHistories();

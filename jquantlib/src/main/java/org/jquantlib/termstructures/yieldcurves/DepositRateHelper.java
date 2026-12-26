@@ -72,9 +72,11 @@ public class DepositRateHelper extends RelativeDateRateHelper {
             final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
             final DayCounter dayCounter) {
         super(rate);
+        beginConstruction();
         this.iborIndex = new IborIndex("no-fix", // never take fixing into account
                 tenor, fixingDays, new Currency(), calendar, convention, endOfMonth, dayCounter, termStructureHandle);
         initializeDates();
+        endConstruction();
     }
 
     /**
@@ -91,11 +93,13 @@ public class DepositRateHelper extends RelativeDateRateHelper {
             final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
             final DayCounter dayCounter) {
         super(rate);
+        beginConstruction();
 
         this.iborIndex = new IborIndex("no-fix", // never take fixing into account
                 tenor, fixingDays, new Currency(), calendar, convention, endOfMonth, dayCounter,
                 this.termStructureHandle);
         initializeDates();
+        endConstruction();
     }
 
     /**
@@ -105,9 +109,11 @@ public class DepositRateHelper extends RelativeDateRateHelper {
      */
     public DepositRateHelper(final Handle< Quote > rate, final IborIndex iborIndex) {
         super(rate);
+        beginConstruction();
 
         this.iborIndex = iborIndex.clone(termStructureHandle).currentLink();
         initializeDates();
+        endConstruction();
     }
 
     /**
@@ -117,9 +123,11 @@ public class DepositRateHelper extends RelativeDateRateHelper {
      */
     public DepositRateHelper(final  /*@Rate*/ double rate, final IborIndex i) {
         super(rate);
+        beginConstruction();
 
         this.iborIndex = i.clone(termStructureHandle).currentLink();
         initializeDates();
+        endConstruction();
     }
 
     /**
@@ -127,16 +135,20 @@ public class DepositRateHelper extends RelativeDateRateHelper {
      */
     public DepositRateHelper(final Handle< Quote > rate, final Date fixingDate, final IborIndex i) {
         super(rate, false);
+        beginConstruction();
         this.fixingDate = fixingDate.clone();
         this.iborIndex = i.clone(termStructureHandle).currentLink();
         initializeDates();
+        endConstruction();
     }
 
     public DepositRateHelper(final /*@Rate*/ double rate, final Date fixingDate, final IborIndex i) {
         super(rate, false);
+        beginConstruction();
         this.fixingDate = fixingDate.clone();
         this.iborIndex = i.clone(termStructureHandle).currentLink();
         initializeDates();
+        endConstruction();
     }
 
     //

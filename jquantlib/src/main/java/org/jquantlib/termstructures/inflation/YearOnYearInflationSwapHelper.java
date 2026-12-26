@@ -127,6 +127,7 @@ public class YearOnYearInflationSwapHelper extends RelativeDateBootstrapHelper< 
             final Handle< YieldTermStructure > nominalTermStructure, final Pillar.Choice pillar,
             final Date customPillarDate) {
         super(quote, startDate.isNull());
+        beginConstruction();
         this.swapObsLag = swapObsLag;
         this.startDate = startDate.clone();
         this.maturity = endDate.clone();
@@ -186,6 +187,7 @@ public class YearOnYearInflationSwapHelper extends RelativeDateBootstrapHelper< 
         this.yii.addObserver(this);
         this.nominalTermStructure.addObserver(this);
         initializeDates();
+        endConstruction();
     }
 
     //

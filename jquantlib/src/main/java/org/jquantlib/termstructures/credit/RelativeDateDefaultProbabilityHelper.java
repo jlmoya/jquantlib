@@ -73,7 +73,7 @@ public abstract class RelativeDateDefaultProbabilityHelper extends DefaultProbab
 
     @Override
     public void update() {
-        if ( updateDates_ ) {
+        if ( !isUnderConstruction() && updateDates_ ) {
             final Date today = new Settings().evaluationDate();
             if ( !today.eq(evaluationDate_) ) {
                 evaluationDate_ = today.clone();

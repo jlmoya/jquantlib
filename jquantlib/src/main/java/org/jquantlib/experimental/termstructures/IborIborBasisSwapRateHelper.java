@@ -123,6 +123,7 @@ public class IborIborBasisSwapRateHelper extends RelativeDateRateHelper {
             final StubIndexSelection otherStubIndexSelection) {
 
         super(basis);
+        beginConstruction();
         tenor_ = tenor;
         settlementDays_ = settlementDays;
         calendar_ = calendar;
@@ -163,6 +164,7 @@ public class IborIborBasisSwapRateHelper extends RelativeDateRateHelper {
         }
 
         initializeDates();
+        endConstruction();
     }
 
     // -------------------------------------------------------------------------

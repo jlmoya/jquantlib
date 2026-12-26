@@ -46,7 +46,7 @@ public abstract class RelativeDateBootstrapHelper< TS extends TermStructure > ex
 
     @Override
     public void update() {
-        if ( updateDates ) {
+        if ( !isUnderConstruction() && updateDates ) {
             final Date today = new Settings().evaluationDate();
             if ( !today.eq(evaluationDate) ) {
                 evaluationDate = today.clone();

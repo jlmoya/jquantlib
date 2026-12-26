@@ -202,11 +202,13 @@ public class MtMCrossCurrencyBasisSwapRateHelper extends CrossCurrencyBasisSwapR
                 collateralCurve, isFxBaseCurrencyCollateralCurrency, isBasisOnFxBaseCurrencyLeg, paymentFrequency,
                 paymentLag, quoteCurrencyPaymentFrequency, useIndexedCoupons, false, baseStubIndexSelection,
                 quoteStubIndexSelection);
+        beginConstruction();
 
         isFxBaseCurrencyLegResettable_ = isFxBaseCurrencyLegResettable;
         fxResetFixingDays_ = fxResetFixingDays;
         fxResetFixingCalendar_ = fxResetFixingCalendar;
         buildSwap();
+        endConstruction();
     }
 
     // -------------------------------------------------------------------------
