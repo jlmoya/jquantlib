@@ -95,12 +95,11 @@ public class TimeBasket {
     }
 
     /**
-     * Element access. Mirror of C++ {@code using super::operator[]} read side: returns the stored value, or {@code 0.0}
-     * if the date is absent (C++ {@code std::map::operator[]} value-initialises {@code Real} to 0.0).
+     * Returns the stored value, inserting {@code 0.0} for a missing date as in QuantLib v1.44.1
+     * {@code timebasket.hpp:45-48}. Use {@link #hasDate(Date)} to check membership without inserting.
      */
     public double get(final Date d) {
-        final Double v = map_.get(d);
-        return (v == null) ? 0.0 : v.doubleValue();
+        return map_.computeIfAbsent(d, key -> 0.0);
     }
 
     /** Element assignment. Mirror of C++ {@code using super::operator[]} write side. */
@@ -155,9 +154,8 @@ public class TimeBasket {
     /**
      * Redistribute the entries over the given dates.
      * <p>
-     * Faithful port of C++ {@code TimeBasket::rebin(const std::vector<Date>&)} (timebasket.cpp:36-74). Each entry's
-     * value is allocated to the bucket on or after its date (and, when it falls strictly between two buckets, split
-     * linearly by day-count distance between the bracketing buckets).
+     * QuantLib v1.44.1 {@code timebasket.cpp:36-74} splits amounts between bracketing dates by day count.
+     * A null date counts as a missing previous bucket, so the next bucket receives the full amount.
      */
     public TimeBasket rebin(final List< Date > buckets) {
         QL.require(!buckets.isEmpty(), "empty bucket structure");
@@ -190,7 +188,7 @@ public class TimeBasket {
                 nDate = sbuckets.get(bi - 1);
             }
 
-            if ( pDate.eq(date) || nDate == null ) {
+            if ( pDate.eq(date) || nDate == null || nDate.isNull() ) {
                 result.map_.merge(pDate, value, Double::sum);
             } else {
                 final double pDays = pDate.sub(date);
