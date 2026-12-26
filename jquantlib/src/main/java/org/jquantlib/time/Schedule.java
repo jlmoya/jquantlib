@@ -478,10 +478,6 @@ public class Schedule {
         // each interior date to its calendar end-of-month BEFORE applying
         // the BDC, so e.g. 30-Sep stays 30-Sep instead of being knocked
         // back to a prior business day. Otherwise just apply the BDC.
-        // The previous Java impl unconditionally adjusted with the BDC
-        // (after mutating {@code convention=Preceding} when EOM held),
-        // which both mis-snapped the first/last dates and skipped the
-        // end-of-month rollover.
         // the zero rule sets no seed, so C++ throws when it is combined with end-of-month dates
         QL.require(!endOfMonth || !seed.isNull(), "year outside valid range");
         if ( endOfMonth && calendar.isEndOfMonth(seed) ) {
