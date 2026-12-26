@@ -34,6 +34,7 @@ import org.jquantlib.methods.finitedifferences.stepconditions.FdmStepConditionCo
 import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet;
 import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator;
 import org.jquantlib.methods.finitedifferences.utilities.FdmLogInnerValue;
+import org.jquantlib.pricingengines.UncheckedCast;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.time.Date;
 
@@ -109,7 +110,7 @@ public class FdBlackScholesAsianEngine extends DiscreteAveragingAsianOption.Engi
 
         // 1. Mesher — matches C++ FdBlackScholesAsianEngine: no concentration point
         //    (i.e. cPoint = (Null, Null) ⇒ uniform mesh in log-space).
-        final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
+        final StrikedTypePayoff payoff = UncheckedCast.to(StrikedTypePayoff.class, a.payoff);
         final double maturity = process_.time(a.exercise.lastDate());
         final Fdm1dMesher equityMesher = new FdmBlackScholesMesher(xGrid_, process_, maturity, payoff.strike(),
                 Constants.NULL_REAL, Constants.NULL_REAL, 0.0001, 1.5, Constants.NULL_REAL, Constants.NULL_REAL, null);

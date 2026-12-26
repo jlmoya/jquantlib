@@ -40,6 +40,7 @@ import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackDeltaCalculator;
 import org.jquantlib.pricingengines.BlackFormula;
+import org.jquantlib.pricingengines.UncheckedCast;
 import org.jquantlib.pricingengines.barrier.AnalyticBarrierEngine;
 import org.jquantlib.processes.BlackScholesMertonProcess;
 import org.jquantlib.quotes.Handle;
@@ -169,7 +170,7 @@ public class VannaVolgaBarrierEngine extends BarrierOption.EngineImpl {
         final double[] vols = new double[] { put25Vol, atmVol_.currentLink().value(), call25Vol };
         final VannaVolgaInterpolation interpolation = new VannaVolgaInterpolation(strikes, vols, x0Quote.value(),
                 domesticTS_.currentLink().discount(T_), foreignTS_.currentLink().discount(T_), T_);
-        final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
+        final StrikedTypePayoff payoff = UncheckedCast.to(StrikedTypePayoff.class, a.payoff);
         final double strikeVol = interpolation.value(payoff.strike());
 
         // Vanilla option price under interpolated smile vol
@@ -199,7 +200,7 @@ public class VannaVolgaBarrierEngine extends BarrierOption.EngineImpl {
             barrierTypeBS = BarrierType.DownOut;
 
         final BarrierOption barrierOption = new BarrierOption(barrierTypeBS, a.barrier, a.rebate,
-                (StrikedTypePayoff) a.payoff, a.exercise);
+                UncheckedCast.to(StrikedTypePayoff.class, a.payoff), a.exercise);
         barrierOption.setPricingEngine(engineBS);
 
         // BS price with atm vol

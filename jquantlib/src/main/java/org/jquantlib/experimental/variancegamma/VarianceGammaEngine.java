@@ -95,6 +95,7 @@ public class VarianceGammaEngine extends VanillaOption.EngineImpl {
 
         QL.require(a.exercise.type() == Exercise.Type.European, "not an European Option");
 
+        QL.require(a.payoff instanceof StrikedTypePayoff, "non-striked payoff given");
         final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
         QL.require(payoff != null, "non-striked payoff given");
 

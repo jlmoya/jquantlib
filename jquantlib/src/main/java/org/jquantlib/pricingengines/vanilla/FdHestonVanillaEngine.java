@@ -42,6 +42,7 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmLogInnerValue;
 import org.jquantlib.methods.finitedifferences.utilities.FdmQuantoHelper;
 import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.pricingengines.GenericModelEngine;
+import org.jquantlib.pricingengines.UncheckedCast;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.termstructures.LocalVolTermStructure;
@@ -270,8 +271,7 @@ public class FdHestonVanillaEngine
                 process, leverageFct, maturity, Math.max(5, tGrid / 50), 0.0001, mixingFactor);
 
         // 1.2 The equity mesher
-        QL.require(args.payoff instanceof StrikedTypePayoff, "non-striked payoff given");
-        final double strike = ((StrikedTypePayoff) args.payoff).strike();
+        final double strike = UncheckedCast.to(StrikedTypePayoff.class, args.payoff).strike();
         final GeneralizedBlackScholesProcess bsProcess = FdmBlackScholesMesher.processHelper(process.s0(),
                 process.dividendYield(), process.riskFreeRate(), vMesher.volaEstimate());
 
@@ -323,7 +323,7 @@ public class FdHestonVanillaEngine
         r.greeks().gamma = solver.gammaAt(spot, v0);
         r.greeks().theta = solver.thetaAt(spot, v0);
 
-        final StrikedTypePayoff payoff = (StrikedTypePayoff) args.payoff;
+        final StrikedTypePayoff payoff = UncheckedCast.to(StrikedTypePayoff.class, args.payoff);
         cache.clear();
         for ( final double strike : strikes ) {
             final double d = payoff.strike() / strike;
