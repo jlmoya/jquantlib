@@ -174,15 +174,23 @@ public class TqrEigenDecomposition {
 
         iterations = steps;
 
-        // Sort (eigenvalues, eigenvectors) descending by eigenvalue.
-        // First eigenvector component is forced non-negative (matches C++).
+        // QuantLib v1.44.1 tqreigendecomposition.cpp:119-138 sorts pairs in descending
+        // order, comparing columns lexicographically before normalizing their signs.
         final Integer[] order = new Integer[n];
         for ( int i = 0; i < n; ++i )
             order[i] = i;
         Arrays.sort(order, new Comparator< Integer >() {
             @Override
             public int compare(final Integer a, final Integer b) {
-                return Double.compare(d[b], d[a]);
+                if ( d[a] != d[b] ) {
+                    return Double.compare(d[b], d[a]);
+                }
+                for ( final double[] row : ev ) {
+                    if ( row[a] != row[b] ) {
+                        return Double.compare(row[b], row[a]);
+                    }
+                }
+                return 0;
             }
         });
         final double[] dCopy = d.clone();

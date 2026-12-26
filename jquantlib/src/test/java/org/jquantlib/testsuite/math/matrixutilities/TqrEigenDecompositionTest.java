@@ -3,6 +3,8 @@
  */
 package org.jquantlib.testsuite.math.matrixutilities;
 
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
@@ -22,6 +24,26 @@ import org.junit.Test;
  * well-conditioned small matrices converge cleanly in exact arithmetic.
  */
 public class TqrEigenDecompositionTest {
+
+    @Test
+    public void repeatedEigenvaluesOrderVectorsBeforeSignNormalization() {
+        // QuantLib v1.44.1 tqreigendecomposition.cpp:119-138, two identical blocks.
+        final double r = 0.70710678118654746;
+        for (final double d : new double[] { 1.0, -1.0, 0.25 }) {
+            final TqrEigenDecomposition tqr = new TqrEigenDecomposition(
+                    new double[] { 2, 2, 2, 2 }, new double[] { d, 0, d });
+            assertEquals(2, tqr.iterations());
+            final double high = d == 0.25 ? 2.25 : 3.0;
+            final double low = d == 0.25 ? 1.75 : 1.0000000000000002;
+            assertArrayEquals(new double[] { high, high, low, low }, tqr.d, 0.0);
+            final double[][] expected = d > 0
+                    ? new double[][] { { r, 0, 0, r }, { r, 0, 0, -r }, { 0, r, -r, 0 }, { 0, r, r, 0 } }
+                    : new double[][] { { r, 0, r, 0 }, { -r, 0, r, 0 }, { 0, r, 0, r }, { 0, -r, 0, r } };
+            for (int i = 0; i < expected.length; ++i) {
+                assertArrayEquals("d=" + d + " row " + i, expected[i], tqr.ev[i], 0.0);
+            }
+        }
+    }
 
     /**
      * 2x2 tridiagonal: diag=[2,2], offdiag=[1].
