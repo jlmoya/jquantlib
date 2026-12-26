@@ -7,7 +7,6 @@
 package org.jquantlib.testsuite.pricingengines.vanilla;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.fail;
 
 import java.util.function.DoubleSupplier;
@@ -44,11 +43,7 @@ final class OptionResults {
             }
         }
         final StringBuilder wrong = new StringBuilder();
-        if ("NaN".equals(cpp.opt("npv")))
-            // Instrument uses NaN for a missing value and refuses to return it
-            assertThrows(LibraryException.class, option::NPV);
-        else
-            check(cpp, "npv", option::NPV, closeness, wrong);
+        check(cpp, "npv", option::NPV, closeness, wrong);
         check(cpp, "delta", option::delta, closeness, wrong);
         check(cpp, "gamma", option::gamma, closeness, wrong);
         check(cpp, "theta", option::theta, closeness, wrong);

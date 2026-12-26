@@ -1,7 +1,6 @@
 package org.jquantlib.testsuite.pricingengines.vanilla;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -11,9 +10,7 @@ import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.EuropeanExercise;
-import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Option;
-import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.math.Constants;
@@ -182,9 +179,7 @@ public class AnalyticHestonFamilyTest {
             }
             if (e.isNull("npv")) {
                 // C++ returns NaN: the H1-HW expansion takes the root of a negative number for these parameters.
-                // In Java NaN stands for a missing result.
-                assertThrows(option, LibraryException.class, o::NPV);
-                assertTrue(option, Double.isNaN(((OneAssetOption.ResultsImpl) engine.getResults()).value));
+                assertTrue(option, Double.isNaN(o.NPV()));
             } else {
                 check(option, e.getDouble("npv"), o.NPV());
             }
