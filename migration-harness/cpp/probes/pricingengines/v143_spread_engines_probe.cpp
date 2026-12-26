@@ -92,7 +92,9 @@
 
 #include "common.hpp"
 
+#include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <exception>
 #include <string>
 #include <vector>
@@ -161,6 +163,17 @@ struct Legs {
     Process p1, p2;
 };
 
+// The spots of a setup, off by some units in the last digit.
+struct Digits {
+    int first = 0, second = 0;
+};
+
+Real moved(Real x, int digits) {
+    for (int i = 0; i < std::abs(digits); ++i)
+        x = std::nextafter(x, digits > 0 ? QL_MAX_REAL : -QL_MAX_REAL);
+    return x;
+}
+
 // SVI parameters { a, b, sigma, rho, m }, taken from the v1.43 test-suite case
 // testGaussianCopulaSpreadEngineSVI in test-suite/basketoption.cpp.
 const std::vector<Real> kSvi1 = {0.04, 0.10, 0.30, -0.40, 0.0};
@@ -169,18 +182,18 @@ const std::vector<Real> kSvi2 = {0.02, 0.08, 0.25, -0.30, 0.0};
 // Setup A -- the v1.43 testPearsonSpreadEngine market.
 // BlackProcess => dividend curve is the risk-free curve => forward == spot.
 // f1 - f2 = -10, so strike -10 is the at-the-money spread strike.
-Legs setupA() {
+Legs setupA(Digits m = Digits()) {
     return Legs{
-        ext::make_shared<BlackProcess>(quote(100.0), riskFreeCurve(), flatVol(0.25)),
-        ext::make_shared<BlackProcess>(quote(110.0), riskFreeCurve(), flatVol(0.35))};
+        ext::make_shared<BlackProcess>(quote(moved(100.0, m.first)), riskFreeCurve(), flatVol(0.25)),
+        ext::make_shared<BlackProcess>(quote(moved(110.0, m.second)), riskFreeCurve(), flatVol(0.35))};
 }
 
 // Setup B -- the v1.43 testGaussianCopulaSpreadEngineFlatVol market.
 // f1 - f2 = 4.
-Legs setupB() {
+Legs setupB(Digits m = Digits()) {
     return Legs{
-        ext::make_shared<BlackProcess>(quote(100.0), riskFreeCurve(), flatVol(0.20)),
-        ext::make_shared<BlackProcess>(quote(96.0), riskFreeCurve(), flatVol(0.25))};
+        ext::make_shared<BlackProcess>(quote(moved(100.0, m.first)), riskFreeCurve(), flatVol(0.20)),
+        ext::make_shared<BlackProcess>(quote(moved(96.0, m.second)), riskFreeCurve(), flatVol(0.25))};
 }
 
 // Setup C -- Merton legs with DIFFERENT dividend yields, so the engines' forward
@@ -188,12 +201,12 @@ Legs setupB() {
 //   fwd1 = 100 * exp(-0.02) / exp(-0.05) = 100 * exp( 0.03)
 //   fwd2 =  95 * exp(-0.06) / exp(-0.05) =  95 * exp(-0.01)
 // Both legs still share the single risk-free curve object.
-Legs setupC() {
+Legs setupC(Digits m = Digits()) {
     return Legs{
         ext::make_shared<BlackScholesMertonProcess>(
-            quote(100.0), flatCurve(0.02), riskFreeCurve(), flatVol(0.30)),
+            quote(moved(100.0, m.first)), flatCurve(0.02), riskFreeCurve(), flatVol(0.30)),
         ext::make_shared<BlackScholesMertonProcess>(
-            quote(95.0), flatCurve(0.06), riskFreeCurve(), flatVol(0.15))};
+            quote(moved(95.0, m.second)), flatCurve(0.06), riskFreeCurve(), flatVol(0.15))};
 }
 
 // Setup D -- the v1.43 testGaussianCopulaSpreadEngineSVI market, verbatim.
@@ -202,22 +215,22 @@ Legs setupC() {
 // the engines compute fwd_i = spot_i (100 and 96). GaussianCopulaSpreadEngine
 // then wraps the section in AtmSmileSection(section, 100) and OVERRIDES the
 // SVI's own atmLevel. Reproducing that override is the point of setup D.
-Legs setupD() {
+Legs setupD(Digits m = Digits()) {
     const DiscountFactor df = riskFreeCurve()->discount(kMaturity);
     return Legs{
-        ext::make_shared<BlackProcess>(quote(100.0), riskFreeCurve(),
+        ext::make_shared<BlackProcess>(quote(moved(100.0, m.first)), riskFreeCurve(),
                                        sviVol(100.0 / df, kSvi1)),
-        ext::make_shared<BlackProcess>(quote(96.0), riskFreeCurve(),
+        ext::make_shared<BlackProcess>(quote(moved(96.0, m.second)), riskFreeCurve(),
                                        sviVol(96.0 / df, kSvi2))};
 }
 
 // Setup E -- the same SVI shapes, but built at the forwards the engines will
 // actually use, so AtmSmileSection's override is a no-op. Together with setup D
 // this separates "used the process forward" from "used the smile's own atm".
-Legs setupE() {
+Legs setupE(Digits m = Digits()) {
     return Legs{
-        ext::make_shared<BlackProcess>(quote(100.0), riskFreeCurve(), sviVol(100.0, kSvi1)),
-        ext::make_shared<BlackProcess>(quote(96.0), riskFreeCurve(), sviVol(96.0, kSvi2))};
+        ext::make_shared<BlackProcess>(quote(moved(100.0, m.first)), riskFreeCurve(), sviVol(100.0, kSvi1)),
+        ext::make_shared<BlackProcess>(quote(moved(96.0, m.second)), riskFreeCurve(), sviVol(96.0, kSvi2))};
 }
 
 ext::shared_ptr<BasketPayoff> spreadPayoff(Option::Type type, Real strike) {
@@ -289,6 +302,22 @@ void emitSetupDiagnostics(ReferenceWriter& out, const char* setup, const Legs& l
                      {"time2", t2}});
 }
 
+using Setup = Legs (*)(Digits);
+
+// The distance between the largest and the smallest price when a spot changes by up to ten units in its last digit:
+// what two correct implementations can differ by.
+template <class F>
+Real change(Setup setup, const F& price) {
+    Real lowest = price(setup(Digits())), highest = lowest;
+    for (int n = -10; n <= 10; ++n)
+        for (const Digits& m : {Digits{n, 0}, Digits{0, n}}) {
+            const Real x = price(setup(m));
+            lowest = std::min(lowest, x);
+            highest = std::max(highest, x);
+        }
+    return highest - lowest;
+}
+
 struct Row {
     const char* name;
     Option::Type type;
@@ -296,20 +325,22 @@ struct Row {
     Real rho;
 };
 
-void emitPearson(ReferenceWriter& out, const char* setup, const Legs& legs,
+void emitPearson(ReferenceWriter& out, const char* setup, Setup make,
                  const std::vector<Row>& rows) {
-    for (const Row& r : rows)
+    for (const Row& r : rows) {
+        const auto price = [&](const Legs& legs) { return pearsonNpv(legs, r.rho, r.type, r.strike); };
         out.addCase(r.name, spreadInputs(setup, r.rho, r.type, r.strike),
-                    json{{"npv", pearsonNpv(legs, r.rho, r.type, r.strike)}});
+                    json{{"npv", price(make(Digits()))}, {"change", change(make, price)}});
+    }
 }
 
-void emitCopula(ReferenceWriter& out, const char* setup, const Legs& legs,
+void emitCopula(ReferenceWriter& out, const char* setup, Setup make,
                 const std::vector<Row>& rows, Size nPoints = 64) {
     for (const Row& r : rows) {
         json in = spreadInputs(setup, r.rho, r.type, r.strike);
         in["n_points"] = static_cast<int>(nPoints);
-        out.addCase(r.name, in,
-                    json{{"npv", copulaNpv(legs, r.rho, r.type, r.strike, nPoints)}});
+        const auto price = [&](const Legs& legs) { return copulaNpv(legs, r.rho, r.type, r.strike, nPoints); };
+        out.addCase(r.name, in, json{{"npv", price(make(Digits()))}, {"change", change(make, price)}});
     }
 }
 
@@ -343,7 +374,7 @@ int main() {
     //   k =   0  exchange (Margrabe) option
     //   k =   5  the upstream put-call-parity strike; branch never fires
     //   k =  30  deep OTM call / deep ITM put
-    emitPearson(out, "a", a,
+    emitPearson(out, "a", setupA,
                 {{"pearson_a_call_km30_rho075", Option::Call, -30.0, 0.75},
                  {"pearson_a_put_km30_rho075", Option::Put, -30.0, 0.75},
                  {"pearson_a_call_km10_rho075", Option::Call, -10.0, 0.75},
@@ -357,7 +388,7 @@ int main() {
 
     // Correlation sweep, including both signs of the degenerate rho = +-1
     // (sigma1Cond collapses to 0) and the near-degenerate +-0.999999.
-    emitPearson(out, "a", a,
+    emitPearson(out, "a", setupA,
                 {{"pearson_a_call_k5_rho000", Option::Call, 5.0, 0.0},
                  {"pearson_a_put_k5_rho000", Option::Put, 5.0, 0.0},
                  {"pearson_a_call_k5_rho_m090", Option::Call, 5.0, -0.9},
@@ -394,7 +425,7 @@ int main() {
                 json{{"npv", pearsonNpv(a, 0.75, Option::Call, 5.0, 1e-6, 10000, 8.0)}});
 
     // Setup C: different dividend yields per leg. fwd1 - fwd2 ~ 8.99.
-    emitPearson(out, "c", c,
+    emitPearson(out, "c", setupC,
                 {{"pearson_c_call_km15_rho050", Option::Call, -15.0, 0.5},
                  {"pearson_c_put_km15_rho050", Option::Put, -15.0, 0.5},
                  {"pearson_c_call_k0_rho050", Option::Call, 0.0, 0.5},
@@ -406,7 +437,7 @@ int main() {
     // Setup D: SVI smile. Pearson only sees blackVariance at the forward, so it
     // is smile-blind by construction -- pinning it here documents that, and
     // gives the copula cases a same-market baseline to be compared against.
-    emitPearson(out, "d", d,
+    emitPearson(out, "d", setupD,
                 {{"pearson_d_call_km2_rho050", Option::Call, -2.0, 0.5},
                  {"pearson_d_call_k0_rho050", Option::Call, 0.0, 0.5},
                  {"pearson_d_call_k4_rho050", Option::Call, 4.0, 0.5},
@@ -418,7 +449,7 @@ int main() {
     // -----------------------------------------------------------------------
 
     // Setup B at the upstream correlation 0.5. f1 - f2 = 4.
-    emitCopula(out, "b", b,
+    emitCopula(out, "b", setupB,
                {{"copula_b_call_km10_rho050", Option::Call, -10.0, 0.5},
                 {"copula_b_put_km10_rho050", Option::Put, -10.0, 0.5},
                 {"copula_b_call_k0_rho050", Option::Call, 0.0, 0.5},
@@ -430,7 +461,7 @@ int main() {
                 {"copula_b_call_k20_rho050", Option::Call, 20.0, 0.5},
                 {"copula_b_put_k20_rho050", Option::Put, 20.0, 0.5}});
 
-    emitCopula(out, "b", b,
+    emitCopula(out, "b", setupB,
                {{"copula_b_call_k3_rho000", Option::Call, 3.0, 0.0},
                 {"copula_b_put_k3_rho000", Option::Put, 3.0, 0.0},
                 {"copula_b_call_k3_rho_m090", Option::Call, 3.0, -0.9},
@@ -444,14 +475,14 @@ int main() {
 
     // nPoints sweep. The engine's cost is O(nPoints^2); the value converges but
     // is visibly different at 16 and 32, so the knob cannot be faked.
-    emitCopula(out, "b", b, {{"copula_b_call_k3_rho050_n16", Option::Call, 3.0, 0.5}}, 16);
-    emitCopula(out, "b", b, {{"copula_b_call_k3_rho050_n32", Option::Call, 3.0, 0.5}}, 32);
-    emitCopula(out, "b", b, {{"copula_b_call_k3_rho050_n128", Option::Call, 3.0, 0.5}}, 128);
-    emitCopula(out, "b", b, {{"copula_b_put_k3_rho050_n16", Option::Put, 3.0, 0.5}}, 16);
+    emitCopula(out, "b", setupB, {{"copula_b_call_k3_rho050_n16", Option::Call, 3.0, 0.5}}, 16);
+    emitCopula(out, "b", setupB, {{"copula_b_call_k3_rho050_n32", Option::Call, 3.0, 0.5}}, 32);
+    emitCopula(out, "b", setupB, {{"copula_b_call_k3_rho050_n128", Option::Call, 3.0, 0.5}}, 128);
+    emitCopula(out, "b", setupB, {{"copula_b_put_k3_rho050_n16", Option::Put, 3.0, 0.5}}, 16);
 
     // Setup A with the copula engine: same market as the Pearson block, so the
     // two engines can be compared directly on identical inputs.
-    emitCopula(out, "a", a,
+    emitCopula(out, "a", setupA,
                {{"copula_a_call_km10_rho075", Option::Call, -10.0, 0.75},
                 {"copula_a_put_km10_rho075", Option::Put, -10.0, 0.75},
                 {"copula_a_call_k0_rho075", Option::Call, 0.0, 0.75},
@@ -460,7 +491,7 @@ int main() {
                 {"copula_a_call_k30_rho075", Option::Call, 30.0, 0.75}});
 
     // Setup C: different dividend yields per leg -> forward formula exercised.
-    emitCopula(out, "c", c,
+    emitCopula(out, "c", setupC,
                {{"copula_c_call_k0_rho050", Option::Call, 0.0, 0.5},
                 {"copula_c_call_k5_rho050", Option::Call, 5.0, 0.5},
                 {"copula_c_put_k5_rho050", Option::Put, 5.0, 0.5},
@@ -470,7 +501,7 @@ int main() {
     // Setup D: the upstream SVI market. This is the configuration the engine
     // exists for, and the only one where SmileSectionRNDCalculator's marginals
     // differ from lognormal.
-    emitCopula(out, "d", d,
+    emitCopula(out, "d", setupD,
                {{"copula_d_call_km2_rho050", Option::Call, -2.0, 0.5},
                 {"copula_d_call_k0_rho050", Option::Call, 0.0, 0.5},
                 {"copula_d_call_k4_rho050", Option::Call, 4.0, 0.5},
@@ -485,7 +516,7 @@ int main() {
     // Setup E: identical SVI shapes anchored at the engine's own forwards, so
     // AtmSmileSection's atm override is a no-op. Differences between the D and
     // E values isolate the override behaviour.
-    emitCopula(out, "e", e,
+    emitCopula(out, "e", setupE,
                {{"copula_e_call_km2_rho050", Option::Call, -2.0, 0.5},
                 {"copula_e_call_k4_rho050", Option::Call, 4.0, 0.5},
                 {"copula_e_put_k4_rho050", Option::Put, 4.0, 0.5},
@@ -526,6 +557,9 @@ int main() {
         out.addCase("copula_no_extra_results",
                     spreadInputs("b", 0.5, Option::Call, 3.0),
                     json{{"npv", npv},
+                         {"change", change(setupB, [](const Legs& legs) {
+                              return copulaNpv(legs, 0.5, Option::Call, 3.0);
+                          })},
                          {"additional_results_count",
                           static_cast<int>(option.additionalResults().size())},
                          {"delta_throws_not_provided", deltaThrows}});

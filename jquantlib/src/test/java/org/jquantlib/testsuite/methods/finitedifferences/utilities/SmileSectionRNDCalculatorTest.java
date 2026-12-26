@@ -43,8 +43,8 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Cross-validates {@link SmileSectionRNDCalculator} — new in C++ QuantLib v1.43 — against the
- * {@code methods/v143_smilesection_rnd} probe.
+ * Compares {@link SmileSectionRNDCalculator} with C++ v1.44.1:
+ * {@code migration-harness/cpp/probes/methods/v143_smilesection_rnd_probe.cpp}.
  * <p>
  * The probe's cases carry the smile, the grid parameters and the abscissa, so the sweep below reconstructs each one.
  * Four smiles are covered: a flat section and three SVI shapes, including a steep one where the tails are where a
@@ -52,15 +52,15 @@ import org.junit.Test;
  * <p>
  * Two properties the class is easy to get wrong are asserted directly rather than inferred: {@code pdf}/{@code cdf}
  * must be independent of {@code nStrikes}/{@code nStd} (they never build the grid), and {@code invcdf} at
- * probabilities beyond the surviving CDF range must clamp to the retained grid endpoints rather than extrapolate.
+ * probabilities beyond the grid must stay at its ends rather than extrapolate.
  *
  * @author Jose Moya
  */
 public class SmileSectionRNDCalculatorTest {
 
     /** TIGHT tier for everything that is not a finite difference. */
-    private static final double REL_TOL = 1.0e-10;
-    private static final double ABS_TOL = 1.0e-12;
+    private static final double REL_TOL = 1.0e-12;
+    private static final double ABS_TOL = 1.0e-14;
 
     /**
      * {@code pdf} and {@code cdf} are finite differences of option prices, so how well they can agree across
@@ -68,52 +68,32 @@ public class SmileSectionRNDCalculatorTest {
      * <p>
      * Two cancellations stack. First, each Black price is itself a difference of terms of order
      * {@code max(forward, strike)}, so its absolute error is about {@code eps·max(F, K)} — for a 2.8 option struck
-     * off a 100 forward that is ~35x worse than {@code eps·|C|}. Second, {@code cdf} divides a first difference by
-     * {@code gap = 1e-5} and {@code pdf} divides a <em>second</em> difference by {@code gap² = 1e-8} and then scales
-     * by {@code S}. The resulting floors are:
+     * off a 100 forward that is ~35x worse than {@code eps·|C|}. Second, {@code cdf} divides a first difference by a
+     * gap of 2e-6 of the strike, and {@code pdf} a <em>second</em> difference by {@code gap²}, where the gap is 1e-4 or
+     * 1e-6 of the strike, whichever is larger, and then scales by {@code S}. The resulting floors are:
      * <pre>
      *   cdf:  2·eps·max(F, S) / gap
      *   pdf:  4·eps·max(F, S)·S / gap²
      * </pre>
-     * At {@code S = 116, F = 100} that is ~1.2e-3 on a pdf of ~1.39 — and the disagreement actually observed against
-     * C++ is 3.6e-5, comfortably inside it. Both sides evaluate the same expression and simply lose the same digits
-     * differently.
-     * <p>
      * These two are therefore asserted against a bound derived per case from the case's own forward and strike,
      * rather than a blanket loose tier. A real porting error — wrong gap, wrong sign, wrong smile — moves these by
      * percent, so nothing is given up.
+     * <p>
+     * A quantile propagates the floor of the {@code cdf} through the ends of the grid and the spline. The reference has
+     * how far C++ itself moves there when the forward or a parameter of the smile changes in its last digits, and that
+     * is what is allowed.
      */
-    private static final double CDF_GAP = 1.0e-5;
-    private static final double PDF_GAP = 1.0e-4;
     private static final double EPS = Math.ulp(1.0);
 
     /** Absolute floor on {@code cdf} at strike {@code s} for a smile with the given forward. */
     private static double cdfBound(final double forward, final double s) {
-        return 2.0 * EPS * Math.max(forward, s) / CDF_GAP;
+        return 2.0 * EPS * Math.max(forward, s) / (2.0e-6 * s);
     }
 
     /** Absolute floor on {@code pdf} at strike {@code s} for a smile with the given forward. */
     private static double pdfBound(final double forward, final double s) {
-        return 4.0 * EPS * Math.max(forward, s) * s / (PDF_GAP * PDF_GAP);
-    }
-
-    /**
-     * Absolute floor on {@code invcdf}, obtained by propagating the {@code cdf} floor through the quantile slope.
-     * <p>
-     * The spline is built through CDF values that each carry {@link #cdfBound}; inverting it turns a CDF error into a
-     * log-strike error divided by the density there, {@code d(log K)/dp = 1 / pdf(log K)}. Using the calculator's own
-     * {@code pdf} at the returned quantile is exactly that factor, which is why the bound widens automatically in the
-     * tails — where the density is small and the quantile is genuinely ill-conditioned — and stays tight near the
-     * middle.
-     */
-    private static double invcdfBound(final SmileSectionRNDCalculator rnd, final double forward,
-            final double logStrike) {
-        final double density = Math.abs(rnd.pdf(logStrike));
-        if ( density < 1.0e-12 ) {
-            // Degenerate slope: fall back to the relative tier rather than dividing by ~0.
-            return Math.max(ABS_TOL, REL_TOL * Math.abs(logStrike));
-        }
-        return cdfBound(forward, Math.exp(logStrike)) / density;
+        final double gap = Math.max(1.0e-4, 1.0e-6 * s);
+        return 4.0 * EPS * Math.max(forward, s) * s / (gap * gap);
     }
 
     private static final Date TODAY = new Date(1, Month.March, 2025);
@@ -190,7 +170,7 @@ public class SmileSectionRNDCalculatorTest {
      */
     @Test
     public void testPdfAndCdf() {
-        QL.info("Testing SmileSectionRNDCalculator pdf/cdf against C++ v1.43...");
+        QL.info("Testing SmileSectionRNDCalculator pdf/cdf against C++ v1.44.1...");
         int checked = 0;
         for ( final String name : ref().caseNames() ) {
             if ( !name.contains("_pdf_cdf_") ) {
@@ -219,7 +199,7 @@ public class SmileSectionRNDCalculatorTest {
      */
     @Test
     public void testInvCdf() {
-        QL.info("Testing SmileSectionRNDCalculator invcdf against C++ v1.43...");
+        QL.info("Testing SmileSectionRNDCalculator invcdf against C++ v1.44.1...");
         int checked = 0;
         for ( final String name : ref().caseNames() ) {
             if ( !name.contains("_invcdf_") || name.contains("rejects") ) {
@@ -230,8 +210,7 @@ public class SmileSectionRNDCalculatorTest {
             final SmileSectionRNDCalculator rnd = calculatorFor(in);
 
             final double q = rnd.invcdf(in.getDouble("p"), in.getDouble("t"));
-            final double fwd = in.getDouble("forward");
-            final double tol = Math.max(ABS_TOL, invcdfBound(rnd, fwd, q));
+            final double tol = Math.max(ABS_TOL, out.getDouble("change"));
             assertEquals(name + ": invcdf", out.getDouble("invcdf"), q, tol);
             if ( out.has("strike") ) {
                 assertEquals(name + ": strike", out.getDouble("strike"), Math.exp(q), Math.exp(q) * tol);
@@ -242,13 +221,12 @@ public class SmileSectionRNDCalculatorTest {
     }
 
     /**
-     * The grid endpoints. Because the CDF grid is made monotone and then deduplicated, {@code invcdf} at the extreme
-     * probabilities returns exactly the surviving first and last strike — the sharpest available pin on how the grid
-     * was built, since the grid itself is private.
+     * The ends of the grid, which {@code invcdf} returns at the extreme probabilities — the sharpest available pin on
+     * how the grid was built, since the grid itself is private.
      */
     @Test
     public void testGridEndpoints() {
-        QL.info("Testing the SmileSectionRNDCalculator grid endpoints against C++ v1.43...");
+        QL.info("Testing the SmileSectionRNDCalculator grid endpoints against C++ v1.44.1...");
         int checked = 0;
         for ( final String name : ref().caseNames() ) {
             if ( !name.endsWith("_grid_endpoints") ) {
@@ -264,11 +242,13 @@ public class SmileSectionRNDCalculatorTest {
             assertClose(name + ": sigma atm", out.getDouble("sigma_atm"), smile.volatility(smile.atmLevel()));
 
             final double tiny = 1.0e-12;
-            assertClose(name + ": invcdf at p min", out.getDouble("invcdf_at_p_min"), rnd.invcdf(tiny));
-            assertClose(name + ": invcdf at p max", out.getDouble("invcdf_at_p_max"), rnd.invcdf(1.0 - tiny));
-            assertClose(name + ": strike at p min", out.getDouble("strike_at_p_min"), Math.exp(rnd.invcdf(tiny)));
-            assertClose(name + ": strike at p max", out.getDouble("strike_at_p_max"),
-                    Math.exp(rnd.invcdf(1.0 - tiny)));
+            for ( final String end : new String[] { "min", "max" } ) {
+                final double q = rnd.invcdf(end.equals("min") ? tiny : 1.0 - tiny);
+                final double tol = Math.max(ABS_TOL, out.getDouble("change_at_p_" + end));
+                assertEquals(name + ": invcdf at p " + end, out.getDouble("invcdf_at_p_" + end), q, tol);
+                assertEquals(name + ": strike at p " + end, out.getDouble("strike_at_p_" + end), Math.exp(q),
+                        Math.exp(q) * tol);
+            }
             ++checked;
         }
         assertTrue("expected grid-endpoint cases in the reference", checked >= 4);
@@ -279,7 +259,7 @@ public class SmileSectionRNDCalculatorTest {
      */
     @Test
     public void testOverloadsAgree() {
-        QL.info("Testing SmileSectionRNDCalculator overload agreement against C++ v1.43...");
+        QL.info("Testing SmileSectionRNDCalculator overload agreement against C++ v1.44.1...");
         for ( final String name : ref().caseNames() ) {
             if ( !name.endsWith("_overloads_agree") ) {
                 continue;
@@ -301,7 +281,7 @@ public class SmileSectionRNDCalculatorTest {
             assertEquals(name + ": pdf 2-arg", out.getDouble("pdf_2arg"), rnd.pdf(x, t), pdfTol);
             assertEquals(name + ": cdf 1-arg", out.getDouble("cdf_1arg"), rnd.cdf(x), cdfTol);
             assertEquals(name + ": cdf 2-arg", out.getDouble("cdf_2arg"), rnd.cdf(x, t), cdfTol);
-            final double invTol = Math.max(ABS_TOL, invcdfBound(rnd, fwd, rnd.invcdf(p)));
+            final double invTol = Math.max(ABS_TOL, out.getDouble("invcdf_change"));
             assertEquals(name + ": invcdf 1-arg", out.getDouble("invcdf_1arg"), rnd.invcdf(p), invTol);
             assertEquals(name + ": invcdf 2-arg", out.getDouble("invcdf_2arg"), rnd.invcdf(p, t), invTol);
 
@@ -320,7 +300,7 @@ public class SmileSectionRNDCalculatorTest {
      */
     @Test
     public void testPdfAndCdfAreGridIndependent() {
-        QL.info("Testing that SmileSectionRNDCalculator pdf/cdf ignore the grid, per C++ v1.43...");
+        QL.info("Testing that SmileSectionRNDCalculator pdf/cdf ignore the grid, per C++ v1.44.1...");
         for ( final String name : ref().caseNames() ) {
             if ( !name.endsWith("_grid_independent_pdf_cdf") ) {
                 continue;
@@ -360,7 +340,7 @@ public class SmileSectionRNDCalculatorTest {
      */
     @Test
     public void testAtmSmileSectionWrappingMatchesDirect() {
-        QL.info("Testing AtmSmileSection wrapping against C++ v1.43...");
+        QL.info("Testing AtmSmileSection wrapping against C++ v1.44.1...");
         final String name = "flat_via_atmsmilesection_matches_direct";
         final JSONObject in = ref().getCase(name).inputs();
         final JSONObject out = (JSONObject) ref().getCase(name).expectedRaw();
@@ -377,9 +357,9 @@ public class SmileSectionRNDCalculatorTest {
             // The probe records paired wrapped/direct values under matching keys; comparing the two calculators
             // directly is the assertion that matters, and the reference pins the shared value.
             final double fwd = 100.0; // the ATM level the section is wrapped at
-            if ( key.startsWith("invcdf") ) {
+            if ( key.equals("invcdf_wrapped") || key.equals("invcdf_direct") ) {
                 final double p = in.getDouble("p");
-                final double tol = Math.max(ABS_TOL, invcdfBound(direct, fwd, direct.invcdf(p)));
+                final double tol = Math.max(ABS_TOL, out.getDouble("invcdf_change"));
                 assertEquals(name + ": " + key + " (wrapped)", out.getDouble(key), wrapped.invcdf(p), tol);
                 assertEquals(name + ": " + key + " (direct)", out.getDouble(key), direct.invcdf(p), tol);
             } else if ( key.startsWith("cdf") ) {
@@ -409,7 +389,7 @@ public class SmileSectionRNDCalculatorTest {
      */
     @Test
     public void testGuards() {
-        QL.info("Testing SmileSectionRNDCalculator argument validation against C++ v1.43...");
+        QL.info("Testing SmileSectionRNDCalculator argument validation against C++ v1.44.1...");
 
         assertThrowsPerReference("ctor_rejects_null_smile", () -> new SmileSectionRNDCalculator(null, 200, 5.0));
         assertThrowsPerReference("ctor_rejects_n_strikes_3",

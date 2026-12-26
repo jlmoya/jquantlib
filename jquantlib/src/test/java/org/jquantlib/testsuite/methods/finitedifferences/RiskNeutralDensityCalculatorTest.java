@@ -18,13 +18,16 @@ import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.exercise.Exercise;
+import org.jquantlib.experimental.volatility.SviSmileSection;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.distributions.NormalDistribution;
+import org.jquantlib.math.integrals.GaussHermiteIntegration;
 import org.jquantlib.math.integrals.GaussLobattoIntegral;
 import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
 import org.jquantlib.methods.finitedifferences.utilities.BSMRNDCalculator;
@@ -349,6 +352,36 @@ public class RiskNeutralDensityCalculatorTest {
     }
 
     @Test
+    public void testSmileSectionRNDQuantileRange() {
+        final double fwd = 100.0;
+        final double vol = 0.20;
+        final double nStd = 1.0;
+        final SmileSectionRNDCalculator rnd =
+                new SmileSectionRNDCalculator(new FlatSmileSection(1.0, vol, DC, fwd), 200, nStd);
+        final CumulativeNormalDistribution phi = new CumulativeNormalDistribution();
+
+        final double logMean = Math.log(fwd) - 0.5 * vol * vol;
+        for (final double sign : new double[] { -1.0, 1.0 }) {
+            assertEquals("side " + sign, logMean + sign * nStd * vol, rnd.invcdf(phi.op(sign * 2.0 * nStd)), 1.0e-6);
+        }
+    }
+
+    @Test
+    public void testSmileSectionRNDLowVolFatWings() {
+        // Wings that reach far in log-moneyness on an at-the-money volatility of 5%
+        final double[] svi = { -0.7124561725, 0.2210528950, 3.2365013812, -0.0171352352, -0.0547257886 };
+        final double nStd = 8.0;
+        final SmileSectionRNDCalculator rnd =
+                new SmileSectionRNDCalculator(new SviSmileSection(1.0, 50.0, svi), 200, nStd);
+        final CumulativeNormalDistribution phi = new CumulativeNormalDistribution();
+
+        final double tol = 1.0e-3;
+        final double edge = rnd.invcdf(phi.op(-nStd));
+        assertEquals("quantile", -nStd, new InverseCumulativeNormal().op(rnd.cdf(edge)), tol);
+        assertEquals("beyond the range", edge, rnd.invcdf(phi.op(-nStd - 1.0)), tol);
+    }
+
+    @Test
     public void testSmileSectionRNDvsHeston() {
         final Date today = new Settings().evaluationDate().clone();
         final Date maturity = today.add(new Period(1, TimeUnit.Years));
@@ -379,5 +412,62 @@ public class RiskNeutralDensityCalculatorTest {
         final LibraryException e =
                 assertThrows(LibraryException.class, () -> rnd.invcdf(0.5, smile.exerciseTime()));
         assertTrue(e.getMessage(), e.getMessage().contains("AtmSmileSection"));
+    }
+
+    private static double[] scaledSvi(final double c) {
+        return new double[] { c * c * 0.1125, c * c * 0.10, 0.10, 0.525, 0.0 };
+    }
+
+    private static double oneYear() {
+        final Date today = new Settings().evaluationDate().clone();
+        return DC.yearFraction(today, today.add(new Period(1, TimeUnit.Years)));
+    }
+
+    @Test
+    public void testSmileSectionRNDMartingale() {
+        final double fwd = 50.0;
+        final GaussHermiteIntegration gh = new GaussHermiteIntegration(64);
+        final CumulativeNormalDistribution phi = new CumulativeNormalDistribution();
+
+        for (final double c : new double[] { 0.7, 1.0, 1.5, 2.0, 2.5 }) {
+            final SmileSectionRNDCalculator rnd =
+                    new SmileSectionRNDCalculator(new SviSmileSection(oneYear(), fwd, scaledSvi(c)));
+            double mean = 0.0;
+            for (int i = 0; i < gh.order(); ++i) {
+                final double x = gh.x(i);
+                final double u = Math.min(Math.max(phi.op(Constants.M_SQRT2 * x), Constants.QL_EPSILON),
+                        1.0 - Constants.QL_EPSILON);
+                mean += gh.weight(i) * Math.exp(-x * x) * Math.exp(rnd.invcdf(u));
+            }
+            mean /= Math.sqrt(Math.PI);
+            assertEquals("volatility scale " + c, 0.0, Math.abs(mean - fwd) / fwd, 5.0e-3);
+        }
+    }
+
+    @Test
+    public void testSmileSectionRNDLeftTailCdf() {
+        final double t = oneYear();
+        final double fwd = 50.0;
+        final double vol = 0.20;
+        final double stdDev = vol * Math.sqrt(t);
+        final SmileSectionRNDCalculator flat = new SmileSectionRNDCalculator(new FlatSmileSection(t, vol, DC, fwd));
+        final CumulativeNormalDistribution phi = new CumulativeNormalDistribution();
+
+        for (final double n : new double[] { 2.0, 3.0, 4.0, 5.0, 6.0 }) {
+            final double x = Math.log(fwd) - n * stdDev;
+            final double expected = phi.op(-((Math.log(fwd) - x) / stdDev - 0.5 * stdDev));
+            assertTrue(expected > 0.0);
+            assertEquals(n + " deviations", 1.0, flat.cdf(x, t) / expected, 1.0e-4);
+        }
+
+        final SmileSection smile = new SviSmileSection(t, fwd, scaledSvi(1.0));
+        final SmileSectionRNDCalculator rnd = new SmileSectionRNDCalculator(smile);
+        for (final double offset : new double[] { -2.0, -3.0, -4.0, -5.0, -6.0 }) {
+            final double x = Math.log(fwd) + offset;
+            final double k = Math.exp(x);
+            final double expected = smile.digitalOptionPrice(k, Option.Type.Put, 1.0, Math.abs(k) * 2.0e-6);
+            assertTrue(expected > 0.0);
+            assertEquals("offset " + offset, 1.0, rnd.cdf(x, t) / expected, 1.0e-6);
+        }
     }
 }

@@ -49,8 +49,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * correlation. That decouples the marginals from the dependence structure, so each leg keeps its full smile rather
  * than a single effective volatility.
  * <p>
- * Ported from C++ QuantLib v1.43 {@code ql/pricingengines/basket/gaussiancopulaspreadengine.{hpp,cpp}} — new in that
- * release.
+ * C++ v1.44.1: {@code ql/pricingengines/basket/gaussiancopulaspreadengine.{hpp,cpp}}.
  *
  * @author Jose Moya
  * @category basketengines

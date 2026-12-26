@@ -1022,6 +1022,34 @@ public class BasketOptionTest {
     }
 
     @Test
+    public void testGaussianCopulaSpreadEngineParityAcrossVols() {
+        final Date today = setToday(1, Month.March, 2025);
+        final Date maturity = today.add(new Period(12, TimeUnit.Months));
+        final double t = ACT_365.yearFraction(today, maturity);
+        final Handle<YieldTermStructure> rTS = curve(today, 0.0, ACT_365);
+        final double strike = 20.0;
+        final double[] f = { 50.0, 30.0 };
+
+        for (final double c : new double[] { 0.7, 1.0, 1.5, 2.0 }) {
+            final double[][] svi = { { c * c * 0.1125, c * c * 0.10, 0.10, 0.525, 0.0 },
+                    { c * c * 0.08, c * c * 0.10, 0.10, 0.18, 0.0 } };
+            final BlackProcess[] p = new BlackProcess[2];
+            for (int i = 0; i < 2; i++) {
+                p[i] = new BlackProcess(quote(f[i]), rTS, new Handle<BlackVolTermStructure>(
+                        new PiecewiseBlackVarianceSurface(today, maturity, new SviSmileSection(t, f[i], svi[i]),
+                                ACT_365)));
+            }
+            final PricingEngine engine = new GaussianCopulaSpreadEngine(p[0], p[1], 0.5);
+            final BasketOption call =
+                    new BasketOption(payoff(Basket.Spread, Call, strike), new EuropeanExercise(maturity));
+            final BasketOption put =
+                    new BasketOption(payoff(Basket.Spread, Put, strike), new EuropeanExercise(maturity));
+            final double forward = (npv(call, engine) - npv(put, engine)) / rTS.currentLink().discount(maturity);
+            assertEquals("volatility scale " + c, f[0] - f[1] - strike, forward, 1e-4 * f[0]);
+        }
+    }
+
+    @Test
     public void testBasketPayoffs() {
         final PlainVanillaPayoff call = new PlainVanillaPayoff(Call, 100.0);
 
