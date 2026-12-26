@@ -18,6 +18,7 @@
  */
 package org.jquantlib.testsuite.model.marketmodels.models;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -207,6 +208,13 @@ public class CTSMMCapletMaxHomogeneityCalibrationTest {
                         i + 1, capletVols_[i], capletVols[i],
                         error / capletVols_[i], error, capletTolerance));
             }
+        }
+
+        // without displacements of its own the adapter takes the average of the rates it joins
+        final MarketModel adapted = new FwdPeriodAdapter(flmm, 2, 0, new double[0]);
+        assertEquals(numberOfRates / 2, adapted.numberOfRates());
+        for (final double displacement : adapted.displacements()) {
+            assertEquals(displacement_, displacement, 0.0);
         }
     }
 
