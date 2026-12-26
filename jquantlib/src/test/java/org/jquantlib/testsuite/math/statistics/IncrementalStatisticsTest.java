@@ -79,6 +79,49 @@ public class IncrementalStatisticsTest {
         assertEquals("stat2.variance close to 1e-2", 1.0e-2, stat2.variance(), tol);
     }
 
+    @Test
+    public void testVarianceWhenFirstWeightRoundsAway() {
+        // QuantLib v1.44.1, incrementalstatistics.hpp:152-162. The weighted mean
+        // can round away from the second value even when the first weight vanishes.
+        for (final double weight : new double[] { 0.0, 1e-20 }) {
+            final IncrementalStatistics stat = new IncrementalStatistics();
+            stat.add(1.0, weight);
+            stat.add(2.0);
+            assertEquals(2, stat.samples());
+            assertEquals(1.0, stat.weightSum(), 0.0);
+            assertEquals(Double.NaN, stat.variance(), 0.0);
+
+            stat.reset();
+            stat.add(1.0, weight);
+            stat.add(0.1, 3.0);
+            assertEquals(0.10000000000000002, stat.mean(), 0.0);
+            assertEquals("first weight " + weight, Double.POSITIVE_INFINITY, stat.variance(), 0.0);
+        }
+    }
+
+    @Test
+    public void testVarianceAtWeightRoundingBoundary() {
+        final IncrementalStatistics stat = new IncrementalStatistics();
+        stat.add(1.0, 0x1p-53);
+        stat.add(0.1);
+        assertEquals(1.0, stat.weightSum(), 0.0);
+        assertEquals(Double.POSITIVE_INFINITY, stat.variance(), 0.0);
+
+        stat.reset();
+        stat.add(1.0, 0x1p-52);
+        stat.add(0.1);
+        assertEquals(1.0000000000000002, stat.weightSum(), 0.0);
+        assertEquals(3.4000580129145419e-16, stat.variance(), 0.0);
+    }
+
+    @Test
+    public void testWeightedVarianceFarFromZero() {
+        final IncrementalStatistics stat = new IncrementalStatistics();
+        stat.add(1e8, 0.1);
+        stat.add(1e8 + 0.25, 0.2);
+        assertEquals(0.027777784400516474, stat.variance(), 0.0);
+    }
+
     private static void assertClose(final String name, final double expected, final double actual,
                                     final double relTol, final double absTol) {
         final double diff = Math.abs(expected - actual);

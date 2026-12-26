@@ -56,10 +56,9 @@ import static org.jquantlib.util.DataFormatters.number;
  * It can accumulate a set of data and return statistics (e.g: mean, variance, skewness, kurtosis, error estimation,
  * etc.)
  * <p>
- * C++ wraps {@code boost::accumulators}, and this class follows the estimators of Boost one by one: the variance is
- * iterative with a mean of its own, which stays accurate for samples far from zero, while skewness and kurtosis come
- * from raw moments, which do not. As in C++, constant data have no skewness and no kurtosis (NaN), and the variance is
- * NaN if the first sample has no weight.
+ * As in QuantLib v1.44.1 ({@code incrementalstatistics.hpp}, lines 152-162), the iterative variance
+ * uses the same weighted mean as {@link #mean()}. Skewness and kurtosis use raw moments and can
+ * lose precision for samples far from zero.
  *
  * @author Ueli Hofstetter
  * @author Richard Gomes
@@ -80,8 +79,6 @@ public class IncrementalStatistics extends GenericRiskStatistics {
     /** Sums of {@code w x}, {@code w x^2}, {@code w x^3} and {@code w x^4}. */
     private double sum1_, sum2_, sum3_, sum4_;
 
-    /** The mean that the variance is updated with; it differs from {@link #mean()} by rounding. */
-    private double runningMean_;
     private double variance_;
 
     private double min_, max_;
@@ -317,10 +314,10 @@ public class IncrementalStatistics extends GenericRiskStatistics {
         sum3_ += weight * (square * value);
         sum4_ += weight * (square * square);
 
-        final double before = weightSum_ - weight;
-        runningMean_ = (runningMean_ * before + value * weight) / weightSum_;
         if ( samples_ > 1 ) {
-            final double tmp = value - runningMean_;
+            // Boost subtracts from the rounded total, which can erase a tiny prior weight.
+            final double before = weightSum_ - weight;
+            final double tmp = value - sum1_ / weightSum_;
             variance_ = variance_ * before / weightSum_ + tmp * tmp * weight / before;
         }
 
@@ -345,7 +342,6 @@ public class IncrementalStatistics extends GenericRiskStatistics {
         sum2_ = 0.0;
         sum3_ = 0.0;
         sum4_ = 0.0;
-        runningMean_ = 0.0;
         variance_ = 0.0;
         min_ = Double.POSITIVE_INFINITY;
         max_ = Double.NEGATIVE_INFINITY;
