@@ -75,20 +75,6 @@ public class SwapSpreadIndex extends InterestRateIndex {
 
     public SwapSpreadIndex(final String familyName, final SwapIndex swapIndex1, final SwapIndex swapIndex2,
             final double gearing1, final double gearing2) {
-        // the tenor does not make sense, but there must be one
-        super(familyName, swapIndex1.tenor(), swapIndex1.fixingDays(), swapIndex1.currency(),
-                swapIndex1.fixingCalendar(), swapIndex1.dayCounter());
-        this.swapIndex1_ = swapIndex1;
-        this.swapIndex2_ = swapIndex2;
-        this.gearing1_ = gearing1;
-        this.gearing2_ = gearing2;
-
-        this.swapIndex1_.addObserver(this);
-        this.swapIndex2_.addObserver(this);
-
-        this.name_ = swapIndex1.name() + "(" + DataFormatters.fixed(gearing1, 4) + ") + " + swapIndex2.name() + "("
-                + DataFormatters.fixed(gearing2, 4) + ")";
-
         QL.require(swapIndex1.fixingDays() == swapIndex2.fixingDays(), "index1 fixing days (" + swapIndex1.fixingDays()
                 + ")must be equal to index2 fixing days (" + swapIndex2.fixingDays() + ")");
         QL.require(Calendar.eq(swapIndex1.fixingCalendar(), swapIndex2.fixingCalendar()),
@@ -104,6 +90,20 @@ public class SwapSpreadIndex extends InterestRateIndex {
         QL.require(swapIndex1.fixedLegConvention() == swapIndex2.fixedLegConvention(), "index1 fixedLegConvention ("
                 + swapIndex1.fixedLegConvention() + ")must be equal to index2 fixedLegConvention ("
                 + swapIndex2.fixedLegConvention());
+
+        // the tenor does not make sense, but there must be one
+        super(familyName, swapIndex1.tenor(), swapIndex1.fixingDays(), swapIndex1.currency(),
+                swapIndex1.fixingCalendar(), swapIndex1.dayCounter());
+        this.swapIndex1_ = swapIndex1;
+        this.swapIndex2_ = swapIndex2;
+        this.gearing1_ = gearing1;
+        this.gearing2_ = gearing2;
+
+        this.swapIndex1_.addObserver(this);
+        this.swapIndex2_.addObserver(this);
+
+        this.name_ = swapIndex1.name() + "(" + DataFormatters.fixed(gearing1, 4) + ") + " + swapIndex2.name() + "("
+                + DataFormatters.fixed(gearing2, 4) + ")";
     }
 
     //

@@ -74,36 +74,30 @@ public class IndexManager {
         return data.containsKey(name);
     }
 
-    /** The history of an index, which is empty for an index without fixings. */
+    /** A writable copy of the history. Only the manager may change the stored fixings. */
     public TimeSeries< Double > getHistory(final String name) {
+        return new TimeSeries<>(Double.class, history(name));
+    }
+
+    // Index lookups use the stored series without copying all dates for each fixing.
+    TimeSeries< Double > history(final String name) {
         return data.computeIfAbsent(name, n -> new TimeSeries< Double >(Double.class));
     }
 
     public void setHistory(final String name, final TimeSeries< Double > history) {
-        tellObservers(name);
-        data.put(name, history);
+        final TimeSeries< Double > copy = new TimeSeries<>(Double.class, history);
+        notifier(name).notifyObservers();
+        data.put(name, copy);
     }
 
     public void clearHistory(final String name) {
-        tellObservers(name);
+        notifier(name).notifyObservers();
         data.remove(name);
     }
 
     public void clearHistories() {
-        data.keySet().forEach(this::tellObservers);
+        data.keySet().forEach(name -> notifier(name).notifyObservers());
         data.clear();
-    }
-
-    /**
-     * An object that nobody uses any more stays registered until it is garbage-collected, and it must not keep the
-     * history from changing. C++ throws.
-     */
-    private void tellObservers(final String name) {
-        try {
-            notifier(name).notifyObservers();
-        } catch ( final LibraryException e ) {
-            QL.warn(e.getMessage());
-        }
     }
 
     /**
@@ -112,7 +106,7 @@ public class IndexManager {
      */
     public void addFixings(final String name, final Iterator< Date > dates, final Iterator< Double > values,
             final boolean forceOverwrite, final Predicate< Date > isValidFixingDate) {
-        final TimeSeries< Double > history = getHistory(name);
+        final TimeSeries< Double > history = history(name);
         String invalid = null;
         Date duplicatedDate = null;
         double duplicatedValue = Constants.NULL_REAL;
@@ -121,6 +115,8 @@ public class IndexManager {
             final double value = values.next();
             final double currentValue = valueOf(history, date);
             if ( !isValidFixingDate.test(date) ) {
+                // QuantLib v1.44.1, indexmanager.hpp:82-86: even a rejected date is looked up with non-const [].
+                history.find(date);
                 invalid = date.weekday() + " " + date + ", " + number(value);
             } else if ( forceOverwrite || currentValue == Constants.NULL_REAL ) {
                 history.put(date, value);

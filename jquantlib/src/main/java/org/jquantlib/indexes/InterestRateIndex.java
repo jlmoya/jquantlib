@@ -44,6 +44,7 @@ import org.jquantlib.util.Observer;
  */
 public abstract class InterestRateIndex extends Index implements Observer {
 
+    private final String name;
     protected String familyName;
     protected Period tenor;
     protected /*Natural*/ int fixingDays;
@@ -54,25 +55,31 @@ public abstract class InterestRateIndex extends Index implements Observer {
     public InterestRateIndex(final String familyName, final Period tenor, final int fixingDays, final Currency currency,
             final Calendar fixingCalendar, final DayCounter dayCounter) {
         this.familyName = familyName;
-        this.tenor = tenor;
         this.fixingDays = fixingDays;
         this.fixingCalendar = fixingCalendar;
         this.currency = currency;
         this.dayCounter = dayCounter;
 
-        // C++ ql/indexes/interestrateindex.cpp:38-40 explicitly avoids
+        // QuantLib v1.44.1, ql/indexes/interestrateindex.cpp:35-40 explicitly avoids
         // Period::normalize() ("does too much; we want to leave days alone")
         // and only collapses 12N*Months -> N*Years. Match that behavior.
         if ( tenor.units() == TimeUnit.Months && tenor.length() % 12 == 0 ) {
             this.tenor = new Period(tenor.length() / 12, TimeUnit.Years);
+        } else {
+            this.tenor = new Period(tenor.length(), tenor.units());
         }
+        this.name = indexName();
 
         new Settings().evaluationDate().addObserver(this);
-        IndexManager.getInstance().notifier(name()).addObserver(this);
+        IndexManager.getInstance().notifier(name).addObserver(this);
     }
 
     @Override
     public String name() {
+        return name;
+    }
+
+    private String indexName() {
         final StringBuilder builder = new StringBuilder(familyName);
         if ( tenor.equals(new Period(1, TimeUnit.Days)) ) {
             if ( fixingDays == 0 ) {
@@ -106,7 +113,7 @@ public abstract class InterestRateIndex extends Index implements Observer {
     }
 
     public Period tenor() {
-        return tenor;
+        return new Period(tenor.length(), tenor.units());
     }
 
     public int fixingDays() {
@@ -149,13 +156,20 @@ public abstract class InterestRateIndex extends Index implements Observer {
             return forecastFixing(fixingDate);
         }
 
-        final double pastFixing = pastFixing(fixingDate);
-        if ( pastFixing != Constants.NULL_REAL ) {
-            return pastFixing;
+        if ( fixingDate.lt(today) || new Settings().isEnforcesTodaysHistoricFixings() ) {
+            final double result = pastFixing(fixingDate);
+            QL.require(result != Constants.NULL_REAL, "Missing " + name() + " fixing for " + fixingDate);
+            return result;
         }
-        // only today's fixing can be missing, unless it is enforced
-        QL.require(fixingDate.equals(today) && !new Settings().isEnforcesTodaysHistoricFixings(),
-                "Missing " + name() + " fixing for " + fixingDate);
+
+        try {
+            final double result = pastFixing(fixingDate);
+            if ( result != Constants.NULL_REAL ) {
+                return result;
+            }
+        } catch ( final LibraryException ignored ) {
+            // Today's history is optional (QuantLib v1.44.1, interestrateindex.cpp:84-95).
+        }
         return forecastFixing(fixingDate);
     }
 

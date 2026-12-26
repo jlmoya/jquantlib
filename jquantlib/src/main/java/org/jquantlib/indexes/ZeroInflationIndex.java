@@ -121,7 +121,7 @@ public class ZeroInflationIndex extends InflationIndex {
             return true;
         } else {
             // not sure, but the fixing might be there
-            final Double f = timeSeries().get(latestNeededDate);
+            final Double f = storedFixings().get(latestNeededDate);
             return f == null || f == Constants.NULL_REAL;
         }
     }
@@ -135,7 +135,7 @@ public class ZeroInflationIndex extends InflationIndex {
      * @throws IllegalArgumentException if no fixings are stored for this index
      */
     public Date lastFixingDate() {
-        final org.jquantlib.time.TimeSeries< Double > fixings = timeSeries();
+        final org.jquantlib.time.TimeSeries< Double > fixings = storedFixings();
         QL.require(!fixings.isEmpty(), "no fixings stored for " + name());
         // attribute fixing to first day of the underlying inflation period
         return InflationTermStructure.inflationPeriod(fixings.lastKey(), frequency).first();

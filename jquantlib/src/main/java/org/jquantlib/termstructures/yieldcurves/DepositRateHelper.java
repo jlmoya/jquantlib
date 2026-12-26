@@ -23,10 +23,14 @@
 
 package org.jquantlib.termstructures.yieldcurves;
 
+import java.util.function.Supplier;
+
 import org.jquantlib.QL;
+import org.jquantlib.Settings;
 import org.jquantlib.currencies.Currency;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.indexes.IndexManager;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.RelinkableHandle;
@@ -72,11 +76,8 @@ public class DepositRateHelper extends RelativeDateRateHelper {
             final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
             final DayCounter dayCounter) {
         super(rate);
-        beginConstruction();
-        this.iborIndex = new IborIndex("no-fix", // never take fixing into account
-                tenor, fixingDays, new Currency(), calendar, convention, endOfMonth, dayCounter, termStructureHandle);
-        initializeDates();
-        endConstruction();
+        this.iborIndex = initializeDeposit(() -> new IborIndex("no-fix", tenor, fixingDays, new Currency(),
+                calendar, convention, endOfMonth, dayCounter, termStructureHandle));
     }
 
     /**
@@ -93,13 +94,8 @@ public class DepositRateHelper extends RelativeDateRateHelper {
             final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
             final DayCounter dayCounter) {
         super(rate);
-        beginConstruction();
-
-        this.iborIndex = new IborIndex("no-fix", // never take fixing into account
-                tenor, fixingDays, new Currency(), calendar, convention, endOfMonth, dayCounter,
-                this.termStructureHandle);
-        initializeDates();
-        endConstruction();
+        this.iborIndex = initializeDeposit(() -> new IborIndex("no-fix", tenor, fixingDays, new Currency(),
+                calendar, convention, endOfMonth, dayCounter, termStructureHandle));
     }
 
     /**
@@ -109,11 +105,7 @@ public class DepositRateHelper extends RelativeDateRateHelper {
      */
     public DepositRateHelper(final Handle< Quote > rate, final IborIndex iborIndex) {
         super(rate);
-        beginConstruction();
-
-        this.iborIndex = iborIndex.clone(termStructureHandle).currentLink();
-        initializeDates();
-        endConstruction();
+        this.iborIndex = initializeDeposit(() -> iborIndex.clone(termStructureHandle).currentLink());
     }
 
     /**
@@ -123,11 +115,7 @@ public class DepositRateHelper extends RelativeDateRateHelper {
      */
     public DepositRateHelper(final  /*@Rate*/ double rate, final IborIndex i) {
         super(rate);
-        beginConstruction();
-
-        this.iborIndex = i.clone(termStructureHandle).currentLink();
-        initializeDates();
-        endConstruction();
+        this.iborIndex = initializeDeposit(() -> i.clone(termStructureHandle).currentLink());
     }
 
     /**
@@ -135,20 +123,38 @@ public class DepositRateHelper extends RelativeDateRateHelper {
      */
     public DepositRateHelper(final Handle< Quote > rate, final Date fixingDate, final IborIndex i) {
         super(rate, false);
-        beginConstruction();
         this.fixingDate = fixingDate.clone();
-        this.iborIndex = i.clone(termStructureHandle).currentLink();
-        initializeDates();
-        endConstruction();
+        this.iborIndex = initializeDeposit(() -> i.clone(termStructureHandle).currentLink());
     }
 
     public DepositRateHelper(final /*@Rate*/ double rate, final Date fixingDate, final IborIndex i) {
         super(rate, false);
-        beginConstruction();
         this.fixingDate = fixingDate.clone();
-        this.iborIndex = i.clone(termStructureHandle).currentLink();
-        initializeDates();
-        endConstruction();
+        this.iborIndex = initializeDeposit(() -> i.clone(termStructureHandle).currentLink());
+    }
+
+    private IborIndex initializeDeposit(final Supplier<IborIndex> makeIndex) {
+        beginConstruction();
+        IborIndex index = null;
+        try {
+            index = makeIndex.get();
+            initializeDates(index);
+            endConstruction();
+            return index;
+        } catch ( final RuntimeException | Error failure ) {
+            // Unwind the helper and its private index, as in QuantLib v1.44.1, observable.hpp:232-235.
+            quote.deleteObserver(this);
+            final Date today = new Settings().evaluationDate();
+            if ( updateDates ) {
+                today.deleteObserver(this);
+            }
+            if ( index != null ) {
+                today.deleteObserver(index);
+                IndexManager.getInstance().notifier(index.name()).deleteObserver(index);
+                termStructureHandle.deleteObserver(index);
+            }
+            throw failure;
+        }
     }
 
     //
@@ -177,20 +183,24 @@ public class DepositRateHelper extends RelativeDateRateHelper {
 
     @Override
     protected void initializeDates() {
+        initializeDates(iborIndex);
+    }
+
+    private void initializeDates(final IborIndex index) {
         if ( this.updateDates ) {
             // counts from the evaluation date itself, also from a holiday (C++ v1.44.1 ratehelpers.cpp:230-233)
-            earliestDate = this.iborIndex.fixingCalendar().advance(evaluationDate,
-                    new Period(this.iborIndex.fixingDays(), TimeUnit.Days));
-            this.fixingDate = this.iborIndex.fixingDate(earliestDate);
+            earliestDate = index.fixingCalendar().advance(evaluationDate,
+                    new Period(index.fixingDays(), TimeUnit.Days));
+            this.fixingDate = index.fixingDate(earliestDate);
         } else {
             // Date-based path: caller-supplied fixingDate; derive earliestDate from it.
-            this.earliestDate = this.iborIndex.valueDate(this.fixingDate);
+            this.earliestDate = index.valueDate(this.fixingDate);
         }
         // C++ v1.44.1 ratehelpers.cpp:238-239:
         //   maturityDate_ = iborIndex_->maturityDate(earliestDate_);
         //   pillarDate_ = latestDate_ = latestRelevantDate_ = maturityDate_;
         // A deposit has no notion of a relevant date past its pillar.
-        this.maturityDate = this.iborIndex.maturityDate(earliestDate);
+        this.maturityDate = index.maturityDate(earliestDate);
         this.pillarDate = this.maturityDate;
         this.latestDate = this.maturityDate;
         this.latestRelevantDate = this.maturityDate;
