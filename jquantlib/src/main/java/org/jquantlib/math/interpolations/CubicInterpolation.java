@@ -42,7 +42,6 @@ package org.jquantlib.math.interpolations;
 
 import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.factories.Cubic;
 import org.jquantlib.math.matrixutilities.Array;
@@ -631,7 +630,7 @@ public class CubicInterpolation extends AbstractInterpolation {
                         } else {
                             correction = 0.0;
                         }
-                        if ( !Closeness.isClose(correction, tmp[i]) ) {
+                        if ( correction != tmp[i] ) {
                             tmp[i] = correction;
                             ma_[i] = true;
                         }
@@ -642,7 +641,7 @@ public class CubicInterpolation extends AbstractInterpolation {
                         } else {
                             correction = 0.0;
                         }
-                        if ( !Closeness.isClose(correction, tmp[i]) ) {
+                        if ( correction != tmp[i] ) {
                             tmp[i] = correction;
                             ma_[i] = true;
                         }
@@ -671,7 +670,7 @@ public class CubicInterpolation extends AbstractInterpolation {
                         } else {
                             correction = 0.0;
                         }
-                        if ( !Closeness.isClose(correction, tmp[i]) ) {
+                        if ( correction != tmp[i] ) {
                             tmp[i] = correction;
                             ma_[i] = true;
                         }
