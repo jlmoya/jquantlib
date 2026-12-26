@@ -13,6 +13,7 @@ import org.jquantlib.indexes.InflationIndex;
 import org.jquantlib.indexes.UKRegion;
 import org.jquantlib.indexes.YoYInflationIndex;
 import org.jquantlib.indexes.ZeroInflationIndex;
+import org.jquantlib.quotes.Handle;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.time.Month;
@@ -53,6 +54,25 @@ public class InflationIndexLagTest {
     public void changingTheSuppliedLagKeepsTheHistoricalPeriod() {
         lag.addAssign(new Period(2, TimeUnit.Months));
         assertAvailability();
+    }
+
+    @Test
+    public void changingReturnedLagsKeepsTheHistoricalPeriod() {
+        final var zeroClone = zero.clone(new Handle<>());
+        final var quotedClone = quoted.clone(new Handle<>());
+        final var ratioClone = ratio.clone(new Handle<>());
+        for ( final InflationIndex index : List.of(zero, quoted, ratio, zeroClone, quotedClone, ratioClone) ) {
+            index.availabilityLag().addAssign(new Period(2, TimeUnit.Months));
+        }
+        assertAvailability();
+        final Date august = new Date(1, Month.August, 2014);
+        assertFalse(zeroClone.needsForecast(august));
+        assertFalse(quotedClone.needsForecast(august));
+        assertFalse(ratioClone.needsForecast(august));
+        for ( final InflationIndex index : List.of(zeroClone, quotedClone, ratioClone) ) {
+            assertEquals(12, index.availabilityLag().length());
+            assertEquals(TimeUnit.Months, index.availabilityLag().units());
+        }
     }
 
     private void assertAvailability() {

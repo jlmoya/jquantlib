@@ -107,7 +107,7 @@ public abstract class InflationIndex extends Index implements Observer {
      * applicable for January as its January fixing (independent of the lag in availability).
      **/
     public Period availabilityLag() {
-        return availabilityLag;
+        return new Period(availabilityLag.length(), availabilityLag.units());
     }
 
     public Currency currency() {
