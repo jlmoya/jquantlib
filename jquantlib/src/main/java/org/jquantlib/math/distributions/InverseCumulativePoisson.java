@@ -47,6 +47,11 @@ public class InverseCumulativePoisson implements Ops.DoubleOp, InverseCumulative
 
     private final double lambda;
 
+    @Override
+    public InverseCumulative copy() {
+        return getClass() == InverseCumulativePoisson.class ? this : InverseCumulative.super.copy();
+    }
+
     //
     // public constructors
     //

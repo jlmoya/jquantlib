@@ -81,7 +81,7 @@ public class InverseCumulativeRsg< USG extends UniformRandomSequenceGenerator, I
         this.weight = 1.0;
         this.storage = new double[this.dimension];
         this.sequence = new Sample< double[] >(this.storage, this.weight);
-        this.ic = ic == null ? new InverseCumulativeNormal() : ic;
+        this.ic = ic == null ? new InverseCumulativeNormal() : ic.copy();
     }
 
     //

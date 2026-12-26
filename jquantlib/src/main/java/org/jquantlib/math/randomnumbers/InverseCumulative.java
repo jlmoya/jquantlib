@@ -27,6 +27,13 @@ import org.jquantlib.math.Ops;
 /**
  * @author Richard Gomes
  */
-public interface InverseCumulative extends Ops.DoubleOp {
-    // tagging interface
+public interface InverseCumulative extends Ops.DoubleOp, java.io.Serializable {
+
+    /**
+     * Snapshot the parameters used by a new generator. Implementations with
+     * non-serializable or transient state should supply their own copy.
+     */
+    default InverseCumulative copy() {
+        return GeneratorState.copy(this, InverseCumulative.class);
+    }
 }
