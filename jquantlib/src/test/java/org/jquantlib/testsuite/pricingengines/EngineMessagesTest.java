@@ -180,7 +180,6 @@ public class EngineMessagesTest {
         final Option.Type c = Option.Type.Call;
         final PlainVanillaPayoff call = new PlainVanillaPayoff(c, 0.04);
         final double price = BlackFormula.blackFormula(call, 0.05, 0.25, 0.9, 0.01);
-        final double guess = Double.NaN;
         final Map<String, DoubleSupplier> cases = new LinkedHashMap<>();
         cases.put("implied/displaced", () -> BlackFormula.blackFormulaImpliedStdDev(call, 0.05, price, 0.9, 0.01));
         cases.put("implied/guess", () -> BlackFormula.blackFormulaImpliedStdDev(call, 0.05, price, 0.9, 0.01, 0.1));
@@ -197,7 +196,21 @@ public class EngineMessagesTest {
         cases.put("implied/discount first",
                 () -> BlackFormula.blackFormulaImpliedStdDev(c, 0.04, 0.05, -0.01, -1.0));
         cases.put("implied/negative guess",
-                () -> BlackFormula.blackFormulaImpliedStdDev(c, 0.04, 0.05, 0.012, 1.0, -0.1));
+                () -> BlackFormula.blackFormulaImpliedStdDev(c, 0.04, 0.05, 0.012, 1.0, 0.0, -0.1));
+        cases.put("implied/guess is not a number",
+                () -> BlackFormula.blackFormulaImpliedStdDev(c, 0.04, 0.05, 0.012, 1.0, 0.0, Double.NaN));
+        final Option.Type put = Option.Type.Put;
+        final double itm = BlackFormula.blackFormula(put, 0.04, 0.05, 0.25, 0.9, 0.01);
+        cases.put("implied/type, displaced",
+                () -> BlackFormula.blackFormulaImpliedStdDev(put, 0.04, 0.05, itm, 0.9, 0.01));
+        cases.put("implied/type, guess",
+                () -> BlackFormula.blackFormulaImpliedStdDev(put, 0.04, 0.05, itm, 0.9, 0.01, 0.1));
+        cases.put("implied/type, accuracy",
+                () -> BlackFormula.blackFormulaImpliedStdDev(put, 0.04, 0.05, itm, 0.9, 0.01, 0.1, 1.0e-3));
+        cases.put("implied/type, iterations",
+                () -> BlackFormula.blackFormulaImpliedStdDev(put, 0.04, 0.05, itm, 0.9, 0.01, 0.1, 1.0e-3, 2));
+        cases.put("implied/type, no guess", () -> BlackFormula.blackFormulaImpliedStdDev(put, 0.04, 0.05, itm, 0.9,
+                0.01, Constants.NULL_REAL, 1.0e-3));
         cases.put("approximation/price",
                 () -> BlackFormula.blackFormulaImpliedStdDevApproximation(c, 0.04, 0.05, -0.5));
         cases.put("chambers/atm price",
@@ -207,7 +220,9 @@ public class EngineMessagesTest {
         cases.put("rs/strike",
                 () -> BlackFormula.blackFormulaImpliedStdDevApproximationRS(c, -0.04, 0.05, 0.5, 1.0, 0.01));
         cases.put("lirs/price", () -> BlackFormula.blackFormulaImpliedStdDevLiRS(c, 0.04, 0.05, -0.5, 1.0, 0.0,
-                guess, 1.0, 1.0e-6, 100));
+                Constants.NULL_REAL, 1.0, 1.0e-6, 100));
+        cases.put("lirs/guess is not a number",
+                () -> BlackFormula.blackFormulaImpliedStdDevLiRS(c, 0.04, 0.05, 0.012, 1.0, 0.0, Double.NaN));
         cases.put("lirs/call price", () -> BlackFormula.blackFormulaImpliedStdDevLiRS(Option.Type.Put, 0.08, 0.05,
                 0.01, 1.0, 0.0, 0.2, 1.0, 1.0e-6, 100));
         cases.put("lirs/iterations", () -> BlackFormula.blackFormulaImpliedStdDevLiRS(c, 0.04, 0.05, 0.012, 1.0, 0.0,

@@ -329,89 +329,58 @@ public class BlackFormula {
                 discount, displacement);
     }
 
-    /**
-     * Black 1976 implied standard deviation, i.e. volatility*sqrt(timeToMaturity)
-     */
+    /** The same for an undiscounted price. */
     public static /*@Real*/ double blackFormulaImpliedStdDev(final Option.Type optionType, @Real final double strike,
             @Real final double forward, @Real final double blackPrice) {
-
-        return blackFormulaImpliedStdDev(optionType, strike, forward, blackPrice, 1.0, Double.NaN, 1.0e-6, 0.0);
-
+        return blackFormulaImpliedStdDev(optionType, strike, forward, blackPrice, 1.0);
     }
 
-    /**
-     * Black 1976 implied standard deviation, i.e. volatility*sqrt(timeToMaturity)
-     */
+    /** The same without displacement. */
     public static /*@Real*/ double blackFormulaImpliedStdDev(final Option.Type optionType, @Real final double strike,
             @Real final double forward, @Real final double blackPrice, @DiscountFactor final double discount) {
-
-        return blackFormulaImpliedStdDev(optionType, strike, forward, blackPrice, discount, Double.NaN, 1.0e-6, 0.0);
-
+        return blackFormulaImpliedStdDev(optionType, strike, forward, blackPrice, discount, 0.0);
     }
 
-    /**
-     * Black 1976 implied standard deviation, i.e. volatility*sqrt(timeToMaturity)
-     */
+    /** The same with an approximation as the guess. */
     public static /*@Real*/ double blackFormulaImpliedStdDev(final Option.Type optionType, @Real final double strike,
             @Real final double forward, @Real final double blackPrice, @DiscountFactor final double discount,
-            @Real final double guess) {
-
-        return blackFormulaImpliedStdDev(optionType, strike, forward, blackPrice, discount, guess, 1.0e-6, 0.0);
-
+            @Real final double displacement) {
+        return blackFormulaImpliedStdDev(optionType, strike, forward, blackPrice, discount, displacement,
+                Constants.NULL_REAL);
     }
 
-    /**
-     * Black 1976 implied standard deviation, i.e. volatility*sqrt(timeToMaturity)
-     */
+    /** The same with an accuracy of 1.0e-6. */
     public static /*@Real*/ double blackFormulaImpliedStdDev(final Option.Type optionType, @Real final double strike,
             @Real final double forward, @Real final double blackPrice, @DiscountFactor final double discount,
-            @Real final double guess, @Real final double accuracy) {
-
-        return blackFormulaImpliedStdDev(optionType, strike, forward, blackPrice, discount, guess, accuracy, 0.0);
-
+            @Real final double displacement, @Real final double guess) {
+        return blackFormulaImpliedStdDev(optionType, strike, forward, blackPrice, discount, displacement, guess,
+                1.0e-6);
     }
 
-    // ---
-    // ---
-    // ---
-
-    /**
-     * Black 1976 implied standard deviation, i.e. volatility*sqrt(timeToMaturity)
-     */
-    public static /*@Real*/ double blackFormulaImpliedStdDev(final Option.Type optionType, @Real double strike,
-            @Real double forward, @Real final double blackPrice, @DiscountFactor final double discount,
-            @Real final double guess, @Real final double accuracy, @Real final double displacement) {
-
-        return blackFormulaImpliedStdDev(optionType, strike, forward, blackPrice, discount, guess, accuracy,
-                displacement, 100);
+    /** The same with at most 100 function evaluations. */
+    public static /*@Real*/ double blackFormulaImpliedStdDev(final Option.Type optionType, @Real final double strike,
+            @Real final double forward, @Real final double blackPrice, @DiscountFactor final double discount,
+            @Real final double displacement, @Real final double guess, @Real final double accuracy) {
+        return blackFormulaImpliedStdDev(optionType, strike, forward, blackPrice, discount, displacement, guess,
+                accuracy, 100);
     }
 
     /**
-     * Black 1976 implied standard deviation, i.e. volatility*sqrt(timeToMaturity). In C++ the displacement comes
-     * before the guess and the accuracy.
+     * Black 1976 implied standard deviation, i.e. volatility*sqrt(timeToMaturity).
      *
-     * @param guess         {@code NaN} for an approximation
+     * @param guess         {@link Constants#NULL_REAL} for an approximation
      * @param maxIterations the most function evaluations the search may use
      */
     public static /*@Real*/ double blackFormulaImpliedStdDev(final Option.Type optionType, @Real double strike,
             @Real double forward, @Real final double blackPrice, @DiscountFactor final double discount,
-            @Real double guess, @Real final double accuracy, @Real final double displacement,
+            @Real final double displacement, @Real double guess, @Real final double accuracy,
             final int maxIterations) {
 
         checkParameters(strike, forward, displacement);
         requirePositive("discount", discount);
         requireNonNegative("option price", blackPrice);
 
-        // C++ blackformula.cpp:
-        //   Real otherOptionPrice = blackPrice - Integer(optionType) * (forward-strike)*discount;
-        //   QL_REQUIRE(otherOptionPrice>=0.0, "negative ... price implied by put-call parity ...");
-        //   // solve for the out-of-the-money option which has greater vega/price ratio, i.e.
-        //   // it is numerically more robust for implied vol calculations
-        //   if (optionType==Option::Put  && strike>forward) { optionType = Option::Call; blackPrice = other; }
-        //   if (optionType==Option::Call && strike<forward) { optionType = Option::Put;  blackPrice = other; }
-        // Both were missing from the Java port: an in-the-money quote was inverted directly, where the
-        // vega/price ratio is worst, and a price below intrinsic (which has no solution at all) went
-        // undetected instead of being rejected.
+        // The search uses the option that is out of the money: its price reacts more to the volatility.
         final double otherOptionPrice = blackPrice - optionType.toInteger() * (forward - strike) * discount;
         if ( !(otherOptionPrice >= 0.0) ) {
             throw new LibraryException("negative "
@@ -434,13 +403,13 @@ public class BlackFormula {
 
         strike = strike + displacement;
         forward = forward + displacement;
-        if ( Double.isNaN(guess) )
+        if ( guess == Constants.NULL_REAL ) {
+            // the approximation adds the displacement once more, in C++ too
             guess = blackFormulaImpliedStdDevApproximation(solvedType, strike, forward, solvedPrice, discount,
                     displacement);
-        else
-            if ( !(guess >= 0.0) ) {
-                throw new LibraryException("stdDev guess (" + number(guess) + ") must be non-negative");
-            }
+        } else {
+            requireNonNegative("stdDev guess", guess);
+        }
 
         final BlackImpliedStdDevHelper f = new BlackImpliedStdDevHelper(solvedType, strike, forward,
                 solvedPrice / discount);
@@ -475,7 +444,7 @@ public class BlackFormula {
     /** The guess is an approximation. */
     public static double blackFormulaImpliedStdDev(final PlainVanillaPayoff payoff, final double forward,
             final double blackPrice, final double discount, final double displacement) {
-        return blackFormulaImpliedStdDev(payoff, forward, blackPrice, discount, displacement, Double.NaN);
+        return blackFormulaImpliedStdDev(payoff, forward, blackPrice, discount, displacement, Constants.NULL_REAL);
     }
 
     /** The accuracy is 1.0e-6. */
@@ -492,16 +461,15 @@ public class BlackFormula {
     }
 
     /**
-     * Black 1976 implied standard deviation, i.e. volatility*sqrt(timeToMaturity), of an option with this payoff. The
-     * arguments have the order of C++, unlike those of the method that takes the type and the strike.
+     * Black 1976 implied standard deviation, i.e. volatility*sqrt(timeToMaturity), of an option with this payoff.
      *
-     * @param guess {@code NaN} for an approximation
+     * @param guess {@link Constants#NULL_REAL} for an approximation
      */
     public static double blackFormulaImpliedStdDev(final PlainVanillaPayoff payoff, final double forward,
             final double blackPrice, final double discount, final double displacement, final double guess,
             final double accuracy, final int maxIterations) {
-        return blackFormulaImpliedStdDev(payoff.optionType(), payoff.strike(), forward, blackPrice, discount, guess,
-                accuracy, displacement, maxIterations);
+        return blackFormulaImpliedStdDev(payoff.optionType(), payoff.strike(), forward, blackPrice, discount,
+                displacement, guess, accuracy, maxIterations);
     }
 
     // -----------------------------------------------------------------------
@@ -523,7 +491,7 @@ public class BlackFormula {
      * @param blackPrice    market option price (discounted)
      * @param discount      discount factor
      * @param displacement  shift (usually 0)
-     * @param guess         initial guess (NaN → use the approximation by Radoicic and Stefanica)
+     * @param guess         initial guess, {@link Constants#NULL_REAL} for the approximation by Radoicic and Stefanica
      * @param w             blending weight ∈ [0,1]; w=1 → pure put/call, w=0 → straddle-like weighting
      * @param accuracy      convergence tolerance on stdDev
      * @param maxIterations maximum iterations
@@ -539,7 +507,7 @@ public class BlackFormula {
         strike = strike + displacement;
         forward = forward + displacement;
 
-        if ( Double.isNaN(guess) ) {
+        if ( guess == Constants.NULL_REAL ) {
             // the approximation adds the displacement once more, in C++ too
             guess = blackFormulaImpliedStdDevApproximationRS(optionType, strike, forward, blackPrice, discount,
                     displacement);
@@ -605,7 +573,7 @@ public class BlackFormula {
     public static double blackFormulaImpliedStdDevLiRS(final Option.Type optionType, final double strike,
             final double forward, final double blackPrice, final double discount, final double displacement) {
         return blackFormulaImpliedStdDevLiRS(optionType, strike, forward, blackPrice, discount, displacement,
-                Double.NaN, 1.0, 1.0e-6, 100);
+                Constants.NULL_REAL, 1.0, 1.0e-6, 100);
     }
 
     /** The same without displacement. */
@@ -630,18 +598,18 @@ public class BlackFormula {
 
     public static double blackFormulaImpliedStdDevLiRS(final PlainVanillaPayoff payoff, final double forward,
             final double blackPrice) {
-        return blackFormulaImpliedStdDevLiRS(payoff, forward, blackPrice, 1.0, 0.0, Double.NaN, 1.0, 1.0e-6, 100);
+        return blackFormulaImpliedStdDevLiRS(payoff, forward, blackPrice, 1.0, 0.0, Constants.NULL_REAL, 1.0, 1.0e-6, 100);
     }
 
     public static double blackFormulaImpliedStdDevLiRS(final PlainVanillaPayoff payoff, final double forward,
             final double blackPrice, final double discount) {
-        return blackFormulaImpliedStdDevLiRS(payoff, forward, blackPrice, discount, 0.0, Double.NaN, 1.0, 1.0e-6,
+        return blackFormulaImpliedStdDevLiRS(payoff, forward, blackPrice, discount, 0.0, Constants.NULL_REAL, 1.0, 1.0e-6,
                 100);
     }
 
     public static double blackFormulaImpliedStdDevLiRS(final PlainVanillaPayoff payoff, final double forward,
             final double blackPrice, final double discount, final double displacement) {
-        return blackFormulaImpliedStdDevLiRS(payoff, forward, blackPrice, discount, displacement, Double.NaN, 1.0,
+        return blackFormulaImpliedStdDevLiRS(payoff, forward, blackPrice, discount, displacement, Constants.NULL_REAL, 1.0,
                 1.0e-6, 100);
     }
 

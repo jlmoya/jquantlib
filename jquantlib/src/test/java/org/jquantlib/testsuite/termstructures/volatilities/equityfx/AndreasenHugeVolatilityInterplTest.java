@@ -213,7 +213,7 @@ public class AndreasenHugeVolatilityInterplTest {
             final double discount = rTS.discount(t);
             final double fwd = data.spot.currentLink().value() * qTS.discount(t) / discount;
             final double lvImpliedVol = BlackFormula.blackFormulaImpliedStdDevLiRS(payoff.optionType(), strike, fwd,
-                    option.NPV(), discount, 0.0, Double.NaN, 1.0, 1e-12, 100) / Math.sqrt(t);
+                    option.NPV(), discount, 0.0, Constants.NULL_REAL, 1.0, 1e-12, 100) / Math.sqrt(t);
 
             final double lvError = Math.abs(lvImpliedVol - expectedVol);
             lvMaxError = Math.max(lvError, lvMaxError);
@@ -347,7 +347,7 @@ public class AndreasenHugeVolatilityInterplTest {
 
             option.setPricingEngine(hestonEngine);
             final double impliedVol = BlackFormula.blackFormulaImpliedStdDevLiRS(payoff.optionType(), payoff.strike(),
-                    fwd, option.NPV(), discount, 0.0, Double.NaN, 1.0, 1e-12, 100) / Math.sqrt(t);
+                    fwd, option.NPV(), discount, 0.0, Constants.NULL_REAL, 1.0, 1e-12, 100) / Math.sqrt(t);
             calibrationSet.add(new CalibrationEntry(option, new SimpleQuote(impliedVol)));
         }
 

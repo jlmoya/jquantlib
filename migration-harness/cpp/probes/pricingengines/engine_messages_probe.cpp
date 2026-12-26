@@ -110,11 +110,27 @@ int main() {
     add("implied/discount first", [&] { return blackFormulaImpliedStdDev(Option::Call, 0.04, 0.05, -0.01, -1.0); });
     add("implied/negative guess",
         [&] { return blackFormulaImpliedStdDev(Option::Call, 0.04, 0.05, 0.012, 1.0, 0.0, -0.1); });
+    const Real nan = std::numeric_limits<Real>::quiet_NaN();
+    add("implied/guess is not a number",
+        [&] { return blackFormulaImpliedStdDev(Option::Call, 0.04, 0.05, 0.012, 1.0, 0.0, nan); });
+    const Real itm = blackFormula(Option::Put, 0.04, 0.05, 0.25, 0.9, 0.01);
+    add("implied/type, displaced", [&] { return blackFormulaImpliedStdDev(Option::Put, 0.04, 0.05, itm, 0.9, 0.01); });
+    add("implied/type, guess",
+        [&] { return blackFormulaImpliedStdDev(Option::Put, 0.04, 0.05, itm, 0.9, 0.01, 0.1); });
+    add("implied/type, accuracy",
+        [&] { return blackFormulaImpliedStdDev(Option::Put, 0.04, 0.05, itm, 0.9, 0.01, 0.1, 1.0e-3); });
+    add("implied/type, iterations",
+        [&] { return blackFormulaImpliedStdDev(Option::Put, 0.04, 0.05, itm, 0.9, 0.01, 0.1, 1.0e-3, 2); });
+    add("implied/type, no guess", [&] {
+        return blackFormulaImpliedStdDev(Option::Put, 0.04, 0.05, itm, 0.9, 0.01, Null<Real>(), 1.0e-3);
+    });
     add("approximation/price", [&] { return blackFormulaImpliedStdDevApproximation(Option::Call, 0.04, 0.05, -0.5); });
     add("chambers/atm price",
         [&] { return blackFormulaImpliedStdDevChambers(Option::Call, 0.04, 0.05, 0.012, -0.5); });
     add("rs/price", [&] { return blackFormulaImpliedStdDevApproximationRS(Option::Call, 0.04, 0.05, -0.5); });
     add("rs/strike", [&] { return blackFormulaImpliedStdDevApproximationRS(Option::Call, -0.04, 0.05, 0.5, 1.0, 0.01); });
+    add("lirs/guess is not a number",
+        [&] { return blackFormulaImpliedStdDevLiRS(Option::Call, 0.04, 0.05, 0.012, 1.0, 0.0, nan); });
     add("lirs/price", [&] { return blackFormulaImpliedStdDevLiRS(Option::Call, 0.04, 0.05, -0.5); });
     add("lirs/call price", [&] { return blackFormulaImpliedStdDevLiRS(Option::Put, 0.08, 0.05, 0.01, 1.0, 0.0, 0.2); });
     add("lirs/iterations",

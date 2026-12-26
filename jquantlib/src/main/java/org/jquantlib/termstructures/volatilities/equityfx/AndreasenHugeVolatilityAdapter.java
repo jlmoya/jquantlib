@@ -19,6 +19,7 @@ package org.jquantlib.termstructures.volatilities.equityfx;
 
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.termstructures.BlackVarianceTermStructure;
 import org.jquantlib.time.Calendar;
@@ -53,7 +54,7 @@ public class AndreasenHugeVolatilityAdapter extends BlackVarianceTermStructure {
         final double discount = volInterpl_.riskFreeRate().currentLink().discount(t);
 
         final double stdDev = BlackFormula.blackFormulaImpliedStdDevLiRS(optionType, strike, fwd, npv, discount, 0.0,
-                Double.NaN, 1.0, eps_, 1000);
+                Constants.NULL_REAL, 1.0, eps_, 1000);
 
         return stdDev * stdDev;
     }

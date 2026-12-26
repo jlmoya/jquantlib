@@ -14,6 +14,7 @@ import java.util.List;
 
 import org.jquantlib.instruments.Option;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.testsuite.util.Tolerance;
@@ -69,8 +70,8 @@ public class BlackImpliedStdDevReferenceTest {
             return BlackFormula.blackFormulaImpliedStdDevChambers(type, strike, forward, price,
                     in.getDouble("atm_price"), discount, displacement);
         case "exact":
-            return BlackFormula.blackFormulaImpliedStdDev(type, strike, forward, price, discount,
-                    in.isNull("guess") ? Double.NaN : in.getDouble("guess"), in.getDouble("accuracy"), displacement,
+            return BlackFormula.blackFormulaImpliedStdDev(type, strike, forward, price, discount, displacement,
+                    in.isNull("guess") ? Constants.NULL_REAL : in.getDouble("guess"), in.getDouble("accuracy"),
                     in.getInt("max_iterations"));
         default:
             throw new AssertionError(function);

@@ -342,7 +342,7 @@ public class QuotesTest {
 				optionType, forwardHandle, priceHandle, strike, guess, accuracy);
 		final double impliedStdev = impliedStdevQuote.value();
 		final double expectedImpliedStdev = BlackFormula.blackFormulaImpliedStdDev(
-				optionType, strike, forwardQuote.value(), price, 1.0, guess, 1.0e-6, 0.0);
+				optionType, strike, forwardQuote.value(), price, 1.0, 0.0, guess, 1.0e-6);
 		if (Math.abs(impliedStdev - expectedImpliedStdev) > 1.0e-15) {
 			fail("\nimpliedStdevQuote yields :" + impliedStdev
 					+ "\nexpected result is       :" + expectedImpliedStdev);
