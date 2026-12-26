@@ -148,12 +148,15 @@ public abstract class RandomLM< P extends CopulaPolicy > extends DefaultLossMode
         final FactorSampler< P > sampler = new FactorSampler<>(generator_.apply(copula_.numFactors(), seed_), copula_);
         simsBuffer_.ensureCapacity(simsBuffer_.size() + nSims_);
         for ( int i = 0; i < nSims_; ++i ) {
-            simsBuffer_.add(nextSample(sampler.nextSequence().value()));
+            nextSample(sampler.nextSequence().value());
         }
     }
 
-    private List< DefaultSimEvent > nextSample(final double[] sample) {
+    private void nextSample(final double[] sample) {
         final List< DefaultSimEvent > events = new ArrayList<>();
+        // QuantLib v1.44.1 randomdefaultlatentmodel.hpp:925 and randomlosslatentmodel.hpp:161
+        // retain even a partially filled path if inversion throws.
+        simsBuffer_.add(events);
         for ( int iName = 0; iName < horizonDefaultPs_.length; ++iName ) {
             final double latentVarSample = latentModel_.latentVarValue(sample, iName);
             final double simDefaultProb = latentModel_.cumulativeY(latentVarSample, iName);
@@ -168,7 +171,6 @@ public abstract class RandomLM< P extends CopulaPolicy > extends DefaultLossMode
                 events.add(event(sample, iName, day, curve));
             }
         }
-        return events;
     }
 
     private Handle< DefaultProbabilityTermStructure > curve(final int iName) {

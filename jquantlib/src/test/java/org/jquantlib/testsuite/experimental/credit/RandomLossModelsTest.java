@@ -275,6 +275,46 @@ public class RandomLossModelsTest {
     }
 
     @Test
+    public void retryAfterFailedDefaultInversion() {
+        checkRetry(false);
+    }
+
+    @Test
+    public void retryAfterFailedSpotInversion() {
+        checkRetry(true);
+    }
+
+    private static void checkRetry(final boolean spot) {
+        try (SavedSettings saved = new SavedSettings()) {
+            final Settings settings = new Settings();
+            settings.setEvaluationDate(new Date(19, Month.March, 2014));
+            final Date horizon = new Target().advance(settings.evaluationDate(), new Period(5, TimeUnit.Years));
+            final Basket first = new ResetMarket(1.0).basket(0.03, 0.06);
+            final Basket zero = new ResetMarket(0.0).basket(0.03, 0.06);
+            final Basket third = new ResetMarket(4.0).basket(0.03, 0.06);
+            final RandomLM<?> model = resetModel(spot, 500);
+            first.setLossModel(model);
+            assertEquals(spot ? 24.740625 : 26.52, first.expectedTrancheLoss(horizon), 1.0e-14);
+            assertEquals(spot ? 0.576 : 0.6, first.probAtLeastNEvents(2, horizon), 0.0);
+            model.update();
+            zero.setLossModel(model);
+            assertEquals("t < 0", assertThrows(LibraryException.class,
+                    () -> zero.expectedTrancheLoss(horizon)).getMessage());
+
+            third.setLossModel(model);
+            assertEquals(spot ? 29.26796875 : 29.82, third.expectedTrancheLoss(horizon), 1.0e-14);
+            assertEquals(spot ? 0.920 : 0.934, third.probAtLeastNEvents(2, horizon), 0.0);
+            assertEquals(0, model.getSim(0).size());
+            checkPaths(model, 501, 1811, spot ? 827696 : 821088);
+
+            model.update();
+            assertEquals(spot ? 29.32796875 : 29.88, third.expectedTrancheLoss(horizon), 1.0e-14);
+            assertEquals(spot ? 0.922 : 0.936, third.probAtLeastNEvents(2, horizon), 0.0);
+            checkPaths(model, 500, 1811, spot ? 827696 : 821088);
+        }
+    }
+
+    @Test
     public void basketResets() {
         try (SavedSettings saved = new SavedSettings()) {
             new Settings().setEvaluationDate(new Date(19, Month.March, 2014));
