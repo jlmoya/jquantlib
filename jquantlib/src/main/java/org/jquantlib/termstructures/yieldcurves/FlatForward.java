@@ -50,11 +50,14 @@ import org.jquantlib.termstructures.InterestRate;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
-import org.jquantlib.util.Observable;
+import org.jquantlib.util.LazyObject;
 import org.jquantlib.util.Observer;
 
 /**
  * Flat interest-rate curve
+ *
+ * <p>In C++ the curve is a lazy object too, and here it holds one. It reads its quote when a discount factor is asked for,
+ * and tells its observers of a change twice if one was asked for since the last change, else once.
  *
  * @author Richard Gomes
  * @category yieldtermstructures
@@ -64,7 +67,11 @@ public class FlatForward extends AbstractYieldTermStructure {
     private final Handle< ? extends Quote > forward;
     private final Compounding compounding;
     private final Frequency frequency;
-    private InterestRate rate;
+    private InterestRate rate = new InterestRate();
+
+    private final Calculation calculation = new Calculation();
+    /** A field, as the observers are held weakly. */
+    private final Observer forwarder = this::notifyObservers;
 
     //
     // public constructors
@@ -77,7 +84,7 @@ public class FlatForward extends AbstractYieldTermStructure {
         this.frequency = frequency;
         this.forward = forward;
         this.forward.addObserver(this);
-        updateRate();
+        calculation.addObserver(forwarder);
     }
 
     public FlatForward(final Date referenceDate, final Handle< ? extends Quote > forward, final DayCounter dayCounter,
@@ -97,7 +104,7 @@ public class FlatForward extends AbstractYieldTermStructure {
         this.forward = new Handle< SimpleQuote >(new SimpleQuote(forward));
         this.compounding = compounding;
         this.frequency = frequency;
-        updateRate();
+        calculation.addObserver(forwarder);
     }
 
     public FlatForward(final Date referenceDate, final /*@Rate*/ double forward, final DayCounter dayCounter,
@@ -118,7 +125,7 @@ public class FlatForward extends AbstractYieldTermStructure {
         this.frequency = frequency;
         this.forward = forward;
         this.forward.addObserver(this);
-        updateRate();
+        calculation.addObserver(forwarder);
     }
 
     public FlatForward(final int settlementDays, final Calendar calendar, final Handle< ? extends Quote > forward,
@@ -139,7 +146,7 @@ public class FlatForward extends AbstractYieldTermStructure {
         this.forward = new Handle< Quote >(new SimpleQuote(forward));
         this.compounding = compounding;
         this.frequency = frequency;
-        updateRate();
+        calculation.addObserver(forwarder);
     }
 
     public FlatForward(final int settlementDays, final Calendar calendar, final /*@Rate*/ double forward,
@@ -165,11 +172,47 @@ public class FlatForward extends AbstractYieldTermStructure {
     }
 
     //
-    // private methods
+    // the lazy object
     //
 
-    private void updateRate() {
-        rate = new InterestRate(forward.currentLink().value(), this.dayCounter(), this.compounding, this.frequency);
+    private final class Calculation extends LazyObject {
+
+        @Override
+        protected void performCalculations() {
+            rate = new InterestRate(forward.currentLink().value(), dayCounter(), compounding, frequency);
+        }
+
+        private void run() {
+            calculate();
+        }
+    }
+
+    public boolean isCalculated() {
+        return calculation.isCalculated();
+    }
+
+    public void setCalculated(final boolean calculated) {
+        calculation.setCalculated(calculated);
+    }
+
+    public void recalculate() {
+        calculation.recalculate();
+    }
+
+    public void freeze() {
+        calculation.freeze();
+    }
+
+    public void unfreeze() {
+        calculation.unfreeze();
+    }
+
+    public void alwaysForwardNotifications() {
+        calculation.alwaysForwardNotifications();
+    }
+
+    public void forwardFirstNotificationOnly() {
+        calculation.forwardFirstNotificationOnly();
     }
 
     //
@@ -178,6 +221,7 @@ public class FlatForward extends AbstractYieldTermStructure {
 
     @Override
     protected final /*@DiscountFactor*/ double discountImpl(final /*@Time*/ double t) {
+        calculation.run();
         return rate.discountFactor(t);
     }
 
@@ -194,14 +238,9 @@ public class FlatForward extends AbstractYieldTermStructure {
     // implements Observer interface
     //
 
-    /**
-     * This method implements {@link Observer#update(Observable, Object)}
-     *
-     * @see Observer#update(Observable, Object)
-     */
     @Override
     public void update() {
-        updateRate();
+        calculation.update();
         super.update();
     }
 

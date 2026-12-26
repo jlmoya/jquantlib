@@ -127,11 +127,7 @@ namespace {
         counter.registerWith(ext::shared_ptr<Observable>(&instrument, [](Observable*) {}));
         instrument.updates = 0;
         m.changes().at(change)();
-        // a curve of the port notifies once where that of C++ can notify twice
-        if (change == "curve" || change == "discount")
-            result["updated"] = instrument.updates > 0;
-        else
-            result["updates"] = instrument.updates;
+        result["updates"] = instrument.updates;
         result["observer"] = counter.n;
         json calculated = json::array({instrument.isCalculated()});
         for (const Leg& leg : {m.floating, m.others})
