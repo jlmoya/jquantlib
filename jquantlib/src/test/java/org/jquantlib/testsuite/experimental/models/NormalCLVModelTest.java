@@ -18,32 +18,20 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.experimental.barrieroption.DoubleBarrierOption;
 import org.jquantlib.experimental.barrieroption.DoubleBarrierType;
+import org.jquantlib.experimental.finitedifferences.FdOrnsteinUhlenbeckVanillaEngine;
 import org.jquantlib.experimental.models.NormalCLVModel;
 import org.jquantlib.experimental.volatility.SABRVolTermStructure;
 import org.jquantlib.instruments.CashOrNothingPayoff;
-import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.VanillaOption;
-import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
 import org.jquantlib.math.randomnumbers.LowDiscrepancy;
 import org.jquantlib.math.randomnumbers.SobolBrownianBridgeRsg;
 import org.jquantlib.math.randomnumbers.SobolRsg;
 import org.jquantlib.math.statistics.GeneralStatistics;
-import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
-import org.jquantlib.methods.finitedifferences.meshers.FdmMesherComposite;
-import org.jquantlib.methods.finitedifferences.meshers.FdmSimpleProcess1dMesher;
-import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
-import org.jquantlib.methods.finitedifferences.operators.FdmOrnsteinUhlenbeckOp;
-import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
-import org.jquantlib.methods.finitedifferences.solvers.Fdm1DimSolver;
-import org.jquantlib.methods.finitedifferences.solvers.FdmSolverDesc;
-import org.jquantlib.methods.finitedifferences.stepconditions.FdmStepConditionComposite;
 import org.jquantlib.methods.finitedifferences.utilities.BSMRNDCalculator;
-import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet;
-import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator;
 import org.jquantlib.methods.finitedifferences.utilities.HestonRNDCalculator;
 import org.jquantlib.methods.montecarlo.Path;
 import org.jquantlib.methods.montecarlo.PathGenerator;
@@ -63,6 +51,8 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.BlackConstantVol;
 import org.jquantlib.termstructures.volatilities.equityfx.HestonBlackVolSurface;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
+import org.jquantlib.testsuite.util.ReferenceCheck;
+import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.testsuite.util.Utilities;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
@@ -73,6 +63,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 import java.util.function.BiFunction;
+import java.util.function.DoubleUnaryOperator;
 
 import static org.junit.Assert.*;
 
@@ -318,14 +309,13 @@ public class NormalCLVModelTest {
 
         final GeneralizedBlackScholesProcess bsProcess =
                 new GeneralizedBlackScholesProcess(spot, qTS, rTS, volTS);
-        // C++ passes an empty OU process pointer; Java requires a non-null
-        // process so we provide a default-parameter one (it is not consulted
-        // for cdf which routes via the BSM RND calculator).
-        final OrnsteinUhlenbeckProcess ouProcess =
-                new OrnsteinUhlenbeckProcess(1.0, 0.25, 1.0, 0.0);
-
-        final NormalCLVModel m = new NormalCLVModel(
-                bsProcess, ouProcess, new Date[]{maturity}, 5);
+        final NormalCLVModel m = new NormalCLVModel(bsProcess, null, new Date[0], 5);
+        final var reference = ReferenceReader.load("experimental/models/clv_distribution").getCase("no kernel");
+        final ReferenceCheck check = new ReferenceCheck();
+        check.values("no kernel", reference.expectedRaw(), () -> new double[]{
+                m.cdf(maturity, reference.inputs().getDouble("strike")),
+                m.invCDF(maturity, reference.inputs().getDouble("probability"))});
+        check.assertNoDifference();
         final BSMRNDCalculator rndCalculator = new BSMRNDCalculator(bsProcess);
 
         // tol = 1e5 * QL_EPSILON  (matches C++; ~2.22e-11)
@@ -393,14 +383,9 @@ public class NormalCLVModelTest {
         final var hestonVolTS = new Handle<BlackVolTermStructure>(
                 new HestonBlackVolSurface(new HestonModel(process)));
 
-        // C++ passes an empty OU process pointer; Java requires non-null,
-        // so we provide a default-parameter one (not consulted for cdf).
-        final OrnsteinUhlenbeckProcess ouProcess =
-                new OrnsteinUhlenbeckProcess(1.0, 0.25, 1.0, 0.0);
-
         final NormalCLVModel m = new NormalCLVModel(
                 new GeneralizedBlackScholesProcess(spot, qTS, rTS, hestonVolTS),
-                ouProcess, new Date[]{}, 5);
+                null, new Date[0], 5);
 
         final HestonRNDCalculator rndCalculator = new HestonRNDCalculator(process);
 
@@ -527,6 +512,27 @@ public class NormalCLVModelTest {
         }
     }
 
+    private static final class CLVModelPayoff extends PlainVanillaPayoff {
+        private final DoubleUnaryOperator mapping;
+
+        CLVModelPayoff(final Option.Type type, final double strike, final DoubleUnaryOperator mapping) {
+            super(type, strike);
+            this.mapping = mapping;
+        }
+
+        @Override
+        public double get(final double price) {
+            return super.get(mapping.applyAsDouble(price));
+        }
+    }
+
+    @Test
+    public void testMappedCall() {
+        final var reference = ReferenceReader.load("experimental/models/clv_distribution").getCase("mapped call");
+        final PlainVanillaPayoff payoff = new CLVModelPayoff(Option.Type.Call, 100.0, x -> 2.0 * x);
+        assertEquals(reference.expectedDouble(), payoff.get(reference.inputs().getDouble("price")), 0.0);
+    }
+
     /**
      * Mirrors C++ {@code testMonteCarloBSOptionPricing}
      * (normalclvmodel.cpp:280-371). Builds an OU-driven path generator,
@@ -610,27 +616,10 @@ public class NormalCLVModelTest {
                     + "\n  expected:   " + expected);
         }
 
-        // C++ gives FdOrnsteinUhlenbeckVanillaEngine a payoff derived from PlainVanillaPayoff. That class is final here,
-        // so these are the steps of the engine with the mapped payoff.
-        final FdmMesher mesher = new FdmMesherComposite(
-                new FdmSimpleProcess1dMesher(800, ouProcess, t, 1, 0.0001, Constants.NULL_REAL));
-        final FdmInnerValueCalculator mappedPayoff = new FdmInnerValueCalculator() {
-            @Override
-            public double innerValue(final FdmLinearOpIterator iter, final double time) {
-                return payoff.get(g.apply(t, mesher.location(iter, 0)));
-            }
-
-            @Override
-            public double avgInnerValue(final FdmLinearOpIterator iter, final double time) {
-                return innerValue(iter, time);
-            }
-        };
-        final FdmSolverDesc solverDesc = new FdmSolverDesc(mesher, new FdmBoundaryConditionSet(),
-                FdmStepConditionComposite.vanillaComposite(new DividendSchedule(), exercise, mesher, mappedPayoff,
-                        today, dc), mappedPayoff, t, 50, 0);
-        final Fdm1DimSolver solver = new Fdm1DimSolver(solverDesc, FdmSchemeDesc.Douglas(),
-                new FdmOrnsteinUhlenbeckOp(mesher, ouProcess, rTS.currentLink(), 0));
-        assertEquals("FDM vanilla option price", expected, solver.interpolateAt(x0), tol);
+        final VanillaOption fdmOption = new VanillaOption(
+                new CLVModelPayoff(payoff.optionType(), payoff.strike(), x -> g.apply(t, x)), exercise);
+        fdmOption.setPricingEngine(new FdOrnsteinUhlenbeckVanillaEngine(ouProcess, rTS.currentLink(), 50, 800));
+        assertEquals("FDM vanilla option price", expected, fdmOption.NPV(), tol);
     }
 
     /**
