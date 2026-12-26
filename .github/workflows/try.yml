@@ -22,7 +22,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+          check-latest: true
           cache: maven
+      - run: java -version
       - name: Run the tests of the commit message
         env:
           MESSAGE: ${{ github.event.head_commit.message }}
