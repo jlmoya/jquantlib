@@ -3,6 +3,7 @@ package org.jquantlib.testsuite.math.randomnumbers;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 
 import org.jquantlib.lang.exceptions.LibraryException;
@@ -33,6 +34,36 @@ public class SequenceValuesTest {
             copy.skipTo(5);
             assertArrayEquals(second, copy.lastSequence().value(), 0.0);
             assertArrayEquals(first, source.lastSequence().value(), 0.0);
+        }
+    }
+
+    @Test
+    public void sobolRealSampleIsLiveAndCopiesAreIndependent() {
+        for (final boolean gray : new boolean[] { true, false }) {
+            final var source = new SobolRsg(3, 42, SobolRsg.DirectionIntegers.Jaeckel, gray);
+            final var initial = source.lastSequence();
+            final double[] buffer = initial.value();
+            final var held = source.nextSequence();
+            final double[] snapshot = held.value().clone();
+            final var copy = source.copy();
+
+            final var second = source.nextSequence();
+            final double[] expected = gray ? new double[] { 0.75, 0.25, 0.75 } : new double[] { 0.5, 0.5, 0.5 };
+            assertArrayEquals(expected, held.value(), 0.0);
+            assertSame(initial, held);
+            assertSame(held, second);
+            assertSame(held, source.nextSequence());
+            assertSame(held, source.lastSequence());
+            assertSame(buffer, held.value());
+            assertArrayEquals(new double[] { 0.25, 0.75, 0.25 }, buffer, 0.0);
+            assertEquals(1.0, held.weight(), 0.0);
+
+            assertArrayEquals(new double[] { 0.5, 0.5, 0.5 }, snapshot, 0.0);
+            assertNotSame(buffer, copy.lastSequence().value());
+            assertArrayEquals(snapshot, copy.lastSequence().value(), 0.0);
+            assertEquals(1.0, copy.lastSequence().weight(), 0.0);
+            assertArrayEquals(expected, copy.nextSequence().value(), 0.0);
+            assertArrayEquals(new double[] { 0.25, 0.75, 0.25 }, buffer, 0.0);
         }
     }
 
