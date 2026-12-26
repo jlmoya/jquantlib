@@ -100,25 +100,6 @@ public class YieldCurveTermStructures implements Runnable {
         //As the name suggests the implied termstructure holds a reference to an underlying tremstructure and gives the same calulated values
         //as the underlying termstructure.Here the FlatForward termstructure instantiated right at the top has been taken as an underlying.
         final YieldTermStructure impliedTermStructure = new ImpliedTermStructure(new RelinkableHandle<YieldTermStructure>(flatforward), today);
-        //TODO as the code has to be updated for the implied term structure.
-
-        //===========================================InterpolatedDiscountCurve=======================
-        //TODO as the code has to be updated for the InterpolatedDiscountCurve
-
-        //===========================================InterpolatedForwardCurve========================
-        //TODO as the code has to be updated for the InterpolatedForwardCurve
-
-        //===========================================InterpolatedZeroCurve===========================
-        //TODO as the code has to be updated for the InterpolatedZeroCurve
-
-        //===========================================PiecewiseYieldCurve=============================
-        //TODO as the code has to be updated for the PiecewiseYieldCurve
-
-        //===========================================PiecewiseYieldDiscountCurve=====================
-        //TODO as the code has to be updated for the PiecewiseYieldDiscountCurve
-
-        //===========================================ZeroSpreadedTermStructure=======================
-        //TODO as the code has to be updated for the PiecewiseYieldDiscountCurve
 
 
 
