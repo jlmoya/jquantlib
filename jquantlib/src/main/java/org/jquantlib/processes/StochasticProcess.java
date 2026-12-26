@@ -71,7 +71,7 @@ public abstract class StochasticProcess implements Observable, Observer {
      * @see Observable
      * @see DefaultObservable
      */
-    // Phase 2x A.4: WeakReferenceObservable to break cumulative
+    // WeakReferenceObservable to break cumulative
     // observer-list bleed across tests (engines / pricers from
     // completed tests would otherwise stay attached strongly).
     private final Observable delegatedObservable = new org.jquantlib.util.WeakReferenceObservable(this);

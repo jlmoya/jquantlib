@@ -38,7 +38,7 @@ import org.jquantlib.time.Frequency;
  * with an additional correlation between the equity Brownian motion and the short-rate Brownian motion.
  *
  * <p>Java port of QuantLib v1.42.1
- * {@code ql/processes/hybridhestonhullwhiteprocess.{hpp,cpp}} (Phase 5e.5b-CFC-d-113). Pinned commit
+ * {@code ql/processes/hybridhestonhullwhiteprocess.{hpp,cpp}}. Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *
  * <p>The state vector is {@code (S, v, r)} where {@code S} is the spot,
