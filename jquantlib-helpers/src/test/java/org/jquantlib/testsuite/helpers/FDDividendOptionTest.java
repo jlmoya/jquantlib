@@ -151,10 +151,9 @@ public class FDDividendOptionTest implements Runnable {
         check("delta", -0.6835669939472446, delta);
         check("gamma", 0.02217725055735776, gamma);
         assertEquals("theta", 0.0, theta, 0.0);
-        // Raising spot by one ulp in C++ moves the central differences by
-        // 1.42e-9 (vega) and 3.40e-9 (rho) for this American put.
+        // Raising spot by one ulp in C++ moves the American vega by 1.42e-9.
         assertEquals("vega", 6.169119243049081, vega, 1.42e-9);
-        assertEquals("rho", -30.70478880025836, rho, 3.40e-9);
+        check("rho", -30.70478880025836, rho);
 
         // market price: simply guess something 10% higher than theoretical
         final double ivol = option.impliedVolatility(value*1.10);
