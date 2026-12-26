@@ -26,6 +26,7 @@ package org.jquantlib.time;
 import org.jquantlib.QL;
 
 import java.util.*;
+import java.util.function.UnaryOperator;
 
 /**
  * Container for historical data
@@ -298,7 +299,7 @@ public class Series< K, V > implements NavigableMap< K, V > {
     }
 
     private static < T > Iterator< T > mapIterator(final Iterator< T > iterator,
-            final java.util.function.UnaryOperator< T > copy) {
+            final UnaryOperator< T > copy) {
         return new Iterator<>() {
             @Override public boolean hasNext() { return iterator.hasNext(); }
             @Override public T next() { return copy.apply(iterator.next()); }
@@ -323,14 +324,20 @@ public class Series< K, V > implements NavigableMap< K, V > {
     }
 
     private NavigableSet< K > keys(final NavigableSet< K > keys) {
-        return classK == Date.class ? new KeyView(keys) : keys;
+        return classK == Date.class ? new KeyView<>(keys, this::copyKey) : keys;
     }
 
-    private final class KeyView extends AbstractSet< K > implements NavigableSet< K > {
+    static final class KeyView< K > extends AbstractSet< K > implements NavigableSet< K > {
         private final NavigableSet< K > set;
+        private final UnaryOperator< K > copy;
 
-        private KeyView(final NavigableSet< K > set) {
+        KeyView(final NavigableSet< K > set, final UnaryOperator< K > copy) {
             this.set = set;
+            this.copy = copy;
+        }
+
+        private NavigableSet< K > keys(final NavigableSet< K > subset) {
+            return new KeyView<>(subset, copy);
         }
 
         @Override public int size() { return set.size(); }
@@ -338,12 +345,12 @@ public class Series< K, V > implements NavigableMap< K, V > {
         @Override public boolean remove(final Object o) { return set.remove(o); }
         @Override public void clear() { set.clear(); }
         @Override public Comparator< ? super K > comparator() { return set.comparator(); }
-        @Override public K first() { return copyKey(set.first()); }
-        @Override public K last() { return copyKey(set.last()); }
-        @Override public K ceiling(final K k) { return copyKey(set.ceiling(k)); }
-        @Override public K floor(final K k) { return copyKey(set.floor(k)); }
-        @Override public K higher(final K k) { return copyKey(set.higher(k)); }
-        @Override public K lower(final K k) { return copyKey(set.lower(k)); }
+        @Override public K first() { return copy.apply(set.first()); }
+        @Override public K last() { return copy.apply(set.last()); }
+        @Override public K ceiling(final K k) { return copy.apply(set.ceiling(k)); }
+        @Override public K floor(final K k) { return copy.apply(set.floor(k)); }
+        @Override public K higher(final K k) { return copy.apply(set.higher(k)); }
+        @Override public K lower(final K k) { return copy.apply(set.lower(k)); }
         @Override public K pollFirst() { return set.pollFirst(); }
         @Override public K pollLast() { return set.pollLast(); }
         @Override public NavigableSet< K > descendingSet() { return keys(set.descendingSet()); }
@@ -353,27 +360,27 @@ public class Series< K, V > implements NavigableMap< K, V > {
 
         @Override
         public Iterator< K > iterator() {
-            return mapIterator(set.iterator(), Series.this::copyKey);
+            return mapIterator(set.iterator(), copy);
         }
 
         @Override
         public Iterator< K > descendingIterator() {
-            return mapIterator(set.descendingIterator(), Series.this::copyKey);
+            return mapIterator(set.descendingIterator(), copy);
         }
 
         @Override
         public NavigableSet< K > headSet(final K to, final boolean inclusive) {
-            return keys(set.headSet(copyKey(to), inclusive));
+            return keys(set.headSet(copy.apply(to), inclusive));
         }
 
         @Override
         public NavigableSet< K > tailSet(final K from, final boolean inclusive) {
-            return keys(set.tailSet(copyKey(from), inclusive));
+            return keys(set.tailSet(copy.apply(from), inclusive));
         }
 
         @Override
         public NavigableSet< K > subSet(final K from, final boolean includeFrom, final K to, final boolean includeTo) {
-            return keys(set.subSet(copyKey(from), includeFrom, copyKey(to), includeTo));
+            return keys(set.subSet(copy.apply(from), includeFrom, copy.apply(to), includeTo));
         }
     }
 }
