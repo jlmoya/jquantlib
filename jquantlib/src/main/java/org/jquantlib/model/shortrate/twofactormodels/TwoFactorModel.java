@@ -27,9 +27,9 @@ import org.jquantlib.methods.lattices.Lattice;
 import org.jquantlib.methods.lattices.TreeLattice2D;
 import org.jquantlib.methods.lattices.TrinomialTree;
 import org.jquantlib.model.shortrate.ShortRateModel;
-import org.jquantlib.model.shortrate.StochasticProcessArray;
 import org.jquantlib.processes.StochasticProcess;
 import org.jquantlib.processes.StochasticProcess1D;
+import org.jquantlib.processes.StochasticProcessArray;
 import org.jquantlib.time.TimeGrid;
 
 import java.util.ArrayList;

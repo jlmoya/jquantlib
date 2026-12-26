@@ -34,12 +34,12 @@ import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
 import org.jquantlib.math.statistics.Statistics;
 import org.jquantlib.methods.montecarlo.*;
-import org.jquantlib.model.shortrate.StochasticProcessArray;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.MCLongstaffSchwartzEngine;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.processes.StochasticProcess1D;
+import org.jquantlib.processes.StochasticProcessArray;
 import org.jquantlib.time.TimeGrid;
 
 /**

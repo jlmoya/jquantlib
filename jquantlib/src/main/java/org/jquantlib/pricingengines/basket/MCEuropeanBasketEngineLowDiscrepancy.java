@@ -27,7 +27,7 @@
 
 package org.jquantlib.pricingengines.basket;
 
-import org.jquantlib.model.shortrate.StochasticProcessArray;
+import org.jquantlib.processes.StochasticProcessArray;
 
 /**
  * {@link MCEuropeanBasketEngine} with a Sobol sequence, C++'s {@code MCEuropeanBasketEngine<LowDiscrepancy>}. It gives
