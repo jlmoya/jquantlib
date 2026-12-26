@@ -889,11 +889,43 @@
       },
       "inputs": {},
       "name": "CappedFlooredYoYInflationCoupon"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "Event",
+          "CashFlow",
+          "Coupon",
+          "FloatingRateCoupon",
+          "FxResetCoupon"
+        ],
+        "chosen": [
+          "FxResetCoupon"
+        ],
+        "none": "not an event visitor"
+      },
+      "inputs": {},
+      "name": "FxResetCoupon"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "Event",
+          "CashFlow",
+          "FxResetNotionalExchange"
+        ],
+        "chosen": [
+          "FxResetNotionalExchange"
+        ],
+        "none": "not an event visitor"
+      },
+      "inputs": {},
+      "name": "FxResetNotionalExchange"
     }
   ],
   "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
   "cpp_version": "1.44.1",
-  "generated_at": "2026-12-26T05:44:24Z",
+  "generated_at": "2026-12-26T10:21:22Z",
   "generated_by": "visitors_probe",
   "test_group": "patterns/visitors"
 }

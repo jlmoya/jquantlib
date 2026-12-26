@@ -48,6 +48,9 @@ import org.jquantlib.experimental.coupons.CmsSpreadCoupon;
 import org.jquantlib.experimental.coupons.DigitalCmsSpreadCoupon;
 import org.jquantlib.experimental.coupons.StrippedCappedFlooredCoupon;
 import org.jquantlib.experimental.coupons.SwapSpreadIndex;
+import org.jquantlib.experimental.fx.FxReset;
+import org.jquantlib.experimental.fx.FxResetCoupon;
+import org.jquantlib.experimental.fx.FxResetNotionalExchange;
 import org.jquantlib.indexes.BMAIndex;
 import org.jquantlib.indexes.CPI;
 import org.jquantlib.indexes.EquityIndex;
@@ -136,7 +139,8 @@ public class VisitorsReferenceTest {
             CappedFlooredCmsCoupon.class, CappedFlooredCmsSpreadCoupon.class,
             CappedFlooredOvernightIndexedCoupon.class, StrippedCappedFlooredCoupon.class, DigitalCoupon.class,
             DigitalIborCoupon.class, DigitalCmsCoupon.class, DigitalCmsSpreadCoupon.class, InflationCoupon.class,
-            CPICoupon.class, YoYInflationCoupon.class, CappedFlooredYoYInflationCoupon.class);
+            CPICoupon.class, YoYInflationCoupon.class, CappedFlooredYoYInflationCoupon.class, FxResetCoupon.class,
+            FxResetNotionalExchange.class);
 
     private final Date savedDate = new Settings().evaluationDate().clone();
 
@@ -280,7 +284,9 @@ public class VisitorsReferenceTest {
                         null, false),
                 new DigitalCmsSpreadCoupon(spreadCoupon, 0.04),
                 new CPICoupon(250.0, end, 100.0, start, end, rpi, lag, flat, dc, 0.02), yoyCoupon,
-                new CappedFlooredYoYInflationCoupon(yoyCoupon, 0.04, 0.01)));
+                new CappedFlooredYoYInflationCoupon(yoyCoupon, 0.04, 0.01),
+                new FxResetCoupon(iborCoupon, 100.0, new FxReset(start, start)),
+                new FxResetNotionalExchange(end, 100.0, new FxReset(start, start), null)));
         events.forEach(e -> objects.put(e.getClass().getSimpleName(), e));
         objects.put("StrippedCappedFlooredCoupon on Ibor", new StrippedCappedFlooredCoupon(cappedIbor));
     }
