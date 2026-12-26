@@ -229,6 +229,24 @@ public class SurfaceInputsReferenceTest {
                 }));
     }
 
+    /** Times a few epsilons before the middle of two days: the last date is the one of {@code yearFractionToDate}. */
+    @Test
+    public void lastDateOfALocalVolatilityOnTimes() {
+        final List<double[]> each = new ArrayList<>(Collections.nCopies(3, strikes));
+        for (final int days : new int[] {38, 1186}) {
+            for (final int epsilons : new int[] {-600, -300, -100, 100}) {
+                final String name = "last date/" + days + "/" + epsilons;
+                final double[] times = {0.01, 0.02, reference.getCase(name).inputs().getDouble("time")};
+                final JSONObject cpp = cpp(name);
+                check.date(name, cpp.get("times"),
+                        () -> new FixedLocalVolSurface(today, times, strikes, matrix(4, 3), dc).maxDate());
+                check.date(name + ", strikes for each time", cpp.get("strikes for each time"),
+                        () -> new FixedLocalVolSurface(today, times, each, matrix(4, 3), dc).maxDate());
+            }
+        }
+        check.assertNoDifference();
+    }
+
     @Test
     public void localVolatilityOfAVariance() {
         final double[] smooth = {0.0, 0.0, 0.0};

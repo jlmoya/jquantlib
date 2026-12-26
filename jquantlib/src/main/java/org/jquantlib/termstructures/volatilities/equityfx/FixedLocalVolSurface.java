@@ -31,8 +31,6 @@ import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.termstructures.LocalVolTermStructure;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
-import org.jquantlib.time.Period;
-import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.NullCalendar;
 
 import java.util.ArrayList;
@@ -106,7 +104,7 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
 
     /**
      * Time-based constructor — strikes shared across all times. The maxDate is approximated via
-     * {@link #yearFractionToDate}.
+     * {@link DayCounter#yearFractionToDate}.
      */
     public FixedLocalVolSurface(final Date referenceDate, final double[] times, final double[] strikes,
             final Matrix localVolMatrix, final DayCounter dayCounter, final Extrapolation lowerExtrapolation,
@@ -116,7 +114,7 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
         QL.require(times.length > 0, "empty time vector");
         QL.require(times[0] >= 0.0, "cannot have times[0] < 0");
 
-        this.maxDate_ = yearFractionToDate(dayCounter, referenceDate, times[times.length - 1]);
+        this.maxDate_ = DayCounter.yearFractionToDate(dayCounter, referenceDate, times[times.length - 1]);
         this.times_ = new ArrayList<>(times.length);
         for ( final double t : times ) {
             this.times_.add(Double.valueOf(t));
@@ -164,7 +162,7 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
         QL.require(times[0] >= 0.0, "cannot have times[0] < 0");
         QL.require(times.length == strikes.size(), "need strikes for every time step");
 
-        this.maxDate_ = yearFractionToDate(dayCounter, referenceDate, times[times.length - 1]);
+        this.maxDate_ = DayCounter.yearFractionToDate(dayCounter, referenceDate, times[times.length - 1]);
         this.times_ = new ArrayList<>(times.length);
         for ( final double t : times ) {
             this.times_.add(Double.valueOf(t));
@@ -193,50 +191,6 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
             final Matrix localVolMatrix, final DayCounter dayCounter, final Extrapolation lowerExtrapolation) {
         this(referenceDate, times, strikes, localVolMatrix, dayCounter, lowerExtrapolation,
                 Extrapolation.ConstantExtrapolation);
-    }
-
-    /**
-     * Convert a year-fraction {@code t} (with respect to the supplied day counter and reference date) into a
-     * {@link Date} approximation.
-     *
-     * <p>Port of C++ {@code ql/time/daycounters/yearfractiontodate.cpp}.
-     * Two-step refinement: initial guess at {@code +round(t * 365.25) days}, then refine by year/month/day until the
-     * year-fraction is within one day.
-     */
-    public static Date yearFractionToDate(final DayCounter dayCounter, final Date referenceDate, final double tIn) {
-        Date guessDate = referenceDate.add(new Period((int) Math.round(tIn * 365.25), TimeUnit.Days));
-        double guessTime = dayCounter.yearFraction(referenceDate, guessDate);
-
-        guessDate = guessDate.add(new Period((int) Math.round((tIn - guessTime) * 365.25), TimeUnit.Days));
-        guessTime = dayCounter.yearFraction(referenceDate, guessDate);
-
-        if ( Closeness.isCloseEnough(guessTime, tIn) ) {
-            return guessDate;
-        }
-
-        final int searchDirection = (tIn - guessTime) >= 0.0 ? 1 : -1;
-        // Bias by ~100 epsilons in the search direction (mirrors C++ tweak).
-        final double t = tIn + searchDirection * 100 * org.jquantlib.math.Constants.QL_EPSILON;
-
-        for ( final TimeUnit u : new TimeUnit[] { TimeUnit.Years, TimeUnit.Months, TimeUnit.Days } ) {
-            Date next;
-            while ( true ) {
-                next = guessDate.add(new Period(searchDirection, u));
-                final double yf = dayCounter.yearFraction(referenceDate, next);
-                if ( searchDirection * (yf - t) >= 0.0 )
-                    break;
-                guessDate = next;
-            }
-        }
-
-        guessTime = dayCounter.yearFraction(referenceDate, guessDate);
-        final Date plusOne = guessDate.add(new Period(searchDirection, TimeUnit.Days));
-        if ( Closeness.isCloseEnough(guessTime, tIn)
-                || Math.abs(dayCounter.yearFraction(referenceDate, plusOne) - tIn) > Math.abs(guessTime - tIn) ) {
-            return guessDate;
-        } else {
-            return plusOne;
-        }
     }
 
     @Override

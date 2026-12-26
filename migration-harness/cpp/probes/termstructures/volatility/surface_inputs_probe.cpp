@@ -165,6 +165,24 @@ int main() {
                 surfaces(times, std::vector<ext::shared_ptr<std::vector<Real>>>(
                                     3, ext::make_shared<std::vector<Real>>(strikes))));
 
+    // times a few epsilons before the middle of two days
+    for (const Size days : {38, 1186}) {
+        for (const Real epsilons : {-600.0, -300.0, -100.0, 100.0}) {
+            const Time t = (days + 0.5) / 365.0 + epsilons * QL_EPSILON;
+            const std::vector<Time> last = {0.01, 0.02, t};
+            const auto m = ext::make_shared<Matrix>(matrix(4, 3));
+            out.addCase("last date/" + std::to_string(days) + "/" + std::to_string(int(epsilons)), {{"time", t}},
+                        {{"times", FixedLocalVolSurface(today, last, strikes, m, dc).maxDate().serialNumber()},
+                         {"strikes for each time",
+                          FixedLocalVolSurface(today, last,
+                                               std::vector<ext::shared_ptr<std::vector<Real>>>(
+                                                   3, ext::make_shared<std::vector<Real>>(strikes)),
+                                               m, dc)
+                              .maxDate()
+                              .serialNumber()}});
+        }
+    }
+
     // the local volatility of a variance that decreases, and of one with a corner that points upwards
     const std::vector<Real> levels = {80.0, 100.0, 120.0};
     const auto localVolatility = [&](const std::array<Volatility, 3>& row, const std::array<Volatility, 3>& corner,
