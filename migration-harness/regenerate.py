@@ -17,6 +17,8 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 HARNESS = Path(__file__).resolve().parent
@@ -59,6 +61,22 @@ def run_probe(binary, runs, timeout, root):
     return first, None
 
 
+def scaled_move(old, new):
+    """Scale a finite difference without rounding an integer to double first."""
+    if type(old) is not type(new):
+        old, new = Fraction(old), Fraction(new)
+    scale = max(abs(old), abs(new), 1e-2)
+    delta = abs(old - new)
+    if isinstance(delta, float) and math.isinf(delta):
+        # Opposite finite extremes overflow before division.
+        return abs(old / scale - new / scale)
+    size = float(delta / scale)
+    if size == 0 and isinstance(delta, int):
+        # One unit in a very large integer can be smaller than the least subnormal ratio.
+        return Decimal(delta) / Decimal(scale)
+    return size
+
+
 def differences(old, new, path=""):
     """Yield (path, size) for each value that differs; the size is None when it is not a number that moved."""
     if isinstance(old, dict) and isinstance(new, dict):
@@ -81,11 +99,29 @@ def differences(old, new, path=""):
         else:
             for i, (a, b) in enumerate(zip(old, new)):
                 yield from differences(a, b, f"{path}[{i}]")
-    elif all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (old, new)):
-        if old != new and not (math.isnan(old) and math.isnan(new)):
-            yield path, abs(old - new) / max(abs(old), abs(new), 1e-2)
+    elif isinstance(old, bool) or isinstance(new, bool):
+        if old is not new:
+            yield path, None
+    elif isinstance(old, (int, float)) and isinstance(new, (int, float)):
+        if old == new:
+            if old == 0 and math.copysign(1, old) != math.copysign(1, new):
+                yield path, None
+            return
+        if all(isinstance(x, float) and math.isnan(x) for x in (old, new)):
+            return
+        if any(isinstance(x, float) and not math.isfinite(x) for x in (old, new)):
+            yield path, None
+        else:
+            yield path, scaled_move(old, new)
     elif old != new:
         yield path, None
+
+
+def case_differences(old, new):
+    if ("cases" in old) != ("cases" in new):
+        yield "/cases", None
+    elif "cases" in old:
+        yield from differences(old["cases"], new["cases"])
 
 
 def main():
@@ -135,7 +171,7 @@ def main():
         old = target.read_text() if target.exists() else None
         if old is not None and strip_timestamp(old) == strip_timestamp(text):
             continue
-        found = [] if old is None else list(differences(json.loads(old).get("cases"), json.loads(text).get("cases")))
+        found = [] if old is None else list(case_differences(json.loads(old), json.loads(text)))
         numbers = [d for d in found if d[1] is not None]
         worst = max(numbers, key=lambda d: d[1], default=None)
         note = "new" if old is None else f"{len(found)} values"

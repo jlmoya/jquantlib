@@ -1,14 +1,77 @@
 """A failed probe must identify the unstable file even after its temporary directory is gone."""
+import math
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from regenerate import differences, run_probe
+from regenerate import case_differences, differences, run_probe
 
 
 class DifferenceTest(unittest.TestCase):
+    def test_missing_cases_differ_from_explicit_null_or_empty_cases(self):
+        for document in ({"cases": None}, {"cases": []}):
+            self.assertEqual(list(case_differences({}, document)), [("/cases", None)])
+            self.assertEqual(list(case_differences(document, {})), [("/cases", None)])
+        self.assertEqual(list(case_differences({}, {"generated_at": "later"})), [])
+
+    def test_missing_null_field_in_repeated_rows_keeps_its_index(self):
+        row = {"name": "flat"}
+        before = {"cases": [{"name": "fits", "values": [dict(row, max_error=None), row]}]}
+        after = {"cases": [{"name": "fits", "values": [row, dict(row, max_error=None)]}]}
+        self.assertEqual(list(case_differences(before, after)),
+                         [("/fits/values[0]/max_error", None), ("/fits/values[1]/max_error", None)])
+
+    def test_zero_sign_is_a_change_without_a_numeric_distance(self):
+        for zero in (0.0, 0):
+            self.assertEqual(list(differences(-0.0, zero)), [("", None)])
+            self.assertEqual(list(differences(zero, -0.0)), [("", None)])
+            self.assertEqual(list(differences(zero, 0.0)), [])
+        self.assertEqual(list(differences(-0.0, -0.0)), [])
+
+    def test_boolean_flags_are_distinct_from_numbers(self):
+        for flag, number in [(True, 1), (False, 0), (True, 1.0), (False, -0.0)]:
+            with self.subTest(flag=flag, number=number):
+                self.assertEqual(list(differences({"fails": flag}, {"fails": number})), [("/fails", None)])
+                self.assertEqual(list(differences(number, flag)), [("", None)])
+                self.assertEqual(list(differences(flag, flag)), [])
+        self.assertEqual(list(differences(False, True)), [("", None)])
+        self.assertEqual(list(differences(1, 1.0)), [])
+
+    def test_large_integers_do_not_pass_through_double(self):
+        huge = 10**400
+        for old, new, size in [(huge, 1, 1.0), (1.0, -huge, 1.0), (huge, -huge, 2.0),
+                               (2**63 - 1, float(2**63), 2**-63), (2**63, 2**63 - 1, 2**-63)]:
+            with self.subTest(old=old, new=new):
+                self.assertEqual(list(differences(old, new)), [("", size)])
+        self.assertEqual(list(differences(huge, huge)), [])
+        [(path, size)] = differences(huge, huge + 1)
+        self.assertEqual(path, "")
+        self.assertGreater(size, 0)
+        self.assertEqual(f"{size:.1e}", "1.0e-400")
+
+    def test_finite_moves_keep_the_scale_and_small_differences(self):
+        largest = sys.float_info.max
+        previous = math.nextafter(largest, 0.0)
+        for old, new, size in [(1.79e308, -1.79e308, 2.0), (-largest, largest / 2, 1.5),
+                               (largest, previous, (largest - previous) / largest),
+                               (0.0, math.ulp(0.0), 100 * math.ulp(0.0)), (-0.001, 0.001, 0.2)]:
+            with self.subTest(old=old, new=new):
+                self.assertEqual(list(differences(old, new)), [("", size)])
+
+    def test_nonfinite_changes_have_no_numeric_distance(self):
+        specials = (math.nan, math.inf, -math.inf)
+        for value in specials:
+            self.assertEqual(list(differences(value, value)), [])
+            for other in (12, 10**400, 0.0, None, *specials):
+                if value is other:
+                    continue
+                with self.subTest(value=value, other=other):
+                    self.assertEqual(list(differences(value, other)), [("", None)])
+                    self.assertEqual(list(differences(other, value)), [("", None)])
+
     def test_repeated_nested_names_preserve_every_value(self):
         def fits(first, second):
             return [{"name": "fits", "values": [
