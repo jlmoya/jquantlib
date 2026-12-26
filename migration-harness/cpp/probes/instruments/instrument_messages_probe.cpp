@@ -12,7 +12,9 @@
 #include <ql/instruments/barrieroption.hpp>
 #include <ql/instruments/basketoption.hpp>
 #include <ql/instruments/bonds/btp.hpp>
+#include <ql/instruments/bonds/convertiblebonds.hpp>
 #include <ql/instruments/bonds/zerocouponbond.hpp>
+#include <ql/instruments/callabilityschedule.hpp>
 #include <ql/instruments/capfloor.hpp>
 #include <ql/instruments/constnotionalcrosscurrencyswap.hpp>
 #include <ql/instruments/cpicapfloor.hpp>
@@ -135,6 +137,12 @@ namespace {
 
       private:
         std::string what_;
+    };
+
+    struct OtherVisitor : public AcyclicVisitor {};
+    struct CallabilityVisitor : public AcyclicVisitor, public Visitor<Callability> {
+        int visits = 0;
+        void visit(Callability&) override { ++visits; }
     };
 
     // one shorter than the start dates
@@ -421,6 +429,23 @@ int main() {
         others["basket, second"] = refusal([&] { RendistatoBasket(btps, {1.0, -2.0}, quotes); });
     }
     out.addCase("others", json::object(), others);
+
+    json visitors;
+    {
+        OtherVisitor other;
+        CallabilityVisitor callabilities;
+        const Bond::Price price(101.0, Bond::Price::Clean);
+        Callability put(price, Callability::Put, today + 100);
+        SoftCallability soft(price, today + 100, 1.2);
+        visitors["payoff"] = refusal([&] { PlainVanillaPayoff(Option::Call, 100.0).accept(other); });
+        visitors["callability"] = refusal([&] { put.accept(other); });
+        put.accept(callabilities);
+        soft.accept(callabilities);
+        visitors["visits"] = callabilities.visits;
+        visitors["amount"] =
+            refusal([&] { Callability(Bond::Price(), Callability::Call, today + 100).price().amount(); });
+    }
+    out.addCase("visitors", json::object(), visitors);
     out.write();
     return 0;
 }

@@ -23,6 +23,7 @@
 package org.jquantlib.testsuite.instruments;
 
 import org.jquantlib.Settings;
+import org.jquantlib.cashflow.Callability;
 import org.jquantlib.cashflow.IborLeg;
 import org.jquantlib.cashflow.Leg;
 import org.jquantlib.cashflow.SimpleCashFlow;
@@ -72,6 +73,7 @@ import org.jquantlib.instruments.YearOnYearInflationSwap;
 import org.jquantlib.instruments.YoYInflationCap;
 import org.jquantlib.instruments.bonds.BTP;
 import org.jquantlib.instruments.bonds.RendistatoBasket;
+import org.jquantlib.instruments.bonds.SoftCallability;
 import org.jquantlib.instruments.bonds.ZeroCouponBond;
 import org.jquantlib.math.Constants;
 import org.jquantlib.model.VolatilityType;
@@ -97,6 +99,8 @@ import org.jquantlib.time.Schedule;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
 import org.jquantlib.time.calendars.UnitedKingdom;
+import org.jquantlib.util.PolymorphicVisitor;
+import org.jquantlib.util.Visitor;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.After;
@@ -582,6 +586,50 @@ public class InstrumentMessagesTest {
             default -> () -> new RendistatoBasket(btps, List.of(1.0, -2.0), quotes);
             });
         }
+        check.assertNoDifference();
+    }
+
+    /** Visits callabilities, and nothing else. */
+    private static class CallabilityVisitor implements PolymorphicVisitor, Visitor<Callability> {
+        private int visits;
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public <T> Visitor<T> visitor(final Class<? extends T> klass) {
+            return klass == Callability.class ? (Visitor<T>) this : null;
+        }
+
+        @Override
+        public void visit(final Callability callability) {
+            ++visits;
+        }
+    }
+
+    @Test
+    public void visitors() {
+        final JSONObject cpp = expected("visitors");
+        final PolymorphicVisitor other = new PolymorphicVisitor() {
+            @Override
+            public <T> Visitor<T> visitor(final Class<? extends T> klass) {
+                return null;
+            }
+        };
+        final Date date = TODAY.add(100);
+        final Callability.Price price = new Callability.Price(101.0, Callability.Price.Type.Clean);
+        final Callability put = new Callability(price, Callability.Type.Put, date);
+        final CallabilityVisitor callabilities = new CallabilityVisitor();
+        check.error("payoff", cpp.get("payoff"),
+                () -> new PlainVanillaPayoff(Option.Type.Call, 100.0).accept(other));
+        check.error("callability", cpp.get("callability"), () -> put.accept(other));
+        check.same("visits", cpp.get("visits"), () -> {
+            put.accept(callabilities);
+            new SoftCallability(price, date, 1.2).accept(callabilities);
+            return callabilities.visits;
+        });
+        check.error("amount", cpp.get("amount"),
+                () -> new Callability(new Callability.Price(), Callability.Type.Call, date).price().amount());
+        // C++ cannot leave the price out, but it has a text for that
+        check.error("price", "no price given", () -> new Callability(null, Callability.Type.Call, date).price());
         check.assertNoDifference();
     }
 }
