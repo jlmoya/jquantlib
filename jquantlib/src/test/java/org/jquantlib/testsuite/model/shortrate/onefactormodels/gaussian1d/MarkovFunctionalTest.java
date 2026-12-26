@@ -958,7 +958,7 @@ public class MarkovFunctionalTest {
         final ReferenceReader ref = ReferenceReader.load(
                 "models/shortrate/onefactormodels/markov_functional_calibration");
         // In the two C++ v1.44.1 baskets, shifting each Gaussian integral's erf by one ulp
-        // (mt19937 seeds 1-5, one direction per |x|) moves prices by 2.03e-11 and 1.28e-11
+        // (mt19937 seeds 1-5, one direction per |x|) moves prices by 2.0302e-11 and 1.2759e-11
         // relative for flat data, 6.68e-9 and 1.54e-8 for market data. Cap the latter at 1e-8.
         for (int k = 0; k < 2; k++) {
             final double limit = "flat".equals(name) ? (k == 0 ? 2.04e-11 : 1.28e-11)
@@ -966,9 +966,11 @@ public class MarkovFunctionalTest {
             final ReferenceReader.Case expected = ref.getCase(name + "_given_" + k);
             model.setParams(toArray(expected.inputs().getJSONArray("volatilities")));
             for (int i = 0; i < 4; i++) {
+                final double cpp = expected.expectedArray().getDouble(i);
+                final boolean tight = "flat".equals(name) && k == 1 && i < 3;
                 assertClose(failures, name + " given volatilities " + k + ", price " + i,
-                        ((SwaptionHelper) helpers.get(i)).modelValue(), expected.expectedArray().getDouble(i),
-                        limit, 0.0);
+                        ((SwaptionHelper) helpers.get(i)).modelValue(), cpp,
+                        tight ? 0.0 : limit, tight ? Math.min(1e-14, limit * Math.abs(cpp)) : 0.0);
             }
         }
 
@@ -986,8 +988,12 @@ public class MarkovFunctionalTest {
                 ? new double[]{7.42e-13, 4.70e-13, 2.09e-12, 8.59e-13}
                 : new double[]{1.94e-7, 1.84e-7, 2.59e-7, 1.98e-7};
         for (int i = 0; i < 4; i++) {
-            assertClose(failures, name + " market volatility " + i, helperVols[i],
-                    calibrated.inputs().getJSONArray("marketVolatilities").getDouble(i));
+            final double quote = calibrated.inputs().getJSONArray("marketVolatilities").getDouble(i);
+            if ("flat".equals(name)) {
+                assertClose(failures, name + " market volatility " + i, helperVols[i], quote, 0.0, 0.0);
+            } else {
+                assertClose(failures, name + " market volatility " + i, helperVols[i], quote);
+            }
             final Swaption swaption = new MakeSwaption(
                     new EuriborSwapIsdaFixA(new Period(4 - i, TimeUnit.Years), yts),
                     new Period(i + 1, TimeUnit.Years)).value();
@@ -1017,13 +1023,13 @@ public class MarkovFunctionalTest {
                         0.0, volMovement[i]);
             }
         }
-        // The same one-ulp perturbation moves fitted C++ volatilities by 1.4362e-10 relative
-        // for flat data and 3.43e-5 for market data, where the price check above is more stable.
+        // The fixed first volatility is unchanged. In C++ the free flat volatilities move by
+        // 1.4362e-10 relative under the erf shifts and 1.45825e-10 under the starting-value shifts.
         if ("flat".equals(name)) {
             final Array expected = toArray(values.getJSONArray("volatilities"));
             for (int i = 0; i < expected.size(); i++) {
                 assertClose(failures, name + " calibrated volatility " + i, model.params().get(i), expected.get(i),
-                        1.44e-10, 0.0);
+                        i == 0 ? 0.0 : 1.44e-10, 0.0);
             }
         }
     }
