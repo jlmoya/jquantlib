@@ -29,12 +29,14 @@ import java.util.TreeSet;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
+import org.jquantlib.SavedSettings;
 import org.jquantlib.Settings;
 import org.jquantlib.currencies.Europe.EURCurrency;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.experimental.credit.Basket;
 import org.jquantlib.experimental.credit.ConstantLossLatentModel;
 import org.jquantlib.experimental.credit.DefaultLatentModel;
+import org.jquantlib.experimental.credit.FactorSampler;
 import org.jquantlib.experimental.credit.Issuer;
 import org.jquantlib.experimental.credit.LatentModel.IntegrationType;
 import org.jquantlib.experimental.credit.NorthAmericaCorpDefaultKey;
@@ -61,6 +63,8 @@ import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
+import org.jquantlib.time.TimeUnit;
+import org.jquantlib.time.calendars.Target;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
@@ -174,6 +178,106 @@ public class RandomLossModelsTest {
         change("6_evaluation_date", first);
         change("7_second_basket", second);
         comparison.verify();
+    }
+
+    private static final class ResetMarket {
+        final List<SimpleQuote> hazards = new ArrayList<>();
+        final List<String> names = new ArrayList<>();
+        final Pool pool = new Pool();
+
+        ResetMarket(final double scale) {
+            final NorthAmericaCorpDefaultKey key =
+                    new NorthAmericaCorpDefaultKey(new EURCurrency(), Seniority.SeniorSec, new Period(), 1.0);
+            for (int i = 0; i < 10; i++) {
+                final SimpleQuote hazard = new SimpleQuote(scale * (i == 0 ? 0.001 : 0.01 * i));
+                hazards.add(hazard);
+                final FlatHazardRate curve =
+                        new FlatHazardRate(0, new Target(), new Handle<Quote>(hazard), new Actual365Fixed());
+                curve.enableExtrapolation();
+                names.add("Acme" + i);
+                pool.add(names.get(i), new Issuer(List.of(new Issuer.KeyCurvePair(key, new Handle<>(curve)))), key);
+            }
+        }
+
+        Basket basket(final double attachment, final double detachment) {
+            return new Basket(new Settings().evaluationDate(), names, Collections.nCopies(names.size(), 100.0),
+                    pool, attachment, detachment);
+        }
+    }
+
+    private static RandomLM<?> resetModel(final boolean randomRecovery, final int simulations) {
+        final List<Double> recoveries = Collections.nCopies(10, 0.4);
+        final List<List<Double>> weights = Collections.nCopies(randomRecovery ? 20 : 10, List.of(Math.sqrt(0.05)));
+        final GaussianCopulaPolicy copula = new GaussianCopulaPolicy(weights);
+        if (randomRecovery) {
+            return new RandomLossLM<>(new SpotRecoveryLatentModel<>(weights, recoveries, 2.2, copula, QUADRATURE),
+                    simulations, 1.0e-6, DEFAULT_SEED, FactorSampler.boxMuller(MersenneTwisterUniformRng::new));
+        }
+        return new RandomDefaultLM<>(new ConstantLossLatentModel<>(weights, recoveries, copula, QUADRATURE),
+                simulations);
+    }
+
+    private void prices(final ReferenceReader.Case ref, final String state, final Basket basket) {
+        final Date d = new Target().advance(new Settings().evaluationDate(), new Period(5, TimeUnit.Years));
+        final JSONObject cpp = ((JSONObject) ref.expectedRaw()).getJSONObject(state);
+        final String what = ref.name() + " " + state;
+        comparison.tight(what + " loss", basket.expectedTrancheLoss(d), cpp.getDouble("loss"));
+        comparison.exact(what + " two events", basket.probAtLeastNEvents(2, d), cpp.getDouble("two_events"));
+    }
+
+    @Test
+    public void basketResets() {
+        try (SavedSettings saved = new SavedSettings()) {
+            new Settings().setEvaluationDate(new Date(19, Month.March, 2014));
+            for (final boolean randomRecovery : new boolean[] {false, true}) {
+                final var ref = reference.getCase(randomRecovery ? "reset_losses" : "reset_defaults");
+                final int simulations = ref.inputs().getInt("simulations");
+                final ResetMarket changed = new ResetMarket(ref.inputs().getDouble("hazard_scale"));
+                final Basket first = new ResetMarket(1.0).basket(0.03, 0.06);
+                final Basket second = changed.basket(0.03, 0.06);
+                final RandomLM<?> model = resetModel(randomRecovery, simulations);
+                first.setLossModel(model);
+                prices(ref, "initial", first);
+                first.setLossModel(model);
+                prices(ref, "same", first);
+                second.setLossModel(model);
+                prices(ref, "reset", second);
+                model.update();
+                prices(ref, "updated", second);
+                prices(ref, "repeat", second);
+                final Basket tranche = changed.basket(0.15, 0.4);
+                tranche.setLossModel(model);
+                prices(ref, "tranche", tranche);
+                prices(ref, "back", second);
+                second.setLossModel(resetModel(randomRecovery, simulations));
+                prices(ref, "fresh", second);
+            }
+            comparison.verify();
+        }
+    }
+
+    @Test
+    public void fallingHazards() {
+        try (SavedSettings saved = new SavedSettings()) {
+            // Leave room for Brent to bracket dates beyond 65535 days.
+            new Settings().setEvaluationDate(new Date(19, Month.March, 1910));
+            for (final boolean randomRecovery : new boolean[] {false, true}) {
+                final var ref = reference.getCase(randomRecovery ? "falling_losses" : "falling_defaults");
+                final ResetMarket market = new ResetMarket(1.0);
+                final Basket basket = market.basket(0.03, 0.06);
+                final RandomLM<?> model = resetModel(randomRecovery, ref.inputs().getInt("simulations"));
+                basket.setLossModel(model);
+                prices(ref, "initial", basket);
+                for (final SimpleQuote hazard : market.hazards) {
+                    hazard.setValue(hazard.value() / ref.inputs().getDouble("divisor"));
+                }
+                prices(ref, "changed", basket);
+                model.update();
+                prices(ref, "updated", basket);
+                prices(ref, "repeat", basket);
+            }
+            comparison.verify();
+        }
     }
 
     @Test

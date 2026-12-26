@@ -8,6 +8,7 @@
 #include <ql/experimental/credit/randomlosslatentmodel.hpp>
 #include <ql/quotes/simplequote.hpp>
 #include <ql/termstructures/credit/flathazardrate.hpp>
+#include <ql/time/calendars/target.hpp>
 #include <ql/time/daycounters/actual365fixed.hpp>
 #include <ql/version.hpp>
 #include <cmath>
@@ -133,6 +134,78 @@ namespace {
         out.addCase(name, inputs, r);
     }
 
+    // The ten issuers of the BasketLosses example, with mutable hazard rates.
+    struct ResetMarket {
+        std::vector<ext::shared_ptr<SimpleQuote>> hazards;
+        std::vector<std::string> names;
+        ext::shared_ptr<Pool> pool = ext::make_shared<Pool>();
+
+        explicit ResetMarket(Real scale) {
+            const NorthAmericaCorpDefaultKey key(EURCurrency(), SeniorSec, Period(), 1.0);
+            for (Size i = 0; i < 10; ++i) {
+                hazards.push_back(ext::make_shared<SimpleQuote>(scale * (i == 0 ? 0.001 : 0.01 * i)));
+                Handle<DefaultProbabilityTermStructure> curve(
+                    ext::make_shared<FlatHazardRate>(0, TARGET(), Handle<Quote>(hazards.back()), Actual365Fixed()));
+                curve->enableExtrapolation();
+                names.push_back("Acme" + std::to_string(i));
+                pool->add(names.back(), Issuer({{key, curve}}), key);
+            }
+        }
+
+        ext::shared_ptr<Basket> basket(Real attachment = 0.03, Real detachment = 0.06) const {
+            return ext::make_shared<Basket>(Settings::instance().evaluationDate(), names,
+                                            std::vector<Real>(names.size(), 100.0), pool, attachment, detachment);
+        }
+    };
+
+    json prices(const ext::shared_ptr<Basket>& basket) {
+        const Date d = TARGET().advance(Settings::instance().evaluationDate(), 5, Years);
+        return {{"loss", basket->expectedTrancheLoss(d)}, {"two_events", basket->probAtLeastNEvents(2, d)}};
+    }
+
+    template <class Factory>
+    void resets(jqml_harness::ReferenceWriter& out, const std::string& name, Factory make) {
+        const ResetMarket original(1.0), changed(4.0);
+        const auto first = original.basket(), second = changed.basket();
+        const auto model = make();
+        first->setLossModel(model);
+        json states;
+        states["initial"] = prices(first);
+        first->setLossModel(model);
+        states["same"] = prices(first);
+        second->setLossModel(model);
+        states["reset"] = prices(second);
+        static_cast<Observer&>(*model).update();
+        states["updated"] = prices(second);
+        states["repeat"] = prices(second);
+        const auto tranche = changed.basket(0.15, 0.4);
+        tranche->setLossModel(model);
+        states["tranche"] = prices(tranche);
+        states["back"] = prices(second);
+        second->setLossModel(make());
+        states["fresh"] = prices(second);
+        out.addCase("reset_" + name, {{"simulations", 500}, {"hazard_scale", 4.0}}, states);
+    }
+
+    template <class Factory>
+    void fallingHazards(jqml_harness::ReferenceWriter& out, const std::string& name, Factory make) {
+        // Falling hazards can put the new event dates beyond the stored day field.
+        // Leave room for Brent to bracket the roots before Date::maxDate().
+        const ResetMarket market(1.0);
+        const auto basket = market.basket();
+        const auto model = make();
+        basket->setLossModel(model);
+        json falling;
+        falling["initial"] = prices(basket);
+        for (const auto& hazard : market.hazards)
+            hazard->setValue(hazard->value() / 17.0);
+        falling["changed"] = prices(basket);
+        static_cast<Observer&>(*model).update();
+        falling["updated"] = prices(basket);
+        falling["repeat"] = prices(basket);
+        out.addCase("falling_" + name, {{"simulations", 500}, {"divisor", 17.0}}, falling);
+    }
+
     std::vector<std::vector<Real> > spotWeights() {
         std::vector<std::vector<Real> > w;
         for (Real x : {0.3, 0.5, 0.4, 0.6, 0.2, 0.5, 0.35, 0.45, 0.25, 0.4}) w.push_back({x});
@@ -149,9 +222,25 @@ int main() {
     typedef RandomDefaultLM<GaussianCopulaPolicy, RandomSequenceGenerator<MersenneTwisterUniformRng> > Pseudo;
     typedef RandomLossLM<GaussianCopulaPolicy> GaussLoss;
     typedef RandomLossLM<TCopulaPolicy> StudentLoss;
+    const auto quadrature = LatentModelIntegrationType::GaussianQuadrature;
+    const std::vector<Real> rr(10, 0.4);
+    const auto defaults = [&] {
+        const std::vector<std::vector<Real>> weights(10, {std::sqrt(0.05)});
+        const auto lm = ext::make_shared<GaussianConstantLossLM>(weights, rr, quadrature);
+        return ext::make_shared<GaussDefault>(lm, rr, 500);
+    };
+    const auto losses = [&] {
+        using BoxMuller = RandomSequenceGenerator<BoxMullerGaussianRng<MersenneTwisterUniformRng>>;
+        const std::vector<std::vector<Real>> weights(20, {std::sqrt(0.05)});
+        const auto lm = ext::make_shared<GaussianSpotLossLM>(weights, rr, 2.2, quadrature);
+        return ext::make_shared<RandomLossLM<GaussianCopulaPolicy, BoxMuller>>(lm, 500);
+    };
+    Settings::instance().evaluationDate() = Date(19, March, 1910);
+    fallingHazards(out, "defaults", defaults);
+    fallingHazards(out, "losses", losses);
+
     Settings::instance().evaluationDate() = today;
     const Market market;
-    const auto quadrature = LatentModelIntegrationType::GaussianQuadrature;
     TCopulaPolicy::initTraits student;
     student.tOrders = {5, 7};
 
@@ -250,6 +339,9 @@ int main() {
         out.addCase("wrong_recoveries", json::object(),
                     evaluate([&]() { return number(basket->expectedTrancheLoss(today + 100)); }));
     }
+    Settings::instance().evaluationDate() = Date(19, March, 2014);
+    resets(out, "defaults", defaults);
+    resets(out, "losses", losses);
     out.write();
     return 0;
 }
