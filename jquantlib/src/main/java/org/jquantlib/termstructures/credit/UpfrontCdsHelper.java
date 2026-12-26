@@ -130,6 +130,15 @@ public class UpfrontCdsHelper extends CdsHelper {
                 recoveryRate, discountCurve, 3, true, true, null, null, true, PricingModel.Midpoint);
     }
 
+    /** With the default arguments of C++, as for an upfront given as a number. */
+    public UpfrontCdsHelper(final Handle< Quote > upfront, final double runningSpread, final Period tenor,
+            final int settlementDays, final Calendar calendar, final Frequency frequency,
+            final BusinessDayConvention paymentConvention, final DateGeneration.Rule rule, final DayCounter dayCounter,
+            final double recoveryRate, final Handle< YieldTermStructure > discountCurve) {
+        this(upfront, runningSpread, tenor, settlementDays, calendar, frequency, paymentConvention, rule, dayCounter,
+                recoveryRate, discountCurve, 3, true, true, null, null, true, PricingModel.Midpoint);
+    }
+
     private Date computeUpfrontDate() {
         return calendar_.advance(evaluationDate_, upfrontSettlementDays_, TimeUnit.Days, paymentConvention_, false);
     }

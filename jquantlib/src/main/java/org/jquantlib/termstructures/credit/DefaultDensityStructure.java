@@ -34,6 +34,8 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.annotation.Natural;
 import org.jquantlib.lang.annotation.Time;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.CppMath;
+import org.jquantlib.math.integrals.GaussChebyshevIntegration;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.DefaultProbabilityTermStructure;
@@ -43,18 +45,15 @@ import org.jquantlib.time.Date;
 import java.util.List;
 
 /**
- * Default-density term structure — Java port of QuantLib v1.42.1 {@code DefaultDensityStructure}
+ * Default-density term structure — Java port of QuantLib v1.44.1 {@code DefaultDensityStructure}
  * ({@code ql/termstructures/credit/defaultdensitystructure.{hpp,cpp}}).
  *
  * <p>Abstract adapter on {@link DefaultProbabilityTermStructure}; subclasses
  * implement {@link #defaultDensityImpl(double)} and survival probability / default density are derived.
- *
- * <p>The C++ default {@code survivalProbabilityImpl(Time)} uses
- * Gauss-Chebyshev quadrature {@code S(t) = max(1 - integral_{0}^{t} p(tau) dtau, 0)}; the JQuantLib port currently
- * throws on the non-overridden numerical-fallback path — the ported subclasses (e.g.
- * {@code InterpolatedDefaultDensityCurve}) supply closed-form overrides.
  */
 public abstract class DefaultDensityStructure extends DefaultProbabilityTermStructure {
+
+    private static final GaussChebyshevIntegration INTEGRAL = new GaussChebyshevIntegration(48);
 
     public DefaultDensityStructure(final DayCounter dayCounter) {
         super(dayCounter);
@@ -93,12 +92,13 @@ public abstract class DefaultDensityStructure extends DefaultProbabilityTermStru
     }
 
     /**
-     * Default implementation: Gauss-Chebyshev quadrature in C++. The JQuantLib port requires subclasses to override;
-     * numerical fallback deferred until needed.
+     * One minus the integral of the density from 0 to t, not below zero, by numerical integration, which might be slow
+     * and inaccurate; derived classes should override it if they can do better.
      */
     @Override
     protected double survivalProbabilityImpl(final @Time double t) {
-        throw new LibraryException("default numerical survivalProbabilityImpl(Time) not yet ported; "
-                + "derived class must override (Gauss-Chebyshev fallback deferred)");
+        // the quadrature integrates over [-1, 1], hence the change of variable and the factor t/2
+        final double p = 1.0 - INTEGRAL.op(x -> defaultDensityImpl((x + 1.0) * t / 2.0)) * t / 2.0;
+        return CppMath.max(p, 0.0);
     }
 }

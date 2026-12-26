@@ -59,6 +59,9 @@ public final class ProbabilityTraits {
     /** {@code detail::maxHazardRate = 1.0} from C++ probabilitytraits.hpp:40. */
     public static final double MAX_HAZARD_RATE = 1.0;
 
+    /** {@code detail::minHazardRateComp} of interpolatedaffinehazardratecurve.hpp:146. */
+    public static final double MIN_HAZARD_RATE_COMPONENT = -1.0;
+
     /** Tiny epsilon used as a bound when no other constraint applies. */
     public static final double QL_EPSILON = 2.2204460492503131e-16;
 
@@ -137,7 +140,7 @@ public final class ProbabilityTraits {
     // Default-Density traits — mirrors C++ struct DefaultDensity.
     //
 
-    public static final class HazardRate implements Traits {
+    public static class HazardRate implements Traits {
 
         @Override
         public double initialValue() {
@@ -189,6 +192,20 @@ public final class ProbabilityTraits {
         @Override
         public int maxIterations() {
             return 30;
+        }
+    }
+
+    /** A deterministic hazard rate on top of an affine model, interpolatedaffinehazardratecurve.hpp:149-230. */
+    public static final class AffineHazardRate extends HazardRate {
+
+        @Override
+        public double guess(final int i, final PiecewiseDefaultCurve< ? > c, final boolean validData) {
+            return !validData && i == 1 ? 0.0001 : super.guess(i, c, validData);
+        }
+
+        @Override
+        public double minValueAfter(final int i, final double[] data, final boolean validData, final double[] times) {
+            return validData ? super.minValueAfter(i, data, true, times) : MIN_HAZARD_RATE_COMPONENT;
         }
     }
 

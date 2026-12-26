@@ -97,6 +97,15 @@ public class InterpolatedAffineHazardRateCurve< I extends Interpolator > extends
                 Collections.emptyList(), Collections.emptyList());
     }
 
+    /** For derived classes that set the nodes themselves. */
+    protected InterpolatedAffineHazardRateCurve(final Class< I > classI, final DayCounter dayCounter,
+            final OneFactorAffineModel model) {
+        super(model, dayCounter);
+        QL.require(classI != null, "Generic type for Interpolation is null");
+        this.classI = classI;
+        this.interpolator = constructInterpolator(classI);
+    }
+
     static private Interpolator constructInterpolator(final Class< ? > klass) {
         if ( klass == null ) {
             throw new LibraryException("null interpolator");
