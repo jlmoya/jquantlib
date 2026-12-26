@@ -59,7 +59,7 @@ public abstract class InflationIndex extends Index implements Observer {
         this.region = region;
         this.revised = revised;
         this.frequency = frequency;
-        this.availabilityLag = availabilityLag;
+        this.availabilityLag = new Period(availabilityLag.length(), availabilityLag.units());
         this.currency = currency;
         this.name = region.name() + " " + familyName;
 
