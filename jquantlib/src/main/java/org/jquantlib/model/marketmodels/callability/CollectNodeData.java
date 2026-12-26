@@ -38,11 +38,11 @@ import java.util.List;
  * regression.
  *
  * <p>Java port of {@code collectNodeData}
- * (ql/models/marketmodels/callability/collectnodedata.{hpp,cpp}, 245 LOC, v1.42.1). The C++ free function becomes a
+ * (ql/models/marketmodels/callability/collectnodedata.cpp:144-155, v1.44.1). The C++ free function becomes a
  * Java static method on this utility class.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/callability/collectnodedata.hpp" v1.42.1
+ * @see "ql/models/marketmodels/callability/collectnodedata.cpp:144-155, v1.44.1"
  */
 public final class CollectNodeData {
 
@@ -124,6 +124,7 @@ public final class CollectNodeData {
             collectedData.add(row);
         }
 
+        final int[] valueSizes = dataProvider.valueSizes();
         for ( int i = 0; i < numberOfPaths; ++i ) {
             evolver.startNewPath();
             product.reset();
@@ -156,8 +157,7 @@ public final class CollectNodeData {
                     data.exerciseValue = exerciseValue.amount * rebateDiscounters.get(exerciseValue.timeIndex)
                             .numeraireBonds(currentState, numeraire) / principalInNumerairePortfolio;
 
-                    // Resize values[] to match numberOfData()[nextExercise]
-                    final int needed = dataProvider.numberOfData()[nextExercise];
+                    final int needed = valueSizes[nextExercise];
                     if ( data.values.length != needed ) {
                         data.values = new double[needed];
                     }
