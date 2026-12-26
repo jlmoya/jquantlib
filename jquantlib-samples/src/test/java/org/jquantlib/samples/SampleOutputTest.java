@@ -149,6 +149,11 @@ public class SampleOutputTest {
         longerExample("CDS", new CDS());
     }
 
+    @Test
+    public void multicurveBootstrapping() throws IOException {
+        longerExample("MulticurveBootstrapping", new MulticurveBootstrapping());
+    }
+
     private static void longerExample(final String example, final Runnable sample) throws IOException {
         sameLines(example, linesOf(example, "longer/examples.json"),
                 output(sample).lines().filter(line -> !line.startsWith(" time to ")).toList());
