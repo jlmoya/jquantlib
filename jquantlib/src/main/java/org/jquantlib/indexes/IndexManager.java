@@ -80,30 +80,18 @@ public class IndexManager {
     }
 
     public void setHistory(final String name, final TimeSeries< Double > history) {
-        tellObservers(name);
+        notifier(name).notifyObservers();
         data.put(name, history);
     }
 
     public void clearHistory(final String name) {
-        tellObservers(name);
+        notifier(name).notifyObservers();
         data.remove(name);
     }
 
     public void clearHistories() {
-        data.keySet().forEach(this::tellObservers);
+        data.keySet().forEach(name -> notifier(name).notifyObservers());
         data.clear();
-    }
-
-    /**
-     * An object that nobody uses any more stays registered until it is garbage-collected, and it must not keep the
-     * history from changing. C++ throws.
-     */
-    private void tellObservers(final String name) {
-        try {
-            notifier(name).notifyObservers();
-        } catch ( final LibraryException e ) {
-            QL.warn(e.getMessage());
-        }
     }
 
     /**

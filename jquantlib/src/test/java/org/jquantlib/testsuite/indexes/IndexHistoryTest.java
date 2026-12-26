@@ -5,9 +5,11 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 
 import org.jquantlib.indexes.Euribor6M;
+import org.jquantlib.indexes.IndexManager;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.TimeSeries;
 import org.jquantlib.util.Observer;
 import org.junit.Test;
 
@@ -31,6 +33,35 @@ public class IndexHistoryTest {
             assertEquals(saturday, index.timeSeries().lastDate());
             assertEquals(Constants.NULL_REAL, index.timeSeries().get(saturday), 0.0);
         } finally {
+            index.deleteObserver(counter);
+        }
+    }
+
+    @Test
+    public void refusedClearRetainsFixings() {
+        final IndexManager manager = IndexManager.getInstance();
+        index.addFixing(friday, 0.0123456789);
+        final int[] updates = {0};
+        final Observer counter = () -> ++updates[0];
+        final Observer refusing = () -> { throw new IllegalStateException("refused"); };
+        index.addObserver(counter);
+        index.addObserver(refusing);
+        try {
+            final LibraryException error = assertThrows(LibraryException.class, index::clearFixings);
+            assertEquals("could not notify one or more observers: could not notify one or more observers: refused",
+                    error.getMessage());
+            assertEquals(0.0123456789, index.pastFixing(friday), 0.0);
+            assertThrows(LibraryException.class, manager::clearHistories);
+            assertEquals(0.0123456789, index.pastFixing(friday), 0.0);
+            assertThrows(LibraryException.class, () -> manager.setHistory(index.name(), new TimeSeries<>(Double.class)));
+            assertEquals(0.0123456789, index.pastFixing(friday), 0.0);
+            assertEquals(3, updates[0]);
+            index.deleteObserver(refusing);
+            index.clearFixings();
+            assertEquals(4, updates[0]);
+            assertFalse(index.hasHistoricalFixing(friday));
+        } finally {
+            index.deleteObserver(refusing);
             index.deleteObserver(counter);
         }
     }
