@@ -85,7 +85,7 @@ public class MonteCarloModel< PathType > {
             final PathGeneratorAdapter< PathType > cvPathGenerator) {
         this.pathGenerator_ = pathGenerator;
         this.pathPricer_ = pathPricer;
-        this.sampleAccumulator_ = sampleAccumulator;
+        this.sampleAccumulator_ = sampleAccumulator.copy();
         this.isAntitheticVariate_ = antitheticVariate;
         this.cvPathPricer_ = cvPathPricer;
         this.cvOptionValue_ = cvOptionValue;
