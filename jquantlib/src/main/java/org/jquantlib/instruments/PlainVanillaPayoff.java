@@ -55,7 +55,7 @@ import org.jquantlib.util.Visitor;
  * @author Richard Gomes
  * @see <a href="http://www.in-the-money.com/artandpap/Binary%20Options.doc">Binary Options</a>
  */
-public final class PlainVanillaPayoff extends StrikedTypePayoff {
+public non-sealed class PlainVanillaPayoff extends StrikedTypePayoff {
 
     //
     // public constructors
@@ -83,7 +83,7 @@ public final class PlainVanillaPayoff extends StrikedTypePayoff {
      * where {@latex$ S_{T}} is the asset price at maturity and {@latex$ K} is the strike price.
      */
     @Override
-    public final double get(final double price) /* @ReadOnly */ {
+    public double get(final double price) /* @ReadOnly */ {
         if ( type == Option.Type.Call ) {
             return Math.max(price - strike, 0.0);
         } else if ( type == Option.Type.Put ) {

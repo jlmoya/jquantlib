@@ -267,6 +267,11 @@ public abstract class AbstractTermStructure implements TermStructure {
      * @see TermStructure documentation for more details about constructors.
      */
     public AbstractTermStructure(final int settlementDays, final Calendar calendar, final DayCounter dc) {
+        this(settlementDays, calendar, dc, true);
+    }
+
+    AbstractTermStructure(final int settlementDays, final Calendar calendar, final DayCounter dc,
+            final boolean observeImmediately) {
         this.settlementDays = settlementDays;
         this.calendar = calendar;
         this.dayCounter = dc;
@@ -275,7 +280,12 @@ public abstract class AbstractTermStructure implements TermStructure {
         this.moving = true;
         this.updated = false;
 
-        // observes date changes
+        if ( observeImmediately ) {
+            observeEvaluationDate();
+        }
+    }
+
+    final void observeEvaluationDate() {
         new Settings().evaluationDate().addObserver(this);
     }
 
