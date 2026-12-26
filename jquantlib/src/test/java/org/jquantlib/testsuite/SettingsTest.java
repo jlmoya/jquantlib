@@ -26,6 +26,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -156,6 +157,81 @@ public class SettingsTest {
             } finally {
                 returned.deleteObserver(counter);
             }
+        }
+    }
+
+    @Test
+    public void failedDateNotificationStopsRestorationBeforeTheFlags() {
+        checkFailedRestoration(() -> { throw new IllegalStateException("refused"); });
+    }
+
+    @Test
+    public void nonStandardObserverFailureAlsoStopsRestoration() {
+        checkFailedRestoration(() -> { throw new AssertionError("observer failure"); });
+    }
+
+    private static void checkFailedRestoration(final Observer failure) {
+        final Settings settings = new Settings();
+        final Date before = new Date(4, Month.January, 2025);
+        final AtomicInteger calls = new AtomicInteger();
+        final Observer observer = () -> {
+            calls.incrementAndGet();
+            failure.update();
+        };
+        try (SavedSettings original = new SavedSettings()) {
+            settings.setEvaluationDate(before);
+            settings.setIncludeReferenceDateEvents(false);
+            settings.setIncludeTodaysCashFlows(null);
+            settings.setEnforcesTodaysHistoricFixings(false);
+            try (SavedSettings saved = new SavedSettings()) {
+                settings.setEvaluationDate(before.sub(1));
+                settings.setIncludeReferenceDateEvents(true);
+                settings.setIncludeTodaysCashFlows(true);
+                settings.setEnforcesTodaysHistoricFixings(true);
+                settings.evaluationDate().addObserver(observer);
+            } finally {
+                settings.evaluationDate().deleteObserver(observer);
+            }
+            assertEquals(1, calls.get());
+            assertEquals(before, settings.evaluationDate());
+            assertTrue(settings.includeReferenceDateEvents());
+            assertEquals(Boolean.TRUE, settings.includeTodaysCashFlows());
+            assertTrue(settings.isEnforcesTodaysHistoricFixings());
+        }
+    }
+
+    @Test
+    public void failedRestorationLeavesTheScopeFailureIntact() {
+        final Settings settings = new Settings();
+        final AssertionError failure = new AssertionError("scope failure");
+        final Observer observer = () -> { throw new IllegalStateException("refused"); };
+        try {
+            final AssertionError thrown = assertThrows(AssertionError.class, () -> {
+                try (SavedSettings saved = new SavedSettings()) {
+                    settings.setEvaluationDate(settings.evaluationDate().sub(1));
+                    settings.evaluationDate().addObserver(observer);
+                    throw failure;
+                }
+            });
+            assertSame(failure, thrown);
+            assertEquals(0, thrown.getSuppressed().length);
+        } finally {
+            settings.evaluationDate().deleteObserver(observer);
+        }
+    }
+
+    @Test
+    public void fatalErrorDuringRestorationPropagates() {
+        final Settings settings = new Settings();
+        final StackOverflowError fatal = new StackOverflowError();
+        final Observer observer = () -> { throw fatal; };
+        try {
+            final SavedSettings saved = new SavedSettings();
+            settings.setEvaluationDate(settings.evaluationDate().sub(1));
+            settings.evaluationDate().addObserver(observer);
+            assertSame(fatal, assertThrows(StackOverflowError.class, saved::close));
+        } finally {
+            settings.evaluationDate().deleteObserver(observer);
         }
     }
 

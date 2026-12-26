@@ -1,5 +1,6 @@
 package org.jquantlib;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.time.Date;
 
 /**
@@ -16,7 +17,13 @@ public class SavedSettings implements AutoCloseable {
     @Override
     public void close() {
         final Settings settings = new Settings();
-        settings.setEvaluationDate(evaluationDate_);
+        try {
+            settings.setEvaluationDate(evaluationDate_);
+        } catch ( final LibraryException e ) {
+            // The date is already stored. A failed notification ends restoration
+            // before the remaining flags (v1.44.1 settings.cpp:70-82).
+            return;
+        }
         settings.setIncludeReferenceDateEvents(includeReferenceDateEvents_);
         settings.setIncludeTodaysCashFlows(includeTodaysCashFlows_);
         settings.setEnforcesTodaysHistoricFixings(enforcesTodaysHistoricFixings_);
