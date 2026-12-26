@@ -36,7 +36,7 @@ import java.util.Arrays;
  * Polynomial basis system mixing forward + coterminal swap rates + discount-ratio cross-terms.
  *
  * <p>Java port of {@code SwapForwardBasisSystem}
- * (ql/models/marketmodels/callability/swapforwardbasissystem.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/callability/swapforwardbasissystem.cpp:48-127, v1.44.1).
  *
  * <p>Returns either 10, 6 or 3 basis function values depending on how close
  * the exercise time is to the end of the rate-time grid:
@@ -53,7 +53,7 @@ import java.util.Arrays;
  * </ul>
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/callability/swapforwardbasissystem.hpp" v1.42.1
+ * @see "ql/models/marketmodels/callability/swapforwardbasissystem.cpp:48-127, v1.44.1"
  */
 public class SwapForwardBasisSystem implements MarketModelBasisSystem {
 
@@ -100,6 +100,20 @@ public class SwapForwardBasisSystem implements MarketModelBasisSystem {
         }
         if ( rateIndex_[last] == rateTimes_.length - 2 ) {
             sizes[last] = 3;
+        }
+        return sizes;
+    }
+
+    /**
+     * C++ shortens only the last entry in numberOfFunctions() but resizes the result of
+     * values() at every exercise, including the fixing with two forwards remaining.
+     */
+    @Override
+    public int[] valueSizes() {
+        final int[] sizes = new int[rateIndex_.length];
+        for ( int i = 0; i < sizes.length; ++i ) {
+            final int remaining = rateTimes_.length - 1 - rateIndex_[i];
+            sizes[i] = remaining > 2 ? 10 : remaining == 2 ? 6 : 3;
         }
         return sizes;
     }

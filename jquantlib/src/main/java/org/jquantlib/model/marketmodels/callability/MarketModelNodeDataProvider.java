@@ -33,22 +33,30 @@ import org.jquantlib.model.marketmodels.EvolutionDescription;
  * Common base for callability node-data providers (basis systems and parametric exercises).
  *
  * <p>Java port of {@code MarketModelNodeDataProvider}
- * (ql/models/marketmodels/callability/nodedataprovider.hpp v1.42.1).
+ * (ql/models/marketmodels/callability/nodedataprovider.hpp:33-46, v1.44.1).
  *
  * <p>The Java translation uses {@code int[]} for {@code std::vector<Size>} and
  * {@code boolean[]} for {@code std::valarray<bool>}, and uses an in-place {@code values(CurveState, double[])}
  * signature.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/callability/nodedataprovider.hpp" v1.42.1
+ * @see "ql/models/marketmodels/callability/nodedataprovider.hpp:33-46, v1.44.1"
  */
 public interface MarketModelNodeDataProvider {
 
     /** Returns the number of exercise opportunities. */
     int numberOfExercises();
 
-    /** Returns the size of the {@code values} array per exercise. */
+    /** Returns the declared number of data items per exercise. */
     int[] numberOfData();
+
+    /**
+     * Array lengths required by {@link #values} at each exercise. A provider that resizes the
+     * C++ result vector to a different length must give Java callers that length in advance.
+     */
+    default int[] valueSizes() {
+        return numberOfData();
+    }
 
     /**
      * Returns the evolution description (including any time at which state should be updated).
@@ -69,7 +77,7 @@ public interface MarketModelNodeDataProvider {
 
     /**
      * Fills {@code results} with the basis-function or parametric-variable values for the current state. Length is
-     * {@code numberOfData()[currentExerciseIndex]}. Mirrors C++
+     * {@code valueSizes()[currentExerciseIndex]}. Mirrors C++
      * {@code void values(const CurveState&, std::vector<Real>&)}.
      */
     void values(CurveState currentState, double[] results);

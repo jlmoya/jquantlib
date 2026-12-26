@@ -40,6 +40,7 @@
 package org.jquantlib.termstructures.yieldcurves;
 
 import org.jquantlib.QL;
+import org.jquantlib.Settings;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.interpolations.Interpolation;
@@ -389,6 +390,9 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
             }
         }
         this.bootstrap.setup(this);
+        // The base curve tracks the reference date. The lazy bootstrap must also be invalidated
+        // when none of the helpers moves (termstructure.cpp:34-36, piecewiseyieldcurve.hpp:220-229).
+        new Settings().evaluationDate().addObserver(this);
     }
 
     static private Traits.Curve constructBaseClass(final Class< ? > classT, final Class< ? > classI,

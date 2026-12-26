@@ -131,8 +131,9 @@ public class SimulatedAnnealing extends OptimizationMethod {
                 cdata[k] += v.get(k);
             }
         }
+        final double weight = 1.0 / vertices_.size();
         for ( int k = 0; k < dim; ++k ) {
-            cdata[k] /= vertices_.size();
+            cdata[k] *= weight;
         }
         final Array center = new Array(cdata);
         double result = 0.0;
@@ -176,7 +177,8 @@ public class SimulatedAnnealing extends OptimizationMethod {
             values_.set(ihi_, ytry_);
             yhi_ = yflu_;
             for ( j_ = 0; j_ < n_; j_++ ) {
-                sum_.set(j_, sum_.get(j_) + ptry_.get(j_) - vertices_.get(ihi_).get(j_));
+                final double displacement = ptry_.get(j_) - vertices_.get(ihi_).get(j_);
+                sum_.set(j_, sum_.get(j_) + displacement);
                 vertices_.get(ihi_).set(j_, ptry_.get(j_));
             }
         }

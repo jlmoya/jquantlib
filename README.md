@@ -62,6 +62,22 @@ public class Example {
 
 It prints `NPV=10.4506  delta=0.6368  vega=37.5240`.
 
+## Sample programs
+
+Each class in [jquantlib-samples](jquantlib-samples/src/main/java/org/jquantlib/samples) has a `main` method.
+Run `org.jquantlib.samples.AllSamples` for the console examples.
+
+| Topic | Programs |
+|---|---|
+| Bonds and credit | `Bonds`, `CallableBonds`, `ConvertibleBonds`, `FittedBondCurve`, `Repo`, `CDS`, `CVAIRS`, `BasketLosses`, `LatentModels` |
+| Interest rates | `FRA`, `Swap`, `BermudanSwaption`, `Gaussian1dModels`, `MarketModels`, `MulticurveBootstrapping`, `YieldCurveTermStructures` |
+| Options and hedging | `AsianOptions`, `EquityOptions`, `CoxRossWithHullWhite`, `DiscreteHedging`, `Replication`, `VolatilityTermStructures` |
+| Dates and numerical methods | `Calendars`, `Dates`, `GlobalOptimizer`, `MultidimIntegrals`, `Processes`, `SobolChartSample` |
+
+`AllSamples` uses a smaller swaption tree, runs the optimizers in 3 and 10 dimensions and uses fewer market-model paths.
+Run those classes individually for the full QuantLib sizes. `MarketModels.bermudan()` runs the separate Bermudan case.
+`SobolChartSample` opens a window and runs separately.
+
 ## How it is checked
 
 C++ is the source of truth: signatures, results, error messages and even known defects of QuantLib v1.44.1 are the same here.

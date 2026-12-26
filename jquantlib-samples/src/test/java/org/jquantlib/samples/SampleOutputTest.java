@@ -44,8 +44,9 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * The samples print line by line what the examples of C++ print. The expected lines are those of
- * {@code migration-harness/references/samples/example_outputs.json}; its probe runs the C++ examples themselves.
+ * The samples print line by line what the examples of C++ print. The probes run the C++ examples
+ * themselves and write {@code example_outputs.json} and {@code longer/examples.json} under
+ * {@code migration-harness/references/samples}. Only the elapsed times are omitted.
  *
  * <p>DiscreteHedging is not here: it draws another seed in each run, in C++ too. See {@link DiscreteHedgingTest}.
  */
@@ -144,6 +145,47 @@ public class SampleOutputTest {
         sameLines("Replication", new Replication());
     }
 
+    @Test
+    public void cds() throws IOException {
+        longerExample("CDS", new CDS());
+    }
+
+    @Test
+    public void multicurveBootstrapping() throws IOException {
+        longerExample("MulticurveBootstrapping", new MulticurveBootstrapping());
+    }
+
+    @Test
+    public void fittedBondCurve() throws IOException {
+        longerExample("FittedBondCurve", new FittedBondCurve(new Date(16, Month.September, 2015)));
+    }
+
+    @Test
+    public void gaussian1dModels() throws IOException {
+        longerExample("Gaussian1dModels", new Gaussian1dModels());
+    }
+
+    /** C++ draws the firefly seed and the 30-dimensional swarm's direction numbers from the clock. */
+    @Test
+    public void globalOptimizer() throws IOException {
+        longerExample("GlobalOptimizer", new GlobalOptimizer(new int[] { 3, 10 }, 127));
+    }
+
+    @Test
+    public void marketModels() throws IOException {
+        longerExample("MarketModels", new MarketModels(new MarketModels.Paths(512, 512, 128, 8, 15)));
+    }
+
+    @Test
+    public void marketModelsBermudan() throws IOException {
+        longerExample("MarketModels, Bermudan", () -> MarketModels.bermudan(new MarketModels.Paths(512, 128, 128, 8, 15)));
+    }
+
+    private static void longerExample(final String example, final Runnable sample) throws IOException {
+        sameLines(example, linesOf(example, "longer/examples.json"),
+                output(sample).lines().filter(line -> !line.startsWith(" time to ")).toList());
+    }
+
     private static void sameLines(final String example, final Runnable sample) throws IOException {
         sameLines(example, linesOf(example), output(sample).lines().toList());
     }
@@ -168,7 +210,11 @@ public class SampleOutputTest {
     }
 
     private static List<String> linesOf(final String example) throws IOException {
-        final Path file = harness().resolve("references/samples/example_outputs.json");
+        return linesOf(example, "example_outputs.json");
+    }
+
+    private static List<String> linesOf(final String example, final String filename) throws IOException {
+        final Path file = harness().resolve("references/samples").resolve(filename);
         final JSONArray cases = new JSONObject(Files.readString(file)).getJSONArray("cases");
         for ( int i = 0; i < cases.length(); i++ ) {
             if ( cases.getJSONObject(i).getString("name").equals(example) ) {

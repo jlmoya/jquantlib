@@ -73,23 +73,19 @@ public class DifferentialEvolution extends OptimizationMethod {
     }
 
     /**
-     * Equivalent to C++ {@code std::partial_sort(begin, begin+1, end, sort_by_cost)}: put the candidate with the
-     * minimum cost into slot 0; relative order of the rest is unspecified, matching the C++ contract.
+     * The next shuffle depends on the order of the remaining candidates. With a heap of one element,
+     * {@code std::partial_sort} in libc++ swaps each new minimum with the front as it scans.
      */
     private static void partialSortMinByCost(final List< Candidate > population) {
-        int minIdx = 0;
-        double minCost = population.get(0).cost;
+        Candidate best = population.get(0);
         for ( int i = 1; i < population.size(); ++i ) {
-            if ( population.get(i).cost < minCost ) {
-                minCost = population.get(i).cost;
-                minIdx = i;
+            final Candidate candidate = population.get(i);
+            if ( candidate.cost < best.cost ) {
+                population.set(i, best);
+                best = candidate;
             }
         }
-        if ( minIdx != 0 ) {
-            final Candidate tmp = population.get(0);
-            population.set(0, population.get(minIdx));
-            population.set(minIdx, tmp);
-        }
+        population.set(0, best);
     }
 
     /**

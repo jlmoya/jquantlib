@@ -1,0 +1,17 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "initial": 0.9610619992846611,
+        "later": 0.998256985674601
+      },
+      "inputs": null,
+      "name": "roll"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T17:26:09Z",
+  "generated_by": "moving_bond_curve_probe",
+  "test_group": "termstructures/yield/moving_bond_curve"
+}
