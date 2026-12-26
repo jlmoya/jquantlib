@@ -43,7 +43,7 @@ public abstract class Event implements Observable, PolymorphicVisitable {
     /**
      * Implements multiple inheritance via delegate pattern to an inner class.
      *
-     * <p>Phase 2x A.4: switched to {@link
+     * <p>Uses {@link
      * org.jquantlib.util.WeakReferenceObservable} so that observers from completed tests don't accumulate on the
      * cash-flow event's observer list and cascade on every Settings.setEvaluationDate.
      *

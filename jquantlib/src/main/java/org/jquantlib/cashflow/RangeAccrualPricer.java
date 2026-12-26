@@ -55,7 +55,7 @@ import java.util.List;
  * inputs (start/end times, observation times, initial Libor fixings, discount factor, accrual). Subclasses implement
  * {@link #swapletPrice()}.</p>
  *
- * @author JQuantLib Phase 5e.7 port
+ * @author JQuantLib
  */
 public abstract class RangeAccrualPricer extends FloatingRateCouponPricer {
 

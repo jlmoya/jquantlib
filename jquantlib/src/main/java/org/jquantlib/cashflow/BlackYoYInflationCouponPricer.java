@@ -45,7 +45,7 @@ import org.jquantlib.termstructures.volatility.inflation.YoYOptionletVolatilityS
  * {@code (forward, strike, stdDev)}. The discounting is applied externally by the base class via
  * {@link #optionletPrice(org.jquantlib.instruments.Option.Type, double)}.
  *
- * @author JQuantLib migration team (Phase 2r C.3)
+ * @author JQuantLib migration team
  */
 public class BlackYoYInflationCouponPricer extends YoYInflationCouponPricer {
 

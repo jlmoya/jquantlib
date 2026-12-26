@@ -44,7 +44,7 @@ import org.jquantlib.termstructures.volatility.inflation.YoYOptionletVolatilityS
  * <p>Uses the normal-vol (Bachelier) closed form, appropriate when YoY
  * inflation rates are quoted with normal volatility (rather than lognormal).
  *
- * @author JQuantLib migration team (Phase 2r C.3)
+ * @author JQuantLib migration team
  */
 public class BachelierYoYInflationCouponPricer extends YoYInflationCouponPricer {
 

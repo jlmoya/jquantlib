@@ -69,7 +69,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * pricer's {@code capletRate} / {@code floorletRate}. A coupon without an active cap or floor
  * does not need them.
  *
- * @author JQuantLib migration team (Phase 2q D.1)
+ * @author JQuantLib migration team
  * @see YoYInflationCoupon
  * @see CappedFlooredCoupon
  */
