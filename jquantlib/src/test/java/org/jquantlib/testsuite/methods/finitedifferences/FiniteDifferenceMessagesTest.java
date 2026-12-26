@@ -10,7 +10,10 @@ import java.util.ArrayList;
 
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
+import org.jquantlib.experimental.finitedifferences.FdmExtendedOrnsteinUhlenbeckOp;
+import org.jquantlib.experimental.processes.ExtendedOrnsteinUhlenbeckProcess;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.interpolations.factories.LogLinear;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.methods.finitedifferences.StandardFiniteDifferenceModel;
@@ -26,6 +29,7 @@ import org.jquantlib.methods.finitedifferences.operators.FdmHestonFwdOp;
 import org.jquantlib.methods.finitedifferences.operators.FdmHestonHullWhiteOp;
 import org.jquantlib.methods.finitedifferences.operators.FdmHestonOp;
 import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpComposite;
+import org.jquantlib.methods.finitedifferences.operators.FdmOrnsteinUhlenbeckOp;
 import org.jquantlib.methods.finitedifferences.operators.FdmSabrOp;
 import org.jquantlib.methods.finitedifferences.operators.FdmSquareRootFwdOp;
 import org.jquantlib.methods.finitedifferences.operators.NinePointLinearOp;
@@ -40,6 +44,7 @@ import org.jquantlib.processes.CoxIngersollRossProcess;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.processes.HullWhiteProcess;
+import org.jquantlib.processes.OrnsteinUhlenbeckProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -49,6 +54,7 @@ import org.jquantlib.termstructures.volatilities.BlackConstantVol;
 import org.jquantlib.termstructures.volatilities.BlackVarianceSurface;
 import org.jquantlib.termstructures.volatilities.FlatSmileSection;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
+import org.jquantlib.termstructures.yieldcurves.InterpolatedDiscountCurve;
 import org.jquantlib.testsuite.util.ReferenceCheck;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.Date;
@@ -229,6 +235,18 @@ public class FiniteDifferenceMessagesTest {
                 process(0.2), 0.3, 100.0);
         cirOp.setTime(0.1, 0.2);
         directions("CIR", cirOp, 20, 2);
+
+        // the curve ends after a year
+        final YieldTermStructure curve = new InterpolatedDiscountCurve<>(LogLinear.class,
+                new Date[] {TODAY.clone(), TODAY.add(365)}, new double[] {1.0, 0.97}, new Actual365Fixed());
+        final FdmMesher line = new FdmMesherComposite(new Uniform1dMesher(-0.5, 0.5, 5));
+        refused("Ornstein-Uhlenbeck, after the end of the curve",
+                () -> new FdmOrnsteinUhlenbeckOp(line, new OrnsteinUhlenbeckProcess(1.0, 0.2), curve)
+                        .setTime(1.5, 2.0));
+        refused("extended Ornstein-Uhlenbeck, after the end of the curve",
+                () -> new FdmExtendedOrnsteinUhlenbeckOp(line,
+                        new ExtendedOrnsteinUhlenbeckProcess(1.0, 0.2, 0.0, x -> x), curve,
+                        new FdmBoundaryConditionSet()).setTime(1.5, 2.0));
 
         final BatesProcess bates = new BatesProcess(flat(0.03), flat(0.01), spot(), 0.04, 1.5, 0.05, 0.4, -0.6, 0.3,
                 -0.1, 0.2);
