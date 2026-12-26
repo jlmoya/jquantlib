@@ -486,6 +486,31 @@
     {
       "expected": [
         "",
+        "GLHP Expected 5-Yr Losses: ",
+        "29.6265",
+        "Gaussian Binomial Expected 5-Yr Losses: ",
+        "25.8297",
+        "T Binomial Expected 5-Yr Losses: ",
+        "25.6508",
+        "G Inhomogeneous Expected 5-Yr Losses: ",
+        "26.111",
+        "Random G Expected 5-Yr Losses: ",
+        "26.1135",
+        "Random T Expected 5-Yr Losses: ",
+        "28.2459",
+        "Random Loss G Expected 5-Yr Losses: ",
+        "24.058",
+        "Random Loss T Expected 5-Yr Losses: ",
+        "23.6476",
+        "Base Correlation GLHP Expected 5-Yr Losses: ",
+        "29.6265"
+      ],
+      "inputs": null,
+      "name": "BasketLosses"
+    },
+    {
+      "expected": [
+        "",
         " Gaussian versus T prob of extreme event (random and integrable)-",
         "-Prob of 0 events... 1 ** 0.99999 ** 1 ** 1",
         "-Prob of 1 events... 0.252189 ** 0.249196 ** 0.2524 ** 0.24917",
@@ -529,7 +554,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-26T07:12:17Z",
+  "generated_at": "2026-12-26T07:15:23Z",
   "generated_by": "example_outputs_probe",
   "test_group": "samples/example_outputs"
 }

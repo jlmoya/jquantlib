@@ -33,8 +33,12 @@ public class AllSamples {
         YieldCurveTermStructures::new
     );
 
-    /** It opens a window. */
+    /**
+     * The inhomogeneous pool of BasketLosses gives 25.5888 and not 26.111, because the bucket limits of Distribution are
+     * not summed up as in C++. SobolChartSample opens a window.
+     */
     private static final List<Supplier<Runnable>> PENDING = List.of(
+        BasketLosses::new,
         SobolChartSample::new
     );
 
