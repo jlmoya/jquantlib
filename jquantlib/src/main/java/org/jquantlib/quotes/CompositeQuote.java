@@ -29,6 +29,7 @@ package org.jquantlib.quotes;
 import java.util.function.DoubleBinaryOperator;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.util.Observer;
 
 /**
@@ -51,7 +52,7 @@ public class CompositeQuote extends Quote implements Observer {
     private final Handle<? extends Quote> element1_;
     private final Handle<? extends Quote> element2_;
     private final DoubleBinaryOperator f_;
-    private double value_ = Double.NaN; // serves as Null<Real> sentinel: NaN means "not computed yet"
+    private double value_ = Constants.NULL_REAL; // not calculated yet
 
     public CompositeQuote(final Handle<? extends Quote> element1,
                           final Handle<? extends Quote> element2,
@@ -75,7 +76,7 @@ public class CompositeQuote extends Quote implements Observer {
 
     @Override
     public double value() {
-        if (Double.isNaN(value_)) {
+        if (value_ == Constants.NULL_REAL) {
             QL.ensure(isValid(), "invalid CompositeQuote");
             value_ = f_.applyAsDouble(element1_.currentLink().value(), element2_.currentLink().value());
         }
@@ -90,7 +91,7 @@ public class CompositeQuote extends Quote implements Observer {
 
     @Override
     public void update() {
-        value_ = Double.NaN;
+        value_ = Constants.NULL_REAL;
         notifyObservers();
     }
 }

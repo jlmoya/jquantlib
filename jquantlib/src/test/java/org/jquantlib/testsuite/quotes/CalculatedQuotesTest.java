@@ -6,19 +6,28 @@
  */
 package org.jquantlib.testsuite.quotes;
 
+import java.util.List;
+import java.util.Map;
 import java.util.function.DoubleSupplier;
 
 import org.jquantlib.Settings;
+import org.jquantlib.indexes.Euribor3M;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.quotes.CompositeQuote;
+import org.jquantlib.quotes.DerivedQuote;
 import org.jquantlib.quotes.EurodollarFuturesImpliedStdDevQuote;
+import org.jquantlib.quotes.FuturesConvAdjustmentQuote;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.ImpliedStdDevQuote;
+import org.jquantlib.quotes.MultiCompositeQuote;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.testsuite.util.ReferenceCheck;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.Observer;
 import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -79,6 +88,71 @@ public class CalculatedQuotesTest {
             compare("put, " + iterations, rates.get(1), eurodollar::value);
             put.setValue(-0.1);
             compare("negative price, " + iterations, rates.get(2), eurodollar::value);
+        }
+        check.assertNoDifference();
+    }
+
+    @Test
+    public void resultsThatAreNotNumbersAreKept() {
+        final JSONObject calls =
+                (JSONObject) reference.getCase("calls when the result is not a number").expectedRaw();
+        final int[] count = { 0 };
+        final Handle<Quote> one = handle(new SimpleQuote(-1.0));
+        final Map<String, Quote> quotes = Map.of(
+                "derived", new DerivedQuote(one, x -> {
+                    count[0]++;
+                    return Math.sqrt(x);
+                }),
+                "composite", new CompositeQuote(one, one, (x, y) -> {
+                    count[0]++;
+                    return Math.sqrt(x);
+                }),
+                "multi", new MultiCompositeQuote(List.of(one, one), x -> {
+                    count[0]++;
+                    return Math.sqrt(x[0]);
+                }));
+        for (final String name : calls.keySet()) {
+            count[0] = 0;
+            for (int i = 0; i < 3; i++) {
+                quotes.get(name).value();
+            }
+            check.same(name, calls.get(name), () -> count[0]);
+        }
+        check.assertNoDifference();
+    }
+
+    private static final class Counter implements Observer {
+        private int count = 0;
+
+        @Override
+        public void update() {
+            count++;
+        }
+    }
+
+    @Test
+    public void convexityAdjustment() {
+        final Date imm = new Date(16, 12, 2015);
+        final SimpleQuote volatility = new SimpleQuote(0.015);
+        final FuturesConvAdjustmentQuote adjustment = new FuturesConvAdjustmentQuote(new Euribor3M(), imm,
+                handle(new SimpleQuote(99.0)), handle(volatility), handle(new SimpleQuote(0.03)));
+        final Map<String, Runnable> changes = Map.of(
+                "start", () -> { },
+                "next day", () -> new Settings().setEvaluationDate(TODAY.add(1)),
+                "same day", () -> new Settings().setEvaluationDate(TODAY.add(1)),
+                "later", () -> new Settings().setEvaluationDate(TODAY.add(60)),
+                "volatility", () -> volatility.setValue(0.02),
+                "after the future", () -> new Settings().setEvaluationDate(imm.add(1)),
+                "back", () -> new Settings().setEvaluationDate(TODAY.clone()));
+        final Counter counter = new Counter();
+        adjustment.addObserver(counter);
+        for (final Object o : reference.getCase("convexity adjustment").expectedArray()) {
+            final JSONObject step = (JSONObject) o;
+            final String what = step.getString("what");
+            changes.get(what).run();
+            check.same(what + ", notifications", step.get("notifications"), () -> counter.count);
+            compare(what, step.get("value"), adjustment::value);
+            counter.count = 0;
         }
         check.assertNoDifference();
     }
