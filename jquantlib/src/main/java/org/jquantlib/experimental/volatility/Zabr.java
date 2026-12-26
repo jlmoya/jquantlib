@@ -30,7 +30,7 @@ import org.jquantlib.math.optimization.OptimizationMethod;
 /**
  * ZABR interpolation factory and traits.
  *
- * <p>Java port of C++ QuantLib v1.43
+ * <p>Java port of C++ QuantLib v1.44.1
  * {@code ql/math/interpolations/zabrinterpolation.hpp::Zabr} (lines 168-207).
  * It carries a pre-parameterised ZABR fit — the five model parameters, their
  * fixed/free flags and the calibration settings — so that it can be handed to
@@ -44,10 +44,8 @@ import org.jquantlib.math.optimization.OptimizationMethod;
  * not the calibration this factory parameterises. See the class comment on
  * {@code ZabrInterpolation}.
  *
- * <p>Mirrors C++ {@code Zabr::global = true} (the fit is non-local). C++ does
- * not declare {@code requiredPoints} on {@code Zabr}; the value here is the
- * five model parameters' worth of quotes needed for a determined fit, matching
- * {@code ZabrSpecs::dimension()}.
+ * <p>The five parameters can all be fixed. The XABR implementation accepts one quote
+ * (QuantLib v1.44.1, xabrinterpolation.hpp:119).
  *
  * @author Jose Moya
  */
@@ -126,9 +124,8 @@ public class Zabr implements Interpolation.Interpolator {
         return true;
     }
 
-    /** Five model parameters, matching {@code ZabrInterpolation.ZabrSpecs.dimension()}. */
     @Override
     public int requiredPoints() {
-        return 5;
+        return 1;
     }
 }

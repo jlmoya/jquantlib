@@ -168,6 +168,9 @@ public abstract class CdsHelper extends RelativeDateDefaultProbabilityHelper {
 
     @Override
     public void update() {
+        if ( isUnderConstruction() ) {
+            return;
+        }
         super.update();
         resetEngine();
     }

@@ -38,6 +38,7 @@ import org.jquantlib.termstructures.Bootstrap;
 import org.jquantlib.termstructures.BootstrapHelper;
 import org.jquantlib.termstructures.IterativeBootstrap;
 import org.jquantlib.termstructures.YoYInflationTermStructure;
+import org.jquantlib.termstructures.yieldcurves.GlobalBootstrap;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.util.Pair;
@@ -56,8 +57,7 @@ import java.util.List;
 public class PiecewiseYoYInflationCurve< I extends Interpolator > extends InterpolatedYoYInflationCurve< I > {
 
     private final Bootstrap< ? > bootstrap;
-    private boolean calculated = false;
-    private boolean calculating = false;
+    private final InflationNodes.Calculation calculation;
 
     //
     // public constructors
@@ -109,6 +109,7 @@ public class PiecewiseYoYInflationCurve< I extends Interpolator > extends Interp
         super(classI, referenceDate, baseDate, baseYoYRate, frequency, dayCounter, seasonality, interpolator);
         QL.require(instruments != null, "no bootstrap helpers given");
         this.bootstrap = bootstrap == null ? new IterativeBootstrap() : bootstrap.copy();
+        this.calculation = new InflationNodes.Calculation(this.bootstrap::calculate, this::notifyObservers);
         final List< BootstrapHelper< YoYInflationTermStructure > > helpers = new ArrayList<>(instruments);
         this.bootstrap.setup(new InflationNodes<>(this, helpers, new YoYInflationTraits(), interpolator(), accuracy) {
             @Override
@@ -130,66 +131,59 @@ public class PiecewiseYoYInflationCurve< I extends Interpolator > extends Interp
     // calculate-on-access
     //
 
-    private void calculate() {
-        if ( calculated || calculating )
-            return;
-        calculating = true;
-        try {
-            bootstrap.calculate();
-            calculated = true;
-        } finally {
-            calculating = false;
-        }
+    public void alwaysForwardNotifications() {
+        calculation.alwaysForwardNotifications();
     }
 
-    /** The solution is kept: the next bootstrap starts from it. */
+    public void forwardFirstNotificationOnly() {
+        calculation.forwardFirstNotificationOnly();
+    }
+
     @Override
     public void update() {
-        if ( !calculating ) {
-            calculated = false;
-        }
         super.update();
+        calculation.update();
     }
 
     @Override
     public Date maxDate() {
-        calculate();
+        calculation.run();
         return super.maxDate();
     }
 
     @Override
     protected double yoyRateImpl(final double t) {
-        calculate();
+        calculation.run();
         return super.yoyRateImpl(t);
     }
 
     @Override
     public Date[] dates() {
-        calculate();
+        calculation.run();
         return super.dates();
     }
 
     @Override
     public double[] times() {
-        calculate();
+        calculation.run();
         return super.times();
     }
 
     @Override
     public double[] data() {
-        calculate();
+        calculation.run();
         return super.data();
     }
 
     @Override
     public double[] rates() {
-        calculate();
+        calculation.run();
         return super.rates();
     }
 
     @Override
     public List< Pair< Date, Double > > nodes() {
-        calculate();
+        calculation.run();
         return super.nodes();
     }
 }

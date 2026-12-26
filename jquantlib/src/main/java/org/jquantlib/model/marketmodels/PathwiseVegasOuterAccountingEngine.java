@@ -115,7 +115,9 @@ public class PathwiseVegasOuterAccountingEngine {
         this.evolver_ = evolver;
         this.product_ = product.clone();
         this.pseudoRootStructure_ = pseudoRootStructure;
-        this.vegaBumps_ = vegaBumps;
+        this.vegaBumps_ = vegaBumps.stream()
+                .map(step -> step.stream().map(Matrix::new).toList())
+                .toList();
         this.initialNumeraireValue_ = initialNumeraireValue;
         this.numberProducts_ = this.product_.numberOfProducts();
         this.doDeflation_ = !this.product_.alreadyDeflated();

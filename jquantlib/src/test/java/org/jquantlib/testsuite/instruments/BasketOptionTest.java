@@ -322,13 +322,15 @@ public class BasketOptionTest {
 
     @Test
     public void testOneDAmericanValues() {
+        // Each slice of basketoption.cpp:760-843 reprices with one engine as the quotes change.
         checkOneAsset(52, 10000,
             // type, strike,   spot,    q,    r,    t,  vol,   value, tol
             new OneAsset(Put, 100.00, 80.00, 0.0, 0.06, 0.5, 0.4, 21.6059, 1e-2),
             new OneAsset(Put, 100.00, 85.00, 0.0, 0.06, 0.5, 0.4, 18.0374, 1e-2),
             new OneAsset(Put, 100.00, 90.00, 0.0, 0.06, 0.5, 0.4, 14.9187, 1e-2),
             new OneAsset(Put, 100.00, 95.00, 0.0, 0.06, 0.5, 0.4, 12.2314, 1e-2),
-            new OneAsset(Put, 100.00, 100.00, 0.0, 0.06, 0.5, 0.4, 9.9458, 1e-2),
+            new OneAsset(Put, 100.00, 100.00, 0.0, 0.06, 0.5, 0.4, 9.9458, 1e-2));
+        checkOneAsset(52, 10000,
             new OneAsset(Put, 100.00, 105.00, 0.0, 0.06, 0.5, 0.4, 8.0281, 1e-2),
             new OneAsset(Put, 100.00, 110.00, 0.0, 0.06, 0.5, 0.4, 6.4352, 1e-2),
             new OneAsset(Put, 100.00, 115.00, 0.0, 0.06, 0.5, 0.4, 5.1265, 1e-2),
@@ -337,19 +339,22 @@ public class BasketOptionTest {
             // use constant and three Laguerre polynomials
             // 100,000 paths and 50 timesteps per year
             new OneAsset(Put, 40.00, 36.00, 0.0, 0.06, 1.0, 0.2, 4.478, 1e-2),
-            new OneAsset(Put, 40.00, 36.00, 0.0, 0.06, 2.0, 0.2, 4.840, 1e-2),
+            new OneAsset(Put, 40.00, 36.00, 0.0, 0.06, 2.0, 0.2, 4.840, 1e-2));
+        checkOneAsset(52, 10000,
             new OneAsset(Put, 40.00, 36.00, 0.0, 0.06, 1.0, 0.4, 7.101, 1e-2),
             new OneAsset(Put, 40.00, 36.00, 0.0, 0.06, 2.0, 0.4, 8.508, 1e-2),
             new OneAsset(Put, 40.00, 38.00, 0.0, 0.06, 1.0, 0.2, 3.250, 1e-2),
             new OneAsset(Put, 40.00, 38.00, 0.0, 0.06, 2.0, 0.2, 3.745, 1e-2),
             new OneAsset(Put, 40.00, 38.00, 0.0, 0.06, 1.0, 0.4, 6.148, 1e-2),
-            new OneAsset(Put, 40.00, 38.00, 0.0, 0.06, 2.0, 0.4, 7.670, 1e-2),
+            new OneAsset(Put, 40.00, 38.00, 0.0, 0.06, 2.0, 0.4, 7.670, 1e-2));
+        checkOneAsset(52, 10000,
             new OneAsset(Put, 40.00, 40.00, 0.0, 0.06, 1.0, 0.2, 2.314, 1e-2),
             new OneAsset(Put, 40.00, 40.00, 0.0, 0.06, 2.0, 0.2, 2.885, 1e-2),
             new OneAsset(Put, 40.00, 40.00, 0.0, 0.06, 1.0, 0.4, 5.312, 1e-2),
             new OneAsset(Put, 40.00, 40.00, 0.0, 0.06, 2.0, 0.4, 6.920, 1e-2),
             new OneAsset(Put, 40.00, 42.00, 0.0, 0.06, 1.0, 0.2, 1.617, 1e-2),
-            new OneAsset(Put, 40.00, 42.00, 0.0, 0.06, 2.0, 0.2, 2.212, 1e-2),
+            new OneAsset(Put, 40.00, 42.00, 0.0, 0.06, 2.0, 0.2, 2.212, 1e-2));
+        checkOneAsset(52, 10000,
             new OneAsset(Put, 40.00, 42.00, 0.0, 0.06, 1.0, 0.4, 4.582, 1e-2),
             new OneAsset(Put, 40.00, 42.00, 0.0, 0.06, 2.0, 0.4, 6.248, 1e-2),
             new OneAsset(Put, 40.00, 44.00, 0.0, 0.06, 1.0, 0.2, 1.110, 1e-2),
@@ -365,14 +370,26 @@ public class BasketOptionTest {
 
     private static void checkOneAsset(final int timeSteps, final int samples, final OneAsset... values) {
         final Date today = new Settings().evaluationDate().clone();
+        final SimpleQuote spot = new SimpleQuote(0.0);
+        final SimpleQuote dividend = new SimpleQuote(0.0);
+        final SimpleQuote rate = new SimpleQuote(0.05);
+        final SimpleQuote volatility = new SimpleQuote(0.0);
+        final StochasticProcessArray process = array(new Matrix(1, 1).fill(1.0),
+                new BlackScholesMertonProcess(new Handle<>(spot),
+                        new Handle<>(Utilities.flatRate(today, dividend, ACT_360)),
+                        new Handle<>(Utilities.flatRate(today, rate, ACT_360)),
+                        new Handle<>(Utilities.flatVol(today, volatility, ACT_360))));
+        final PricingEngine engine = longstaffSchwartz(process, timeSteps, samples, 0);
         for (final OneAsset v : values) {
-            final StochasticProcessArray process = array(new Matrix(1, 1).fill(1.0),
-                    new BlackScholesMertonProcess(quote(v.s()), curve(today, v.q(), ACT_360),
-                            curve(today, v.r(), ACT_360), vol(today, v.v(), ACT_360)));
+            spot.setValue(v.s());
+            volatility.setValue(v.v());
+            rate.setValue(v.r());
+            dividend.setValue(v.q());
             final BasketOption option = new BasketOption(payoff(Basket.Max, v.type(), v.strike()),
                     new AmericanExercise(today, today.add(timeToDays(v.t()))));
-            assertEquals(v.toString(), v.result(), npv(option, longstaffSchwartz(process, timeSteps, samples, 0)),
-                    v.tol() * v.s());
+            final double calculated = npv(option, engine);
+            assertTrue(v + ", calculated " + calculated,
+                    Utilities.relativeError(calculated, v.result(), v.s()) <= v.tol());
         }
     }
 

@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.pricingengines.swaption.gaussian1d;
 
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
@@ -71,6 +72,18 @@ public class Gaussian1dFloatFloatSwaptionEngineTest {
     private static final double FLAT_RATE = 0.03;
     private static final double REVERSION = 0.01;
     private static final double NOMINAL = 100.0;
+
+    @Test
+    public void testDiscountingCurve() {
+        final Handle<YieldTermStructure> ts = new Handle<>(new FlatForward(EVAL, FLAT_RATE, new Actual365Fixed()));
+        final Gsr model = new Gsr(ts, List.of(), new double[]{0.01}, REVERSION);
+        assertSame(model.termStructure(), new Gaussian1dFloatFloatSwaptionEngine(model).discountingCurve());
+
+        final Handle<YieldTermStructure> discount = new Handle<>(new FlatForward(EVAL, 0.02, new Actual365Fixed()));
+        final Gaussian1dFloatFloatSwaptionEngine engine = new Gaussian1dFloatFloatSwaptionEngine(
+                model, 64, 7.0, true, false, new Handle<>(), discount);
+        assertSame(discount, engine.discountingCurve());
+    }
 
     @Test
     public void gaussian1dFloatFloatSwaptionEngine_npvMatchesCpp() {

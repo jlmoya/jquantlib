@@ -1,0 +1,153 @@
+{
+  "cases": [
+    {
+      "expected": "time (4) is past max curve time (3)",
+      "inputs": {
+        "dt": 1.0,
+        "t0": 3.0
+      },
+      "name": "PartialTruncation risk-free"
+    },
+    {
+      "expected": "time (4) is past max curve time (3)",
+      "inputs": {
+        "dt": 1.0,
+        "t0": 3.0
+      },
+      "name": "PartialTruncation dividend"
+    },
+    {
+      "expected": "time (4) is past max curve time (3)",
+      "inputs": {
+        "dt": 1.0,
+        "t0": 3.0
+      },
+      "name": "FullTruncation risk-free"
+    },
+    {
+      "expected": "time (4) is past max curve time (3)",
+      "inputs": {
+        "dt": 1.0,
+        "t0": 3.0
+      },
+      "name": "FullTruncation dividend"
+    },
+    {
+      "expected": "time (4) is past max curve time (3)",
+      "inputs": {
+        "dt": 1.0,
+        "t0": 3.0
+      },
+      "name": "Reflection risk-free"
+    },
+    {
+      "expected": "time (4) is past max curve time (3)",
+      "inputs": {
+        "dt": 1.0,
+        "t0": 3.0
+      },
+      "name": "Reflection dividend"
+    },
+    {
+      "expected": "time (4) is past max curve time (3)",
+      "inputs": {
+        "dt": 1.0,
+        "t0": 3.0
+      },
+      "name": "NonCentralChiSquareVariance risk-free"
+    },
+    {
+      "expected": "time (4) is past max curve time (3)",
+      "inputs": {
+        "dt": 1.0,
+        "t0": 3.0
+      },
+      "name": "NonCentralChiSquareVariance dividend"
+    },
+    {
+      "expected": "time (4) is past max curve time (3)",
+      "inputs": {
+        "dt": 1.0,
+        "t0": 3.0
+      },
+      "name": "QuadraticExponential risk-free"
+    },
+    {
+      "expected": "time (4) is past max curve time (3)",
+      "inputs": {
+        "dt": 1.0,
+        "t0": 3.0
+      },
+      "name": "QuadraticExponential dividend"
+    },
+    {
+      "expected": "time (4) is past max curve time (3)",
+      "inputs": {
+        "dt": 1.0,
+        "t0": 3.0
+      },
+      "name": "QuadraticExponentialMartingale risk-free"
+    },
+    {
+      "expected": "time (4) is past max curve time (3)",
+      "inputs": {
+        "dt": 1.0,
+        "t0": 3.0
+      },
+      "name": "QuadraticExponentialMartingale dividend"
+    },
+    {
+      "expected": "time (4) is past max curve time (3)",
+      "inputs": {
+        "dt": 1.0,
+        "t0": 3.0
+      },
+      "name": "BroadieKayaExactSchemeLobatto risk-free"
+    },
+    {
+      "expected": "time (4) is past max curve time (3)",
+      "inputs": {
+        "dt": 1.0,
+        "t0": 3.0
+      },
+      "name": "BroadieKayaExactSchemeLobatto dividend"
+    },
+    {
+      "expected": "time (4) is past max curve time (3)",
+      "inputs": {
+        "dt": 1.0,
+        "t0": 3.0
+      },
+      "name": "BroadieKayaExactSchemeLaguerre risk-free"
+    },
+    {
+      "expected": "time (4) is past max curve time (3)",
+      "inputs": {
+        "dt": 1.0,
+        "t0": 3.0
+      },
+      "name": "BroadieKayaExactSchemeLaguerre dividend"
+    },
+    {
+      "expected": "time (4) is past max curve time (3)",
+      "inputs": {
+        "dt": 1.0,
+        "t0": 3.0
+      },
+      "name": "BroadieKayaExactSchemeTrapezoidal risk-free"
+    },
+    {
+      "expected": "time (4) is past max curve time (3)",
+      "inputs": {
+        "dt": 1.0,
+        "t0": 3.0
+      },
+      "name": "BroadieKayaExactSchemeTrapezoidal dividend"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T17:18:12Z",
+  "generated_by": "heston_curve_range_probe",
+  "test_group": "processes/heston_curve_range"
+}

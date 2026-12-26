@@ -50,6 +50,7 @@ import org.jquantlib.termstructures.AbstractYieldTermStructure;
 import org.jquantlib.termstructures.*;
 import org.jquantlib.time.*;
 import org.jquantlib.util.LazyObject;
+import org.jquantlib.util.Observer;
 import org.jquantlib.util.Pair;
 
 import java.util.List;
@@ -69,7 +70,14 @@ import java.util.List;
  */
 @SuppressWarnings({"unchecked","deprecation"})
 public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B extends Bootstrap > extends LazyObject
-        implements PiecewiseCurve< I >, MultiCurveBootstrapProvider {
+        implements PiecewiseCurve< I >, MultiCurveBootstrapProvider, Observer.WithSources {
+
+    private final Observer.Sources sources = new Observer.Sources();
+
+    @Override
+    public final Observer.Sources sources() {
+        return sources;
+    }
 
     //=============================================================================================
     //                                      Translation Notes                                    //

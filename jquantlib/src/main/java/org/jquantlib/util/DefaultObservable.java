@@ -95,7 +95,9 @@ public class DefaultObservable implements Observable {
         if ( entries.isEmpty() ) {
             entries = new LinkedHashSet<>(4);
         }
-        entries.add(entry(observer));
+        if ( entries.add(entry(observer)) && observer instanceof final Observer.WithSources tracked ) {
+            tracked.sources().add(this);
+        }
     }
 
     @Override
@@ -112,13 +114,20 @@ public class DefaultObservable implements Observable {
     @Override
     public void deleteObserver(final Observer observer) {
         synchronized ( this ) {
-            entries.remove(entry(observer));
+            if ( entries.remove(entry(observer)) && observer instanceof final Observer.WithSources tracked ) {
+                tracked.sources().remove(this);
+            }
         }
         ObservableSettings.instance().unregisterDeferredObserver(observer);
     }
 
     @Override
     public synchronized void deleteObservers() {
+        for ( final Object entry : entries ) {
+            if ( unwrap(entry) instanceof final Observer.WithSources tracked ) {
+                tracked.sources().remove(this);
+            }
+        }
         entries.clear();
     }
 

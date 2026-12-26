@@ -123,7 +123,7 @@ public class LocalBootstrap< Curve extends PiecewiseYieldCurve > implements Boot
         QL.require(n > localisation_, "not enough instruments: %d provided, %d required.", n, localisation_);
 
         for (int i = 0; i < n; ++i ) {
-            ts_.instruments()[i].addObserver(ts_);
+            ts_.registerWithObservables(ts_.instruments()[i]);
         }
     }
 
