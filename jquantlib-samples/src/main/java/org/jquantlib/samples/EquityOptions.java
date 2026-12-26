@@ -47,8 +47,6 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.AmericanExercise;
 import org.jquantlib.exercise.BermudanExercise;
 import org.jquantlib.exercise.EuropeanExercise;
-import org.jquantlib.exercise.Exercise;
-import org.jquantlib.instruments.EuropeanOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.Payoff;
 import org.jquantlib.instruments.PlainVanillaPayoff;
@@ -60,16 +58,25 @@ import org.jquantlib.methods.lattices.Joshi4;
 import org.jquantlib.methods.lattices.LeisenReimer;
 import org.jquantlib.methods.lattices.Tian;
 import org.jquantlib.methods.lattices.Trigeorgis;
+import org.jquantlib.model.equity.BatesModel;
+import org.jquantlib.model.equity.HestonModel;
+import org.jquantlib.model.shortrate.onefactormodels.Vasicek;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
+import org.jquantlib.pricingengines.PricingEngine;
+import org.jquantlib.pricingengines.vanilla.AnalyticBlackVasicekEngine;
+import org.jquantlib.pricingengines.vanilla.AnalyticHestonEngine;
 import org.jquantlib.pricingengines.vanilla.BaroneAdesiWhaleyApproximationEngine;
+import org.jquantlib.pricingengines.vanilla.BatesEngine;
 import org.jquantlib.pricingengines.vanilla.BinomialVanillaEngine;
 import org.jquantlib.pricingengines.vanilla.BjerksundStenslandApproximationEngine;
+import org.jquantlib.pricingengines.vanilla.FdBlackScholesVanillaEngine;
 import org.jquantlib.pricingengines.vanilla.IntegralEngine;
-import org.jquantlib.pricingengines.vanilla.JuQuadraticApproximationEngine;
-import org.jquantlib.pricingengines.vanilla.finitedifferences.FDAmericanEngine;
-import org.jquantlib.pricingengines.vanilla.finitedifferences.FDBermudanEngine;
-import org.jquantlib.pricingengines.vanilla.finitedifferences.FDEuropeanEngine;
+import org.jquantlib.pricingengines.vanilla.MakeMCAmericanEngine;
+import org.jquantlib.pricingengines.vanilla.MakeMCEuropeanEngine;
+import org.jquantlib.pricingengines.vanilla.QdFpAmericanEngine;
+import org.jquantlib.processes.BatesProcess;
 import org.jquantlib.processes.BlackScholesMertonProcess;
+import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -84,6 +91,7 @@ import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
+import org.jquantlib.util.DataFormatters;
 
 /**
  * Calculates equity option values with a number of methods
@@ -93,6 +101,12 @@ import org.jquantlib.time.calendars.Target;
  * @author Richard Gomes
  */
 public class EquityOptions implements Runnable {
+
+    private static final String NOT_AVAILABLE = "N/A";
+
+    private VanillaOption europeanOption;
+    private VanillaOption bermudanOption;
+    private VanillaOption americanOption;
 
     public static void main(final String[] args) {
         new EquityOptions().run();
@@ -114,217 +128,159 @@ public class EquityOptions implements Runnable {
 
         // our options
         final Option.Type type = Option.Type.Put;
-        final double strike = 40.0;
-        final double underlying = 36.0;
-        /*@Rate*/final double riskFreeRate = 0.06;
-        final double volatility = 0.2;
+        final double underlying = 36;
+        final double strike = 40;
         final double dividendYield = 0.00;
-
-
+        /*@Rate*/final double riskFreeRate = 0.06;
+        final double volatility = 0.20;
         final Date maturity = new Date(17, Month.May, 1999);
         final DayCounter dayCounter = new Actual365Fixed();
 
-        // define line formatting
-        //              "         1         2         3         4         5         6         7         8         9"
-        //              "123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"
-        //              "                            Method      European      Bermudan      American";
-        //              "================================== ============= ============= ============="
-        //              "12345678901234567890123456789012345678901234 123.567890123 123.567890123 123.567890123";
-        final String fmt    = "%34s %13.9f %13.9f %13.9f\n";
-        final String fmttbd = "%34s %13.9f %13.9f %13.9f  (TO BE DONE)\n";
+        System.out.println();
+        System.out.println("Option type = " + type);
+        System.out.println("Maturity = " + maturity);
+        System.out.println("Underlying price = " + DataFormatters.number(underlying));
+        System.out.println("Strike = " + DataFormatters.number(strike));
+        System.out.println("Risk-free interest rate = " + DataFormatters.rate(riskFreeRate));
+        System.out.println("Dividend yield = " + DataFormatters.rate(dividendYield));
+        System.out.println("Volatility = " + DataFormatters.rate(volatility));
+        System.out.println();
+        System.out.println();
 
         // write column headings
-        //                 "         1         2         3         4         5         6         7         8"
-        //                 "12345678901234567890123456789012345678901234567890123456789012345678901234567890"
-        System.out.println("                            Method      European      Bermudan      American");
-        System.out.println("================================== ============= ============= =============");
+        row("Method", "European", "Bermudan", "American");
 
-        // Define exercise for European Options
-        final Exercise europeanExercise = new EuropeanExercise(maturity);
-
-        // Define exercise for Bermudan Options
-		final int bermudanForwards = 4;
-		final Date[] exerciseDates = new Date[bermudanForwards];
-		for (int i = 1; i <= bermudanForwards; i++) {
-            exerciseDates[i-1] = settlementDate.add(new Period(3*i, TimeUnit.Months));
+        final Date[] exerciseDates = new Date[4];
+        for (int i = 1; i <= exerciseDates.length; i++) {
+            exerciseDates[i - 1] = settlementDate.add(new Period(3 * i, TimeUnit.Months));
         }
-	    final Exercise bermudanExercise = new BermudanExercise(exerciseDates);
 
-        // Define exercise for American Options
-        final Exercise americanExercise = new AmericanExercise(settlementDate, maturity);
-
-        // bootstrap the yield/dividend/volatility curves
+        // bootstrap the yield/dividend/vol curves
         final Handle<Quote> underlyingH = new Handle<Quote>(new SimpleQuote(underlying));
-        final Handle<YieldTermStructure> flatDividendTS = new Handle<YieldTermStructure>(new FlatForward(settlementDate, dividendYield, dayCounter));
-        final Handle<YieldTermStructure> flatTermStructure = new Handle<YieldTermStructure>(new FlatForward(settlementDate, riskFreeRate, dayCounter));
-        final Handle<BlackVolTermStructure> flatVolTS = new Handle<BlackVolTermStructure>(new BlackConstantVol(settlementDate, calendar, volatility, dayCounter));
+        final Handle<YieldTermStructure> flatTermStructure = new Handle<YieldTermStructure>(
+                new FlatForward(settlementDate, riskFreeRate, dayCounter));
+        final Handle<YieldTermStructure> flatDividendTS = new Handle<YieldTermStructure>(
+                new FlatForward(settlementDate, dividendYield, dayCounter));
+        final Handle<BlackVolTermStructure> flatVolTS = new Handle<BlackVolTermStructure>(
+                new BlackConstantVol(settlementDate, calendar, volatility, dayCounter));
         final Payoff payoff = new PlainVanillaPayoff(type, strike);
+        final BlackScholesMertonProcess bsmProcess =
+                new BlackScholesMertonProcess(underlyingH, flatDividendTS, flatTermStructure, flatVolTS);
 
-        final BlackScholesMertonProcess bsmProcess = new BlackScholesMertonProcess(underlyingH, flatDividendTS, flatTermStructure, flatVolTS);
-
-        // European Options
-        final VanillaOption europeanOption = new EuropeanOption(payoff, europeanExercise);
-
-        // Bermudan options (can be thought as a collection of European Options)
-        final VanillaOption bermudanOption = new VanillaOption(payoff, bermudanExercise);
-
-        // American Options
-        final VanillaOption americanOption = new VanillaOption(payoff, americanExercise);
-
+        // options
+        europeanOption = new VanillaOption(payoff, new EuropeanExercise(maturity));
+        bermudanOption = new VanillaOption(payoff, new BermudanExercise(exerciseDates));
+        americanOption = new VanillaOption(payoff, new AmericanExercise(settlementDate, maturity));
 
         // Analytic formulas:
 
         // Black-Scholes for European
-        String method = "Black-Scholes";
-        europeanOption.setPricingEngine(new AnalyticEuropeanEngine(bsmProcess));
-        System.out.printf(fmt, method, europeanOption.NPV(), Double.NaN, Double.NaN );
+        european("Black-Scholes", new AnalyticEuropeanEngine(bsmProcess));
+
+        // Vasicek rates model for European
+        final double a = 0.3;
+        final double b = 0.3;
+        final double sigmaR = 0.15;
+        final double riskPremium = 0.0;
+        final double correlation = 0.5;
+        final Vasicek vasicekProcess = new Vasicek(riskFreeRate, a, b, sigmaR, riskPremium);
+        european("Black Vasicek Model", new AnalyticBlackVasicekEngine(bsmProcess, vasicekProcess, correlation));
+
+        // semi-analytic Heston for European
+        final double variance = volatility * volatility;
+        final HestonProcess hestonProcess = new HestonProcess(flatTermStructure, flatDividendTS, underlyingH,
+                variance, 1.0, variance, 0.001, 0.0);
+        european("Heston semi-analytic", new AnalyticHestonEngine(new HestonModel(hestonProcess)));
+
+        // semi-analytic Bates for European
+        final BatesProcess batesProcess = new BatesProcess(flatTermStructure, flatDividendTS, underlyingH,
+                variance, 1.0, variance, 0.001, 0.0, 1e-14, 1e-14, 1e-14);
+        european("Bates semi-analytic", new BatesEngine(new BatesModel(batesProcess)));
 
         // Barone-Adesi and Whaley approximation for American
-        method = "Barone-Adesi/Whaley";
-        americanOption.setPricingEngine(new BaroneAdesiWhaleyApproximationEngine(bsmProcess));
-        System.out.printf(fmt, method, Double.NaN, Double.NaN, americanOption.NPV() );
+        american("Barone-Adesi/Whaley", new BaroneAdesiWhaleyApproximationEngine(bsmProcess));
 
         // Bjerksund and Stensland approximation for American
-        method = "Bjerksund/Stensland";
-        americanOption.setPricingEngine(new BjerksundStenslandApproximationEngine(bsmProcess));
-        System.out.printf(fmt, method, Double.NaN, Double.NaN, americanOption.NPV() );
+        american("Bjerksund/Stensland", new BjerksundStenslandApproximationEngine(bsmProcess));
 
-        // Ju Quadratic approximation for American
-        method = "Ju Quadratic";
-        americanOption.setPricingEngine(new JuQuadraticApproximationEngine(bsmProcess));
-        System.out.printf(fmt, method, Double.NaN, Double.NaN, americanOption.NPV() );
+        // QD+ fixed-point engine for American
+        american("QD+ fixed-point (fast)",
+                new QdFpAmericanEngine(bsmProcess, QdFpAmericanEngine.fastScheme()));
+        american("QD+ fixed-point (accurate)",
+                new QdFpAmericanEngine(bsmProcess, QdFpAmericanEngine.accurateScheme()));
+        american("QD+ fixed-point (high precision)",
+                new QdFpAmericanEngine(bsmProcess, QdFpAmericanEngine.highPrecisionScheme()));
 
         // Integral
-        method = "Integral";
-        europeanOption.setPricingEngine(new IntegralEngine(bsmProcess));
-        System.out.printf(fmt, method, europeanOption.NPV(), Double.NaN, Double.NaN );
-
-        int timeSteps = 801;
-
-        // Binomial method
-        method = "Binomial Jarrow-Rudd";
-        europeanOption.setPricingEngine(new BinomialVanillaEngine<JarrowRudd>(JarrowRudd.class, bsmProcess, timeSteps));
-        bermudanOption.setPricingEngine(new BinomialVanillaEngine<JarrowRudd>(JarrowRudd.class, bsmProcess, timeSteps));
-        americanOption.setPricingEngine(new BinomialVanillaEngine<JarrowRudd>(JarrowRudd.class, bsmProcess, timeSteps));
-        double bNPV = Double.NaN;
-        if (System.getProperty("EXPERIMENTAL") != null) {
-            bNPV = bermudanOption.NPV();
-        }
-        System.out.printf(fmt, method, europeanOption.NPV(), bNPV, americanOption.NPV() );
-
-        method = "Binomial Cox-Ross-Rubinstein";
-        europeanOption.setPricingEngine(new BinomialVanillaEngine<CoxRossRubinstein>(CoxRossRubinstein.class, bsmProcess, timeSteps));
-        bermudanOption.setPricingEngine(new BinomialVanillaEngine<CoxRossRubinstein>(CoxRossRubinstein.class, bsmProcess, timeSteps));
-        americanOption.setPricingEngine(new BinomialVanillaEngine<CoxRossRubinstein>(CoxRossRubinstein.class, bsmProcess, timeSteps));
-        if (System.getProperty("EXPERIMENTAL") != null) {
-            bNPV = bermudanOption.NPV();
-        }
-        System.out.printf(fmt, method, europeanOption.NPV(), bNPV, americanOption.NPV() );
-
-        method = "Additive EquiProbabilities";
-        europeanOption.setPricingEngine(new BinomialVanillaEngine<AdditiveEQPBinomialTree>(AdditiveEQPBinomialTree.class, bsmProcess, timeSteps));
-        bermudanOption.setPricingEngine(new BinomialVanillaEngine<AdditiveEQPBinomialTree>(AdditiveEQPBinomialTree.class, bsmProcess, timeSteps));
-        americanOption.setPricingEngine(new BinomialVanillaEngine<AdditiveEQPBinomialTree>(AdditiveEQPBinomialTree.class, bsmProcess, timeSteps));
-        if (System.getProperty("EXPERIMENTAL") != null) {
-            bNPV = bermudanOption.NPV();
-        }
-        System.out.printf(fmt, method, europeanOption.NPV(), bNPV, americanOption.NPV() );
-
-        method = "Binomial Trigeorgis";
-        europeanOption.setPricingEngine(new BinomialVanillaEngine<Trigeorgis>(Trigeorgis.class, bsmProcess, timeSteps));
-        bermudanOption.setPricingEngine(new BinomialVanillaEngine<Trigeorgis>(Trigeorgis.class, bsmProcess, timeSteps));
-        americanOption.setPricingEngine(new BinomialVanillaEngine<Trigeorgis>(Trigeorgis.class, bsmProcess, timeSteps));
-        if (System.getProperty("EXPERIMENTAL") != null) {
-            bNPV = bermudanOption.NPV();
-        }
-        System.out.printf(fmt, method, europeanOption.NPV(), bNPV, americanOption.NPV() );
-
-        method = "Binomial Tian";
-        europeanOption.setPricingEngine(new BinomialVanillaEngine<Tian>(Tian.class, bsmProcess, timeSteps));
-        bermudanOption.setPricingEngine(new BinomialVanillaEngine<Tian>(Tian.class, bsmProcess, timeSteps));
-        americanOption.setPricingEngine(new BinomialVanillaEngine<Tian>(Tian.class, bsmProcess, timeSteps));
-        if (System.getProperty("EXPERIMENTAL") != null) {
-            bNPV = bermudanOption.NPV();
-        }
-        System.out.printf(fmt, method, europeanOption.NPV(), bNPV, americanOption.NPV() );
-
-        method = "Binomial Leisen-Reimer";
-        europeanOption.setPricingEngine(new BinomialVanillaEngine<LeisenReimer>(LeisenReimer.class, bsmProcess, timeSteps));
-        bermudanOption.setPricingEngine(new BinomialVanillaEngine<LeisenReimer>(LeisenReimer.class, bsmProcess, timeSteps));
-        americanOption.setPricingEngine(new BinomialVanillaEngine<LeisenReimer>(LeisenReimer.class, bsmProcess, timeSteps));
-        if (System.getProperty("EXPERIMENTAL") != null) {
-            bNPV = bermudanOption.NPV();
-        }
-        System.out.printf(fmt, method, europeanOption.NPV(), bNPV, americanOption.NPV() );
-
-        method = "Binomial Joshi";
-        europeanOption.setPricingEngine(new BinomialVanillaEngine<Joshi4>(Joshi4.class, bsmProcess, timeSteps));
-        bermudanOption.setPricingEngine(new BinomialVanillaEngine<Joshi4>(Joshi4.class, bsmProcess, timeSteps));
-        americanOption.setPricingEngine(new BinomialVanillaEngine<Joshi4>(Joshi4.class, bsmProcess, timeSteps));
-        if (System.getProperty("EXPERIMENTAL") != null) {
-            bNPV = bermudanOption.NPV();
-        }
-        System.out.printf(fmt, method, europeanOption.NPV(), bNPV, americanOption.NPV() );
-
-
-        //
-        //
-        //
+        european("Integral", new IntegralEngine(bsmProcess));
 
         // Finite differences
-        method = "Finite differences";
-        europeanOption.setPricingEngine(new FDEuropeanEngine(bsmProcess, timeSteps, timeSteps-1, false));
-        bermudanOption.setPricingEngine(new FDBermudanEngine(bsmProcess, timeSteps, timeSteps-1));
-        americanOption.setPricingEngine(new FDAmericanEngine(bsmProcess, timeSteps, timeSteps-1, false));
-        if (System.getProperty("EXPERIMENTAL") != null) {
-            bNPV = bermudanOption.NPV();
-        }
-        System.out.printf(fmt, method, europeanOption.NPV(), bNPV, americanOption.NPV() );
+        int timeSteps = 801;
+        all("Finite differences", new FdBlackScholesVanillaEngine(bsmProcess, timeSteps, timeSteps - 1));
 
-        //
-        //
-        //
+        // Binomial methods
+        all("Binomial Jarrow-Rudd",
+                new BinomialVanillaEngine<JarrowRudd>(JarrowRudd.class, bsmProcess, timeSteps));
+        all("Binomial Cox-Ross-Rubinstein",
+                new BinomialVanillaEngine<CoxRossRubinstein>(CoxRossRubinstein.class, bsmProcess, timeSteps));
+        all("Additive equiprobabilities", new BinomialVanillaEngine<AdditiveEQPBinomialTree>(
+                AdditiveEQPBinomialTree.class, bsmProcess, timeSteps));
+        all("Binomial Trigeorgis",
+                new BinomialVanillaEngine<Trigeorgis>(Trigeorgis.class, bsmProcess, timeSteps));
+        all("Binomial Tian", new BinomialVanillaEngine<Tian>(Tian.class, bsmProcess, timeSteps));
+        all("Binomial Leisen-Reimer",
+                new BinomialVanillaEngine<LeisenReimer>(LeisenReimer.class, bsmProcess, timeSteps));
+        all("Binomial Joshi", new BinomialVanillaEngine<Joshi4>(Joshi4.class, bsmProcess, timeSteps));
 
-
-        // Monte Carlo Method
+        // Monte Carlo Method: MC (crude)
         timeSteps = 1;
-        final int mcSeed = 42;
+        final long mcSeed = 42;
+        european("MC (crude)", new MakeMCEuropeanEngine(bsmProcess)
+                .withSteps(timeSteps)
+                .withAbsoluteTolerance(0.02)
+                .withSeed(mcSeed)
+                .value());
+
+        // Monte Carlo Method: QMC (Sobol)
         final int nSamples = 32768; // 2^15
-        final int maxSamples = 1048576; // 2^20
+        european("QMC (Sobol)", new MakeMCEuropeanEngine(bsmProcess)
+                .withLowDiscrepancy()
+                .withSteps(timeSteps)
+                .withSamples(nSamples)
+                .value());
 
-        method = "Monte Carlo (crude)";
-        System.out.printf(fmttbd, method, Double.NaN, Double.NaN, Double.NaN );
-        // ========================================================================================
-        //        europeanOption.setPricingEngine(
-        //            new MCEuropeanEngine(
-        //                "PseudoRandom", timeSteps, 252,
-        //                false, false, false,
-        //                nSamples, 0.02, maxSamples, mcSeed));
-        //        System.out.printf(fmt, method, europeanOption.NPV(), Double.NaN, Double.NaN);
-        // ========================================================================================
-
-        method = "Monte Carlo (Sobol)";
-        System.out.printf(fmttbd, method, Double.NaN, Double.NaN, Double.NaN );
-        //        europeanOption.setPricingEngine(
-        //            new MCEuropeanEngine(
-        //                "LowDiscrepancy", timeSteps, 252,
-        //                false, false, false,
-        //                nSamples, 0.02, maxSamples, mcSeed));
-        //        System.out.printf(fmt, method, europeanOption.NPV(), Double.NaN, Double.NaN);
-        //
-
-        method = "Monte Carlo (Longstaff Schwartz)";
-        System.out.printf(fmttbd, method, Double.NaN, Double.NaN, Double.NaN );
-        //        MakeMCAmericanEngine<PseudoRandom>().withSteps(100)
-        //            .withAntitheticVariate()
-        //            .withCalibrationSamples(4096)
-        //            .withTolerance(0.02)
-        // .           withSeed(mcSeed);
-        //        System.out.printf(fmt, method, europeanOption.NPV(), Double.NaN, Double.NaN);
+        // Monte Carlo Method: MC (Longstaff Schwartz)
+        american("MC (Longstaff Schwartz)", new MakeMCAmericanEngine(bsmProcess)
+                .withSteps(100)
+                .withAntitheticVariate()
+                .withCalibrationSamples(4096)
+                .withAbsoluteTolerance(0.02)
+                .withSeed(mcSeed)
+                .value());
 
         clock.stopClock();
         clock.log();
-
     }
 
+    private void european(final String method, final PricingEngine engine) {
+        row(method, value(europeanOption, engine), NOT_AVAILABLE, NOT_AVAILABLE);
+    }
+
+    private void american(final String method, final PricingEngine engine) {
+        row(method, NOT_AVAILABLE, NOT_AVAILABLE, value(americanOption, engine));
+    }
+
+    private void all(final String method, final PricingEngine engine) {
+        row(method, value(europeanOption, engine), value(bermudanOption, engine), value(americanOption, engine));
+    }
+
+    private static String value(final VanillaOption option, final PricingEngine engine) {
+        option.setPricingEngine(engine);
+        return DataFormatters.fixed(option.NPV(), 6);
+    }
+
+    private static void row(final String method, final String european, final String bermudan,
+            final String american) {
+        System.out.printf("%-35s%-14s%-14s%-14s%n", method, european, bermudan, american);
+    }
 }

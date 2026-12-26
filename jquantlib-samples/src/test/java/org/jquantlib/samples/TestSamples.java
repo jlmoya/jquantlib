@@ -16,11 +16,6 @@ public class TestSamples {
         samples.runCompleteSamples();
     }
     
-    @Test
-    public void testIncompleteSamples() {
-        samples.runIncompleteSamples();
-    }
-    
     @Ignore
     @Test
     public void testPendingSamples() {

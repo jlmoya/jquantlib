@@ -11,7 +11,6 @@ public class AllSamples {
         final AllSamples samples = new AllSamples();
         
         samples.runCompleteSamples();
-        samples.runIncompleteSamples();
     }
     
     
@@ -23,6 +22,7 @@ public class AllSamples {
         CoxRossWithHullWhite.class,
         Dates.class, 
         DiscreteHedging.class,
+        EquityOptions.class,
         FRA.class, 
         Processes.class,
         Replication.class,
@@ -32,11 +32,6 @@ public class AllSamples {
         YieldCurveTermStructures.class,
     };
 
-    private static final Class<?> incomplete[] = {
-        EquityOptions.class, 
-    };
-
-    
     /** The first one stops before it prices anything, the last one opens a window. */
     private static final Class<?> pending[] = {
         BermudanSwaption.class, 
@@ -46,10 +41,6 @@ public class AllSamples {
 
     public void runCompleteSamples() {
         testSamples(complete);
-    }
-    
-    public void runIncompleteSamples() {
-        testSamples(incomplete);
     }
     
     public void runPendingSamples() {
