@@ -717,8 +717,10 @@ public class Schedule {
 
     public boolean isRegular(final int i) /* @ReadOnly */ {
         QL.require(hasIsRegular(), "full interface (isRegular) not available"); // mirrors C++ schedule.cpp
-        QL.require(i <= isRegular_.size() && i > 0,
-                "index (" + i + ") must be in [1, " + isRegular_.size() + "]");
+        if ( i <= 0 || i > isRegular_.size() ) {
+            throw new LibraryException("index (" + Long.toUnsignedString(i)
+                    + ") must be in [1, " + isRegular_.size() + "]");
+        }
         return isRegular_.get(i - 1);
     }
 

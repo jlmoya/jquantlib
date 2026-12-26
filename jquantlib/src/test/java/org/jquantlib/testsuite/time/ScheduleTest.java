@@ -29,6 +29,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.instruments.CreditDefaultSwap;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
@@ -47,6 +48,7 @@ import org.jquantlib.time.calendars.UnitedStates;
 import org.jquantlib.time.calendars.WeekendsOnly;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.fail;
 
@@ -1415,4 +1417,12 @@ public class ScheduleTest {
         assertFalse("Period ending at off-grid nextToLastDate should be irregular", forwardNTLIrreg.isRegular(n - 2));
     }
 
+    @Test
+    public void negativeRegularityIndexIsUnsignedInTheError() {
+        final Date start = new Date(3, Month.January, 2025);
+        final Schedule schedule = new Schedule(List.of(start, start.add(1)), new NullCalendar(),
+                BusinessDayConvention.Unadjusted, null, null, null, null, List.of(true));
+        assertEquals("index (18446744073709551615) must be in [1, 1]",
+                assertThrows(LibraryException.class, () -> schedule.isRegular(-1)).getMessage());
+    }
 }
