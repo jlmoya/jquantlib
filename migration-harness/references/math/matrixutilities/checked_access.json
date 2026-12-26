@@ -1,0 +1,39 @@
+{
+  "cases": [
+    {
+      "expected": 5.0,
+      "inputs": {},
+      "name": "array"
+    },
+    {
+      "expected": "index (2) must be less than 2: array access out of range",
+      "inputs": {},
+      "name": "past array"
+    },
+    {
+      "expected": "index (0) must be less than 0: array access out of range",
+      "inputs": {},
+      "name": "empty array"
+    },
+    {
+      "expected": 3.0,
+      "inputs": {},
+      "name": "row"
+    },
+    {
+      "expected": "matrix access out of range",
+      "inputs": {},
+      "name": "past matrix"
+    },
+    {
+      "expected": "matrix access out of range",
+      "inputs": {},
+      "name": "empty matrix"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T18:50:20Z",
+  "generated_by": "checked_access_probe",
+  "test_group": "math/matrixutilities/checked_access"
+}

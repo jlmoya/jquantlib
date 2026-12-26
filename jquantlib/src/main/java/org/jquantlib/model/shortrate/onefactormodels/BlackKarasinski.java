@@ -23,7 +23,6 @@ When applicable, the original copyright notice follows this notice.
  */
 package org.jquantlib.model.shortrate.onefactormodels;
 
-import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.PositiveConstraint;
@@ -50,9 +49,7 @@ import org.jquantlib.time.TimeGrid;
  * @category shortrate
  */
 public class BlackKarasinski extends OneFactorModel implements TermStructureConsistentModel {
-    // need permanent solution for this one
-
-    private static final String no_defined_process_for_bk = "no defined process for Black-Karasinski";
+    private final TermStructureFittingParameter phi;
     private final TermStructureConsistentModelClass termstructureConsistentModel;
 
     public BlackKarasinski(final Handle< YieldTermStructure > termStructure) {
@@ -68,8 +65,7 @@ public class BlackKarasinski extends OneFactorModel implements TermStructureCons
         // truth (replaces C++'s Parameter& reference-binding pattern).
         arguments_.set(0, new ConstantParameter(a, new PositiveConstraint()));
         arguments_.set(1, new ConstantParameter(sigma, new PositiveConstraint()));
-
-        // seems like we should have this.termStructure
+        phi = new TermStructureFittingParameter(termStructure);
 
         termStructure.addObserver(this);
     }
@@ -97,16 +93,17 @@ public class BlackKarasinski extends OneFactorModel implements TermStructureCons
 
     @Override
     public ShortRateDynamics dynamics() {
-        throw new LibraryException(no_defined_process_for_bk); // QA:[RG]::verified
+        // QuantLib v1.44.1 blackkarasinski.cpp:110-119 fits on 50 steps.
+        // Subsequent trees refit the same parameter held by the dynamics.
+        tree(new TimeGrid(termStructure().currentLink().maxTime(), 50));
+        return new Dynamics(phi, a(), sigma());
     }
 
     @Override
     public Lattice tree(final TimeGrid grid) {
         // The state x = ln(r) - phi is signed: isPositive=true would trigger an infinite loop in the branching of
         // TrinomialTree at x0_=0.
-        final TermStructureFittingParameter phi = new TermStructureFittingParameter(
-                termstructureConsistentModel.termStructure());
-        final ShortRateDynamics numericDynamics = (new Dynamics(phi, a(), sigma()));
+        final ShortRateDynamics numericDynamics = new Dynamics(phi, a(), sigma());
         final TrinomialTree trinomial = new TrinomialTree(numericDynamics.process(), grid);
         // no theta here: the loop below fits each step through impl.set(...)
         final ShortRateTree numericTree = new OneFactorModel.ShortRateTree(trinomial, numericDynamics, grid);
