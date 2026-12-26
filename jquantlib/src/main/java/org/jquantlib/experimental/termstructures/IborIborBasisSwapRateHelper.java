@@ -162,7 +162,7 @@ public class IborIborBasisSwapRateHelper extends RelativeDateRateHelper {
     @Override
     public double impliedQuote() {
         QL.require(termStructure != null, "term structure not set");
-        swap_.recalculate();
+        swap_.deepUpdate();
         return -(swap_.NPV() / swap_.legBPS(0)) * BASIS_POINT;
     }
 

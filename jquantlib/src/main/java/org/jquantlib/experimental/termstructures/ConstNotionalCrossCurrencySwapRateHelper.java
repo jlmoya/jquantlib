@@ -166,7 +166,7 @@ public class ConstNotionalCrossCurrencySwapRateHelper extends CrossCurrencySwapR
         QL.require(!collateralHandle_.empty(), "collateral term structure not set");
 
         // we didn't register as observers - force calculation
-        xccySwap_.recalculate();
+        xccySwap_.deepUpdate();
         return xccySwap_.fairRate();
     }
 
