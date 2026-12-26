@@ -42,7 +42,7 @@ J = /Users/josemoya/Projects/IdeaProjects/jquantlib, P = /Users/josemoya/Project
 | Count | Reason given | Verdict |
 |---|---|---|
 | 19 | `-Dql.slowTests` / `-Dql.fastTests`, "mirrors C++ if_speed" | reason expired. v1.42.1 had 65 `if_speed(` uses; v1.43 and v1.44.1 have none on tests, and `quantlibglobalfixture.cpp` says speed selection "is no longer supported". C++ runs all of these |
-| 1 | `PiecewiseYieldCurveTest.testBadPreviousCurve:1612`, needs `-Dql.atParCoupons=true` "since Java has no runtime at-par switch" | stale. `IborCoupon.java:205,252` has the switch, default true. `CashFlowsTest:322` already uses it |
+| 1 | `PiecewiseYieldCurveTest.testBadPreviousCurve:1612`, needed `-Dql.atParCoupons=true` | done, it runs without a switch. `IborCoupon.java:205,252` has the switch, default true. `CashFlowsTest:322` already uses it |
 | 1 | `AndreasenHugeVolatilityInterplTest.testFlatVolCalibration:1036` @Ignore, residual 2e-9..3e-8 vs 1e-10 | genuine open defect |
 
 The 19: AndreasenHuge 7, MarketModelTest 6, MarkovFunctional 3, HestonSLV 1, MarketModelCms 1, Smm 1.
@@ -117,7 +117,7 @@ v1.43-resume/pending/workplan: 25 alerts; ziggurat "in no released tag" (now in 
 ## 7. Suggested gate order before publishing
 1. Re-pin, regenerate, port the v1.44.1 delta (other slices).
 2. Settle `ju_call_one_day`, the Java @Ignore and the Python skips/xfails: fix, or have the owner accept each in writing.
-3. Run Java with `-Dql.slowTests=1 -Dql.fastTests=1 -Dql.atParCoupons=true`.
+3. Run Java with `-Dql.slowTests=1 -Dql.fastTests=1`.
 4. Add a Python CI workflow (pytest incl. showcase, pyright, ruff) and make publish depend on it. Let Java CI run on the migration branch.
 5. Give both coverage scripts a failing exit code, then wire them in.
 6. Dependency upgrades; owner decision on the unfixed Pillow advisory.
