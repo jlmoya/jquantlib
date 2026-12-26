@@ -357,11 +357,10 @@ public class MakeOIS {
 
         double usedFixedRate = fixedRate_;
         if ( fixedRate_ == Constants.NULL_REAL ) {
-            // as in C++, the fair rate is that of a swap without the averaging, lookback, lockout and shift settings
             final OvernightIndexedSwap temp = new OvernightIndexedSwap(type_, nominal_, fixedSchedule, 0.0,
                     fixedDayCount_, overnightSchedule, overnightIndex_, overnightSpread_, paymentLag_,
-                    paymentAdjustment_, paymentCalendar_, telescopicValueDates_, RateAveraging.Type.Compound,
-                    Constants.NULL_NATURAL, 0, false);
+                    paymentAdjustment_, paymentCalendar_, telescopicValueDates_, averagingMethod_, lookbackDays_,
+                    lockoutDays_, applyObservationShift_);
             if ( engine_ == null ) {
                 final Handle< YieldTermStructure > disc = overnightIndex_.termStructure();
                 QL.require(!disc.empty(), "null term structure set to this instance of " + overnightIndex_.name());
