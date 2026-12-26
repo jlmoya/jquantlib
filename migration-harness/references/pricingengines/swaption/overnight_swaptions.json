@@ -21,7 +21,7 @@
       "name": "payer/tree amortizing"
     },
     {
-      "expected": 11603.963098872,
+      "expected": 11603.963098871998,
       "inputs": {},
       "name": "payer/jamshidian"
     },
@@ -36,7 +36,7 @@
       "name": "payer/jamshidian amortizing"
     },
     {
-      "expected": 11511.083693040331,
+      "expected": 11602.249600950487,
       "inputs": {},
       "name": "payer/gaussian jamshidian"
     },
@@ -49,6 +49,21 @@
       "expected": "non-constant nominals are not supported yet",
       "inputs": {},
       "name": "payer/gaussian jamshidian amortizing"
+    },
+    {
+      "expected": 23627.73856799309,
+      "inputs": {},
+      "name": "payer/gaussian integral"
+    },
+    {
+      "expected": 19634.047336192973,
+      "inputs": {},
+      "name": "payer/gaussian integral with the same nominals"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "payer/gaussian integral amortizing"
     },
     {
       "expected": 14831.61779824081,
@@ -81,7 +96,7 @@
       "name": "receiver/tree amortizing"
     },
     {
-      "expected": 13782.118297599842,
+      "expected": 13782.118297599847,
       "inputs": {},
       "name": "receiver/jamshidian"
     },
@@ -96,7 +111,7 @@
       "name": "receiver/jamshidian amortizing"
     },
     {
-      "expected": 13855.24198179306,
+      "expected": 13780.318984493115,
       "inputs": {},
       "name": "receiver/gaussian jamshidian"
     },
@@ -111,6 +126,21 @@
       "name": "receiver/gaussian jamshidian amortizing"
     },
     {
+      "expected": 14525.214341896173,
+      "inputs": {},
+      "name": "receiver/gaussian integral"
+    },
+    {
+      "expected": 18678.045219198404,
+      "inputs": {},
+      "name": "receiver/gaussian integral with the same nominals"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "receiver/gaussian integral amortizing"
+    },
+    {
       "expected": 8168.352956117932,
       "inputs": {},
       "name": "receiver/g2"
@@ -121,14 +151,29 @@
       "name": "receiver/g2 amortizing"
     },
     {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "g2 without model"
+    },
+    {
+      "expected": -10030.77157426522,
+      "inputs": {},
+      "name": "g2 with a negative range"
+    },
+    {
+      "expected": "at least 1 interval needed, 0 given",
+      "inputs": {},
+      "name": "g2 without intervals"
+    },
+    {
       "expected": "non-constant nominals are not supported yet",
       "inputs": {},
       "name": "discretized swap without nominal"
     }
   ],
-  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
-  "cpp_version": "1.44.1",
-  "generated_at": "2026-12-26T02:47:33Z",
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-26T01:39:24Z",
   "generated_by": "overnight_swaptions_probe",
   "test_group": "pricingengines/swaption/overnight_swaptions"
 }

@@ -27,6 +27,7 @@ import org.jquantlib.cashflow.Leg;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.*;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
@@ -35,6 +36,7 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Schedule;
+import org.jquantlib.util.DataFormatters;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -204,10 +206,16 @@ public class ConvertibleBondOption extends OneAssetOption {
         public void validate() {
             super.validate();
 
-            QL.require(!Double.isNaN(conversionRatio), "null conversion ratio");
-            QL.require(conversionRatio > 0.0, "positive conversion ratio required");
-            QL.require(!Double.isNaN(redemption), "null redemption");
-            QL.require(redemption >= 0.0, "positive redemption required");
+            QL.require(conversionRatio != Constants.NULL_REAL, "null conversion ratio");
+            if ( !(conversionRatio > 0.0) ) {
+                throw new LibraryException("positive conversion ratio required: "
+                        + DataFormatters.number(conversionRatio) + " not allowed");
+            }
+            QL.require(redemption != Constants.NULL_REAL, "null redemption");
+            if ( !(redemption >= 0.0) ) {
+                throw new LibraryException(
+                        "positive redemption required: " + DataFormatters.number(redemption) + " not allowed");
+            }
             QL.require(!settlementDate.isNull(), "null settlement date");
             QL.require(settlementDays != Constants.NULL_INTEGER, "null settlement days");
             QL.require(callabilityDates.size() == callabilityTypes.size(),

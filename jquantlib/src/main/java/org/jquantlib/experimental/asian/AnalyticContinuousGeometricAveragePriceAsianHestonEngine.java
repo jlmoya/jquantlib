@@ -22,6 +22,7 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.AverageType;
 import org.jquantlib.instruments.ContinuousAveragingAsianOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.GaussLegendreIntegration;
@@ -171,7 +172,7 @@ public class AnalyticContinuousGeometricAveragePriceAsianHestonEngine
         final double value = switch (payoff.optionType()) {
             case Call -> expiryDcf * (term1 + term2);
             case Put -> expiryDcf * (-term1 + term2);
-            default -> throw new IllegalArgumentException("unknown option type");
+            case null -> throw new LibraryException("unknown option type");
         };
 
         final ContinuousAveragingAsianOption.ResultsImpl res = results_;

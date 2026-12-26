@@ -6,6 +6,12 @@
  */
 package org.jquantlib.testsuite.math.interpolations;
 
+import static org.junit.Assert.assertFalse;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.DoubleSupplier;
+
 import org.jquantlib.Settings;
 import org.jquantlib.math.interpolations.BackwardFlatInterpolation;
 import org.jquantlib.math.interpolations.BilinearInterpolation;
@@ -60,6 +66,12 @@ public class InterpolationMessagesTest {
                 () -> spline(BoundaryCondition.SecondDerivative, BoundaryCondition.Lagrange));
         final LinearInterpolation f = new LinearInterpolation(array(1.0, 2.0, 3.0), ones);
         refused("linear, range", () -> f.op(3.123456789));
+        final LinearInterpolation g = new LinearInterpolation(array(1.0, 1.0, 2.0), ones);
+        final LinearInterpolation h = new LinearInterpolation(array(3.0, 2.0, 1.0), ones);
+        check.values("linear, x twice and x downwards",
+                REFERENCE.getCase("linear, x twice and x downwards").expectedRaw(),
+                () -> new double[] {g.op(1.0), g.op(1.5), h.op(1.5, true), h.op(2.5, true), h.op(3.5, true)});
+        refused("linear, x downwards, range", () -> h.op(1.5));
         final SABRInterpolation sabr = new SABRInterpolation(array(0.01, 0.02, 0.03), array(0.3, 0.2, 0.25), 1.0,
                 0.02, 0.05, 0.5, 0.3, 0.1, true, true, true, true, false, null, null);
         refused("sabr primitive", () -> sabr.primitive(0.02));
@@ -90,10 +102,39 @@ public class InterpolationMessagesTest {
         check.assertNoDifference();
     }
 
+    /** Reference: {@code migration-harness/cpp/probes/math/interpolations/extra_safety_checks_probe.cpp}. */
+    @Test
+    public void extraSafetyChecks() {
+        assertFalse("the checks are off, as C++ is built", new Settings().isExtraSafetyChecks());
+        new Settings().setExtraSafetyChecks(true);
+        final Array up = array(1.0, 2.0, 3.0), twice = array(1.0, 1.0, 3.0), down = array(3.0, 2.0, 1.0);
+        final Array y = array(1.0, 1.5, 1.25);
+        final Matrix z = new Matrix(3, 3).fill(1.0);
+        final Map<String, DoubleSupplier> cases = new LinkedHashMap<>();
+        cases.put("sorted", () -> new LinearInterpolation(up, y).op(1.5));
+        cases.put("x twice", () -> new LinearInterpolation(twice, y).op(1.5));
+        cases.put("x twice, extrapolated", () -> new LinearInterpolation(twice, y).op(1.5, true));
+        cases.put("x downwards", () -> new LinearInterpolation(down, y).op(1.5));
+        cases.put("two dimensions, sorted", () -> new BilinearInterpolation(up, up, z).op(1.5, 1.5));
+        cases.put("two dimensions, x twice", () -> new BilinearInterpolation(twice, up, z).op(1.5, 1.5));
+        cases.put("two dimensions, y twice", () -> new BilinearInterpolation(up, twice, z).op(1.5, 1.5));
+        cases.put("two dimensions, y downwards, extrapolated",
+                () -> new BilinearInterpolation(up, down, z).op(1.5, 1.5, true));
+        cases.put("two dimensions, both, outside of x", () -> new BilinearInterpolation(up, down, z).op(0.5, 1.5));
+        final ReferenceReader reference = ReferenceReader.load("math/interpolations/extra_safety_checks");
+        cases.forEach((name, value) -> {
+            final Object expected = reference.getCase(name).expectedRaw();
+            if (expected instanceof String) {
+                check.error(name, expected, value::getAsDouble);
+            } else {
+                check.value(name, expected, value);
+            }
+        });
+        check.assertNoDifference();
+    }
+
     @Test
     public void twoDimensions() {
-        // as C++ is built
-        new Settings().setExtraSafetyChecks(false);
         final Array one = array(1.0);
         final Array two = array(1.0, 2.0);
         final Matrix z = new Matrix(new double[][] {{1.0, 2.0, 4.0}, {3.0, 5.0, 8.0}});

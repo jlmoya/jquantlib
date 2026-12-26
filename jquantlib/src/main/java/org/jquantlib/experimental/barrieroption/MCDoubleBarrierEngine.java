@@ -26,10 +26,10 @@ package org.jquantlib.experimental.barrieroption;
 import org.jquantlib.QL;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
-import org.jquantlib.math.distributions.InverseCumulativeNormal;
-import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
-import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
-import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
+import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.randomnumbers.LowDiscrepancy;
+import org.jquantlib.math.randomnumbers.PseudoRandom;
+import org.jquantlib.math.randomnumbers.RandomSequenceGeneratorIntf;
 import org.jquantlib.methods.montecarlo.MonteCarloModel;
 import org.jquantlib.methods.montecarlo.Path;
 import org.jquantlib.methods.montecarlo.PathGenerator;
@@ -42,9 +42,8 @@ import org.jquantlib.time.TimeGrid;
  * Continuously-monitored double-barrier option pricing engine using Monte Carlo simulation.
  *
  * <p>Java port of {@code QuantLib v1.42.1
- * ql/experimental/barrieroption/mcdoublebarrierengine.hpp}. Specialised for
- * {@code MC = SingleVariate, RNG = PseudoRandom} (Mersenne-Twister + InverseCumulativeNormal) and
- * {@code S = Statistics}; C++ can also use low-discrepancy numbers.
+ * ql/experimental/barrieroption/mcdoublebarrierengine.hpp}. The template argument {@code RNG} is an argument of the
+ * constructor.
  *
  * <p>Cross-validated against
  * {@link org.jquantlib.pricingengines.barrier.AnalyticDoubleBarrierEngine} (Ikeda/Kunitomo) on the C++
@@ -61,10 +60,23 @@ public final class MCDoubleBarrierEngine extends DoubleBarrierOption.EngineImpl 
     private final int maxSamples_;
     private final double requiredTolerance_;
     private final long seed_;
+    private final boolean lowDiscrepancy_;
 
     public MCDoubleBarrierEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
             final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,
             final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed) {
+        this(process, timeSteps, timeStepsPerYear, brownianBridge, antitheticVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, false);
+    }
+
+    /**
+     * @param lowDiscrepancy whether to use a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random
+     *            numbers; there is no error estimate then
+     */
+    public MCDoubleBarrierEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
+            final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final boolean lowDiscrepancy) {
         super();
         QL.require(timeSteps != McSimulation.NULL_SAMPLES || timeStepsPerYear != McSimulation.NULL_SAMPLES,
                 "no time steps provided");
@@ -81,6 +93,7 @@ public final class MCDoubleBarrierEngine extends DoubleBarrierOption.EngineImpl 
         this.maxSamples_ = maxSamples;
         this.requiredTolerance_ = requiredTolerance;
         this.seed_ = seed;
+        this.lowDiscrepancy_ = lowDiscrepancy;
         this.process_.addObserver(this);
     }
 
@@ -124,7 +137,9 @@ public final class MCDoubleBarrierEngine extends DoubleBarrierOption.EngineImpl 
 
         final OneAssetOption.ResultsImpl r = (OneAssetOption.ResultsImpl) results_;
         r.value = simulation.sampleAccumulator().mean();
-        r.errorEstimate = simulation.errorEstimate();
+        if ( !lowDiscrepancy_ ) {
+            r.errorEstimate = simulation.errorEstimate();
+        }
     }
 
     private TimeGrid timeGrid() {
@@ -135,18 +150,17 @@ public final class MCDoubleBarrierEngine extends DoubleBarrierOption.EngineImpl 
             final int steps = (int) (timeStepsPerYear_ * residualTime);
             return new TimeGrid(residualTime, Math.max(steps, 1));
         } else {
-            throw new RuntimeException("time steps not specified");
+            throw new LibraryException("time steps not specified");
         }
     }
 
     private MonteCarloModel.PathGeneratorAdapter< Path > pathGenerator(final TimeGrid grid) {
         final int dimensions = process_.factors() * (grid.size() - 1);
-        final RandomSequenceGenerator< MersenneTwisterUniformRng > uniformRsg = new RandomSequenceGenerator< MersenneTwisterUniformRng >(
-                MersenneTwisterUniformRng.class, dimensions, seed_);
-        final InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > gsg = new InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal >(
-                uniformRsg, new InverseCumulativeNormal());
-        final PathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > > gen = new PathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > >(
-                process_, grid, gsg, brownianBridge_);
+        final RandomSequenceGeneratorIntf generator = lowDiscrepancy_
+                ? LowDiscrepancy.makeSequenceGenerator(dimensions, seed_)
+                : PseudoRandom.makeSequenceGenerator(dimensions, seed_);
+        final PathGenerator< RandomSequenceGeneratorIntf > gen = new PathGenerator<>(process_, grid, generator,
+                brownianBridge_);
         return new MonteCarloModel.PathGeneratorAdapterImpl(gen);
     }
 }

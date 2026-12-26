@@ -322,8 +322,8 @@ public class InflationCapFloorTest {
                 final Date end = schedule.date(i + 1);
                 final Date paymentDate = calendar.adjust(end, convention);
                 leg.add(new YoYInflationCoupon(
-                        nominals.get(0),
                         paymentDate,
+                        nominals.get(0),
                         start, end,
                         fixingDays,
                         iir,

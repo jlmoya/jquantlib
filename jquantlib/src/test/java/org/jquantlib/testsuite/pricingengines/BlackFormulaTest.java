@@ -41,6 +41,7 @@ import org.jquantlib.QL;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.pricingengines.LetsBeRational;
 import org.jquantlib.testsuite.util.ReferenceReader;
@@ -119,7 +120,7 @@ public class BlackFormulaTest {
 
                     final double impliedStdDev = BlackFormula.blackFormulaImpliedStdDevLiRS(
                             type, strike, forward, marketValue, df, displacement,
-                            Double.NaN, 1.0, tol, 100);
+                            Constants.NULL_REAL, 1.0, tol, 100);
 
                     final double error = Math.abs(impliedStdDev - stdDev);
                     assertEquals(

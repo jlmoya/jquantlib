@@ -21,6 +21,7 @@ package org.jquantlib.methods.finitedifferences.meshers;
 
 import org.jquantlib.QL;
 import org.jquantlib.instruments.DividendSchedule;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.utilities.FdmQuantoHelper;
@@ -34,6 +35,7 @@ import org.jquantlib.termstructures.yieldcurves.QuantoTermStructure;
 import org.jquantlib.time.calendars.NullCalendar;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -63,12 +65,12 @@ public class FdmBlackScholesMesher extends Fdm1dMesher {
      * @param process          GBS process (provides spot, r, q, vol)
      * @param maturity         option maturity in years
      * @param strike           option strike (used as concentration point)
-     * @param xMinConstraint   lower log-space bound override (NaN = computed)
-     * @param xMaxConstraint   upper log-space bound override (NaN = computed)
+     * @param xMinConstraint   lower log-space bound override ({@link Constants#NULL_REAL} = computed)
+     * @param xMaxConstraint   upper log-space bound override ({@link Constants#NULL_REAL} = computed)
      * @param eps              tail percentile for boundary computation (e.g. 0.0001)
      * @param scaleFactor      boundary scaling factor (e.g. 1.5)
-     * @param cPointValue      concentration point value (strike); NaN = no concentration
-     * @param cPointDensity    concentration density (e.g. 0.1); NaN = no concentration
+     * @param cPointValue      concentration point value (strike); {@link Constants#NULL_REAL} = no concentration
+     * @param cPointDensity    concentration density (e.g. 0.1); {@link Constants#NULL_REAL} = no concentration
      * @param dividendSchedule discrete cash dividends (Spot model)
      * @param quantoHelper     quanto adjustment of the dividend yield, or {@code null}
      * @param spotAdjustment   additive spot adjustment for Escrowed model (0.0 for Spot)
@@ -104,8 +106,8 @@ public class FdmBlackScholesMesher extends Fdm1dMesher {
             intermediateSteps.add(new double[] { (i + 1) * (maturity / intermediateTimeSteps), 0.0 });
         }
 
-        // sort by time
-        intermediateSteps.sort((a, b) -> Double.compare(a[0], b[0]));
+        // sort by time and amount
+        intermediateSteps.sort(Comparator.<double[]>comparingDouble(a -> a[0]).thenComparingDouble(a -> a[1]));
 
         final YieldTermStructure qTS = quantoHelper == null ? process.dividendYield().currentLink()
                 : new QuantoTermStructure(process.dividendYield(), process.riskFreeRate(),
@@ -146,18 +148,18 @@ public class FdmBlackScholesMesher extends Fdm1dMesher {
         double xMin = JQuantMath.log(mi) - sigmaSqrtT * normInvEps * scaleFactor;
         double xMax = JQuantMath.log(ma) + sigmaSqrtT * normInvEps * scaleFactor;
 
-        if ( !Double.isNaN(xMinConstraint) ) {
+        if ( xMinConstraint != Constants.NULL_REAL ) {
             xMin = xMinConstraint;
         }
-        if ( !Double.isNaN(xMaxConstraint) ) {
+        if ( xMaxConstraint != Constants.NULL_REAL ) {
             xMax = xMaxConstraint;
         }
 
         // build 1D helper (concentrating or uniform)
         final Fdm1dMesher helper;
-        final double logCPoint = Double.isNaN(cPointValue) ? Double.NaN : JQuantMath.log(cPointValue);
+        final double logCPoint = JQuantMath.log(cPointValue);
 
-        if ( !Double.isNaN(logCPoint) && logCPoint >= xMin && logCPoint <= xMax ) {
+        if ( cPointValue != Constants.NULL_REAL && logCPoint >= xMin && logCPoint <= xMax ) {
             helper = new Concentrating1dMesher(xMin, xMax, size, logCPoint, cPointDensity);
         } else {
             helper = new Uniform1dMesher(xMin, xMax, size);
@@ -171,27 +173,27 @@ public class FdmBlackScholesMesher extends Fdm1dMesher {
 
     public FdmBlackScholesMesher(final int size, final GeneralizedBlackScholesProcess process, final double maturity,
             final double strike, final double xMinConstraint) {
-        this(size, process, maturity, strike, xMinConstraint, Double.NaN, 0.0001, 1.5, Double.NaN, Double.NaN,
-                new DividendSchedule(), null, 0.0);
+        this(size, process, maturity, strike, xMinConstraint, Constants.NULL_REAL, 0.0001, 1.5, Constants.NULL_REAL,
+                Constants.NULL_REAL, new DividendSchedule(), null, 0.0);
     }
 
     public FdmBlackScholesMesher(final int size, final GeneralizedBlackScholesProcess process, final double maturity,
             final double strike, final double xMinConstraint, final double xMaxConstraint) {
-        this(size, process, maturity, strike, xMinConstraint, xMaxConstraint, 0.0001, 1.5, Double.NaN, Double.NaN,
-                new DividendSchedule(), null, 0.0);
+        this(size, process, maturity, strike, xMinConstraint, xMaxConstraint, 0.0001, 1.5, Constants.NULL_REAL,
+                Constants.NULL_REAL, new DividendSchedule(), null, 0.0);
     }
 
     public FdmBlackScholesMesher(final int size, final GeneralizedBlackScholesProcess process, final double maturity,
             final double strike, final double xMinConstraint, final double xMaxConstraint, final double eps) {
-        this(size, process, maturity, strike, xMinConstraint, xMaxConstraint, eps, 1.5, Double.NaN, Double.NaN,
-                new DividendSchedule(), null, 0.0);
+        this(size, process, maturity, strike, xMinConstraint, xMaxConstraint, eps, 1.5, Constants.NULL_REAL,
+                Constants.NULL_REAL, new DividendSchedule(), null, 0.0);
     }
 
     public FdmBlackScholesMesher(final int size, final GeneralizedBlackScholesProcess process, final double maturity,
             final double strike, final double xMinConstraint, final double xMaxConstraint, final double eps,
             final double scaleFactor) {
-        this(size, process, maturity, strike, xMinConstraint, xMaxConstraint, eps, scaleFactor, Double.NaN, Double.NaN,
-                new DividendSchedule(), null, 0.0);
+        this(size, process, maturity, strike, xMinConstraint, xMaxConstraint, eps, scaleFactor, Constants.NULL_REAL,
+                Constants.NULL_REAL, new DividendSchedule(), null, 0.0);
     }
 
     public FdmBlackScholesMesher(final int size, final GeneralizedBlackScholesProcess process, final double maturity,
@@ -221,8 +223,8 @@ public class FdmBlackScholesMesher extends Fdm1dMesher {
     /** The defaults of C++: no bounds, no concentration point, no dividends. */
     public FdmBlackScholesMesher(final int size, final GeneralizedBlackScholesProcess process, final double maturity,
             final double strike) {
-        this(size, process, maturity, strike, Double.NaN, Double.NaN, 0.0001, 1.5, Double.NaN, Double.NaN,
-                new DividendSchedule());
+        this(size, process, maturity, strike, Constants.NULL_REAL, Constants.NULL_REAL, 0.0001, 1.5,
+                Constants.NULL_REAL, Constants.NULL_REAL, new DividendSchedule());
     }
 
     /**

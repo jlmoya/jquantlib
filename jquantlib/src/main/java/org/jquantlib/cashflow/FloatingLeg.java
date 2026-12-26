@@ -139,7 +139,7 @@ public class FloatingLeg< InterestRateIndexType extends InterestRateIndex > exte
             final double nominal = get(nominals, i, 1.0);
             final double gearing = get(gearings, i, 1.0);
             if ( gearing == 0.0 ) { // fixed coupon
-                add(new FixedRateCoupon(nominal, paymentDate, effectiveFixedRate(spreads, caps, floors, i),
+                add(new FixedRateCoupon(paymentDate, nominal, effectiveFixedRate(spreads, caps, floors, i),
                         paymentDayCounter, start, end, refStart, refEnd, exCouponDate));
                 continue;
             }

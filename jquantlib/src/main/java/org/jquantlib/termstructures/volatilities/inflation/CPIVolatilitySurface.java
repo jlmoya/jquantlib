@@ -17,6 +17,7 @@ package org.jquantlib.termstructures.volatilities.inflation;
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.termstructures.InflationTermStructure;
 import org.jquantlib.termstructures.volatilities.VolatilityTermStructure;
 import org.jquantlib.time.BusinessDayConvention;
@@ -49,7 +50,7 @@ public abstract class CPIVolatilitySurface extends VolatilityTermStructure {
     private static final Period DEFAULT_OBS_LAG = new Period(-1, TimeUnit.Days);
 
     /** Surface base-level volatility (acts as zero-time bootstrap value). NaN until set. */
-    protected double baseLevel_ = Double.NaN;
+    protected double baseLevel_ = Constants.NULL_REAL;
     /** Observation lag — usually different from the availability lag of the index. */
     protected final Period observationLag_;
     /** Sampling frequency of the underlying CPI rate. */
@@ -213,7 +214,7 @@ public abstract class CPIVolatilitySurface extends VolatilityTermStructure {
 
     /** Acts as zero-time value for bootstrapping. Throws if not set (mirrors C++ {@code QL_REQUIRE}). */
     public double baseLevel() {
-        QL.require(!Double.isNaN(baseLevel_), "Base volatility, for baseDate(), not set.");
+        QL.require(baseLevel_ != Constants.NULL_REAL, "Base volatility, for baseDate(), not set.");
         return baseLevel_;
     }
 

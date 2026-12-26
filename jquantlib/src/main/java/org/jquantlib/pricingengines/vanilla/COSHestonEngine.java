@@ -93,11 +93,11 @@ public class COSHestonEngine
 
     /** Refresh cached parameters from the model — called from update(). */
     private void refreshFromModel() {
-        this.kappa_ = model.kappa();
-        this.theta_ = model.theta();
-        this.sigma_ = model.sigma();
-        this.rho_ = model.rho();
-        this.v0_ = model.v0();
+        this.kappa_ = model().kappa();
+        this.theta_ = model().theta();
+        this.sigma_ = model().sigma();
+        this.rho_ = model().rho();
+        this.v0_ = model().v0();
     }
 
     @Override
@@ -115,7 +115,7 @@ public class COSHestonEngine
         final PlainVanillaPayoff payoff = (PlainVanillaPayoff) args.payoff;
 
         final Date maturityDate = args.exercise.lastDate();
-        final double maturity = model.process().time(maturityDate);
+        final double maturity = model().process().time(maturityDate);
 
         final double cum1 = c1(maturity);
         final double w = Math.sqrt(Math.abs(c2(maturity)));
@@ -123,11 +123,11 @@ public class COSHestonEngine
         // commented out — kept omitted here for fidelity.
 
         final double k = payoff.strike();
-        final double spot = model.process().s0().currentLink().value();
+        final double spot = model().process().s0().currentLink().value();
         QL.require(spot > 0.0, "negative or null underlying given");
 
-        final double df = model.process().riskFreeRate().currentLink().discount(maturityDate);
-        final double qf = model.process().dividendYield().currentLink().discount(maturityDate);
+        final double df = model().process().riskFreeRate().currentLink().discount(maturityDate);
+        final double qf = model().process().dividendYield().currentLink().discount(maturityDate);
         final double fwd = spot * qf / df;
         final double x = JQuantMath.log(fwd / k);
 
@@ -183,7 +183,8 @@ public class COSHestonEngine
     /** Drift contribution to {@code c1}: {@code log(qf/df)}. */
     public double muT(final double t) {
         return JQuantMath.log(
-                model.process().dividendYield().currentLink().discount(t) / model.process().riskFreeRate().currentLink().discount(t));
+                model().process().dividendYield().currentLink().discount(t)
+                        / model().process().riskFreeRate().currentLink().discount(t));
     }
 
     /**

@@ -21,6 +21,7 @@ package org.jquantlib.testsuite.experimental.finitedifferences;
 
 import org.jquantlib.QL;
 import org.jquantlib.experimental.finitedifferences.Glued1dMesher;
+import org.jquantlib.math.Constants;
 import org.jquantlib.methods.finitedifferences.meshers.Uniform1dMesher;
 import org.junit.Test;
 
@@ -81,8 +82,8 @@ public class Glued1dMesherTest {
         assertEquals(0.5, g.dminus(1), TIGHT);
         assertEquals(1.0, g.dminus(3), TIGHT);
         // Sentinels
-        assertTrue(Double.isNaN(g.dminus(0)));
-        assertTrue(Double.isNaN(g.dplus(g.size() - 1)));
+        assertTrue(g.dminus(0) == Constants.NULL_REAL);
+        assertTrue(g.dplus(g.size() - 1) == Constants.NULL_REAL);
     }
 
     @Test

@@ -19,6 +19,7 @@
  */
 package org.jquantlib.methods.finitedifferences.solvers;
 
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.BicubicSplineInterpolation;
 import org.jquantlib.math.interpolations.CubicInterpolation;
 import org.jquantlib.math.interpolations.CubicInterpolation.BoundaryCondition;
@@ -129,7 +130,7 @@ public class Fdm2DimSolver extends LazyObject {
     /**
      * Finite-difference theta estimate at {@code (x, y)}.
      * <p>
-     * Mirrors C++ v1.42.1 {@code Fdm2DimSolver::thetaAt}: returns {@link Double#NaN} (matching C++
+     * Mirrors C++ v1.42.1 {@code Fdm2DimSolver::thetaAt}: returns {@link Constants#NULL_REAL} (matching C++
      * {@code Null<Real>()}) if the first stopping time is exactly zero. Otherwise, builds a fresh
      * {@link BicubicSplineInterpolation} from the snapshot recorded by {@link #thetaCondition} and returns
      * {@code (snap(x,y) - interpolateAt(x,y)) / thetaCondition.getTime()}.
@@ -139,7 +140,7 @@ public class Fdm2DimSolver extends LazyObject {
      */
     public double thetaAt(final double xq, final double yq) {
         if ( !conditions.stoppingTimes().isEmpty() && conditions.stoppingTimes().get(0) == 0.0 ) {
-            return Double.NaN;
+            return Constants.NULL_REAL;
         }
         calculate();
 
@@ -147,7 +148,7 @@ public class Fdm2DimSolver extends LazyObject {
         if ( snapshot == null ) {
             // No snapshot recorded — should not happen if the snapshot time
             // lies within the rollback range, but guard anyway.
-            return Double.NaN;
+            return Constants.NULL_REAL;
         }
 
         final int rows = resultValues.rows();

@@ -128,8 +128,8 @@ public class PartialTimeBarrierOption extends OneAssetOption {
         public void validate() {
             super.validate();
 
-            QL.require(!Double.isNaN(barrier), "no barrier given");
-            QL.require(!Double.isNaN(rebate), "no rebate given");
+            QL.require(barrier != Constants.NULL_REAL, "no barrier given");
+            QL.require(rebate != Constants.NULL_REAL, "no rebate given");
             QL.require(coverEventDate != null, "no cover event date given");
             QL.require(coverEventDate.lt(exercise.lastDate()), "cover event date equal or later than exercise date");
 

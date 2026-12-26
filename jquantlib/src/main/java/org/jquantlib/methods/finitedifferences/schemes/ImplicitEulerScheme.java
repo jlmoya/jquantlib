@@ -23,6 +23,7 @@ package org.jquantlib.methods.finitedifferences.schemes;
 
 import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.BiCGStab;
 import org.jquantlib.math.matrixutilities.GMRES;
@@ -48,7 +49,7 @@ public class ImplicitEulerScheme {
     protected final BoundaryConditionSchemeHelper bcSet;
     private final double relTol;
     private final SolverType solverType;
-    /** Time step (set by {@link #setStep}). NaN until first {@code setStep}. */
+    /** Time step (set by {@link #setStep}). {@link Constants#NULL_REAL} until first {@code setStep}. */
     protected double dt;
     private int iterations;
     /** Constructor with empty boundary-condition set + BiCGstab default (mirrors C++ default args). */
@@ -62,7 +63,7 @@ public class ImplicitEulerScheme {
 
     public ImplicitEulerScheme(final FdmLinearOpComposite map, final FdmBoundaryConditionSet bcSet, final double relTol,
             final SolverType solverType) {
-        this.dt = Double.NaN;
+        this.dt = Constants.NULL_REAL;
         this.map = map;
         this.bcSet = new BoundaryConditionSchemeHelper(bcSet);
         this.relTol = relTol;

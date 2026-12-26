@@ -48,6 +48,7 @@ import org.jquantlib.model.Parameter;
 import org.jquantlib.model.TermStructureFittingParameter;
 import org.jquantlib.model.shortrate.onefactormodels.TermStructureConsistentModel;
 import org.jquantlib.model.shortrate.onefactormodels.TermStructureConsistentModelClass;
+import org.jquantlib.pricingengines.swaption.UnderlyingSwap;
 import org.jquantlib.processes.OrnsteinUhlenbeckProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.Compounding;
@@ -200,29 +201,21 @@ public class G2 extends TwoFactorModel implements AffineModel, TermStructureCons
      * uses {@link SegmentIntegral} with {@code intervals} subdivisions. The inner Brent solver finds the y-root of the
      * bond-equality equation at each x sample.
      *
-     * @param arguments swaption arguments (must carry a {@link VanillaSwap} reference and the European exercise;
-     *                  nominal must be non-null).
+     * @param arguments swaption arguments with a vanilla or an overnight-indexed swap, whose nominal must be constant
      * @param fixedRate fixed rate of the underlying swap.
      * @param range     half-width of the integration domain in units of {@code sigmax}.
      * @param intervals number of trapezoid-rule sub-intervals.
      */
     public double swaption(final Swaption.ArgumentsImpl arguments, final double fixedRate, final double range,
             final int intervals) {
-        final double nominal = arguments.swap.nominal();
-        QL.require(!Double.isNaN(nominal) && nominal != Constants.NULL_REAL,
-                "non-constant nominals are not supported yet");
+        final UnderlyingSwap swap = new UnderlyingSwap(arguments);
+        final double nominal = swap.constantNominal();
+        QL.require(nominal != Constants.NULL_REAL, "non-constant nominals are not supported yet");
 
         final Date settlement = termStructure().currentLink().referenceDate();
         final DayCounter dayCounter = termStructure().currentLink().dayCounter();
 
-        // C++ reads arguments.floatingResetDates[0]; Java pulls it from the
-        // underlying swap's floating leg directly to avoid depending on
-        // VanillaSwap.setupArguments' projection (Phase 2e WI-3 retro-note —
-        // the projection chain has a known inverted isAssignableFrom check
-        // that prevents Swaption.ArgumentsImpl from receiving these fields).
-        final VanillaSwap swap = arguments.swap;
-        final Leg floatLeg = swap.floatingLeg();
-        final Date firstFloatReset = ((Coupon) floatLeg.get(0)).accrualStartDate();
+        final Date firstFloatReset = ((Coupon) swap.floatingLeg().get(0)).accrualStartDate();
         final double start = dayCounter.yearFraction(settlement, firstFloatReset);
 
         final double w = (swap.type() == VanillaSwap.Type.Payer) ? 1.0 : -1.0;

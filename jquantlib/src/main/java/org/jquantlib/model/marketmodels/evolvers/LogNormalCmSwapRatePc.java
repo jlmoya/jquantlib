@@ -28,6 +28,7 @@
 package org.jquantlib.model.marketmodels.evolvers;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.marketmodels.*;
@@ -138,7 +139,7 @@ public class LogNormalCmSwapRatePc extends MarketModelEvolver {
     @Override
     public void setInitialState(final CurveState cs) {
         if (!(cs instanceof CMSwapCurveState cmcs)) {
-            throw new ClassCastException("expected CMSwapCurveState");
+            throw new LibraryException("expected CMSwapCurveState");
         }
         setCMSwapRates(cmcs.cmSwapRates(spanningForwards_));
     }

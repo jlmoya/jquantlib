@@ -112,7 +112,7 @@ public class CappedFlooredIborCoupon extends CappedFlooredCoupon {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< CappedFlooredIborCoupon > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< CappedFlooredIborCoupon > v = (pv != null) ? pv.visitor(CappedFlooredIborCoupon.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

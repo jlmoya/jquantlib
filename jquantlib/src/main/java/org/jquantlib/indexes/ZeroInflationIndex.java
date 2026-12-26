@@ -66,16 +66,6 @@ public class ZeroInflationIndex extends InflationIndex {
         this.zeroInflation.addObserver(this);
     }
 
-    /**
-     * @deprecated Indexes no longer interpolate, coupons do: {@code interpolated} has no effect.
-     */
-    @Deprecated
-    public ZeroInflationIndex(final String familyName, final Region region, final boolean revised,
-            final boolean interpolated, final Frequency frequency, final Period availabilityLag,
-            final Currency currency, final Handle< ZeroInflationTermStructure > zeroInflation) {
-        this(familyName, region, revised, frequency, availabilityLag, currency, zeroInflation);
-    }
-
     /** The same index on another curve. */
     public ZeroInflationIndex clone(final Handle< ZeroInflationTermStructure > h) {
         return new ZeroInflationIndex(familyName, region, revised, frequency, availabilityLag, currency,

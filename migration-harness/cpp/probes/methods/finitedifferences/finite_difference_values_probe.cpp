@@ -175,6 +175,44 @@ namespace {
         out.addCase("inverse distribution", json::object(), expected);
     }
 
+    json result(const std::function<Real()>& f) {
+        try {
+            return f();
+        } catch (const std::exception& e) {
+            return e.what();
+        }
+    }
+
+    // densities and quantiles inside and outside of a surface, with and without extrapolation
+    void distributions() {
+        const std::vector<Date> dates = {today + 182, today + 365, today + 1095};
+        const std::vector<Real> strikes = {40.0, 80.0, 100.0, 120.0, 200.0};
+        Matrix vols(strikes.size(), dates.size());
+        for (Size i = 0; i < strikes.size(); ++i)
+            for (Size j = 0; j < dates.size(); ++j)
+                vols[i][j] = 0.25 - 0.0006 * (strikes[i] - 100.0) + 0.01 * j;
+        for (const bool extrapolate : {true, false}) {
+            const auto surface = ext::make_shared<BlackVarianceSurface>(
+                today, NullCalendar(), dates, strikes, vols, Actual365Fixed(),
+                BlackVarianceSurface::ConstantExtrapolation, BlackVarianceSurface::ConstantExtrapolation);
+            if (extrapolate)
+                surface->enableExtrapolation();
+            const GBSMRNDCalculator calculator(ext::make_shared<GeneralizedBlackScholesProcess>(
+                spot(), flat(0.02), flat(0.05), Handle<BlackVolTermStructure>(surface)));
+            json expected;
+            for (const Time t : {0.0, 0.25, 1.0, 2.7, 4.0}) {
+                for (const Real k : {40.02, 90.0, 100.0, 130.0, 199.9, 230.0}) {
+                    expected["pdf"].push_back(result([&] { return calculator.pdf(k, t); }));
+                    expected["cdf"].push_back(result([&] { return calculator.cdf(k, t); }));
+                }
+                for (const Real q : {0.0, 0.05, 0.3, 0.5, 0.8, 0.97, 1.0})
+                    expected["invcdf"].push_back(result([&] { return calculator.invcdf(q, t); }));
+            }
+            out.addCase(std::string("distribution, ") + (extrapolate ? "extrapolated" : "not extrapolated"),
+                        json::object(), expected);
+        }
+    }
+
     void operators() {
         // an operator has numbers of its own
         Array low(2, 1.0), mid(3, 4.0), high(2, 2.0);
@@ -195,6 +233,7 @@ int main() {
     meshers();
     boundaries();
     distribution();
+    distributions();
     operators();
     out.write();
     return 0;

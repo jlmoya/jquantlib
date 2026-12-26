@@ -23,6 +23,7 @@
 package org.jquantlib.experimental.exoticoptions;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.randomnumbers.LowDiscrepancy;
 import org.jquantlib.math.randomnumbers.PseudoRandom;
 import org.jquantlib.math.randomnumbers.RandomSequenceGeneratorIntf;
@@ -136,7 +137,7 @@ public class MCPagodaEngine extends PagodaOption.EngineImpl {
         final PagodaOption.ArgumentsImpl a = arguments_;
         final StochasticProcess1D first = processes_.process(0);
         if (!(first instanceof GeneralizedBlackScholesProcess process)) {
-            throw new RuntimeException("Black-Scholes process required");
+            throw new LibraryException("Black-Scholes process required");
         }
         final double discount = process.riskFreeRate().currentLink().discount(a.exercise.lastDate());
         return new PagodaMultiPathPricer(a.roof, a.fraction, discount);

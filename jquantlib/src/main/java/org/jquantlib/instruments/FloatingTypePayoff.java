@@ -79,7 +79,7 @@ public final class FloatingTypePayoff extends TypePayoff {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< FloatingTypePayoff > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< FloatingTypePayoff > v = (pv != null) ? pv.visitor(FloatingTypePayoff.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

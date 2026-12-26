@@ -50,14 +50,19 @@ public abstract class Event implements Observable, PolymorphicVisitable {
      * @see Observable
      * @see DefaultObservable
      */
-    private final DefaultObservable delegatedObservable = new org.jquantlib.util.WeakReferenceObservable(this);
+    private final Observable delegatedObservable;
 
     //
     // public abstract methods
     //
 
     protected Event() {
-        // only descendent classes can instantiate
+        this.delegatedObservable = new WeakReferenceObservable(this);
+    }
+
+    /** @param observable keeps the observers of this event and notifies them */
+    Event(final Observable observable) {
+        this.delegatedObservable = observable;
     }
 
     //
@@ -144,7 +149,7 @@ public abstract class Event implements Observable, PolymorphicVisitable {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< Event > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< Event > v = (pv != null) ? pv.visitor(Event.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

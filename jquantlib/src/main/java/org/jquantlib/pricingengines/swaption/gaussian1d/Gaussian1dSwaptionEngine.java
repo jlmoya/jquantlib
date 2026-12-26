@@ -41,7 +41,6 @@ import org.jquantlib.cashflow.Leg;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.instruments.Option;
-import org.jquantlib.instruments.OvernightIndexedSwap;
 import org.jquantlib.instruments.Settlement;
 import org.jquantlib.instruments.Swaption;
 import org.jquantlib.instruments.VanillaSwap;
@@ -49,10 +48,10 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.CubicInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.model.shortrate.onefactormodels.gaussian1d.Gaussian1dModel;
+import org.jquantlib.pricingengines.swaption.UnderlyingSwap;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
-import org.jquantlib.time.Schedule;
 
 import java.util.List;
 
@@ -86,13 +85,7 @@ import java.util.List;
  * <li>OpenMP parallelism around the inner state-grid loop is omitted (no
  *     analogue exists in the JQuantLib engine layer). The serial loop matches
  *     the C++ semantics exactly.
- * <li>Java {@link Swaption.ArgumentsImpl} stores the underlying
- *     {@link VanillaSwap} reference directly (see Swaption.java and the
- *     analogous note on {@link
- *     org.jquantlib.pricingengines.swaption.JamshidianSwaptionEngine}) — so
- *     fixed/floating coupon data are read from
- *     {@code args.swap.fixedLeg()} / {@code args.swap.floatingLeg()} (or the
- *     legs of {@code args.ois}) rather
+ * <li>The data of the coupons are read from the legs of the {@link UnderlyingSwap} rather
  *     than from the C++ {@code arguments_.fixedCoupons / fixedPayDates /
  *     floatingFixingDates / floatingPayDates / floatingAccrualTimes /
  *     floatingSpreads / nominal} projections that {@code FixedVsFloatingSwap}
@@ -254,11 +247,9 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
         QL.require(args.settlementMethod != Settlement.Method.ParYieldCurve,
                 "cash settled (ParYieldCurve) swaptions not priced with " + "Gaussian1dSwaptionEngine");
 
-        final VanillaSwap swap = args.swap;
-        final OvernightIndexedSwap ois = args.ois;
-        final double nominal = swap != null ? swap.nominal() : ois.nominal();
-        QL.require(!Double.isNaN(nominal) && nominal != Constants.NULL_REAL,
-                "non-constant nominals are not supported yet");
+        final UnderlyingSwap swap = new UnderlyingSwap(args);
+        final double nominal = swap.constantNominal();
+        QL.require(nominal != Constants.NULL_REAL, "non-constant nominals are not supported yet");
 
         final Date settlement = model_.termStructure().currentLink().referenceDate();
 
@@ -277,20 +268,17 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
         // I.e. the lowest index whose exercise date is strictly after settlement.
         int minIdxAlive = upperBoundIndex(exerciseDates, settlement);
 
-        final VanillaSwap.Type swapType = swap != null ? swap.type() : ois.type();
-        final Option.Type type = (swapType == VanillaSwap.Type.Payer) ? Option.Type.Call : Option.Type.Put;
+        final Option.Type type = swap.type() == VanillaSwap.Type.Payer ? Option.Type.Call : Option.Type.Put;
 
-        final Schedule fixedSchedule = swap != null ? swap.fixedSchedule() : ois.fixedSchedule();
-        final Schedule floatSchedule = swap != null ? swap.floatingSchedule() : ois.overnightSchedule();
-        final List< Date > fixedDates = fixedSchedule.dates();
-        final List< Date > floatDates = floatSchedule.dates();
+        final List< Date > fixedDates = swap.fixedSchedule().dates();
+        final List< Date > floatDates = swap.floatingSchedule().dates();
 
         // Pre-extract leg cashflows once so we don't pay per-iteration cast
         // costs. Sized once: same as fixed/float cashflow counts (C++ uses
         // arguments_.fixedCoupons / floatingCoupons / floatingAccrualTimes /
         // floatingSpreads — Java pulls equivalents from the legs).
-        final Leg fixedLeg = swap != null ? swap.fixedLeg() : ois.fixedLeg();
-        final Leg floatLeg = swap != null ? swap.floatingLeg() : ois.overnightLeg();
+        final Leg fixedLeg = swap.fixedLeg();
+        final Leg floatLeg = swap.floatingLeg();
         final int nFixed = fixedLeg.size();
         final int nFloat = floatLeg.size();
         final double[] fixedAmounts = new double[nFixed];
@@ -304,7 +292,7 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
         final double[] floatSpreads = new double[nFloat];
         final Date[] floatFixingDates = new Date[nFloat];
         final Date[] floatPayDates = new Date[nFloat];
-        final IborIndex iborIdx = swap != null ? swap.iborIndex() : ois.overnightIndex();
+        final IborIndex iborIdx = swap.iborIndex();
         for ( int i = 0; i < nFloat; i++ ) {
             final FloatingRateCoupon c = (FloatingRateCoupon) floatLeg.get(i);
             floatAccrual[i] = c.accrualPeriod();
@@ -324,11 +312,7 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
         final double[][] npvp0 = new double[withProbabilities ? idx - minIdxAlive + 2 : 0][gridSize];
         final double[][] npvp1 = new double[npvp0.length][gridSize];
 
-        // C++ uses Null<Real>() as a sentinel for "no expiry1Time set yet".
-        // We use NaN — equivalently checked via Double.isNaN — because
-        // Constants.NULL_REAL == Double.MAX_VALUE which is a valid time.
-        final double SENTINEL = Double.NaN;
-        double expiry1Time = SENTINEL;
+        double expiry1Time = Constants.NULL_REAL;
         Date expiry0;
         double expiry0Time;
 
@@ -359,7 +343,7 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
 
                 // Continuation-value convolution from the previously-computed
                 // npv1 grid (only valid once we have an expiry1Time).
-                if ( !Double.isNaN(expiry1Time) ) {
+                if ( expiry1Time != Constants.NULL_REAL ) {
                     final Array states = grid.statesFrom(afterSettlement ? zk : 0.0, expiry0Time, expiry1Time);
                     price = grid.expectation(later, states, 1.0);
                     for ( int m = 0; m < npvp0.length; m++ ) {

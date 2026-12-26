@@ -91,13 +91,14 @@ public class NonstandardSwaption extends Option {
     // ── constructors ──────────────────────────────────────────────────────────
 
     /**
-     * Construct from an existing {@link Swaption}. Converts the underlying {@link VanillaSwap} to a
+     * Construct from an existing {@link Swaption}. Converts the underlying {@link FixedVsFloatingSwap} to a
      * {@link NonstandardSwap} and copies the exercise and settlement fields. Mirrors C++
      * {@code NonstandardSwaption(const Swaption&)}.
      */
     public NonstandardSwaption(final Swaption fromSwaption) {
         super(null /* payoff */, fromSwaption.exercise);
-        this.swap_ = new NonstandardSwap(fromSwaption.underlying());
+        this.swap_ = new NonstandardSwap(
+                fromSwaption.underlying() != null ? fromSwaption.underlying() : fromSwaption.underlyingOis());
         this.settlementType_ = fromSwaption.settlementType();
         this.settlementMethod_ = fromSwaption.settlementMethod();
         this.swap_.addObserver(this);

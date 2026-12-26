@@ -249,8 +249,7 @@ public class SABRInterpolation extends AbstractInterpolation {
                 final double t, final double[] addParams) {
             // Mirrors C++ sabrinterpolation.hpp lines 67-82. Order is critical:
             // beta first (alpha default is forward+shift-aware in beta), then
-            // alpha, then nu, then rho. Sentinel = Constants.NULL_REAL
-            // (Double.MAX_VALUE), the QuantLib Null<Real>.
+            // alpha, then nu, then rho. Sentinel = Constants.NULL_REAL.
             final double shift = (addParams != null && addParams.length > 0) ? addParams[0] : 0.0;
             if ( params[1] == Constants.NULL_REAL ) {
                 params[1] = 0.5;

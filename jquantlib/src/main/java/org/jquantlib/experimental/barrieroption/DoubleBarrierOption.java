@@ -170,9 +170,9 @@ public class DoubleBarrierOption extends OneAssetOption {
             QL.require(barrierType == DoubleBarrierType.KnockIn || barrierType == DoubleBarrierType.KnockOut
                             || barrierType == DoubleBarrierType.KIKO || barrierType == DoubleBarrierType.KOKI,
                     "Invalid barrier type");
-            QL.require(!Double.isNaN(barrier_lo), "no low barrier given");
-            QL.require(!Double.isNaN(barrier_hi), "no high barrier given");
-            QL.require(!Double.isNaN(rebate), "no rebate given");
+            QL.require(barrier_lo != Constants.NULL_REAL, "no low barrier given");
+            QL.require(barrier_hi != Constants.NULL_REAL, "no high barrier given");
+            QL.require(rebate != Constants.NULL_REAL, "no rebate given");
         }
     }
 

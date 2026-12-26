@@ -3,6 +3,8 @@
 
 #include <ql/version.hpp>
 #include <ql/exercise.hpp>
+#include <ql/experimental/finitedifferences/fdmextendedornsteinuhlenbeckop.hpp>
+#include <ql/experimental/processes/extendedornsteinuhlenbeckprocess.hpp>
 #include <ql/math/array.hpp>
 #include <ql/methods/finitedifferences/cranknicolson.hpp>
 #include <ql/methods/finitedifferences/finitedifferencemodel.hpp>
@@ -16,6 +18,7 @@
 #include <ql/methods/finitedifferences/operators/fdmhestonhullwhiteop.hpp>
 #include <ql/methods/finitedifferences/operators/fdmhestonop.hpp>
 #include <ql/methods/finitedifferences/operators/fdmlinearoplayout.hpp>
+#include <ql/methods/finitedifferences/operators/fdmornsteinuhlenbeckop.hpp>
 #include <ql/methods/finitedifferences/operators/fdmsabrop.hpp>
 #include <ql/methods/finitedifferences/operators/fdmsquarerootfwdop.hpp>
 #include <ql/methods/finitedifferences/operators/ninepointlinearop.hpp>
@@ -30,12 +33,14 @@
 #include <ql/processes/coxingersollrossprocess.hpp>
 #include <ql/processes/hestonprocess.hpp>
 #include <ql/processes/hullwhiteprocess.hpp>
+#include <ql/processes/ornsteinuhlenbeckprocess.hpp>
 #include <ql/quotes/simplequote.hpp>
 #include <ql/settings.hpp>
 #include <ql/termstructures/volatility/equityfx/blackconstantvol.hpp>
 #include <ql/termstructures/volatility/equityfx/blackvariancecurve.hpp>
 #include <ql/termstructures/volatility/equityfx/blackvariancesurface.hpp>
 #include <ql/termstructures/volatility/flatsmilesection.hpp>
+#include <ql/termstructures/yield/discountcurve.hpp>
 #include <ql/termstructures/yield/flatforward.hpp>
 #include <ql/time/calendars/nullcalendar.hpp>
 #include <ql/time/daycounters/actual365fixed.hpp>
@@ -174,6 +179,21 @@ namespace {
                        process(0.2), 0.3, 100.0);
         cirOp.setTime(0.1, 0.2);
         directions("CIR", cirOp, 20, 2);
+
+        // the curve ends after a year
+        const auto curve = ext::make_shared<DiscountCurve>(std::vector<Date>{today, today + 365},
+                                                           std::vector<DiscountFactor>{1.0, 0.97}, Actual365Fixed());
+        const auto line = ext::make_shared<FdmMesherComposite>(ext::make_shared<Uniform1dMesher>(-0.5, 0.5, 5));
+        refused("Ornstein-Uhlenbeck, after the end of the curve", [&] {
+            FdmOrnsteinUhlenbeckOp(line, ext::make_shared<OrnsteinUhlenbeckProcess>(1.0, 0.2), curve)
+                .setTime(1.5, 2.0);
+        });
+        refused("extended Ornstein-Uhlenbeck, after the end of the curve", [&] {
+            FdmExtendedOrnsteinUhlenbeckOp(
+                line, ext::make_shared<ExtendedOrnsteinUhlenbeckProcess>(1.0, 0.2, 0.0, [](Real x) { return x; }),
+                curve, FdmBoundaryConditionSet())
+                .setTime(1.5, 2.0);
+        });
 
         const auto bates = ext::make_shared<BatesProcess>(flat(0.03), flat(0.01), spot(), 0.04, 1.5, 0.05, 0.4,
                                                           -0.6, 0.3, -0.1, 0.2);

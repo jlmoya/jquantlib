@@ -136,7 +136,8 @@ final public class Constants {
     public final static double QL_EPSILON = Math.ulp(1.0);
     public static final int NULL_INTEGER = Integer.MAX_VALUE;
     public static final int NULL_NATURAL = NULL_INTEGER;
-    public static final double NULL_REAL = Double.MAX_VALUE;  // QL define as max double: std::numeric_limits<float>::max)
+    /** A missing number, {@code Null<Real>} in C++: the largest {@code float}, not {@link #QL_MAX_REAL}. */
+    public static final double NULL_REAL = Float.MAX_VALUE;
     public static final double NULL_RATE = NULL_REAL;
     public static final double NULL_TIME = NULL_REAL;
     public static final double DBL_MIN = Double.MIN_NORMAL;

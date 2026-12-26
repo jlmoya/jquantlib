@@ -114,8 +114,8 @@ public class MultiPathTest {
         final MultiPath mp = new MultiPath(2, grid);
         try {
             mp.at(99);
-            fail("expected IndexOutOfBoundsException for at(99)");
-        } catch (final IndexOutOfBoundsException expected) {
+            fail("expected an exception for at(99)");
+        } catch (final LibraryException expected) {
             // ok
         }
     }

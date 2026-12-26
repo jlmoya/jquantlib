@@ -158,7 +158,7 @@ public class ScheduleFromDatesReferenceTest {
             for (final String key : e.keySet()) {
                 compare(name + "/" + key, e.get(key), a.get(key), failures);
             }
-        } else if (!expected.toString().replace(" ", "").equals(actual.toString().replace(" ", ""))) {
+        } else if (!expected.toString().equals(actual.toString())) {
             failures.add(name + ": " + actual + ", C++ " + expected);
         }
     }

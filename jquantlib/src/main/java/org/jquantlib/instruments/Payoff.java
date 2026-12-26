@@ -93,7 +93,7 @@ public abstract class Payoff implements PolymorphicVisitable {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< Payoff > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< Payoff > v = (pv != null) ? pv.visitor(Payoff.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

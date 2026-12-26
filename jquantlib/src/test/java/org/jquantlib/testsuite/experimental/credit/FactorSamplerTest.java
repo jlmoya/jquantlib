@@ -16,6 +16,7 @@ import java.util.List;
 
 import org.jquantlib.experimental.credit.FactorSampler;
 import org.jquantlib.experimental.math.GaussianCopulaPolicy;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.randomnumbers.SobolRsg;
 import org.jquantlib.methods.montecarlo.Sample;
@@ -129,7 +130,7 @@ public class FactorSamplerTest {
         try {
             new FactorSampler<>(rsg, copula);
             fail("Expected exception for dimension mismatch");
-        } catch (final IllegalArgumentException ex) {
+        } catch (final LibraryException ex) {
             assertTrue(ex.getMessage().toLowerCase().contains("dimension"));
         }
     }

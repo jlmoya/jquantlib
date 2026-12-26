@@ -16,6 +16,7 @@
 package org.jquantlib.pricingengines.basket;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.model.shortrate.StochasticProcessArray;
@@ -30,6 +31,9 @@ import org.jquantlib.model.shortrate.StochasticProcessArray;
  */
 public class MakeMCEuropeanBasketEngine {
 
+    private static final String NO_ERROR_ESTIMATE =
+            "chosen random generator policy does not allow an error estimate";
+
     private final StochasticProcessArray process_;
     private boolean brownianBridge_ = false;
     private boolean antithetic_ = false;
@@ -39,6 +43,7 @@ public class MakeMCEuropeanBasketEngine {
     private int maxSamples_ = McSimulation.NULL_SAMPLES;
     private double tolerance_ = McSimulation.NULL_TOLERANCE;
     private long seed_ = 0L;
+    private boolean lowDiscrepancy_ = false;
 
     public MakeMCEuropeanBasketEngine(final StochasticProcessArray process) {
         QL.require(process != null, "null process array");
@@ -74,13 +79,14 @@ public class MakeMCEuropeanBasketEngine {
     }
 
     public MakeMCEuropeanBasketEngine withSamples(final int samples) {
-        QL.require(Double.isNaN(tolerance_), "tolerance already set");
+        QL.require(tolerance_ == Constants.NULL_REAL, "tolerance already set");
         this.samples_ = samples;
         return this;
     }
 
     public MakeMCEuropeanBasketEngine withAbsoluteTolerance(final double tolerance) {
         QL.require(samples_ == McSimulation.NULL_SAMPLES, "number of samples already set");
+        QL.require(!lowDiscrepancy_, NO_ERROR_ESTIMATE);
         this.tolerance_ = tolerance;
         return this;
     }
@@ -95,12 +101,19 @@ public class MakeMCEuropeanBasketEngine {
         return this;
     }
 
+    /** Uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random numbers. */
+    public MakeMCEuropeanBasketEngine withLowDiscrepancy() {
+        QL.require(tolerance_ == Constants.NULL_REAL, NO_ERROR_ESTIMATE);
+        this.lowDiscrepancy_ = true;
+        return this;
+    }
+
     public PricingEngine value() {
         QL.require(steps_ != McSimulation.NULL_SAMPLES || stepsPerYear_ != McSimulation.NULL_SAMPLES,
                 "number of steps not given");
         QL.require(steps_ == McSimulation.NULL_SAMPLES || stepsPerYear_ == McSimulation.NULL_SAMPLES,
                 "number of steps overspecified");
         return new MCEuropeanBasketEngine(process_, steps_, stepsPerYear_, brownianBridge_, antithetic_, samples_,
-                tolerance_, maxSamples_, seed_);
+                tolerance_, maxSamples_, seed_, lowDiscrepancy_);
     }
 }

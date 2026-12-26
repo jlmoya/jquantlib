@@ -1,6 +1,7 @@
 package org.jquantlib.samples;
 
 import org.jquantlib.QL;
+import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.RelinkableHandle;
@@ -54,6 +55,7 @@ public class YieldCurveTermStructures implements Runnable {
         final YieldTermStructure flatforward = new FlatForward(2,new UnitedStates(Market.NYSE),handleToInterestRateQuote,new Actual365Fixed(), Compounding.Continuous,Frequency.Daily);
 
         final Date today  = Date.todaysDate();
+        new Settings().setEvaluationDate(today);
         final Date date10 = today.clone().addAssign(10);
         final Date date20 = today.clone().addAssign(20);
         final Date date30 = today.clone().addAssign(30);

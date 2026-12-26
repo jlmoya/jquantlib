@@ -59,14 +59,14 @@ public class RangeAccrualLeg {
     private final Schedule schedule_;
     private final IborIndex index_;
     private List< Double > notionals_ = new ArrayList<>();
-    private DayCounter paymentDayCounter_;
+    private DayCounter paymentDayCounter_ = new DayCounter();
     private BusinessDayConvention paymentAdjustment_ = BusinessDayConvention.Following;
     private List< Integer > fixingDays_ = new ArrayList<>();
     private List< Double > gearings_ = new ArrayList<>();
     private List< Double > spreads_ = new ArrayList<>();
     private List< Double > lowerTriggers_ = new ArrayList<>();
     private List< Double > upperTriggers_ = new ArrayList<>();
-    private Period observationTenor_;
+    private Period observationTenor_ = new Period();
     private BusinessDayConvention observationConvention_ = BusinessDayConvention.ModifiedFollowing;
 
     public RangeAccrualLeg(final Schedule schedule, final IborIndex index) {
@@ -191,6 +191,8 @@ public class RangeAccrualLeg {
         QL.require(upperTriggers_.size() <= n,
                 "too many upperTriggers (" + upperTriggers_.size() + "), only " + n + " required");
 
+        // C++ creates the leg with n empty places and then appends n coupons (rangeaccrual.cpp:643), so that its leg starts
+        // with n null cash flows. That is a bug, which this port does not share.
         final Leg leg = new Leg();
         // the following is not always correct
         final Calendar calendar = schedule_.calendar();
@@ -210,9 +212,8 @@ public class RangeAccrualLeg {
                 refEnd = calendar.adjust(start.add(schedule_.tenor()), bdc);
             }
             if ( getDouble(gearings_, i, 1.0) == 0.0 ) {
-                // fixed coupon — Java FixedRateCoupon arg order:
-                // (nominal, paymentDate, rate, dayCounter, accrualStart, accrualEnd, refStart, refEnd)
-                leg.add(new FixedRateCoupon(getDouble(notionals_, i, Constants.NULL_REAL), paymentDate,
+                // fixed coupon
+                leg.add(new FixedRateCoupon(paymentDate, getDouble(notionals_, i, Constants.NULL_REAL),
                         getDouble(spreads_, i, 0.0), paymentDayCounter_, start, end, refStart, refEnd));
             } else {
                 // floating coupon — observation sub-schedule is freshly generated.

@@ -19,6 +19,7 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.AverageType;
 import org.jquantlib.instruments.DiscreteAveragingAsianOption;
 import org.jquantlib.instruments.StrikedTypePayoff;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
@@ -111,7 +112,7 @@ public class FdBlackScholesAsianEngine extends DiscreteAveragingAsianOption.Engi
         final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
         final double maturity = process_.time(a.exercise.lastDate());
         final Fdm1dMesher equityMesher = new FdmBlackScholesMesher(xGrid_, process_, maturity, payoff.strike(),
-                Double.NaN, Double.NaN, 0.0001, 1.5, Double.NaN, Double.NaN, null);
+                Constants.NULL_REAL, Constants.NULL_REAL, 0.0001, 1.5, Constants.NULL_REAL, Constants.NULL_REAL, null);
 
         final double spot = process_.x0();
         QL.require(spot > 0.0, "negative or null underlying given");
@@ -130,7 +131,7 @@ public class FdBlackScholesAsianEngine extends DiscreteAveragingAsianOption.Engi
         final double xMax = Math.max(JQuantMath.log(avg) + 0.25 * rRange, JQuantMath.log(spot) + 1.5 * rRange);
 
         final Fdm1dMesher averageMesher = new FdmBlackScholesMesher(aGrid_, process_, maturity, payoff.strike(),
-                xMin, xMax, 0.0001, 1.5, Double.NaN, Double.NaN, null);
+                xMin, xMax, 0.0001, 1.5, Constants.NULL_REAL, Constants.NULL_REAL, null);
 
         final FdmMesher mesher = new FdmMesherComposite(equityMesher, averageMesher);
 

@@ -28,6 +28,7 @@ import org.jquantlib.QL;
 import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.instruments.DiscreteAveragingAsianOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.math.randomnumbers.LowDiscrepancy;
 import org.jquantlib.math.randomnumbers.PseudoRandom;
@@ -178,7 +179,7 @@ public abstract class MCDiscreteAveragingAsianEngineBase< PathType > extends Dis
             protected double controlVariateValue() {
                 final PricingEngine controlPE = MCDiscreteAveragingAsianEngineBase.this.controlPricingEngine();
                 if ( controlPE == null ) {
-                    return Double.NaN;
+                    return Constants.NULL_REAL;
                 }
                 final DiscreteAveragingAsianOption.ArgumentsImpl controlArgs = (DiscreteAveragingAsianOption.ArgumentsImpl) controlPE.getArguments();
                 final DiscreteAveragingAsianOption.ArgumentsImpl srcArgs = (DiscreteAveragingAsianOption.ArgumentsImpl) MCDiscreteAveragingAsianEngineBase.this.arguments_;

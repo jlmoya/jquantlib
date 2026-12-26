@@ -33,9 +33,9 @@ import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.shortrate.onefactormodels.OneFactorAffineModel;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
+import org.jquantlib.termstructures.InterpolatedCurve;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
-import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.util.Pair;
 
 import java.util.ArrayList;
@@ -73,10 +73,9 @@ public class InterpolatedAffineHazardRateCurve< I extends Interpolator > extends
     public InterpolatedAffineHazardRateCurve(final Class< I > classI, final Date[] dates, final double[] hazardRates,
             final DayCounter dayCounter, final OneFactorAffineModel model, final Calendar calendar,
             final List< Handle< Quote > > jumps, final List< Date > jumpDates) {
-        super(model, dates[0], (calendar != null) ? calendar : new NullCalendar(), dayCounter, jumps, jumpDates);
+        super(model, InterpolatedCurve.firstOf(dates), (calendar != null) ? calendar : new Calendar(), dayCounter,
+                jumps, jumpDates);
         QL.require(classI != null, "Generic type for Interpolation is null");
-        QL.require(dates != null && hazardRates != null && dates.length == hazardRates.length,
-                "dates/data count mismatch");
         this.classI = classI;
         this.interpolator = constructInterpolator(classI);
         this.dates = dates.clone();
@@ -92,7 +91,7 @@ public class InterpolatedAffineHazardRateCurve< I extends Interpolator > extends
 
     public InterpolatedAffineHazardRateCurve(final Class< I > classI, final Date[] dates, final double[] hazardRates,
             final DayCounter dayCounter, final OneFactorAffineModel model) {
-        this(classI, dates, hazardRates, dayCounter, model, new NullCalendar(),
+        this(classI, dates, hazardRates, dayCounter, model, new Calendar(),
                 Collections.emptyList(), Collections.emptyList());
     }
 
@@ -113,7 +112,7 @@ public class InterpolatedAffineHazardRateCurve< I extends Interpolator > extends
     private void initialize() {
         QL.require(dates.length >= interpolator.requiredPoints(), "not enough input dates given");
         QL.require(data.length == dates.length, "dates/data count mismatch");
-        setupTimes(dates, dates[0], dayCounter());
+        times = InterpolatedCurve.times(dates, dates[0], dayCounter());
         setupInterpolation();
         interpolation.update();
     }
@@ -138,10 +137,8 @@ public class InterpolatedAffineHazardRateCurve< I extends Interpolator > extends
 
     @Override
     protected double survivalProbabilityImpl(final @Time double t) {
-        // The C++ uses pow(model_->dynamics()->process()->x0(), 2). Use the
-        // OneFactorAffineSurvivalStructure pattern (dynamics().shortRate(...))
-        // for parity with the existing port: for CIR this equals x0^2.
-        final double initValHR = model.dynamics().shortRate(0.0, model.dynamics().process().x0());
+        // C++ squares the initial value of the process, although that is the rate itself for Cox-Ingersoll-Ross
+        final double initValHR = Math.pow(model.dynamics().process().x0(), 2.0);
         if ( t == 0.0 ) {
             return model.discountBond(0.0, t, initValHR);
         }
@@ -217,16 +214,6 @@ public class InterpolatedAffineHazardRateCurve< I extends Interpolator > extends
 
     public Class< I > interpolatorClass() {
         return classI;
-    }
-
-    protected void setupTimes(final Date[] ds, final Date referenceDate, final DayCounter dc) {
-        this.times = new double[ds.length];
-        this.times[0] = dc.yearFraction(referenceDate, ds[0]);
-        for ( int i = 1; i < ds.length; ++i ) {
-            QL.require(ds[i].gt(ds[i - 1]), "dates not sorted: " + ds[i] + " passed after " + ds[i - 1]);
-            this.times[i] = dc.yearFraction(referenceDate, ds[i]);
-            QL.require(this.times[i] != this.times[i - 1], "two passed dates correspond to the same time");
-        }
     }
 
     protected void setupInterpolation() {

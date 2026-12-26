@@ -101,8 +101,7 @@ public class FdmOrnsteinUhlenbeckOp implements FdmLinearOpComposite {
 
     @Override
     public void setTime(final double t1, final double t2) {
-        final double r = rTS_.forwardRate(t1, t2, Compounding.Continuous,
-                                          Frequency.NoFrequency, true).rate();
+        final double r = rTS_.forwardRate(t1, t2, Compounding.Continuous, Frequency.NoFrequency).rate();
         // mapX_ = m_ - r*I  (encoded via axpyb b = -r vector of length 1)
         mapX_.axpyb(new Array(0), m_, m_, new Array(1).fill(-r));
     }

@@ -126,11 +126,7 @@ public class MissingQuotesTest {
      * relinking to a live quote flips it valid, fires the observer chain, and lets the
      * cached value recompute; a subsequent source change invalidates and recomputes.
      *
-     * <p>Note: JQuantLib's {@link SimpleQuote#isValid()} returns {@code true} even for a
-     * default-constructed (NULL_REAL == Double.MAX_VALUE) quote — unlike C++ where a
-     * default SimpleQuote is invalid. So we exercise the empty-handle branch (the part
-     * of {@code DerivedQuote.isValid()} that genuinely differs from "always valid") via
-     * a {@link RelinkableHandle} that starts empty.
+     * <p>The empty-handle branch is exercised via a {@link RelinkableHandle} that starts empty.
      */
     @Test
     public void testDerivedQuoteInvalidationChain() {

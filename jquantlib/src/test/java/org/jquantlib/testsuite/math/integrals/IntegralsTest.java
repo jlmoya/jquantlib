@@ -64,6 +64,7 @@ public class IntegralsTest {
     public void testSegment() {
         QL.info("Testing segment integration...");
         testSeveral(new SegmentIntegral(10000));
+        testDegeneratedDomain(new SegmentIntegral(10000));
     }
 
     @Test

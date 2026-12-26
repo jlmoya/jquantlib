@@ -55,10 +55,6 @@ import static org.jquantlib.util.DataFormatters.rate;
  * <h3>Java port deviations from C++ v1.42.1</h3>
  * <ul>
  *  <li>{@code Null<Rate>()} → {@link Constants#NULL_REAL}.</li>
- *  <li>The Java {@code blackFormulaImpliedStdDev} variant doesn't accept a
- *      maxIter parameter (hardcoded to 100 inside Java BlackFormula); the
- *      ctor's {@code maxIter} parameter is therefore stored only and not
- *      forwarded.</li>
  *  <li>Normal-vol bootstrap path uses {@link BlackFormula#bachelierBlackFormulaImpliedVol}
  *      (Jäckel inverse-PhiTilde closed-form, ported in Phase 5g.5b) — both
  *      ShiftedLognormal (default) and Normal volatility types are now
@@ -73,7 +69,6 @@ public class OptionletStripper1 extends OptionletStripper {
 
     private final boolean floatingSwitchStrike_;
     private final double accuracy_;
-    @SuppressWarnings( "unused" )
     private final int maxIter_;
     private final boolean dontThrow_;
     private final Matrix capFloorPrices_;
@@ -180,7 +175,7 @@ public class OptionletStripper1 extends OptionletStripper {
         } else if ( volatilityType_ == VolatilityType.Normal ) {
             capFloorEngine = new BachelierCapFloorEngine(discountCurve, new Handle< Quote >(volQuote), dc);
         } else {
-            throw new UnsupportedOperationException("unknown volatility type: " + volatilityType_);
+            throw new LibraryException("unknown volatility type: " + volatilityType_);
         }
 
         for ( int j = 0; j < nStrikes_; ++j ) {
@@ -210,7 +205,7 @@ public class OptionletStripper1 extends OptionletStripper {
                     if ( volatilityType_ == VolatilityType.ShiftedLognormal ) {
                         final double stdDev = BlackFormula.blackFormulaImpliedStdDev(optionletType, strikes[j],
                                 atmOptionletRate_.get(i), optionletPrices_.get(i, j), optionletAnnuity,
-                                optionletStDevs_.get(i, j), accuracy_, displacement_, maxIter_);
+                                displacement_, optionletStDevs_.get(i, j), accuracy_, maxIter_);
                         optionletStDevs_.set(i, j, stdDev);
                     } else if ( volatilityType_ == VolatilityType.Normal ) {
                         // Phase 5g.5b: bachelierBlackFormulaImpliedVol now ported.

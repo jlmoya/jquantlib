@@ -26,6 +26,7 @@ package org.jquantlib.experimental.finitedifferences;
 
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
+import org.jquantlib.math.Constants;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
 
 import static org.jquantlib.util.DataFormatters.number;
@@ -71,7 +72,7 @@ public class Glued1dMesher extends Fdm1dMesher {
             dminus[i + 1] = diff;
         }
         // Sentinel for the past-the-edge cells (matches C++ Null<Real>()).
-        dplus[locations.length - 1] = Double.NaN;
-        dminus[0] = Double.NaN;
+        dplus[locations.length - 1] = Constants.NULL_REAL;
+        dminus[0] = Constants.NULL_REAL;
     }
 }

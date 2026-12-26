@@ -41,15 +41,15 @@ public final class MoorePenroseInverse {
 
     /** Convenience overload using the default (auto) tolerance. */
     public static Matrix moorePenroseInverse(final Matrix A) {
-        return moorePenroseInverse(A, Double.NaN);
+        return moorePenroseInverse(A, Constants.NULL_REAL);
     }
 
     /**
      * Compute the Moore-Penrose pseudoinverse of {@code A}.
      *
      * @param A   input matrix
-     * @param tol singular-value tolerance; pass {@link Double#NaN} (or {@link org.jquantlib.lang.annotation.Natural}
-     *            {@code Null<Real>()} in C++ parlance) to use the default heuristic {@code max(m,n) * eps * max_sv}.
+     * @param tol singular-value tolerance; pass {@link Constants#NULL_REAL} to use the default
+     *            heuristic {@code max(m,n) * eps * max_sv}.
      */
     public static Matrix moorePenroseInverse(final Matrix A, final double tol) {
         final int m = A.rows();
@@ -59,7 +59,7 @@ public final class MoorePenroseInverse {
         final SVD svd = new SVD(new Matrix(A));
 
         double tol0 = tol;
-        if ( Double.isNaN(tol0) ) {
+        if ( tol0 == Constants.NULL_REAL ) {
             tol0 = Math.max(m, n) * Constants.QL_EPSILON * Math.abs(svd.singularValues().get(0));
         }
 

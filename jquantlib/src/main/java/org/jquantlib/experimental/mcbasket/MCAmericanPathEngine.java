@@ -26,6 +26,7 @@
 package org.jquantlib.experimental.mcbasket;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.model.shortrate.StochasticProcessArray;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
@@ -62,8 +63,20 @@ public class MCAmericanPathEngine extends MCLongstaffSchwartzPathEngine {
             final boolean brownianBridge, final boolean antitheticVariate, final boolean controlVariate,
             final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
             final int nCalibrationSamples) {
+        this(processes, timeSteps, timeStepsPerYear, brownianBridge, antitheticVariate, controlVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, nCalibrationSamples, false);
+    }
+
+    /**
+     * @param lowDiscrepancy whether to use a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random
+     *            numbers; there is no error estimate then
+     */
+    public MCAmericanPathEngine(final StochasticProcessArray processes, final int timeSteps, final int timeStepsPerYear,
+            final boolean brownianBridge, final boolean antitheticVariate, final boolean controlVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final int nCalibrationSamples, final boolean lowDiscrepancy) {
         super(processes, timeSteps, timeStepsPerYear, brownianBridge, antitheticVariate, controlVariate,
-                requiredSamples, requiredTolerance, maxSamples, seed, nCalibrationSamples);
+                requiredSamples, requiredTolerance, maxSamples, seed, nCalibrationSamples, lowDiscrepancy);
         this.processArray_ = processes;
     }
 
@@ -75,7 +88,7 @@ public class MCAmericanPathEngine extends MCLongstaffSchwartzPathEngine {
 
         final StochasticProcess1D first = processArray_.process(0);
         if (!(first instanceof GeneralizedBlackScholesProcess process)) {
-            throw new RuntimeException("generalized Black-Scholes process required");
+            throw new LibraryException("generalized Black-Scholes process required");
         }
 
         final TimeGrid theTimeGrid = this.timeGrid();

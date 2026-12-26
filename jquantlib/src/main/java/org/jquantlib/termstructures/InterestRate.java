@@ -68,29 +68,6 @@ public class InterestRate {
     }
 
     /**
-     * Standard constructor. Assumes a {@link Frequency}.Annual
-     *
-     * @param r  represents the rate
-     * @param dc is a {@link DayCounter}
-     * @category constructors
-     */
-    public InterestRate(final/* @Rate */double r, final DayCounter dc) {
-        this(r, dc, Compounding.Continuous);
-    }
-
-    /**
-     * Standard constructor. Assumes a {@link Frequency}.Annual
-     *
-     * @param r    represents the rate
-     * @param dc   is a {@link DayCounter}
-     * @param comp is a {@link Compounding}
-     * @category constructors
-     */
-    public InterestRate(final/* @Rate */double r, final DayCounter dc, final Compounding comp) {
-        this(r, dc, comp, Frequency.Annual);
-    }
-
-    /**
      * Standard constructor.
      *
      * @param r    represents the rate
@@ -188,20 +165,6 @@ public class InterestRate {
         requireOrder(d1, d2);
         final double t = resultDC.yearFraction(d1, d2, refStart, refEnd);
         return impliedRate(compound, resultDC, comp, freq, t);
-    }
-
-    /** @deprecated the arguments are {@code (compound, resultDC, comp, freq, t)} in C++ */
-    @Deprecated
-    static public InterestRate impliedRate(final/* @CompoundFactor */double compound, final/* @Time */double t,
-            final DayCounter resultDC, final Compounding comp) {
-        return impliedRate(compound, resultDC, comp, Frequency.Annual, t);
-    }
-
-    /** @deprecated the arguments are {@code (compound, resultDC, comp, freq, d1, d2)} in C++ */
-    @Deprecated
-    static public InterestRate impliedRate(final/* @CompoundFactor */double compound, final Date d1, final Date d2,
-            final DayCounter resultDC, final Compounding comp, final Frequency freq) {
-        return impliedRate(compound, resultDC, comp, freq, d1, d2);
     }
 
     private static void requireOrder(final Date d1, final Date d2) {
@@ -349,13 +312,6 @@ public class InterestRate {
         final double t1 = this.dc.yearFraction(d1, d2, refStart, refEnd);
         final double t2 = resultDC.yearFraction(d1, d2, refStart, refEnd);
         return impliedRate(compoundFactor(t1), resultDC, comp, freq, t2);
-    }
-
-    /** @deprecated the arguments are {@code (resultDC, comp, freq, d1, d2)} in C++ */
-    @Deprecated
-    public final InterestRate equivalentRate(final Date d1, final Date d2, final DayCounter resultDC,
-            final Compounding comp, final Frequency freq) {
-        return equivalentRate(resultDC, comp, freq, d1, d2);
     }
 
     @Override

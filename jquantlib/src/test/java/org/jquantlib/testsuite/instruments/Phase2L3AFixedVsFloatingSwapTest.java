@@ -21,14 +21,12 @@
  */
 package org.jquantlib.testsuite.instruments;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
-
-import java.util.Arrays;
-import java.util.List;
 
 import org.jquantlib.currencies.Europe.EURCurrency;
 import org.jquantlib.daycounters.Actual360;
@@ -64,7 +62,7 @@ public class Phase2L3AFixedVsFloatingSwapTest {
 
     /** Minimal concrete subclass — engines are out of scope for these wiring tests. */
     static class StubFixedVsFloatingSwap extends FixedVsFloatingSwap {
-        StubFixedVsFloatingSwap(final VanillaSwap.Type type, final List< Double > fixed, final List< Double > floating,
+        StubFixedVsFloatingSwap(final VanillaSwap.Type type, final double[] fixed, final double[] floating,
                 final Schedule fixedSchedule, final Schedule floatingSchedule, final IborIndex iborIndex) {
             super(type, fixed, fixedSchedule, 0.04, new Actual360(),
                     floating, floatingSchedule, iborIndex, 0.0, new Actual360(),
@@ -95,14 +93,14 @@ public class Phase2L3AFixedVsFloatingSwapTest {
         final Schedule fixedSchedule = scheduleOf(today, 3);
         final Schedule floatSchedule = scheduleOf(today, 3);
         final IborIndex idx = new Euribor(new Period(6, TimeUnit.Months));
-        final List< Double > nominals = Arrays.asList(1_000_000.0, 1_000_000.0, 1_000_000.0);
+        final double[] nominals = { 1_000_000.0, 1_000_000.0, 1_000_000.0 };
 
         final FixedVsFloatingSwap swap = new StubFixedVsFloatingSwap(
                 VanillaSwap.Type.Payer, nominals, nominals, fixedSchedule, floatSchedule, idx);
         assertEquals(VanillaSwap.Type.Payer, swap.type());
         // Constant-nominal short-circuit
         assertEquals(1_000_000.0, swap.nominal(), 0.0);
-        assertNotNull(swap.fixedLeg());
+        assertEquals(3, swap.fixedLeg().size());
         assertNotNull(swap.floatingLeg());
     }
 
@@ -112,7 +110,7 @@ public class Phase2L3AFixedVsFloatingSwapTest {
         final Schedule fixedSchedule = scheduleOf(today, 3);
         final Schedule floatSchedule = scheduleOf(today, 3);
         final IborIndex idx = new Euribor(new Period(6, TimeUnit.Months));
-        final List< Double > nominals = Arrays.asList(1_000_000.0, 1_000_000.0, 1_000_000.0);
+        final double[] nominals = { 1_000_000.0, 1_000_000.0, 1_000_000.0 };
 
         final FixedVsFloatingSwap swap = new StubFixedVsFloatingSwap(
                 VanillaSwap.Type.Receiver, nominals, nominals, fixedSchedule, floatSchedule, idx);
@@ -126,7 +124,7 @@ public class Phase2L3AFixedVsFloatingSwapTest {
         final Schedule fixedSchedule = scheduleOf(today, 3);
         final Schedule floatSchedule = scheduleOf(today, 3);
         final IborIndex idx = new Euribor(new Period(6, TimeUnit.Months));
-        final List< Double > amortising = Arrays.asList(1_000_000.0, 800_000.0, 600_000.0);
+        final double[] amortising = { 1_000_000.0, 800_000.0, 600_000.0 };
 
         final FixedVsFloatingSwap swap = new StubFixedVsFloatingSwap(
                 VanillaSwap.Type.Receiver, amortising, amortising, fixedSchedule, floatSchedule, idx);
@@ -137,7 +135,7 @@ public class Phase2L3AFixedVsFloatingSwapTest {
             // OK
         }
         // But nominals() still works because same-on-both-legs.
-        assertEquals(amortising, swap.nominals());
+        assertArrayEquals(amortising, swap.nominals(), 0.0);
     }
 
     @Test
@@ -145,7 +143,7 @@ public class Phase2L3AFixedVsFloatingSwapTest {
         final Date today = new Date(15, Month.January, 2026);
         final Schedule fixedSchedule = scheduleOf(today, 3);
         final Schedule floatSchedule = scheduleOf(today, 3);
-        final List< Double > nominals = Arrays.asList(1_000_000.0, 1_000_000.0, 1_000_000.0);
+        final double[] nominals = { 1_000_000.0, 1_000_000.0, 1_000_000.0 };
         try {
             new StubFixedVsFloatingSwap(VanillaSwap.Type.Payer, nominals, nominals,
                     fixedSchedule, floatSchedule, null);
@@ -161,7 +159,7 @@ public class Phase2L3AFixedVsFloatingSwapTest {
         final Schedule fixedSchedule = scheduleOf(today, 3);
         final Schedule floatSchedule = scheduleOf(today, 3);
         final IborIndex idx = new Euribor(new Period(6, TimeUnit.Months));
-        final List< Double > nominals = Arrays.asList(1_000_000.0, 1_000_000.0, 1_000_000.0);
+        final double[] nominals = { 1_000_000.0, 1_000_000.0, 1_000_000.0 };
 
         final FixedVsFloatingSwap swap = new StubFixedVsFloatingSwap(
                 VanillaSwap.Type.Receiver, nominals, nominals, fixedSchedule, floatSchedule, idx);
@@ -172,7 +170,7 @@ public class Phase2L3AFixedVsFloatingSwapTest {
         assertEquals(idx, swap.iborIndex());
         assertEquals(fixedSchedule, swap.fixedSchedule());
         assertEquals(floatSchedule, swap.floatingSchedule());
-        assertEquals(nominals, swap.fixedNominals());
-        assertEquals(nominals, swap.floatingNominals());
+        assertArrayEquals(nominals, swap.fixedNominals(), 0.0);
+        assertArrayEquals(nominals, swap.floatingNominals(), 0.0);
     }
 }

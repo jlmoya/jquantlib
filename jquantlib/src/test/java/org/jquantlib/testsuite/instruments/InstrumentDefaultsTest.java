@@ -72,7 +72,7 @@ public class InstrumentDefaultsTest {
 
     private final ReferenceCheck check = new ReferenceCheck();
     private final DayCounter act365 = new Actual365Fixed();
-    private final ZeroInflationIndex index = new ZeroInflationIndex("RPI", new UKRegion(), false, false,
+    private final ZeroInflationIndex index = new ZeroInflationIndex("RPI", new UKRegion(), false,
             Frequency.Monthly, new Period(1, TimeUnit.Months), new GBPCurrency(),
             new Handle<ZeroInflationTermStructure>());
     private Date savedDate;

@@ -28,6 +28,7 @@ import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.StrikedTypePayoff;
+import org.jquantlib.math.Constants;
 import org.jquantlib.methods.finitedifferences.meshers.*;
 import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
 import org.jquantlib.methods.finitedifferences.solvers.FdmCIRSolver;
@@ -151,11 +152,11 @@ public class FdCIRVanillaEngine extends OneAssetOption.EngineImpl {
 
         // The short-rate mesher (CIR)
         final Fdm1dMesher shortRateMesher = new FdmSimpleProcess1dMesher(rGrid, cirProcess, maturity, tGrid, 0.0001,
-                Double.NaN);
+                Constants.NULL_REAL);
 
         // The equity mesher (log-spot Black-Scholes)
         final Fdm1dMesher equityMesher = new FdmBlackScholesMesher(xGrid, bsProcess, maturity, payoff.strike(),
-                Double.NaN, Double.NaN, 0.0001, 1.5, payoff.strike(), 0.1, dividends, quantoHelper,
+                Constants.NULL_REAL, Constants.NULL_REAL, 0.0001, 1.5, payoff.strike(), 0.1, dividends, quantoHelper,
                 0.0);
 
         final FdmMesher mesher = new FdmMesherComposite(equityMesher, shortRateMesher);

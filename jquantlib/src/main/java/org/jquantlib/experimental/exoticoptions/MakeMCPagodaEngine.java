@@ -23,6 +23,7 @@
 package org.jquantlib.experimental.exoticoptions;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.model.shortrate.StochasticProcessArray;
 import org.jquantlib.pricingengines.McSimulation;
 
@@ -41,7 +42,7 @@ import org.jquantlib.pricingengines.McSimulation;
  *  <li>{@code Null<Size>()} → {@link McSimulation#NULL_SAMPLES}
  *      ({@code Integer.MAX_VALUE}).</li>
  *  <li>{@code Null<Real>()} → {@link McSimulation#NULL_TOLERANCE}
- *      ({@link Double#NaN}).</li>
+ *      ({@link Constants#NULL_REAL}).</li>
  * </ul>
  *
  * <p>Source: {@code ql/experimental/exoticoptions/mcpagodaengine.hpp}
@@ -98,7 +99,7 @@ public class MakeMCPagodaEngine {
     }
 
     public MakeMCPagodaEngine withSamples(final int samples) {
-        QL.require(Double.isNaN(tolerance_), "tolerance already set");
+        QL.require(tolerance_ == Constants.NULL_REAL, "tolerance already set");
         this.samples_ = samples;
         return this;
     }
@@ -122,7 +123,7 @@ public class MakeMCPagodaEngine {
 
     /** Uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random numbers. */
     public MakeMCPagodaEngine withLowDiscrepancy() {
-        QL.require(Double.isNaN(tolerance_), NO_ERROR_ESTIMATE);
+        QL.require(tolerance_ == Constants.NULL_REAL, NO_ERROR_ESTIMATE);
         this.lowDiscrepancy_ = true;
         return this;
     }

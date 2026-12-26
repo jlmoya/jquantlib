@@ -28,6 +28,7 @@
 package org.jquantlib.quotes;
 
 import org.jquantlib.instruments.Option;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.util.LazyObject;
 
@@ -62,7 +63,6 @@ public class ImpliedStdDevQuote extends LazyObject {
     private final Option.Type optionType_;
     private final double strike_;
     private final double accuracy_;
-    @SuppressWarnings("unused")
     private final int maxIter_;
     private final Handle<? extends Quote> forward_;
     private final Handle<? extends Quote> price_;
@@ -119,20 +119,17 @@ public class ImpliedStdDevQuote extends LazyObject {
     protected void performCalculations() {
         final double blackPrice = price_.currentLink().value();
         try {
-            // Note: JQuantLib's BlackFormula.blackFormulaImpliedStdDev does not
-            // expose the maxIter parameter (hard-coded to 100 inside, see
-            // BlackFormula.java:386). v1.42.1 C++ default is also 100; only
-            // tests passing a non-default maxIter would observe a divergence.
             impliedStdev_ = BlackFormula.blackFormulaImpliedStdDev(
                     optionType_,
                     strike_,
                     forward_.currentLink().value(),
                     blackPrice,
                     DISCOUNT,
+                    DISPLACEMENT,
                     impliedStdev_,
                     accuracy_,
-                    DISPLACEMENT);
-        } catch (final RuntimeException e) {
+                    maxIter_);
+        } catch (final LibraryException e) {
             impliedStdev_ = 0.0;
         }
     }

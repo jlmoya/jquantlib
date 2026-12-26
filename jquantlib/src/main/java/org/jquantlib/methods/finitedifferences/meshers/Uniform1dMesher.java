@@ -22,6 +22,7 @@
 package org.jquantlib.methods.finitedifferences.meshers;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 
 /**
  * One-dimensional simple uniform grid mesher.
@@ -29,8 +30,8 @@ import org.jquantlib.QL;
  * Java port of v1.42.1 {@code ql/methods/finitedifferences/meshers/uniform1dmesher.hpp}.
  * <p>
  * Creates a uniformly spaced grid of {@code size} points from {@code start} to {@code end} (inclusive). The step size
- * is {@code (end - start) / (size - 1)}. The boundary cells have {@code dplus = NaN} (last) and {@code dminus = NaN}
- * (first) matching C++ {@code Null<Real>()}.
+ * is {@code (end - start) / (size - 1)}. The boundary cells have {@code dplus = Constants.NULL_REAL} (last) and {@code
+ * dminus = NaN} (first) matching C++ {@code Null<Real>()}.
  *
  * @author Phase 2l Track B port
  */
@@ -54,7 +55,7 @@ public class Uniform1dMesher extends Fdm1dMesher {
         }
 
         locations[size - 1] = end;
-        dplus[size - 1] = Double.NaN; // Null<Real>() — no forward step at last node
-        dminus[0] = Double.NaN; // Null<Real>() — no backward step at first node
+        dplus[size - 1] = Constants.NULL_REAL; // Null<Real>() — no forward step at last node
+        dminus[0] = Constants.NULL_REAL; // Null<Real>() — no backward step at first node
     }
 }

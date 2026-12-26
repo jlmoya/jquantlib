@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
@@ -66,8 +67,7 @@ public class Fdm2dBlackScholesOp implements FdmLinearOpComposite {
     /** Spot-space locations along direction 0/1; non-null iff localVol enabled. */
     private final Array x;
     private final Array y;
-    /** Sentinel meaning "no override"; non-NaN and {@code >= 0} enables the
-     *  catch-fallback path (matches C++'s {@code -Null<Real>} sentinel). */
+    /** Replaces a local volatility that cannot be calculated, unless it is negative. */
     private final double illegalLocalVolOverwrite;
 
     private NinePointLinearOp corrMapT;
@@ -86,7 +86,7 @@ public class Fdm2dBlackScholesOp implements FdmLinearOpComposite {
                                final GeneralizedBlackScholesProcess p2,
                                final double correlation,
                                final double maturity) {
-        this(mesher, p1, p2, correlation, maturity, false, Double.NaN);
+        this(mesher, p1, p2, correlation, maturity, false, -Constants.NULL_REAL);
     }
 
     /**
@@ -103,7 +103,7 @@ public class Fdm2dBlackScholesOp implements FdmLinearOpComposite {
      *                                  {@code p2.localVolatility()} per node
      * @param illegalLocalVolOverwrite  fallback sigma substituted when
      *                                  {@code localVol(...)} throws;
-     *                                  {@link Double#NaN} or any negative
+     *                                  any negative
      *                                  value disables the fallback (matches
      *                                  C++ {@code -Null<Real>})
      */
@@ -154,7 +154,7 @@ public class Fdm2dBlackScholesOp implements FdmLinearOpComposite {
     public Fdm2dBlackScholesOp(final FdmMesher mesher, final GeneralizedBlackScholesProcess p1,
             final GeneralizedBlackScholesProcess p2, final double correlation, final double maturity,
             final boolean localVol) {
-        this(mesher, p1, p2, correlation, maturity, localVol, Double.NaN);
+        this(mesher, p1, p2, correlation, maturity, localVol, -Constants.NULL_REAL);
     }
 
     // ------------------------------------------------------------------
@@ -178,9 +178,7 @@ public class Fdm2dBlackScholesOp implements FdmLinearOpComposite {
             // sigma2(0.5(t1+t2), S2_i) per cell, scale the correlation
             // template by the element-wise product vol1*vol2.
             // Mirrors C++ Fdm2dBlackScholesOp::setTime localVol branch.
-            final boolean haveOverride =
-                    !Double.isNaN(illegalLocalVolOverwrite)
-                            && illegalLocalVolOverwrite >= 0.0;
+            final boolean haveOverride = !(illegalLocalVolOverwrite < 0.0);
             final double tMid = 0.5 * (t1 + t2);
             final Array vol1 = new Array(n);
             final Array vol2 = new Array(n);
@@ -219,8 +217,7 @@ public class Fdm2dBlackScholesOp implements FdmLinearOpComposite {
         }
 
         currentForwardRate = p1.riskFreeRate().currentLink()
-                .forwardRate(t1, t2,
-                        Compounding.Continuous, Frequency.NoFrequency, true)
+                .forwardRate(t1, t2, Compounding.Continuous, Frequency.NoFrequency)
                 .rate();
     }
 

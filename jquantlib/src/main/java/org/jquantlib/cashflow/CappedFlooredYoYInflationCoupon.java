@@ -99,7 +99,7 @@ public class CappedFlooredYoYInflationCoupon extends YoYInflationCoupon {
      * @param floor      floor level, or {@link Constants#NULL_REAL} for "no floor"
      */
     public CappedFlooredYoYInflationCoupon(final YoYInflationCoupon underlying, final double cap, final double floor) {
-        super(underlying.nominal(), underlying.date(), underlying.accrualStartDate(), underlying.accrualEndDate(),
+        super(underlying.date(), underlying.nominal(), underlying.accrualStartDate(), underlying.accrualEndDate(),
                 underlying.fixingDays(), underlying.yoyIndex(), underlying.observationLag(), underlying.interpolation(),
                 underlying.dayCounter(), underlying.gearing(), underlying.spread(), underlying.referencePeriodStart(),
                 underlying.referencePeriodEnd());
@@ -107,8 +107,7 @@ public class CappedFlooredYoYInflationCoupon extends YoYInflationCoupon {
         this.isFloored_ = false;
         this.isCapped_ = false;
         setCommon(cap, floor);
-        // Match C++ registerWith(underlying).
-        underlying.addObserver(this);
+        registerWith(underlying);
     }
 
     /** Convenience: wrap an underlying with no cap/floor (pure pass-through). */
@@ -117,15 +116,14 @@ public class CappedFlooredYoYInflationCoupon extends YoYInflationCoupon {
     }
 
     /**
-     * Stand-alone constructor — no underlying coupon. Mirrors the C++ second form. Argument order follows the JQuantLib
-     * {@link YoYInflationCoupon} convention {@code (nominal, paymentDate, startDate, endDate, ...)}.
+     * Stand-alone constructor — no underlying coupon. Mirrors the C++ second form.
      */
-    public CappedFlooredYoYInflationCoupon(final double nominal, final Date paymentDate, final Date startDate,
+    public CappedFlooredYoYInflationCoupon(final Date paymentDate, final double nominal, final Date startDate,
             final Date endDate, final int fixingDays, final YoYInflationIndex index, final Period observationLag,
             final CPI.InterpolationType interpolation, final DayCounter dayCounter, final double gearing,
             final double spread, final double cap, final double floor, final Date refPeriodStart,
             final Date refPeriodEnd) {
-        super(nominal, paymentDate, startDate, endDate, fixingDays, index, observationLag, interpolation, dayCounter,
+        super(paymentDate, nominal, startDate, endDate, fixingDays, index, observationLag, interpolation, dayCounter,
                 gearing, spread, refPeriodStart, refPeriodEnd);
         this.underlying_ = null;
         this.isFloored_ = false;
@@ -294,6 +292,10 @@ public class CappedFlooredYoYInflationCoupon extends YoYInflationCoupon {
     // implements Observer
     //
 
+    /**
+     * Passes on every change and forgets nothing, as in C++. A coupon that wraps another one asks it for its rate. A
+     * coupon on its own keeps the first rate without cap and floor that it calculated; {@link #recalculate()} renews it.
+     */
     @Override
     public void update() {
         notifyObservers();
@@ -305,7 +307,7 @@ public class CappedFlooredYoYInflationCoupon extends YoYInflationCoupon {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< CappedFlooredYoYInflationCoupon > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< CappedFlooredYoYInflationCoupon > v = (pv != null) ? pv.visitor(CappedFlooredYoYInflationCoupon.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

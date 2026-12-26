@@ -46,6 +46,9 @@ import org.jquantlib.termstructures.inflation.Seasonality;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
+import org.jquantlib.time.Period;
+import org.jquantlib.time.TimeUnit;
+import org.jquantlib.util.Pair;
 
 /**
  *
@@ -93,10 +96,47 @@ public abstract class ZeroInflationTermStructure extends InflationTermStructure 
 
     /** The rate of the inflation period that contains the date, with the seasonality if there is one. */
     public /*@Rate*/ double zeroRate(final Date date, final boolean extrapolate) {
-        final Date start = inflationPeriod(date, frequency()).first();
-        this.checkRange(start, extrapolate);
-        final double rate = this.zeroRateImpl(timeFromReference(start));
-        return hasSeasonality() ? seasonality().correctZeroRate(date, rate, this) : rate;
+        return this.zeroRate(date, new Period(0, TimeUnit.Days), false, extrapolate);
+    }
+
+    /** @deprecated use the method without a lag */
+    @Deprecated
+    public /*@Rate*/ double zeroRate(final Date date, final Period instObsLag) {
+        return this.zeroRate(date, instObsLag, false, false);
+    }
+
+    /** @deprecated use the method without a lag */
+    @Deprecated
+    public /*@Rate*/ double zeroRate(final Date date, final Period instObsLag, final boolean forceLinearInterpolation) {
+        return this.zeroRate(date, instObsLag, forceLinearInterpolation, false);
+    }
+
+    /**
+     * The rate of the inflation period that contains the date less the lag, or one interpolated between that period and
+     * the next. A lag of -1 day is taken as none.
+     *
+     * @deprecated use the method without a lag
+     */
+    @Deprecated
+    public /*@Rate*/ double zeroRate(final Date date, final Period instObsLag, final boolean forceLinearInterpolation,
+            final boolean extrapolate) {
+        final Period useLag = instObsLag.eq(new Period(-1, TimeUnit.Days)) ? new Period(0, TimeUnit.Days) : instObsLag;
+        final Date lagged = date.sub(useLag);
+        final Pair< Date, Date > period = inflationPeriod(lagged, frequency());
+        final Date start = period.first();
+        final double rate;
+        if ( forceLinearInterpolation ) {
+            final Date next = period.second().add(1);
+            // only the date itself is checked, so that the end of the curve can be used
+            this.checkRange(date, extrapolate);
+            final double z1 = this.zeroRateImpl(timeFromReference(start));
+            final double z2 = this.zeroRateImpl(timeFromReference(next));
+            rate = z1 + (z2 - z1) * ((double) date.sub(start) / next.sub(start));
+        } else {
+            this.checkRange(start, extrapolate);
+            rate = this.zeroRateImpl(timeFromReference(start));
+        }
+        return hasSeasonality() ? seasonality().correctZeroRate(lagged, rate, this) : rate;
     }
 
     public /*@Rate*/ double zeroRate(final @Time double time) {

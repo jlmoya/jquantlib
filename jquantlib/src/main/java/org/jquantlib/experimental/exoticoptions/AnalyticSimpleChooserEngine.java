@@ -70,8 +70,9 @@ public class AnalyticSimpleChooserEngine extends OneAssetOption.EngineImpl {
         final DayCounter rfdc = process.riskFreeRate().currentLink().dayCounter();
         final DayCounter divdc = process.dividendYield().currentLink().dayCounter();
         final DayCounter voldc = process.blackVolatility().currentLink().dayCounter();
-        QL.require(rfdc.equals(divdc), "Risk-free rate and dividend yield must have the same day counter");
-        QL.require(rfdc.equals(voldc), "Risk-free rate and volatility must have the same day counter");
+        // the missing space is in the texts of C++ too
+        QL.require(rfdc.equals(divdc), "Risk-free rate and dividend yield musthave the same day counter");
+        QL.require(rfdc.equals(voldc), "Risk-free rate and volatility musthave the same day counter");
 
         final double spot = process.stateVariable().currentLink().value();
         QL.require(a.payoff instanceof StrikedTypePayoff, "non-plain payoff given");

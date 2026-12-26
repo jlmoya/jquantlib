@@ -58,6 +58,12 @@ namespace {
     void matrices() {
         const Array two{1.0, 2.0};
         const Matrix wide(2, 3, 1.0), square(2, 2, 1.0);
+        Matrix mixed(2, 3);
+        mixed[0][0] = 1.0; mixed[0][1] = -2.0; mixed[0][2] = 3.5;
+        mixed[1][0] = 0.25; mixed[1][1] = -4.0; mixed[1][2] = 6.0;
+        const Matrix minus = -mixed;
+        out.addCase("unary minus", json::object(), rows(minus));
+        out.addCase("matrix after its unary minus", json::object(), rows(mixed));
         Matrix m = wide;
         refused("matrix +=", [&] { m += square; });
         refused("matrix -=", [&] { m -= square; });

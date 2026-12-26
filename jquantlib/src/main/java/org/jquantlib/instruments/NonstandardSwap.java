@@ -97,10 +97,10 @@ public class NonstandardSwap extends Swap {
     // ── Constructor with scalar gearing and spread ───────────────────────────
 
     /**
-     * Construct a NonstandardSwap from a plain VanillaSwap. Mirrors C++
-     * {@code NonstandardSwap(const FixedVsFloatingSwap& fromVanilla)}.
+     * Construct a NonstandardSwap from a swap with constant nominals. The floating leg has Ibor coupons, whatever it has
+     * in the given swap.
      */
-    public NonstandardSwap(final VanillaSwap fromVanilla) {
+    public NonstandardSwap(final FixedVsFloatingSwap fromVanilla) {
         super(2);
         this.type_ = fromVanilla.type();
 

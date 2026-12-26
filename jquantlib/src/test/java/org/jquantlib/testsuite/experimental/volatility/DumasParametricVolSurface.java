@@ -20,7 +20,7 @@
  When applicable, the original copyright notice follows this notice.
  */
 
-package org.jquantlib.experimental.volatility;
+package org.jquantlib.testsuite.experimental.volatility;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.Constants;
@@ -36,11 +36,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 /**
  * Five-parameter Dumas parametric Black-volatility surface (Borovkova / Permana, "Implied volatility in oil markets").
  *
- * <p>Java port of the inline reference helper in v1.42.1
- * {@code test-suite/riskneutraldensitycalculator.cpp} (lines 213-249). QuantLib does not ship a public
- * {@code DumasParametricVolSurface} in {@code ql/...}; the class lives only in the test suite. We promote it to
- * {@code org.jquantlib.experimental.volatility} so the Java port of {@code RiskNeutralDensityCalculatorTest} (and any
- * downstream user) can wire it up the same way.
+ * <p>Port of the class of the same name in {@code test-suite/riskneutraldensitycalculator.cpp}.
  *
  * <p>Surface formula:
  * <pre>

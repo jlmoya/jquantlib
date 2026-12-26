@@ -120,7 +120,7 @@ public class MakeMultipleResetsSwap {
                 DateGeneration.Rule.Backward, false);
 
         double usedFixedRate = fixedRate_;
-        if ( fixedRate_ == Constants.NULL_REAL || Double.isNaN(fixedRate_) ) {
+        if ( fixedRate_ == Constants.NULL_REAL ) {
             // dry-run swap with rate=0 to compute the fair rate
             final MultipleResetsSwap temp = new MultipleResetsSwap(type_, nominal_, fixedSchedule, 0.0, fixedDayCount_,
                     fullResetSchedule, iborIndex_, resetsPerCoupon_, spread_, averagingMethod_, null, 0,

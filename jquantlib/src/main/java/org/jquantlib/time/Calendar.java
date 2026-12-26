@@ -220,6 +220,11 @@ public class Calendar {
         return impl.name();
     }
 
+    @Override
+    public String toString() {
+        return name();
+    }
+
     /**
      * Returns <tt>true</tt> if the date is a business day for the given market.
      */

@@ -41,12 +41,15 @@
 
 package org.jquantlib.pricingengines;
 
+import java.util.Map;
+
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.StrikedTypePayoff;
+import org.jquantlib.math.Constants;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
@@ -130,8 +133,8 @@ public class AnalyticEuropeanEngine extends OneAssetOption.EngineImpl {
     @Override
     public void calculate() /* @ReadOnly */ {
         QL.require(a.exercise.type() == Exercise.Type.European, NOT_AN_EUROPEAN_OPTION);
+        QL.require(a.payoff instanceof StrikedTypePayoff, NON_STRIKED_PAYOFF_GIVEN);
         final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
-        QL.require(payoff != null, NON_STRIKED_PAYOFF_GIVEN);
 
         // Mirror C++ v1.42.1 analyticeuropeanengine.cpp:42 — if no discount
         // curve was supplied, default to the process risk-free curve;
@@ -182,12 +185,22 @@ public class AnalyticEuropeanEngine extends OneAssetOption.EngineImpl {
             greeks.theta = black.theta(spot, t);
             moreGreeks.thetaPerDay = black.thetaPerDay(spot, t);
         } catch ( final Exception e ) {
-            greeks.theta = Double.NaN;
-            moreGreeks.thetaPerDay = Double.NaN;
+            greeks.theta = Constants.NULL_REAL;
+            moreGreeks.thetaPerDay = Constants.NULL_REAL;
         }
 
         moreGreeks.strikeSensitivity = black.strikeSensitivity();
         moreGreeks.itmCashProbability = black.itmCashProbability();
+
+        final double tte = process.blackVolatility().currentLink().timeFromReference(a.exercise.lastDate());
+        final Map< String, Object > named = r.additionalResults();
+        named.put("spot", spot);
+        named.put("dividendDiscount", dividendDiscount);
+        named.put("riskFreeDiscount", riskFreeDiscountForFwdEstimation);
+        named.put("forward", forwardPrice);
+        named.put("strike", payoff.strike());
+        named.put("volatility", Math.sqrt(variance / tte));
+        named.put("timeToExpiry", tte);
     }
 
 }

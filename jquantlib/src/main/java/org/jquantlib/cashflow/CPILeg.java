@@ -93,7 +93,7 @@ public class CPILeg {
         this.paymentDayCounter_ = new Thirty360(Thirty360.Convention.BondBasis);
         this.paymentAdjustment_ = BusinessDayConvention.ModifiedFollowing;
         this.paymentCalendar_ = schedule.calendar();
-        this.observationInterpolation_ = CPI.InterpolationType.AsIndex;
+        this.observationInterpolation_ = CPI.InterpolationType.Flat;
         this.subtractInflationNominal_ = true;
         this.caps_ = new double[0];
         this.floors_ = new double[0];
@@ -274,7 +274,7 @@ public class CPILeg {
                 if ( get(fixedRates_, i, 1.0) == 0.0 ) {
                     // Zero-rate optimization: emit a FixedRateCoupon at the
                     // (possibly capped/floored) effective rate.
-                    leg.add(new FixedRateCoupon(get(notionals_, i, 0.0), paymentDate,
+                    leg.add(new FixedRateCoupon(paymentDate, get(notionals_, i, 0.0),
                             effectiveFixedRate(new double[0], caps_, floors_, i), paymentDayCounter_, start, end,
                             refStart, refEnd, exCouponDate));
                 } else {

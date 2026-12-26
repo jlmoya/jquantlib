@@ -76,6 +76,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.randomnumbers.InverseCumulativeRng;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
@@ -1581,9 +1582,7 @@ public class AmericanOptionTest {
         assertCloseAbs("theta", expectedTheta, theta, tol);
         assertCloseAbs("thetaPerDay", expectedTheta / 365, thetaPerDay, tol);
 
-        if (!"American".equals(engine.exerciseType())) {
-            fail("American exercise type expected but got " + engine.exerciseType());
-        }
+        assertEquals("American", option.result("exerciseType"));
     }
 
     /**
@@ -1671,7 +1670,7 @@ public class AmericanOptionTest {
                                 final double rho = option.rho();
                                 final double vega = option.vega();
                                 final double theta = option.theta();
-                                final String exerciseType = bjerksundStenslandEngine.exerciseType();
+                                final String exerciseType = (String) option.result("exerciseType");
 
                                 // delta bump
                                 spot.setValue(sv * (1 + f_d));
@@ -1838,8 +1837,8 @@ public class AmericanOptionTest {
         vol.setValue(100.0 / 90.0 * 0.3);
 
         option.setPricingEngine(
-                new FdBlackScholesVanillaEngine(process, dividends, null, 100, 400, 0, FdmSchemeDesc.Douglas(), false, Double.NaN,
-                        FdBlackScholesVanillaEngine.CashDividendModel.Escrowed));
+                new FdBlackScholesVanillaEngine(process, dividends, null, 100, 400, 0, FdmSchemeDesc.Douglas(), false,
+                        -Constants.NULL_REAL, FdBlackScholesVanillaEngine.CashDividendModel.Escrowed));
 
         final double escrowedNpv = option.NPV();
         final double escrowedDelta = option.delta();
@@ -1923,7 +1922,7 @@ public class AmericanOptionTest {
         vol.setValue(100.0 / 95.0 * 0.3);
 
         PricingEngine escrowedEngine = new FdBlackScholesVanillaEngine(
-                process, dividends, null, 100, 400, 0, FdmSchemeDesc.Douglas(), false, Double.NaN,
+                process, dividends, null, 100, 400, 0, FdmSchemeDesc.Douglas(), false, -Constants.NULL_REAL,
                 FdBlackScholesVanillaEngine.CashDividendModel.Escrowed);
         option.setPricingEngine(escrowedEngine);
 
@@ -1959,7 +1958,7 @@ public class AmericanOptionTest {
         spotEngine = new FdBlackScholesVanillaEngine(
                 process, dividends, 100, 400, 0, FdmSchemeDesc.Douglas());
         escrowedEngine = new FdBlackScholesVanillaEngine(
-                process, dividends, null, 100, 400, 0, FdmSchemeDesc.Douglas(), false, Double.NaN,
+                process, dividends, null, 100, 400, 0, FdmSchemeDesc.Douglas(), false, -Constants.NULL_REAL,
                 FdBlackScholesVanillaEngine.CashDividendModel.Escrowed);
 
         vol.setValue(0.3);

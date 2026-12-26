@@ -19,6 +19,7 @@ import org.jquantlib.instruments.BasketOption;
 import org.jquantlib.instruments.BasketPayoff;
 import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.MultiAssetOption;
+import org.jquantlib.math.Constants;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
@@ -81,7 +82,7 @@ public class Fd2dBlackScholesVanillaEngine extends BasketOption.Engine {
                                          final double correlation) {
         this(p1, p2, correlation,
                 100, 100, 50, 0,
-                FdmSchemeDesc.Hundsdorfer(), false, Double.NaN);
+                FdmSchemeDesc.Hundsdorfer(), false, -Constants.NULL_REAL);
     }
 
     /** Grid parameters only (default scheme = Hundsdorfer, no localVol). */
@@ -93,7 +94,7 @@ public class Fd2dBlackScholesVanillaEngine extends BasketOption.Engine {
                                          final int tGrid) {
         this(p1, p2, correlation,
                 xGrid, yGrid, tGrid, 0,
-                FdmSchemeDesc.Hundsdorfer(), false, Double.NaN);
+                FdmSchemeDesc.Hundsdorfer(), false, -Constants.NULL_REAL);
     }
 
     /**
@@ -116,8 +117,7 @@ public class Fd2dBlackScholesVanillaEngine extends BasketOption.Engine {
      *                                 the GBS process)
      * @param illegalLocalVolOverwrite fallback vol substituted when
      *                                 {@code localVol(...)} throws; pass
-     *                                 {@link Double#NaN} or a negative
-     *                                 sentinel to disable the catch
+     *                                 a negative value disables it
      */
     public Fd2dBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess p1,
                                          final GeneralizedBlackScholesProcess p2,
@@ -149,30 +149,31 @@ public class Fd2dBlackScholesVanillaEngine extends BasketOption.Engine {
 
     public Fd2dBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess p1,
             final GeneralizedBlackScholesProcess p2, final double correlation, final int xGrid) {
-        this(p1, p2, correlation, xGrid, 100, 50, 0, FdmSchemeDesc.Hundsdorfer(), false, Double.NaN);
+        this(p1, p2, correlation, xGrid, 100, 50, 0, FdmSchemeDesc.Hundsdorfer(), false, -Constants.NULL_REAL);
     }
 
     public Fd2dBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess p1,
             final GeneralizedBlackScholesProcess p2, final double correlation, final int xGrid, final int yGrid) {
-        this(p1, p2, correlation, xGrid, yGrid, 50, 0, FdmSchemeDesc.Hundsdorfer(), false, Double.NaN);
+        this(p1, p2, correlation, xGrid, yGrid, 50, 0, FdmSchemeDesc.Hundsdorfer(), false, -Constants.NULL_REAL);
     }
 
     public Fd2dBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess p1,
             final GeneralizedBlackScholesProcess p2, final double correlation, final int xGrid, final int yGrid,
             final int tGrid, final int dampingSteps) {
-        this(p1, p2, correlation, xGrid, yGrid, tGrid, dampingSteps, FdmSchemeDesc.Hundsdorfer(), false, Double.NaN);
+        this(p1, p2, correlation, xGrid, yGrid, tGrid, dampingSteps, FdmSchemeDesc.Hundsdorfer(), false,
+                -Constants.NULL_REAL);
     }
 
     public Fd2dBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess p1,
             final GeneralizedBlackScholesProcess p2, final double correlation, final int xGrid, final int yGrid,
             final int tGrid, final int dampingSteps, final FdmSchemeDesc schemeDesc) {
-        this(p1, p2, correlation, xGrid, yGrid, tGrid, dampingSteps, schemeDesc, false, Double.NaN);
+        this(p1, p2, correlation, xGrid, yGrid, tGrid, dampingSteps, schemeDesc, false, -Constants.NULL_REAL);
     }
 
     public Fd2dBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess p1,
             final GeneralizedBlackScholesProcess p2, final double correlation, final int xGrid, final int yGrid,
             final int tGrid, final int dampingSteps, final FdmSchemeDesc schemeDesc, final boolean localVol) {
-        this(p1, p2, correlation, xGrid, yGrid, tGrid, dampingSteps, schemeDesc, localVol, Double.NaN);
+        this(p1, p2, correlation, xGrid, yGrid, tGrid, dampingSteps, schemeDesc, localVol, -Constants.NULL_REAL);
     }
 
     @Override
@@ -188,13 +189,13 @@ public class Fd2dBlackScholesVanillaEngine extends BasketOption.Engine {
 
         final Fdm1dMesher em1 = new FdmBlackScholesMesher(
                 xGrid, p1, maturity, p1.x0(),
-                Double.NaN, Double.NaN, 0.0001, 1.5,
+                Constants.NULL_REAL, Constants.NULL_REAL, 0.0001, 1.5,
                 p1.x0(), 0.1,
                 new DividendSchedule());
 
         final Fdm1dMesher em2 = new FdmBlackScholesMesher(
                 yGrid, p2, maturity, p2.x0(),
-                Double.NaN, Double.NaN, 0.0001, 1.5,
+                Constants.NULL_REAL, Constants.NULL_REAL, 0.0001, 1.5,
                 p2.x0(), 0.1,
                 new DividendSchedule());
 

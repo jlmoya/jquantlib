@@ -134,25 +134,21 @@ public class CappedFlooredCoupon extends FloatingRateCoupon {
             }
         }
 
-        this.underlying_.addObserver(this);
+        registerWith(underlying_);
     }
 
     @Override
     public void setPricer(final FloatingRateCouponPricer pricer) {
-
-        if ( this.pricer_ != null ) {
-            this.pricer_.deleteObserver(this);
-        }
-        this.pricer_ = pricer;
-        if ( this.pricer_ != null ) {
-            this.pricer_.addObserver(this);
-        }
-        update();
+        super.setPricer(pricer);
         underlying_.setPricer(pricer);
     }
 
+    /**
+     * A kept rate does not ask the pricer. So when the underlying coupon has kept its rate, the cap is priced for the
+     * coupon that asked the pricer last. C++ does the same.
+     */
     @Override
-    public /*@Rate*/ double rate() /* @ReadOnly */ {
+    protected void performCalculations() {
         QL.require(underlying_.pricer_ != null, "pricer not set");
         final double swapletRate = underlying_.rate();
         double floorRate = 0.0;
@@ -163,7 +159,7 @@ public class CappedFlooredCoupon extends FloatingRateCoupon {
         if ( isCapped_ ) {
             capRate = underlying_.pricer_.capletRate(effectiveCap());
         }
-        return swapletRate + floorRate - capRate;
+        rate_ = swapletRate + floorRate - capRate;
     }
 
     @Override
@@ -217,11 +213,6 @@ public class CappedFlooredCoupon extends FloatingRateCoupon {
     //
 
     @Override
-    public void update() {
-        notifyObservers();
-    }
-
-    @Override
     public void deepUpdate() {
         update();
         underlying_.deepUpdate();
@@ -233,7 +224,7 @@ public class CappedFlooredCoupon extends FloatingRateCoupon {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< CappedFlooredCoupon > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< CappedFlooredCoupon > v = (pv != null) ? pv.visitor(CappedFlooredCoupon.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

@@ -1,0 +1,128 @@
+{
+  "cases": [
+    {
+      "expected": [
+        0.5234247212247207,
+        0.4852612223245491,
+        0.0,
+        0.0
+      ],
+      "inputs": {
+        "iterations": 100
+      },
+      "name": "implied/100"
+    },
+    {
+      "expected": [
+        0.4398288737575058,
+        0.48995386755440684,
+        "option price (-0.1) must be non-negative"
+      ],
+      "inputs": {
+        "iterations": 100
+      },
+      "name": "eurodollar/100"
+    },
+    {
+      "expected": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inputs": {
+        "iterations": 3
+      },
+      "name": "implied/3"
+    },
+    {
+      "expected": [
+        "maximum number of function evaluations (3) exceeded",
+        "maximum number of function evaluations (3) exceeded",
+        "option price (-0.1) must be non-negative"
+      ],
+      "inputs": {
+        "iterations": 3
+      },
+      "name": "eurodollar/3"
+    },
+    {
+      "expected": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inputs": {
+        "iterations": 1
+      },
+      "name": "implied/1"
+    },
+    {
+      "expected": [
+        "maximum number of function evaluations (1) exceeded",
+        "maximum number of function evaluations (1) exceeded",
+        "option price (-0.1) must be non-negative"
+      ],
+      "inputs": {
+        "iterations": 1
+      },
+      "name": "eurodollar/1"
+    },
+    {
+      "expected": [
+        {
+          "notifications": 0,
+          "value": 2.132135506383386e-05,
+          "what": "start"
+        },
+        {
+          "notifications": 1,
+          "value": 2.1011365521787733e-05,
+          "what": "next day"
+        },
+        {
+          "notifications": 0,
+          "value": 2.1011365521787733e-05,
+          "what": "same day"
+        },
+        {
+          "notifications": 1,
+          "value": 5.69130709707196e-06,
+          "what": "later"
+        },
+        {
+          "notifications": 1,
+          "value": 1.0117873637811165e-05,
+          "what": "volatility"
+        },
+        {
+          "notifications": 1,
+          "value": "negative t (-0.00277778) not allowed",
+          "what": "after the future"
+        },
+        {
+          "notifications": 1,
+          "value": 3.79045519791003e-05,
+          "what": "back"
+        }
+      ],
+      "inputs": {},
+      "name": "convexity adjustment"
+    },
+    {
+      "expected": {
+        "composite": 1,
+        "derived": 1,
+        "multi": 1
+      },
+      "inputs": {},
+      "name": "calls when the result is not a number"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-26T01:57:29Z",
+  "generated_by": "calculated_quotes_probe",
+  "test_group": "quotes/calculated_quotes"
+}

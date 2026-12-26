@@ -28,6 +28,7 @@
 package org.jquantlib.methods.montecarlo;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.time.TimeGrid;
 
 import java.util.ArrayList;
@@ -102,7 +103,7 @@ public class MultiPath {
      */
     public int pathSize() /* @ReadOnly */ {
         if ( multiPath_.isEmpty() ) {
-            throw new IllegalStateException("MultiPath::pathSize() called on empty multi-path");
+            throw new LibraryException("MultiPath::pathSize() called on empty multi-path");
         }
         return multiPath_.get(0).length();
     }
@@ -119,7 +120,7 @@ public class MultiPath {
      */
     public Path at(final int j) {
         if ( j < 0 || j >= multiPath_.size() ) {
-            throw new IndexOutOfBoundsException(
+            throw new LibraryException(
                     "MultiPath.at: index " + j + " out of range [0," + multiPath_.size() + ")");
         }
         return multiPath_.get(j);

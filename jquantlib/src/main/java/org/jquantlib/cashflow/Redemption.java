@@ -61,7 +61,7 @@ public class Redemption extends SimpleCashFlow {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< Redemption > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< Redemption > v = (pv != null) ? pv.visitor(Redemption.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

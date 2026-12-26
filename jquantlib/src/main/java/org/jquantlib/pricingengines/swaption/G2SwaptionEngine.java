@@ -31,12 +31,8 @@ package org.jquantlib.pricingengines.swaption;
 import org.jquantlib.QL;
 import org.jquantlib.instruments.Settlement;
 import org.jquantlib.instruments.Swaption;
-import org.jquantlib.instruments.VanillaSwap;
-import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.model.shortrate.twofactormodels.G2;
 import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
-
-import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Swaption pricing engine for the two-factor additive Gaussian (G2++) model,
@@ -56,10 +52,6 @@ import static org.jquantlib.util.DataFormatters.number;
  *     {@link FdG2SwaptionEngine} / {@link FdHullWhiteSwaptionEngine} — Java
  *     lacks the multiply-templated {@code GenericModelEngine} convenience
  *     base for the swaption argument/result pair.</li>
- * <li>The C++ engine reads {@code arguments_.swap} on a
- *     {@link VanillaSwap} (no OIS variant exists for G2 in v1.42.1); the Java
- *     port enforces this by checking {@code args.swap != null} and rejecting
- *     OIS-backed swaptions with a clear message.</li>
  * <li>{@code Settlement::Cash} is rejected (matches the C++ {@code QL_REQUIRE}
  *     at g2swaptionengine.hpp:51).</li>
  * </ul>
@@ -82,15 +74,12 @@ public class G2SwaptionEngine extends Swaption.EngineImpl {
      */
     public G2SwaptionEngine(final G2 model, final double range, final int intervals) {
         super();
-        QL.require(model != null, "no model specified");
-        if (!(range > 0.0)) {
-            throw new LibraryException("range must be positive, " + number(range) + " not allowed");
-        }
-        QL.require(intervals > 0, "intervals must be positive, " + intervals + " not allowed");
         this.model_ = model;
         this.range_ = range;
         this.intervals_ = intervals;
-        this.model_.addObserver(this);
+        if ( model_ != null ) {
+            model_.addObserver(this);
+        }
     }
 
     @Override
@@ -101,12 +90,10 @@ public class G2SwaptionEngine extends Swaption.EngineImpl {
         QL.require(args.settlementType == Settlement.Type.Physical,
                 "cash-settled swaptions not priced with G2 engine");
         QL.require(model_ != null, "no model specified");
-        QL.require(args.swap != null,
-                "G2SwaptionEngine requires a VanillaSwap underlying; OIS underlyings are not supported");
 
         // Adjust fixed rate for any floating-leg spread (G2 doesn't model the
         // spread itself); mirrors C++ g2swaptionengine.hpp:55-62.
-        final VanillaSwap swap = args.swap;
+        final UnderlyingSwap swap = new UnderlyingSwap(args);
         swap.setPricingEngine(new DiscountingSwapEngine(model_.termStructure(), false));
         final double correction = swap.spread() * Math.abs(swap.floatingLegBPS() / swap.fixedLegBPS());
         final double fixedRate = swap.fixedRate() - correction;

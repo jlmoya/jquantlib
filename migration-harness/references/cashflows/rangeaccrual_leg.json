@@ -1,0 +1,381 @@
+{
+  "cases": [
+    {
+      "expected": [
+        {
+          "amount": 0.5474276396031648,
+          "date": 42447,
+          "end": 42447,
+          "nominal": 100.0,
+          "period": 0.33611111111111114,
+          "range": {
+            "end time": 0.5111111111111111,
+            "fixing date": 42324,
+            "fixing days": 2,
+            "gearing": 1.0,
+            "lower": 0.01,
+            "observation dates": [
+              42356,
+              42387,
+              42418
+            ],
+            "observation times": [
+              0.25833333333333336,
+              0.34444444444444444,
+              0.4305555555555556
+            ],
+            "spread": 0.0,
+            "start time": 0.175,
+            "upper": 0.03
+          },
+          "rate": 0.016287103327036305,
+          "reference end": 42447,
+          "reference start": 42265,
+          "start": 42326
+        },
+        {
+          "amount": 3.5972222222222072,
+          "date": 42632,
+          "end": 42632,
+          "nominal": 200.0,
+          "period": 0.5138888888888888,
+          "rate": 0.035,
+          "reference end": 42632,
+          "reference start": 42447,
+          "start": 42447
+        },
+        {
+          "amount": 1.9071334621569478,
+          "date": 42814,
+          "end": 42814,
+          "nominal": 300.0,
+          "period": 0.5055555555555555,
+          "range": {
+            "end time": 1.5305555555555554,
+            "fixing date": 42627,
+            "fixing days": 3,
+            "gearing": 0.5,
+            "lower": 0.02,
+            "observation dates": [
+              42662,
+              42695,
+              42723,
+              42754,
+              42786
+            ],
+            "observation times": [
+              1.1083333333333334,
+              1.2,
+              1.2777777777777777,
+              1.363888888888889,
+              1.4527777777777777
+            ],
+            "spread": 0.001,
+            "start time": 1.025,
+            "upper": 0.04
+          },
+          "rate": 0.012574506343891964,
+          "reference end": 42814,
+          "reference start": 42632,
+          "start": 42632
+        },
+        {
+          "amount": 1.9011565742333838,
+          "date": 42996,
+          "end": 42996,
+          "nominal": 300.0,
+          "period": 0.5055555555555555,
+          "range": {
+            "end time": 2.036111111111111,
+            "fixing date": 42809,
+            "fixing days": 3,
+            "gearing": 0.5,
+            "lower": 0.02,
+            "observation dates": [
+              42845,
+              42877,
+              42906,
+              42936,
+              42968
+            ],
+            "observation times": [
+              1.6166666666666667,
+              1.7055555555555555,
+              1.7861111111111112,
+              1.8694444444444445,
+              1.9583333333333333
+            ],
+            "spread": 0.001,
+            "start time": 1.5305555555555554,
+            "upper": 0.045
+          },
+          "rate": 0.012535098291648686,
+          "reference end": 42996,
+          "reference start": 42814,
+          "start": 42814
+        },
+        {
+          "amount": 0.31832057972393213,
+          "date": 43028,
+          "end": 43028,
+          "nominal": 300.0,
+          "period": 0.08888888888888889,
+          "range": {
+            "end time": 2.125,
+            "fixing date": 42991,
+            "fixing days": 3,
+            "gearing": 0.5,
+            "lower": 0.02,
+            "observation dates": [
+              43026
+            ],
+            "observation times": [
+              2.1194444444444445
+            ],
+            "spread": 0.001,
+            "start time": 2.036111111111111,
+            "upper": 0.045
+          },
+          "rate": 0.011937021739647453,
+          "reference end": 43178,
+          "reference start": 42996,
+          "start": 42996
+        }
+      ],
+      "inputs": {},
+      "name": "vectors"
+    },
+    {
+      "expected": [
+        {
+          "amount": 1.179807314716982,
+          "date": 42632,
+          "end": 42632,
+          "nominal": 100.0,
+          "period": 0.5138888888888888,
+          "range": {
+            "end time": 1.025,
+            "fixing date": 42446,
+            "fixing days": 1,
+            "gearing": 0.8,
+            "lower": 0.02,
+            "observation dates": [
+              42461,
+              42475,
+              42489,
+              42503,
+              42517,
+              42531,
+              42545,
+              42559,
+              42573,
+              42587,
+              42601,
+              42615,
+              42629
+            ],
+            "observation times": [
+              0.55,
+              0.5888888888888889,
+              0.6277777777777778,
+              0.6666666666666666,
+              0.7055555555555556,
+              0.7444444444444445,
+              0.7833333333333333,
+              0.8222222222222222,
+              0.8611111111111112,
+              0.9,
+              0.9388888888888889,
+              0.9777777777777777,
+              1.0166666666666666
+            ],
+            "spread": 0.002,
+            "start time": 0.5111111111111111,
+            "upper": 0.04
+          },
+          "rate": 0.022958412610708842,
+          "reference end": 42632,
+          "reference start": 42447,
+          "start": 42447
+        },
+        {
+          "amount": 1.037980867912165,
+          "date": 42814,
+          "end": 42814,
+          "nominal": 100.0,
+          "period": 0.5055555555555555,
+          "range": {
+            "end time": 1.5305555555555554,
+            "fixing date": 42629,
+            "fixing days": 1,
+            "gearing": 0.8,
+            "lower": 0.02,
+            "observation dates": [
+              42646,
+              42660,
+              42674,
+              42688,
+              42702,
+              42716,
+              42731,
+              42744,
+              42758,
+              42772,
+              42786,
+              42800
+            ],
+            "observation times": [
+              1.0638888888888889,
+              1.1027777777777779,
+              1.1416666666666666,
+              1.1805555555555556,
+              1.2194444444444446,
+              1.2583333333333333,
+              1.3,
+              1.336111111111111,
+              1.375,
+              1.413888888888889,
+              1.4527777777777777,
+              1.4916666666666667
+            ],
+            "spread": 0.002,
+            "start time": 1.025,
+            "upper": 0.04
+          },
+          "rate": 0.020531489694965904,
+          "reference end": 42814,
+          "reference start": 42632,
+          "start": 42632
+        }
+      ],
+      "inputs": {},
+      "name": "scalars"
+    },
+    {
+      "expected": [
+        {
+          "amount": 1.533333333333342,
+          "date": 42629,
+          "end": 42631,
+          "nominal": 100.0,
+          "period": 0.5111111111111111,
+          "rate": 0.03,
+          "reference end": 42631,
+          "reference start": 42447,
+          "start": 42447
+        },
+        {
+          "amount": 1.5083333333333337,
+          "date": 42811,
+          "end": 42812,
+          "nominal": 100.0,
+          "period": 0.5027777777777778,
+          "rate": 0.03,
+          "reference end": 42812,
+          "reference start": 42631,
+          "start": 42631
+        }
+      ],
+      "inputs": {},
+      "name": "fixed coupons"
+    },
+    {
+      "expected": [
+        {
+          "amount": "RangeAccrualPricerByBgm::digitalPriceWithoutSmile: result< 0. Result:0",
+          "date": 42632,
+          "end": 42632,
+          "nominal": 100.0,
+          "period": 0.5138888888888888,
+          "range": {
+            "end time": 1.025,
+            "fixing date": 42445,
+            "fixing days": 2,
+            "gearing": 1.0,
+            "lower": 0.02,
+            "observation dates": [
+              42478,
+              42508,
+              42541,
+              42569,
+              42600
+            ],
+            "observation times": [
+              0.5972222222222222,
+              0.6805555555555556,
+              0.7722222222222223,
+              0.85,
+              0.9361111111111111
+            ],
+            "spread": 0.0,
+            "start time": 0.5111111111111111,
+            "upper": null
+          },
+          "rate": "RangeAccrualPricerByBgm::digitalPriceWithoutSmile: result< 0. Result:0",
+          "reference end": 42632,
+          "reference start": 42447,
+          "start": 42447
+        },
+        {
+          "amount": "RangeAccrualPricerByBgm::digitalPriceWithoutSmile: result< 0. Result:0",
+          "date": 42814,
+          "end": 42814,
+          "nominal": 100.0,
+          "period": 0.5055555555555555,
+          "range": {
+            "end time": 1.5305555555555554,
+            "fixing date": 42628,
+            "fixing days": 2,
+            "gearing": 1.0,
+            "lower": 0.02,
+            "observation dates": [
+              42662,
+              42695,
+              42723,
+              42754,
+              42786
+            ],
+            "observation times": [
+              1.1083333333333334,
+              1.2,
+              1.2777777777777777,
+              1.363888888888889,
+              1.4527777777777777
+            ],
+            "spread": 0.0,
+            "start time": 1.025,
+            "upper": null
+          },
+          "rate": "RangeAccrualPricerByBgm::digitalPriceWithoutSmile: result< 0. Result:0",
+          "reference end": 42814,
+          "reference start": 42632,
+          "start": 42632
+        }
+      ],
+      "inputs": {},
+      "name": "no upper trigger"
+    },
+    {
+      "expected": {
+        "fixing days": "too many fixingDays (3), only 2 required",
+        "gearings": "too many gearings (3), only 2 required",
+        "lower triggers": "too many lowerTriggers (3), only 2 required",
+        "no day counter": "no day counter implementation provided",
+        "no lower trigger": "lowerTrigger_>=upperTrigger",
+        "no notional": "no notional given",
+        "no observation tenor": "no error",
+        "notionals": "too many nominals (3), only 2 required",
+        "spreads": "too many spreads (3), only 2 required",
+        "unadjusted": "incompatible end date",
+        "upper triggers": "too many upperTriggers (3), only 2 required"
+      },
+      "inputs": {},
+      "name": "refused"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-26T05:09:49Z",
+  "generated_by": "rangeaccrual_leg_probe",
+  "test_group": "cashflows/rangeaccrual_leg"
+}

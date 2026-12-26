@@ -109,7 +109,7 @@ public class CPICoupon extends InflationCoupon {
             final Date startDate, final Date endDate, final ZeroInflationIndex index, final Period observationLag,
             final CPI.InterpolationType observationInterpolation, final DayCounter dayCounter, final double fixedRate,
             final Date refPeriodStart, final Date refPeriodEnd, final Date exCouponDate) {
-        super(nominal, paymentDate, startDate, endDate, 0, index, observationLag, dayCounter, refPeriodStart,
+        super(paymentDate, nominal, startDate, endDate, 0, index, observationLag, dayCounter, refPeriodStart,
                 refPeriodEnd, exCouponDate);
 
         this.baseCPI_ = baseCPI;
@@ -217,7 +217,7 @@ public class CPICoupon extends InflationCoupon {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< CPICoupon > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< CPICoupon > v = (pv != null) ? pv.visitor(CPICoupon.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

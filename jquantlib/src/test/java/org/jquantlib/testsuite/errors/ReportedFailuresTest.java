@@ -113,8 +113,8 @@ public class ReportedFailuresTest {
                     Tolerance.tight(limit, expected.getDouble("limit")));
         } else {
             final double stdDev = BlackFormula.blackFormulaImpliedStdDev(Option.Type.Call, in.getDouble("strike"),
-                    in.getDouble("forward"), expected.getDouble("price"), in.getDouble("discount"), Double.NaN, 1.0e-12,
-                    in.getDouble("displacement"));
+                    in.getDouble("forward"), expected.getDouble("price"), in.getDouble("discount"),
+                    in.getDouble("displacement"), Constants.NULL_REAL, 1.0e-12);
             assertTrue("standard deviation " + stdDev + ", C++ " + expected.getDouble("std_dev"),
                     Tolerance.loose(stdDev, expected.getDouble("std_dev")));
         }

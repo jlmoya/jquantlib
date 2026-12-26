@@ -100,8 +100,8 @@ public class AnalyticBSMHullWhiteEngine
         final double t = process_.riskFreeRate().currentLink().dayCounter()
                 .yearFraction(process_.riskFreeRate().currentLink().referenceDate(), exercise.lastDate());
 
-        final double a = model.params().get(0);
-        final double sigma = model.params().get(1);
+        final double a = model().params().get(0);
+        final double sigma = model().params().get(1);
         final double eta = process_.blackVolatility().currentLink().blackVol(exercise.lastDate(), payoff.strike());
 
         final double varianceOffset;

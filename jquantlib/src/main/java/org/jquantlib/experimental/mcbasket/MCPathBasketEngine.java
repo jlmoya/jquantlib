@@ -26,12 +26,12 @@
 package org.jquantlib.experimental.mcbasket;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
-import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.matrixutilities.Array;
-import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
-import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
-import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
+import org.jquantlib.math.randomnumbers.LowDiscrepancy;
+import org.jquantlib.math.randomnumbers.PseudoRandom;
+import org.jquantlib.math.randomnumbers.RandomSequenceGeneratorIntf;
 import org.jquantlib.methods.montecarlo.MonteCarloModel;
 import org.jquantlib.methods.montecarlo.MultiPath;
 import org.jquantlib.methods.montecarlo.MultiPathGenerator;
@@ -57,10 +57,9 @@ import java.util.List;
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *
  * <p>The C++ engine is templated on
- * {@code <RNG = PseudoRandom, S = Statistics>} and inherits from {@code McSimulation<MultiVariate,RNG,S>}. The Java
- * port collapses the {@code RNG} template parameter (specialised to {@code PseudoRandom} —
- * MersenneTwister + InverseCumulativeNormal) and embeds an {@link McSimulation McSimulation&lt;MultiPath&gt;}
- * delegate via composition, mirroring the precedent set by
+ * {@code <RNG = PseudoRandom, S = Statistics>} and inherits from {@code McSimulation<MultiVariate,RNG,S>}. In the
+ * Java port {@code RNG} is an argument of the constructor, and the engine embeds an
+ * {@link McSimulation McSimulation&lt;MultiPath&gt;} delegate via composition, mirroring the precedent set by
  * {@link org.jquantlib.experimental.exoticoptions.MCHimalayaEngine} and
  * {@link org.jquantlib.pricingengines.basket.MCAmericanBasketEngine}.
  */
@@ -76,6 +75,7 @@ public class MCPathBasketEngine extends PathMultiAssetOption.EngineImpl {
     protected final boolean antitheticVariate_;
     protected final boolean controlVariate_;
     protected final long seed_;
+    protected final boolean lowDiscrepancy_;
 
     /** Lazily-built delegate that owns the {@link MonteCarloModel}. */
     protected McSimulation< MultiPath > simulation_;
@@ -83,6 +83,18 @@ public class MCPathBasketEngine extends PathMultiAssetOption.EngineImpl {
     public MCPathBasketEngine(final StochasticProcessArray process, final int timeSteps, final int timeStepsPerYear,
             final boolean brownianBridge, final boolean antitheticVariate, final boolean controlVariate,
             final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed) {
+        this(process, timeSteps, timeStepsPerYear, brownianBridge, antitheticVariate, controlVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, false);
+    }
+
+    /**
+     * @param lowDiscrepancy whether to use a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random
+     *            numbers; there is no error estimate then
+     */
+    public MCPathBasketEngine(final StochasticProcessArray process, final int timeSteps, final int timeStepsPerYear,
+            final boolean brownianBridge, final boolean antitheticVariate, final boolean controlVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final boolean lowDiscrepancy) {
         super();
         this.process_ = process;
         this.timeSteps_ = timeSteps;
@@ -94,6 +106,7 @@ public class MCPathBasketEngine extends PathMultiAssetOption.EngineImpl {
         this.antitheticVariate_ = antitheticVariate;
         this.controlVariate_ = controlVariate;
         this.seed_ = seed;
+        this.lowDiscrepancy_ = lowDiscrepancy;
 
         // Mirrors C++ constructor preconditions
         QL.require(timeSteps != Constants.NULL_INTEGER || timeStepsPerYear != Constants.NULL_INTEGER,
@@ -181,15 +194,11 @@ public class MCPathBasketEngine extends PathMultiAssetOption.EngineImpl {
         final int numAssets = process_.size();
         final TimeGrid grid = timeGrid();
         final int dimensions = numAssets * (grid.size() - 1);
-        final RandomSequenceGenerator< MersenneTwisterUniformRng > uniformRsg =
-                new RandomSequenceGenerator< MersenneTwisterUniformRng >(MersenneTwisterUniformRng.class, dimensions,
-                        seed_);
-        final InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > gsg =
-                new InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal >(
-                        uniformRsg, new InverseCumulativeNormal());
-        final MultiPathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > > gen =
-                new MultiPathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > >(
-                        process_, grid, gsg, brownianBridge_);
+        final RandomSequenceGeneratorIntf generator = lowDiscrepancy_
+                ? LowDiscrepancy.makeSequenceGenerator(dimensions, seed_)
+                : PseudoRandom.makeSequenceGenerator(dimensions, seed_);
+        final MultiPathGenerator< RandomSequenceGeneratorIntf > gen = new MultiPathGenerator<>(process_, grid,
+                generator, brownianBridge_);
         return new MonteCarloModel.MultiPathGeneratorAdapterImpl(gen);
     }
 
@@ -200,7 +209,7 @@ public class MCPathBasketEngine extends PathMultiAssetOption.EngineImpl {
 
         final StochasticProcess1D first = process_.process(0);
         if (!(first instanceof GeneralizedBlackScholesProcess process)) {
-            throw new RuntimeException("Black-Scholes process required");
+            throw new LibraryException("Black-Scholes process required");
         }
 
         final TimeGrid theTimeGrid = timeGrid();
@@ -231,13 +240,6 @@ public class MCPathBasketEngine extends PathMultiAssetOption.EngineImpl {
 
     @Override
     public void calculate() /* @ReadOnly */ {
-        // Mirrors C++ {@code calculate()} lines 62-70 of mcpathbasketengine.hpp:
-        //   McSimulation<MultiVariate,RNG,S>::calculate(requiredTolerance_,
-        //                                               requiredSamples_,
-        //                                               maxSamples_);
-        //   results_.value = mcModel_->sampleAccumulator().mean();
-        //   if constexpr (RNG::allowsErrorEstimate)
-        //       results_.errorEstimate = mcModel_->sampleAccumulator().errorEstimate();
         this.simulation_ = new McSimulation< MultiPath >(antitheticVariate_, controlVariate_) {
             @Override
             protected PathPricer< MultiPath > pathPricer() {
@@ -256,6 +258,8 @@ public class MCPathBasketEngine extends PathMultiAssetOption.EngineImpl {
         };
         this.simulation_.calculate(requiredTolerance_, requiredSamples_, maxSamples_);
         results_.value = this.simulation_.sampleAccumulator().mean();
-        results_.errorEstimate = this.simulation_.errorEstimate();
+        if ( !lowDiscrepancy_ ) {
+            results_.errorEstimate = this.simulation_.errorEstimate();
+        }
     }
 }

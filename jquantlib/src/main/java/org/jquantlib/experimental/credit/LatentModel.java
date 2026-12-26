@@ -218,8 +218,8 @@ public class LatentModel< P extends CopulaPolicy > implements Observer, Observab
             // normals or high-order Ts (matches C++ comment).
             return new MultidimIntegralLMIntegration(integrals, -35.0, 35.0);
         }
-        default:
-            throw new IllegalArgumentException("Unknown latent model integration type: " + type);
+        case null:
+            throw new LibraryException("Unknown latent model integration type.");
         }
     }
 

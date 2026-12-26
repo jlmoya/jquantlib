@@ -27,10 +27,9 @@ package org.jquantlib.experimental.mcbasket;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.Constants;
-import org.jquantlib.math.distributions.InverseCumulativeNormal;
-import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
-import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
-import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
+import org.jquantlib.math.randomnumbers.LowDiscrepancy;
+import org.jquantlib.math.randomnumbers.PseudoRandom;
+import org.jquantlib.math.randomnumbers.RandomSequenceGeneratorIntf;
 import org.jquantlib.math.statistics.Statistics;
 import org.jquantlib.methods.montecarlo.MonteCarloModel;
 import org.jquantlib.methods.montecarlo.MultiPath;
@@ -53,8 +52,8 @@ import java.util.List;
  *
  * <p>The C++ class is templated on
  * {@code <GenericEngine, MC, RNG, S = Statistics>} and inherits from {@code McSimulation<MC,RNG,S>}. The Java port
- * collapses the {@code MC} template parameter (only {@code MultiVariate} is used in v1.42.1), specialises {@code RNG}
- * to {@code PseudoRandom} (Mersenne-Twister + InverseCumulativeNormal), and embeds an
+ * collapses the {@code MC} template parameter (only {@code MultiVariate} is used in C++), has {@code RNG} as
+ * an argument of the constructor, and embeds an
  * {@link McSimulation McSimulation&lt;MultiPath&gt;} delegate via composition (mirroring the pattern set by
  * {@link org.jquantlib.pricingengines.basket.MCAmericanBasketEngine}).
  *
@@ -75,6 +74,7 @@ public abstract class MCLongstaffSchwartzPathEngine extends PathMultiAssetOption
     protected final double requiredTolerance_;
     protected final int maxSamples_;
     protected final long seed_;
+    protected final boolean lowDiscrepancy_;
     protected final int nCalibrationSamples_;
 
     protected LongstaffSchwartzMultiPathPricer pathPricer_;
@@ -84,6 +84,18 @@ public abstract class MCLongstaffSchwartzPathEngine extends PathMultiAssetOption
             final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,
             final boolean controlVariate, final int requiredSamples, final double requiredTolerance,
             final int maxSamples, final long seed, final int nCalibrationSamples) {
+        this(process, timeSteps, timeStepsPerYear, brownianBridge, antitheticVariate, controlVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, nCalibrationSamples, false);
+    }
+
+    /**
+     * @param lowDiscrepancy whether to use a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random
+     *            numbers; there is no error estimate then
+     */
+    protected MCLongstaffSchwartzPathEngine(final StochasticProcess process, final int timeSteps,
+            final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,
+            final boolean controlVariate, final int requiredSamples, final double requiredTolerance,
+            final int maxSamples, final long seed, final int nCalibrationSamples, final boolean lowDiscrepancy) {
         super();
         this.process_ = process;
         this.timeSteps_ = timeSteps;
@@ -95,6 +107,7 @@ public abstract class MCLongstaffSchwartzPathEngine extends PathMultiAssetOption
         this.requiredTolerance_ = requiredTolerance;
         this.maxSamples_ = maxSamples;
         this.seed_ = seed;
+        this.lowDiscrepancy_ = lowDiscrepancy;
         this.nCalibrationSamples_ = (nCalibrationSamples == Constants.NULL_INTEGER)
                 ? DEFAULT_CALIBRATION_SAMPLES
                 : nCalibrationSamples;
@@ -181,17 +194,13 @@ public abstract class MCLongstaffSchwartzPathEngine extends PathMultiAssetOption
 
     /** Build a Gaussian-driven {@link MultiPathGenerator}; mirrors C++ {@code pathGenerator()} lines 175-190. */
     protected MonteCarloModel.PathGeneratorAdapter< MultiPath > pathGenerator() {
-        final int dimensions = process_.factors();
         final TimeGrid grid = timeGrid();
-        final RandomSequenceGenerator< MersenneTwisterUniformRng > uniformRsg =
-                new RandomSequenceGenerator< MersenneTwisterUniformRng >(MersenneTwisterUniformRng.class,
-                        dimensions * (grid.size() - 1), seed_);
-        final InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > gsg =
-                new InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal >(
-                        uniformRsg, new InverseCumulativeNormal());
-        final MultiPathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > > gen =
-                new MultiPathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > >(
-                        process_, grid, gsg, brownianBridge_);
+        final int dimensions = process_.factors() * (grid.size() - 1);
+        final RandomSequenceGeneratorIntf generator = lowDiscrepancy_
+                ? LowDiscrepancy.makeSequenceGenerator(dimensions, seed_)
+                : PseudoRandom.makeSequenceGenerator(dimensions, seed_);
+        final MultiPathGenerator< RandomSequenceGeneratorIntf > gen = new MultiPathGenerator<>(process_, grid,
+                generator, brownianBridge_);
         return new MonteCarloModel.MultiPathGeneratorAdapterImpl(gen);
     }
 
@@ -236,6 +245,8 @@ public abstract class MCLongstaffSchwartzPathEngine extends PathMultiAssetOption
         };
         this.simulation_.calculate(requiredTolerance_, requiredSamples_, maxSamples_);
         results_.value = this.simulation_.sampleAccumulator().mean();
-        results_.errorEstimate = this.simulation_.errorEstimate();
+        if ( !lowDiscrepancy_ ) {
+            results_.errorEstimate = this.simulation_.errorEstimate();
+        }
     }
 }

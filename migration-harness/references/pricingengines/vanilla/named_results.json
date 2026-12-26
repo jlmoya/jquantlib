@@ -1,0 +1,1366 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "delta": 0.997498311327775,
+        "dividendRho": -8.198616257488561,
+        "gamma": 2.8397832459418238e-05,
+        "named": {
+          "dividendDiscount": 0.9975372840482521,
+          "forward": 100.170236061544,
+          "riskFreeDiscount": 0.9958420018451101,
+          "spot": 100.0,
+          "strike": 80.0,
+          "timeToExpiry": 0.0821917808219178,
+          "volatility": 0.2
+        },
+        "rho": 6.638617607435158,
+        "strikeSensitivity": -0.9957926411152738,
+        "theta": -1.05167701036491,
+        "thetaPerDay": -0.0028813068777120824,
+        "value": 20.0864198435556,
+        "vega": 0.004668136842644145
+      },
+      "inputs": {
+        "call": true,
+        "days": 30,
+        "engine": "european",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 80.0,
+        "vol": 0.2
+      },
+      "name": "european 1 80 30"
+    },
+    {
+      "expected": {
+        "delta": 1.0000180080883343,
+        "dividendRho": -8.219326093876719,
+        "gamma": 2.846956584045991e-05,
+        "named": {
+          "dividendDiscount": 0.9975372840482521,
+          "forward": 100.170236061544,
+          "riskFreeDiscount": 0.9958420018451101,
+          "spot": 100.0,
+          "strike": 80.0,
+          "timeToExpiry": 0.0821917808219178,
+          "volatility": 0.2
+        },
+        "rho": 6.564217179126393,
+        "strikeSensitivity": -0.9983080293254724,
+        "theta": -1.6724324550949434,
+        "thetaPerDay": -0.004582006726287516,
+        "value": 20.137158462795636,
+        "vega": 0.00467992863130853
+      },
+      "inputs": {
+        "call": true,
+        "days": 30,
+        "engine": "discounted",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 80.0,
+        "vol": 0.2
+      },
+      "name": "discounted 1 80 30"
+    },
+    {
+      "expected": {
+        "delta": 0.870422661623559,
+        "dividendRho": -95.38878483545852,
+        "gamma": 0.00813982945765215,
+        "named": {
+          "dividendDiscount": 0.9676578525183943,
+          "forward": 102.29379633323038,
+          "riskFreeDiscount": 0.9459594689067654,
+          "spot": 100.0,
+          "strike": 80.0,
+          "timeToExpiry": 1.095890410958904,
+          "volatility": 0.2
+        },
+        "rho": 72.10821128120833,
+        "strikeSensitivity": -0.8112173769135939,
+        "theta": -2.3066350463648773,
+        "thetaPerDay": -0.006319548072232541,
+        "value": 22.14487600926841,
+        "vega": 17.840722098963603
+      },
+      "inputs": {
+        "call": true,
+        "days": 400,
+        "engine": "european",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 80.0,
+        "vol": 0.2
+      },
+      "name": "european 1 80 400"
+    },
+    {
+      "expected": {
+        "delta": 0.9001997282413196,
+        "dividendRho": -98.65202501274734,
+        "gamma": 0.008418292157101654,
+        "named": {
+          "dividendDiscount": 0.9676578525183943,
+          "forward": 102.29379633323038,
+          "riskFreeDiscount": 0.9459594689067654,
+          "spot": 100.0,
+          "strike": 80.0,
+          "timeToExpiry": 1.095890410958904,
+          "volatility": 0.2
+        },
+        "rho": 73.55344982290069,
+        "strikeSensitivity": -0.8389690370424612,
+        "theta": -3.0885227607050236,
+        "thetaPerDay": -0.008461706193712393,
+        "value": 22.902449860735082,
+        "vega": 18.45105130323649
+      },
+      "inputs": {
+        "call": true,
+        "days": 400,
+        "engine": "discounted",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 80.0,
+        "vol": 0.2
+      },
+      "name": "discounted 1 80 400"
+    },
+    {
+      "expected": {
+        "delta": 0.5219699397889627,
+        "dividendRho": -4.290163888676408,
+        "gamma": 0.06928769270997644,
+        "named": {
+          "dividendDiscount": 0.9975372840482521,
+          "forward": 100.170236061544,
+          "riskFreeDiscount": 0.9958420018451101,
+          "spot": 100.0,
+          "strike": 100.0,
+          "timeToExpiry": 0.0821917808219178,
+          "volatility": 0.2
+        },
+        "rho": 4.152637322927509,
+        "strikeSensitivity": -0.49831647875130053,
+        "theta": -14.817816427409271,
+        "thetaPerDay": -0.04059675733536787,
+        "value": 2.3653461037661745,
+        "vega": 11.389757705749549
+      },
+      "inputs": {
+        "call": true,
+        "days": 30,
+        "engine": "european",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 100.0,
+        "vol": 0.2
+      },
+      "name": "european 1 100 30"
+    },
+    {
+      "expected": {
+        "delta": 0.5232884442430152,
+        "dividendRho": -4.301000911586428,
+        "gamma": 0.06946271453496135,
+        "named": {
+          "dividendDiscount": 0.9975372840482521,
+          "forward": 100.170236061544,
+          "riskFreeDiscount": 0.9958420018451101,
+          "spot": 100.0,
+          "strike": 100.0,
+          "timeToExpiry": 0.0821917808219178,
+          "volatility": 0.2
+        },
+        "rho": 4.106097815200669,
+        "strikeSensitivity": -0.4995752341827474,
+        "theta": -14.928032850652388,
+        "thetaPerDay": -0.040898720138773666,
+        "value": 2.3713210060267387,
+        "vega": 11.418528416705973
+      },
+      "inputs": {
+        "call": true,
+        "days": 30,
+        "engine": "discounted",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 100.0,
+        "vol": 0.2
+      },
+      "name": "discounted 1 100 30"
+    },
+    {
+      "expected": {
+        "delta": 0.5654395029263365,
+        "dividendRho": -61.96597292343412,
+        "gamma": 0.018024622029221053,
+        "named": {
+          "dividendDiscount": 0.9676578525183943,
+          "forward": 102.29379633323038,
+          "riskFreeDiscount": 0.9459594689067654,
+          "spot": 100.0,
+          "strike": 100.0,
+          "timeToExpiry": 1.095890410958904,
+          "volatility": 0.2
+        },
+        "rho": 52.705719703448366,
+        "strikeSensitivity": -0.4743514773310354,
+        "theta": -4.31330435853503,
+        "thetaPerDay": -0.011817272215164465,
+        "value": 9.108802559530114,
+        "vega": 39.506020885963956
+      },
+      "inputs": {
+        "call": true,
+        "days": 400,
+        "engine": "european",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 100.0,
+        "vol": 0.2
+      },
+      "name": "european 1 100 400"
+    },
+    {
+      "expected": {
+        "delta": 0.5847831281434758,
+        "dividendRho": -64.08582226229869,
+        "gamma": 0.018641242430536147,
+        "named": {
+          "dividendDiscount": 0.9676578525183943,
+          "forward": 102.29379633323038,
+          "riskFreeDiscount": 0.9459594689067654,
+          "spot": 100.0,
+          "strike": 100.0,
+          "timeToExpiry": 1.095890410958904,
+          "volatility": 0.2
+        },
+        "rho": 53.76208119307123,
+        "strikeSensitivity": -0.49057899088677515,
+        "theta": -4.7500164073351865,
+        "thetaPerDay": -0.013013743581740237,
+        "value": 9.420413725670063,
+        "vega": 40.857517655969644
+      },
+      "inputs": {
+        "call": true,
+        "days": 400,
+        "engine": "discounted",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 100.0,
+        "vol": 0.2
+      },
+      "name": "discounted 1 100 400"
+    },
+    {
+      "expected": {
+        "delta": 6.304327772036923e-05,
+        "dividendRho": -0.0005181639264687825,
+        "gamma": 4.471674155838751e-05,
+        "named": {
+          "dividendDiscount": 0.9975372840482521,
+          "forward": 100.170236061544,
+          "riskFreeDiscount": 0.9958420018451101,
+          "spot": 100.0,
+          "strike": 125.0,
+          "timeToExpiry": 0.0821917808219178,
+          "volatility": 0.2
+        },
+        "rho": 0.0005184117091264663,
+        "strikeSensitivity": -4.976752407614171e-05,
+        "theta": -0.009069585601568328,
+        "thetaPerDay": -2.4848179730324187e-05,
+        "value": 8.3387262519258e-05,
+        "vega": 0.007350697242474721
+      },
+      "inputs": {
+        "call": true,
+        "days": 30,
+        "engine": "european",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 125.0,
+        "vol": 0.2
+      },
+      "name": "european 1 125 30"
+    },
+    {
+      "expected": {
+        "delta": 6.320252605276551e-05,
+        "dividendRho": -0.0005194728168720396,
+        "gamma": 4.482969676599829e-05,
+        "named": {
+          "dividendDiscount": 0.9975372840482521,
+          "forward": 100.170236061544,
+          "riskFreeDiscount": 0.9958420018451101,
+          "spot": 100.0,
+          "strike": 125.0,
+          "timeToExpiry": 0.0821917808219178,
+          "volatility": 0.2
+        },
+        "rho": 0.0005126017565911538,
+        "strikeSensitivity": -4.989323764153992e-05,
+        "theta": -0.009095061511612724,
+        "thetaPerDay": -2.491797674414445e-05,
+        "value": 8.359790008410961e-05,
+        "vega": 0.007369265221808
+      },
+      "inputs": {
+        "call": true,
+        "days": 30,
+        "engine": "discounted",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 125.0,
+        "vol": 0.2
+      },
+      "name": "discounted 1 125 30"
+    },
+    {
+      "expected": {
+        "delta": 0.19052187046244926,
+        "dividendRho": -20.879109091775288,
+        "gamma": 0.012817409593049974,
+        "named": {
+          "dividendDiscount": 0.9676578525183943,
+          "forward": 102.29379633323038,
+          "riskFreeDiscount": 0.9459594689067654,
+          "spot": 100.0,
+          "strike": 125.0,
+          "timeToExpiry": 1.095890410958904,
+          "volatility": 0.2
+        },
+        "rho": 18.930109409983373,
+        "strikeSensitivity": -0.1362967877518801,
+        "theta": -2.8556025490531365,
+        "thetaPerDay": -0.00782356862754284,
+        "value": 2.015088577259914,
+        "vega": 28.092952532712264
+      },
+      "inputs": {
+        "call": true,
+        "days": 400,
+        "engine": "european",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 125.0,
+        "vol": 0.2
+      },
+      "name": "european 1 125 400"
+    },
+    {
+      "expected": {
+        "delta": 0.19703960337431853,
+        "dividendRho": -21.593381191706165,
+        "gamma": 0.013255891811111106,
+        "named": {
+          "dividendDiscount": 0.9676578525183943,
+          "forward": 102.29379633323038,
+          "riskFreeDiscount": 0.9459594689067654,
+          "spot": 100.0,
+          "strike": 125.0,
+          "timeToExpiry": 1.095890410958904,
+          "volatility": 0.2
+        },
+        "rho": 19.309518678798376,
+        "strikeSensitivity": -0.14095948635522798,
+        "theta": -3.0172603839001737,
+        "thetaPerDay": -0.008266466805205956,
+        "value": 2.084024543028355,
+        "vega": 29.05400944901064
+      },
+      "inputs": {
+        "call": true,
+        "days": 400,
+        "engine": "discounted",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 125.0,
+        "vol": 0.2
+      },
+      "name": "discounted 1 125 400"
+    },
+    {
+      "expected": {
+        "delta": -3.897272047712707e-05,
+        "dividendRho": 0.0003203237299489937,
+        "gamma": 2.8397832459418238e-05,
+        "named": {
+          "dividendDiscount": 0.9975372840482521,
+          "forward": 100.170236061544,
+          "riskFreeDiscount": 0.9958420018451101,
+          "spot": 100.0,
+          "strike": 80.0,
+          "timeToExpiry": 0.0821917808219178,
+          "volatility": 0.2
+        },
+        "rho": -0.0003290715322419405,
+        "strikeSensitivity": 4.93607298362904e-05,
+        "theta": -0.005596299471201188,
+        "thetaPerDay": -1.533232731835942e-05,
+        "value": 5.158633919052962e-05,
+        "vega": 0.004668136842644145
+      },
+      "inputs": {
+        "call": false,
+        "days": 30,
+        "engine": "european",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 80.0,
+        "vol": 0.2
+      },
+      "name": "european -1 80 30"
+    },
+    {
+      "expected": {
+        "delta": -3.90711661952012e-05,
+        "dividendRho": 0.00032113287283727426,
+        "gamma": 2.846956584045991e-05,
+        "named": {
+          "dividendDiscount": 0.9975372840482521,
+          "forward": 100.170236061544,
+          "riskFreeDiscount": 0.9958420018451101,
+          "spot": 100.0,
+          "strike": 80.0,
+          "timeToExpiry": 0.0821917808219178,
+          "volatility": 0.2
+        },
+        "rho": -0.0003253835561615588,
+        "strikeSensitivity": 4.948541583290305e-05,
+        "theta": -0.005612023227329119,
+        "thetaPerDay": -1.537540610227156e-05,
+        "value": 5.1716647112128474e-05,
+        "vega": 0.00467992863130853
+      },
+      "inputs": {
+        "call": false,
+        "days": 30,
+        "engine": "discounted",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 80.0,
+        "vol": 0.2
+      },
+      "name": "discounted -1 80 30"
+    },
+    {
+      "expected": {
+        "delta": -0.09723519089483526,
+        "dividendRho": 10.655911330940828,
+        "gamma": 0.00813982945765215,
+        "named": {
+          "dividendDiscount": 0.9676578525183943,
+          "forward": 102.29379633323038,
+          "riskFreeDiscount": 0.9459594689067654,
+          "spot": 100.0,
+          "strike": 80.0,
+          "timeToExpiry": 1.095890410958904,
+          "volatility": 0.2
+        },
+        "rho": -11.977074843837466,
+        "strikeSensitivity": 0.13474209199317158,
+        "theta": -1.3732174244648512,
+        "thetaPerDay": -0.003762239519081784,
+        "value": 1.055848269970214,
+        "vega": 17.840722098963603
+      },
+      "inputs": {
+        "call": false,
+        "days": 400,
+        "engine": "european",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 80.0,
+        "vol": 0.2
+      },
+      "name": "european -1 80 400"
+    },
+    {
+      "expected": {
+        "delta": -0.10056159642690811,
+        "dividendRho": 11.020448923496755,
+        "gamma": 0.008418292157101654,
+        "named": {
+          "dividendDiscount": 0.9676578525183943,
+          "forward": 102.29379633323038,
+          "riskFreeDiscount": 0.9459594689067654,
+          "spot": 100.0,
+          "strike": 80.0,
+          "timeToExpiry": 1.095890410958904,
+          "volatility": 0.2
+        },
+        "rho": -12.21712698039017,
+        "strikeSensitivity": 0.13935160462007548,
+        "theta": -1.4537124198318976,
+        "thetaPerDay": -0.003982773752964103,
+        "value": 1.091968726915242,
+        "vega": 18.45105130323649
+      },
+      "inputs": {
+        "call": false,
+        "days": 400,
+        "engine": "discounted",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 80.0,
+        "vol": 0.2
+      },
+      "name": "discounted -1 80 400"
+    },
+    {
+      "expected": {
+        "delta": -0.4755673442592899,
+        "dividendRho": 3.9087726925421,
+        "gamma": 0.06928769270997644,
+        "named": {
+          "dividendDiscount": 0.9975372840482521,
+          "forward": 100.170236061544,
+          "riskFreeDiscount": 0.9958420018451101,
+          "spot": 100.0,
+          "strike": 100.0,
+          "timeToExpiry": 0.0821917808219178,
+          "volatility": 0.2
+        },
+        "rho": -4.146046025781737,
+        "strikeSensitivity": 0.49752552309380954,
+        "theta": -12.762062575755968,
+        "thetaPerDay": -0.03496455500207114,
+        "value": 2.1958178834519675,
+        "vega": 11.389757705749549
+      },
+      "inputs": {
+        "call": false,
+        "days": 30,
+        "engine": "european",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 100.0,
+        "vol": 0.2
+      },
+      "name": "european -1 100 30"
+    },
+    {
+      "expected": {
+        "delta": -0.47676863501151473,
+        "dividendRho": 3.9186463151631252,
+        "gamma": 0.06946271453496135,
+        "named": {
+          "dividendDiscount": 0.9975372840482521,
+          "forward": 100.170236061544,
+          "riskFreeDiscount": 0.9958420018451101,
+          "spot": 100.0,
+          "strike": 100.0,
+          "timeToExpiry": 0.0821917808219178,
+          "volatility": 0.2
+        },
+        "rho": -4.099580388152521,
+        "strikeSensitivity": 0.4987822805585579,
+        "theta": -12.86186941288828,
+        "thetaPerDay": -0.03523799839147474,
+        "value": 2.2013645547043197,
+        "vega": 11.418528416705973
+      },
+      "inputs": {
+        "call": false,
+        "days": 30,
+        "engine": "discounted",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 100.0,
+        "vol": 0.2
+      },
+      "name": "discounted -1 100 30"
+    },
+    {
+      "expected": {
+        "delta": -0.40221834959205777,
+        "dividendRho": 44.07872324296525,
+        "gamma": 0.018024622029221053,
+        "named": {
+          "dividendDiscount": 0.9676578525183943,
+          "forward": 102.29379633323038,
+          "riskFreeDiscount": 0.9459594689067654,
+          "spot": 100.0,
+          "strike": 100.0,
+          "timeToExpiry": 1.095890410958904,
+          "volatility": 0.2
+        },
+        "rho": -52.40088795285891,
+        "strikeSensitivity": 0.47160799157573,
+        "theta": -2.4207889417711996,
+        "thetaPerDay": -0.006632298470606026,
+        "value": 6.938964198367222,
+        "vega": 39.506020885963956
+      },
+      "inputs": {
+        "call": false,
+        "days": 400,
+        "engine": "european",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 100.0,
+        "vol": 0.2
+      },
+      "name": "european -1 100 400"
+    },
+    {
+      "expected": {
+        "delta": -0.41597819652475193,
+        "dividendRho": 45.58665167394543,
+        "gamma": 0.018641242430536147,
+        "named": {
+          "dividendDiscount": 0.9676578525183943,
+          "forward": 102.29379633323038,
+          "riskFreeDiscount": 0.9459594689067654,
+          "spot": 100.0,
+          "strike": 100.0,
+          "timeToExpiry": 1.095890410958904,
+          "volatility": 0.2
+        },
+        "rho": -53.45113981104236,
+        "strikeSensitivity": 0.4877416507757615,
+        "theta": -2.7238778097970466,
+        "thetaPerDay": -0.0074626789309508125,
+        "value": 7.1763454251009495,
+        "vega": 40.857517655969644
+      },
+      "inputs": {
+        "call": false,
+        "days": 400,
+        "engine": "discounted",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 100.0,
+        "vol": 0.2
+      },
+      "name": "discounted -1 100 400"
+    },
+    {
+      "expected": {
+        "delta": -0.9974742407705317,
+        "dividendRho": 8.198418417292041,
+        "gamma": 4.471674155838751e-05,
+        "named": {
+          "dividendDiscount": 0.9975372840482521,
+          "forward": 100.170236061544,
+          "riskFreeDiscount": 0.9958420018451101,
+          "spot": 100.0,
+          "strike": 125.0,
+          "timeToExpiry": 0.0821917808219178,
+          "volatility": 0.2
+        },
+        "rho": -10.372835774177435,
+        "strikeSensitivity": 0.9957922343210339,
+        "theta": 3.3087756920012295,
+        "thetaPerDay": 0.009065138882195149,
+        "value": 24.726605213076066,
+        "vega": 0.007350697242474721
+      },
+      "inputs": {
+        "call": false,
+        "days": 30,
+        "engine": "european",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 125.0,
+        "vol": 0.2
+      },
+      "name": "european -1 125 30"
+    },
+    {
+      "expected": {
+        "delta": -0.9999938767284767,
+        "dividendRho": 8.219127753932684,
+        "gamma": 4.482969676599829e-05,
+        "named": {
+          "dividendDiscount": 0.9975372840482521,
+          "forward": 100.170236061544,
+          "riskFreeDiscount": 0.9958420018451101,
+          "spot": 100.0,
+          "strike": 125.0,
+          "timeToExpiry": 0.0821917808219178,
+          "volatility": 0.2
+        },
+        "rho": -10.256585152434901,
+        "strikeSensitivity": 0.9983076215036638,
+        "theta": 2.5562471336231125,
+        "thetaPerDay": 0.007003416804446883,
+        "value": 24.7890650151103,
+        "vega": 0.007369265221808
+      },
+      "inputs": {
+        "call": false,
+        "days": 30,
+        "engine": "discounted",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 125.0,
+        "vol": 0.2
+      },
+      "name": "discounted -1 125 30"
+    },
+    {
+      "expected": {
+        "delta": -0.777135982055945,
+        "dividendRho": 85.16558707462409,
+        "gamma": 0.012817409593049974,
+        "named": {
+          "dividendDiscount": 0.9676578525183943,
+          "forward": 102.29379633323038,
+          "riskFreeDiscount": 0.9459594689067654,
+          "spot": 100.0,
+          "strike": 125.0,
+          "timeToExpiry": 1.095890410958904,
+          "volatility": 0.2
+        },
+        "rho": -112.45315016040072,
+        "strikeSensitivity": 0.8096626811548853,
+        "theta": 0.23578511129045027,
+        "thetaPerDay": 0.0006459866062752062,
+        "value": 23.494236938766157,
+        "vega": 28.092952532712264
+      },
+      "inputs": {
+        "call": false,
+        "days": 400,
+        "engine": "european",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 125.0,
+        "vol": 0.2
+      },
+      "name": "european -1 125 400"
+    },
+    {
+      "expected": {
+        "delta": -0.8037217212939092,
+        "dividendRho": 88.07909274453796,
+        "gamma": 0.013255891811111106,
+        "named": {
+          "dividendDiscount": 0.9676578525183943,
+          "forward": 102.29379633323038,
+          "riskFreeDiscount": 0.9459594689067654,
+          "spot": 100.0,
+          "strike": 125.0,
+          "timeToExpiry": 1.095890410958904,
+          "volatility": 0.2
+        },
+        "rho": -114.70700757634363,
+        "strikeSensitivity": 0.8373611553073087,
+        "theta": -0.5019614655307674,
+        "thetaPerDay": -0.001375236891865116,
+        "value": 24.297972284022656,
+        "vega": 29.05400944901064
+      },
+      "inputs": {
+        "call": false,
+        "days": 400,
+        "engine": "discounted",
+        "q": 0.03,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 125.0,
+        "vol": 0.2
+      },
+      "name": "discounted -1 125 400"
+    },
+    {
+      "expected": "non-striked payoff given",
+      "inputs": {},
+      "name": "no strike"
+    },
+    {
+      "expected": {
+        "delta": 0.5095716515882833,
+        "dividendRho": -38.00087202608741,
+        "gamma": 0.013951922127964764,
+        "named": {
+          "exerciseType": "American",
+          "strikeGamma": 0.013951922127964764
+        },
+        "rho": 32.07350806292172,
+        "strikeSensitivity": -0.4074686703699175,
+        "theta": -4.158148565779185,
+        "thetaPerDay": -0.011392187851449822,
+        "value": 10.21029812183658,
+        "vega": 37.29695283146738
+      },
+      "inputs": {
+        "call": true,
+        "days": 365,
+        "engine": "bjerksund",
+        "q": 0.08,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 100.0,
+        "vol": 0.3
+      },
+      "name": "bjerksund {\"call\":true,\"days\":365,\"engine\":\"bjerksund\",\"q\":0.08,\"r\":0.05,\"spot\":100.0,\"strike\":100.0,\"vol\":0.3}"
+    },
+    {
+      "expected": {
+        "delta": 0.2552263040080236,
+        "dividendRho": -11.324606217600419,
+        "gamma": 0.025175596600060884,
+        "named": {
+          "exerciseType": "American",
+          "strikeGamma": 0.02039223324604932
+        },
+        "rho": 10.572889945832486,
+        "strikeSensitivity": -0.21150715940548823,
+        "theta": -4.231838023556785,
+        "thetaPerDay": -0.011594076776867903,
+        "value": 1.819651420173301,
+        "vega": 20.11273571248617
+      },
+      "inputs": {
+        "call": true,
+        "days": 180,
+        "engine": "bjerksund",
+        "q": 0.04,
+        "r": 0.05,
+        "spot": 90.0,
+        "strike": 100.0,
+        "vol": 0.2
+      },
+      "name": "bjerksund {\"call\":true,\"days\":180,\"engine\":\"bjerksund\",\"q\":0.04,\"r\":0.05,\"spot\":90.0,\"strike\":100.0,\"vol\":0.2}"
+    },
+    {
+      "expected": {
+        "delta": 0.7112121530061257,
+        "dividendRho": -107.15950545263877,
+        "gamma": 0.00997754108441021,
+        "named": {
+          "exerciseType": "American",
+          "strikeGamma": 0.012072824712136354
+        },
+        "rho": 81.19941433569952,
+        "strikeSensitivity": -0.5846596728212863,
+        "theta": -5.171978992125381,
+        "thetaPerDay": -0.014169805457877755,
+        "value": 19.767369548545204,
+        "vega": 41.34497696965453
+      },
+      "inputs": {
+        "call": true,
+        "days": 500,
+        "engine": "bjerksund",
+        "q": 0.02,
+        "r": 0.05,
+        "spot": 110.0,
+        "strike": 100.0,
+        "vol": 0.25
+      },
+      "name": "bjerksund {\"call\":true,\"days\":500,\"engine\":\"bjerksund\",\"q\":0.02,\"r\":0.05,\"spot\":110.0,\"strike\":100.0,\"vol\":0.25}"
+    },
+    {
+      "expected": {
+        "delta": 0.6251297222614891,
+        "dividendRho": -62.51297222614891,
+        "gamma": 0.012638462849949234,
+        "named": {
+          "exerciseType": "European",
+          "strikeGamma": 0.012638462849949234
+        },
+        "rho": 48.91834489066662,
+        "strikeSensitivity": -0.4824823057709586,
+        "theta": -8.133225527010485,
+        "thetaPerDay": -0.022282809663042424,
+        "value": 14.264741649053065,
+        "vega": 37.915388549847705
+      },
+      "inputs": {
+        "call": true,
+        "days": 365,
+        "engine": "bjerksund",
+        "q": 0.0,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 100.0,
+        "vol": 0.3
+      },
+      "name": "bjerksund {\"call\":true,\"days\":365,\"engine\":\"bjerksund\",\"q\":0.0,\"r\":0.05,\"spot\":100.0,\"strike\":100.0,\"vol\":0.3}"
+    },
+    {
+      "expected": {
+        "delta": 0.501245838302163,
+        "dividendRho": -35.925972158169486,
+        "gamma": 0.014583750996521995,
+        "named": {
+          "exerciseType": "American",
+          "strikeGamma": 0.014583750996521995
+        },
+        "rho": 30.867198430875845,
+        "strikeSensitivity": -0.4037874587749263,
+        "theta": -3.8973789354559516,
+        "thetaPerDay": -0.010677750508098497,
+        "value": 9.745837952723669,
+        "vega": 37.95785028909631
+      },
+      "inputs": {
+        "call": true,
+        "days": 365,
+        "engine": "bjerksund",
+        "q": 0.05,
+        "r": 0.0,
+        "spot": 100.0,
+        "strike": 100.0,
+        "vol": 0.3
+      },
+      "name": "bjerksund {\"call\":true,\"days\":365,\"engine\":\"bjerksund\",\"q\":0.05,\"r\":0.0,\"spot\":100.0,\"strike\":100.0,\"vol\":0.3}"
+    },
+    {
+      "expected": {
+        "delta": 1.0,
+        "dividendRho": 0.0,
+        "gamma": 0.0,
+        "named": {
+          "exerciseType": "Immediate",
+          "strikeGamma": 0.0
+        },
+        "rho": 0.0,
+        "strikeSensitivity": -1.0,
+        "theta": 0.0,
+        "thetaPerDay": 0.0,
+        "value": 60.0,
+        "vega": 0.0
+      },
+      "inputs": {
+        "call": true,
+        "days": 365,
+        "engine": "bjerksund",
+        "q": 0.1,
+        "r": 0.02,
+        "spot": 160.0,
+        "strike": 100.0,
+        "vol": 0.1
+      },
+      "name": "bjerksund {\"call\":true,\"days\":365,\"engine\":\"bjerksund\",\"q\":0.1,\"r\":0.02,\"spot\":160.0,\"strike\":100.0,\"vol\":0.1}"
+    },
+    {
+      "expected": {
+        "delta": 1.0743516324450805e-05,
+        "dividendRho": -0.0006446109794670475,
+        "gamma": 7.984366640608868e-06,
+        "named": {
+          "exerciseType": "European",
+          "strikeGamma": 2.8743719906191923e-06
+        },
+        "rho": 0.0006398151827501538,
+        "strikeSensitivity": -6.310505912056291e-06,
+        "theta": -0.00019480789821663407,
+        "thetaPerDay": -5.337202690866686e-07,
+        "value": 1.3560388261416301e-05,
+        "vega": 0.002874371990619171
+      },
+      "inputs": {
+        "call": true,
+        "days": 365,
+        "engine": "bjerksund",
+        "q": 0.02,
+        "r": 0.1,
+        "spot": 60.0,
+        "strike": 100.0,
+        "vol": 0.1
+      },
+      "name": "bjerksund {\"call\":true,\"days\":365,\"engine\":\"bjerksund\",\"q\":0.02,\"r\":0.1,\"spot\":60.0,\"strike\":100.0,\"vol\":0.1}"
+    },
+    {
+      "expected": {
+        "delta": 0.5775227973240633,
+        "dividendRho": -3.1645084784879773,
+        "gamma": 0.33416438047956704,
+        "named": {
+          "exerciseType": "European",
+          "strikeGamma": 0.33416438047956704
+        },
+        "rho": 3.1759105903936664,
+        "strikeSensitivity": -0.5716639062708703,
+        "theta": -6.4975503724046035,
+        "thetaPerDay": -0.017801507869601652,
+        "value": 0.5858891053195872,
+        "vega": 9.155188506289491
+      },
+      "inputs": {
+        "call": true,
+        "days": 20,
+        "engine": "bjerksund",
+        "q": 0.01,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 100.0,
+        "vol": 0.05
+      },
+      "name": "bjerksund {\"call\":true,\"days\":20,\"engine\":\"bjerksund\",\"q\":0.01,\"r\":0.05,\"spot\":100.0,\"strike\":100.0,\"vol\":0.05}"
+    },
+    {
+      "expected": {
+        "delta": 0.5730031371609087,
+        "dividendRho": -6.2794864346401456,
+        "gamma": 0.11848591225976207,
+        "named": {
+          "exerciseType": "European",
+          "strikeGamma": 0.11848591225976207
+        },
+        "rho": 6.187609427647101,
+        "strikeSensitivity": -0.5568848484882345,
+        "theta": -8.741662382980545,
+        "thetaPerDay": -0.023949759953371355,
+        "value": 1.6118288672674208,
+        "vega": 12.984757507919111
+      },
+      "inputs": {
+        "call": true,
+        "days": 40,
+        "engine": "bjerksund",
+        "q": 0.0001,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 100.0,
+        "vol": 0.1
+      },
+      "name": "bjerksund {\"call\":true,\"days\":40,\"engine\":\"bjerksund\",\"q\":0.0001,\"r\":0.05,\"spot\":100.0,\"strike\":100.0,\"vol\":0.1}"
+    },
+    {
+      "expected": {
+        "delta": 0.4582132408915154,
+        "dividendRho": -3.8909773170286996,
+        "gamma": 0.13136805348993685,
+        "named": {
+          "exerciseType": "American",
+          "strikeGamma": 0.13136805348993685
+        },
+        "rho": 3.885140243519615,
+        "strikeSensitivity": -0.44733124682999803,
+        "theta": -4.074954498905142,
+        "thetaPerDay": -0.011164258901109978,
+        "value": 1.0881994061517375,
+        "vega": 12.814614157429581
+      },
+      "inputs": {
+        "call": true,
+        "days": 40,
+        "engine": "bjerksund",
+        "q": 0.05,
+        "r": 0.0001,
+        "spot": 100.0,
+        "strike": 100.0,
+        "vol": 0.1
+      },
+      "name": "bjerksund {\"call\":true,\"days\":40,\"engine\":\"bjerksund\",\"q\":0.05,\"r\":0.0001,\"spot\":100.0,\"strike\":100.0,\"vol\":0.1}"
+    },
+    {
+      "expected": {
+        "delta": -0.44262838187925535,
+        "dividendRho": 43.87843650884439,
+        "gamma": 0.012295545575053782,
+        "named": {
+          "exerciseType": "American",
+          "strikeGamma": 0.012295545575053782
+        },
+        "rho": -56.943476667826,
+        "strikeSensitivity": 0.5686177494064628,
+        "theta": -6.188593059874283,
+        "thetaPerDay": -0.016955049479107625,
+        "value": 12.598936752720746,
+        "vega": 36.83661315038706
+      },
+      "inputs": {
+        "call": false,
+        "days": 365,
+        "engine": "bjerksund",
+        "q": 0.08,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 100.0,
+        "vol": 0.3
+      },
+      "name": "bjerksund {\"call\":false,\"days\":365,\"engine\":\"bjerksund\",\"q\":0.08,\"r\":0.05,\"spot\":100.0,\"strike\":100.0,\"vol\":0.3}"
+    },
+    {
+      "expected": {
+        "delta": -0.7486412516883042,
+        "dividendRho": 21.987953521516324,
+        "gamma": 0.027515182980770103,
+        "named": {
+          "exerciseType": "American",
+          "strikeGamma": 0.02228729821442378
+        },
+        "rho": -25.25580345955046,
+        "strikeSensitivity": 0.786625115920268,
+        "theta": -3.1257041833266905,
+        "thetaPerDay": -0.008563573105004631,
+        "value": 11.284798940079419,
+        "vega": 19.247151910177166
+      },
+      "inputs": {
+        "call": false,
+        "days": 180,
+        "engine": "bjerksund",
+        "q": 0.04,
+        "r": 0.05,
+        "spot": 90.0,
+        "strike": 100.0,
+        "vol": 0.2
+      },
+      "name": "bjerksund {\"call\":false,\"days\":180,\"engine\":\"bjerksund\",\"q\":0.04,\"r\":0.05,\"spot\":90.0,\"strike\":100.0,\"vol\":0.2}"
+    },
+    {
+      "expected": {
+        "delta": -0.276224604928955,
+        "dividendRho": 34.78597507690021,
+        "gamma": 0.011026898980136412,
+        "named": {
+          "exerciseType": "American",
+          "strikeGamma": 0.013342547765965058
+        },
+        "rho": -41.121939721138254,
+        "strikeSensitivity": 0.3661103942054298,
+        "theta": -2.8550182488029328,
+        "thetaPerDay": -0.007821967804939541,
+        "value": 6.226332878357923,
+        "vega": 42.170891095910605
+      },
+      "inputs": {
+        "call": false,
+        "days": 500,
+        "engine": "bjerksund",
+        "q": 0.02,
+        "r": 0.05,
+        "spot": 110.0,
+        "strike": 100.0,
+        "vol": 0.25
+      },
+      "name": "bjerksund {\"call\":false,\"days\":500,\"engine\":\"bjerksund\",\"q\":0.02,\"r\":0.05,\"spot\":110.0,\"strike\":100.0,\"vol\":0.25}"
+    },
+    {
+      "expected": {
+        "delta": -0.4034430818993289,
+        "dividendRho": 30.305483445218552,
+        "gamma": 0.014610603893306422,
+        "named": {
+          "exerciseType": "American",
+          "strikeGamma": 0.014610603893306422
+        },
+        "rho": -36.24344600572164,
+        "strikeSensitivity": 0.5006525978411562,
+        "theta": -3.8767473793626333,
+        "thetaPerDay": -0.010621225696883927,
+        "value": 9.72095159418273,
+        "vega": 37.926131197658215
+      },
+      "inputs": {
+        "call": false,
+        "days": 365,
+        "engine": "bjerksund",
+        "q": 0.0,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 100.0,
+        "vol": 0.3
+      },
+      "name": "bjerksund {\"call\":false,\"days\":365,\"engine\":\"bjerksund\",\"q\":0.0,\"r\":0.05,\"spot\":100.0,\"strike\":100.0,\"vol\":0.3}"
+    },
+    {
+      "expected": {
+        "delta": -0.4819391800461542,
+        "dividendRho": 48.19391800461541,
+        "gamma": 0.012647764437231505,
+        "named": {
+          "exerciseType": "European",
+          "strikeGamma": 0.012647764437231505
+        },
+        "rho": -63.29218907935961,
+        "strikeSensitivity": 0.6242517279060127,
+        "theta": -8.101189896984952,
+        "thetaPerDay": -0.0221950408136574,
+        "value": 14.231254785985845,
+        "vega": 37.94329331169453
+      },
+      "inputs": {
+        "call": false,
+        "days": 365,
+        "engine": "bjerksund",
+        "q": 0.05,
+        "r": 0.0,
+        "spot": 100.0,
+        "strike": 100.0,
+        "vol": 0.3
+      },
+      "name": "bjerksund {\"call\":false,\"days\":365,\"engine\":\"bjerksund\",\"q\":0.05,\"r\":0.0,\"spot\":100.0,\"strike\":100.0,\"vol\":0.3}"
+    },
+    {
+      "expected": {
+        "delta": -3.494366840824746e-05,
+        "dividendRho": 0.005590986945319636,
+        "gamma": 9.130438898674261e-06,
+        "named": {
+          "exerciseType": "European",
+          "strikeGamma": 2.337392358060611e-05
+        },
+        "rho": -0.005800666486122538,
+        "strikeSensitivity": 5.7212053013811386e-05,
+        "theta": -0.001611781543839819,
+        "thetaPerDay": -4.41583984613649e-06,
+        "value": 0.00013021835606149792,
+        "vega": 0.023373923580606325
+      },
+      "inputs": {
+        "call": false,
+        "days": 365,
+        "engine": "bjerksund",
+        "q": 0.1,
+        "r": 0.02,
+        "spot": 160.0,
+        "strike": 100.0,
+        "vol": 0.1
+      },
+      "name": "bjerksund {\"call\":false,\"days\":365,\"engine\":\"bjerksund\",\"q\":0.1,\"r\":0.02,\"spot\":160.0,\"strike\":100.0,\"vol\":0.1}"
+    },
+    {
+      "expected": {
+        "delta": -1.0,
+        "dividendRho": 0.0,
+        "gamma": 0.0,
+        "named": {
+          "exerciseType": "Immediate",
+          "strikeGamma": 0.0
+        },
+        "rho": 0.0,
+        "strikeSensitivity": 1.0,
+        "theta": 0.0,
+        "thetaPerDay": 0.0,
+        "value": 40.0,
+        "vega": 0.0
+      },
+      "inputs": {
+        "call": false,
+        "days": 365,
+        "engine": "bjerksund",
+        "q": 0.02,
+        "r": 0.1,
+        "spot": 60.0,
+        "strike": 100.0,
+        "vol": 0.1
+      },
+      "name": "bjerksund {\"call\":false,\"days\":365,\"engine\":\"bjerksund\",\"q\":0.02,\"r\":0.1,\"spot\":60.0,\"strike\":100.0,\"vol\":0.1}"
+    },
+    {
+      "expected": {
+        "delta": -0.44588377253793693,
+        "dividendRho": 1.8249991522799276,
+        "gamma": 0.37829768059419067,
+        "named": {
+          "exerciseType": "American",
+          "strikeGamma": 0.37829768059419067
+        },
+        "rho": -1.8598435561383684,
+        "strikeSensitivity": 0.449629952783404,
+        "theta": -2.734521740568729,
+        "thetaPerDay": -0.0074918403851198054,
+        "value": 0.3746180245467059,
+        "vega": 8.983159759460406
+      },
+      "inputs": {
+        "call": false,
+        "days": 20,
+        "engine": "bjerksund",
+        "q": 0.01,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 100.0,
+        "vol": 0.05
+      },
+      "name": "bjerksund {\"call\":false,\"days\":20,\"engine\":\"bjerksund\",\"q\":0.01,\"r\":0.05,\"spot\":100.0,\"strike\":100.0,\"vol\":0.05}"
+    },
+    {
+      "expected": {
+        "delta": -0.44688059021107385,
+        "dividendRho": 3.8122194257303748,
+        "gamma": 0.13159584073740616,
+        "named": {
+          "exerciseType": "American",
+          "strikeGamma": 0.13159584073740616
+        },
+        "rho": -3.9245298902384023,
+        "strikeSensitivity": 0.45773558074125376,
+        "theta": -4.054933685442419,
+        "thetaPerDay": -0.011109407357376491,
+        "value": 1.0854990530179904,
+        "vega": 12.80443133728825
+      },
+      "inputs": {
+        "call": false,
+        "days": 40,
+        "engine": "bjerksund",
+        "q": 0.0001,
+        "r": 0.05,
+        "spot": 100.0,
+        "strike": 100.0,
+        "vol": 0.1
+      },
+      "name": "bjerksund {\"call\":false,\"days\":40,\"engine\":\"bjerksund\",\"q\":0.0001,\"r\":0.05,\"spot\":100.0,\"strike\":100.0,\"vol\":0.1}"
+    },
+    {
+      "expected": {
+        "delta": -0.556023483212748,
+        "dividendRho": 6.093408035208161,
+        "gamma": 0.1185358212263148,
+        "named": {
+          "exerciseType": "European",
+          "strikeGamma": 0.1185358212263148
+        },
+        "rho": -6.356659295847149,
+        "strikeSensitivity": 0.5720993366262462,
+        "theta": -8.701108025771987,
+        "thetaPerDay": -0.023838652125402704,
+        "value": 1.6075853413498649,
+        "vega": 12.990226983705728
+      },
+      "inputs": {
+        "call": false,
+        "days": 40,
+        "engine": "bjerksund",
+        "q": 0.05,
+        "r": 0.0001,
+        "spot": 100.0,
+        "strike": 100.0,
+        "vol": 0.1
+      },
+      "name": "bjerksund {\"call\":false,\"days\":40,\"engine\":\"bjerksund\",\"q\":0.05,\"r\":0.0001,\"spot\":100.0,\"strike\":100.0,\"vol\":0.1}"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-26T03:00:16Z",
+  "generated_by": "named_results_probe",
+  "test_group": "pricingengines/vanilla/named_results"
+}

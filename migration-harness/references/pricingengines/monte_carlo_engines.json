@@ -60,6 +60,15 @@
     },
     {
       "expected": [
+        10.045690524567567,
+        0.4219332230415514,
+        0.69
+      ],
+      "inputs": {},
+      "name": "american digital control"
+    },
+    {
+      "expected": [
         11.025924473827201,
         0.5077149395102365,
         0.586
@@ -230,6 +239,15 @@
     },
     {
       "expected": [
+        9.986107770633186,
+        0.31536509632102455,
+        0.681
+      ],
+      "inputs": {},
+      "name": "american digital control antithetic"
+    },
+    {
+      "expected": [
         11.410917976778508,
         0.17703307834709947,
         0.59
@@ -341,9 +359,9 @@
       "name": "heston hull-white control antithetic"
     }
   ],
-  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
-  "cpp_version": "1.44.1",
-  "generated_at": "2026-12-26T02:46:56Z",
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-26T03:00:21Z",
   "generated_by": "monte_carlo_engines_probe",
   "test_group": "pricingengines/monte_carlo_engines"
 }

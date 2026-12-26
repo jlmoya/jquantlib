@@ -22,6 +22,7 @@
 package org.jquantlib.methods.finitedifferences.schemes;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpComposite;
 import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet;
@@ -41,7 +42,7 @@ public class DouglasScheme {
     protected final double theta;
     protected final FdmLinearOpComposite map;
     protected final BoundaryConditionSchemeHelper bcSet;
-    /** Time step (set by {@link #setStep}). NaN until first {@code setStep}. */
+    /** Time step (set by {@link #setStep}). {@link Constants#NULL_REAL} until first {@code setStep}. */
     protected double dt;
 
     /** Constructor with empty boundary-condition set (mirrors C++ default arg). */
@@ -50,7 +51,7 @@ public class DouglasScheme {
     }
 
     public DouglasScheme(final double theta, final FdmLinearOpComposite map, final FdmBoundaryConditionSet bcSet) {
-        this.dt = Double.NaN;
+        this.dt = Constants.NULL_REAL;
         this.theta = theta;
         this.map = map;
         this.bcSet = new BoundaryConditionSchemeHelper(bcSet);

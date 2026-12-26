@@ -30,6 +30,7 @@
 
 package org.jquantlib.quotes;
 
+import org.jquantlib.Settings;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.math.Constants;
@@ -52,12 +53,8 @@ import org.jquantlib.util.Observer;
  *   <li>{@code meanReversion} — Hull-White mean-reversion {@code a}.</li>
  * </ul>
  *
- * <p>The quote registers as an {@link Observer} of each handle; {@link #update()}
+ * <p>The quote observes each handle and the evaluation date; {@link #update()}
  * invalidates the cached rate and notifies downstream observers.
- *
- * <p>The C++ {@code registerWith(Settings::instance().evaluationDate())} call is
- * intentionally omitted in this Java port; downstream consumers (rate helpers,
- * bootstrap loops) re-evaluate via their own evaluation-date observer chain.
  *
  * @see HullWhite#convexityBias(double, double, double, double, double)
  */
@@ -93,16 +90,16 @@ public class FuturesConvAdjustmentQuote extends Quote implements Observer {
             final Handle< Quote > futuresQuote, final Handle< Quote > volatility,
             final Handle< Quote > meanReversion) {
         this.dc_ = index.dayCounter();
-        this.futuresDate_ = futuresDate;
+        this.futuresDate_ = futuresDate.clone();
         this.indexMaturityDate_ = index.maturityDate(futuresDate);
         this.futuresQuote_ = futuresQuote;
         this.volatility_ = volatility;
         this.meanReversion_ = meanReversion;
 
-        // Mirror C++ registerWith(...) — the handle's Link forwards notifications.
         futuresQuote_.addObserver(this);
         volatility_.addObserver(this);
         meanReversion_.addObserver(this);
+        new Settings().evaluationDate().addObserver(this);
     }
 
     /**
@@ -142,9 +139,7 @@ public class FuturesConvAdjustmentQuote extends Quote implements Observer {
     @Override
     public double value() {
         if ( rate_ == Constants.NULL_REAL ) {
-            // C++ computes year-fractions relative to Settings::instance().evaluationDate().
-            // Use the same anchor here.
-            final Date settlementDate = new org.jquantlib.Settings().evaluationDate();
+            final Date settlementDate = new Settings().evaluationDate();
             final double startTime = dc_.yearFraction(settlementDate, futuresDate_);
             final double indexMaturity = dc_.yearFraction(settlementDate, indexMaturityDate_);
             rate_ = HullWhite.convexityBias(futuresQuote_.currentLink().value(), startTime,

@@ -402,11 +402,6 @@ public class MatricesAdditionalTest {
     public void testOperators() {
         QL.info("Testing matrix operators...");
 
-        // NOTE: Phase 5b align candidate — Matrix.negative() in Java is
-        // implemented via mulAssign(-1), which MUTATES the receiver. C++
-        // unary minus returns a new matrix and leaves the operand unchanged.
-        // We therefore re-construct m before each operator check.
-
         final Matrix expectedNegative = filled(2, 3, -4.0);
         if (norm(filled(2, 3, 4.0).negative().sub(expectedNegative)) > 1e-15) {
             fail("unary minus");

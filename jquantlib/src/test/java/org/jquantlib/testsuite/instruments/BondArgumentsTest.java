@@ -104,29 +104,24 @@ public class BondArgumentsTest {
         new Settings().setEvaluationDate(savedDate);
     }
 
-    private void flows(final String name, final JSONArray cpp, final Leg leg, final int firstAmount) {
+    private void flows(final String name, final JSONArray cpp, final Leg leg) {
         check.same(name + " number of flows", cpp.length(), leg::size);
         for (int i = 0; i < Math.min(cpp.length(), leg.size()); ++i) {
             final CashFlow flow = leg.get(i);
             final JSONObject expected = cpp.getJSONObject(i);
             check.date(name + " date " + i, expected.get("date"), flow::date);
             check.date(name + " ex-coupon date " + i, expected.get("ex"), flow::exCouponDate);
-            if (i >= firstAmount) {
-                check.value(name + " amount " + i, expected.get("amount"), flow::amount);
-            }
+            check.value(name + " amount " + i, expected.get("amount"), flow::amount);
         }
     }
 
     private void compare(final String name, final Bond bond) {
         final JSONObject cpp = (JSONObject) REFERENCE.getCase(name).expectedRaw();
         bond.setPricingEngine(new DiscountingBondEngine(curve));
-        // FixedRateLeg does not yet accrue the first coupon with the first-period day counter that it is given, so
-        // the amounts of that coupon are left out for the two bonds which have one.
-        final int first = bond instanceof final FixedRateBond fixed && !fixed.firstPeriodDayCounter().empty() ? 1 : 0;
-        flows(name, cpp.getJSONArray("flows"), bond.cashflows(), first);
+        flows(name, cpp.getJSONArray("flows"), bond.cashflows());
         final Date[] dates = {new Date(1, Month.March, 2015), new Date(10, Month.March, 2015),
                 new Date(9, Month.September, 2015), new Date(18, Month.September, 2015), new Date(8, Month.March, 2017)};
-        for (int i = 2 * first; i < dates.length; ++i) {
+        for (int i = 0; i < dates.length; ++i) {
             final Date date = dates[i];
             check.value(name + " accrued on " + date, cpp.getJSONArray("accrued").get(i),
                     () -> bond.accruedAmount(date));
@@ -212,20 +207,14 @@ public class BondArgumentsTest {
                             new Target(), BusinessDayConvention.Preceding, false);
             final String name = "inflation/" + kind;
             final JSONObject cpp = (JSONObject) REFERENCE.getCase(name).expectedRaw();
-            // CPICoupon does not yet keep the ex-coupon date that it is given, so the ex-coupon dates and the
-            // accrued amount between such a date and the payment, the second one, are left out.
-            final JSONArray cppFlows = cpp.getJSONArray("flows");
-            check.same(name + " number of flows", cppFlows.length(), bond.cashflows()::size);
-            for (int i = 0; i < cppFlows.length(); ++i) {
-                final CashFlow flow = bond.cashflows().get(i);
-                check.date(name + " date " + i, cppFlows.getJSONObject(i).get("date"), flow::date);
-                check.value(name + " amount " + i, cppFlows.getJSONObject(i).get("amount"), flow::amount);
+            flows(name, cpp.getJSONArray("flows"), bond.cashflows());
+            final Date[] dates = {new Date(1, Month.July, 2014), new Date(12, Month.January, 2015),
+                    new Date(8, Month.April, 2015)};
+            for (int i = 0; i < dates.length; ++i) {
+                final Date date = dates[i];
+                check.value(name + " accrued on " + date, cpp.getJSONArray("accrued").get(i),
+                        () -> bond.accruedAmount(date));
             }
-            final JSONArray accrued = cpp.getJSONArray("accrued");
-            check.value(name + " accrued 0", accrued.get(0),
-                    () -> bond.accruedAmount(new Date(1, Month.July, 2014)));
-            check.value(name + " accrued 2", accrued.get(2),
-                    () -> bond.accruedAmount(new Date(8, Month.April, 2015)));
             check.same(name + " growth only", cpp.get("growth only"), bond::growthOnly);
         }
         check.assertNoDifference();
@@ -256,8 +245,8 @@ public class BondArgumentsTest {
                 swap.setPricingEngine(new DiscountingSwapEngine(curve));
                 final String name = "equity/" + (overnight ? "overnight/" : "ibor/") + kind;
                 final JSONObject cpp = (JSONObject) REFERENCE.getCase(name).expectedRaw();
-                flows(name + " equity", cpp.getJSONArray("equity flows"), swap.equityLeg(), 0);
-                flows(name + " interest", cpp.getJSONArray("interest flows"), swap.interestRateLeg(), 0);
+                flows(name + " equity", cpp.getJSONArray("equity flows"), swap.equityLeg());
+                flows(name + " interest", cpp.getJSONArray("interest flows"), swap.interestRateLeg());
                 check.value(name + " NPV", cpp.get("NPV"), swap::NPV);
                 check.value(name + " fair margin", cpp.get("fair margin"), swap::fairMargin);
             }

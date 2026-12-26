@@ -39,7 +39,6 @@ import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
-import org.jquantlib.util.Observer;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
@@ -53,12 +52,11 @@ import org.jquantlib.util.Visitor;
  * <p>Note: inflation indices do not contain day counters or calendars.
  *
  * <p>Mirrors C++ {@code QuantLib::InflationCoupon} at v1.42.1
- * (cashflows/inflationcoupon.{hpp,cpp}). Constructor parameter order matches the existing JQuantLib {@link Coupon}
- * convention (nominal/paymentDate/start/end), not the C++ order.
+ * (cashflows/inflationcoupon.{hpp,cpp}).
  *
  * @author JQuantLib migration team (Phase 2p A.2)
  */
-public abstract class InflationCoupon extends Coupon implements Observer {
+public abstract class InflationCoupon extends Coupon {
 
     //
     // protected fields
@@ -70,43 +68,42 @@ public abstract class InflationCoupon extends Coupon implements Observer {
     protected DayCounter dayCounter_;
     protected int fixingDays_;
 
-    /** Cached rate from the most recent {@link #performCalculations()} call. */
+    /** What {@link #performCalculations()} works out and {@link #rate()} returns. */
     protected double rate_;
 
     //
     // public constructors
     //
 
-    public InflationCoupon(final double nominal, final Date paymentDate, final Date startDate, final Date endDate,
+    public InflationCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
             final int fixingDays, final InflationIndex index, final Period observationLag,
             final DayCounter dayCounter) {
-        this(nominal, paymentDate, startDate, endDate, fixingDays, index, observationLag, dayCounter, new Date(),
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, observationLag, dayCounter, new Date(),
                 new Date());
     }
 
-    public InflationCoupon(final double nominal, final Date paymentDate, final Date startDate, final Date endDate,
+    public InflationCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
             final int fixingDays, final InflationIndex index, final Period observationLag, final DayCounter dayCounter,
             final Date refPeriodStart, final Date refPeriodEnd) {
-        this(nominal, paymentDate, startDate, endDate, fixingDays, index, observationLag, dayCounter, refPeriodStart,
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, observationLag, dayCounter, refPeriodStart,
                 refPeriodEnd, new Date());
     }
 
     /** @param refPeriodStart the reference period is before the lag */
-    public InflationCoupon(final double nominal, final Date paymentDate, final Date startDate, final Date endDate,
+    public InflationCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
             final int fixingDays, final InflationIndex index, final Period observationLag, final DayCounter dayCounter,
             final Date refPeriodStart, final Date refPeriodEnd, final Date exCouponDate) {
-        super(nominal, paymentDate, startDate, endDate, refPeriodStart, refPeriodEnd, exCouponDate);
+        super(paymentDate, nominal, startDate, endDate, refPeriodStart, refPeriodEnd, exCouponDate);
         this.index_ = index;
         this.observationLag_ = observationLag;
         this.dayCounter_ = dayCounter;
         this.fixingDays_ = fixingDays;
         this.rate_ = Double.NaN;
 
-        // C++ registerWith(index_) and registerWith(evaluationDate)
         if ( index_ != null ) {
-            index_.addObserver(this);
+            registerWith(index_);
         }
-        new Settings().evaluationDate().addObserver(this);
+        registerWith(new Settings().evaluationDate());
     }
 
     //
@@ -117,11 +114,11 @@ public abstract class InflationCoupon extends Coupon implements Observer {
     public void setPricer(final InflationCouponPricer pricer) {
         QL.require(checkPricerImpl(pricer), "pricer given is wrong type");
         if ( pricer_ != null ) {
-            pricer_.deleteObserver(this);
+            unregisterWith(pricer_);
         }
         pricer_ = pricer;
         if ( pricer_ != null ) {
-            pricer_.addObserver(this);
+            registerWith(pricer_);
         }
         update();
     }
@@ -182,17 +179,12 @@ public abstract class InflationCoupon extends Coupon implements Observer {
 
     @Override
     public double rate() {
-        // Java port follows the existing Coupon-family convention of
-        // recomputing on demand (no LazyObject membership).
-        performCalculations();
+        calculate();
         return rate_;
     }
 
-    /**
-     * Mirrors C++ {@code performCalculations()}. Updates the cached rate via the configured pricer. Public to match
-     * LazyObject contract; not called directly by users.
-     */
-    public void performCalculations() {
+    @Override
+    protected void performCalculations() {
         QL.require(pricer_ != null, "pricer not set");
         // We know the pricer is the correct concrete type because checkPricerImpl
         // validated it on setPricer. In general pricer_ is a derived class.
@@ -207,21 +199,12 @@ public abstract class InflationCoupon extends Coupon implements Observer {
     protected abstract boolean checkPricerImpl(InflationCouponPricer pricer);
 
     //
-    // implements Observer
-    //
-
-    @Override
-    public void update() {
-        notifyObservers();
-    }
-
-    //
     // implements PolymorphicVisitable
     //
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< InflationCoupon > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< InflationCoupon > v = (pv != null) ? pv.visitor(InflationCoupon.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

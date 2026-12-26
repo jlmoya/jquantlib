@@ -25,6 +25,7 @@
 package org.jquantlib.experimental.processes;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.GaussLobattoIntegral;
 import org.jquantlib.math.transcendental.JQuantMath;
@@ -130,8 +131,8 @@ public class ExtendedOrnsteinUhlenbeckProcess extends StochasticProcess1D {
             return ouProcess_.expectation(t0, x0, dt) + speed_ * JQuantMath.exp(-speed_ * (t0 + dt))
                     * new GaussLobattoIntegral(100000, intEps_).op(integrand, t0, t0 + dt);
         }
-        default:
-            throw new IllegalStateException("unknown discretization scheme");
+        case null:
+            throw new LibraryException("unknown discretization scheme");
         }
     }
 

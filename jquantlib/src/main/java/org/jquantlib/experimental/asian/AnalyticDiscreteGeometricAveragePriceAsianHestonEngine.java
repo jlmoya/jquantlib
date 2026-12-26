@@ -231,7 +231,7 @@ public class AnalyticDiscreteGeometricAveragePriceAsianHestonEngine extends Disc
         final double value = switch (payoff.optionType()) {
             case Call -> expiryDcf * prefactor * (term1 + term2);
             case Put -> expiryDcf * prefactor * (-term1 + term2);
-            default -> throw new IllegalArgumentException("unknown option type");
+            case null -> throw new LibraryException("unknown option type");
         };
 
         final DiscreteAveragingAsianOption.ResultsImpl res = (DiscreteAveragingAsianOption.ResultsImpl) results_;

@@ -21,6 +21,8 @@
  */
 package org.jquantlib.methods.finitedifferences.meshers;
 
+import org.jquantlib.math.Constants;
+
 /**
  * One-dimensional simple FDM mesher object working on an index.
  * <p>
@@ -56,7 +58,7 @@ public class Fdm1dMesher {
 
     /**
      * Forward spacing at cell {@code index}: {@code locations[index+1] - locations[index]}. The last cell holds
-     * {@link Double#NaN} (matches C++ {@code Null<Real>()}).
+     * {@link Constants#NULL_REAL} (matches C++ {@code Null<Real>()}).
      */
     public final double dplus(final int index) {
         return dplus[index];
@@ -64,7 +66,7 @@ public class Fdm1dMesher {
 
     /**
      * Backward spacing at cell {@code index}: {@code locations[index] - locations[index-1]}. Cell {@code 0} holds
-     * {@link Double#NaN}.
+     * {@link Constants#NULL_REAL}.
      */
     public final double dminus(final int index) {
         return dminus[index];

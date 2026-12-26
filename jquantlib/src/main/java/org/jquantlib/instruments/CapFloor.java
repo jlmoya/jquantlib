@@ -65,7 +65,6 @@ import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
 import org.jquantlib.util.DataFormatters;
-import org.jquantlib.util.Observer;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -194,9 +193,7 @@ public class CapFloor extends Instrument {
     @Override
     public void deepUpdate() {
         for ( final CashFlow cf : floatingLeg_ ) {
-            if ( cf instanceof final Observer o ) {
-                o.deepUpdate();
-            }
+            cf.deepUpdate();
         }
         update();
     }

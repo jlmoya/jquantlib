@@ -173,15 +173,15 @@ public class AnalyticPTDHestonEngine extends
         QL.require(args.payoff instanceof PlainVanillaPayoff, "non-striked payoff given");
         final PlainVanillaPayoff payoff = (PlainVanillaPayoff) args.payoff;
 
-        final double v0 = model.v0();
-        final double spotPrice = model.s0();
+        final double v0 = model().v0();
+        final double spotPrice = model().s0();
         QL.require(spotPrice > 0.0, "negative or null underlying given");
 
         final double strike = payoff.strike();
-        final double term = model.riskFreeRate().currentLink().dayCounter()
-                .yearFraction(model.riskFreeRate().currentLink().referenceDate(), args.exercise.lastDate());
+        final double term = model().riskFreeRate().currentLink().dayCounter()
+                .yearFraction(model().riskFreeRate().currentLink().referenceDate(), args.exercise.lastDate());
 
-        final TimeGrid timeGrid = model.timeGrid();
+        final TimeGrid timeGrid = model().timeGrid();
         QL.require(timeGrid.size() > 1, "at least two model points needed");
         // C++: QL_REQUIRE(term < timeGrid.back() || close_enough(...))
         if ( !(term <= timeGrid.back() + 1e-14 * CppMath.max(1.0, timeGrid.back())) ) {
@@ -189,8 +189,8 @@ public class AnalyticPTDHestonEngine extends
                     + number(timeGrid.back()));
         }
 
-        final double riskFreeDiscount = model.riskFreeRate().currentLink().discount(args.exercise.lastDate());
-        final double dividendDiscount = model.dividendYield().currentLink().discount(args.exercise.lastDate());
+        final double riskFreeDiscount = model().riskFreeRate().currentLink().discount(args.exercise.lastDate());
+        final double dividendDiscount = model().dividendYield().currentLink().discount(args.exercise.lastDate());
 
         // Average values across the time grid (used to set the change-of-variable
         // c_inf hint and, in the AP branch, the BS control-variate variance).
@@ -198,10 +198,10 @@ public class AnalyticPTDHestonEngine extends
         double kappaAvg = 0.0, thetaAvg = 0.0, sigmaAvg = 0.0, rhoAvg = 0.0;
         for ( int i = 1; i <= n; ++i ) {
             final double t = 0.5 * (timeGrid.at(i - 1) + timeGrid.at(i));
-            kappaAvg += model.kappa(t);
-            thetaAvg += model.theta(t);
-            sigmaAvg += model.sigma(t);
-            rhoAvg += model.rho(t);
+            kappaAvg += model().kappa(t);
+            thetaAvg += model().theta(t);
+            sigmaAvg += model().sigma(t);
+            rhoAvg += model().rho(t);
         }
         kappaAvg /= n;
         thetaAvg /= n;
@@ -217,10 +217,10 @@ public class AnalyticPTDHestonEngine extends
             final double c_inf = CppMath.min(0.2, CppMath.max(0.0001, Math.sqrt(1.0 - rhoAvg * rhoAvg) / sigmaAvg)) * (v0
                     + kappaAvg * thetaAvg * term);
 
-            final double p1 = integration_.calculate(c_inf, new FjHelper(model, term, strike, 1)) / Math.PI;
+            final double p1 = integration_.calculate(c_inf, new FjHelper(model(), term, strike, 1)) / Math.PI;
             evaluations_ += integration_.numberOfEvaluations();
 
-            final double p2 = integration_.calculate(c_inf, new FjHelper(model, term, strike, 2)) / Math.PI;
+            final double p2 = integration_.calculate(c_inf, new FjHelper(model(), term, strike, 2)) / Math.PI;
             evaluations_ += integration_.numberOfEvaluations();
 
             final double value;
@@ -247,8 +247,8 @@ public class AnalyticPTDHestonEngine extends
             final double t05 = 0.5 * timeGrid.at(1);
 
             // D_u_inf = -(sqrt(1-rho^2), rho) / sigma   evaluated at t05
-            final double rho05 = model.rho(t05);
-            final double sigma05 = model.sigma(t05);
+            final double rho05 = model().rho(t05);
+            final double sigma05 = model().sigma(t05);
             final Complex D_u_inf = new Complex(Math.sqrt(1.0 - rho05 * rho05), rho05).div(sigma05).neg();
 
             // lastI = lower_bound(timeGrid, term) — index of first grid point >= term.
@@ -268,10 +268,10 @@ public class AnalyticPTDHestonEngine extends
                 final double tau = end - begin;
                 final double t = 0.5 * (end + begin);
 
-                final double kappa = model.kappa(t);
-                final double theta = model.theta(t);
-                final double sigma = model.sigma(t);
-                final double rho = model.rho(t);
+                final double kappa = model().kappa(t);
+                final double theta = model().theta(t);
+                final double sigma = model().sigma(t);
+                final double rho = model().rho(t);
 
                 C_u_inf = C_u_inf.add(new Complex(Math.sqrt(1.0 - rho * rho), rho).mul(-kappa * theta * tau / sigma));
             }
@@ -341,12 +341,12 @@ public class AnalyticPTDHestonEngine extends
      * time grid.
      */
     public Complex lnChF(final Complex z, final double T) {
-        final double v0 = model.v0();
+        final double v0 = model().v0();
 
         Complex D = Complex.ZERO;
         Complex C = Complex.ZERO;
 
-        final TimeGrid timeGrid = model.timeGrid();
+        final TimeGrid timeGrid = model().timeGrid();
         final double lastModelTime = timeGrid.back();
 
         if ( !(T <= lastModelTime + 1e-14 * CppMath.max(1.0, lastModelTime)) ) {
@@ -370,10 +370,10 @@ public class AnalyticPTDHestonEngine extends
             final double tau = end - begin;
 
             final double t = 0.5 * (end + begin);
-            final double kappa = model.kappa(t);
-            final double sigma = model.sigma(t);
-            final double theta = model.theta(t);
-            final double rho = model.rho(t);
+            final double kappa = model().kappa(t);
+            final double sigma = model().sigma(t);
+            final double theta = model().theta(t);
+            final double rho = model().rho(t);
 
             final double sigma2 = sigma * sigma;
 

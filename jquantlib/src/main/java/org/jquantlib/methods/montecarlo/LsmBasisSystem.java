@@ -132,7 +132,7 @@ public final class LsmBasisSystem {
             case Legendre -> new WeightedPoly(i, new GaussLegendrePolynomial());
             case Chebyshev -> new WeightedPoly(i, new GaussChebyshevPolynomial());
             case Chebyshev2nd -> new WeightedPoly(i, new GaussChebyshev2ndPolynomial());
-            default -> throw new LibraryException("unknown regression type");
+            case null -> throw new LibraryException("unknown regression type");
         };
     }
 

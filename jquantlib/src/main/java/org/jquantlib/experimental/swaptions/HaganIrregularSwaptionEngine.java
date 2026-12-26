@@ -125,7 +125,7 @@ public class HaganIrregularSwaptionEngine extends IrregularSwaption.EngineImpl {
         for ( final CashFlow cf : fixedLeg ) {
             QL.require(cf instanceof FixedRateCoupon, "dynamic cast of fixed leg coupon failed.");
             final FixedRateCoupon coupon = (FixedRateCoupon) cf;
-            final FixedRateCoupon newCpn = new FixedRateCoupon(coupon.nominal(), coupon.date(),
+            final FixedRateCoupon newCpn = new FixedRateCoupon(coupon.date(), coupon.nominal(),
                     coupon.rate() - cpnAdjustment, coupon.dayCounter(), coupon.accrualStartDate(),
                     coupon.accrualEndDate(), coupon.referencePeriodStart(), coupon.referencePeriodEnd());
             fixedCFS.add(newCpn);
@@ -212,7 +212,7 @@ public class HaganIrregularSwaptionEngine extends IrregularSwaption.EngineImpl {
                 final FixedRateCoupon coupon = (FixedRateCoupon) fixedLeg.get(i);
                 expiries_.add(coupon.date());
 
-                final FixedRateCoupon newCpn = new FixedRateCoupon(1.0, coupon.date(), coupon.rate(),
+                final FixedRateCoupon newCpn = new FixedRateCoupon(coupon.date(), 1.0, coupon.rate(),
                         coupon.dayCounter(), coupon.accrualStartDate(), coupon.accrualEndDate(),
                         coupon.referencePeriodStart(), coupon.referencePeriodEnd());
 

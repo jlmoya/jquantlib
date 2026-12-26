@@ -24,6 +24,7 @@ package org.jquantlib.pricingengines.vanilla;
 import org.jquantlib.QL;
 import org.jquantlib.experimental.processes.HestonStochasticLocalVolProcess;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.processes.HestonProcess;
@@ -79,7 +80,7 @@ public class MakeMCEuropeanHestonEngine {
     }
 
     public MakeMCEuropeanHestonEngine withSamples(final int samples) {
-        QL.require(Double.isNaN(tolerance_), "tolerance already set");
+        QL.require(tolerance_ == Constants.NULL_REAL, "tolerance already set");
         this.samples_ = samples;
         return this;
     }
@@ -103,7 +104,8 @@ public class MakeMCEuropeanHestonEngine {
 
     /** Uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random numbers. */
     public MakeMCEuropeanHestonEngine withLowDiscrepancy() {
-        QL.require(Double.isNaN(tolerance_), "chosen random generator policy does not allow an error estimate");
+        QL.require(tolerance_ == Constants.NULL_REAL,
+                "chosen random generator policy does not allow an error estimate");
         this.lowDiscrepancy_ = true;
         return this;
     }

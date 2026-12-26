@@ -102,7 +102,7 @@ public class AnalyticGJRGARCHEngine
         QL.require(args.payoff instanceof StrikedTypePayoff, "non-striked payoff given");
 
         final StrikedTypePayoff payoff = (StrikedTypePayoff) args.payoff;
-        final GjrGarchProcess process = model.process();
+        final GjrGarchProcess process = model().process();
 
         final Date exerciseDate = args.exercise.lastDate();
         final double riskFreeDiscount = process.riskFreeRate().currentLink().discount(exerciseDate);

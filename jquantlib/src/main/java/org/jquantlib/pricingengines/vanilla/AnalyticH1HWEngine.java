@@ -122,10 +122,10 @@ public class AnalyticH1HWEngine extends AnalyticHestonHullWhiteEngine {
             this.lambda_ = engine.aHW();
             this.eta_ = engine.sigmaHW();
             // Heston model accessors are direct scalars.
-            this.v0_ = engine.model.v0();
-            this.kappa_ = engine.model.kappa();
-            this.theta_ = engine.model.theta();
-            this.gamma_ = engine.model.sigma();
+            this.v0_ = engine.model().v0();
+            this.kappa_ = engine.model().kappa();
+            this.theta_ = engine.model().theta();
+            this.gamma_ = engine.model().sigma();
             this.d_ = 4.0 * kappa_ * theta_ / (gamma_ * gamma_);
             this.rhoSr_ = rhoSr;
             this.term_ = term;

@@ -24,6 +24,7 @@
 package org.jquantlib.pricingengines.lookback;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
@@ -36,9 +37,13 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  * 5e.5b-CFC-d-183). C++ instantiates the factory once per instrument type; here we expose four flavour-suffixed builder
  * classes (one per supported {@code I}). Each builder mirrors the same named-parameter API: {@code withSteps},
  * {@code withStepsPerYear}, {@code withBrownianBridge}, {@code withAntitheticVariate}, {@code withSamples},
- * {@code withAbsoluteTolerance}, {@code withMaxSamples}, {@code withSeed}.
+ * {@code withAbsoluteTolerance}, {@code withMaxSamples}, {@code withSeed}. The template argument {@code RNG} is the
+ * choice {@code withLowDiscrepancy}.
  */
 public final class MakeMCLookbackEngine {
+
+    private static final String NO_ERROR_ESTIMATE =
+            "chosen random generator policy does not allow an error estimate";
 
     private MakeMCLookbackEngine() { /* static-only */ }
 
@@ -71,6 +76,7 @@ public final class MakeMCLookbackEngine {
         protected int maxSamples_ = McSimulation.NULL_SAMPLES;
         protected double tolerance_ = McSimulation.NULL_TOLERANCE;
         protected long seed_ = 0L;
+        protected boolean lowDiscrepancy_ = false;
 
         Base(final GeneralizedBlackScholesProcess process) {
             this.process_ = process;
@@ -110,13 +116,14 @@ public final class MakeMCLookbackEngine {
         }
 
         public B withSamples(final int samples) {
-            QL.require(Double.isNaN(tolerance_), "tolerance already set");
+            QL.require(tolerance_ == Constants.NULL_REAL, "tolerance already set");
             this.samples_ = samples;
             return self();
         }
 
         public B withAbsoluteTolerance(final double tolerance) {
             QL.require(samples_ == McSimulation.NULL_SAMPLES, "number of samples already set");
+            QL.require(!lowDiscrepancy_, NO_ERROR_ESTIMATE);
             this.tolerance_ = tolerance;
             return self();
         }
@@ -128,6 +135,13 @@ public final class MakeMCLookbackEngine {
 
         public B withSeed(final long seed) {
             this.seed_ = seed;
+            return self();
+        }
+
+        /** Uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random numbers. */
+        public B withLowDiscrepancy() {
+            QL.require(tolerance_ == Constants.NULL_REAL, NO_ERROR_ESTIMATE);
+            this.lowDiscrepancy_ = true;
             return self();
         }
 
@@ -147,7 +161,7 @@ public final class MakeMCLookbackEngine {
         public PricingEngine value() {
             checkSteps();
             return new MCContinuousFixedLookbackEngine(process_, steps_, stepsPerYear_, brownianBridge_, antithetic_,
-                    samples_, tolerance_, maxSamples_, seed_);
+                    samples_, tolerance_, maxSamples_, seed_, lowDiscrepancy_);
         }
     }
 
@@ -159,7 +173,7 @@ public final class MakeMCLookbackEngine {
         public PricingEngine value() {
             checkSteps();
             return new MCContinuousPartialFixedLookbackEngine(process_, steps_, stepsPerYear_, brownianBridge_,
-                    antithetic_, samples_, tolerance_, maxSamples_, seed_);
+                    antithetic_, samples_, tolerance_, maxSamples_, seed_, lowDiscrepancy_);
         }
     }
 
@@ -171,7 +185,7 @@ public final class MakeMCLookbackEngine {
         public PricingEngine value() {
             checkSteps();
             return new MCContinuousFloatingLookbackEngine(process_, steps_, stepsPerYear_, brownianBridge_, antithetic_,
-                    samples_, tolerance_, maxSamples_, seed_);
+                    samples_, tolerance_, maxSamples_, seed_, lowDiscrepancy_);
         }
     }
 
@@ -183,7 +197,7 @@ public final class MakeMCLookbackEngine {
         public PricingEngine value() {
             checkSteps();
             return new MCContinuousPartialFloatingLookbackEngine(process_, steps_, stepsPerYear_, brownianBridge_,
-                    antithetic_, samples_, tolerance_, maxSamples_, seed_);
+                    antithetic_, samples_, tolerance_, maxSamples_, seed_, lowDiscrepancy_);
         }
     }
 }

@@ -26,6 +26,7 @@
 package org.jquantlib.experimental.mcbasket;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.model.shortrate.StochasticProcessArray;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.PricingEngine;
@@ -40,9 +41,7 @@ import org.jquantlib.pricingengines.PricingEngine;
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *
  * <p>The C++ class is templated on {@code <RNG = PseudoRandom, S = Statistics>};
- * the Java port specialises both ({@code PseudoRandom} = Mersenne-Twister +
- * InverseCumulativeNormal, {@code Statistics}), consistent with the
- * already-ported {@link MCPathBasketEngine}, which is itself RNG/S-collapsed.
+ * the Java port has {@code Statistics} only, and pseudo-random numbers unless {@link #withLowDiscrepancy()} is called.
  * The terminal conversion {@code operator ext::shared_ptr<PricingEngine>() const}
  * (C++ lines 323-338) is realised as the {@link #value()} method, matching the
  * established JQuantLib builder idiom
@@ -55,11 +54,14 @@ import org.jquantlib.pricingengines.PricingEngine;
  * {@code tolerance = Null<Real>()}, {@code brownianBridge = false},
  * {@code seed = 0}. In Java {@code Null<Size>()} maps to
  * {@link McSimulation#NULL_SAMPLES} ({@code Integer.MAX_VALUE}) and
- * {@code Null<Real>()} to {@link McSimulation#NULL_TOLERANCE} ({@code NaN}).
+ * {@code Null<Real>()} to {@link McSimulation#NULL_TOLERANCE}.
  *
  * @see MCPathBasketEngine
  */
 public class MakeMCPathBasketEngine {
+
+    private static final String NO_ERROR_ESTIMATE =
+            "chosen random generator policy does not allow an error estimate";
 
     private final StochasticProcessArray process_;
     private boolean antithetic_ = false;
@@ -71,6 +73,7 @@ public class MakeMCPathBasketEngine {
     private double tolerance_ = McSimulation.NULL_TOLERANCE;
     private boolean brownianBridge_ = false;
     private long seed_ = 0L;
+    private boolean lowDiscrepancy_ = false;
 
     // C++ mcpathbasketengine.hpp:225, 247-251 — explicit ctor takes the process.
     public MakeMCPathBasketEngine(final StochasticProcessArray process) {
@@ -92,16 +95,16 @@ public class MakeMCPathBasketEngine {
 
     // C++ mcpathbasketengine.hpp:267-274 — guards "tolerance already set"
     public MakeMCPathBasketEngine withSamples(final int samples) {
-        QL.require(Double.isNaN(tolerance_), "tolerance already set");
+        QL.require(tolerance_ == Constants.NULL_REAL, "tolerance already set");
         this.samples_ = samples;
         return this;
     }
 
     // C++ mcpathbasketengine.hpp:276-286 — guards "number of samples already
-    // set" and that the RNG policy allows an error estimate. PseudoRandom
-    // always allows an error estimate, so the second guard is a no-op here.
+    // set" and that the RNG policy allows an error estimate.
     public MakeMCPathBasketEngine withAbsoluteTolerance(final double tolerance) {
         QL.require(samples_ == McSimulation.NULL_SAMPLES, "number of samples already set");
+        QL.require(!lowDiscrepancy_, NO_ERROR_ESTIMATE);
         this.tolerance_ = tolerance;
         return this;
     }
@@ -115,6 +118,13 @@ public class MakeMCPathBasketEngine {
     // C++ mcpathbasketengine.hpp:295-300
     public MakeMCPathBasketEngine withSeed(final long seed) {
         this.seed_ = seed;
+        return this;
+    }
+
+    /** Uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random numbers. */
+    public MakeMCPathBasketEngine withLowDiscrepancy() {
+        QL.require(tolerance_ == Constants.NULL_REAL, NO_ERROR_ESTIMATE);
+        this.lowDiscrepancy_ = true;
         return this;
     }
 
@@ -160,6 +170,6 @@ public class MakeMCPathBasketEngine {
     public PricingEngine value() {
         // C++ mcpathbasketengine.hpp:327-337
         return new MCPathBasketEngine(process_, steps_, stepsPerYear_, brownianBridge_, antithetic_, controlVariate_,
-                samples_, tolerance_, maxSamples_, seed_);
+                samples_, tolerance_, maxSamples_, seed_, lowDiscrepancy_);
     }
 }

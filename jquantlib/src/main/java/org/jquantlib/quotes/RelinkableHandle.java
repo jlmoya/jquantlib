@@ -64,12 +64,12 @@ public class RelinkableHandle< T extends Observable > extends Handle< T > {
         super(observable, isObserver);
     }
 
-    @Override
+    /** Links the handle to another observable and observes it. */
     public final void linkTo(final T observable) {
         super.internalLinkTo(observable, true);
     }
 
-    @Override
+    /** Links the handle to another observable, whose notifications are passed on only if {@code isObserver}. */
     public final void linkTo(final T observable, final boolean isObserver) {
         super.internalLinkTo(observable, isObserver);
     }

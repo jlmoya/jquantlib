@@ -29,7 +29,10 @@ package org.jquantlib.util;
 
 import org.jquantlib.lang.exceptions.LibraryException;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -65,15 +68,16 @@ public final class ObservableSettings {
 
     private static final ObservableSettings INSTANCE = new ObservableSettings();
     /**
-     * Linked-set preserves insertion order so deferred updates fire in registration order — matches the C++ map
-     * iteration order for the test {@code testObservableSettings}.
+     * A linked set, so that deferred updates come in the order in which they were asked for.
      *
      * <p>All access is synchronized on this object: see
      * {@link #registerDeferredObserver(Observer)},
      * {@link #unregisterDeferredObserver(Observer)} and the snapshot
      * block inside {@link #enableUpdates()}.
      */
-    private final Set< Observer > deferredObservers = new LinkedHashSet<>();
+    private final Set< DefaultObservable.Entry > deferredObservers = new LinkedHashSet<>();
+    /** The ones that {@link #enableUpdates()} has still to update; guarded by the same object. */
+    private final Set< DefaultObservable.Entry > waitingObservers = new HashSet<>();
     private volatile boolean updatesEnabled = true;
     private volatile boolean updatesDeferred = false;
     private volatile boolean runningDeferredUpdates = false;
@@ -112,25 +116,30 @@ public final class ObservableSettings {
         this.updatesEnabled = true;
         this.updatesDeferred = false;
 
-        final Observer[] snapshot;
+        final List< DefaultObservable.Entry > snapshot;
         synchronized ( deferredObservers ) {
             if ( deferredObservers.isEmpty() ) {
                 return;
             }
             // Take snapshot then clear, so a re-entrant disable/enable inside
             // an observer update() doesn't re-process the in-flight set.
-            snapshot = deferredObservers.toArray(new Observer[0]);
+            snapshot = new ArrayList<>(deferredObservers);
+            waitingObservers.addAll(snapshot);
             deferredObservers.clear();
         }
 
         runningDeferredUpdates = true;
         RuntimeException exception = null;
         try {
-            for ( final Observer obs : snapshot ) {
-                if ( obs == null )
-                    continue;
+            for ( final DefaultObservable.Entry entry : snapshot ) {
+                synchronized ( deferredObservers ) {
+                    if ( !waitingObservers.remove(entry) ) {
+                        // unregistered by an observer that was updated before
+                        continue;
+                    }
+                }
                 try {
-                    obs.update();
+                    entry.observer().update();
                 } catch ( final RuntimeException e ) {
                     exception = e;
                 }
@@ -163,18 +172,21 @@ public final class ObservableSettings {
     void registerDeferredObserver(final Observer observer) {
         if ( updatesDeferred && observer != null ) {
             synchronized ( deferredObservers ) {
-                deferredObservers.add(observer);
+                deferredObservers.add(new DefaultObservable.Entry(observer));
             }
         }
     }
 
     /**
-     * Package-private hook used by observables that drop an observer while it sits in the deferred queue.
+     * Package-private hook used by observables that drop an observer. As in C++ its deferred update is dropped too, also
+     * if another observable asked for it.
      */
     void unregisterDeferredObserver(final Observer observer) {
-        if ( observer != null ) {
+        if ( updatesDeferred || runningDeferredUpdates ) {
+            final DefaultObservable.Entry entry = new DefaultObservable.Entry(observer);
             synchronized ( deferredObservers ) {
-                deferredObservers.remove(observer);
+                deferredObservers.remove(entry);
+                waitingObservers.remove(entry);
             }
         }
     }

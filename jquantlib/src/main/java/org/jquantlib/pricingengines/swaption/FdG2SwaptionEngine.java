@@ -33,6 +33,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.Swaption;
+import org.jquantlib.math.Constants;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesherComposite;
 import org.jquantlib.methods.finitedifferences.meshers.FdmSimpleProcess1dMesher;
@@ -175,8 +176,10 @@ public class FdG2SwaptionEngine extends Swaption.EngineImpl {
         final OrnsteinUhlenbeckProcess process1 = new OrnsteinUhlenbeckProcess(model_.a(), model_.sigma());
         final OrnsteinUhlenbeckProcess process2 = new OrnsteinUhlenbeckProcess(model_.b(), model_.eta());
 
-        final Fdm1dMesher xMesher = new FdmSimpleProcess1dMesher(xGrid_, process1, maturity, 1, invEps_, Double.NaN);
-        final Fdm1dMesher yMesher = new FdmSimpleProcess1dMesher(yGrid_, process2, maturity, 1, invEps_, Double.NaN);
+        final Fdm1dMesher xMesher = new FdmSimpleProcess1dMesher(xGrid_, process1, maturity, 1, invEps_,
+                Constants.NULL_REAL);
+        final Fdm1dMesher yMesher = new FdmSimpleProcess1dMesher(yGrid_, process2, maturity, 1, invEps_,
+                Constants.NULL_REAL);
 
         final FdmMesherComposite mesher = new FdmMesherComposite(Arrays.asList(xMesher, yMesher));
 

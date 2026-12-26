@@ -189,7 +189,7 @@ public class DayCounter {
 
     @Override
     public String toString() {
-        return (impl == null) ? "null" : impl.name();
+        return name();
     }
 
     /**

@@ -43,6 +43,8 @@ package org.jquantlib.cashflow;
 import org.jquantlib.QL;
 import org.jquantlib.math.Constants;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.PolymorphicVisitor;
+import org.jquantlib.util.Visitor;
 
 /**
  * @author Daniel Kong
@@ -55,20 +57,31 @@ public class Callability extends Event {
     public Callability(final Price price, final Type type, final Date date) {
         this.price = price;
         this.type = type;
-        this.date = date;
+        this.date = date.clone();
     }
 
     @Override
     public Date date() {
-        return date;
+        return date.clone();
     }
 
     public Price price() {
+        QL.require(price != null, "no price given");
         return price;
     }
 
     public Type type() {
         return type;
+    }
+
+    @Override
+    public void accept(final PolymorphicVisitor pv) {
+        final Visitor< Callability > v = (pv != null) ? pv.visitor(Callability.class) : null;
+        if ( v != null ) {
+            v.visit(this);
+        } else {
+            super.accept(pv);
+        }
     }
 
     public enum Type {Call, Put}

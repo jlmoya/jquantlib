@@ -43,6 +43,12 @@ namespace {
                 [&] { lagrange(CubicInterpolation::SecondDerivative, CubicInterpolation::Lagrange); });
         const LinearInterpolation f(three.begin(), three.end(), ones.begin());
         refused("linear, range", [&] { f(3.123456789); });
+        const std::vector<Real> twice{1.0, 1.0, 2.0}, down{3.0, 2.0, 1.0};
+        const LinearInterpolation g(twice.begin(), twice.end(), ones.begin());
+        const LinearInterpolation h(down.begin(), down.end(), ones.begin());
+        out.addCase("linear, x twice and x downwards", json::object(),
+                    json{g(1.0), g(1.5), h(1.5, true), h(2.5, true), h(3.5, true)});
+        refused("linear, x downwards, range", [&] { h(1.5); });
         const std::vector<Real> strikes{0.01, 0.02, 0.03}, volatilities{0.3, 0.2, 0.25};
         SABRInterpolation sabr(strikes.begin(), strikes.end(), volatilities.begin(), 1.0, 0.02, 0.05, 0.5, 0.3, 0.1,
                                true, true, true, true);

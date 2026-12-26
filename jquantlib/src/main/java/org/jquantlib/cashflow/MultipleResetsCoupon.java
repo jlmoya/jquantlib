@@ -196,7 +196,7 @@ public class MultipleResetsCoupon extends FloatingRateCoupon {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< MultipleResetsCoupon > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< MultipleResetsCoupon > v = (pv != null) ? pv.visitor(MultipleResetsCoupon.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

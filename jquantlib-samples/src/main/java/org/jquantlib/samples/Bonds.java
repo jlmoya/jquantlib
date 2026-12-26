@@ -56,7 +56,7 @@ import org.jquantlib.time.calendars.UnitedStates;
  *
  */
 @SuppressWarnings("unchecked")
-public class Bonds { //implements Runnable {
+public class Bonds implements Runnable {
 
     public static void main(final String[] args) {
         new Bonds().run();

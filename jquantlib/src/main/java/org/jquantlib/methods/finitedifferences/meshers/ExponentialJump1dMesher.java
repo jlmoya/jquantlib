@@ -25,6 +25,7 @@
 package org.jquantlib.methods.finitedifferences.meshers;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.GammaFunction;
 import org.jquantlib.math.distributions.IncompleteGamma;
@@ -81,8 +82,8 @@ public class ExponentialJump1dMesher extends Fdm1dMesher {
         for ( int i = 0; i < steps - 1; ++i ) {
             dminus[i + 1] = dplus[i] = locations[i + 1] - locations[i];
         }
-        dplus[steps - 1] = Double.NaN; // Null<Real>() — no forward step at last node
-        dminus[0] = Double.NaN; // Null<Real>() — no backward step at first node
+        dplus[steps - 1] = Constants.NULL_REAL; // Null<Real>() — no forward step at last node
+        dminus[0] = Constants.NULL_REAL; // Null<Real>() — no backward step at first node
     }
 
     /**
