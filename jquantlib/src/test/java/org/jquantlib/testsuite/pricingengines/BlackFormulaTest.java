@@ -467,6 +467,80 @@ public class BlackFormulaTest {
         assertBachelierBlackFormulaForwardDerivative(Option.Type.Put, strikes, vol);
     }
 
+    /** An option type with a strike and a forward. */
+    private record OptionCase(Option.Type type, double strike, double forward) {
+        double sign() {
+            return type == Option.Type.Call ? 1.0 : -1.0;
+        }
+    }
+
+    /** C++ blackformula.cpp:446-488: the limits of the formulas as the standard deviation goes to zero. */
+    @Test
+    public void testItmProbabilitiesWithZeroVolatility() {
+        QL.info("Testing in-the-money probabilities with zero volatility...");
+        final Option.Type call = Option.Type.Call, put = Option.Type.Put;
+        final OptionCase[] cases = { new OptionCase(call, 0.03, 0.05), new OptionCase(call, 0.05, 0.03),
+                new OptionCase(put, 0.03, 0.05), new OptionCase(put, 0.05, 0.03), new OptionCase(call, 90.0, 100.0),
+                new OptionCase(put, 90.0, 100.0) };
+        final double tinyStdDev = 1.0e-8;
+        for (final OptionCase c : cases) {
+            final double expected = c.sign() * (c.forward - c.strike) > 0.0 ? 1.0 : 0.0;
+            for (final double stdDev : new double[] { tinyStdDev, 0.0 }) {
+                final String what = c + ", standard deviation " + stdDev;
+                assertEquals("Black cash, " + what, expected,
+                        BlackFormula.blackFormulaCashItmProbability(c.type, c.strike, c.forward, stdDev), 1.0e-12);
+                assertEquals("Black asset, " + what, expected,
+                        BlackFormula.blackFormulaAssetItmProbability(c.type, c.strike, c.forward, stdDev), 1.0e-12);
+                assertEquals("Bachelier asset, " + what, expected,
+                        BlackFormula.bachelierBlackFormulaAssetItmProbability(c.type, c.strike, c.forward, stdDev),
+                        1.0e-12);
+            }
+        }
+    }
+
+    /**
+     * C++ blackformula.cpp:490-519: a Bachelier price deep in the money rounds to the exercise value or a few ulps
+     * below it. It still has an implied volatility.
+     */
+    @Test
+    public void testBachelierImpliedVolAtIntrinsic() {
+        QL.info("Testing Bachelier implied volatility for prices at intrinsic value...");
+        final double tte = 0.01;
+        final double vol = 1.0e-5;
+        for (final double forward : new double[] { -0.01, 0.005, 0.05, 1.0 }) {
+            for (final double offset : new double[] { 0.01, 0.03, 0.07 }) {
+                for (final Option.Type type : new Option.Type[] { Option.Type.Call, Option.Type.Put }) {
+                    final double strike = type == Option.Type.Call ? forward - offset : forward + offset;
+                    final double price = BlackFormula.bachelierBlackFormula(type, strike, forward,
+                            vol * Math.sqrt(tte));
+                    final double impliedVol = BlackFormula.bachelierBlackFormulaImpliedVol(type, strike, forward, tte,
+                            price);
+                    assertTrue(type + " " + strike + ", forward " + forward + ": " + impliedVol, impliedVol >= 0.0);
+                }
+            }
+        }
+    }
+
+    /** C++ blackformula.cpp:565-601. */
+    @Test
+    public void testImpliedStdDevApproximationRSStaysFinite() {
+        QL.info("Testing RS implied-standard-deviation approximation away from the money...");
+        final double forward = 1.0;
+        final double discount = 1.0;
+        for (final double ratio : new double[] { 1.01, 1.1, 1.5, 2.0, 3.0, 5.0, 10.0 }) {
+            final double strike = forward / ratio;
+            for (final double stdDev : new double[] { 0.01, 0.05, 0.1, 0.2, 0.4, 0.8, 1.5 }) {
+                for (final Option.Type type : new Option.Type[] { Option.Type.Call, Option.Type.Put }) {
+                    final double price = BlackFormula.blackFormula(type, strike, forward, stdDev, discount);
+                    final double approx = BlackFormula.blackFormulaImpliedStdDevApproximationRS(type, strike, forward,
+                            price, discount);
+                    assertTrue(type + " " + strike + ", standard deviation " + stdDev + ": " + approx,
+                            Double.isFinite(approx) && approx >= 0.0);
+                }
+            }
+        }
+    }
+
     /**
      * Phase 5e.5b-CFC-d-310 foundation: round-trip sanity for Jäckel
      * "Let's Be Rational" closed-form implied-vol solver.

@@ -108,6 +108,8 @@ int main() {
     add("black/stdDev", [&] { return blackFormula(Option::Call, 0.04, 0.05, -0.25); });
     add("black/discount", [&] { return blackFormula(Option::Call, 0.04, 0.05, 0.25, 0.0); });
     add("bachelier/stdDev", [&] { return bachelierBlackFormula(Option::Call, 0.04, 0.05, -0.25); });
+    add("bachelier/less than the exercise value",
+        [&] { return bachelierBlackFormulaImpliedVol(Option::Put, 0.05, 0.03, 2.0, 0.014, 0.8); });
     add("implied/price", [&] { return blackFormulaImpliedStdDev(Option::Call, 0.04, 0.05, -0.0125); });
     add("implied/discount first", [&] { return blackFormulaImpliedStdDev(Option::Call, 0.04, 0.05, -0.01, -1.0); });
     add("implied/negative guess",

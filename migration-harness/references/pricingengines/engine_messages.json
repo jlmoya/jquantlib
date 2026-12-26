@@ -46,6 +46,11 @@
       "name": "bachelier/stdDev"
     },
     {
+      "expected": "bachelierBlackFormulaImpliedVolExact(theta=-1,strike=0.05,forward=0.03,tte=2,price=0.0175): option price implies negative time value (-0.0025)",
+      "inputs": {},
+      "name": "bachelier/less than the exercise value"
+    },
+    {
       "expected": "option price (-0.0125) must be non-negative",
       "inputs": {},
       "name": "implied/price"
@@ -658,7 +663,7 @@
   ],
   "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
   "cpp_version": "1.44.1",
-  "generated_at": "2026-12-26T05:44:28Z",
+  "generated_at": "2026-12-26T06:13:03Z",
   "generated_by": "engine_messages_probe",
   "test_group": "pricingengines/engine_messages"
 }
