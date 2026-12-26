@@ -106,19 +106,7 @@ public class Actual365Fixed extends DayCounter {
         @Override
         public /*@Time*/ double yearFraction(final Date dateStart, final Date dateEnd, final Date refPeriodStart,
                 final Date refPeriodEnd) /* @ReadOnly */ {
-            // Phase 5e.5b-CFC-d-314: mirror C++
-            // ql/time/daycounters/actual365fixed.hpp:55-58 verbatim:
-            //   return daysBetween(d1, d2) / 365.0;
-            // where the free function daysBetween(d1, d2) is
-            // (d2-d1) + d2.fractionOfDay() - d1.fractionOfDay()
-            // (ql/time/date.cpp:719-722). For day-only Dates the fraction
-            // terms are both 0 and the result is identical to the prior
-            // integer-only branch; for intraday Dates this preserves the
-            // sub-day component as required by C++ test-suite
-            // testFdmHestonIntradayPricing.
-            final long days = dayCount(dateStart, dateEnd);
-            final double fractional = dateEnd.fractionOfDay() - dateStart.fractionOfDay();
-            return ((double) days + fractional) / 365.0;
+            return Date.daysBetween(dateStart, dateEnd) / 365.0;
         }
 
     }
@@ -143,14 +131,14 @@ public class Actual365Fixed extends DayCounter {
         @Override
         public /*@Time*/ double yearFraction(final Date d1, final Date d2,
                 final Date refPeriodStart, final Date refPeriodEnd) /* @ReadOnly */ {
-            if (d1.equals(d2)) {
+            if (d1.compareExact(d2) == 0) {
                 return 0.0;
             }
             QL.require(!refPeriodStart.isNull(), "invalid refPeriodStart");
             QL.require(!refPeriodEnd.isNull(), "invalid refPeriodEnd");
 
-            final double dcs = dayCount(d1, d2);
-            final double dcc = dayCount(refPeriodStart, refPeriodEnd);
+            final double dcs = Date.daysBetween(d1, d2);
+            final double dcc = Date.daysBetween(refPeriodStart, refPeriodEnd);
             final int months = (int) Math.round(12.0 * dcc / 365.0);
             QL.require(months != 0, "invalid reference period for Act/365 Canadian; must be longer than a month");
             final int frequency = 12 / months;

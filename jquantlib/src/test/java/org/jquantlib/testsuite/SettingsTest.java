@@ -76,8 +76,9 @@ public class SettingsTest {
     public void testNotificationsOnDateChange() {
         QL.info("Testing notifications on evaluation-date change...");
 
-        final Date d1 = new Date(11, Month.February, 2021);
-        final Date d2 = new Date(12, Month.February, 2021);
+        // the dates of C++ built with QL_HIGH_RESOLUTION_DATE
+        final Date d1 = new Date(11, Month.February, 2021, 9, 17, 0);
+        final Date d2 = new Date(11, Month.February, 2021, 10, 21, 0);
 
         // Save and restore evaluation date to avoid side-effects
         final Date saved = new Settings().evaluationDate().clone();
@@ -95,6 +96,13 @@ public class SettingsTest {
 
             // Set to different date — notification expected.
             new Settings().setEvaluationDate(d2);
+            if (!flag.isUp()) {
+                fail("missing notification");
+            }
+
+            // and between days
+            flag.lower();
+            new Settings().setEvaluationDate(new Date(12, Month.February, 2021));
             if (!flag.isUp()) {
                 fail("missing notification");
             }
