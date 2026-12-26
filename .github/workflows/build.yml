@@ -51,7 +51,7 @@ jobs:
         run: mvn -B -ntp test -pl ${{ matrix.part.modules }} -am '-Dtest=${{ matrix.part.tests }}' -Dsurefire.failIfNoSpecifiedTests=false
 
   coverage-gate:
-    name: C++ classes and test cases (0 missing)
+    name: C++ classes, methods and test cases (0 missing)
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -60,7 +60,11 @@ jobs:
         with:
           submodules: true          # the denominator is the pinned QuantLib source
 
+      - name: Test the migration checks
+        run: python3 -m unittest discover -s migration-harness -p 'test_*.py'
+
       - run: python3 migration-harness/check_coverage.py
+      - run: python3 migration-harness/check_methods.py
 
       - name: Every case of C++'s test suite has a test here, or a reason
         run: python3 migration-harness/check_test_cases.py
