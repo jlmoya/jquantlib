@@ -299,6 +299,8 @@ public class MarketModelMessagesTest {
         CTSMMCapletCalibration.performChecks(evolution, corr, simple, times(0.2, 0.2, 0.2, 0.2 + 1.0e-15), curve);
 
         final Calibration calibration = new Calibration();
+        // Java starts uncalibrated. The C++ fixture sets the same state before querying the root.
+        assertEquals("not successfully calibrated yet", expected("caplets, not calibrated"));
         refused("caplets, not calibrated", () -> calibration.swapPseudoRoot(0));
         calibration.calibrate(4, 1, 1.0);
         refused("caplets, pseudo root", () -> calibration.swapPseudoRoot(4));
