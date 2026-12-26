@@ -33,6 +33,7 @@
 package org.jquantlib.model.marketmodels;
 
 import org.jquantlib.QL;
+import org.jquantlib.SavedSettings;
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
@@ -68,8 +69,7 @@ import java.util.List;
  * historical date and feeds the relative differences of successive forward rates into a
  * {@link SequenceStatistics} accumulator.
  *
- * <p>Java port of QuantLib v1.42.1 {@code ql/models/marketmodels/historicalforwardratesanalysis.hpp}
- * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * <p>Java port of QuantLib v1.44.1 {@code ql/models/marketmodels/historicalforwardratesanalysis.hpp}.
  *
  * <p>The C++ original is a template over {@code Traits} (Discount / ZeroYield / ForwardRate)
  * and {@code Interpolator} (LogLinear / Linear / Cubic). The Java port translates this into
@@ -103,7 +103,7 @@ public interface HistoricalForwardRatesAnalysis {
     /**
      * Performs the historical-forward-rates analysis. Mirrors the C++ free function
      * {@code historicalForwardRatesAnalysis<Traits, Interpolator>} in
-     * {@code historicalforwardratesanalysis.hpp} lines 43-195 of v1.42.1.
+     * {@code historicalforwardratesanalysis.hpp} (v1.44.1).
      *
      * <p>For each historical date {@code currentDate} between {@code startDate} and {@code endDate}
      * (advanced by {@code step}), this:
@@ -140,6 +140,7 @@ public interface HistoricalForwardRatesAnalysis {
      * @param swapIndexes             swap indexes whose fixings drive the swap helpers
      * @param yieldCurveDayCounter    day-counter for the bootstrapped yield curve
      * @param yieldCurveAccuracy      bootstrap accuracy tolerance (e.g. 1.0e-12)
+     * @param interpolator            interpolator of the curve, or {@code null} for the default one of its class
      */
     static < T extends Traits, I extends Interpolation.Interpolator,
             B extends Bootstrap > void historicalForwardRatesAnalysis(
@@ -150,7 +151,7 @@ public interface HistoricalForwardRatesAnalysis {
             final List< Period > fixingPeriods, final Date startDate, final Date endDate, final Period step,
             final InterestRateIndex fwdIndex, final Period initialGap, final Period horizon,
             final List< ? extends IborIndex > iborIndexes, final List< ? extends SwapIndex > swapIndexes,
-            final DayCounter yieldCurveDayCounter, final double yieldCurveAccuracy) {
+            final DayCounter yieldCurveDayCounter, final double yieldCurveAccuracy, final I interpolator) {
 
         statistics.reset();
         skippedDates.clear();
@@ -159,20 +160,15 @@ public interface HistoricalForwardRatesAnalysis {
         failedDatesErrorMessage.clear();
         fixingPeriods.clear();
 
-        // Save and restore the evaluation-date / enforces-fixings settings manually since
-        // {@code org.jquantlib.SavedSettings} is currently a stub (Phase 2 follow-up).
-        final Settings settings = new Settings();
-        final Date savedEvalDate = settings.evaluationDate();
-        final boolean savedEnforcesFixings = settings.isEnforcesTodaysHistoricFixings();
-        try {
-            settings.setEnforcesTodaysHistoricFixings(true);
+        try ( SavedSettings backup = new SavedSettings() ) {
+            new Settings().setEnforcesTodaysHistoricFixings(true);
 
             final List< RateHelper > rateHelpers = new ArrayList<>();
 
             // Create DepositRateHelpers
             final List< SimpleQuote > iborQuotes = new ArrayList<>();
             for ( final IborIndex ibor : iborIndexes ) {
-                final SimpleQuote quote = new SimpleQuote(0.0);
+                final SimpleQuote quote = new SimpleQuote();
                 iborQuotes.add(quote);
                 final Handle< Quote > quoteHandle = new Handle< Quote >(quote);
                 rateHelpers.add(new DepositRateHelper(quoteHandle, ibor.tenor(), ibor.fixingDays(),
@@ -182,7 +178,7 @@ public interface HistoricalForwardRatesAnalysis {
             // Create SwapRateHelpers
             final List< SimpleQuote > swapQuotes = new ArrayList<>();
             for ( final SwapIndex swap : swapIndexes ) {
-                final SimpleQuote quote = new SimpleQuote(0.0);
+                final SimpleQuote quote = new SimpleQuote();
                 swapQuotes.add(quote);
                 final Handle< Quote > quoteHandle = new Handle< Quote >(quote);
                 rateHelpers.add(new SwapRateHelper(quoteHandle, swap.tenor(), swap.fixingCalendar(),
@@ -206,12 +202,12 @@ public interface HistoricalForwardRatesAnalysis {
             final DayCounter indexDayCounter = fwdIndex.dayCounter();
             final Calendar cal = fwdIndex.fixingCalendar();
 
-            // Bootstrap the yield curve at the current date — once, then mutated by setting
-            // evaluationDate.
+            // The curve moves with the evaluation date.
             final int settlementDays = 0;
             final RateHelper[] helperArr = rateHelpers.toArray(new RateHelper[0]);
             final PiecewiseYieldCurve< T, I, B > yc = new PiecewiseYieldCurve< T, I, B >(classT, classI, classB,
-                    settlementDays, cal, helperArr, yieldCurveDayCounter);
+                    settlementDays, cal, helperArr, yieldCurveDayCounter, new Handle[0], new Date[0],
+                    yieldCurveAccuracy, interpolator);
 
             // start with a valid business date
             Date currentDate = cal.advance(startDate, new Period(1, TimeUnit.Days), BusinessDayConvention.Following);
@@ -246,7 +242,7 @@ public interface HistoricalForwardRatesAnalysis {
                         // The Java surface requires an explicit Frequency for the (Date,Period,DC,Comp)
                         // overload; with Compounding.Simple the Frequency argument is unused (the
                         // simple-compounding formula has no frequency), so we pass Annual as a
-                        // placeholder — matches v1.42.1 behavior.
+                        // placeholder.
                         fwdRates[i] = yc.forwardRate(d, indexTenor, indexDayCounter, Compounding.Simple,
                                 Frequency.Annual).rate();
                     }
@@ -277,10 +273,39 @@ public interface HistoricalForwardRatesAnalysis {
 
                 currentDate = cal.advance(currentDate, step, BusinessDayConvention.Following);
             }
-        } finally {
-            settings.setEvaluationDate(savedEvalDate);
-            settings.setEnforcesTodaysHistoricFixings(savedEnforcesFixings);
         }
+    }
+
+    /** With the default interpolator of its class. */
+    static < T extends Traits, I extends Interpolation.Interpolator,
+            B extends Bootstrap > void historicalForwardRatesAnalysis(
+            final Class< T > classT, final Class< I > classI, final Class< B > classB,
+            final SequenceStatistics statistics,
+            final List< Date > skippedDates, final List< String > skippedDatesErrorMessage,
+            final List< Date > failedDates, final List< String > failedDatesErrorMessage,
+            final List< Period > fixingPeriods, final Date startDate, final Date endDate, final Period step,
+            final InterestRateIndex fwdIndex, final Period initialGap, final Period horizon,
+            final List< ? extends IborIndex > iborIndexes, final List< ? extends SwapIndex > swapIndexes,
+            final DayCounter yieldCurveDayCounter, final double yieldCurveAccuracy) {
+        historicalForwardRatesAnalysis(classT, classI, classB, statistics, skippedDates, skippedDatesErrorMessage,
+                failedDates, failedDatesErrorMessage, fixingPeriods, startDate, endDate, step, fwdIndex, initialGap,
+                horizon, iborIndexes, swapIndexes, yieldCurveDayCounter, yieldCurveAccuracy, null);
+    }
+
+    /** With an accuracy of 1e-12. */
+    static < T extends Traits, I extends Interpolation.Interpolator,
+            B extends Bootstrap > void historicalForwardRatesAnalysis(
+            final Class< T > classT, final Class< I > classI, final Class< B > classB,
+            final SequenceStatistics statistics,
+            final List< Date > skippedDates, final List< String > skippedDatesErrorMessage,
+            final List< Date > failedDates, final List< String > failedDatesErrorMessage,
+            final List< Period > fixingPeriods, final Date startDate, final Date endDate, final Period step,
+            final InterestRateIndex fwdIndex, final Period initialGap, final Period horizon,
+            final List< ? extends IborIndex > iborIndexes, final List< ? extends SwapIndex > swapIndexes,
+            final DayCounter yieldCurveDayCounter) {
+        historicalForwardRatesAnalysis(classT, classI, classB, statistics, skippedDates, skippedDatesErrorMessage,
+                failedDates, failedDatesErrorMessage, fixingPeriods, startDate, endDate, step, fwdIndex, initialGap,
+                horizon, iborIndexes, swapIndexes, yieldCurveDayCounter, 1.0e-12);
     }
 
     /**
