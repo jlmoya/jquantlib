@@ -57,13 +57,11 @@ import static org.jquantlib.time.Month.*;
  * JQuantLib rules, the following v1.42.1 changes are folded in:
  * <ul>
  *   <li>"Day after Ascension" (em+39) is observed for all years
- *       {@code y >= 2009} (previously only the one-off 22 May 2009 was
- *       hardcoded);</li>
+ *       {@code y >= 2009}.</li>
  *   <li>"General Prayer Day" (em+25) is dropped from 2024 onwards
  *       ({@code y <= 2023}) per the 2023 Danish reform;</li>
  *   <li>24 December (Christmas Eve) and 31 December (New Year's Eve) are
- *       always observed as closed (previously only the 2007/2008/2009 special
- *       cases).</li>
+ *       always observed as closed.</li>
  * </ul>
  *
  * @author Jia Jia

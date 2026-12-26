@@ -45,7 +45,7 @@ import org.jquantlib.time.Weekday;
  * This calendar has no predefined set of business days. Holidays and weekdays can be defined by means of the provided
  * interface.
  * <p>
- * Phase 5e.5b-CFC-d-14: ported from C++ v1.42.1 ql/time/calendars/bespokecalendar.{hpp,cpp}.
+ * ported from C++ v1.42.1 ql/time/calendars/bespokecalendar.{hpp,cpp}.
  * <p>
  * Note on linked-instances semantics: the C++ port keeps a {@code shared_ptr} to a single {@code BespokeCalendar::Impl}
  * so that copies remain linked. Java does not have copy constructors; each {@code new BespokeCalendar(name)} carries

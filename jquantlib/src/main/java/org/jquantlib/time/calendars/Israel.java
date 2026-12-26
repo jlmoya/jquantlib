@@ -524,8 +524,7 @@ public class Israel extends Calendar {
          * SHIR uses a Saturday+Sunday weekend: C++ declares
          * {@code class Israel::ShirImpl final : public Calendar::WesternImpl}
          * in both v1.42.1 and v1.43, and {@code WesternImpl::isWeekend} is
-         * Saturday+Sunday. This previously returned Friday+Saturday, which was
-         * wrong in both versions.
+         * Saturday and Sunday.
          */
         @Override
         public boolean isWeekend(final Weekday w) {

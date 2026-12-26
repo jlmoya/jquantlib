@@ -82,9 +82,7 @@ public class SouthAfrica extends Calendar {
         @Override
         public String name() {
             // C++ southafrica.hpp: name() returns "South Africa" (with a
-            // space). The port previously returned "SouthAfrica", which is a
-            // pre-existing mismatch — calendar names are user-visible and are
-            // used when identifying a calendar, so follow C++ exactly.
+            // space). Calendar names identify calendars.
             return "South Africa";
         }
 
