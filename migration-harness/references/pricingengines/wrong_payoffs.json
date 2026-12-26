@@ -808,7 +808,7 @@
       "expected": {
         "cash/American": "only european exercise is supported",
         "cash/Bermudan": "only european exercise is supported",
-        "cash/European": 5.222069843926665,
+        "cash/European": 5.237325101690361,
         "floating/American": "only european exercise is supported",
         "floating/Bermudan": "only european exercise is supported",
         "floating/European": "floating payoff not handled",
@@ -820,7 +820,7 @@
         "percentage/European": 0.0,
         "plain/American": "only european exercise is supported",
         "plain/Bermudan": "only european exercise is supported",
-        "plain/European": 9.358079692412755
+        "plain/European": 9.373529694552468
       },
       "inputs": {},
       "name": "MCHestonHullWhiteEngine"
@@ -2678,7 +2678,7 @@
   ],
   "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
   "cpp_version": "1.44.1",
-  "generated_at": "2026-12-26T19:22:33Z",
+  "generated_at": "2026-12-26T20:30:41Z",
   "generated_by": "wrong_payoffs_probe",
   "test_group": "pricingengines/wrong_payoffs"
 }
