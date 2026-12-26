@@ -44,23 +44,23 @@ import org.jquantlib.termstructures.credit.SurvivalProbabilityStructure;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
-import org.jquantlib.util.DataFormatters;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.jquantlib.util.DataFormatters.number;
+import static org.jquantlib.util.DataFormatters.ordinal;
 
 /**
- * Default probability term structure — Java port of QuantLib v1.42.1 {@code DefaultProbabilityTermStructure}
+ * Default probability term structure — Java port of QuantLib v1.44.1 {@code DefaultProbabilityTermStructure}
  * ({@code ql/termstructures/defaulttermstructure.{hpp,cpp}}).
  *
  * <p>Abstract base for credit term structures. Concrete implementations
  * implement the {@code survivalProbabilityImpl(Time)} and {@code defaultDensityImpl(Time)} hooks; the public surface
  * gives the standard survival/default-probability/default-density/hazard-rate accessors with date or time inputs.
  *
- * <p>Mirrors C++ jump-quote handling: optional time-of-default jumps reduce
- * survival probability multiplicatively at each jump time.
+ * <p>Jumps multiply the survival probabilities after their dates, which can be in any order. One that is not after the
+ * reference date does not count, as for yield curves.
  *
  * @see HazardRateStructure
  * @see SurvivalProbabilityStructure
@@ -182,15 +182,19 @@ public abstract class DefaultProbabilityTermStructure extends AbstractTermStruct
 
         if ( !jumps.isEmpty() ) {
             double jumpEffect = 1.0;
-            for ( int i = 0; i < nJumps && jumpTimes.get(i) < t; ++i ) {
-                final Handle< Quote > q = jumps.get(i);
-                QL.require(!q.empty() && q.currentLink().isValid(), "invalid " + DataFormatters.ordinal(i + 1) + " jump quote");
-                final double thisJump = q.currentLink().value();
-                if ( !(thisJump > 0.0 && thisJump <= 1.0) ) {
-                    throw new LibraryException("invalid " + DataFormatters.ordinal(i + 1) + " jump value: "
-                            + number(thisJump));
+            for ( int i = 0; i < nJumps; ++i ) {
+                if ( jumpTimes.get(i) > 0 && jumpTimes.get(i) < t ) {
+                    final Quote jump = jumps.get(i).currentLink();
+                    if ( !jump.isValid() ) {
+                        throw new LibraryException("invalid " + ordinal(i + 1) + " jump quote");
+                    }
+                    final double thisJump = jump.value();
+                    if ( !(thisJump > 0.0 && thisJump <= 1.0) ) {
+                        throw new LibraryException(
+                                "invalid " + ordinal(i + 1) + " jump value: " + number(thisJump));
+                    }
+                    jumpEffect *= thisJump;
                 }
-                jumpEffect *= thisJump;
             }
             return jumpEffect * survivalProbabilityImpl(t);
         }
@@ -221,6 +225,10 @@ public abstract class DefaultProbabilityTermStructure extends AbstractTermStruct
         return defaultProbability(t, false);
     }
 
+    /**
+     * Before the reference date the default probability counts as null, so {@code d1} can be earlier. This helps where a
+     * protection starts a couple of days before the reference date because dates were adjusted.
+     */
     public double defaultProbability(final Date d1, final Date d2, final boolean extrapolate) {
         QL.require(d1.le(d2), "initial date (" + d1 + ") later than final date (" + d2 + ")");
         final double p1 = d1.lt(referenceDate()) ? 0.0 : defaultProbability(d1, extrapolate);

@@ -39,6 +39,7 @@ import org.jquantlib.instruments.CreditDefaultSwap.PricingModel;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.RelinkableHandle;
+import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.DefaultProbabilityTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.BusinessDayConvention;
@@ -89,23 +90,27 @@ public abstract class CdsHelper extends RelativeDateDefaultProbabilityHelper {
     protected CreditDefaultSwap swap_;
     protected Date protectionStart_;
     protected Date startDate_;
+    /** Null if it is left to the swap. */
+    protected final Date tradeDate_;
 
     //
     // public constructors
     //
 
     /**
-     * Full constructor mirroring C++
-     * {@code CdsHelper(quote, tenor, settlementDays, calendar, frequency, paymentConvention, rule, dayCounter,
-     * recoveryRate, discountCurve, settlesAccrual=true, paysAtDefaultTime=true, startDate=Date(),
-     * lastPeriodDayCounter=DayCounter(), rebatesAccrual=true, model=CreditDefaultSwap::Midpoint)}.
+     * Mirrors C++ QuantLib v1.44.1 {@code ql/termstructures/credit/defaultprobabilityhelpers.hpp:79-96}.
+     *
+     * @param startDate            start of the schedule; null to start with the protection
+     * @param lastPeriodDayCounter null for the usual one
+     * @param tradeDate            trade date of the swap, from which its accrual rebate is counted; null to leave it to
+     *                             the swap, which takes it from the start of the protection
      */
     protected CdsHelper(final Handle< Quote > quote, final Period tenor, final int settlementDays,
             final Calendar calendar, final Frequency frequency, final BusinessDayConvention paymentConvention,
             final DateGeneration.Rule rule, final DayCounter dayCounter, final double recoveryRate,
             final Handle< YieldTermStructure > discountCurve, final boolean settlesAccrual,
             final boolean paysAtDefaultTime, final Date startDate, final DayCounter lastPeriodDayCounter,
-            final boolean rebatesAccrual, final PricingModel model) {
+            final boolean rebatesAccrual, final PricingModel model, final Date tradeDate) {
         super(quote);
         this.tenor_ = tenor;
         this.settlementDays_ = settlementDays;
@@ -123,6 +128,7 @@ public abstract class CdsHelper extends RelativeDateDefaultProbabilityHelper {
         this.model_ = model;
         this.probability_ = new RelinkableHandle< DefaultProbabilityTermStructure >();
         this.startDate_ = startDate;
+        this.tradeDate_ = tradeDate == null ? null : tradeDate.clone();
 
         initializeDates();
 
@@ -131,35 +137,16 @@ public abstract class CdsHelper extends RelativeDateDefaultProbabilityHelper {
         }
     }
 
-    /** Convenience constructor mirroring the spread-only quote variant. */
+    /** With the number itself as the quote. */
     protected CdsHelper(final double quote, final Period tenor, final int settlementDays, final Calendar calendar,
             final Frequency frequency, final BusinessDayConvention paymentConvention, final DateGeneration.Rule rule,
             final DayCounter dayCounter, final double recoveryRate, final Handle< YieldTermStructure > discountCurve,
             final boolean settlesAccrual, final boolean paysAtDefaultTime, final Date startDate,
-            final DayCounter lastPeriodDayCounter, final boolean rebatesAccrual, final PricingModel model) {
-        super(quote);
-        this.tenor_ = tenor;
-        this.settlementDays_ = settlementDays;
-        this.calendar_ = calendar;
-        this.frequency_ = frequency;
-        this.paymentConvention_ = paymentConvention;
-        this.rule_ = rule;
-        this.dayCounter_ = dayCounter;
-        this.recoveryRate_ = recoveryRate;
-        this.discountCurve_ = discountCurve;
-        this.settlesAccrual_ = settlesAccrual;
-        this.paysAtDefaultTime_ = paysAtDefaultTime;
-        this.lastPeriodDC_ = lastPeriodDayCounter;
-        this.rebatesAccrual_ = rebatesAccrual;
-        this.model_ = model;
-        this.probability_ = new RelinkableHandle< DefaultProbabilityTermStructure >();
-        this.startDate_ = startDate;
-
-        initializeDates();
-
-        if ( discountCurve != null ) {
-            discountCurve.addObserver(this);
-        }
+            final DayCounter lastPeriodDayCounter, final boolean rebatesAccrual, final PricingModel model,
+            final Date tradeDate) {
+        this(new Handle< Quote >(new SimpleQuote(quote)), tenor, settlementDays, calendar, frequency,
+                paymentConvention, rule, dayCounter, recoveryRate, discountCurve, settlesAccrual, paysAtDefaultTime,
+                startDate, lastPeriodDayCounter, rebatesAccrual, model, tradeDate);
     }
 
     //

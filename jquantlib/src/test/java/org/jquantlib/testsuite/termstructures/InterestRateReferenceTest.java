@@ -68,7 +68,7 @@ public class InterestRateReferenceTest {
         try {
             actual = f.get();
         } catch (final LibraryException e) {
-            actual = "error";
+            actual = e.getMessage();
         } catch (final RuntimeException e) {
             actual = e.toString();
         }
@@ -100,12 +100,20 @@ public class InterestRateReferenceTest {
                     () -> new InterestRate(0.04, dc, comp.get(), freq).compoundFactor(t));
             check("discountFactor" + at, e.get("discountFactor"),
                     () -> new InterestRate(-0.01, dc, comp.get(), freq).discountFactor(t));
+            check("firstDerivative" + at, e.get("firstDerivative"),
+                    () -> new InterestRate(0.04, dc, comp.get(), freq).discountFactorFirstDerivative(t));
+            check("secondDerivative" + at, e.get("secondDerivative"),
+                    () -> new InterestRate(0.04, dc, comp.get(), freq).discountFactorSecondDerivative(t));
+            check("firstDerivativeOfNegativeRate" + at, e.get("firstDerivativeOfNegativeRate"),
+                    () -> new InterestRate(-0.01, dc, comp.get(), freq).discountFactorFirstDerivative(t));
+            check("secondDerivativeOfNegativeRate" + at, e.get("secondDerivativeOfNegativeRate"),
+                    () -> new InterestRate(-0.01, dc, comp.get(), freq).discountFactorSecondDerivative(t));
             check("impliedRate" + at, e.get("impliedRate"),
                     () -> InterestRate.impliedRate(1.03, dc, comp.get(), freq, t).rate());
             check("impliedFromOne" + at, e.get("impliedFromOne"),
                     () -> InterestRate.impliedRate(1.0, dc, comp.get(), freq, t).rate());
         }
-        assertNoFailures(4 * 240);
+        assertNoFailures(8 * 240);
     }
 
     @Test

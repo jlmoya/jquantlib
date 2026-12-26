@@ -120,6 +120,13 @@ public class CashFlowsYieldTest {
             return leg;
         }
         final Leg leg = coupons(name.equals("ex-coupon"));
+        if (name.equals("with amounts between the coupons")) {
+            // none of the coupons after them starts on the date of the flow before it
+            leg.add(5, new SimpleCashFlow(7.0, new Date(20, Month.October, 2026)));
+            leg.add(2, new SimpleCashFlow(-3.0, new Date(2, Month.June, 2025)));
+            leg.add(new Redemption(100.0, END.add(20)));
+            return leg;
+        }
         leg.add(new Redemption(100.0, END));
         return leg;
     }
@@ -137,6 +144,9 @@ public class CashFlowsYieldTest {
             case "act/360 simple" -> new InterestRate(0.04, new Actual360(), Compounding.Simple, Frequency.Annual);
             case "act/365 simple then quarterly" -> new InterestRate(0.06, new Actual365Fixed(),
                     Compounding.SimpleThenCompounded, Frequency.Quarterly);
+            case "30/360 semiannual then simple" -> new InterestRate(0.05,
+                    new Thirty360(Thirty360.Convention.BondBasis), Compounding.CompoundedThenSimple,
+                    Frequency.Semiannual);
             default -> throw new IllegalArgumentException(name);
         };
     }

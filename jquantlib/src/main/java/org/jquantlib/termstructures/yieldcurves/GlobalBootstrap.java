@@ -35,7 +35,7 @@ import java.util.List;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.Constants;
-import org.jquantlib.math.interpolations.Interpolation.Interpolator;
+import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.CostFunction;
 import org.jquantlib.math.optimization.EndCriteria;
@@ -43,47 +43,36 @@ import org.jquantlib.math.optimization.LevenbergMarquardt;
 import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.OptimizationMethod;
 import org.jquantlib.math.optimization.Problem;
-import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.termstructures.Bootstrap;
-import org.jquantlib.termstructures.RateHelper;
+import org.jquantlib.termstructures.BootstrapCurve;
+import org.jquantlib.termstructures.BootstrapHelper;
+import org.jquantlib.termstructures.GlobalGuess;
 import org.jquantlib.time.Date;
 
 /**
- * Global bootstrap for yield curves — solves all pillar values simultaneously via Levenberg-Marquardt rather than
- * pillar-by-pillar root finding.
+ * Global bootstrap: finds all nodes of a curve at the same time with an optimizer, Levenberg-Marquardt by default, rather
+ * than one after the other.
  *
- * <p>Java port of QuantLib v1.42.1 {@code GlobalBootstrap<Curve>} template
- * ({@code ql/termstructures/globalbootstrap.{hpp,cpp}}) specialised for {@link PiecewiseYieldCurve}. Like the inflation
- * sibling at {@code org.jquantlib.termstructures.inflation.GlobalBootstrap}, this is a non-template Java class because
- * the C++ template-parameter {@code Curve} is resolved at runtime via {@link PiecewiseYieldCurve}'s class-token
- * constructor pattern.
+ * <p>Java port of QuantLib v1.44.1 {@code GlobalBootstrap<Curve>} ({@code ql/termstructures/globalbootstrap.hpp:106-495}).
+ * It works for a {@link PiecewiseYieldCurve} and, like {@link org.jquantlib.termstructures.IterativeBootstrap}, for each
+ * {@link BootstrapCurve}, such as a {@link org.jquantlib.termstructures.credit.PiecewiseDefaultCurve}. Inflation curves
+ * have {@code org.jquantlib.termstructures.inflation.GlobalBootstrap}.
  *
  * <h3>Algorithm</h3>
  * <ol>
  *   <li>The first time, and each time if the reference date of the curve moves: collect the instruments whose pillar
- *       is after the reference date and build the sorted dates from their pillars and the additional dates.</li>
- *   <li>Start from the present curve if it holds a solution with the same number of nodes, otherwise from
- *       {@link Traits#guess(int, PiecewiseCurve, boolean)}, pillar by pillar.</li>
- *   <li>Minimize {@code [quoteError() * weight of each instrument] ++ additionalPenalties}.</li>
+ *       is after the reference date and build the sorted dates from their pillars and the additional dates. The curve
+ *       reaches as far as its instruments need.</li>
+ *   <li>Start from the {@link InitialGuess} of the caller, or else from the guess of the traits for the whole curve,
+ *       which is the present curve if it holds a solution with the same number of nodes. Traits without one guess node
+ *       by node.</li>
+ *   <li>Minimize {@code [quoteError() * weight of each instrument] ++ additionalPenalties}. The variables are the nodes,
+ *       transformed if the traits constrain them, and after them the {@link AdditionalBootstrapVariables}.</li>
  * </ol>
  *
- * <h3>Differences from the C++ original</h3>
- * <ul>
- *   <li>The C++ traits expose {@code transformDirect}/{@code transformInverse}: identity for ZeroYield and ForwardRate;
- *       {@code exp/log} for Discount. The Java {@link Traits} interface does not expose these. To preserve the
- *       expected positivity invariants on discount-curve fits, this port detects {@link Discount}-typed traits and
- *       internally applies {@code exp(x)} when writing to the curve and {@code log(x)} when reading from it
- *       (identity for {@link ZeroYield}/{@link ForwardRate}).</li>
- *   <li>When a parent is wired via {@link #setParentBootstrapper(MultiCurveBootstrap)}, {@link #calculate()}
- *       delegates to {@link MultiCurveBootstrap#runMultiCurveBootstrap()}, which drives this instance through the
- *       {@link MultiCurveBootstrapContributor} protocol. A single curve goes through the same methods.</li>
- *   <li>{@link AdditionalBootstrapVariables} (model-parameter optimisation) is ported as of Phase 1.1-A-562-sqv;
- *       see {@link SimpleQuoteVariables} for the concrete implementation. When non-null, the variables-supplied
- *       guesses are appended to the curve-pillar guesses and {@link AdditionalBootstrapVariables#update(Array)}
- *       is invoked on every cost-function call.</li>
- *   <li>Curve nodes are placed at {@code pillarDate()} and the curve's max date is extended to cover every alive
- *       helper's {@code latestRelevantDate()}, mirroring C++ v1.43 {@code globalbootstrap.hpp:250-306}.</li>
- * </ul>
+ * <p>When a parent is wired via {@link #setParentBootstrapper(MultiCurveBootstrap)}, {@link #calculate()} delegates to
+ * {@link MultiCurveBootstrap#runMultiCurveBootstrap()}, which drives this instance through the
+ * {@link MultiCurveBootstrapContributor} protocol. A single curve goes through the same methods.
  *
  * @see PiecewiseYieldCurve
  * @see Traits
@@ -98,22 +87,27 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
     private final double accuracy;
     private final OptimizationMethod optimizer;
     private final EndCriteria endCriteria;
-    private final List< RateHelper > additionalHelpers;
+    private final List< BootstrapHelper< ? > > additionalHelpers;
     private final AdditionalDatesProvider additionalDatesProvider;
     private final AdditionalPenalties additionalPenalties;
     private final AdditionalBootstrapVariables additionalVariables;
     private final double[] instrumentWeights;
+    private final InitialGuess initialGuess;
 
     private Curve ts;
+    private BootstrapCurve< BootstrapHelper< ? > > curve;
     private boolean initialized = false;
     private boolean validCurve = false;
     private MultiCurveBootstrap parentBootstrapper = null;
 
     // set by initialize() and kept until the next one
-    private final List< RateHelper > aliveInstruments = new ArrayList<>();
+    private final List< BootstrapHelper< ? > > aliveInstruments = new ArrayList<>();
     private final List< Double > aliveInstrumentWeights = new ArrayList<>();
-    private final List< RateHelper > aliveAdditionalHelpers = new ArrayList<>();
+    private final List< BootstrapHelper< ? > > aliveAdditionalHelpers = new ArrayList<>();
     private double[] times = null;
+    private double[] data = null;
+    /** Reads the nodes from {@code times} and {@code data}. */
+    private Interpolation interpolation = null;
 
     //
     // SAM interfaces — Java stand-ins for the C++ std::function callbacks.
@@ -129,6 +123,16 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
      * passes them as primitive double[] for consistency with the rest of the package.
      */
     public interface AdditionalPenalties {
+        Array evaluate(double[] times, double[] data);
+    }
+
+    /**
+     * Gives the optimizer a place to start: one value of the curve for each node but the first. C++ calls it
+     * {@code InitialGuessFn}.
+     */
+    public interface InitialGuess {
+
+        /** @param data the present nodes if the curve holds a solution, otherwise empty */
         Array evaluate(double[] times, double[] data);
     }
 
@@ -152,39 +156,49 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
     public GlobalBootstrap(final Class< ? > typeCurve, final double accuracy,
             final OptimizationMethod optimizer, final EndCriteria endCriteria,
             final double[] instrumentWeights) {
-        this(typeCurve, accuracy, optimizer, endCriteria, instrumentWeights, null, null, null);
+        this(typeCurve, accuracy, optimizer, endCriteria, instrumentWeights, null);
     }
 
-    /**
-     * Full constructor. {@code additionalHelpers}, {@code additionalDatesProvider}, {@code additionalPenalties},
-     * {@code instrumentWeights} are optional and may be {@code null}. Equivalent to invoking the
-     * {@link #GlobalBootstrap(Class, double, OptimizationMethod, EndCriteria, double[], List,
-     * AdditionalDatesProvider, AdditionalPenalties, AdditionalBootstrapVariables)} overload with
-     * {@code additionalVariables = null}.
-     */
+    public GlobalBootstrap(final Class< ? > typeCurve, final double accuracy,
+            final OptimizationMethod optimizer, final EndCriteria endCriteria,
+            final double[] instrumentWeights, final InitialGuess initialGuess) {
+        this(typeCurve, accuracy, optimizer, endCriteria, instrumentWeights, null, null, null, null, initialGuess);
+    }
+
     public GlobalBootstrap(final Class< ? > typeCurve, final double accuracy,
             final OptimizationMethod optimizer, final EndCriteria endCriteria,
             final double[] instrumentWeights,
-            final List< RateHelper > additionalHelpers,
+            final List< ? extends BootstrapHelper< ? > > additionalHelpers,
             final AdditionalDatesProvider additionalDatesProvider,
             final AdditionalPenalties additionalPenalties) {
         this(typeCurve, accuracy, optimizer, endCriteria, instrumentWeights, additionalHelpers,
                 additionalDatesProvider, additionalPenalties, null);
     }
 
+    public GlobalBootstrap(final Class< ? > typeCurve, final double accuracy,
+            final OptimizationMethod optimizer, final EndCriteria endCriteria,
+            final double[] instrumentWeights,
+            final List< ? extends BootstrapHelper< ? > > additionalHelpers,
+            final AdditionalDatesProvider additionalDatesProvider,
+            final AdditionalPenalties additionalPenalties,
+            final AdditionalBootstrapVariables additionalVariables) {
+        this(typeCurve, accuracy, optimizer, endCriteria, instrumentWeights, additionalHelpers,
+                additionalDatesProvider, additionalPenalties, additionalVariables, null);
+    }
+
     /**
-     * Full constructor with {@link AdditionalBootstrapVariables} support. Mirrors C++
-     * {@code GlobalBootstrap<Curve>(additionalHelpers, additionalDates, additionalPenalties, accuracy,
-     * optimizer, endCriteria, additionalVariables, instrumentWeights)} at
-     * {@code ql/termstructures/globalbootstrap.hpp:116}.
+     * All but the first argument are optional: {@link Constants#NULL_REAL} leaves the accuracy to the curve, and null
+     * stands for the default optimizer and end criteria, for equal weights, and for nothing in addition to the
+     * instruments. Mirrors C++ QuantLib v1.44.1 {@code ql/termstructures/globalbootstrap.hpp:120-128}.
      */
     public GlobalBootstrap(final Class< ? > typeCurve, final double accuracy,
             final OptimizationMethod optimizer, final EndCriteria endCriteria,
             final double[] instrumentWeights,
-            final List< RateHelper > additionalHelpers,
+            final List< ? extends BootstrapHelper< ? > > additionalHelpers,
             final AdditionalDatesProvider additionalDatesProvider,
             final AdditionalPenalties additionalPenalties,
-            final AdditionalBootstrapVariables additionalVariables) {
+            final AdditionalBootstrapVariables additionalVariables,
+            final InitialGuess initialGuess) {
 
         QL.require(typeCurve != null, "GlobalBootstrap: typeCurve is null");
         this.typeCurve = typeCurve;
@@ -197,6 +211,7 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
         this.additionalPenalties = additionalPenalties;
         this.additionalVariables = additionalVariables;
         this.instrumentWeights = instrumentWeights == null ? null : instrumentWeights.clone();
+        this.initialGuess = initialGuess;
     }
 
     //
@@ -204,23 +219,32 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
     //
 
     @Override
+    public GlobalBootstrap< Curve > copy() {
+        return new GlobalBootstrap<>(typeCurve, accuracy, optimizer, endCriteria, instrumentWeights, additionalHelpers,
+                additionalDatesProvider, additionalPenalties, additionalVariables, initialGuess);
+    }
+
+    @Override
     public void setup(final Curve ts) {
         QL.ensure(ts != null, "TermStructure cannot be null");
         this.ts = ts;
+        setup(new YieldNodes(ts));
+    }
 
-        // Register the curve as observer of the helpers + additional helpers.
-        final RateHelper[] instruments = ts.instruments();
-        for ( final RateHelper rh : instruments ) {
-            rh.addObserver(ts);
-        }
-        for ( final RateHelper rh : additionalHelpers ) {
-            rh.addObserver(ts);
-        }
+    @Override
+    @SuppressWarnings("unchecked")
+    public < H extends BootstrapHelper< ? > > void setup(final BootstrapCurve< H > curve) {
+        // the helpers all come from this curve, and the additional ones must be of the same kind
+        this.curve = (BootstrapCurve< BootstrapHelper< ? > >) curve;
+        final List< BootstrapHelper< ? > > instruments = this.curve.instruments();
+        instruments.forEach(this.curve::observe);
+        additionalHelpers.forEach(this.curve::observe);
 
-        QL.require(instrumentWeights == null || instrumentWeights.length == instruments.length,
+        QL.require(instrumentWeights == null || instrumentWeights.length == instruments.size(),
                 "GlobalBootstrap: number of instrument weights (" + (instrumentWeights == null ? 0
                         : instrumentWeights.length) + ") must match number of instruments ("
-                        + instruments.length + ")");
+                        + instruments.size() + ")");
+        // the helpers may be invalid now and valid later, when the curve is needed
     }
 
     @Override
@@ -228,12 +252,12 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
 
         if ( parentBootstrapper != null ) {
             // Multi-curve path: delegate to the parent coordinator, which drives this contributor through the
-            // 5-method MultiCurveBootstrapContributor protocol below. Mirrors C++ globalbootstrap.hpp:405-412.
+            // 5-method MultiCurveBootstrapContributor protocol below. Mirrors C++ globalbootstrap.hpp:470-477.
             parentBootstrapper.runMultiCurveBootstrap();
             return;
         }
 
-        final double effectiveAccuracy = accuracy != Constants.NULL_REAL ? accuracy : ts.accuracy();
+        final double effectiveAccuracy = accuracy != Constants.NULL_REAL ? accuracy : curve.accuracy();
 
         // Late default construction of optimiser & criteria — mirrors C++ which honours the curve's accuracy_.
         final OptimizationMethod opt = optimizer != null ? optimizer
@@ -277,31 +301,29 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
 
     /** Finds the instruments in use, the dates and times of the curve, and whether its data can be the first guess. */
     private void initialize() {
-        final Traits traits = ts.traits();
-        final Interpolator interpolator = ts.interpolator();
-        final RateHelper[] instruments = ts.instruments();
-        final Date firstDate = traits.initialDate(ts);
+        final Date firstDate = curve.initialDate();
+        final List< BootstrapHelper< ? > > instruments = curve.instruments();
 
         aliveInstruments.clear();
         aliveInstrumentWeights.clear();
-        for ( int i = 0; i < instruments.length; ++i ) {
-            if ( instruments[i].pillarDate().gt(firstDate) ) {
-                aliveInstruments.add(instruments[i]);
+        for ( int i = 0; i < instruments.size(); ++i ) {
+            if ( instruments.get(i).pillarDate().gt(firstDate) ) {
+                aliveInstruments.add(instruments.get(i));
                 aliveInstrumentWeights.add(instrumentWeights == null ? 1.0 : instrumentWeights[i]);
             }
         }
         aliveAdditionalHelpers.clear();
-        for ( final RateHelper rh : additionalHelpers ) {
-            if ( rh.pillarDate().gt(firstDate) ) {
-                aliveAdditionalHelpers.add(rh);
+        for ( final BootstrapHelper< ? > helper : additionalHelpers ) {
+            if ( helper.pillarDate().gt(firstDate) ) {
+                aliveAdditionalHelpers.add(helper);
             }
         }
 
         // sorted and unique dates, without the additional ones that have expired
         final List< Date > sorted = new ArrayList<>();
         sorted.add(firstDate);
-        for ( final RateHelper rh : aliveInstruments ) {
-            sorted.add(rh.pillarDate());
+        for ( final BootstrapHelper< ? > helper : aliveInstruments ) {
+            sorted.add(helper.pillarDate());
         }
         final List< Date > additionalDates = additionalDatesProvider == null ? null : additionalDatesProvider.get();
         if ( additionalDates != null ) {
@@ -315,109 +337,132 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
         final List< Date > unique = new ArrayList<>();
         for ( final Date d : sorted ) {
             if ( unique.isEmpty() || !d.eq(unique.get(unique.size() - 1)) ) {
-                unique.add(d);
+                unique.add(d.clone());
             }
         }
         final int nDates = unique.size();
-        QL.require(nDates >= interpolator.requiredPoints(),
-                "GlobalBootstrap: not enough curve points (" + nDates
-                        + ") for interpolation requiring at least " + interpolator.requiredPoints());
+        final int required = curve.interpolator().requiredPoints();
+        QL.require(nDates >= required, "GlobalBootstrap: not enough curve points (" + nDates
+                + ") for interpolation requiring at least " + required);
 
         final Date[] dates = unique.toArray(new Date[nDates]);
-        times = new double[nDates];
+        if ( times == null || times.length != nDates ) {
+            times = new double[nDates];
+        } // else the interpolation of the last solution goes on with the new times
         for ( int i = 0; i < nDates; ++i ) {
-            times[i] = ts.timeFromReference(dates[i]);
+            times[i] = curve.timeFromReference(dates[i]);
         }
-        ts.setDates(dates);
-        ts.setTimes(times);
 
         // the curve must reach as far as its instruments need
         Date maxDate = dates[nDates - 1];
-        for ( final RateHelper rh : aliveInstruments ) {
-            maxDate = Date.max(maxDate, rh.latestRelevantDate());
+        for ( final BootstrapHelper< ? > helper : aliveInstruments ) {
+            maxDate = Date.max(maxDate, helper.latestRelevantDate());
         }
-        for ( final RateHelper rh : aliveAdditionalHelpers ) {
-            maxDate = Date.max(maxDate, rh.latestRelevantDate());
+        for ( final BootstrapHelper< ? > helper : aliveAdditionalHelpers ) {
+            maxDate = Date.max(maxDate, helper.latestRelevantDate());
         }
-        ts.setMaxDate(maxDate);
 
         // the present data are the next guess, unless there is no solution yet or the nodes changed in number
-        if ( !validCurve || ts.data().length != nDates ) {
-            final double[] data = new double[nDates];
-            Arrays.fill(data, traits.initialValue(ts));
-            ts.setData(data);
+        if ( !validCurve || data.length != nDates ) {
+            data = new double[nDates];
+            Arrays.fill(data, curve.initialValue());
             validCurve = false;
         }
+        curve.setNodes(dates, times, data, maxDate.clone());
         initialized = true;
     }
 
     /**
-     * Mirror of C++ {@code GlobalBootstrap<Curve>::setupCostFunction()}: prepares the curve and its instruments and
-     * returns the optimiser's initial guess, one value per pillar followed by those of the additional variables.
+     * Prepares the curve and its instruments and returns where the optimizer starts: one value per node after the first,
+     * followed by those of the additional variables. Mirrors C++ QuantLib v1.44.1
+     * {@code ql/termstructures/globalbootstrap.hpp:351-402}.
      */
     @Override
     public Array setupCostFunction() {
 
-        // Mirror C++ globalbootstrap.hpp:324 — `ts_->setCalculated(true)`.
-        // For multi-curve bootstrap, calculate() is never triggered for non-main
-        // contributors, so we have to manually mark the curve as calculated.
-        // For single-curve bootstrap, LazyObject.calculate() has already done
-        // this; calling setCalculated(true) again is a no-op. Without this,
-        // observer-cycles (e.g. SwapRateHelper.impliedQuote → swap.recalculate →
-        // notifyObservers → curve.update() → calculated=false → curve.maxDate()
-        // → calculate() → bootstrap re-entry → StackOverflowError) are not
-        // broken. See cpp:globalbootstrap.hpp:319-324.
-        ts.setCalculated(true);
+        // In a multi-curve bootstrap only the first curve was asked to calculate itself. The others must not start
+        // another bootstrap when their instruments use them.
+        curve.setCalculated();
 
         // With a fixed reference date the dates stay, even if the instruments move with the evaluation date.
-        if ( !initialized || ts.isMoving() ) {
+        if ( !initialized || curve.isMoving() ) {
             initialize();
         }
 
-        for ( final RateHelper rh : aliveInstruments ) {
-            QL.require(rh.quoteIsValid(),
-                    "instrument (maturity: " + rh.maturityDate() + ", pillar: " + rh.pillarDate()
+        for ( final BootstrapHelper< ? > helper : aliveInstruments ) {
+            QL.require(helper.quoteIsValid(),
+                    "instrument (maturity: " + helper.maturityDate() + ", pillar: " + helper.pillarDate()
                             + ") has an invalid quote");
-            rh.setTermStructure(ts);
+            curve.link(helper);
         }
-        for ( final RateHelper rh : aliveAdditionalHelpers ) {
-            QL.require(rh.quoteIsValid(),
-                    "additional instrument (maturity: " + rh.maturityDate() + ") has an invalid quote");
-            rh.setTermStructure(ts);
+        for ( final BootstrapHelper< ? > helper : aliveAdditionalHelpers ) {
+            QL.require(helper.quoteIsValid(),
+                    "additional instrument (maturity: " + helper.maturityDate() + ") has an invalid quote");
+            curve.link(helper);
         }
         // linking the instruments to the curve notifies the observers of the curve, and a MultiCurve passes it back
-        ts.setCalculated(true);
+        curve.setCalculated();
 
-        // C++ keeps the interpolation of a valid curve, whose iterators see the new times; here they are a new array.
-        final double[] data = ts.data();
-        ts.setInterpolation(ts.interpolator().interpolate(new Array(times), new Array(data)));
+        if ( !validCurve ) {
+            interpolation = Interpolation.interpolateWithoutUpdate(curve.interpolator(), new Array(times),
+                    new Array(data));
+            curve.setInterpolation(interpolation);
+        }
 
-        final Traits traits = ts.traits();
-        final Array additionalGuesses = additionalVariables != null ? additionalVariables.initialize(validCurve)
-                : new Array(0);
-        final int nPillars = times.length - 1;
-        final Array guess = new Array(nPillars + additionalGuesses.size());
-        for ( int i = 0; i < nPillars; ++i ) {
-            // the data are updated along the way since the next guess can depend on them
-            traits.updateGuess(data, traits.guess(i + 1, ts, validCurve), i + 1);
-            guess.set(i, transformInverse(data[i + 1], i + 1));
+        final Array guess = makeInitialGuess();
+        if ( additionalVariables == null ) {
+            return guess;
+        }
+        final Array additionalGuesses = additionalVariables.initialize(validCurve);
+        final Array result = new Array(guess.size() + additionalGuesses.size());
+        for ( int i = 0; i < guess.size(); ++i ) {
+            result.set(i, guess.get(i));
         }
         for ( int i = 0; i < additionalGuesses.size(); ++i ) {
-            guess.set(nPillars + i, additionalGuesses.get(i));
+            result.set(guess.size() + i, additionalGuesses.get(i));
         }
-        return guess;
+        return result;
     }
 
-    /** Mirror of C++ {@code GlobalBootstrap<Curve>::setCostFunctionArgument()} (globalbootstrap.hpp:378-389). */
+    /** Mirrors C++ QuantLib v1.44.1 {@code ql/termstructures/globalbootstrap.hpp:404-436}. */
+    private Array makeInitialGuess() {
+        GlobalGuess guess = initialGuess != null
+                ? new GlobalGuess(initialGuess.evaluate(times, validCurve ? data : new double[0]), true)
+                : curve.globalGuess(data, times, validCurve);
+        if ( guess == null ) {
+            guess = new GlobalGuess(guessNodeByNode(), true);
+        }
+        final Array values = guess.values();
+        if ( guess.needsTransform() ) {
+            for ( int i = 0; i < values.size(); ++i ) {
+                values.set(i, curve.transformInverse(values.get(i), i + 1, times));
+            }
+        }
+        return values;
+    }
+
+    private Array guessNodeByNode() {
+        // The guess for a node can depend on the interpolation. As in C++, that does not follow the guesses made here.
+        if ( !validCurve ) {
+            interpolation.update();
+        }
+        final Array values = new Array(times.length - 1);
+        for ( int i = 0; i < values.size(); ++i ) {
+            // the data are updated along the way since the next guess can depend on them
+            curve.updateGuess(data, curve.guess(i + 1, data, times, validCurve), i + 1);
+            values.set(i, data[i + 1]);
+        }
+        return values;
+    }
+
+    /** Mirrors C++ QuantLib v1.44.1 {@code ql/termstructures/globalbootstrap.hpp:438-453}. */
     @Override
     public void setCostFunctionArgument(final Array x) {
-        final Traits traits = ts.traits();
-        final double[] data = ts.data();
         final int nPillars = times.length - 1;
         for ( int i = 0; i < nPillars; ++i ) {
-            traits.updateGuess(data, transformDirect(x.get(i), i + 1), i + 1);
+            curve.updateGuess(data, curve.transformDirect(x.get(i), i + 1, times), i + 1);
         }
-        ts.interpolation().update();
+        interpolation.update();
         if ( additionalVariables != null ) {
             final Array suffix = new Array(x.size() - nPillars);
             for ( int i = 0; i < suffix.size(); ++i ) {
@@ -427,13 +472,13 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
         }
     }
 
-    /** Mirror of C++ {@code GlobalBootstrap<Curve>::evaluateCostFunction()} (globalbootstrap.hpp:391-403). */
+    /** Mirrors C++ QuantLib v1.44.1 {@code ql/termstructures/globalbootstrap.hpp:455-467}. */
     @Override
     public Array evaluateCostFunction() {
         Array addErrors = null;
         int addSize = 0;
         if ( additionalPenalties != null ) {
-            addErrors = additionalPenalties.evaluate(times, ts.data());
+            addErrors = additionalPenalties.evaluate(times, data);
             addSize = addErrors == null ? 0 : addErrors.size();
         }
         final int n = aliveInstruments.size();
@@ -445,28 +490,6 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
             result.set(n + i, addErrors.get(i));
         }
         return result;
-    }
-
-    //
-    // helpers
-    //
-
-    /** From the optimiser's unconstrained variable to the curve value of pillar {@code i}. */
-    private double transformDirect(final double x, final int i) {
-        final Traits traits = ts.traits();
-        if ( traits instanceof Discount ) {
-            return JQuantMath.exp(x);
-        }
-        return traits instanceof SimpleZeroYield ? JQuantMath.exp(x) + SimpleZeroYield.transformOffset(times[i]) : x;
-    }
-
-    /** Inverse of {@link #transformDirect(double, int)}. */
-    private double transformInverse(final double x, final int i) {
-        final Traits traits = ts.traits();
-        if ( traits instanceof Discount ) {
-            return JQuantMath.log(x);
-        }
-        return traits instanceof SimpleZeroYield ? JQuantMath.log(x - SimpleZeroYield.transformOffset(times[i])) : x;
     }
 
     /** One value per instrument in use, then the additional penalties. */

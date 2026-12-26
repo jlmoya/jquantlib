@@ -203,6 +203,9 @@ public class FixedVsFloatingSwapReferenceTest {
                 () -> s.floatingDayCount().empty() ? "" : s.floatingDayCount().name());
         check.same(w + "index", e.get("index"), () -> s.iborIndex().name());
         check.same(w + "payment convention", e.get("payment_convention"), () -> s.paymentConvention().ordinal());
+        check.same(w + "payment lag", e.get("payment_lag"), s::paymentLag);
+        check.same(w + "payment calendar", e.get("payment_calendar"),
+                () -> s.paymentCalendar().empty() ? "" : s.paymentCalendar().name());
         leg(w + "fixed leg ", e.get("fixed_leg"), s.fixedLeg());
         leg(w + "floating leg ", e.get("floating_leg"), s.floatingLeg());
 

@@ -7,6 +7,7 @@
 
 package org.jquantlib.termstructures.inflation;
 
+import org.jquantlib.termstructures.GlobalGuess;
 import org.jquantlib.termstructures.InflationTermStructure;
 import org.jquantlib.time.Date;
 
@@ -20,6 +21,9 @@ interface InflationBootstrapTraits< TS extends InflationTermStructure > {
     double initialValue(TS curve);
 
     double guess(int i, double[] data, boolean validData);
+
+    /** Where the global bootstrap starts. */
+    GlobalGuess globalGuess(double[] data, double[] times, boolean validData);
 
     double minValueAfter(int i, double[] data, boolean validData);
 

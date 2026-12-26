@@ -27,6 +27,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashSet;
@@ -389,6 +390,27 @@ public class DatesTest {
         if (!f.isUp()) {
             fail("Observer was not notified of date change");
         }
+    }
+
+    /** Port of {@code test-suite/dates.cpp::todaysDate} (v1.44.1). */
+    @Test
+    public void todaysDate() {
+        QL.info("Testing today's date...");
+
+        Date today = Date.todaysDate();
+        assertFalse("Date.todaysDate() returned a null date", today.isNull());
+
+        LocalDate expected = LocalDate.now();
+        if (today.serialNumber() != serialNumber(expected)) {
+            // the two calls straddled midnight; it has passed now, so retry
+            today = Date.todaysDate();
+            expected = LocalDate.now();
+        }
+        assertEquals(serialNumber(expected), today.serialNumber());
+    }
+
+    private static long serialNumber(final LocalDate date) {
+        return new Date(date.getDayOfMonth(), date.getMonthValue(), date.getYear()).serialNumber();
     }
 
     @Test

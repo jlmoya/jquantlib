@@ -6,6 +6,9 @@
  */
 package org.jquantlib.testsuite.termstructures.inflation;
 
+import static org.junit.Assert.assertEquals;
+
+import java.lang.reflect.Constructor;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -153,6 +156,15 @@ public class InflationSwapHelpersReferenceTest {
         values("relative", cpp.getJSONObject("relative"), relative);
         values("fixed", cpp.getJSONObject("fixed"), fixed);
         check.assertNoDifference();
+    }
+
+    /** C++ v1.44.1 has none anymore: the only handle that a constructor takes is the quote. */
+    @Test
+    public void zeroCouponHelperTakesNoNominalCurve() {
+        for (final Constructor<?> constructor : ZeroCouponInflationSwapHelper.class.getDeclaredConstructors()) {
+            assertEquals(constructor.toGenericString(), 1,
+                    Arrays.stream(constructor.getParameterTypes()).filter(Handle.class::equals).count());
+        }
     }
 
     @Test

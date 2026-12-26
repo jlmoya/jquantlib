@@ -21,14 +21,14 @@ import org.jquantlib.time.Date;
 import java.util.List;
 
 /**
- * What {@link IterativeBootstrap} needs from a curve: its helpers, a place for the nodes, and the rules of its kind of
- * data, which are the traits of C++.
+ * What {@link IterativeBootstrap} and the global bootstrap need from a curve: its helpers, a place for the nodes, and
+ * the rules of its kind of data, which are the traits of C++.
  *
  * @param <H> the kind of helper
  */
 public interface BootstrapCurve< H extends BootstrapHelper< ? > > {
 
-    /** The helpers of the curve; the bootstrap sorts them. */
+    /** The helpers of the curve; {@link IterativeBootstrap} sorts them. */
     List< H > instruments();
 
     Interpolator interpolator();
@@ -73,4 +73,26 @@ public interface BootstrapCurve< H extends BootstrapHelper< ? > > {
 
     /** Upper bound for the convergence loop. */
     int maxIterations();
+
+    /**
+     * Where the global bootstrap starts; null if it has to guess the nodes one after the other, because these data have no
+     * guess for the whole curve.
+     */
+    default GlobalGuess globalGuess(final double[] data, final double[] times, final boolean validData) {
+        return null;
+    }
+
+    /** From the unconstrained variable of the global bootstrap to the value of node {@code i}. */
+    default double transformDirect(final double x, final int i, final double[] times) {
+        return x;
+    }
+
+    /** From the value of node {@code i} to the unconstrained variable of the global bootstrap. */
+    default double transformInverse(final double value, final int i, final double[] times) {
+        return value;
+    }
+
+    /** The global bootstrap can be run without the curve having asked for it, which must not start another one. */
+    default void setCalculated() {
+    }
 }

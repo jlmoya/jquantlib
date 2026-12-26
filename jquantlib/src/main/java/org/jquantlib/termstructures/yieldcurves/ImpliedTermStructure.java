@@ -39,10 +39,8 @@
 
 package org.jquantlib.termstructures.yieldcurves;
 
-import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.math.Constants;
 import org.jquantlib.quotes.Handle;
-import org.jquantlib.termstructures.AbstractYieldTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
@@ -50,72 +48,39 @@ import org.jquantlib.time.Date;
 /**
  * Implied term structure at a given date in the future.
  *
- * @note The given date will be the implied reference date.
+ * @note The given date will be the implied reference date. Calendar and settlement days are not those of the original
+ * curve: there are none, unless they are given instead of the date.
  * @note This term structure will remain linked to the original structure, i.e., any changes in the latter will be
  * reflected in this structure as well.
+ * <p>
+ * Mirrors C++ QuantLib v1.44.1 {@code ql/termstructures/yield/impliedtermstructure.hpp:49-95}.
  */
 //TEST the correctness of the returned values is tested by checking them against numerical calculations.
 //TEST observability against changes in the underlying term structure is checked.
-public class ImpliedTermStructure< T extends YieldTermStructure > extends AbstractYieldTermStructure {
-
-    private final Handle< T > originalCurve;
+public class ImpliedTermStructure< T extends YieldTermStructure > extends DerivedYieldTermStructure< T > {
 
     /**
      * Cached discount factor of the original curve at this structure's reference date, and the corresponding time
      * offset. Invalidated in {@link #update()} — which fires whenever the original curve or the evaluation date
-     * changes, the only two things that can move them. Added in C++ v1.43
-     * ({@code ql/termstructures/yield/impliedtermstructure.hpp}); before that the pair was recomputed on every
-     * discount call.
+     * changes, the only two things that can move them.
      */
     private /*@DiscountFactor*/ double refDf = Constants.NULL_REAL;
     private /*@Time*/ double refTime = Constants.NULL_REAL;
 
     public ImpliedTermStructure(final Handle< T > h, final Date referenceDate) {
-        super(referenceDate);
-        this.originalCurve = h;
-        // v1.43: inherit the original curve's extrapolation setting, so an implied view of an extrapolating curve
-        // does not silently reject the very dates the original accepts.
-        if ( !this.originalCurve.empty() ) {
-            if ( this.originalCurve.currentLink().allowsExtrapolation() ) {
-                enableExtrapolation();
-            } else {
-                disableExtrapolation();
-            }
-        }
-        this.originalCurve.addObserver(this);
+        super(h, referenceDate);
+    }
+
+    /** The reference date follows the evaluation date. */
+    public ImpliedTermStructure(final Handle< T > h, final int settlementDays, final Calendar calendar) {
+        super(h, settlementDays, calendar);
     }
 
     @Override
     public void update() {
         refDf = Constants.NULL_REAL;
         refTime = Constants.NULL_REAL;
-        if ( !originalCurve.empty() ) {
-            if ( originalCurve.currentLink().allowsExtrapolation() ) {
-                enableExtrapolation();
-            } else {
-                disableExtrapolation();
-            }
-        }
         super.update();
-    }
-
-    @Override
-    public DayCounter dayCounter() /* @ReadOnly */ {
-        return originalCurve.currentLink().dayCounter();
-    }
-
-    @Override
-    public Calendar calendar() /* @ReadOnly */ {
-        return originalCurve.currentLink().calendar();
-    }
-
-    @Override
-    public /*@Natural*/ int settlementDays() /* @ReadOnly */ {
-        return originalCurve.currentLink().settlementDays();
-    }
-
-    public Date maxDate() /* @ReadOnly */ {
-        return originalCurve.currentLink().maxDate();
     }
 
     @Override

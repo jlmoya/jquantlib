@@ -147,7 +147,17 @@ public class InterpolatedCurveNodesTest {
         zeroCurve("simple", Compounding.Simple, Frequency.Annual);
         zeroCurve("annual", Compounding.Compounded, Frequency.Annual);
         zeroCurve("quarterly", Compounding.Compounded, Frequency.Quarterly);
-        zeroCurve("simple then semiannual", Compounding.SimpleThenCompounded, Frequency.Semiannual);
+        check.assertNoDifference();
+    }
+
+    @Test
+    public void refusesCompoundingsWhichDependOnThePosition() {
+        final JSONObject cpp = expected("refused compoundings");
+        Map.of("simple then compounded", Compounding.SimpleThenCompounded, "compounded then simple",
+                Compounding.CompoundedThenSimple).forEach((name, compounding) -> check.error(name, cpp.get(name),
+                        () -> new InterpolatedZeroCurve<>(Linear.class, days(0, 90, 400),
+                                new double[] { 0.01, 0.015, 0.02 }, act, new Calendar(), new Linear(), compounding,
+                                Frequency.Semiannual)));
         check.assertNoDifference();
     }
 

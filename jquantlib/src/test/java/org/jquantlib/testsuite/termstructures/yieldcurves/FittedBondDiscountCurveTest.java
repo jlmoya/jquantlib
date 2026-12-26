@@ -331,7 +331,11 @@ public class FittedBondDiscountCurveTest {
         final double[] modelPrices1 = cleanPrices(bonds, curve1);
         final double[] modelPrices2 = cleanPrices(bonds, curve2);
         assertEquals(EndCriteria.Type.MaxIterations, curve1.fitResults().errorCode());
+        // C++ has no such check, because there this code depends on the options of the compiler
         assertEquals(EndCriteria.Type.MaxIterations, curve2.fitResults().errorCode());
+        // the fits are of a similar quality
+        assertEquals(Math.sqrt(curve1.fitResults().minimumCostValue()),
+                Math.sqrt(curve2.fitResults().minimumCostValue()), 1.0e-3);
 
         // the yields of the bonds are close for both, while the yields of curve1 are far above 100%
         for ( int i = 0; i < helpers.length; i++ ) {

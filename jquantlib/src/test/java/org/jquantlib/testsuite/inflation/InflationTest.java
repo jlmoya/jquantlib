@@ -203,7 +203,7 @@ public class InflationTest {
     }
 
     // ===================================================================
-    // testZeroTermStructure — inflation.cpp:320-509
+    // testZeroTermStructure — inflation.cpp:321-509 (v1.44.1)
     // ===================================================================
     @Test
     public void testZeroTermStructure() {
@@ -217,8 +217,7 @@ public class InflationTest {
         new Settings().setEvaluationDate(evaluationDate);
 
         // Seed UKRPI fixings 2005-01..2007-07 (31 data points, matching C++ fixData[31])
-        final var hz = new RelinkableHandle<ZeroInflationTermStructure>();
-        final UKRPI ii = new UKRPI(hz);
+        UKRPI ii = new UKRPI();
         InflationCommonVars.addCanonicalUkRpiFixings(ii, 31); // first 31 entries
 
         final YieldTermStructure nominalTS = InflationCommonVars.nominalTermStructure();
@@ -244,12 +243,12 @@ public class InflationTest {
         final Date baseDate = ii.lastFixingDate();
         final var pZITS = new PiecewiseZeroInflationCurve<Linear>(Linear.class, evaluationDate,
                         baseDate, Frequency.Monthly, dc, helpers);
-        hz.linkTo(pZITS);
 
         // the quoted swaps are repriced correctly
         final double eps = 1.0e-7;
         final double basisPoint = 1.0e-4;
         final DiscountingSwapEngine engine = new DiscountingSwapEngine(nominalHandle);
+        ii = new UKRPI(new Handle<ZeroInflationTermStructure>(pZITS));
 
         for (final InflationCommonVars.Datum datum : zcData) {
             final ZeroCouponInflationSwap nzcis = new ZeroCouponInflationSwap(
@@ -303,8 +302,6 @@ public class InflationTest {
                     Math.abs(nzcis.NPV()) < eps);
         }
 
-        // remove circular reference (mirrors C++ hz.reset())
-        hz.linkTo(null);
         // Clean up UKRPI fixings so subsequent tests start from clean state.
         org.jquantlib.indexes.IndexManager.getInstance().clearHistory("UK RPI");
     }
@@ -440,119 +437,7 @@ public class InflationTest {
     }
 
     // ===================================================================
-    // testZeroTermStructureWithNominalCurve — inflation.cpp:595-761
-    // (deprecated overload that passes nominal curve to helpers)
-    // ===================================================================
-    @Test
-    @SuppressWarnings("deprecation")
-    public void testZeroTermStructureWithNominalCurve() {
-        // Faithful port of C++ inflation.cpp:595-761
-        // (QL_DEPRECATED_DISABLE_WARNING block).
-        //
-        // Same flow as testZeroTermStructure (above) except each helper is
-        // constructed with the deprecated 9-arg overload that takes an
-        // explicit nominal yield curve handle. The equal discount factors on
-        // the two ZCIIS legs cancel when computing the fair rate, so the
-        // bootstrap result is identical to testZeroTermStructure — but we
-        // exercise the deprecated overload to keep API parity coverage.
-
-        // IndexManager is a JVM singleton; clear UK RPI fixings leftover from
-        // earlier tests (C++ recreates fixtures per BOOST_AUTO_TEST_CASE).
-        org.jquantlib.indexes.IndexManager.getInstance().clearHistory("UK RPI");
-
-        final Calendar calendar = new UnitedKingdom();
-        final BusinessDayConvention bdc = BusinessDayConvention.ModifiedFollowing;
-        final Date evaluationDate = calendar.adjust(new Date(13, Month.August, 2007));
-        new Settings().setEvaluationDate(evaluationDate);
-
-        // Seed UKRPI fixings 2005-01..2007-07 (31 entries, matching C++).
-        final var hz = new RelinkableHandle<ZeroInflationTermStructure>();
-        final UKRPI ii = new UKRPI(hz);
-        InflationCommonVars.addCanonicalUkRpiFixings(ii, 31);
-
-        // Nominal term structure passed to the deprecated helper overload.
-        final YieldTermStructure nominalTS = InflationCommonVars.nominalTermStructure();
-        final var nominalHandle = new Handle<YieldTermStructure>(nominalTS);
-
-        // Build 14-pillar ZCIIS helpers via the deprecated overload
-        // (inflation.cpp:651-654).
-        final List<InflationCommonVars.Datum> zcData = InflationCommonVars.ukZcSwapData();
-        final Period observationLag = new Period(3, TimeUnit.Months);
-        final DayCounter dc = new Thirty360(Thirty360.Convention.BondBasis);
-
-        final List<ZeroCouponInflationSwapHelper> helpers = new ArrayList<>();
-        for (final InflationCommonVars.Datum d : zcData) {
-            final var quote = new Handle<Quote>(new SimpleQuote(d.rate / 100.0));
-            // Deprecated overload: (quote, lag, maturity, cal, bdc, dc, zii,
-            //                       obsInterp, nominalTermStructure)
-            helpers.add(new ZeroCouponInflationSwapHelper(quote, observationLag,
-                    d.date, calendar, bdc, dc, ii, CPI.InterpolationType.AsIndex,
-                    nominalHandle));
-        }
-
-        final Date baseDate = ii.lastFixingDate();
-        final var pZITS = new PiecewiseZeroInflationCurve<Linear>(Linear.class, evaluationDate,
-                        baseDate, Frequency.Monthly, dc, helpers);
-        hz.linkTo(pZITS);
-
-        //=======================================================
-        // first check that the quoted swaps are repriced correctly
-        // (inflation.cpp:665-686).
-        final double eps = 1.0e-7;
-        final DiscountingSwapEngine engine = new DiscountingSwapEngine(nominalHandle);
-
-        for (final InflationCommonVars.Datum datum : zcData) {
-            final ZeroCouponInflationSwap nzcis = new ZeroCouponInflationSwap(
-                    ZeroCouponInflationSwap.Type.Payer,
-                    1000000.0,
-                    evaluationDate, datum.date,
-                    calendar, bdc, dc,
-                    datum.rate / 100.0,
-                    ii, observationLag,
-                    CPI.InterpolationType.AsIndex);
-            nzcis.setPricingEngine(engine);
-            assertTrue("ZCIIS NPV should be ~0 for datum " + datum.date
-                            + " (NPV=" + nzcis.NPV() + ")",
-                    Math.abs(nzcis.NPV()) < eps);
-        }
-
-        checkIndexForecast(pZITS, ii, eps);
-
-        //=======================================================
-        // add a seasonality correction; the curve should recalculate and
-        // still reprice the swaps (inflation.cpp:716-757).
-        final Date nextBaseDate = InflationTermStructure.inflationPeriod(
-                pZITS.baseDate(), ii.frequency()).second();
-        final Date seasonalityBaseDate = new Date(31, Month.January, nextBaseDate.year());
-        final double[] seasonalityFactors = InflationCommonVars.seasonalityFactors();
-        final org.jquantlib.termstructures.inflation.MultiplicativePriceSeasonality nonUnitSeasonality =
-                new org.jquantlib.termstructures.inflation.MultiplicativePriceSeasonality(
-                        seasonalityBaseDate, Frequency.Monthly, seasonalityFactors);
-        pZITS.setSeasonality(nonUnitSeasonality);
-
-        for (final InflationCommonVars.Datum datum : zcData) {
-            final ZeroCouponInflationSwap nzcis = new ZeroCouponInflationSwap(
-                    ZeroCouponInflationSwap.Type.Payer,
-                    1000000.0,
-                    evaluationDate, datum.date,
-                    calendar, bdc, dc,
-                    datum.rate / 100.0,
-                    ii, observationLag,
-                    CPI.InterpolationType.AsIndex);
-            nzcis.setPricingEngine(engine);
-            assertTrue("ZCIIS NPV should still be ~0 with seasonality for datum "
-                            + datum.date + " (NPV=" + nzcis.NPV() + ")",
-                    Math.abs(nzcis.NPV()) < eps);
-        }
-
-        // remove circular reference (mirrors C++ hz.reset()).
-        hz.linkTo(null);
-        // Clean up UKRPI fixings so subsequent tests start from clean state.
-        org.jquantlib.indexes.IndexManager.getInstance().clearHistory("UK RPI");
-    }
-
-    // ===================================================================
-    // testSeasonalityCorrection — inflation.cpp:766-843
+    // testSeasonalityCorrection — inflation.cpp:595-672 (v1.44.1)
     // ===================================================================
     @Test
     public void testSeasonalityCorrection() {
@@ -561,8 +446,7 @@ public class InflationTest {
         final Date evaluationDate = new UnitedKingdom().adjust(new Date(13, Month.August, 2007));
         new Settings().setEvaluationDate(evaluationDate);
 
-        final var hz = new RelinkableHandle<ZeroInflationTermStructure>();
-        final UKRPI ii = new UKRPI(hz);
+        UKRPI ii = new UKRPI();
         InflationCommonVars.addCanonicalUkRpiFixings(ii, 31);
 
         final Date[] nodes = {
@@ -576,10 +460,11 @@ public class InflationTest {
                 0.0293, 0.0293, 0.0295, 0.02965, 0.0298, 0.03, 0.0306, 0.03175, 0.03243, 0.03293, 0.03338, 0.03348,
                 0.03348, 0.03308, 0.03228
         };
-        hz.linkTo(new InterpolatedZeroInflationCurve<Linear>(Linear.class, evaluationDate, nodes, rates,
-                Frequency.Monthly, new Thirty360(Thirty360.Convention.BondBasis)));
+        final ZeroInflationTermStructure zeroCurve = new InterpolatedZeroInflationCurve<Linear>(Linear.class,
+                evaluationDate, nodes, rates, Frequency.Monthly, new Thirty360(Thirty360.Convention.BondBasis));
+        ii = new UKRPI(new Handle<ZeroInflationTermStructure>(zeroCurve));
 
-        checkSeasonality(hz.currentLink(), ii);
+        checkSeasonality(zeroCurve, ii);
 
         org.jquantlib.indexes.IndexManager.getInstance().clearHistory("UK RPI");
     }
@@ -910,13 +795,10 @@ public class InflationTest {
     }
 
     // ===================================================================
-    // testYYTermStructure — inflation.cpp:1204-1363
+    // testYYTermStructure — inflation.cpp:936-1094 (v1.44.1)
     // ===================================================================
     @Test
     public void testYYTermStructure() {
-        // Faithful port of C++ inflation.cpp:1204-1363.
-        // Uses YoYInflationIndex(rpi, hy) (ratio-style) and lastFixingDate().
-
         // Clear any stale UKRPI fixings (IndexManager is a JVM singleton).
         org.jquantlib.indexes.IndexManager.getInstance().clearHistory("UK RPI");
 
@@ -929,9 +811,7 @@ public class InflationTest {
         final UKRPI rpi = new UKRPI();
         InflationCommonVars.addCanonicalUkRpiFixings(rpi, 31);
 
-        final var hy = new RelinkableHandle<YoYInflationTermStructure>();
-        // ratio-style YoY index (non-interpolated ratio), bound to hy
-        final YoYInflationIndex iir = new YoYInflationIndex(rpi, hy);
+        YoYInflationIndex iir = new YoYInflationIndex(rpi);
 
         final YieldTermStructure nominalTS = InflationCommonVars.nominalTermStructure();
         final var nominalHandle = new Handle<YieldTermStructure>(nominalTS);
@@ -960,10 +840,11 @@ public class InflationTest {
         final var pYYTS = new PiecewiseYoYInflationCurve<Linear>(Linear.class, evaluationDate,
                         baseDate, baseYYRate, iir.frequency(), dc, helpers);
 
-        hy.linkTo(pYYTS);
-
         final DiscountingSwapEngine sppe = new DiscountingSwapEngine(nominalHandle);
         final double eps = 0.000001;
+
+        // make sure that the index has the latest yoy term structure
+        iir = new YoYInflationIndex(rpi, new Handle<YoYInflationTermStructure>(pYYTS));
 
         // Each YYIIS (j=1..14) should reprice to zero
         for (int j = 1; j < yyData.size(); j++) {
@@ -1024,8 +905,6 @@ public class InflationTest {
                     Math.abs(yyS3.NPV()) < 20000.0);
         }
 
-        // remove circular reference (mirrors C++ hy.reset())
-        hy.linkTo(null);
         // Clean up UKRPI fixings so subsequent tests start from clean state.
         org.jquantlib.indexes.IndexManager.getInstance().clearHistory("UK RPI");
     }

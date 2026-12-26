@@ -24,6 +24,7 @@ package org.jquantlib.termstructures.yieldcurves;
 
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
+import org.jquantlib.termstructures.GlobalGuess;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
 import org.jquantlib.util.Pair;
@@ -61,6 +62,29 @@ public interface Traits {
             return curve.data()[i];
         }
         return i == 1 ? initialGuess() : guess(curve, curve.dates()[i]);
+    }
+
+    /**
+     * Where the global bootstrap starts, as {@code Traits::globalGuess(c, validData)} in C++; null for traits that only
+     * have guesses for one node after the other.
+     *
+     * @param validData whether the data are those of an earlier solution
+     */
+    default GlobalGuess globalGuess(final double[] data, final double[] times, final boolean validData) {
+        return null;
+    }
+
+    /**
+     * From the unconstrained variable of the global bootstrap to the value of node {@code i}. Data without constraints
+     * need no transform.
+     */
+    default double transformDirect(final double x, final int i, final double[] times) {
+        return x;
+    }
+
+    /** Inverse of {@link #transformDirect(double, int, double[])}. */
+    default double transformInverse(final double value, final int i, final double[] times) {
+        return value;
     }
 
     /**

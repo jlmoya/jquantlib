@@ -108,17 +108,19 @@ public class CdsHelpersReferenceTest {
         final DateGeneration.Rule rule = DateGeneration.Rule.valueOf(t.getString("rule"));
         final DayCounter lastPeriod = t.getBoolean("last_day_included") ? new Actual360(true) : null;
         final Date start = t.isNull("start") ? null : new Date(t.getLong("start"));
+        final Date trade = t.isNull("trade") ? null : new Date(t.getLong("trade"));
         final CreditDefaultSwap.PricingModel model =
                 t.getBoolean("isda") ? CreditDefaultSwap.PricingModel.ISDA : CreditDefaultSwap.PricingModel.Midpoint;
         if (t.getBoolean("upfront")) {
             return new UpfrontCdsHelper(handle, running, tenor, t.getInt("settlement_days"), calendar, frequency,
                     convention, rule, new Actual360(), 0.4, discount, t.getInt("upfront_settlement_days"),
                     t.getBoolean("settles_accrual"), t.getBoolean("pays_at_default_time"), start, lastPeriod,
-                    t.getBoolean("rebates_accrual"), model);
+                    t.getBoolean("rebates_accrual"), model, trade);
         }
         return new SpreadCdsHelper(handle, tenor, t.getInt("settlement_days"), calendar, frequency, convention, rule,
                 new Actual360(), 0.4, discount, t.getBoolean("settles_accrual"),
-                t.getBoolean("pays_at_default_time"), start, lastPeriod, t.getBoolean("rebates_accrual"), model);
+                t.getBoolean("pays_at_default_time"), start, lastPeriod, t.getBoolean("rebates_accrual"), model,
+                trade);
     }
 
     private static Period tenor(final JSONObject t) {
@@ -136,6 +138,10 @@ public class CdsHelpersReferenceTest {
     @Test
     public void matchesCpp() {
         final ReferenceReader.Case reference = REFERENCE.getCase(name);
+        if (name.startsWith("refused/")) {
+            checkRefusal(reference.inputs(), (JSONObject) reference.expectedRaw());
+            return;
+        }
         final JSONArray expected = (JSONArray) reference.expectedRaw();
         if (name.startsWith("dates/")) {
             checkDates(reference.inputs(), expected);
@@ -144,6 +150,17 @@ public class CdsHelpersReferenceTest {
         } else {
             checkCurves(reference.inputs(), expected);
         }
+    }
+
+    /** The swap would be settled before the protection starts. */
+    private void checkRefusal(final JSONObject in, final JSONObject expected) {
+        new Settings().setEvaluationDate(new Date(in.getLong("today")));
+        final JSONObject terms = in.getJSONObject("terms");
+        final CdsHelper helper = helper(terms, tenor(terms), 0.01, 0.01,
+                new Handle<>(new FlatForward(0, new NullCalendar(), 0.03, new Actual365Fixed())));
+        final FlatHazardRate hazard = new FlatHazardRate(0, new NullCalendar(), 0.025, new Actual365Fixed());
+        assertEquals(expected.getString("message"),
+                assertThrows(LibraryException.class, () -> helper.setTermStructure(hazard)).getMessage());
     }
 
     private void checkDates(final JSONObject in, final JSONArray expected) {

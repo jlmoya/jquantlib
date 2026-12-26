@@ -22,23 +22,27 @@
 
 package org.jquantlib.testsuite;
 
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Rounding;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.InterestRate;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
 import org.junit.Test;
+import org.junit.function.ThrowingRunnable;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/interestrates.cpp (Phase 5a).
+ * Java port of QuantLib v1.44.1 test-suite/interestrates.cpp.
  *
  * <p>Single BOOST_AUTO_TEST_CASE ({@code testConversions}). For each row in
- * a 30-row table of (rate, compounding, frequency, time, compounding2,
+ * a 16-row table of (rate, compounding, frequency, time, compounding2,
  * frequency2, expectedRate, precision):
  * <ol>
  *   <li>verifies {@code compoundFactor * discountFactor == 1};</li>
@@ -47,6 +51,7 @@ import org.junit.Test;
  *   <li>verifies the equivalent rate with different conventions matches
  *       the expected rounded rate.</li>
  * </ol>
+ * At the end, the two conventions that need the position of a cash flow are refused.
  */
 public class InterestRatesTest {
 
@@ -104,25 +109,6 @@ public class InterestRatesTest {
         new Row(0.0800, Compounding.Simple,     Frequency.Annual,           1.0/6, Compounding.Compounded, Frequency.Bimonthly,       0.0800, 4),
         new Row(0.0900, Compounding.Compounded, Frequency.Monthly,          1.0/12, Compounding.Simple,   Frequency.Annual,           0.0900, 4),
         new Row(0.1000, Compounding.Simple,     Frequency.Annual,           1.0/12, Compounding.Compounded, Frequency.Monthly,        0.1000, 4),
-
-        new Row(0.0300, Compounding.SimpleThenCompounded, Frequency.Semiannual, 0.25, Compounding.Simple,           Frequency.Annual,     0.0300, 4),
-        new Row(0.0300, Compounding.SimpleThenCompounded, Frequency.Semiannual, 0.25, Compounding.Simple,           Frequency.Semiannual, 0.0300, 4),
-        new Row(0.0300, Compounding.SimpleThenCompounded, Frequency.Semiannual, 0.25, Compounding.Simple,           Frequency.Quarterly,  0.0300, 4),
-        new Row(0.0300, Compounding.SimpleThenCompounded, Frequency.Semiannual, 0.50, Compounding.Simple,           Frequency.Annual,     0.0300, 4),
-        new Row(0.0300, Compounding.SimpleThenCompounded, Frequency.Semiannual, 0.50, Compounding.Simple,           Frequency.Semiannual, 0.0300, 4),
-        new Row(0.0300, Compounding.SimpleThenCompounded, Frequency.Semiannual, 0.75, Compounding.Compounded,       Frequency.Semiannual, 0.0300, 4),
-
-        new Row(0.0400, Compounding.Simple,     Frequency.Semiannual,       0.25, Compounding.SimpleThenCompounded, Frequency.Quarterly,  0.0400, 4),
-        new Row(0.0400, Compounding.Simple,     Frequency.Semiannual,       0.25, Compounding.SimpleThenCompounded, Frequency.Semiannual, 0.0400, 4),
-        new Row(0.0400, Compounding.Simple,     Frequency.Semiannual,       0.25, Compounding.SimpleThenCompounded, Frequency.Annual,     0.0400, 4),
-
-        new Row(0.0400, Compounding.Compounded, Frequency.Quarterly,        0.50, Compounding.SimpleThenCompounded, Frequency.Quarterly,  0.0400, 4),
-        new Row(0.0400, Compounding.Simple,     Frequency.Semiannual,       0.50, Compounding.SimpleThenCompounded, Frequency.Semiannual, 0.0400, 4),
-        new Row(0.0400, Compounding.Simple,     Frequency.Semiannual,       0.50, Compounding.SimpleThenCompounded, Frequency.Annual,     0.0400, 4),
-
-        new Row(0.0400, Compounding.Compounded, Frequency.Quarterly,        0.75, Compounding.SimpleThenCompounded, Frequency.Quarterly,  0.0400, 4),
-        new Row(0.0400, Compounding.Compounded, Frequency.Semiannual,       0.75, Compounding.SimpleThenCompounded, Frequency.Semiannual, 0.0400, 4),
-        new Row(0.0400, Compounding.Simple,     Frequency.Semiannual,       0.75, Compounding.SimpleThenCompounded, Frequency.Annual,     0.0400, 4)
     };
 
     @Test
@@ -201,5 +187,22 @@ public class InterestRatesTest {
                         + "\n  equivalent interest rate: " + expectedIR);
             }
         }
+
+        // the two conventions which depend on the position of a cash flow do not work on their own
+        final Date d2 = d1.add(timeToDays(CASES[CASES.length - 1].t));
+        for (final Compounding comp : new Compounding[] {Compounding.SimpleThenCompounded,
+                Compounding.CompoundedThenSimple}) {
+            final InterestRate ir = new InterestRate(0.03, dc, comp, Frequency.Semiannual);
+            assertNotSupported(() -> ir.discountFactor(1.0));
+            assertNotSupported(() -> ir.discountFactorFirstDerivative(1.0));
+            assertNotSupported(() -> ir.discountFactorSecondDerivative(1.0));
+            assertNotSupported(
+                    () -> ir.equivalentRate(ir.dayCounter(), Compounding.Simple, Frequency.Annual, d1, d2));
+        }
+    }
+
+    private static void assertNotSupported(final ThrowingRunnable call) {
+        final String message = assertThrows(LibraryException.class, call).getMessage();
+        assertTrue(message, message.contains("not supported"));
     }
 }

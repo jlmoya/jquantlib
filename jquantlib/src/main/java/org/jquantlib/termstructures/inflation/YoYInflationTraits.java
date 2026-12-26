@@ -30,6 +30,7 @@
 
 package org.jquantlib.termstructures.inflation;
 
+import org.jquantlib.termstructures.GlobalGuess;
 import org.jquantlib.termstructures.YoYInflationTermStructure;
 import org.jquantlib.time.Date;
 
@@ -80,6 +81,12 @@ public final class YoYInflationTraits implements InflationBootstrapTraits< YoYIn
             return data[i];
         }
         return AVG_INFLATION;
+    }
+
+    /** C++ QuantLib v1.44.1 {@code ql/termstructures/inflation/inflationtraits.hpp:149-157}. */
+    @Override
+    public GlobalGuess globalGuess(final double[] data, final double[] times, final boolean validData) {
+        return validData ? GlobalGuess.present(data) : GlobalGuess.flat(AVG_INFLATION, times);
     }
 
     /** Lower bound for node {@code i}'s value. Mirrors C++ minValueAfter. */

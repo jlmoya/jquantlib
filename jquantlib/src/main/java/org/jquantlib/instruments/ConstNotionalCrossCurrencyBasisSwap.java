@@ -47,6 +47,7 @@ import org.jquantlib.cashflow.IborLeg;
 import org.jquantlib.cashflow.Leg;
 import org.jquantlib.cashflow.OvernightLeg;
 import org.jquantlib.cashflow.RateAveraging;
+import org.jquantlib.cashflow.StubIndexSelection;
 import org.jquantlib.currencies.Currency;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.OvernightIndex;
@@ -59,8 +60,8 @@ import org.jquantlib.time.Schedule;
  * Cross-currency basis swap: both legs float, each in its own currency, and each exchanges notional at start and
  * maturity. The first leg holds the pay-currency cashflows, the second the receive-currency cashflows.
  * <p>
- * Ported from C++ QuantLib v1.43 {@code ql/instruments/constnotionalcrosscurrencybasisswap.{hpp,cpp}} — new in that
- * release.
+ * C++: {@code ConstNotionalCrossCurrencyBasisSwap}, v1.44.1
+ * {@code ql/instruments/constnotionalcrosscurrencybasisswap.{hpp,cpp}}.
  *
  * @author Jose Moya
  * @category instruments
@@ -85,6 +86,10 @@ public class ConstNotionalCrossCurrencyBasisSwap extends ConstNotionalCrossCurre
 
     private final int payPaymentLag;
     private final int recPaymentLag;
+    private final Boolean useIndexedCoupons;
+    private final boolean paymentLagOnNotionalExchanges;
+    private final StubIndexSelection payStubIndexSelection;
+    private final StubIndexSelection recStubIndexSelection;
 
     private final boolean payCompoundSpread;
     private final int payLookbackDays;
@@ -122,6 +127,9 @@ public class ConstNotionalCrossCurrencyBasisSwap extends ConstNotionalCrossCurre
 
     /**
      * Full constructor. Mirrors the C++ argument order exactly.
+     * <p>
+     * The payment lags are those of the coupons. The notionals are exchanged on the effective and on the maturity date,
+     * unless {@code paymentLagOnNotionalExchanges} is set.
      *
      * @param payNominal          notional of the pay leg
      * @param payCurrency         currency of the pay leg
@@ -135,8 +143,8 @@ public class ConstNotionalCrossCurrencyBasisSwap extends ConstNotionalCrossCurre
      * @param recIndex            floating-rate index of the receive leg
      * @param recSpread           spread over the receive-leg floating rate
      * @param recGearing          gearing applied to the receive-leg floating rate
-     * @param payPaymentLag       payment lag in days for an overnight pay leg
-     * @param recPaymentLag       payment lag in days for an overnight receive leg
+     * @param payPaymentLag       payment lag in days for the coupons of the pay leg
+     * @param recPaymentLag       payment lag in days for the coupons of the receive leg
      * @param payCompoundSpread   compound the pay-leg spread daily (overnight legs only)
      * @param payLookbackDays     lookback days for an overnight pay leg
      * @param payObservationShift apply the observation shift on an overnight pay leg
@@ -148,6 +156,13 @@ public class ConstNotionalCrossCurrencyBasisSwap extends ConstNotionalCrossCurre
      * @param recLockoutDays      lockout period, in business days, for an overnight receive leg
      * @param recAveragingMethod  averaging method for an overnight receive leg
      * @param telescopicValueDates use telescopic value dates on overnight legs
+     * @param useIndexedCoupons   of both legs; null for the global setting of {@link org.jquantlib.cashflow.IborCoupon}
+     * @param paymentLagOnNotionalExchanges whether each leg exchanges its notional with its payment lag: the last
+     *                            exchange is then made with the last coupon, and the first one on the lagged effective
+     *                            date
+     * @param payStubIndexSelection the indexes of irregular coupons of the pay leg, if that is an Ibor leg; the empty
+     *                            selection takes the index of the leg
+     * @param recStubIndexSelection the same for the receive leg
      */
     public ConstNotionalCrossCurrencyBasisSwap(final double payNominal, final Currency payCurrency,
             final Schedule paySchedule, final IborIndex payIndex, final double paySpread, final double payGearing,
@@ -156,7 +171,9 @@ public class ConstNotionalCrossCurrencyBasisSwap extends ConstNotionalCrossCurre
             final boolean payCompoundSpread, final int payLookbackDays, final boolean payObservationShift,
             final int payLockoutDays, final RateAveraging.Type payAveragingMethod, final boolean recCompoundSpread,
             final int recLookbackDays, final boolean recObservationShift, final int recLockoutDays,
-            final RateAveraging.Type recAveragingMethod, final boolean telescopicValueDates) {
+            final RateAveraging.Type recAveragingMethod, final boolean telescopicValueDates,
+            final Boolean useIndexedCoupons, final boolean paymentLagOnNotionalExchanges,
+            final StubIndexSelection payStubIndexSelection, final StubIndexSelection recStubIndexSelection) {
         super(2);
         this.payNominal = payNominal;
         this.payCurrency = payCurrency;
@@ -172,6 +189,10 @@ public class ConstNotionalCrossCurrencyBasisSwap extends ConstNotionalCrossCurre
         this.recGearing = recGearing;
         this.payPaymentLag = payPaymentLag;
         this.recPaymentLag = recPaymentLag;
+        this.useIndexedCoupons = useIndexedCoupons;
+        this.paymentLagOnNotionalExchanges = paymentLagOnNotionalExchanges;
+        this.payStubIndexSelection = payStubIndexSelection;
+        this.recStubIndexSelection = recStubIndexSelection;
         this.payCompoundSpread = payCompoundSpread;
         this.payLookbackDays = payLookbackDays;
         this.payObservationShift = payObservationShift;
@@ -331,13 +352,78 @@ public class ConstNotionalCrossCurrencyBasisSwap extends ConstNotionalCrossCurre
                 recLookbackDays, recObservationShift, recLockoutDays, recAveragingMethod, false);
     }
 
+    public ConstNotionalCrossCurrencyBasisSwap(final double payNominal, final Currency payCurrency,
+            final Schedule paySchedule, final IborIndex payIndex, final double paySpread, final double payGearing,
+            final double recNominal, final Currency recCurrency, final Schedule recSchedule, final IborIndex recIndex,
+            final double recSpread, final double recGearing, final int payPaymentLag, final int recPaymentLag,
+            final boolean payCompoundSpread, final int payLookbackDays, final boolean payObservationShift,
+            final int payLockoutDays, final RateAveraging.Type payAveragingMethod, final boolean recCompoundSpread,
+            final int recLookbackDays, final boolean recObservationShift, final int recLockoutDays,
+            final RateAveraging.Type recAveragingMethod, final boolean telescopicValueDates) {
+        this(payNominal, payCurrency, paySchedule, payIndex, paySpread, payGearing, recNominal, recCurrency,
+                recSchedule, recIndex, recSpread, recGearing, payPaymentLag, recPaymentLag, payCompoundSpread,
+                payLookbackDays, payObservationShift, payLockoutDays, payAveragingMethod, recCompoundSpread,
+                recLookbackDays, recObservationShift, recLockoutDays, recAveragingMethod, telescopicValueDates,
+                null);
+    }
+
+    public ConstNotionalCrossCurrencyBasisSwap(final double payNominal, final Currency payCurrency,
+            final Schedule paySchedule, final IborIndex payIndex, final double paySpread, final double payGearing,
+            final double recNominal, final Currency recCurrency, final Schedule recSchedule, final IborIndex recIndex,
+            final double recSpread, final double recGearing, final int payPaymentLag, final int recPaymentLag,
+            final boolean payCompoundSpread, final int payLookbackDays, final boolean payObservationShift,
+            final int payLockoutDays, final RateAveraging.Type payAveragingMethod, final boolean recCompoundSpread,
+            final int recLookbackDays, final boolean recObservationShift, final int recLockoutDays,
+            final RateAveraging.Type recAveragingMethod, final boolean telescopicValueDates,
+            final Boolean useIndexedCoupons) {
+        this(payNominal, payCurrency, paySchedule, payIndex, paySpread, payGearing, recNominal, recCurrency,
+                recSchedule, recIndex, recSpread, recGearing, payPaymentLag, recPaymentLag, payCompoundSpread,
+                payLookbackDays, payObservationShift, payLockoutDays, payAveragingMethod, recCompoundSpread,
+                recLookbackDays, recObservationShift, recLockoutDays, recAveragingMethod, telescopicValueDates,
+                useIndexedCoupons, false);
+    }
+
+    public ConstNotionalCrossCurrencyBasisSwap(final double payNominal, final Currency payCurrency,
+            final Schedule paySchedule, final IborIndex payIndex, final double paySpread, final double payGearing,
+            final double recNominal, final Currency recCurrency, final Schedule recSchedule, final IborIndex recIndex,
+            final double recSpread, final double recGearing, final int payPaymentLag, final int recPaymentLag,
+            final boolean payCompoundSpread, final int payLookbackDays, final boolean payObservationShift,
+            final int payLockoutDays, final RateAveraging.Type payAveragingMethod, final boolean recCompoundSpread,
+            final int recLookbackDays, final boolean recObservationShift, final int recLockoutDays,
+            final RateAveraging.Type recAveragingMethod, final boolean telescopicValueDates,
+            final Boolean useIndexedCoupons, final boolean paymentLagOnNotionalExchanges) {
+        this(payNominal, payCurrency, paySchedule, payIndex, paySpread, payGearing, recNominal, recCurrency,
+                recSchedule, recIndex, recSpread, recGearing, payPaymentLag, recPaymentLag, payCompoundSpread,
+                payLookbackDays, payObservationShift, payLockoutDays, payAveragingMethod, recCompoundSpread,
+                recLookbackDays, recObservationShift, recLockoutDays, recAveragingMethod, telescopicValueDates,
+                useIndexedCoupons, paymentLagOnNotionalExchanges, new StubIndexSelection());
+    }
+
+    public ConstNotionalCrossCurrencyBasisSwap(final double payNominal, final Currency payCurrency,
+            final Schedule paySchedule, final IborIndex payIndex, final double paySpread, final double payGearing,
+            final double recNominal, final Currency recCurrency, final Schedule recSchedule, final IborIndex recIndex,
+            final double recSpread, final double recGearing, final int payPaymentLag, final int recPaymentLag,
+            final boolean payCompoundSpread, final int payLookbackDays, final boolean payObservationShift,
+            final int payLockoutDays, final RateAveraging.Type payAveragingMethod, final boolean recCompoundSpread,
+            final int recLookbackDays, final boolean recObservationShift, final int recLockoutDays,
+            final RateAveraging.Type recAveragingMethod, final boolean telescopicValueDates,
+            final Boolean useIndexedCoupons, final boolean paymentLagOnNotionalExchanges,
+            final StubIndexSelection payStubIndexSelection) {
+        this(payNominal, payCurrency, paySchedule, payIndex, paySpread, payGearing, recNominal, recCurrency,
+                recSchedule, recIndex, recSpread, recGearing, payPaymentLag, recPaymentLag, payCompoundSpread,
+                payLookbackDays, payObservationShift, payLockoutDays, payAveragingMethod, recCompoundSpread,
+                recLookbackDays, recObservationShift, recLockoutDays, recAveragingMethod, telescopicValueDates,
+                useIndexedCoupons, paymentLagOnNotionalExchanges, payStubIndexSelection, new StubIndexSelection());
+    }
+
     //
     // private methods
     //
 
     private Leg buildLeg(final Schedule schedule, final IborIndex index, final double nominal, final double spread,
             final double gearing, final int paymentLag, final boolean compoundSpread, final int lookbackDays,
-            final boolean observationShift, final int lockoutDays, final RateAveraging.Type averagingMethod) {
+            final boolean observationShift, final int lockoutDays, final RateAveraging.Type averagingMethod,
+            final StubIndexSelection stubIndexSelection) {
         if ( index instanceof OvernightIndex ) {
             return new OvernightLeg(schedule, (OvernightIndex) index)
                     .withNotionals(nominal)
@@ -357,18 +443,22 @@ public class ConstNotionalCrossCurrencyBasisSwap extends ConstNotionalCrossCurre
                 .withSpreads(spread)
                 .withGearings(gearing)
                 .withPaymentLag(paymentLag)
+                .withIndexedCoupons(useIndexedCoupons)
+                .withStubIndexSelection(stubIndexSelection)
                 .Leg();
     }
 
     private void initialize() {
         final Leg payLeg = buildLeg(paySchedule, payIndex, payNominal, paySpread, payGearing, payPaymentLag,
-                payCompoundSpread, payLookbackDays, payObservationShift, payLockoutDays, payAveragingMethod);
+                payCompoundSpread, payLookbackDays, payObservationShift, payLockoutDays, payAveragingMethod,
+                payStubIndexSelection);
         setLeg(0, payLeg);
         payer[0] = -1.0;
         currencies.set(0, payCurrency);
 
         final Leg recLeg = buildLeg(recSchedule, recIndex, recNominal, recSpread, recGearing, recPaymentLag,
-                recCompoundSpread, recLookbackDays, recObservationShift, recLockoutDays, recAveragingMethod);
+                recCompoundSpread, recLookbackDays, recObservationShift, recLockoutDays, recAveragingMethod,
+                recStubIndexSelection);
         setLeg(1, recLeg);
         payer[1] = +1.0;
         currencies.set(1, recCurrency);
@@ -377,10 +467,10 @@ public class ConstNotionalCrossCurrencyBasisSwap extends ConstNotionalCrossCurre
         final Date earliestDate = Date.min(cf.startDate(payLeg), cf.startDate(recLeg));
         final Date maturityDate = Date.max(cf.maturityDate(payLeg), cf.maturityDate(recLeg));
 
-        addNotionalExchangesToLeg(payLeg, paySchedule.calendar(), earliestDate, maturityDate, payPaymentLag,
-                paySchedule.businessDayConvention(), payNominal);
-        addNotionalExchangesToLeg(recLeg, recSchedule.calendar(), earliestDate, maturityDate, recPaymentLag,
-                recSchedule.businessDayConvention(), recNominal);
+        addNotionalExchangesToLeg(payLeg, paySchedule.calendar(), earliestDate, maturityDate,
+                paySchedule.businessDayConvention(), payNominal, paymentLagOnNotionalExchanges ? payPaymentLag : 0);
+        addNotionalExchangesToLeg(recLeg, recSchedule.calendar(), earliestDate, maturityDate,
+                recSchedule.businessDayConvention(), recNominal, paymentLagOnNotionalExchanges ? recPaymentLag : 0);
 
         for ( int legNo = 0; legNo < 2; ++legNo ) {
             for ( final CashFlow item : legs.get(legNo) ) {
@@ -439,6 +529,14 @@ public class ConstNotionalCrossCurrencyBasisSwap extends ConstNotionalCrossCurre
 
     public double recGearing() {
         return recGearing;
+    }
+
+    public StubIndexSelection payStubIndexSelection() {
+        return payStubIndexSelection;
+    }
+
+    public StubIndexSelection recStubIndexSelection() {
+        return recStubIndexSelection;
     }
 
     /**

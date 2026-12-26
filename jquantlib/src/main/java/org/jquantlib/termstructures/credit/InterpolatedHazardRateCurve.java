@@ -40,6 +40,8 @@ import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.transcendental.JQuantMath;
+import org.jquantlib.quotes.Handle;
+import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.InterpolatedCurve;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
@@ -97,7 +99,26 @@ public class InterpolatedHazardRateCurve< I extends Interpolator > extends Hazar
 
     public InterpolatedHazardRateCurve(final Class< I > classI, final Date[] dates, final double[] hazardRates,
             final DayCounter dayCounter, final Calendar calendar, final Interpolator interpolator) {
-        super(InterpolatedCurve.firstOf(dates), (calendar != null) ? calendar : new Calendar(), dayCounter);
+        this(classI, dates, hazardRates, dayCounter, calendar, List.of(), List.of(), interpolator);
+    }
+
+    public InterpolatedHazardRateCurve(final Class< I > classI, final Date[] dates, final double[] hazardRates,
+            final DayCounter dayCounter, final Calendar calendar, final List< Handle< Quote > > jumps,
+            final List< Date > jumpDates) {
+        this(classI, dates, hazardRates, dayCounter, calendar, jumps, jumpDates, null);
+    }
+
+    /**
+     * @param jumps        factors, not above 1, that multiply the survival probabilities after their dates
+     * @param jumpDates    the dates of the jumps, in any order; if empty, the ends of the year of the first date and of
+     *                     the years after it
+     * @param interpolator null for the default one of the class
+     */
+    public InterpolatedHazardRateCurve(final Class< I > classI, final Date[] dates, final double[] hazardRates,
+            final DayCounter dayCounter, final Calendar calendar, final List< Handle< Quote > > jumps,
+            final List< Date > jumpDates, final Interpolator interpolator) {
+        super(InterpolatedCurve.firstOf(dates), (calendar != null) ? calendar : new Calendar(), dayCounter, jumps,
+                jumpDates);
         QL.require(classI != null, "Generic type for Interpolation is null");
         this.classI = classI;
         this.interpolator = (interpolator != null) ? interpolator : constructInterpolator(classI);

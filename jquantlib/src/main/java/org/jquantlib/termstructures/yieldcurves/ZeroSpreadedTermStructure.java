@@ -6,17 +6,19 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.InterestRate;
 import org.jquantlib.termstructures.YieldTermStructure;
-import org.jquantlib.time.Calendar;
-import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
 
-public class ZeroSpreadedTermStructure extends ZeroYieldStructure {
+/**
+ * Term structure with an added spread on the zero yield rate.
+ * <p>
+ * Mirrors C++ QuantLib v1.44.1 {@code ql/termstructures/yield/zerospreadedtermstructure.hpp:48-98}.
+ */
+public class ZeroSpreadedTermStructure extends RelativeDerivedZeroYieldStructure {
 
     //
     // private fields
     //
 
-    private final Handle< YieldTermStructure > originalCurve;
     private final Handle< Quote > spread;
     private final Compounding comp;
     private final Frequency freq;
@@ -25,29 +27,21 @@ public class ZeroSpreadedTermStructure extends ZeroYieldStructure {
     // public constructors
     //
 
+    /**
+     * @param dc is ignored, as in C++: the day counter is that of the original curve
+     */
     public ZeroSpreadedTermStructure(final Handle< YieldTermStructure > h, final Handle< Quote > spread,
             final Compounding comp, final Frequency freq, final DayCounter dc) {
-        super(dc);
+        this(h, spread, comp, freq);
+    }
 
-        this.originalCurve = h;
+    public ZeroSpreadedTermStructure(final Handle< YieldTermStructure > h, final Handle< Quote > spread,
+            final Compounding comp, final Frequency freq) {
+        super(h);
         this.spread = spread;
         this.comp = comp;
         this.freq = freq;
-
-        this.originalCurve.addObserver(this);
         this.spread.addObserver(this);
-    }
-
-    /**
-     * Convenience constructor mirroring C++ {@code ZeroSpreadedTermStructure(h, spread, comp, freq)} which inherits its
-     * day-counter from the original curve. Used by the Bates FD operator (which assembles a spread-bumped dividend
-     * curve on the fly).
-     */
-    public ZeroSpreadedTermStructure(final Handle< YieldTermStructure > h, final Handle< Quote > spread,
-            final Compounding comp, final Frequency freq) {
-        this(h, spread, comp, freq, !h.empty()
-                ? h.currentLink().dayCounter()
-                : new org.jquantlib.daycounters.Actual365Fixed());
     }
 
     /**
@@ -59,53 +53,15 @@ public class ZeroSpreadedTermStructure extends ZeroYieldStructure {
     }
 
     //
-    // public methods
-    //
-
-    public double forwardImpl(final double t) {
-        return originalCurve.currentLink().forwardRate(t, t, comp, freq, true).rate() + spread.currentLink().value();
-    }
-
-    //
     // overrides ZeroYieldStructure
     //
 
     @Override
     protected double zeroYieldImpl(final double t) {
-        //org.comment: to be fixed: user-defined daycounter should be used
         final InterestRate zeroRate = originalCurve.currentLink().zeroRate(t, comp, freq, true);
         final InterestRate spreadedRate = new InterestRate(zeroRate.rate() + spread.currentLink().value(),
                 zeroRate.dayCounter(), zeroRate.compounding(), zeroRate.frequency());
         return spreadedRate.equivalentRate(Compounding.Continuous, Frequency.NoFrequency, t).rate();
-    }
-
-    //
-    // overrides TermStructure
-    //
-
-    @Override
-    public Calendar calendar() {
-        return originalCurve.currentLink().calendar();
-    }
-
-    @Override
-    public int settlementDays() {
-        return originalCurve.currentLink().settlementDays();
-    }
-
-    @Override
-    public Date referenceDate() {
-        return originalCurve.currentLink().referenceDate();
-    }
-
-    @Override
-    public Date maxDate() {
-        return originalCurve.currentLink().maxDate();
-    }
-
-    @Override
-    public/* @Time */double maxTime() {
-        return originalCurve.currentLink().maxTime();
     }
 
 }

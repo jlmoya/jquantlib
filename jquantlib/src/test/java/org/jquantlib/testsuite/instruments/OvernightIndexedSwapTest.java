@@ -9,6 +9,8 @@ package org.jquantlib.testsuite.instruments;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
@@ -19,7 +21,9 @@ import java.util.Map;
 
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.ArithmeticAveragedOvernightIndexedCouponPricer;
+import org.jquantlib.cashflow.CashFlow;
 import org.jquantlib.cashflow.CashFlows;
+import org.jquantlib.cashflow.Coupon;
 import org.jquantlib.cashflow.FloatingRateCouponPricer;
 import org.jquantlib.cashflow.RateAveraging;
 import org.jquantlib.daycounters.Actual360;
@@ -45,6 +49,7 @@ import org.jquantlib.instruments.OvernightIndexedSwap;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.Rounding;
 import org.jquantlib.math.interpolations.factories.BackwardFlat;
 import org.jquantlib.math.interpolations.factories.LogCubic;
 import org.jquantlib.math.interpolations.factories.LogLinear;
@@ -75,6 +80,7 @@ import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.Schedule;
 import org.jquantlib.time.TimeUnit;
+import org.jquantlib.time.calendars.JointCalendar;
 import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.time.calendars.Target;
 import org.jquantlib.time.calendars.UnitedStates;
@@ -182,7 +188,15 @@ public class OvernightIndexedSwapTest {
         OvernightIndexedSwap makeSwap(final Period length, final double fixedRate, final double spread,
                 final boolean telescopicValueDates, final Date effectiveDate, final int paymentLag,
                 final RateAveraging.Type averagingMethod) {
-            return new MakeOIS(length, estrIndex, fixedRate, days(0))
+            return makeSwap(length, fixedRate, spread, telescopicValueDates, effectiveDate, paymentLag,
+                    averagingMethod, null);
+        }
+
+        OvernightIndexedSwap makeSwap(final Period length, final double fixedRate, final double spread,
+                final boolean telescopicValueDates, final Date effectiveDate, final int paymentLag,
+                final RateAveraging.Type averagingMethod, final Integer roundingPrecision) {
+            return new MakeOIS(length, estrIndex)
+                    .withFixedRate(fixedRate)
                     .withEffectiveDate(effectiveDate)
                     .withOvernightLegSpread(spread)
                     .withNominal(nominal)
@@ -190,6 +204,7 @@ public class OvernightIndexedSwapTest {
                     .withDiscountingTermStructure(estrTermStructure)
                     .withTelescopicValueDates(telescopicValueDates)
                     .withAveragingMethod(averagingMethod)
+                    .withRoundingPrecision(roundingPrecision)
                     .value();
         }
 
@@ -613,13 +628,13 @@ public class OvernightIndexedSwapTest {
                     new MakeOIS(months(6), index, 0.01).withSettlementDays(settlementDays).value().startDate());
         });
 
-        // a Saturday
+        // a Saturday: the settlement days are counted from it, not from the Monday
         new Settings().setEvaluationDate(new Date(10, Month.May, 2025));
         assertEquals(new Date(12, Month.May, 2025),
                 new MakeOIS(months(6), indices.get("SONIA"), 0.01).value().startDate());
-        assertEquals(new Date(13, Month.May, 2025),
+        assertEquals(new Date(12, Month.May, 2025),
                 new MakeOIS(months(6), indices.get("CORRA"), 0.01).value().startDate());
-        assertEquals(new Date(14, Month.May, 2025),
+        assertEquals(new Date(13, Month.May, 2025),
                 new MakeOIS(months(6), indices.get("EONIA"), 0.01).value().startDate());
     }
 
@@ -654,5 +669,85 @@ public class OvernightIndexedSwapTest {
         assertEquals(effectiveDate,
                 new MakeOIS(years(5), index, 0.03).withEffectiveDate(effectiveDate).value().startDate());
         assertFalse(new MakeOIS(years(5), index, 0.03).value().startDate().isNull());
+    }
+
+    @Test
+    public void testRoundingPrecision() {
+        final CommonVars vars = new CommonVars();
+        final int precision = 6;
+        final double fixedRate = 0.03;
+        final Period length = years(2);
+        final RateAveraging.Type compound = RateAveraging.Type.Compound;
+
+        final OvernightIndexedSwap plainSwap = vars.makeSwap(length, fixedRate, 0.0, false);
+        final OvernightIndexedSwap roundedSwap = vars.makeSwap(length, fixedRate, 0.0, false, vars.settlement, 0,
+                compound, precision);
+        assertEquals(Integer.valueOf(precision), roundedSwap.roundingPrecision());
+        assertNull(plainSwap.roundingPrecision());
+
+        final Rounding round = new Rounding.ClosestRounding(precision);
+        boolean anyRoundingApplied = false;
+        for (int i = 0; i < roundedSwap.overnightLeg().size(); i++) {
+            final Coupon rounded = (Coupon) roundedSwap.overnightLeg().get(i);
+            final Coupon plain = (Coupon) plainSwap.overnightLeg().get(i);
+            assertEquals("the projected rate is not affected by the rounding", plain.rate(), rounded.rate(), 1.0e-15);
+            assertEquals("the amount is that of the rounded rate",
+                    rounded.nominal() * round.operator(rounded.rate()) * rounded.accrualPeriod(), rounded.amount(),
+                    1.0e-10);
+            anyRoundingApplied |= rounded.amount() != plain.amount();
+        }
+        assertTrue("rounding precision was not propagated to the overnight leg", anyRoundingApplied);
+
+        double expectedNPV = 0.0;
+        for (final CashFlow cf : roundedSwap.overnightLeg()) {
+            expectedNPV += cf.amount() * vars.estrTermStructure.currentLink().discount(cf.date());
+        }
+        assertEquals("overnight-leg NPV", expectedNPV, roundedSwap.overnightLegNPV(), 1.0e-10);
+
+        final OvernightIndexedSwap atmSwap = vars.makeSwap(length, Constants.NULL_REAL, 0.0, false, vars.settlement,
+                0, compound, precision);
+        assertEquals("ATM swap with rounding", 0.0, atmSwap.NPV(), 1.0e-10);
+
+        final List<OvernightIndexedSwap> constructed = List.of(
+                new OvernightIndexedSwap(VanillaSwap.Type.Payer, vars.nominal, roundedSwap.fixedSchedule(), fixedRate,
+                        new Actual360(), roundedSwap.overnightSchedule(), vars.estrIndex, 0.0, 0,
+                        BusinessDayConvention.Following, new Calendar(), false, compound, Constants.NULL_NATURAL, 0,
+                        false, precision),
+                new OvernightIndexedSwap(VanillaSwap.Type.Payer, vars.nominal, roundedSwap.overnightSchedule(),
+                        fixedRate, new Actual360(), vars.estrIndex, 0.0, 0, BusinessDayConvention.Following,
+                        new Calendar(), false, compound, Constants.NULL_NATURAL, 0, false, precision),
+                new OvernightIndexedSwap(VanillaSwap.Type.Payer, new double[] { vars.nominal },
+                        roundedSwap.overnightSchedule(), fixedRate, new Actual360(), vars.estrIndex, 0.0, 0,
+                        BusinessDayConvention.Following, new Calendar(), false, compound, Constants.NULL_NATURAL, 0,
+                        false, precision));
+        for (final OvernightIndexedSwap swap : constructed) {
+            for (int i = 0; i < swap.overnightLeg().size(); i++) {
+                assertEquals("constructor and MakeOIS", roundedSwap.overnightLeg().get(i).amount(),
+                        swap.overnightLeg().get(i).amount(), 0.0);
+            }
+        }
+    }
+
+    @Test
+    public void testSpotDateFromNonBusinessEvaluationDate() {
+        final Date today = new Date(20, Month.June, 2026); // Saturday
+        new Settings().setEvaluationDate(today);
+        final OvernightIndex index = new Estr();
+        assertEquals(index.fixingCalendar().advance(today, days(2)),
+                new MakeOIS(years(1), index).withFixedRate(0.03).withSettlementDays(2).value().startDate());
+    }
+
+    @Test
+    public void testSettlementCalendar() {
+        // 3 July 2026 is a holiday in the United States only
+        final Date today = new Date(2, Month.July, 2026);
+        new Settings().setEvaluationDate(today);
+        final OvernightIndex index = new Estr();
+        final Calendar settlementCalendar =
+                new JointCalendar(new Target(), new UnitedStates(UnitedStates.Market.SETTLEMENT));
+        final Date expectedStart = settlementCalendar.advance(today, days(2));
+        assertEquals(expectedStart, new MakeOIS(years(1), index).withFixedRate(0.03).withSettlementDays(2)
+                .withSettlementCalendar(settlementCalendar).value().startDate());
+        assertNotEquals(index.fixingCalendar().advance(today, days(2)), expectedStart);
     }
 }

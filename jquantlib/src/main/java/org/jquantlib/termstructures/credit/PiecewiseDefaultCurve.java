@@ -37,6 +37,7 @@ import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
+import org.jquantlib.termstructures.Bootstrap;
 import org.jquantlib.termstructures.BootstrapCurve;
 import org.jquantlib.termstructures.DefaultProbabilityTermStructure;
 import org.jquantlib.termstructures.IterativeBootstrap;
@@ -70,7 +71,7 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
     private final List< DefaultProbabilityHelper > instruments;
     private final ProbabilityTraits.Traits traits;
     private final DefaultProbabilityTermStructure baseCurve;
-    private final IterativeBootstrap bootstrap;
+    private final Bootstrap< ? > bootstrap;
     private final Calculation calculation = new Calculation();
     /** Observers are held weakly, so this one needs a field. */
     private final Observer forwarder = this::notifyObservers;
@@ -87,13 +88,13 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
 
     public PiecewiseDefaultCurve(final Flavor flavor, final Class< I > classI, final Date referenceDate,
             final List< ? extends DefaultProbabilityHelper > instruments, final DayCounter dayCounter,
-            final IterativeBootstrap bootstrap) {
+            final Bootstrap< ? > bootstrap) {
         this(flavor, classI, referenceDate, instruments, dayCounter, constructInterpolator(classI), bootstrap);
     }
 
     public PiecewiseDefaultCurve(final Flavor flavor, final Class< I > classI, final Date referenceDate,
             final List< ? extends DefaultProbabilityHelper > instruments, final DayCounter dayCounter,
-            final Interpolator interpolator, final IterativeBootstrap bootstrap) {
+            final Interpolator interpolator, final Bootstrap< ? > bootstrap) {
         this(flavor, classI, referenceDate, instruments, dayCounter, List.of(), List.of(), interpolator, bootstrap);
     }
 
@@ -107,7 +108,7 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
     public PiecewiseDefaultCurve(final Flavor flavor, final Class< I > classI, final Date referenceDate,
             final List< ? extends DefaultProbabilityHelper > instruments, final DayCounter dayCounter,
             final List< Handle< Quote > > jumps, final List< Date > jumpDates, final Interpolator interpolator,
-            final IterativeBootstrap bootstrap) {
+            final Bootstrap< ? > bootstrap) {
         super(referenceDate, new Calendar(), dayCounter, jumps, jumpDates);
         this.flavor = flavor;
         this.interpolator = interpolator;
@@ -126,13 +127,13 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
 
     public PiecewiseDefaultCurve(final Flavor flavor, final Class< I > classI, final int settlementDays,
             final Calendar calendar, final List< ? extends DefaultProbabilityHelper > instruments,
-            final DayCounter dayCounter, final IterativeBootstrap bootstrap) {
+            final DayCounter dayCounter, final Bootstrap< ? > bootstrap) {
         this(flavor, classI, settlementDays, calendar, instruments, dayCounter, constructInterpolator(classI), bootstrap);
     }
 
     public PiecewiseDefaultCurve(final Flavor flavor, final Class< I > classI, final int settlementDays,
             final Calendar calendar, final List< ? extends DefaultProbabilityHelper > instruments,
-            final DayCounter dayCounter, final Interpolator interpolator, final IterativeBootstrap bootstrap) {
+            final DayCounter dayCounter, final Interpolator interpolator, final Bootstrap< ? > bootstrap) {
         this(flavor, classI, settlementDays, calendar, instruments, dayCounter, List.of(), List.of(), interpolator,
                 bootstrap);
     }
@@ -147,7 +148,7 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
     public PiecewiseDefaultCurve(final Flavor flavor, final Class< I > classI, final int settlementDays,
             final Calendar calendar, final List< ? extends DefaultProbabilityHelper > instruments,
             final DayCounter dayCounter, final List< Handle< Quote > > jumps, final List< Date > jumpDates,
-            final Interpolator interpolator, final IterativeBootstrap bootstrap) {
+            final Interpolator interpolator, final Bootstrap< ? > bootstrap) {
         super(settlementDays, calendar, dayCounter, jumps, jumpDates);
         this.flavor = flavor;
         this.interpolator = interpolator;

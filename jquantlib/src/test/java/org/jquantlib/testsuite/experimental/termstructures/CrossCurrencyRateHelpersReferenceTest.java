@@ -111,7 +111,8 @@ public class CrossCurrencyRateHelpersReferenceTest {
                     basisOnBase, in.getBoolean("base_resettable"), baseFrequency, lag, quoteFrequency);
             case "fixed_float" -> new ConstNotionalCrossCurrencySwapRateHelper(q, tenor, 2, calendar,
                     BusinessDayConvention.Following, endOfMonth, Frequency.Semiannual,
-                    new Thirty360(Thirty360.Convention.BondBasis), base, collateral, collateralOnBase, lag);
+                    new Thirty360(Thirty360.Convention.BondBasis), base, collateral, collateralOnBase, lag, null,
+                    baseFrequency);
             default -> throw new IllegalArgumentException(in.getString("kind"));
         };
     }

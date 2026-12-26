@@ -41,6 +41,7 @@ FOR A PARTICULAR PURPOSE.  See the license for more details.
 package org.jquantlib.termstructures.yieldcurves;
 
 import org.jquantlib.termstructures.Compounding;
+import org.jquantlib.termstructures.GlobalGuess;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
@@ -72,6 +73,12 @@ public class ZeroYield implements Traits {
     @Override
     public double guess(final YieldTermStructure c, final Date d) {
         return c.zeroRate(d, c.dayCounter(), Compounding.Continuous, Frequency.Annual, true).rate();
+    }
+
+    /** C++ QuantLib v1.44.1 {@code ql/termstructures/yield/bootstraptraits.hpp:182-190}. */
+    @Override
+    public GlobalGuess globalGuess(final double[] data, final double[] times, final boolean validData) {
+        return validData ? GlobalGuess.present(data) : GlobalGuess.flat(avgRate, times);
     }
 
     @Override

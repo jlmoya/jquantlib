@@ -1369,7 +1369,7 @@ public class DayCountersTest {
     }
 
     /**
-     * Faithful port of {@code test-suite/daycounters.cpp::testYearFraction2DateRounding} (lines 1367-1384).
+     * Faithful port of {@code test-suite/daycounters.cpp::testYearFraction2DateRounding} (v1.44.1).
      *
      * <p>For each offset in {@code [0, 0.4999]} the inverse must round DOWN to {@code d2}; for offsets in
      * {@code [0.5, 1.0]} it must round UP to {@code d2 + 1 day}.
@@ -1380,7 +1380,7 @@ public class DayCountersTest {
 
         final DayCounter[] dayCounters = {
                 new Thirty360(Thirty360.Convention.USA),
-                new Actual360()
+                new Actual360(true)
         };
         final Date d1 = new Date(1, Month.February, 2023);
         final Date d2 = new Date(17, Month.February, 2124);

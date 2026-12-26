@@ -54,7 +54,7 @@ import java.util.List;
 /**
  * Helper class for instantiating standard market constant-maturity swaps (CMS).
  * <p>
- * Java port of C++ QuantLib v1.42.1 {@code MakeCms} in {@code ql/instruments/makecms.{hpp,cpp}}. Two-leg helper: a CMS
+ * Java port of C++ QuantLib v1.44.1 {@code MakeCms} in {@code ql/instruments/makecms.{hpp,cpp}}. Two-leg helper: a CMS
  * leg (built via {@link CmsLeg}) referenced against a {@link SwapIndex}, and a floating Ibor leg (built via
  * {@link IborLeg}) referenced against an {@link IborIndex}. The pay-direction defaults to "pay CMS", and the pricing
  * engine defaults to {@link DiscountingSwapEngine} on the swap index's forwarding term structure.
@@ -69,8 +69,8 @@ public class MakeCms {
     private final Period swapTenor_;
     private final SwapIndex swapIndex_;
     private final IborIndex iborIndex_;
-    private final double iborSpread_;
-    private final Period forwardStart_;
+    private double iborSpread_ = 0.0;
+    private Period forwardStart_ = new Period(0, TimeUnit.Days);
     private boolean useAtmSpread_;
     private final double cmsSpread_;
     private final double cmsGearing_;
@@ -103,26 +103,20 @@ public class MakeCms {
     private PricingEngine engine_;
     private CmsCouponPricer couponPricer_;
 
+    /** The floating leg pays the index of the swap index. */
+    public MakeCms(final Period swapTenor, final SwapIndex swapIndex) {
+        this(swapTenor, swapIndex, null);
+    }
+
     /**
-     * Convenience overload — mirrors C++ default {@code iborSpread = 0, forwardStart = 0*Days}.
+     * @param givenIborIndex index of the floating leg; {@code null} for that of the swap index
      */
-    public MakeCms(final Period swapTenor, final SwapIndex swapIndex, final IborIndex iborIndex) {
-        this(swapTenor, swapIndex, iborIndex, 0.0, new Period(0, TimeUnit.Days));
-    }
-
-    public MakeCms(final Period swapTenor, final SwapIndex swapIndex, final IborIndex iborIndex,
-            final /*Spread*/ double iborSpread) {
-        this(swapTenor, swapIndex, iborIndex, iborSpread, new Period(0, TimeUnit.Days));
-    }
-
-    public MakeCms(final Period swapTenor, final SwapIndex swapIndex, final IborIndex iborIndex,
-            final /*Spread*/ double iborSpread, final Period forwardStart) {
+    public MakeCms(final Period swapTenor, final SwapIndex swapIndex, final IborIndex givenIborIndex) {
+        final IborIndex iborIndex = givenIborIndex != null ? givenIborIndex : swapIndex.iborIndex();
         this.swapTenor_ = swapTenor;
         this.swapIndex_ = swapIndex;
         this.iborIndex_ = iborIndex;
-        this.iborSpread_ = iborSpread;
         this.useAtmSpread_ = false;
-        this.forwardStart_ = forwardStart;
 
         this.cmsSpread_ = 0.0;
         this.cmsGearing_ = 1.0;
@@ -153,26 +147,43 @@ public class MakeCms {
         this.cmsDayCount_ = new Actual360();
         this.floatDayCount_ = iborIndex.dayCounter();
         // arbitrary choice: discount on the SwapIndex forwarding curve
-        // (mirrors C++ makecms.cpp:55).
         this.engine_ = new DiscountingSwapEngine(swapIndex.termStructure());
         this.effectiveDate_ = new Date();
     }
 
+    /** C++ v1.44 deprecates this one in favour of {@link #withIborSpread(double)}. */
+    public MakeCms(final Period swapTenor, final SwapIndex swapIndex, final IborIndex iborIndex,
+            final /*Spread*/ double iborSpread) {
+        this(swapTenor, swapIndex, iborIndex);
+        withIborSpread(iborSpread);
+    }
+
     /**
-     * Convenience overload — mirrors C++ second ctor that derives {@code iborIndex} from
-     * {@code swapIndex->iborIndex()}.
+     * C++ v1.44 deprecates this one in favour of {@link #withIborSpread(double)} and
+     * {@link #withForwardStart(Period)}.
      */
-    public MakeCms(final Period swapTenor, final SwapIndex swapIndex) {
-        this(swapTenor, swapIndex, swapIndex.iborIndex(), 0.0, new Period(0, TimeUnit.Days));
+    public MakeCms(final Period swapTenor, final SwapIndex swapIndex, final IborIndex iborIndex,
+            final /*Spread*/ double iborSpread, final Period forwardStart) {
+        this(swapTenor, swapIndex, iborIndex);
+        withIborSpread(iborSpread);
+        withForwardStart(forwardStart);
     }
 
+    /** C++ v1.44 deprecates this one in favour of {@link #withIborSpread(double)}. */
     public MakeCms(final Period swapTenor, final SwapIndex swapIndex, final /*Spread*/ double iborSpread) {
-        this(swapTenor, swapIndex, iborSpread, new Period(0, TimeUnit.Days));
+        this(swapTenor, swapIndex);
+        withIborSpread(iborSpread);
     }
 
+    /**
+     * C++ v1.44 deprecates this one in favour of {@link #withIborSpread(double)} and
+     * {@link #withForwardStart(Period)}.
+     */
     public MakeCms(final Period swapTenor, final SwapIndex swapIndex, final /*Spread*/ double iborSpread,
             final Period forwardStart) {
-        this(swapTenor, swapIndex, swapIndex.iborIndex(), iborSpread, forwardStart);
+        this(swapTenor, swapIndex);
+        withIborSpread(iborSpread);
+        withForwardStart(forwardStart);
     }
 
     /**
@@ -263,6 +274,18 @@ public class MakeCms {
 
     public MakeCms withNominal(final /*Real*/ double n) {
         this.nominal_ = n;
+        return this;
+    }
+
+    /** Not used if the spread at the money is asked for. */
+    public MakeCms withIborSpread(final /*Spread*/ double s) {
+        this.iborSpread_ = s;
+        return this;
+    }
+
+    /** Time from the spot date to the start; not used with an effective date. */
+    public MakeCms withForwardStart(final Period f) {
+        this.forwardStart_ = f;
         return this;
     }
 

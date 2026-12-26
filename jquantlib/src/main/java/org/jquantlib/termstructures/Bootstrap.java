@@ -22,6 +22,7 @@ When applicable, the original copyright notice follows this notice.
 
 package org.jquantlib.termstructures;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.termstructures.yieldcurves.PiecewiseYieldCurve;
 
 public interface Bootstrap< Curve extends PiecewiseYieldCurve > {
@@ -30,10 +31,12 @@ public interface Bootstrap< Curve extends PiecewiseYieldCurve > {
 
     void setup(Curve curve);
 
-    /**
-     * The bootstrap for a new curve, with the arguments of this one; C++ copies the bootstrap it is given. One that takes
-     * part in a multi-curve bootstrap stays the same object.
-     */
+    /** For a curve of any kind. */
+    default < H extends BootstrapHelper< ? > > void setup(final BootstrapCurve< H > curve) {
+        throw new LibraryException("this bootstrap is for yield curves only");
+    }
+
+    /** The bootstrap for a new curve, with the arguments of this one; C++ copies the bootstrap it is given. */
     default Bootstrap< Curve > copy() {
         return this;
     }

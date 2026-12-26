@@ -202,7 +202,7 @@ public class FraRateHelper extends RelativeDateRateHelper {
         if ( this.useIndexedCoupon ) {
             return iborIndex.fixing(this.fixingDate, true);
         } else {
-            // Mirrors C++ v1.43 ratehelpers.cpp:361-370: forecast rate from discount factors,
+            // Mirrors C++ v1.44.1 ratehelpers.cpp:360-369: forecast rate from discount factors,
             // taken between earliestDate_ and maturityDate_ (NOT the pillar, which may differ
             // under Pillar::CustomDate).
             return (termStructure.discount(this.earliestDate) / termStructure.discount(this.maturityDate) - 1.0)
@@ -233,8 +233,8 @@ public class FraRateHelper extends RelativeDateRateHelper {
     protected void initializeDates() {
         final Calendar calendar = iborIndex.fixingCalendar();
         if ( updateDates ) {
-            // from a holiday the next business day counts
-            final Date spotDate = calendar.advance(calendar.adjust(evaluationDate),
+            // counts from the evaluation date itself, also from a holiday (C++ v1.44.1 ratehelpers.cpp:394-397)
+            final Date spotDate = calendar.advance(evaluationDate,
                     new Period(iborIndex.fixingDays(), TimeUnit.Days));
             if ( periodToStart != null ) {
                 earliestDate = calendar.advance(spotDate, periodToStart, iborIndex.businessDayConvention(),

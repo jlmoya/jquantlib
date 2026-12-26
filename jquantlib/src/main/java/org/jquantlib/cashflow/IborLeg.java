@@ -81,6 +81,7 @@ public class IborLeg {
     private BusinessDayConvention fixingConvention_ = BusinessDayConvention.Preceding;
     /** {@code null} takes what {@link IborCoupon.Settings} says. */
     private Boolean useIndexedCoupons_;
+    private StubIndexSelection stubIndexSelection_ = new StubIndexSelection();
 
     public IborLeg(final Schedule schedule, final IborIndex index) {
         schedule_ = schedule;
@@ -243,11 +244,24 @@ public class IborLeg {
         return withAtParCoupons(true);
     }
 
+    /**
+     * Sets the indexes that the coupons of irregular periods fix on. It needs indexed coupons without caps, floors and
+     * arrears; the empty selection leaves the leg as it is.
+     */
+    public IborLeg withStubIndexSelection(final StubIndexSelection selection) {
+        stubIndexSelection_ = selection;
+        return this;
+    }
+
     public Leg Leg() /* @ReadOnly */ {
         final Leg cashflows = new FloatingLeg<>(IborCoupon::new, CappedFlooredIborCoupon::new, schedule_, notionals_,
                 index_, paymentDayCounter_, paymentAdjustment_, fixingDays_, gearings_, spreads_, caps_, floors_,
                 inArrears_, zeroPayments_, paymentLag_, paymentCalendar_, exCouponPeriod_, exCouponCalendar_,
                 exCouponAdjustment_, exCouponEndOfMonth_, fixingConvention_);
+
+        if ( !stubIndexSelection_.empty() ) {
+            selectStubIndexes(cashflows);
+        }
 
         if ( caps_.empty() && floors_.empty() && !inArrears_ ) {
             PricerSetter.setCouponPricer(cashflows,
@@ -256,6 +270,27 @@ public class IborLeg {
                             new Handle< Quote >(new SimpleQuote(1.0)), useIndexedCoupons_));
         }
         return cashflows;
+    }
+
+    private void selectStubIndexes(final Leg leg) {
+        QL.require(caps_.empty() && floors_.empty(),
+                "stub index conventions are not supported for capped/floored Ibor legs");
+        QL.require(!inArrears_, "stub index conventions are not supported for in-arrears Ibor legs");
+        QL.require(useIndexedCoupons_ != null
+                        ? useIndexedCoupons_ : !IborCoupon.Settings.getInstance().usingAtParCoupons(),
+                "stub index conventions require indexed coupons");
+        QL.require(schedule_.hasIsRegular(),
+                "schedule does not provide regularity information for stub index selection");
+
+        for ( int i = 0; i < leg.size(); ++i ) {
+            // without a gearing the coupon is a fixed one and stays
+            if ( !schedule_.isRegular(i + 1) && leg.get(i) instanceof final IborCoupon c ) {
+                leg.set(i, new StubIborCoupon(c.date(), c.nominal(), c.accrualStartDate(), c.accrualEndDate(),
+                        c.fixingDays(), stubIndexSelection_, c.gearing(), c.spread(), c.referencePeriodStart(),
+                        c.referencePeriodEnd(), c.dayCounter(), c.isInArrears(), c.exCouponDate(),
+                        c.fixingConvention()));
+            }
+        }
     }
 
 }

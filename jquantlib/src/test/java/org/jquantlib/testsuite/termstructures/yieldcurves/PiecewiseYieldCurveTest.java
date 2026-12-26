@@ -24,6 +24,8 @@ package org.jquantlib.testsuite.termstructures.yieldcurves;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -72,6 +74,7 @@ import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.interpolations.factories.LogCubic;
 import org.jquantlib.math.interpolations.factories.LogLinear;
 import org.jquantlib.math.interpolations.factories.MonotonicLogCubic;
+import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.bond.DiscountingBondEngine;
 import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
@@ -129,9 +132,14 @@ import org.jquantlib.time.calendars.JointCalendar.JointCalendarRule;
 import org.jquantlib.time.calendars.Target;
 import org.jquantlib.time.calendars.UnitedStates;
 import org.jquantlib.time.calendars.WeekendsOnly;
+import org.jquantlib.util.Pair;
 import org.junit.After;
 import org.junit.Assume;
 import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * @author Srinivas Hasti
@@ -2283,6 +2291,91 @@ public class PiecewiseYieldCurveTest {
 	    }
 	}
 
+	/** C++ QuantLib v1.44.1 {@code test-suite/piecewiseyieldcurve.cpp:1552}. */
+	@Test
+	public void testGlobalBootstrapInitialGuessFn() {
+	    QL.info("Testing global-bootstrap with an initial guess of the caller...");
+
+	    Assume.assumeTrue(IborCoupon.Settings.getInstance().usingAtParCoupons());
+
+	    final CommonVars vars = new CommonVars(new Date(25, Month.September, 2019));
+
+	    // Create a setup that is sensitive to the initial guess.
+	    final Calendar calendar = new Euribor6M().fixingCalendar();
+	    final List<Date> pillarDates = new ArrayList<>();
+	    pillarDates.add(new Date(1, Month.October, 2019));
+	    for (int i = 0; i < 8; ++i) {
+	        pillarDates.add(calendar.adjust(pillarDates.get(i).add(45)));
+	    }
+	    for (final RateHelper helper : vars.instruments) {
+	        if (helper.pillarDate().gt(pillarDates.get(pillarDates.size() - 1))) {
+	            pillarDates.add(helper.pillarDate());
+	        }
+	    }
+
+	    final GlobalBootstrap.AdditionalPenalties penalties = (times, data) -> {
+	        final int nInst = vars.instruments.length;
+	        final double[] errors = new double[nInst + times.length - 2];
+	        // instruments errors
+	        for (int i = 0; i < nInst; ++i) {
+	            errors[i] = vars.instruments[i].quoteError();
+	        }
+	        // gradient penalties
+	        final double[] rates = new double[data.length - 1];
+	        for (int i = 0; i < times.length - 1; ++i) {
+	            rates[i] = (data[i] / data[i + 1] - 1.0) / (times[i + 1] - times[i]);
+	        }
+	        for (int i = 0; i < times.length - 2; ++i) {
+	            errors[nInst + i] = 1e-2 * (rates[i + 1] - rates[i]) / (times[i + 1] - times[i]);
+	        }
+	        return new Array(errors);
+	    };
+
+	    final int[] initialGuessCalls = { 0 };
+	    final GlobalBootstrap.InitialGuess initialGuess = (times, data) -> {
+	        initialGuessCalls[0]++;
+	        return new Array(times.length - 1).fill(1.0);
+	    };
+
+	    final GlobalBootstrap bootstrap = new GlobalBootstrap(PiecewiseYieldCurve.class, 1.0e-12, null, null, null,
+	            Arrays.asList(vars.instruments), () -> pillarDates, penalties, null, initialGuess);
+	    final PiecewiseYieldCurve curve = new PiecewiseYieldCurve(
+	            Discount.class, LogLinear.class, GlobalBootstrap.class,
+	            vars.settlement, new RateHelper[0], new Actual365Fixed(),
+	            new Handle/*<Quote>*/[0], new Date[0], 1.0e-12, new LogLinear(), bootstrap);
+
+	    final Date[] expectedDates = {
+	        new Date(27, Month.September, 2019), new Date(1, Month.October, 2019),
+	        new Date(15, Month.November, 2019), new Date(30, Month.December, 2019),
+	        new Date(13, Month.February, 2020), new Date(30, Month.March, 2020),
+	        new Date(14, Month.May, 2020), new Date(29, Month.June, 2020),
+	        new Date(13, Month.August, 2020), new Date(28, Month.September, 2020),
+	        new Date(27, Month.September, 2021), new Date(27, Month.September, 2022),
+	        new Date(27, Month.September, 2023), new Date(27, Month.September, 2024),
+	        new Date(29, Month.September, 2025), new Date(28, Month.September, 2026),
+	        new Date(27, Month.September, 2027), new Date(27, Month.September, 2028),
+	        new Date(27, Month.September, 2029), new Date(29, Month.September, 2031),
+	        new Date(27, Month.September, 2034), new Date(27, Month.September, 2039),
+	        new Date(27, Month.September, 2044), new Date(27, Month.September, 2049)
+	    };
+	    final double[] expectedDFs = {
+	        1.0,                0.9994923431162580, 0.9938069118457880, 0.9882401711181712,
+	        0.9828381250775845, 0.9774079566030049, 0.9721182498392723, 0.9667951580943512,
+	        0.9617336341824015, 0.9564548068987965, 0.9135007024272714, 0.8698607442445871,
+	        0.8266650007699866, 0.7829682196126155, 0.7399209887960153, 0.6973589159124343,
+	        0.6565792747227167, 0.6180250998622848, 0.5818438569698231, 0.5127051907762759,
+	        0.4218543471337612, 0.3050840671400172, 0.2225943633033588, 0.165544906093695
+	    };
+
+	    final List<Pair<Date, Double>> nodes = curve.nodes();
+	    assertEquals(expectedDates.length, nodes.size());
+	    for (int i = 0; i < nodes.size(); ++i) {
+	        assertEquals(expectedDates[i], nodes.get(i).first());
+	        assertEquals("discount factor " + i, expectedDFs[i], nodes.get(i).second(), 1.0e-10);
+	    }
+	    assertEquals(1, initialGuessCalls[0]);
+	}
+
 	/**
 	 * Round-trip wiring test for the MultiCurve coordinator family (Phase1.1-A2-MC).
 	 * <p>
@@ -2363,8 +2456,9 @@ public class PiecewiseYieldCurveTest {
 	    if (contrib == null) {
 	        throw new RuntimeException("multiCurveBootstrapContributor() returned null for a GlobalBootstrap-wired PiecewiseYieldCurve");
 	    }
-	    if (contrib != mcBoot) {
-	        throw new RuntimeException("multiCurveBootstrapContributor() returned a different contributor than the bootstrap instance");
+	    // as in C++, the curve works with a copy of the bootstrap it is given
+	    if (contrib == mcBoot || ((GlobalBootstrap) contrib).ts() != mcCurve) {
+	        throw new RuntimeException("multiCurveBootstrapContributor() did not return the bootstrap of the curve");
 	    }
 
 	    // (2) MultiCurve wires the internal handle.
@@ -3024,5 +3118,55 @@ public class PiecewiseYieldCurveTest {
         } finally {
             new Settings().setEvaluationDate(savedEvaluationDate);
         }
+    }
+
+    /** C++: {@code testHelperDatesFromNonBusinessEvaluationDate}. */
+    @Test
+    public void testHelperDatesFromNonBusinessEvaluationDate() {
+        final Date today = new Date(20, 6, 2026); // Saturday
+        new Settings().setEvaluationDate(today.clone());
+
+        final IborIndex euribor6m = new Euribor6M();
+        final Calendar calendar = euribor6m.fixingCalendar();
+        // fixing days are counted from the evaluation date, not from the next business day
+        final Date expectedSpot = calendar.advance(today, new Period(euribor6m.fixingDays(), TimeUnit.Days));
+
+        final RateHelper depo = new DepositRateHelper(0.03, new Period(6, TimeUnit.Months), euribor6m.fixingDays(),
+                calendar, euribor6m.businessDayConvention(), euribor6m.endOfMonth(), euribor6m.dayCounter());
+        assertEquals(expectedSpot, depo.earliestDate());
+
+        final RateHelper fra = new FraRateHelper(0.03, 3, euribor6m);
+        assertEquals(calendar.advance(expectedSpot, new Period(3, TimeUnit.Months), euribor6m.businessDayConvention(),
+                euribor6m.endOfMonth()), fra.earliestDate());
+
+        final IborIndex libor = new USDLibor(new Period(3, TimeUnit.Months));
+        final Calendar bmaCalendar = new JointCalendar(new BMAIndex().fixingCalendar(), libor.fixingCalendar());
+        final RateHelper bma = new BMASwapRateHelper(new Handle<Quote>(new SimpleQuote(0.75)),
+                new Period(5, TimeUnit.Years), 3, bmaCalendar, new Period(Frequency.Quarterly),
+                BusinessDayConvention.Following, new Actual360(), new BMAIndex(), libor);
+        assertEquals(bmaCalendar.advance(today, new Period(3, TimeUnit.Days), BusinessDayConvention.Following),
+                bma.earliestDate());
+    }
+
+    /** C++: {@code testBmaHelperSwap}. */
+    @Test
+    public void testBmaHelperSwap() {
+        final Date today = new Date(15, 1, 2024);
+        new Settings().setEvaluationDate(today.clone());
+
+        final IborIndex libor = new USDLibor(new Period(3, TimeUnit.Months));
+        final Calendar bmaCalendar = new JointCalendar(new BMAIndex().fixingCalendar(), libor.fixingCalendar());
+        final BMASwapRateHelper helper = new BMASwapRateHelper(new Handle<Quote>(new SimpleQuote(0.75)),
+                new Period(5, TimeUnit.Years), 2, bmaCalendar, new Period(Frequency.Quarterly),
+                BusinessDayConvention.Following, new Actual360(), new BMAIndex(), libor);
+
+        final BMASwap swap = helper.swap();
+        assertNotNull(swap);
+        assertEquals(helper.earliestDate(), swap.startDate());
+        assertEquals(20, swap.bmaLeg().size());
+
+        new Settings().setEvaluationDate(bmaCalendar.advance(today, new Period(1, TimeUnit.Months)));
+        assertNotSame(swap, helper.swap());
+        assertEquals(helper.earliestDate(), helper.swap().startDate());
     }
 }

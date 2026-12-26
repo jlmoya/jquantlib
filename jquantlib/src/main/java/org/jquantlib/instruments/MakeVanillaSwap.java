@@ -72,13 +72,13 @@ import org.jquantlib.time.*;
  */
 public class MakeVanillaSwap {
 
-    /** Sentinel for "settlementDays not set". Mirrors C++ {@code Null<Natural>()}. */
-    private static final int NULL_SETTLEMENT_DAYS = Integer.MIN_VALUE;
     private final IborIndex iborIndex;
-    private final /*@Rate*/ double fixedRate;
-    private final Period forwardStart;
+    private /*@Rate*/ double fixedRate = Constants.NULL_REAL;
+    private Period forwardStart = new Period(0, TimeUnit.Days);
     private Period swapTenor;
-    private int settlementDays = NULL_SETTLEMENT_DAYS;
+    private int settlementDays = Constants.NULL_NATURAL;
+    /** Empty for the calendar of the floating leg. */
+    private Calendar settlementCalendar = new Calendar();
     /** null = unset; defer to {@code floatEndOfMonth}. Mirrors C++ {@code ext::optional<bool>}. */
     private Boolean maturityEndOfMonth;
     /** null = unset; defer to {@code Following} per C++. */
@@ -112,19 +112,8 @@ public class MakeVanillaSwap {
     private Boolean useIndexedCoupons;
 
     public MakeVanillaSwap(final Period swapTenor, final IborIndex index) {
-        this(swapTenor, index, Constants.NULL_REAL, new Period(0, TimeUnit.Days));
-    }
-
-    public MakeVanillaSwap(final Period swapTenor, final IborIndex index, final /*Rate*/ double fixedRate) {
-        this(swapTenor, index, fixedRate, new Period(0, TimeUnit.Days));
-    }
-
-    public MakeVanillaSwap(final Period swapTenor, final IborIndex index, final /*@Rate*/ double fixedRate,
-            final Period forwardStart) {
         this.swapTenor = swapTenor;
         this.iborIndex = index;
-        this.fixedRate = fixedRate;
-        this.forwardStart = forwardStart;
         this.effectiveDate = new Date();
         this.fixedCalendar = index.fixingCalendar();
         this.floatCalendar = index.fixingCalendar();
@@ -154,10 +143,20 @@ public class MakeVanillaSwap {
         this.engine = null;
     }
 
-    /** The end of the month matters only for tenors of whole months or years. */
-    private static boolean allowsEndOfMonth(final Period tenor) {
-        return (tenor.units() == TimeUnit.Months || tenor.units() == TimeUnit.Years)
-                && tenor.ge(new Period(1, TimeUnit.Months));
+    /** C++ v1.44 deprecates this one in favour of {@link #withFixedRate(double)}. */
+    public MakeVanillaSwap(final Period swapTenor, final IborIndex index, final /*Rate*/ double fixedRate) {
+        this(swapTenor, index);
+        withFixedRate(fixedRate);
+    }
+
+    /**
+     * C++ v1.44 deprecates this one in favour of {@link #withFixedRate(double)} and {@link #withForwardStart(Period)}.
+     */
+    public MakeVanillaSwap(final Period swapTenor, final IborIndex index, final /*@Rate*/ double fixedRate,
+            final Period forwardStart) {
+        this(swapTenor, index);
+        withFixedRate(fixedRate);
+        withForwardStart(forwardStart);
     }
 
     /** Whether a period is C++'s {@code Period()}. */
@@ -176,24 +175,23 @@ public class MakeVanillaSwap {
 
     public VanillaSwap value() /* @ReadOnly */ {
 
-        QL.require(effectiveDate.isNull() || settlementDays == NULL_SETTLEMENT_DAYS,
+        QL.require(effectiveDate.isNull() || settlementDays == Constants.NULL_NATURAL,
                 "cannot set both an explicit effective date and settlement days; use one or the other");
 
         Date startDate;
         if ( !effectiveDate.isNull() ) {
             startDate = effectiveDate;
         } else {
-            Date refDate = new Settings().evaluationDate();
+            final Date refDate = new Settings().evaluationDate();
             final Date spotDate;
-            if ( settlementDays == NULL_SETTLEMENT_DAYS ) {
+            if ( settlementDays == Constants.NULL_NATURAL ) {
                 // The spot date comes from the index, so pre-adjust on the index's fixing calendar — otherwise the
                 // adjustment and valueDate's own fixing-calendar advance can disagree.
-                refDate = iborIndex.fixingCalendar().adjust(refDate);
-                spotDate = iborIndex.valueDate(refDate);
+                spotDate = iborIndex.valueDate(iborIndex.fixingCalendar().adjust(refDate));
             } else {
-                // An explicit settlement-day count is advanced on the float/payment calendar, so pre-adjust there.
-                refDate = floatCalendar.adjust(refDate);
-                spotDate = floatCalendar.advance(refDate, settlementDays, TimeUnit.Days);
+                // counted from the evaluation date itself, also when it is not a business day
+                spotDate = (settlementCalendar.empty() ? floatCalendar : settlementCalendar)
+                        .advance(refDate, settlementDays, TimeUnit.Days);
             }
             startDate = spotDate.add(forwardStart);
             if ( forwardStart.length() < 0 ) {
@@ -211,7 +209,7 @@ public class MakeVanillaSwap {
             final boolean useMaturityEoM = (maturityEndOfMonth != null)
                     ? maturityEndOfMonth.booleanValue()
                     : floatEndOfMonth;
-            if ( useMaturityEoM && allowsEndOfMonth(swapTenor) && floatCalendar.isEndOfMonth(startDate) ) {
+            if ( useMaturityEoM && Schedule.allowsEndOfMonth(swapTenor) && floatCalendar.isEndOfMonth(startDate) ) {
                 endDate = floatCalendar.endOfMonth(endDate);
             }
         }
@@ -249,7 +247,7 @@ public class MakeVanillaSwap {
                 floatTerminationDateConvention, floatRule, floatEndOfMonth, floatFirstDate, floatNextToLastDate);
 
         final DayCounter usedFixedDayCount;
-        if ( fixedDayCount != null ) {
+        if ( fixedDayCount != null && !fixedDayCount.empty() ) {
             usedFixedDayCount = fixedDayCount;
         } else if ( curr.eq(new USDCurrency()) ) {
             usedFixedDayCount = new Actual360();
@@ -301,8 +299,29 @@ public class MakeVanillaSwap {
         return this;
     }
 
+    /** The null rate, which is the default, asks for the fair rate. */
+    public MakeVanillaSwap withFixedRate(final /*@Rate*/ double k) {
+        this.fixedRate = k;
+        return this;
+    }
+
+    /** Time from the spot date to the start; not used with an effective date. */
+    public MakeVanillaSwap withForwardStart(final Period f) {
+        this.forwardStart = f;
+        return this;
+    }
+
     public MakeVanillaSwap withSettlementDays(final int settlementDays) {
         this.settlementDays = settlementDays;
+        return this;
+    }
+
+    /**
+     * The calendar that given settlement days are counted with, if it is not the one of the floating leg. Without
+     * settlement days the index gives the spot date, and this calendar is not used.
+     */
+    public MakeVanillaSwap withSettlementCalendar(final Calendar cal) {
+        this.settlementCalendar = cal;
         return this;
     }
 

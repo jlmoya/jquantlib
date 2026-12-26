@@ -48,6 +48,7 @@ import org.jquantlib.cashflow.IborLeg;
 import org.jquantlib.cashflow.Leg;
 import org.jquantlib.cashflow.OvernightLeg;
 import org.jquantlib.cashflow.RateAveraging;
+import org.jquantlib.cashflow.StubIndexSelection;
 import org.jquantlib.currencies.Currency;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
@@ -64,8 +65,8 @@ import org.jquantlib.time.Schedule;
  * Cross-currency swap paying a fixed rate in one currency against a floating rate in another, with notional exchanged
  * at both ends of each leg.
  * <p>
- * Ported from C++ QuantLib v1.43 {@code ql/instruments/constnotionalcrosscurrencyfixedvsfloatingswap.{hpp,cpp}} — new
- * in that release.
+ * C++: {@code ConstNotionalCrossCurrencyFixedVsFloatingSwap}, v1.44.1
+ * {@code ql/instruments/constnotionalcrosscurrencyfixedvsfloatingswap.{hpp,cpp}}.
  *
  * @author Jose Moya
  * @category instruments
@@ -100,6 +101,8 @@ public class ConstNotionalCrossCurrencyFixedVsFloatingSwap extends ConstNotional
     private final boolean floatObservationShift;
     private final int floatLockoutDays;
     private final RateAveraging.Type floatAveragingMethod;
+    private final Boolean useIndexedCoupons;
+    private final StubIndexSelection floatStubIndexSelection;
 
     private /*@Rate*/ double fairFixedRate;
     private /*@Spread*/ double fairSpread;
@@ -126,6 +129,9 @@ public class ConstNotionalCrossCurrencyFixedVsFloatingSwap extends ConstNotional
 
     /**
      * Full constructor. Mirrors the C++ argument order exactly.
+     * <p>
+     * The payment lags are those of the coupons. The notionals are exchanged on the effective and on the maturity date,
+     * adjusted with the payment convention of the leg.
      *
      * @param type                 {@code Payer} puts the fixed leg first, {@code Receiver} puts the floating leg first
      * @param fixedNominal         notional of the fixed leg
@@ -134,7 +140,7 @@ public class ConstNotionalCrossCurrencyFixedVsFloatingSwap extends ConstNotional
      * @param fixedRate            fixed rate
      * @param fixedDayCount        day-count convention of the fixed leg
      * @param fixedPaymentBdc      business-day convention for fixed-leg payments
-     * @param fixedPaymentLag      payment lag, in days, on the fixed leg
+     * @param fixedPaymentLag      payment lag, in days, of the coupons of the fixed leg
      * @param fixedPaymentCalendar calendar for fixed-leg payments
      * @param floatNominal         notional of the floating leg
      * @param floatCurrency        currency of the floating leg
@@ -142,7 +148,7 @@ public class ConstNotionalCrossCurrencyFixedVsFloatingSwap extends ConstNotional
      * @param floatIndex           floating-rate index
      * @param floatSpread          spread over the floating rate
      * @param floatPaymentBdc      business-day convention for floating-leg payments
-     * @param floatPaymentLag      payment lag, in days, on the floating leg
+     * @param floatPaymentLag      payment lag, in days, of the coupons of the floating leg
      * @param floatPaymentCalendar calendar for floating-leg payments
      * @param telescopicValueDates use telescopic value dates on an overnight floating leg
      * @param floatCompoundSpread  compound the spread daily on an overnight floating leg
@@ -150,6 +156,10 @@ public class ConstNotionalCrossCurrencyFixedVsFloatingSwap extends ConstNotional
      * @param floatObservationShift apply the observation shift on an overnight floating leg
      * @param floatLockoutDays     lockout period, in business days, on an overnight floating leg
      * @param floatAveragingMethod averaging method on an overnight floating leg
+     * @param useIndexedCoupons    of the floating leg; null for the global setting of
+     *                             {@link org.jquantlib.cashflow.IborCoupon}
+     * @param floatStubIndexSelection the indexes of irregular coupons of the floating leg, if that is an Ibor leg; the
+     *                             empty selection takes the index of the leg
      */
     public ConstNotionalCrossCurrencyFixedVsFloatingSwap(final VanillaSwap.Type type, final double fixedNominal,
             final Currency fixedCurrency, final Schedule fixedSchedule, final double fixedRate,
@@ -159,7 +169,8 @@ public class ConstNotionalCrossCurrencyFixedVsFloatingSwap extends ConstNotional
             final BusinessDayConvention floatPaymentBdc, final int floatPaymentLag,
             final Calendar floatPaymentCalendar, final boolean telescopicValueDates, final boolean floatCompoundSpread,
             final int floatLookbackDays, final boolean floatObservationShift, final int floatLockoutDays,
-            final RateAveraging.Type floatAveragingMethod) {
+            final RateAveraging.Type floatAveragingMethod, final Boolean useIndexedCoupons,
+            final StubIndexSelection floatStubIndexSelection) {
         super(2);
         this.type = type;
         this.fixedNominal = fixedNominal;
@@ -184,6 +195,8 @@ public class ConstNotionalCrossCurrencyFixedVsFloatingSwap extends ConstNotional
         this.floatObservationShift = floatObservationShift;
         this.floatLockoutDays = floatLockoutDays;
         this.floatAveragingMethod = floatAveragingMethod;
+        this.useIndexedCoupons = useIndexedCoupons;
+        this.floatStubIndexSelection = floatStubIndexSelection;
 
         final Leg floatLeg = buildFloatLeg();
         for ( final CashFlow item : floatLeg ) {
@@ -202,10 +215,10 @@ public class ConstNotionalCrossCurrencyFixedVsFloatingSwap extends ConstNotional
         final Date earliestDate = Date.min(cf.startDate(floatLeg), cf.startDate(fixedLeg));
         final Date maturityDate = Date.max(cf.maturityDate(floatLeg), cf.maturityDate(fixedLeg));
 
-        addNotionalExchangesToLeg(floatLeg, floatPaymentCalendar, earliestDate, maturityDate, floatPaymentLag,
-                floatPaymentBdc, floatNominal);
-        addNotionalExchangesToLeg(fixedLeg, fixedPaymentCalendar, earliestDate, maturityDate, fixedPaymentLag,
-                fixedPaymentBdc, fixedNominal);
+        addNotionalExchangesToLeg(floatLeg, floatPaymentCalendar, earliestDate, maturityDate, floatPaymentBdc,
+                floatNominal);
+        addNotionalExchangesToLeg(fixedLeg, fixedPaymentCalendar, earliestDate, maturityDate, fixedPaymentBdc,
+                fixedNominal);
 
         payer[0] = -1.0;
         payer[1] = +1.0;
@@ -299,6 +312,38 @@ public class ConstNotionalCrossCurrencyFixedVsFloatingSwap extends ConstNotional
                 RateAveraging.Type.Compound);
     }
 
+    public ConstNotionalCrossCurrencyFixedVsFloatingSwap(final VanillaSwap.Type type, final double fixedNominal,
+            final Currency fixedCurrency, final Schedule fixedSchedule, final double fixedRate,
+            final DayCounter fixedDayCount, final BusinessDayConvention fixedPaymentBdc, final int fixedPaymentLag,
+            final Calendar fixedPaymentCalendar, final double floatNominal, final Currency floatCurrency,
+            final Schedule floatSchedule, final IborIndex floatIndex, final double floatSpread,
+            final BusinessDayConvention floatPaymentBdc, final int floatPaymentLag,
+            final Calendar floatPaymentCalendar, final boolean telescopicValueDates, final boolean floatCompoundSpread,
+            final int floatLookbackDays, final boolean floatObservationShift, final int floatLockoutDays,
+            final RateAveraging.Type floatAveragingMethod) {
+        this(type, fixedNominal, fixedCurrency, fixedSchedule, fixedRate, fixedDayCount, fixedPaymentBdc,
+                fixedPaymentLag, fixedPaymentCalendar, floatNominal, floatCurrency, floatSchedule, floatIndex,
+                floatSpread, floatPaymentBdc, floatPaymentLag, floatPaymentCalendar, telescopicValueDates,
+                floatCompoundSpread, floatLookbackDays, floatObservationShift, floatLockoutDays,
+                floatAveragingMethod, null);
+    }
+
+    public ConstNotionalCrossCurrencyFixedVsFloatingSwap(final VanillaSwap.Type type, final double fixedNominal,
+            final Currency fixedCurrency, final Schedule fixedSchedule, final double fixedRate,
+            final DayCounter fixedDayCount, final BusinessDayConvention fixedPaymentBdc, final int fixedPaymentLag,
+            final Calendar fixedPaymentCalendar, final double floatNominal, final Currency floatCurrency,
+            final Schedule floatSchedule, final IborIndex floatIndex, final double floatSpread,
+            final BusinessDayConvention floatPaymentBdc, final int floatPaymentLag,
+            final Calendar floatPaymentCalendar, final boolean telescopicValueDates, final boolean floatCompoundSpread,
+            final int floatLookbackDays, final boolean floatObservationShift, final int floatLockoutDays,
+            final RateAveraging.Type floatAveragingMethod, final Boolean useIndexedCoupons) {
+        this(type, fixedNominal, fixedCurrency, fixedSchedule, fixedRate, fixedDayCount, fixedPaymentBdc,
+                fixedPaymentLag, fixedPaymentCalendar, floatNominal, floatCurrency, floatSchedule, floatIndex,
+                floatSpread, floatPaymentBdc, floatPaymentLag, floatPaymentCalendar, telescopicValueDates,
+                floatCompoundSpread, floatLookbackDays, floatObservationShift, floatLockoutDays,
+                floatAveragingMethod, useIndexedCoupons, new StubIndexSelection());
+    }
+
     //
     // private methods
     //
@@ -325,6 +370,8 @@ public class ConstNotionalCrossCurrencyFixedVsFloatingSwap extends ConstNotional
                 .withPaymentAdjustment(floatPaymentBdc)
                 .withPaymentLag(floatPaymentLag)
                 .withPaymentCalendar(floatPaymentCalendar)
+                .withIndexedCoupons(useIndexedCoupons)
+                .withStubIndexSelection(floatStubIndexSelection)
                 .Leg();
     }
 
@@ -378,6 +425,10 @@ public class ConstNotionalCrossCurrencyFixedVsFloatingSwap extends ConstNotional
 
     public Schedule floatSchedule() {
         return floatSchedule;
+    }
+
+    public StubIndexSelection floatStubIndexSelection() {
+        return floatStubIndexSelection;
     }
 
     public IborIndex floatIndex() {

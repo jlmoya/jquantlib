@@ -6,6 +6,9 @@
  */
 package org.jquantlib.testsuite.instruments;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
@@ -13,6 +16,7 @@ import java.util.List;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
+import org.jquantlib.cashflow.MultipleResetsCoupon;
 import org.jquantlib.cashflow.RateAveraging;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
@@ -245,5 +249,70 @@ public class MultipleResetsSwapTest {
                         + " tol=" + tolerance);
             }
         }
+    }
+
+    @Test
+    public void testRateHelperSwap() {
+        final CommonVars vars = new CommonVars();
+        final MultipleResetsSwapRateHelper helper = new MultipleResetsSwapRateHelper(0,
+                new Period(2, TimeUnit.Years), new Handle<Quote>(new SimpleQuote(0.05)), vars.euribor3m, 2);
+
+        final MultipleResetsSwap swap = helper.swap();
+        assertEquals(helper.earliestDate(), swap.startDate());
+        assertEquals(4, swap.floatingLeg().size());
+
+        new Settings().setEvaluationDate(vars.calendar.advance(vars.today, new Period(1, TimeUnit.Years)));
+        assertNotSame(swap, helper.swap());
+        assertEquals(helper.earliestDate(), helper.swap().startDate());
+    }
+
+    @Test
+    public void testMaturityOnHoliday() {
+        final CommonVars vars = new CommonVars();
+        final Period years = new Period(4, TimeUnit.Years);
+
+        // Four years from 15 January 2024 is Saturday, 15 January 2028: no stub
+        final MultipleResetsSwap swap = new MakeMultipleResetsSwap(years, vars.euribor3m, 2).withFixedRate(0.05)
+                .withSettlementDays(0).value();
+        assertEquals(8, swap.floatingLeg().size());
+        assertEquals(8, swap.fixedLeg().size());
+        assertEquals(vars.today, swap.fixedSchedule().startDate());
+        assertEquals(vars.today, swap.floatingSchedule().startDate());
+        assertEquals(new Date(17, Month.January, 2028), swap.maturityDate());
+
+        // With one reset per coupon no error is raised, so a stub would go unnoticed
+        final MultipleResetsSwap single = new MakeMultipleResetsSwap(years, vars.euribor3m, 1).withFixedRate(0.05)
+                .withSettlementDays(0).value();
+        assertEquals(16, single.floatingLeg().size());
+        assertEquals(16, single.fixedLeg().size());
+        assertEquals(vars.today, single.fixedSchedule().startDate());
+        assertEquals(new Date(15, Month.April, 2024), single.fixedSchedule().at(1));
+    }
+
+    /**
+     * The last reset starts on Monday, October 10th, 2016, since the 8th is a Saturday, so its fixing forecasts Euribor
+     * until January 10th, 2017; that is one day after the end of the swap. The curve must reach that date, or the
+     * bootstrap fails since the helper's pillar is too early.
+     */
+    @Test
+    public void testRateHelperLastRelevantDate() {
+        final Date today = new Date(6, Month.January, 2016);
+        new Settings().setEvaluationDate(today.clone());
+
+        final IborIndex euribor3m = new Euribor3M();
+        final MultipleResetsSwapRateHelper helper = new MultipleResetsSwapRateHelper(2,
+                new Period(1, TimeUnit.Years), new Handle<Quote>(new SimpleQuote(0.02)), euribor3m, 2);
+
+        final MultipleResetsCoupon lastCoupon = (MultipleResetsCoupon) helper.swap().floatingLeg().last();
+        final Date lastFixingEndDate =
+                euribor3m.maturityDate(euribor3m.valueDate(lastCoupon.fixingDates().getLast()));
+        assertTrue("latest relevant date " + helper.latestRelevantDate() + ", end of the last fixing period "
+                + lastFixingEndDate, helper.latestRelevantDate().ge(lastFixingEndDate));
+        assertEquals(helper.swap().maturityDate(), helper.maturityDate());
+
+        final YieldTermStructure curve = new PiecewiseYieldCurve<Discount, LogLinear, IterativeBootstrap>(
+                Discount.class, LogLinear.class, IterativeBootstrap.class, today, new RateHelper[] {helper},
+                new Actual365Fixed());
+        curve.discount(1.0); // does not throw
     }
 }

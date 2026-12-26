@@ -10,7 +10,6 @@ import org.jquantlib.samples.util.StopClock;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
-import org.jquantlib.termstructures.yieldcurves.ForwardRateStructure;
 import org.jquantlib.termstructures.yieldcurves.ForwardSpreadedTermStructure;
 import org.jquantlib.termstructures.yieldcurves.ImpliedTermStructure;
 import org.jquantlib.time.Date;
@@ -82,7 +81,7 @@ public class YieldCurveTermStructures implements Runnable {
         final SimpleQuote spreadRateQuote = new SimpleQuote(0.2);
         final RelinkableHandle<Quote>  handleToSpreadRateQuote = new RelinkableHandle<Quote>(spreadRateQuote);
 
-        final ForwardRateStructure forwardSpreadedTermStructure = new ForwardSpreadedTermStructure(new RelinkableHandle<YieldTermStructure>(flatforward),handleToSpreadRateQuote);
+        final YieldTermStructure forwardSpreadedTermStructure = new ForwardSpreadedTermStructure(new RelinkableHandle<YieldTermStructure>(flatforward),handleToSpreadRateQuote);
 
         //Calculating discount factor.This termstructure adds the spread as specified by the spread quote and then calculates the discount.
         System.out.println("The discount factor for the date 30 days from today is = "+forwardSpreadedTermStructure.discount(date30.clone()));

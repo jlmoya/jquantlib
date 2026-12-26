@@ -63,9 +63,20 @@ public class SpreadCdsHelper extends CdsHelper {
             final Handle< YieldTermStructure > discountCurve, final boolean settlesAccrual,
             final boolean paysAtDefaultTime, final Date startDate, final DayCounter lastPeriodDayCounter,
             final boolean rebatesAccrual, final PricingModel model) {
+        this(runningSpread, tenor, settlementDays, calendar, frequency, paymentConvention, rule, dayCounter,
+                recoveryRate, discountCurve, settlesAccrual, paysAtDefaultTime, startDate, lastPeriodDayCounter,
+                rebatesAccrual, model, null);
+    }
+
+    public SpreadCdsHelper(final Handle< Quote > runningSpread, final Period tenor, final int settlementDays,
+            final Calendar calendar, final Frequency frequency, final BusinessDayConvention paymentConvention,
+            final DateGeneration.Rule rule, final DayCounter dayCounter, final double recoveryRate,
+            final Handle< YieldTermStructure > discountCurve, final boolean settlesAccrual,
+            final boolean paysAtDefaultTime, final Date startDate, final DayCounter lastPeriodDayCounter,
+            final boolean rebatesAccrual, final PricingModel model, final Date tradeDate) {
         super(runningSpread, tenor, settlementDays, calendar, frequency, paymentConvention, rule, dayCounter,
                 recoveryRate, discountCurve, settlesAccrual, paysAtDefaultTime, startDate, lastPeriodDayCounter,
-                rebatesAccrual, model);
+                rebatesAccrual, model, tradeDate);
     }
 
     /** Spread-as-double overload. */
@@ -75,9 +86,20 @@ public class SpreadCdsHelper extends CdsHelper {
             final Handle< YieldTermStructure > discountCurve, final boolean settlesAccrual,
             final boolean paysAtDefaultTime, final Date startDate, final DayCounter lastPeriodDayCounter,
             final boolean rebatesAccrual, final PricingModel model) {
+        this(runningSpread, tenor, settlementDays, calendar, frequency, paymentConvention, rule, dayCounter,
+                recoveryRate, discountCurve, settlesAccrual, paysAtDefaultTime, startDate, lastPeriodDayCounter,
+                rebatesAccrual, model, null);
+    }
+
+    public SpreadCdsHelper(final double runningSpread, final Period tenor, final int settlementDays,
+            final Calendar calendar, final Frequency frequency, final BusinessDayConvention paymentConvention,
+            final DateGeneration.Rule rule, final DayCounter dayCounter, final double recoveryRate,
+            final Handle< YieldTermStructure > discountCurve, final boolean settlesAccrual,
+            final boolean paysAtDefaultTime, final Date startDate, final DayCounter lastPeriodDayCounter,
+            final boolean rebatesAccrual, final PricingModel model, final Date tradeDate) {
         super(runningSpread, tenor, settlementDays, calendar, frequency, paymentConvention, rule, dayCounter,
                 recoveryRate, discountCurve, settlesAccrual, paysAtDefaultTime, startDate, lastPeriodDayCounter,
-                rebatesAccrual, model);
+                rebatesAccrual, model, tradeDate);
     }
 
     /**
@@ -105,7 +127,7 @@ public class SpreadCdsHelper extends CdsHelper {
         swap_ = new CreditDefaultSwap(Protection.Side.Buyer, 100.0, 0.01, schedule_, paymentConvention_, dayCounter_,
                 settlesAccrual_, paysAtDefaultTime_, protectionStart_,
                 null,                  // claim — defaults to FaceValueClaim
-                lastPeriodDC_, rebatesAccrual_, evaluationDate_, 3);
+                lastPeriodDC_, rebatesAccrual_, tradeDate_, 3);
 
         switch ( model_ ) {
         case Midpoint:

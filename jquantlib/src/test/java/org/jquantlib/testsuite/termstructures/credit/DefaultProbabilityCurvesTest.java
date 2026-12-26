@@ -33,11 +33,13 @@ import org.jquantlib.termstructures.IterativeBootstrap;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.credit.DefaultProbabilityHelper;
 import org.jquantlib.termstructures.credit.FlatHazardRate;
+import org.jquantlib.termstructures.credit.InterpolatedHazardRateCurve;
 import org.jquantlib.termstructures.credit.PiecewiseDefaultCurve;
 import org.jquantlib.termstructures.credit.SpreadCdsHelper;
 import org.jquantlib.termstructures.credit.UpfrontCdsHelper;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.termstructures.yieldcurves.InterpolatedDiscountCurve;
+import org.jquantlib.termstructures.yieldcurves.InterpolatedZeroCurve;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
@@ -52,8 +54,8 @@ import org.jquantlib.time.calendars.WeekendsOnly;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 {@code test-suite/defaultprobabilitycurves.cpp}
- * {@code BOOST_AUTO_TEST_SUITE(DefaultProbabilityCurveTests)} (533 LOC).
+ * Java port of QuantLib v1.44.1 {@code test-suite/defaultprobabilitycurves.cpp}
+ * {@code BOOST_AUTO_TEST_SUITE(DefaultProbabilityCurveTests)}.
  *
  * <p>Per binding rigor directive 2026-05-08: every {@code BOOST_AUTO_TEST_CASE}
  * is mapped to a faithful Java {@code @Test}.
@@ -282,7 +284,7 @@ public class DefaultProbabilityCurvesTest {
                         Protection.Side.Buyer, notional, quote[i], fixedRate,
                         schedule, convention, dayCounter, true, true,
                         protectionStart, upfrontDate, null, new Actual360(true),
-                        true, today, 3);
+                        true, null, 3);
                 cds.setPricingEngine(new MidPointCdsEngine(
                         piecewiseCurve, recoveryRate, discountCurve, true));
 
@@ -545,5 +547,54 @@ public class DefaultProbabilityCurvesTest {
         } finally {
             settings.setEvaluationDate(prevEval);
         }
+    }
+
+    /** C++ QuantLib v1.44.1 {@code test-suite/defaultprobabilitycurves.cpp:533-583}. */
+    @Test
+    public void testJumps() {
+        QL.info("Testing that credit-curve jumps behave like yield-curve jumps...");
+
+        final Date savedEvaluationDate = new Settings().evaluationDate().clone();
+        try {
+            final Date today = new Date(15, Month.June, 2024);
+            new Settings().setEvaluationDate(today);
+
+            final Handle<Quote> q = new Handle<Quote>(new SimpleQuote(0.99));
+
+            // a jump whose date is already in the past must be ignored
+            checkJumps("past", 1.0, List.of(q), List.of(today.sub(30)), 1.0);
+            // a jump on the reference date must be ignored
+            checkJumps("reference date", 1.0, List.of(q), List.of(today), 1.0);
+            // unsorted jump dates: the jump before t applies, the one after does not
+            final Handle<Quote> a = new Handle<Quote>(new SimpleQuote(0.90));
+            final Handle<Quote> b = new Handle<Quote>(new SimpleQuote(0.95));
+            checkJumps("unsorted", 0.95, List.of(a, b), List.of(today.add(5 * 365), today.add(365)), 2.0);
+            // a jump inside the interval still applies
+            checkJumps("inside", 0.99, List.of(q), List.of(today.add(180)), 1.0);
+        } finally {
+            new Settings().setEvaluationDate(savedEvaluationDate);
+        }
+    }
+
+    /**
+     * The yield curve is the reference: with a flat rate the jump factor is {@code discount(t) / exp(-0.02 t)}, and
+     * survival should match it.
+     */
+    private static void checkJumps(final String message, final double expected, final List<Handle<Quote>> jumps,
+            final List<Date> jumpDates, final double t) {
+        final Date today = new Settings().evaluationDate().clone();
+        final Date[] dates = { today, today.add(10 * 365) };
+        final double[] rates = { 0.02, 0.02 };
+        final DayCounter dc = new Actual365Fixed();
+        @SuppressWarnings("unchecked")
+        final Handle<Quote>[] array = jumps.toArray(new Handle[0]);
+        final double bare = Math.exp(-0.02 * t);
+        final double y = new InterpolatedZeroCurve<>(Linear.class, dates, rates, dc, new Calendar(), array,
+                jumpDates.toArray(new Date[0])).discount(t) / bare;
+        final double c = new InterpolatedHazardRateCurve<>(Linear.class, dates, rates, dc, new Calendar(), jumps,
+                jumpDates).survivalProbability(t) / bare;
+        // 1e-10 percent in C++
+        assertEquals(message, expected, y, 1.0e-12 * Math.min(y, expected));
+        assertEquals(message, y, c, 1.0e-12 * Math.min(c, y));
     }
 }

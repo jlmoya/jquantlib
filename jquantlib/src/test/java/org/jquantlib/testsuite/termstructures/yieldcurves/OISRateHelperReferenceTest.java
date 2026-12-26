@@ -17,6 +17,8 @@ import org.jquantlib.cashflow.FloatingRateCouponPricer;
 import org.jquantlib.cashflow.Leg;
 import org.jquantlib.cashflow.RateAveraging;
 import org.jquantlib.daycounters.Actual360;
+import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.daycounters.Thirty360;
 import org.jquantlib.indexes.IndexManager;
 import org.jquantlib.indexes.OvernightIndex;
 import org.jquantlib.indexes.ibor.Sofr;
@@ -173,20 +175,22 @@ public class OISRateHelperReferenceTest {
                 in.isNull("fixed_frequency") ? null : Frequency.valueOf(in.getInt("fixed_frequency"));
         final DateGeneration.Rule rule = DateGeneration.Rule.values()[in.getInt("rule")];
         final BusinessDayConvention convention = BusinessDayConvention.values()[in.getInt("convention")];
+        final DayCounter bond = new Thirty360(Thirty360.Convention.BondBasis);
+        final DayCounter fixedDayCount = bond.name().equals(in.opt("fixed_day_count")) ? bond : new DayCounter();
         if (!in.isNull("start")) {
             return new OISRateHelper(date(in, "start"), date(in, "end"), rate, index, discount,
                     in.getBoolean("telescopic"), in.getInt("lag"), paymentConvention, frequency,
                     calendar(in, "payment_calendar"), quote(in.getDouble("spread")), pillar,
                     date(in, "custom_pillar"), averaging, endOfMonth, fixedFrequency, calendar(in, "fixed_calendar"),
                     natural(in, "lookback"), in.getInt("lockout"), in.getBoolean("shift"), pricer(in), rule,
-                    calendar(in, "overnight_calendar"), convention);
+                    calendar(in, "overnight_calendar"), convention, fixedDayCount);
         }
         return new OISRateHelper(natural(in, "settlement_days"), period(in, "tenor"), rate, index, discount,
                 in.getBoolean("telescopic"), in.getInt("lag"), paymentConvention, frequency,
                 calendar(in, "payment_calendar"), period(in, "forward_start"), quote(in.getDouble("spread")), pillar,
                 date(in, "custom_pillar"), averaging, endOfMonth, fixedFrequency, calendar(in, "fixed_calendar"),
                 natural(in, "lookback"), in.getInt("lockout"), in.getBoolean("shift"), pricer(in), rule,
-                calendar(in, "overnight_calendar"), convention);
+                calendar(in, "overnight_calendar"), convention, fixedDayCount);
     }
 
     private static FloatingRateCouponPricer pricer(final JSONObject in) {

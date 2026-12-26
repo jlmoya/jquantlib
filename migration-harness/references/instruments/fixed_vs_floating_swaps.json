@@ -98,7 +98,9 @@
         ],
         "payer0": true,
         "payer1": false,
+        "payment_calendar": "",
         "payment_convention": 0,
+        "payment_lag": 0,
         "spread": 0.001,
         "type": "Payer",
         "validate": "valid"
@@ -212,7 +214,9 @@
         ],
         "payer0": false,
         "payer1": true,
+        "payment_calendar": "UK settlement",
         "payment_convention": 2,
+        "payment_lag": 3,
         "spread": 0.0,
         "type": "Receiver",
         "validate": "valid"
@@ -322,7 +326,9 @@
         "nominals": "different nominals on fixed and floating leg",
         "payer0": true,
         "payer1": false,
+        "payment_calendar": "",
         "payment_convention": 0,
+        "payment_lag": 1,
         "spread": 0.0,
         "type": "Payer",
         "validate": "valid"
@@ -553,7 +559,9 @@
         ],
         "payer0": true,
         "payer1": false,
+        "payment_calendar": "",
         "payment_convention": 0,
+        "payment_lag": 0,
         "spread": 0.001,
         "type": "Payer",
         "validate": "valid"
@@ -903,7 +911,9 @@
         ],
         "payer0": false,
         "payer1": true,
+        "payment_calendar": "",
         "payment_convention": 2,
+        "payment_lag": 0,
         "spread": 0.0,
         "type": "Receiver",
         "validate": "valid"
@@ -1253,7 +1263,9 @@
         ],
         "payer0": true,
         "payer1": false,
+        "payment_calendar": "",
         "payment_convention": 0,
+        "payment_lag": 0,
         "spread": 0.0,
         "type": "Payer",
         "validate": "valid"
@@ -1415,7 +1427,9 @@
         ],
         "payer0": true,
         "payer1": false,
+        "payment_calendar": "",
         "payment_convention": 0,
+        "payment_lag": 0,
         "spread": 0.0,
         "type": "Payer",
         "validate": "valid"
@@ -1732,7 +1746,9 @@
         ],
         "payer0": false,
         "payer1": true,
+        "payment_calendar": "UK settlement",
         "payment_convention": 1,
+        "payment_lag": 2,
         "spread": 0.002,
         "type": "Receiver",
         "validate": "valid"
@@ -2034,7 +2050,9 @@
         ],
         "payer0": true,
         "payer1": false,
+        "payment_calendar": "",
         "payment_convention": 0,
+        "payment_lag": 0,
         "spread": 0.0,
         "type": "Payer",
         "validate": "valid"
@@ -2267,7 +2285,9 @@
         "nominals": "different nominals on fixed and floating leg",
         "payer0": true,
         "payer1": false,
+        "payment_calendar": "",
         "payment_convention": 0,
+        "payment_lag": 0,
         "spread": 0.0,
         "type": "Payer",
         "validate": "valid"
@@ -2521,7 +2541,9 @@
         "nominals": "different nominals on fixed and floating leg",
         "payer0": true,
         "payer1": false,
+        "payment_calendar": "",
         "payment_convention": 4,
+        "payment_lag": 0,
         "spread": 0.0,
         "type": "Payer",
         "validate": "valid"
@@ -2707,7 +2729,9 @@
         ],
         "payer0": false,
         "payer1": true,
+        "payment_calendar": "UK settlement",
         "payment_convention": 0,
+        "payment_lag": 2,
         "spread": 0.001,
         "type": "Receiver",
         "validate": "valid"
@@ -2945,7 +2969,7 @@
   ],
   "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
   "cpp_version": "1.44.1",
-  "generated_at": "2026-12-26T05:44:06Z",
+  "generated_at": "2026-12-26T09:29:16Z",
   "generated_by": "fixed_vs_floating_swaps_probe",
   "test_group": "instruments/fixed_vs_floating_swaps"
 }

@@ -22,6 +22,8 @@
 package org.jquantlib.testsuite.instruments;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -30,12 +32,15 @@ import java.util.List;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
+import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
+import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IndexManager;
 import org.jquantlib.indexes.OvernightIndex;
 import org.jquantlib.indexes.ibor.Sofr;
 import org.jquantlib.instruments.OvernightIndexFuture;
 import org.jquantlib.math.interpolations.factories.Linear;
+import org.jquantlib.math.interpolations.factories.LogLinear;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -44,9 +49,11 @@ import org.jquantlib.termstructures.Pillar;
 import org.jquantlib.termstructures.RateHelper;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.yieldcurves.Discount;
+import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.termstructures.yieldcurves.OvernightIndexFutureRateHelper;
 import org.jquantlib.termstructures.yieldcurves.OvernightIndexFutureRateHelper.SofrFutureRateHelper;
 import org.jquantlib.termstructures.yieldcurves.PiecewiseYieldCurve;
+import org.jquantlib.testsuite.util.Flag;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.time.Month;
@@ -245,6 +252,28 @@ public class SofrFuturesTest {
         assertTrue(true);
     }
 
+    @Test
+    public void testCompoundedRateWithHolidayMaturity() {
+        IndexManager.getInstance().clearHistory("SOFR");
+        final Date today = new Date(18, Month.June, 2024);
+        new Settings().setEvaluationDate(today);
+        final Sofr sofr = new Sofr(new Handle<YieldTermStructure>(new FlatForward(today, 0.0, new Actual360())));
+
+        final double previousFixing = 0.03;
+        final double todaysFixing = 0.09;
+        final Date valueDate = new Date(17, Month.June, 2024);
+        final Date maturityDate = new Date(19, Month.June, 2024); // Juneteenth
+        sofr.addFixing(valueDate, previousFixing);
+        sofr.addFixing(today, todaysFixing);
+        final OvernightIndexFuture future = new OvernightIndexFuture(sofr, valueDate, maturityDate);
+
+        final DayCounter dc = sofr.dayCounter();
+        final double compoundFactor = (1.0 + previousFixing * dc.yearFraction(valueDate, today))
+                * (1.0 + todaysFixing * dc.yearFraction(today, maturityDate));
+        final double expectedRate = (compoundFactor - 1.0) / dc.yearFraction(valueDate, maturityDate);
+        assertEquals(100.0 * (1.0 - expectedRate), future.NPV(), 1.0e-12);
+    }
+
     /**
      * Port of C++ {@code sofrfutures.cpp::testPillarDates} (lines 173-217).
      *
@@ -317,5 +346,34 @@ public class SofrFuturesTest {
                 Pillar.Choice.CustomDate,
                 sofrCustom);
         assertEquals(sofrCustom, sh.pillarDate());
+    }
+
+    /** C++: {@code testOvernightIndexFutureRateHelperNotification}. */
+    @Test
+    public void testOvernightIndexFutureRateHelperNotification() {
+        final Date today = new Date(26, Month.October, 2018);
+        new Settings().setEvaluationDate(today);
+        final RateHelper helper = new OvernightIndexFutureRateHelper(new Handle<Quote>(new SimpleQuote(97.52)),
+                new Date(20, Month.March, 2019), new Date(19, Month.June, 2019), new Sofr());
+        final PiecewiseYieldCurve<Discount, LogLinear, IterativeBootstrap> curve = new PiecewiseYieldCurve<>(
+                Discount.class, LogLinear.class, IterativeBootstrap.class, today, new RateHelper[] { helper },
+                new Actual360());
+        final Flag flag = new Flag();
+        helper.addObserver(flag);
+        curve.nodes(); // makes the curve work
+        assertFalse(flag.isUp());
+    }
+
+    /** C++: {@code testHelperFuture}. */
+    @Test
+    public void testHelperFuture() {
+        new Settings().setEvaluationDate(new Date(26, Month.October, 2018));
+        final SofrFutureRateHelper helper = new SofrFutureRateHelper(97.8175, Month.October, 2018, Frequency.Monthly);
+        final OvernightIndexFuture future = helper.future();
+        assertNotNull(future);
+        assertEquals(new Date(1, Month.October, 2018), future.valueDate());
+        assertEquals(new Date(1, Month.November, 2018), future.maturityDate());
+        assertEquals(helper.earliestDate(), future.valueDate());
+        assertEquals(new Sofr().name(), future.overnightIndex().name());
     }
 }

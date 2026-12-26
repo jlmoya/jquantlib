@@ -22,6 +22,7 @@
 #include <ql/event.hpp>
 #include <ql/experimental/coupons/digitalcmsspreadcoupon.hpp>
 #include <ql/experimental/coupons/strippedcapflooredcoupon.hpp>
+#include <ql/experimental/fx/fxresetcashflows.hpp>
 #include <ql/indexes/bmaindex.hpp>
 #include <ql/indexes/equityindex.hpp>
 #include <ql/indexes/ibor/estr.hpp>
@@ -166,7 +167,7 @@ int main() {
            CappedFlooredIborCoupon, CappedFlooredCmsCoupon, CappedFlooredCmsSpreadCoupon,
            CappedFlooredOvernightIndexedCoupon, StrippedCappedFlooredCoupon, DigitalCoupon, DigitalIborCoupon,
            DigitalCmsCoupon, DigitalCmsSpreadCoupon, InflationCoupon, CPICoupon, YoYInflationCoupon,
-           CappedFlooredYoYInflationCoupon>
+           CappedFlooredYoYInflationCoupon, FxResetCoupon, FxResetNotionalExchange>
         events(out, {"Event", "Callability", "SoftCallability", "CashFlow", "SimpleCashFlow", "Redemption",
                      "AmortizingPayment", "Dividend", "FixedDividend", "FractionalDividend", "IndexedCashFlow",
                      "EquityCashFlow", "ZeroInflationCashFlow", "CPICashFlow", "Coupon", "FixedRateCoupon",
@@ -175,7 +176,8 @@ int main() {
                      "CappedFlooredIborCoupon", "CappedFlooredCmsCoupon", "CappedFlooredCmsSpreadCoupon",
                      "CappedFlooredOvernightIndexedCoupon", "StrippedCappedFlooredCoupon", "DigitalCoupon",
                      "DigitalIborCoupon", "DigitalCmsCoupon", "DigitalCmsSpreadCoupon", "InflationCoupon", "CPICoupon",
-                     "YoYInflationCoupon", "CappedFlooredYoYInflationCoupon"});
+                     "YoYInflationCoupon", "CappedFlooredYoYInflationCoupon", "FxResetCoupon",
+                     "FxResetNotionalExchange"});
     const auto event = [&](const std::string& name, Event&& e) { events.add(name, e); };
 
     const Bond::Price price(101.0, Bond::Price::Clean);
@@ -225,6 +227,8 @@ int main() {
     event("CPICoupon", CPICoupon(250.0, end, 100.0, start, end, rpi, 3 * Months, CPI::Flat, dc, 0.02));
     event("YoYInflationCoupon", YoYInflationCoupon(*yoyCoupon));
     event("CappedFlooredYoYInflationCoupon", CappedFlooredYoYInflationCoupon(yoyCoupon, 0.04, 0.01));
+    event("FxResetCoupon", FxResetCoupon(iborCoupon, 100.0, FxReset(start, start)));
+    event("FxResetNotionalExchange", FxResetNotionalExchange(end, 100.0, FxReset(start, start), std::nullopt));
     out.write();
     return 0;
 }
