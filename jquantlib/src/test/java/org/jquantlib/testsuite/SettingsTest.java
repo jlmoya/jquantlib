@@ -28,21 +28,21 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 import org.jquantlib.QL;
 import org.jquantlib.SavedSettings;
 import org.jquantlib.Settings;
 import org.jquantlib.testsuite.util.Flag;
+import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
+import org.jquantlib.util.Observer;
+import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/settings.cpp (Phase 5a).
- *
- * <p>The C++ file has a single BOOST_AUTO_TEST_CASE
- * ({@code testNotificationsOnDateChange}) that registers a Flag observer
- * with {@code Settings::evaluationDate()} and verifies notifications fire
- * only when the assigned date actually changes.
+ * Java port of QuantLib v1.44.1 test-suite/settings.cpp.
  *
  * <p>Phase 5 META design D1: the Java {@link Settings} class is a
  * ThreadLocal-backed singleton (not the C++ {@code Settings::instance()}
@@ -53,6 +53,23 @@ public class SettingsTest {
 
     public SettingsTest() {
         QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
+    }
+
+    @Test
+    public void testEvaluationDateHandling() {
+        QL.info("Testing evaluation-date handling...");
+
+        try (SavedSettings backup = new SavedSettings()) {
+            new Settings().resetEvaluationDate();
+
+            final Date today = Date.todaysDate();
+            final Date evaluationDate = new Settings().evaluationDate();
+            assertTrue(evaluationDate.equals(today) || evaluationDate.equals(Date.todaysDate()));
+
+            final Date explicitDate = new Date(18, Month.July, 2026);
+            new Settings().setEvaluationDate(explicitDate);
+            assertEquals(explicitDate, new Settings().evaluationDate());
+        }
     }
 
     @Test
@@ -114,6 +131,59 @@ public class SettingsTest {
         assertFalse(settings.includeReferenceDateEvents());
         assertNull(settings.includeTodaysCashFlows());
         assertFalse(settings.isEnforcesTodaysHistoricFixings());
+    }
+
+    /**
+     * The date that is left behind, and who hears of it. A date that was not set is not set afterwards: anchoring it is
+     * a change. Reference: {@code migration-harness/cpp/probes/patterns/saved_settings_probe.cpp}.
+     */
+    @Test
+    public void savedSettingsGiveBackTheDateAsItWasSet() {
+        final ReferenceReader reference = ReferenceReader.load("patterns/saved_settings");
+        final Settings settings = new Settings();
+        assertEquals(18, reference.caseNames().size());
+        for (final String name : reference.caseNames()) {
+            final JSONObject cpp = (JSONObject) reference.getCase(name).expectedRaw();
+            settings.resetEvaluationDate();
+            change(settings, reference.getCase(name).inputs().getString("before"));
+            final AtomicInteger count = new AtomicInteger();
+            final Observer counter = count::incrementAndGet;
+            settings.evaluationDate().addObserver(counter);
+            final int inside;
+            try (SavedSettings saved = new SavedSettings()) {
+                change(settings, reference.getCase(name).inputs().getString("inside"));
+                inside = count.get();
+            }
+            final int restored = count.get() - inside;
+            final Date after = settings.evaluationDate();
+            settings.anchorEvaluationDate();
+
+            assertEquals(name + ", notified inside", cpp.getInt("notified inside"), inside);
+            assertEquals(name + ", notified by restore", cpp.getInt("notified by restore"), restored);
+            assertEquals(name + ", notified by anchor", cpp.getInt("notified by anchor"),
+                    count.get() - inside - restored);
+            assertEquals(name, cpp.getString("after").startsWith("20") ? date(cpp.getString("after"))
+                    : Date.todaysDate(), after);
+        }
+    }
+
+    private static void change(final Settings settings, final String what) {
+        switch (what) {
+        case "nothing" -> { }
+        case "anchor" -> settings.anchorEvaluationDate();
+        case "reset" -> settings.resetEvaluationDate();
+        default -> settings.setEvaluationDate(date(what));
+        }
+    }
+
+    private static Date date(final String what) {
+        return switch (what) {
+        case "unset" -> new Date();
+        case "today" -> Date.todaysDate();
+        case "2030-12-02" -> new Date(2, Month.December, 2030);
+        case "2031-06-03" -> new Date(3, Month.June, 2031);
+        default -> throw new IllegalArgumentException(what);
+        };
     }
 
     @Test

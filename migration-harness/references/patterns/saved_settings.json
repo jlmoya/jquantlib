@@ -1,0 +1,243 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "after": "unset",
+        "notified by anchor": 1,
+        "notified by restore": 0,
+        "notified inside": 0
+      },
+      "inputs": {
+        "before": "unset",
+        "inside": "nothing"
+      },
+      "name": "unset, nothing"
+    },
+    {
+      "expected": {
+        "after": "unset",
+        "notified by anchor": 1,
+        "notified by restore": 0,
+        "notified inside": 0
+      },
+      "inputs": {
+        "before": "unset",
+        "inside": "unset"
+      },
+      "name": "unset, unset"
+    },
+    {
+      "expected": {
+        "after": "unset",
+        "notified by anchor": 1,
+        "notified by restore": 1,
+        "notified inside": 1
+      },
+      "inputs": {
+        "before": "unset",
+        "inside": "today"
+      },
+      "name": "unset, today"
+    },
+    {
+      "expected": {
+        "after": "unset",
+        "notified by anchor": 1,
+        "notified by restore": 1,
+        "notified inside": 1
+      },
+      "inputs": {
+        "before": "unset",
+        "inside": "2031-06-03"
+      },
+      "name": "unset, 2031-06-03"
+    },
+    {
+      "expected": {
+        "after": "unset",
+        "notified by anchor": 1,
+        "notified by restore": 1,
+        "notified inside": 1
+      },
+      "inputs": {
+        "before": "unset",
+        "inside": "anchor"
+      },
+      "name": "unset, anchor"
+    },
+    {
+      "expected": {
+        "after": "unset",
+        "notified by anchor": 1,
+        "notified by restore": 0,
+        "notified inside": 0
+      },
+      "inputs": {
+        "before": "unset",
+        "inside": "reset"
+      },
+      "name": "unset, reset"
+    },
+    {
+      "expected": {
+        "after": "today",
+        "notified by anchor": 0,
+        "notified by restore": 0,
+        "notified inside": 0
+      },
+      "inputs": {
+        "before": "today",
+        "inside": "nothing"
+      },
+      "name": "today, nothing"
+    },
+    {
+      "expected": {
+        "after": "today",
+        "notified by anchor": 0,
+        "notified by restore": 1,
+        "notified inside": 1
+      },
+      "inputs": {
+        "before": "today",
+        "inside": "unset"
+      },
+      "name": "today, unset"
+    },
+    {
+      "expected": {
+        "after": "today",
+        "notified by anchor": 0,
+        "notified by restore": 0,
+        "notified inside": 0
+      },
+      "inputs": {
+        "before": "today",
+        "inside": "today"
+      },
+      "name": "today, today"
+    },
+    {
+      "expected": {
+        "after": "today",
+        "notified by anchor": 0,
+        "notified by restore": 1,
+        "notified inside": 1
+      },
+      "inputs": {
+        "before": "today",
+        "inside": "2031-06-03"
+      },
+      "name": "today, 2031-06-03"
+    },
+    {
+      "expected": {
+        "after": "today",
+        "notified by anchor": 0,
+        "notified by restore": 0,
+        "notified inside": 0
+      },
+      "inputs": {
+        "before": "today",
+        "inside": "anchor"
+      },
+      "name": "today, anchor"
+    },
+    {
+      "expected": {
+        "after": "today",
+        "notified by anchor": 0,
+        "notified by restore": 1,
+        "notified inside": 1
+      },
+      "inputs": {
+        "before": "today",
+        "inside": "reset"
+      },
+      "name": "today, reset"
+    },
+    {
+      "expected": {
+        "after": "2030-12-02",
+        "notified by anchor": 0,
+        "notified by restore": 0,
+        "notified inside": 0
+      },
+      "inputs": {
+        "before": "2030-12-02",
+        "inside": "nothing"
+      },
+      "name": "2030-12-02, nothing"
+    },
+    {
+      "expected": {
+        "after": "2030-12-02",
+        "notified by anchor": 0,
+        "notified by restore": 1,
+        "notified inside": 1
+      },
+      "inputs": {
+        "before": "2030-12-02",
+        "inside": "unset"
+      },
+      "name": "2030-12-02, unset"
+    },
+    {
+      "expected": {
+        "after": "2030-12-02",
+        "notified by anchor": 0,
+        "notified by restore": 1,
+        "notified inside": 1
+      },
+      "inputs": {
+        "before": "2030-12-02",
+        "inside": "today"
+      },
+      "name": "2030-12-02, today"
+    },
+    {
+      "expected": {
+        "after": "2030-12-02",
+        "notified by anchor": 0,
+        "notified by restore": 1,
+        "notified inside": 1
+      },
+      "inputs": {
+        "before": "2030-12-02",
+        "inside": "2031-06-03"
+      },
+      "name": "2030-12-02, 2031-06-03"
+    },
+    {
+      "expected": {
+        "after": "2030-12-02",
+        "notified by anchor": 0,
+        "notified by restore": 0,
+        "notified inside": 0
+      },
+      "inputs": {
+        "before": "2030-12-02",
+        "inside": "anchor"
+      },
+      "name": "2030-12-02, anchor"
+    },
+    {
+      "expected": {
+        "after": "2030-12-02",
+        "notified by anchor": 0,
+        "notified by restore": 1,
+        "notified inside": 1
+      },
+      "inputs": {
+        "before": "2030-12-02",
+        "inside": "reset"
+      },
+      "name": "2030-12-02, reset"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T08:54:37Z",
+  "generated_by": "saved_settings_probe",
+  "test_group": "patterns/saved_settings"
+}
