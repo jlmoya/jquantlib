@@ -22,7 +22,6 @@
 
 package org.jquantlib;
 
-import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.time.Date;
 
 import java.lang.reflect.Field;
@@ -281,7 +280,7 @@ public class Settings {
         }
 
         private void assign(final Date date) {
-            // Align with C++ QuantLib (settings.hpp:136-140):
+            // QuantLib v1.44.1 settings.hpp:136-140
             // 'if (value() != d) ObservableValue<Date>::operator=(d);'
             // — suppress notifications when assigning the same date.
             //
@@ -301,13 +300,7 @@ public class Settings {
             } catch (final IllegalAccessException e) {
                 throw new RuntimeException(e);
             }
-            try {
-                super.notifyObservers();
-            } catch (final LibraryException e) {
-                // C++ throws. Here an object that nobody uses any more, or whose constructor failed, stays registered
-                // until it is garbage-collected, and it must not make every later change of the date fail.
-                QL.warn(e.getMessage());
-            }
+            super.notifyObservers();
         }
 
     }

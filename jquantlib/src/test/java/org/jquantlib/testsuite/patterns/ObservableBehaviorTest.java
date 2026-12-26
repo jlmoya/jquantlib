@@ -91,10 +91,6 @@ public class ObservableBehaviorTest {
         assertEquals(2, count.get());
     }
 
-    /**
-     * C++ throws here too. In Java an object that nobody uses any more stays registered until it is garbage-collected,
-     * and it must not make every later change of the evaluation date fail.
-     */
     @Test
     public void aFailingObserverDoesNotKeepTheEvaluationDateFromChanging() {
         final Settings settings = new Settings();
@@ -102,18 +98,34 @@ public class ObservableBehaviorTest {
         final AtomicInteger count = new AtomicInteger();
         final Observer first = makeObserver(count);
         final Observer last = makeObserver(count);
+        final AtomicInteger failures = new AtomicInteger();
         final Observer failing = () -> {
-            throw new IllegalStateException("expired");
+            failures.incrementAndGet();
+            throw new IllegalStateException("refused");
         };
         settings.evaluationDate().addObserver(first);
         settings.evaluationDate().addObserver(failing);
         settings.evaluationDate().addObserver(last);
         try {
             final Date date = new Date(15, Month.May, 2025);
-            settings.setEvaluationDate(date);
+            final LibraryException error = assertThrows(LibraryException.class, () -> settings.setEvaluationDate(date));
+            assertEquals("could not notify one or more observers: refused", error.getMessage());
             assertEquals(date, settings.evaluationDate());
             assertEquals(2, count.get());
+            assertEquals(1, failures.get());
+
+            settings.setEvaluationDate(date);
+            assertEquals(2, count.get());
+            assertEquals(1, failures.get());
+
+            final Date next = date.add(1);
+            assertThrows(LibraryException.class, () -> settings.setEvaluationDate(next));
+            assertEquals(next, settings.evaluationDate());
+            assertEquals(4, count.get());
+            assertEquals(2, failures.get());
         } finally {
+            settings.evaluationDate().deleteObserver(first);
+            settings.evaluationDate().deleteObserver(last);
             settings.evaluationDate().deleteObserver(failing);
             settings.setEvaluationDate(saved);
         }
