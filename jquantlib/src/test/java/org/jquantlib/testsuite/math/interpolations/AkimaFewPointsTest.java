@@ -45,7 +45,12 @@ import org.junit.Test;
 public class AkimaFewPointsTest {
 
     @Test
-    public void testAkimaRejectsFewerThanFourPoints() {
+    public void testAkimaWithFewPoints() {
+        akimaRejectsFewerThanFourPoints();
+        akimaWithFourPointsReproducesTheKnots();
+    }
+
+    private void akimaRejectsFewerThanFourPoints() {
         QL.info("Testing Akima interpolation with too few points...");
 
         final Array x3 = new Array(new double[] { 0.0, 1.0, 2.0 });
@@ -61,8 +66,7 @@ public class AkimaFewPointsTest {
         }
     }
 
-    @Test
-    public void testAkimaWithFourPointsReproducesTheKnots() {
+    private void akimaWithFourPointsReproducesTheKnots() {
         QL.info("Testing that four-point Akima interpolation reproduces its knots...");
 
         final double[] xs = { 0.0, 1.0, 2.0, 3.0 };

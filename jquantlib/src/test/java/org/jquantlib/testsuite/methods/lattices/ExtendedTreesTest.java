@@ -77,6 +77,7 @@ import org.jquantlib.time.Date;
 import static org.junit.Assert.fail;
 import org.junit.Test;
 
+/** The cases of C++'s {@code test-suite/extendedtrees.cpp}. */
 public class ExtendedTreesTest {
 
     private enum EngineType {

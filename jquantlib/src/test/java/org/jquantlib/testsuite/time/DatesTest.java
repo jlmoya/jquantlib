@@ -67,7 +67,7 @@ import org.junit.Test;
  *      forward sweep across all dates, IMM nextDate / isIMMdate / code-date
  *      round-trip checks).</li>
  *  <li>{@code testConsistency} — <b>EXISTING_EQUIVALENT</b>:
- *      {@link #consistencyCheck()} (line 128) performs the same
+ *      {@link #testConsistency()} (line 128) performs the same
  *      dayOfYear/month/year/weekday increment invariants across the full
  *      {@code Date.minDate()..maxDate()} range.</li>
  *  <li>{@code isoDates} — <b>EXISTING_EQUIVALENT</b>:
@@ -110,6 +110,7 @@ import org.junit.Test;
  * ({@code canHash}, {@code nullDate}) cover everything possible at the current
  * production-class baseline.
  */
+// The cases of C++'s test-suite/dates.cpp
 public class DatesTest {
 
     static private final String IMMcodes[] = { "F0", "G0", "H0", "J0", "K0", "M0", "N0", "Q0", "U0", "V0", "X0", "Z0",
@@ -183,7 +184,7 @@ public class DatesTest {
     }
 
     @Test
-    public void consistencyCheck() {
+    public void testConsistency() {
 
         QL.info("Testing dates...");
 

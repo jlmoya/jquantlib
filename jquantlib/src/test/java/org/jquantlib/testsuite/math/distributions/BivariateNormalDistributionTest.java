@@ -35,6 +35,8 @@ import org.jquantlib.math.distributions.BivariateNormalDistribution;
 import org.junit.Test;
 
 /**
+ * {@link #testBivariate()} is a case of C++'s {@code test-suite/distributions.cpp}.
+ *
  * @author <Richard Gomes>
  */
 public class BivariateNormalDistributionTest {

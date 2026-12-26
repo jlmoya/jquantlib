@@ -37,6 +37,8 @@ import org.junit.Test;
  * solutions are known integer or half-integer vectors. The probe runs the
  * C++ solver and records computed solution components; Java must match
  * the same floating-point result to TIGHT tier.
+ *
+ * <p>{@link #testIterativeSolvers()} is the case of C++'s {@code test-suite/matrices.cpp}.
  */
 public class IterativeSolversTest {
 

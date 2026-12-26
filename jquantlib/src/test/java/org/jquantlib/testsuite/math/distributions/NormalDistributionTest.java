@@ -35,6 +35,8 @@ import org.jquantlib.math.distributions.NormalDistribution;
 import org.junit.Test;
 
 /**
+ * {@link #testNormal()} is a case of C++'s {@code test-suite/distributions.cpp}.
+ *
  * @author Richard Gomes
  */
 public class NormalDistributionTest {

@@ -62,7 +62,12 @@ public class MixedLinearCubicSwitchPointTest {
     }
 
     @Test
-    public void testSwitchIndexAtTheEndIsRejected() {
+    public void testMixedLinearCubicSwitchPoint() {
+        switchIndexAtTheEndIsRejected();
+        largestValidSwitchIndexReproducesTheKnots();
+    }
+
+    private void switchIndexAtTheEndIsRejected() {
         QL.info("Testing switch-point bounds of mixed linear/cubic interpolation...");
 
         final int n = 5;
@@ -78,8 +83,7 @@ public class MixedLinearCubicSwitchPointTest {
         }
     }
 
-    @Test
-    public void testLargestValidSwitchIndexReproducesTheKnots() {
+    private void largestValidSwitchIndexReproducesTheKnots() {
         QL.info("Testing the largest valid mixed linear/cubic switch index...");
 
         final int n = 5;

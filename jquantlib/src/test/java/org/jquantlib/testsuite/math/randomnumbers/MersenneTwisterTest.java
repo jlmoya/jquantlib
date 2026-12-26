@@ -43,6 +43,7 @@ import static org.junit.Assert.assertEquals;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.junit.Test;
 
+/** The case of C++'s {@code test-suite/mersennetwister.cpp}. */
 public class MersenneTwisterTest {
 
 //    @Test
@@ -170,7 +171,7 @@ public class MersenneTwisterTest {
 //    }
 
     @Test
-    public void testMakotoNishimura() {
+    public void testValues() {
         final MersenneTwisterUniformRng mt = new MersenneTwisterUniformRng(new int[] {0x123, 0x234, 0x345, 0x456});
         final long[] refInt = {
             1067595299l,  955945823l,  477289528l, 4107218783l, 4228976476l, 3344332714l, 3355579695l,  227628506l,

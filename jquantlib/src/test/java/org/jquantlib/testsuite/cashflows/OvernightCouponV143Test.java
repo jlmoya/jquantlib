@@ -68,6 +68,9 @@ import org.junit.Test;
  * instead of cancelling out.
  * <p>
  * Tolerance: TIGHT ({@value #ABS_TOL} absolute / {@value #REL_TOL} relative).
+ * <p>
+ * {@link #testAccruedAmountInAdvance()} and {@link #testOvernightLegWeekendStub()} are cases of C++'s
+ * {@code test-suite/overnightindexedcoupon.cpp}.
  */
 public class OvernightCouponV143Test {
 

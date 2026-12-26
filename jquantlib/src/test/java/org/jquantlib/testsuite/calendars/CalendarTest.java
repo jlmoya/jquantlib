@@ -163,6 +163,7 @@ public class CalendarTest {
         }
     }
     
+    /** The case of C++'s {@code test-suite/calendars.cpp}. */
     @Test
     public void testJointCalendars() {
 

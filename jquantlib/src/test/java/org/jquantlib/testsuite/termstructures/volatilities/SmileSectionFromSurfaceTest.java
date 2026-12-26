@@ -73,12 +73,17 @@ public class SmileSectionFromSurfaceTest {
         new Settings().setEvaluationDate(savedEvaluationDate);
     }
 
+    @Test
+    public void testSmileSectionFromBlackVolSurface() {
+        adapterPathOnAVolNativeSurface();
+        overridePathOnASmileNativeSurface();
+    }
+
     /**
      * A {@link BlackConstantVol} has no native smile, so the base-class adapter reads volatilities straight off the
      * surface. Every strike must come back at the flat vol.
      */
-    @Test
-    public void testAdapterPathOnAVolNativeSurface() {
+    private void adapterPathOnAVolNativeSurface() {
         QL.info("Testing the default SmileSection adapter on a vol-native surface...");
 
         final DayCounter dc = new Actual365Fixed();
@@ -99,8 +104,7 @@ public class SmileSectionFromSurfaceTest {
      * was built from — asserted by identity, which is the only way to tell "handed back" from "reconstructed to
      * within tolerance".
      */
-    @Test
-    public void testOverridePathOnASmileNativeSurface() {
+    private void overridePathOnASmileNativeSurface() {
         QL.info("Testing the SmileSection override on a smile-native surface...");
 
         final DayCounter dc = new Actual365Fixed();

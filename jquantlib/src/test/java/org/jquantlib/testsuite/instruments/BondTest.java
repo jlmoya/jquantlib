@@ -44,7 +44,7 @@
  *
  * Ported from
  * <ul>
- * <li>test-suite/americanoption.cpp</li>
+ * <li>test-suite/bonds.cpp</li>
  * </ul>
  *
  * @author <Richard Gomes>

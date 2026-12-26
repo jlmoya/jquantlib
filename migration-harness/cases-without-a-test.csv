@@ -1,0 +1,4 @@
+file,case,reason
+compiledboostversion,test,"It compares the version of Boost that the C++ library was built with to that of the C++ test suite. There is no Boost here."
+daycounters,testYearFractionToDateForLinearDayCounter,"C++ compiles it only with QL_HIGH_RESOLUTION_DATE, which is off by default. yearFractionToDate gives whole days here, as in the default build."
+piecewiseblackvariancesurface,testSmileSectionRequiresSharedPtr,"It checks the error for a C++ object on the stack. Every Java object is on the heap."

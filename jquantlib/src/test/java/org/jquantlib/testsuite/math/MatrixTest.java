@@ -47,6 +47,8 @@ import org.jquantlib.math.matrixutilities.internal.Address;
 import org.junit.Test;
 
 /**
+ * Most cases are those of C++'s {@code test-suite/matrices.cpp}.
+ *
  * @author Richard Gomes
  */
 @QualityAssurance(quality = Quality.Q0_UNFINISHED, version = Version.V097, reviewers = { "" })

@@ -94,12 +94,12 @@ public class V143IndexesTest {
     }
 
     @Test
-    public void testShir() {
+    public void testShirIndex() {
         QL.info("Testing SHIR overnight index against C++ v1.43...");
         final Shir idx = new Shir();
         checkWiring("shir", idx);
         checkDates("shir_dates", idx);
-        // C++ v1.43 test-suite/indexes.cpp `testShirIndex` asserts the family name directly rather than
+        // test-suite/indexes.cpp asserts the family name directly rather than
         // the composite index name the probe records ("ShirON Actual/365 (Fixed)"). Everything else that
         // case checks — fixingDays 0, ILSCurrency, Israel(Israel::SHIR), Actual365Fixed — is already
         // covered above by checkWiring against the probe reference.
