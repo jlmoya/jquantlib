@@ -29,6 +29,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -36,7 +37,9 @@ import static org.junit.Assert.assertTrue;
  * against C++ v1.44.1 references in
  * {@code migration-harness/references/credit-loss-models/binomial_loss.json}.
  *
- * Comparisons use 1e-12 relative and 1e-14 absolute accuracy.
+ * The reference cases use 1e-12 relative and 1e-14 absolute accuracy.
+ * Point masses at the inclusive cutoffs are exact (QuantLib v1.44.1,
+ * binomiallossmodel.hpp lines 215-218).
  */
 public class BinomialLossModelTest {
 
@@ -62,7 +65,16 @@ public class BinomialLossModelTest {
 
     @Test
     public void lossProbabilityKernel_atom_at_0() {
+        // The reference name describes the limit. At 1e-15 the recurrence still gives a nonzero tail.
         check("binom_5_low_prob_atom_at_0");
+    }
+
+    @Test
+    public void lossProbabilityKernel_pointMassAtZero() {
+        final double p = Math.ulp(1.0);
+        final double[] pmf = BinomialLossModel.lossProbabilityKernel(
+                new double[] { p, p, p, p, p }, new double[] { 50, 50, 50, 50, 50 });
+        assertArrayEquals(new double[] { 1, 0, 0, 0, 0, 0 }, pmf, 0.0);
     }
 
     @Test
