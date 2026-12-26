@@ -98,6 +98,21 @@ public class DatesAreValuesTest {
     }
 
     @Test
+    public void knownEcbDatesAreLiveButTheirElementsAreCopies() {
+        final var known = ECB.knownDates();
+        final Date extra = known.last().add(10);
+        ECB.addDate(extra);
+        try {
+            assertEquals(extra, known.last());
+            known.last().inc();
+            known.tailSet(extra).iterator().next().inc();
+            assertEquals(extra, known.last());
+        } finally {
+            ECB.removeDate(ECB.knownDates().last());
+        }
+    }
+
+    @Test
     public void intervalPricesOwnTheirDates() {
         final Date d = day();
         final double[] prices = {1.0};
