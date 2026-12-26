@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.instruments;
 
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -33,6 +34,7 @@ import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.Business252;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.exercise.AmericanExercise;
 import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.experimental.barrieroption.PerturbativeBarrierOptionEngine;
@@ -45,14 +47,19 @@ import org.jquantlib.instruments.EuropeanOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.interpolations.factories.BicubicSpline;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
+import org.jquantlib.methods.lattices.CoxRossRubinstein;
 import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.barrier.AnalyticBarrierEngine;
+import org.jquantlib.pricingengines.barrier.BinomialBarrierEngine;
+import org.jquantlib.pricingengines.barrier.DiscretizedBarrierOption;
+import org.jquantlib.pricingengines.barrier.DiscretizedDermanKaniBarrierOption;
 import org.jquantlib.pricingengines.barrier.MakeMCBarrierEngine;
 import org.jquantlib.pricingengines.barrier.FdBlackScholesBarrierEngine;
 import org.jquantlib.pricingengines.barrier.FdHestonBarrierEngine;
@@ -91,99 +98,122 @@ public class BarrierOptionTest {
 
         QL.info("Testing barrier options against Haug's values...");
 
+        final Exercise.Type european = Exercise.Type.European;
+        final Exercise.Type american = Exercise.Type.American;
         final NewBarrierOptionData values[] = {
-                //
                 // The data below are from "Option pricing formulas", E.G. Haug, McGraw-Hill 1998 pag. 72
-                //
-                //     barrierType, barrier, rebate,         type, strike,     s,    q,    r,    t,    v,  result, tol
-                new NewBarrierOptionData( BarrierType.DownOut,    95.0,    3.0, Option.Type.Call,     90, 100.0, 0.04, 0.08, 0.50, 0.25,  9.0246, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.DownOut,    95.0,    3.0, Option.Type.Call,    100, 100.0, 0.04, 0.08, 0.50, 0.25,  6.7924, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.DownOut,    95.0,    3.0, Option.Type.Call,    110, 100.0, 0.04, 0.08, 0.50, 0.25,  4.8759, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.DownOut,   100.0,    3.0, Option.Type.Call,     90, 100.0, 0.04, 0.08, 0.50, 0.25,  3.0000, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.DownOut,   100.0,    3.0, Option.Type.Call,    100, 100.0, 0.04, 0.08, 0.50, 0.25,  3.0000, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.DownOut,   100.0,    3.0, Option.Type.Call,    110, 100.0, 0.04, 0.08, 0.50, 0.25,  3.0000, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.UpOut,     105.0,    3.0, Option.Type.Call,     90, 100.0, 0.04, 0.08, 0.50, 0.25,  2.6789, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.UpOut,     105.0,    3.0, Option.Type.Call,    100, 100.0, 0.04, 0.08, 0.50, 0.25,  2.3580, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.UpOut,     105.0,    3.0, Option.Type.Call,    110, 100.0, 0.04, 0.08, 0.50, 0.25,  2.3453, 1.0e-4),
+                // barrierType, barrier, rebate, type, exercise, strk, s, q, r, t, v, result, tol
+                new NewBarrierOptionData(BarrierType.DownOut, 95.0, 3.0, Option.Type.Call, european, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 9.0246, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 95.0, 3.0, Option.Type.Call, european, 100, 100.0, 0.04, 0.08, 0.50, 0.25, 6.7924, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 95.0, 3.0, Option.Type.Call, european, 110, 100.0, 0.04, 0.08, 0.50, 0.25, 4.8759, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 100.0, 3.0, Option.Type.Call, european, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 100.0, 3.0, Option.Type.Call, european, 100, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 100.0, 3.0, Option.Type.Call, european, 110, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpOut, 105.0, 3.0, Option.Type.Call, european, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 2.6789, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpOut, 105.0, 3.0, Option.Type.Call, european, 100, 100.0, 0.04, 0.08, 0.50, 0.25, 2.3580, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpOut, 105.0, 3.0, Option.Type.Call, european, 110, 100.0, 0.04, 0.08, 0.50, 0.25, 2.3453, 1.0e-4),
 
-                new NewBarrierOptionData( BarrierType.DownIn,     95.0,    3.0, Option.Type.Call,    90, 100.0, 0.04, 0.08, 0.50, 0.25,  7.7627, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.DownIn,     95.0,    3.0, Option.Type.Call,   100, 100.0, 0.04, 0.08, 0.50, 0.25,  4.0109, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.DownIn,     95.0,    3.0, Option.Type.Call,   110, 100.0, 0.04, 0.08, 0.50, 0.25,  2.0576, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.DownIn,    100.0,    3.0, Option.Type.Call,    90, 100.0, 0.04, 0.08, 0.50, 0.25, 13.8333, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.DownIn,    100.0,    3.0, Option.Type.Call,   100, 100.0, 0.04, 0.08, 0.50, 0.25,  7.8494, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.DownIn,    100.0,    3.0, Option.Type.Call,   110, 100.0, 0.04, 0.08, 0.50, 0.25,  3.9795, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.UpIn,      105.0,    3.0, Option.Type.Call,    90, 100.0, 0.04, 0.08, 0.50, 0.25, 14.1112, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.UpIn,      105.0,    3.0, Option.Type.Call,   100, 100.0, 0.04, 0.08, 0.50, 0.25,  8.4482, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.UpIn,      105.0,    3.0, Option.Type.Call,   110, 100.0, 0.04, 0.08, 0.50, 0.25,  4.5910, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 95.0, 3.0, Option.Type.Call, european, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 7.7627, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 95.0, 3.0, Option.Type.Call, european, 100, 100.0, 0.04, 0.08, 0.50, 0.25, 4.0109, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 95.0, 3.0, Option.Type.Call, european, 110, 100.0, 0.04, 0.08, 0.50, 0.25, 2.0576, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 100.0, 3.0, Option.Type.Call, european, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 13.8333, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 100.0, 3.0, Option.Type.Call, european, 100, 100.0, 0.04, 0.08, 0.50, 0.25, 7.8494, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 100.0, 3.0, Option.Type.Call, european, 110, 100.0, 0.04, 0.08, 0.50, 0.25, 3.9795, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpIn, 105.0, 3.0, Option.Type.Call, european, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 14.1112, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpIn, 105.0, 3.0, Option.Type.Call, european, 100, 100.0, 0.04, 0.08, 0.50, 0.25, 8.4482, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpIn, 105.0, 3.0, Option.Type.Call, european, 110, 100.0, 0.04, 0.08, 0.50, 0.25, 4.5910, 1.0e-4),
 
-                new NewBarrierOptionData( BarrierType.DownOut,    95.0,    3.0, Option.Type.Call,    90, 100.0, 0.04, 0.08, 0.50, 0.30,  8.8334, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.DownOut,    95.0,    3.0, Option.Type.Call,   100, 100.0, 0.04, 0.08, 0.50, 0.30,  7.0285, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.DownOut,    95.0,    3.0, Option.Type.Call,   110, 100.0, 0.04, 0.08, 0.50, 0.30,  5.4137, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.DownOut,   100.0,    3.0, Option.Type.Call,    90, 100.0, 0.04, 0.08, 0.50, 0.30,  3.0000, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.DownOut,   100.0,    3.0, Option.Type.Call,   100, 100.0, 0.04, 0.08, 0.50, 0.30,  3.0000, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.DownOut,   100.0,    3.0, Option.Type.Call,   110, 100.0, 0.04, 0.08, 0.50, 0.30,  3.0000, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.UpOut,     105.0,    3.0, Option.Type.Call,    90, 100.0, 0.04, 0.08, 0.50, 0.30,  2.6341, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.UpOut,     105.0,    3.0, Option.Type.Call,   100, 100.0, 0.04, 0.08, 0.50, 0.30,  2.4389, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.UpOut,     105.0,    3.0, Option.Type.Call,   110, 100.0, 0.04, 0.08, 0.50, 0.30,  2.4315, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 95.0, 3.0, Option.Type.Call, european, 90, 100.0, 0.04, 0.08, 0.50, 0.30, 8.8334, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 95.0, 3.0, Option.Type.Call, european, 100, 100.0, 0.04, 0.08, 0.50, 0.30, 7.0285, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 95.0, 3.0, Option.Type.Call, european, 110, 100.0, 0.04, 0.08, 0.50, 0.30, 5.4137, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 100.0, 3.0, Option.Type.Call, european, 90, 100.0, 0.04, 0.08, 0.50, 0.30, 3.0000, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 100.0, 3.0, Option.Type.Call, european, 100, 100.0, 0.04, 0.08, 0.50, 0.30, 3.0000, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 100.0, 3.0, Option.Type.Call, european, 110, 100.0, 0.04, 0.08, 0.50, 0.30, 3.0000, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpOut, 105.0, 3.0, Option.Type.Call, european, 90, 100.0, 0.04, 0.08, 0.50, 0.30, 2.6341, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpOut, 105.0, 3.0, Option.Type.Call, european, 100, 100.0, 0.04, 0.08, 0.50, 0.30, 2.4389, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpOut, 105.0, 3.0, Option.Type.Call, european, 110, 100.0, 0.04, 0.08, 0.50, 0.30, 2.4315, 1.0e-4),
 
-                new NewBarrierOptionData( BarrierType.DownIn,     95.0,    3.0, Option.Type.Call,    90, 100.0, 0.04, 0.08, 0.50, 0.30,  9.0093, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.DownIn,     95.0,    3.0, Option.Type.Call,   100, 100.0, 0.04, 0.08, 0.50, 0.30,  5.1370, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.DownIn,     95.0,    3.0, Option.Type.Call,   110, 100.0, 0.04, 0.08, 0.50, 0.30,  2.8517, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.DownIn,    100.0,    3.0, Option.Type.Call,    90, 100.0, 0.04, 0.08, 0.50, 0.30, 14.8816, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.DownIn,    100.0,    3.0, Option.Type.Call,   100, 100.0, 0.04, 0.08, 0.50, 0.30,  9.2045, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.DownIn,    100.0,    3.0, Option.Type.Call,   110, 100.0, 0.04, 0.08, 0.50, 0.30,  5.3043, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.UpIn,      105.0,    3.0, Option.Type.Call,    90, 100.0, 0.04, 0.08, 0.50, 0.30, 15.2098, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.UpIn,      105.0,    3.0, Option.Type.Call,   100, 100.0, 0.04, 0.08, 0.50, 0.30,  9.7278, 1.0e-4),
-                new NewBarrierOptionData( BarrierType.UpIn,      105.0,    3.0, Option.Type.Call,   110, 100.0, 0.04, 0.08, 0.50, 0.30,  5.8350, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 95.0, 3.0, Option.Type.Call, european, 90, 100.0, 0.04, 0.08, 0.50, 0.30, 9.0093, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 95.0, 3.0, Option.Type.Call, european, 100, 100.0, 0.04, 0.08, 0.50, 0.30, 5.1370, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 95.0, 3.0, Option.Type.Call, european, 110, 100.0, 0.04, 0.08, 0.50, 0.30, 2.8517, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 100.0, 3.0, Option.Type.Call, european, 90, 100.0, 0.04, 0.08, 0.50, 0.30, 14.8816, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 100.0, 3.0, Option.Type.Call, european, 100, 100.0, 0.04, 0.08, 0.50, 0.30, 9.2045, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 100.0, 3.0, Option.Type.Call, european, 110, 100.0, 0.04, 0.08, 0.50, 0.30, 5.3043, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpIn, 105.0, 3.0, Option.Type.Call, european, 90, 100.0, 0.04, 0.08, 0.50, 0.30, 15.2098, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpIn, 105.0, 3.0, Option.Type.Call, european, 100, 100.0, 0.04, 0.08, 0.50, 0.30, 9.7278, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpIn, 105.0, 3.0, Option.Type.Call, european, 110, 100.0, 0.04, 0.08, 0.50, 0.30, 5.8350, 1.0e-4),
 
-                new NewBarrierOptionData( BarrierType.DownOut,    95.0,    3.0,  Option.Type.Put,    90, 100.0, 0.04, 0.08, 0.50, 0.25,  2.2798, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.DownOut,    95.0,    3.0,  Option.Type.Put,   100, 100.0, 0.04, 0.08, 0.50, 0.25,  2.2947, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.DownOut,    95.0,    3.0,  Option.Type.Put,   110, 100.0, 0.04, 0.08, 0.50, 0.25,  2.6252, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.DownOut,   100.0,    3.0,  Option.Type.Put,    90, 100.0, 0.04, 0.08, 0.50, 0.25,  3.0000, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.DownOut,   100.0,    3.0,  Option.Type.Put,   100, 100.0, 0.04, 0.08, 0.50, 0.25,  3.0000, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.DownOut,   100.0,    3.0,  Option.Type.Put,   110, 100.0, 0.04, 0.08, 0.50, 0.25,  3.0000, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.UpOut,     105.0,    3.0,  Option.Type.Put,    90, 100.0, 0.04, 0.08, 0.50, 0.25,  3.7760, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.UpOut,     105.0,    3.0,  Option.Type.Put,   100, 100.0, 0.04, 0.08, 0.50, 0.25,  5.4932, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.UpOut,     105.0,    3.0,  Option.Type.Put,   110, 100.0, 0.04, 0.08, 0.50, 0.25,  7.5187, 1.0e-4 ),
+                new NewBarrierOptionData(BarrierType.DownOut, 95.0, 3.0, Option.Type.Put, european, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 2.2798, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 95.0, 3.0, Option.Type.Put, european, 100, 100.0, 0.04, 0.08, 0.50, 0.25, 2.2947, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 95.0, 3.0, Option.Type.Put, european, 110, 100.0, 0.04, 0.08, 0.50, 0.25, 2.6252, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 100.0, 3.0, Option.Type.Put, european, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 100.0, 3.0, Option.Type.Put, european, 100, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 100.0, 3.0, Option.Type.Put, european, 110, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpOut, 105.0, 3.0, Option.Type.Put, european, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 3.7760, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpOut, 105.0, 3.0, Option.Type.Put, european, 100, 100.0, 0.04, 0.08, 0.50, 0.25, 5.4932, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpOut, 105.0, 3.0, Option.Type.Put, european, 110, 100.0, 0.04, 0.08, 0.50, 0.25, 7.5187, 1.0e-4),
 
-                new NewBarrierOptionData( BarrierType.DownIn,     95.0,    3.0,  Option.Type.Put,    90, 100.0, 0.04, 0.08, 0.50, 0.25,  2.9586, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.DownIn,     95.0,    3.0,  Option.Type.Put,   100, 100.0, 0.04, 0.08, 0.50, 0.25,  6.5677, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.DownIn,     95.0,    3.0,  Option.Type.Put,   110, 100.0, 0.04, 0.08, 0.50, 0.25, 11.9752, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.DownIn,    100.0,    3.0,  Option.Type.Put,    90, 100.0, 0.04, 0.08, 0.50, 0.25,  2.2845, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.DownIn,    100.0,    3.0,  Option.Type.Put,   100, 100.0, 0.04, 0.08, 0.50, 0.25,  5.9085, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.DownIn,    100.0,    3.0,  Option.Type.Put,   110, 100.0, 0.04, 0.08, 0.50, 0.25, 11.6465, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.UpIn,      105.0,    3.0,  Option.Type.Put,    90, 100.0, 0.04, 0.08, 0.50, 0.25,  1.4653, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.UpIn,      105.0,    3.0,  Option.Type.Put,   100, 100.0, 0.04, 0.08, 0.50, 0.25,  3.3721, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.UpIn,      105.0,    3.0,  Option.Type.Put,   110, 100.0, 0.04, 0.08, 0.50, 0.25,  7.0846, 1.0e-4 ),
+                new NewBarrierOptionData(BarrierType.DownIn, 95.0, 3.0, Option.Type.Put, european, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 2.9586, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 95.0, 3.0, Option.Type.Put, european, 100, 100.0, 0.04, 0.08, 0.50, 0.25, 6.5677, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 95.0, 3.0, Option.Type.Put, european, 110, 100.0, 0.04, 0.08, 0.50, 0.25, 11.9752, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 100.0, 3.0, Option.Type.Put, european, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 2.2845, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 100.0, 3.0, Option.Type.Put, european, 100, 100.0, 0.04, 0.08, 0.50, 0.25, 5.9085, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 100.0, 3.0, Option.Type.Put, european, 110, 100.0, 0.04, 0.08, 0.50, 0.25, 11.6465, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpIn, 105.0, 3.0, Option.Type.Put, european, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 1.4653, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpIn, 105.0, 3.0, Option.Type.Put, european, 100, 100.0, 0.04, 0.08, 0.50, 0.25, 3.3721, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpIn, 105.0, 3.0, Option.Type.Put, european, 110, 100.0, 0.04, 0.08, 0.50, 0.25, 7.0846, 1.0e-4),
 
-                new NewBarrierOptionData( BarrierType.DownOut,    95.0,    3.0,  Option.Type.Put,    90, 100.0, 0.04, 0.08, 0.50, 0.30,  2.4170, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.DownOut,    95.0,    3.0,  Option.Type.Put,   100, 100.0, 0.04, 0.08, 0.50, 0.30,  2.4258, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.DownOut,    95.0,    3.0,  Option.Type.Put,   110, 100.0, 0.04, 0.08, 0.50, 0.30,  2.6246, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.DownOut,   100.0,    3.0,  Option.Type.Put,    90, 100.0, 0.04, 0.08, 0.50, 0.30,  3.0000, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.DownOut,   100.0,    3.0,  Option.Type.Put,   100, 100.0, 0.04, 0.08, 0.50, 0.30,  3.0000, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.DownOut,   100.0,    3.0,  Option.Type.Put,   110, 100.0, 0.04, 0.08, 0.50, 0.30,  3.0000, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.UpOut,     105.0,    3.0,  Option.Type.Put,    90, 100.0, 0.04, 0.08, 0.50, 0.30,  4.2293, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.UpOut,     105.0,    3.0,  Option.Type.Put,   100, 100.0, 0.04, 0.08, 0.50, 0.30,  5.8032, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.UpOut,     105.0,    3.0,  Option.Type.Put,   110, 100.0, 0.04, 0.08, 0.50, 0.30,  7.5649, 1.0e-4 ),
+                new NewBarrierOptionData(BarrierType.DownOut, 95.0, 3.0, Option.Type.Put, european, 90, 100.0, 0.04, 0.08, 0.50, 0.30, 2.4170, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 95.0, 3.0, Option.Type.Put, european, 100, 100.0, 0.04, 0.08, 0.50, 0.30, 2.4258, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 95.0, 3.0, Option.Type.Put, european, 110, 100.0, 0.04, 0.08, 0.50, 0.30, 2.6246, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 100.0, 3.0, Option.Type.Put, european, 90, 100.0, 0.04, 0.08, 0.50, 0.30, 3.0000, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 100.0, 3.0, Option.Type.Put, european, 100, 100.0, 0.04, 0.08, 0.50, 0.30, 3.0000, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 100.0, 3.0, Option.Type.Put, european, 110, 100.0, 0.04, 0.08, 0.50, 0.30, 3.0000, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpOut, 105.0, 3.0, Option.Type.Put, european, 90, 100.0, 0.04, 0.08, 0.50, 0.30, 4.2293, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpOut, 105.0, 3.0, Option.Type.Put, european, 100, 100.0, 0.04, 0.08, 0.50, 0.30, 5.8032, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpOut, 105.0, 3.0, Option.Type.Put, european, 110, 100.0, 0.04, 0.08, 0.50, 0.30, 7.5649, 1.0e-4),
 
-                new NewBarrierOptionData( BarrierType.DownIn,     95.0,    3.0,  Option.Type.Put,    90, 100.0, 0.04, 0.08, 0.50, 0.30,  3.8769, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.DownIn,     95.0,    3.0,  Option.Type.Put,   100, 100.0, 0.04, 0.08, 0.50, 0.30,  7.7989, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.DownIn,     95.0,    3.0,  Option.Type.Put,   110, 100.0, 0.04, 0.08, 0.50, 0.30, 13.3078, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.DownIn,    100.0,    3.0,  Option.Type.Put,    90, 100.0, 0.04, 0.08, 0.50, 0.30,  3.3328, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.DownIn,    100.0,    3.0,  Option.Type.Put,   100, 100.0, 0.04, 0.08, 0.50, 0.30,  7.2636, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.DownIn,    100.0,    3.0,  Option.Type.Put,   110, 100.0, 0.04, 0.08, 0.50, 0.30, 12.9713, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.UpIn,      105.0,    3.0,  Option.Type.Put,    90, 100.0, 0.04, 0.08, 0.50, 0.30,  2.0658, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.UpIn,      105.0,    3.0,  Option.Type.Put,   100, 100.0, 0.04, 0.08, 0.50, 0.30,  4.4226, 1.0e-4 ),
-                new NewBarrierOptionData( BarrierType.UpIn,      105.0,    3.0,  Option.Type.Put,   110, 100.0, 0.04, 0.08, 0.50, 0.30,  8.3686, 1.0e-4 ),
+                new NewBarrierOptionData(BarrierType.DownIn, 95.0, 3.0, Option.Type.Put, european, 90, 100.0, 0.04, 0.08, 0.50, 0.30, 3.8769, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 95.0, 3.0, Option.Type.Put, european, 100, 100.0, 0.04, 0.08, 0.50, 0.30, 7.7989, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 95.0, 3.0, Option.Type.Put, european, 110, 100.0, 0.04, 0.08, 0.50, 0.30, 13.3078, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 100.0, 3.0, Option.Type.Put, european, 90, 100.0, 0.04, 0.08, 0.50, 0.30, 3.3328, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 100.0, 3.0, Option.Type.Put, european, 100, 100.0, 0.04, 0.08, 0.50, 0.30, 7.2636, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 100.0, 3.0, Option.Type.Put, european, 110, 100.0, 0.04, 0.08, 0.50, 0.30, 12.9713, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpIn, 105.0, 3.0, Option.Type.Put, european, 90, 100.0, 0.04, 0.08, 0.50, 0.30, 2.0658, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpIn, 105.0, 3.0, Option.Type.Put, european, 100, 100.0, 0.04, 0.08, 0.50, 0.30, 4.4226, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpIn, 105.0, 3.0, Option.Type.Put, european, 110, 100.0, 0.04, 0.08, 0.50, 0.30, 8.3686, 1.0e-4),
 
-                //
-                //  Data from "Going to Extreme: Correcting Simulation Bias in Exotic Option Valuation"
-                //  D.R. Beaglehole, P.H. Dybvig and G. Zhou
-                //  Financial Analysts Journal; Jan / Feb 1997; 53, 1
-                //
-                //    barrierType, barrier, rebate,         type, strike,     s,    q,    r,    t,    v,  result, tol
-                //---- new NewBarrierOptionData( BarrierType.DownOut,    45.0,    0.0,  Option.Type.PUT,     50,  50.0,-0.05, 0.10, 0.25, 0.50,   4.032, 1.0e-3 ),
-                //---- new NewBarrierOptionData( BarrierType.DownOut,    45.0,    0.0,  Option.Type.PUT,     50,  50.0,-0.05, 0.10, 1.00, 0.50,   5.477, 1.0e-3 )
+
+                // Options with american exercise: values computed with 400 steps of Haug's VBA code (handles only out
+                // options)
+                new NewBarrierOptionData(BarrierType.DownOut, 95.0, 0.0, Option.Type.Call, american, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 10.4655, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 95.0, 0.0, Option.Type.Call, american, 100, 100.0, 0.04, 0.08, 0.50, 0.25, 4.5159, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 95.0, 0.0, Option.Type.Call, american, 110, 100.0, 0.04, 0.08, 0.50, 0.25, 2.5971, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 100.0, 3.0, Option.Type.Call, american, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 100.0, 3.0, Option.Type.Call, american, 100, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 100.0, 3.0, Option.Type.Call, american, 110, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpOut, 105.0, 0.0, Option.Type.Call, american, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 11.8076, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpOut, 105.0, 0.0, Option.Type.Call, american, 100, 100.0, 0.04, 0.08, 0.50, 0.25, 3.3993, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpOut, 105.0, 3.0, Option.Type.Call, american, 110, 100.0, 0.04, 0.08, 0.50, 0.25, 2.3457, 1.0e-4),
+
+                new NewBarrierOptionData(BarrierType.DownOut, 95.0, 3.0, Option.Type.Put, american, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 2.2795, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 95.0, 0.0, Option.Type.Put, american, 100, 100.0, 0.04, 0.08, 0.50, 0.25, 3.3512, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 95.0, 0.0, Option.Type.Put, american, 110, 100.0, 0.04, 0.08, 0.50, 0.25, 11.5773, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 100.0, 3.0, Option.Type.Put, american, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 100.0, 3.0, Option.Type.Put, american, 100, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownOut, 100.0, 3.0, Option.Type.Put, american, 110, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpOut, 105.0, 0.0, Option.Type.Put, american, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 1.4763, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpOut, 105.0, 0.0, Option.Type.Put, american, 100, 100.0, 0.04, 0.08, 0.50, 0.25, 3.3001, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpOut, 105.0, 0.0, Option.Type.Put, american, 110, 100.0, 0.04, 0.08, 0.50, 0.25, 10.0000, 1.0e-4),
+
+
+                // some american in-options - results (roughly) verified with other numerical methods
+                new NewBarrierOptionData(BarrierType.DownIn, 95.0, 3.0, Option.Type.Call, american, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 7.7615, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 95.0, 3.0, Option.Type.Call, american, 100, 100.0, 0.04, 0.08, 0.50, 0.25, 4.0118, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 95.0, 3.0, Option.Type.Call, american, 110, 100.0, 0.04, 0.08, 0.50, 0.25, 2.0544, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.DownIn, 100.0, 3.0, Option.Type.Call, american, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 13.8308, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpIn, 105.0, 3.0, Option.Type.Call, american, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 14.1150, 1.0e-4),
+                new NewBarrierOptionData(BarrierType.UpIn, 105.0, 3.0, Option.Type.Call, american, 110, 100.0, 0.04, 0.08, 0.50, 0.25, 4.5900, 1.0e-4),
         };
 
         final DayCounter dc = new Actual360();
@@ -198,37 +228,63 @@ public class BarrierOptionTest {
         final SimpleQuote           vol   = new SimpleQuote(0.0);
         final BlackVolTermStructure volTS = Utilities.flatVol(today, vol, dc);
 
-        for (final NewBarrierOptionData value : values) {
-            final Date exDate = today.add( timeToDays(value.t()) );
-            final Exercise exercise = new EuropeanExercise(exDate);
+        final BlackScholesMertonProcess stochProcess = new BlackScholesMertonProcess(
+                new Handle<Quote>(spot),
+                new Handle<YieldTermStructure>(qTS),
+                new Handle<YieldTermStructure>(rTS),
+                new Handle<BlackVolTermStructure>(volTS));
 
-            spot.setValue(value.s());
+        for (final NewBarrierOptionData value : values) {
             qRate.setValue(value.q());
             rRate.setValue(value.r());
             vol.setValue(value.v());
 
-            final StrikedTypePayoff payoff = new PlainVanillaPayoff(value.type(), value.strike());
+            spot.setValue(value.s());
+            checkHaugValue(value, today, stochProcess, value.barrier(), false);
+            spot.setValue(0.0);
+            checkHaugValue(value, today, stochProcess, value.barrier(), true);
+            spot.setValue(value.s());
+            final boolean down = value.barrierType() == BarrierType.DownIn || value.barrierType() == BarrierType.DownOut;
+            checkHaugValue(value, today, stochProcess, down ? value.s() * 1.01 : value.s() * 0.99, true);
+        }
+    }
 
-            final BlackScholesMertonProcess stochProcess = new BlackScholesMertonProcess(
-                    new Handle<Quote>(spot),
-                    new Handle<YieldTermStructure>(qTS),
-                    new Handle<YieldTermStructure>(rTS),
-                    new Handle<BlackVolTermStructure>(volTS));
-            final PricingEngine engine = new AnalyticBarrierEngine(stochProcess);
+    /** @param refused a spot of zero or a barrier that is already touched: no engine gives a value */
+    private void checkHaugValue(final NewBarrierOptionData value, final Date today,
+            final BlackScholesMertonProcess process, final double barrier, final boolean refused) {
+        final Date exDate = today.add(timeToDays(value.t()));
+        final boolean european = value.exType() == Exercise.Type.European;
+        final Exercise exercise = european ? new EuropeanExercise(exDate) : new AmericanExercise(exDate);
+        final StrikedTypePayoff payoff = new PlainVanillaPayoff(value.type(), value.strike());
+        final BarrierOption barrierOption =
+                new BarrierOption(value.barrierType(), barrier, value.rebate(), payoff, exercise);
 
-            final BarrierOption barrierOption = new BarrierOption(value.barrierType(), value.barrier(), value.rebate(), payoff, exercise);
-            barrierOption.setPricingEngine(engine);
+        // AnalyticBarrierEngine and FdBlackScholesBarrierEngine support only european exercise type
+        checkHaugValue("value", value, today, barrierOption, new AnalyticBarrierEngine(process),
+                refused || !european, value.tol());
+        checkHaugValue("fd value", value, today, barrierOption, new FdBlackScholesBarrierEngine(process, 200, 400),
+                refused || !european, 5.0e-3);
+        checkHaugValue("Binomial (Boyle-lau) value", value, today, barrierOption,
+                new BinomialBarrierEngine<CoxRossRubinstein>(CoxRossRubinstein.class, DiscretizedBarrierOption.class,
+                        process, 400), refused, 1.1e-2);
+        checkHaugValue("Binomial (Derman) value", value, today, barrierOption,
+                new BinomialBarrierEngine<CoxRossRubinstein>(CoxRossRubinstein.class,
+                        DiscretizedDermanKaniBarrierOption.class, process, 400), refused, 4e-2);
+    }
 
-            final double calculated = barrierOption.NPV();
-            final double expected = value.result();
-            final double error = Math.abs(calculated-expected);
-            if (error>value.tol()) {
-                REPORT_FAILURE("value", value.barrierType(), value.barrier(),
-                        value.rebate(), payoff, exercise, value.s(),
-                        value.q(), value.r(), today, value.v(),
-                        expected, calculated, error, value.tol());
-            }
-
+    private void checkHaugValue(final String name, final NewBarrierOptionData value, final Date today,
+            final BarrierOption barrierOption, final PricingEngine engine, final boolean refused, final double tol) {
+        barrierOption.setPricingEngine(engine);
+        if (refused) {
+            assertThrows(name + " of " + value, LibraryException.class, barrierOption::NPV);
+            return;
+        }
+        final double calculated = barrierOption.NPV();
+        final double error = Math.abs(calculated - value.result());
+        if (!(error <= tol)) {
+            REPORT_FAILURE(name, value.barrierType(), value.barrier(), value.rebate(),
+                    new PlainVanillaPayoff(value.type(), value.strike()), barrierOption.exercise(), value.s(),
+                    value.q(), value.r(), today, value.v(), value.result(), calculated, error, tol);
         }
     }
 
@@ -663,7 +719,7 @@ public class BarrierOptionTest {
 
 
     private record NewBarrierOptionData(BarrierType barrierType, double barrier, double rebate,
-                                        Option.Type type, double strike,
+                                        Option.Type type, Exercise.Type exType, double strike,
                                         double s, double q, double r, double t,
                                         double v, double result, double tol) {}
 
