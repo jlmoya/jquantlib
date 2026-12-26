@@ -2,7 +2,7 @@
 """Ground-truth coverage audit: every C++ QuantLib class vs every ported Java class.
 
 Denominator = the pinned C++ submodule (ql/**/*.hpp), whatever it is pinned to.
-             Currently v1.43 @ 6b57206e. The scan reads the submodule live, so this
+             Currently v1.44.1 @ 3d3fd3ba. The scan reads the submodule live, so this
              line is documentation only -- but keep it honest, it drifted once.
 Match key  = class/struct NAME. QuantLib -> JQuantLib preserves PascalCase class
              names (only package paths differ). A C++ `class ClaytonCopula` is

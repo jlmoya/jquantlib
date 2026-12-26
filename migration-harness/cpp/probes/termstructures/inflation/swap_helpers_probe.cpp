@@ -171,11 +171,6 @@ int main() {
         helpers[s.first] = values(*h);
     }
     QL_DEPRECATED_DISABLE_WARNING
-    {
-        ZeroHelper h(handle(0.03), 3 * Months, y5, uk, ModifiedFollowing, dc, rpi, CPI::Flat, nominal);
-        h.setTermStructure(curve.get());
-        helpers["flat_nominal"] = values(h);
-    }
     // the helper works on a copy of the index, and a copy is never interpolated
     json interpolated;
     {

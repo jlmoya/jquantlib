@@ -716,7 +716,7 @@ public class OvernightCouponV143Test {
 
     @Test
     public void testReferenceIsFromV143() {
-        assertEquals("reference was generated against the wrong C++ release", "1.43", REF.cppVersion());
+        assertEquals("reference was generated against the wrong C++ release", "1.44.1", REF.cppVersion());
         assertEquals("reference test-group mismatch", GROUP, REF.testGroup());
     }
 }

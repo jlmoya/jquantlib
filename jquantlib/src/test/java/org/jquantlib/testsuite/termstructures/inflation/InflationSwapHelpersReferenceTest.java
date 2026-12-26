@@ -125,8 +125,6 @@ public class InflationSwapHelpersReferenceTest {
                 zero(y5, FLAT, none, Pillar.Choice.CustomDate, new Date(20, Month.May, 2002), lag));
         helper(cpp, "linear_shortest_lag", zero(y5, LINEAR, none, LAST, none, new Period(2, TimeUnit.Months)));
         helper(cpp, "flat_shortest_lag", zero(y5, FLAT, none, LAST, none, new Period(1, TimeUnit.Months)));
-        helper(cpp, "flat_nominal",
-                new ZeroCouponInflationSwapHelper(quote(0.03), lag, y5, UK, BDC, DC, rpi, FLAT, nominal));
 
         final YearOnYearInflationSwapHelper yoy = new YearOnYearInflationSwapHelper(quote(0.03),
                 new Period(2, TimeUnit.Months), late, UK, BDC, DC, new InterpolatedRatio(rpi),

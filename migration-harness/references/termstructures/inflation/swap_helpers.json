@@ -109,22 +109,6 @@
           "start_date": 39307,
           "swap_maturity": 41134
         },
-        "flat_nominal": {
-          "base_date": 39215,
-          "earliest_date": 41030,
-          "fixed_npv": 0.0,
-          "fixed_payment": 41134,
-          "fixing_date": 41042,
-          "implied_quote": 0.02634396023560326,
-          "inflation_npv": -0.10810304557919262,
-          "inflation_payment": 41134,
-          "latest_date": 41030,
-          "latest_relevant_date": 41030,
-          "maturity_date": 41030,
-          "pillar_date": 41030,
-          "start_date": 39307,
-          "swap_maturity": 41134
-        },
         "flat_saturday": {
           "base_date": 39215,
           "earliest_date": 42491,
@@ -3911,9 +3895,9 @@
       "name": "ranges"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-25T11:16:57Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T02:24:19Z",
   "generated_by": "swap_helpers_probe",
   "test_group": "termstructures/inflation/swap_helpers"
 }
