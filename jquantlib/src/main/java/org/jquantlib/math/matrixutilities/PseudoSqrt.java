@@ -133,9 +133,8 @@ public class PseudoSqrt {
         for ( int i = 0; i < retainedFactors; ++i ) {
             diagonal.set(i, i, Math.sqrt(eigenValues.get(i)));
         }
-        // Phase 3j align: C++ pseudosqrt.cpp:532 is `eigenvectors() * diagonal`
-        // (one multiplication). Java port previously had the duplicated factor
-        // `eigenvectors().mul(eigenvectors())` which produced an unrelated matrix.
+        // C++ pseudosqrt.cpp:532 is `eigenvectors() * diagonal`
+        // (one multiplication).
         final Matrix result = jd.eigenvectors().mul(diagonal);
 
         normalizePseudoRoot(matrix, result);
@@ -153,9 +152,8 @@ public class PseudoSqrt {
         final int pseudoCols = pseudo.cols;
 
         // row normalization
-        // Phase 3j align: C++ pseudosqrt.cpp:62-63 sums `pseudo[i][j]*pseudo[i][j]`
-        // (squared row norm). Java port previously used `pseudo[i][j]*pseudo[j][i]`
-        // which is asymmetric and OOB when pseudoCols != rows.
+        // C++ pseudosqrt.cpp:62-63 sums `pseudo[i][j]*pseudo[i][j]`
+        // (squared row norm, also for rectangular factors).
         for ( int i = 0; i < size; ++i ) {
             double norm = 0.0;
             for ( int j = 0; j < pseudoCols; ++j ) {
@@ -353,7 +351,7 @@ public class PseudoSqrt {
                 throw new LibraryException("negative eigenvalue(s) (" + scientific(jd.eigenvalues().get(size - 1))
                         + ")");
             }
-            // Phase 5e.5b-CFC-d-52 align: C++ pseudosqrt.cpp:375 uses the
+            // C++ pseudosqrt.cpp:375 uses the
             // free function CholeskyDecomposition(matrix, true).
             result = CholeskyDecomposition.CholeskyDecomposition(matrix, true);
             break;
@@ -362,7 +360,7 @@ public class PseudoSqrt {
             for ( int i = 0; i < size; i++ ) {
                 diagonal.set(i, i, Math.sqrt(Math.max((jd.eigenvalues().get(i)), 0.0)));
             }
-            // Phase 4i.5 align: C++ pseudosqrt.cpp:165 is `eigenvectors() * diagonal`.
+            // C++ pseudosqrt.cpp:165 is `eigenvectors() * diagonal`.
             result = jd.eigenvectors().mul(diagonal);
             normalizePseudoRoot(matrix, result);
             break;
@@ -383,7 +381,7 @@ public class PseudoSqrt {
             }
             break;
         case Higham: {
-            // Phase 5e.5b-CFC-d-52 port of C++ pseudosqrt.cpp:415-420.
+            // Port of C++ pseudosqrt.cpp:415-420.
             final int maxIterations = 40;
             final double tol = 1e-6;
             final Matrix adjusted = highamImplementation(matrix, maxIterations, tol);
@@ -391,7 +389,7 @@ public class PseudoSqrt {
             break;
         }
         case Principal: {
-            // Phase 5e.5b-CFC-d-52 port of C++ pseudosqrt.cpp:422-447.
+            // Port of C++ pseudosqrt.cpp:422-447.
             if ( !(jd.eigenvalues().get(size - 1) >= -10.0 * org.jquantlib.math.Constants.QL_EPSILON) ) {
                 throw new LibraryException("negative eigenvalue(s) (" + scientific(jd.eigenvalues().get(size - 1))
                         + ")");
@@ -447,7 +445,7 @@ public class PseudoSqrt {
     }
 
     //
-    // Higham nearest-correlation-matrix iteration (Phase 5e.5b-CFC-d-52)
+    // Higham nearest-correlation-matrix iteration
     //
 
     /** Project to positive-semidefinite: V * diag(max(lambda_i, 0)) * V^T. C++ pseudosqrt.cpp:295. */

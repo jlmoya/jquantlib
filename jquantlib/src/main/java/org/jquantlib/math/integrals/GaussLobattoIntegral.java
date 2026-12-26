@@ -23,7 +23,7 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 
 /**
- * Adaptive Gauss-Lobatto integral with Kronrod refinement and a convergence-rate estimate.  Phase 2f WI-3 C.3
+ * Adaptive Gauss-Lobatto integral with Kronrod refinement and a convergence-rate estimate.
  * line-by-line port of {@code QuantLib::GaussLobattoIntegral} (v1.42.1
  * ql/math/integrals/gausslobattointegral.{hpp,cpp}).
  *

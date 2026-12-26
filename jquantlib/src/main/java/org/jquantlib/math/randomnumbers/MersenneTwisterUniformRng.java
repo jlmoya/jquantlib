@@ -224,28 +224,17 @@ public class MersenneTwisterUniformRng implements RandomNumberGenerator {
      * </p>
      *
      * <p>
-     * <b>Bug history (Phase 5e.5b-CFC-d-23, fix commit follows
-     * {@code ea0b8ab7}):</b> the previous implementation forwarded to {@link #setSeed(int[])} with two int halves of
-     * the long. That dispatched to the MT {@code init_by_array} path, producing a completely different initial state
-     * versus C++. Concrete divergence: {@code seed = 86421UL} yielded a first {@code uint32} of {@code 919700544} on
-     * Java vs {@code 710307208} on C++. Every Java MC engine that took a {@code long seed} (via
-     * {@link RandomSequenceGenerator#RandomSequenceGenerator(Class, int, long)} reflective construction) was affected.
+     * A scalar seed selects the single-word initialization algorithm. Splitting a long into two words
+     * would select {@code init_by_array} and generate a different sequence.
      * C++ source location: {@code ql/math/randomnumbers/mt19937uniformrng.cpp}, function
      * {@code MersenneTwisterUniformRng::seedInitialization}.
      * </p>
      *
      * <p>
-     * <b>Cross-validation (Phase 5e.5b-CFC-d-165):</b> bit-exact alignment
-     * with the reference C++ {@code MersenneTwisterUniformRng(unsigned long)} was reconfirmed via a standalone C++
-     * probe for seeds {@code 42}, {@code 123456}, and the Matsumoto/Nishimura canonical {@code 5489}. For
+     * For
      * {@code seed = 123456} the first 10 {@code uint32} draws are
      * {@code 545331265, 2211535594, 4152021490, 3857419313, 1118735928, 3031474347, 3853601519, 3345048107, 1618127707,
-     * 4001288224} — identical on both Java and C++. The four Halton-discrepancy tests previously {@code @Ignore}'d in
-     * {@code LowDiscrepancySequencesTest} ({@code testMersenneTwisterDiscrepancy},
-     * {@code testRandomStartHaltonDiscrepancy}, {@code testRandomShiftHaltonDiscrepancy},
-     * {@code testRandomStartRandomShiftHaltonDiscrepancy}) were enabled in this phase against pivot tables from
-     * {@code migration-harness/references/math/randomnumbers/halton_discrepancy.json} and the C++
-     * {@code dim*DiscrMersenneTwis} table in {@code test-suite/lowdiscrepancysequences.cpp}.
+     * 4001288224}.
      * </p>
      *
      * @param seed the initial seed (low 32 bits used, matching C++ {@code unsigned long} semantics); with 0 it is a
@@ -315,7 +304,7 @@ public class MersenneTwisterUniformRng implements RandomNumberGenerator {
         // Java long so the value lies in [0, 2^32-1] exactly as in C++.
         // Fixes negative-uniform bug in next() that surfaced when the inverse
         // cumulative normal (MTBrownianGenerator path) is fed values outside (0,1).
-        // (Phase 3h Track B align — matches v1.42.1 mt19937uniformrng.hpp.)
+        // (matches v1.42.1 mt19937uniformrng.hpp.)
         return next(32) & 0xFFFFFFFFL;
     }
 

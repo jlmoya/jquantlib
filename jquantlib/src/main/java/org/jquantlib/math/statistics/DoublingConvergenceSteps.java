@@ -29,7 +29,6 @@ package org.jquantlib.math.statistics;
  * promoted to a top-level public class so the canonical C++ symbol is available
  * for callers and tests.
  *
- * <p>Phase 2 L1-D port.
  */
 public class DoublingConvergenceSteps {
 

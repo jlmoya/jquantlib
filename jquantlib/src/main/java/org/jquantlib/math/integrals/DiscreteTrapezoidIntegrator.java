@@ -43,7 +43,6 @@ import org.jquantlib.math.Ops;
  * <p>Reference: Levy, D. <i>Numerical Integration</i>
  * (https://www2.math.umd.edu/~dlevy/classes/amsc466/lecture-notes/integration-chap.pdf).
  *
- * @author Phase 5e.5b-CFC-d-136 port
  */
 public class DiscreteTrapezoidIntegrator extends Integrator {
 

@@ -31,7 +31,6 @@ import org.jquantlib.math.Ops;
  * <p>Sibling of {@link DiscreteTrapezoidIntegrator}, complementing the existing
  * {@link DiscreteSimpsonIntegral} functor form.
  *
- * <p>Phase 2 L1-D port.
  */
 public class DiscreteSimpsonIntegrator extends Integrator {
 

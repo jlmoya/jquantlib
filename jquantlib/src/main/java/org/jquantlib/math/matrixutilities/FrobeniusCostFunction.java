@@ -33,7 +33,6 @@ import org.jquantlib.math.optimization.CostFunction;
  * triangle of the difference). The functions of {@link TapCorrelations} are typical
  * matrix builders.
  *
- * <p>Phase 2 L1-D port.
  */
 public class FrobeniusCostFunction extends CostFunction {
 

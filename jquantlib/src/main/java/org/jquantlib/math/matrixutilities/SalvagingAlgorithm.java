@@ -29,7 +29,6 @@ package org.jquantlib.math.matrixutilities;
  *
  * <p>JDK 25 enum surface — values match C++ one-for-one.
  *
- * <p>Phase 2 L1-D port.
  */
 public enum SalvagingAlgorithm {
     None,

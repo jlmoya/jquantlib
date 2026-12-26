@@ -21,7 +21,7 @@
 
 /*! \file sparseilupreconditioner.hpp
     \brief Preconditioner using the Incomplete LU algorithm and sparse matrices.
-    Ported from QuantLib v1.42.1 — Phase 5b.5.
+    Ported from QuantLib v1.42.1.
 
     Reference:
     Saad, Yousef. 1996, Iterative methods for sparse linear systems,
@@ -44,7 +44,6 @@ import org.jquantlib.lang.exceptions.LibraryException;
  * substitution against the precomputed factors {@code L} (unit lower triangular) and {@code U} (upper triangular).
  * Used as a left preconditioner for {@link BiCGStab} and {@link GMRES}.
  *
- * <p>Phase 5b.5 — JQuantLib migration.
  */
 public class SparseILUPreconditioner {
 

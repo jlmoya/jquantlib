@@ -25,7 +25,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
 /**
  * Gauss-Jacobi polynomial with weight {@code w(x; alpha, beta) = (1-x)^alpha * (1+x)^beta} on {@code [-1,1]}.
  *
- * <p>Phase 4a.5 A.5.1 port of {@code QuantLib::GaussJacobiPolynomial}
+ * <p>Port of {@code QuantLib::GaussJacobiPolynomial}
  * (v1.42.1 ql/math/integrals/gaussianorthogonalpolynomial.{hpp,cpp}). Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *

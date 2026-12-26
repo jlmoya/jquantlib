@@ -31,7 +31,6 @@ import java.util.List;
  * inner class is preserved for source compatibility and exposes the same
  * components.
  *
- * <p>Phase 2 L1-D port.
  *
  * @param errors per-iteration relative-residual errors
  * @param x      solution vector

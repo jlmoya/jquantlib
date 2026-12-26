@@ -64,7 +64,6 @@ import static org.jquantlib.util.DataFormatters.number;
  *
  * @author Ueli Hofstetter
  * @author Richard Gomes
- * @todo add historical annualized volatility
  */
 @QualityAssurance( quality = Quality.Q4_UNIT, reviewers = { "Richard Gomes" }, version = Version.V097 )
 public class GenericRiskStatistics extends GaussianStatistics {

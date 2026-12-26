@@ -37,7 +37,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
  *          * 1 / (1 + x^2/n)^((n+1)/2)
  * </pre>
  *
- * <p>Phase 4m.6 prereq for {@link org.jquantlib.experimental.math.TCopulaPolicy}
+ * <p>Used by {@link org.jquantlib.experimental.math.TCopulaPolicy}
  * and {@link org.jquantlib.experimental.credit.OneFactorStudentCopula} family.
  */
 public class StudentDistribution implements Ops.DoubleOp {

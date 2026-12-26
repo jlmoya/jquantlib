@@ -48,7 +48,7 @@ import org.jquantlib.math.Ops;
  * <p>This solver is used in C++ {@code IterativeBootstrap::calculate} for
  * inflation-curve bootstrap iterations &ge; 1, after an initial Brent pass.
  * Adopted in {@code PiecewiseZeroInflationCurve} and
- * {@code PiecewiseYoYInflationCurve} (Phase 2r L0 A.2).
+ * {@code PiecewiseYoYInflationCurve}.
  *
  * @see org.jquantlib.math.AbstractSolver1D
  * @see <a href="https://quantlib.org">QuantLib v1.42.1</a>

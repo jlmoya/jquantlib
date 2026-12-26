@@ -46,7 +46,6 @@ import java.util.List;
  *       moments and modified moments.</li>
  * </ul>
  *
- * @author Phase 4j port
  */
 public abstract class MomentBasedGaussianPolynomial extends GaussianOrthogonalPolynomial {
 

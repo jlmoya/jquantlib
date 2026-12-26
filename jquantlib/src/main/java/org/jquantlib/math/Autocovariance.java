@@ -38,7 +38,6 @@ import org.jquantlib.QL;
  * mathematically identical (both compute the cross-correlation sums x[0]*x[n] + x[1]*x[n+1] + ...); only the per-call
  * complexity differs (direct: {@code O(N * (maxLag+1))} vs FFT: {@code O(N log N)}).
  *
- * @author Phase 5e.5b-CFC-d-77 carry-forward
  */
 public final class Autocovariance {
 

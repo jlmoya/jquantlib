@@ -45,7 +45,6 @@ import org.jquantlib.math.matrixutilities.Matrix;
  * The kernel acts on the 2-norm distance between query and grid points; the coefficients are determined by solving an
  * {@code (N*M) x (N*M)} linear system mirroring the 1-D construction.
  *
- * @author Phase 5e.5b-CFC-d-59 port
  */
 public class KernelInterpolation2D extends AbstractInterpolation2D {
 

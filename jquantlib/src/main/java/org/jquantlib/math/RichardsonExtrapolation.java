@@ -45,7 +45,6 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * <p>References:
  * <a href="http://en.wikipedia.org/wiki/Richardson_extrapolation">Wikipedia</a>.
  *
- * <p>Phase 5e.5b-CFC-d-91.
  */
 public final class RichardsonExtrapolation {
 

@@ -193,9 +193,7 @@ public class Minpack {
      * QR factorization with optional column pivoting (Householder transforms). Fresh v1.42.1 port of
      * QuantLib::MINPACK::qrfac from ql/math/optimization/lmdif.cpp lines 369-574.
      * <p>
-     * Raw-{@code double[]} overload for the new lmdif port; the old Matrix/Array-wrapping
-     * {@link #qrfac(int, int, Matrix, boolean, int[], Array, Array, Array)} wrapper is retained until QRDecomposition
-     * migrates to this signature in a subsequent Phase 2a commit.
+     * Array overload for {@code lmdif}.
      *
      * @param m      number of rows of {@code a}
      * @param n      number of columns of {@code a}

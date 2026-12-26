@@ -539,7 +539,6 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
      * negative, 6× too-large normalisation factor. We instead use {@code 2^-64} via {@code Math.pow}, which mirrors the
      * intent of the C++ code.
      *
-     * <p>Phase 3i Commit 5-align — Jose Moya.
      */
     private static final double NORMALIZATION_FACTOR = JQuantMath.pow(2.0, -BITS);
     private final long[][] SLinitializers = { dim02SLinitializers, dim03SLinitializers, dim04SLinitializers,
@@ -818,7 +817,7 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
         // that the l-th leftmost bit must be set
 
         // degenerate (no free direction integers) first dimension
-        // Phase 3i Commit 5-align: 1L (long literal) — the int literal
+        // 1L (long literal) — the int literal
         // {@code 1 << 63} masks to {@code 1 << 31} producing negative ints.
         for ( int j = 0; j < BITS; j++ ) {
             directionIntegers[0][j] = (1L << (BITS - j - 1));
@@ -852,7 +851,7 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
             }
             break;
         case SobolLevitan:
-            // Phase 5e.5b-CFC-d-145 align: see Jaeckel branch.
+            // see Jaeckel branch.
             // C++ value is 39+1=40; Java buggy form was 270/8+1=34.
             maxTabulated = SLinitializers.length + 1;
             for ( int k = 1; k < Math.min(this.dimensionality, maxTabulated); k++ ) {
@@ -866,7 +865,7 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
             }
             break;
         case SobolLevitanLemieux:
-            // Phase 5e.5b-CFC-d-145 align: see Jaeckel branch.
+            // see Jaeckel branch.
             // C++ value is 359+1=360; Java buggy form was sizeLinitializers/8+1.
             maxTabulated = Linitializers.length + 1;
             for ( int k = 1; k < Math.min(this.dimensionality, maxTabulated); k++ ) {
@@ -907,7 +906,7 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
             for ( int k = maxTabulated; k < this.dimensionality; k++ ) {
                 for ( int l = 1; l <= degree[k]; l++ ) {
 
-                    // Phase 5e.5b-CFC-d-145 align: C++ loops while the candidate
+                    // C++ loops while the candidate
                     // is EVEN and stops on the first ODD draw
                     // ({@code } while ((di & 1UL) == 0U);}). The original Java
                     // translation flipped the test ({@code !((di & 1) == 0)}),
@@ -945,7 +944,7 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
             for ( int l = gk; l < BITS; l++ ) {
                 // eq. 8.19 "Monte Carlo Methods in Finance" by P. Jaeckel
                 //
-                // Phase 5e.5b-CFC-d-145 align: the C++ reference is
+                // the C++ reference is
                 //   std::uint32_t n = (directionIntegers_[l-gk][k] >> gk)
                 // i.e. an UNSIGNED right shift. Using Java's signed
                 // {@code >>} sign-extends the top bit and the subsequent
@@ -1114,7 +1113,7 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
         final double[] d = new double[this.dimensionality];
 
         // normalize to get a double in (0,1).
-        // Phase 3i Commit 5-align: v[k] is a 64-bit Sobol direction integer
+        // v[k] is a 64-bit Sobol direction integer
         // interpreted as unsigned in C++. Java's signed long means values
         // with the sign bit set are negative; we add 2^64 to those to get
         // the corresponding non-negative value. Since 2^64 * NORMALIZATION_FACTOR

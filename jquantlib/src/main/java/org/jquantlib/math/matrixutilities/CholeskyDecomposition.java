@@ -188,7 +188,7 @@ public class CholeskyDecomposition {
     }
 
     //
-    // public static factories (Phase 5e.5b-CFC-d-52)
+    // public static factories
     //
 
     /**

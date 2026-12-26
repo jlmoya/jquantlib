@@ -26,7 +26,7 @@ import org.jquantlib.math.Ops;
  * {@code [a, b]} via the standard linear change of variables
  * {@code x = c1*t + c2} with {@code c1 = 0.5*(b-a)}, {@code c2 = 0.5*(a+b)}.
  *
- * <p>Phase 1 closure A1 port of {@code QuantLib::GaussLegendreIntegrator}
+ * <p>Port of {@code QuantLib::GaussLegendreIntegrator}
  * (v1.42.1 ql/math/integrals/gaussianquadratures.{hpp,cpp}). Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *
@@ -36,9 +36,7 @@ import org.jquantlib.math.Ops;
  * {@link #getIntegration()} (matching C++ {@code getIntegration()} accessor
  * used by {@code QdFp*} engines to extract abscissae/weights).
  *
- * <p>Required by Phase 1 closure A1 ({@code QdFpAmericanEngine} scheme
- * classes) and other downstream consumers needing {@code [a,b]}-mapped
- * Gauss-Legendre integration.
+ * <p>The {@code QdFpAmericanEngine} schemes use this integral on {@code [a,b]}.
  */
 public class GaussLegendreIntegrator extends Integrator {
 
