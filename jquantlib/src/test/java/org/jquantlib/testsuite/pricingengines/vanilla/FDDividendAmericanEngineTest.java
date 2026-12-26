@@ -128,17 +128,20 @@ public class FDDividendAmericanEngineTest {
         assertTrue("FDDividendAmericanEngine ignores dividends: amerWithDiv=" + amerWithDiv + " amerNoDiv=" + amerNoDiv,
                 Math.abs(amerWithDiv - amerNoDiv) > 0.5);
 
-        // (2) Oracle: the escrowed FD European value matches the analytic dividend European engine (the FD engine's
-        //     javadoc states it is "consistent with the analytic version"). LOOSE tier — FD grid resolution.
-        assertEquals("FD escrowed European vs analytic dividend European", euroAnalyticDiv, euroWithDiv, 0.10);
+        // QuantLib Crank-Nicolson on the 200-point escrowed grid differs from Black by 9.60034e-5.
+        assertEquals("C++ escrowed put", 11.862223208206, euroWithDiv, 1.0e-11);
+        assertEquals("C++ analytic put", 11.862319211549545, euroAnalyticDiv, 1.0e-11);
+        assertEquals("FD escrowed European vs analytic dividend European", euroAnalyticDiv, euroWithDiv, 9.601e-5);
 
         // (3) Early-exercise premium is non-negative: the American value is at least the European value for the same
         //     dividends and the same escrowed model.
         assertTrue("American < European with same dividends (amer=" + amerWithDiv + ", euro=" + euroWithDiv + ")",
                 amerWithDiv >= euroWithDiv - 0.02);
 
-        // (4) Invariance: with no dividends the engine reduces to the plain American FD engine. LOOSE tier.
-        assertEquals("American no-dividend vs vanilla American FD", vanillaAmer, amerNoDiv, 0.10);
+        // In C++ the final partial step versus the European control variate changes the put by 0.001751078.
+        assertEquals("C++ American without dividends", 7.972708816803422, amerNoDiv, 7.9e-12);
+        assertEquals("C++ American with control variate", 7.970957738874471, vanillaAmer, 7.9e-12);
+        assertEquals("American no-dividend vs vanilla American FD", vanillaAmer, amerNoDiv, 0.0017511);
     }
 
     @Test

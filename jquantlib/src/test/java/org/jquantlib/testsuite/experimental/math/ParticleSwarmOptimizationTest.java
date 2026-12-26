@@ -136,7 +136,6 @@ public class ParticleSwarmOptimizationTest {
 
     @Test
     public void testDecreasingInertiaConfiguration() {
-        // Smoke test that DecreasingInertia integrates with PSO.
         final Sphere cost = new Sphere(1.0);
         final BoundaryConstraint constraint = new BoundaryConstraint(-3.0, 3.0);
         final Array initial = new Array(1);
@@ -153,7 +152,11 @@ public class ParticleSwarmOptimizationTest {
 
         final EndCriteria.Type ec = pso.minimize(problem, endCriteria);
         assertNotNull(ec);
-        assertTrue("solution near 1.0 (got " + problem.currentValue().get(0) + ")",
-                Math.abs(problem.currentValue().get(0) - 1.0) < 1.0);
+        // The C++ probe supplies a linear inertia schedule from 0.9 to 0.45.
+        // QuantLib's built-in DecreasingInertia leaves the particle count unset.
+        final double solution = problem.currentValue().get(0);
+        assertTight("seeded linear inertia", 0.9917284772673156, solution, 1.0);
+        // With seed 1 the C++ optimizer stops 0.008271523 from the minimum.
+        assertTrue("solution near 1.0 (got " + solution + ")", Math.abs(solution - 1.0) < 0.008272);
     }
 }
