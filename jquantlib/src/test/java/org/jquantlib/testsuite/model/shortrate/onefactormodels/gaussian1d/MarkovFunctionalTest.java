@@ -979,10 +979,12 @@ public class MarkovFunctionalTest {
 
         final ReferenceReader.Case calibrated = ref.getCase(name + "_calibrated");
         final JSONObject values = (JSONObject) calibrated.expectedRaw();
-        // QuantLib 1.44.1 real basket, maximum absolute changes from the reference per instrument.
-        // Compare Linux and macOS and shift each free starting volatility separately by one ulp
-        // up and down on macOS. Prices move by up to 2.58351e-7, fitted vols by 4.01854e-5.
-        final double[] priceMovement = {1.94e-7, 1.84e-7, 2.59e-7, 1.98e-7};
+        // QuantLib v1.44.1, maximum absolute price changes per instrument across Linux and macOS
+        // and after moving each free starting volatility one ulp up and down on macOS.
+        // Flat prices move by up to 2.081e-12, real prices by 2.58351e-7 and real fitted vols by 4.01854e-5.
+        final double[] priceMovement = "flat".equals(name)
+                ? new double[]{7.42e-13, 4.70e-13, 2.09e-12, 8.59e-13}
+                : new double[]{1.94e-7, 1.84e-7, 2.59e-7, 1.98e-7};
         for (int i = 0; i < 4; i++) {
             assertClose(failures, name + " market volatility " + i, helperVols[i],
                     calibrated.inputs().getJSONArray("marketVolatilities").getDouble(i));
@@ -992,14 +994,18 @@ public class MarkovFunctionalTest {
             swaption.setPricingEngine(new BlackSwaptionEngine(yts, helperVols[i]));
             final double black = swaption.NPV();
             assertClose(failures, name + " black price " + i, black, values.getJSONArray("black").getDouble(i));
+            final double vega = (Double) swaption.result("vega");
+            final double expectedVega = values.getJSONArray("vega").getDouble(i);
+            assertClose(failures, name + " black vega " + i, vega, expectedVega);
             swaption.setPricingEngine(engine);
-            if ("real".equals(name)) {
-                assertClose(failures, name + " calibrated price " + i, swaption.NPV(),
-                        values.getJSONArray("model").getDouble(i), 0.0, priceMovement[i]);
-            }
-            // The tolerance of the C++ test.
-            if (!(Math.abs(black - swaption.NPV()) / values.getJSONArray("vega").getDouble(i) <= 0.1)) {
-                failures.add(name + " instrument " + i + ": black price " + black + ", model price " + swaption.NPV());
+            final double price = swaption.NPV();
+            assertClose(failures, name + " calibrated price " + i, price,
+                    values.getJSONArray("model").getDouble(i), 0.0, priceMovement[i]);
+            // QuantLib v1.44.1 test-suite/markovfunctional.cpp:1511-1522,1620-1630 uses the
+            // instrument's Black vega. Also enforce the same bound with the reference vega.
+            final double difference = Math.abs(black - price);
+            if (!(difference / vega <= 0.1 && difference / expectedVega <= 0.1)) {
+                failures.add(name + " instrument " + i + ": black price " + black + ", model price " + price);
             }
         }
         if ("real".equals(name)) {
