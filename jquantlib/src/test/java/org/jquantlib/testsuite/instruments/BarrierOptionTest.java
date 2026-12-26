@@ -1054,8 +1054,8 @@ public class BarrierOptionTest {
                 if ( diff > relTol * expected[i] ) {
                     fail("Failed to reproduce barrier price with discrete dividends: engine=" + j + " strike=" + strike
                             + " barrier=" + barrier + " maturity=" + maturity + " calculated=" + calculated
-                            + " expected=" + expected[i] + " difference=" + diff + " tolerance=" + (relTol
-                                    * expected[i]));
+                            + " expected=" + expected[i] + " difference=" + diff + " tolerance=" + relTol
+                                    * expected[i]);
                 }
             }
         }
