@@ -34,9 +34,8 @@ import static org.jquantlib.util.DataFormatters.number;
  * Results are cached; call {@link #flushCache()} after parameter changes.
  *
  * <p>Ported from QuantLib v1.42.1 {@code ql/processes/gsrprocess.{hpp,cpp}}
- * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}) per Phase 2j WI-1.2.
+ * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
  *
- * @author Phase 2j WI-1.2 port (Peter Caspers original C++ author)
  * @see GsrProcessCore
  */
 public class GsrProcess extends ForwardMeasureProcess1D {
