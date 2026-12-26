@@ -38,6 +38,7 @@ import org.jquantlib.termstructures.Bootstrap;
 import org.jquantlib.termstructures.BootstrapHelper;
 import org.jquantlib.termstructures.IterativeBootstrap;
 import org.jquantlib.termstructures.YoYInflationTermStructure;
+import org.jquantlib.termstructures.yieldcurves.GlobalBootstrap;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.util.Pair;

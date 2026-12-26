@@ -38,7 +38,7 @@ import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
-import org.jquantlib.termstructures.inflation.GlobalBootstrap;
+import org.jquantlib.termstructures.yieldcurves.GlobalBootstrap;
 import org.jquantlib.termstructures.inflation.PiecewiseZeroInflationCurve;
 import org.jquantlib.termstructures.inflation.ZeroCouponInflationSwapHelper;
 import org.jquantlib.testsuite.util.ReferenceReader;
@@ -147,7 +147,7 @@ public class GlobalBootstrapGuessTest {
         }
         final PiecewiseZeroInflationCurve<Linear> curve = new PiecewiseZeroInflationCurve<Linear>(Linear.class, today,
                 new Date(in.getLong("base_date")), Frequency.Monthly, dayCounter,
-                new ArrayList<ZeroCouponInflationSwapHelper>(recorders), 1.0e-12, new GlobalBootstrap());
+                new ArrayList<ZeroCouponInflationSwapHelper>(recorders), 1.0e-12, new GlobalBootstrap<>(PiecewiseZeroInflationCurve.class));
         for (final Recorder r : recorders) {
             r.curve = curve;
         }
