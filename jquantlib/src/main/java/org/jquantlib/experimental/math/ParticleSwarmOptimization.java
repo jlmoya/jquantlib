@@ -190,9 +190,9 @@ public class ParticleSwarmOptimization extends OptimizationMethod {
                 final Array v = V_[i];
 
                 for ( int j = 0; j < N_; ++j ) {
-                    final double newV =
-                            v.get(j) + c1_ * rng_.next().value() * (pB.get(j) - x.get(j)) + c2_ * rng_.next().value()
-                                    * (gB.get(j) - x.get(j));
+                    final double acceleration = c1_ * rng_.next().value() * (pB.get(j) - x.get(j))
+                            + c2_ * rng_.next().value() * (gB.get(j) - x.get(j));
+                    final double newV = v.get(j) + acceleration;
                     v.set(j, newV);
                     double newX = x.get(j) + newV;
                     if ( newX < lX_.get(j) ) {
