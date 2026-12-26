@@ -269,7 +269,7 @@ public class MakeCms {
     }
 
     public MakeCms withEffectiveDate(final Date effectiveDate) {
-        this.effectiveDate_ = effectiveDate;
+        this.effectiveDate_ = effectiveDate.clone();
         return this;
     }
 
@@ -318,12 +318,12 @@ public class MakeCms {
     }
 
     public MakeCms withCmsLegFirstDate(final Date d) {
-        this.cmsFirstDate_ = d;
+        this.cmsFirstDate_ = d.clone();
         return this;
     }
 
     public MakeCms withCmsLegNextToLastDate(final Date d) {
-        this.cmsNextToLastDate_ = d;
+        this.cmsNextToLastDate_ = d.clone();
         return this;
     }
 
@@ -367,12 +367,12 @@ public class MakeCms {
     }
 
     public MakeCms withFloatingLegFirstDate(final Date d) {
-        this.floatFirstDate_ = d;
+        this.floatFirstDate_ = d.clone();
         return this;
     }
 
     public MakeCms withFloatingLegNextToLastDate(final Date d) {
-        this.floatNextToLastDate_ = d;
+        this.floatNextToLastDate_ = d.clone();
         return this;
     }
 

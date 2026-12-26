@@ -108,7 +108,7 @@ public abstract class Forward extends Instrument {
         this.maturityDate = calendar.adjust(maturityDate, businessDayConvention);
         this.discountCurve = discountCurve;
         this.payoff = (ForwardTypePayoff) payoff;
-        this.valueDate = valueDate;
+        this.valueDate = valueDate.clone();
 
         discountCurve.addObserver(this);
     }
@@ -163,7 +163,7 @@ public abstract class Forward extends Instrument {
         if ( settle.gt(valueDate) ) {
             return settle;
         }
-        return valueDate;
+        return valueDate.clone();
     }
 
     public DayCounter dayCounter() {

@@ -182,7 +182,7 @@ public class MultipleResetsCoupon extends FloatingRateCoupon {
      */
     @Override
     public Date fixingDate() {
-        return fixingDates_.get(fixingDates_.size() - 1);
+        return fixingDates_.get(fixingDates_.size() - 1).clone();
     }
 
     /**

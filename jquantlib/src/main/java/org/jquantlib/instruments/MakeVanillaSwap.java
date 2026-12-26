@@ -307,13 +307,13 @@ public class MakeVanillaSwap {
     }
 
     public MakeVanillaSwap withEffectiveDate(final Date effectiveDate) {
-        this.effectiveDate = effectiveDate;
+        this.effectiveDate = effectiveDate.clone();
         return this;
     }
 
     public MakeVanillaSwap withTerminationDate(final Date terminationDate) {
-        this.terminationDate = terminationDate;
-        if ( terminationDate != null && !terminationDate.isNull() ) {
+        this.terminationDate = terminationDate == null ? new Date() : terminationDate.clone();
+        if ( !this.terminationDate.isNull() ) {
             this.swapTenor = new Period();
         }
         return this;
@@ -384,12 +384,12 @@ public class MakeVanillaSwap {
     }
 
     public MakeVanillaSwap withFixedLegFirstDate(final Date d) {
-        this.fixedFirstDate = d;
+        this.fixedFirstDate = d.clone();
         return this;
     }
 
     public MakeVanillaSwap withFixedLegNextToLastDate(final Date d) {
-        this.fixedNextToLastDate = d;
+        this.fixedNextToLastDate = d.clone();
         return this;
     }
 
@@ -433,12 +433,12 @@ public class MakeVanillaSwap {
     }
 
     public MakeVanillaSwap withFloatingLegFirstDate(final Date d) {
-        this.floatFirstDate = d;
+        this.floatFirstDate = d.clone();
         return this;
     }
 
     public MakeVanillaSwap withFloatingLegNextToLastDate(final Date d) {
-        this.floatNextToLastDate = d;
+        this.floatNextToLastDate = d.clone();
         return this;
     }
 

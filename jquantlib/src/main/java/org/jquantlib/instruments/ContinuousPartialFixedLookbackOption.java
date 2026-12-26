@@ -50,7 +50,7 @@ public class ContinuousPartialFixedLookbackOption extends ContinuousFixedLookbac
     public ContinuousPartialFixedLookbackOption(final Date lookbackPeriodStart, final StrikedTypePayoff payoff,
             final Exercise exercise) {
         super(0.0, payoff, exercise);
-        this.lookbackPeriodStart = lookbackPeriodStart;
+        this.lookbackPeriodStart = lookbackPeriodStart.clone();
     }
 
     @Override

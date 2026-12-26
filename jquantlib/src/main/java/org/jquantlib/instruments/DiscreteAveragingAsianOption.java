@@ -90,6 +90,7 @@ public class DiscreteAveragingAsianOption extends OneAssetOption {
         this.runningAccumulator = pastFixings == 0 ? emptyAccumulator(averageType) : runningAccumulator;
         this.pastFixings = pastFixings;
         this.fixingDates = new ArrayList<>(fixingDates);
+        this.fixingDates.replaceAll(Date::clone);
         Collections.sort(this.fixingDates);
         this.allPastFixings = null;
     }
@@ -105,6 +106,7 @@ public class DiscreteAveragingAsianOption extends OneAssetOption {
         this.runningAccumulator = 0.0;
         this.pastFixings = 0;
         this.fixingDates = new ArrayList<>(fixingDates);
+        this.fixingDates.replaceAll(Date::clone);
         this.allPastFixings = allPastFixings.clone();
     }
 

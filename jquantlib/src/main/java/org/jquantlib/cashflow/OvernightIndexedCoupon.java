@@ -123,8 +123,8 @@ public class OvernightIndexedCoupon extends FloatingRateCoupon {
         this.lockoutDays_ = lockoutDays;
         this.applyObservationShift_ = applyObservationShift;
         this.compoundSpreadDaily_ = compoundSpreadDaily;
-        this.rateComputationStartDate_ = rateComputationStartDate;
-        this.rateComputationEndDate_ = rateComputationEndDate;
+        this.rateComputationStartDate_ = rateComputationStartDate.clone();
+        this.rateComputationEndDate_ = rateComputationEndDate.clone();
         this.roundingPrecision_ = roundingPrecision;
 
         // ctor guards prevent construction of an object with illogically ordered dates
@@ -182,8 +182,8 @@ public class OvernightIndexedCoupon extends FloatingRateCoupon {
         // interest accrue over the true period even when an end lands on a fixing
         // holiday (C++ overnightindexedcoupon.cpp:137-140).
         this.interestDates_ = new ArrayList<>(valueDates_);
-        interestDates_.set(0, rateCalcStartDate);
-        interestDates_.set(n_, rateCalcEndDate);
+        interestDates_.set(0, rateCalcStartDate.clone());
+        interestDates_.set(n_, rateCalcEndDate.clone());
 
         // Fixing dates: when fixingDays_ matches the index default and equals
         // zero, fixing date is the value date itself. Otherwise apply the
@@ -307,11 +307,11 @@ public class OvernightIndexedCoupon extends FloatingRateCoupon {
     }
 
     public Date rateComputationStartDate() {
-        return rateComputationStartDate_;
+        return rateComputationStartDate_.clone();
     }
 
     public Date rateComputationEndDate() {
-        return rateComputationEndDate_;
+        return rateComputationEndDate_.clone();
     }
 
     /**
@@ -376,7 +376,7 @@ public class OvernightIndexedCoupon extends FloatingRateCoupon {
 
     @Override
     public Date fixingDate() {
-        return fixingDates_.get(fixingDates_.size() - 1);
+        return fixingDates_.get(fixingDates_.size() - 1).clone();
     }
 
     /**

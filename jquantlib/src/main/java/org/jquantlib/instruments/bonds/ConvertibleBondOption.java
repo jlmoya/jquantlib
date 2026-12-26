@@ -73,7 +73,7 @@ public class ConvertibleBondOption extends OneAssetOption {
         this.creditSpread_ = creditSpread;
         this.cashflows_ = cashflows;
         this.dayCounter_ = dayCounter;
-        this.issueDate_ = issueDate;
+        this.issueDate_ = issueDate.clone();
         this.schedule_ = schedule;
         this.settlementDays_ = settlementDays;
         this.redemption_ = redemption;

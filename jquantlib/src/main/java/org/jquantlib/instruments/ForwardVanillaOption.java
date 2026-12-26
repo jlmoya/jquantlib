@@ -48,7 +48,7 @@ public class ForwardVanillaOption extends OneAssetOption {
             final Exercise exercise) {
         super(payoff, exercise);
         this.moneyness_ = moneyness;
-        this.resetDate_ = resetDate;
+        this.resetDate_ = resetDate.clone();
     }
 
     @Override
@@ -71,7 +71,7 @@ public class ForwardVanillaOption extends OneAssetOption {
     }
 
     public Date resetDate() {
-        return resetDate_;
+        return resetDate_.clone();
     }
 
     //

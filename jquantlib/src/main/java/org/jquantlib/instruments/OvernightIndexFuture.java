@@ -73,8 +73,8 @@ public class OvernightIndexFuture extends Instrument {
             final Handle< Quote > convexityAdjustment, final RateAveraging.Type averagingMethod) {
         QL.require(overnightIndex != null, "null overnight index");
         this.overnightIndex_ = overnightIndex;
-        this.valueDate_ = valueDate;
-        this.maturityDate_ = maturityDate;
+        this.valueDate_ = valueDate.clone();
+        this.maturityDate_ = maturityDate.clone();
         this.convexityAdjustment_ = (convexityAdjustment == null) ? new Handle< Quote >() : convexityAdjustment;
         this.averagingMethod_ = averagingMethod;
 
@@ -202,11 +202,11 @@ public class OvernightIndexFuture extends Instrument {
     }
 
     public Date valueDate() {
-        return valueDate_;
+        return valueDate_.clone();
     }
 
     public Date maturityDate() {
-        return maturityDate_;
+        return maturityDate_.clone();
     }
 
     @Override

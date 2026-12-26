@@ -239,6 +239,7 @@ public class OvernightLeg {
      */
     public OvernightLeg withPaymentDates(final List< Date > paymentDates) {
         paymentDates_ = new ArrayList<>(paymentDates);
+        paymentDates_.replaceAll(Date::clone);
         return this;
     }
 

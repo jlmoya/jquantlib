@@ -83,7 +83,7 @@ public class CallableBond extends Bond {
         this.paymentDayCounter_ = paymentDayCounter;
         this.putCallSchedule_ = putCallSchedule != null ? putCallSchedule : new CallabilitySchedule();
         this.faceAmount_ = faceAmount;
-        this.maturityDate_ = maturityDate;
+        this.maturityDate_ = maturityDate.clone();
 
         if ( !this.putCallSchedule_.isEmpty() ) {
             Date finalOptionDate = Date.minDate();

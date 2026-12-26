@@ -53,7 +53,7 @@ public class ContinuousPartialFloatingLookbackOption extends ContinuousFloatingL
             final Date lookbackPeriodEnd, final TypePayoff payoff, final Exercise exercise) {
         super(currentMinmax, payoff, exercise);
         this.lambda = lambda;
-        this.lookbackPeriodEnd = lookbackPeriodEnd;
+        this.lookbackPeriodEnd = lookbackPeriodEnd.clone();
     }
 
     @Override
