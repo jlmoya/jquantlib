@@ -646,6 +646,28 @@ public class BondTest {
 	                   + "    expected:   " + cachedPrice3 + "\n"
 	                   + "    error:      " + (price-cachedPrice3));
 	    }
+
+	    final Schedule sch2 = new Schedule(new Date(26, Month.November, 2003), new Date(26, Month.November, 2007),
+	                           new Period(Frequency.Semiannual),
+	                           new UnitedStates(UnitedStates.Market.GOVERNMENTBOND),
+	                           BusinessDayConvention.ModifiedFollowing, BusinessDayConvention.ModifiedFollowing,
+	                           DateGeneration.Rule.Backward, false);
+	    final FloatingRateBond bond4 = new FloatingRateBond(settlementDays, vars.faceAmount, sch2,
+	                           index, new ActualActual(ActualActual.Convention.ISMA),
+	                           BusinessDayConvention.ModifiedFollowing, fixingDays,
+	                           new Array(0), new Array(spreads),
+	                           new Array(0), new Array(0),
+	                           false,
+	                           100.0, new Date(29, Month.October, 2004),
+	                           new Period(6, TimeUnit.Days));
+
+	    index.addFixing(new Date(25, Month.May, 2004), 0.0402);
+	    bond4.setPricingEngine(bondEngine2);
+
+	    PricerSetter.setCouponPricer(bond4.cashflows(), pricer);
+
+	    final double cachedPrice4 = indexedCoupon ? 98.892346 : 98.892055;
+	    assertEquals("cached price 4", cachedPrice4, bond4.cleanPrice(), tolerance);
 	}
 
 	@Test
