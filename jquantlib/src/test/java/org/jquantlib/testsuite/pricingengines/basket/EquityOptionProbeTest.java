@@ -208,6 +208,8 @@ public class EquityOptionProbeTest {
             final var generator = PseudoRandom.makeSequenceGenerator(in.getInt("dimensions"), seed);
             final MultiPath path = new MultiPathGenerator<>(processes, new TimeGrid(times), generator, false)
                     .next().value();
+            // The path owns its stream. Advance the independent diagnostic stream to the same first draw.
+            generator.nextSequence();
             final double[] normals = generator.lastSequence().value();
             check.values("normals", cpp.get("path0_normals_consumed"), () -> normals);
             checkDraws(check, cpp, seed);

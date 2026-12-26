@@ -41,7 +41,17 @@ import static org.jquantlib.util.DataFormatters.number;
  * An algorithm for computing the inverse normal cumulative distribution function</a>
  */
 
-public class InverseCumulativeNormal implements InverseCumulative {
+public class InverseCumulativeNormal implements InverseCumulative, Cloneable {
+
+    @Override
+    public InverseCumulativeNormal copy() {
+        // Preserve the precision setting captured at construction.
+        try {
+            return (InverseCumulativeNormal) super.clone();
+        } catch (final CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
+    }
 
     //
     // static final private fields

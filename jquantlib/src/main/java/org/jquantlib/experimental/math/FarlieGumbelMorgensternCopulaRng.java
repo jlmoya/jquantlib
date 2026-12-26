@@ -43,7 +43,7 @@ public final class FarlieGumbelMorgensternCopulaRng {
         if (!(theta >= -1.0 && theta <= 1.0)) {
             throw new LibraryException("theta (" + number(theta) + ") must be in [-1,1]");
         }
-        this.uniformGenerator_ = uniformGenerator;
+        this.uniformGenerator_ = uniformGenerator.copy();
         this.theta_ = theta;
     }
 

@@ -80,6 +80,11 @@ public class GeneralStatistics {
     private List< ComparablePair< Double, Double > > samples;
     private boolean sorted;
 
+    // The sample pairs are immutable, but adding or sorting must only affect the copy.
+    final void detachSamples() {
+        samples = new ArrayList<>(samples);
+    }
+
     public GeneralStatistics() {
         reset();
     }

@@ -55,4 +55,14 @@ public class Statistics extends RiskStatistics {
         super();
     }
 
+    /** Copy the current observations, weights and ordering, retaining the runtime type. */
+    public Statistics copy() {
+        try {
+            final Statistics result = (Statistics) super.clone();
+            result.detachSamples();
+            return result;
+        } catch (final CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
+    }
 }

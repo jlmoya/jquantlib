@@ -44,7 +44,7 @@ public final class FrankCopulaRng {
         if (!(theta != 0.0)) {
             throw new LibraryException("theta (" + number(theta) + ") must be different from 0");
         }
-        this.uniformGenerator_ = uniformGenerator;
+        this.uniformGenerator_ = uniformGenerator.copy();
         this.theta_ = theta;
     }
 

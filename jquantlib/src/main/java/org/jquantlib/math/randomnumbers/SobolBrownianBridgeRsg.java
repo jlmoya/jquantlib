@@ -26,7 +26,9 @@
 
 package org.jquantlib.math.randomnumbers;
 
+import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.methods.montecarlo.Sample;
+import org.jquantlib.model.marketmodels.browniangenerators.SobolBrownianGeneratorBase;
 import org.jquantlib.model.marketmodels.browniangenerators.SobolBrownianGenerator;
 
 /**
@@ -47,7 +49,9 @@ import org.jquantlib.model.marketmodels.browniangenerators.SobolBrownianGenerato
 @SuppressWarnings( "deprecation" )
 public class SobolBrownianBridgeRsg implements RandomSequenceGeneratorIntf {
 
-    private final SobolBrownianGenerator gen_;
+    private final SobolBrownianGeneratorBase gen_;
+    private final SobolBrownianGenerator.Ordering ordering_;
+    private final InverseCumulativeRsg<SobolRsg, InverseCumulativeNormal> gaussian_;
     private final Sample< double[] > seq_;
 
     public SobolBrownianBridgeRsg(final int factors, final int steps) {
@@ -65,12 +69,32 @@ public class SobolBrownianBridgeRsg implements RandomSequenceGeneratorIntf {
 
     public SobolBrownianBridgeRsg(final int factors, final int steps, final SobolBrownianGenerator.Ordering ordering,
             final long seed, final SobolRsg.DirectionIntegers directionIntegers) {
-        this.gen_ = new SobolBrownianGenerator(factors, steps, ordering, seed, directionIntegers);
-        this.seq_ = new Sample< double[] >(new double[factors * steps], 1.0);
+        this(factors, steps, ordering, new InverseCumulativeRsg<>(new SobolRsg(factors * steps, seed, directionIntegers)),
+                new Sample<>(new double[factors * steps], 1.0));
+    }
+
+    private SobolBrownianBridgeRsg(final int factors, final int steps, final SobolBrownianGenerator.Ordering ordering,
+            final InverseCumulativeRsg<SobolRsg, InverseCumulativeNormal> gaussian, final Sample<double[]> sequence) {
+        ordering_ = ordering;
+        gaussian_ = gaussian;
+        seq_ = sequence;
+        gen_ = new SobolBrownianGeneratorBase(factors, steps, ordering) {
+            @Override
+            protected Sample<double[]> nextSequence() {
+                return gaussian_.nextSequence();
+            }
+        };
+    }
+
+    @Override
+    public SobolBrownianBridgeRsg copy() {
+        // Each complete sequence consumes a whole path. No partial step state survives.
+        return new SobolBrownianBridgeRsg(gen_.numberOfFactors(), gen_.numberOfSteps(), ordering_, gaussian_.copy(),
+                new Sample<>(seq_.value().clone(), seq_.weight()));
     }
 
     /** Mirrors anonymous-namespace {@code setNextSequence} in the C++ source. */
-    private static void setNextSequence(final SobolBrownianGenerator gen, final double[] seq) {
+    private static void setNextSequence(final SobolBrownianGeneratorBase gen, final double[] seq) {
         gen.nextPath();
         final int factors = gen.numberOfFactors();
         final double[] output = new double[factors];

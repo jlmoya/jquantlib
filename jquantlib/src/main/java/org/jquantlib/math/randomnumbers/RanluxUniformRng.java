@@ -52,7 +52,7 @@ import org.jquantlib.methods.montecarlo.Sample;
  * </ul>
  *
  */
-public final class RanluxUniformRng implements RandomNumberGenerator {
+public final class RanluxUniformRng implements RandomNumberGenerator, Cloneable {
 
     /** C++ default Ranlux seed (per ranluxuniformrng.hpp constructor signature). */
     public static final long DEFAULT_SEED = 19780503L;
@@ -73,7 +73,7 @@ public final class RanluxUniformRng implements RandomNumberGenerator {
     private final int rUsed;
 
     /** subtract_with_carry_engine state X[0..R-1] (each X[i] in [0, 2^48)). */
-    private final long[] state = new long[R];
+    private long[] state = new long[R];
     /** subtract_with_carry_engine carry bit (0 or 1). */
     private long carry;
     /** Cyclic index into {@link #state}, in [0, R). */
@@ -81,6 +81,17 @@ public final class RanluxUniformRng implements RandomNumberGenerator {
 
     /** discard_block_engine usage count within current block. */
     private int blockUsed;
+
+    @Override
+    public RanluxUniformRng copy() {
+        try {
+            final RanluxUniformRng result = (RanluxUniformRng) super.clone();
+            result.state = state.clone();
+            return result;
+        } catch (final CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
+    }
 
     /**
      * Construct a Ranlux RNG with the given block size, used count, and seed.

@@ -46,6 +46,20 @@ public class HaltonRsg implements UniformRandomSequenceGenerator {
     private final double[] randomShift_;
     private final PrimeNumbers primes_;
     private long sequenceCounter_;
+
+    private HaltonRsg(final HaltonRsg source) {
+        dimensionality_ = source.dimensionality_;
+        sequenceCounter_ = source.sequenceCounter_;
+        sequence_ = new Sample<>(source.sequence_.value().clone(), source.sequence_.weight());
+        randomStart_ = source.randomStart_;
+        randomShift_ = source.randomShift_;
+        primes_ = new PrimeNumbers();
+    }
+
+    @Override
+    public HaltonRsg copy() {
+        return new HaltonRsg(this);
+    }
     /** Convenience overload mirroring the C++ default arguments. */
     public HaltonRsg(final int dimensionality) {
         this(dimensionality, 0L, true, false);

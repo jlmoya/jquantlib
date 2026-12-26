@@ -46,7 +46,7 @@ public class PolarStudentTRng {
 
     public PolarStudentTRng(final double degFreedom, final RandomNumberGenerator urng) {
         QL.require(degFreedom > 0.0, "Invalid degrees of freedom parameter.");
-        this.uniformGenerator_ = urng;
+        this.uniformGenerator_ = urng.copy();
         this.degFreedom_ = degFreedom;
     }
 

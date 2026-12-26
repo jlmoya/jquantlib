@@ -25,7 +25,15 @@ import org.jquantlib.methods.montecarlo.Sample;
 /**
  * @author Richard Gomes
  */
-public interface RandomNumberGenerator {
+public interface RandomNumberGenerator extends java.io.Serializable {
+
+    /**
+     * Return an independent stream at the current position. Override for
+     * non-serializable state or to avoid serialization during construction.
+     */
+    default RandomNumberGenerator copy() {
+        return GeneratorState.copy(this, RandomNumberGenerator.class);
+    }
 
     /**
      * @return another random number

@@ -69,7 +69,7 @@ public class PathGenerator</*<RNG extends RandomNumberGenerator,*/ GSG extends R
     //
 
     private final boolean brownianBridge_;
-    private final GSG generator_;
+    private final RandomSequenceGeneratorIntf generator_;
     private final /*@NonNegative*/ int dimension_;
     private final TimeGrid timeGrid_;
     private final StochasticProcess1D process_;
@@ -88,8 +88,8 @@ public class PathGenerator</*<RNG extends RandomNumberGenerator,*/ GSG extends R
     public PathGenerator(final StochasticProcess1D process, final /*@Time*/ double length,
             final /*@NonNegative*/ int timeSteps, final GSG generator, final boolean brownianBridge) {
         this.brownianBridge_ = brownianBridge;
-        this.generator_ = generator;
-        this.dimension_ = generator.dimension();
+        this.generator_ = generator.copy();
+        this.dimension_ = generator_.dimension();
         this.timeGrid_ = new TimeGrid(length, timeSteps);
         this.process_ = process;
         this.next_ = new Sample< Path >(new Path(this.timeGrid_), 1.0);
@@ -109,8 +109,8 @@ public class PathGenerator</*<RNG extends RandomNumberGenerator,*/ GSG extends R
     public PathGenerator(final StochasticProcess1D process, final TimeGrid timeGrid, final GSG generator,
             final boolean brownianBridge) {
         this.brownianBridge_ = brownianBridge;
-        this.generator_ = generator;
-        this.dimension_ = generator.dimension();
+        this.generator_ = generator.copy();
+        this.dimension_ = generator_.dimension();
         this.timeGrid_ = timeGrid;
         this.process_ = process;
         this.next_ = new Sample< Path >(new Path(this.timeGrid_), 1.0);

@@ -139,4 +139,34 @@ public class MonteCarloModelTest {
         assertTrue("errorEstimate must be positive after >1 samples",
                 mc.sampleAccumulator().errorEstimate() > 0.0);
     }
+
+    @Test
+    public void seededStatisticsBelongToEachModel() {
+        final var source = new Statistics();
+        source.add(10.0);
+        final var generator = new CountingGenerator();
+        final var pricer = new ConstPricer(2.0);
+        final var active = new MonteCarloModel<>(generator, pricer, source, true);
+        final var idle = new MonteCarloModel<>(generator, pricer, source, true);
+        active.addSamples(2);
+        assertEquals(3, active.sampleAccumulator().samples());
+        assertEquals(4.666666666666667, active.sampleAccumulator().mean(), 1e-14);
+        assertEquals(1, source.samples());
+        assertEquals(10.0, source.mean(), 0.0);
+        assertEquals(1, idle.sampleAccumulator().samples());
+        assertEquals(10.0, idle.sampleAccumulator().mean(), 0.0);
+    }
+
+    @Test
+    public void weightedHistorySurvivesCallerChanges() {
+        final var source = new Statistics();
+        source.add(10.0, 0.5);
+        source.add(2.0, 1.5);
+        final var model = new MonteCarloModel<>(new CountingGenerator(), new IdentityPricer(), source,
+                false, new ConstPricer(1.0), 1.0, null);
+        source.add(7.0);
+        assertEquals(2, model.sampleAccumulator().samples());
+        assertEquals(2.0, model.sampleAccumulator().weightSum(), 0.0);
+        assertEquals(4.0, model.sampleAccumulator().mean(), 0.0);
+    }
 }

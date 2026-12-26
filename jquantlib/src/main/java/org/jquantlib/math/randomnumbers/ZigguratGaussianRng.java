@@ -186,7 +186,7 @@ public final class ZigguratGaussianRng {
     private final Xoshiro256StarStarUniformRng uint64Generator_;
 
     public ZigguratGaussianRng(final Xoshiro256StarStarUniformRng uint64Generator) {
-        this.uint64Generator_ = uint64Generator;
+        this.uint64Generator_ = uint64Generator.copy();
     }
 
     private static double pdf(final double x) {

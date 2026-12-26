@@ -37,7 +37,7 @@ import org.jquantlib.methods.montecarlo.Sample;
  */
 public final class BoxMullerGaussianRng< RNG extends RandomNumberGenerator > {
 
-    private final RNG uniformGenerator_;
+    private final RandomNumberGenerator uniformGenerator_;
     private boolean returnFirst_ = true;
     private double firstValue_;
     private double secondValue_;
@@ -46,7 +46,7 @@ public final class BoxMullerGaussianRng< RNG extends RandomNumberGenerator > {
     private double weight_ = 0.0;
 
     public BoxMullerGaussianRng(final RNG uniformGenerator) {
-        this.uniformGenerator_ = uniformGenerator;
+        this.uniformGenerator_ = uniformGenerator.copy();
     }
 
     /** @return a Gaussian sample (mean 0, std-dev 1) with caller-aggregated weight. */
