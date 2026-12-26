@@ -83,10 +83,8 @@ public class OneFactorStudentCopula extends OneFactorCopula {
         y.clear();
         cumulativeY.clear();
 
-        // Faithful port of C++ v1.42.1 onefactorstudentcopula.cpp:48-53,
-        // which still carries the upstream FIXME: "compute F(ymin) and
-        // F(ymax) for the fattest case nm = nz = 2". Kept as a fixed
-        // grid here to preserve byte-for-byte output parity.
+        // C++ v1.42.1 onefactorstudentcopula.cpp:48-53 uses a fixed grid even for the
+        // heaviest tails (nm = nz = 2).
         final double ymin = -10.0;
         final double ymax = 10.0;
         final int steps = 200;
