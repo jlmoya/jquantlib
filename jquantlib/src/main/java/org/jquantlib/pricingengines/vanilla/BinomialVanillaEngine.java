@@ -45,6 +45,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.methods.lattices.BlackScholesLattice;
 import org.jquantlib.methods.lattices.Tree;
@@ -190,10 +191,17 @@ public class BinomialVanillaEngine< T extends Tree > extends VanillaOption.Engin
         final double s2m = lattice.underlying(2, 1); // middle price
         final double s2d = lattice.underlying(2, 0); // down (low) price
 
-        // calculate gamma by taking the first derivate of the two deltas
-        final double delta2u = (p2u - p2m) / (s2u - s2m);
-        final double delta2d = (p2m - p2d) / (s2m - s2d);
-        final double gamma = (delta2u - delta2d) / ((s2u - s2d) / 2);
+        // A tree whose up and down factors round to the same number has every node of a step at one price. Its value is
+        // kept, but there are no differences to take the greeks from (C++ v1.44.1 binomialengine.hpp:138-176).
+        final double gamma;
+        if ( s2u > s2m && s2m > s2d ) {
+            // calculate gamma by taking the first derivate of the two deltas
+            final double delta2u = (p2u - p2m) / (s2u - s2m);
+            final double delta2d = (p2m - p2d) / (s2m - s2d);
+            gamma = (delta2u - delta2d) / ((s2u - s2d) / 2);
+        } else {
+            gamma = Constants.NULL_REAL;
+        }
 
         // Rollback to second-last step, and get option values (p1) at this point
         option.rollback(grid.at(1));
@@ -204,7 +212,7 @@ public class BinomialVanillaEngine< T extends Tree > extends VanillaOption.Engin
         final double s1u = lattice.underlying(1, 1); // up (high) price
         final double s1d = lattice.underlying(1, 0); // down (low) price
 
-        final double delta = (p1u - p1d) / (s1u - s1d);
+        final double delta = s1u > s1d ? (p1u - p1d) / (s1u - s1d) : Constants.NULL_REAL;
 
         // Finally, rollback to t=0
         option.rollback(0.0);
@@ -214,7 +222,9 @@ public class BinomialVanillaEngine< T extends Tree > extends VanillaOption.Engin
         r.value = p0;
         greeks.delta = delta;
         greeks.gamma = gamma;
-        greeks.theta = greeks.blackScholesTheta(process, r.value, greeks.delta, greeks.gamma);
+        greeks.theta = delta == Constants.NULL_REAL || gamma == Constants.NULL_REAL
+                ? Constants.NULL_REAL
+                : greeks.blackScholesTheta(process, r.value, greeks.delta, greeks.gamma);
     }
 
 }

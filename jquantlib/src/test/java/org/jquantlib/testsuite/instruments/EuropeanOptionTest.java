@@ -1235,6 +1235,31 @@ public class EuropeanOptionTest {
         assertEquals(expected, option.NPV(), 0.02 * expected);
     }
 
+    /**
+     * C++ europeanoption.cpp:1817-1856: the up probability is 0.99999999999999645, and the up and down factors round to
+     * the same number.
+     */
+    @Test
+    public void testBinomialGreeksWithCoincidentNodes() {
+        QL.info("Testing binomial greeks when the tree collapses to one price...");
+
+        final Date today = new Date(16, Month.September, 2015);
+        new Settings().setEvaluationDate(today);
+        final BlackScholesMertonProcess process = flatProcess(today, 0.0, 0.0, 0.01, new Actual360());
+        final PlainVanillaPayoff payoff = new PlainVanillaPayoff(Option.Type.Call, 20.0);
+        final Exercise exercise = new EuropeanExercise(today.add(new Period(1, TimeUnit.Years)));
+
+        final VanillaOption option = new VanillaOption(payoff, exercise);
+        option.setPricingEngine(new BinomialVanillaEngine<>(LeisenReimer.class, process, 801));
+        final VanillaOption reference = new VanillaOption(payoff, exercise);
+        reference.setPricingEngine(new AnalyticEuropeanEngine(process));
+        assertEquals(reference.NPV(), option.NPV(), 1.0e-10 * reference.NPV());
+
+        assertRefused("delta not provided", option::delta);
+        assertRefused("gamma not provided", option::gamma);
+        assertRefused("theta not provided", option::theta);
+    }
+
     @Test
     public void testFdEngines() {
 
