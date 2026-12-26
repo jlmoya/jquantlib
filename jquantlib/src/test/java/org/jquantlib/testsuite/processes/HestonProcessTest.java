@@ -1,7 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Tests for HestonProcess QuadraticExponential / QuadraticExponentialMartingale.
- See phase2a-plan §WI-3 (QE) and phase2b-design §3.1 WI-1 (QEM).
  */
 package org.jquantlib.testsuite.processes;
 
@@ -62,8 +60,6 @@ public class HestonProcessTest {
                 HestonProcess.Discretization.QuadraticExponentialMartingale);
     }
 
-    // --- NonCentralChiSquareVariance (Phase 2d WI-2) -----------------------
-
     @Test
     public void nccv_midNcp() {
         runNccvCase("nccv_midNcp");
@@ -88,8 +84,6 @@ public class HestonProcessTest {
     public void nccv_highV0_dingRegion() {
         runNccvCase("nccv_highV0_dingRegion");
     }
-
-    // --- BroadieKaya exact schemes (Phase 2f WI-3 C.4-C.6) ---------------
 
     @Test
     public void bk_lobatto_midV0()  { runBkCase("bk_lobatto_midV0",  HestonProcess.Discretization.BroadieKayaExactSchemeLobatto); }
@@ -195,12 +189,6 @@ public class HestonProcessTest {
         runFromGroup("processes/hestonprocess_qe", name, disc, true);
     }
 
-    /**
-     * NCCV evolve uses an inverse-CDF Brent solver on the non-central
-     * chi-squared distribution. Phase 2g WI-1 retry post Brent.solveImpl
-     * alignment: attempting TIGHT now that the inverse-CDF Brent matches
-     * C++ bit-faithfully.
-     */
     private static void runNccvCase(final String name) {
         runFromGroup("processes/hestonprocess_nccv", name,
                 HestonProcess.Discretization.NonCentralChiSquareVariance,

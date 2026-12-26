@@ -406,7 +406,7 @@ public class InflationCapFloorTest {
     /**
      * Mirrors C++ {@code makeHelpers} free function
      * ({@code inflationcapfloor.cpp:64-86}). Each helper is built with the
-     * discount-curve overload (Phase 2v L0 A.4) so the bootstrap correctly
+     * discount-curve overload so the bootstrap correctly
      * picks up time-value adjustments from the supplied nominal yield curve
      * (rather than the flat-zero default). For YoY swaps the fair rate IS
      * discount-curve dependent (unlike zero-coupon swaps), so passing the

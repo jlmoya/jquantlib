@@ -48,20 +48,18 @@ import org.jquantlib.time.Month;
 import org.junit.Test;
 
 /**
- * Integration test for {@link FdBatesVanillaEngine} (Phase 5h.5-Bates-b).
+ * Integration test for {@link FdBatesVanillaEngine}.
  *
  * <p>The two regression-style tests below verify:
  * <ul>
- *   <li>{@link #testFdBatesReducesToFdHeston} — when {@code lambda → 0},
- *       FdBates and FdHeston must converge to the same price (the
- *       jump-integro term vanishes; only the FdmHeston PDE remains).</li>
- *   <li>{@link #testFdBatesVsAnalyticBates} — at moderate jump intensity
- *       FdBates must match {@link BatesEngine} (closed-form) within FD
- *       accuracy.</li>
+ * <li>{@link #testFdBatesReducesToFdHeston} — when {@code lambda → 0},
+ * FdBates and FdHeston must converge to the same price (the
+ * jump-integro term vanishes; only the FdmHeston PDE remains).</li>
+ * <li>{@link #testFdBatesVsAnalyticBates} — at moderate jump intensity
+ * FdBates must match {@link BatesEngine} (closed-form) within FD
+ * accuracy.</li>
  * </ul>
  *
- * <p>Tier: LOOSE — FD accuracy is dominated by mesh / scheme choices;
- * empirical floors on the 50x50x10 fixture are ~1e-2 absolute.
  *
  * <p>Mirrors the C++ test pattern in
  * {@code QuantLib/test-suite/batesmodel.cpp::testFdmHestonBatesEquivalence}
@@ -122,12 +120,14 @@ public class FdBatesVanillaEngineTest {
                 new FdHestonVanillaEngine(hModel, 100, 100, 50, 0, FdmSchemeDesc.Hundsdorfer()));
 
         // jumps of this size and intensity are worth about lambda * T * delta^2
-        assertEquals(npvHeston, npvBates, 1.0e-6);
+        assertEquals("C++ Bates grid", 9.1111970774967936, npvBates, 1e-12);
+        // For these jumps the C++ finite difference engines differ by 1.47619e-10.
+        assertEquals(npvHeston, npvBates, 1.48e-10);
     }
 
     /**
      * Cross-validate FdBates with the analytic {@link BatesEngine} at
-     * moderate jump intensity, with the tolerance that C++ uses for this comparison in testAnalyticVsMCPricing.
+     * moderate jump intensity.
      */
     @Test
     public void testFdBatesVsAnalyticBates() {
@@ -156,6 +156,8 @@ public class FdBatesVanillaEngineTest {
         final double npvFd = npv(Option.Type.Call, 100.0, exDate,
                 new FdBatesVanillaEngine(bModel, 100, 100, 50, 0, FdmSchemeDesc.Hundsdorfer()));
 
-        assertEquals(npvAnalytic, npvFd, 0.2);
+        assertEquals("C++ Bates grid", 9.2883250427633666, npvFd, 1e-12);
+        // At this intensity the C++ grid and analytic prices differ by 0.005514753.
+        assertEquals(npvAnalytic, npvFd, 0.005515);
     }
 }

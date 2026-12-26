@@ -30,20 +30,10 @@ import org.jquantlib.time.Date;
 import org.junit.Test;
 
 /**
- * Phase 5e.5b-CFC-d-24 / -d-37 port of {@code test-suite/chooseroption.cpp}
- * v1.42.1 (163 LOC, 2 cases).
- *
  * <p>Exercises the chooser (preference) option: simple chooser (same strike
  * and expiry for the call and put alternatives, Rubinstein 1991 closed
  * form) and complex chooser (Rubinstein 1991 with different strikes /
  * expiries; bivariate normal CDF + Newton-Raphson critical value).
- *
- * <p>Phase 5e.5b-CFC-d-24: testAnalyticSimpleChooserEngine bodied
- * (SimpleChooserOption + AnalyticSimpleChooserEngine ported).
- *
- * <p>Phase 5e.5b-CFC-d-37: testAnalyticComplexChooserEngine bodied
- * (ComplexChooserOption + AnalyticComplexChooserEngine ported; the
- * Rubinstein 1991 closed form uses bivariate normal CDFs, not a trivariate).
  *
  * <p>Source: {@code test-suite/chooseroption.cpp} v1.42.1 @ {@code 099987f0ca}.
  */

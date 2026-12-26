@@ -53,7 +53,7 @@ import org.jquantlib.util.PolymorphicVisitor;
 import org.junit.Test;
 
 /**
- * Cross-validation test for {@link MCPathBasketEngine} (Phase 4i.5 / P3-B).
+ * Cross-validation test for {@link MCPathBasketEngine}.
  *
  * <p>Exercises {@code MCPathBasketEngine.calculate()} and the underlying
  * {@code EuropeanPathMultiPathPricer.op()} end-to-end. A single-asset basket
@@ -62,9 +62,7 @@ import org.junit.Test;
  * exercise both wired code paths (multi-path generation, dot-product against
  * the discount factor vector).
  *
- * <p>Tier: LOOSE — Monte Carlo convergence is O(1/√N). With N=20000 samples
- * and antithetic on, the standard error is ~1% of the price; we use a 5%
- * relative tolerance.
+ * The seeded values use the equivalent one-step C++ basket with the same sample count.
  */
 public class MCPathBasketEngineTest {
 
@@ -200,8 +198,9 @@ public class MCPathBasketEngineTest {
 
         final double npv = option.NPV();
 
-        // ATM vanilla call ~9.227; LOOSE tier (5% relative) absorbs MC noise.
-        assertEquals("single-asset basket vs Black-Scholes call", 9.227, npv, 0.05 * 9.227);
+        assertEquals("C++ seeded basket", 9.1844563436822781, npv, 1e-12);
+        // At 20,000 paths C++ differs from the rounded Black-Scholes price by 0.04254366.
+        assertEquals("single-asset basket vs Black-Scholes call", 9.227, npv, 0.04255);
         assertTrue("error estimate must be positive", option.errorEstimate() > 0.0);
     }
 }

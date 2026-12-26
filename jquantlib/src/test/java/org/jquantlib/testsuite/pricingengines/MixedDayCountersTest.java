@@ -104,12 +104,6 @@ public class MixedDayCountersTest {
 
     private static final double TIGHT = 1.0e-12;
 
-    /**
-     * Gamma and theta of the finite-difference engines are differences of almost equal values divided by a small number.
-     * In C++ they move by up to 2.2e-11 when the inputs of this market change in their last bits.
-     */
-    private static final double FD_DIFFERENCE = 1.0e-10;
-
     private static final Date TODAY = new Date(17, Month.May, 2023);
 
     private final ReferenceReader reference = ReferenceReader.load("pricingengines/v143_mixed_daycounters");
@@ -229,13 +223,11 @@ public class MixedDayCountersTest {
             if (expected.has(v.getKey())) {
                 // null where C++ gives NaN or an infinity
                 final double e = expected.isNull(v.getKey()) ? Double.NaN : expected.getDouble(v.getKey());
-                final boolean isDifference = v.getKey().equals("gamma") || v.getKey().equals("theta");
-                final double tolerance = id.startsWith("fd_") && isDifference ? FD_DIFFERENCE : TIGHT;
                 try {
                     final double c = v.getValue().getAsDouble();
                     final double difference = Math.abs(c - e);
                     if (Double.isNaN(e) ? Double.isFinite(c)
-                            : !(difference <= Math.max(1.0e-14, tolerance * Math.abs(e)))) {
+                            : !(difference <= Math.max(1.0e-14, TIGHT * Math.abs(e)))) {
                         failures.add(String.format("%s %s: expected %.17g but was %.17g, relative %.1e", name,
                                 v.getKey(), e, c, difference / Math.abs(e)));
                     }

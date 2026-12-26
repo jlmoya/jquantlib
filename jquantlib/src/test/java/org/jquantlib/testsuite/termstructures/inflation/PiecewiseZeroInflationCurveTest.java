@@ -1,10 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for PiecewiseZeroInflationCurve against
- QuantLib v1.42.1 via
- migration-harness/references/termstructures/inflation/zero_inflation_curve.json
- (scenario P_*). Phase 2p A.1.
-*/
+ */
 package org.jquantlib.testsuite.termstructures.inflation;
 
 import java.util.ArrayList;
@@ -47,13 +43,13 @@ import static org.junit.Assert.fail;
  * verify:
  * <ul>
  *   <li>baseDate / referenceDate match C++</li>
- *   <li>impliedQuote at each helper round-trips to the input quote (LOOSE
+ *   <li>impliedQuote at each helper round-trips to the input quote (TIGHT
  *       tier — bootstrap is iterative; C++ values are at 1e-15 from input)</li>
  *   <li>pillar dates and bootstrapped data values match C++</li>
  *   <li>zeroRate at a date grid (6m/1y/.../10y) matches C++</li>
  * </ul>
  *
- * <p>Tier: bootstrap convergence is at LOOSE (abs+rel 1e-8) per design §4.2.
+ * Comparisons use 1e-12 relative and 1e-14 absolute accuracy.
  */
 public class PiecewiseZeroInflationCurveTest {
 
@@ -73,12 +69,7 @@ public class PiecewiseZeroInflationCurveTest {
 
         final Date refDate = cal.adjust(evalDate, bdc);
 
-        // Build UKRPI and seed UKRPI fixings exactly as the C++ probe does
-        // (zero_inflation_curve_probe.cpp:49-69). The bootstrap requires the
-        // baseFixing at startDate - swapObsLag = May 1, 2007 to compute
-        // ZCIIS fair-rate; missing it would raise "Missing RPI fixing".
-        // Phase1-closure-A8-A-563: the Index.addFixings NPE that originally
-        // blocked this seeding has been resolved (see Index.java:146-178).
+        // Reference: zero_inflation_curve_probe.cpp.
         final UKRPI ukRpi = new UKRPI();
         seedUkRpiFixings(ukRpi);
 
@@ -150,7 +141,7 @@ public class PiecewiseZeroInflationCurveTest {
             final int idx = c.inputs().getInt("index");
             final double expected = exp.getDouble("value");
             final double actual = helpers.get(idx).impliedQuote();
-            if (!Tolerance.loose(actual, expected)) {
+            if (!Tolerance.tight(actual, expected)) {
                 mismatches.add(fmt(name, expected, actual));
             }
         } else if (name.equals("P_pillarDates_serials")) {
@@ -176,7 +167,7 @@ public class PiecewiseZeroInflationCurveTest {
                 return;
             }
             for (int i = 0; i < actual.length; ++i) {
-                if (!Tolerance.loose(actual[i], arr.getDouble(i))) {
+                if (!Tolerance.tight(actual[i], arr.getDouble(i))) {
                     mismatches.add(name + "[" + i + "]: expected="
                             + arr.getDouble(i) + " actual=" + actual[i]);
                 }
@@ -186,7 +177,7 @@ public class PiecewiseZeroInflationCurveTest {
             final Date d = new Date(ds);
             final double expected = exp.getDouble("value");
             final double actual = curve.zeroRate(d, true);
-            if (!Tolerance.loose(actual, expected)) {
+            if (!Tolerance.tight(actual, expected)) {
                 mismatches.add(fmt(name, expected, actual));
             }
         } else {

@@ -36,25 +36,23 @@ import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/linearleastsquaresregression.cpp
- * (Phase 5e.5b-CFC-d-16b).
- *
+ * Reference: linearleastsquaresregression.cpp.
  * <p>Pinned commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *
  * <p>Tests {@link org.jquantlib.math.LinearRegression} and the underlying
  * SVD-based {@link org.jquantlib.math.GeneralLinearLeastSquares}:
  * <ul>
- *   <li>{@code testRegression}: 100k pseudo-random samples regressed
- *     against basis {1, x, x^2, sin(x)} verifying coefficients within
- *     3 * standardErrors. Also exercises a redundant basis (duplicated
- *     x^2) which yields huge SE on the redundant column but the
- *     summed coefficient still recovers the truth.</li>
- *   <li>{@code testMultiDimRegression}: multi-variate (2D input) regression
- *     against {1, x[0], x[1], x[0]*x[1]} (faithful: the C++ test uses
- *     the auto-basis {1, x[0], x[1], x[2], x[3]}).</li>
- *   <li>{@code test1dLinearRegression}: simple {@code y = a + b*x} with
- *     hardcoded expected coefficients/standardErrors from the
- *     QuantLib-User list example.</li>
+ * <li>{@code testRegression}: 100k pseudo-random samples regressed
+ * against basis {1, x, x^2, sin(x)} verifying coefficients within
+ * 3 * standardErrors. Also exercises a redundant basis (duplicated
+ * x^2) which yields huge SE on the redundant column but the
+ * summed coefficient still recovers the truth.</li>
+ * <li>{@code testMultiDimRegression}: multi-variate (2D input) regression
+ * against {1, x[0], x[1], x[0]*x[1]} (faithful: the C++ test uses
+ * the auto-basis {1, x[0], x[1], x[2], x[3]}).</li>
+ * <li>{@code test1dLinearRegression}: simple {@code y = a + b*x} with
+ * hardcoded expected coefficients/standardErrors from the
+ * QuantLib-User list example.</li>
  * </ul>
  *
  * <p>The two stochastic tests use Java {@code MersenneTwisterUniformRng}

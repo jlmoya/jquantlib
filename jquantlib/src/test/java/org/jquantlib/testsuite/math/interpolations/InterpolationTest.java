@@ -48,7 +48,6 @@ import org.jquantlib.math.randomnumbers.SobolRsg;
 import org.jquantlib.termstructures.volatilities.Sabr;
 import org.junit.Test;
 
-
 /**
  * @author Daniel Kong
  * @author Richard Gomes
@@ -58,7 +57,6 @@ public class InterpolationTest {
 	public InterpolationTest() {
 		QL.info("::::: "+this.getClass().getSimpleName()+" :::::");
 	}
-
 
     @Test
     public void testAsFunctor() {
@@ -103,7 +101,6 @@ public class InterpolationTest {
                     Math.abs(calculated - expected) > tolerance);
         }
     }
-
 
     @Test
     public void testBackwardFlat() {
@@ -205,9 +202,6 @@ public class InterpolationTest {
 
     }
 
-
-
-
     @Test
     public void testSplineOnGenericValues() {
 
@@ -243,7 +237,6 @@ public class InterpolationTest {
         }
         x35[1] = f.op(3.5);
 
-
         // Clamped spline
         final double y1a = 0.0;
         final double y1b = 0.0;
@@ -258,7 +251,6 @@ public class InterpolationTest {
         check1stDerivativeValue("Clamped spline", f, generic_x.first(), 0.0);
         check1stDerivativeValue("Clamped spline", f, generic_x.last(),  0.0);
         x35[0] = f.op(3.5);
-
 
         // Not-a-knot spline
         f = new CubicInterpolation(
@@ -280,7 +272,6 @@ public class InterpolationTest {
             +"\n values should be in increasing order",
             x35[0]>x35[1] || x35[1]>x35[2]);
     }
-
 
     @Test
     public void testSimmetricEndConditions() {
@@ -304,7 +295,6 @@ public class InterpolationTest {
         checkNotAKnotCondition("Not-a-knot spline", f);
         checkSymmetry("Not-a-knot spline", f, x.first());
 
-
         // MC not-a-knot spline
         f = new CubicInterpolation(
                 x, y,
@@ -316,7 +306,6 @@ public class InterpolationTest {
         checkValues("MC not-a-knot spline", f, x, y);
         checkSymmetry("MC not-a-knot spline", f, x.first());
     }
-
 
     @Test
     public void testForwardFlat() {
@@ -416,7 +405,6 @@ public class InterpolationTest {
         }
     }
 
-
     @Test
     public void testMultiSpline() {
         QL.info("Testing N-dimensional cubic spline...");
@@ -508,7 +496,6 @@ public class InterpolationTest {
             }
         }
 
-
         final long seed = 42;
         final SobolRsg rsg = new SobolRsg(5, seed);
 
@@ -532,8 +519,6 @@ public class InterpolationTest {
         }
     }
 
-
-
     @Test
     public void testDerivativeEndConditions() {
 
@@ -556,7 +541,6 @@ public class InterpolationTest {
         check2ndDerivativeValue("Not-a-knot spline", f, x.get(0), -2.0);
         check2ndDerivativeValue("Not-a-knot spline", f, x.get(n-1), -2.0);
 
-
         // Clamped spline
         f = new CubicInterpolation(
                 x, y,
@@ -569,7 +553,6 @@ public class InterpolationTest {
         check1stDerivativeValue("Clamped spline", f, x.get(n-1), -4.0);
         check2ndDerivativeValue("Clamped spline", f, x.get(0), -2.0);
         check2ndDerivativeValue("Clamped spline", f, x.get(n-1), -2.0);
-
 
         // SecondDerivative spline
         f = new CubicInterpolation(
@@ -597,7 +580,6 @@ public class InterpolationTest {
         check2ndDerivativeValue("MC Not-a-knot spline", f, x.get(0), -2.0);
         check2ndDerivativeValue("MC Not-a-knot spline", f, x.get(n-1), -2.0);
 
-
         // MC Clamped spline
         f = new CubicInterpolation(
                 x, y,
@@ -610,7 +592,6 @@ public class InterpolationTest {
         check1stDerivativeValue("MC Clamped spline", f, x.get(n-1), -4.0);
         check2ndDerivativeValue("MC Clamped spline", f, x.get(0), -2.0);
         check2ndDerivativeValue("MC Clamped spline", f, x.get(n-1), -2.0);
-
 
         // MC SecondDerivative spline
         f = new CubicInterpolation(
@@ -625,23 +606,6 @@ public class InterpolationTest {
         check2ndDerivativeValue("SecondDerivative spline",    f, x.get(0), -2.0);
         check2ndDerivativeValue("MC SecondDerivative spline", f, x.get(n-1), -2.0);
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     @Test
 	public void testSplineErrorOnGaussianValues(){
@@ -706,8 +670,6 @@ public class InterpolationTest {
 	    }
 	}
 
-
-
 	@Test
 	public void testSplineOnRPN15AValues(){
 
@@ -717,7 +679,6 @@ public class InterpolationTest {
 		final Array RPN15A_y = new Array(new double[] { 0.0, 2.76429e-5, 4.37498e-5, 0.169183, 0.469428, 0.943740, 0.998636, 0.999919, 0.999994 });
 
 		double interpolated;
-
 
 	    // Natural spline
 	    CubicInterpolation f = new CubicInterpolation(
@@ -740,7 +701,6 @@ public class InterpolationTest {
                 +"\n    expected value > 1.0",
                 interpolated<1.0);
 
-
 	    // Clamped spline
 	    f = new CubicInterpolation(
                 RPN15A_x, RPN15A_y,
@@ -761,7 +721,6 @@ public class InterpolationTest {
                 +"\n    expected value > 1.0",
                 interpolated<1.0);
 
-
 	    // Not-a-knot spline
         f = new CubicInterpolation(
                 RPN15A_x, RPN15A_y,
@@ -781,8 +740,6 @@ public class InterpolationTest {
                 +"\n    expected value > 1.0",
                 interpolated<1.0);
 
-
-
 	    // MC natural spline values
         f = new CubicInterpolation(
                 RPN15A_x, RPN15A_y,
@@ -800,7 +757,6 @@ public class InterpolationTest {
                 +"\n    interpolated value: "+interpolated
                 +"\n    expected value > 1.0",
                 interpolated>1.0);
-
 
 	    // MC clamped spline values
         f = new CubicInterpolation(
@@ -822,7 +778,6 @@ public class InterpolationTest {
                 +"\n    expected value > 1.0",
                 interpolated>1.0);
 
-
 	    // MC not-a-knot spline values
         f = new CubicInterpolation(
                 RPN15A_x, RPN15A_y,
@@ -841,7 +796,6 @@ public class InterpolationTest {
                 +"\n    expected value > 1.0",
                 interpolated>1.0);
 	}
-
 
 	@Test
 	public void testSplineOnGaussianValues(){
@@ -902,7 +856,6 @@ public class InterpolationTest {
                         interpolated<=0.0 || interpolated2<=0.0);
         }
 
-
         QL.info("Testing spline interpolation on a Gaussian data set...");
 
         for (double start = -1.9, j=0; j<2; start+=0.2, j++) {
@@ -935,7 +888,6 @@ public class InterpolationTest {
         }
     }
 
-
     /**
      * See R. L. Dougherty, A. Edelman, J. M. Hyman,
      * "Nonnegativity-, Monotonicity-, or Convexity-Preserving CubicSpline and Quintic
@@ -967,7 +919,6 @@ public class InterpolationTest {
                     +"\n    error:              "+abs(interpolated-expected),
                     abs(interpolated-expected) > 1e-15);
 
-
         // MC Clamped spline
         f = new CubicInterpolation(
                 x, y,
@@ -981,7 +932,6 @@ public class InterpolationTest {
                 +"\n    expected value:     "+expected
                 +"\n    error:              "+abs(interpolated-expected),
                 abs(interpolated-expected) > 1e-15);
-
 
         // MC SecondDerivative spline
         f = new CubicInterpolation(
@@ -998,15 +948,6 @@ public class InterpolationTest {
                 abs(interpolated-expected) > 1e-15);
     }
 
-
-
-
-    // Phase 2d WI-3: un-skipped after porting the Halton multi-restart loop
-    // from xabrinterpolation.hpp::XABRInterpolationImpl::calculate and
-    // fixing the HaltonRsg signed-long randomStart bug. See
-    // SABRInterpolationTest::testSABRInterpolationTest for the parallel
-    // un-skip and root-cause notes.
-    //
     // Cross-validated against migration-harness/cpp/probes/math/interpolations
     // /sabr_calibration_probe.cpp -> sabr_calibration.json (fixture_2 case).
     @Test
@@ -1152,10 +1093,6 @@ public class InterpolationTest {
                             +"\n    error:              "+error,
                             Math.abs(error) > calibrationTolerance);
 
-                    // Cross-validate per-combo against C++ probe at per-test
-                    // 5e-8 tier (Halton+LM/Simplex fp accumulation between
-                    // Java port and C++ Boost — same justification as
-                    // SABRInterpolationTest::crossCheck).
                     final String key = methodNames[j]
                             + "_vw" + (vegaWeighted[i] ? 1 : 0)
                             + "_a" + (isAlphaFixed[k_a] ? 1 : 0)
@@ -1163,10 +1100,10 @@ public class InterpolationTest {
                             + "_n" + (isNuFixed[k_n]    ? 1 : 0)
                             + "_r" + (isRhoFixed[k_r]   ? 1 : 0);
                     final org.json.JSONObject expCombo = combos.getJSONObject(key);
-                    crossCheck(key, "alpha", calibratedAlpha, expCombo.getDouble("alpha"));
-                    crossCheck(key, "beta",  calibratedBeta,  expCombo.getDouble("beta"));
-                    crossCheck(key, "nu",    calibratedNu,    expCombo.getDouble("nu"));
-                    crossCheck(key, "rho",   calibratedRho,   expCombo.getDouble("rho"));
+                    SABRInterpolationTest.crossCheck(key, "alpha", calibratedAlpha, expCombo.getDouble("alpha"));
+                    SABRInterpolationTest.crossCheck(key, "beta",  calibratedBeta,  expCombo.getDouble("beta"));
+                    SABRInterpolationTest.crossCheck(key, "nu",    calibratedNu,    expCombo.getDouble("nu"));
+                    SABRInterpolationTest.crossCheck(key, "rho",   calibratedRho,   expCombo.getDouble("rho"));
                   }
                 }
               }
@@ -1176,16 +1113,6 @@ public class InterpolationTest {
 
     }
 
-    /** Per-test 5e-8 cross-validation; see SABRInterpolationTest::crossCheck. */
-    private static void crossCheck(final String key, final String label,
-                                   final double got, final double expected) {
-        final double tol = 5.0e-8;
-        if (!org.jquantlib.testsuite.util.Tolerance.within(got, expected, tol,
-                "Halton+LM/Simplex fp accumulation between Java port and C++ Boost")) {
-            org.junit.Assert.fail("[" + key + "] " + label + ": Java=" + got + " Cpp=" + expected
-                    + " (per-test 5e-8 tier)");
-        }
-    }
 
 
     //

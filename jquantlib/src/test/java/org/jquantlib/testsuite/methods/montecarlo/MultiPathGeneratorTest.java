@@ -50,9 +50,6 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Java port of the structural and convergence checks for
- * {@code QuantLib::MultiPathGenerator&lt;GSG&gt;} (Phase 5h.5-MC-INFRA WI-4).
- *
  * <p>Cross-validation strategy mirrors {@link PathGeneratorAdditionalTest}:
  * use a deterministic Gaussian-sequence stub so the check is independent of
  * the MT-driven RNG path. We currently only have single-asset stochastic

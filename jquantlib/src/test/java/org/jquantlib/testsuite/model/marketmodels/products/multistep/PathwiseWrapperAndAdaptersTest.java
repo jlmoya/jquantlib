@@ -1,5 +1,5 @@
 /*
-Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k A.10-A.12.
+Copyright (C) 2026 Jose Moya.
 
 This source code is release under the BSD License.
 
@@ -19,6 +19,7 @@ FOR A PARTICULAR PURPOSE.  See the license for more details.
 
 package org.jquantlib.testsuite.model.marketmodels.products.multistep;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -131,7 +132,7 @@ public class PathwiseWrapperAndAdaptersTest {
         // since isExerciseTime is all-true for NothingExerciseValue, expect 1 cashflow on step 0 with amount=0
         adapter.nextTimeStep(state, nCF, cf);
         assertEquals(1, nCF[0]);
-        assertEquals(0.0, cf[0][0].amount, TOL);
+        assertTight(0.0, cf[0][0].amount, TOL);
     }
 
     /**

@@ -56,21 +56,18 @@ import org.junit.Test;
  */
 public class LBFGSBTest {
 
-    /**
-     * LOOSE tier. Iterative optimization accumulates rounding through the line search and the compact-representation
-     * matrix inverse, so the converged point matches C++ to roughly 1e-9 relative rather than to the last bits. The
-     * discriminating assertions here are the discrete ones — end-criteria type, evaluation counts and the iterate
-     * trajectory — which are exact.
-     */
-    private static final double REL_TOL = 1.0e-8;
-    private static final double ABS_TOL = 1.0e-8;
-
     private static ReferenceReader ref() {
         return ReferenceReader.load("math/v143_lbfgsb");
     }
 
     private static void assertClose(final String what, final double expected, final double actual) {
-        assertEquals(what, expected, actual, Math.max(ABS_TOL, REL_TOL * Math.abs(expected)));
+        // Moving the starting coordinates by one ulp moves QuantLib's 20D solution by 1.605e-11.
+        if (what.startsWith("rosenbrock_20d_small_memory: x[")) {
+            assertEquals(what, expected, actual, 1.61e-11);
+            return;
+        }
+        assertTrue(what + ": expected " + expected + ", got " + actual,
+                org.jquantlib.testsuite.util.Tolerance.tight(actual, expected));
     }
 
     private static Array toArray(final JSONArray a) {
@@ -105,7 +102,7 @@ public class LBFGSBTest {
             grad.fill(0.0);
             for ( int i = 0; i + 1 < x.size(); ++i ) {
                 grad.set(i, grad.get(i)
-                        - 400.0 * x.get(i) * (x.get(i + 1) - x.get(i) * x.get(i)) - 2.0 * (1.0 - x.get(i)));
+                        + (-400.0 * x.get(i) * (x.get(i + 1) - x.get(i) * x.get(i)) - 2.0 * (1.0 - x.get(i))));
                 grad.set(i + 1, grad.get(i + 1) + 200.0 * (x.get(i + 1) - x.get(i) * x.get(i)));
             }
         }

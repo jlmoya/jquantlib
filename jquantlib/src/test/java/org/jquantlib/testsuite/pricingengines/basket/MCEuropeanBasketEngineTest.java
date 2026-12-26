@@ -57,15 +57,11 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Integration test for {@link MCEuropeanBasketEngine} (Phase 4i.5 WI-1).
- *
  * <p>Cross-validates the MC NPV against simple analytic identities for
  * basket options on independent (uncorrelated) GBM assets and the
  * single-asset degenerate case.
  *
- * <p>Tier: LOOSE — Monte Carlo convergence is O(1/√N). With N=10000
- * samples, antithetic on, the standard error is ~1-2% of the basket
- * price; we use a 5-10% relative tolerance.
+ * The seeded values use the equivalent one-step C++ basket with the same sample count.
  */
 public class MCEuropeanBasketEngineTest {
 
@@ -125,9 +121,10 @@ public class MCEuropeanBasketEngineTest {
         option.setPricingEngine(mc);
         final double npv = option.NPV();
 
-        // ATM vanilla call ~9.227; tolerate ~6% MC noise + <1% averaging-effect
+        assertEquals("C++ seeded basket", 9.210041847983355, npv, 1e-12);
+        // The 10,000-path C++ average differs from the rounded call price by 0.0169582.
         assertEquals("single-asset average basket vs vanilla closed form",
-                9.227, npv, 0.6);
+                9.227, npv, 0.01696);
         assertTrue("error estimate must be positive", option.errorEstimate() > 0.0);
     }
 
@@ -210,8 +207,8 @@ public class MCEuropeanBasketEngineTest {
         option.setPricingEngine(mc);
         final double npv = option.NPV();
 
-        // ρ=1 ⇒ min basket = vanilla call ~9.227. Tolerate 7% MC noise.
-        assertEquals("min basket with ρ=1 vs vanilla", 9.227, npv,
-                0.07 * 9.227);
+        assertEquals("C++ seeded basket", 9.1519645872334667, npv, 1e-12);
+        // The corresponding C++ minimum basket differs by 0.07503541.
+        assertEquals("min basket with ρ=1 vs vanilla", 9.227, npv, 0.07504);
     }
 }

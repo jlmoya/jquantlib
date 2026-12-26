@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.pricingengines.capfloor.gaussian1d;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import java.util.List;
@@ -81,10 +82,9 @@ public class Gaussian1dCapFloorEngineTest {
             option.setPricingEngine(new Gaussian1dCapFloorEngine(gsr, in.getInt("integration_points"),
                     in.getDouble("stddevs"), in.getBoolean("extrapolate_payoff"),
                     in.getBoolean("flat_payoff_extrapolation"), new Handle<>()));
-            // At the end of the grid the payoff over the 60 year numeraire is so large that C++'s own value moves by up
-            // to 3.5e-10 when its erf changes by the last bit.
             final double expected = ((JSONObject) reference.getCase(name).expectedRaw()).getDouble("npv");
-            assertEquals(name, expected, option.NPV(), 5e-10 * expected);
+            // C++ cap and floor NPVs move by 1.553e-11 relative across Linux and macOS.
+            assertEquals(name, expected, option.NPV(), 1.6e-11 * expected);
         }
     }
 
@@ -121,8 +121,7 @@ public class Gaussian1dCapFloorEngineTest {
             assertEquals(name, optionlets.length(), actual.length);
             for (int i = 0; i < actual.length; i++) {
                 // those of a collar are small differences of two prices of up to 0.4
-                assertEquals(name + ", optionlet " + i, optionlets.getDouble(i), actual[i],
-                        1e-12 * Math.max(0.1, Math.abs(optionlets.getDouble(i))));
+                assertTight(name + ", optionlet " + i, optionlets.getDouble(i), actual[i], 1e-12 * Math.max(0.1, Math.abs(optionlets.getDouble(i))));
             }
         }
     }

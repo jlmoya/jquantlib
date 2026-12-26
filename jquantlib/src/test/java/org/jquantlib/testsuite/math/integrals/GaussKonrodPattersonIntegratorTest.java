@@ -62,7 +62,7 @@ public class GaussKonrodPattersonIntegratorTest {
 		final Integrator quad = new GaussKronrodPatterson();
 	    final double realised = quad.op(f,-1,1);
 
-        if (Math.abs(realised-expected) > tolerance)
+        if (Math.abs(realised-expected) > Math.min(tolerance, 1.0e-14 + 1.0e-12 * Math.abs(expected)))
         	fail(" integrating " + tag + "\n"
                     + "    realised: " + realised + "\n"
                     + "    expected: " + expected);

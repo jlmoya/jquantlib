@@ -215,15 +215,9 @@ public class PiecewiseBlackVarianceSurfaceTest {
                 vol2, surface.blackVol(dBeyond, strike, true), 1.0e-12);
     }
 
-    /** {@code testObserver} — Java port of v1.42.1
+    /**
+     * {@code testObserver} — Java port of v1.42.1
      * {@code test-suite/piecewiseblackvariancesurface.cpp::testObserver}.
-     *
-     * <p>Phase 5e.5b-CFC-d-158: un-ignored. The aligning fix to
-     * {@link org.jquantlib.termstructures.volatilities.InterpolatedSmileSection#update()}
-     * now forwards observer notifications when the cached state is
-     * invalidated, matching C++ {@code LazyObject::update()} semantics. This
-     * propagates through the smile sections to the surface and on to any
-     * external observers (here, a {@link Flag}).
      */
     @Test
     public void testObserver() {

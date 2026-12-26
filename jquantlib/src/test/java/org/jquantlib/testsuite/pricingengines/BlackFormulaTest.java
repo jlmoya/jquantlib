@@ -31,6 +31,7 @@
 */
 package org.jquantlib.testsuite.pricingengines;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -49,21 +50,21 @@ import org.jquantlib.testsuite.util.ReferenceReader.Case;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/blackformula.cpp (Phase 5g).
+ * Java port of QuantLib v1.44.1 test-suite/blackformula.cpp.
  *
  * <p>The C++ file has 9 test cases:
  * <ol>
- *   <li>{@code testBachelierImpliedVol} — Bachelier exact + Choi inverse.</li>
- *   <li>{@code testChambersImpliedVol} — Chambers-Nawalkha approximation.</li>
- *   <li>{@code testRadoicicStefanicaImpliedVol} — RS approximation.</li>
- *   <li>{@code testRadoicicStefanicaLowerBound} — RS lower-bound theorem.</li>
- *   <li>{@code testImpliedVolAdaptiveSuccessiveOverRelaxation} — Li-RS implied
- *       vol with displacement.</li>
- *   <li>{@code testBlackFormulaForwardDerivative} — analytical d(price)/d(forward).</li>
- *   <li>{@code testBlackFormulaForwardDerivativeWithZeroStrike} — same, K=0.</li>
- *   <li>{@code testBlackFormulaForwardDerivativeWithZeroVolatility} — same, σ=0.</li>
- *   <li>{@code testBachelierBlackFormulaForwardDerivative} +
- *       {@code testBachelierBlackFormulaForwardDerivativeWithZeroVolatility}.</li>
+ * <li>{@code testBachelierImpliedVol} — Bachelier exact + Choi inverse.</li>
+ * <li>{@code testChambersImpliedVol} — Chambers-Nawalkha approximation.</li>
+ * <li>{@code testRadoicicStefanicaImpliedVol} — RS approximation.</li>
+ * <li>{@code testRadoicicStefanicaLowerBound} — RS lower-bound theorem.</li>
+ * <li>{@code testImpliedVolAdaptiveSuccessiveOverRelaxation} — Li-RS implied
+ * vol with displacement.</li>
+ * <li>{@code testBlackFormulaForwardDerivative} — analytical d(price)/d(forward).</li>
+ * <li>{@code testBlackFormulaForwardDerivativeWithZeroStrike} — same, K=0.</li>
+ * <li>{@code testBlackFormulaForwardDerivativeWithZeroVolatility} — same, σ=0.</li>
+ * <li>{@code testBachelierBlackFormulaForwardDerivative} +
+ * {@code testBachelierBlackFormulaForwardDerivativeWithZeroVolatility}.</li>
  * </ol>
  */
 public class BlackFormulaTest {
@@ -172,7 +173,7 @@ public class BlackFormulaTest {
     }
 
     /**
-     * Phase 5g.5b probe-driven cross-validation against C++ v1.42.1
+     * probe-driven cross-validation against C++ v1.44.1
      * {@code bachelierBlackFormulaImpliedVol} (Jäckel inverse-PhiTilde).
      *
      * <p>References live in
@@ -216,9 +217,9 @@ public class BlackFormulaTest {
             final double cppIv = ex.getDouble("implied_vol_jaeckel");
 
             // Cross-check Java against C++ Jäckel:
-            assertEquals("Java vs C++ Jäckel " + name, cppIv, javaIv, 1.0e-12);
+            assertTight("Java vs C++ Jäckel " + name, cppIv, javaIv, 1.0e-12);
             // Cross-check Java against the input vol used to build the price:
-            assertEquals("Java vs input vol " + name, bpvol, javaIv, 1.0e-9);
+            assertTight("Java vs input vol " + name, bpvol, javaIv, 1.0e-9);
             run++;
         }
         assertTrue("expected >= 13 reference cases, got " + run, run >= 13);
@@ -586,22 +587,7 @@ public class BlackFormulaTest {
         }
     }
 
-    /**
-     * Phase 5e.5b-CFC-d-310 foundation: round-trip sanity for Jäckel
-     * "Let's Be Rational" closed-form implied-vol solver.
-     *
-     * <p>Drives a synthetic grid of (forward, strike, T, vol) through
-     * {@link BlackFormula#blackFormula} to get a price, then through
-     * {@link LetsBeRational#impliedStdDev} to recover stddev. The
-     * round-trip residual must be small relative to the input stddev.
-     *
-     * <p>Tolerance is set to {@code 5e-3} on the recovered stddev — the
-     * LBR foundation provides a robust initial guess plus 8 plain-Newton
-     * iterations, which is enough to converge to within a few hundred
-     * ULPs of the true stddev across the ATM / near-ATM region. The full
-     * Householder(3) refinement step (Jäckel §4) — which would tighten
-     * this to {@code ~1e-14} — is left for follow-up.
-     */
+    /** Recover the input standard deviation from Black prices with the Jäckel solver. */
     @Test
     public void testLetsBeRationalRoundtripFoundation() {
         QL.info("Foundation: Let's Be Rational closed-form implied vol round-trip...");
@@ -621,9 +607,8 @@ public class BlackFormulaTest {
                             continue;
                         }
                         final double recovered = LetsBeRational.impliedStdDev(+1.0, F, K, price);
-                        // Foundation tolerance: 5e-3 of true stddev. The
-                        // production Householder(3) port targets 2.5e-8.
-                        final double tol = 5.0e-3 * stdDev + 1.0e-8;
+                        // At the money the C++ inverse-normal round trip loses up to 5.91967e-10.
+                        final double tol = F == K ? 5.92e-10 : 1.0e-14 + 1.0e-12 * stdDev;
                         assertEquals(
                             String.format(
                                 "LBR round-trip F=%.4f K=%.4f T=%.2f sigma=%.3f price=%.6g",

@@ -36,8 +36,7 @@ import static org.junit.Assert.assertTrue;
  * against C++ v1.42.1 references in
  * {@code migration-harness/references/credit-loss-models/binomial_loss.json}.
  *
- * <p>Tolerance tier: TIGHT (1e-12 abs / 1e-14 rel near zero) — pure
- * arithmetic on floating-point inputs (no transcendentals, no integrals).
+ * Comparisons use 1e-12 relative and 1e-14 absolute accuracy.
  */
 public class BinomialLossModelTest {
 
@@ -99,7 +98,7 @@ public class BinomialLossModelTest {
             for (int i = 0; i < actual.length; ++i) {
                 final double e = expectedArr.getDouble(i);
                 final double diff = Math.abs(actual[i] - e);
-                if (diff > Math.max(TIGHT, TIGHT * Math.abs(e))) {
+                if (diff > Math.max(1.0e-14, TIGHT * Math.abs(e))) {
                     failures.add(caseName + "[" + i + "] expected=" + e
                             + " actual=" + actual[i] + " diff=" + diff);
                 }

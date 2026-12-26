@@ -1,21 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Phase 4n — FdmDupire1dOp smoke tests.
-
- This source code is release under the BSD License.
-
- This file is part of JQuantLib, a free-software/open-source library
- for financial quantitative analysts and developers - http://jquantlib.org/
-
- JQuantLib is free software: you can redistribute it and/or modify it
- under the terms of the JQuantLib license.  You should have received a
- copy of the license along with this program; if not, please email
- <jquant-devel@lists.sourceforge.net>. The license is also available online at
- <http://www.jquantlib.org/index.php/LICENSE.TXT>.
-
- This program is distributed in the hope that it will be useful, but WITHOUT
- ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
- FOR A PARTICULAR PURPOSE.  See the license for more details.
  */
 package org.jquantlib.testsuite.experimental.finitedifferences;
 
@@ -31,6 +15,7 @@ import org.jquantlib.methods.finitedifferences.meshers.FdmMesherComposite;
 import org.jquantlib.methods.finitedifferences.meshers.Uniform1dMesher;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
@@ -40,7 +25,6 @@ import static org.junit.Assert.assertNotNull;
 public class FdmDupire1dOpTest {
 
     private static final double TIGHT = 1e-12;
-    private static final double LOOSE = 1e-8;
 
     public FdmDupire1dOpTest() {
         QL.info("::::: " + getClass().getSimpleName() + " :::::");
@@ -71,7 +55,7 @@ public class FdmDupire1dOpTest {
         final Array b = op.applyDirection(0, r);
         assertEquals(a.size(), b.size());
         for (int i = 0; i < a.size(); ++i) {
-            assertEquals(a.get(i), b.get(i), TIGHT);
+            assertTight(a.get(i), b.get(i), TIGHT);
         }
     }
 

@@ -61,8 +61,7 @@ import org.jquantlib.time.TimeGrid;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/pathgenerator.cpp (Phase 5e.5b-CFC-d-85).
- *
+ * Reference: pathgenerator.cpp.
  * <p>2 BOOST_AUTO_TEST_CASE methods, both body-filled with the cached
  * MT-seed path values from the C++ source.
  *

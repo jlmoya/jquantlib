@@ -18,6 +18,7 @@
  */
 package org.jquantlib.testsuite.methods.finitedifferences;
 
+import org.jquantlib.testsuite.util.Tolerance;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -35,7 +36,7 @@ import org.junit.Test;
  * exercised when {@code map.size() != 1}. The 1-D fast path is already
  * covered by the schemes derived from it (CrankNicolson, TrBDF2, etc.) in
  * {@link FdmSchemesTest}; this test specifically validates the
- * BiCGStab and GMRES iterative-solver branches added in Phase 5j.5.
+ * BiCGStab and GMRES iterative-solver branches added in
  *
  * <p>Oracle: 2-D heat equation
  * {@code u_t = u_xx + u_yy} on {@code [0, pi] x [0, pi]} with Dirichlet
@@ -48,8 +49,6 @@ import org.junit.Test;
  * physical discretization error. We also cross-check the two iterative
  * solvers against each other and verify the iteration counter is non-zero
  * (the multi-d branch was actually engaged).
- *
- * @author Phase 5j.5 — multi-d ImplicitEulerScheme test
  */
 public class ImplicitEulerSchemeMultiDTest {
 
@@ -57,7 +56,6 @@ public class ImplicitEulerSchemeMultiDTest {
     private static final double RESIDUAL_TOL = 1e-7;
 
     /** Tolerance for "BiCGStab vs GMRES agree" cross-check. */
-    private static final double SOLVER_AGREE_TOL = 1e-6;
 
     // -------------------------------------------------------------------------
     // 2-D heat operator: L = L_x + L_y, mixed = 0.
@@ -237,7 +235,7 @@ public class ImplicitEulerSchemeMultiDTest {
     }
 
     // =========================================================================
-    // @Test — BiCGStab path: residual check after one step
+    // BiCGStab path: residual check after one step
     // =========================================================================
 
     @Test
@@ -272,7 +270,7 @@ public class ImplicitEulerSchemeMultiDTest {
     }
 
     // =========================================================================
-    // @Test — GMRES path: residual check after one step
+    // GMRES path: residual check after one step
     // =========================================================================
 
     @Test
@@ -307,7 +305,7 @@ public class ImplicitEulerSchemeMultiDTest {
     }
 
     // =========================================================================
-    // @Test — BiCGStab and GMRES agree on the result of a single step
+    // BiCGStab and GMRES agree on the result of a single step
     // =========================================================================
 
     @Test
@@ -339,7 +337,7 @@ public class ImplicitEulerSchemeMultiDTest {
         final List<String> failures = new ArrayList<>();
         for (int i = 0; i < uBiCG.size(); i++) {
             final double diff = Math.abs(uBiCG.get(i) - uGMRES.get(i));
-            if (diff > SOLVER_AGREE_TOL) {
+            if (!Tolerance.tight(uBiCG.get(i), uGMRES.get(i))) {
                 failures.add(String.format(
                         "  i=%d BiCG=%.10e GMRES=%.10e diff=%.2e",
                         i, uBiCG.get(i), uGMRES.get(i), diff));
@@ -348,7 +346,7 @@ public class ImplicitEulerSchemeMultiDTest {
         if (!failures.isEmpty()) {
             final StringBuilder sb = new StringBuilder(
                     "BiCGStab and GMRES disagree at " + failures.size()
-                  + " positions (tol " + SOLVER_AGREE_TOL + "):\n");
+                  + " positions:\n");
             for (final String f : failures) sb.append(f).append('\n');
             fail(sb.toString());
         }

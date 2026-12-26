@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.math.solvers1D;
 
+import org.jquantlib.testsuite.util.Tolerance;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
@@ -32,12 +33,8 @@ import org.junit.Test;
 /**
  * Smoke tests for {@link FiniteDifferenceNewtonSafe}.
  *
- * <p>Phase 2r L0 A.1 — verifies convergence on synthetic functions with known
- * analytic roots (matches C++ v1.42.1 QuantLib solver test suite).
- *
- * <h3>Tolerance</h3>
- * <p>TIGHT: absolute 1e-10 on x (much tighter than the 1e-8 LOOSE tier).
- * Root-finding with |dx| &lt; 1e-12 accuracy gives x-accuracy far below TIGHT.
+ * <p>verifies convergence on synthetic functions with known
+ * analytic roots (matches C++ v1.44.1 QuantLib solver test suite).
  */
 public class FiniteDifferenceNewtonSafeTest {
 
@@ -46,7 +43,6 @@ public class FiniteDifferenceNewtonSafeTest {
     }
 
     private static final double ACCURACY  = 1.0e-12;
-    private static final double X_TOL     = 1.0e-10;
 
     // f(x) = x^3 - 2x - 5;  real root ≈ 2.09455148154233.
     // This is the classic Wallis cubic used in many numerical analysis texts.
@@ -68,7 +64,7 @@ public class FiniteDifferenceNewtonSafeTest {
     public void cubicRoot_bracketedGuess() {
         final FiniteDifferenceNewtonSafe solver = new FiniteDifferenceNewtonSafe();
         final double root = solver.solve(CUBIC, ACCURACY, 2.5, 1.0, 3.0);
-        if (Math.abs(root - CUBIC_ROOT) > X_TOL) {
+        if (!Tolerance.tight(root, CUBIC_ROOT)) {
             fail(String.format("cubicRoot_bracketedGuess: expected %.15f got %.15f diff=%.3e",
                     CUBIC_ROOT, root, Math.abs(root - CUBIC_ROOT)));
         }
@@ -78,7 +74,7 @@ public class FiniteDifferenceNewtonSafeTest {
     public void logMinusOne_bracketedGuess() {
         final FiniteDifferenceNewtonSafe solver = new FiniteDifferenceNewtonSafe();
         final double root = solver.solve(LOG_MINUS_1, ACCURACY, 2.5, 1.0, 4.0);
-        if (Math.abs(root - LOG_ROOT) > X_TOL) {
+        if (!Tolerance.tight(root, LOG_ROOT)) {
             fail(String.format("logMinusOne_bracketedGuess: expected %.15f got %.15f diff=%.3e",
                     LOG_ROOT, root, Math.abs(root - LOG_ROOT)));
         }
@@ -88,7 +84,7 @@ public class FiniteDifferenceNewtonSafeTest {
     public void squareMinusFour_bracketedGuess() {
         final FiniteDifferenceNewtonSafe solver = new FiniteDifferenceNewtonSafe();
         final double root = solver.solve(SQUARE_MINUS_4, ACCURACY, 2.5, 0.0, 3.0);
-        if (Math.abs(root - 2.0) > X_TOL) {
+        if (!Tolerance.tight(root, 2.0)) {
             fail(String.format("squareMinusFour_bracketedGuess: expected 2.0 got %.15f diff=%.3e",
                     root, Math.abs(root - 2.0)));
         }
@@ -102,7 +98,7 @@ public class FiniteDifferenceNewtonSafeTest {
     public void cubicRoot_stepScan() {
         final FiniteDifferenceNewtonSafe solver = new FiniteDifferenceNewtonSafe();
         final double root = solver.solve(CUBIC, ACCURACY, 2.0, 0.1);
-        if (Math.abs(root - CUBIC_ROOT) > X_TOL) {
+        if (!Tolerance.tight(root, CUBIC_ROOT)) {
             fail(String.format("cubicRoot_stepScan: expected %.15f got %.15f diff=%.3e",
                     CUBIC_ROOT, root, Math.abs(root - CUBIC_ROOT)));
         }
@@ -112,7 +108,7 @@ public class FiniteDifferenceNewtonSafeTest {
     public void logMinusOne_stepScan() {
         final FiniteDifferenceNewtonSafe solver = new FiniteDifferenceNewtonSafe();
         final double root = solver.solve(LOG_MINUS_1, ACCURACY, 2.0, 0.1);
-        if (Math.abs(root - LOG_ROOT) > X_TOL) {
+        if (!Tolerance.tight(root, LOG_ROOT)) {
             fail(String.format("logMinusOne_stepScan: expected %.15f got %.15f diff=%.3e",
                     LOG_ROOT, root, Math.abs(root - LOG_ROOT)));
         }

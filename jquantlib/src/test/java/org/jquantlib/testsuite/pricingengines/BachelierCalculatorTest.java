@@ -40,7 +40,7 @@ import org.jquantlib.pricingengines.BlackFormula;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/bacheliercalculator.cpp (Phase 5g).
+ * Java port of QuantLib v1.44.1 test-suite/bacheliercalculator.cpp.
  *
  * <p>The C++ file has eight test cases exercising
  * {@code BachelierCalculator} (the Bachelier-model analogue of

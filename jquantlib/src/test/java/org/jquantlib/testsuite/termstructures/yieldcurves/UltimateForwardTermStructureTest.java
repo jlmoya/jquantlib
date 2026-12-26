@@ -43,10 +43,6 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Phase 5e.5b-CFC-d-35 port of
- * {@code test-suite/ultimateforwardtermstructure.cpp} v1.42.1 (340 LOC,
- * 7 functional test cases + observability).
- *
  * <p>Production code lives in
  * {@link org.jquantlib.termstructures.yieldcurves.UltimateForwardTermStructure}.
  *
@@ -222,7 +218,6 @@ public class UltimateForwardTermStructureTest {
             }
         }
     }
-
 
     //
     // ---- test cases ----

@@ -36,13 +36,8 @@ import static org.junit.Assert.fail;
 
 /**
  * Cross-validated construction-time test for {@code SABRCoeffHolder}'s
- * post-default parameter state, against C++ v1.42.1
+ * post-default parameter state, against C++ v1.44.1
  * {@code sabrinterpolation.hpp::SABRSpecs::defaultValues}.
- *
- * <p>Consumes the orphan {@code sabr_interpolation_probe} reference
- * generated during Phase 2b L4 (alpha/beta/nu/rho post-default values).
- * Lit up after Phase 2c WI-2 aligned the alpha-default formula. See
- * {@code docs/migration/phase2c-design.md} §3.3 WI-3 for context.
  */
 public class SABRInterpolationConstructionTest {
 

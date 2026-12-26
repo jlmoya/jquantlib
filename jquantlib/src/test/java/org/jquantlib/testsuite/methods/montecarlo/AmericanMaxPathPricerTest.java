@@ -47,20 +47,6 @@ import org.jquantlib.time.TimeGrid;
 import org.junit.Test;
 
 /**
- * Structural tests for {@link AmericanMaxPathPricer} and
- * {@link LongstaffSchwartzMultiPathPricer} (Phase MC-extras WI-3 + WI-4).
- *
- * <p>Validates:
- * <ul>
- *   <li>{@code state(path, t)} returns the per-asset state vector at step t</li>
- *   <li>{@code operator(path, t)} returns {@code payoff(max_i path[i][t])}</li>
- *   <li>{@code basisSystem()} returns the configured basis (default: dim=2,
- *       order=2 Monomial — 6 functions)</li>
- *   <li>{@link LongstaffSchwartzMultiPathPricer} routes through the generic
- *       multi-variate {@code calibrate()} pipeline (Phase MC-extras WI-2)
- *       end-to-end without subclassing</li>
- * </ul>
- *
  * <p>Tier: TIGHT for structural assertions; LOOSE 1e-3 for the regression
  * pricing convergence (200 calibration paths, no Black-Scholes process).
  */
@@ -70,7 +56,6 @@ public class AmericanMaxPathPricerTest {
         QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
     }
 
-
     private static MultiPath makeMultiPath(final TimeGrid grid,
                                            final double[] s1, final double[] s2) {
         final List<Path> components = new ArrayList<>(2);
@@ -78,7 +63,6 @@ public class AmericanMaxPathPricerTest {
         components.add(new Path(grid, s2));
         return new MultiPath(components);
     }
-
 
     @Test
     public void testStateReturnsAssetVectorAtStep() {

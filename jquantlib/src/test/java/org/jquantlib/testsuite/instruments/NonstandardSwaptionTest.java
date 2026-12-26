@@ -1,9 +1,7 @@
 // jquantlib/src/test/java/org/jquantlib/testsuite/instruments/NonstandardSwaptionTest.java
 //
-// Phase 2j.5 Track A.2 — NonstandardSwaption structural cross-validation test.
-//
 // Mirrors the fixture in
-//   migration-harness/cpp/probes/instruments/nonstandard_swaption_probe.cpp
+// migration-harness/cpp/probes/instruments/nonstandard_swaption_probe.cpp
 // and validates all 16 reference cases.
 //
 // Structural fields (enums, integers, booleans, dates) are checked at EXACT
@@ -53,14 +51,12 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2j.5 Track A.2 fingerprint test for {@link NonstandardSwaption}.
- *
  * <p>Validates all structural properties:
  * {@code settlementType()}, {@code settlementMethod()}, {@code type()},
  * {@code underlyingSwap()} (non-null), {@code exercise()} date,
  * {@code isExpired()}, {@code fixedLeg().size()}, {@code floatingLeg().size()}.
  *
- * <p>Tier: EXACT (all fields are enum ordinals, booleans, or integers —
+ * <p>Tier: EXACT (all fields are enum ordinals, booleans, or integers
  * no floating-point arithmetic involved).
  */
 public class NonstandardSwaptionTest {
@@ -404,7 +400,6 @@ public class NonstandardSwaptionTest {
             fail(sb.toString());
         }
     }
-
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 

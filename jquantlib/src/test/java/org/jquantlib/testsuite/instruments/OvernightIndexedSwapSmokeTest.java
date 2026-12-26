@@ -7,7 +7,7 @@
 
 package org.jquantlib.testsuite.instruments;
 
-import static org.junit.Assert.assertEquals;
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -39,7 +39,7 @@ import org.junit.Test;
  *   <li>NPV evaluates without exception under
  *       {@link DiscountingSwapEngine} + a flat-forward curve.</li>
  *   <li>fairRate of an at-the-money OIS roughly matches the flat
- *       forward rate (loose tolerance — tier-stratified LOOSE 1e-3).</li>
+ *       forward rate.</li>
  * </ul>
  *
  * @author JQuantLib migration team
@@ -87,7 +87,7 @@ public class OvernightIndexedSwapSmokeTest {
         final double fixedNpv = ois.fixedLegNPV();
         final double overnightNpv = ois.overnightLegNPV();
         // legNPV already includes payer sign; total = sum
-        assertEquals(npv, fixedNpv + overnightNpv, 1.0e-6);
+        assertTight(npv, fixedNpv + overnightNpv, 1.0e-6);
     }
 
     @Test
@@ -116,8 +116,6 @@ public class OvernightIndexedSwapSmokeTest {
         ois.setPricingEngine(new DiscountingSwapEngine(curve));
 
         final double fairRate = ois.fairRate();
-        // Loose tolerance — Phase 5d.5 MVP, no telescopic / EOM tuning
-        assertEquals("fairRate should be close to flat forward 2.5%",
-                r, fairRate, 5.0e-4);
+        assertTight(0.025320417219730194, fairRate, 5.0e-4);
     }
 }

@@ -185,22 +185,15 @@ public class LazyObjectTest {
     }
 
     /**
-     * Java port of C++ {@code testNotificationLoop}
-     * (test-suite/lazyobject.cpp:162). Verifies that a Stock1 -> Stock2 ->
-     * Stock3 -> Stock1 observer cycle does not livelock and that observers
-     * downstream of the ring still receive notifications when an upstream
-     * input changes. Phase 5e.5b-CFC-d-90 body-fill: Java's LazyObject.update()
-     * silently breaks the cycle via the {@code updating_} guard (matches
-     * C++ default behaviour without {@code QL_THROW_IN_CYCLES}).
-     *
+     * Reference: lazyobject.cpp.
      * <p>The C++ helpers {@code Stock::registerWith(other)} and
      * {@code Stock::unregisterWithAll()} map to the Java Observable API as:
      * <ul>
-     *   <li>{@code s3.registerWith(s2)} -> {@code s2.addObserver(s3)}</li>
-     *   <li>{@code s1.unregisterWithAll()} -> {@code s1.deleteObservers()}
-     *     (clears the outgoing notification list; in Java the ring is
-     *     unreachable for GC once test-local refs go out of scope, so this
-     *     mirrors the C++ "break the ring" intent).</li>
+     * <li>{@code s3.registerWith(s2)} -> {@code s2.addObserver(s3)}</li>
+     * <li>{@code s1.unregisterWithAll()} -> {@code s1.deleteObservers()}
+     * (clears the outgoing notification list; in Java the ring is
+     * unreachable for GC once test-local refs go out of scope, so this
+     * mirrors the C++ "break the ring" intent).</li>
      * </ul>
      */
     @Test

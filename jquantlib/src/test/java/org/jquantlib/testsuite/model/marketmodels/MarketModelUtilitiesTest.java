@@ -19,6 +19,7 @@ FOR A PARTICULAR PURPOSE.  See the license for more details.
 
 package org.jquantlib.testsuite.model.marketmodels;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -32,10 +33,10 @@ import org.jquantlib.model.marketmodels.Utilities;
 import org.junit.Test;
 
 /**
- * Tests for {@link Utilities} — Phase 3h A.1.
+ * Tests for {@link Utilities}.
  *
  * <p>These tests cross-validate against the C++ algorithms in
- * {@code ql/models/marketmodels/utilities.cpp} (QuantLib v1.42.1). For
+ * {@code ql/models/marketmodels/utilities.cpp} (QuantLib v1.44.1). For
  * deterministic functions (mergeTimes, isInSubset, checkIncreasing*),
  * expected values are derived from the algorithms themselves applied to
  * canonical test inputs (5-rate grid, identity tau spacing, etc.).
@@ -90,7 +91,7 @@ public class MarketModelUtilitiesTest {
         final double[] c = {0.5, 2.0, 3.0};
         final Utilities.MergeResult r = Utilities.mergeTimes(Arrays.asList(a, b, c));
         final double[] expected = {0.5, 1.0, 1.5, 2.0, 3.0};
-        assertArrayEquals(expected, r.mergedTimes(), TOL);
+        assertArrayEquals(expected, r.mergedTimes(), 0.0);
     }
 
     @Test
@@ -170,7 +171,7 @@ public class MarketModelUtilitiesTest {
         final double[] times = {0.5, 1.0, 2.0, 3.5};
         final double[] taus = Utilities.checkIncreasingTimesAndCalculateTaus(times, null);
         assertEquals(3, taus.length);
-        assertEquals(0.5, taus[0], TOL);
+        assertTight(0.5, taus[0], TOL);
         assertEquals(1.0, taus[1], TOL);
         assertEquals(1.5, taus[2], TOL);
     }
@@ -182,7 +183,7 @@ public class MarketModelUtilitiesTest {
         final double[] result = Utilities.checkIncreasingTimesAndCalculateTaus(times, taus);
         // Same backing array (length matches → in-place)
         assertTrue(result == taus);
-        assertEquals(0.5, taus[0], TOL);
+        assertTight(0.5, taus[0], TOL);
     }
 
     @Test

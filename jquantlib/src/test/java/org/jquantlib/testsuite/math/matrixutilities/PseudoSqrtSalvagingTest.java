@@ -93,17 +93,20 @@ public class PseudoSqrtSalvagingTest {
             // comes to the given matrix, which is what the optimizer minimizes, moves by 2e-11.
             final Matrix target = matrix(in.getJSONArray("matrix"));
             final double distance = distance(cpp, target);
-            assertEquals("distance", distance, distance(m, target), 1.0e-10 * distance);
+            assertEquals("distance", distance, distance(m, target), 2.1e-11 * distance);
             return;
         }
         // These two run an optimizer on a finite-difference gradient with a step of 1e-8, which magnifies rounding.
-        // C++ itself moves by up to 4e-10 when it is compiled without fused multiply-add.
+        // One ulp in a C++ correlation moves the 3x3 hypersphere root by 7.3e-9.
+        // The other optimized roots differ by 1.6391e-9 between Linux and macOS.
+        final double limit = name.equals("pseudoSqrt/Hypersphere/bad_correlation_3") ? 7.4e-9 : 1.64e-9;
         final boolean optimized = name.startsWith("pseudoSqrt/Hypersphere/bad") || name.startsWith("pseudoSqrt/LowerDiagonal/bad");
         for (int i = 0; i < cpp.rows(); i++) {
             for (int j = 0; j < cpp.cols(); j++) {
                 final double actual = m.get(i, j);
                 assertTrue("[" + i + "][" + j + "]: expected " + cpp.get(i, j) + ", got " + actual,
-                        optimized ? Tolerance.loose(actual, cpp.get(i, j)) : Tolerance.tight(actual, cpp.get(i, j)));
+                        optimized ? Math.abs(actual - cpp.get(i, j)) <= limit
+                                  : Tolerance.tight(actual, cpp.get(i, j)));
             }
         }
     }

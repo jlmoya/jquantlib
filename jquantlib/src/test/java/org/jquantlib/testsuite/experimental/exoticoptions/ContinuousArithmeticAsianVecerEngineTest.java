@@ -35,13 +35,13 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Phase 4h cross-validation for {@link ContinuousArithmeticAsianVecerEngine}.
+ * cross-validation for {@link ContinuousArithmeticAsianVecerEngine}.
  *
  * <p>Reproduces all seven reference cases from C++ test-suite
- * {@code testVecerEngine} ({@code QuantLib v1.42.1
+ * {@code testVecerEngine} ({@code QuantLib v1.44.1
  * test-suite/asianoptions.cpp:2103}).
  *
- * <p>Tolerances are taken directly from the C++ table (1.0e-5 .. 2.0e-4) —
+ * <p>Tolerances are taken directly from the C++ table (1.0e-5 .. 2.0e-4)
  * each row carries its own per-test tolerance reflecting Vecer-grid
  * stability for the case in question.
  *

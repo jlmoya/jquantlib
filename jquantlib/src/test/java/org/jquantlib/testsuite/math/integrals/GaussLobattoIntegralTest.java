@@ -1,9 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
-
- Cross-validation of the GaussLobattoIntegral port against C++ QuantLib
- v1.42.1 reference values produced by the gauss_lobatto_integral_probe.
- See phase2f-design §C.3 (Phase 2f WI-3).
  */
 package org.jquantlib.testsuite.math.integrals;
 
@@ -58,15 +54,7 @@ public class GaussLobattoIntegralTest {
                     got = hestonStyle.op(runge(), -1.0, 1.0); break;
                 default: throw new IllegalArgumentException(name);
             }
-            // Adaptive recursion shares the same branching logic between
-            // C++ and Java provided the dist == acc test is deterministic
-            // (it is — Java disallows wider intermediate precision per
-            // strictfp semantics). Smooth-integrand integrals usually
-            // come back bit-exact; transcendental integrands previously
-            // drifted a few ULPs through Math.{exp,sin} (A13 phenomenon).
-            // Phase 2i.5 WI-3: sin integrand now uses JQuantMath.sin
-            // (correctly-rounded, CORE-MATH cr_sin). TIGHT tier is still
-            // used across the board (Gauss-Lobatto accumulation may remain).
+
             if (!Tolerance.tight(got, expected)) {
                 fail(name + ": expected=" + expected + " got=" + got
                         + " diff=" + Math.abs(got - expected));
@@ -85,13 +73,13 @@ public class GaussLobattoIntegralTest {
         final GaussLobattoIntegral g = new GaussLobattoIntegral(
                 100000, 1e-10, Constants.NULL_REAL, /*useConvergenceEstimate=*/false);
         final double v = g.op(sin(), 0.0, Math.PI);
-        if (Math.abs(v - 2.0) > 1e-6) {
+        if (Math.abs(v - 2.0) > 1e-12) {
             fail("sin integral with disabled convergence estimate: got=" + v);
         }
     }
 
     private static Ops.DoubleOp poly()      { return new Ops.DoubleOp() { public double op(double x){ return x*x*x - 2.0*x*x + x + 1.0; } }; }
-    // Phase 2i.5 WI-3: JQuantMath.sin (CORE-MATH cr_sin, correctly-rounded).
+
     private static Ops.DoubleOp sin()       { return new Ops.DoubleOp() { public double op(double x){ return JQuantMath.sin(x); } }; }
     private static Ops.DoubleOp expNegXsq() { return new Ops.DoubleOp() { public double op(double x){ return Math.exp(-x*x); } }; }
     private static Ops.DoubleOp runge()     { return new Ops.DoubleOp() { public double op(double x){ return 1.0 / (1.0 + 25.0 * x * x); } }; }

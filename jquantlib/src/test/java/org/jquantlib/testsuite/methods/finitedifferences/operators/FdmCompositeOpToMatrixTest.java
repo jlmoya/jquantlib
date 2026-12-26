@@ -51,31 +51,19 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Cross-validates {@code toMatrix()} behavior on the six FD composite
- * operators that previously threw
- * {@code UnsupportedOperationException("... not implemented")}. The
- * contract being verified mirrors C++ v1.42.1
- * {@code FdmLinearOpComposite::toMatrix()} which is
- * {@code std::accumulate(dcmp.begin()+1, dcmp.end(), SparseMatrix(dcmp.front()))}:
- * the assembled matrix must equal the element-wise sum of
- * {@code toMatrixDecomp()}, and applying it to an arbitrary vector must
- * reproduce {@code op.apply(.)} to within numerical-roundoff tolerance.
+ * The composite matrix is the sum of {@code toMatrixDecomp()} in
+ * {@code FdmLinearOpComposite::toMatrix()}. Applying that matrix must
+ * reproduce {@code op.apply(.)}.
  *
- * <p>The one exception is {@link FdmBatesOp}: C++ explicitly
- * {@code QL_FAIL}s its {@code toMatrixDecomp()} because the Gauss-Hermite
- * jump integro term has no sparse-matrix representation, so the Java port
- * keeps the {@code UnsupportedOperationException} as design-intent. We
- * test that the throw fires with the expected message.
+ * <p>The Bates jump integral has no sparse matrix representation.
+ * QuantLib rejects decomposition in {@code FdmBatesOp::toMatrixDecomp()}.
+ * Both Java entry points must throw {@link LibraryException}.
  *
- * <p>Tier: TIGHT — assembled-matrix vs. {@code apply(.)} difference must be
- * within 1e-12 absolute / 1e-12 relative (per the migration-design tight
- * tier specification for analytic linear operators).
- *
- * @author Phase 3-A toMatrix() impl
+ * Comparisons use 1e-12 relative and 1e-14 absolute accuracy.
  */
 public class FdmCompositeOpToMatrixTest {
 
-    private static final double TOL_ABS = 1e-12;
+    private static final double TOL_ABS = 1e-14;
     private static final double TOL_REL = 1e-12;
 
     private static final Date REF_DATE = new Date(15, Month.May, 2026);

@@ -35,11 +35,6 @@ import org.jquantlib.time.TimeGrid;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 ql/methods/montecarlo/path.hpp structural
- * tests (Phase 5h.5-MC-INFRA WI-1). Cross-validates the Path container API
- * — front/back/get/at/value/set/length/empty/timeGrid — against the
- * inline definitions of {@code QuantLib::Path}.
- *
  * <p>TIGHT tier: structural identities are bit-exact (no FP arithmetic
  * mediates them).
  */

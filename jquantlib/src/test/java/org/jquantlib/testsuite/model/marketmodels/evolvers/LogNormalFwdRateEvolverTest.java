@@ -1,10 +1,11 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3i Commit 2.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
  */
 package org.jquantlib.testsuite.model.marketmodels.evolvers;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -29,9 +30,6 @@ import org.jquantlib.model.marketmodels.evolvers.volprocesses.SquareRootAndersen
 import org.junit.Test;
 
 /**
- * Phase 3i Commit 2 — structural tests for log-normal forward-rate evolvers
- * (Euler, Pc, Balland).
- *
  * <p>Uses a minimal flat-vol mock {@link MarketModel} together with a
  * deterministic zero-Brownian generator. That setup makes the closed-form
  * expectation computable: with all Brownian increments equal to zero the
@@ -292,7 +290,7 @@ public class LogNormalFwdRateEvolverTest {
         final double[] browns = evolver.browniansThisStep();
         assertNotNull(browns);
         assertEquals(mm.numberOfFactors(), browns.length);
-        for (final double b : browns) assertEquals(0.0, b, TOL);
+        for (final double b : browns) assertTight(0.0, b, TOL);
     }
 
     // ----------------------------------------------------------------------

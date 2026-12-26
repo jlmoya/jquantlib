@@ -48,11 +48,6 @@ import org.junit.Test;
  * Cross-validates the calendars introduced by C++ QuantLib v1.43 against the
  * {@code time/calendars/all} probe reference (holidays for 2020-2030, weekends
  * excluded), and against the lists of 2026 and 2027 in {@code test-suite/calendars.cpp}.
- * <p>
- * The probe is new: JQuantLib previously had no calendar reference at all, so
- * its calendar tables were never cross-validated against C++. That is exactly
- * how the v1.43 India / South Korea / Israel changes slipped in silently while
- * the suite stayed green.
  *
  * @author Jose Moya
  */

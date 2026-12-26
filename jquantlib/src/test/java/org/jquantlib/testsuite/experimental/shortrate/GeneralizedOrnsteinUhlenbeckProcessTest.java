@@ -1,21 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Phase 4c — GeneralizedOrnsteinUhlenbeckProcess cross-validation tests.
-
- This source code is release under the BSD License.
-
- This file is part of JQuantLib, a free-software/open-source library
- for financial quantitative analysts and developers - http://jquantlib.org/
-
- JQuantLib is free software: you can redistribute it and/or modify it
- under the terms of the JQuantLib license.  You should have received a
- copy of the license along with this program; if not, please email
- <jquant-devel@lists.sourceforge.net>. The license is also available online at
- <http://www.jquantlib.org/index.php/LICENSE.TXT>.
-
- This program is distributed in the hope that it will be useful, but WITHOUT
- ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
- FOR A PARTICULAR PURPOSE.  See the license for more details.
  */
 package org.jquantlib.testsuite.experimental.shortrate;
 
@@ -27,6 +11,7 @@ import org.jquantlib.testsuite.util.ReferenceReader.Case;
 import org.json.JSONObject;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 /**
@@ -110,8 +95,8 @@ public class GeneralizedOrnsteinUhlenbeckProcessTest {
 
         final GeneralizedOrnsteinUhlenbeckProcess p =
                 new GeneralizedOrnsteinUhlenbeckProcess(u -> a, u -> sigma, 0.0, 0.0);
-        assertEquals(e.getDouble("variance"), p.variance(t, x, dt), TIGHT);
-        assertEquals(e.getDouble("std_dev"), p.stdDeviation(t, x, dt), TIGHT);
+        assertTight(e.getDouble("variance"), p.variance(t, x, dt), TIGHT);
+        assertTight(e.getDouble("std_dev"), p.stdDeviation(t, x, dt), TIGHT);
     }
 
     private void runLinear(final String name) {
@@ -139,12 +124,12 @@ public class GeneralizedOrnsteinUhlenbeckProcessTest {
     private void check(final JSONObject e,
                        final GeneralizedOrnsteinUhlenbeckProcess p,
                        final double t, final double x, final double dt) {
-        assertEquals(e.getDouble("speed_t"), p.speed(t), TIGHT);
-        assertEquals(e.getDouble("vol_t"), p.volatility(t), TIGHT);
-        assertEquals(e.getDouble("drift"), p.drift(t, x), TIGHT);
-        assertEquals(e.getDouble("diffusion"), p.diffusion(t, x), TIGHT);
-        assertEquals(e.getDouble("expectation"), p.expectation(t, x, dt), TIGHT);
-        assertEquals(e.getDouble("std_dev"), p.stdDeviation(t, x, dt), TIGHT);
-        assertEquals(e.getDouble("variance"), p.variance(t, x, dt), TIGHT);
+        assertTight(e.getDouble("speed_t"), p.speed(t), TIGHT);
+        assertTight(e.getDouble("vol_t"), p.volatility(t), TIGHT);
+        assertTight(e.getDouble("drift"), p.drift(t, x), TIGHT);
+        assertTight(e.getDouble("diffusion"), p.diffusion(t, x), TIGHT);
+        assertTight(e.getDouble("expectation"), p.expectation(t, x, dt), TIGHT);
+        assertTight(e.getDouble("std_dev"), p.stdDeviation(t, x, dt), TIGHT);
+        assertTight(e.getDouble("variance"), p.variance(t, x, dt), TIGHT);
     }
 }

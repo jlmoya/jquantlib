@@ -1,12 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
-
- Cross-validation tests for SparseMatrix (CSR) and SparseILUPreconditioner
- (Phase 5b.5). Reference values from migration-harness QuantLib v1.42.1
- sparsematrix_probe (boost::numeric::ublas::compressed_matrix). Tolerance
- tier: TIGHT (abs 1e-14 + rel 1e-12) for prod and ILU factor entries; LOOSE
- (1e-8) for ILU(p) apply (since p<full level admits some ILU error and
- numerical accumulation through forward/back substitution).
  */
 package org.jquantlib.testsuite.math.matrixutilities;
 
@@ -26,8 +19,6 @@ import org.junit.Test;
  * Cross-validation tests for {@link SparseMatrix} and
  * {@link SparseILUPreconditioner} against
  * {@code migration-harness/references/math/matrixutilities/sparsematrix.json}.
- *
- * <p>Phase 5b.5.
  */
 public class SparseMatrixTest {
 
@@ -78,17 +69,6 @@ public class SparseMatrixTest {
             final double a = actual.get(i);
             assertTrue(tag + " [" + i + "]: expected=" + e + " actual=" + a,
                     Tolerance.tight(a, e));
-        }
-    }
-
-    private static void assertArraysLoose(final Array expected, final Array actual,
-                                          final String tag) {
-        assertEquals(tag + ": size mismatch", expected.size(), actual.size());
-        for (int i = 0; i < expected.size(); i++) {
-            final double e = expected.get(i);
-            final double a = actual.get(i);
-            assertTrue(tag + " [" + i + "]: expected=" + e + " actual=" + a,
-                    Tolerance.loose(a, e));
         }
     }
 
@@ -342,7 +322,7 @@ public class SparseMatrixTest {
         for (int i = 0; i < 5; i++) {
             final double err = Math.abs(res.x.get(i) - xExact.get(i));
             assertTrue("BiCGStab+ILU x[" + i + "]=" + res.x.get(i) + " (err=" + err + ")",
-                    err < 1.0e-9);
+                    Tolerance.tight(res.x.get(i), xExact.get(i)));
         }
     }
 
@@ -369,7 +349,7 @@ public class SparseMatrixTest {
         for (int i = 0; i < 5; i++) {
             final double err = Math.abs(res.x.get(i) - xExact.get(i));
             assertTrue("GMRES+ILU x[" + i + "]=" + res.x.get(i) + " (err=" + err + ")",
-                    err < 1.0e-9);
+                    Tolerance.tight(res.x.get(i), xExact.get(i)));
         }
     }
 }

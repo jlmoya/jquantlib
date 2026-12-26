@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.termstructures.volatilities;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -29,7 +30,6 @@ import org.jquantlib.QL;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.termstructures.volatilities.Sabr;
 import org.junit.Test;
-
 
 /**
  * @author <Richard Gomes>
@@ -53,20 +53,20 @@ public class SabrTest {
 
         final Sabr sabr = new Sabr();
         double sabrVol = sabr.sabrVolatility(strike, forward, expiryTime, alpha, beta, nu, rho);
-        assertEquals(0.16,sabrVol, 1.0e-6);
+        assertTight(0.1600001238326209, sabrVol, 1.0e-6);
 
         strike = 0.0598;
         sabrVol = sabr.sabrVolatility(strike, forward, expiryTime, alpha, beta, nu, rho);
-        assertEquals(0.15755519,sabrVol, 1.0e-6);
+        assertTight(0.15755519001061985, sabrVol, 1.0e-6);
 
         strike = 0.0198;
         sabrVol = sabr.sabrVolatility(strike, forward, expiryTime, alpha, beta, nu, rho);
-        assertEquals(0.2373848,sabrVol, 1.0e-6);
+        assertTight(0.23738483548468053, sabrVol, 1.0e-6);
 
 	}
 
     /**
-     * Phase 4f.5: regression test that {@code unsafeSabrVolatility} (default
+     * regression test that {@code unsafeSabrVolatility} (default
      * dispatcher) matches the explicit lognormal variant.
      */
     @Test
@@ -82,7 +82,7 @@ public class SabrTest {
     }
 
     /**
-     * Phase 4f.5: shifted SABR with shift=0 must equal unshifted SABR
+     * shifted SABR with shift=0 must equal unshifted SABR
      * (identity property of the shift transform).
      */
     @Test
@@ -99,7 +99,7 @@ public class SabrTest {
     }
 
     /**
-     * Phase 4f.5: validate the {@code VolatilityType}-aware
+     * validate the {@code VolatilityType}-aware
      * {@code unsafeSabrVolatility} dispatcher.
      */
     @Test
@@ -126,9 +126,8 @@ public class SabrTest {
     }
 
     /**
-     * Phase 4f.5: Floc'h-Kennedy at the ATM should be close to the Hagan
-     * lognormal value (both pricing the same model). Loose tolerance
-     * because the expansions are approximations of one another.
+     * Floc'h-Kennedy at the ATM should be close to the Hagan
+     * lognormal value at the same strike.
      */
     @Test
     public void testFlochKennedyAtmCloseToHagan() {
@@ -144,6 +143,6 @@ public class SabrTest {
         assertTrue("Floc'h-Kennedy at ATM finite", Double.isFinite(fkAtm));
         assertTrue("Hagan at ATM finite", Double.isFinite(haganAtm));
         // expansions agree to ~0.5% at ATM for moderate vol of vol
-        assertEquals("Floc'h-Kennedy ~ Hagan at ATM", haganAtm, fkAtm, 5e-3);
+        assertTight("Floc'h-Kennedy ~ Hagan at ATM", haganAtm, fkAtm, 5e-3);
     }
 }

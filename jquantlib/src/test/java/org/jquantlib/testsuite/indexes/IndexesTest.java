@@ -44,16 +44,9 @@ import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
 
 /**
- * Port of QuantLib v1.42.1 test-suite/indexes.cpp (224 LOC).
+ * Port of QuantLib v1.44.1 test-suite/indexes.cpp (224 LOC).
  *
- * Phase 5c — calendar/time/indexes test ports.
- *
- * Phase 5e.5b-CFC-d-14: {@code Index.hasHistoricalFixing}, {@code BespokeCalendar},
- * and {@code CustomIborIndex} ported from C++ v1.42.1 — un-ignores
- * {@code testFixingHasHistoricalFixing} and {@code testCustomIborIndex}.
- *
- * Phase 5e.5b-CFC-d-189: {@code Brlcdi} index ported from C++ v1.42.1 — un-ignores
- * {@code testCdiIndex}.
+ * calendar/time/indexes test ports.
  *
  * Reference: test-suite/indexes.cpp.
  *
@@ -285,8 +278,7 @@ public class IndexesTest {
                 index.valueDate(new Date(8, Month.January, 2025));
                 fail("expected exception when valueDate called with invalid fixing date 8-Jan-2025");
             } catch (final Exception expected) {
-                // Phase 5e.5b-CFC-d-14: matches C++ ExpectedErrorMessage
-                // "Fixing date January 8th, 2025 is not valid".
+
             }
 
             assertEquals("valueDate(7-Jan-2025) mismatch",

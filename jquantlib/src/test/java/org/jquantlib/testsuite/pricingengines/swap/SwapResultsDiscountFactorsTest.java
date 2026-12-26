@@ -18,7 +18,7 @@
  */
 package org.jquantlib.testsuite.pricingengines.swap;
 
-import static org.junit.Assert.assertEquals;
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertTrue;
 
 import org.jquantlib.Settings;
@@ -47,9 +47,9 @@ import org.junit.Test;
 
 /**
  * Spot checks for the per-leg {@code startDiscounts[i]} / {@code endDiscounts[i]}
- * fields populated by {@code DiscountingSwapEngine} (Phase 2q L0 A.2).
+ * fields populated by {@code DiscountingSwapEngine}.
  *
- * <p>Mirrors C++ v1.42.1 {@code DiscountingSwapEngine::calculate}
+ * <p>Mirrors C++ v1.44.1 {@code DiscountingSwapEngine::calculate}
  * (pricingengines/swap/discountingswapengine.cpp:71-105). For each leg, the
  * start discount is the curve's discount at the leg's start date (or
  * accrualStart for Coupon legs), and the end discount is at the leg's maturity.
@@ -63,7 +63,7 @@ public class SwapResultsDiscountFactorsTest {
     @Test
     public void discountingSwapEngine_populatesStartAndEndDiscounts() {
         // Reuse the ZCIIS setup from ZeroCouponInflationSwapTest (anchored on
-        // Phase 2p A.3): UKRPI on a 6-pillar curve with 5% Continuous A/365F
+        // UKRPI on a 6-pillar curve with 5% Continuous A/365F
         // FlatForward nominal discount curve.
         final Date evalDate = new Date(13, Month.August, 2007);
         new Settings().setEvaluationDate(evalDate);
@@ -173,13 +173,9 @@ public class SwapResultsDiscountFactorsTest {
         // Bit-exact equality with curve.discount(date).
         // Tolerance: TIGHT (1e-12 abs) since both sides come from the same
         // FlatForward.discount(date) implementation under the hood.
-        assertEquals("fixed-leg startDisc must match curve.discount(payDate[0])",
-                expectedFixed, startDisc0, 1.0e-12);
-        assertEquals("fixed-leg endDisc must match curve.discount(payDate[0])",
-                expectedFixed, endDisc0, 1.0e-12);
-        assertEquals("inflation-leg startDisc must match curve.discount(payDate[1])",
-                expectedInflation, startDisc1, 1.0e-12);
-        assertEquals("inflation-leg endDisc must match curve.discount(payDate[1])",
-                expectedInflation, endDisc1, 1.0e-12);
+        assertTight("fixed-leg startDisc must match curve.discount(payDate[0])", expectedFixed, startDisc0, 1.0e-12);
+        assertTight("fixed-leg endDisc must match curve.discount(payDate[0])", expectedFixed, endDisc0, 1.0e-12);
+        assertTight("inflation-leg startDisc must match curve.discount(payDate[1])", expectedInflation, startDisc1, 1.0e-12);
+        assertTight("inflation-leg endDisc must match curve.discount(payDate[1])", expectedInflation, endDisc1, 1.0e-12);
     }
 }

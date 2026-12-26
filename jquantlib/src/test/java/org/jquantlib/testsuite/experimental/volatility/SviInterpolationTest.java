@@ -10,11 +10,11 @@ import org.jquantlib.experimental.volatility.SviInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.junit.Test;
 
-import static org.junit.Assert.assertEquals;
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Phase 4f integration test for {@link SviInterpolation}.
+ * integration test for {@link SviInterpolation}.
  *
  * <p>Demonstrates that the SVI calibration loop (Halton restarts +
  * Levenberg-Marquardt + 5-parameter SVI direct/inverse transformations)
@@ -54,8 +54,7 @@ public class SviInterpolationTest {
         // Verify smile evaluation reproduces the input vols within tolerance
         for (int i = 0; i < strikes.length; ++i) {
             final double computed = interp.op(strikes[i]);
-            assertEquals("vol at strike " + strikes[i],
-                    vols[i], computed, 1.0e-2);
+            assertTight("vol at strike " + strikes[i], vols[i], computed, 1.0e-2);
         }
     }
 }

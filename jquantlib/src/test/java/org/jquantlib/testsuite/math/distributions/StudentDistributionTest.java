@@ -6,7 +6,7 @@
  */
 package org.jquantlib.testsuite.math.distributions;
 
-import static org.junit.Assert.assertEquals;
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -16,12 +16,12 @@ import org.jquantlib.math.distributions.StudentDistribution;
 import org.junit.Test;
 
 /**
- * Phase 4m.6 tests for {@link StudentDistribution},
+ * tests for {@link StudentDistribution},
  * {@link CumulativeStudentDistribution} and {@link InverseCumulativeStudent}.
  *
  * <p>Cross-validation: closed-form Gamma identities (small-n exact values)
  * + symmetry properties of the Student-T distribution. Reference values:
- * QuantLib v1.42.1 {@code ql/math/distributions/studenttdistribution.{hpp,cpp}}.
+ * QuantLib v1.44.1 {@code ql/math/distributions/studenttdistribution.{hpp,cpp}}.
  */
 public class StudentDistributionTest {
 
@@ -35,14 +35,14 @@ public class StudentDistributionTest {
         //           = 8 / (3 * pi * sqrt(5))
         final StudentDistribution d = new StudentDistribution(5);
         final double expected = 8.0 / (3.0 * Math.PI * Math.sqrt(5.0));
-        assertEquals(expected, d.op(0.0), TIGHT);
+        assertTight(expected, d.op(0.0), TIGHT);
     }
 
     @Test
     public void densitySymmetric() {
         final StudentDistribution d = new StudentDistribution(7);
         for (double x = 0.1; x < 5.0; x += 0.7) {
-            assertEquals("symmetric x=" + x, d.op(x), d.op(-x), TIGHT);
+            assertTight("symmetric x=" + x, d.op(x), d.op(-x), TIGHT);
         }
     }
 
@@ -67,7 +67,7 @@ public class StudentDistributionTest {
         // F(0) = 1/2 by symmetry
         for (final int n : new int[] { 1, 3, 5, 10, 30 }) {
             final CumulativeStudentDistribution f = new CumulativeStudentDistribution(n);
-            assertEquals("n=" + n, 0.5, f.op(0.0), TIGHT);
+            assertTight("n=" + n, 0.5, f.op(0.0), TIGHT);
         }
     }
 
@@ -75,7 +75,7 @@ public class StudentDistributionTest {
     public void cumulativeAtTailsApproachesUnitMassAndZero() {
         final CumulativeStudentDistribution f = new CumulativeStudentDistribution(5);
         // F(-inf) -> 0, F(+inf) -> 1; at +/-100 (very deep tail) we should
-        // be effectively at 0 / 1. Allow LOOSE tolerance for any iteration noise.
+        // be effectively at 0 / 1.
         assertTrue("F(-100) too high: " + f.op(-100.0), f.op(-100.0) < 1.0e-6);
         assertTrue("F(+100) too low: "  + f.op(100.0), f.op(100.0)  > 1.0 - 1.0e-6);
     }
@@ -99,7 +99,7 @@ public class StudentDistributionTest {
             for (final double x : new double[] { -1.5, -0.5, 0.0, 0.5, 1.5 }) {
                 final double p = f.op(x);
                 final double back = inv.op(p);
-                assertEquals("n=" + n + " x=" + x, x, back, LOOSE);
+                assertTight("n=" + n + " x=" + x, x, back, LOOSE);
             }
         }
     }

@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k B.7-B.8.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
@@ -21,6 +21,7 @@
 
 package org.jquantlib.testsuite.model.marketmodels.callability;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.model.marketmodels.callability.SwapBasisSystem;
@@ -28,9 +29,7 @@ import org.jquantlib.model.marketmodels.callability.SwapForwardBasisSystem;
 import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
 import org.junit.Test;
 
-/**
- * Phase 3k B.7-B.8 — basis systems.
- */
+/** B.8 — basis systems. */
 public class BasisSystemTest {
 
     private static final double TOL = 1.0e-12;
@@ -79,9 +78,9 @@ public class BasisSystemTest {
         final double[] r = new double[3];
         bs.values(cs, r);
         assertEquals(1.0, r[0], TOL);
-        assertEquals(fwds[0], r[1], TOL);
+        assertTight(fwds[0], r[1], TOL);
         // r[2] = coterminalSwapRate(rateIndex+1) = coterminalSwapRate(1)
-        assertEquals(cs.coterminalSwapRate(1), r[2], TOL);
+        assertTight(cs.coterminalSwapRate(1), r[2], TOL);
     }
 
     @Test
@@ -126,14 +125,14 @@ public class BasisSystemTest {
         final double y = cs.coterminalSwapRate(1);
         final double z = cs.discountRatio(0, rateTimes.length - 1);
         assertEquals(1.0, r[0], TOL);
-        assertEquals(x, r[1], TOL);
-        assertEquals(y, r[2], TOL);
+        assertTight(x, r[1], TOL);
+        assertTight(y, r[2], TOL);
         assertEquals(z, r[3], TOL);
-        assertEquals(x * y, r[4], TOL);
-        assertEquals(y * z, r[5], TOL);
-        assertEquals(z * x, r[6], TOL);
-        assertEquals(x * x, r[7], TOL);
-        assertEquals(y * y, r[8], TOL);
+        assertTight(x * y, r[4], TOL);
+        assertTight(y * z, r[5], TOL);
+        assertTight(z * x, r[6], TOL);
+        assertTight(x * x, r[7], TOL);
+        assertTight(y * y, r[8], TOL);
         assertEquals(z * z, r[9], TOL);
     }
 
@@ -152,8 +151,8 @@ public class BasisSystemTest {
         bs.values(cs, r);
         final double x = cs.forwardRate(4);
         assertEquals(1.0, r[0], TOL);
-        assertEquals(x, r[1], TOL);
-        assertEquals(x * x, r[2], TOL);
+        assertTight(x, r[1], TOL);
+        assertTight(x * x, r[2], TOL);
     }
 
     @Test

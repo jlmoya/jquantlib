@@ -1,22 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Phase 4d — CmsSpreadCoupon family cross-validation tests.
-
- This source code is release under the BSD License.
-
- This file is part of JQuantLib, a free-software/open-source library
- for financial quantitative analysts and developers - http://jquantlib.org/
-
- JQuantLib is free software: you can redistribute it and/or modify it
- under the terms of the JQuantLib license.  You should have received a
- copy of the license along with this program; if not, please email
- <jquant-devel@lists.sourceforge.net>. The license is also available online at
- <http://www.jquantlib.org/index.php/LICENSE.TXT>.
-
- This program is distributed in the hope that it will be useful, but WITHOUT
- ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
- FOR A PARTICULAR PURPOSE.  See the license for more details.
-*/
+ */
 
 /*
  Copyright (C) 2018 Peter Caspers
@@ -207,8 +191,6 @@ public class CmsSpreadCouponTest {
     }
 
     /**
-     * Port of C++ {@code testCouponPricing} (Phase 5e.5b-CFC-d-88).
-     *
      * <p>Cross-validates the Java {@link LognormalCmsSpreadPricer} (driven by a
      * {@link LinearTsrPricer} underlying CMS coupon pricer) against pinned
      * reference rates produced by the same C++ classes at v1.42.1 commit

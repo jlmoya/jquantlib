@@ -47,8 +47,6 @@ import org.jquantlib.time.TimeGrid;
 import org.junit.Test;
 
 /**
- * Structural tests for {@link LongstaffSchwartzPathPricer} (Phase 5h.5-MC-AME WI-3).
- *
  * <p>Validates the calibration / pricing two-phase state machine using a
  * simple synthetic {@link EarlyExercisePathPricer} (American-call-style
  * payoff against a fixed strike on a 5-step uniform path).
@@ -80,7 +78,6 @@ public class LongstaffSchwartzPathPricerTest {
             return b;
         }
     }
-
 
     @Test
     public void testCalibrationPhaseStoresAndReturnsZero() {
@@ -153,11 +150,7 @@ public class LongstaffSchwartzPathPricerTest {
 
     @Test
     public void testMultiPathCalibrateAndPrice() {
-        // Validates that LongstaffSchwartzPathPricer<MultiPath, Array>
-        // (Phase MC-extras WI-2) correctly routes through the new
-        // multi-variate GeneralLinearLeastSquares constructor at every
-        // backward induction step, and produces a positive price for an
-        // ITM 2-asset American max call.
+
         final Date today = new Date(15, Month.January, 2026);
         new org.jquantlib.Settings().setEvaluationDate(today);
         final TimeGrid grid = new TimeGrid(1.0, 4); // 5 points: 0, 0.25, ..., 1.0

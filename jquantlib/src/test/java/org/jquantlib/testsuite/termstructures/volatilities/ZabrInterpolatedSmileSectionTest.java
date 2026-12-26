@@ -24,6 +24,7 @@ import org.jquantlib.time.Month;
 import org.json.JSONObject;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
@@ -44,8 +45,6 @@ import static org.junit.Assert.assertTrue;
  *
  * <p>The ZabrEvaluationTag tests verify the 1:1 mapping between the
  * sealed tag hierarchy and {@link ZabrSmileSection.Evaluation}.
- *
- * <p>L2-C Phase 2 forward closure.
  */
 public class ZabrInterpolatedSmileSectionTest {
 
@@ -188,7 +187,7 @@ public class ZabrInterpolatedSmileSectionTest {
         final double v0 = sec.volatility(0.050);
         sec.update(); // mark dirty
         final double v1 = sec.volatility(0.050); // recalc → same result
-        assertEquals(v0, v1, 1e-12);
+        assertTight(v0, v1, 1e-12);
     }
 
     // ------------------------------------------------------------------

@@ -68,7 +68,7 @@ import static org.junit.Assert.fail;
 public class BatesModelTest {
 
     /**
-     * Phase 5h.5 port of C++ {@code testAnalyticVsBlack}: collapse all
+     * port of C++ {@code testAnalyticVsBlack}: collapse all
      * four Bates engines to the Black-Scholes limit and check NPV
      * matches the Black formula.
      *
@@ -160,7 +160,7 @@ public class BatesModelTest {
     }
 
     /**
-     * Phase 5h.5-Bates-c port of C++
+     * port of C++
      * {@code testAnalyticAndMcVsJumpDiffusion}: collapse Bates to a
      * Merton-76 limit (sigma -> 0, kappa fixed, theta = v0) and verify
      * both the analytic {@link BatesEngine} and the Monte-Carlo
@@ -282,7 +282,7 @@ public class BatesModelTest {
     }
 
     /**
-     * Phase 5h.5-Bates-b port of C++ {@code testAnalyticVsMCPricing}:
+     * port of C++ {@code testAnalyticVsMCPricing}:
      * cross-validate {@link BatesEngine} (analytic Bates) against
      * {@link MCEuropeanHestonEngine} (multi-asset MC of the Bates process)
      * across the four canonical Heston parameter sets ('t Hout case 1,

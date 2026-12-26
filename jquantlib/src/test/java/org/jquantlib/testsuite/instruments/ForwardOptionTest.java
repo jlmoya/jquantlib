@@ -465,26 +465,6 @@ public class ForwardOptionTest {
      * greek (delta requires {@code strikeSensitivity}; rho, dividendRho,
      * vega are simply not populated by the binomial pricer), the forward
      * engine also reports the same greek as unavailable.
-     *
-     * <p>Java implementation differences:
-     * <ul>
-     *   <li>C++ has a templated {@code ForwardVanillaEngine<Engine>};
-     *       Java's {@link ForwardVanillaEngine} hardcodes
-     *       {@link org.jquantlib.pricingengines.AnalyticEuropeanEngine}
-     *       but exposes a protected {@code buildInnerEngine} hook
-     *       (added Phase 5e.5b-CFC-d-58) — overridden here via
-     *       {@link BinomialInnerForwardEngine}.
-     *   <li>C++ {@code BinomialVanillaEngine::calculate} throws
-     *       {@code QuantLib::Error} when an un-set greek is requested;
-     *       Java {@link BinomialVanillaEngine#calculate()} leaves rho,
-     *       vega, dividendRho as {@code Double.NaN}. The Java accessor
-     *       {@code OneAssetOption.rho()} et al. only checks
-     *       {@code NULL_REAL == Double.MAX_VALUE}, so NaN returns
-     *       silently. The forward engine maps NaN-input greeks to
-     *       {@code NULL_REAL}, so {@code option.rho()} et al. throw.
-     *       Test verifies: whenever the binomial control engine fails to
-     *       supply a usable value, the forward engine fails too.
-     * </ul>
      */
     @Test
     public void testGreeksInitialization() {

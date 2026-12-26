@@ -12,6 +12,7 @@
 
 package org.jquantlib.testsuite.math.matrixutilities;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -21,9 +22,7 @@ import org.jquantlib.math.matrixutilities.BasisIncompleteOrdered;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.junit.Test;
 
-/**
- * Tests for {@link BasisIncompleteOrdered} — Phase 3j Track B align.
- */
+/** Tests for {@link BasisIncompleteOrdered}. */
 public class BasisIncompleteOrderedTest {
 
     public BasisIncompleteOrderedTest() {
@@ -46,8 +45,8 @@ public class BasisIncompleteOrderedTest {
         assertEquals(2, m.rows());
         assertEquals(2, m.columns());
         assertEquals(1.0, m.get(0, 0), TOL);
-        assertEquals(0.0, m.get(0, 1), TOL);
-        assertEquals(0.0, m.get(1, 0), TOL);
+        assertTight(0.0, m.get(0, 1), TOL);
+        assertTight(0.0, m.get(1, 0), TOL);
         assertEquals(1.0, m.get(1, 1), TOL);
     }
 
@@ -68,9 +67,9 @@ public class BasisIncompleteOrderedTest {
         assertTrue(b.addVector(new double[]{1.0, 1.0, 0.0}));
         final Matrix m = b.getBasisAsRowsInMatrix();
         assertEquals(2, m.rows());
-        assertEquals(0.0, m.get(1, 0), TOL);
+        assertTight(0.0, m.get(1, 0), TOL);
         assertEquals(1.0, m.get(1, 1), TOL);
-        assertEquals(0.0, m.get(1, 2), TOL);
+        assertTight(0.0, m.get(1, 2), TOL);
     }
 
     /** Dimension mismatch must throw. */

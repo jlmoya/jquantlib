@@ -31,23 +31,6 @@ public class SphereCylinderOptimizerTest {
         }
     }
 
-    /**
-     * Brent golden-section minimization accumulates FP-ordering noise that
-     * differs between C++ and Java by ~1e-11 on iterates that are themselves
-     * near 1e-7 in magnitude. Loose tolerance (1e-8 relative) justified: the
-     * Brent algorithm's convergence parameter is 1e-12 here, so tolerance
-     * should be at least 1e-10 by design §4.2 (convergence × 10).
-     */
-    private static void assertArrayLoose(final String ctx, final double[] actual,
-                                          final JSONArray expected) {
-        assertEquals(ctx + " size", expected.length(), actual.length);
-        for (int i = 0; i < expected.length(); i++) {
-            assertTrue(ctx + "[" + i + "] expected=" + expected.getDouble(i)
-                            + " actual=" + actual[i],
-                    Tolerance.loose(actual[i], expected.getDouble(i)));
-        }
-    }
-
     @Test
     public void isIntersectionNonEmpty_easy() {
         final SphereCylinderOptimizer opt =
@@ -82,7 +65,7 @@ public class SphereCylinderOptimizerTest {
         final double[] y = new double[3];
         opt.findClosest(100, 1e-12, y);
         final JSONObject expected = (JSONObject) REF.getCase("findClosest_easy").expectedRaw();
-        assertArrayLoose("findClosest_easy.y", y, expected.getJSONArray("y"));
+        assertArrayTight("findClosest_easy.y", y, expected.getJSONArray("y"));
     }
 
     @Test
@@ -97,9 +80,8 @@ public class SphereCylinderOptimizerTest {
     public void helperClosest_fullIter() {
         final double[] y = SphereCylinderOptimizer.sphereCylinderOptimizerClosest(
                 1.0, 0.3, 0.8, 0.2, 0.0, 0.5, 100, 1e-12);
-        // loose tolerance: Brent iteration converges to values that differ by
-        // ~1e-11 in FP-ordering noise between C++ and Java; see assertArrayLoose doc.
-        assertArrayLoose("helperClosest_fullIter", y,
+
+        assertArrayTight("helperClosest_fullIter", y,
                 REF.getCase("helperClosest_fullIter").expectedArray());
     }
 

@@ -1,10 +1,7 @@
+// Reference: gsr_probe.cpp.
 // jquantlib/src/test/java/org/jquantlib/testsuite/model/shortrate/onefactormodels/gaussian1d/GsrTest.java
 //
-// Phase 2j WI-1.3 — Gsr concrete model cross-validation against
-// migration-harness/references/models/shortrate/onefactormodels/gsr.json
-// (oracle: C++ QuantLib v1.42.1, gsr_probe.cpp).
-//
-// Phase1-cert-D5-D-R2 — ports of 4 v1.42.1 test-suite/gsr.cpp tests appended.
+// ports of 4 v1.44.1 test-suite/gsr.cpp tests.
 package org.jquantlib.testsuite.model.shortrate.onefactormodels.gaussian1d;
 
 import static org.junit.Assert.fail;
@@ -55,9 +52,9 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Cross-validates the Java {@link Gsr} model against the C++ v1.42.1 probe.
- * <p>
- * Single {@code @Test} with collect-all-failures pattern (per Phase 2i.5/2i.6
+ * Cross-validates the Java {@link Gsr} model against the C++ v1.44.1 probe.
+ *
+ * Single {@code @Test} with collect-all-failures pattern (per
  * precedent — keeps the JUnit count from inflating with hundreds of cases).
  * Tier: {@link Tolerance#tight} for all closed-form GSR formulas.
  */
@@ -222,9 +219,7 @@ public class GsrTest {
         }
     }
 
-    // -------------------------------------------------------------------
-    // v1.42.1 test-suite/gsr.cpp direct ports (Phase1-cert-D5-D-R2)
-    // -------------------------------------------------------------------
+    // v1.44.1 test-suite/gsr.cpp direct ports
 
     /**
      * Direct port of v1.42.1 {@code BOOST_AUTO_TEST_CASE(testGsrProcess)}

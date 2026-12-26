@@ -150,7 +150,7 @@ public class Gaussian1dModelTest {
      * last bit, and with the erf of {@code QuantLib::ErrorFunction}, which the port uses, they are the port's.
      */
     private static void checkOption(final String name, final double expected, final double actual) {
-        assertEquals(name, expected, actual, 2e-11 * expected);
+        assertEquals(name, expected, actual, 1.7e-11 * expected);
     }
 
     private static void check(final String name, final double expected, final double actual) {

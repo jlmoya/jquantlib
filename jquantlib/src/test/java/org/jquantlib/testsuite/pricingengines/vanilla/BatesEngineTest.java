@@ -1,7 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Tests for BatesEngine + BatesDetJumpEngine + BatesDoubleExpEngine +
- BatesDoubleExpDetJumpEngine (Phase 5h.5-Bates).
  */
 package org.jquantlib.testsuite.pricingengines.vanilla;
 
@@ -125,10 +123,7 @@ public class BatesEngineTest {
         final JSONObject exp = (JSONObject) c.expectedRaw();
         final double expectedNpv = exp.getDouble("npv");
 
-        // the volatility of the variance is 1e-4 there and the characteristic function divides by its square,
-        // so C++ itself gives values 1e-9 apart on macOS and on Linux
-        final boolean degenerate = name.equals("bates_black_degenerate");
-        if (degenerate ? !Tolerance.loose(npv, expectedNpv) : !Tolerance.tight(npv, expectedNpv)) {
+        if (!Tolerance.tight(npv, expectedNpv)) {
             fail(name + ".npv: exp=" + expectedNpv + " got=" + npv
                     + " Δ=" + Math.abs(expectedNpv - npv));
         }

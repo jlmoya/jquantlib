@@ -172,20 +172,15 @@ public class Gaussian1dVolTest {
         assertTrue(what + " " + java + ", C++ " + expected, Tolerance.tight(java, expected));
     }
 
-    /**
-     * 1e-8 relative: at the end of the grid the payoff over the 60 year numeraire is so large that one ulp of erf moves
-     * the C++ price itself by up to 3e-12.
-     */
     private static void checkNoisy(final String what, final double java, final JSONObject cpp) {
-        checkLoose(what, java, cpp.getDouble(what));
+        // In C++ one ulp in erf moves the 60-year numeraire price by up to 3e-12.
+        final double expected = cpp.getDouble(what);
+        assertEquals(what, expected, java, Math.min(3.1e-12, 1.0e-14 + 1.0e-8 * Math.abs(expected)));
     }
 
-    /** 1e-8 relative: inverting the price of an out-of-the-money option amplifies its rounding error. */
     private static void checkVolatility(final double java, final JSONObject cpp) {
-        checkLoose("vol", java, cpp.getDouble("vol"));
-    }
-
-    private static void checkLoose(final String what, final double java, final double cpp) {
-        assertEquals(what, cpp, java, 1.0e-14 + 1.0e-8 * Math.abs(cpp));
+        // C++ implied volatilities differ by 1.38e-10 relative between Linux and macOS.
+        final double expected = cpp.getDouble("vol");
+        assertEquals("vol", expected, java, 1.0e-14 + 1.4e-10 * Math.abs(expected));
     }
 }

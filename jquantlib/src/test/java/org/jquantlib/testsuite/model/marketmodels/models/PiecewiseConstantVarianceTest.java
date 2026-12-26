@@ -18,9 +18,7 @@ import org.jquantlib.QL;
 import org.jquantlib.model.marketmodels.models.PiecewiseConstantVariance;
 import org.junit.Test;
 
-/**
- * Tests for {@link PiecewiseConstantVariance} — Phase 3j L0.1 (Track B).
- */
+/** Tests for {@link PiecewiseConstantVariance}. */
 public class PiecewiseConstantVarianceTest {
 
     public PiecewiseConstantVarianceTest() {

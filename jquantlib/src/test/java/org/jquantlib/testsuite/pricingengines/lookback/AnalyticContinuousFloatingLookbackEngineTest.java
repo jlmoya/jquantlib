@@ -6,7 +6,7 @@
  */
 package org.jquantlib.testsuite.pricingengines.lookback;
 
-import static org.junit.Assert.assertEquals;
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
@@ -98,8 +98,7 @@ public class AnalyticContinuousFloatingLookbackEngineTest {
         option.setPricingEngine(new AnalyticContinuousFloatingLookbackEngine(process));
 
         final double npv = option.NPV();
-        assertEquals("npv mismatch for " + caseName,
-                expectedNpv, npv, ABS_TOL);
+        assertTight("npv mismatch for " + caseName, expectedNpv, npv, ABS_TOL);
     }
 
     @Test public void callAtmMin100_1y_v20()       { runCase("call_atm_min100_1y_v20"); }

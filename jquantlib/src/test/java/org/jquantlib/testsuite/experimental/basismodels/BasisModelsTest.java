@@ -63,16 +63,12 @@ import org.junit.Test;
  * <p>Cross-validated against C++ market data block (terms, discRates,
  * proj3mRates, proj6mRates, capletVols, swaptionVols). Tolerances mirror C++:
  * <ul>
- *   <li>SwaptionCashFlows: {@code 1e-8} (TIGHT).</li>
- *   <li>TenorOptionletVTS: {@code 0.0001} (1bp) for the de-correlation
- *       inequality test and {@code 0.001}/{@code 0.0001} (10bp/1bp) for the
- *       perfect-correlation reconstruction test (per C++).</li>
- *   <li>TenorSwaptionVTS: {@code 1e-8} (TIGHT) for reconstruction tests.</li>
+ * <li>SwaptionCashFlows: {@code 1e-8} (TIGHT).</li>
+ * <li>TenorOptionletVTS: {@code 0.0001} (1bp) for the de-correlation
+ * inequality test and {@code 0.001}/{@code 0.0001} (10bp/1bp) for the
+ * perfect-correlation reconstruction test (per C++).</li>
+ * <li>TenorSwaptionVTS: {@code 1e-8} (TIGHT) for reconstruction tests.</li>
  * </ul>
- *
- * <p>Phase 5e.5b-CFC-d-78 — bodies wired up against the now-ported
- * {@link SwaptionCashFlows}, {@link TenorOptionletVTS}, and
- * {@link TenorSwaptionVTS} classes.
  */
 public class BasisModelsTest {
 

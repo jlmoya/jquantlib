@@ -1,9 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
-
- Cross-validation of the {@link AmericanPathPricer} port against C++
- QuantLib v1.42.1 reference values produced by the
- {@code american_path_pricer_probe}. See Phase 5h.5-MC.
  */
 package org.jquantlib.testsuite.pricingengines.vanilla;
 

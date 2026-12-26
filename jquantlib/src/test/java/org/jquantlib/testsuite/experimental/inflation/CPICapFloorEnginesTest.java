@@ -1,10 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for InterpolatingCPICapFloorEngine against
- QuantLib v1.42.1 via
- migration-harness/references/experimental/inflation/cpi_cap_floor_engines.json
- (Phase 2s C.2).
-*/
+ */
 package org.jquantlib.testsuite.experimental.inflation;
 
 import java.util.ArrayList;

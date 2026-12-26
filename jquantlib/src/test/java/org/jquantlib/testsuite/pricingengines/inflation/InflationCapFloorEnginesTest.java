@@ -1,10 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for InflationCapFloorEngines (Black, UnitDisplaced
- Black, Bachelier) against QuantLib v1.42.1 via
- migration-harness/references/pricingengines/inflation/inflation_cap_floor_engines.json
- (Phase 2r C.2).
-*/
+ */
 package org.jquantlib.testsuite.pricingengines.inflation;
 
 import java.util.ArrayList;
@@ -59,7 +55,7 @@ import static org.junit.Assert.fail;
  *
  * <p>Tier rationale: cap/floor NPV involves a Black / Bachelier integral
  * over multiple optionlets with a YoY curve interpolation lookup —
- * LOOSE per design §4.2.
+ * TIGHT per design §4.2.
  */
 public class InflationCapFloorEnginesTest {
 
@@ -216,7 +212,7 @@ public class InflationCapFloorEnginesTest {
                                    final List<String> mismatches,
                                    final double actual) {
         final double exp = expected.getDouble(key);
-        if (!Tolerance.loose(actual, exp)) {
+        if (!Tolerance.tight(actual, exp)) {
             mismatches.add(String.format("%s.%s: expected=%.17e actual=%.17e diff=%.3e",
                     name, key, exp, actual, Math.abs(actual - exp)));
         }

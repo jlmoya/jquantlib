@@ -1,8 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Phase 5d.5-Bonds-b — IborLeg builder additions
- (withPaymentLag, withPaymentCalendar, withExCouponPeriod, inArrears()).
-*/
+ */
 package org.jquantlib.testsuite.cashflows;
 
 import static org.junit.Assert.assertEquals;
@@ -38,9 +36,9 @@ import org.junit.Test;
 
 /**
  * Unit tests for the {@link IborLeg} builder methods added in
- * Phase 5d.5-Bonds-b: {@code inArrears()} (no-arg overload),
+ * {@code inArrears()} (no-arg overload),
  * {@code withPaymentLag(int)}, {@code withPaymentCalendar(Calendar)},
- * {@code withExCouponPeriod(...)}.  Mirrors C++ v1.42.1
+ * {@code withExCouponPeriod(...)}.  Mirrors C++ v1.44.1
  * {@code ql/cashflows/iborcoupon.cpp}.
  */
 public class IborLegBuilderTest {
@@ -104,7 +102,7 @@ public class IborLegBuilderTest {
     @Test
     public void defaultPaymentBehaviourMatchesPriorImpl() {
         // Without calling withPaymentCalendar / withPaymentLag, the leg
-        // should produce the same payment dates as before Phase 5d.5-Bonds-b
+        // should produce the same payment dates as before
         // (which used schedule.calendar() with paymentLag=0). Smoke-check
         // payment dates land on TARGET business days.
         final IborIndex idx = makeEuribor3M();

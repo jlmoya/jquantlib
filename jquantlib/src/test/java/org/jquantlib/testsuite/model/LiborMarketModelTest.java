@@ -85,36 +85,6 @@ import org.junit.Test;
  * Java port of {@code test-suite/libormarketmodel.cpp} v1.42.1 (465 LOC,
  * 4 test cases).
  *
- * <p>Status (Phase 5e.5b-CFC-d-138):
- * <ul>
- *   <li>{@code testSimpleCovarianceModels} — <strong>body-filled</strong>
- *       (Phase 5e.5b-CFC-d-132). Exercises the exponential correlation
- *       reconstruction, the linear-exponential vol surface against its
- *       closed-form, and the {@link LfmCovarianceProxy} diffusion ↔
- *       covariance identity.</li>
- *   <li>{@code testCapletPricing} — <strong>body-filled</strong>.
- *       Builds a 10-period {@link LiborForwardModelProcess} on Euribor6M,
- *       bootstraps lambdas via {@link LfmHullWhiteParameterization}, feeds
- *       the resulting diagonal-vol model into {@link LiborForwardModel},
- *       and prices a 4% cap through {@link AnalyticCapFloorEngine}.
- *       Compares against the C++ reference NPV 0.015853935178.</li>
- *   <li>{@code testSwaptionPricing} — <strong>body-filled</strong>.
- *       Verifies (a) {@link LiborForwardModel#S_0} matches the fair-rate of
- *       the par forward swap and (b) the {@link LfmSwaptionEngine} NPV is
- *       within 2.35 × MC-standard-error of a 5000-trial Monte-Carlo path
- *       reference over the {@link LiborForwardModelProcess} via
- *       {@link MultiPathGenerator} + PseudoRandom (Mersenne Twister + inverse
- *       cumulative normal) RSG.</li>
- *   <li>{@code testCalibration} — <strong>body-filled</strong>
- *       (Phase 5e.5b-CFC-d-229). Builds 12 {@link CapHelper}s priced via
- *       {@link AnalyticCapFloorEngine} and 49 {@link SwaptionHelper}s priced
- *       via {@link LfmSwaptionEngine} against a fixed market vol surface,
- *       then runs {@link LiborForwardModel#calibrate} with
- *       {@link LevenbergMarquardt} (1e-6 tol) + {@link EndCriteria}
- *       (2000 iter, 100 stationary, 1e-6 epsilons). Asserts the calibration
- *       residual sqrt(sum diff^2) < 8e-3, matching C++ verbatim.</li>
- * </ul>
- *
  * <p>Source: {@code test-suite/libormarketmodel.cpp} v1.42.1 @
  * {@code 099987f0ca}.
  */
@@ -316,8 +286,7 @@ public class LiborMarketModelTest {
         // Mirror of C++ BOOST_AUTO_TEST_CASE(testCalibration)
         // (test-suite/libormarketmodel.cpp:228-328).
         final int size = 14;
-        // C++ uses tolerance 8e-3 against sqrt(sum_i diff_i^2). Java keeps
-        // this tier (LOOSE per CLAUDE.md: do not loosen below 1e-2).
+        // The C++ comparison uses the Euclidean norm of the errors.
         final double tolerance = 8e-3;
 
         final double[] capVols = {

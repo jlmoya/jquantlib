@@ -1,5 +1,5 @@
 /*
-Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k A.7.
+Copyright (C) 2026 Jose Moya.
 
 This source code is release under the BSD License.
 
@@ -19,6 +19,7 @@ FOR A PARTICULAR PURPOSE.  See the license for more details.
 
 package org.jquantlib.testsuite.model.marketmodels.products.multistep;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -86,7 +87,7 @@ public class MultiStepSimpleProductsTest {
                 if (i == step) {
                     assertEquals(1, nCF[i]);
                     final double expected = (forwardRates[i] - strikes[i]) * accruals[i];
-                    assertEquals(expected, cf[i][0].amount, TOL);
+                    assertTight(expected, cf[i][0].amount, TOL);
                 } else {
                     assertEquals(0, nCF[i]);
                 }
@@ -122,7 +123,7 @@ public class MultiStepSimpleProductsTest {
             p.nextTimeStep(state, nCF, cf);
             assertEquals(1, nCF[step]);
             final double payoff = Math.max(forwardRates[step] - 0.045, 0.0);
-            assertEquals(payoff * accruals[step], cf[step][0].amount, TOL);
+            assertTight(payoff * accruals[step], cf[step][0].amount, TOL);
         }
     }
 
@@ -151,8 +152,8 @@ public class MultiStepSimpleProductsTest {
             final boolean done = p.nextTimeStep(state, nCF, cf);
             assertEquals(2, nCF[0]);
             // payer: multiplier=+1 → fixed leg negative, floating leg positive
-            assertEquals(-fixedRate * fa[step], cf[0][0].amount, TOL);
-            assertEquals(forwardRates[step] * fla[step], cf[0][1].amount, TOL);
+            assertTight(-fixedRate * fa[step], cf[0][0].amount, TOL);
+            assertTight(forwardRates[step] * fla[step], cf[0][1].amount, TOL);
             if (step == 3) {
                 assertTrue(done);
             }
@@ -178,8 +179,8 @@ public class MultiStepSimpleProductsTest {
         final MarketModelMultiProduct.CashFlow[][] cf = allocate(1, 2);
         p.nextTimeStep(state, nCF, cf);
         // receiver: multiplier=-1 → fixed leg positive, floating leg negative
-        assertEquals(+fixedRate * fa[0], cf[0][0].amount, TOL);
-        assertEquals(-forwardRates[0] * fla[0], cf[0][1].amount, TOL);
+        assertTight(+fixedRate * fa[0], cf[0][0].amount, TOL);
+        assertTight(-forwardRates[0] * fla[0], cf[0][1].amount, TOL);
     }
 
     @Test

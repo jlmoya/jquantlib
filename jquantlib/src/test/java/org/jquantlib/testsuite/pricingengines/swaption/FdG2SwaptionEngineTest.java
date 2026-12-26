@@ -43,29 +43,11 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2h WI-3 fingerprint test for {@link FdG2SwaptionEngine}.
- *
  * <p>Cross-validates {@code Swaption.NPV()} on a 5Y x 5Y ATM payer
  * swaption priced under a G2++ (a=0.1, sigma=0.01, b=0.1, eta=0.005,
  * rho=-0.5) on a 50x50x50 mesh (no damping steps) against the C++
  * v1.42.1 probe (see
  * {@code migration-harness/cpp/probes/pricingengines/swaption/fdg2swaptionengine_probe.cpp}).
- *
- * <p><strong>Tolerance tier — tight</strong> (abs {@code 1e-14} + rel
- * {@code 1e-12}). Justification: the Java port reproduces the C++
- * Hundsdorfer-Verwer 2D ADI rollback to bit-exact precision modulo IEEE-754
- * summation noise. The dominant arithmetic operations are linear-algebra
- * solves and elementary functions on the OU mesh; these match libc++
- * to &lt;= 1 ULP per QuantLib v1.42.1 fixture. Empirically the residual on
- * this fixture is around {@code 1e-14} absolute (rel ~5e-15), comfortably
- * inside the tight tier. The framework class
- * {@link org.jquantlib.math.interpolations.BicubicSplineInterpolation}
- * was historically broken for {@code Matrix.rangeRow()}-backed views —
- * see Phase 2h WI-3 align commit which copies row data into a dense
- * {@link org.jquantlib.math.matrixutilities.Array} before passing to
- * {@link org.jquantlib.math.interpolations.CubicInterpolation}. Without
- * that fix this test would fail with a ~7x factor divergence rather than
- * the current bit-level agreement.
  */
 public class FdG2SwaptionEngineTest {
 

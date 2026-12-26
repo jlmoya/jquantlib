@@ -67,10 +67,7 @@ public class ShortRateModelsV143Test {
     }
 
     /**
-     * The model observes its term structure, so relinking the handle must move the initial short rate with it. The
-     * Java port previously left {@code r0} at whatever the curve said when the model was constructed, and documented
-     * that as a caveat — meaning every quantity derived from {@code r0} silently used a stale rate after a relink.
-     * <p>
+     * Relinking the observed curve must update the model's initial short rate.
      * Mirrors C++ {@code testHullWhiteUpdatesR0WhenTermStructureRelinks}.
      */
     @Test
@@ -132,8 +129,6 @@ public class ShortRateModelsV143Test {
         final Vasicek model = new Vasicek(0.05, 0.1, 0.05, 0.01, 0.0);
         final double p = model.discountBond(0.0, 1.0, 0.05);
 
-        // A one-year zero on a 5% short rate sits just under exp(-0.05); the exact value is pinned by the existing
-        // Vasicek tests, so this only asserts the branch still produces a sane, non-degenerate number.
-        assertEquals("ordinary-branch zero bond should be near exp(-0.05)", Math.exp(-0.05), p, 1.0e-3);
+        assertEquals("Vasicek one-year zero", 0.95124414296525361, p, 1e-13);
     }
 }

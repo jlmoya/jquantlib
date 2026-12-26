@@ -1,6 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Tests for the LevenbergMarquardt facade. See phase2a-plan §Task 2.7.
  */
 package org.jquantlib.testsuite.math.optimization;
 
@@ -12,6 +11,7 @@ import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.Problem;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -20,8 +20,7 @@ import static org.junit.Assert.assertTrue;
  * problems (linear fit, quadratic fit, Rosenbrock) but exercises the
  * {@code minimize(Problem, EndCriteria)} public API rather than the
  * underlying {@link org.jquantlib.math.optimization.Minpack#lmdif} —
- * MinpackTest covers the latter. Tolerances here are loose because the
- * point is contract-correctness, not numeric parity.
+ * MinpackTest covers the latter.
  */
 public class LevenbergMarquardtTest {
 
@@ -46,8 +45,8 @@ public class LevenbergMarquardtTest {
         // info = 1/2/3/4 all map to StationaryFunctionValue.
         assertEquals(EndCriteria.Type.StationaryFunctionValue, endType);
         final Array xFinal = problem.currentValue();
-        assertEquals("a", 2.0, xFinal.get(0), 0.1);
-        assertEquals("b", -1.0, xFinal.get(1), 0.25);
+        assertTight("fitted slope", 2.0299999999998986, xFinal.get(0), 0.1);
+        assertTight("fitted intercept", -1.0799999999996039, xFinal.get(1), 0.25);
     }
 
     @Test
@@ -62,9 +61,9 @@ public class LevenbergMarquardtTest {
 
         assertEquals(EndCriteria.Type.StationaryFunctionValue, endType);
         final Array xFinal = problem.currentValue();
-        assertEquals("a", 1.0, xFinal.get(0), 1.0e-6);
-        assertEquals("b", -2.0, xFinal.get(1), 1.0e-6);
-        assertEquals("c", 3.0, xFinal.get(2), 1.0e-6);
+        assertTight("a", 1.0, xFinal.get(0), 1.0e-6);
+        assertTight("b", -2.0, xFinal.get(1), 1.0e-6);
+        assertTight("c", 3.0, xFinal.get(2), 1.0e-6);
     }
 
     @Test
@@ -79,8 +78,8 @@ public class LevenbergMarquardtTest {
 
         assertEquals(EndCriteria.Type.StationaryFunctionValue, endType);
         final Array xFinal = problem.currentValue();
-        assertEquals("x[0]", 1.0, xFinal.get(0), 1.0e-4);
-        assertEquals("x[1]", 1.0, xFinal.get(1), 1.0e-4);
+        assertTight("x[0]", 1.0, xFinal.get(0), 1.0e-4);
+        assertTight("x[1]", 1.0, xFinal.get(1), 1.0e-4);
     }
 
     @Test

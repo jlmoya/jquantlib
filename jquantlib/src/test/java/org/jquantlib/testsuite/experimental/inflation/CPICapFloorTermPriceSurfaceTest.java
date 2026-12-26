@@ -1,10 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for InterpolatedCPICapFloorTermPriceSurface against
- QuantLib v1.42.1 via
- migration-harness/references/experimental/inflation/cpi_cap_floor_term_price_surface.json
- (Phase 2s C.1).
-*/
+ */
 package org.jquantlib.testsuite.experimental.inflation;
 
 import java.util.ArrayList;
@@ -24,7 +20,6 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.YieldTermStructure;
-import org.jquantlib.termstructures.ZeroInflationTermStructure;
 import org.jquantlib.termstructures.inflation.PiecewiseZeroInflationCurve;
 import org.jquantlib.termstructures.inflation.ZeroCouponInflationSwapHelper;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
@@ -56,8 +51,8 @@ import static org.junit.Assert.fail;
  * <ul>
  *   <li>Grid points (cap/floor at known strike+maturity): TIGHT — the surface
  *       reproduces the input data exactly (no interpolation involved).</li>
- *   <li>Interior interpolation points: LOOSE — cubic/bilinear evaluation.</li>
- *   <li>ATM rate (computed from CPI fixings via inflation curve): LOOSE
+ *   <li>Interior interpolation points: TIGHT — cubic/bilinear evaluation.</li>
+ *   <li>ATM rate (computed from CPI fixings via inflation curve): TIGHT
  *       (depends on bootstrap chain).</li>
  *   <li>Metadata (strike count, lag): EXACT.</li>
  * </ul>
@@ -246,16 +241,16 @@ public class CPICapFloorTermPriceSurfaceTest {
             final int yrs = c.inputs().getInt("maturity_period_years");
             final double cpp = c.expectedDouble();
             final double java = surf.capPrice(new Period(yrs, TimeUnit.Years), strike);
-            if (!Tolerance.loose(java, cpp)) {
-                mismatches.add(fmt(name, cpp, java, "LOOSE"));
+            if (!Tolerance.tight(java, cpp)) {
+                mismatches.add(fmt(name, cpp, java, "TIGHT"));
             }
         } else if (name.startsWith("floor_interior_")) {
             final double strike = c.inputs().getDouble("strike");
             final int yrs = c.inputs().getInt("maturity_period_years");
             final double cpp = c.expectedDouble();
             final double java = surf.floorPrice(new Period(yrs, TimeUnit.Years), strike);
-            if (!Tolerance.loose(java, cpp)) {
-                mismatches.add(fmt(name, cpp, java, "LOOSE"));
+            if (!Tolerance.tight(java, cpp)) {
+                mismatches.add(fmt(name, cpp, java, "TIGHT"));
             }
         } else if (name.startsWith("price_floor_")) {
             final double strike = c.inputs().getDouble("strike");
@@ -270,8 +265,8 @@ public class CPICapFloorTermPriceSurfaceTest {
             final double cpp = c.expectedDouble();
             final double java = surf.atmRate(surf.cpiOptionDateFromTenor(
                     new Period(yrs, TimeUnit.Years)));
-            if (!Tolerance.loose(java, cpp)) {
-                mismatches.add(fmt(name, cpp, java, "LOOSE"));
+            if (!Tolerance.tight(java, cpp)) {
+                mismatches.add(fmt(name, cpp, java, "TIGHT"));
             }
         } else if (name.equals("metadata")) {
             final JSONObject exp = (JSONObject) c.expectedRaw();

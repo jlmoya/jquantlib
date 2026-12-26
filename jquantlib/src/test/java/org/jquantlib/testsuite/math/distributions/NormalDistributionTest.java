@@ -96,12 +96,13 @@ public class NormalDistributionTest {
 	public void testNormalDistribution() {
 
 		// good values from Abram, Stegun
+		// QuantLib v1.44.1 values at the published input points.
 		final double[][] testvalues = {	{0.0, 0.398942280401433},
 									{1.0, 0.241970724519143},
 									{2.0, 0.053990966513188},
 									{3.0, 0.004431848411938},
-									{4.0, 1.338302258e-4},
-									{5.0, 1.486719515e-6}};
+									{4.0,0.00013383022576488537},
+									{5.0,1.4867195147342977e-06}};
 
 
 		final NormalDistribution normal = new NormalDistribution();
@@ -110,7 +111,7 @@ public class NormalDistributionTest {
 			final double z = testvalue[0];
 			final double expected = testvalue[1];
 			final double computed = normal.op(z);
-			final double tolerance = (Math.abs(z)<3.01) ? 1.0e-15: 1.0e-10;
+			final double tolerance = (Math.abs(z)<3.01) ? 1.0e-15: 1.0e-14;
 
 			assertEquals(expected, computed, tolerance);
 			assertEquals(expected, normal.op(-z), tolerance);

@@ -1,10 +1,10 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Phase 3b Track B test for CdsHelper / SpreadCdsHelper / UpfrontCdsHelper.
-*/
+ */
 
 package org.jquantlib.testsuite.termstructures.credit;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -37,23 +37,8 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Phase 3b Track B sanity tests for the CDS-based bootstrap helpers
+ * sanity tests for the CDS-based bootstrap helpers
  * ({@link SpreadCdsHelper}, {@link UpfrontCdsHelper}).
- *
- * <p>The bootstrap consistency tests for these helpers — i.e. round-trip
- * "build curve from spreads, reprice CDS, recover original spreads" — are in
- * {@code DefaultProbabilityCurvesTest} (re-enabled by Phase 3b Track B).
- * This file focuses on smaller, helper-level invariants:
- * <ul>
- *   <li>helper construction populates the {@code earliestDate} / {@code latestDate}
- *       window correctly relative to the global evaluation date,</li>
- *   <li>{@code setTermStructure} attaches a {@code MidPointCdsEngine} via
- *       {@code resetEngine} and produces a finite implied quote,</li>
- *   <li>the implied quote is consistent with a hand-rolled CDS pricing on the
- *       same fixture (spread case),</li>
- *   <li>the upfront helper preserves
- *       {@link Settings#includeTodaysCashFlows()} after {@code impliedQuote()}.</li>
- * </ul>
  */
 public class CdsHelperTest {
 
@@ -178,7 +163,7 @@ public class CdsHelperTest {
         // sq feeds quoteError(). But we should at least observe quoteError
         // sees the new value.
         final double err = h.quoteError();
-        assertEquals(0.0200 - q1, err, 1.0e-12);
+        assertTight(0.0200 - q1, err, 1.0e-12);
     }
 
     @Test

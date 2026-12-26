@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.pricingengines.basket;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.QL;
@@ -392,13 +393,10 @@ public class SpreadEnginesV143Test {
         final double strike = 5;
         final double call = spreadValue(Option.Type.Call, strike, engine);
         final double put = spreadValue(Option.Type.Put, strike, engine);
-        assertEquals("forward from call-put parity", f1 - f2 - strike,
-                (call - put) / riskFree.currentLink().discount(MATURITY), 1e-10);
+        assertTight("forward from call-put parity", f1 - f2 - strike, (call - put) / riskFree.currentLink().discount(MATURITY), 1e-10);
 
         // 2. Exchange option (K=0): should match Bjerksund-Stensland
-        assertEquals("exchange option",
-                spreadValue(Option.Type.Call, 0.0, new BjerksundStenslandSpreadEngine(p1, p2, rho)),
-                spreadValue(Option.Type.Call, 0.0, engine), 1e-6);
+        assertTight("exchange option", spreadValue(Option.Type.Call, 0.0, new BjerksundStenslandSpreadEngine(p1, p2, rho)), spreadValue(Option.Type.Call, 0.0, engine), 1e-6);
     }
 
     private static double spreadValue(final Option.Type type, final double strike, final PricingEngine engine) {

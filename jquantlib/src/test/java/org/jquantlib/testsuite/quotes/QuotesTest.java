@@ -56,28 +56,13 @@ import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
 
-
 /**
+ * Reference: quotes.cpp.
  * @note Class Handle is deprecated and MUST NEVER be used
  *
  * @author Richard Gomes
- *
- * <h2>Phase1-cert-D5-C-R4 + Phase1-closure-A1-553 + Phase1.3-B audit (test-suite/quotes.cpp coverage)</h2>
- * <ul>
- *   <li>{@code testObservable}            — present below.</li>
- *   <li>{@code testObservableHandle}      — present below.</li>
- *   <li>{@code testDerived}               — commented out (DerivedQuote class
- *       exists but the test was never enabled by the original port).</li>
- *   <li>{@code testComposite}             — ADDED in Phase 1.3 closure (round B);
- *       {@link org.jquantlib.quotes.CompositeQuote} (binary form) ported alongside.</li>
- *   <li>{@code testMultiComposite}        — ADDED in Phase 1 closure A1 round;
- *       {@link org.jquantlib.quotes.MultiCompositeQuote} ported alongside.</li>
- *   <li>{@code testForwardValueQuoteAndImpliedStdevQuote} — ADDED in Phase 1.3
- *       closure (round B); {@link org.jquantlib.quotes.ForwardValueQuote} and
- *       {@link org.jquantlib.quotes.ImpliedStdDevQuote} ported alongside.</li>
- * </ul>
  */
-// TODO: code review :: please verify against QL/C++ code
+
 @SuppressWarnings("unchecked")
 public class QuotesTest {
 
@@ -132,7 +117,6 @@ public class QuotesTest {
         }
 	}
 
-
 	/**
 	 * Faithful port of {@code test-suite/quotes.cpp BOOST_AUTO_TEST_CASE(testDerived)}
 	 * (v1.42.1). Verifies that {@link DerivedQuote} applied to a {@link SimpleQuote}
@@ -178,8 +162,6 @@ public class QuotesTest {
 	 * (v1.42.1). Verifies that {@link CompositeQuote} (binary form) applied to a pair of
 	 * handles with {@code add}, {@code mul}, and {@code sub} binary functors matches direct
 	 * computation across a sweep of underlying values.
-	 *
-	 * <p>Ported alongside {@link CompositeQuote} in Phase 1.3 closure (round B).
 	 */
 	@Test
 	public void testComposite() {
@@ -278,13 +260,11 @@ public class QuotesTest {
 	 * Faithful port of {@code test-suite/quotes.cpp BOOST_AUTO_TEST_CASE(testForwardValueQuoteAndImpliedStdevQuote)}
 	 * (v1.42.1). Exercises {@link ForwardValueQuote} and {@link ImpliedStdDevQuote}:
 	 * <ul>
-	 *   <li>Forward-value quote agrees with {@code Euribor.fixing()} on a flat-forward curve.</li>
-	 *   <li>Observer chain fires when the underlying forward-rate quote moves.</li>
-	 *   <li>Implied-stdev quote matches {@link BlackFormula#blackFormulaImpliedStdDev}.</li>
-	 *   <li>Observer chain fires for both forward and price quote moves.</li>
+	 * <li>Forward-value quote agrees with {@code Euribor.fixing()} on a flat-forward curve.</li>
+	 * <li>Observer chain fires when the underlying forward-rate quote moves.</li>
+	 * <li>Implied-stdev quote matches {@link BlackFormula#blackFormulaImpliedStdDev}.</li>
+	 * <li>Observer chain fires for both forward and price quote moves.</li>
 	 * </ul>
-	 *
-	 * <p>Ported alongside {@link ForwardValueQuote} and {@link ImpliedStdDevQuote} in Phase 1.3 closure (round B).
 	 */
 	@Test
 	public void testForwardValueQuoteAndImpliedStdevQuote() {
@@ -362,6 +342,5 @@ public class QuotesTest {
 			fail("Observer was not notified of quote change");
 		}
 	}
-
 
 }

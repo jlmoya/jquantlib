@@ -32,7 +32,7 @@ import org.junit.Test;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Phase 4a.5 A.5.3 smoke tests for {@link AnalyticHestonForwardEuropeanEngine}.
+ * smoke tests for {@link AnalyticHestonForwardEuropeanEngine}.
  *
  * <p>The fixture mirrors the C++ {@code testHestonMCVsAnalyticPrices} test
  * in {@code test-suite/forwardoption.cpp}: 1y maturity, 6M reset,
@@ -41,12 +41,12 @@ import static org.junit.Assert.assertTrue;
  *
  * <p>Smoke checks:
  * <ul>
- *   <li>Call NPV positive and within a reasonable range (sanity).</li>
- *   <li>Put-call parity-like ordering: ATM call > ATM put for q < r? Skip
- *       — q=0.03 > r=0.005 here, so put-call parity is non-trivial.
- *       Instead verify call price monotonically decreases with moneyness.</li>
- *   <li>Sub-ms reset path (resetTime ≤ 1e-3) falls back to vanilla Heston
- *       and yields a positive sensible price.</li>
+ * <li>Call NPV positive and within a reasonable range (sanity).</li>
+ * <li>Put-call parity-like ordering: ATM call > ATM put for q < r? Skip
+ * — q=0.03 > r=0.005 here, so put-call parity is non-trivial.
+ * Instead verify call price monotonically decreases with moneyness.</li>
+ * <li>Sub-ms reset path (resetTime ≤ 1e-3) falls back to vanilla Heston
+ * and yields a positive sensible price.</li>
  * </ul>
  */
 public class AnalyticHestonForwardEuropeanEngineTest {

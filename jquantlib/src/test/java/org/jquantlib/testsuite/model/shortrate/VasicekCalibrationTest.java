@@ -1,6 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Tests for Vasicek arguments_-indirection. See phase2b-design §3.3 WI-3.
  */
 package org.jquantlib.testsuite.model.shortrate;
 

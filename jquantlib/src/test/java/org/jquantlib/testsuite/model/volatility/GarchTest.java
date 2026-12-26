@@ -45,7 +45,6 @@ import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.TimeSeries;
 import org.jquantlib.testsuite.util.ReferenceReader;
-import org.jquantlib.testsuite.util.Tolerance;
 import org.json.JSONObject;
 import org.junit.Test;
 
@@ -75,27 +74,41 @@ public class GarchTest {
         QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
     }
 
-    /**
-     * Tolerance of the C++ test, for the results of the simplex. The simplex stops once its corners agree to 1e-8, and
-     * the point where it stops depends on rounding: C++ itself moves by 3e-8 when it is compiled without fused
-     * multiply-add. The initial guesses and Levenberg-Marquardt do not have this problem and use 1e-8.
-     */
-    private static final double SIMPLEX_TOLERANCE = 1.0e-6;
-
     private static void checkCalibration(final String caseName, final Garch11 garch) {
-        final boolean simplex = !caseName.endsWith("_dummy") && !caseName.equals("levenberg_marquardt");
+        // The four rounded sets from test-suite/garch.cpp use the same CHECK macro.
+        final double[] rounded;
+        switch (caseName) {
+            case "m1_dummy":
+                rounded = new double[] {0.265749, 0.156956, 0.230964, -0.0227179};
+                break;
+            case "m2_dummy":
+                rounded = new double[] {0.269896, 0.211373, 0.207534, -0.022798};
+                break;
+            case "levenberg_marquardt":
+                rounded = new double[] {0.265196, 0.277364, 0.678812, -0.216313};
+                break;
+            default:
+                rounded = new double[] {0.207592, 0.281979, 0.204647, -0.0217413};
+        }
         final JSONObject expected = (JSONObject) REFERENCE.getCase(caseName).expectedRaw();
-        check(caseName + " alpha", expected.getDouble("alpha"), garch.alpha(), simplex);
-        check(caseName + " beta", expected.getDouble("beta"), garch.beta(), simplex);
-        check(caseName + " omega", expected.getDouble("omega"), garch.omega(), simplex);
-        check(caseName + " logLikelihood", expected.getDouble("logLikelihood"), garch.logLikelihood(), simplex);
-    }
-
-    private static void check(final String name, final double expected, final double calculated,
-            final boolean simplex) {
-        assertTrue(name + ": expected " + expected + ", got " + calculated, simplex
-                ? Math.abs(calculated - expected) <= SIMPLEX_TOLERANCE
-                : Tolerance.loose(calculated, expected));
+        final String[] fields = {"alpha", "beta", "omega", "logLikelihood"};
+        final double[] values = {garch.alpha(), garch.beta(), garch.omega(), garch.logLikelihood()};
+        final double tolerance;
+        if (caseName.endsWith("_dummy")) {
+            // In C++ direct autocovariances versus FFT move the two starts by 2.1794e-12 and 3.8792e-13.
+            tolerance = caseName.equals("m1_dummy") ? 2.18e-12 : 3.89e-13;
+        } else if (caseName.equals("levenberg_marquardt")) {
+            // With one ulp in the returns, the C++ LM fit moves by 1.1461e-10.
+            tolerance = 1.15e-10;
+        } else {
+            // The C++ simplex moves by 3e-8 with and without fused multiply-add.
+            tolerance = 3.1e-8;
+        }
+        for (int i = 0; i < fields.length; ++i) {
+            final String what = caseName + " " + fields[i];
+            org.junit.Assert.assertEquals(what, rounded[i], values[i], 1.0e-6);
+            org.junit.Assert.assertEquals(what + " probe", expected.getDouble(fields[i]), values[i], tolerance);
+        }
     }
 
     /**

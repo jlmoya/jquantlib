@@ -374,8 +374,11 @@ public class InflationVolatilityTest {
                 0.006112490857241398
         };
 
-        // Tier: 1e-7 (Brent solver tolerance inside the stripper).
-        final double eps = 1e-7;
+        // Rounded values and absolute limit from inflationvolatility.cpp:323-351.
+        final double[] cachedYear1 = {
+                0.0129, 0.0094, 0.0083, 0.0073, 0.0064, 0.0058, 0.0042, 0.0046, 0.0053, 0.0064, 0.0098 };
+        final double[] cachedYear3 = {
+                0.0080, 0.0058, 0.0051, 0.0045, 0.0040, 0.0035, 0.0026, 0.0028, 0.0033, 0.0040, 0.0061 };
 
         Date d = yoySurf.baseDate().add(new Period(1, TimeUnit.Years));
         Pair<List<Double>, List<Double>> someSlice = yoySurf.Dslice(d);
@@ -389,7 +392,8 @@ public class InflationVolatilityTest {
             }
             final double java = someSlice.second().get(i);
             final double cpp = volATyear1[i];
-            if (Math.abs(java - cpp) >= eps) {
+            org.junit.Assert.assertTrue("C++ cached slice " + i, Math.abs(java - cachedYear1[i]) < 0.0001);
+            if (!Tolerance.tight(java, cpp)) {
                 mismatches.add(String.format(
                         "could not recover 1yr vol at K-index=%d (K=%.4f): "
                         + "java=%.10f vs cpp=%.10f (diff=%.3e)",
@@ -409,7 +413,8 @@ public class InflationVolatilityTest {
             }
             final double java = someSlice.second().get(i);
             final double cpp = volATyear3[i];
-            if (Math.abs(java - cpp) >= eps) {
+            org.junit.Assert.assertTrue("C++ cached slice " + i, Math.abs(java - cachedYear3[i]) < 0.0001);
+            if (!Tolerance.tight(java, cpp)) {
                 mismatches.add(String.format(
                         "could not recover 3yr vol at K-index=%d (K=%.4f): "
                         + "java=%.10f vs cpp=%.10f (diff=%.3e)",

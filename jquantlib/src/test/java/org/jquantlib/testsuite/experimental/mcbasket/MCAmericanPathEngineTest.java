@@ -52,17 +52,17 @@ import org.jquantlib.util.PolymorphicVisitor;
 import org.junit.Test;
 
 /**
- * Cross-validation test for {@link MCAmericanPathEngine} (Phase 4i.5 / P3-B).
+ * Cross-validation test for {@link MCAmericanPathEngine}.
  *
  * <p>End-to-end exercise of:
  * <ul>
- *   <li>{@code MCAmericanPathEngine.lsmPathPricer()};</li>
- *   <li>{@code MCLongstaffSchwartzPathEngine.calculate()} (calibration MC,
- *       calibration call, pricing MC);</li>
- *   <li>{@code LongstaffSchwartzMultiPathPricer.op(MultiPath)} in both
- *       calibration and pricing phases;</li>
- *   <li>{@code LongstaffSchwartzMultiPathPricer.calibrate()} (per-step
- *       least-squares with the multi-asset polynomial basis system).</li>
+ * <li>{@code MCAmericanPathEngine.lsmPathPricer()};</li>
+ * <li>{@code MCLongstaffSchwartzPathEngine.calculate()} (calibration MC,
+ * calibration call, pricing MC);</li>
+ * <li>{@code LongstaffSchwartzMultiPathPricer.op(MultiPath)} in both
+ * calibration and pricing phases;</li>
+ * <li>{@code LongstaffSchwartzMultiPathPricer.calibrate()} (per-step
+ * least-squares with the multi-asset polynomial basis system).</li>
  * </ul>
  *
  * <p>A single-asset, two-fixing Bermudan call must price <strong>at or above</strong>

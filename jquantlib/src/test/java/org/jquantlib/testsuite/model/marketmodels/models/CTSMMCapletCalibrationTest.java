@@ -31,9 +31,7 @@ import org.jquantlib.model.marketmodels.models.PiecewiseConstantAbcdVariance;
 import org.jquantlib.model.marketmodels.models.PiecewiseConstantVariance;
 import org.junit.Test;
 
-/**
- * Smoke tests for {@link CTSMMCapletCalibration} — Phase 3j B.3.
- */
+/** Smoke tests for {@link CTSMMCapletCalibration}. */
 public class CTSMMCapletCalibrationTest {
 
     public CTSMMCapletCalibrationTest() {

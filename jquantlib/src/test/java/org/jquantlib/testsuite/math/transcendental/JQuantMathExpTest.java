@@ -10,13 +10,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Phase 2i WI-1.1 — bit-exact validation of {@link JQuantMath#exp(double)}
- * against C++ libc++ {@code std::exp} via the probe at
- * {@code migration-harness/references/math/transcendental/exp.json}.
- *
- * <p>EXACT tier: comparison is on raw {@code long} bit patterns
- * (NaN-payload-canonicalised) — see Phase 2i design §4.
- *
  * <p>All cases are iterated before failure is reported; the first 5 mismatches
  * are listed in the failure message so clustering is visible without re-running.
  */

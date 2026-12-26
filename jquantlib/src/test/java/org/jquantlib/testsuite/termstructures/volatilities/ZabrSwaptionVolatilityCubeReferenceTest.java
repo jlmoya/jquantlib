@@ -133,7 +133,7 @@ public class ZabrSwaptionVolatilityCubeReferenceTest {
         compare("normal kernel", TIGHT);
         type = VolatilityType.Normal;
         // in C++ the errors of the fit move by 2.9e-10 for a change of the rate by one unit in the last place
-        compare("normal volatilities", 1e-9);
+        compare("normal volatilities", 3e-10);
         type = VolatilityType.ShiftedLognormal;
         kernel = Evaluation.ShortMaturityLognormal;
         atmCalibrated = false;
@@ -158,7 +158,7 @@ public class ZabrSwaptionVolatilityCubeReferenceTest {
     public void calibration() {
         fixed = false;
         // in C++ the parameters move by 4.1e-10 for a change of the rate by one unit in the last place
-        compare("calibrated", 1e-8);
+        compare("calibrated", 4.2e-10);
         fixed = true;
         maxErrorTolerance = 1e-5;
         compare("tolerance exceeded", TIGHT);

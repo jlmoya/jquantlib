@@ -11,38 +11,19 @@ import org.jquantlib.testsuite.util.ReferenceReader;
 import org.json.JSONObject;
 import org.junit.Test;
 
-import static org.junit.Assert.assertEquals;
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 
 /**
- * Phase 5h.5-RND tests for {@link SquareRootProcessRNDCalculator}.
+ * tests for {@link SquareRootProcessRNDCalculator}.
  *
- * <p>Cross-validated against C++ QuantLib v1.42.1 via the migration harness;
+ * <p>Cross-validated against C++ QuantLib v1.44.1 via the migration harness;
  * reference data lives at
  * {@code migration-harness/references/methods/finitedifferences/utilities/square_root_process_rnd_calculator.json}.
- *
- * <p>Tolerances:
- * <ul>
- *   <li>conditional cdf: TIGHT 1e-9 abs/rel (delegates to JQuantLib's
- *       {@code NonCentralCumulativeChiSquareDistribution}).</li>
- *   <li>conditional pdf: LOOSE 1e-4 (CDF central-difference; JQuantLib has no
- *       native non-central chi-squared PDF / modified Bessel functions).</li>
- *   <li>conditional invcdf: LOOSE 1e-6 abs (Brent-based inverse).</li>
- *   <li>stationary pdf: TIGHT 1e-9 (closed-form gamma density).</li>
- *   <li>stationary cdf: LOOSE 1e-7 (JQuantLib's GammaDistribution is
- *       ~5e-9 off Boost in some regimes — see test failure log).</li>
- *   <li>stationary invcdf: LOOSE 1e-5 (Brent fallback for {@code gamma_p_inv}).</li>
- * </ul>
- *
- * @author Phase 5h.5-RND port
  */
 public class SquareRootProcessRNDCalculatorTest {
 
     private static final double TOL_TIGHT      = 1.0e-9;
     private static final double TOL_LOOSE      = 1.0e-6;
-    // Phase 5h.5-SLV-d: pdf() now uses the exact non-central chi-squared PDF
-    // (Boost-equivalent Bessel form via NonCentralCumulativeChiSquareDistribution.pdf),
-    // replacing the CDF central-difference (~1e-4 slack). Now matches the
-    // C++ reference at the same TIGHT 1e-9 tier as the CDF.
     private static final double TOL_PDF_FD     = 1.0e-9;
     private static final double TOL_GAMMA_LOOSE = 1.0e-7; // Java GammaDistribution vs Boost
 
@@ -70,10 +51,8 @@ public class SquareRootProcessRNDCalculatorTest {
             final double pdfExp = exp.getDouble("pdf");
             final double cdfExp = exp.getDouble("cdf");
 
-            assertEquals(name + " pdf", pdfExp, c.pdf(v, t),
-                    Math.max(TOL_PDF_FD, Math.abs(pdfExp) * TOL_PDF_FD));
-            assertEquals(name + " cdf", cdfExp, c.cdf(v, t),
-                    Math.max(TOL_TIGHT, Math.abs(cdfExp) * TOL_TIGHT));
+            assertTight(name + " pdf", pdfExp, c.pdf(v, t), Math.max(TOL_PDF_FD, Math.abs(pdfExp) * TOL_PDF_FD));
+            assertTight(name + " cdf", cdfExp, c.cdf(v, t), Math.max(TOL_TIGHT, Math.abs(cdfExp) * TOL_TIGHT));
         }
     }
 
@@ -94,8 +73,7 @@ public class SquareRootProcessRNDCalculatorTest {
             final double cdfExp = exp.getDouble("cdf");
             final double invExp = exp.getDouble("invcdf");
 
-            assertEquals(name + " invcdf", invExp, c.invcdf(cdfExp, t),
-                    Math.max(TOL_LOOSE, Math.abs(invExp) * TOL_LOOSE));
+            assertTight(name + " invcdf", invExp, c.invcdf(cdfExp, t), Math.max(TOL_LOOSE, Math.abs(invExp) * TOL_LOOSE));
         }
     }
 
@@ -113,13 +91,9 @@ public class SquareRootProcessRNDCalculatorTest {
             final double v = in.getDouble("v");
             final JSONObject exp = (JSONObject) rc.expectedRaw();
 
-            assertEquals(name + " pdf", exp.getDouble("pdf"), c.stationary_pdf(v),
-                    Math.max(TOL_TIGHT, Math.abs(exp.getDouble("pdf")) * TOL_TIGHT));
-            assertEquals(name + " cdf", exp.getDouble("cdf"), c.stationary_cdf(v),
-                    Math.max(TOL_GAMMA_LOOSE, Math.abs(exp.getDouble("cdf")) * TOL_GAMMA_LOOSE));
-            assertEquals(name + " invcdf", exp.getDouble("invcdf"),
-                    c.stationary_invcdf(exp.getDouble("cdf")),
-                    Math.max(TOL_LOOSE, Math.abs(exp.getDouble("invcdf")) * TOL_LOOSE));
+            assertTight(name + " pdf", exp.getDouble("pdf"), c.stationary_pdf(v), Math.max(TOL_TIGHT, Math.abs(exp.getDouble("pdf")) * TOL_TIGHT));
+            assertTight(name + " cdf", exp.getDouble("cdf"), c.stationary_cdf(v), Math.max(TOL_GAMMA_LOOSE, Math.abs(exp.getDouble("cdf")) * TOL_GAMMA_LOOSE));
+            assertTight(name + " invcdf", exp.getDouble("invcdf"), c.stationary_invcdf(exp.getDouble("cdf")), Math.max(TOL_LOOSE, Math.abs(exp.getDouble("invcdf")) * TOL_LOOSE));
         }
     }
 
@@ -138,8 +112,7 @@ public class SquareRootProcessRNDCalculatorTest {
             final JSONObject exp = (JSONObject) rc.expectedRaw();
             final double invExp = exp.getDouble("invcdf");
 
-            assertEquals(name + " stationary_invcdf", invExp, c.stationary_invcdf(q),
-                    Math.max(TOL_LOOSE, Math.abs(invExp) * TOL_LOOSE));
+            assertTight(name + " stationary_invcdf", invExp, c.stationary_invcdf(q), Math.max(TOL_LOOSE, Math.abs(invExp) * TOL_LOOSE));
         }
     }
 }

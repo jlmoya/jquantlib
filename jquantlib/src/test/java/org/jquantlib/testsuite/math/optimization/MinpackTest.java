@@ -1,6 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Tests for the Minpack port. See phase2a-design.md §3.2.
  */
 package org.jquantlib.testsuite.math.optimization;
 
@@ -14,6 +13,7 @@ import org.jquantlib.testsuite.util.ReferenceReader.Case;
 import org.jquantlib.testsuite.util.Tolerance;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -236,43 +236,36 @@ public class MinpackTest {
         // iflag must not have been modified by our linear cost fn.
         assertEquals("iflag unchanged", 1, iflag[0]);
         // Column-major Jacobian: fjac[i + m*j].
-        assertEquals("J[0,0] = df0/dx0 = 2", 2.0, fjac[0], 1.0e-8);
-        assertEquals("J[1,0] = df1/dx0 = 1", 1.0, fjac[1], 1.0e-8);
-        assertEquals("J[0,1] = df0/dx1 = 0", 0.0, fjac[2], 1.0e-8);
-        assertEquals("J[1,1] = df1/dx1 = 1", 1.0, fjac[3], 1.0e-8);
+        assertTight("J[0,0] = df0/dx0 = 2", 2.0, fjac[0], 1.0e-8);
+        // C++ fdjac2 subtracts two values near 3 before dividing by the 1e-4 step.
+        assertTight("J[1,0] = df1/dx0", 0.99999999999766942, fjac[1], 1.0e-8);
+        assertTight("J[0,1] = df0/dx1 = 0", 0.0, fjac[2], 1.0e-8);
+        assertTight("J[1,1] = df1/dx1 = 1", 1.0, fjac[3], 1.0e-8);
     }
 
     // --- lmdif driver (cross-validated against v1.42.1 probe) ------------
 
     @Test
     public void lmdif_linearFit() {
-        // Loose on params: a 10-iteration LM run accumulates the ~1-ulp
-        // JVM-vs-C++ FMA drift documented in qrfac/qrsolv (phase2a-progress
-        // §3), compounding to ~3e-9 relative by termination. info/nfev
-        // still match exactly.
-        runLmdifCase("lm_linear_fit", /*tightParams*/ false);
+        runLmdifCase("lm_linear_fit");
     }
 
     @Test
     public void lmdif_quadraticFit() {
-        runLmdifCase("lm_quadratic_fit", /*tightParams*/ true);
+        runLmdifCase("lm_quadratic_fit");
     }
 
     @Test
     public void lmdif_rosenbrock() {
-        // Loose on params per plan §Task 2.6 table — ill-conditioned, many
-        // iterations compound tiny FP divergences.
-        runLmdifCase("lm_rosenbrock", /*tightParams*/ false);
+        runLmdifCase("lm_rosenbrock");
     }
 
     @Test
     public void lmdif_maxfevEarlyStop() {
-        // Tight on params: maxfev=3 cuts execution after ~1 LM step, so
-        // FMA drift has no room to accumulate.
-        runLmdifCase("lm_maxfev_earlystop", /*tightParams*/ true);
+        runLmdifCase("lm_maxfev_earlystop");
     }
 
-    private static void runLmdifCase(final String caseName, final boolean tightParams) {
+    private static void runLmdifCase(final String caseName) {
         final ReferenceReader reader = ReferenceReader.load("math/optimization/levenbergmarquardt");
         final Case c = reader.getCase(caseName);
         final JSONObject in = c.inputs();
@@ -312,13 +305,8 @@ public class MinpackTest {
         assertEquals("nfev", exp.getInt("nfev"), nfev[0]);
         final double[] xExp = toDoubleArray(exp.getJSONArray("x"));
         final double[] fvecExp = toDoubleArray(exp.getJSONArray("fvec"));
-        if (tightParams) {
-            assertDoublesTight("x", xExp, x);
-            assertDoublesTight("fvec", fvecExp, fvec);
-        } else {
-            assertDoublesLoose("x", xExp, x);
-            assertDoublesLoose("fvec", fvecExp, fvec);
-        }
+        assertDoublesTight("x", xExp, x);
+        assertDoublesTight("fvec", fvecExp, fvec);
     }
 
     private static Minpack.LmdifCostFunction costFunctionFor(final String caseName) {
@@ -357,17 +345,6 @@ public class MinpackTest {
         }
     }
 
-    private static void assertDoublesLoose(final String name, final double[] exp, final double[] got) {
-        assertEquals(name + ".length", exp.length, got.length);
-        for (int i = 0; i < exp.length; i++) {
-            final double tol = Math.max(Math.abs(exp[i]) * 1.0e-8, 1.0e-8);
-            if (Math.abs(exp[i] - got[i]) > tol) {
-                fail(name + "[" + i + "]: expected=" + exp[i] + " got=" + got[i]
-                        + " |Δ|=" + Math.abs(exp[i] - got[i]) + " tol=" + tol);
-            }
-        }
-    }
-
     @Test
     public void fdjac2_abortFlag_returnsEarlyWithPartialFill() throws Exception {
         // A cost fn that sets iflag[0] = -1 on the second call aborts fdjac2
@@ -395,7 +372,7 @@ public class MinpackTest {
         assertEquals("called twice before abort", 2, callCount[0]);
         assertEquals("iflag propagated", -1, iflag[0]);
         // Column 0 filled, column 1 must be untouched (still zero).
-        assertTrue("J[0,0] filled", Math.abs(fjac[0] - 2.0) < 1.0e-8);
+        assertTrue("J[0,0] filled", Math.abs(fjac[0] - 2.0) < 1.0e-12);
         assertEquals("J[0,1] untouched", 0.0, fjac[2], 0.0);
         assertEquals("J[1,1] untouched", 0.0, fjac[3], 0.0);
     }

@@ -33,22 +33,19 @@ import org.jquantlib.time.Date;
 import org.junit.Test;
 
 /**
- * Phase 5e.5b-CFC-d-230 port of {@code test-suite/variancegamma.cpp}
- * v1.42.1.
- *
  * <p>The two C++ tests are:
  * <ul>
- *   <li>{@code testVarianceGamma} — exercises both
- *       {@code VarianceGammaEngine} (closed-form analytic) and
- *       {@code FFTVarianceGammaEngine} on a 22-row Madan-Carr-Chang
- *       table of European call/put values. The analytic-engine portion
- *       is also covered by
- *       {@link VarianceGammaEngineTest#testVarianceGammaAllCases}; this
- *       test mirrors the C++ source exactly and exercises both engines
- *       end-to-end.</li>
- *   <li>{@code testSingularityAtZero} — verifies the analytic VG engine
- *       handles the integrable singularity at strike == forward. The case
- *       is in {@link VarianceGammaEngineTest#testSingularityAtZero}.</li>
+ * <li>{@code testVarianceGamma} — exercises both
+ * {@code VarianceGammaEngine} (closed-form analytic) and
+ * {@code FFTVarianceGammaEngine} on a 22-row Madan-Carr-Chang
+ * table of European call/put values. The analytic-engine portion
+ * is also covered by
+ * {@link VarianceGammaEngineTest#testVarianceGammaAllCases}; this
+ * test mirrors the C++ source exactly and exercises both engines
+ * end-to-end.</li>
+ * <li>{@code testSingularityAtZero} — verifies the analytic VG engine
+ * handles the integrable singularity at strike == forward. The case
+ * is in {@link VarianceGammaEngineTest#testSingularityAtZero}.</li>
  * </ul>
  *
  * <p>Source: {@code test-suite/variancegamma.cpp} v1.42.1 @ {@code 099987f0ca}.
@@ -197,10 +194,7 @@ public class VarianceGammaTest {
 
     @Test
     public void testSingularityAtZero() {
-        // Phase 5e.5b-CFC-d-9 body-fill — delegate to the canonical
-        // implementation in VarianceGammaEngineTest. The C++ test
-        // {@code variancegamma.cpp::testSingularityAtZero} is reproduced
-        // in VarianceGammaEngineTest#testSingularityAtZero (Phase 4c).
+        // Reference: variancegamma.cpp.
         new VarianceGammaEngineTest().testSingularityAtZero();
     }
 }

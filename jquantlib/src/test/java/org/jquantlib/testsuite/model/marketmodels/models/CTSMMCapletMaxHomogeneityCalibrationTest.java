@@ -1,12 +1,11 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 1.1 Round 1
- — D5-E worktree, SMM calibration closure.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
  This file is a faithful Java port of v1.42.1
  test-suite/marketmodel_smmcaplethomocalibration.cpp::testFunction
- and ::testPeriodFunction @ 099987f0ca2c11c505dc4348cdb9ce01a598e1e5.
+ and ::testPeriodFunction.
  {@code testSphereCylinder} is already covered by
  {@link org.jquantlib.testsuite.math.optimization.SphereCylinderOptimizerTest}.
 
@@ -59,7 +58,6 @@ import org.junit.Test;
 /**
  * Faithful Java port of v1.42.1
  * {@code test-suite/marketmodel_smmcaplethomocalibration.cpp::testFunction}
- * @ 099987f0ca2c11c505dc4348cdb9ce01a598e1e5.
  */
 public class CTSMMCapletMaxHomogeneityCalibrationTest {
 

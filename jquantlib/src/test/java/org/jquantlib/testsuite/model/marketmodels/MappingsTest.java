@@ -19,6 +19,7 @@ FOR A PARTICULAR PURPOSE.  See the license for more details.
 
 package org.jquantlib.testsuite.model.marketmodels;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -36,8 +37,8 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Smoke tests for {@link ForwardForwardMappings} (Phase 3h.5 A.7) and
- * {@link SwapForwardMappings} (Phase 3h.5 A.8 partial).
+ * Smoke tests for {@link ForwardForwardMappings}  and
+ * {@link SwapForwardMappings}.
  *
  * <p>Setup: 6-rate flat-5% curve, rate times = {0,1,2,3,4,5,6} so that
  * tau[i] = 1.0 for all i, and discountRatio(i,0) = 1.05^{-i}.
@@ -122,9 +123,9 @@ public class MappingsTest {
             for (int m = 0; m < 6; ++m) {
                 final double val = jac.get(l, m);
                 if (m == l * 2 || m == l * 2 + 1) {
-                    assertEquals("jac[" + l + "][" + m + "]", expectedEntry, val, TOL);
+                    assertTight("jac[" + l + "][" + m + "]", expectedEntry, val, TOL);
                 } else {
-                    assertEquals("jac[" + l + "][" + m + "] zero", 0.0, val, TOL);
+                    assertTight("jac[" + l + "][" + m + "] zero", 0.0, val, TOL);
                 }
             }
         }
@@ -161,7 +162,7 @@ public class MappingsTest {
             for (int m = 0; m < n; ++m) {
                 final double yVal = y.get(l, m);
                 if (m != l * 2 && m != l * 2 + 1) {
-                    assertEquals("Y[" + l + "][" + m + "] zero", 0.0, yVal, TOL);
+                    assertTight("Y[" + l + "][" + m + "] zero", 0.0, yVal, TOL);
                 }
             }
         }
@@ -192,7 +193,7 @@ public class MappingsTest {
         // We set them from cs.discountRatio(i*2, 0) = 1.05^{-2i}
         for (int i = 0; i <= 3; ++i) {
             final double expected = Math.pow(1.05, -2.0 * i);
-            assertEquals("D[" + i + "]", expected, restricted.discountRatio(i, 0), TOL);
+            assertTight("D[" + i + "]", expected, restricted.discountRatio(i, 0), TOL);
         }
     }
 
@@ -242,8 +243,8 @@ public class MappingsTest {
     @Test
     public void testSwapDerivativeOutOfRange() {
         final LMMCurveState cs = flatCurve4();
-        assertEquals("below range", 0.0, SwapForwardMappings.swapDerivative(cs, 1, 3, 0), TOL);
-        assertEquals("above range", 0.0, SwapForwardMappings.swapDerivative(cs, 1, 3, 3), TOL);
+        assertTight("below range", 0.0, SwapForwardMappings.swapDerivative(cs, 1, 3, 0), TOL);
+        assertTight("above range", 0.0, SwapForwardMappings.swapDerivative(cs, 1, 3, 3), TOL);
     }
 
     /**
@@ -269,7 +270,7 @@ public class MappingsTest {
         // Lower triangle (j < i) must be zero
         for (int i = 1; i < 4; ++i) {
             for (int j = 0; j < i; ++j) {
-                assertEquals("lower[" + i + "][" + j + "]", 0.0, jac.get(i, j), TOL);
+                assertTight("lower[" + i + "][" + j + "]", 0.0, jac.get(i, j), TOL);
             }
         }
     }
@@ -287,7 +288,7 @@ public class MappingsTest {
         // With flat 5%, sr[i] == f[j] == 0.05, so ratio = 1.0
         for (int i = 0; i < 4; ++i) {
             for (int j = i; j < 4; ++j) {
-                assertEquals("Z[" + i + "][" + j + "]", jac.get(i, j), z.get(i, j), TOL);
+                assertTight("Z[" + i + "][" + j + "]", jac.get(i, j), z.get(i, j), TOL);
             }
         }
     }
@@ -310,7 +311,7 @@ public class MappingsTest {
         // does not depend on a forward rate beyond its range)
         for (int i = 0; i < 4; ++i) {
             for (int j = i + 1; j < 4; ++j) {
-                assertEquals("upper[" + i + "][" + j + "]", 0.0, jac.get(i, j), TOL);
+                assertTight("upper[" + i + "][" + j + "]", 0.0, jac.get(i, j), TOL);
             }
         }
 
@@ -338,7 +339,7 @@ public class MappingsTest {
                 if (i == j) {
                     assertEquals("diag[" + i + "] > 0", true, jac.get(i, i) > 0.0);
                 } else {
-                    assertEquals("off-diag[" + i + "][" + j + "]", 0.0, jac.get(i, j), TOL);
+                    assertTight("off-diag[" + i + "][" + j + "]", 0.0, jac.get(i, j), TOL);
                 }
             }
         }

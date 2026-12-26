@@ -23,12 +23,12 @@ import org.junit.Test;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Phase 4f.5c smoke test for {@link ZabrSmileSection} with the
+ * smoke test for {@link ZabrSmileSection} with the
  * {@link Evaluation#LocalVolatility} and {@link Evaluation#FullFd} flavors.
  *
  * <p>Verifies the call price envelope:
  * <pre>
- *   max(forward - strike, 0) <= callPrice(strike) <= forward
+ * max(forward - strike, 0) <= callPrice(strike) <= forward
  * </pre>
  * across a small set of strikes for each flavor, and that
  * {@link ZabrSmileSection#optionPrice(double, Option.Type)} accepts strikes

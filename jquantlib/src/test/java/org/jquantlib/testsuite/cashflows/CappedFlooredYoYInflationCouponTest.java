@@ -91,26 +91,16 @@ import static org.junit.Assert.assertTrue;
  * {@link BachelierYoYInflationCouponPricer} pricers, plus parity with the
  * {@link InflationCapFloor} instrument under all three engines.
  *
- * <p>Phase 2u Track E — replaces the Phase 2q D.1 smoke test with a full
- * faithful port. The test fixture mirrors the C++ {@code CommonVars}
- * struct (UK 2007-08-13 setup, UKRPI fixings, 16-pillar YoY curve, 5%
- * flat nominal curve). The C++ {@code PiecewiseYoYInflationCurve}
- * bootstrap is replaced with an {@link InterpolatedYoYInflationCurve}
- * with synthetic pillar rates approximating the C++ bootstrap output —
- * the bootstrap path triggers an infinite-recursion handle cycle in Java
- * (no shared_ptr {@code reset()} equivalent), and absolute curve levels
- * are irrelevant to the cap/floor decomposition identities tested here.
- *
  * <p>Coverage:
  * <ul>
- *   <li>{@link #testDecomposition()} — capped/floored/collared YoY leg
- *       decomposes into vanilla leg ± cap/floor/collar instrument NPV
- *       (gearing=1, plus positive and negative gearing variants).</li>
- *   <li>{@link #testInstrumentEquality()} — capped coupon NPV equals
- *       {@code swap(0).NPV() - cap.NPV()} (and floored = swap + floor)
- *       across the full grid {@code lengths=[1,2,3,5,7,10,15,20]} ×
- *       {@code strikes=[0.01..0.07]} × {@code vols=[0.001..0.020]} ×
- *       {@code whichPricer=0..2}.</li>
+ * <li>{@link #testDecomposition()} — capped/floored/collared YoY leg
+ * decomposes into vanilla leg ± cap/floor/collar instrument NPV
+ * (gearing=1, plus positive and negative gearing variants).</li>
+ * <li>{@link #testInstrumentEquality()} — capped coupon NPV equals
+ * {@code swap(0).NPV() - cap.NPV()} (and floored = swap + floor)
+ * across the full grid {@code lengths=[1,2,3,5,7,10,15,20]} ×
+ * {@code strikes=[0.01..0.07]} × {@code vols=[0.001..0.020]} ×
+ * {@code whichPricer=0..2}.</li>
  * </ul>
  *
  * <p>Tolerances: tier LOOSE (1e-6 absolute on NPV — matches C++) and
@@ -198,7 +188,7 @@ public class CappedFlooredYoYInflationCouponTest {
             }
 
             // Link YoY index to YoY term structure via ratio constructor
-            // (Phase 2u L0 A.3 align). This mirrors C++
+            // This mirrors C++
             // ext::make_shared<YoYInflationIndex>(rpi, hy).
             // Build the YoY inflation curve directly using
             // InterpolatedYoYInflationCurve (Linear) with synthetic pillar
@@ -462,7 +452,7 @@ public class CappedFlooredYoYInflationCouponTest {
             if (gearing == 0.0) {
                 // Fixed coupon — for our tests gearing is never 0.
                 throw new IllegalStateException(
-                        "fixed-coupon path not exercised by Phase 2u tests");
+                        "unexpected fixed coupon");
             }
 
             if (!hasCap && !hasFloor) {

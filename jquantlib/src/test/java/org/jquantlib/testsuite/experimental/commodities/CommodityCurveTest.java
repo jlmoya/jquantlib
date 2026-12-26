@@ -31,7 +31,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Phase 4o Track C tests for {@link CommodityCurve} and
+ * tests for {@link CommodityCurve} and
  * {@link CommodityIndex}.
  */
 public class CommodityCurveTest {

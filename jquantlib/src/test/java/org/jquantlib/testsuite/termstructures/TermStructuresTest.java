@@ -84,14 +84,12 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
 
-
 public class TermStructuresTest {
 
     private final Calendar calendar;
     private final int settlementDays;
     private final YieldTermStructure termStructure;
     private final YieldTermStructure dummyTermStructure;
-
 
     public TermStructuresTest() {
         QL.info("::::: "+this.getClass().getSimpleName()+" :::::");
@@ -164,7 +162,6 @@ public class TermStructuresTest {
                 settlement, instruments, new Actual360());
     }
 
-
     @Test
     public void testReferenceChange() {
         QL.info("Testing term structure against evaluation date change...");
@@ -202,7 +199,6 @@ public class TermStructuresTest {
         }
     }
 
-
     /** Port of {@code testImplied}: the implied curve follows a moving original one. */
     @Test
     public void testImplied() {
@@ -233,7 +229,6 @@ public class TermStructuresTest {
         }
     }
 
-
     /**
      * Port of {@code testImpliedObs}: the implied curve notifies when its original curve is linked to another one.
      */
@@ -257,7 +252,6 @@ public class TermStructuresTest {
             fail("Observer was not notified of term structure change");
         }
     }
-
 
     /**
      * C++ ref: test-suite/termstructures.cpp BOOST_AUTO_TEST_CASE(testFSpreaded).
@@ -289,7 +283,6 @@ public class TermStructuresTest {
         }
     }
 
-
     /**
      * C++ ref: test-suite/termstructures.cpp BOOST_AUTO_TEST_CASE(testFSpreadedObs).
      * Asserts the observer fires on (a) underlying-curve relink and (b) spread change.
@@ -316,7 +309,6 @@ public class TermStructuresTest {
             fail("Observer was not notified of spread change");
         }
     }
-
 
     /**
      * C++ ref: test-suite/termstructures.cpp BOOST_AUTO_TEST_CASE(testZSpreaded).
@@ -346,7 +338,6 @@ public class TermStructuresTest {
                     + "    expected:   " + zero);
         }
     }
-
 
     /**
      * C++ ref: test-suite/termstructures.cpp BOOST_AUTO_TEST_CASE(testZSpreadedObs).
@@ -378,8 +369,6 @@ public class TermStructuresTest {
         }
     }
 
-
-
     /**
      * Faithful port of {@code test-suite/termstructures.cpp:302}
      * {@code BOOST_AUTO_TEST_CASE(testCreateWithNullUnderlying)}.
@@ -400,7 +389,6 @@ public class TermStructuresTest {
         // check that we can use it
         spreaded.referenceDate();
     }
-
 
     /**
      * Faithful port of {@code test-suite/termstructures.cpp:518}
@@ -423,16 +411,6 @@ public class TermStructuresTest {
         underlying.reset();
     }
 
-
-    /**
-     * Phase 5e.5b-CFC-d-40 regression: PiecewiseYieldCurve.forwardRate /
-     * zeroRate / parRate overrides must invoke calculate() so the lazy
-     * bootstrap runs on the first read. Before the fix these delegated
-     * straight to the (unbootstrapped) baseCurve and NPE'd on a fresh
-     * curve. We build brand-new PiecewiseYieldCurves here and call
-     * forwardRate/zeroRate BEFORE any other trigger (no maxDate(), no
-     * discount()) - the calls must succeed and return finite values.
-     */
     @Test
     public void testLazyBootstrapTriggers() {
         QL.info("Testing lazy-bootstrap triggers on PiecewiseYieldCurve.forwardRate/zeroRate...");
@@ -485,7 +463,6 @@ public class TermStructuresTest {
             fail("zeroRate on fresh PiecewiseYieldCurve returned non-finite: " + z);
         }
     }
-
 
     /**
      * Faithful port of {@code test-suite/termstructures.cpp:320}
@@ -541,7 +518,6 @@ public class TermStructuresTest {
         }
     }
 
-
     /**
      * Faithful port of {@code test-suite/termstructures.cpp:373}
      * {@code BOOST_AUTO_TEST_CASE(testForwardFlatInterpolationSpreadedForwardRate)}.
@@ -584,7 +560,6 @@ public class TermStructuresTest {
                     + "    expected:   " + expectedForward);
         }
     }
-
 
     /**
      * Faithful port of {@code test-suite/termstructures.cpp:416}
@@ -630,7 +605,6 @@ public class TermStructuresTest {
                     + "    expected:   " + expectedForward);
         }
     }
-
 
     /**
      * Faithful port of {@code test-suite/termstructures.cpp:462}
@@ -690,19 +664,12 @@ public class TermStructuresTest {
         }
     }
 
-
     /**
      * Faithful port of {@code test-suite/termstructures.cpp:536}
      * {@code BOOST_AUTO_TEST_CASE(testCompositeZeroYieldStructures)}.
      * Builds two zero-yield curves from dated forward arrays, composes them
      * via subtraction, and asserts the resulting zero rates match C++ to
      * 1e-10 absolute on a set of probe dates.
-     *
-     * <p>Phase 1.2 closure — exercises the new
-     * {@link org.jquantlib.termstructures.yieldcurves.CompositeZeroYieldStructure}
-     * with a SAM-style {@link
-     * org.jquantlib.termstructures.yieldcurves.CompositeZeroYieldStructure.BinaryFunction}
-     * implementing subtraction ({@code (a, b) -> a - b}).
      */
     @Test
     public void testCompositeZeroYieldStructures() {
@@ -820,7 +787,6 @@ public class TermStructuresTest {
         }
     }
 
-
     /**
      * Faithful port of {@code test-suite/termstructures.cpp:600}
      * {@code BOOST_AUTO_TEST_CASE(testNullTimeToReference)}. When the
@@ -828,8 +794,6 @@ public class TermStructuresTest {
      * zero (e.g. Aug 30 -> Aug 31 under Thirty360 BondBasis), the zero
      * rate must collapse to the input flat rate without division-by-zero
      * blow-up. Tolerance 1e-10 per C++.
-     *
-     * <p>Phase 1 closure Round A8-E.
      */
     @Test
     public void testNullTimeToReference() {
@@ -854,7 +818,6 @@ public class TermStructuresTest {
                     + "    expected:   " + expected);
         }
     }
-
 
     //
     // private inner classes

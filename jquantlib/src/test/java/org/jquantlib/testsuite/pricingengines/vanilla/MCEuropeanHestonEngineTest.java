@@ -126,6 +126,9 @@ public class MCEuropeanHestonEngineTest {
         final double expected = option(type, 100.0, new AnalyticHestonEngine(new HestonModel(process))).NPV();
         final VanillaOption o = option(type, 100.0, new MCEuropeanHestonEngine(process, 16, McSimulation.NULL_SAMPLES,
                 true, 4000, McSimulation.NULL_TOLERANCE, McSimulation.NULL_SAMPLES, 1234L));
+        final boolean call = type == Option.Type.Call;
+        check("seeded price", call ? 9.078571528215296 : 6.171921044589046, o.NPV());
+        check("seeded error", call ? 0.09482324900504879 : 0.08600619399505423, o.errorEstimate());
         assertEquals(expected, o.NPV(), 2.34 * o.errorEstimate());
         assertTrue("error estimate " + o.errorEstimate(), o.errorEstimate() < 0.02 * expected);
     }

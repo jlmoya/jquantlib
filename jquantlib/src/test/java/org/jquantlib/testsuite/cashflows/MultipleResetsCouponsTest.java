@@ -286,18 +286,16 @@ public class MultipleResetsCouponsTest {
      * builder and asserts that {@code .Leg()} throws.
      *
      * <ul>
-     *   <li>L0 — empty notionals  → "no notional given"</li>
-     *   <li>L1 — too many notionals  → "too many nominals"</li>
-     *   <li>L2 — too many fixingDays → "too many fixing days"</li>
-     *   <li>L3 — zero gearing       → "Null gearing not allowed"
-     *       (raised inside {@link org.jquantlib.cashflow.FloatingRateCoupon}'s
-     *       ctor, surfaced when the first coupon is built)</li>
-     *   <li>L4 — too many gearings   → "too many gearings"</li>
-     *   <li>L5 — too many couponSpreads → "too many coupon spreads"</li>
-     *   <li>L6 — too many rateSpreads  → "too many rate spreads"</li>
+     * <li>L0 — empty notionals  → "no notional given"</li>
+     * <li>L1 — too many notionals  → "too many nominals"</li>
+     * <li>L2 — too many fixingDays → "too many fixing days"</li>
+     * <li>L3 — zero gearing       → "Null gearing not allowed"
+     * (raised inside {@link org.jquantlib.cashflow.FloatingRateCoupon}'s
+     * ctor, surfaced when the first coupon is built)</li>
+     * <li>L4 — too many gearings   → "too many gearings"</li>
+     * <li>L5 — too many couponSpreads → "too many coupon spreads"</li>
+     * <li>L6 — too many rateSpreads  → "too many rate spreads"</li>
      * </ul>
-     *
-     * <p>Phase 5e.5b-CFC-d-203.
      */
     @Test
     public void testMultipleResetsLegConsistencyChecks() {

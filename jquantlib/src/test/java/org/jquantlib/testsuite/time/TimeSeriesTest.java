@@ -43,7 +43,7 @@ import org.jquantlib.time.calendars.UnitedStates;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/timeseries.cpp (Phase 5a).
+ * Java port of QuantLib v1.44.1 test-suite/timeseries.cpp.
  *
  * <p>5 BOOST_AUTO_TEST_CASE methods. {@link TimeSeries} in JQuantLib extends
  * {@code Series<Date,V>}; the C++ container exposes inspectors {@code dates()},

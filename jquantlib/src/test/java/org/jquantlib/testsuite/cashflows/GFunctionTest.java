@@ -1,10 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
-
- Cross-validated tests for GFunctionFactory variants
- (Standard / ExactYield / WithShifts) against QuantLib v1.42.1
- via migration-harness/references/cashflows/g_function.json (Phase 5e.6).
-*/
+ */
 package org.jquantlib.testsuite.cashflows;
 
 import java.util.ArrayList;

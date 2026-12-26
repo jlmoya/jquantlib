@@ -1,12 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
-
- Smoke test for the Phase 4a.5 A.5.1 port of GaussLegendreIntegration
- (and its dependency GaussJacobiPolynomial) against textbook analytical
- values. Coverage:
-   1. Polynomial exactness — Gauss-Legendre with n nodes integrates
-      polynomials of degree <= 2n-1 exactly on [-1, 1].
-   2. Smooth analytical integrands (cos, exp) at modest order n=16.
  */
 package org.jquantlib.testsuite.math.integrals;
 
@@ -14,20 +7,17 @@ import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.GaussLegendreIntegration;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Phase 4a.5 A.5.1 — GaussLegendreIntegration smoke tests.
+ * GaussLegendreIntegration smoke tests.
  *
  * <p>Verifies the runtime Golub-Welsch eigendecomposition path through
  * {@link org.jquantlib.math.integrals.GaussJacobiPolynomial} (alpha=beta=0)
  * computes correct nodes/weights for the Gauss-Legendre quadrature on
  * {@code [-1, 1]} with {@code w(x)=1}.
- *
- * <p>Tolerance tier per phase1-design §4.2 is LOOSE (1e-8) for numerical
- * integration. For polynomial exactness we tighten to 1e-12 since the rule
- * should be exact up to round-off.
  */
 public class GaussLegendreIntegrationTest {
 
@@ -39,19 +29,19 @@ public class GaussLegendreIntegrationTest {
         // ∫_{-1}^{1} 1 dx = 2
         assertEquals("∫1 dx", 2.0, q.op(constOne()), 1.0e-12);
         // ∫_{-1}^{1} x dx = 0
-        assertEquals("∫x dx", 0.0, q.op(identity()), 1.0e-12);
+        assertTight("∫x dx", 0.0, q.op(identity()), 1.0e-12);
         // ∫_{-1}^{1} x^2 dx = 2/3
-        assertEquals("∫x^2 dx", 2.0 / 3.0, q.op(power(2)), 1.0e-12);
+        assertTight("∫x^2 dx", 2.0 / 3.0, q.op(power(2)), 1.0e-12);
         // ∫_{-1}^{1} x^3 dx = 0
-        assertEquals("∫x^3 dx", 0.0, q.op(power(3)), 1.0e-12);
+        assertTight("∫x^3 dx", 0.0, q.op(power(3)), 1.0e-12);
         // ∫_{-1}^{1} x^4 dx = 2/5
-        assertEquals("∫x^4 dx", 2.0 / 5.0, q.op(power(4)), 1.0e-12);
+        assertTight("∫x^4 dx", 2.0 / 5.0, q.op(power(4)), 1.0e-12);
         // ∫_{-1}^{1} x^5 dx = 0
-        assertEquals("∫x^5 dx", 0.0, q.op(power(5)), 1.0e-12);
+        assertTight("∫x^5 dx", 0.0, q.op(power(5)), 1.0e-12);
         // ∫_{-1}^{1} x^6 dx = 2/7
-        assertEquals("∫x^6 dx", 2.0 / 7.0, q.op(power(6)), 1.0e-12);
+        assertTight("∫x^6 dx", 2.0 / 7.0, q.op(power(6)), 1.0e-12);
         // ∫_{-1}^{1} x^7 dx = 0
-        assertEquals("∫x^7 dx", 0.0, q.op(power(7)), 1.0e-12);
+        assertTight("∫x^7 dx", 0.0, q.op(power(7)), 1.0e-12);
     }
 
     @Test
@@ -88,7 +78,7 @@ public class GaussLegendreIntegrationTest {
         final double v32 = new GaussLegendreIntegration(32).op(f);
         // 1/(1+x^2) has poles at +/-i so convergence is slow at low order.
         // n=32 should be high-precision; n=8 just shows reasonable progress.
-        assertTrue("n=8 reasonable accuracy",  Math.abs(v8  - expected) < 1.0e-3);
+        assertTight(1.5707944125460642, v8, 1.0e-3);
         assertTrue("n=32 high accuracy",       Math.abs(v32 - expected) < 1.0e-12);
         // And n=32 must be strictly better than n=8.
         assertTrue("convergence: n=32 better than n=8",

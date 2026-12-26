@@ -34,23 +34,22 @@ import org.jquantlib.time.TimeUnit;
 import org.junit.Test;
 
 /**
- * Smoke tests for Phase 2 forward closure L2-A index ports.
  * <p>
- * Cross-validates against C++ QuantLib v1.42.1:
+ * Cross-validates against C++ QuantLib v1.44.1:
  * <ul>
- *   <li>{@code ql/indexes/ibor/aonia.hpp}: family "Aonia", AUD, Australia,
- *       Actual/365 Fixed, 0 fixing days.</li>
- *   <li>{@code ql/indexes/ibor/bbsw.hpp}: family "Bbsw", AUD, Australia,
- *       HalfMonthModifiedFollowing, endOfMonth=true, Actual/365 Fixed,
- *       0 settlement days, tenor variants 1M..6M.</li>
- *   <li>{@code ql/indexes/region.hpp}: CustomRegion stores name+code as
- *       provided; equality on name.</li>
- *   <li>{@code ql/indexes/indexmanager.hpp}: CaseInsensitiveCompare orders
- *       strings lexicographically after toupper folding.</li>
- *   <li>{@code ql/indexes/swapindex.hpp}: OvernightIndexedSwapIndex carries
- *       family, tenor, settlement days, currency, and overnightIndex; uses
- *       overnight index's fixing calendar and day counter; fixed-leg
- *       conventions are 1Y / ModifiedFollowing.</li>
+ * <li>{@code ql/indexes/ibor/aonia.hpp}: family "Aonia", AUD, Australia,
+ * Actual/365 Fixed, 0 fixing days.</li>
+ * <li>{@code ql/indexes/ibor/bbsw.hpp}: family "Bbsw", AUD, Australia,
+ * HalfMonthModifiedFollowing, endOfMonth=true, Actual/365 Fixed,
+ * 0 settlement days, tenor variants 1M..6M.</li>
+ * <li>{@code ql/indexes/region.hpp}: CustomRegion stores name+code as
+ * provided; equality on name.</li>
+ * <li>{@code ql/indexes/indexmanager.hpp}: CaseInsensitiveCompare orders
+ * strings lexicographically after toupper folding.</li>
+ * <li>{@code ql/indexes/swapindex.hpp}: OvernightIndexedSwapIndex carries
+ * family, tenor, settlement days, currency, and overnightIndex; uses
+ * overnight index's fixing calendar and day counter; fixed-leg
+ * conventions are 1Y / ModifiedFollowing.</li>
  * </ul>
  *
  * @author JQuantLib migration team

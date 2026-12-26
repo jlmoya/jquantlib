@@ -6,6 +6,7 @@
 */
 package org.jquantlib.testsuite.termstructures.volatilities;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -20,9 +21,9 @@ import org.jquantlib.time.Month;
 import org.junit.Test;
 
 /**
- * Phase 4f.5 — SabrSmileSection unit tests.
+ * SabrSmileSection unit tests.
  *
- * <p>Cross-validates the Java port against C++ QuantLib v1.42.1
+ * <p>Cross-validates the Java port against C++ QuantLib v1.44.1
  * {@code SabrSmileSection}. The cross-validation strategy is to compare
  * volatility/variance values from the smile section against direct calls to
  * {@link Sabr#unsafeShiftedSabrVolatility}, since both use the identical
@@ -67,10 +68,10 @@ public class SabrSmileSectionTest {
             final double directVol = sabr.unsafeShiftedSabrVolatility(strike, forward, T,
                     params[0], params[1], params[2], params[3], 0.0,
                     VolatilityType.ShiftedLognormal);
-            assertEquals("strike=" + strike, directVol, secVol, TIGHT);
+            assertTight("strike=" + strike, directVol, secVol, TIGHT);
 
             final double secVar = sec.variance(strike);
-            assertEquals("strike=" + strike, directVol * directVol * T, secVar, TIGHT);
+            assertTight("strike=" + strike, directVol * directVol * T, secVar, TIGHT);
         }
     }
 

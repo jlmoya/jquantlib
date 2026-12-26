@@ -64,9 +64,6 @@ public class BondAdditionalTest {
      * builds a {@link FixedRateBond} on a flat 3% curve and verifies that
      * {@link BondFunctions#atmRate} recovers the coupon rate from both the
      * clean and the dirty price (tolerance {@code 1e-7} matches C++).
-     *
-     * <p>Phase 5e.5b-CFC-d-118: un-ignored after the
-     * {@link CashFlows#atmRate} non-sens-NPV split align landed.
      */
     @Test
     public void testAtmRate() {
@@ -166,8 +163,6 @@ public class BondAdditionalTest {
      * dirtyPrice paths (which retrieve the curve from the engine) agree
      * bit-for-bit with the {@link CashFlows#zSpread} root-finder (which
      * takes the curve directly).
-     *
-     * <p>Phase 5e.5b-CFC-d-98.
      */
     @Test
     public void testZspread() {
@@ -358,17 +353,7 @@ public class BondAdditionalTest {
         check.assertNoDifference();
     }
 
-    /**
-     * Faithful Java port of {@code testBondFromScheduleWithDateVector}
-     * from {@code test-suite/bonds.cpp:1416-1491} (v1.42.1). Exercises the
-     * South-African R2048 bond: the bond pays on 28-Feb every year, but a
-     * tenor-driven schedule generates 29-Feb on leap years; the test
-     * rebuilds the schedule from the adjusted date vector using the
-     * meta-info-preserving {@link Schedule#Schedule(java.util.List,
-     * Calendar, BusinessDayConvention, BusinessDayConvention, Period,
-     * DateGeneration.Rule, boolean, java.util.List)} ctor, then prices
-     * against a market-quoted yield. Phase 5e.5b-CFC-d-93.
-     */
+    /** Reference: bonds.cpp. */
     @Test
     public void testBondFromScheduleWithDateVector() {
         final Calendar calendar = new NullCalendar();
@@ -436,15 +421,6 @@ public class BondAdditionalTest {
      * different {@link Schedule} ctors (rule-based vs. date-vector) produce
      * identical clean prices for: plain semiannual, varying coupons, and
      * stub-date trailing schedule. Tolerance {@code 1e-6} matches C++.
-     *
-     * <p>The Java date-vector clone uses the existing simple {@link Schedule}
-     * ctor (with {@code hasTenor()==false}). The {@link FixedRateBond}
-     * arbitrary-schedule branch (Phase 5e.5b-CFC-d-5) handles this case by
-     * falling back to {@code (start,end)} as the reference period, which for
-     * {@link Actual360} and {@link ActualActual.Convention#ISMA} on regular
-     * schedules yields the same year-fractions as the rule-based variant.
-     *
-     * <p>Phase 5e.5b-CFC-d-50.
      */
     @Test
     public void testFixedBondWithGivenDates() {
@@ -551,8 +527,6 @@ public class BondAdditionalTest {
      * here. {@code couponRates} has 4 entries against the 8-period
      * semiannual schedule — {@link org.jquantlib.cashflow.FixedRateLeg}
      * mirrors the C++ behaviour of repeating the trailing rate.
-     *
-     * <p>Phase 5e.5b-CFC-d-205.
      */
     @Test
     public void testRiskyBondWithGivenDates() {
@@ -627,14 +601,7 @@ public class BondAdditionalTest {
                 expectedPrice, calculatedPrice, tolerance);
     }
 
-    /**
-     * Faithful Java port of {@code testFixedRateBondWithArbitrarySchedule}
-     * from {@code test-suite/bonds.cpp:1677-1713} (v1.42.1). Verifies that
-     * {@link FixedRateBond} accepts a {@link Schedule} built from an
-     * arbitrary date vector (no tenor / EOM / regularity meta-info), reports
-     * {@link Frequency#NoFrequency}, and prices without throwing under a
-     * {@link DiscountingBondEngine}. Phase 5e.5b-CFC-d-5.
-     */
+    /** Reference: bonds.cpp. */
     @Test
     public void testFixedRateBondWithArbitrarySchedule() {
         final Calendar calendar = new NullCalendar();
@@ -684,17 +651,7 @@ public class BondAdditionalTest {
         }
     }
 
-    /**
-     * Faithful Java port of {@code testThirty360BondWithSettlementOn31st}
-     * from {@code test-suite/bonds.cpp:1715-1757} (v1.42.1). Verifies the
-     * Bloomberg-cusip-3130A0X70 USD government bond reconciles yield,
-     * Macaulay duration, convexity and accrued amount under a
-     * {@link Thirty360}{@code (USA)} day count when settled on the 31st of
-     * the month (a Thirty/360 edge case where the day argument collapses
-     * to 30). Exercises {@link BondFunctions#yield},
-     * {@link BondFunctions#duration}, {@link BondFunctions#convexity} and
-     * {@link BondFunctions#accruedAmount}. Phase 5e.5b-CFC-d-12.
-     */
+    /** Reference: bonds.cpp. */
     @Test
     public void testThirty360BondWithSettlementOn31st() {
         // cusip 3130A0X70, data is from Bloomberg (mirrors C++ comment).
@@ -848,13 +805,9 @@ public class BondAdditionalTest {
      * {@code FloatingRateBond -> IborLeg.withFixingConvention(...) ->
      * FloatingRateCoupon.fixingDate()}:
      * <ul>
-     *   <li>{@code Preceding} -> Friday June 21, 2024;
-     *   <li>{@code Following} -> Monday June 24, 2024.
+     * <li>{@code Preceding} -> Friday June 21, 2024;
+     * <li>{@code Following} -> Monday June 24, 2024.
      * </ul>
-     *
-     * <p>Phase 5e.5b-CFC-d-179: un-ignored after the FloatingRateBond
-     * fixingConvention ctor and IborLeg.withFixingConvention setter
-     * landed.
      */
     @Test
     public void testFixingConvention() {

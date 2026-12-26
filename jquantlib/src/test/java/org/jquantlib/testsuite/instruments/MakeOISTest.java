@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.instruments;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -311,8 +312,7 @@ public class MakeOISTest {
             check("npv", swap::NPV, cpp.get("npv"));
         } else {
             // the difference of two legs, so the error is relative to a leg and not to the npv
-            assertEquals("npv", cpp.getDouble("npv"), swap.NPV(),
-                    1.0e-14 + 1.0e-12 * Math.abs(cpp.getDouble("fixed_npv")));
+            assertTight("npv", cpp.getDouble("npv"), swap.NPV(), 1.0e-14 + 1.0e-12 * Math.abs(cpp.getDouble("fixed_npv")));
         }
     }
 }

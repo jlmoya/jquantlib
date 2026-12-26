@@ -34,12 +34,7 @@ import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.methods.finitedifferences.operators.NumericalDifferentiation;
 import org.junit.Test;
 
-/**
- * Java port of QuantLib v1.42.1 test-suite/numericaldifferentiation.cpp.
- *
- * <p>Phase 5e.5b-CFC-d-84: production class
- * {@link NumericalDifferentiation} is in place; tests are body-filled here.
- */
+/** Java port of QuantLib v1.44.1 test-suite/numericaldifferentiation.cpp. */
 public class NumericalDifferentiationTest {
 
     public NumericalDifferentiationTest() {

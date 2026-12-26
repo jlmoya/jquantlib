@@ -1,9 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
-
- Cross-validation of the {@code LsmBasisSystem} port against C++ QuantLib
- v1.42.1 reference values produced by the {@code lsm_basis_system_probe}.
- See Phase 5h.5-MC.
  */
 package org.jquantlib.testsuite.methods.montecarlo;
 

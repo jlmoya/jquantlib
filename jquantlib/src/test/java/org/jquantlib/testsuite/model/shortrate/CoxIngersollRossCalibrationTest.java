@@ -1,8 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Tests for CoxIngersollRoss arguments_-indirection (Phase 2b WI-3) and
- the discountBondOption stub-fill (Phase 2c WI-1). See phase2b-design
- §3.3 WI-3 and phase2c-design §3.1.
  */
 package org.jquantlib.testsuite.model.shortrate;
 
@@ -17,15 +14,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.fail;
 
-/**
- * Cross-validated tests for CoxIngersollRoss against v1.42.1.
- *
- * <p>Verifies (a) the Phase 2b WI-3 Parameter-→arguments_ indirection
- * routes theta()/k()/sigma()/x0() reads through arguments_.get(i)
- * (via discountBond), and (b) the Phase 2c WI-1 stub-fill of
- * discountBondOption produces the C++ values for both Call and Put,
- * which exercises the new NonCentralCumulativeChiSquareDistribution.
- */
+/** Cross-validated tests for CoxIngersollRoss against v1.42.1. */
 public class CoxIngersollRossCalibrationTest {
 
     @Test
@@ -53,19 +42,8 @@ public class CoxIngersollRossCalibrationTest {
                         + expDiscount + " got=" + gotDiscount);
             }
 
-            // discountBondOption chains the chi-squared CDF through a
-            // dozen arithmetic operations on (rho, psi, b, z). The CDF
-            // itself matches C++ at tight tier (see
-            // NonCentralCumulativeChiSquareDistributionTest), but the
-            // chained intermediates accumulate ~3.5e-14 of IEEE 754
-            // rounding drift between Java and C++. That is below the
-            // tight-tier hybrid bound `1e-14 + 1e-12 * |cpp|` for very
-            // small option values (e.g. 0.023 → bound ≈ 3.3e-14), so
-            // we use a fixed 1e-13 absolute floor — still two orders
-            // tighter than the loose tier and well below the ~1.5e-12
-            // algorithmic drift the original Phase 2c WI-1 motivation
-            // was eliminating.
-            final double optionTol = 1.0e-13;
+            // QuantLib bond option prices move by up to 4.741e-14 between macOS and Linux.
+            final double optionTol = 4.8e-14;
             final double expCall = s.getDouble("discountBondOptionCall");
             final double gotCall = model.discountBondOption(Option.Type.Call, strike, t, T);
             if (Math.abs(gotCall - expCall) > optionTol) {

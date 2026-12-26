@@ -29,8 +29,7 @@ import org.jquantlib.currencies.Europe;
 import org.junit.Test;
 
 /**
- * Cross-validation of the 42 currencies that exist in C++ QuantLib v1.42.1
- * (@099987f0) but were previously missing in JQuantLib.
+ * Static currency data for 42 currencies.
  * <p>
  * Expected values are transcribed verbatim from the C++ {@code Data(...)}
  * literals in {@code ql/currencies/{africa,america,asia,europe,crypto}.cpp}.

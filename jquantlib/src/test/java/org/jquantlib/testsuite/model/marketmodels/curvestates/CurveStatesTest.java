@@ -19,6 +19,7 @@ FOR A PARTICULAR PURPOSE.  See the license for more details.
 
 package org.jquantlib.testsuite.model.marketmodels.curvestates;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.QL;
@@ -44,7 +45,7 @@ import org.junit.Test;
 
 /**
  * Tests for {@link LMMCurveState}, {@link CoterminalSwapCurveState},
- * {@link CMSwapCurveState} — Phase 3h A.4-A.6.
+ * {@link CMSwapCurveState} — A.6.
  *
  * <p>Cross-validation: deterministic algebra. Expected values derived from
  * the LMM/CTSMM/CMSMM definitions applied to canonical 5-rate flat-curve
@@ -77,7 +78,7 @@ public class CurveStatesTest {
         for (int i = 0; i <= 5; i++) {
             final double expected = Math.pow(1.05, -i);
             final double actual = cs.discountRatio(i, 0);
-            assertEquals("D[" + i + "]", expected, actual, TOL);
+            assertTight("D[" + i + "]", expected, actual, TOL);
         }
     }
 
@@ -90,12 +91,12 @@ public class CurveStatesTest {
         cs.setOnForwardRates(FLAT_FWDS);
 
         for (int i = 0; i < 5; i++) {
-            assertEquals(0.05, cs.forwardRate(i), TOL);
+            assertTight(0.05, cs.forwardRate(i), TOL);
         }
         // forwardRates() returns the array
         final double[] fwds = cs.forwardRates();
         for (int i = 0; i < 5; i++) {
-            assertEquals(0.05, fwds[i], TOL);
+            assertTight(0.05, fwds[i], TOL);
         }
     }
 
@@ -108,11 +109,11 @@ public class CurveStatesTest {
         final LMMCurveState cs = new LMMCurveState(RATE_TIMES);
         cs.setOnForwardRates(FLAT_FWDS);
         // Coterminal swap rate at index 0 = swap rate over [0, 5)
-        assertEquals(0.05, cs.swapRate(0, 5), TOL);
+        assertTight(0.05, cs.swapRate(0, 5), TOL);
         // Range [1, 4)
-        assertEquals(0.05, cs.swapRate(1, 4), TOL);
+        assertTight(0.05, cs.swapRate(1, 4), TOL);
         // Single forward rate range
-        assertEquals(0.05, cs.swapRate(2, 3), TOL);
+        assertTight(0.05, cs.swapRate(2, 3), TOL);
     }
 
     /**
@@ -123,7 +124,7 @@ public class CurveStatesTest {
         final LMMCurveState cs = new LMMCurveState(RATE_TIMES);
         cs.setOnForwardRates(FLAT_FWDS);
         for (int i = 0; i < 5; i++) {
-            assertEquals("ctsr[" + i + "]", 0.05, cs.coterminalSwapRate(i), TOL);
+            assertTight("ctsr[" + i + "]", 0.05, cs.coterminalSwapRate(i), TOL);
         }
     }
 
@@ -143,7 +144,7 @@ public class CurveStatesTest {
         cs.setOnDiscountRatios(discRatios);
 
         for (int i = 0; i < 5; i++) {
-            assertEquals("recovered fwd[" + i + "]", 0.05, cs.forwardRate(i), TOL);
+            assertTight("recovered fwd[" + i + "]", 0.05, cs.forwardRate(i), TOL);
         }
     }
 
@@ -157,7 +158,7 @@ public class CurveStatesTest {
 
         final CurveState copy = cs.clone();
         for (int i = 0; i <= 5; i++) {
-            assertEquals(cs.discountRatio(i, 0), copy.discountRatio(i, 0), TOL);
+            assertTight(cs.discountRatio(i, 0), copy.discountRatio(i, 0), TOL);
         }
         // mutate original
         final double[] newFwds = {0.10, 0.10, 0.10, 0.10, 0.10};
@@ -165,7 +166,7 @@ public class CurveStatesTest {
         // copy must be unaffected
         for (int i = 0; i <= 5; i++) {
             final double expected = Math.pow(1.05, -i);
-            assertEquals("post-mutation copy[" + i + "]", expected, copy.discountRatio(i, 0), TOL);
+            assertTight("post-mutation copy[" + i + "]", expected, copy.discountRatio(i, 0), TOL);
         }
     }
 
@@ -193,13 +194,13 @@ public class CurveStatesTest {
 
         // Discount ratios must match LMM reference
         for (int i = 0; i <= 5; i++) {
-            assertEquals("D[" + i + "] ctsm vs lmm",
+            assertTight("D[" + i + "] ctsm vs lmm",
                     ref.discountRatio(i, 0), cs.discountRatio(i, 0), TOL);
         }
 
         // forwardRate must equal 5%
         for (int i = 0; i < 5; i++) {
-            assertEquals("recovered fwd[" + i + "]", 0.05, cs.forwardRate(i), TOL);
+            assertTight("recovered fwd[" + i + "]", 0.05, cs.forwardRate(i), TOL);
         }
     }
 
@@ -210,7 +211,7 @@ public class CurveStatesTest {
         final CoterminalSwapCurveState cs = new CoterminalSwapCurveState(RATE_TIMES);
         cs.setOnCoterminalSwapRates(cotRates);
         for (int i = 0; i < 5; i++) {
-            assertEquals(cotRates[i], cs.coterminalSwapRate(i), TOL);
+            assertTight(cotRates[i], cs.coterminalSwapRate(i), TOL);
         }
     }
 
@@ -221,7 +222,7 @@ public class CurveStatesTest {
         cs.setOnCoterminalSwapRates(cotRates);
         final CurveState copy = cs.clone();
         for (int i = 0; i <= 5; i++) {
-            assertEquals(cs.discountRatio(i, 0), copy.discountRatio(i, 0), TOL);
+            assertTight(cs.discountRatio(i, 0), copy.discountRatio(i, 0), TOL);
         }
     }
 
@@ -250,17 +251,17 @@ public class CurveStatesTest {
 
         // Discount ratios must match LMM reference
         for (int i = 0; i <= 5; i++) {
-            assertEquals("D[" + i + "]", ref.discountRatio(i, 0), cs.discountRatio(i, 0), TOL);
+            assertTight("D[" + i + "]", ref.discountRatio(i, 0), cs.discountRatio(i, 0), TOL);
         }
 
         // forwardRate must equal 5%
         for (int i = 0; i < 5; i++) {
-            assertEquals("fwd[" + i + "]", 0.05, cs.forwardRate(i), TOL);
+            assertTight("fwd[" + i + "]", 0.05, cs.forwardRate(i), TOL);
         }
 
         // CM-swap rate inspector returns the input
         for (int i = 0; i < 5; i++) {
-            assertEquals(cmsRates[i], cs.cmSwapRate(i, spanning), TOL);
+            assertTight(cmsRates[i], cs.cmSwapRate(i, spanning), TOL);
         }
     }
 
@@ -279,13 +280,11 @@ public class CurveStatesTest {
 
         final CurveState copy = cs.clone();
         for (int i = 0; i <= 5; i++) {
-            assertEquals(cs.discountRatio(i, 0), copy.discountRatio(i, 0), TOL);
+            assertTight(cs.discountRatio(i, 0), copy.discountRatio(i, 0), TOL);
         }
     }
 
-    // -------------------------------------------------------------------
-    // C++ v1.42.1 test-suite/curvestates.cpp direct ports (Phase1-cert-D5-D-R2)
-    // -------------------------------------------------------------------
+    // C++ v1.44.1 test-suite/curvestates.cpp direct ports
 
     /**
      * Builder for the v1.42.1 {@code CommonVars} fixture in

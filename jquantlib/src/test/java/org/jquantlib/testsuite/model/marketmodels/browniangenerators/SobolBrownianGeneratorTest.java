@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3i Commit 5.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
  */
@@ -17,13 +17,11 @@ import org.jquantlib.model.marketmodels.browniangenerators.SobolBrownianGenerato
 import org.junit.Test;
 
 /**
- * Phase 3i Commit 5 — SobolBrownianGenerator structural and statistical tests.
- *
- * Cross-validates against C++ v1.42.1 sobolbrowniangenerator.{hpp,cpp}:
+ * Cross-validates against C++ v1.44.1 sobolbrowniangenerator.{hpp,cpp}:
  * - structural invariants (factors/steps reported, exhaustion check)
  * - ordering tables for Factors/Steps/Diagonal mappings
  * - statistical sanity: mean ≈ 0, variance ≈ 1 over many Sobol paths after
- *   inverse-cumulative + Brownian-bridge transformation.
+ * inverse-cumulative + Brownian-bridge transformation.
  */
 public class SobolBrownianGeneratorTest {
 
@@ -197,6 +195,8 @@ public class SobolBrownianGeneratorTest {
         // is generous (typical |mean| < 0.01 for this configuration).
         assertEquals("sample mean ≈ 0", 0.0, mean, 0.05);
         assertEquals("sample variance ≈ 1", 1.0, variance, 0.20);
+        assertEquals("C++ sample mean", -0.00023406375956759967, mean, 1e-14);
+        assertEquals("C++ sample variance", 0.99665950253308, variance, 1e-12);
     }
 
     @Test

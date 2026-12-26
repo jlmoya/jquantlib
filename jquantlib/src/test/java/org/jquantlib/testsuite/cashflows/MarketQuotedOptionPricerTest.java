@@ -1,10 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
-
- Cross-validated tests for MarketQuotedOptionPricer against QuantLib v1.42.1
- via migration-harness/references/cashflows/market_quoted_option_pricer.json
- (Phase 5e.5 WI-4).
-*/
+ */
 package org.jquantlib.testsuite.cashflows;
 
 import java.util.ArrayList;
@@ -33,6 +29,7 @@ import org.jquantlib.time.calendars.Target;
 import org.json.JSONObject;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.fail;
@@ -125,7 +122,7 @@ public class MarketQuotedOptionPricerTest {
                 * BlackFormula.blackFormula(Option.Type.Call, strike, forward, stdDev);
 
         final double actual = pricer.evaluate(strike, Option.Type.Call, deflator);
-        assertEquals("MarketQuotedOptionPricer integrated price", expected, actual, 1e-12);
+        assertTight("MarketQuotedOptionPricer integrated price", expected, actual, 1e-12);
         assertNotNull(pricer.expiryDate());
         assertEquals(swapTenor, pricer.swapTenor());
         assertEquals(forward, pricer.forwardValue(), 0.0);

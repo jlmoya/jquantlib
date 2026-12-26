@@ -21,6 +21,7 @@
  */
 package org.jquantlib.testsuite.instruments;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
@@ -226,7 +227,7 @@ public class CapFloorTest {
                                 optionlet.setPricingEngine(makeEngine(vol));
                                 sum += optionlet.NPV();
                             }
-                            assertEquals("sum of the optionlets of the " + whole.type() + ", " + what, whole.NPV(),
+                            assertTight("sum of the optionlets of the " + whole.type() + ", " + what, whole.NPV(),
                                     sum, 1e-10);
                         }
                     }

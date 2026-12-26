@@ -30,7 +30,7 @@ import org.jquantlib.math.Rounding;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/rounding.cpp (Phase 5a).
+ * Java port of QuantLib v1.44.1 test-suite/rounding.cpp.
  *
  * <p>Faithful port of all 5 BOOST_AUTO_TEST_CASE cases from the C++ suite.
  * Each case applies one of the {@link Rounding} subclass operators against

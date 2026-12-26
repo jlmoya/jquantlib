@@ -55,7 +55,6 @@ public class SwitzerlandCalendarTest {
 		QL.info("::::: "+this.getClass().getSimpleName()+" :::::");
 	}
 
-
 	@Test
 	public void testSwitzerlandSWXCalendar() {
 
@@ -65,16 +64,6 @@ public class SwitzerlandCalendarTest {
 
 		testSwitzerlandCalendar(c);
 	}
-
-//	@Test
-//	public void testSwitzerlandSettlementCalendar() {
-//
-//		QL.info("\n\n=== Switzerland Settlement Calendar ===");
-//
-//		final Calendar c = new Switzerland();
-//
-//		testSwitzerlandCalendar( c);
-//	}
 
 	private void testSwitzerlandCalendar( final Calendar c) {
 		// 2004 - leap-year in the past

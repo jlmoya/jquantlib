@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.time;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.fail;
@@ -41,7 +42,7 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/timegrid.cpp (Phase 5a).
+ * Java port of QuantLib v1.44.1 test-suite/timegrid.cpp.
  *
  * <p>10 BOOST_AUTO_TEST_CASE methods exercising the four constructors of
  * {@link TimeGrid} and the index/closestIndex/closestTime/mandatoryTimes
@@ -64,7 +65,7 @@ public class TimeGridTest {
         final double[] expected = {0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0};
         assertEquals(expected.length, tg.size());
         for (int i = 0; i < expected.length; i++) {
-            assertEquals("element " + i, expected[i], tg.get(i), 1e-12);
+            assertEquals("element " + i, expected[i], tg.get(i), 0.0);
         }
     }
 
@@ -78,7 +79,7 @@ public class TimeGridTest {
         final double[] expected = {0.0, 1.0, 2.0, 4.0};
         assertEquals(expected.length, tg.size());
         for (int i = 0; i < expected.length; i++) {
-            assertEquals("element " + i, expected[i], tg.get(i), 1e-12);
+            assertEquals("element " + i, expected[i], tg.get(i), 0.0);
         }
     }
 
@@ -93,7 +94,7 @@ public class TimeGridTest {
         final double[] expected = {0.0, 1.0, 2.0, 3.0, 4.0};
         assertEquals(expected.length, tg.size());
         for (int i = 0; i < expected.length; i++) {
-            assertEquals("element " + i, expected[i], tg.get(i), 1e-12);
+            assertEquals("element " + i, expected[i], tg.get(i), 0.0);
         }
     }
 
@@ -108,7 +109,7 @@ public class TimeGridTest {
         final double[] expected = {0.0, 2.0, 4.0, 6.0, 8.0, 10.0};
         assertEquals(expected.length, tg.size());
         for (int i = 0; i < expected.length; i++) {
-            assertEquals("element " + i, expected[i], tg.get(i), 1e-12);
+            assertEquals("element " + i, expected[i], tg.get(i), 0.0);
         }
     }
 
@@ -233,14 +234,6 @@ public class TimeGridTest {
         }
     }
 
-    /**
-     * Phase 3-D regression: the {@link TimeGrid#TimeGrid(org.jquantlib.math.matrixutilities.Array)}
-     * single-Array constructor was previously gated by an {@code EXPERIMENTAL}
-     * system property and had an inverted {@code QL.require} check and was
-     * missing the C++ "prepend 0.0" step (timegrid.hpp:68-69). This test
-     * cross-validates the port against the existing {@code List<Double>}
-     * constructor — both must yield the same grid.
-     */
     @Test
     public void testConstructorMandatoryArray() {
         QL.info("Testing TimeGrid(Array) constructor parity with TimeGrid(List)...");
@@ -255,7 +248,7 @@ public class TimeGridTest {
         final double[] expected = {0.0, 1.0, 2.0, 5.0};
         assertEquals("Array-ctor grid size", expected.length, tgArr.size());
         for (int i = 0; i < expected.length; i++) {
-            assertEquals("Array-ctor element " + i, expected[i], tgArr.get(i), 1e-12);
+            assertTight("Array-ctor element " + i, expected[i], tgArr.get(i), 1e-12);
         }
     }
 

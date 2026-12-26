@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 1 closure (Path A) — A1-545.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
@@ -50,16 +50,8 @@ import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.NullCalendar;
 
 /**
- * Faithful Java extraction of v1.42.1 {@code test-suite/marketmodel.cpp:158-269}
- * fixture helpers. Provides shared setup for the 16 {@code marketmodel.cpp}
- * Monte-Carlo tests previously BLOCKED on this missing helper.
- *
- * <p>The C++ file-scope globals {@code todaysDate, dates, rateTimes, ...} are
- * mirrored here as {@code public static} fields. {@link #setup()} initializes
- * them per a v1.42.1 reproduction; each test should call {@link #setup()}
- * (in {@code @Before}) before consuming the fields.
- *
- * <p>This is a faithful 1:1 line-mapping; no business-logic changes.
+ * Shared fixture for test-suite/marketmodel.cpp. Call {@link #setup()} before
+ * each test to initialize the dates, rates and model parameters.
  */
 public final class MarketModelTestSetup {
 

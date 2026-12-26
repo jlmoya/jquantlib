@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.credit;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
@@ -37,13 +38,13 @@ import org.jquantlib.time.TimeUnit;
 import org.junit.Test;
 
 /**
- * Phase 4m foundation tests for {@code org.jquantlib.experimental.credit}
+ * foundation tests for {@code org.jquantlib.experimental.credit}
  * POJO + enum classes: {@link Loss}, {@link Seniority}, {@link AtomicDefault},
  * {@link Restructuring}, {@link DefaultType}, {@link FailureToPay},
  * {@link RecoveryRateQuote}, {@link DefaultProbKey},
  * {@link NorthAmericaCorpDefaultKey}.
  *
- * <p>Cross-validated against C++ QuantLib v1.42.1 source (header inspection
+ * <p>Cross-validated against C++ QuantLib v1.44.1 source (header inspection
  * of {@code ql/experimental/credit/{loss,defaulttype,recoveryratequote,
  * defaultprobabilitykey}.{hpp,cpp}}). No probe binaries needed for these
  * pure-data classes; behaviour is structural and reproducible from the
@@ -210,7 +211,7 @@ public class CreditFoundationTest {
         assertEquals(Seniority.SnrFor, q.seniority());
         // setValue returns the diff (new - old). Use fp-aware tolerance.
         final double diff = q.setValue(0.55);
-        assertEquals(0.15, diff, 1.0e-12);
+        assertTight(0.15, diff, 1.0e-12);
         assertEquals(0.55, q.value(), 0.0);
         // Reset to default.
         q.reset();

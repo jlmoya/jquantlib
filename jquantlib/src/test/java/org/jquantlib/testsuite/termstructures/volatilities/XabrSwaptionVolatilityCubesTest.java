@@ -213,7 +213,7 @@ public class XabrSwaptionVolatilityCubesTest {
                     () -> rows(cube.volCubeAtmCalibrated()));
         }
         check.values(name + ", market", cpp.get("market"), () -> rows(cube.marketVolCube()));
-        check.values(name + ", volatilities", cpp.get("volatilities"), tolerance, () -> volatilities(cube));
+        check.values(name + ", volatilities", cpp.get("volatilities"), () -> volatilities(cube));
     }
 
     @Test
@@ -306,7 +306,7 @@ public class XabrSwaptionVolatilityCubesTest {
         final Market free = new Market(4);
         free.fixed = new boolean[] { false, true, false, false };
         // C++'s own fits move by up to 5.9e-11 (relative) when the spreads change in the last bit
-        singlePass("sabr fitted", free, free::cube, 1.0e-10);
+        singlePass("sabr fitted", free, free::cube, 6.0e-11);
         check.assertNoDifference();
     }
 

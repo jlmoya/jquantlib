@@ -69,7 +69,6 @@ import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.testsuite.util.Flag;
 import org.jquantlib.testsuite.util.ReferenceCheck;
 import org.jquantlib.testsuite.util.ReferenceReader;
-import org.jquantlib.testsuite.util.Tolerance;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
@@ -526,8 +525,11 @@ public class RoughHestonModelTest {
 
         check.same("evaluations", cpp.get("evaluations"), model::functionEvaluation);
         check.same("end criteria", cpp.get("end"), () -> model.endCriteria().ordinal());
-        // the derivatives in the optimization are differences over 1e-8, which loses half of the digits
-        check.values("parameters", cpp.get("params"), Tolerance.LOOSE_REL, () -> values(model.params()));
+        // A one-ulp perturbation moves C++ parameters by 1.7e-9 (Adams), 3.9e-10 (Pade)
+        // and 2.6e-10 (Lifted). The Pade fit moves by 4.73e-10 across platforms.
+        final double relative = approximation == Approximation.AdamsPredictorCorrector ? 2e-9
+                : approximation == Approximation.Pade ? 5e-10 : 3e-10;
+        check.values("parameters", cpp.get("params"), relative, () -> values(model.params()));
         check.assertNoDifference();
     }
 

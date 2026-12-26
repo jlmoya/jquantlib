@@ -1,9 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for MfStateProcess against QuantLib v1.42.1 via
- migration-harness/references/processes/mf_state_process.json.
- Phase 2j WI-4.0a.
-*/
+ */
 package org.jquantlib.testsuite.processes;
 
 import org.jquantlib.processes.MfStateProcess;

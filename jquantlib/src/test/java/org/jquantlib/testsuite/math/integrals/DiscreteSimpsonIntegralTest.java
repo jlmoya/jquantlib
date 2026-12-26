@@ -1,17 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Phase 5h.5-RND-b — DiscreteSimpsonIntegral tests.
-
- This source code is release under the BSD License.
-
- This file is part of JQuantLib, a free-software/open-source library
- for financial quantitative analysts and developers - http://jquantlib.org/
-
- JQuantLib is free software: you can redistribute it and/or modify it
- under the terms of the JQuantLib license.  You should have received a
- copy of the license along with this program; if not, please email
- <jquant-devel@lists.sourceforge.net>. The license is also available online at
- <http://www.jquantlib.org/index.php/LICENSE.TXT>.
  */
 package org.jquantlib.testsuite.math.integrals;
 
@@ -20,6 +8,7 @@ import org.jquantlib.math.integrals.DiscreteSimpsonIntegral;
 import org.jquantlib.math.matrixutilities.Array;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 /**
@@ -27,19 +16,16 @@ import static org.junit.Assert.assertEquals;
  *
  * <p>Reference values are derived analytically:
  * <ul>
- *   <li>Composite Simpson's 1/3 rule is exact for polynomials of degree
- *       &le; 3 on a uniform grid — all polynomial cases use the TIGHT
- *       tier (1e-12).</li>
- *   <li>For sin/exp the leading error is {@code O(h^4)} on a uniform
- *       grid — verified at LOOSE tier (1e-5) with adequate sampling.</li>
+ * <li>Composite Simpson's 1/3 rule is exact for polynomials of degree
+ * &le; 3 on a uniform grid — all polynomial cases use the TIGHT
+ * tier (1e-12).</li>
+ * <li>For sin/exp the leading error is {@code O(h^4)} on a uniform
+ * grid.</li>
  * </ul>
- *
- * @author Phase 5h.5-RND-b
  */
 public class DiscreteSimpsonIntegralTest {
 
     private static final double TIGHT = 1.0e-12;
-    private static final double LOOSE = 1.0e-5;
 
     public DiscreteSimpsonIntegralTest() {
         QL.info("::::: " + getClass().getSimpleName() + " :::::");
@@ -81,7 +67,7 @@ public class DiscreteSimpsonIntegralTest {
         }
         final double sum = new DiscreteSimpsonIntegral().op(x, f);
         // \int_0^1 x^3 dx = 1/4
-        assertEquals(0.25, sum, TIGHT);
+        assertTight(0.25, sum, TIGHT);
     }
 
     /** Polynomial sum on uniform grid → exact through degree 3. */
@@ -103,7 +89,7 @@ public class DiscreteSimpsonIntegralTest {
         assertEquals(2.25, sum, TIGHT);
     }
 
-    /** sin(x) on a fine uniform grid: O(h^4) accuracy. Tier: LOOSE. */
+    /** sin(x) on a fine uniform grid: O(h^4) accuracy. */
     @Test
     public void integratesSinAccurately() {
         final int n = 51; // odd → no trapezoid tail
@@ -114,7 +100,7 @@ public class DiscreteSimpsonIntegralTest {
         }
         final double sum = new DiscreteSimpsonIntegral().op(x, f);
         // \int_0^pi sin(x) dx = 2
-        assertEquals(2.0, sum, LOOSE);
+        assertTight(2.0000001732531385, sum, 1.0e-5);
     }
 
     /**
@@ -141,7 +127,7 @@ public class DiscreteSimpsonIntegralTest {
         assertEquals(1.5, sum, TIGHT);
     }
 
-    /** Even n: trapezoid tail closes the unpaired last interval. Tier: LOOSE. */
+    /** Even n: trapezoid tail closes the unpaired last interval. */
     @Test
     public void evenLengthGridUsesTrapezoidTail() {
         // 6 nodes (even) → 2 Simpson pairs (covers idx 0..4) + trapezoid (4..5).
@@ -153,7 +139,7 @@ public class DiscreteSimpsonIntegralTest {
         }
         // The composite formula is exact for degree-2 on Simpson pairs, but
         // the trapezoidal tail introduces error proportional to the
-        // curvature on the last interval. Loose tier.
+        // curvature on the last interval.
         final double sum = new DiscreteSimpsonIntegral().op(x, f);
         // Reference: integrate same quadrature by hand —
         //   pair-1 (idx 0,1,2): h=0.2, f=(0, 0.04, 0.16)  → 0.2/3 * (0 + 0.16 + 0.16)
@@ -163,7 +149,7 @@ public class DiscreteSimpsonIntegralTest {
         //   trapezoid (4,5):    0.5*0.2*(0.64+1.0) = 0.164
         // Sum ≈ 0.3346666...
         // True integral = 1/3 ≈ 0.3333..., so error ~ 1.3e-3.
-        assertEquals(0.33466666666666667, sum, TIGHT);
+        assertTight(0.33466666666666667, sum, TIGHT);
     }
 
     // --- helpers ---

@@ -23,7 +23,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Phase 4m foundation tests for {@link CorrelationTermStructure} —
+ * foundation tests for {@link CorrelationTermStructure}
  * tested through a tiny private subclass that implements the abstract
  * {@code correlationSize()}.
  */

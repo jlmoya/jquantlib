@@ -284,9 +284,7 @@ public class DigitalOptionTest {
     }
 
     /**
-     * Java port of {@code test-suite/digitaloption.cpp
-     * ::testCashAtHitOrNothingAmericanGreeks} v1.42.1 (Phase 5e.5b-CFC-d-240).
-     *
+     * Reference: digitaloption.cpp.
      * <p>The C++ test iterates over both the {@code AnalyticEuropeanEngine}
      * and the {@code AnalyticDigitalAmericanEngine} (knock-in) for a grid
      * of (type, strike, spot, q, r, vol) and verifies that the analytic

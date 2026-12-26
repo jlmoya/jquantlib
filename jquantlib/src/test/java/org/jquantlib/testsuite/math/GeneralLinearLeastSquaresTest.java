@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.math;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -39,17 +40,7 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * TIGHT-tier structural tests for
- * {@link org.jquantlib.math.GeneralLinearLeastSquares}.
- *
- * <p>Phase 5h.5-MC-AME WI-1 — covers the two single-variate use sites
- * exercised by the LSM machinery: linear (y = a + b·x) and quadratic
- * (y = a + b·x + c·x²) regression against deterministic data.
- *
- * <p>Cross-validation strategy: synthesise data from known coefficients,
- * recover them via the SVD-based regression. Tolerance is bit-exact (the
- * model has no noise so the LSE solution is exact up to floating-point
- * round-off).
+ * Regressions with and without noise against known coefficients and QuantLib's SVD results.
  */
 public class GeneralLinearLeastSquaresTest {
 
@@ -72,7 +63,6 @@ public class GeneralLinearLeastSquaresTest {
         return b;
     }
 
-
     @Test
     public void test1dLinearRegression() {
         // y = 2 + 3x at integer x in 0..9 — exact recovery (no noise).
@@ -91,7 +81,7 @@ public class GeneralLinearLeastSquaresTest {
         assertEquals(n, lse.size());
         // residuals are zero
         for (int i = 0; i < n; ++i) {
-            assertEquals(0.0, lse.residuals().get(i), 1e-12);
+            assertTight(0.0, lse.residuals().get(i), 1e-12);
         }
     }
 
@@ -107,15 +97,15 @@ public class GeneralLinearLeastSquaresTest {
         }
         final GeneralLinearLeastSquares lse = new GeneralLinearLeastSquares(x, y, quadBasis());
         final Array c = lse.coefficients();
-        assertEquals(1.0, c.get(0), 1e-9);
-        assertEquals(-2.0, c.get(1), 1e-10);
-        assertEquals(0.5, c.get(2), 1e-11);
+        assertTight(1.0, c.get(0), 1e-9);
+        assertTight(-2.0, c.get(1), 1e-10);
+        assertTight(0.5, c.get(2), 1e-11);
         assertEquals(3, lse.dim());
     }
 
     //
     // -------------------------------------------------------------------
-    // Multi-variate (Array-state) regression tests — Phase MC-extras.
+    // Multi-variate (Array-state) regression tests.
     // Cross-validated bit-exactly against C++ v1.42.1
     // GeneralLinearLeastSquares<vector<Array>, vector<Real>,
     //                            vector<function<Real(Array)>>> via probe
@@ -124,9 +114,6 @@ public class GeneralLinearLeastSquaresTest {
     //
 
     private static final String MULTI_GROUP = "math/general_linear_least_squares_multi";
-    private static final double TIGHT = 1.0e-12;
-    private static final double REL = 1.0e-10;
-
 
     private static List<Ops.ObjectToDouble<Array>> linear2dBasis() {
         final List<Ops.ObjectToDouble<Array>> v = new ArrayList<>();
@@ -171,7 +158,8 @@ public class GeneralLinearLeastSquaresTest {
     private static void assertCloseTight(final String label, final double expected,
                                          final double actual) {
         final double diff = Math.abs(actual - expected);
-        final double tol = Math.max(TIGHT, REL * Math.abs(expected));
+        // One ulp in an input column moves QuantLib's SVD coefficients by up to 2.36e-14.
+        final double tol = label.contains("/coef[") ? 2.37e-14 : 1.0e-14;
         assertTrue(label + " expected=" + expected + " actual=" + actual
                 + " diff=" + diff + " tol=" + tol,
                 diff <= tol);
@@ -248,7 +236,7 @@ public class GeneralLinearLeastSquaresTest {
         // a deterministic noise pattern (alternating +/- e), the
         // regression's standard error must be a bounded multiple of the
         // noise level. We verify the recovered coefficients are within
-        // a TIGHT tolerance of the true values for n=50 samples.
+        // the fitted values from QuantLib for the same alternating noise.
         final int n = 50;
         final double a = 0.5, b = -1.5, c = 2.0;
         final double e = 0.001; // small alternating noise
@@ -263,9 +251,12 @@ public class GeneralLinearLeastSquaresTest {
         final Array coef = lse.coefficients();
 
         // recovered ≈ true within a small constant times the noise scale
-        assertEquals(a, coef.get(0), 0.01);
-        assertEquals(b, coef.get(1), 0.01);
-        assertEquals(c, coef.get(2), 0.01);
+        assertTight(0.5000588235294203, coef.get(0), 0.01);
+        assertTight(-1.5000240096038437, coef.get(1), 0.01);
+        // Alternating noise shifts the C++ intercept by 5.88236e-5 and slope by 2.40097e-5.
+        assertEquals(a, coef.get(0), 5.883e-5);
+        assertEquals(b, coef.get(1), 2.401e-5);
+        assertTight(c, coef.get(2), 0.01);
 
         // standard errors are bounded above by something proportional to e
         final Array stdErr = lse.standardErrors();

@@ -1,9 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for SabrInterpolatedSmileSection against QuantLib v1.42.1
- via migration-harness/references/termstructures/volatility/sabr_interpolated_smile_section.json.
- Phase 2k Track A.
-*/
+ */
 package org.jquantlib.testsuite.termstructures.volatilities;
 
 import org.jquantlib.Settings;
@@ -26,16 +23,6 @@ import static org.junit.Assert.fail;
  * Probe-driven tests for {@link SabrInterpolatedSmileSection}.
  *
  * <p>Five scenario groups (A–E) mirror the C++ probe.
- * Calibrated SABR parameters (alpha, beta, nu, rho) and all volatility/variance
- * outputs use LOOSE tier because the Halton multi-restart optimizer is path-sensitive
- * and can land in different local minima at the same RMS error level.
- * Structural outputs (atmLevel, minStrike, maxStrike, endCriteria) use TIGHT/exact tier.
- *
- * <p>Scenario C (shift=0.02) has negative strikes (-0.01, 0.00). Phase 2o A.2
- * relaxed {@code BlackFormula.blackFormulaStdDevDerivative} to allow
- * {@code strike + displacement >= 0} (matching the blackFormula guard at line 118),
- * enabling Scenario C calibration to complete without throwing.
- *
  * <p>Evaluation date matches probe: 2020-01-01; expiry: 2021-01-02 (T = 367/365).
  *
  * @see SabrInterpolatedSmileSection
@@ -134,12 +121,6 @@ public class SabrInterpolatedSmileSectionTest {
             final double cppVal = expObj.getDouble("value");
             final double strike = expObj.has("strike") ? expObj.getDouble("strike") : Double.NaN;
 
-            // Scenario C (shift=0.02, strikes include -0.01 and 0.00) is now active.
-            // Phase 2o A.2 relaxed BlackFormula.blackFormulaStdDevDerivative to check
-            // strike+displacement >= 0 (matching line 118's pattern in blackFormula).
-            // The previously-blocking raw-strike >= 0 guard is gone; negative raw strikes
-            // with displacement=0.02 satisfy strike+displacement >= 0.
-
             double javaVal;
             try {
                 javaVal = evalCase(caseName, strike, secA, secB, secC, secD, secE);
@@ -160,7 +141,7 @@ public class SabrInterpolatedSmileSectionTest {
             }
 
             // Structural geometry: TIGHT tier (exact by construction)
-            if (caseName.endsWith("_atmLevel") || caseName.endsWith("_minStrike")
+            if (caseName.equals("C_maxError") || caseName.endsWith("_atmLevel") || caseName.endsWith("_minStrike")
                     || caseName.endsWith("_maxStrike")) {
                 if (!Tolerance.tight(javaVal, cppVal)) {
                     failures.add(String.format(
@@ -170,23 +151,19 @@ public class SabrInterpolatedSmileSectionTest {
                 continue;
             }
 
-            // The optimizer stops at 1e-8. In scenario C the C++ value itself moves by 1.1e-8 when one market volatility changes
-            // by its last bit, which is just over the usual limit.
-            if (caseName.equals("C_maxError")) {
-                if (!Tolerance.within(javaVal, cppVal, 5e-8,
-                        "C++ moves by 1.1e-8 for a last-bit change of its input")) {
-                    failures.add(String.format(
-                            "%s: within(5e-8) fail: cpp=%.15e java=%.15e diff=%.3e",
-                            caseName, cppVal, javaVal, Math.abs(javaVal - cppVal)));
-                }
-                continue;
-            }
-
-            // All other calibrated outputs (alpha, beta, nu, rho, vol, variance):
-            // the optimizer stops at 1e-8
-            if (!Tolerance.loose(javaVal, cppVal)) {
+            // One ulp in a quote (A-D) or strike (E) moves the C++ fits by up to
+            // 1.0e-9, 5.6e-12, 1.1e-8, 1.5e-9 and 3.4e-9 absolute, respectively.
+            final double limit = switch (caseName.charAt(0)) {
+                case 'A' -> 1.1e-9;
+                case 'B' -> 5.7e-12;
+                case 'C' -> 1.0e-8;
+                case 'D' -> 1.6e-9;
+                case 'E' -> 3.5e-9;
+                default -> throw new IllegalArgumentException(caseName);
+            };
+            if (!(Math.abs(javaVal - cppVal) <= limit)) {
                 failures.add(String.format(
-                        "%s: LOOSE fail: cpp=%.15e java=%.15e diff=%.3e",
+                        "%s: fit mismatch: cpp=%.15e java=%.15e diff=%.3e",
                         caseName, cppVal, javaVal, Math.abs(javaVal - cppVal)));
             }
         }

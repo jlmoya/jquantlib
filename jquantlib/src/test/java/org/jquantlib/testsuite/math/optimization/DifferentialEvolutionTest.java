@@ -36,7 +36,7 @@ import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/optimizers.cpp::testDifferentialEvolution.
+ * Java port of QuantLib v1.44.1 test-suite/optimizers.cpp::testDifferentialEvolution.
  *
  * <p>Five benchmark cost functions (FirstDeJong / SecondDeJong / ModThirdDeJong /
  * ModFourthDeJong / Griewangk) are minimized using two
@@ -44,9 +44,6 @@ import org.junit.Test;
  * C++ source verbatim: four problems require {@code |fmin| <= 1e-8}; the noisy
  * ModFourthDeJong problem only requires {@code fmin <= 15} due to RNG injection
  * into its cost function.
- *
- * <p>Phase 5e.5b-CFC-d-84: production class
- * {@link DifferentialEvolution} is in place; the test is body-filled here.
  */
 public class DifferentialEvolutionTest {
 

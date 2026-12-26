@@ -38,19 +38,17 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 4n.5 fingerprint test for {@link FdHestonBarrierEngine}.
+ * fingerprint test for {@link FdHestonBarrierEngine}.
  *
  * <p>Cross-validates out-barrier (DownOut/UpOut) NPV/delta/gamma against the
- * C++ v1.42.1 probe
+ * C++ v1.44.1 probe
  * ({@code migration-harness/cpp/probes/pricingengines/barrier/
- *   fd_heston_barrier_engine_probe.cpp}).
+ * fd_heston_barrier_engine_probe.cpp}).
  *
  * <p>In-barrier cases (DownIn/UpIn) are handled by parity (vanilla + rebate
  * - out) and exercised by {@link FdHestonRebateEngineTest} for the rebate
  * leg directly; here we additionally smoke-test that the in-barrier path
  * returns finite, non-negative values.
- *
- * @author Phase 4n.5 port; Phase 4n.5b in-barrier wiring
  */
 public class FdHestonBarrierEngineTest {
 
@@ -86,7 +84,7 @@ public class FdHestonBarrierEngineTest {
 
     /**
      * Smoke test for the in-barrier (DownIn) path now wired in
-     * Phase 4n.5b. The expectation is that the engine returns a finite,
+     *  The expectation is that the engine returns a finite,
      * non-negative NPV (rebate=0, K=100, B=80, 1y to maturity, S=100).
      * We do not pin a specific reference value here — the rebate engine
      * itself is fingerprinted in {@link FdHestonRebateEngineTest}, and
