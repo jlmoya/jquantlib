@@ -22,18 +22,18 @@ import org.jquantlib.math.Ops;
 import org.jquantlib.math.matrixutilities.TqrEigenDecomposition;
 import org.jquantlib.math.matrixutilities.TqrEigenDecomposition.EigenVectorCalculation;
 import org.jquantlib.math.matrixutilities.TqrEigenDecomposition.ShiftStrategy;
+import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * 1-dimensional Gauss quadrature derived from the orthogonal polynomial recurrence via the Golub–Welsch algorithm.
  *
- * <p>Phase 2j.5 Track C.1 port of {@code QuantLib::GaussianQuadrature}
- * (v1.42.1 ql/math/integrals/gaussianquadratures.{hpp,cpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Port of {@code QuantLib::GaussianQuadrature} (v1.44.1 ql/math/integrals/gaussianquadratures.{hpp,cpp}).
  *
  * <p>The constructor builds the symmetric tridiagonal Jacobi matrix of the
  * polynomial's recurrence coefficients and runs an implicit-shift QR eigendecomposition (a transcription of QuantLib's
  * {@link org.jquantlib.math.matrixutilities.TqrEigenDecomposition}). Eigenvalues become the abscissae; the first row of
- * the orthogonal eigenvector matrix gives the weights via {@code w_i = mu_0 * v_{0,i}^2 / w(x_i)}.
+ * the orthogonal eigenvector matrix gives the weights via {@code w_i = mu_0 * v_{0,i}^2 / w(x_i)}, formed in
+ * logarithms where the weight function underflows.
  *
  * <p>The summation order in {@link #op(Ops.DoubleOp)} matches C++
  * {@code GaussianQuadrature::operator()}: highest-index node first, descending to index 0.
@@ -79,8 +79,25 @@ public class GaussianQuadrature {
         final double mu0 = orthPoly.mu_0();
         for ( int i = 0; i < n; ++i ) {
             final double v = tqr.ev[0][i];
-            w_[i] = mu0 * v * v / orthPoly.w(x_[i]);
+            // w(x) underflows at the outermost nodes of large orders, e.g. of Gauss-Laguerre beyond about 200, while the
+            // quotient itself stays representable: form it in logarithms then, gaussianquadratures.cpp:59-90
+            final double wx = orthPoly.w(x_[i]);
+            w_[i] = wx > 0.0 ? mu0 * v * v / wx : weightByLogarithms(mu0, v, orthPoly.logW(x_[i]));
+            if ( !Double.isFinite(w_[i]) ) {
+                // a subnormal w(x) makes the division overflow
+                if ( v != 0.0 ) {
+                    w_[i] = weightByLogarithms(mu0, v, orthPoly.logW(x_[i]));
+                }
+                // an eigenvector that has underflowed cannot be recovered; its node is so far in the tail that C++ drops it
+                if ( !Double.isFinite(w_[i]) ) {
+                    w_[i] = 0.0;
+                }
+            }
         }
+    }
+
+    private static double weightByLogarithms(final double mu0, final double v, final double logW) {
+        return JQuantMath.exp(JQuantMath.log(mu0) + 2.0 * JQuantMath.log(Math.abs(v)) - logW);
     }
 
     /** Number of quadrature points. */

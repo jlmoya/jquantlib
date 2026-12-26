@@ -70,4 +70,9 @@ public final class GaussLaguerrePolynomial extends GaussianOrthogonalPolynomial 
     public double w(final double x) {
         return JQuantMath.pow(x, s_) * JQuantMath.exp(-x);
     }
+
+    @Override
+    public double logW(final double x) {
+        return s_ * JQuantMath.log(x) - x;
+    }
 }
