@@ -27,7 +27,6 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.instruments.Futures;
-import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -37,294 +36,208 @@ import org.jquantlib.util.Visitor;
 import org.jquantlib.time.*;
 
 /**
- * FuturesRateHelper
+ * Rate helper for bootstrapping over the prices of futures on an interest rate index.
+ *
+ * <p>The type of the futures (IMM if none is given, as in C++ v1.44.1, ratehelpers.hpp:50-88) says which start dates
+ * are accepted: a date of the International Money Market, one of the Australian Securities Exchange, or any date. The
+ * price and the convexity adjustment are both numbers or both quotes.
  *
  * @author Srinivas Hasti
  * @author Neel Sheyal
- *
- * Rate helper for bootstrapping over IborIndex futures prices {@link <BootstrapHelper>} {@link <RateHelper>}
  */
-
 public class FuturesRateHelper extends RateHelper {
 
-    private static final String NOT_A_VALID_IMM_DATE = "not a valid IMM date";
-    private static final String TERMSTRUCT_NOT_SET = "term structure not set";
-    //
-    // private fields
-    // 
     private final double yearFraction;
     private final Handle< Quote > convAdj;
 
     //
-    // public constructors
+    // a number of months from the start date
     //
 
-    /**
-     * @param Handle<Quote>         price
-     * @param Date                  immDate
-     * @param int                   lengthInMonths
-     * @param Calendar              calendar
-     * @param BusinessDayConvention convention
-     * @param boolean               endOfMonth
-     * @param DayCounter            dayCounter
-     */
-    public FuturesRateHelper(final Handle< Quote > price, final Date immDate, final/* Natural */int lengthInMonths,
+    public FuturesRateHelper(final double price, final Date startDate, final int lengthInMonths,
             final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
             final DayCounter dayCounter) {
-        this(price, immDate, lengthInMonths, calendar, convention, endOfMonth, dayCounter, new Handle< Quote >());
+        this(price, startDate, lengthInMonths, calendar, convention, endOfMonth, dayCounter, 0.0);
     }
 
-    /**
-     * @param Handle                <Quote> price
-     * @param Date                  immDate
-     * @param int                   lengthInMonths
-     * @param Calendar              calendar
-     * @param BusinessDayConvention convention
-     * @param boolean               endOfMonth
-     * @param DayCounter            dayCounter
-     * @param Handle                <Quote> convAdj
-     */
-    public FuturesRateHelper(final Handle< Quote > price, final Date immDate, final/* Natural */int lengthInMonths,
+    public FuturesRateHelper(final double price, final Date startDate, final int lengthInMonths,
             final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
-            final DayCounter dayCounter, final Handle< Quote > convAdj) {
-        super(price);
-        this.convAdj = convAdj;
-
-        QL.require(IMM.isIMMdate(immDate, false), NOT_A_VALID_IMM_DATE);
-
-        earliestDate = Dates.copy(immDate);
-        latestDate = calendar.advance(immDate, new Period(lengthInMonths, TimeUnit.Months), convention, endOfMonth);
-        yearFraction = dayCounter.yearFraction(earliestDate, latestDate, earliestDate, latestDate);
-
-        convAdj.addObserver(this);
+            final DayCounter dayCounter, final double convexityAdjustment) {
+        this(price, startDate, lengthInMonths, calendar, convention, endOfMonth, dayCounter, convexityAdjustment,
+                Futures.Type.IMM);
     }
 
-    /**
-     * @param Handle                <Quote> price
-     * @param Date                  immDate
-     * @param int                   lengthInMonths
-     * @param Calendar              calendar
-     * @param BusinessDayConvention convention
-     * @param boolean               endOfMonth
-     * @param DayCounter            dayCounter
-     */
-    public FuturesRateHelper(final/* Real */double price, final Date immDate, final/* Natural */ int lengthInMonths,
+    public FuturesRateHelper(final double price, final Date startDate, final int lengthInMonths,
             final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
-            final DayCounter dayCounter) {
-        this(price, immDate, lengthInMonths, calendar, convention, endOfMonth, dayCounter, 0.0);
-    }
-
-    /**
-     * @param double                price
-     * @param Date                  immDate
-     * @param int                   lengthInMonths
-     * @param Calendar              calendar
-     * @param BusinessDayConvention convention
-     * @param boolean               endOfMonth
-     * @param DayCounter            dayCounter
-     * @param double                convAdj
-     */
-    public FuturesRateHelper(final/* Real */double price, final Date immDate, final/* Natural */int lengthInMonths,
-            final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
-            final DayCounter dayCounter, final/* Rate */double convAdj) {
+            final DayCounter dayCounter, final double convexityAdjustment, final Futures.Type type) {
         super(price);
-        this.convAdj = new Handle< Quote >(new SimpleQuote(convAdj));
-
-        QL.require(IMM.isIMMdate(immDate, false), NOT_A_VALID_IMM_DATE);
-
-        earliestDate = Dates.copy(immDate);
-        latestDate = calendar.advance(immDate, new Period(lengthInMonths, TimeUnit.Months), convention, endOfMonth);
-        yearFraction = dayCounter.yearFraction(earliestDate, latestDate, earliestDate, latestDate);
-    }
-
-    /**
-     * @param Handle    <Quote> price
-     * @param Date      immDate
-     * @param IborIndex index
-     */
-    public FuturesRateHelper(final Handle< Quote > price, final Date immDate, final IborIndex i) {
-        this(price, immDate, i, new Handle< Quote >());
-    }
-
-    /**
-     * @param Handle    <Quote> price
-     * @param Date      immDate
-     * @param IborIndex index
-     * @param Handle    <Quote> convAdj
-     */
-    public FuturesRateHelper(final Handle< Quote > price, final Date immDate, final IborIndex i,
-            final Handle< Quote > convAdj) {
-
-        super(price);
-        this.convAdj = convAdj;
-
-        QL.require(IMM.isIMMdate(immDate, false), NOT_A_VALID_IMM_DATE);
-
-        this.earliestDate = Dates.copy(immDate);
-        this.latestDate = i.fixingCalendar().advance(immDate, i.tenor(), i.businessDayConvention());
-        this.yearFraction = i.dayCounter().yearFraction(this.earliestDate, this.latestDate, this.earliestDate, this.latestDate);
-
-        convAdj.addObserver(this);
-    }
-
-    /**
-     * @param double    price
-     * @param Date      immDate
-     * @param IborIndex index
-     */
-    public FuturesRateHelper(final /* Real */ double price, final Date immDate, final IborIndex i) {
-        this(price, immDate, i, 0.0);
-    }
-
-    /**
-     * @param double    price
-     * @param Date      immDate
-     * @param IborIndex index
-     * @param double    convAdj
-     *
-     */
-    public FuturesRateHelper(final /* Real */ double price, final Date immDate, final IborIndex i,
-            final /* Rate */ double convAdj) {
-        super(price);
-        this.convAdj = new Handle< Quote >(new SimpleQuote(convAdj));
-
-        QL.require(IMM.isIMMdate(immDate, false), NOT_A_VALID_IMM_DATE);
-
-        earliestDate = Dates.copy(immDate);
-        final Calendar cal = i.fixingCalendar();
-        latestDate = cal.advance(immDate, i.tenor(), i.businessDayConvention());
-        yearFraction = i.dayCounter().yearFraction(earliestDate, latestDate, earliestDate, latestDate);
-    }
-
-    //
-    // Futures.Type-aware ctors — mirror C++ v1.42.1 ratehelpers.hpp:53-72
-    // + ratehelpers.cpp:69-154. The {@code type} argument controls the start-date
-    // validation: Futures.IMM enforces isIMMdate, Futures.ASX enforces isASXdate,
-    // Futures.Custom accepts any date (caller-supplied schedule).
-    //
-
-    /**
-     * Mirrors C++ ratehelpers.hpp:53-61 — {@code (price, startDate, lengthInMonths, calendar,
-     * convention, endOfMonth, dayCounter, convAdj, type)}. With {@code type=Custom}, no
-     * IMM/ASX date check is performed.
-     */
-    public FuturesRateHelper(final /* Real */ double price, final Date startDate,
-            final /* Natural */ int lengthInMonths,
-            final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
-            final DayCounter dayCounter, final /* Rate */ double convAdj, final Futures.Type type) {
-        super(price);
-        this.convAdj = new Handle< Quote >(new SimpleQuote(convAdj));
-
+        this.convAdj = new Handle< Quote >(new SimpleQuote(convexityAdjustment));
         checkStartDate(startDate, type);
+        setDates(startDate, calendar.advance(startDate, new Period(lengthInMonths, TimeUnit.Months), convention,
+                endOfMonth));
+        this.yearFraction = yearFraction(dayCounter);
+        this.convAdj.addObserver(this);
+    }
 
+    public FuturesRateHelper(final Handle< Quote > price, final Date startDate, final int lengthInMonths,
+            final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
+            final DayCounter dayCounter) {
+        this(price, startDate, lengthInMonths, calendar, convention, endOfMonth, dayCounter, new Handle< Quote >());
+    }
+
+    public FuturesRateHelper(final Handle< Quote > price, final Date startDate, final int lengthInMonths,
+            final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
+            final DayCounter dayCounter, final Handle< Quote > convexityAdjustment) {
+        this(price, startDate, lengthInMonths, calendar, convention, endOfMonth, dayCounter, convexityAdjustment,
+                Futures.Type.IMM);
+    }
+
+    public FuturesRateHelper(final Handle< Quote > price, final Date startDate, final int lengthInMonths,
+            final Calendar calendar, final BusinessDayConvention convention, final boolean endOfMonth,
+            final DayCounter dayCounter, final Handle< Quote > convexityAdjustment, final Futures.Type type) {
+        super(price);
+        this.convAdj = convexityAdjustment;
+        checkStartDate(startDate, type);
+        setDates(startDate, calendar.advance(startDate, new Period(lengthInMonths, TimeUnit.Months), convention,
+                endOfMonth));
+        this.yearFraction = yearFraction(dayCounter);
+        this.convAdj.addObserver(this);
+    }
+
+    //
+    // from the start date to the end date; without the latter (null or an empty date) to the third next date of the
+    // exchange, which a custom futures does not have
+    //
+
+    public FuturesRateHelper(final double price, final Date startDate, final Date endDate,
+            final DayCounter dayCounter) {
+        this(price, startDate, endDate, dayCounter, 0.0);
+    }
+
+    public FuturesRateHelper(final double price, final Date startDate, final Date endDate, final DayCounter dayCounter,
+            final double convexityAdjustment) {
+        this(price, startDate, endDate, dayCounter, convexityAdjustment, Futures.Type.IMM);
+    }
+
+    public FuturesRateHelper(final double price, final Date startDate, final Date endDate, final DayCounter dayCounter,
+            final double convexityAdjustment, final Futures.Type type) {
+        super(price);
+        this.convAdj = new Handle< Quote >(new SimpleQuote(convexityAdjustment));
+        checkStartDate(startDate, type);
+        setDates(startDate, maturity(startDate, endDate, type));
+        this.yearFraction = yearFraction(dayCounter);
+        this.convAdj.addObserver(this);
+    }
+
+    public FuturesRateHelper(final Handle< Quote > price, final Date startDate, final Date endDate,
+            final DayCounter dayCounter) {
+        this(price, startDate, endDate, dayCounter, new Handle< Quote >());
+    }
+
+    public FuturesRateHelper(final Handle< Quote > price, final Date startDate, final Date endDate,
+            final DayCounter dayCounter, final Handle< Quote > convexityAdjustment) {
+        this(price, startDate, endDate, dayCounter, convexityAdjustment, Futures.Type.IMM);
+    }
+
+    public FuturesRateHelper(final Handle< Quote > price, final Date startDate, final Date endDate,
+            final DayCounter dayCounter, final Handle< Quote > convexityAdjustment, final Futures.Type type) {
+        super(price);
+        this.convAdj = convexityAdjustment;
+        checkStartDate(startDate, type);
+        setDates(startDate, maturity(startDate, endDate, type));
+        this.yearFraction = yearFraction(dayCounter);
+        this.convAdj.addObserver(this);
+    }
+
+    //
+    // the tenor of an index from the start date
+    //
+
+    public FuturesRateHelper(final double price, final Date startDate, final IborIndex index) {
+        this(price, startDate, index, 0.0);
+    }
+
+    public FuturesRateHelper(final double price, final Date startDate, final IborIndex index,
+            final double convexityAdjustment) {
+        this(price, startDate, index, convexityAdjustment, Futures.Type.IMM);
+    }
+
+    public FuturesRateHelper(final double price, final Date startDate, final IborIndex index,
+            final double convexityAdjustment, final Futures.Type type) {
+        super(price);
+        this.convAdj = new Handle< Quote >(new SimpleQuote(convexityAdjustment));
+        checkStartDate(startDate, type);
+        setDates(startDate, index.fixingCalendar().advance(startDate, index.tenor(), index.businessDayConvention()));
+        this.yearFraction = yearFraction(index.dayCounter());
+        this.convAdj.addObserver(this);
+    }
+
+    public FuturesRateHelper(final Handle< Quote > price, final Date startDate, final IborIndex index) {
+        this(price, startDate, index, new Handle< Quote >());
+    }
+
+    public FuturesRateHelper(final Handle< Quote > price, final Date startDate, final IborIndex index,
+            final Handle< Quote > convexityAdjustment) {
+        this(price, startDate, index, convexityAdjustment, Futures.Type.IMM);
+    }
+
+    public FuturesRateHelper(final Handle< Quote > price, final Date startDate, final IborIndex index,
+            final Handle< Quote > convexityAdjustment, final Futures.Type type) {
+        super(price);
+        this.convAdj = convexityAdjustment;
+        checkStartDate(startDate, type);
+        setDates(startDate, index.fixingCalendar().advance(startDate, index.tenor(), index.businessDayConvention()));
+        this.yearFraction = yearFraction(index.dayCounter());
+        this.convAdj.addObserver(this);
+    }
+
+    private void setDates(final Date startDate, final Date maturity) {
         earliestDate = Dates.copy(startDate);
-        latestDate = calendar.advance(startDate, new Period(lengthInMonths, TimeUnit.Months), convention, endOfMonth);
-        yearFraction = dayCounter.yearFraction(earliestDate, latestDate, earliestDate, latestDate);
+        maturityDate = maturity;
+        pillarDate = Dates.copy(maturity);
+        latestDate = Dates.copy(maturity);
+        latestRelevantDate = Dates.copy(maturity);
     }
 
-    /**
-     * Mirrors C++ ratehelpers.hpp:62-67 — {@code (price, startDate, endDate, dayCounter, convAdj, type)}.
-     * With {@code type=Custom}, {@code maturityDate = endDate} directly; {@code endDate=null}
-     * is not supported in this Java overload (use the {@code IborIndex} ctor instead).
-     */
-    public FuturesRateHelper(final /* Real */ double price, final Date startDate, final Date endDate,
-            final DayCounter dayCounter, final /* Rate */ double convAdj, final Futures.Type type) {
-        super(price);
-        this.convAdj = new Handle< Quote >(new SimpleQuote(convAdj));
+    private double yearFraction(final DayCounter dayCounter) {
+        return dayCounter.yearFraction(earliestDate, maturityDate, earliestDate, maturityDate);
+    }
 
-        checkStartDate(startDate, type);
-
-        switch (type) {
-        case IMM:
-            // C++ supports endDate=Date(); we require an explicit endDate here for simplicity.
-            QL.require(endDate != null && endDate.gt(startDate),
-                    "end date (" + endDate + ") must be greater than start date (" + startDate + ")");
-            latestDate = Dates.copy(endDate);
-            break;
-        case ASX:
-            QL.require(endDate != null && endDate.gt(startDate),
-                    "end date (" + endDate + ") must be greater than start date (" + startDate + ")");
-            latestDate = Dates.copy(endDate);
-            break;
-        case Custom:
-            QL.require(endDate != null && endDate.gt(startDate),
-                    "end date (" + endDate + ") must be greater than start date (" + startDate + ")");
-            latestDate = Dates.copy(endDate);
-            break;
-        case null:
-            throw new LibraryException("unsupported futures type (" + type + ")");
+    private static Date maturity(final Date startDate, final Date endDate, final Futures.Type type) {
+        final Date end = endDate == null ? new Date() : endDate.clone();
+        if ( type == Futures.Type.Custom ) {
+            return end;
         }
-        earliestDate = Dates.copy(startDate);
-        yearFraction = dayCounter.yearFraction(earliestDate, latestDate, earliestDate, latestDate);
+        if ( end.isNull() ) {
+            Date maturity = startDate;
+            for ( int i = 0; i < 3; i++ ) {
+                maturity = type == Futures.Type.IMM ? IMM.nextDate(maturity, false) : ASX.nextDate(maturity, false);
+            }
+            return maturity;
+        }
+        QL.require(end.gt(startDate), "end date (" + end + ") must be greater than start date (" + startDate + ")");
+        return end;
     }
 
-    /**
-     * Mirrors C++ ratehelpers.hpp:68-72 — {@code (price, startDate, iborIndex, convAdj, type)}.
-     */
-    public FuturesRateHelper(final /* Real */ double price, final Date startDate, final IborIndex index,
-            final /* Rate */ double convAdj, final Futures.Type type) {
-        super(price);
-        this.convAdj = new Handle< Quote >(new SimpleQuote(convAdj));
-
-        checkStartDate(startDate, type);
-
-        earliestDate = Dates.copy(startDate);
-        final Calendar cal = index.fixingCalendar();
-        latestDate = cal.advance(startDate, index.tenor(), index.businessDayConvention());
-        yearFraction = index.dayCounter().yearFraction(earliestDate, latestDate, earliestDate, latestDate);
-    }
-
-    /** Mirrors C++ ratehelpers.cpp:45-58 namespace-local CheckDate(). */
     private static void checkStartDate(final Date startDate, final Futures.Type type) {
         switch (type) {
-        case IMM:
-            QL.require(IMM.isIMMdate(startDate, false), startDate + " is not a valid IMM date");
-            break;
-        case ASX:
-            QL.require(ASX.isASXdate(startDate, false), startDate + " is not a valid ASX date");
-            break;
-        case Custom:
-            break;
-        case null:
-            throw new LibraryException("unknown futures type (" + type + ")");
+            case IMM -> QL.require(IMM.isIMMdate(startDate, false), startDate + " is not a valid IMM date");
+            case ASX -> QL.require(ASX.isASXdate(startDate, false), startDate + " is not a valid ASX date");
+            case Custom -> { }
         }
     }
 
-    /**
-     * /* Implements the abstract method defined in {@link <BootstrapHelper>} Returns the futures value of the
-     * instrument
-     *
-     * @return double
-     */
     @Override
-    public/* Real */double impliedQuote() {
-
-        QL.require(termStructure != null, TERMSTRUCT_NOT_SET);
-        // Mirrors C++ v1.42.1 ratehelpers.cpp:156-165 — forwardRate is the simple
-        // forward computed from discount factors over [earliestDate, latestDate]:
-        //   forward = (D(early)/D(late) - 1) / yearFraction
-        // The previous Java expression had a misplaced parenthesis
-        //   D(early) / (D(late) - 1.0) / yearFraction
-        // which produced a numerically very different value and broke the bootstrap.
-        // The non-negativity assertion on convA was also removed: per C++ the
-        // adjustment "has been used in the past to take into account futures
-        // margining vs FRA. Therefore, there's no requirement for it to be
-        // non-negative." (ratehelpers.cpp:160-162).
-        final/* Rate */ double forwardRate =
-                (termStructure.discount(earliestDate) / termStructure.discount(latestDate) - 1.0) / yearFraction;
-        final/* Rate */ double convA = this.convAdj.empty() ? 0.0 : this.convAdj.currentLink().value();
-        final/* Rate */ double futureRate = forwardRate + convA;
-        return 100.0 * (1.0 - futureRate);
+    public double impliedQuote() {
+        QL.require(termStructure != null, "term structure not set");
+        final double forwardRate =
+                (termStructure.discount(earliestDate) / termStructure.discount(maturityDate) - 1.0) / yearFraction;
+        // the adjustment has been used to take into account the margining of futures, so it may be negative
+        return 100.0 * (1.0 - (forwardRate + convexityAdjustment()));
     }
 
-    //
-    // public methods
-    //
-
-    /**
-     * @return double value of the adjusted convexity
-     */
-    public /* Real */ double getConvexityAdjustment() {
+    /** What is added to the forward rate, zero without a quote. */
+    public double convexityAdjustment() {
         return convAdj.empty() ? 0.0 : convAdj.currentLink().value();
     }
 
