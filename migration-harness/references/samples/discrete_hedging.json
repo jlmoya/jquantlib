@@ -11,10 +11,10 @@
     {
       "expected": {
         "formula": 0.4431676191475781,
-        "kurtosis": 1.0051068122623894,
-        "mean": 0.0009759840570792728,
-        "skewness": -0.2745209641650336,
-        "standard deviation": 0.436710519495639
+        "kurtosis": 1.0051068122623912,
+        "mean": 0.0009759840570793723,
+        "skewness": -0.27452096416503363,
+        "standard deviation": 0.4367105194956389
       },
       "inputs": {
         "samples": 1000,
@@ -26,10 +26,10 @@
     {
       "expected": {
         "formula": 0.22158380957378904,
-        "kurtosis": 1.2500011973707315,
-        "mean": 0.006386724599532134,
-        "skewness": -0.10996602831479417,
-        "standard deviation": 0.21877992020265244
+        "kurtosis": 1.250001197370736,
+        "mean": 0.006386724599533101,
+        "skewness": -0.10996602831480137,
+        "standard deviation": 0.21877992020265224
       },
       "inputs": {
         "samples": 1000,
@@ -49,9 +49,9 @@
       "name": "refused"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-26T04:12:56Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T05:44:32Z",
   "generated_by": "discrete_hedging_probe",
   "test_group": "samples/discrete_hedging"
 }

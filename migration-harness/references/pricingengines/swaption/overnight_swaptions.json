@@ -21,7 +21,7 @@
       "name": "payer/tree amortizing"
     },
     {
-      "expected": 11603.963098871998,
+      "expected": 11603.963098872,
       "inputs": {},
       "name": "payer/jamshidian"
     },
@@ -36,7 +36,7 @@
       "name": "payer/jamshidian amortizing"
     },
     {
-      "expected": 11602.249600950487,
+      "expected": 11511.083693040331,
       "inputs": {},
       "name": "payer/gaussian jamshidian"
     },
@@ -51,12 +51,12 @@
       "name": "payer/gaussian jamshidian amortizing"
     },
     {
-      "expected": 23627.73856799309,
+      "expected": 24542.682161357076,
       "inputs": {},
       "name": "payer/gaussian integral"
     },
     {
-      "expected": 19634.047336192973,
+      "expected": 20462.307943597145,
       "inputs": {},
       "name": "payer/gaussian integral with the same nominals"
     },
@@ -96,7 +96,7 @@
       "name": "receiver/tree amortizing"
     },
     {
-      "expected": 13782.118297599847,
+      "expected": 13782.118297599842,
       "inputs": {},
       "name": "receiver/jamshidian"
     },
@@ -111,7 +111,7 @@
       "name": "receiver/jamshidian amortizing"
     },
     {
-      "expected": 13780.318984493115,
+      "expected": 13855.24198179306,
       "inputs": {},
       "name": "receiver/gaussian jamshidian"
     },
@@ -126,12 +126,12 @@
       "name": "receiver/gaussian jamshidian amortizing"
     },
     {
-      "expected": 14525.214341896173,
+      "expected": 14581.329713053312,
       "inputs": {},
       "name": "receiver/gaussian integral"
     },
     {
-      "expected": 18678.045219198404,
+      "expected": 18656.445515631247,
       "inputs": {},
       "name": "receiver/gaussian integral with the same nominals"
     },
@@ -171,9 +171,9 @@
       "name": "discretized swap without nominal"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-26T01:39:24Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T05:44:30Z",
   "generated_by": "overnight_swaptions_probe",
   "test_group": "pricingengines/swaption/overnight_swaptions"
 }
