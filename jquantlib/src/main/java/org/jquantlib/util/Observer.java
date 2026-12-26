@@ -51,6 +51,13 @@ public interface Observer {
 
     /** An observer whose subscriptions can be shared with another observer. */
     interface WithSources extends Observer {
+        /** Remove subscriptions from a snapshot since each deletion also removes its source. */
+        default void unregisterWithAll() {
+            for ( final Observable source : sources().snapshot() ) {
+                source.deleteObserver(this);
+            }
+        }
+
         Sources sources();
     }
 
@@ -79,6 +86,9 @@ public interface Observer {
      * afterwards (QuantLib v1.44.1, ql/patterns/observable.hpp:247-252).
      */
     default void registerWithObservables(final WithSources other) {
+        if ( other == null ) {
+            return;
+        }
         for ( final Observable source : other.sources().snapshot() ) {
             source.addObserver(this);
         }

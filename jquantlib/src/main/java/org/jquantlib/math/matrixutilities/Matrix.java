@@ -782,6 +782,12 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
     //  range        Matrix           Matrix
     //
 
+    /** A checked, writable row view (QuantLib v1.44.1, math/matrix.hpp:479-491). */
+    public Array at(final int row) {
+        QL.require(row >= offset() && row < rows() + offset(), "matrix access out of range");
+        return cols() == 0 ? new Array() : rangeRow(row);
+    }
+
     public Array rangeRow(final int row) {
         return rangeRow(row, offset());
     }

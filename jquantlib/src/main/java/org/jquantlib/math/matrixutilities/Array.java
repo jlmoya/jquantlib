@@ -280,6 +280,15 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
         return size() + (addr.isFortran() ? 1 : 0);
     }
 
+    /** Checked access uses this view's bounds, which may be narrower than the backing array. */
+    public double at(final int index) {
+        if ( index < begin() || index >= end() ) {
+            throw new LibraryException("index (" + index + ") must be less than " + end()
+                    + ": array access out of range");
+        }
+        return get(index);
+    }
+
     public double first() {
         return $[cell(addr.isFortran() ? 1 : 0)];
     }

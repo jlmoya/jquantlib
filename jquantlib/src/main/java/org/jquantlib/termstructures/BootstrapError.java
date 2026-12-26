@@ -57,6 +57,10 @@ public class BootstrapError< T extends Traits > implements Ops.DoubleOp {
     // public methods
     //
 
+    public RateHelper helper() {
+        return helper;
+    }
+
     static private Traits constructTraits(final Class< ? > klass) {
         if ( klass == null ) {
             throw new LibraryException("null Traits");
