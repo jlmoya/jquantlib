@@ -31,6 +31,7 @@ import java.util.Iterator;
 import java.util.Map;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.IntervalPrice;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
@@ -205,14 +206,25 @@ public class TimeSeriesTest {
             ts.put(dates[i], prices[i]);
         }
 
-        // Java does not have a 'find' that auto-inserts a missing key; only
-        // get(K). The C++ test exercises three known-present lookups and one
-        // auto-insert case. Faithfully reproduce only the known-present part
-        // (the auto-insert behaviour does not exist in Java).
-        assertEquals(20.0, ts.get(new Date(15, Month.March, 2005)), 1e-12);
-        assertEquals(25.0, ts.get(new Date(25, Month.March, 2005)), 1e-12);
-        assertEquals(23.0, ts.get(new Date(29, Month.March, 2005)), 1e-12);
-        assertEquals(3, ts.size());
+        final TimeSeries<Double> mutable = new TimeSeries<>(Double.class, ts);
+        for (final int index : new int[] { 2, 0, 1 }) {
+            final Map.Entry<Date, Double> entry = mutable.find(dates[index]);
+            assertEquals(dates[index], entry.getKey());
+            assertEquals(prices[index], entry.getValue(), 0.0);
+            assertEquals(3, mutable.size());
+        }
+        final Date missing = new Date(1, Month.March, 2005);
+        final Map.Entry<Date, Double> inserted = mutable.find(missing);
+        assertEquals(missing, inserted.getKey());
+        assertEquals(Constants.NULL_REAL, inserted.getValue(), 0.0);
+        assertEquals(4, mutable.size());
+        missing.inc();
+        inserted.getKey().inc();
+        final Date first = new Date(1, Month.March, 2005);
+        assertEquals(first, mutable.firstDate());
+        assertEquals(Constants.NULL_REAL, mutable.get(first), 0.0);
+        assertEquals(inserted.getValue(), mutable.find(first).getValue());
+        assertEquals(4, mutable.size());
 
         // dates() and values() in C++. The Java NavigableMap exposes
         // keySet() and values(); both are sorted ascending by key.
@@ -227,8 +239,23 @@ public class TimeSeriesTest {
         i = 0;
         final Iterator<Double> it = ts.values().iterator();
         while (it.hasNext()) {
-            assertEquals("value[" + i + "]", expectedVals[i], it.next(), 1e-12);
+            assertEquals("value[" + i + "]", expectedVals[i], it.next(), 0.0);
             i++;
         }
+    }
+
+    @Test
+    public void testMissingValues() {
+        final Date first = new Date(1, Month.March, 2005);
+        assertEquals(Integer.valueOf(Constants.NULL_INTEGER), new TimeSeries<>(Integer.class).find(first).getValue());
+        assertEquals(Long.valueOf(Constants.NULL_INTEGER), new TimeSeries<>(Long.class).find(first).getValue());
+        assertEquals(Float.valueOf(Float.MAX_VALUE), new TimeSeries<>(Float.class).find(first).getValue());
+
+        final TimeSeries<IntervalPrice> prices = new TimeSeries<>(IntervalPrice.class);
+        final IntervalPrice price = prices.find(first).getValue();
+        assertEquals(Constants.NULL_REAL, price.open(), 0.0);
+        price.setValues(1.0, 2.0, 2.0, 1.0);
+        assertEquals(1.0, prices.find(first).getValue().open(), 0.0);
+        assertEquals(Constants.NULL_REAL, prices.find(first.add(1)).getValue().open(), 0.0);
     }
 }

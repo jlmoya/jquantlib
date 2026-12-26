@@ -49,7 +49,7 @@ public class Series< K, V > implements NavigableMap< K, V > {
     private final NavigableMap< K, V > delegate;
 
     private final Class< K > classK;
-    private final Class< V > classV;
+    final Class< V > classV;
 
     //
     // public constructors
