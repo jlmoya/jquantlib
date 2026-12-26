@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.math.distributions;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
@@ -40,9 +41,24 @@ public class PoissonNormalTest {
         QL.info("::::: "+this.getClass().getSimpleName()+" :::::");
     }
 
-    /** C++-name alias for `distributions.cpp::testPoisson`. */
+    /** {@code testPoisson} of {@code test-suite/distributions.cpp}, with its limits. */
     @Test
-    public void testPoisson() { testPoissonDistribution(); }
+    public void testPoisson() {
+        for ( double mean = 0.0; mean <= 10.0; mean += 0.5 ) {
+            final PoissonDistribution pdf = new PoissonDistribution(mean);
+            double logHelper = -mean;
+            assertEquals("pdf(" + mean + ")(0)", Math.exp(logHelper), pdf.op(0), 1.0e-16);
+
+            for ( int i = 1; i < 25; i++ ) {
+                double expected = 0.0;
+                if ( mean != 0.0 ) {
+                    logHelper = logHelper + Math.log(mean) - Math.log(i);
+                    expected = Math.exp(logHelper);
+                }
+                assertEquals("pdf(" + mean + ")(" + i + ")", expected, pdf.op(i), 1.0e-13);
+            }
+        }
+    }
 
     @Test
     public void testPoissonDistribution() {
@@ -74,11 +90,9 @@ public class PoissonNormalTest {
             final int z = i;
             final double expected = testvalues[i];
             final double computed = poissondist.op(z);
-            // double tolerance = (z<6 ) ? 1.0e-15: 1.0e-10;
-            final double tolerance = 1.0e-15; // try to to get 1.0e-15 accuracy whenever possible
-
-            //assertEquals(expected, computed, tolerance);
-            if(computed - expected > tolerance){
+            // half a unit of the last decimal of the values above
+            final double tolerance = 5.0e-15;
+            if(!(Math.abs(computed - expected) <= tolerance)){
                 fail("expected: " +  expected + " but was: " + computed);
             }
         }
