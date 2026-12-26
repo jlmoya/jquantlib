@@ -35,9 +35,9 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * <p>Products, quotients and {@link #exp()} treat infinite parts as {@code std::complex} does, by the rules of annex G of the C
  * standard: a number with an infinite part is infinite, also if the other part is NaN.
  *
- * <p>Products, quotients and {@link #abs()} are those of C++ on macOS to the last bit. {@link #sqrt()}, {@link #log()} and
- * {@link #pow(Complex)} use {@link Math#atan2}, which differs from C++ in the last bit in about a sixth of the cases, and for
- * the sine and the cosine see {@link JQuantMath}.
+ * <p>Products, quotients and {@link #abs()} are those of C++ on macOS to the last bit. {@link #log()} and {@link #pow(Complex)}
+ * use {@link Math#atan2}, which differs from C++ in the last bit in about a sixth of the cases, and for the sine and the cosine
+ * see {@link JQuantMath}.
  */
 public final class Complex {
 
@@ -149,9 +149,13 @@ public final class Complex {
 
     /**
      * As {@code __divdc3} of the runtime library of C++: the divisor is scaled by the power of two of its larger part, and each
-     * sum of products is rounded once.
+     * sum of products is rounded once. For numbers of ordinary size the scaling changes no digit and is left out, as it costs time.
      */
     public Complex div(final Complex o) {
+        if ( isOrdinary(re) && isOrdinary(im) && isOrdinary(o.re) && isOrdinary(o.im) && (o.re != 0.0 || o.im != 0.0) ) {
+            final double norm = Math.fma(o.re, o.re, o.im * o.im);
+            return new Complex(Math.fma(re, o.re, im * o.im) / norm, Math.fma(im, o.re, -(re * o.im)) / norm);
+        }
         final double larger = CppMath.max(zeroForNaN(Math.abs(o.re)), zeroForNaN(Math.abs(o.im)));
         final int scale = larger == 0.0 || Double.isInfinite(larger) ? 0 : exponent(larger);
         final double c = Math.scalb(o.re, -scale);
@@ -160,6 +164,12 @@ public final class Complex {
         final double x = Math.scalb(Math.fma(re, c, im * d) / norm, -scale);
         final double y = Math.scalb(Math.fma(im, c, -(re * d)) / norm, -scale);
         return Double.isNaN(x) && Double.isNaN(y) ? quotientOfSpecialValues(o) : new Complex(x, y);
+    }
+
+    /** Zero, or so far from overflow and underflow that no step of a quotient of such numbers comes near them. */
+    private static boolean isOrdinary(final double x) {
+        final double size = Math.abs(x);
+        return size >= 0x1.0p-200 && size <= 0x1.0p200 || size == 0.0;
     }
 
     /** The power of two of a finite number, also of a subnormal one. */
@@ -238,8 +248,9 @@ public final class Complex {
     }
 
     /**
-     * The root with a real part that is not negative, over the polar form as in C++. Therefore the root of a negative number has
-     * a real part of about 6e-17 times its size and not zero.
+     * The root with a real part that is not negative. C++ goes over the polar form, which takes several times as long and gives
+     * the root of a negative number a real part of about 6e-17 times its size; here it is zero. The other digits are the same but
+     * for the last one or two.
      */
     public Complex sqrt() {
         if ( Double.isInfinite(im) ) {
@@ -250,9 +261,14 @@ public final class Complex {
                     ? new Complex(re, Double.isNaN(im) ? im : Math.copySign(0.0, im))
                     : new Complex(Double.isNaN(im) ? im : 0.0, Math.copySign(re, im));
         }
-        final double modulus = Math.sqrt(abs());
-        final double angle = arg() / 2.0;
-        return new Complex(modulus * JQuantMath.cos(angle), modulus * JQuantMath.sin(angle));
+        if ( re == 0.0 && im == 0.0 ) {
+            return new Complex(0.0, im);
+        }
+        final double larger = Math.sqrt(0.5 * abs() + 0.5 * Math.abs(re));
+        final double smaller = 0.5 * Math.abs(im) / larger;
+        return re >= 0.0
+                ? new Complex(larger, Math.copySign(smaller, im))
+                : new Complex(smaller, Math.copySign(larger, im));
     }
 
     /** {@code z^p = exp(p * log(z))}, also for zero: {@code 0^0} is not a number. */

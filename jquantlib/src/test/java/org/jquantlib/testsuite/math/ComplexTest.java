@@ -65,7 +65,7 @@ public class ComplexTest {
         check.same(what, complex(cpp), calculated);
     }
 
-    /** A root: each part to a few roundings of its modulus, as C++ takes it from the polar form. */
+    /** A root: each part to a few roundings of its modulus, because C++ takes it from the polar form. */
     private void root(final Complex a, final String cpp) {
         final Complex expected = complex(cpp);
         final Complex root = a.sqrt();
