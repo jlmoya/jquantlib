@@ -162,3 +162,17 @@ Matched in both ports. Nothing is sent upstream without Jose's explicit yes.
   the rate process afterwards leaves the original value in the hybrid. The wrong-payoff probes now set
   expiry first. In the separate process probe the hybrid retains its initial 12 years when the rate
   process changes to five years. Both implementations agree.
+- In v1.44.1 `Polynomial2DSpline::update` appends the new columns to the old ones. The update
+  succeeds. The next evaluation rejects the enlarged section. Rebuild the spline to use new inputs.
+- The pool keeps default keys when cleared. Reusing a random default model with a new basket
+  appends simulated paths, but statistics read the first block. Use a fresh model for a new basket.
+- The legacy dividend helpers share their price grid at the first rollback. Rescaling it twice
+  affects delta and gamma. A separate-grid control gave American put delta -0.7283029525 instead
+  of -0.6835669939 at the same price. These helpers have no direct v1.44.1 equivalent. Both ports
+  retain the shared grid for compatibility.
+- Explicit Gatheral pricing has a branch at volatility of variance 1e-5. C++ on macOS and Linux
+  agrees at the cutoff but differs by 1.84036e-7 in price one binary64 step above it in the
+  128-point Laguerre example (spot 100, strike 105, one year, rates expressed as discounts
+  0.97 and 0.99, kappa 1.5, theta and initial variance 0.04, correlation -0.7). Both ports
+  use exactly 256 evaluations. Rounding in the complex square root and logarithm accounts
+  for the observed differences. The measurements keep the two formula branches separate.

@@ -174,28 +174,28 @@ public class Polynomial2DSplineTest {
     // -------------------------------------------------------------------------
 
     @Test
-    public void interior_x15_y150_isLoose() {
-        assertLoose("interior_x15_y150", 1.5, 15.0);
+    public void interior_x15_y150_isTight() {
+        assertTight("interior_x15_y150", 1.5, 15.0);
     }
 
     @Test
-    public void interior_x25_y200_isLoose() {
-        assertLoose("interior_x25_y200", 2.5, 20.0);
+    public void interior_x25_y200_isTight() {
+        assertTight("interior_x25_y200", 2.5, 20.0);
     }
 
     @Test
-    public void interior_x30_y250_isLoose() {
-        assertLoose("interior_x30_y250", 3.0, 25.0);
+    public void interior_x30_y250_isTight() {
+        assertTight("interior_x30_y250", 3.0, 25.0);
     }
 
     @Test
-    public void interior_x20_y150_isLoose() {
-        assertLoose("interior_x20_y150", 2.0, 15.0);
+    public void interior_x20_y150_isTight() {
+        assertTight("interior_x20_y150", 2.0, 15.0);
     }
 
     @Test
-    public void interior_x35_y220_isLoose() {
-        assertLoose("interior_x35_y220", 3.5, 22.0);
+    public void interior_x35_y220_isTight() {
+        assertTight("interior_x35_y220", 3.5, 22.0);
     }
 
     // -------------------------------------------------------------------------
@@ -315,17 +315,6 @@ public class Polynomial2DSplineTest {
             fail(caseName + ": java=" + java + " cpp=" + cpp
                     + " diff=" + Math.abs(java - cpp)
                     + " (TIGHT: abs=1e-14 rel=1e-12)");
-        }
-    }
-
-    private void assertLoose(final String caseName, final double x, final double y) {
-        final Case c = READER.getCase(caseName);
-        final double cpp = c.expectedDouble();
-        final double java = SPLINE.op(x, y, true);
-        if (!Tolerance.tight(java, cpp)) {
-            fail(caseName + ": java=" + java + " cpp=" + cpp
-                    + " diff=" + Math.abs(java - cpp)
-                    + " (LOOSE: abs=1e-8 rel=1e-8)");
         }
     }
 

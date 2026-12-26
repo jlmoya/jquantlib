@@ -92,10 +92,8 @@ public class Israel extends Calendar {
         /**
          * Generic settlement calendar.
          *
-         * @deprecated C++ QuantLib v1.43 removed {@code Settlement} from
-         *             {@code Israel::Market} (the default is now {@link #TASE}).
-         *             Retained for source compatibility and still behaving as
-         *             {@code TASE}; use {@link #TASE} instead.
+         * @deprecated QuantLib deprecated this market in v1.43 and retains it in v1.44.1.
+         *             Use the default {@link #TASE} market for the same calendar.
          */
         @Deprecated(forRemoval = true)
         Settlement,
