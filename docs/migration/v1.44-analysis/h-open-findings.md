@@ -122,3 +122,8 @@ Matched in both ports. Nothing is sent upstream without Jose's explicit yes.
   start. In a sweep of the 19th, 20th and 21st across eight quarters, 116 of 384 spreads missed the input by more
   than 1e-6, all on the 20th. The largest difference fell from 3.671764364838199e-4 to 1.4901274658640773e-13 when
   both schedules used protection start. The Java test checks both schedules against all 768 C++ results.
+- In C++ the caplet calibration constructor leaves `calibrated_` unset until the first calibration. The test fixture
+  initializes it to false before verifying the error from calling `swapPseudoRoot` early.
+- On recalculation the default and loss latent models append horizon probabilities while continuing to index the
+  first block. In the C++ credit probe this preserved 1,811 events after the hazard changed. A newly constructed
+  model gave 3,649 events. Recreate the model if the new probabilities must apply to the simulation.
