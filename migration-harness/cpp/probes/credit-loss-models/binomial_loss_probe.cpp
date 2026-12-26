@@ -1,5 +1,5 @@
 // migration-harness/cpp/probes/credit-loss-models/binomial_loss_probe.cpp
-// Phase 4m.7 — emit C++ v1.42.1 reference values for the BinomialLossModel
+// Phase 4m.7 — emit C++ v1.44.1 reference values for the BinomialLossModel
 // lossProbability kernel (the adjusted-binomial distribution given conditional
 // default probabilities and LGDs).
 //
@@ -123,18 +123,18 @@ int main() {
                   {{"condProbs", p}, {"lgds", lgd}},
                   pmf);
     }
-    // ---- 5-name with very low avgProb (essentially atom at 0) -----------
+    // ---- 5-name recurrence near zero (avgProb > QL_EPSILON) -----------
     {
-        std::vector<double> p(5, 1.0e-15);  // <= QL_EPSILON
+        std::vector<double> p(5, 1.0e-15);
         std::vector<double> lgd(5, 50.0);
         auto pmf = lossProbabilityKernel(p, lgd);
         w.addCase("binom_5_low_prob_atom_at_0",
                   {{"condProbs", p}, {"lgds", lgd}},
                   pmf);
     }
-    // ---- 5-name with very high avgProb (essentially atom at N) ----------
+    // ---- 5-name recurrence near one (avgProb < 1 - QL_EPSILON) ----------
     {
-        std::vector<double> p(5, 1.0 - 1.0e-15);  // >= 1 - QL_EPSILON
+        std::vector<double> p(5, 1.0 - 1.0e-15);
         std::vector<double> lgd(5, 50.0);
         auto pmf = lossProbabilityKernel(p, lgd);
         w.addCase("binom_5_high_prob_atom_at_N",
