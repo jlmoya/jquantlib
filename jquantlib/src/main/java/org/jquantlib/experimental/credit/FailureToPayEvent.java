@@ -41,7 +41,6 @@ import java.util.Map;
  * is itself a {@link FailureToPay}, (b) the defaulted amount meets or exceeds the contract's {@code amountRequired},
  * and (c) the event occurred at-or-before {@code today - gracePeriod}. The Java port keeps the same logic.
  *
- * <p>Phase 4m foundation.
  */
 public class FailureToPayEvent extends DefaultEvent {
 

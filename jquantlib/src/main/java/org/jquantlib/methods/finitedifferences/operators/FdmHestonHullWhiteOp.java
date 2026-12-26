@@ -48,7 +48,6 @@ import java.util.List;
  *   <li>dim 2: short rate r (Hull-White OU)</li>
  * </ul>
  *
- * @author Phase 2m Track B port
  */
 public class FdmHestonHullWhiteOp implements FdmLinearOpComposite {
 
@@ -94,7 +93,7 @@ public class FdmHestonHullWhiteOp implements FdmLinearOpComposite {
 
         // Heston v direction: 0.5*sigma^2*v * d^2/dv^2 + kappa*(theta - v) * d/dv
         //
-        // Phase 5e.5b-CFC-d-272: Floor the effective sigma used in the
+        // Floor the effective sigma used in the
         // variance-direction second-derivative coefficient.  When the
         // model's vol-of-vol collapses to the deterministic-Heston limit
         // (sigma <= ~1e-4, as in {@code testFdmHestonHullWhiteEngine}

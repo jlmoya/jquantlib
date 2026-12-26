@@ -40,7 +40,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Analytic engine for European discrete geometric average-price Asian options under the Heston stochastic-vol model.
  *
- * <p>Phase 4a.5 A.5.3 port of
+ * <p>Port of
  * {@code QuantLib::AnalyticDiscreteGeometricAveragePriceAsianHestonEngine} (v1.42.1
  * ql/experimental/asian/analytic_discr_geom_av_price_heston.{hpp,cpp}). Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.

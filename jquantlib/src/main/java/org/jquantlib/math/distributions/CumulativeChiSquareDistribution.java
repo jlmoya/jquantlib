@@ -34,7 +34,6 @@ import org.jquantlib.math.Ops;
  * "d") to mirror the upstream API; {@link CumulativeGammaDistribution} performs
  * the underlying gamma computation.
  *
- * <p>Phase 2 L1-D port.
  */
 public class CumulativeChiSquareDistribution implements Ops.DoubleOp {
 

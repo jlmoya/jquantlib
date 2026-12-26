@@ -58,11 +58,7 @@ import java.util.List;
  * VOLATILITIES,
  * AND THE IMPLEMENTATION OF THE LIBOR MARKET MODEL</a>
  */
-// Phase 5e.5b-CFC-d-135 — port C++ {@code ql/legacy/libormarketmodels/lfmprocess.{hpp,cpp}}
-// v1.42.1 in full. Previous Java port had a broken constructor (null cashFlows,
-// {@code List.set(i, ...)} on an empty {@code ArrayList}, no {@code size()} /
-// {@code factors()} / {@code nextIndexReset()} / {@code discountBond()} / accessor
-// methods, and an {@code evolve()} that unconditionally threw).
+// C++ v1.42.1 ql/legacy/libormarketmodels/lfmprocess.{hpp,cpp}
 public class LiborForwardModelProcess extends StochasticProcess {
 
     //Exception messages
@@ -86,11 +82,8 @@ public class LiborForwardModelProcess extends StochasticProcess {
         this.size_ = size;
         this.index_ = index;
         this.initialValues_ = new Array(size_);
-        // Phase 5e.5b-CFC-d-135 — pre-populate the parallel arrays so that
+        // pre-populate the parallel arrays so that
         // the per-coupon loop below can index them with {@code List.set(i, ...)}.
-        // The previous port used {@code new ArrayList<>(size_)} (capacity hint
-        // only) and then {@code set(i, …)} on the empty list, which threw
-        // {@code IndexOutOfBoundsException} on first iteration.
         this.fixingDates_ = new ArrayList<>(size_);
         this.fixingTimes_ = new ArrayList<>(size_);
         this.accrualStartTimes_ = new ArrayList<>(size_);
@@ -254,10 +247,7 @@ public class LiborForwardModelProcess extends StochasticProcess {
 
     @Override
     public Matrix covariance(/*@Time*/final double t, final Array x, /*@Time*/ final double dt) {
-        // Phase 5e.5b-CFC-d-135 — fix to mirror C++:
-        //   return lfmParam_->covariance(t, x) * dt;
-        // Previous port multiplied two covariance matrices together which is
-        // both wrong and uses mulAssign destructively.
+        // Scale the instantaneous covariance by the length of the time step.
         return lfmParam_.covariance(t, x).mul(dt);
     }
 

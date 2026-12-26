@@ -24,7 +24,7 @@ import org.jquantlib.math.integrals.Integrator;
 /**
  * Gauss-Lobatto {@code (m,n)-eps} iteration scheme for the QD fixed-point American engine.
  *
- * <p>Phase 1 closure A5 port of the test-suite-local {@code QdFpGaussLobattoScheme}
+ * <p>Port of the test-suite-local {@code QdFpGaussLobattoScheme}
  * class defined inline in v1.42.1 {@code test-suite/americanoption.cpp}
  * (pinned commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}, lines 1548-1576).
  *

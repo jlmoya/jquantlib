@@ -43,7 +43,6 @@ import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpLayout;
  * Cached: the averaged values for each x-direction coordinate are computed on the first call and reused. This matches
  * C++ which lazily fills {@code avgInnerValues_} on first {@code avgInnerValue()} call.
  *
- * @author Phase 2m Track A port
  */
 public class FdmLogInnerValue implements FdmInnerValueCalculator {
 

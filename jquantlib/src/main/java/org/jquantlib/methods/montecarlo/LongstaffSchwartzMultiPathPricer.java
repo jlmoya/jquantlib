@@ -30,7 +30,7 @@ import org.jquantlib.time.TimeGrid;
  * {@link Array}-state instantiation.
  *
  * <p>Java port of C++ template specialisation
- * {@code QuantLib::LongstaffSchwartzPathPricer<MultiPath>} (Phase MC-extras WI-4). Pinned commit
+ * {@code QuantLib::LongstaffSchwartzPathPricer<MultiPath>}. Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *
  * <p>This is a typedef-style class: the C++ template-specialisation idiom
@@ -38,8 +38,7 @@ import org.jquantlib.time.TimeGrid;
  * type parameters.
  *
  * <p>All algorithm work lives in the generic
- * {@link LongstaffSchwartzPathPricer} parent — including the multi-variate {@code calibrate()} pipeline added in Phase
- * MC-extras WI-2 and the {@link MultiPath}-aware {@link #deepCopyPath} default.
+ * {@link LongstaffSchwartzPathPricer} parent — including the multi-variate {@code calibrate()} pipeline and the {@link MultiPath}-aware {@link #deepCopyPath} default.
  *
  * <p>Distinct from the experimental
  * {@link org.jquantlib.experimental.mcbasket.LongstaffSchwartzMultiPathPricer} of the

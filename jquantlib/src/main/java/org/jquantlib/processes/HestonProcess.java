@@ -349,7 +349,7 @@ public class HestonProcess extends StochasticProcess {
         case BroadieKayaExactSchemeLobatto:
         case BroadieKayaExactSchemeLaguerre:
         case BroadieKayaExactSchemeTrapezoidal: {
-            // Exact simulation per Broadie-Kaya 2006. Phase 2f WI-3
+            // Exact simulation per Broadie-Kaya 2006.
             // C.4-C.6 port of C++ hestonprocess.cpp lines 517-543.
             // Variance leg via non-central chi-squared inversion;
             // conditional integrated-variance via Fourier inversion

@@ -244,13 +244,8 @@ public class TrinomialTree extends Tree {
         private int kMin_, jMin_, kMax_, jMax_;
 
         public Branching() {
-            // Phase 2c WI-5 align: C++ initializes probs_ with three empty
-            // per-branch vectors (probs_(3)); Branching.add() then pushes
-            // one element to each. The previous Java code created brand-new
-            // 1-element vectors per add() call and appended them, which
-            // made probs_ grow as 3*N entries and probability(i, b) only
-            // ever return the b-th column of the FIRST node (and throw on
-            // any other index). See trinomialtree.hpp ctor at line 105-107.
+            // Each branch has one probability vector. Branching.add appends one entry to each
+            // vector for every node (trinomialtree.hpp lines 105-107).
             probs_.add(new Vector<>());
             probs_.add(new Vector<>());
             probs_.add(new Vector<>());

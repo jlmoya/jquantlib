@@ -3,13 +3,8 @@ package org.jquantlib.math.transcendental;
 /**
  * Pure-Java port of CORE-MATH's correctly-rounded {@code cr_pow(double, double)}.
  *
- * <p><b>Status:</b> Phase 2n A.1.c — specials path (bit-exact), Stage 1
- * fast path (Hubrecht/Jeannerod/Zimmermann ARITH 2023 algorithm phase_1), AND Stage 2 (Dint64 / 128-bit Ziv-2 chain)
- * ported. When Stage 1's Ziv error-bound test passes (~99.93% of inputs), the result is bit-exact against CORE-MATH
- * cr_pow. The remaining ~0.07% of fall-through cases are now handled by the Stage 2 Dint64 chain (log_2 → mul_dint_21 →
- * exp_2 with a 28-ulp rounding test). Stage 3 (Qint64 with exact_pow rounding-boundary detection) is deferred to Phase
- * 2o; it triggers only for inputs at sub-2^-113 distance from rounding boundaries (extremely rare in financial
- * workloads).
+ * <p>The fast path uses the Ziv test from Hubrecht, Jeannerod and Zimmermann (ARITH 2023).
+ * Ambiguous results go through the 128-bit Dint64 chain with a 28-ulp rounding test.
  *
  * <p>Source: CORE-MATH {@code src/binary64/pow/pow.c} (Tom Hubrecht and
  * Paul Zimmermann; CERN/INRIA; MIT-licensed). Algorithm reference is Hubrecht, Jeannerod, Zimmermann, "Towards a
@@ -31,7 +26,7 @@ package org.jquantlib.math.transcendental;
  * and y into {@code dint64_t} (128-bit mantissa + signed exponent + sign), computes {@code log_2(R, X)} with relative
  * error 2^-122.88, multiplies by Y, then runs {@code exp_2(R, R)} with relative error 2^-121.70, totaling 2^-113.17
  * (~29126 ulps). The 28-ulp rounding test checks the bits past the round bit; success returns the rounded dint_tod
- * result. Failure (extremely rare) currently still defers to {@link Math#pow} pending the Stage 3 Qint64 port.
+ * result. If the test is inconclusive, the kernel returns {@link Math#pow}.
  *
  * <p><b>Dint primitives (pow_dint.h convention):</b> stage-2 uses
  * pow_dint.h's specific {@code mul_dint}/{@code add_dint} which differ from sin/cos's canonical {@code dint.h} by 1 in
@@ -111,7 +106,7 @@ final class PowKernel {
     private static final long LOG2_INV_SGN = 0L;
 
     // ============================================================
-    //  Stage 2 (Phase 2n A.1.c)
+    // Stage 2 (128-bit refinement)
     //  Dint64 / 128-bit Ziv-2 chain — pow.c:1799-1876.
     //  Each dint instance is encoded as long[4] = {hi, lo, ex, sgn}
     //  using pow_dint.h's specific mul/add convention (which differs
@@ -944,8 +939,7 @@ final class PowKernel {
      *
      * <p><b>Specials path (bit-exact):</b> per pow.c lines 1495-1702.
      *
-     * <p><b>Finite path:</b> Stage 1 fast path with Ziv error-bound
-     * fallthrough to {@link Math#pow} pending Stage 2/3 port.
+     * <p>Finite inputs use a double-double approximation followed by a 128-bit refinement if needed.
      */
     static double pow(double x, double y) {
         final long xb = Double.doubleToRawLongBits(x);
@@ -1153,10 +1147,7 @@ final class PowKernel {
             return dintTod(Rexp);
         }
 
-        // Stage-2 ambiguous (within 28 ulps of rounding boundary). Stage 3
-        // (exact_pow + Qint64 chain) is deferred to Phase 2o. Until then,
-        // fall through to JVM's Math.pow which may give a 1-ulp deviation
-        // on these ultra-rare cases.
+        // Within 28 ulps of a rounding boundary, Math.pow can differ by one ulp.
         return s * Math.pow(x, y);
     }
 

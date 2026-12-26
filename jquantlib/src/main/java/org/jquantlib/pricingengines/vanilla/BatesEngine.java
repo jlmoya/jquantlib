@@ -25,7 +25,7 @@ import org.jquantlib.model.equity.BatesModel;
 /**
  * Analytic Bates-model engine — Heston SV plus log-normal jump diffusion.
  *
- * <p>Phase 5h.5-Bates port of QuantLib v1.42.1
+ * <p>Port of QuantLib v1.42.1
  * {@code ql/pricingengines/vanilla/batesengine.{hpp,cpp}}. Extends {@link AnalyticHestonEngine} and overrides
  * {@link #addOnTerm} to inject the Bates jump-diffusion correction into the Gatheral characteristic function. The
  * integrand and quadrature stay identical to the Heston engine.

@@ -72,7 +72,6 @@ import java.util.Map;
  * <p>{@code tGrid = 100}, {@code xGrid = 100}, {@code dampingSteps = 0},
  * {@code invEps = 1e-5}, scheme = {@code FdmSchemeDesc::Douglas()}.
  *
- * @author Phase 2h WI-2 port
  * @see HullWhite
  * @see FdmHullWhiteSolver
  * @see FdmAffineModelSwapInnerValue

@@ -45,7 +45,6 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  * where {@code D_q}, {@code D_r} are dividend / risk-free discount factors and {@code sigma(t, K)} is the Black
  * volatility at the implied strike.
  *
- * @author Phase 5h.5-RND port
  */
 public class BSMRNDCalculator implements RiskNeutralDensityCalculator {
 

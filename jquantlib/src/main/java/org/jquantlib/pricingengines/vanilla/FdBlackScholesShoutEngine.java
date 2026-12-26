@@ -68,7 +68,6 @@ import org.jquantlib.time.Date;
  *   <li>Process + dividends + grid + scheme.</li>
  * </ul>
  *
- * @author Phase 1-closure A3-B-546-shout port
  */
 public class FdBlackScholesShoutEngine extends OneAssetOption.EngineImpl {
 

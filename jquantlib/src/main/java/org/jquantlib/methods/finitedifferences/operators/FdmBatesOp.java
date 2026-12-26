@@ -54,7 +54,7 @@ import java.util.List;
  * Bates linear FD operator: Heston FD operator + jump-integro term.
  *
  * <p>Java port of QuantLib v1.42.1
- * {@code ql/methods/finitedifferences/operators/fdmbatesop.{hpp,cpp}} (Phase 5h.5-Bates-b).
+ * {@code ql/methods/finitedifferences/operators/fdmbatesop.{hpp,cpp}}.
  *
  * <p>Decomposes into:
  * <ul>
@@ -79,7 +79,6 @@ public class FdmBatesOp implements FdmLinearOpComposite {
 
     private static final double M_SQRT2 = Math.sqrt(2.0);
     private static final double M_1_SQRTPI = 1.0 / Math.sqrt(Math.PI);
-    /** Workaround: java's Constants holds QL_EPSILON; we pull this in for completeness. */
     @SuppressWarnings( "unused" )
     private static final double QL_EPSILON = Constants.QL_EPSILON;
     private final double lambda_, delta_, nu_, m_;

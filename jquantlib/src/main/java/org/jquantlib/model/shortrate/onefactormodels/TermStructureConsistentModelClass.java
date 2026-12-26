@@ -43,7 +43,7 @@ import java.util.List;
  */
 public class TermStructureConsistentModelClass implements Observable {
 
-    // Phase 2x A.4: WeakReferenceObservable to break cumulative
+    // WeakReferenceObservable to break cumulative
     // observer-list bleed across tests.
     private final DefaultObservable delegatedObservable = new org.jquantlib.util.WeakReferenceObservable(this);
     private final Handle< YieldTermStructure > termStructure_;

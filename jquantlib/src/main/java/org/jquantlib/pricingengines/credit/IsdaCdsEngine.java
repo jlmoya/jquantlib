@@ -116,13 +116,8 @@ import java.util.TreeSet;
  *   <li>the swap must {@code settlesAccrual}, {@code paysAtDefaultTime}, and
  *       use a {@link FaceValueClaim};</li>
  *   <li>per-coupon day counters must be {@code Actual/365 (Fixed)},
- *       {@code Actual/360}, or {@code Actual/360 (inc)} (Phase 3d L0 A.2 added
- *       the latter variant).</li>
+ *       {@code Actual/360}, or {@code Actual/360 (inc)}.</li>
  * </ul>
- *
- * <p><b>Phase 3d L1.</b> Closes credit-subsystem coverage. The
- * {@code IsdaCdsEngine} ports together with un-ignoring the four ISDA-specific
- * tests in {@code CreditDefaultSwapTest}.
  *
  * @category pricingengines.credit
  * @see MidPointCdsEngine

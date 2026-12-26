@@ -53,7 +53,6 @@ import java.util.List;
  * org.jquantlib.methods.finitedifferences.utilities.LocalVolRNDCalculator} and
  * {@link org.jquantlib.experimental.models.HestonSLVFDMModel}.
  *
- * @author Phase 5h.5-RND-b port
  */
 public final class FdmLocalVolFwdOp implements FdmLinearOpComposite {
 

@@ -56,7 +56,7 @@ import java.util.List;
  * <p>Tracks lower/upper triggers and an observation schedule; the actual
  * range-accrual price is delegated to a {@link RangeAccrualPricer}.</p>
  *
- * @author JQuantLib Phase 5e.7 port
+ * @author JQuantLib
  */
 public class RangeAccrualFloatersCoupon extends FloatingRateCoupon {
 

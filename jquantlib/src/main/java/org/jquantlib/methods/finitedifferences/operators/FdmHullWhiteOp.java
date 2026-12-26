@@ -38,7 +38,6 @@ import java.util.List;
  * <p>
  * Java port of v1.42.1 ql/methods/finitedifferences/operators/fdmhullwhiteop.{hpp,cpp}.
  *
- * @author Phase 2h WI-1 port
  */
 public final class FdmHullWhiteOp implements FdmLinearOpComposite {
 

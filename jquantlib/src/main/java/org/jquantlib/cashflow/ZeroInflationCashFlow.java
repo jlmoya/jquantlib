@@ -46,7 +46,7 @@ import org.jquantlib.util.Visitor;
  * <p>Mirrors C++ {@code QuantLib::ZeroInflationCashFlow} at v1.42.1
  * (cashflows/zeroinflationcashflow.{hpp,cpp}).
  *
- * @author JQuantLib migration team (Phase 2p A.2)
+ * @author JQuantLib migration team
  */
 public class ZeroInflationCashFlow extends IndexedCashFlow {
 

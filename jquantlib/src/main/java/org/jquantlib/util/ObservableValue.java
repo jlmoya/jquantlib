@@ -61,7 +61,7 @@ public class ObservableValue< T > implements Observable {
     /**
      * Implements multiple inheritance via delegate pattern to an inner class.
      *
-     * <p>Phase 2x A.4: switched to {@link WeakReferenceObservable} so
+     * <p>Uses {@link WeakReferenceObservable} so
      * that observers from completed tests don't accumulate on the observable value's observer list and cascade on every
      * {@code Settings.setEvaluationDate}.
      */

@@ -42,7 +42,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Analytic piecewise time-dependent Heston-model engine.
  *
- * <p>Phase 5e.5b-CFC-d-125 port of {@code QuantLib::AnalyticPTDHestonEngine}
+ * <p>Port of {@code QuantLib::AnalyticPTDHestonEngine}
  * (v1.42.1 ql/pricingengines/vanilla/analyticptdhestonengine.{hpp,cpp}). Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *
@@ -122,8 +122,7 @@ public class AnalyticPTDHestonEngine extends
      *
      * <p>Both {@link ComplexLogFormula#Gatheral} and
      * {@link ComplexLogFormula#AndersenPiterbarg} are implemented; the AP branch routes through {@link AP_Helper} + the
-     * {@link AnalyticHestonEngine.Integration#andersenPiterbargIntegrationLimit} truncation bound (Phase
-     * 5e.5b-CFC-d-174).
+     * {@link AnalyticHestonEngine.Integration#andersenPiterbargIntegrationLimit} truncation bound.
      *
      * @param model                    piecewise time-dependent Heston model
      * @param cpxLog                   complex-log formula choice

@@ -117,8 +117,7 @@ public abstract class LineSearch {
      * {@code params} in place and return the accepted {@code beta}.
      *
      * <p>The C++ version mutates {@code params} via {@code params += diff * direction}.
-     * The Java version uses {@link Array#addAssign} for the same effect — the previous Java implementation called
-     * {@code params.add(...)} (non-mutating), leaving {@code params} unchanged; that was a port bug.
+     * The Java equivalent is {@link Array#addAssign}.
      */
     public double update(final Array params, final Array direction, final double beta, final Constraint constraint) {
         double diff = beta;

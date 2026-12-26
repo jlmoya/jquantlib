@@ -51,7 +51,7 @@ public class Brent extends AbstractSolver1D< Ops.DoubleOp > {
         double min1, min2;
         double froot, p, q, r, s, xAcc1, xMid;
 
-        // Phase 2g WI-1: align with C++ v1.42.1 brent.hpp pre-loop init.
+        // align with C++ v1.42.1 brent.hpp pre-loop init.
         // Evaluate f at root_ (which equals the guess set by AbstractSolver1D.solve)
         // before entering the main loop. This seeds the Brent state on the
         // correct side of the bracket and changes downstream Dekker-Brent
@@ -89,7 +89,7 @@ public class Brent extends AbstractSolver1D< Ops.DoubleOp > {
             xAcc1 = 2.0 * Constants.QL_EPSILON * Math.abs(root) + 0.5 * xAccuracy;
             xMid = (xMax - root) / 2.0;
             if ( Math.abs(xMid) <= xAcc1 || Closeness.isClose(froot, 0.0) ) {
-                // Phase 2g WI-1: C++ brent.hpp evaluates f(root_) once more
+                // C++ brent.hpp evaluates f(root_) once more
                 // before returning, matching final-evaluation-count semantics.
                 f.op(root);
                 evaluationNumber++;

@@ -42,7 +42,7 @@ import org.jquantlib.time.Date;
 /**
  * COS-method Heston engine based on the Fang-Oosterlee Fourier-Cosine series expansion of European option prices.
  *
- * <p>Phase 5h.5 port of {@code QuantLib::COSHestonEngine}
+ * <p>Port of {@code QuantLib::COSHestonEngine}
  * (v1.42.1 ql/pricingengines/vanilla/coshestonengine.{hpp,cpp}). Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *

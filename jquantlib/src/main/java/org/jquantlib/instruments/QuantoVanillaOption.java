@@ -26,7 +26,7 @@ import org.jquantlib.pricingengines.PricingEngine;
 /**
  * Quanto version of a vanilla option.
  *
- * <p>Phase 5i.5-MGR port of {@code QuantLib::QuantoVanillaOption}
+ * <p>Port of {@code QuantLib::QuantoVanillaOption}
  * (v1.42.1 ql/instruments/quantovanillaoption.{hpp,cpp}). The C++ template {@code QuantoOptionResults<ResultsType>} is
  * collapsed to a concrete Java class extending {@link OneAssetOption.ResultsImpl}.
  */

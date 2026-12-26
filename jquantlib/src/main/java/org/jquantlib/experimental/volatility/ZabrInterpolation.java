@@ -55,7 +55,6 @@ import org.jquantlib.pricingengines.BlackFormula;
  * apart from the 5th parameter {@code gamma} and the custom direct/inverse transformations defined in
  * {@link ZabrSpecs}.
  *
- * <p><b>Phase 5e.5b-CFC-d-264.</b>
  */
 public class ZabrInterpolation extends AbstractInterpolation {
 

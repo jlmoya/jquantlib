@@ -73,7 +73,6 @@ import java.util.List;
  *   <li>{@code mixingFactor} is supported (defaults to 1.0).</li>
  * </ul>
  *
- * @author Phase 4n.5 port
  */
 public class FdmHestonOp implements FdmLinearOpComposite {
 

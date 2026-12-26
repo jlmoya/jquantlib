@@ -49,7 +49,6 @@ import java.util.List;
  * component of the model; the survival probabilities, default densities, and conditional / forward survivals depend on
  * the affine model and are computed via {@link OneFactorAffineModel#discountBond(double, double, double)}.
  *
- * <p>Phase 4m.5 work-item 11.
  */
 public class OneFactorAffineSurvivalStructure extends HazardRateStructure {
 

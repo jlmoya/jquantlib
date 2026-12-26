@@ -39,11 +39,9 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
  * {@code (1 - alpha) * dt} to remove the Crank-Nicolson oscillation in the Heston model and similar problems.
  *
  * <h2>Multi-dimensional path</h2>
- * The C++ template uses BiCGstab / GMRES for multi-dimensional operators (map.size() != 1). Both solvers are now
- * available from Phase 2l Track A. The 1D fast path uses the tri-diagonal direct solve; higher dimensions fall back to
- * BiCGstab (default) or GMRES per the {@link SolverType}.
+ * The one-dimensional scheme uses a direct tridiagonal solve. For multiple dimensions,
+ * {@link SolverType} selects BiCGStab (the default) or GMRES.
  *
- * @author Phase 2l Track C.6 port
  */
 public class TrBDF2Scheme {
 

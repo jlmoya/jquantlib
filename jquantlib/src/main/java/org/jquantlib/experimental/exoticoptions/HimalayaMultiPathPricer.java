@@ -31,7 +31,7 @@ import org.jquantlib.methods.montecarlo.PathPricer;
  * Himalaya multi-path pricer.
  *
  * <p>Java port of {@code QuantLib v1.42.1
- * ql/experimental/exoticoptions/mchimalayaengine.{hpp,cpp}}::{@code HimalayaMultiPathPricer} (Phase 4i.5 WI-3).
+ * ql/experimental/exoticoptions/mchimalayaengine.{hpp,cpp}}::{@code HimalayaMultiPathPricer}.
  *
  * <p>At each fixing date, the asset with the highest yield (relative
  * to its initial value) is selected, its price is added to the running average, and that asset is removed from the

@@ -44,9 +44,8 @@ import org.jquantlib.util.Pair;
  * "fake" indices that are defined as the ratio of an index at different time points.
  *
  * <p>Mirrors C++ v1.42.1 {@code QuantLib::YoYInflationIndex}
- * ({@code ql/indexes/inflationindex.{hpp,cpp}}). C++ exposes the class as concrete; the Java port follows suit (Phase
- * 2q L0 A.1) so that {@link #clone(Handle)} can return a new YoYInflationIndex with the supplied curve handle without
- * requiring a concrete subclass.
+ * ({@code ql/indexes/inflationindex.{hpp,cpp}}). The concrete class lets {@link #clone(Handle)}
+ * return an index with a different curve handle.
  *
  * @author Tim Blackler
  *
@@ -192,11 +191,7 @@ public class YoYInflationIndex extends InflationIndex {
      * ({@code inflationindex.cpp:290-297}): dispatches on {@link #needsForecast} to choose between the past-fixing
      * branch ({@link #pastFixing}) and the forecast branch ({@link #forecastFixing}).
      *
-     * <p>Phase 2z alignment: previously the ratio_ branch reimplemented its own
-     * threshold inline using this index's {@code availabilityLag}, which caused NPEs when the requested date crossed
-     * the lag boundary and the code tried to read this index's (empty) IndexManager history.  C++ instead delegates to
-     * {@code underlyingIndex_->needsForecast(latestNeededDate)} which reads the underlying ZII's history, so we now do
-     * the same by simply calling {@link #needsForecast}.
+     * <p>For a ratio, the underlying zero-inflation index determines whether the fixing needs a forecast.
      */
     @Override
     public double fixing(Date fixingDate, boolean forecastTodaysFixing) {

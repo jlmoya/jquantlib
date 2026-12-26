@@ -625,8 +625,6 @@ final class LogKernel {
     // verbatim below this comment by the build script.)
     // ============================================================
     //  Tables — extracted from coremath/log.c + coremath/log_dint.h
-    //  via /tmp/extract_log_tables.py (Phase 2i.6 P2I6 pattern,
-    //  generated 2026-04-29). Do not hand-edit; re-run the script.
     // ============================================================
 
     private LogKernel() {

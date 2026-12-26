@@ -114,7 +114,7 @@ public abstract class AbstractTermStructure implements TermStructure {
     /**
      * Implements multiple inheritance via delegate pattern to an inner class.
      *
-     * <p>Phase 2x A.4: switched to {@link
+     * <p>Uses {@link
      * org.jquantlib.util.WeakReferenceObservable} — engines / coupons / other observers from completed tests would
      * otherwise pile up on the term structure's observer list (strong refs) and cascade on every
      * {@code Settings.setEvaluationDate} call.

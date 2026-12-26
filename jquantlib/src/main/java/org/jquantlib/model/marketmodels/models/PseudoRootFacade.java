@@ -42,7 +42,7 @@ public class PseudoRootFacade extends MarketModel {
     private final List< Matrix > covariancePseudoRoots_;
 
     /**
-     * Calibrator constructor (Phase 3j A.6b): builds a PseudoRootFacade from a completed
+     * Calibrator constructor: builds a PseudoRootFacade from a completed
      * {@link CTSMMCapletCalibration}. Extracts the calibrator's swap pseudo-roots, coterminal swap rates, and
      * displacements as the facade's per-step volatility structure.
      *

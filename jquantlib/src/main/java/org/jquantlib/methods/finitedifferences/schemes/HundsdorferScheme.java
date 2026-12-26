@@ -35,7 +35,6 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
  * The algorithm is a predictor-corrector ADI: an explicit Euler predictor followed by an implicit per-direction sweep,
  * then an explicit corrector using {@code mu} and a second per-direction sweep.
  *
- * @author Phase 2h WI-1 port
  */
 public class HundsdorferScheme {
 

@@ -47,7 +47,6 @@ import org.jquantlib.time.Schedule;
  * a basket of underlying credits for premium payments based on the protected notional amount. Pricing follows the
  * Hull-White (2004) algorithm; default correlation is modelled via a one-factor Gaussian copula.
  *
- * <p>Phase 4m.5 work-item 4.
  */
 public class NthToDefault extends Instrument {
 

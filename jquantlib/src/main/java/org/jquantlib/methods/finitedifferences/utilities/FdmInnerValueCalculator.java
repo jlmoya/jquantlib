@@ -34,7 +34,6 @@ import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
  * at time {@code t}; {@code avgInnerValue} returns a cell-averaged value (for smoother convergence) — for
  * non-cell-averaging implementations it can simply delegate to {@code innerValue}.
  *
- * @author Phase 2h WI-1 port
  */
 public interface FdmInnerValueCalculator {
 

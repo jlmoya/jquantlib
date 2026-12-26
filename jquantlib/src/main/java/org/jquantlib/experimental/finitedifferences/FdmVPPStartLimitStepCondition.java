@@ -40,7 +40,6 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator
  * better of "continue current trajectory" vs "start a new cycle"
  * (subject to the start-count budget if applicable).</p>
  *
- * @author Phase 5e.5b-CFC-d-287 port
  */
 public class FdmVPPStartLimitStepCondition extends FdmVPPStepCondition {
 

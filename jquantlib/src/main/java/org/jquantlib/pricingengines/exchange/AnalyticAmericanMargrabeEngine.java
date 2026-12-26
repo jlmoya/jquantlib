@@ -47,7 +47,7 @@ import org.jquantlib.time.calendars.NullCalendar;
  * Journal of Finance, 33, 177-86. The option is reduced to an American single-asset option on an adjusted process and
  * priced via {@link BjerksundStenslandApproximationEngine}.
  *
- * <p>Phase 5i.5-MGR port of {@code QuantLib::AnalyticAmericanMargrabeEngine}
+ * <p>Port of {@code QuantLib::AnalyticAmericanMargrabeEngine}
  * (v1.42.1 ql/pricingengines/exotic/analyticamericanmargrabeengine.{hpp,cpp}).
  */
 public class AnalyticAmericanMargrabeEngine extends MargrabeOption.EngineImpl {

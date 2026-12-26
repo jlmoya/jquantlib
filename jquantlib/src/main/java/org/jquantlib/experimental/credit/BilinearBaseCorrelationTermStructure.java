@@ -38,7 +38,6 @@ import java.util.List;
  * {@code BaseCorrelationTermStructure<BilinearInterpolation>}
  * ({@code ql/experimental/credit/basecorrelationstructure.cpp}).
  *
- * <p>Phase 4m.7c-c.
  */
 public class BilinearBaseCorrelationTermStructure extends BaseCorrelationTermStructure {
 

@@ -40,7 +40,6 @@ import org.jquantlib.time.Frequency;
  * <p>
  * Java port of v1.42.1 {@code ql/experimental/processes/extendedblackscholesprocess.{hpp,cpp}}.
  *
- * @author Phase 4n WI port
  */
 public class ExtendedBlackScholesMertonProcess extends GeneralizedBlackScholesProcess {
 

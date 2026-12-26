@@ -43,7 +43,7 @@ import org.jquantlib.time.Date;
  * is the reference bond's accrued amount at the default date and {@code refNotional} is the
  * reference bond's notional at the default date.
  *
- * @author JQuantLib migration team (Phase 2 L3-A)
+ * @author JQuantLib migration team
  */
 public class FaceValueAccrualClaim extends Claim {
 

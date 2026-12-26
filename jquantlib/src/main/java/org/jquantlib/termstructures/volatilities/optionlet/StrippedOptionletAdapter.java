@@ -42,8 +42,7 @@ import java.util.List;
  *  <li>{@code smileSectionImpl} builds an {@link InterpolatedSmileSection}
  *      with a Cubic spline interpolator per query (Lagrange BC for &gt;= 4
  *      strikes, second-derivative=0 BC otherwise). Mirrors C++
- *      {@code InterpolatedSmileSection<Cubic>} construction; ported in
- *      Phase 5g.5b.</li>
+ *      {@code InterpolatedSmileSection<Cubic>} construction.</li>
  *  <li>Java cannot multi-inherit; C++ inherits both
  *      {@code OptionletVolatilityStructure} and {@code LazyObject} —
  *      Java composes the lazy semantics inline (calculated_ flag +

@@ -75,10 +75,9 @@ import java.util.List;
  * <li>C++ {@code calibrationBasket()} delegates to the engine which extends
  *     {@code BasketGeneratingEngine}. In Java the engine exposes a public
  *     {@code calibrationBasket} method instead of inheriting from BGE directly
- *     (Java lacks C++ multiple inheritance). See Phase 2k Track B.
+ *     (Java lacks C++ multiple inheritance).
  * </ul>
  *
- * <p>Phase 2j.5 Track A.2 (wired Phase 2k Track B).
  */
 public class NonstandardSwaption extends Option {
 
@@ -167,8 +166,7 @@ public class NonstandardSwaption extends Option {
      *
      * <p>Mirrors C++ {@code NonstandardSwaption::calibrationBasket(SwapIndex,
      * SwaptionVolatilityStructure, CalibrationBasketType)}. Delegates to the pricing engine which must be a
-     * {@link Gaussian1dNonstandardSwaptionEngine} (or another engine that exposes {@code calibrationBasket()}). Phase
-     * 2k Track B.
+     * {@link Gaussian1dNonstandardSwaptionEngine} (or another engine that exposes {@code calibrationBasket()}).
      *
      * @param standardSwapBase   swap index defining basket swaption attributes
      * @param swaptionVolatility vol surface for helper construction

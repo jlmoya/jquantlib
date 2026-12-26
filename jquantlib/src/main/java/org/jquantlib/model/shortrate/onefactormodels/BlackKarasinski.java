@@ -63,10 +63,9 @@ public class BlackKarasinski extends OneFactorModel implements TermStructureCons
         super(2);
 
         termstructureConsistentModel = new TermStructureConsistentModelClass(termStructure);
-        // Phase 2b WI-3: write Parameters directly into arguments_ so the
+        // write Parameters directly into arguments_ so the
         // calibratable vector and the read accessors share one source of
         // truth (replaces C++'s Parameter& reference-binding pattern).
-        // See docs/migration/phase2b-design.md §3.3.
         arguments_.set(0, new ConstantParameter(a, new PositiveConstraint()));
         arguments_.set(1, new ConstantParameter(sigma, new PositiveConstraint()));
 
@@ -79,9 +78,7 @@ public class BlackKarasinski extends OneFactorModel implements TermStructureCons
         this(termStructure, a, 0.1);
     }
 
-    // Internal Parameter accessors (Phase 2b WI-3 indirection — replaces
-    // the C++ Parameter& reference binding in the init list). Visibility
-    // is protected for consistency with the Vasicek pattern.
+    // Parameter accessors follow the current entries in the calibration vector.
     protected Parameter aParam() {
         return arguments_.get(0);
     }

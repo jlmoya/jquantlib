@@ -1,7 +1,7 @@
 /*
  Copyright (C) 2005, 2006 Klaus Spanderen (C++ original).
  Copyright (C) 2009 Ueli Hofstetter (Java port skeleton).
- Copyright (C) 2026 JQuantLib migration contributors (Phase 5e.5b-CFC-d-132 fix).
+ Copyright (C) 2026 JQuantLib migration contributors.
 
  This source code is release under the BSD License.
  See LICENSE.TXT in the project root for licence terms.
@@ -86,7 +86,7 @@ public class LfmCovarianceProxy extends LfmCovarianceParameterization {
 
         double tmp = 0.0;
         final Var_Helper helper = new Var_Helper(this, i, j);
-        // Phase 5e.5b-CFC-d-138 — instantiate the GaussKronrodAdaptive
+        // instantiate the GaussKronrodAdaptive
         // integrator INSIDE the sub-interval loop so its per-integration
         // evaluation budget is not exhausted by cumulative counters across
         // the 64 chunks. The previous single-instance reuse made the

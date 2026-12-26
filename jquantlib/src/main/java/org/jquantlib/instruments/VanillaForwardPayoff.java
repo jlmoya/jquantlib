@@ -39,7 +39,6 @@ import org.jquantlib.util.Visitor;
  * Unlike {@link PlainVanillaPayoff}, the payoff may be negative — appropriate for the swing-option per-exercise cash
  * flow where an early exercise is forced to be exercised once chosen (no opt-out).
  *
- * @author Phase 5e.5b-CFC-d-170 port
  */
 public final class VanillaForwardPayoff extends StrikedTypePayoff {
 

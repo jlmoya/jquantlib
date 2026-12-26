@@ -31,7 +31,6 @@ import org.jquantlib.util.LazyObject;
  * Java port of v1.42.1 {@code ql/methods/finitedifferences/solvers/fdmhullwhitesolver.{hpp,cpp}}. Wires
  * {@link FdmHullWhiteOp} into a {@link Fdm1DimSolver}.
  *
- * @author Phase 2h WI-1 port
  */
 public class FdmHullWhiteSolver extends LazyObject {
 

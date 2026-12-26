@@ -55,7 +55,6 @@ import org.jquantlib.time.*;
  * Helper class to instantiate {@link MultipleResetsSwap} with sensible defaults (mirrors C++ v1.44.1
  * {@code QuantLib::MakeMultipleResetsSwap} in {@code ql/instruments/makemultipleresetsswap.{hpp,cpp}}).
  *
- * <p>Phase 5d.5-MR.
  */
 public class MakeMultipleResetsSwap {
 

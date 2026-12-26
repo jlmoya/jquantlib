@@ -29,7 +29,7 @@ import java.util.List;
 
 public abstract class FloatingRateCouponPricer implements Observer, Observable {
 
-    // Phase 2x A.4: WeakReferenceObservable to break cumulative
+    // WeakReferenceObservable to break cumulative
     // observer-list bleed across tests.
     private final DefaultObservable delegatedObservable = new org.jquantlib.util.WeakReferenceObservable(this);
 

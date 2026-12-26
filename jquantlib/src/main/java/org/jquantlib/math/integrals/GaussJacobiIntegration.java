@@ -25,7 +25,6 @@ package org.jquantlib.math.integrals;
  * (v1.42.1 {@code ql/math/integrals/gaussianquadratures.hpp}, pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
  *
- * <p>Phase 2 L1-D port.
  */
 public final class GaussJacobiIntegration extends GaussianQuadrature {
 

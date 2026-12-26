@@ -64,7 +64,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Integral Heston-model variance-option engine.
  *
- * <p>Phase 4a A.2 port of {@code QuantLib::IntegralHestonVarianceOptionEngine}
+ * <p>Port of {@code QuantLib::IntegralHestonVarianceOptionEngine}
  * (v1.42.1 ql/experimental/varianceoption/integralhestonvarianceoptionengine.{hpp,cpp}).
  *
  * <p>The pricer evaluates the realised-variance option price via a

@@ -42,7 +42,6 @@ import org.jquantlib.processes.StochasticProcess1D;
  * {@link Discretization#Trapezodial} (note: misspelling preserved from C++ to keep the API identical), or
  * {@link Discretization#GaussLobatto} which integrates {@code b(s) exp(-a s)} over {@code [t0, t0+dt]} adaptively.
  *
- * @author Phase 4n WI port
  */
 public class ExtendedOrnsteinUhlenbeckProcess extends StochasticProcess1D {
 

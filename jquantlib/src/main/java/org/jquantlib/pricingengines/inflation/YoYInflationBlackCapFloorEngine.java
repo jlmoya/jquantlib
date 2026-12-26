@@ -42,7 +42,7 @@ import org.jquantlib.termstructures.volatility.inflation.YoYOptionletVolatilityS
  * <p>Mirrors C++ v1.42.1 {@code QuantLib::YoYInflationBlackCapFloorEngine}
  * ({@code ql/pricingengines/inflation/inflationcapfloorengines.{hpp,cpp}}).
  *
- * @author JQuantLib migration team (Phase 2r C.2)
+ * @author JQuantLib migration team
  */
 public class YoYInflationBlackCapFloorEngine extends InflationCapFloorEngine {
 

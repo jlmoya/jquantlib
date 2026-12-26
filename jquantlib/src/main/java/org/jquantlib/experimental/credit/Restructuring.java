@@ -32,7 +32,6 @@ package org.jquantlib.experimental.credit;
  * from {@code ql/experimental/credit/defaulttype.hpp}.  The Markit shorthand aliases (XR / MR / MM / CR) re-use
  * underlying enum slots in C++ and are exposed as {@code public static final} references in Java.
  *
- * <p>Phase 4m foundation.
  */
 public final class Restructuring {
 

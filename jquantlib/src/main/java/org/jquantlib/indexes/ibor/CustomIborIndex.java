@@ -39,7 +39,7 @@ import org.jquantlib.time.*;
  *   <li>{@code fixingDate()} goes back on the {@code valueCalendar}.</li>
  * </ul>
  *
- * <p>Phase 5e.5b-CFC-d-14: ported from C++ v1.42.1
+ * <p>ported from C++ v1.42.1
  * ql/indexes/ibor/custom.{hpp,cpp}.
  *
  * @author Jose Moya

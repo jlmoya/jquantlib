@@ -39,7 +39,7 @@ import java.util.List;
 /**
  * Abstract base class for path-dependent option payoffs over a multi-asset path.
  *
- * <p>Phase 4i port of C++ QuantLib v1.42.1
+ * <p>Port of C++ QuantLib v1.42.1
  * {@code ql/experimental/mcbasket/pathpayoff.{hpp,cpp}}. Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *

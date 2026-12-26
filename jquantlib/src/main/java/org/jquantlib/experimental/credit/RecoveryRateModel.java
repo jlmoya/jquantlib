@@ -37,7 +37,6 @@ import java.util.List;
  * <p>Java port of QuantLib v1.42.1 abstract {@code QuantLib::RecoveryRateModel}
  * ({@code ql/experimental/credit/recoveryratemodel.{hpp,cpp}}).
  *
- * <p>Phase 4m foundation.
  */
 public abstract class RecoveryRateModel implements Observable {
 

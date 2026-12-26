@@ -54,7 +54,6 @@ import java.util.List;
  * <p>Mirrors C++ v1.42.1 {@code QuantLib::MultipleResetsPricer} in
  * {@code ql/cashflows/multipleresetscoupon.{hpp,cpp}}.
  *
- * <p>Phase 5d.5-MR.
  */
 public abstract class MultipleResetsPricer extends FloatingRateCouponPricer {
 

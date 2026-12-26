@@ -30,7 +30,6 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
  * <p>
  * Java port of v1.42.1 ql/methods/finitedifferences/schemes/boundaryconditionschemehelper.hpp.
  *
- * @author Phase 2h WI-1 port
  */
 final class BoundaryConditionSchemeHelper {
 

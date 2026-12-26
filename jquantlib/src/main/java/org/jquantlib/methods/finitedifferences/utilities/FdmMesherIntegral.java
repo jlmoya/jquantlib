@@ -41,7 +41,6 @@ import java.util.List;
  * <p>The 1D quadrature is supplied as a {@link Integrator1d} functor — the
  * canonical caller in v1.42.1 is {@link org.jquantlib.math.integrals.DiscreteSimpsonIntegral}.
  *
- * @author Phase 5h.5-SLV-b port
  */
 public class FdmMesherIntegral {
 

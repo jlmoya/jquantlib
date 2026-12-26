@@ -22,7 +22,6 @@ package org.jquantlib.math;
  * <p>Java port of {@code ql/math/quadratic.{hpp,cpp}} (QuantLib v1.42.1; class
  * named {@code quadratic} lower-case in C++; renamed {@code Quadratic} per Java naming conventions).
  *
- * <p>Phase 3j L0.3.
  */
 public final class Quadratic {
 

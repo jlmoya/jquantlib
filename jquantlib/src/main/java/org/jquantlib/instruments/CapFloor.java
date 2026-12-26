@@ -78,13 +78,12 @@ import java.util.List;
  * instead. The Java retained field is unused by {@link #setupArguments(PricingEngine.Arguments)} and is purely an
  * observation point preserved from earlier JQuantLib API.
  *
- * <p>Phase 2e WI-2 ports {@link #setupArguments(PricingEngine.Arguments)},
+ * <p>Provides {@link #setupArguments(PricingEngine.Arguments)},
  * {@link #fetchResults(PricingEngine.Results)}, and {@link #performCalculations()} verbatim from caphelper.cpp lines
  * 210-269, plus the inner {@link Arguments}/{@link Results}/{@link Engine} types, so that {@link Instrument#NPV()}
  * dispatches through the engine.
  *
- * <p>Phase 5e.5b-CFC-d-48 ports {@link #impliedVolatility} +
- * {@link ImpliedCapVolHelper} from capfloor.cpp lines 37-108 and 323-340.
+ * <p>{@link #impliedVolatility} uses {@link ImpliedCapVolHelper} as in capfloor.cpp lines 37-108 and 323-340.
  *
  * @author Ueli Hofstetter
  * @category instruments

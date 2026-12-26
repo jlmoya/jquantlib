@@ -54,7 +54,6 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * <p>Reference: Li, B., E. DeWetering, G. Lucas, R. Brenner and A. Shapiro (2001):
  * "Merrill Lynch Exponential Spline Model." Merrill Lynch Working Paper.
  *
- * <p>Phase 2 forward closure L2-B.
  */
 public class ExponentialSplinesFitting extends FittingMethod {
 

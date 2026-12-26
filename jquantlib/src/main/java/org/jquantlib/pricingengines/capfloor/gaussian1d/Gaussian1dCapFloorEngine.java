@@ -52,7 +52,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * One-factor Gaussian1d-model cap/floor engine.
  * <p>
  * Java port of C++ QuantLib v1.42.1 {@code ql/pricingengines/capfloor/gaussian1dcapfloorengine.{hpp,cpp}} (commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}). Phase 2j WI-2.2.
+ * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
  *
  * <p>Prices each caplet/floorlet independently by integrating its payoff over
  * the Gaussian1d state-variable distribution at the fixing date. For each optionlet the payoff-over-numeraire array is
@@ -62,8 +62,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * <h3>Java port deviations from C++ v1.42.1</h3>
  * <ul>
  * <li>The C++ {@code arguments_.indexes[i]} cast to {@code IborIndex} is
- *     replicated via {@link CapFloor.ArgumentsImpl#indexes} (added by the
- *     Phase 2j WI-2.2 align commit). When the index is {@code null} or not an
+ *     replicated via {@link CapFloor.ArgumentsImpl#indexes}. When the index is {@code null} or not an
  *     {@code IborIndex}, the engine falls back to the model-curve
  *     zero-bond difference: {@code zerobond(valueDate) − zerobond(paymentDate)},
  *     exactly mirroring the C++ {@code iborIndex == nullptr} branch.

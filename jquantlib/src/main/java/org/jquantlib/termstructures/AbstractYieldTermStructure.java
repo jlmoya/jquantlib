@@ -314,12 +314,7 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
         // == 0 rather than d == referenceDate(). The two are NOT equivalent:
         // under day-counters whose yearFraction returns 0 for non-equal
         // adjacent dates (e.g. Aug 30 -> Aug 31 under Thirty360 BondBasis),
-        // the legacy Java test (`d == referenceDate()`) routed through the
-        // d-based impliedRate path which calls timeFromReference internally
-        // and ended up with t=0, blowing up impliedRate to 0.0. The C++
-        // implementation falls back to the small-time epsilon dt = 0.0001
-        // whenever t collapses to zero, regardless of which dates produced
-        // it.
+        // use the small-time interval dt = 0.0001 whenever the year fraction vanishes.
         /*@Time*/
         final double t = timeFromReference(d);
         if ( t == 0.0 ) {

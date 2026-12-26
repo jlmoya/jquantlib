@@ -73,7 +73,6 @@ import java.util.List;
  * (default 4); Java has no preprocessor but {@link FdmNdimSolver} is parametrised on the runtime dimension so this
  * engine supports the same range of dimensions (validated via the C++ test {@code testNdimPDEinDifferentDims}).
  *
- * @author Phase 5e.5b-CFC-d-281 port
  */
 public class FdndimBlackScholesVanillaEngine extends BasketOption.Engine {
 

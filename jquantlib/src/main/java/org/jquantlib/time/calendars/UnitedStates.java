@@ -284,9 +284,9 @@ public class UnitedStates extends Calendar {
         NYSE,           // New York stock exchange calendar
         GOVERNMENTBOND, // government-bond calendar
         NERC,           // off-peak days for NERC
-        FederalReserve, // Federal Reserve Bankwire System (Phase 5g.5d)
+        FederalReserve, // Federal Reserve Bankwire System
         LiborImpact,    // Libor impact calendar (Phase Bug-Fix-5)
-        SOFR            // SOFR fixing calendar (extends GovernmentBond with Good Friday closure; Phase 5e.5b-CFC-d)
+        SOFR            // SOFR fixing calendar (extends GovernmentBond with Good Friday closure)
     }
 
     private final class SettlementImpl extends WesternImpl {
@@ -303,10 +303,8 @@ public class UnitedStates extends Calendar {
             final Month m = date.month();
             final int y = date.year();
             // Mirrors C++ v1.42.1 ql/time/calendars/unitedstates.cpp:134-169
-            // UnitedStates::SettlementImpl::isBusinessDay. Bug-Fix Phase 1.3:
-            // previously diverged in MLK y>=1983 guard, Washington/Memorial
-            // /Veterans/Columbus pre-1971 forms, and was missing helper-based
-            // 1971-1977 Veterans-Day (fourth Monday in October) rule.
+            // UnitedStates::SettlementImpl::isBusinessDay. Veterans Day falls on the fourth Monday
+            // in October from 1971 through 1977.
             if ( isWeekend(w)
                     // New Year's Day (possibly moved to Monday if on Sunday)
                     || ((d == 1 || (d == 2 && w == Weekday.Monday)) && m == Month.January)
@@ -559,7 +557,6 @@ public class UnitedStates extends Calendar {
      * time of this change) SOFR never fixed on Good Friday. We're extrapolating that pattern. This might change if a
      * fixing on Good Friday occurs in future years."
      *
-     * <p>Phase 5e.5b-CFC-d.
      */
     private final class SofrImpl extends GovernmentBondImpl {
 
@@ -573,7 +570,7 @@ public class UnitedStates extends Calendar {
             final int dY = date.dayOfYear();
             final int y = date.year();
             // Good Friday — full closure (no NFP exception); GovernmentBond's
-            // NFP carve-out doesn't apply for SOFR fixings.
+            // NFP exception doesn't apply for SOFR fixings.
             if ( dY == easterMonday(y) - 3 ) {
                 return false;
             }
@@ -634,7 +631,6 @@ public class UnitedStates extends Calendar {
      *   <li>Christmas, December 25th (moved to Monday if Sunday only)</li>
      * </ul>
      *
-     * <p>Phase 5g.5d.
      */
     private final class FederalReserveImpl extends WesternImpl {
 

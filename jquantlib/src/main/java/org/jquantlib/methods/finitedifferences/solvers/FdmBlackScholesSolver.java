@@ -38,7 +38,6 @@ import org.jquantlib.util.LazyObject;
  * ({@link #valueAt}, {@link #deltaAt}, {@link #gammaAt}, {@link #thetaAt}) accepts the raw spot price S and converts to
  * {@code ln(S)} before interpolation (matching C++ {@code std::log(s)}).
  *
- * @author Phase 2m Track A port
  */
 public class FdmBlackScholesSolver extends LazyObject {
 

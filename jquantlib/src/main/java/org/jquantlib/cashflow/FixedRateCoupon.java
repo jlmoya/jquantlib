@@ -111,7 +111,7 @@ public class FixedRateCoupon extends Coupon {
     @Override
     public double accruedAmount(final Date d) {
         // Mirror of C++ FixedRateCoupon::accruedAmount(d)
-        // (ql/cashflows/fixedratecoupon.cpp:73-89). Phase 5e.5b-CFC-d-93
+        // (ql/cashflows/fixedratecoupon.cpp:73-89).
         // adds the ex-coupon branch: when settlement is on/after the
         // ex-coupon date the accrued amount goes negative (the buyer
         // pays the seller back the coupon they will receive but never

@@ -41,7 +41,6 @@ import java.util.function.DoubleUnaryOperator;
  * Java port mirrors that with {@link DoubleUnaryOperator}, which can be {@code null} if the caller only needs
  * {@link #weights()} (matching the {@code emptyFct} idiom used by {@link NthOrderDerivativeOp}).
  *
- * <p>Phase 5b.5b — JQuantLib migration.
  */
 public class NumericalDifferentiation {
 

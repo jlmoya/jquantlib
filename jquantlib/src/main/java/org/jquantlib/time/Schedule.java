@@ -191,7 +191,7 @@ public class Schedule {
             switch ( rule_ ) {
             case Backward:
             case Forward:
-                // Phase 1-cert-D5-A: match C++ schedule.cpp:126-130 which
+                // match C++ schedule.cpp:126-130 which
                 // allows firstDate == terminationDate (right bound inclusive).
                 // Required by testFirstDateOnMaturity.
                 QL.require(firstDate.gt(effectiveDate) && firstDate.le(terminationDate),
@@ -219,7 +219,7 @@ public class Schedule {
             switch ( rule_ ) {
             case Backward:
             case Forward:
-                // Phase 1-cert-D5-A: match C++ schedule.cpp:155-158 which
+                // match C++ schedule.cpp:155-158 which
                 // allows nextToLastDate == effectiveDate (left bound inclusive).
                 // Required by testNextToLastDateOnStart.
                 QL.require(nextToLastDate.ge(effectiveDate) && nextToLastDate.lt(terminationDate),
@@ -311,12 +311,9 @@ public class Schedule {
             // when {@code endOfMonth && calendar.isEndOfMonth(seed)}). The
             // EOM end-of-month interior snapping is applied separately in the
             // post-loop adjustment block (mirrors C++ schedule.cpp:381-388).
-            // Phase 5e.5b-CFC-d-137: removing the in-branch convention
-            // mutation that previously caused first-date Preceding-snaps on
-            // EOM-flagged backward schedules (e.g. 30-Sep-2017 -> 29-Sep-2017
-            // under USGovBond when the seed was 30-Sep-2022).
+            // Leave business-day adjustment to the common pass so the first date keeps its convention.
             //
-            // Phase 1-cert-D5-A: compute isRegular for the prepended
+            // compute isRegular for the prepended
             // effectiveDate via {@code nullCalendar.advance(dates_[1], -tenor, ...)
             // == effectiveDate} (mirrors C++ schedule.cpp:240-244). Required
             // for testBackwardRegularFirstPeriodWithFirstDate where the
@@ -398,7 +395,7 @@ public class Schedule {
                     // nextToLastDate explicitly (dedup-guarded) and compute
                     // isRegular against an advance-probe. Required by
                     // testBackwardRegularFirstPeriodWithFirstDate forward
-                    // off-grid nextToLastDate case. Phase 1-cert-D5-A.
+                    // off-grid nextToLastDate case.
                     if ( nextToLastDate != null && !nextToLastDate.isNull()
                             && calendar.adjust(dates_.get(dates_.size() - 1), convention)
                                     .ne(calendar.adjust(nextToLastDate, convention)) ) {
@@ -426,7 +423,7 @@ public class Schedule {
             // comparison (do NOT mutate {@code convention} to Preceding when
             // {@code endOfMonth && calendar.isEndOfMonth(seed)} as the prior
             // Java impl did). Interior EOM snapping happens in the unified
-            // post-loop adjustment block. Phase 5e.5b-CFC-d-137.
+            // post-loop adjustment block.
             if ( calendar.adjust(dates_.get(dates_.size() - 1), terminationDateConvention)
                     .ne(calendar.adjust(terminationDate, terminationDateConvention)) )
                 if ( rule_ == DateGeneration.Rule.Twentieth || rule_ == DateGeneration.Rule.TwentiethIMM
@@ -481,10 +478,6 @@ public class Schedule {
         // each interior date to its calendar end-of-month BEFORE applying
         // the BDC, so e.g. 30-Sep stays 30-Sep instead of being knocked
         // back to a prior business day. Otherwise just apply the BDC.
-        // The previous Java impl unconditionally adjusted with the BDC
-        // (after mutating {@code convention=Preceding} when EOM held),
-        // which both mis-snapped the first/last dates and skipped the
-        // end-of-month rollover. Phase 5e.5b-CFC-d-137.
         // the zero rule sets no seed, so C++ throws when it is combined with end-of-month dates
         QL.require(!endOfMonth || !seed.isNull(), "year outside valid range");
         if ( endOfMonth && calendar.isEndOfMonth(seed) ) {
@@ -502,7 +495,7 @@ public class Schedule {
         // date due to EOM adjustments (see the Schedule test suite
         // for an example). Mirrors C++ ql/time/schedule.cpp:390-410
         // (the dedup block immediately after the EOM interior
-        // adjustment). Phase 1-cert-D5-A.
+        // adjustment).
         if ( dates_.size() >= 2 && dates_.get(dates_.size() - 2).ge(dates_.get(dates_.size() - 1)) ) {
             // there might be two dates only, then isRegular_ has size one
             if ( isRegular_.size() >= 2 ) {
@@ -593,7 +586,6 @@ public class Schedule {
      *
      * <p>Mirrors C++ {@code Schedule result = *this;} at ql/time/schedule.cpp:425 and :459.
      *
-     * <p>Phase 1-cert-D5-A.
      */
     private Schedule(final Schedule other) {
         this.calendar_ = other.calendar_;
@@ -617,7 +609,6 @@ public class Schedule {
      * final period). {@code firstDate_} / {@code nextToLastDate_} are reset to null when they fall on or after the
      * truncation date.
      *
-     * <p>Phase 1-cert-D5-A — required by Phase-1 certification D5 testTruncation port.
      */
     public Schedule until(final Date truncationDate) /* @ReadOnly */ {
         final Schedule result = new Schedule(this);
@@ -660,7 +651,6 @@ public class Schedule {
      * leading period). {@code firstDate_} / {@code nextToLastDate_} are reset to null when they fall on or before the
      * truncation date.
      *
-     * <p>Phase 1-cert-D5-A — required by Phase-1 certification D5 testTruncation port.
      */
     public Schedule after(final Date truncationDate) /* @ReadOnly */ {
         final Schedule result = new Schedule(this);
@@ -734,7 +724,7 @@ public class Schedule {
      * vector — used by the metadata-preserving
      * {@link #Schedule(List, Calendar, BusinessDayConvention, BusinessDayConvention, Period, DateGeneration.Rule,
      * boolean, List)} ctor when callers (e.g. R2048 South-African bond test) need to clone a schedule with adjusted
-     * dates. Phase 5e.5b-CFC-d-93.
+     * dates.
      */
     public List< Boolean > isRegular() /* @ReadOnly */ {
         QL.require(hasIsRegular(), "full interface (isRegular) not available");

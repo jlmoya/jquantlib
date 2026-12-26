@@ -50,7 +50,6 @@ import static org.jquantlib.util.DataFormatters.number;
  *   <li>relative terms for ShiftedLognormal smile sections</li>
  * </ul>
  *
- * <p>Phase 2j WI-4.0b.
  *
  * @author JQuantLib migration contributors
  */

@@ -15,7 +15,7 @@
  FOR A PARTICULAR PURPOSE.  See the license for more details.
 */
 /*
- Java port: JQuantLib migration contributors (Phase 2j.5 Track C.2).
+ Java port: JQuantLib migration contributors.
 */
 
 package org.jquantlib.termstructures.volatilities;
@@ -32,7 +32,6 @@ import org.jquantlib.math.Constants;
  * <p>Mirrors C++ QuantLib v1.42.1 {@code AtmSmileSection}
  * (atmsmilesection.hpp/.cpp).  Used by {@code MarkovFunctional::updateSmiles()}.
  *
- * <p>Phase 2j.5 Track C.2.
  *
  * @author JQuantLib migration contributors
  */

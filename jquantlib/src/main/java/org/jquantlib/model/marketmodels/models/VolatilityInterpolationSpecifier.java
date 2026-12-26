@@ -27,7 +27,6 @@ import java.util.List;
  * <p>Specifies how to derive the volatility structure for additional synthetic
  * rates which are interleaved between the original "big" rates.
  *
- * <p>Phase 3j B.8 (Track B).
  */
 public interface VolatilityInterpolationSpecifier {
 

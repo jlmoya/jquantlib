@@ -38,7 +38,7 @@ import org.jquantlib.time.Dates;
  * Variance swap instrument.
  *
  * <p>Java port of {@code QuantLib v1.42.1
- * ql/instruments/varianceswap.{hpp,cpp}} (Phase 5e.5b-CFC-d-180).
+ * ql/instruments/varianceswap.{hpp,cpp}}.
  *
  * <p>A variance swap pays {@code position * notional * (realized_variance
  * - strike)} at maturity, where realized variance is the annualised average squared return over the contract's life.

@@ -39,7 +39,6 @@ import org.jquantlib.util.LazyObject;
  * direct equivalent of C++ {@code MonotonicCubicNaturalSpline} (both wrap the same underlying
  * {@code CubicInterpolation} configuration: spline + natural BCs + monotonicity-preserving derivative approximation).
  *
- * @author Phase 2h WI-1 port
  */
 public class Fdm1DimSolver extends LazyObject {
 

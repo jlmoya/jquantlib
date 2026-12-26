@@ -40,7 +40,6 @@ import java.util.List;
  *       Monte Carlo simulation", Journal of Derivatives 12, 2, 2004.</li>
  * </ul>
  *
- * <p>Phase 4m.6.
  */
 public class LossDistHomogeneous extends LossDist {
 

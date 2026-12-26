@@ -62,7 +62,7 @@ import static org.jquantlib.util.DataFormatters.number;
  *     {@code effectiveConvexity} are implemented in terms of the engine's
  *     {@code arguments.spread} hook; tree-engine spread support is wired
  *     through {@link org.jquantlib.model.shortrate.onefactormodels.OneFactorModel.ShortRateTree#setSpread(double)}.
- * <li>Phase 5e.5b-CFC-d-253 — the {@code tradingExCoupon} ex-coupon
+ * <li>the {@code tradingExCoupon} ex-coupon
  *     filter on coupon dates/amounts and the ex-coupon branch of the
  *     Call-price clean→dirty conversion (mirroring C++
  *     {@code callablebond.cpp:426-430} and {@code :463-464}) are now
@@ -321,7 +321,7 @@ public class CallableBond extends Bond {
             }
             // Mirrors C++ callablebond.cpp:426-430 — exclude cashflows that
             // either have already occurred OR are trading ex-coupon at the
-            // settlement date. Phase 5e.5b-CFC-d-253 wires the ex-coupon
+            // settlement date. The engine uses the ex-coupon
             // filter so that OAS continuity holds across the ex-coupon
             // window (see QL GitHub issue #2236).
             if ( !cf.hasOccurred(settlement, false) && !cf.tradingExCoupon(settlement) ) {

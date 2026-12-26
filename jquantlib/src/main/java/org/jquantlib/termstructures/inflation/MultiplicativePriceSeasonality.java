@@ -66,7 +66,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * <p>Mirrors C++ {@code QuantLib::MultiplicativePriceSeasonality} at v1.42.1
  * (termstructures/inflation/seasonality.{hpp,cpp}).
  *
- * @author JQuantLib migration team (Phase 2q C.2)
+ * @author JQuantLib migration team
  */
 public class MultiplicativePriceSeasonality extends Seasonality {
 

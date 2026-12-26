@@ -47,7 +47,6 @@ import java.util.List;
  * <p>Java port of v1.42.1
  * {@code ql/methods/finitedifferences/operators/fdmcevop.{hpp,cpp}}.
  *
- * @author Phase 5e.5b-CFC-d-112 port
  */
 public class FdmCEVOp implements FdmLinearOpComposite {
 

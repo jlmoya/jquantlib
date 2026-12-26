@@ -40,7 +40,7 @@ import java.util.List;
  * General linear least-squares regression solved via SVD.
  *
  * <p>Java port of {@code QuantLib v1.42.1
- * ql/math/generallinearleastsquares.hpp} (Phase 5h.5-MC-AME WI-1). Pinned commit
+ * ql/math/generallinearleastsquares.hpp}. Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *
  * <p>The C++ template version is parameterised over container/iterator
@@ -51,7 +51,7 @@ import java.util.List;
  *       single-variate regression where every basis function takes a
  *       {@code double} state.</li>
  *   <li>{@code GeneralLinearLeastSquares(Array[], double[], List<ObjectToDouble<Array>>)} —
- *       multi-variate regression (Phase MC-extras) where each basis function
+ *       multi-variate regression where each basis function
  *       takes an {@link Array} state. Drives the multi-asset path of
  *       {@link org.jquantlib.methods.montecarlo.LongstaffSchwartzPathPricer}
  *       (American basket / max-of-N options).</li>
@@ -106,7 +106,7 @@ public class GeneralLinearLeastSquares {
     }
 
     /**
-     * Multi-variate constructor (Phase MC-extras): regress {@code y} on the multi-state basis {@code v} evaluated at
+     * Multi-variate constructor: regress {@code y} on the multi-state basis {@code v} evaluated at
      * points {@code x}.
      *
      * <p>Mirrors the C++ template instantiation

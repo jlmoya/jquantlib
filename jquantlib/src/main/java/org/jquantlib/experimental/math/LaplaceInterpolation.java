@@ -51,7 +51,6 @@ import java.util.function.Function;
  * <p>Missing values are encoded as {@link Constants#NULL_REAL} (matches the
  * C++ {@code Null<Real>()} sentinel).
  *
- * <p>Phase 5e.5b-CFC-d-96.
  */
 public class LaplaceInterpolation {
 

@@ -65,7 +65,6 @@ import org.jquantlib.termstructures.YieldTermStructure;
  *       of the exponential-jump density).</li>
  * </ul>
  *
- * @author Phase 5e.5b-CFC-d-171 port
  */
 public class FdmExtOUJumpOp implements FdmLinearOpComposite {
 
@@ -259,7 +258,7 @@ public class FdmExtOUJumpOp implements FdmLinearOpComposite {
      * <p>Returns {@code [ouMapX, dyMap, integroPart]}, each as a native
      * sparse matrix.</p>
      *
-     * <p>Added in Phase 5e.5b-CFC-d-285 so {@link FdmKlugeExtOUOp}
+     * <p>Used so {@link FdmKlugeExtOUOp}
      * can service the 20000-cell {@code testKlugeExtOUMatrixDecomposition}
      * test without OOM.
      */

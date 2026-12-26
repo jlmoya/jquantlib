@@ -49,7 +49,7 @@ import java.util.Map;
  * CdsOption pricing. The {@link DefaultLossModel} attached via {@link #setLossModel(DefaultLossModel)} provides
  * loss-distribution statistics; queries that delegate to the model fail loudly if no model is attached.
  *
- * <p>Phase 4m.5 — central data structure for CDO/NTD.
+ * <p>Central data structure for CDO/NTD.
  */
 public class Basket extends LazyObject {
 

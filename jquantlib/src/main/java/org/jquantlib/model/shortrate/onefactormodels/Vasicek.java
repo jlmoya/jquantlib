@@ -57,10 +57,9 @@ public class Vasicek extends OneFactorAffineModel {
             final double lambda) {
         super(4);
         this.r0_ = r0;
-        // Phase 2b WI-3: write Parameters directly into arguments_ so the
+        // write Parameters directly into arguments_ so the
         // calibratable vector and the read accessors share one source of
         // truth (replaces C++'s Parameter& reference-binding pattern).
-        // See docs/migration/phase2b-design.md §3.3.
         arguments_.set(0, new ConstantParameter(a, new PositiveConstraint()));
         arguments_.set(1, new ConstantParameter(b, new NoConstraint()));
         arguments_.set(2, new ConstantParameter(sigma, new PositiveConstraint()));
@@ -91,7 +90,7 @@ public class Vasicek extends OneFactorAffineModel {
     // protected methods
     //
 
-    // Internal Parameter accessors (Phase 2b WI-3 indirection — replaces
+    // Internal Parameter accessors (replacing
     // the C++ Parameter& reference binding in the init list). Visibility
     // is protected so subclasses (HullWhite et al., Tasks 3.2-3.4) can
     // read through them without re-deriving the slot indices.
@@ -130,7 +129,7 @@ public class Vasicek extends OneFactorAffineModel {
 
     /**
      * Initial short rate. Mirrors C++ v1.42.1 vasicek.hpp:58 {@code Real r0() const { return r0_; }}.
-     * Added Phase 2 L3-D for {@link org.jquantlib.pricingengines.vanilla.AnalyticBlackVasicekEngine}.
+     * Used by {@link org.jquantlib.pricingengines.vanilla.AnalyticBlackVasicekEngine}.
      */
     public /* @Rate */ double r0() /* @ReadOnly */ {
         return r0_;
@@ -194,7 +193,7 @@ public class Vasicek extends OneFactorAffineModel {
         if ( _a < Math.sqrt(Constants.QL_EPSILON) )
             return (T - t);
         else
-            // Phase 2i WI-2 B-1: JQuantMath.exp on FdHullWhite hot path.
+            // JQuantMath.exp on FdHullWhite hot path.
             return (1.0 - JQuantMath.exp(-_a * (T - t))) / _a;
     }
 

@@ -46,7 +46,6 @@ import static org.jquantlib.util.DataFormatters.number;
  *   <li>{@link #solveComplex(OdeFctC1d, Complex, double, double)} — complex scalar.</li>
  * </ul>
  *
- * @author Phase 2l Track C.5 prerequisite port
  */
 public class AdaptiveRungeKutta {
 

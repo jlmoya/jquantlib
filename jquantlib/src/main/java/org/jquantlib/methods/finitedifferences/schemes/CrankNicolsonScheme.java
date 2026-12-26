@@ -36,7 +36,6 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
  * The scheme blends an explicit Euler step (weight {@code 1-theta}) with an implicit Euler step (weight {@code theta}).
  * With {@code theta = 0.5} the result is the classical Crank-Nicolson (second-order in time).
  *
- * @author Phase 2l Track C.2 port
  */
 public class CrankNicolsonScheme {
 
@@ -98,7 +97,7 @@ public class CrankNicolsonScheme {
     /**
      * Number of iterative-solver iterations consumed by the implicit step. Mirrors C++
      * {@code CrankNicolsonScheme::numberOfIterations()} — delegates to the underlying {@link ImplicitEulerScheme},
-     * which now (Phase 5j.5) tracks BiCGStab/GMRES iterations on the multi-d path.
+     * which tracks BiCGStab/GMRES iterations on the multi-d path.
      */
     public int numberOfIterations() {
         return implicit_.numberOfIterations();

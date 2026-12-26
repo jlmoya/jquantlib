@@ -25,7 +25,7 @@ import org.jquantlib.processes.StochasticProcessArray;
  * Fluent builder for {@link MCEuropeanBasketEngine}.
  *
  * <p>Java port of QuantLib v1.42.1 {@code MakeMCEuropeanBasketEngine}
- * (ql/pricingengines/basket/mceuropeanbasketengine.hpp). Phase 2 L3-D port.
+ * (ql/pricingengines/basket/mceuropeanbasketengine.hpp).
  *
  * @see MCEuropeanBasketEngine
  */

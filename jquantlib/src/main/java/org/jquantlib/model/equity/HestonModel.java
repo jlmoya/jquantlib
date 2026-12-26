@@ -70,7 +70,7 @@ public class HestonModel extends CalibratedModel {
 
     /**
      * Returns the underlying {@link HestonProcess} held by this calibrated model. Mirrors the C++
-     * {@code HestonModel::process()} accessor. Required by Heston SLV calibrators (Phase 5h.5-SLV-b).
+     * {@code HestonModel::process()} accessor. Required by Heston SLV calibrators.
      */
     public HestonProcess process() {
         return process_;

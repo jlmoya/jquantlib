@@ -165,7 +165,7 @@ public class IborLeg {
     }
 
     /**
-     * Phase 5d.5-Bonds-b — convenience overload mirroring C++ default {@code IborLeg::inArrears(bool flag = true)}
+     * convenience overload mirroring C++ default {@code IborLeg::inArrears(bool flag = true)}
      * (ql/cashflows/iborcoupon.hpp:155).
      */
     public IborLeg inArrears() {
@@ -178,7 +178,7 @@ public class IborLeg {
     }
 
     /**
-     * Phase 5d.5-Bonds-b — overload mirroring C++ default flag=true
+     * overload mirroring C++ default flag=true
      * ({@code IborLeg::withZeroPayments(bool flag = true)}).
      */
     public IborLeg withZeroPayments() {
@@ -186,7 +186,7 @@ public class IborLeg {
     }
 
     /**
-     * Phase 5d.5-Bonds-b — mirror of C++ {@code IborLeg::withPaymentLag(Integer lag)} (ql/cashflows/iborcoupon.cpp).
+     * mirror of C++ {@code IborLeg::withPaymentLag(Integer lag)} (ql/cashflows/iborcoupon.cpp).
      * Number of business days to advance from the period-end before applying the payment adjustment.
      */
     public IborLeg withPaymentLag(final int lag) {
@@ -195,7 +195,7 @@ public class IborLeg {
     }
 
     /**
-     * Phase 5d.5-Bonds-b — mirror of C++ {@code IborLeg::withPaymentCalendar(const Calendar&)}.  Overrides the calendar
+     * mirror of C++ {@code IborLeg::withPaymentCalendar(const Calendar&)}.  Overrides the calendar
      * used for payment-date advancement; defaults to schedule.calendar().
      */
     public IborLeg withPaymentCalendar(final Calendar cal) {

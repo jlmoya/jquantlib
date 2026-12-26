@@ -39,7 +39,6 @@ import static org.jquantlib.util.DataFormatters.number;
  * <p>Implementation uses {@link TabulatedGaussLegendre} with order selected
  * by correlation magnitude: 6 for |rho| < 0.3, 12 for |rho| < 0.75, 20 otherwise.
  *
- * <p>Phase 2 L1-D port.
  */
 public class BivariateCumulativeNormalDistributionWe04DP {
 

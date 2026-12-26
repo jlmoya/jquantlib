@@ -572,7 +572,7 @@ public class Gaussian1dFloatFloatSwaptionEngine
      * Generates a calibration basket for a given exercise schedule.
      *
      * <p>Mirrors C++ {@code FloatFloatSwaption::calibrationBasket()} which
-     * delegates to {@code BasketGeneratingEngine::calibrationBasket()}. Phase 2k Track B wiring.
+     * delegates to {@code BasketGeneratingEngine::calibrationBasket()}.
      *
      * @param exercise           exercise schedule
      * @param standardSwapBase   standard swap index for basket construction

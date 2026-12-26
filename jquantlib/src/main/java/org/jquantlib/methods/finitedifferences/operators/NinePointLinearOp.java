@@ -40,7 +40,6 @@ import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
  * coefficient values; this base class handles index pre-computation,
  * application, and matrix materialization.
  *
- * @author Phase 2h WI-1 port
  */
 public class NinePointLinearOp implements FdmLinearOp {
 
@@ -206,7 +205,6 @@ public class NinePointLinearOp implements FdmLinearOp {
      * writes combine where needed, matching the {@link #toMatrix()} {@code +=}
      * semantics verbatim.
      *
-     * @author Phase 5e.5b-CFC-d-285 — sparse path for FdmKlugeExtOUOp
      */
     @Override
     public SparseMatrix toSparseMatrix() {

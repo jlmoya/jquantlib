@@ -27,7 +27,7 @@ import org.jquantlib.time.Date;
  *
  * <p>Java port of {@code QuantLib v1.42.1
  * ql/pricingengines/capfloor/mchullwhiteengine.{hpp,cpp}}
- * {@code detail::HullWhiteCapFloorPricer} (Phase 2 L3-D). The path carries the short-rate trajectory under the
+ * {@code detail::HullWhiteCapFloorPricer}. The path carries the short-rate trajectory under the
  * {@code Tb}-forward measure ({@code Tb = endTimes.back()}); for each caplet/floorlet the pricer evaluates the
  * forward-measure-implied LIBOR rate {@code (P(fix,start)/P(fix,end) - 1)/tau}, applies the cap/floor payoff,
  * discounts to {@code Tb} via {@code 1/P(end,Tb)}, and accumulates. The terminal NPV is multiplied by the deterministic

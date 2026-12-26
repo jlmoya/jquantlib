@@ -181,8 +181,7 @@ public class InterpolatedForwardCurve< I extends Interpolator > extends ForwardR
     protected InterpolatedForwardCurve(final Class< I > classI, final /*@Natural*/ int settlementDays,
             final Calendar calendar, final DayCounter dc, final Handle< Quote >[] jumps, final Date[] jumpDates,
             final Interpolator interpolator) {
-        // Phase 3e: align to v1.42.1 — pass the supplied calendar (was
-        // `new Calendar()`, which left impl==null and broke advance/adjust).
+        // Use the supplied calendar for settlement-date adjustment (v1.42.1).
         super(settlementDays, calendar, dc, jumps, jumpDates);
 
         QL.require(classI != null, "Generic type for Interpolation is null");

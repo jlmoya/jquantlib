@@ -633,7 +633,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
 
     @Override
     public double discount(final Date d, final boolean extrapolate) {
-        // Phase 3e: route through calculate() so the bootstrap runs before the
+        // route through calculate() so the bootstrap runs before the
         // base curve's interpolation is queried (mirrors C++ PiecewiseYieldCurve
         // overriding discountImpl, which forces the bootstrap on first read).
         calculate();
@@ -658,7 +658,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
         return baseCurve.discount(t);
     }
 
-    // Phase 5e.5b-CFC-d-40: All forwardRate/zeroRate/parRate overrides must
+    // All forwardRate/zeroRate/parRate overrides must
     // invoke calculate() before delegating to baseCurve. In C++ only
     // discountImpl is overridden; forwardRate/zeroRate route through
     // discount() -> discountImpl(), which triggers the bootstrap. Java

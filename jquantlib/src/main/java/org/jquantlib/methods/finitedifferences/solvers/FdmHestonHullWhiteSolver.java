@@ -34,7 +34,6 @@ import org.jquantlib.util.LazyObject;
  * Wraps {@link Fdm3DimSolver} with a {@link FdmHestonHullWhiteOp} operator. The solution is in log-spot space;
  * {@link #valueAt(double, double, double)} converts from {@code (S, v, r)} to {@code (log S, v, r)}.
  *
- * @author Phase 2m Track B port
  */
 public class FdmHestonHullWhiteSolver extends LazyObject {
 

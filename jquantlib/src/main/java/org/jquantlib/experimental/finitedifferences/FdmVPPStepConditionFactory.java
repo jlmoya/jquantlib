@@ -41,7 +41,6 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator
  * {@link VanillaVPPOption.ArgumentsImpl}. Running-hour limits are refused,
  * as in C++.</p>
  *
- * @author Phase 5e.5b-CFC-d-287 port
  */
 public class FdmVPPStepConditionFactory {
 

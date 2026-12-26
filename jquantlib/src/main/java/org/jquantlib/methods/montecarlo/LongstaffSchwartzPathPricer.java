@@ -43,7 +43,7 @@ import java.util.List;
  * Longstaff-Schwartz path pricer for early-exercise options.
  *
  * <p>Java port of {@code QuantLib v1.42.1
- * ql/methods/montecarlo/longstaffschwartzpathpricer.hpp} (Phase 5h.5-MC-AME WI-3). Pinned commit
+ * ql/methods/montecarlo/longstaffschwartzpathpricer.hpp}. Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *
  * <p>References: Francis Longstaff, Eduardo Schwartz, 2001.
@@ -228,8 +228,7 @@ public class LongstaffSchwartzPathPricer< PathType, StateType > extends PathPric
      * {@code GeneralLinearLeastSquares(double[], double[], List&lt;DoubleOp&gt;)} constructor.
      *
      * <p>Multi-variate ({@code Array}) → routes through the new
-     * {@code GeneralLinearLeastSquares(Array[], double[], List&lt;ObjectToDouble&lt;Array&gt;&gt;)} constructor (Phase
-     * MC-extras WI-1).
+     * {@code GeneralLinearLeastSquares(Array[], double[], List&lt;ObjectToDouble&lt;Array&gt;&gt;)} constructor.
      */
     @SuppressWarnings( "unchecked" )
     private Array solveStepRegression(final List< StateType > xList, final double[] yArr) {

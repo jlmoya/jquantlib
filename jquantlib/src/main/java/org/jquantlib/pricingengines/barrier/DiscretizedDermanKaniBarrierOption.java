@@ -28,7 +28,7 @@ import java.util.List;
  *
  * <p>Java port of {@code QuantLib v1.42.1
  * ql/pricingengines/barrier/discretizedbarrieroption.{hpp,cpp}}
- * {@code DiscretizedDermanKaniBarrierOption} (Phase 2 L3-D). Wraps an unenhanced {@link DiscretizedBarrierOption} and
+ * {@code DiscretizedDermanKaniBarrierOption}. Wraps an unenhanced {@link DiscretizedBarrierOption} and
  * applies the Derman-Kani linear interpolation correction near the barrier to reduce the discretisation bias when the
  * barrier falls between grid points. See Derman, Kani, Ergener, Bardhan — "Enhanced Numerical Methods for Options with
  * Barriers", Goldman Sachs Quantitative Strategies Research Notes, 1995.

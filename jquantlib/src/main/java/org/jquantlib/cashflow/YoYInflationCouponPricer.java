@@ -54,7 +54,7 @@ import org.jquantlib.time.TimeUnit;
  * ({@link BlackYoYInflationCouponPricer}, {@link UnitDisplacedBlackYoYInflationCouponPricer},
  * {@link BachelierYoYInflationCouponPricer}) supply {@link #optionletPriceImp}.
  *
- * @author JQuantLib migration team (Phase 2q B + 2r C.3)
+ * @author JQuantLib migration team
  */
 public class YoYInflationCouponPricer extends InflationCouponPricer {
 
@@ -67,7 +67,7 @@ public class YoYInflationCouponPricer extends InflationCouponPricer {
     protected double gearing_;
     protected double spread_;
     protected double discount_;
-    /** YoY optionlet vol surface (Phase 2r C.3) — may be {@code null}. */
+    /** YoY optionlet vol surface — may be {@code null}. */
     protected Handle< YoYOptionletVolatilitySurface > capletVol_;
 
     //

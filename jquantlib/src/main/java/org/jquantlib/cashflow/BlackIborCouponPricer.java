@@ -48,8 +48,7 @@ import org.jquantlib.time.Date;
  * </ul>
  * <p>
  * Cross-validated against v1.42.1 in
- * {@code migration-harness/references/cashflows/black_ibor_timing_adjustment.json}
- * (Phase 5e.5).
+ * {@code migration-harness/references/cashflows/black_ibor_timing_adjustment.json}.
  */
 public class BlackIborCouponPricer extends IborCouponPricer {
 

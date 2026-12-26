@@ -31,7 +31,7 @@ import org.jquantlib.model.shortrate.onefactormodels.HullWhite;
 /**
  * Analytic Heston-Hull-White engine based on the H1-HW (Grzelak-Oosterlee) approximation.
  *
- * <p>Phase 5h.5-HHW WI-4 port of {@code QuantLib::AnalyticH1HWEngine}
+ * <p>Port of {@code QuantLib::AnalyticH1HWEngine}
  * (v1.42.1 ql/pricingengines/vanilla/analytich1hwengine.{hpp,cpp}). Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *

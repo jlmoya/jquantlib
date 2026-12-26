@@ -29,7 +29,6 @@ import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
  * Java port of the {@code HestonSLVFokkerPlanckFdmParams} struct in v1.42.1
  * {@code ql/models/equity/hestonslvfdmmodel.hpp}.
  *
- * @author Phase 5h.5-SLV port
  */
 public final class HestonSLVFokkerPlanckFdmParams {
 

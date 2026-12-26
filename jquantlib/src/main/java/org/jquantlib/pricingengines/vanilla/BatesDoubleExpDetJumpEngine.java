@@ -24,7 +24,7 @@ import org.jquantlib.model.equity.BatesDoubleExpModel.BatesDoubleExpDetJumpModel
 /**
  * BatesDoubleExpEngine variant with deterministic jump intensity.
  *
- * <p>Phase 5h.5-Bates port of QuantLib v1.42.1
+ * <p>Port of QuantLib v1.42.1
  * {@code ql/pricingengines/vanilla/batesengine.{hpp,cpp}} {@code BatesDoubleExpDetJumpEngine}.
  */
 public class BatesDoubleExpDetJumpEngine extends BatesDoubleExpEngine {

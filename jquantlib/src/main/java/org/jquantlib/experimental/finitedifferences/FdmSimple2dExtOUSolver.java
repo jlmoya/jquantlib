@@ -41,7 +41,6 @@ import org.jquantlib.util.LazyObject;
  * <p>The C++ default scheme is {@link FdmSchemeDesc#Hundsdorfer()}; the
  * storage engine overrides this with {@link FdmSchemeDesc#Douglas()} via the full constructor.</p>
  *
- * @author Phase 5e.5b-CFC-d-215 port
  */
 public class FdmSimple2dExtOUSolver extends LazyObject {
 

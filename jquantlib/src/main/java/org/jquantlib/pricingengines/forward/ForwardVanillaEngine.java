@@ -36,12 +36,12 @@ import org.jquantlib.time.Frequency;
  * Forward (strike-resetting) vanilla option engine using analytic Black-Scholes pricing on the implied (post-reset) GBS
  * process.
  *
- * <p>Phase 5i.5-MGR Java specialisation of C++
+ * <p>Java specialisation of C++
  * {@code ForwardVanillaEngine<AnalyticEuropeanEngine>} (v1.42.1 ql/pricingengines/forward/forwardengine.hpp).
  *
  * <p>The full C++ form is a template over the inner engine type. Java's
  * default still binds the canonical {@link AnalyticEuropeanEngine} specialisation, but the inner engine can be swapped
- * via the protected {@link #buildInnerEngine(GeneralizedBlackScholesProcess)} factory hook (Phase 5e.5b-CFC-d-58) —
+ * via the protected {@link #buildInnerEngine(GeneralizedBlackScholesProcess)} factory hook —
  * used by the binomial-inner-engine variant in {@code ForwardOptionTest.testGreeksInitialization}.
  */
 public class ForwardVanillaEngine extends ForwardVanillaOption.EngineImpl {

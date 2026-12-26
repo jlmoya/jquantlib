@@ -64,7 +64,7 @@ import org.jquantlib.time.Schedule;
  * {@code fairSpread} are computed from the engine's NPV/legBPS results inline (the C++ fallback path when the engine is
  * a generic Swap engine).
  *
- * @author JQuantLib migration team (Phase 2r C.1)
+ * @author JQuantLib migration team
  */
 public class CPISwap extends Swap {
 

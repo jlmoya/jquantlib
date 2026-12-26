@@ -42,7 +42,6 @@ import org.jquantlib.time.Date;
  *
  * where {@code P_r} is the risk-free discount factor and {@code P_q} the dividend-yield discount factor.
  *
- * @author Phase 1-closure A2-C-555 port
  */
 public final class EscrowedDividendAdjustment {
 

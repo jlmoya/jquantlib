@@ -39,7 +39,7 @@ import org.jquantlib.cashflow.Leg;
  * {@link YoYInflationCapFloor} constructor with {@code type = Cap} and empty
  * floor-rates vector.
  *
- * @author JQuantLib migration team (Phase 2 L3-A)
+ * @author JQuantLib migration team
  */
 public class YoYInflationCap extends YoYInflationCapFloor {
     public YoYInflationCap(final Leg yoyLeg, final List< Double > exerciseRates) {

@@ -38,7 +38,6 @@ import java.util.Collection;
  * element type. The schemes (sub-layer 1.4) accept this type directly; sub-layer 1.3 will populate it with concrete
  * {@link BoundaryCondition} implementations.
  *
- * @author Phase 2h WI-1 port
  */
 public final class FdmBoundaryConditionSet extends ArrayList< BoundaryCondition< FdmLinearOp > > {
 

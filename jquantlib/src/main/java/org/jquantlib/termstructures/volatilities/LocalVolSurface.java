@@ -157,11 +157,7 @@ public class LocalVolSurface extends LocalVolTermStructure {
         double w, wp, wm, dwdy, d2wdy2;
         strike = underlyingLevel;
         y = JQuantMath.log(strike / forwardValue);
-        // C++: dy = (|y| > 0.001) ? y*0.0001 : 0.000001 — Java port previously
-        // used the much smaller bump y*1e-6, which made the finite-difference
-        // estimate of dw/dy and d^2w/dy^2 dominated by floating-point noise
-        // for typical Black-vol surfaces. Aligning to v1.42.1 is required for
-        // Dupire-derived local vols to reproduce Black-surface European prices.
+        // Scale the moneyness bump away from zero to limit cancellation in the variance derivatives (v1.42.1).
         dy = (Math.abs(y) > 0.001) ? y * 0.0001 : 0.000001;
         strikep = strike * JQuantMath.exp(dy);
         strikem = strike / JQuantMath.exp(dy);
@@ -174,9 +170,7 @@ public class LocalVolSurface extends LocalVolTermStructure {
         // time derivative — mirrors C++ v1.42.1 lines 104-137.
         // The time-derivative is evaluated along the *forward strike trajectory*
         // K(t) = K * (dr * dq(t+dt)) / (dr(t+dt) * dq), which preserves the
-        // forward-moneyness. The Java port previously evaluated dw/dt at a
-        // fixed strike, which biases the time derivative on a smile-skewed
-        // surface and propagates into the local-vol estimate.
+        // forward-moneyness. Holding the strike fixed would bias the derivative on a skewed surface.
         /*@Time*/
         final double t = time;
         /*@Time*/

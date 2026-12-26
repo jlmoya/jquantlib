@@ -36,7 +36,7 @@ import org.jquantlib.time.TimeGrid;
  * Path-pricers used by {@link MCLookbackEngine} variants.
  *
  * <p>Java port of the four C++ {@code Lookback*PathPricer} classes from
- * {@code ql/pricingengines/lookback/mclookbackengine.cpp} (QuantLib v1.42.1, Phase 5e.5b-CFC-d-183). One pricer per
+ * {@code ql/pricingengines/lookback/mclookbackengine.cpp} (QuantLib v1.42.1). One pricer per
  * instrument flavour: fixed strike, partial-time fixed strike, floating strike, partial-time floating strike — each
  * continuous-monitoring (sample running extremum over all path nodes after the initial point).
  */

@@ -317,7 +317,7 @@ public class QRDecomposition {
     }
 
     //
-    // public static factories (Phase 5e.5b-CFC-d-52)
+    // public static factories
     //
 
     public Array solve(final Array b, final boolean pivot, final Array d) {

@@ -32,7 +32,7 @@ import java.util.List;
  * Discretized barrier option for lattice (tree) pricing.
  *
  * <p>Java port of {@code QuantLib v1.42.1
- * ql/pricingengines/barrier/discretizedbarrieroption.{hpp,cpp}} (Phase 2 L3-D). Used by {@link BinomialBarrierEngine}.
+ * ql/pricingengines/barrier/discretizedbarrieroption.{hpp,cpp}}. Used by {@link BinomialBarrierEngine}.
  * Holds a nested {@link DiscretizedVanillaOption} (the un-knocked counterpart needed for the In-type payoffs) and a
  * vector of stopping times; the {@code postAdjustValuesImpl} step applies the barrier crossing rule depending on the
  * {@code DownIn/DownOut/UpIn/UpOut} type.

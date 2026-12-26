@@ -60,7 +60,6 @@ import java.util.List;
  *
  * <p>As in C++ (v1.44.1 fdmcirop.hpp) there is neither a quanto adjustment nor a leverage function here.
  *
- * @author Phase 5e.5b-CFC-d-86 port
  */
 public class FdmCIROp implements FdmLinearOpComposite {
 

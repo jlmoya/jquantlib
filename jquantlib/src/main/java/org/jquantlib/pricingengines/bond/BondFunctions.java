@@ -565,7 +565,6 @@ public final class BondFunctions {
      * ({@code price.amount() + accrued} if clean, then re-scaled by {@code notional/100}), and delegates the
      * root-finding to {@link CashFlows#zSpread}.
      *
-     * <p>Phase 5e.5b-CFC-d-98.
      */
     public static double zSpread(final Bond bond, final Price price, final YieldTermStructure discount,
             final Compounding compounding, final Frequency frequency, Date settlement, final double accuracy,

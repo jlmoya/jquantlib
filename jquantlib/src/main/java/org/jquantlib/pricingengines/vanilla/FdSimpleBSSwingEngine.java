@@ -63,7 +63,6 @@ import java.util.List;
  * <h3>Defaults (matching C++ v1.42.1)</h3>
  * {@code tGrid = 50, xGrid = 100, scheme = Douglas}.
  *
- * @author Phase 5e.5b-CFC-d-170 port
  */
 public class FdSimpleBSSwingEngine extends GenericEngine< VanillaSwingOption.Arguments, VanillaSwingOption.Results >
         implements Observer {

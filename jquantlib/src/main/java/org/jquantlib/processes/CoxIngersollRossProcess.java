@@ -45,7 +45,6 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * the Andersen QE evolution rule — these are required by {@code FdmSimpleProcess1dMesher} when building the short-rate
  * FD grid.
  *
- * @author Phase 5e.5b-CFC-d-86 port
  */
 public class CoxIngersollRossProcess extends StochasticProcess1D {
 

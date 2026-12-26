@@ -33,7 +33,6 @@ package org.jquantlib.math;
  * <p>This is a functional interface so a Java lambda can be used wherever
  * the C++ code accepts a free function such as {@code epanechnikovKernel}.
  *
- * @author Phase 5e.5b-CFC-d-59 port
  */
 @FunctionalInterface
 public interface KernelFunction {

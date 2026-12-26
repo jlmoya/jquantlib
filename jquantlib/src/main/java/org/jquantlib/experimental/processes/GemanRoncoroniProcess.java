@@ -39,7 +39,6 @@ import org.jquantlib.processes.StochasticProcess1D;
  * {@code mu(t) = alpha + beta t + gamma cos(eps + 2 pi t) + delta cos(zeta + 4 pi t)} and the jumps are conditional on
  * the relation between the state and the mean (positive jump if {@code x0 <= mu+d}, otherwise negative).
  *
- * @author Phase 4n WI port
  */
 public class GemanRoncoroniProcess extends StochasticProcess1D {
 

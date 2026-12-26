@@ -86,7 +86,7 @@ public abstract class CashFlow extends Event implements Observer, Comparable< Ca
     /**
      * Mirror of C++ {@code CashFlow::exCouponDate()} (ql/cashflow.hpp:66). Default implementation returns a
      * null/default {@link Date}, meaning "the cashflow has no ex-coupon date". Subclasses such as {@link Coupon}
-     * override this. Phase 5e.5b-CFC-d-93.
+     * override this.
      */
     public Date exCouponDate() {
         return new Date();
@@ -95,7 +95,7 @@ public abstract class CashFlow extends Event implements Observer, Comparable< Ca
     /**
      * Mirror of C++ {@code CashFlow::tradingExCoupon(refDate)} (ql/cashflow.cpp:51-61). Returns {@code true} iff the
      * cashflow has a non-null ex-coupon date that is on or before {@code refDate} (or the
-     * {@link Settings#evaluationDate()} when {@code refDate} is null/default). Phase 5e.5b-CFC-d-93.
+     * {@link Settings#evaluationDate()} when {@code refDate} is null/default).
      */
     public boolean tradingExCoupon(final Date refDate) {
         final Date ecd = exCouponDate();

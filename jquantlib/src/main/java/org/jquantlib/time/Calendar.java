@@ -424,7 +424,7 @@ public class Calendar {
                     return adjust(d, BusinessDayConvention.Preceding);
                 }
                 if ( c == BusinessDayConvention.HalfMonthModifiedFollowing ) {
-                    // Phase 5e.5b-CFC-d-14: mirrors C++ v1.42.1
+                    // mirrors C++ v1.42.1
                     // ql/time/calendar.cpp:101-105.
                     if ( d.dayOfMonth() <= 15 && d1.dayOfMonth() > 15 ) {
                         return adjust(d, BusinessDayConvention.Preceding);
@@ -438,7 +438,7 @@ public class Calendar {
             if ( c == BusinessDayConvention.ModifiedPreceding && d1.month() != d.month() )
                 return adjust(d, BusinessDayConvention.Following);
         } else if ( c == BusinessDayConvention.Nearest ) {
-            // Phase 5e.5b-CFC-d-14: mirrors C++ v1.42.1
+            // mirrors C++ v1.42.1
             // ql/time/calendar.cpp:113-123. Walks +1/-1 in lockstep until one
             // side lands on a business day; if both are still holidays the
             // Following branch wins by tie-break.
@@ -600,9 +600,9 @@ public class Calendar {
                 wd = -wd;
             }
         } else {
-            // Phase 5c align: C++ v1.42.1 ql/time/calendar.cpp:188 returns
+            // C++ v1.42.1 ql/time/calendar.cpp:188 returns
             // 1 when from == to and both endpoints are included on a
-            // business day; previously Java fell through to 0.
+            // business day.
             if ( includeFirst && includeLast && isBusinessDay(from) ) {
                 wd = 1;
             }

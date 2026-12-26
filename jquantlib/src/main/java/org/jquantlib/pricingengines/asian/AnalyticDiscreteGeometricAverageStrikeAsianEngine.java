@@ -47,7 +47,7 @@ import static org.jquantlib.util.DataFormatters.number;
  *
  * <p>Java port of {@code QuantLib v1.42.1
  * ql/pricingengines/asian/analytic_discr_geom_av_strike.{hpp,cpp}}
- * {@code AnalyticDiscreteGeometricAverageStrikeAsianEngine} (Phase 5e.5b-CFC-d-243).
+ * {@code AnalyticDiscreteGeometricAverageStrikeAsianEngine}.
  *
  * <p>The closed-form expression follows "Asian Option", E. Levy (1997)
  * in "Exotic Options: The State of the Art", edited by L. Clewlow, C. Strickland, pp. 65-97.

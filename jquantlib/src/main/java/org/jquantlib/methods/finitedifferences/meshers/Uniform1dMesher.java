@@ -33,7 +33,6 @@ import org.jquantlib.math.Constants;
  * is {@code (end - start) / (size - 1)}. The boundary cells have {@code dplus = Constants.NULL_REAL} (last) and {@code
  * dminus = NaN} (first) matching C++ {@code Null<Real>()}.
  *
- * @author Phase 2l Track B port
  */
 public class Uniform1dMesher extends Fdm1dMesher {
 

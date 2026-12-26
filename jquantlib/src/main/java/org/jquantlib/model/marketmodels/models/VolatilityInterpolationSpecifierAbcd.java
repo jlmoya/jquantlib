@@ -28,7 +28,6 @@ import java.util.List;
  * <p>Java port of {@code ql/models/marketmodels/models/volatilityinterpolationspecifierabcd.{hpp,cpp}}
  * (QuantLib v1.42.1).
  *
- * <p>Phase 3j B.9 (Track B).
  */
 public final class VolatilityInterpolationSpecifierAbcd implements VolatilityInterpolationSpecifier {
 

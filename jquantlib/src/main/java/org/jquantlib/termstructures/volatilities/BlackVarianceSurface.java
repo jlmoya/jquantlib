@@ -129,10 +129,7 @@ public class BlackVarianceSurface extends BlackVarianceTermStructure {
         //   times_ = vector<Time>(dates.size()+1); times_[0] = 0.0;
         //   variances_ = Matrix(strikes.size(), dates.size()+1);
         //   variances_[i][0] = 0.0 for all i;
-        // No padding of the strike axis -- prior Java padded {@code this.strikes}
-        // to {@code strikes.size()+1} without padding the variance matrix, which
-        // produced an off-by-one strike/variance mapping. Bug fix mirrors C++
-        // exactly.
+        // Only the time axis needs an extra entry. Each strike maps to one row of the variance matrix.
         this.times = new Array(dates.length + 1);
         this.times.set(0, 0.0);
         this.variances = new Matrix(this.strikes.size(), dates.length + 1);
@@ -158,8 +155,7 @@ public class BlackVarianceSurface extends BlackVarianceTermStructure {
      * Re-interpolate the variance surface using a 2-D interpolation factory. Mirrors C++ template
      * {@code setInterpolation<Interpolator>()}.
      *
-     * @param i 2-D interpolator factory; if {@code null}, falls back to {@link Bilinear} (preserves the prior Java
-     *          null-safe contract).
+     * @param i 2-D interpolator factory, or {@code null} for {@link Bilinear}
      */
     public void setInterpolation(final Interpolation2D.Interpolator2D i) {
         final Interpolation2D.Interpolator2D factory = (i != null) ? i : new Bilinear();

@@ -47,8 +47,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
  *   <li>{@code maxIterations()} convergence cap.
  * </ul>
  *
- * <p>The Java port deliberately uses a non-generic, non-templated, instance-method
- * shape — same precedent as Phase 2p's
+ * <p>Uses instance methods like
  * {@link org.jquantlib.termstructures.inflation.InflationTraits}.
  */
 public final class ProbabilityTraits {

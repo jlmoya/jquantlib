@@ -21,11 +21,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
 /**
  * Minimal immutable double-precision complex number.
  *
- * <p>Phase 2f WI-3 A14 chose to port a small in-tree class rather than
- * pull in the Apache Commons Math dependency for the single use site (Heston BroadieKaya Fourier-inversion in
- * {@link org.jquantlib.processes.HestonProcess}). API surface is intentionally limited to what the Heston harness
- * needs: construction, components, +-*&#47; with both Complex and double, abs, exp, log, sqrt, pow(double), and unary
- * negation.
+ * <p>Complex arithmetic for the Broadie-Kaya Fourier inversion in {@link org.jquantlib.processes.HestonProcess}.
  *
  * <p>Branch-cut conventions match {@code std::complex<double>} on
  * libc++ (used by the C++ probe) — i.e. principal branch with cut along the negative real axis for log/sqrt and cut at

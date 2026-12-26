@@ -66,14 +66,8 @@ import java.util.List;
  * discrete dividends by finite differences is FdBlackScholesVanillaEngine with
  * CashDividendModel.Spot.
  *
- * Correctness fix: the C++ idiom was `FDAmericanCondition<FDDividendEngine> :
- * public FDDividendEngine` — the American step condition layered on the dividend
- * engine. Java cannot extend a type parameter, so this engine now uses
- * FDDividendEngineAmerican (a FDDividendEngineMerton73 overriding
- * initializeStepCondition() with an AmericanCondition). The earlier port used
- * FDAmericanCondition<FDDividendEngine>, whose phantom type parameter was ignored
- * (FDAmericanCondition extends the dividend-free FDStepConditionEngine), so the
- * engine silently discarded the dividends and produced a value invariant to them.
+ * FDDividendEngineAmerican combines the dividend adjustment with American exercise
+ * by overriding initializeStepCondition() to install an AmericanCondition.
  */
 public class FDDividendAmericanEngine
         extends FDEngineAdapter< FDDividendEngineAmerican, DividendVanillaOption.Engine >

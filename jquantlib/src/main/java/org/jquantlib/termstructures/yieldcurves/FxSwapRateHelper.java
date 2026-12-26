@@ -54,7 +54,6 @@ import org.jquantlib.util.Visitor;
  * <p>Faithful port of QuantLib v1.42.1 {@code FxSwapRateHelper}
  * (ql/termstructures/yield/ratehelpers.{hpp,cpp}).
  *
- * <p>Phase 2 forward closure L2-B.
  */
 public class FxSwapRateHelper extends RelativeDateRateHelper {
 

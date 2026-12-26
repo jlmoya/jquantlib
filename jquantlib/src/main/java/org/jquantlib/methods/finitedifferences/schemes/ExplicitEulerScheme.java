@@ -36,7 +36,6 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
  * {@code theta = 1} this is the standard forward-Euler method; smaller {@code theta} provides an explicit blend used by
  * {@link CrankNicolsonScheme}.
  *
- * @author Phase 2l Track C.1 port
  */
 public class ExplicitEulerScheme {
 

@@ -108,7 +108,7 @@ public class BinomialDoubleBarrierEngine< T extends Tree, D extends DiscretizedA
     private Tree getTreeInstance(final StochasticProcess1D bs, final double maturity, final int timeSteps,
             final double strike) {
         try {
-            // Phase 4a A.1: all extended-binomial trees use the (process, T, steps, strike) signature.
+            // all extended-binomial trees use the (process, T, steps, strike) signature.
             final Constructor< ? > c = treeClass.getConstructor(StochasticProcess1D.class, double.class, int.class,
                     double.class);
             return (Tree) c.newInstance(bs, maturity, timeSteps, strike);

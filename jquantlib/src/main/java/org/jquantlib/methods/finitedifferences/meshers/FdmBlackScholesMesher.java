@@ -48,7 +48,6 @@ import java.util.List;
  * {@code log(min/max) ± sigmaSqrtT * normInvEps * scaleFactor}. The strike is used as an optional concentration point
  * (sinh mapping via {@link Concentrating1dMesher}).
  *
- * @author Phase 2m Track A port
  */
 public class FdmBlackScholesMesher extends Fdm1dMesher {
 

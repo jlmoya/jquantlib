@@ -58,7 +58,6 @@ import java.util.List;
  * <p>Java port of v1.42.1
  * {@code ql/methods/finitedifferences/operators/fdmsabrop.{hpp,cpp}}.
  *
- * @author Phase 2m Track C port
  */
 public final class FdmSabrOp implements FdmLinearOpComposite {
 

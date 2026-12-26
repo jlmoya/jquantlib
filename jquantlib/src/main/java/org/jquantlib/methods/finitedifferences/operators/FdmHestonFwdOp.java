@@ -50,9 +50,8 @@ import java.util.List;
  * </ul>
  * Optionally accepts a {@link LocalVolTermStructure} leverage function so
  * the operator can be used inside a Heston stochastic-local-vol calibration
- * loop (Phase 5h.5-SLV).
+ * loop.
  *
- * @author Phase 5h.5-SLV port
  */
 public class FdmHestonFwdOp implements FdmLinearOpComposite {
 
