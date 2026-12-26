@@ -145,8 +145,8 @@ public class FdCIRVanillaEngine extends OneAssetOption.EngineImpl {
      * @param equityScaleFactor not used, as in C++
      */
     public FdmSolverDesc getSolverDesc(final double equityScaleFactor) {
+        QL.require(a.payoff instanceof StrikedTypePayoff, "non-striked payoff given");
         final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
-        QL.require(payoff != null, "non-striked payoff given");
 
         final double maturity = bsProcess.time(a.exercise.lastDate());
 
@@ -183,6 +183,7 @@ public class FdCIRVanillaEngine extends OneAssetOption.EngineImpl {
 
     @Override
     public void calculate() {
+        QL.require(a.payoff instanceof StrikedTypePayoff, "non-striked payoff given");
         final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
 
         final FdmCIRSolver solver = new FdmCIRSolver(cirProcess, bsProcess, getSolverDesc(1.5), schemeDesc, rho,

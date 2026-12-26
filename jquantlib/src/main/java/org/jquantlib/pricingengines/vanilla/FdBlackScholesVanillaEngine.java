@@ -411,8 +411,8 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
     public void calculate() {
 
         // --- retrieve arguments ---
+        QL.require(a.payoff instanceof StrikedTypePayoff, "non-striked payoff given");
         final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
-        QL.require(payoff != null, "non-striked payoff given");
 
         // maturity / settlement (per v1.42.1)
         final Date exerciseDate = a.exercise.lastDate();

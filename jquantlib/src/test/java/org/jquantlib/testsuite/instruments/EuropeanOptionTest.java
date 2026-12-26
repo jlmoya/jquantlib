@@ -64,8 +64,10 @@ import org.jquantlib.instruments.CashOrNothingPayoff;
 import org.jquantlib.instruments.DividendVanillaOption;
 import org.jquantlib.instruments.EuropeanOption;
 import org.jquantlib.instruments.GapPayoff;
+import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.Option.Type;
+import org.jquantlib.instruments.Payoff;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
@@ -83,19 +85,24 @@ import org.jquantlib.methods.lattices.Joshi4;
 import org.jquantlib.methods.lattices.LeisenReimer;
 import org.jquantlib.methods.lattices.Tian;
 import org.jquantlib.methods.lattices.Trigeorgis;
+import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.vanilla.AnalyticDividendEuropeanEngine;
 import org.jquantlib.pricingengines.vanilla.BinomialVanillaEngine;
 import org.jquantlib.pricingengines.vanilla.FdBlackScholesVanillaEngine;
+import org.jquantlib.pricingengines.vanilla.FdHestonVanillaEngine;
 import org.jquantlib.pricingengines.vanilla.IntegralEngine;
 import org.jquantlib.pricingengines.vanilla.MCEuropeanEngineLowDiscrepancy;
 import org.jquantlib.experimental.variancegamma.FFTVanillaEngine;
+import org.jquantlib.pricingengines.vanilla.MakeFdCIRVanillaEngine;
 import org.jquantlib.pricingengines.vanilla.MakeMCEuropeanEngine;
 import org.jquantlib.processes.BlackScholesMertonProcess;
 import org.jquantlib.processes.BlackScholesProcess;
+import org.jquantlib.processes.CoxIngersollRossProcess;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
+import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -1832,6 +1839,46 @@ public class EuropeanOptionTest {
                     + "\n    calculated: " + calculated
                     + "\n    error:      " + error
                     + "\n    tolerance:  " + tolerance);
+        }
+    }
+
+    private static class CappedCallPayoff extends Payoff {
+        @Override
+        public String name() {
+            return "CappedCall";
+        }
+
+        @Override
+        public String description() {
+            return name();
+        }
+
+        @Override
+        public double get(final double price) {
+            return Math.min(Math.max(price - 100.0, 0.0), 20.0);
+        }
+    }
+
+    /** C++ europeanoption.cpp:1858-1897. */
+    @Test
+    public void testFdEnginesWithNonStrikedPayoff() {
+        QL.info("Testing FD vanilla engines with a non-striked payoff...");
+
+        final Date today = new Date(15, Month.May, 2026);
+        new Settings().setEvaluationDate(today);
+        final BlackScholesMertonProcess bsProcess = flatProcess(today, 0.0, 0.03, 0.2, new Actual360());
+        final HestonModel hestonModel = new HestonModel(new HestonProcess(bsProcess.riskFreeRate(),
+                bsProcess.dividendYield(), new Handle<Quote>(new SimpleQuote(100.0)), 0.04, 1.0, 0.04, 0.5, -0.7));
+        final CoxIngersollRossProcess cirProcess = new CoxIngersollRossProcess(1.0, 0.02, 0.03, 0.03);
+
+        final OneAssetOption option = new OneAssetOption(new CappedCallPayoff(),
+                new EuropeanExercise(today.add(new Period(1, TimeUnit.Years))));
+        final PricingEngine[] engines = { new FdBlackScholesVanillaEngine(bsProcess),
+                new FdHestonVanillaEngine(hestonModel),
+                new MakeFdCIRVanillaEngine(cirProcess, bsProcess, 0.0).value() };
+        for (final PricingEngine engine : engines) {
+            option.setPricingEngine(engine);
+            assertRefused("non-striked payoff given", option::NPV);
         }
     }
 
