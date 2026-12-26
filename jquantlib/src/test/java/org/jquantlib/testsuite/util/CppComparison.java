@@ -25,7 +25,11 @@ public final class CppComparison {
     /** The number a reference holds; infinities and NaN are no JSON, a probe writes them as strings. */
     public static double number(final Object raw) {
         if (raw instanceof Number) {
-            return ((Number) raw).doubleValue();
+            final double value = ((Number) raw).doubleValue();
+            if (!Double.isFinite(value) && !(raw instanceof Double || raw instanceof Float)) {
+                throw new IllegalArgumentException("number exceeds the double range: " + raw);
+            }
+            return value;
         }
         switch (((String) raw).toLowerCase()) {
         case "inf":
@@ -61,7 +65,9 @@ public final class CppComparison {
 
     /** For a test that says why it needs a relative tolerance of its own. */
     public CppComparison relative(final String what, final double java, final double cpp, final double tolerance) {
-        return check(what, java, cpp, Math.abs(java - cpp) <= tolerance * Math.abs(cpp));
+        // With an infinite reference, both the difference and the bound can be infinite.
+        return check(what, java, cpp, Double.isFinite(cpp) && Double.isFinite(java)
+                && Math.abs(java - cpp) <= tolerance * Math.abs(cpp));
     }
 
     public CppComparison tight(final String what, final double[] java, final double[] cpp) {
