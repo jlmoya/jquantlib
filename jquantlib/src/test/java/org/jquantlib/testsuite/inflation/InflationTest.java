@@ -78,6 +78,7 @@ import org.jquantlib.time.calendars.UnitedStates;
 import org.jquantlib.util.Pair;
 import org.junit.Test;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -596,69 +597,74 @@ public class InflationTest {
     // ===================================================================
     @Test
     public void testSeasonalityCorrection() {
-        // C++ flow (paraphrased):
-        //   - eval date 13-Aug-2007 (UK calendar)
-        //   - seed UKRPI fixings 2005-01..2007-08
-        //   - build InterpolatedZeroInflationCurve<Linear> with 15 nodes
-        //   - call checkSeasonality(hz, ii)
-        //
-        // The checkSeasonality routine:
-        //   (a) records "no-seasonality" projected fixings,
-        //   (b) sets unit (factors=1) seasonality and verifies fixings unchanged,
-        //   (c) sets non-unit seasonality and verifies fixings match
-        //       I_NSA * S(t) / S(t_b) for each month,
-        //   (d) clears seasonality and verifies original fixings returned.
-        //
-        // The Java MultiplicativePriceSeasonality + InflationTermStructure
-        // setSeasonality / hasSeasonality / seasonality are all ported
-        // (Phase 2q L1 Track C). However, this test depends on lastFixingDate()
-        // (Phase 2x align) being fixed to set up the index correctly.
-        // For now we exercise the seasonality framework through a smaller
-        // smoke test that can run without lastFixingDate.
+        org.jquantlib.indexes.IndexManager.getInstance().clearHistory("UK RPI");
 
-        // Smoke test: build a simple seasonal correction and verify
-        // setSeasonality/hasSeasonality contract. Full C++ checkSeasonality
-        // requires lastFixingDate() (Phase 2x).
-        final Date evaluationDate = new Date(13, Month.August, 2007);
+        final Date evaluationDate = new UnitedKingdom().adjust(new Date(13, Month.August, 2007));
         new Settings().setEvaluationDate(evaluationDate);
 
-        // 5-pillar curve.
-        final Date[] dates = new Date[] {
-                new Date(1, Month.June, 2007),
-                new Date(1, Month.June, 2008),
-                new Date(1, Month.June, 2009),
-                new Date(1, Month.June, 2012),
-                new Date(1, Month.June, 2017)
+        final var hz = new RelinkableHandle<ZeroInflationTermStructure>();
+        final UKRPI ii = new UKRPI(Frequency.Monthly, false, false, hz);
+        InflationCommonVars.addCanonicalUkRpiFixings(ii, 31);
+
+        final Date[] nodes = {
+                new Date(1, Month.June, 2007), new Date(1, Month.June, 2008), new Date(1, Month.June, 2009),
+                new Date(1, Month.June, 2010), new Date(1, Month.June, 2011), new Date(1, Month.June, 2012),
+                new Date(1, Month.June, 2014), new Date(1, Month.June, 2017), new Date(1, Month.June, 2019),
+                new Date(1, Month.June, 2022), new Date(1, Month.June, 2027), new Date(1, Month.June, 2032),
+                new Date(1, Month.June, 2037), new Date(1, Month.June, 2047), new Date(1, Month.June, 2057)
         };
-        final double[] rates = new double[] { 0.0293, 0.0293, 0.0295, 0.03, 0.03175 };
+        final double[] rates = {
+                0.0293, 0.0293, 0.0295, 0.02965, 0.0298, 0.03, 0.0306, 0.03175, 0.03243, 0.03293, 0.03338, 0.03348,
+                0.03348, 0.03308, 0.03228
+        };
+        hz.linkTo(new InterpolatedZeroInflationCurve<Linear>(Linear.class, evaluationDate, nodes, rates,
+                Frequency.Monthly, new Thirty360(Thirty360.Convention.BondBasis)));
 
-        final var curve = new InterpolatedZeroInflationCurve<Linear>(Linear.class,
-                        evaluationDate, dates, rates, Frequency.Monthly,
-                        new Thirty360(Thirty360.Convention.BondBasis));
+        checkSeasonality(hz.currentLink(), ii);
 
-        // Initially no seasonality.
-        assertTrue("curve must start without seasonality", !curve.hasSeasonality());
+        org.jquantlib.indexes.IndexManager.getInstance().clearHistory("UK RPI");
+    }
 
-        // Set non-unit seasonality.
-        final Date seasonalityBaseDate = new Date(31, Month.January, 2007);
+    private static void checkSeasonality(final ZeroInflationTermStructure curve, final ZeroInflationIndex ii) {
+        assertTrue("the initial curve has no seasonality", !curve.hasSeasonality());
+
+        final double tolerance = 1e-12;
+        final Date trueBaseDate = InflationTermStructure.inflationPeriod(curve.baseDate(), ii.frequency()).second();
+        final Date seasonalityBaseDate = new Date(31, Month.January, trueBaseDate.year());
+
+        final double[] unitFactors = new double[12];
+        java.util.Arrays.fill(unitFactors, 1.0);
         final double[] factors = InflationCommonVars.seasonalityFactors();
-        final org.jquantlib.termstructures.inflation.MultiplicativePriceSeasonality s =
-                new org.jquantlib.termstructures.inflation.MultiplicativePriceSeasonality(
-                        seasonalityBaseDate, Frequency.Monthly, factors);
-        curve.setSeasonality(s);
-        assertTrue("curve must have seasonality after setSeasonality(non-null)",
-                curve.hasSeasonality());
 
-        // Clear seasonality (pass null).
+        final double[] noSeasonality = fixings2013(ii);
+
+        curve.setSeasonality(new org.jquantlib.termstructures.inflation.MultiplicativePriceSeasonality(
+                seasonalityBaseDate, Frequency.Monthly, unitFactors));
+        assertTrue(curve.hasSeasonality());
+        assertArrayEquals("unit seasonality", noSeasonality, fixings2013(ii), tolerance);
+
+        // I_SA(t) = I_NSA(t) * S(t) / S(t_b)
+        final double baseSeasonality = factors[curve.baseDate().month().value() - 1];
+        final double[] expected = fixings2013(ii);
+        for (int i = 0; i < expected.length; ++i) {
+            expected[i] = expected[i] * factors[i] / baseSeasonality;
+        }
+        curve.setSeasonality(new org.jquantlib.termstructures.inflation.MultiplicativePriceSeasonality(
+                seasonalityBaseDate, Frequency.Monthly, factors));
+        assertArrayEquals("non-unit seasonality", expected, fixings2013(ii), tolerance);
+
         curve.setSeasonality(null);
-        assertTrue("curve must lose seasonality after setSeasonality(null)",
-                !curve.hasSeasonality());
+        assertTrue(!curve.hasSeasonality());
+        assertArrayEquals("seasonality unset", noSeasonality, fixings2013(ii), tolerance);
+    }
 
-        // Full C++ checkSeasonality (with non-trivial fixing comparisons)
-        // requires UKRPI seeded with 2005-01..2007-08 monthly fixings AND
-        // the lastFixingDate() align.  When that lands (Phase 2x), the
-        // assertion block in checkSeasonality (inflation.cpp:96-208) should
-        // be ported here verbatim.
+    /** The forecasts of the index on the 14th of each month of 2013. */
+    private static double[] fixings2013(final ZeroInflationIndex ii) {
+        final double[] fixings = new double[12];
+        for (int i = 0; i < fixings.length; ++i) {
+            fixings[i] = ii.fixing(new Date(14, Month.January, 2013).add(new Period(i, TimeUnit.Months)), true);
+        }
+        return fixings;
     }
 
     // ===================================================================
@@ -1178,25 +1184,17 @@ public class InflationTest {
         for (final InflationCommonVars.Datum d : yyData) {
             final var quote = new Handle<Quote>(new SimpleQuote(d.rate / 100.0));
             helpers.add(new YearOnYearInflationSwapHelper(quote, observationLag,
-                    d.date, calendar, bdc, dc, iir, CPI.InterpolationType.AsIndex,
+                    d.date, calendar, bdc, dc, iir, CPI.InterpolationType.Flat,
                     nominalHandle));
         }
+
+        final YoYInflationCoupon firstCf = (YoYInflationCoupon) helpers.get(0).swap().yoyLeg().get(0);
+        assertEquals("first YoY coupon fixingDate", new Date(13, Month.June, 2008), firstCf.fixingDate());
 
         final Date baseDate = rpi.lastFixingDate();
         final double baseYYRate = yyData.get(0).rate / 100.0;
         final var pYYTS = new PiecewiseYoYInflationCurve<Linear>(Linear.class, evaluationDate,
                         baseDate, baseYYRate, iir.frequency(), dc, helpers);
-
-        // Force bootstrap by querying; then inspect first cashflow.
-        pYYTS.yoyRate(evaluationDate.add(new Period(1, TimeUnit.Years)));
-
-        final YearOnYearInflationSwapHelper firstHelper = helpers.get(0);
-        final YoYInflationCoupon firstCf =
-                (YoYInflationCoupon) firstHelper.swap().yoyLeg().get(0);
-        // C++: BOOST_CHECK_EQUAL(firstCashFlow->fixingDate(), Date(13, June, 2008))
-        // maturity = 13-Aug-2008, observationLag = 2M → fixingDate = 13-Jun-2008
-        assertEquals("first YoY coupon fixingDate",
-                new Date(13, Month.June, 2008), firstCf.fixingDate());
 
         hy.linkTo(pYYTS);
 
