@@ -307,9 +307,12 @@ public class MersenneTwisterUniformRng implements RandomNumberGenerator {
     }
 
     public Sample< Double > next() /* @ReadOnly */ {
-        // divide by 2^32
-        final double result = (nextInt32() + 0.5) / 4294967296.0;
-        return new Sample< Double >(result, 1.0);
+        return new Sample< Double >(nextReal(), 1.0);
+    }
+
+    /** A random number in the open interval (0, 1). */
+    public double nextReal() {
+        return (nextInt32() + 0.5) / 4294967296.0;
     }
 
 }
