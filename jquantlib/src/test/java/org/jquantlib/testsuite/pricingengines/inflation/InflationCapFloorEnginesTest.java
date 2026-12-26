@@ -198,7 +198,7 @@ public class InflationCapFloorEnginesTest {
             final Date end = schedule.date(i + 1);
             final Date paymentDate = cal.adjust(end, bdc);
             leg.add(new YoYInflationCoupon(
-                    1.0e6, paymentDate, start, end, 0,
+                    paymentDate, 1.0e6, start, end, 0,
                     yyIndex, observationLag, CPI.InterpolationType.AsIndex,
                     dc, 1.0, 0.0, start, end));
         }
