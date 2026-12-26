@@ -26,6 +26,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -34,12 +35,6 @@ import org.junit.Test;
 /**
  * Cross-validates {@link VannaVolgaInterpolation} against the
  * {@code experimental/barrieroption/vanna_volga_interpolation} probe reference.
- * <p>
- * C++ hides the Castagna-Mercurio vega-weighted smile arithmetic in
- * {@code detail::VannaVolgaInterpolationImpl}
- * ({@code ql/experimental/barrieroption/vannavolgainterpolation.hpp:82}),
- * behind the public {@code VannaVolgaInterpolation} shell and the
- * {@code VannaVolga} traits tag. JQuantLib folds all three into this one class.
  * <p>
  * Before this test the only Java coverage of that arithmetic was indirect —
  * {@code BarrierOptionTest#testVannaVolgaSimpleBarrierValues} and
@@ -58,33 +53,15 @@ import org.junit.Test;
  * {@code vannavolgabarrierengine.cpp:125}), so extrapolation is production
  * behaviour rather than an edge case.
  * <p>
- * <b>Tolerance tier: loose, 1e-8 relative.</b> Derivation, since this is not
- * the default tight tier:
- * <ul>
- * <li>{@code value(k)} ends in {@code blackFormulaImpliedStdDev}, a
- * {@code NewtonSafe} solve that stops at {@code accuracy = 1e-6} <i>on the
- * option price</i>. The recovered standard deviation is therefore only
- * determined to {@code 1e-6/vega}, and two implementations that stop at
- * different iterates may legitimately differ by that much. Inside |z| &lt;= 2,
- * {@code phi(d1) >= ~0.05}, so vega is bounded away from zero and that window
- * is ~1e-5 in volatility; beyond ~3 standard deviations it grows without
- * bound, which is exactly why the grid stops at 2.</li>
- * <li>Empirically both ports execute the <i>same</i> Newton iterations — same
- * seed from {@code blackFormulaImpliedStdDevApproximation}, same arithmetic,
- * same doubles — and agree to ~1e-12 across this grid.</li>
- * <li>1e-8 sits between the two: it leaves headroom for platform differences
- * in the normal CDF nudging the iteration, while remaining three orders
- * tighter than the solver's own guarantee and six orders tighter than any
- * plausible error in the vanna-volga weights, which would move the volatility
- * by O(1e-2).</li>
- * </ul>
+ * <b>Tolerance: 1e-12 relative.</b> {@code op(k)} ends in {@code blackFormulaImpliedStdDev}, which stops at
+ * {@code accuracy = 1e-6} on the option price, but both ports make the same iterations from the same seed.
  *
  * @author Jose Moya
  */
 public class VannaVolgaInterpolationCrossValidationTest {
 
     private static final String GROUP = "experimental/barrieroption/vanna_volga_interpolation";
-    private static final double REL = 1.0e-8;
+    private static final double REL = 1.0e-12;
 
     public VannaVolgaInterpolationCrossValidationTest() {
         QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
@@ -104,8 +81,8 @@ public class VannaVolgaInterpolationCrossValidationTest {
         final JSONObject in = c.inputs();
 
         final VannaVolgaInterpolation interp = new VannaVolgaInterpolation(
-                toArray(in.getJSONArray("strikes")),
-                toArray(in.getJSONArray("vols")),
+                new Array(toArray(in.getJSONArray("strikes"))),
+                new Array(toArray(in.getJSONArray("vols"))),
                 in.getDouble("spot"),
                 in.getDouble("dDiscount"),
                 in.getDouble("fDiscount"),
@@ -118,7 +95,7 @@ public class VannaVolgaInterpolationCrossValidationTest {
             final double k = row.getDouble("k");
             final double expected = row.getDouble("vol");
             assertEquals(caseName + " row " + r + " k=" + k,
-                    expected, interp.value(k), REL * Math.abs(expected));
+                    expected, interp.op(k, true), REL * Math.abs(expected));
 
             // At the three quoted strikes the smile must return the quote it
             // was built from. C++ only reproduces it to the implied-vol
@@ -128,7 +105,7 @@ public class VannaVolgaInterpolationCrossValidationTest {
             if (row.has("quotedVol")) {
                 assertEquals(caseName + " row " + r + ": quoted strike k=" + k
                         + " must reproduce its quote", row.getDouble("quotedVol"),
-                        interp.value(k), 1.0e-5);
+                        interp.op(k, true), 1.0e-5);
             }
         }
     }
