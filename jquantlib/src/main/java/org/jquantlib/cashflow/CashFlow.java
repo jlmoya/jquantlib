@@ -252,7 +252,7 @@ public abstract class CashFlow extends Event implements Observer, Comparable< Ca
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< CashFlow > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< CashFlow > v = (pv != null) ? pv.visitor(CashFlow.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

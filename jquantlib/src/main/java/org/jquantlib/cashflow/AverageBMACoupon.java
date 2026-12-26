@@ -134,7 +134,7 @@ public class AverageBMACoupon extends FloatingRateCoupon {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< AverageBMACoupon > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< AverageBMACoupon > v = (pv != null) ? pv.visitor(AverageBMACoupon.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

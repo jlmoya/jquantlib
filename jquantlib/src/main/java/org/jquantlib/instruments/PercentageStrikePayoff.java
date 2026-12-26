@@ -83,7 +83,7 @@ public final class PercentageStrikePayoff extends StrikedTypePayoff {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< PercentageStrikePayoff > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< PercentageStrikePayoff > v = (pv != null) ? pv.visitor(PercentageStrikePayoff.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

@@ -129,7 +129,7 @@ public class DigitalCmsSpreadCoupon extends DigitalCoupon {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< DigitalCmsSpreadCoupon > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< DigitalCmsSpreadCoupon > v = (pv != null) ? pv.visitor(DigitalCmsSpreadCoupon.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

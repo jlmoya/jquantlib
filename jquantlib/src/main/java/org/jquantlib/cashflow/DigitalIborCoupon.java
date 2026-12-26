@@ -75,7 +75,7 @@ public class DigitalIborCoupon extends DigitalCoupon {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< DigitalIborCoupon > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< DigitalIborCoupon > v = (pv != null) ? pv.visitor(DigitalIborCoupon.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

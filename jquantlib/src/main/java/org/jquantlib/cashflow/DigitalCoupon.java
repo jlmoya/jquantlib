@@ -397,7 +397,7 @@ public class DigitalCoupon extends FloatingRateCoupon {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< DigitalCoupon > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< DigitalCoupon > v = (pv != null) ? pv.visitor(DigitalCoupon.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

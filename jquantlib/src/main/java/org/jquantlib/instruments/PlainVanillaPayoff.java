@@ -99,7 +99,7 @@ public final class PlainVanillaPayoff extends StrikedTypePayoff {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< PlainVanillaPayoff > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< PlainVanillaPayoff > v = (pv != null) ? pv.visitor(PlainVanillaPayoff.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

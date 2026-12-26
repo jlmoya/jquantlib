@@ -151,7 +151,7 @@ public class IndexedCashFlow extends CashFlow {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< IndexedCashFlow > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< IndexedCashFlow > v = (pv != null) ? pv.visitor(IndexedCashFlow.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

@@ -99,14 +99,8 @@ public class SimpleCashFlowSubclassesTest {
     }
 
     /**
-     * When the visitor handles {@link SimpleCashFlow} (and any subclass, via {@code isAssignableFrom}), a
-     * {@link Redemption} is dispatched to the {@code SimpleCashFlow} handler — mirror of C++ {@code Redemption::accept}
-     * resolving as a {@code SimpleCashFlow} (simplecashflow.hpp:98-104).
-     *
-     * <p>Java-port note: JQuantLib's {@link PolymorphicVisitor} dispatch keys
-     * on the cashflow's runtime {@code getClass()} (passed to {@code visitor(element)}) rather than on the visitor's
-     * static type as C++ {@code dynamic_cast} does. A generically-written visitor therefore resolves the subtype via
-     * {@code SimpleCashFlow.class.isAssignableFrom(element)}.
+     * When the visitor handles {@link SimpleCashFlow} only, a {@link Redemption} is dispatched to that handler — mirror
+     * of C++ {@code Redemption::accept}, which falls back to {@code SimpleCashFlow::accept} (simplecashflow.hpp:98-104).
      */
     @Test
     public void testRedemptionDispatchesAsSimpleCashFlow() {
@@ -180,7 +174,7 @@ public class SimpleCashFlowSubclassesTest {
         @Override
         @SuppressWarnings("unchecked")
         public < T > Visitor< T > visitor(final Class< ? extends T > element) {
-            if ( Redemption.class.isAssignableFrom(element) ) {
+            if ( element == Redemption.class ) {
                 return (Visitor< T >) this;
             }
             return null;
@@ -204,7 +198,7 @@ public class SimpleCashFlowSubclassesTest {
         @Override
         @SuppressWarnings("unchecked")
         public < T > Visitor< T > visitor(final Class< ? extends T > element) {
-            if ( AmortizingPayment.class.isAssignableFrom(element) ) {
+            if ( element == AmortizingPayment.class ) {
                 return (Visitor< T >) this;
             }
             return null;
@@ -227,11 +221,7 @@ public class SimpleCashFlowSubclassesTest {
         @Override
         @SuppressWarnings("unchecked")
         public < T > Visitor< T > visitor(final Class< ? extends T > element) {
-            // Resolve a SimpleCashFlow handler for SimpleCashFlow and any of
-            // its subclasses (Redemption / AmortizingPayment), mirroring the
-            // C++ behaviour where Redemption::accept resolves as a
-            // SimpleCashFlow when no Redemption-specific visitor exists.
-            if ( SimpleCashFlow.class.isAssignableFrom(element) ) {
+            if ( element == SimpleCashFlow.class ) {
                 return (Visitor< T >) this;
             }
             return null;

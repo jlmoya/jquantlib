@@ -132,7 +132,7 @@ public class CappedFlooredCmsSpreadCoupon extends CappedFlooredCoupon {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< CappedFlooredCmsSpreadCoupon > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< CappedFlooredCmsSpreadCoupon > v = (pv != null) ? pv.visitor(CappedFlooredCmsSpreadCoupon.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

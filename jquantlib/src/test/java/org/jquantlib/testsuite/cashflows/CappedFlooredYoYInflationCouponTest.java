@@ -467,7 +467,7 @@ public class CappedFlooredYoYInflationCouponTest {
 
             if (!hasCap && !hasFloor) {
                 final YoYInflationCoupon coupon = new YoYInflationCoupon(
-                        notional, paymentDate, start, end,
+                        paymentDate, notional, start, end,
                         /* fixingDays */ 0,
                         index, observationLag, interpolation, paymentDayCounter,
                         gearing, spread, refStart, refEnd);
@@ -482,7 +482,7 @@ public class CappedFlooredYoYInflationCouponTest {
                         : Constants.NULL_REAL;
                 final CappedFlooredYoYInflationCoupon coupon =
                         new CappedFlooredYoYInflationCoupon(
-                                notional, paymentDate, start, end,
+                                paymentDate, notional, start, end,
                                 /* fixingDays */ 0,
                                 index, observationLag, interpolation, paymentDayCounter,
                                 gearing, spread, cap, floor, refStart, refEnd);

@@ -124,7 +124,7 @@ public class CouponPricerSetterReferenceTest {
                 BusinessDayConvention.Following, BusinessDayConvention.Following, DateGeneration.Rule.Forward, false);
 
         coupons.put("cashflow", new SimpleCashFlow(1.0, END));
-        coupons.put("fixed", new FixedRateCoupon(100.0, END, 0.02, dc, START, END, START, END));
+        coupons.put("fixed", new FixedRateCoupon(END, 100.0, 0.02, dc, START, END, START, END));
         coupons.put("ibor", iborCoupon());
         coupons.put("ibor_capped",
                 new CappedFlooredIborCoupon(END, 100.0, START, END, 2, ibor, 1.0, 0.0, 0.04, NONE));

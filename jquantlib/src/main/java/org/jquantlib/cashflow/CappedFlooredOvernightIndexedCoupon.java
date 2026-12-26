@@ -256,7 +256,7 @@ public class CappedFlooredOvernightIndexedCoupon extends FloatingRateCoupon {
 
     @Override
     public void setPricer(final FloatingRateCouponPricer pricer) {
-        QL.require(pricer == null || pricer instanceof OvernightIndexedCouponPricer,
+        QL.require(pricer instanceof OvernightIndexedCouponPricer,
                 "The pricer is required to be an instance of OvernightIndexedCouponPricer");
         super.setPricer(pricer);
     }
@@ -275,7 +275,7 @@ public class CappedFlooredOvernightIndexedCoupon extends FloatingRateCoupon {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< CappedFlooredOvernightIndexedCoupon > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< CappedFlooredOvernightIndexedCoupon > v = (pv != null) ? pv.visitor(CappedFlooredOvernightIndexedCoupon.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

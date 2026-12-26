@@ -61,7 +61,7 @@ public class AmortizingPayment extends SimpleCashFlow {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< AmortizingPayment > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< AmortizingPayment > v = (pv != null) ? pv.visitor(AmortizingPayment.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

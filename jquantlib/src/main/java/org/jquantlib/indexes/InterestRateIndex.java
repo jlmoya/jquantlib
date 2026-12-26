@@ -26,6 +26,7 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.currencies.Currency;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
@@ -139,8 +140,9 @@ public abstract class InterestRateIndex extends Index implements Observer {
     //
     @Override
     public double fixing(final Date fixingDate, final boolean forecastTodaysFixing) {
-        QL.require(isValidFixingDate(fixingDate),
-                "Fixing date " + fixingDate.toString() + " is not valid"); // QA:[RG]::verified
+        if ( !isValidFixingDate(fixingDate) ) {
+            throw new LibraryException("Fixing date " + fixingDate + " is not valid");
+        }
         final Date today = new Settings().evaluationDate();
 
         if ( fixingDate.gt(today) || (fixingDate.equals(today) && forecastTodaysFixing) ) {
@@ -163,21 +165,13 @@ public abstract class InterestRateIndex extends Index implements Observer {
     }
 
     public Date fixingDate(final Date valueDate) {
-        // Phase Bug-Fix-2 align: v1.42.1 advances BACKWARD by fixingDays
-        // (interestrateindex.hpp:104-108). The Java port had positive
-        // fixingDays here, which sent the fixing date FORWARD by 2 BD
-        // instead of backward, breaking the entire IborIndex.fixing(today)
-        // contract during PiecewiseYieldCurve bootstrap. The forward sign
-        // was the root cause of "1 week deposit estimated rate -34.286"
-        // failures across all PiecewiseYieldCurveTest consistency tests
-        // (Linear/LogLinear-Discount, *-Zero, *-Forward, FlatForward).
-        final Date fixingDate = fixingCalendar().advance(valueDate, -fixingDays, TimeUnit.Days);
-        QL.ensure(isValidFixingDate(fixingDate), "fixing date " + fixingDate + " is not valid");
-        return fixingDate;
+        return fixingCalendar().advance(valueDate, -fixingDays, TimeUnit.Days);
     }
 
     public Date valueDate(final Date fixingDate) {
-        QL.require(isValidFixingDate(fixingDate), "Fixing date is not valid");
+        if ( !isValidFixingDate(fixingDate) ) {
+            throw new LibraryException(fixingDate + " is not a valid fixing date");
+        }
         return fixingCalendar().advance(fixingDate, fixingDays, TimeUnit.Days);
     }
 

@@ -111,8 +111,8 @@ public abstract class Instrument extends LazyObject {
     //
 
     protected Instrument() {
-        this.NPV = Double.NaN;
-        this.errorEstimate = 0.0;
+        this.NPV = Constants.NULL_REAL;
+        this.errorEstimate = Constants.NULL_REAL;
         this.valuationDate = new Date();
         // An instrument must also hear of a new evaluation date when none of its inputs does, or when a lazy object
         // between it and the date has already passed on its first notification.
@@ -164,7 +164,7 @@ public abstract class Instrument extends LazyObject {
      */
     public final/*@Real*/double NPV() /*@ReadOnly*/ {
         calculate();
-        QL.require(isProvided(this.NPV), "NPV not provided");
+        QL.require(NPV != Constants.NULL_REAL, "NPV not provided");
         return NPV;
     }
 
@@ -173,7 +173,7 @@ public abstract class Instrument extends LazyObject {
      */
     public final/*@Real*/double errorEstimate() /*@ReadOnly*/ {
         calculate();
-        QL.require(isProvided(this.errorEstimate), "error estimate not provided");
+        QL.require(errorEstimate != Constants.NULL_REAL, "error estimate not provided");
         return errorEstimate;
     }
 
@@ -202,11 +202,6 @@ public abstract class Instrument extends LazyObject {
     public Map< String, Object > additionalResults() /*@ReadOnly*/ {
         calculate();
         return Collections.unmodifiableMap(additionalResults);
-    }
-
-    /** Results start as NaN, and engines set those they do not have to {@link Constants#NULL_REAL}. */
-    private static boolean isProvided(final double result) {
-        return !Double.isNaN(result) && result != Constants.NULL_REAL;
     }
 
     //
@@ -355,7 +350,7 @@ public abstract class Instrument extends LazyObject {
          */
         @Override
         public void reset() {
-            value = errorEstimate = Double.NaN;
+            value = errorEstimate = Constants.NULL_REAL;
             valuationDate = new Date();
             additionalResults.clear();
         }

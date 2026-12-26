@@ -140,17 +140,17 @@ public class YoYInflationLeg {
             final double gearing = CPILeg.get(gearings_, i, 1.0);
             final double spread = CPILeg.get(spreads_, i, 0.0);
             if ( gearing == 0.0 ) {
-                leg.add(new FixedRateCoupon(nominal, paymentDate,
+                leg.add(new FixedRateCoupon(paymentDate, nominal,
                         CPILeg.effectiveFixedRate(spreads_, caps_, floors_, i), paymentDayCounter_, start, end, refStart,
                         refEnd));
                 continue;
             }
             final int fixingDays = fixingDays_.length == 0 ? 0 : fixingDays_[Math.min(i, fixingDays_.length - 1)];
             if ( CPILeg.noOption(caps_, floors_, i) ) {
-                leg.add(new YoYInflationCoupon(nominal, paymentDate, start, end, fixingDays, index_, observationLag_,
+                leg.add(new YoYInflationCoupon(paymentDate, nominal, start, end, fixingDays, index_, observationLag_,
                         interpolation_, paymentDayCounter_, gearing, spread, refStart, refEnd));
             } else {
-                leg.add(new CappedFlooredYoYInflationCoupon(nominal, paymentDate, start, end, fixingDays, index_,
+                leg.add(new CappedFlooredYoYInflationCoupon(paymentDate, nominal, start, end, fixingDays, index_,
                         observationLag_, interpolation_, paymentDayCounter_, gearing, spread,
                         CPILeg.get(caps_, i, Constants.NULL_REAL), CPILeg.get(floors_, i, Constants.NULL_REAL), refStart,
                         refEnd));

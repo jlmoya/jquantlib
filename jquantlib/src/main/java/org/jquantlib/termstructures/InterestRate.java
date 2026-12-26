@@ -68,29 +68,6 @@ public class InterestRate {
     }
 
     /**
-     * Standard constructor. Assumes a {@link Frequency}.Annual
-     *
-     * @param r  represents the rate
-     * @param dc is a {@link DayCounter}
-     * @category constructors
-     */
-    public InterestRate(final/* @Rate */double r, final DayCounter dc) {
-        this(r, dc, Compounding.Continuous);
-    }
-
-    /**
-     * Standard constructor. Assumes a {@link Frequency}.Annual
-     *
-     * @param r    represents the rate
-     * @param dc   is a {@link DayCounter}
-     * @param comp is a {@link Compounding}
-     * @category constructors
-     */
-    public InterestRate(final/* @Rate */double r, final DayCounter dc, final Compounding comp) {
-        this(r, dc, comp, Frequency.Annual);
-    }
-
-    /**
      * Standard constructor.
      *
      * @param r    represents the rate

@@ -86,13 +86,16 @@ import org.jquantlib.exercise.AmericanExercise;
 import org.jquantlib.exercise.BermudanExercise;
 import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.exercise.Exercise;
+import org.jquantlib.experimental.lattices.ExtendedCoxRossRubinstein;
 import org.jquantlib.instruments.EuropeanOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.Payoff;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.VanillaOption;
-import org.jquantlib.processes.HullWhiteProcess;
-import org.jquantlib.processes.StochasticProcess;
+import org.jquantlib.model.shortrate.onefactormodels.HullWhite;
+import org.jquantlib.pricingengines.vanilla.AnalyticBSMHullWhiteEngine;
+import org.jquantlib.pricingengines.vanilla.BinomialVanillaEngine;
+import org.jquantlib.processes.BlackScholesMertonProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -109,9 +112,10 @@ import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
 
 /**
- * Calculates equity option values using HullWhite process and Cox-Ross-Rubinstein engine
+ * Calculates equity option values with the extended Cox-Ross-Rubinstein tree, whose steps follow the drift and the
+ * volatility of the process at their own times, and with a short rate that follows the Hull-White model.
  *
- * @see http://quantlib.org/reference/_equity_option_8cpp-example.html
+ * @see <a href="http://quantlib.org/reference/_equity_option_8cpp-example.html">the example of equity options</a>
  *
  * @author Richard Gomes
  */
@@ -188,24 +192,27 @@ public class CoxRossWithHullWhite implements Runnable {
         //              "Method                                       European      Bermudan      American      ";
         //              "12345678901234567890123456789012345678901234 123.567890123 123.567890123 123.567890123";
         final String fmt    = "%34s %13.9f %13.9f %13.9f\n";
-        final String fmttbd = "%34s %13.9f %13.9f %13.9f  (TO BE DONE)\n";
 
-        final StochasticProcess hwProcess = new HullWhiteProcess(flatDividendTS, 0, 0);
-        //XXX final BlackScholesMertonProcess bsmProcess = new BlackScholesMertonProcess(underlyingH, flatDividendTS, flatTermStructure, flatVolTS);
+        final BlackScholesMertonProcess bsmProcess =
+                new BlackScholesMertonProcess(underlyingH, flatDividendTS, flatTermStructure, flatVolTS);
 
-        final String method = "CoxRossRubinstein with HullWhite";
+        // the tree with a constant short rate
         final int timeSteps = 801;
+        for (final VanillaOption option : new VanillaOption[] {europeanOption, bermudanOption, americanOption}) {
+            option.setPricingEngine(new BinomialVanillaEngine<ExtendedCoxRossRubinstein>(
+                    ExtendedCoxRossRubinstein.class, bsmProcess, timeSteps));
+        }
+        System.out.printf(fmt, "Extended Cox-Ross-Rubinstein", europeanOption.NPV(), bermudanOption.NPV(),
+                americanOption.NPV());
 
-//        europeanOption.setPricingEngine(new BinomialVanillaEngine<ExtendedCoxRossRubinstein>(hwProcess, timeSteps) { /* anpnymous */ } );
-//        bermudanOption.setPricingEngine(new BinomialVanillaEngine<ExtendedCoxRossRubinstein>(hwProcess, timeSteps) { /* anpnymous */ } );
-//        americanOption.setPricingEngine(new BinomialVanillaEngine<ExtendedCoxRossRubinstein>(hwProcess, timeSteps) { /* anpnymous */ } );
-//        System.out.printf(fmt, method, europeanOption.NPV(), bermudanOption.NPV(), americanOption.NPV() );
-//
-//        clock.stopClock();
-//        clock.log();
+        // a stochastic short rate, uncorrelated with the stock; there is a formula for the European option only
+        final double equityShortRateCorrelation = 0.0;
+        europeanOption.setPricingEngine(new AnalyticBSMHullWhiteEngine(equityShortRateCorrelation, bsmProcess,
+                new HullWhite(flatTermStructure, 0.1, 0.01)));
+        System.out.printf(fmt, "Black-Scholes with Hull-White", europeanOption.NPV(), Double.NaN, Double.NaN);
 
-        throw new UnsupportedOperationException();
-
+        clock.stopClock();
+        clock.log();
     }
 
 }

@@ -131,7 +131,7 @@ public class CmsSpreadCoupon extends FloatingRateCoupon {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< CmsSpreadCoupon > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< CmsSpreadCoupon > v = (pv != null) ? pv.visitor(CmsSpreadCoupon.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

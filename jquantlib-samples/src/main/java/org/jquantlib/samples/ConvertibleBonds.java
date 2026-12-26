@@ -132,7 +132,7 @@ public class ConvertibleBonds implements Runnable {
         final DividendSchedule dividends = new DividendSchedule();
         final CallabilitySchedule callability = new CallabilitySchedule();
 
-        final double[] coupons = new double[] { 1.0, 0.05 };
+        final double[] coupons = { 0.05 };
 
         final DayCounter bondDayCount = new Thirty360();
 

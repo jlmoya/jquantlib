@@ -78,7 +78,7 @@ public final class NullPayoff extends Payoff {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< NullPayoff > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< NullPayoff > v = (pv != null) ? pv.visitor(NullPayoff.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

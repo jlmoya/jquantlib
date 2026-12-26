@@ -108,7 +108,7 @@ public final class AssetOrNothingPayoff extends StrikedTypePayoff {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< AssetOrNothingPayoff > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< AssetOrNothingPayoff > v = (pv != null) ? pv.visitor(AssetOrNothingPayoff.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

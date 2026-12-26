@@ -120,7 +120,7 @@ public sealed class DoubleStickyRatchetPayoff extends Payoff
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< DoubleStickyRatchetPayoff > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< DoubleStickyRatchetPayoff > v = (pv != null) ? pv.visitor(DoubleStickyRatchetPayoff.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

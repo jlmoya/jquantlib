@@ -139,7 +139,7 @@ public class MakeYoYInflationCapFloor {
     }
 
     public MakeYoYInflationCapFloor withAtmStrike(final Handle< YieldTermStructure > nominalTermStructure) {
-        QL.require(strike_ == Constants.NULL_REAL || Double.isNaN(strike_), "explicit strike already given");
+        QL.require(strike_ == Constants.NULL_REAL, "explicit strike already given");
         this.nominalTermStructure_ = nominalTermStructure;
         return this;
     }

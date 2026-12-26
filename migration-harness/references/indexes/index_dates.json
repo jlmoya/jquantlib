@@ -1,0 +1,2709 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "BMA": [
+          42094,
+          42096,
+          42096,
+          true
+        ],
+        "Custom": [
+          42093,
+          42101,
+          42186,
+          true
+        ],
+        "EURLibor3M": [
+          42093,
+          42101,
+          42186,
+          true
+        ],
+        "Estr": [
+          42095,
+          42095,
+          42096,
+          true
+        ],
+        "Euribor6M": [
+          42093,
+          42101,
+          42278,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42093,
+          42101,
+          43922,
+          true
+        ],
+        "GBPLibor1M": [
+          42095,
+          42095,
+          42125,
+          true
+        ],
+        "USDLibor6M": [
+          42093,
+          42101,
+          42278,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42095"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42095,
+          "April 2nd, 2015 is not a valid fixing date",
+          42103,
+          false
+        ],
+        "Custom": [
+          42094,
+          42101,
+          42187,
+          true
+        ],
+        "EURLibor3M": [
+          42094,
+          42102,
+          42187,
+          true
+        ],
+        "Estr": [
+          42096,
+          42096,
+          42101,
+          true
+        ],
+        "Euribor6M": [
+          42094,
+          42102,
+          42279,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42094,
+          42102,
+          43923,
+          true
+        ],
+        "GBPLibor1M": [
+          42096,
+          42096,
+          42129,
+          true
+        ],
+        "USDLibor6M": [
+          42094,
+          42102,
+          42279,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42096"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42096,
+          "April 3rd, 2015 is not a valid fixing date",
+          42103,
+          false
+        ],
+        "Custom": [
+          42095,
+          "Fixing date April 3rd, 2015 is not valid",
+          42188,
+          false
+        ],
+        "EURLibor3M": [
+          42095,
+          "Fixing date April 3rd, 2015 is not valid",
+          42188,
+          false
+        ],
+        "Estr": [
+          42101,
+          "April 3rd, 2015 is not a valid fixing date",
+          42101,
+          false
+        ],
+        "Euribor6M": [
+          42095,
+          "April 3rd, 2015 is not a valid fixing date",
+          42282,
+          false
+        ],
+        "EuriborSwap5Y": [
+          42095,
+          "April 3rd, 2015 is not a valid fixing date",
+          43928,
+          false
+        ],
+        "GBPLibor1M": [
+          42101,
+          "Fixing date April 3rd, 2015 is not valid",
+          42129,
+          false
+        ],
+        "USDLibor6M": [
+          42095,
+          "Fixing date April 3rd, 2015 is not valid",
+          42282,
+          false
+        ]
+      },
+      "inputs": {},
+      "name": "42097"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42097,
+          "April 4th, 2015 is not a valid fixing date",
+          42103,
+          false
+        ],
+        "Custom": [
+          42096,
+          "Fixing date April 4th, 2015 is not valid",
+          42191,
+          false
+        ],
+        "EURLibor3M": [
+          42095,
+          "Fixing date April 4th, 2015 is not valid",
+          42191,
+          false
+        ],
+        "Estr": [
+          42101,
+          "April 4th, 2015 is not a valid fixing date",
+          42101,
+          false
+        ],
+        "Euribor6M": [
+          42095,
+          "April 4th, 2015 is not a valid fixing date",
+          42282,
+          false
+        ],
+        "EuriborSwap5Y": [
+          42095,
+          "April 4th, 2015 is not a valid fixing date",
+          43928,
+          false
+        ],
+        "GBPLibor1M": [
+          42101,
+          "Fixing date April 4th, 2015 is not valid",
+          42129,
+          false
+        ],
+        "USDLibor6M": [
+          42095,
+          "Fixing date April 4th, 2015 is not valid",
+          42282,
+          false
+        ]
+      },
+      "inputs": {},
+      "name": "42098"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42097,
+          "April 5th, 2015 is not a valid fixing date",
+          42103,
+          false
+        ],
+        "Custom": [
+          42096,
+          "Fixing date April 5th, 2015 is not valid",
+          42191,
+          false
+        ],
+        "EURLibor3M": [
+          42095,
+          "Fixing date April 5th, 2015 is not valid",
+          42191,
+          false
+        ],
+        "Estr": [
+          42101,
+          "April 5th, 2015 is not a valid fixing date",
+          42101,
+          false
+        ],
+        "Euribor6M": [
+          42095,
+          "April 5th, 2015 is not a valid fixing date",
+          42282,
+          false
+        ],
+        "EuriborSwap5Y": [
+          42095,
+          "April 5th, 2015 is not a valid fixing date",
+          43928,
+          false
+        ],
+        "GBPLibor1M": [
+          42101,
+          "Fixing date April 5th, 2015 is not valid",
+          42129,
+          false
+        ],
+        "USDLibor6M": [
+          42095,
+          "Fixing date April 5th, 2015 is not valid",
+          42282,
+          false
+        ]
+      },
+      "inputs": {},
+      "name": "42099"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42097,
+          "April 6th, 2015 is not a valid fixing date",
+          42103,
+          false
+        ],
+        "Custom": [
+          42096,
+          "Fixing date April 6th, 2015 is not valid",
+          42191,
+          false
+        ],
+        "EURLibor3M": [
+          42095,
+          "Fixing date April 6th, 2015 is not valid",
+          42191,
+          false
+        ],
+        "Estr": [
+          42101,
+          "April 6th, 2015 is not a valid fixing date",
+          42101,
+          false
+        ],
+        "Euribor6M": [
+          42095,
+          "April 6th, 2015 is not a valid fixing date",
+          42283,
+          false
+        ],
+        "EuriborSwap5Y": [
+          42095,
+          "April 6th, 2015 is not a valid fixing date",
+          43928,
+          false
+        ],
+        "GBPLibor1M": [
+          42101,
+          "Fixing date April 6th, 2015 is not valid",
+          42130,
+          false
+        ],
+        "USDLibor6M": [
+          42095,
+          "Fixing date April 6th, 2015 is not valid",
+          42283,
+          false
+        ]
+      },
+      "inputs": {},
+      "name": "42100"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42100,
+          "April 7th, 2015 is not a valid fixing date",
+          42103,
+          false
+        ],
+        "Custom": [
+          42096,
+          42103,
+          42192,
+          true
+        ],
+        "EURLibor3M": [
+          42095,
+          42103,
+          42192,
+          true
+        ],
+        "Estr": [
+          42101,
+          42101,
+          42102,
+          true
+        ],
+        "Euribor6M": [
+          42095,
+          42103,
+          42284,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42095,
+          42103,
+          43928,
+          true
+        ],
+        "GBPLibor1M": [
+          42101,
+          42101,
+          42131,
+          true
+        ],
+        "USDLibor6M": [
+          42095,
+          42103,
+          42284,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42101"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42101,
+          42103,
+          42103,
+          true
+        ],
+        "Custom": [
+          42096,
+          42104,
+          42193,
+          true
+        ],
+        "EURLibor3M": [
+          42096,
+          42104,
+          42193,
+          true
+        ],
+        "Estr": [
+          42102,
+          42102,
+          42103,
+          true
+        ],
+        "Euribor6M": [
+          42096,
+          42104,
+          42285,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42096,
+          42104,
+          43929,
+          true
+        ],
+        "GBPLibor1M": [
+          42102,
+          42102,
+          42132,
+          true
+        ],
+        "USDLibor6M": [
+          42096,
+          42104,
+          42285,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42102"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42102,
+          "April 9th, 2015 is not a valid fixing date",
+          42110,
+          false
+        ],
+        "Custom": [
+          42101,
+          42107,
+          42194,
+          true
+        ],
+        "EURLibor3M": [
+          42101,
+          42107,
+          42194,
+          true
+        ],
+        "Estr": [
+          42103,
+          42103,
+          42104,
+          true
+        ],
+        "Euribor6M": [
+          42101,
+          42107,
+          42286,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42101,
+          42107,
+          43930,
+          true
+        ],
+        "GBPLibor1M": [
+          42103,
+          42103,
+          42135,
+          true
+        ],
+        "USDLibor6M": [
+          42101,
+          42107,
+          42286,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42103"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42103,
+          "April 10th, 2015 is not a valid fixing date",
+          42110,
+          false
+        ],
+        "Custom": [
+          42102,
+          42108,
+          42195,
+          true
+        ],
+        "EURLibor3M": [
+          42102,
+          42108,
+          42195,
+          true
+        ],
+        "Estr": [
+          42104,
+          42104,
+          42107,
+          true
+        ],
+        "Euribor6M": [
+          42102,
+          42108,
+          42289,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42102,
+          42108,
+          43935,
+          true
+        ],
+        "GBPLibor1M": [
+          42104,
+          42104,
+          42135,
+          true
+        ],
+        "USDLibor6M": [
+          42102,
+          42108,
+          42290,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42104"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42124,
+          "May 1st, 2015 is not a valid fixing date",
+          42131,
+          false
+        ],
+        "Custom": [
+          42123,
+          "Fixing date May 1st, 2015 is not valid",
+          42219,
+          false
+        ],
+        "EURLibor3M": [
+          42123,
+          "Fixing date May 1st, 2015 is not valid",
+          42219,
+          false
+        ],
+        "Estr": [
+          42128,
+          "May 1st, 2015 is not a valid fixing date",
+          42128,
+          false
+        ],
+        "Euribor6M": [
+          42123,
+          "May 1st, 2015 is not a valid fixing date",
+          42310,
+          false
+        ],
+        "EuriborSwap5Y": [
+          42123,
+          "May 1st, 2015 is not a valid fixing date",
+          43955,
+          false
+        ],
+        "GBPLibor1M": [
+          42125,
+          42125,
+          42156,
+          true
+        ],
+        "USDLibor6M": [
+          42123,
+          42130,
+          42310,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42125"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42125,
+          "May 2nd, 2015 is not a valid fixing date",
+          42131,
+          false
+        ],
+        "Custom": [
+          42124,
+          "Fixing date May 2nd, 2015 is not valid",
+          42219,
+          false
+        ],
+        "EURLibor3M": [
+          42123,
+          "Fixing date May 2nd, 2015 is not valid",
+          42219,
+          false
+        ],
+        "Estr": [
+          42128,
+          "May 2nd, 2015 is not a valid fixing date",
+          42128,
+          false
+        ],
+        "Euribor6M": [
+          42123,
+          "May 2nd, 2015 is not a valid fixing date",
+          42310,
+          false
+        ],
+        "EuriborSwap5Y": [
+          42123,
+          "May 2nd, 2015 is not a valid fixing date",
+          43955,
+          false
+        ],
+        "GBPLibor1M": [
+          42129,
+          "Fixing date May 2nd, 2015 is not valid",
+          42157,
+          false
+        ],
+        "USDLibor6M": [
+          42124,
+          "Fixing date May 2nd, 2015 is not valid",
+          42310,
+          false
+        ]
+      },
+      "inputs": {},
+      "name": "42126"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42125,
+          "May 3rd, 2015 is not a valid fixing date",
+          42131,
+          false
+        ],
+        "Custom": [
+          42124,
+          "Fixing date May 3rd, 2015 is not valid",
+          42219,
+          false
+        ],
+        "EURLibor3M": [
+          42123,
+          "Fixing date May 3rd, 2015 is not valid",
+          42219,
+          false
+        ],
+        "Estr": [
+          42128,
+          "May 3rd, 2015 is not a valid fixing date",
+          42128,
+          false
+        ],
+        "Euribor6M": [
+          42123,
+          "May 3rd, 2015 is not a valid fixing date",
+          42311,
+          false
+        ],
+        "EuriborSwap5Y": [
+          42123,
+          "May 3rd, 2015 is not a valid fixing date",
+          43955,
+          false
+        ],
+        "GBPLibor1M": [
+          42129,
+          "Fixing date May 3rd, 2015 is not valid",
+          42158,
+          false
+        ],
+        "USDLibor6M": [
+          42124,
+          "Fixing date May 3rd, 2015 is not valid",
+          42311,
+          false
+        ]
+      },
+      "inputs": {},
+      "name": "42127"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42125,
+          "May 4th, 2015 is not a valid fixing date",
+          42131,
+          false
+        ],
+        "Custom": [
+          42124,
+          42130,
+          42220,
+          true
+        ],
+        "EURLibor3M": [
+          42123,
+          "Fixing date May 4th, 2015 is not valid",
+          42220,
+          false
+        ],
+        "Estr": [
+          42128,
+          42128,
+          42129,
+          true
+        ],
+        "Euribor6M": [
+          42123,
+          42130,
+          42312,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42123,
+          42130,
+          43955,
+          true
+        ],
+        "GBPLibor1M": [
+          42129,
+          "Fixing date May 4th, 2015 is not valid",
+          42159,
+          false
+        ],
+        "USDLibor6M": [
+          42124,
+          "Fixing date May 4th, 2015 is not valid",
+          42312,
+          false
+        ]
+      },
+      "inputs": {},
+      "name": "42128"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42128,
+          "May 5th, 2015 is not a valid fixing date",
+          42131,
+          false
+        ],
+        "Custom": [
+          42124,
+          42131,
+          42221,
+          true
+        ],
+        "EURLibor3M": [
+          42124,
+          42131,
+          42221,
+          true
+        ],
+        "Estr": [
+          42129,
+          42129,
+          42130,
+          true
+        ],
+        "Euribor6M": [
+          42124,
+          42131,
+          42313,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42124,
+          42131,
+          43956,
+          true
+        ],
+        "GBPLibor1M": [
+          42129,
+          42129,
+          42160,
+          true
+        ],
+        "USDLibor6M": [
+          42124,
+          42131,
+          42313,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42129"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42129,
+          42131,
+          42131,
+          true
+        ],
+        "Custom": [
+          42128,
+          42132,
+          42222,
+          true
+        ],
+        "EURLibor3M": [
+          42124,
+          42132,
+          42222,
+          true
+        ],
+        "Estr": [
+          42130,
+          42130,
+          42131,
+          true
+        ],
+        "Euribor6M": [
+          42128,
+          42132,
+          42314,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42128,
+          42132,
+          43957,
+          true
+        ],
+        "GBPLibor1M": [
+          42130,
+          42130,
+          42163,
+          true
+        ],
+        "USDLibor6M": [
+          42125,
+          42132,
+          42314,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42130"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42130,
+          "May 7th, 2015 is not a valid fixing date",
+          42138,
+          false
+        ],
+        "Custom": [
+          42129,
+          42135,
+          42223,
+          true
+        ],
+        "EURLibor3M": [
+          42129,
+          42135,
+          42223,
+          true
+        ],
+        "Estr": [
+          42131,
+          42131,
+          42132,
+          true
+        ],
+        "Euribor6M": [
+          42129,
+          42135,
+          42317,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42129,
+          42135,
+          43958,
+          true
+        ],
+        "GBPLibor1M": [
+          42131,
+          42131,
+          42163,
+          true
+        ],
+        "USDLibor6M": [
+          42129,
+          42135,
+          42317,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42131"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42131,
+          "May 8th, 2015 is not a valid fixing date",
+          42138,
+          false
+        ],
+        "Custom": [
+          42130,
+          42136,
+          42226,
+          true
+        ],
+        "EURLibor3M": [
+          42130,
+          42136,
+          42226,
+          true
+        ],
+        "Estr": [
+          42132,
+          42132,
+          42135,
+          true
+        ],
+        "Euribor6M": [
+          42130,
+          42136,
+          42317,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42130,
+          42136,
+          43959,
+          true
+        ],
+        "GBPLibor1M": [
+          42132,
+          42132,
+          42163,
+          true
+        ],
+        "USDLibor6M": [
+          42130,
+          42136,
+          42317,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42132"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42132,
+          "May 9th, 2015 is not a valid fixing date",
+          42138,
+          false
+        ],
+        "Custom": [
+          42131,
+          "Fixing date May 9th, 2015 is not valid",
+          42226,
+          false
+        ],
+        "EURLibor3M": [
+          42131,
+          "Fixing date May 9th, 2015 is not valid",
+          42226,
+          false
+        ],
+        "Estr": [
+          42135,
+          "May 9th, 2015 is not a valid fixing date",
+          42135,
+          false
+        ],
+        "Euribor6M": [
+          42131,
+          "May 9th, 2015 is not a valid fixing date",
+          42317,
+          false
+        ],
+        "EuriborSwap5Y": [
+          42131,
+          "May 9th, 2015 is not a valid fixing date",
+          43962,
+          false
+        ],
+        "GBPLibor1M": [
+          42135,
+          "Fixing date May 9th, 2015 is not valid",
+          42164,
+          false
+        ],
+        "USDLibor6M": [
+          42131,
+          "Fixing date May 9th, 2015 is not valid",
+          42317,
+          false
+        ]
+      },
+      "inputs": {},
+      "name": "42133"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42132,
+          "May 10th, 2015 is not a valid fixing date",
+          42138,
+          false
+        ],
+        "Custom": [
+          42131,
+          "Fixing date May 10th, 2015 is not valid",
+          42226,
+          false
+        ],
+        "EURLibor3M": [
+          42131,
+          "Fixing date May 10th, 2015 is not valid",
+          42226,
+          false
+        ],
+        "Estr": [
+          42135,
+          "May 10th, 2015 is not a valid fixing date",
+          42135,
+          false
+        ],
+        "Euribor6M": [
+          42131,
+          "May 10th, 2015 is not a valid fixing date",
+          42318,
+          false
+        ],
+        "EuriborSwap5Y": [
+          42131,
+          "May 10th, 2015 is not a valid fixing date",
+          43962,
+          false
+        ],
+        "GBPLibor1M": [
+          42135,
+          "Fixing date May 10th, 2015 is not valid",
+          42165,
+          false
+        ],
+        "USDLibor6M": [
+          42131,
+          "Fixing date May 10th, 2015 is not valid",
+          42318,
+          false
+        ]
+      },
+      "inputs": {},
+      "name": "42134"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42185,
+          42187,
+          42187,
+          true
+        ],
+        "Custom": [
+          42184,
+          42191,
+          42278,
+          true
+        ],
+        "EURLibor3M": [
+          42184,
+          42188,
+          42278,
+          true
+        ],
+        "Estr": [
+          42186,
+          42186,
+          42187,
+          true
+        ],
+        "Euribor6M": [
+          42184,
+          42188,
+          42373,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42184,
+          42188,
+          44013,
+          true
+        ],
+        "GBPLibor1M": [
+          42186,
+          42186,
+          42219,
+          true
+        ],
+        "USDLibor6M": [
+          42184,
+          42188,
+          42373,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42186"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42186,
+          "July 2nd, 2015 is not a valid fixing date",
+          42194,
+          false
+        ],
+        "Custom": [
+          42185,
+          42192,
+          42279,
+          true
+        ],
+        "EURLibor3M": [
+          42185,
+          42191,
+          42279,
+          true
+        ],
+        "Estr": [
+          42187,
+          42187,
+          42188,
+          true
+        ],
+        "Euribor6M": [
+          42185,
+          42191,
+          42373,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42185,
+          42191,
+          44014,
+          true
+        ],
+        "GBPLibor1M": [
+          42187,
+          42187,
+          42219,
+          true
+        ],
+        "USDLibor6M": [
+          42185,
+          42191,
+          42373,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42187"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42187,
+          "July 3rd, 2015 is not a valid fixing date",
+          42194,
+          false
+        ],
+        "Custom": [
+          42186,
+          42192,
+          42282,
+          true
+        ],
+        "EURLibor3M": [
+          42186,
+          42192,
+          42282,
+          true
+        ],
+        "Estr": [
+          42188,
+          42188,
+          42191,
+          true
+        ],
+        "Euribor6M": [
+          42186,
+          42192,
+          42373,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42186,
+          42192,
+          44015,
+          true
+        ],
+        "GBPLibor1M": [
+          42188,
+          42188,
+          42219,
+          true
+        ],
+        "USDLibor6M": [
+          42186,
+          42192,
+          42373,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42188"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42187,
+          "July 4th, 2015 is not a valid fixing date",
+          42194,
+          false
+        ],
+        "Custom": [
+          42186,
+          "Fixing date July 4th, 2015 is not valid",
+          42282,
+          false
+        ],
+        "EURLibor3M": [
+          42187,
+          "Fixing date July 4th, 2015 is not valid",
+          42282,
+          false
+        ],
+        "Estr": [
+          42191,
+          "July 4th, 2015 is not a valid fixing date",
+          42191,
+          false
+        ],
+        "Euribor6M": [
+          42187,
+          "July 4th, 2015 is not a valid fixing date",
+          42373,
+          false
+        ],
+        "EuriborSwap5Y": [
+          42187,
+          "July 4th, 2015 is not a valid fixing date",
+          44018,
+          false
+        ],
+        "GBPLibor1M": [
+          42191,
+          "Fixing date July 4th, 2015 is not valid",
+          42220,
+          false
+        ],
+        "USDLibor6M": [
+          42187,
+          "Fixing date July 4th, 2015 is not valid",
+          42373,
+          false
+        ]
+      },
+      "inputs": {},
+      "name": "42189"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42187,
+          "July 5th, 2015 is not a valid fixing date",
+          42194,
+          false
+        ],
+        "Custom": [
+          42186,
+          "Fixing date July 5th, 2015 is not valid",
+          42282,
+          false
+        ],
+        "EURLibor3M": [
+          42187,
+          "Fixing date July 5th, 2015 is not valid",
+          42282,
+          false
+        ],
+        "Estr": [
+          42191,
+          "July 5th, 2015 is not a valid fixing date",
+          42191,
+          false
+        ],
+        "Euribor6M": [
+          42187,
+          "July 5th, 2015 is not a valid fixing date",
+          42374,
+          false
+        ],
+        "EuriborSwap5Y": [
+          42187,
+          "July 5th, 2015 is not a valid fixing date",
+          44018,
+          false
+        ],
+        "GBPLibor1M": [
+          42191,
+          "Fixing date July 5th, 2015 is not valid",
+          42221,
+          false
+        ],
+        "USDLibor6M": [
+          42187,
+          "Fixing date July 5th, 2015 is not valid",
+          42374,
+          false
+        ]
+      },
+      "inputs": {},
+      "name": "42190"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42187,
+          "July 6th, 2015 is not a valid fixing date",
+          42194,
+          false
+        ],
+        "Custom": [
+          42186,
+          42193,
+          42283,
+          true
+        ],
+        "EURLibor3M": [
+          42187,
+          42193,
+          42283,
+          true
+        ],
+        "Estr": [
+          42191,
+          42191,
+          42192,
+          true
+        ],
+        "Euribor6M": [
+          42187,
+          42193,
+          42375,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42187,
+          42193,
+          44018,
+          true
+        ],
+        "GBPLibor1M": [
+          42191,
+          42191,
+          42222,
+          true
+        ],
+        "USDLibor6M": [
+          42187,
+          42193,
+          42375,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42191"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42191,
+          "July 7th, 2015 is not a valid fixing date",
+          42194,
+          false
+        ],
+        "Custom": [
+          42187,
+          42194,
+          42284,
+          true
+        ],
+        "EURLibor3M": [
+          42188,
+          42194,
+          42284,
+          true
+        ],
+        "Estr": [
+          42192,
+          42192,
+          42193,
+          true
+        ],
+        "Euribor6M": [
+          42188,
+          42194,
+          42376,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42188,
+          42194,
+          44019,
+          true
+        ],
+        "GBPLibor1M": [
+          42192,
+          42192,
+          42223,
+          true
+        ],
+        "USDLibor6M": [
+          42188,
+          42194,
+          42376,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42192"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42192,
+          42194,
+          42194,
+          true
+        ],
+        "Custom": [
+          42191,
+          42195,
+          42285,
+          true
+        ],
+        "EURLibor3M": [
+          42191,
+          42195,
+          42285,
+          true
+        ],
+        "Estr": [
+          42193,
+          42193,
+          42194,
+          true
+        ],
+        "Euribor6M": [
+          42191,
+          42195,
+          42377,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42191,
+          42195,
+          44020,
+          true
+        ],
+        "GBPLibor1M": [
+          42193,
+          42193,
+          42226,
+          true
+        ],
+        "USDLibor6M": [
+          42191,
+          42195,
+          42377,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42193"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42193,
+          "July 9th, 2015 is not a valid fixing date",
+          42201,
+          false
+        ],
+        "Custom": [
+          42192,
+          42198,
+          42286,
+          true
+        ],
+        "EURLibor3M": [
+          42192,
+          42198,
+          42286,
+          true
+        ],
+        "Estr": [
+          42194,
+          42194,
+          42195,
+          true
+        ],
+        "Euribor6M": [
+          42192,
+          42198,
+          42380,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42192,
+          42198,
+          44021,
+          true
+        ],
+        "GBPLibor1M": [
+          42194,
+          42194,
+          42226,
+          true
+        ],
+        "USDLibor6M": [
+          42192,
+          42198,
+          42380,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42194"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42194,
+          "July 10th, 2015 is not a valid fixing date",
+          42201,
+          false
+        ],
+        "Custom": [
+          42193,
+          42199,
+          42289,
+          true
+        ],
+        "EURLibor3M": [
+          42193,
+          42199,
+          42289,
+          true
+        ],
+        "Estr": [
+          42195,
+          42195,
+          42198,
+          true
+        ],
+        "Euribor6M": [
+          42193,
+          42199,
+          42380,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42193,
+          42199,
+          44022,
+          true
+        ],
+        "GBPLibor1M": [
+          42195,
+          42195,
+          42226,
+          true
+        ],
+        "USDLibor6M": [
+          42193,
+          42199,
+          42380,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42195"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42243,
+          "August 28th, 2015 is not a valid fixing date",
+          42250,
+          false
+        ],
+        "Custom": [
+          42242,
+          42248,
+          42338,
+          true
+        ],
+        "EURLibor3M": [
+          42242,
+          42248,
+          42338,
+          true
+        ],
+        "Estr": [
+          42244,
+          42244,
+          42247,
+          true
+        ],
+        "Euribor6M": [
+          42242,
+          42248,
+          42429,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42242,
+          42248,
+          44071,
+          true
+        ],
+        "GBPLibor1M": [
+          42244,
+          42244,
+          42277,
+          true
+        ],
+        "USDLibor6M": [
+          42242,
+          42249,
+          42429,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42244"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42244,
+          "August 29th, 2015 is not a valid fixing date",
+          42250,
+          false
+        ],
+        "Custom": [
+          42243,
+          "Fixing date August 29th, 2015 is not valid",
+          42338,
+          false
+        ],
+        "EURLibor3M": [
+          42243,
+          "Fixing date August 29th, 2015 is not valid",
+          42338,
+          false
+        ],
+        "Estr": [
+          42247,
+          "August 29th, 2015 is not a valid fixing date",
+          42247,
+          false
+        ],
+        "Euribor6M": [
+          42243,
+          "August 29th, 2015 is not a valid fixing date",
+          42429,
+          false
+        ],
+        "EuriborSwap5Y": [
+          42243,
+          "August 29th, 2015 is not a valid fixing date",
+          44074,
+          false
+        ],
+        "GBPLibor1M": [
+          42248,
+          "Fixing date August 29th, 2015 is not valid",
+          42277,
+          false
+        ],
+        "USDLibor6M": [
+          42243,
+          "Fixing date August 29th, 2015 is not valid",
+          42429,
+          false
+        ]
+      },
+      "inputs": {},
+      "name": "42245"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42244,
+          "August 30th, 2015 is not a valid fixing date",
+          42250,
+          false
+        ],
+        "Custom": [
+          42243,
+          "Fixing date August 30th, 2015 is not valid",
+          42338,
+          false
+        ],
+        "EURLibor3M": [
+          42243,
+          "Fixing date August 30th, 2015 is not valid",
+          42338,
+          false
+        ],
+        "Estr": [
+          42247,
+          "August 30th, 2015 is not a valid fixing date",
+          42247,
+          false
+        ],
+        "Euribor6M": [
+          42243,
+          "August 30th, 2015 is not a valid fixing date",
+          42429,
+          false
+        ],
+        "EuriborSwap5Y": [
+          42243,
+          "August 30th, 2015 is not a valid fixing date",
+          44074,
+          false
+        ],
+        "GBPLibor1M": [
+          42248,
+          "Fixing date August 30th, 2015 is not valid",
+          42277,
+          false
+        ],
+        "USDLibor6M": [
+          42243,
+          "Fixing date August 30th, 2015 is not valid",
+          42429,
+          false
+        ]
+      },
+      "inputs": {},
+      "name": "42246"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42244,
+          "August 31st, 2015 is not a valid fixing date",
+          42250,
+          false
+        ],
+        "Custom": [
+          42243,
+          42249,
+          42338,
+          true
+        ],
+        "EURLibor3M": [
+          42243,
+          "Fixing date August 31st, 2015 is not valid",
+          42338,
+          false
+        ],
+        "Estr": [
+          42247,
+          42247,
+          42248,
+          true
+        ],
+        "Euribor6M": [
+          42243,
+          42249,
+          42429,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42243,
+          42249,
+          44074,
+          true
+        ],
+        "GBPLibor1M": [
+          42248,
+          "Fixing date August 31st, 2015 is not valid",
+          42277,
+          false
+        ],
+        "USDLibor6M": [
+          42243,
+          "Fixing date August 31st, 2015 is not valid",
+          42429,
+          false
+        ]
+      },
+      "inputs": {},
+      "name": "42247"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42247,
+          "September 1st, 2015 is not a valid fixing date",
+          42250,
+          false
+        ],
+        "Custom": [
+          42244,
+          42250,
+          42339,
+          true
+        ],
+        "EURLibor3M": [
+          42244,
+          42250,
+          42339,
+          true
+        ],
+        "Estr": [
+          42248,
+          42248,
+          42249,
+          true
+        ],
+        "Euribor6M": [
+          42244,
+          42250,
+          42430,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42244,
+          42250,
+          44075,
+          true
+        ],
+        "GBPLibor1M": [
+          42248,
+          42248,
+          42278,
+          true
+        ],
+        "USDLibor6M": [
+          42243,
+          42250,
+          42430,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42248"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42248,
+          42250,
+          42250,
+          true
+        ],
+        "Custom": [
+          42247,
+          42251,
+          42340,
+          true
+        ],
+        "EURLibor3M": [
+          42244,
+          42251,
+          42340,
+          true
+        ],
+        "Estr": [
+          42249,
+          42249,
+          42250,
+          true
+        ],
+        "Euribor6M": [
+          42247,
+          42251,
+          42431,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42247,
+          42251,
+          44076,
+          true
+        ],
+        "GBPLibor1M": [
+          42249,
+          42249,
+          42279,
+          true
+        ],
+        "USDLibor6M": [
+          42244,
+          42251,
+          42431,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42249"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42249,
+          "September 3rd, 2015 is not a valid fixing date",
+          42257,
+          false
+        ],
+        "Custom": [
+          42248,
+          42255,
+          42341,
+          true
+        ],
+        "EURLibor3M": [
+          42248,
+          42254,
+          42341,
+          true
+        ],
+        "Estr": [
+          42250,
+          42250,
+          42251,
+          true
+        ],
+        "Euribor6M": [
+          42248,
+          42254,
+          42432,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42248,
+          42254,
+          44077,
+          true
+        ],
+        "GBPLibor1M": [
+          42250,
+          42250,
+          42282,
+          true
+        ],
+        "USDLibor6M": [
+          42248,
+          42255,
+          42432,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42250"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42250,
+          "September 4th, 2015 is not a valid fixing date",
+          42257,
+          false
+        ],
+        "Custom": [
+          42249,
+          42256,
+          42342,
+          true
+        ],
+        "EURLibor3M": [
+          42249,
+          42255,
+          42342,
+          true
+        ],
+        "Estr": [
+          42251,
+          42251,
+          42254,
+          true
+        ],
+        "Euribor6M": [
+          42249,
+          42255,
+          42433,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42249,
+          42255,
+          44078,
+          true
+        ],
+        "GBPLibor1M": [
+          42251,
+          42251,
+          42282,
+          true
+        ],
+        "USDLibor6M": [
+          42249,
+          42255,
+          42433,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42251"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42251,
+          "September 5th, 2015 is not a valid fixing date",
+          42257,
+          false
+        ],
+        "Custom": [
+          42250,
+          "Fixing date September 5th, 2015 is not valid",
+          42345,
+          false
+        ],
+        "EURLibor3M": [
+          42250,
+          "Fixing date September 5th, 2015 is not valid",
+          42345,
+          false
+        ],
+        "Estr": [
+          42254,
+          "September 5th, 2015 is not a valid fixing date",
+          42254,
+          false
+        ],
+        "Euribor6M": [
+          42250,
+          "September 5th, 2015 is not a valid fixing date",
+          42436,
+          false
+        ],
+        "EuriborSwap5Y": [
+          42250,
+          "September 5th, 2015 is not a valid fixing date",
+          44081,
+          false
+        ],
+        "GBPLibor1M": [
+          42254,
+          "Fixing date September 5th, 2015 is not valid",
+          42282,
+          false
+        ],
+        "USDLibor6M": [
+          42250,
+          "Fixing date September 5th, 2015 is not valid",
+          42436,
+          false
+        ]
+      },
+      "inputs": {},
+      "name": "42252"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42251,
+          "September 6th, 2015 is not a valid fixing date",
+          42257,
+          false
+        ],
+        "Custom": [
+          42250,
+          "Fixing date September 6th, 2015 is not valid",
+          42345,
+          false
+        ],
+        "EURLibor3M": [
+          42250,
+          "Fixing date September 6th, 2015 is not valid",
+          42345,
+          false
+        ],
+        "Estr": [
+          42254,
+          "September 6th, 2015 is not a valid fixing date",
+          42254,
+          false
+        ],
+        "Euribor6M": [
+          42250,
+          "September 6th, 2015 is not a valid fixing date",
+          42436,
+          false
+        ],
+        "EuriborSwap5Y": [
+          42250,
+          "September 6th, 2015 is not a valid fixing date",
+          44081,
+          false
+        ],
+        "GBPLibor1M": [
+          42254,
+          "Fixing date September 6th, 2015 is not valid",
+          42283,
+          false
+        ],
+        "USDLibor6M": [
+          42250,
+          "Fixing date September 6th, 2015 is not valid",
+          42436,
+          false
+        ]
+      },
+      "inputs": {},
+      "name": "42253"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42360,
+          42362,
+          42362,
+          true
+        ],
+        "Custom": [
+          42359,
+          42367,
+          42452,
+          true
+        ],
+        "EURLibor3M": [
+          42359,
+          42366,
+          42452,
+          true
+        ],
+        "Estr": [
+          42361,
+          42361,
+          42362,
+          true
+        ],
+        "Euribor6M": [
+          42359,
+          42366,
+          42544,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42359,
+          42366,
+          44188,
+          true
+        ],
+        "GBPLibor1M": [
+          42361,
+          42361,
+          42394,
+          true
+        ],
+        "USDLibor6M": [
+          42359,
+          42367,
+          42544,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42361"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42361,
+          "December 24th, 2015 is not a valid fixing date",
+          42369,
+          false
+        ],
+        "Custom": [
+          42360,
+          42367,
+          42453,
+          true
+        ],
+        "EURLibor3M": [
+          42360,
+          42367,
+          42453,
+          true
+        ],
+        "Estr": [
+          42362,
+          42362,
+          42366,
+          true
+        ],
+        "Euribor6M": [
+          42360,
+          42367,
+          42545,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42360,
+          42367,
+          44189,
+          true
+        ],
+        "GBPLibor1M": [
+          42362,
+          42362,
+          42394,
+          true
+        ],
+        "USDLibor6M": [
+          42360,
+          42368,
+          42545,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42362"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42362,
+          "December 25th, 2015 is not a valid fixing date",
+          42369,
+          false
+        ],
+        "Custom": [
+          42361,
+          "Fixing date December 25th, 2015 is not valid",
+          42458,
+          false
+        ],
+        "EURLibor3M": [
+          42361,
+          "Fixing date December 25th, 2015 is not valid",
+          42458,
+          false
+        ],
+        "Estr": [
+          42366,
+          "December 25th, 2015 is not a valid fixing date",
+          42366,
+          false
+        ],
+        "Euribor6M": [
+          42361,
+          "December 25th, 2015 is not a valid fixing date",
+          42548,
+          false
+        ],
+        "EuriborSwap5Y": [
+          42361,
+          "December 25th, 2015 is not a valid fixing date",
+          44193,
+          false
+        ],
+        "GBPLibor1M": [
+          42367,
+          "Fixing date December 25th, 2015 is not valid",
+          42394,
+          false
+        ],
+        "USDLibor6M": [
+          42361,
+          "Fixing date December 25th, 2015 is not valid",
+          42548,
+          false
+        ]
+      },
+      "inputs": {},
+      "name": "42363"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42362,
+          "December 26th, 2015 is not a valid fixing date",
+          42369,
+          false
+        ],
+        "Custom": [
+          42361,
+          "Fixing date December 26th, 2015 is not valid",
+          42458,
+          false
+        ],
+        "EURLibor3M": [
+          42361,
+          "Fixing date December 26th, 2015 is not valid",
+          42458,
+          false
+        ],
+        "Estr": [
+          42366,
+          "December 26th, 2015 is not a valid fixing date",
+          42366,
+          false
+        ],
+        "Euribor6M": [
+          42361,
+          "December 26th, 2015 is not a valid fixing date",
+          42548,
+          false
+        ],
+        "EuriborSwap5Y": [
+          42361,
+          "December 26th, 2015 is not a valid fixing date",
+          44193,
+          false
+        ],
+        "GBPLibor1M": [
+          42367,
+          "Fixing date December 26th, 2015 is not valid",
+          42395,
+          false
+        ],
+        "USDLibor6M": [
+          42361,
+          "Fixing date December 26th, 2015 is not valid",
+          42548,
+          false
+        ]
+      },
+      "inputs": {},
+      "name": "42364"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42362,
+          "December 27th, 2015 is not a valid fixing date",
+          42369,
+          false
+        ],
+        "Custom": [
+          42361,
+          "Fixing date December 27th, 2015 is not valid",
+          42458,
+          false
+        ],
+        "EURLibor3M": [
+          42361,
+          "Fixing date December 27th, 2015 is not valid",
+          42458,
+          false
+        ],
+        "Estr": [
+          42366,
+          "December 27th, 2015 is not a valid fixing date",
+          42366,
+          false
+        ],
+        "Euribor6M": [
+          42361,
+          "December 27th, 2015 is not a valid fixing date",
+          42548,
+          false
+        ],
+        "EuriborSwap5Y": [
+          42361,
+          "December 27th, 2015 is not a valid fixing date",
+          44193,
+          false
+        ],
+        "GBPLibor1M": [
+          42367,
+          "Fixing date December 27th, 2015 is not valid",
+          42396,
+          false
+        ],
+        "USDLibor6M": [
+          42361,
+          "Fixing date December 27th, 2015 is not valid",
+          42548,
+          false
+        ]
+      },
+      "inputs": {},
+      "name": "42365"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42362,
+          "December 28th, 2015 is not a valid fixing date",
+          42369,
+          false
+        ],
+        "Custom": [
+          42361,
+          42368,
+          42458,
+          true
+        ],
+        "EURLibor3M": [
+          42361,
+          "Fixing date December 28th, 2015 is not valid",
+          42458,
+          false
+        ],
+        "Estr": [
+          42366,
+          42366,
+          42367,
+          true
+        ],
+        "Euribor6M": [
+          42361,
+          42368,
+          42549,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42361,
+          42368,
+          44193,
+          true
+        ],
+        "GBPLibor1M": [
+          42367,
+          "Fixing date December 28th, 2015 is not valid",
+          42397,
+          false
+        ],
+        "USDLibor6M": [
+          42361,
+          "Fixing date December 28th, 2015 is not valid",
+          42549,
+          false
+        ]
+      },
+      "inputs": {},
+      "name": "42366"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42366,
+          "December 29th, 2015 is not a valid fixing date",
+          42369,
+          false
+        ],
+        "Custom": [
+          42362,
+          42369,
+          42458,
+          true
+        ],
+        "EURLibor3M": [
+          42362,
+          42369,
+          42458,
+          true
+        ],
+        "Estr": [
+          42367,
+          42367,
+          42368,
+          true
+        ],
+        "Euribor6M": [
+          42362,
+          42369,
+          42550,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42362,
+          42369,
+          44194,
+          true
+        ],
+        "GBPLibor1M": [
+          42367,
+          42367,
+          42398,
+          true
+        ],
+        "USDLibor6M": [
+          42361,
+          42369,
+          42550,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42367"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42367,
+          42369,
+          42369,
+          true
+        ],
+        "Custom": [
+          42366,
+          42373,
+          42459,
+          true
+        ],
+        "EURLibor3M": [
+          42362,
+          42373,
+          42459,
+          true
+        ],
+        "Estr": [
+          42368,
+          42368,
+          42369,
+          true
+        ],
+        "Euribor6M": [
+          42366,
+          42373,
+          42551,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42366,
+          42373,
+          44195,
+          true
+        ],
+        "GBPLibor1M": [
+          42368,
+          42368,
+          42398,
+          true
+        ],
+        "USDLibor6M": [
+          42362,
+          42373,
+          42551,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42368"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42368,
+          "December 31st, 2015 is not a valid fixing date",
+          42376,
+          false
+        ],
+        "Custom": [
+          42367,
+          42374,
+          42460,
+          true
+        ],
+        "EURLibor3M": [
+          42367,
+          42374,
+          42460,
+          true
+        ],
+        "Estr": [
+          42369,
+          42369,
+          42373,
+          true
+        ],
+        "Euribor6M": [
+          42367,
+          42374,
+          42551,
+          true
+        ],
+        "EuriborSwap5Y": [
+          42367,
+          42374,
+          44196,
+          true
+        ],
+        "GBPLibor1M": [
+          42369,
+          42369,
+          42398,
+          true
+        ],
+        "USDLibor6M": [
+          42367,
+          42374,
+          42551,
+          true
+        ]
+      },
+      "inputs": {},
+      "name": "42369"
+    },
+    {
+      "expected": {
+        "BMA": [
+          42369,
+          "January 1st, 2016 is not a valid fixing date",
+          42376,
+          false
+        ],
+        "Custom": [
+          42368,
+          "Fixing date January 1st, 2016 is not valid",
+          42461,
+          false
+        ],
+        "EURLibor3M": [
+          42368,
+          "Fixing date January 1st, 2016 is not valid",
+          42461,
+          false
+        ],
+        "Estr": [
+          42373,
+          "January 1st, 2016 is not a valid fixing date",
+          42373,
+          false
+        ],
+        "Euribor6M": [
+          42368,
+          "January 1st, 2016 is not a valid fixing date",
+          42552,
+          false
+        ],
+        "EuriborSwap5Y": [
+          42368,
+          "January 1st, 2016 is not a valid fixing date",
+          44200,
+          false
+        ],
+        "GBPLibor1M": [
+          42373,
+          "Fixing date January 1st, 2016 is not valid",
+          42401,
+          false
+        ],
+        "USDLibor6M": [
+          42368,
+          "Fixing date January 1st, 2016 is not valid",
+          42552,
+          false
+        ]
+      },
+      "inputs": {},
+      "name": "42370"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-26T04:33:40Z",
+  "generated_by": "index_dates_probe",
+  "test_group": "indexes/index_dates"
+}

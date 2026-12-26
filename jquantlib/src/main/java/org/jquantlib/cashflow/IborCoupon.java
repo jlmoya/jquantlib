@@ -228,7 +228,7 @@ public class IborCoupon extends FloatingRateCoupon {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< IborCoupon > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< IborCoupon > v = (pv != null) ? pv.visitor(IborCoupon.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

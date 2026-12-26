@@ -224,7 +224,7 @@ public class CappedFlooredCoupon extends FloatingRateCoupon {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< CappedFlooredCoupon > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< CappedFlooredCoupon > v = (pv != null) ? pv.visitor(CappedFlooredCoupon.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

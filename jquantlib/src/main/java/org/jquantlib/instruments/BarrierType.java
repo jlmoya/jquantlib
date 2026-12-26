@@ -34,22 +34,22 @@ public enum BarrierType {
     DownIn {
         @Override
         public String toString() {
-            return "Down & In";
+            return "Down&In";
         }
     }, UpIn {
         @Override
         public String toString() {
-            return "Up & In";
+            return "Up&In";
         }
     }, DownOut {
         @Override
         public String toString() {
-            return "Down & Out";
+            return "Down&Out";
         }
     }, UpOut {
         @Override
         public String toString() {
-            return "Up & Out";
+            return "Up&Out";
         }
     }, Unknown {
         @Override

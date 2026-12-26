@@ -274,7 +274,7 @@ public class CPILeg {
                 if ( get(fixedRates_, i, 1.0) == 0.0 ) {
                     // Zero-rate optimization: emit a FixedRateCoupon at the
                     // (possibly capped/floored) effective rate.
-                    leg.add(new FixedRateCoupon(get(notionals_, i, 0.0), paymentDate,
+                    leg.add(new FixedRateCoupon(paymentDate, get(notionals_, i, 0.0),
                             effectiveFixedRate(new double[0], caps_, floors_, i), paymentDayCounter_, start, end,
                             refStart, refEnd, exCouponDate));
                 } else {

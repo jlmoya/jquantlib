@@ -14,11 +14,11 @@ public class SimpleEvent extends Event {
     private final Date date;
 
     public SimpleEvent(final Date date) {
-        this.date = date;
+        this.date = date.clone();
     }
 
     @Override
     public Date date() {
-        return date;
+        return date.clone();
     }
 }

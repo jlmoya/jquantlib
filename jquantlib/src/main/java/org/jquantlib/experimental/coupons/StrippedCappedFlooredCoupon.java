@@ -127,7 +127,7 @@ public class StrippedCappedFlooredCoupon extends FloatingRateCoupon {
     @Override
     public void accept(final PolymorphicVisitor pv) {
         underlying_.accept(pv);
-        final Visitor<StrippedCappedFlooredCoupon> v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor<StrippedCappedFlooredCoupon> v = (pv != null) ? pv.visitor(StrippedCappedFlooredCoupon.class) : null;
         if (v != null) {
             v.visit(this);
         } else {

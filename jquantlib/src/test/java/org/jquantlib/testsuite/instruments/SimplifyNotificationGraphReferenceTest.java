@@ -160,13 +160,13 @@ public class SimplifyNotificationGraphReferenceTest {
                     new ConstantOptionletVolatility(TODAY.clone(), new Target(),
                             BusinessDayConvention.ModifiedFollowing, new Handle<Quote>(vol), new Actual365Fixed()))));
 
-            final YoYInflationCoupon yoy = new YoYInflationCoupon(NOMINAL, END, YEAR_START, YEAR_END, 0,
+            final YoYInflationCoupon yoy = new YoYInflationCoupon(END, NOMINAL, YEAR_START, YEAR_END, 0,
                     new YoYInflationIndex(rpi), LAG, CPI.InterpolationType.Flat, new Actual365Fixed());
             yoy.setPricer(new YoYInflationCouponPricer());
             final CPICoupon cpi = new CPICoupon(250.0, END, NOMINAL, YEAR_START, YEAR_END, rpi, LAG,
                     CPI.InterpolationType.Flat, new Actual365Fixed(), 0.02);
             cpi.setPricer(cpiPricer);
-            others.addAll(List.of(new FixedRateCoupon(NOMINAL, END, 0.03, new Actual365Fixed(), START, END), yoy, cpi,
+            others.addAll(List.of(new FixedRateCoupon(END, NOMINAL, 0.03, new Actual365Fixed(), START, END), yoy, cpi,
                     new ZeroInflationCashFlow(NOMINAL, rpi, CPI.InterpolationType.Flat, YEAR_START, YEAR_END, LAG, END),
                     new EquityCashFlow(NOMINAL, equity, FIXING, MIDDLE, END)));
         }

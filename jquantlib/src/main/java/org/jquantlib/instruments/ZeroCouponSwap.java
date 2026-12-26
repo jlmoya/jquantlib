@@ -140,7 +140,7 @@ public class ZeroCouponSwap extends Swap {
         // Fixed-rate coupon (compounded annually) — same convention as C++
         final InterestRate interest = new InterestRate(fixedRate, fixedDayCounter, Compounding.Compounded,
                 Frequency.Annual);
-        fixedLeg.add(new FixedRateCoupon(baseNominal_, paymentDate_, interest, startDate, maturityDate));
+        fixedLeg.add(new FixedRateCoupon(paymentDate_, baseNominal_, interest, startDate, maturityDate));
 
         for ( final CashFlow cf : floatingLeg ) {
             cf.addObserver(this);

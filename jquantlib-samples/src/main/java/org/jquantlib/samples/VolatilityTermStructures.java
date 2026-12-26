@@ -23,6 +23,7 @@
 package org.jquantlib.samples;
 
 import org.jquantlib.QL;
+import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
@@ -74,6 +75,7 @@ public class VolatilityTermStructures implements Runnable {
         clock.startClock();
 
         final Date today  = Date.todaysDate();
+        new Settings().setEvaluationDate(today);
         final Date date10 = today.clone().addAssign(10);
         final Date date12 = today.clone().addAssign(12);
         final Date date15 = today.clone().addAssign(15);
