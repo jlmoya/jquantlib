@@ -127,7 +127,7 @@ public class MakeCms {
         this.cmsSpread_ = 0.0;
         this.cmsGearing_ = 1.0;
         // C++ Null<Real>() sentinel — Java FloatingLeg.noOption() checks
-        // against Constants.NULL_RATE (= Double.MAX_VALUE) to elide the
+        // against Constants.NULL_RATE (= Float.MAX_VALUE) to elide the
         // CappedFlooredCmsCoupon path. NaN would defeat that check.
         this.cmsCap_ = Constants.NULL_RATE;
         this.cmsFloor_ = Constants.NULL_RATE;
