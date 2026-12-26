@@ -80,8 +80,8 @@ public class HullWhite extends Vasicek implements TermStructureConsistentModel {
                 a, 0.0, sigma, 0.0);
 
         termStructureConsistentModelClass = new TermStructureConsistentModelClass(termStructure);
-        arguments_.set(1, new NullParameter());  // b slot — Phase 2b WI-3 indirection
-        arguments_.set(3, new NullParameter());  // lambda slot — Phase 2b WI-3 indirection
+        arguments_.set(1, new NullParameter());  // b slot
+        arguments_.set(3, new NullParameter());  // lambda slot
         generateArguments();
 
         termStructureConsistentModelClass.termStructure().addObserver(this);
@@ -285,7 +285,7 @@ public class HullWhite extends Vasicek implements TermStructureConsistentModel {
                 .forwardRate(t, t, Compounding.Continuous, Frequency.NoFrequency).rate();
         final double /* @Real */temp = sigma() * B(t, T);
         final double /* @Real */value = B(t, T) * forward - 0.25 * temp * temp * B(0.0, 2.0 * t);
-        // Phase 2i WI-2 B-1: JQuantMath.exp on FdHullWhite hot path.
+        // JQuantMath.exp on FdHullWhite hot path.
         return JQuantMath.exp(value) * discount2 / discount1;
     }
 
@@ -342,7 +342,7 @@ public class HullWhite extends Vasicek implements TermStructureConsistentModel {
             public double value(final Array params, final double t) {
                 final double forwardRate = termStructure.currentLink()
                         .forwardRate(t, t, Compounding.Continuous, Frequency.NoFrequency).rate();
-                // Phase 2i WI-2 B-1: JQuantMath.exp on FdHullWhite hot path.
+                // JQuantMath.exp on FdHullWhite hot path.
                 final double temp = sigma * (1.0 - JQuantMath.exp(-a * t)) / a;
                 return (forwardRate + 0.5 * temp * temp);
             }

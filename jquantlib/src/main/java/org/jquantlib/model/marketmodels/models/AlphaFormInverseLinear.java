@@ -22,7 +22,6 @@ package org.jquantlib.model.marketmodels.models;
  * <p>Java port of {@code AlphaFormInverseLinear} from
  * {@code ql/models/marketmodels/models/alphaformconcrete.{hpp,cpp}} (QuantLib v1.42.1).
  *
- * <p>Phase 3j B.1 (Track B).
  */
 public final class AlphaFormInverseLinear implements AlphaForm {
 

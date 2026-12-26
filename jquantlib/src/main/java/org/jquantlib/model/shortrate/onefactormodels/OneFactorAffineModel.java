@@ -46,10 +46,10 @@ public abstract class OneFactorAffineModel extends OneFactorModel implements Aff
 
     public double discountBond(/* @Time */ final double now, /* @Time */ final double maturity, /* @Rate */
             final double rate) /* @ReadOnly */ {
-        // Phase 2i WI-2 B-1: JQuantMath.exp (CORE-MATH cr_exp) instead
+        // JQuantMath.exp (CORE-MATH cr_exp) instead
         // of JVM Math.exp to remove the 1-ULP slack accumulated across
         // ~100 ADI rollback steps × ~100 mesh nodes × ~20 coupons in
-        // FdHullWhite/FdG2 swaption pricing (Phase 2h LOOSE 2e-12 floor).
+        // FdHullWhite/FdG2 swaption pricing.
         return A(now, maturity) * JQuantMath.exp(-B(now, maturity) * rate);
     }
 

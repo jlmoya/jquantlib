@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 1 closure A3-D-548-proxygreek.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 

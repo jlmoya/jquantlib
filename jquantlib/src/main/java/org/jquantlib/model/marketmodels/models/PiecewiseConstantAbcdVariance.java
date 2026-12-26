@@ -31,7 +31,6 @@ import org.jquantlib.termstructures.volatility.AbcdFunction;
  * computed via {@link AbcdFunction#variance(double, double, double)} of the T-fixing rate at
  * {@code rateTimes[resetIndex]}.
  *
- * <p>Phase 3j B.2 (Track B).
  */
 public class PiecewiseConstantAbcdVariance extends PiecewiseConstantVariance {
 

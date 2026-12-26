@@ -42,7 +42,6 @@ import org.jquantlib.QL;
  *   <li>{@link #rateTimes()} — rate-time grid</li>
  * </ul>
  *
- * <p>Phase 3j L0.1 — forward-declared on Track B.
  */
 public abstract class PiecewiseConstantVariance {
 

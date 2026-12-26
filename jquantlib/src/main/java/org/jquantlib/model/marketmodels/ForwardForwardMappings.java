@@ -39,7 +39,6 @@ import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
  * <p>All methods are static (C++ free functions in namespace
  * {@code ForwardForwardMappings}).
  *
- * <p>Phase 3h.5 A.7.
  */
 public final class ForwardForwardMappings {
 

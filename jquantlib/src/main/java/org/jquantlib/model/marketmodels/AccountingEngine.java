@@ -37,8 +37,8 @@ import org.jquantlib.model.marketmodels.MarketModelMultiProduct.CashFlow;
  * step, and accumulates path NPVs in numeraire units. The result of one path is the vector of products' NPVs scaled by
  * the initial numeraire value.
  *
- * @author Ueli Hofstetter (original empty stub)
- * @author Jose Moya (Phase 3h B.8 — full body)
+ * @author Ueli Hofstetter
+ * @author Jose Moya
  * @see "ql/models/marketmodels/accountingengine.{hpp,cpp}" v1.42.1
  */
 public class AccountingEngine {

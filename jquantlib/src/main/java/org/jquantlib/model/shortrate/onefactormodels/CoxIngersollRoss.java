@@ -50,8 +50,6 @@ import org.jquantlib.time.TimeGrid;
  * @category shortrate
  */
 public class CoxIngersollRoss extends OneFactorAffineModel {
-    // private double /*@Real*/ y0_, theta_, k_, sigma_;
-    // check this value, arbitrary for now
 
     private static final String strike_must_be_positive = "strike must be positive";
     private static final String unsupported_option_type = "unsupported option type";
@@ -91,7 +89,7 @@ public class CoxIngersollRoss extends OneFactorAffineModel {
         this(r0, theta, k, 0.1, true);
     }
 
-    // Internal Parameter accessors (Phase 2b WI-3 indirection — replaces
+    // Internal Parameter accessors (replacing
     // the C++ Parameter& reference binding `theta_(arguments_[0]), ...`
     // in coxingersollross.cpp).
     protected Parameter thetaParam() {
