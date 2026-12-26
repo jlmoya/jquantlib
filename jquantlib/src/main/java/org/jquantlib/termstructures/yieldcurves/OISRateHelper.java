@@ -154,6 +154,7 @@ public class OISRateHelper extends RelativeDateRateHelper {
             final DateGeneration.Rule rule, final Calendar overnightCalendar,
             final BusinessDayConvention convention, final DayCounter fixedDayCount) {
         super(fixedRate);
+        beginConstruction();
         this.settlementDays_ = settlementDays;
         this.tenor_ = tenor;
         this.startDate_ = new Date();
@@ -181,6 +182,7 @@ public class OISRateHelper extends RelativeDateRateHelper {
         this.convention_ = convention;
         this.fixedDayCount_ = fixedDayCount;
         initialize(customPillarDate);
+        endConstruction();
     }
 
     public OISRateHelper(final Date startDate, final Date endDate, final Handle< Quote > fixedRate,
@@ -235,6 +237,7 @@ public class OISRateHelper extends RelativeDateRateHelper {
             final DateGeneration.Rule rule, final Calendar overnightCalendar,
             final BusinessDayConvention convention, final DayCounter fixedDayCount) {
         super(fixedRate, false);
+        beginConstruction();
         this.settlementDays_ = Constants.NULL_NATURAL;
         this.tenor_ = new Period();
         this.startDate_ = Dates.copy(startDate);
@@ -262,6 +265,7 @@ public class OISRateHelper extends RelativeDateRateHelper {
         this.convention_ = convention;
         this.fixedDayCount_ = fixedDayCount;
         initialize(customPillarDate);
+        endConstruction();
     }
 
     private void initialize(final Date customPillarDate) {

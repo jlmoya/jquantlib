@@ -92,6 +92,7 @@ public abstract class CrossCurrencyBasisSwapRateHelperBase extends CrossCurrency
 
         super(basis, tenor, fixingDays, calendar, convention, endOfMonth, collateralCurve, paymentLag,
                 paymentLagOnNotionalExchanges);
+        beginConstruction();
 
         baseCcyIdx_ = baseCurrencyIndex;
         quoteCcyIdx_ = quoteCurrencyIndex;
@@ -114,6 +115,7 @@ public abstract class CrossCurrencyBasisSwapRateHelperBase extends CrossCurrency
 
         // not initializeDates(): the fields of the derived class are not set yet
         initializeLegs();
+        endConstruction();
     }
 
     // -------------------------------------------------------------------------

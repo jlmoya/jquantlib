@@ -98,6 +98,8 @@ public abstract class BootstrapHelper< TS extends TermStructure >
      */
     protected Date pillarDate;
 
+    private boolean underConstruction = false;
+
     public BootstrapHelper(final Handle< Quote > quote) {
         this.quote = quote;
         this.quote.addObserver(this);
@@ -105,6 +107,23 @@ public abstract class BootstrapHelper< TS extends TermStructure >
 
     public BootstrapHelper(final double quote) {
         this.quote = new Handle< Quote >(new SimpleQuote(quote));
+    }
+
+    /**
+     * Called first in a constructor that can refuse its arguments, {@link #endConstruction()} last. In between, and for ever if the
+     * constructor fails, the helper does not react to notifications: C++ destroys such an object, but here it stays an observer of
+     * its quote and indexes until it is collected.
+     */
+    protected final void beginConstruction() {
+        underConstruction = true;
+    }
+
+    protected final void endConstruction() {
+        underConstruction = false;
+    }
+
+    protected final boolean isUnderConstruction() {
+        return underConstruction;
     }
 
     public abstract double impliedQuote();
@@ -191,7 +210,9 @@ public abstract class BootstrapHelper< TS extends TermStructure >
     //
 
     public void update() {
-        this.notifyObservers();
+        if ( !underConstruction ) {
+            this.notifyObservers();
+        }
     }
 
     @Override

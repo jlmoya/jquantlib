@@ -144,6 +144,7 @@ public class ConstNotionalCrossCurrencySwapRateHelper extends CrossCurrencySwapR
             final Frequency floatPaymentFrequency, final StubIndexSelection floatStubIndexSelection) {
 
         super(fixedRate, tenor, fixingDays, calendar, convention, endOfMonth, collateralCurve, paymentLag);
+        beginConstruction();
 
         QL.require(floatIndex != null, "floating index required");
 
@@ -161,6 +162,7 @@ public class ConstNotionalCrossCurrencySwapRateHelper extends CrossCurrencySwapR
         }
 
         initializeDates();
+        endConstruction();
     }
 
     // -------------------------------------------------------------------------

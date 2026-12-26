@@ -122,6 +122,7 @@ public class OvernightOvernightBasisSwapRateHelper extends RelativeDateRateHelpe
             final DateGeneration.Rule rule) {
 
         super(basis);
+        beginConstruction();
         tenor_ = tenor;
         settlementDays_ = settlementDays;
         calendar_ = calendar;
@@ -155,6 +156,7 @@ public class OvernightOvernightBasisSwapRateHelper extends RelativeDateRateHelpe
         discountHandle_.addObserver(this);
 
         initializeDates();
+        endConstruction();
     }
 
     @Override

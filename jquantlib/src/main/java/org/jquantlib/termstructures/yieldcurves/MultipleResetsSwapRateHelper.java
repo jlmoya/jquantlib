@@ -102,6 +102,7 @@ public class MultipleResetsSwapRateHelper extends RelativeDateRateHelper {
             final RateAveraging.Type averagingMethod, final double spread, final Frequency fixedFrequency,
             final DayCounter fixedDayCount, final BusinessDayConvention fixedConvention) {
         super(fixedRate);
+        beginConstruction();
         this.settlementDays_ = settlementDays;
         this.tenor_ = tenor;
         this.resetsPerCoupon_ = resetsPerCoupon;
@@ -122,6 +123,7 @@ public class MultipleResetsSwapRateHelper extends RelativeDateRateHelper {
         this.iborIndex_.addObserver(this);
         this.discountHandle_.addObserver(this);
         initializeDates();
+        endConstruction();
     }
 
     @Override

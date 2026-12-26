@@ -77,6 +77,8 @@ public class SpreadCdsHelper extends CdsHelper {
         super(runningSpread, tenor, settlementDays, calendar, frequency, paymentConvention, rule, dayCounter,
                 recoveryRate, discountCurve, settlesAccrual, paysAtDefaultTime, startDate, lastPeriodDayCounter,
                 rebatesAccrual, model, tradeDate);
+        beginConstruction();
+        endConstruction();
     }
 
     /** Spread-as-double overload. */
@@ -100,6 +102,8 @@ public class SpreadCdsHelper extends CdsHelper {
         super(runningSpread, tenor, settlementDays, calendar, frequency, paymentConvention, rule, dayCounter,
                 recoveryRate, discountCurve, settlesAccrual, paysAtDefaultTime, startDate, lastPeriodDayCounter,
                 rebatesAccrual, model, tradeDate);
+        beginConstruction();
+        endConstruction();
     }
 
     /** With the default arguments of C++, as for a spread given as a number. */
