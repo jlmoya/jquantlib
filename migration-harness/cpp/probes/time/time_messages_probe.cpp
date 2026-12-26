@@ -101,7 +101,16 @@ int main() {
 
     json periods = json::array();
     for (const std::string& s : {"3M", "10d", "-2w", "+6m", "1Y6M", "1y6M3m", "2W3D", " 5 Y", "12M", "1.5Y", "0D3M", "1Y2W",
-                                 "3", "", "10", "1Y6", "YY", "1YD", "xY", "-Y", "99999999999D", "3M ", "3X"}) {
+                                 "3", "", "10", "1Y6", "YY", "1YD", "xY", "-Y", "99999999999D", "3M ", "3X",
+                                 // what it refuses, and odd texts that it accepts
+                                 "M", "5", "DD", "12", "123", "x1", "1Y6M3", "1Mx", "xM", "xDM", "+M", "-D", "1+M",
+                                 "--1M", "+-1M", "YM", "1YM", "1DD", "1.5M", "1 M", " 1M", "1M ", "x12Y", "1x2Y",
+                                 "1_0D", "3-5W", "0Y", "0D0M", "007D", "1Y1D", "1M1W", "0Y1W", "1y-6m", "2147483647D",
+                                 "2147483648D", "-2147483648D", "99999999999999999999Y",
+                                 "1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D",
+                                 "1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D10D",
+                                 "00000000000000000000000000000000000000000000000001",
+                                 "000000000000000000000000000000000000000000000000001"}) {
         json e = {{"text", s}};
         try {
             const Period p = PeriodParser::parse(s);
