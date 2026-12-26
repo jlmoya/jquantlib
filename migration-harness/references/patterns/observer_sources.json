@@ -1,0 +1,29 @@
+{
+  "cases": [
+    {
+      "expected": 2,
+      "inputs": {},
+      "name": "after copy"
+    },
+    {
+      "expected": 2,
+      "inputs": {},
+      "name": "after removal"
+    },
+    {
+      "expected": 4,
+      "inputs": {},
+      "name": "original"
+    },
+    {
+      "expected": 3,
+      "inputs": {},
+      "name": "resubscribed"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T18:50:32Z",
+  "generated_by": "observer_sources_probe",
+  "test_group": "patterns/observer_sources"
+}
