@@ -11,12 +11,14 @@ permissions:
 
 jobs:
   tests:
-    name: Compile + test (${{ matrix.part.name }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
+    name: Compile + test (${{ matrix.os }}, ${{ matrix.part.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
+        # Java's Math functions differ in the last digit between x86 (Linux) and ARM (macOS).
+        os: [ubuntu-latest, macos-latest]
         # The last part is everything that the others leave out, so no test can be forgotten.
         part:
           - name: instruments
