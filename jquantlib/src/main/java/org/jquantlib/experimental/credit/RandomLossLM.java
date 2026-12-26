@@ -49,7 +49,8 @@ public class RandomLossLM< P extends CopulaPolicy > extends RandomLM< P > {
         private final int compactRR;
 
         LossSimEvent(final int nameIdx, final int dayFromRef, final double recovery) {
-            super(nameIdx, dayFromRef);
+            // v1.44.1 randomlosslatentmodel.hpp:38-45,205-216 packs the day after computing recovery.
+            super(nameIdx, dayFromRef & 0xFFF);
             this.compactRR = (int) Math.round(recovery / RR_GRANULAR) & 0xFF;
         }
 
