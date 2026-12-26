@@ -246,8 +246,9 @@ public class Gaussian1dCalibrationTest {
     }
 
     /**
-     * Without fixed parameters the first volatility stays, because only the ratios are determined. A change of a market
-     * volatility in the last bit moves the results of C++ by 1.4e-9.
+     * QuantLib v1.44.1 fixes the first volatility by default (markovfunctional.hpp:333-342,396-400).
+     * Moving the 0.207 helper quote by one ulp in either direction moves the free volatilities by up to
+     * 7.441e-7 and 4.040e-7 relative. Keep the tighter 1e-8 bound on the fit.
      */
     @Test
     public void testMarkovFunctionalCalibration() {
@@ -272,7 +273,9 @@ public class Gaussian1dCalibrationTest {
                 check.same(moves, cpp.getCase(moves).expectedRaw(), () -> model.volatility().get(0) != 1.0);
             } else {
                 model.calibrate(h, new LevenbergMarquardt(), end);
-                values("markov, the first volatility is fixed", 1.0e-8, model.volatility());
+                final String fixed = "markov, the first volatility is fixed";
+                check.same(fixed + "[0]", cpp.getCase(fixed).expectedArray().get(0), () -> model.volatility().get(0));
+                values(fixed, 1.0e-8, model.volatility());
             }
         }
         final MarkovFunctional model = markov(new MarkovFunctional.ModelSettings().withYGridPoints(16));

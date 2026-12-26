@@ -197,21 +197,28 @@ public class MarkovFunctionalTest {
                     final JSONObject in = c.inputs();
                     final double t = in.getDouble("t");
                     final double y = in.getDouble("y");
-                    // 1e-8: the numeraire is solved for with an accuracy of 1e-7
-                    assertLoose(failures, name, swMF.numeraire(t, y), exp.getDouble("value"));
+                    // QuantLib v1.44.1 (markovfunctional.cpp:771-797) uses the curve directly at t = 0.
+                    // Moving the flat rate, market vol, reversion or sigma separately by one ulp either way
+                    // moves swaption numeraires by up to 7.727e-12 and bonds by 5.879e-12 absolute.
+                    assertClose(failures, name, swMF.numeraire(t, y), exp.getDouble("value"),
+                            1e-12, t == 0.0 ? 1e-14 : 7.73e-12);
                 } else if (name.startsWith("swaption_zb_")) {
                     final JSONObject in = c.inputs();
                     final double T = in.getDouble("T");
                     final double t = in.getDouble("t");
                     final double y = in.getDouble("y");
-                    assertLoose(failures, name, swMF.zerobond(T, t, y), exp.getDouble("value"));
+                    assertClose(failures, name, swMF.zerobond(T, t, y), exp.getDouble("value"),
+                            1e-12, t == 0.0 ? 1e-14 : 5.88e-12);
                 } else if (name.startsWith("swaption_mkt_zr_") || name.startsWith("swaption_mdl_zr_")) {
                     final int idx = parseIndexSuffix(name);
                     final MarkovFunctional.ModelOutputs mo = swMF.modelOutputs();
                     final double javaVal = name.contains("mkt_zr")
                             ? mo.marketZerorate_.get(idx)
                             : mo.modelZerorate_.get(idx);
-                    assertLoose(failures, name, javaVal, exp.getDouble("value"));
+                    // The same shifts move model zero rates by up to 2.006e-12 absolute.
+                    // Market rates come directly from the curve (markovfunctional.cpp:623-630).
+                    assertClose(failures, name, javaVal, exp.getDouble("value"),
+                            1e-12, name.contains("mkt_zr") ? 1e-14 : 2.01e-12);
                 } else if (name.equals("caplet_numeraire_time")) {
                     assertTight(failures, name, cpMF.numeraireTime(), exp.getDouble("value"));
                 } else if (name.equals("caplet_sigma_size")) {
@@ -223,13 +230,13 @@ public class MarkovFunctionalTest {
                     final JSONObject in = c.inputs();
                     final double t = in.getDouble("t");
                     final double y = in.getDouble("y");
-                    assertLoose(failures, name, cpMF.numeraire(t, y), exp.getDouble("value"));
+                    assertTight(failures, name, cpMF.numeraire(t, y), exp.getDouble("value"));
                 } else if (name.startsWith("caplet_zb_")) {
                     final JSONObject in = c.inputs();
                     final double T = in.getDouble("T");
                     final double t = in.getDouble("t");
                     final double y = in.getDouble("y");
-                    assertLoose(failures, name, cpMF.zerobond(T, t, y), exp.getDouble("value"));
+                    assertTight(failures, name, cpMF.zerobond(T, t, y), exp.getDouble("value"));
                 } else {
                     failures.add(name + ": no dispatcher branch");
                 }
@@ -263,14 +270,6 @@ public class MarkovFunctionalTest {
                                     final double java, final double cpp) {
         if (!Tolerance.tight(java, cpp)) {
             failures.add(name + ": TIGHT mismatch java=" + java + " cpp=" + cpp
-                    + " (diff=" + Math.abs(java - cpp) + ")");
-        }
-    }
-
-    private static void assertLoose(final List<String> failures, final String name,
-                                    final double java, final double cpp) {
-        if (!Tolerance.loose(java, cpp)) {
-            failures.add(name + ": mismatch java=" + java + " cpp=" + cpp
                     + " (diff=" + Math.abs(java - cpp) + ")");
         }
     }
@@ -980,10 +979,12 @@ public class MarkovFunctionalTest {
 
         final ReferenceReader.Case calibrated = ref.getCase(name + "_calibrated");
         final JSONObject values = (JSONObject) calibrated.expectedRaw();
-        // QuantLib 1.44.1 real basket, maximum absolute changes from the reference per instrument.
-        // Compare Linux and macOS and shift each free starting volatility separately by one ulp
-        // up and down on macOS. Prices move by up to 2.58351e-7, fitted vols by 4.01854e-5.
-        final double[] priceMovement = {1.94e-7, 1.84e-7, 2.59e-7, 1.98e-7};
+        // QuantLib v1.44.1, maximum absolute price changes per instrument across Linux and macOS
+        // and after moving each free starting volatility one ulp up and down on macOS.
+        // Flat prices move by up to 2.081e-12, real prices by 2.58351e-7 and real fitted vols by 4.01854e-5.
+        final double[] priceMovement = "flat".equals(name)
+                ? new double[]{7.42e-13, 4.70e-13, 2.09e-12, 8.59e-13}
+                : new double[]{1.94e-7, 1.84e-7, 2.59e-7, 1.98e-7};
         for (int i = 0; i < 4; i++) {
             assertClose(failures, name + " market volatility " + i, helperVols[i],
                     calibrated.inputs().getJSONArray("marketVolatilities").getDouble(i));
@@ -993,14 +994,18 @@ public class MarkovFunctionalTest {
             swaption.setPricingEngine(new BlackSwaptionEngine(yts, helperVols[i]));
             final double black = swaption.NPV();
             assertClose(failures, name + " black price " + i, black, values.getJSONArray("black").getDouble(i));
+            final double vega = (Double) swaption.result("vega");
+            final double expectedVega = values.getJSONArray("vega").getDouble(i);
+            assertClose(failures, name + " black vega " + i, vega, expectedVega);
             swaption.setPricingEngine(engine);
-            if ("real".equals(name)) {
-                assertClose(failures, name + " calibrated price " + i, swaption.NPV(),
-                        values.getJSONArray("model").getDouble(i), 0.0, priceMovement[i]);
-            }
-            // The tolerance of the C++ test.
-            if (!(Math.abs(black - swaption.NPV()) / values.getJSONArray("vega").getDouble(i) <= 0.1)) {
-                failures.add(name + " instrument " + i + ": black price " + black + ", model price " + swaption.NPV());
+            final double price = swaption.NPV();
+            assertClose(failures, name + " calibrated price " + i, price,
+                    values.getJSONArray("model").getDouble(i), 0.0, priceMovement[i]);
+            // QuantLib v1.44.1 test-suite/markovfunctional.cpp:1511-1522,1620-1630 uses the
+            // instrument's Black vega. Also enforce the same bound with the reference vega.
+            final double difference = Math.abs(black - price);
+            if (!(difference / vega <= 0.1 && difference / expectedVega <= 0.1)) {
+                failures.add(name + " instrument " + i + ": black price " + black + ", model price " + price);
             }
         }
         if ("real".equals(name)) {
