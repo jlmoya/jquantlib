@@ -25,13 +25,13 @@ package org.jquantlib.testsuite.patterns;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
@@ -94,6 +94,73 @@ public class ObservableTest {
         private volatile int counter = 0;
         @Override public void update() { ++counter; }
         int counter() { return counter; }
+    }
+
+    /** An {@link UpdateCounter} of the threading cases; C++ counts its constructors and destructors. */
+    private static final class MTUpdateCounter implements Observer {
+        private static final List<WeakReference<MTUpdateCounter>> INSTANCES = new ArrayList<>();
+        private volatile int counter = 0;
+
+        MTUpdateCounter() {
+            INSTANCES.add(new WeakReference<>(this));
+        }
+
+        @Override public void update() { ++counter; }
+        int counter() { return counter; }
+
+        /** The number of observers that are still there, after as many collections as it takes to come to the target. */
+        static int instanceCounter(final int target) throws InterruptedException {
+            for (int i = 0; i < 50; i++) {
+                System.gc();
+                INSTANCES.removeIf(instance -> instance.get() == null);
+                if (INSTANCES.size() <= target) {
+                    break;
+                }
+                Thread.sleep(10L);
+            }
+            return INSTANCES.size();
+        }
+    }
+
+    /** The thread of the C++ suite that lets go of the observers, and of Java that collects them. */
+    private static final class GarbageCollector implements Runnable {
+        private final List<MTUpdateCounter> objList = new ArrayList<>();
+        private volatile boolean terminate = false;
+
+        void addObj(final MTUpdateCounter updateCounter) {
+            synchronized (objList) {
+                objList.add(updateCounter);
+            }
+        }
+
+        @Override
+        public void run() {
+            while (!terminate) {
+                final boolean collect;
+                synchronized (objList) {
+                    collect = objList.size() > 20;
+                    if (collect) {
+                        objList.clear();
+                    }
+                }
+                if (collect) {
+                    System.gc();
+                }
+                try {
+                    Thread.sleep(2L);
+                } catch (final InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
+            }
+            synchronized (objList) {
+                objList.clear();
+            }
+        }
+
+        void terminate() {
+            terminate = true;
+        }
     }
 
     @Test
@@ -197,163 +264,84 @@ public class ObservableTest {
     }
 
     /**
-     * Java-idiomatic equivalent of C++
-     * {@code testAsyncGarbagCollector} (observable.cpp:191-220,
-     * v1.42.1).
-     *
-     * <p>The C++ test exists because, when
-     * {@code QL_ENABLE_THREAD_SAFE_OBSERVER_PATTERN} is on, an
-     * asynchronous garbage-collector thread can destroy observers while
-     * the main thread is iterating over the observer list on
-     * {@code notifyObservers}; without the thread-safe variant, that
-     * races into use-after-free / core dump.
-     *
-     * <p>The Java port pursues the same intent against the JVM's actual
-     * concurrency model:
-     * <ul>
-     *   <li>Spawn N short-lived observers attached to a single
-     *       {@link SimpleQuote}; the observers are wrapped by
-     *       {@link org.jquantlib.util.WeakReferenceObservable} (see
-     *       {@link org.jquantlib.quotes.Quote}) so they become eligible
-     *       for GC once their strong reference goes out of scope.</li>
-     *   <li>Concurrently, a worker thread periodically calls
-     *       {@link System#gc()} (analog of the C++
-     *       {@code GarbageCollector}).</li>
-     *   <li>The main thread fires {@code setValue} from inside the
-     *       observer-creation loop, exactly as the C++ test does.</li>
-     * </ul>
-     *
-     * <p>The assertions are structural: the run must complete without
-     * any exception or hang (timeout enforced by {@link Test#timeout()}),
-     * the worker must execute at least one GC cycle, and the final
-     * observer count must not exceed the spawn count - confirming the
-     * {@code WeakReferenceObserver} cleanup path is GC + concurrent-
-     * modification safe.
+     * Observers that nobody holds disappear while others register and are told. C++ has this case in its build with
+     * the thread-safe observers.
      */
-    @Test(timeout = 60_000L)
+    @Test(timeout = 300_000L)
     public void testAsyncGarbagCollector() throws Exception {
-        QL.info("Testing observer pattern with an asynchronous "
-              + "garbage collector (JVM/.NET use case)...");
+        QL.info("Testing observer pattern with an asynchronous garbage collector (JVM/.NET use case)...");
 
         final SimpleQuote quote = new SimpleQuote(-1.0);
 
-        // Scaled down from the C++ 10000 by a factor of 10 - JVM
-        // System.gc() is significantly heavier than the C++ list-pop
-        // GarbageCollector, and CI time matters more than nominal
-        // observer count. Both implementations stress the same path
-        // (concurrent observer creation + GC + notifyObservers).
-        final int totalObservers = 1000;
-        final int innerNotifications = 10;
-
-        final AtomicInteger gcCycles = new AtomicInteger(0);
-        final java.util.concurrent.atomic.AtomicBoolean terminate =
-                new java.util.concurrent.atomic.AtomicBoolean(false);
-
-        final ExecutorService gcExec = Executors.newSingleThreadExecutor();
-        final java.util.concurrent.Future<?> gcFuture = gcExec.submit(new Runnable() {
-            @Override public void run() {
-                while (!terminate.get()) {
-                    System.gc();
-                    gcCycles.incrementAndGet();
-                    try {
-                        // Cooperative pacing — mirrors the 2 ms sleep in
-                        // the C++ GarbageCollector::run loop.
-                        Thread.sleep(2L);
-                    } catch (final InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        return;
-                    }
-                }
-            }
-        });
-
+        final GarbageCollector gc = new GarbageCollector();
+        final Thread workerThread = new Thread(gc);
+        workerThread.start();
         try {
-            for (int i = 0; i < totalObservers; i++) {
-                // Create observer in this scope only; once the loop
-                // body exits, the only reference left to {@code observer}
-                // is the weak one inside the quote's observer list, so
-                // GC may reclaim it at any point.
-                final UpdateCounter observer = new UpdateCounter();
+            for (int i = 0; i < 10000; ++i) {
+                final MTUpdateCounter observer = new MTUpdateCounter();
                 quote.addObserver(observer);
+                gc.addObj(observer);
 
-                for (int j = 0; j < innerNotifications; j++) {
-                    quote.setValue((double) j);
+                for (int j = 0; j < 10; ++j) {
+                    quote.setValue(j);
                 }
             }
         } finally {
-            terminate.set(true);
-            gcExec.shutdown();
-            if (!gcExec.awaitTermination(10L, java.util.concurrent.TimeUnit.SECONDS)) {
-                gcExec.shutdownNow();
-                fail("GC worker thread did not terminate cleanly");
+            gc.terminate();
+            workerThread.join();
+        }
+
+        assertEquals("garbage collection does not work.", 0, MTUpdateCounter.instanceCounter(0));
+    }
+
+    /** As the case before, while the updates are deferred: what is deferred does not keep an observer. */
+    @Test(timeout = 300_000L)
+    public void testMultiThreadingGlobalSettings() throws Exception {
+        QL.info("Testing observer global settings in a multithreading environment...");
+
+        final SimpleQuote quote = new SimpleQuote(-1.0);
+
+        ObservableSettings.instance().disableUpdates(true);
+
+        final GarbageCollector gc = new GarbageCollector();
+        final Thread workerThread = new Thread(gc);
+        workerThread.start();
+        final List<MTUpdateCounter> localList = new ArrayList<>();
+        try {
+            for (int i = 0; i < 4000; ++i) {
+                final MTUpdateCounter observer = new MTUpdateCounter();
+                quote.addObserver(observer);
+
+                if ((i % 4) == 0) {
+                    localList.add(observer);
+                    for (int j = 0; j < 5; ++j) {
+                        quote.setValue(j);
+                    }
+                }
+                gc.addObj(observer);
             }
-            // Surface any swallowed exception from the GC worker.
-            gcFuture.get(5L, java.util.concurrent.TimeUnit.SECONDS);
+        } finally {
+            gc.terminate();
+            workerThread.join();
         }
 
-        // Final pass: force GC and notify once more. Because no
-        // observer is reachable any longer, all
-        // {@code WeakReferenceObserver} wrappers should be dead refs;
-        // the notify path's {@code compact()} sweep must drain them
-        // without throwing.
-        System.gc();
-        Thread.sleep(50L);
-        quote.notifyObservers();
+        assertEquals("garbage collection does not work.", localList.size(),
+                MTUpdateCounter.instanceCounter(localList.size()));
 
-        // After compact() runs, the only live observers are those that
-        // are still strongly referenced from this test scope (none).
-        // The observer count is allowed to be nonzero if the JVM has
-        // not yet finalized weak refs, but it must monotonically
-        // decrease as GC progresses; we accept "<= totalObservers" as
-        // the structural invariant and additionally assert that at
-        // least one GC cycle ran.
-        if (gcCycles.get() == 0) {
-            fail("GC worker did not execute any cycles");
+        for (final MTUpdateCounter counter : localList) {
+            assertEquals("notification should have been blocked", 0, counter.counter());
         }
-        final int remaining = quote.countObservers();
-        if (remaining > totalObservers) {
-            fail("observer count grew past totalObservers: " + remaining);
+
+        ObservableSettings.instance().enableUpdates();
+
+        for (final MTUpdateCounter counter : localList) {
+            assertEquals("only one notification should have been sent", 1, counter.counter());
         }
     }
 
-    /**
-     * Java-idiomatic equivalent of C++
-     * {@code testMultiThreadingGlobalSettings}
-     * (observable.cpp:222-270, v1.42.1).
-     *
-     * <p>The C++ test stresses the global
-     * {@link ObservableSettings#disableUpdates(boolean)} /
-     * {@link ObservableSettings#enableUpdates()} toggle in a
-     * multi-threaded setting: an asynchronous GC thread destroys
-     * observers concurrently with the main thread that registers more
-     * observers, sets quote values (deferred), and finally
-     * {@link ObservableSettings#enableUpdates() drains} the deferred
-     * queue.
-     *
-     * <p>The Java port reproduces the same shape:
-     * <ul>
-     *   <li>Multiple worker threads concurrently
-     *       {@link Observable#addObserver(Observer) addObserver} and
-     *       {@code setValue} on a single shared {@link SimpleQuote}.</li>
-     *   <li>The {@link ObservableSettings} singleton is in deferred
-     *       mode for the whole run; no observer must see any update
-     *       while the disable is in effect.</li>
-     *   <li>After all workers finish, {@code enableUpdates()} drains
-     *       the deferred queue exactly once; every retained observer
-     *       must see exactly one update.</li>
-     * </ul>
-     *
-     * <p>Structural assertions only: no
-     * {@code ConcurrentModificationException} from
-     * {@link org.jquantlib.util.DefaultObservable#notifyObservers()},
-     * no exception escaped from {@code enableUpdates()}, and the
-     * retained-observer update count is exactly 1 each.
-     */
+    /** Four threads register observers and change the quote at the same time, while the updates are deferred. */
     @Test(timeout = 60_000L)
-    public void testMultiThreadingGlobalSettings() throws Exception {
-        QL.info("Testing observer global settings in a "
-              + "multithreading environment...");
-
+    public void observersRegisteredByManyThreadsAreToldOnceAfterDeferredUpdates() throws Exception {
         final SimpleQuote quote = new SimpleQuote(-1.0);
 
         ObservableSettings.instance().disableUpdates(true);

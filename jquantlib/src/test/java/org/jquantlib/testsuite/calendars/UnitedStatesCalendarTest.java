@@ -21,6 +21,9 @@ When applicable, the original copyright notice follows this notice.
  */
 package org.jquantlib.testsuite.calendars;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
 import static org.jquantlib.time.Month.April;
 import static org.jquantlib.time.Month.December;
 import static org.jquantlib.time.Month.February;
@@ -54,22 +57,62 @@ public class UnitedStatesCalendarTest {
         System.out.println("::::: " + this.getClass().getSimpleName() + " :::::");
     }
 
-    /** C++-name alias for `calendars.cpp::testUSNewYorkStockExchange`. The
-     * C++ test checks NYSE holidays for 2004 (a representative year);
-     * Java's per-year tests provide year-by-year coverage. This alias
-     * delegates to the 2004 check, matching the C++ test's scope. */
+    /** {@code testUSSettlement} of {@code test-suite/calendars.cpp}. */
     @Test
-    public void testUSNewYorkStockExchange() { testUnitedStatesNYSEYear2004(); }
+    public void testUSSettlement() {
+        final Calendar c = new UnitedStates(UnitedStates.Market.SETTLEMENT);
+        assertEquals("US settlement", c.name());
+        CalendarUtil.checkHolidayList(c, new Date(1, January, 2004), new Date(31, December, 2005),
+                "2004: 1/1 19/1 16/2 31/5 5/7 6/9 11/10 11/11 25/11 24/12 31/12",
+                "2005: 17/1 21/2 30/5 4/7 5/9 10/10 11/11 24/11 26/12");
+        // before the Uniform Monday Holiday Act
+        CalendarUtil.checkHolidayList(c, new Date(1, January, 1961), new Date(31, December, 1961),
+                "1961: 2/1 22/2 30/5 4/7 4/9 10/11 23/11 25/12");
+    }
 
-    /** C++-name alias for `calendars.cpp::testUSGovernmentBondMarket`. */
+    /** {@code testUSGovernmentBondMarket} of {@code test-suite/calendars.cpp}. */
     @Test
-    public void testUSGovernmentBondMarket() { testUnitedStatesGBondYear2004(); }
+    public void testUSGovernmentBondMarket() {
+        final Calendar c = new UnitedStates(UnitedStates.Market.GOVERNMENTBOND);
+        assertEquals("US government bond market", c.name());
+        CalendarUtil.checkHolidayList(c, new Date(1, January, 2004), new Date(31, December, 2004),
+                "2004: 1/1 19/1 16/2 9/4 31/5 11/6 5/7 6/9 11/10 11/11 25/11 24/12");
+    }
 
-    /* C++-name alias for `calendars.cpp::testUSSettlement` — PORTED in Phase 1.3
-     * (#566). Definition sits below testUnitedStatesSettlementYear2010; the
-     * per-year settlement tests (`testUnitedStatesSettlementYear20XX`) all
-     * carry @Test annotations now after the Phase 1.3 calendar bug-fix
-     * realigned `UnitedStates(Settlement)` with C++ v1.42.1. */
+    /** {@code testUSNewYorkStockExchange} of {@code test-suite/calendars.cpp}. */
+    @Test
+    public void testUSNewYorkStockExchange() {
+        final Calendar c = new UnitedStates(UnitedStates.Market.NYSE);
+        assertEquals("New York stock exchange", c.name());
+        CalendarUtil.checkHolidayList(c, new Date(1, January, 2004), new Date(31, December, 2006),
+                "2004: 1/1 19/1 16/2 9/4 31/5 11/6 5/7 6/9 25/11 24/12",
+                "2005: 17/1 21/2 25/3 30/5 4/7 5/9 24/11 26/12",
+                "2006: 2/1 16/1 20/2 14/4 29/5 4/7 4/9 23/11 25/12");
+
+        // historical closings
+        for (final Date date : CalendarUtil.days(
+                "1954: 24/12",
+                "1956: 24/12",
+                "1958: 26/12",
+                "1961: 29/5",
+                "1963: 25/11",
+                "1964: 3/11",
+                "1965: 24/12",
+                "1968: 5/7 9/4 12/6 19/6 26/6 3/7 10/7 17/7 20/11 27/11 4/12 11/12 18/12 5/11",
+                "1969: 21/7 31/3 10/2",
+                "1972: 28/12 7/11",
+                "1973: 25/1",
+                "1976: 2/11",
+                "1977: 14/7",
+                "1980: 4/11",
+                "1985: 27/9",
+                "1994: 27/4",
+                "2001: 14/9 13/9 12/9 11/9",
+                "2004: 11/6",
+                "2012: 30/10 29/10")) {
+            assertTrue(date + " should be holiday (historical close)", c.isHoliday(date));
+        }
+    }
 
     // 2004 - leap-year in the past
     @Test
@@ -768,23 +811,6 @@ public class UnitedStatesCalendarTest {
         final Calendar nerc = new UnitedStates(UnitedStates.Market.NERC);
         final CalendarUtil cbt = new CalendarUtil();
         cbt.checkHolidayList(expectedHol, nerc, year);
-    }
-
-
-    /**
-     * C++-name alias for {@code calendars.cpp::testUSSettlement} — Phase 1.3 closure.
-     *
-     * <p>Delegates to {@link #testUnitedStatesSettlementYear2004} and
-     * {@link #testUnitedStatesSettlementYear2005} (the C++ test covers
-     * years 2004 and 2005 in a single fixture, plus a 1961 pre-Uniform-
-     * Monday-Holiday-Act subset; that earlier subset is exercised by the
-     * year-2004/2005 per-year checks once the Settlement calendar matches
-     * v1.42.1 bit-for-bit).
-     */
-    @Test
-    public void testUSSettlement() {
-        testUnitedStatesSettlementYear2004();
-        testUnitedStatesSettlementYear2005();
     }
 
 

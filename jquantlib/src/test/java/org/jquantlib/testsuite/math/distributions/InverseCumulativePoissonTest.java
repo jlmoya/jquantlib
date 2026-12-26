@@ -22,10 +22,13 @@
 
 package org.jquantlib.testsuite.math.distributions;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.Closeness;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.InverseCumulativePoisson;
 import org.junit.Test;
 
@@ -39,13 +42,10 @@ public class InverseCumulativePoissonTest {
         QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
     }
 
-    /** C++-name alias for `distributions.cpp::testInverseCumulativePoisson`. */
+    /** {@code testInverseCumulativePoisson} of {@code test-suite/distributions.cpp}. */
     @Test
-    public void testInverseCumulativePoisson() { testInverseCumulativePoissonDistribution(); }
-
-    @Test
-    public void testInverseCumulativePoissonDistribution() {
-        QL.info("running InverseCumulativePoissonDistribution test ....");
+    public void testInverseCumulativePoisson() {
+        QL.info("Testing inverse cumulative Poisson distribution...");
         final InverseCumulativePoisson icp = new InverseCumulativePoisson(1.0);
         final double data[] = { 0.2, 0.5, 0.9, 0.98, 0.99, 0.999, 0.9999, 0.99995,
                 0.99999, 0.999999, 0.9999999, 0.99999999 };
@@ -53,10 +53,20 @@ public class InverseCumulativePoissonTest {
         for (int i = 0; i < data.length; i++) {
             if (!Closeness.isClose(icp.op(data[i]), i)) {
                 fail("failed to reproduce known value for x = " + data[i]
-                                                                       + "\n" + "calculated: " + data[i] + "\n" + "expected: "
+                                                                       + "\n" + "calculated: " + icp.op(data[i]) + "\n" + "expected: "
                                                                        + i);
             }
         }
-        QL.info("... test finished.");
+
+        assertEquals(0.0, icp.op(0.0), 0.0);
+        assertEquals(Constants.QL_MAX_REAL, icp.op(1.0), 0.0);
+
+        final InverseCumulativePoisson icp4 = new InverseCumulativePoisson(4.0);
+        double previous = -1.0;
+        for ( final double probability : new double[] { 0.1, 0.5, 0.9, 0.99 } ) {
+            final double calculated = icp4.op(probability);
+            assertTrue(calculated + " after " + previous, calculated > previous);
+            previous = calculated;
+        }
     }
 }

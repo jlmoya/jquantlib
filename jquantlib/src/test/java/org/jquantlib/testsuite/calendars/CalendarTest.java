@@ -24,6 +24,8 @@ package org.jquantlib.testsuite.calendars;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 
+import java.util.List;
+
 import org.jquantlib.QL;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
@@ -31,6 +33,7 @@ import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
+import org.jquantlib.time.calendars.Germany;
 import org.jquantlib.time.calendars.Japan;
 import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.time.calendars.Target;
@@ -172,14 +175,16 @@ public class CalendarTest {
         Calendar c1 = new Target(),
                  c2 = new UnitedKingdom(),
                  c3 = new UnitedStates(UnitedStates.Market.NYSE),
-                 c4 = new Japan();
+                 c4 = new Japan(),
+                 c5 = new Germany();
 
         Calendar c12h = new JointCalendar(c1,c2,JointCalendarRule.JoinHolidays),
                  c12b = new JointCalendar(c1,c2,JointCalendarRule.JoinBusinessDays),
                  c123h = new JointCalendar(c1,c2,c3,JointCalendarRule.JoinHolidays),
                  c123b = new JointCalendar(c1,c2,c3,JointCalendarRule.JoinBusinessDays),
                  c1234h = new JointCalendar(c1,c2,c3,c4,JointCalendarRule.JoinHolidays),
-                 c1234b = new JointCalendar(c1,c2,c3,c4,JointCalendarRule.JoinBusinessDays);
+                 c1234b = new JointCalendar(c1,c2,c3,c4,JointCalendarRule.JoinBusinessDays),
+                 cvh = new JointCalendar(List.of(c1, c2, c3, c4, c5), JointCalendarRule.JoinHolidays);
 
         // test one year, starting today
         Date firstDate = Date.todaysDate(),
@@ -226,6 +231,12 @@ public class CalendarTest {
             	Assert.fail("At date " + d + ":\n"
                            + "    inconsistency between joint calendar "
                            + c1234b.name() + " (joining business days)\n"
+                           + "    and its components");
+
+            if ((b1 && b2 && b3 && b4 && c5.isBusinessDay(d)) != cvh.isBusinessDay(d))
+                Assert.fail("At date " + d + ":\n"
+                           + "    inconsistency between joint calendar "
+                           + cvh.name() + " (joining holidays)\n"
                            + "    and its components");
 
         }

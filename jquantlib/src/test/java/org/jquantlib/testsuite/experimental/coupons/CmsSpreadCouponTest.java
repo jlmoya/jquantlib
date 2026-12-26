@@ -47,6 +47,11 @@ import org.jquantlib.indexes.EuriborSwapIsdaFixA;
 import org.jquantlib.indexes.IndexManager;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.distributions.InverseCumulativeNormal;
+import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.matrixutilities.PseudoSqrt;
+import org.jquantlib.math.matrixutilities.PseudoSqrt.SalvagingAlgorithm;
+import org.jquantlib.math.randomnumbers.SobolRsg;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -178,12 +183,6 @@ public class CmsSpreadCouponTest {
                 cms10y2y.fixing(futureFixingDate), 0.0);
 
         IndexManager.getInstance().clearHistories();
-        // Re-prime empty histories for the two component indices: the
-        // InterestRateIndex ctor would have done this on first construction
-        // (see IndexManager.notifier(name)), but clearHistories() above just
-        // dropped them. addFixing(...) below requires a non-null history map.
-        IndexManager.getInstance().notifier(cms10y.name());
-        IndexManager.getInstance().notifier(cms2y.name());
 
         // 6. enforcesTodaysHistoricFixings = true: refDate fixing requires history.
         new Settings().setEnforcesTodaysHistoricFixings(true);
@@ -217,14 +216,7 @@ public class CmsSpreadCouponTest {
      * {@code migration-harness/cpp/probes/experimental/cms_spread_coupon_pricing_probe.cpp}
      * (JSON: {@code migration-harness/references/experimental/cms_spread_coupon_pricing.json}).
      *
-     * <p><b>Java vs C++ test deviation:</b> the C++ test compares the analytical
-     * rates against a 1,000,000-sample Sobol Monte-Carlo reference at {@code 1e-6}
-     * absolute tolerance. We pin Java directly against C++ analytical rates at
-     * TIGHT tolerance ({@code 1e-12} relative) instead — both implementations
-     * are deterministic Gauss-Hermite-32 quadratures over the same
-     * Brigo-Mercurio closed-form integrand, so they agree at near-machine
-     * precision (avoiding stochastic flakiness from re-implementing the
-     * Sobol MC chain on the JVM).
+     * <p>The rates are also compared with the simulation of the C++ test, within its {@code 1e-6}.
      *
      * <p>Identity checks (first half of the C++ test) mirror exactly:
      * the spread-coupon rate must equal the difference of the two component
@@ -337,9 +329,6 @@ public class CmsSpreadCouponTest {
                 cpn1a.rate() - cpn1b.rate(), cpn1.rate(), identityTol, tightAbsNearZero);
 
         IndexManager.getInstance().clearHistories();
-        // Re-prime empty histories for the two component indices (see testFixings).
-        IndexManager.getInstance().notifier(cms10y.name());
-        IndexManager.getInstance().notifier(cms2y.name());
 
         // ------------------------------------------------------------------
         // Section B: plain / capped / floored / collared rates across 3 vol
@@ -385,6 +374,7 @@ public class CmsSpreadCouponTest {
         assertCloseRel("capped_ln",   0.0004274870535555494, cappedCpn.rate(),   tightRel, tightAbsNearZero);
         assertCloseRel("floored_ln",  0.01177566933969961,   flooredCpn.rate(),  tightRel, tightAbsNearZero);
         assertCloseRel("collared_ln", 0.011452277683291297,  collaredCpn.rate(), tightRel, tightAbsNearZero);
+        checkAgainstMonteCarlo(cpn2a, cpn2b, swLn, plainCpn, cappedCpn, flooredCpn, collaredCpn);
 
         // -- Sln pricer --
         cpn2a.setPricer(cmsPricerSln);
@@ -397,6 +387,7 @@ public class CmsSpreadCouponTest {
         assertCloseRel("capped_sln",   0.00033960963736606807, cappedCpn.rate(),   tightRel, tightAbsNearZero);
         assertCloseRel("floored_sln",  0.010662991642952318,   flooredCpn.rate(),  tightRel, tightAbsNearZero);
         assertCloseRel("collared_sln", 0.010649651236679656,   collaredCpn.rate(), tightRel, tightAbsNearZero);
+        checkAgainstMonteCarlo(cpn2a, cpn2b, swSln, plainCpn, cappedCpn, flooredCpn, collaredCpn);
 
         // -- Normal pricer --
         cpn2a.setPricer(cmsPricerN);
@@ -409,9 +400,76 @@ public class CmsSpreadCouponTest {
         assertCloseRel("capped_n",   0.0011839816985091513, cappedCpn.rate(),   tightRel, tightAbsNearZero);
         assertCloseRel("floored_n",  0.015100429935176664,  flooredCpn.rate(),  tightRel, tightAbsNearZero);
         assertCloseRel("collared_n", 0.014163496085129648,  collaredCpn.rate(), tightRel, tightAbsNearZero);
+        checkAgainstMonteCarlo(cpn2a, cpn2b, swN, plainCpn, cappedCpn, flooredCpn, collaredCpn);
 
-        // Silence unused-variable warnings for assertTrue-helper if compiler complains.
-        assertTrue("rate() must be finite", !Double.isNaN(plainCpn.rate()));
+    }
+
+    /** The coupons with no limit, a cap at 3%, a floor at 1% and both, against the simulation of the C++ suite. */
+    private static void checkAgainstMonteCarlo(final CmsCoupon cpn1, final CmsCoupon cpn2,
+            final Handle<SwaptionVolatilityStructure> vol, final CappedFlooredCmsSpreadCoupon plain,
+            final CappedFlooredCmsSpreadCoupon capped, final CappedFlooredCmsSpreadCoupon floored,
+            final CappedFlooredCmsSpreadCoupon collared) {
+        final double tol = 1.0e-6;
+        final double max = Constants.QL_MAX_REAL;
+        final double[] expected = mcReferenceValues(cpn1, cpn2, new double[] { max, 0.03, max, 0.03 },
+                new double[] { -max, -max, 0.01, 0.01 }, vol.currentLink(), 0.6);
+        assertEquals("plain", expected[0], plain.rate(), tol);
+        assertEquals("capped", expected[1], capped.rate(), tol);
+        assertEquals("floored", expected[2], floored.rate(), tol);
+        assertEquals("collared", expected[3], collared.rate(), tol);
+    }
+
+    /** {@code mcReferenceValue} of {@code cmsspread.cpp}, for several caps and floors with the same draws. */
+    private static double[] mcReferenceValues(final CmsCoupon cpn1, final CmsCoupon cpn2, final double[] caps,
+            final double[] floors, final SwaptionVolatilityStructure vol, final double correlation) {
+        final int samples = 1000000;
+        final CmsCoupon[] cpns = { cpn1, cpn2 };
+        final Matrix cov = new Matrix(2, 2);
+        for (int i = 0; i < 2; i++) {
+            cov.set(i, i, vol.blackVariance(cpns[i].fixingDate(), cpns[i].index().tenor(), cpns[i].indexFixing()));
+        }
+        final double covariance = Math.sqrt(cov.get(0, 0) * cov.get(1, 1)) * correlation;
+        cov.set(0, 1, covariance);
+        cov.set(1, 0, covariance);
+        final Matrix c = PseudoSqrt.pseudoSqrt(cov, SalvagingAlgorithm.None);
+
+        final boolean shiftedLognormal = vol.volatilityType() == VolatilityType.ShiftedLognormal;
+        final double[] atmRate = new double[2];
+        final double[] avg = new double[2];
+        final double[] volShift = new double[2];
+        for (int i = 0; i < 2; i++) {
+            atmRate[i] = cpns[i].indexFixing();
+            final double adjRate = cpns[i].adjustedFixing();
+            if (shiftedLognormal) {
+                volShift[i] = vol.shift(cpns[i].fixingDate(), cpns[i].index().tenor());
+                avg[i] = Math.log((adjRate + volShift[i]) / (atmRate[i] + volShift[i])) - 0.5 * cov.get(i, i);
+            } else {
+                avg[i] = adjRate;
+            }
+        }
+
+        final InverseCumulativeNormal icn = new InverseCumulativeNormal();
+        final SobolRsg sobol = new SobolRsg(2, 42);
+        final double[] sums = new double[caps.length];
+        final double[] z = new double[2];
+        for (int n = 0; n < samples; n++) {
+            final double[] seq = sobol.nextSequence().value();
+            final double w0 = icn.op(seq[0]);
+            final double w1 = icn.op(seq[1]);
+            for (int i = 0; i < 2; i++) {
+                z[i] = c.get(i, 0) * w0 + c.get(i, 1) * w1 + avg[i];
+                if (shiftedLognormal) {
+                    z[i] = (atmRate[i] + volShift[i]) * Math.exp(z[i]) - volShift[i];
+                }
+            }
+            for (int i = 0; i < sums.length; i++) {
+                sums[i] += Math.min(Math.max(z[0] - z[1], floors[i]), caps[i]);
+            }
+        }
+        for (int i = 0; i < sums.length; i++) {
+            sums[i] /= samples;
+        }
+        return sums;
     }
 
     /**

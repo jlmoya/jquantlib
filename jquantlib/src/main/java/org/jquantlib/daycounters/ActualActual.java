@@ -118,10 +118,10 @@ public class ActualActual extends DayCounter {
         @Override
         public double yearFraction(final Date d1, final Date d2, final Date d3, final Date d4) /* @ReadOnly */ {
 
-            if ( d1.equals(d2) )
+            if ( d1.compareExact(d2) == 0 )
                 return 0.0;
 
-            if ( d1.gt(d2) )
+            if ( d1.compareExact(d2) > 0 )
                 return -yearFraction(d2, d1, d3, d4);
 
             // when the reference period is not specified, try taking
@@ -129,7 +129,7 @@ public class ActualActual extends DayCounter {
             Date refPeriodStart = (!d3.isNull() ? d3 : d1);
             Date refPeriodEnd = (!d4.isNull() ? d4 : d2);
 
-            QL.ensure(refPeriodEnd.gt(refPeriodStart) && refPeriodEnd.gt(d1),
+            QL.ensure(refPeriodEnd.compareExact(refPeriodStart) > 0 && refPeriodEnd.compareExact(d1) > 0,
                     "invalid reference period: date 1: " + d1 + ", date 2: " + d2 + ", reference period start: "
                             + refPeriodStart + ", reference period end: " + refPeriodEnd);
 
@@ -146,16 +146,16 @@ public class ActualActual extends DayCounter {
 
             final double period = months / 12.0;
 
-            if ( d2.le(refPeriodEnd) ) {
+            if ( d2.compareExact(refPeriodEnd) <= 0 ) {
                 // here refPeriodEnd is a future (notional?) payment date
-                if ( d1.ge(refPeriodStart) )
+                if ( d1.compareExact(refPeriodStart) >= 0 )
                     // here refPeriodStart is the last (maybe notional)
                     // payment date.
                     // refPeriodStart <= d1 <= d2 <= refPeriodEnd
                     // [maybe the equality should be enforced, since
                     // refPeriodStart < d1 <= d2 < refPeriodEnd
                     // could give wrong results] ???
-                    return period * dayCount(d1, d2) / dayCount(refPeriodStart, refPeriodEnd);
+                    return period * Date.daysBetween(d1, d2) / Date.daysBetween(refPeriodStart, refPeriodEnd);
                 else {
                     // here refPeriodStart is the next (maybe notional)
                     // payment date and refPeriodEnd is the second next
@@ -166,7 +166,7 @@ public class ActualActual extends DayCounter {
 
                     // the last notional payment date
                     final Date previousRef = refPeriodStart.add(new Period(-months, TimeUnit.Months));
-                    if ( d2.gt(refPeriodStart) )
+                    if ( d2.compareExact(refPeriodStart) > 0 )
                         return yearFraction(d1, refPeriodStart, previousRef, refPeriodStart) + yearFraction(
                                 refPeriodStart, d2, refPeriodStart, refPeriodEnd);
                     else
@@ -176,7 +176,7 @@ public class ActualActual extends DayCounter {
 
                 // here refPeriodEnd is the last notional payment date
                 // d1 < refPeriodEnd < d2 AND refPeriodStart < refPeriodEnd
-                QL.require(refPeriodStart.le(d1), "invalid dates: d1 < refPeriodStart < refPeriodEnd < d2");
+                QL.require(refPeriodStart.compareExact(d1) <= 0, "invalid dates: d1 < refPeriodStart < refPeriodEnd < d2");
 
                 // now it is: refPeriodStart <= d1 < refPeriodEnd < d2
 
@@ -191,7 +191,7 @@ public class ActualActual extends DayCounter {
                 do {
                     newRefStart = refPeriodEnd.add(new Period(months * i, TimeUnit.Months));
                     newRefEnd = refPeriodEnd.add(new Period(months * (i + 1), TimeUnit.Months));
-                    if ( d2.lt(newRefEnd) )
+                    if ( d2.compareExact(newRefEnd) < 0 )
                         break;
                     else {
                         sum += period;
@@ -214,9 +214,9 @@ public class ActualActual extends DayCounter {
         @Override
         public double yearFraction(final Date dateStart, final Date dateEnd, final Date refPeriodStart,
                 final Date refPeriodEnd) /* @ReadOnly */ {
-            if ( dateStart.equals(dateEnd) && dateStart.timeOfDayNanos() == dateEnd.timeOfDayNanos() )
+            if ( dateStart.compareExact(dateEnd) == 0 )
                 return 0.0;
-            if ( dateStart.gt(dateEnd) )
+            if ( dateStart.compareExact(dateEnd) > 0 )
                 return -yearFraction(dateEnd, dateStart, new Date(), new Date());
 
             final int y1 = dateStart.year();
@@ -224,18 +224,9 @@ public class ActualActual extends DayCounter {
             final double dib1 = Date.isLeap(dateStart.year()) ? 366.0 : 365.0;
             final double dib2 = Date.isLeap(dateEnd.year()) ? 366.0 : 365.0;
 
-            // Phase 1.3 D5-D-intraday: mirror C++
-            // ql/time/daycounters/actualactual.cpp:283-301 ISDA_Impl which
-            // computes via daysBetween(d1, Jan1+1y1)/dib1 +
-            // daysBetween(Jan1+y2, d2)/dib2. daysBetween includes the
-            // intraday fractionOfDay() term; we keep the dayOfYear backbone
-            // and add the intraday correction explicitly.
             double sum = y2 - y1 - 1;
-
-            // Days from start to starting of following year
-            sum += (dib1 - dateStart.dayOfYear() + 1 - dateStart.fractionOfDay()) / dib1;
-            // Days from beginning of year to the endDate
-            sum += (dateEnd.dayOfYear() - 1 + dateEnd.fractionOfDay()) / dib2;
+            sum += Date.daysBetween(dateStart, new Date(1, Month.January, y1 + 1)) / dib1;
+            sum += Date.daysBetween(new Date(1, Month.January, y2), dateEnd) / dib2;
             return sum;
         }
 
@@ -251,19 +242,19 @@ public class ActualActual extends DayCounter {
         @Override
         public double yearFraction(final Date dateStart, final Date dateEnd, final Date refPeriodStart,
                 final Date refPeriodEnd) /* @ReadOnly */ {
-            if ( dateStart.equals(dateEnd) )
+            if ( dateStart.compareExact(dateEnd) == 0 )
                 return 0.0;
-            if ( dateStart.gt(dateEnd) )
+            if ( dateStart.compareExact(dateEnd) > 0 )
                 return -1.0 * yearFraction(dateEnd, dateStart, new Date(), new Date());
 
             Date newD2 = dateEnd;
             Date temp = dateEnd;
             double sum = 0.0;
-            while ( temp.gt(dateStart) ) {
+            while ( temp.compareExact(dateStart) > 0 ) {
                 temp = newD2.add(Period.ONE_YEAR_BACKWARD);
                 if ( temp.dayOfMonth() == 28 && temp.month().value() == 2 && Date.isLeap(temp.year()) )
                     temp.inc();
-                if ( temp.ge(dateStart) ) {
+                if ( temp.compareExact(dateStart) >= 0 ) {
                     sum += 1.0;
                     newD2 = temp;
                 }
@@ -272,14 +263,14 @@ public class ActualActual extends DayCounter {
             double den = 365.0;
 
             if ( Date.isLeap(newD2.year()) ) {
-                if ( newD2.gt(new Date(29, Month.February, newD2.year())) && dateStart.le(
-                        new Date(29, Month.February, newD2.year())) )
+                if ( newD2.compareExact(new Date(29, Month.February, newD2.year())) > 0 && dateStart.compareExact(
+                        new Date(29, Month.February, newD2.year())) <= 0 )
                     den += 1.0;
             } else if ( Date.isLeap(dateStart.year()) )
-                if ( newD2.gt(new Date(29, Month.February, dateStart.year())) && dateStart.le(
-                        new Date(29, Month.February, dateStart.year())) )
+                if ( newD2.compareExact(new Date(29, Month.February, dateStart.year())) > 0 && dateStart.compareExact(
+                        new Date(29, Month.February, dateStart.year())) <= 0 )
                     den += 1.0;
-            return sum + dayCount(dateStart, newD2) / den;
+            return sum + Date.daysBetween(dateStart, newD2) / den;
         }
 
     }

@@ -22,6 +22,7 @@
 
 package org.jquantlib.util;
 
+import java.lang.ref.ReferenceQueue;
 import java.lang.ref.WeakReference;
 
 /**
@@ -84,7 +85,7 @@ public class WeakReferenceObservable extends DefaultObservable {
 
     @Override
     protected Object entry(final Observer observer) {
-        return new WeakEntry(observer);
+        return new WeakEntry(observer, null);
     }
 
     @Override
@@ -97,12 +98,13 @@ public class WeakReferenceObservable extends DefaultObservable {
     //
 
     /** Keeps its hash code, so that it is found and removed also after its observer was collected. */
-    private static final class WeakEntry extends WeakReference< Observer > {
+    static final class WeakEntry extends WeakReference< Observer > {
 
         private final int hash;
 
-        private WeakEntry(final Observer observer) {
-            super(observer);
+        /** @param queue where the entry comes when its observer was collected; may be null */
+        WeakEntry(final Observer observer, final ReferenceQueue< ? super Observer > queue) {
+            super(observer, queue);
             this.hash = System.identityHashCode(observer);
         }
 

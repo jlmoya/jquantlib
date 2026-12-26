@@ -82,6 +82,86 @@
     },
     {
       "expected": {
+        "atm_fdm": 12.887857318385825,
+        "atm_rate": 0.050001929392224094,
+        "atm_tree": 12.903199509171067,
+        "atm_tree_shifted": 12.769914570595603,
+        "itm_fdm": 42.211073141260215,
+        "itm_tree": 42.24024215222943,
+        "itm_tree_shifted": 42.17914240924061,
+        "otm_fdm": 2.4444302052011673,
+        "otm_tree": 2.4975766860923656,
+        "otm_tree_shifted": 2.4368276628593453
+      },
+      "inputs": {
+        "calendar": "TARGET",
+        "eval_date": "2002-02-15",
+        "fixed_day_counter": "30/360 BondBasis",
+        "fixed_freq": "Annual",
+        "flat_rate": 0.04875825,
+        "float_freq": "Semiannual",
+        "hw_a": 0.048696,
+        "hw_sigma": 0.0058904,
+        "index": "Euribor6M",
+        "length_years": 5,
+        "nominal": 1000.0,
+        "settlement": "2002-02-19",
+        "start_years": 1,
+        "time_steps": 50,
+        "yts_day_counter": "Actual/365 Fixed"
+      },
+      "name": "cached_hw_indexed_coupons"
+    },
+    {
+      "expected": {
+        "atm_rate": 0.04999995573378976,
+        "fdm": [
+          103.2305600407515,
+          54.6519221219331,
+          20.047503014523333,
+          5.269407879782761,
+          1.0709656659513185
+        ],
+        "tree": [
+          103.24525078736279,
+          54.6654422935176,
+          20.165590601500075,
+          5.439988079305108,
+          1.1270178923263625
+        ]
+      },
+      "inputs": {
+        "calendar": "TARGET",
+        "eval_date": "2016-09-15",
+        "fd_damping_steps": 0,
+        "fd_inv_eps": 0.001,
+        "fd_t_grid": 50,
+        "fd_x_grid": 75,
+        "fd_y_grid": 75,
+        "flat_rate": 0.04875825,
+        "g2_a": 0.1,
+        "g2_b": 0.2,
+        "g2_eta": 0.013,
+        "g2_rho": -0.5,
+        "g2_sigma": 0.01,
+        "index": "Euribor6M",
+        "length_years": 5,
+        "nominal": 1000.0,
+        "settlement": "2016-09-19",
+        "start_years": 1,
+        "strike_multipliers": [
+          0.5,
+          0.75,
+          1.0,
+          1.25,
+          1.5
+        ],
+        "tree_time_steps": 50
+      },
+      "name": "cached_g2_indexed_coupons"
+    },
+    {
+      "expected": {
         "atm_g2": 13.654322804044956,
         "atm_hw": 12.886404686899725,
         "itm_hw": 42.20912637464563,
@@ -98,7 +178,7 @@
   ],
   "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
   "cpp_version": "1.44.1",
-  "generated_at": "2026-12-26T02:42:31Z",
+  "generated_at": "2026-12-26T15:47:15Z",
   "generated_by": "bermudanswaption_probe",
   "test_group": "instruments/bermudan_swaption"
 }
