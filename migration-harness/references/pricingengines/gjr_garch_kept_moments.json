@@ -1,0 +1,72 @@
+{
+  "cases": [
+    {
+      "expected": 1.1821204720641834,
+      "inputs": {
+        "dividend": 0.0,
+        "rate": 0.05,
+        "spot": 50.0
+      },
+      "name": "call"
+    },
+    {
+      "expected": 1.1821204720641834,
+      "inputs": {
+        "dividend": 0.0,
+        "rate": 0.01,
+        "spot": 50.0
+      },
+      "name": "call, the rate moved"
+    },
+    {
+      "expected": 0.42359926427685934,
+      "inputs": {
+        "dividend": 0.0,
+        "rate": 0.01,
+        "spot": 50.0
+      },
+      "name": "put after the move"
+    },
+    {
+      "expected": 1.1821204720641834,
+      "inputs": {
+        "dividend": 0.03,
+        "rate": 0.01,
+        "spot": 50.0
+      },
+      "name": "call, the dividend yield moved"
+    },
+    {
+      "expected": 2.5882982242782386,
+      "inputs": {
+        "dividend": 0.03,
+        "rate": 0.01,
+        "spot": 52.0
+      },
+      "name": "call, the spot moved"
+    },
+    {
+      "expected": 2.5676392599769535,
+      "inputs": {
+        "dividend": 0.03,
+        "rate": 0.01,
+        "spot": 52.0
+      },
+      "name": "another exercise date"
+    },
+    {
+      "expected": 0.11035421912804111,
+      "inputs": {
+        "dividend": 0.03,
+        "rate": 0.01,
+        "spot": 52.0
+      },
+      "name": "back to the first exercise date"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T16:54:04Z",
+  "generated_by": "gjr_garch_kept_moments_probe",
+  "test_group": "pricingengines/gjr_garch_kept_moments"
+}
