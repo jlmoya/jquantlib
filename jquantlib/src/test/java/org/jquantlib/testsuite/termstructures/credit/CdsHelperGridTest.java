@@ -96,6 +96,15 @@ public class CdsHelperGridTest {
                 new Handle<>(new FlatForward(pricing, 0.03, new Actual365Fixed()));
         final CdsHelper helper =
                 helper(c, 0.01, new Period(c.cpp().getInt("tenor_months"), TimeUnit.Months), discount);
+        try {
+            compare(c, helper, pricing);
+        } finally {
+            // The C++ helper goes out of scope even when setTermStructure rejects the swap.
+            helper.unregisterWithAll();
+        }
+    }
+
+    private void compare(final CppCase c, final CdsHelper helper, final Date pricing) {
         helper.setTermStructure(new FlatHazardRate(pricing, 0.02, new Actual365Fixed()));
         if (c.cpp().getLong("moved_to") != 0) {
             new Settings().setEvaluationDate(pricing);

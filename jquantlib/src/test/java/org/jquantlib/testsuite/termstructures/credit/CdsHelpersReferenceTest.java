@@ -80,6 +80,7 @@ public class CdsHelpersReferenceTest {
     private static final ReferenceReader REFERENCE = ReferenceReader.load("termstructures/credit/cds_helpers");
 
     private final String name;
+    private final List<CdsHelper> fixtureHelpers = new ArrayList<>();
     private final Date savedEvaluationDate = new Settings().evaluationDate().clone();
     private final Boolean savedIncludeTodaysCashFlows = new Settings().includeTodaysCashFlows();
 
@@ -95,11 +96,18 @@ public class CdsHelpersReferenceTest {
     @After
     public void tearDown() {
         new Settings().setIncludeTodaysCashFlows(savedIncludeTodaysCashFlows);
-        new Settings().evaluationDate().deleteObservers();
+        fixtureHelpers.forEach(CdsHelper::unregisterWithAll);
         new Settings().setEvaluationDate(savedEvaluationDate);
     }
 
-    private static CdsHelper helper(final JSONObject t, final Period tenor, final double quote, final double running,
+    private CdsHelper helper(final JSONObject t, final Period tenor, final double quote, final double running,
+            final Handle<YieldTermStructure> discount) {
+        final CdsHelper helper = makeHelper(t, tenor, quote, running, discount);
+        fixtureHelpers.add(helper);
+        return helper;
+    }
+
+    private static CdsHelper makeHelper(final JSONObject t, final Period tenor, final double quote, final double running,
             final Handle<YieldTermStructure> discount) {
         final Handle<Quote> handle = new Handle<>(new SimpleQuote(quote));
         final Calendar calendar = t.getBoolean("target") ? new Target() : new WeekendsOnly();
@@ -174,9 +182,14 @@ public class CdsHelpersReferenceTest {
                 assertThrows("no exception on " + today, LibraryException.class,
                         () -> helper(terms, tenor(terms), 0.01, 0.01, discount));
             } else {
-                final CdsHelper helper = helper(terms, tenor(terms), 0.01, 0.01, discount);
-                check("earliest date on " + today, expected.getJSONArray(i).getLong(0), helper.earliestDate());
-                check("latest date on " + today, expected.getJSONArray(i).getLong(1), helper.latestDate());
+                // addDates in cds_helpers_probe.cpp constructs a fresh helper for each day.
+                final CdsHelper helper = makeHelper(terms, tenor(terms), 0.01, 0.01, discount);
+                try {
+                    check("earliest date on " + today, expected.getJSONArray(i).getLong(0), helper.earliestDate());
+                    check("latest date on " + today, expected.getJSONArray(i).getLong(1), helper.latestDate());
+                } finally {
+                    helper.unregisterWithAll();
+                }
             }
         }
     }
