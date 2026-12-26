@@ -100,11 +100,11 @@ public class AnalyticH1HWEngineTest {
 
         assertTrue("npvBase positive: " + npvBase, npvBase > 0.0);
         assertTrue("npvH1 positive: " + npvH1, npvH1 > 0.0);
-        // The H1-HW correction is real-valued in the integrand; with positive
-        // rhoSr the price should differ but stay within ~10% of the base.
-        // (At 5y / typical Heston params the correction is small.)
+        assertTight("C++ base engine", 16.807454895610505, npvBase, 1.0e-10);
+        assertTight("C++ H1HW", 17.33015944939784, npvH1, 1.0e-10);
+        // QuantLib's relative change at rhoSr = 0.3 is 0.03109957.
         final double relDiff = Math.abs(npvH1 - npvBase) / npvBase;
-        assertTrue("H1HW deviation reasonable: " + relDiff, relDiff < 0.15);
+        assertTrue("H1HW deviation reasonable: " + relDiff, relDiff < 0.0311);
     }
 
     @Test(expected = Exception.class)

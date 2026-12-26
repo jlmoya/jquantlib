@@ -39,7 +39,8 @@ import org.junit.Test;
  */
 public class RatePseudoRootJacobianTest {
 
-    private static final double TOL = 1e-5;
+    // For a 0.001 bump, C++ analytic and numerical changes differ by up to 2.06553e-8.
+    private static final double TOL = 2.066e-8;
 
     @Test
     public void testAnalyticVsNumericalSimple() {

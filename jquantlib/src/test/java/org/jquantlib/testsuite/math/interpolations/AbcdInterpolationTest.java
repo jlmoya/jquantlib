@@ -42,24 +42,13 @@ import org.junit.Test;
  * Cross-validates {@link AbcdInterpolation} (and the {@link Abcd} factory) against the C++ v1.42.1
  * reference values emitted by {@code migration-harness/cpp/probes/math/interpolations/abcd_interpolation_probe.cpp}.
  *
- * <p>Tolerances:
- * <ul>
- *   <li>Parameter values (a, b, c, d) — tight relative 1e-10 (calibration end-criteria epsilon is 0.3e-4 on
- *       function value, so the LM optimum is reproducible to well within 1e-10 because both ports use the same
- *       LM code path and same end-criteria).</li>
- *   <li>{@code op()} values, {@code k}, rms/maxError — tight 1e-12.</li>
- * </ul>
- *
  * <p>The third case ("factory_vs_direct") also asserts that the {@link Abcd} factory yields the same impl as
  * direct construction (the {@code factory_v == direct_v} contract on the C++ side).
  */
 public class AbcdInterpolationTest {
 
-    // Reference: abcdcalibration.cpp.
-    private static final double PARAM_TOL = 1.0e-8;
-    // op() / k / errors derive from the same params via deterministic algebra;
-    // they will inherit the 1e-8 LM drift but otherwise be exact, so keep loose 1e-8.
-    private static final double EVAL_TOL = 1.0e-8;
+    // QuantLib's fit moves by 2.601e-11 relative between macOS and Linux.
+    private static final double FIT_TOL = 2.61e-11;
 
     @Test
     public void testAbcdInterpolationFreeFit() {
@@ -79,23 +68,23 @@ public class AbcdInterpolationTest {
                 false, null, null);
 
         final JSONObject expected = (JSONObject) c.expectedRaw();
-        assertClose("a", expected.getDouble("a"), abcd.a(), PARAM_TOL);
-        assertClose("b", expected.getDouble("b"), abcd.b(), PARAM_TOL);
-        assertClose("c", expected.getDouble("c"), abcd.c(), PARAM_TOL);
-        assertClose("d", expected.getDouble("d"), abcd.d(), PARAM_TOL);
-        assertClose("rmsError", expected.getDouble("rmsError"), abcd.rmsError(), EVAL_TOL);
-        assertClose("maxError", expected.getDouble("maxError"), abcd.maxError(), EVAL_TOL);
+        assertClose("a", expected.getDouble("a"), abcd.a(), FIT_TOL);
+        assertClose("b", expected.getDouble("b"), abcd.b(), FIT_TOL);
+        assertClose("c", expected.getDouble("c"), abcd.c(), FIT_TOL);
+        assertClose("d", expected.getDouble("d"), abcd.d(), FIT_TOL);
+        assertClose("rmsError", expected.getDouble("rmsError"), abcd.rmsError(), FIT_TOL);
+        assertClose("maxError", expected.getDouble("maxError"), abcd.maxError(), FIT_TOL);
 
         final JSONArray evalT = expected.getJSONArray("eval_t");
         final JSONArray evalV = expected.getJSONArray("eval_v");
         for ( int i = 0; i < evalT.length(); ++i ) {
-            assertClose("op(" + evalT.getDouble(i) + ")", evalV.getDouble(i), abcd.op(evalT.getDouble(i)), EVAL_TOL);
+            assertClose("op(" + evalT.getDouble(i) + ")", evalV.getDouble(i), abcd.op(evalT.getDouble(i)), FIT_TOL);
         }
 
         final JSONArray kArr = expected.getJSONArray("k");
         assertEquals("k.size", kArr.length(), abcd.k().size());
         for ( int i = 0; i < kArr.length(); ++i ) {
-            assertClose("k[" + i + "]", kArr.getDouble(i), abcd.k().get(i), EVAL_TOL);
+            assertClose("k[" + i + "]", kArr.getDouble(i), abcd.k().get(i), FIT_TOL);
         }
     }
 
@@ -115,17 +104,17 @@ public class AbcdInterpolationTest {
                 false, null, null);
 
         final JSONObject expected = (JSONObject) c.expectedRaw();
-        assertClose("a", expected.getDouble("a"), abcd.a(), PARAM_TOL);
-        assertClose("b", expected.getDouble("b"), abcd.b(), PARAM_TOL);
-        assertClose("c", expected.getDouble("c"), abcd.c(), PARAM_TOL);
-        assertClose("d", expected.getDouble("d"), abcd.d(), EVAL_TOL); // fixed -> bit-equal expected
-        assertClose("rmsError", expected.getDouble("rmsError"), abcd.rmsError(), EVAL_TOL);
-        assertClose("maxError", expected.getDouble("maxError"), abcd.maxError(), EVAL_TOL);
+        assertClose("a", expected.getDouble("a"), abcd.a(), FIT_TOL);
+        assertClose("b", expected.getDouble("b"), abcd.b(), FIT_TOL);
+        assertClose("c", expected.getDouble("c"), abcd.c(), FIT_TOL);
+        assertClose("d", expected.getDouble("d"), abcd.d(), FIT_TOL); // fixed -> bit-equal expected
+        assertClose("rmsError", expected.getDouble("rmsError"), abcd.rmsError(), FIT_TOL);
+        assertClose("maxError", expected.getDouble("maxError"), abcd.maxError(), FIT_TOL);
 
         final JSONArray evalT = expected.getJSONArray("eval_t");
         final JSONArray evalV = expected.getJSONArray("eval_v");
         for ( int i = 0; i < evalT.length(); ++i ) {
-            assertClose("op(" + evalT.getDouble(i) + ")", evalV.getDouble(i), abcd.op(evalT.getDouble(i)), EVAL_TOL);
+            assertClose("op(" + evalT.getDouble(i) + ")", evalV.getDouble(i), abcd.op(evalT.getDouble(i)), FIT_TOL);
         }
     }
 
@@ -152,19 +141,19 @@ public class AbcdInterpolationTest {
         final Interpolation viaFactory = factory.interpolate(times, vols);
 
         final JSONObject expected = (JSONObject) c.expectedRaw();
-        assertClose("a", expected.getDouble("a"), direct.a(), PARAM_TOL);
-        assertClose("b", expected.getDouble("b"), direct.b(), PARAM_TOL);
-        assertClose("c", expected.getDouble("c"), direct.c(), PARAM_TOL);
-        assertClose("d", expected.getDouble("d"), direct.d(), PARAM_TOL);
+        assertClose("a", expected.getDouble("a"), direct.a(), FIT_TOL);
+        assertClose("b", expected.getDouble("b"), direct.b(), FIT_TOL);
+        assertClose("c", expected.getDouble("c"), direct.c(), FIT_TOL);
+        assertClose("d", expected.getDouble("d"), direct.d(), FIT_TOL);
 
         // Factory must produce the same impl behaviour.
         assertTrue("factory_vs_direct: factory must be an AbcdInterpolation",
                 viaFactory instanceof AbcdInterpolation);
         final AbcdInterpolation viaFactoryAbcd = (AbcdInterpolation) viaFactory;
-        assertTight("factory.a == direct.a", direct.a(), viaFactoryAbcd.a(), EVAL_TOL);
-        assertTight("factory.b == direct.b", direct.b(), viaFactoryAbcd.b(), EVAL_TOL);
-        assertTight("factory.c == direct.c", direct.c(), viaFactoryAbcd.c(), EVAL_TOL);
-        assertTight("factory.d == direct.d", direct.d(), viaFactoryAbcd.d(), EVAL_TOL);
+        assertTight("factory.a == direct.a", direct.a(), viaFactoryAbcd.a(), FIT_TOL);
+        assertTight("factory.b == direct.b", direct.b(), viaFactoryAbcd.b(), FIT_TOL);
+        assertTight("factory.c == direct.c", direct.c(), viaFactoryAbcd.c(), FIT_TOL);
+        assertTight("factory.d == direct.d", direct.d(), viaFactoryAbcd.d(), FIT_TOL);
 
         // op() agreement at the C++ probe's grid.
         final JSONArray evalT = expected.getJSONArray("eval_t");
@@ -172,8 +161,8 @@ public class AbcdInterpolationTest {
         final JSONArray directV = expected.getJSONArray("direct_v");
         for ( int i = 0; i < evalT.length(); ++i ) {
             final double x = evalT.getDouble(i);
-            assertClose("direct.op(" + x + ")", directV.getDouble(i), direct.op(x), EVAL_TOL);
-            assertClose("factory.op(" + x + ")", factoryV.getDouble(i), viaFactory.op(x), EVAL_TOL);
+            assertClose("direct.op(" + x + ")", directV.getDouble(i), direct.op(x), FIT_TOL);
+            assertClose("factory.op(" + x + ")", factoryV.getDouble(i), viaFactory.op(x), FIT_TOL);
         }
 
         // Inspector probes
@@ -193,7 +182,7 @@ public class AbcdInterpolationTest {
 
     private static void assertClose(final String label, final double expected, final double actual, final double tol) {
         final double diff = Math.abs(expected - actual);
-        final double bound = tol + tol * Math.abs(expected);
+        final double bound = 1.0e-14 + tol * Math.abs(expected);
         assertTrue(label + ": expected=" + expected + " actual=" + actual + " diff=" + diff + " > tol=" + bound,
                 diff < bound);
     }

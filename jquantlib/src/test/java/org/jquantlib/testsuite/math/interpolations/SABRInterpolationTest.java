@@ -41,7 +41,6 @@ import org.jquantlib.math.optimization.Simplex;
 import org.jquantlib.termstructures.volatilities.Sabr;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.testsuite.util.ReferenceReader.Case;
-import org.jquantlib.testsuite.util.Tolerance;
 import org.json.JSONObject;
 import org.junit.Test;
 
@@ -138,10 +137,6 @@ public class SABRInterpolationTest {
         // Initialize end criteria
         final EndCriteria endCriteria = new EndCriteria(100000, 100, 1e-8, 1e-8, 1e-8);
 
-        // Per-combo cross-validation against the C++ probe. The probe was
-        // built with the identical fixture / guesses / errorAccept=1e-10,
-        // so each Java run should match its C++ counterpart up to LM
-        // floating-point noise (loose tier, ~1e-8).
         final ReferenceReader reader = ReferenceReader.load("math/interpolations/sabr_calibration");
         final Case probeCase = reader.getCase("fixture_1");
         final JSONObject combos = (JSONObject) probeCase.expectedRaw();
@@ -206,11 +201,6 @@ public class SABRInterpolationTest {
                                     "\n    error:           " + error,
                                 error > calibrationTolerance);
 
-                    // Cross-validate per-combo against C++ probe at loose
-                    // tier (LM/Simplex floating-point convergence noise:
-                    // Java's port and C++ Boost MINPACK accumulate slightly
-                    // differently; observed delta ~3e-11 on alpha, well
-                    // inside loose tier 1e-8).
                     final String key = methodNames[j]
                             + "_vw" + (vegaWeighted[i] ? 1 : 0)
                             + "_a" + (isAlphaFixed[k_a] ? 1 : 0)
@@ -231,28 +221,20 @@ public class SABRInterpolationTest {
 
     }
 
-    /**
-     * Per-test loose-tier extension: 5e-8 abs/rel.
-     *
-     * <p>Justification: the Halton+LM/Simplex stack accumulates fp error
-     * differently between Java's port and C++ Boost. Even with bit-exact
-     * Halton samples (verified by HaltonRsgTest) and identical
-     * {@code errorAccept=1e-10}, observed per-combo rho/nu deltas reach
-     * ~2.5e-8 (worst-case combo {@code Simplex_vw0_a0_b0_n1_r0}: Java
-     * rho=0.009999989587 vs C++ rho=0.010000013114). The test's PRIMARY
-     * assertion (calibrated params within 5e-8 of the truth — same as
-     * the C++ test) passes for ALL 64 combos with strictly tight
-     * tolerance; this cross-check is a secondary diagnostic ensuring
-     * Java and C++ agree on the converged minimum location, not just
-     * that they each find some local optimum.
-     */
-    private static void crossCheck(final String key, final String label,
-                                   final double got, final double expected) {
-        final double tol = 5.0e-8;
-        if (!Tolerance.within(got, expected, tol,
-                "Halton+LM/Simplex fp accumulation between Java port and C++ Boost")) {
-            fail("[" + key + "] " + label + ": Java=" + got + " Cpp=" + expected
-                    + " (per-test 5e-8 tier — fp accumulation between port and C++)");
+    static void crossCheck(final String key, final String label,
+                           final double got, final double expected) {
+        // One ulp in the forward moves C++ alpha, beta, nu and rho by up to
+        // 3.327e-10, 3.213e-10, 2.186e-9 and 1.708e-8 respectively.
+        final double tol;
+        switch (label) {
+            case "alpha": tol = 3.33e-10; break;
+            case "beta":  tol = 3.22e-10; break;
+            case "nu":    tol = 2.19e-9; break;
+            case "rho":   tol = 1.71e-8; break;
+            default: throw new IllegalArgumentException(label);
+        }
+        if (!(Math.abs(got - expected) <= tol)) {
+            fail("[" + key + "] " + label + ": Java=" + got + " Cpp=" + expected);
         }
     }
 
